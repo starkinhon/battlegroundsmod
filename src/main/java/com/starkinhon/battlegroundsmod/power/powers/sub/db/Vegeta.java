@@ -711,6 +711,7 @@ public final class Vegeta {
         int[] stop = {0};
         // When the dive reaches the ground (worked out on the hammer), and from it the aim, the throw, the blast, the end.
         int[] landAt = {Integer.MAX_VALUE};
+        int[] diveEnd = {Integer.MAX_VALUE};
         Vec3[] diveStep = {Vec3.ZERO};
         SubCommon.busy(caster, 3);
         SubCommon.pose(caster, "soco.dash");
@@ -824,21 +825,27 @@ public final class Vegeta {
                 DbCommon.screen(level, tp[0], 61);
                 // Driven down FORWARD on a diagonal at a steady speed (the preview: 30 down, 24 forward a second), far
                 // from his feet: it lands where that line meets the ground.
-                double h = Math.max(1.5, tp[0].y - DbCommon.groundY(level, tp[0].add(fwd.scale(4)).add(0, 1, 0)));
+                // The ground is looked for far down (floorBelow): DbCommon.groundY only looks 9.5 blocks down and gave back
+                // the point in the air itself when the target was thrown higher, so it "landed" in mid-air and the Big Bang
+                // came before it was driven into the ground (Stark 2026-11-28).
+                double h = Math.max(1.5, tp[0].y - floorBelow(level, tp[0].add(fwd.scale(4))));
                 int dive = Math.max(3, (int) Math.ceil(h / IP_DIVE_DOWN));
                 diveStep[0] = fwd.scale(IP_DIVE_FWD).add(0, -IP_DIVE_DOWN, 0);
                 Vec3 goal = tp[0].add(fwd.scale(IP_DIVE_FWD * dive));
-                land[0] = new Vec3(goal.x, DbCommon.groundY(level, goal.add(0, 3, 0)), goal.z);
-                landAt[0] = IP_HAMMER + dive;
+                land[0] = new Vec3(goal.x, floorBelow(level, goal), goal.z);
+                // it lands when the dive meets the ground (below); the count is only its upper bound
+                diveEnd[0] = IP_HAMMER + dive + 20;
                 hammerFrom[0] = tp[0];
                 above[0] = cp[0];
                 stop[0] = STOP_HAMMER;
             }
             if (age > IP_HAMMER && age < landAt[0]) {
                 Vec3 next = tp[0].add(diveStep[0]);
-                if (next.y <= land[0].y + 0.05 || SubCommon.solid(level, next.add(0, 0.2, 0))) {
-                    // the ground came early (a slope, a wall): it lands here
-                    land[0] = new Vec3(next.x, Math.max(land[0].y, DbCommon.groundY(level, next.add(0, 2, 0))), next.z);
+                double floor = floorBelow(level, tp[0]);
+                if (next.y <= floor + 0.05 || SubCommon.solid(level, next.add(0, 0.2, 0)) || age >= diveEnd[0]) {
+                    // It meets the ground, wherever it is (a slope, a wall, a long way down): it lands HERE, in the ground,
+                    // never in the air. Nothing comes before it lands.
+                    land[0] = new Vec3(tp[0].x, floor, tp[0].z);
                     landAt[0] = age;
                 } else {
                     tp[0] = next;
@@ -916,6 +923,17 @@ public final class Vegeta {
         DbCommon.hit(level, c, size, Db.GOLD);
         DbCommon.screen(level, c, preset);
         SubCommon.sound(level, c, size > 1 ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f + 0.3f * SubCommon.RANDOM.nextFloat());
+    }
+
+    // The top of the ground under `at`, however far down (up to 96 blocks; past that the world's surface there).
+    private static double floorBelow(ServerLevel level, Vec3 at) {
+        Vec3 from = at.add(0, 1.5, 0);
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(from, from.add(0, -96, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+            return hit.getLocation().y;
+        }
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, net.minecraft.util.Mth.floor(at.x), net.minecraft.util.Mth.floor(at.z));
     }
 
     private static void face(LivingEntity caster, Vec3 at) {
