@@ -32,7 +32,10 @@ import net.minecraft.world.phys.Vec3;
 
 // Nobara (SubAlma of Jujutsu, tier 8), remade from the approved preview (forja/nobara-kit): the Straw Doll Technique.
 // Every nail carries her cursed energy; Stark (2026-11-11) wanted her as one of the mod's biggest stunners.
-// Passive, Nail in: a nail stays in someone 10 s, up to 3 each; Hairpin and Resonance hit harder for each one.
+// Passive, Nail in: her nails stay in someone with no limit and no time (Stark 2026-11-28: "posso acumular quantos
+//   pregos eu quiser"); only the Hairpin and the Resonance burst them, and every one of them adds its damage. If her
+//   stamina breaks, all the nails in bodies fall out.
+// Use (right click) with her hammer in hand: one nail thrown where she aims, like a kunai (0.8 s).
 // Z Nails: she tosses 3 nails up and hammers all three at once: up to 25 blocks, they stick (in someone or in a wall).
 //   Z with a nail in someone, Hairpin: every nail of hers that is stuck (in bodies and in the ground) bursts (black ink with a blue rim) and stuns 25 ticks.
 // X Resonance: the hammer on the straw doll; everyone with her nail in them or her blood on them, up to 60 blocks away,
@@ -45,7 +48,10 @@ import net.minecraft.world.phys.Vec3;
 //   on all of them and 3 s of stun.
 // Stuns follow the tier rule (JjCommon.tierStun): full on bosses of her tier or weaker, a little less on stronger ones.
 public final class Nobara {
+    // How long her blood marks someone (the C's nail; a nail in them marks them while it stays).
     private static final int STUCK_TICKS = 200;
+    // The single nail thrown with the hammer in hand (use key): the cooldown on the hammer.
+    public static final int THROW_COOLDOWN = 16;
     // A nail lying loose (the B trail, or a Z nail that missed): stays until she uses it, up to 12 of them.
     private static final long LOOSE = Long.MAX_VALUE;
     private static final int MAX_LOOSE = 12;
@@ -54,7 +60,6 @@ public final class Nobara {
     // B again: the nails fly 46 blocks/s (the preview), after 0.22 s rising off the ground.
     private static final double RECALL_SPEED = 2.3;
     private static final int RECALL_RISE = 4;
-    private static final int MAX_IN_ONE = 3;
     private static final double SPEED = 2.2;
     private static final double RANGE = 25;
     private static final double REACH = 60;
@@ -74,6 +79,7 @@ public final class Nobara {
         boolean trap;
         boolean gone;
         long until;
+        long born = -1;
 
         Nail(LivingEntity owner, Vec3 pos, Vec3 dir) {
             this.owner = owner;
@@ -308,25 +314,48 @@ public final class Nobara {
         return false;
     }
 
+    // ---------- Use with the hammer: one nail, like a kunai (Stark 2026-11-28) ----------
+
+    // One nail from her hand straight where she aims: into a body (stays, adds up), or the ground or a wall (loose, for the
+    // B). NobaraHammerItem.use calls it; the hammer's cooldown is THROW_COOLDOWN.
+    public static boolean throwOne(Player caster, ServerLevel level) {
+        if (!"nobara".equals(caster.getData(ModAttachments.POWER).power) || Stun.is(caster)
+                || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(caster)) {
+            return false;
+        }
+        Vec3 hand = DbCommon.hand(caster).add(0, 0.15, 0);
+        // straight at what the crosshair is on: from the eye to the aimed point, then from the hand to it
+        Vec3 eye = caster.getEyePosition();
+        Vec3 look = caster.getLookAngle();
+        Vec3 far = eye.add(look.scale(RANGE));
+        HitResult block = level.clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
+        Vec3 aim = block.getType() != HitResult.Type.MISS ? block.getLocation() : far;
+        LivingEntity aimed = JjCommon.target(caster, RANGE);
+        if (aimed != null && look.dot(Combat.center(aimed).subtract(eye).normalize()) > 0.985 && aimed.distanceTo(caster) < eye.distanceTo(aim) + 1) {
+            aim = Combat.center(aimed);
+        }
+        Vec3 dir = aim.subtract(hand);
+        dir = dir.lengthSqr() < 1.0E-4 ? look : dir.normalize();
+        burst(level, hand, 0.1f, 0.2f, false);
+        SubCommon.sound(level, hand, SoundEvents.ARROW_SHOOT, 0.9f, 1.6f);
+        SubCommon.sound(level, hand, SoundEvents.ANVIL_LAND, 0.25f, 2f);
+        fly(caster, level, new Nail(caster, hand, dir), () -> {
+        });
+        return true;
+    }
+
     private static void stickIn(LivingEntity caster, ServerLevel level, Nail n, LivingEntity hit) {
         stickIn(caster, level, n, hit, true);
     }
 
-    // cap = up to 3 in one (the oldest falls out for the new one); the B recall has no cap, every nail goes in.
+    // No cap and no time (Stark 2026-11-28): every nail stays in until a burst, her stamina breaking or the body gone.
     private static void stickIn(LivingEntity caster, ServerLevel level, Nail n, LivingEntity hit, boolean cap) {
-        if (cap && nailsIn(caster, hit) >= MAX_IN_ONE) {
-            for (Nail o : mine(caster)) {
-                if (o.in == hit) {
-                    o.gone = true;
-                    break;
-                }
-            }
-        }
         n.stuck = true;
         n.trap = false;
         n.in = hit;
         n.offset = n.pos.subtract(hit.position());
-        n.until = level.getGameTime() + STUCK_TICKS;
+        n.until = LOOSE;
+        n.born = level.getGameTime();
         SubCommon.setState(hit, JjCommon.NOBARA_BLOOD, STUCK_TICKS);
     }
 
@@ -387,6 +416,12 @@ public final class Nobara {
                     n.gone = true;
                     return false;
                 }
+                if (com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(caster)) {
+                    // her stamina broke: the nails she piled up fall out
+                    n.gone = true;
+                    burst(level, n.pos, Vec3.ZERO, 0.08f, 0.25f, false);
+                    return false;
+                }
                 n.pos = n.in.position().add(n.offset);
             } else if (n.trap) {
                 trapCheck(caster, level, n);
@@ -398,7 +433,7 @@ public final class Nobara {
             }
             SubNet.send(level, SubNet.NAIL, n.id, n.pos, n.dir, 1, n.trap ? 1 : 0, 0);
             // Mobs burst them on their own a second after one is in someone.
-            if (!(caster instanceof Player) && n.in != null && level.getGameTime() == n.until - STUCK_TICKS + 20 && !SubCommon.hasState(caster, SHARED)) {
+            if (!(caster instanceof Player) && n.in != null && level.getGameTime() == n.born + 20 && !SubCommon.hasState(caster, SHARED)) {
                 hairpin(caster, level);
             }
             return false;
@@ -416,12 +451,12 @@ public final class Nobara {
         SubCommon.sound(level, caster.position(), SoundEvents.ANVIL_LAND, 0.4f, 2f);
         // The preview: one burst after another, 0.07 s apart, each its own size.
         Map<LivingEntity, Integer> took = new LinkedHashMap<>();
-        Map<LivingEntity, int[]> count = new HashMap<>();
         boolean[] screen = {false};
         for (int i = 0; i < nails.size(); i++) {
             Nail n = nails.get(i);
             n.gone = true;
-            int delay = 2 + i * 3 / 2;
+            // (with a pile of them the bursts still all land within a second)
+            int delay = 2 + Math.min(i * 3 / 2, 16);
             Vec3 at = n.pos;
             LivingEntity in = n.in;
             float r = new float[] {0.6f, 0.5f, 0.44f}[i % 3];
@@ -439,9 +474,8 @@ public final class Nobara {
                     }
                 }
                 for (LivingEntity e : hit) {
-                    // Past the 3rd nail in one body (the B recall), each one is a smaller pop.
-                    int k = e == in ? ++count.computeIfAbsent(e, x -> new int[1])[0] : 0;
-                    Combat.hurtMagic(caster, e, e != in ? 3 : k <= MAX_IN_ONE ? 6 : 2);
+                    // every nail in the body adds its full damage (Stark 2026-11-28: "o dano deles acumula")
+                    Combat.hurtMagic(caster, e, e != in ? 3 : 6);
                     if (!took.containsKey(e)) {
                         took.put(e, 1);
                         Stun.apply(e, JjCommon.tierStun(caster, e, Stun.INTERRUPT_TICKS), true);
@@ -484,7 +518,7 @@ public final class Nobara {
             if (age == hammer + 2) {
                 boolean screen = false;
                 for (LivingEntity t : tied(caster, level)) {
-                    int k = Math.min(MAX_IN_ONE, nailsIn(caster, t));
+                    int k = nailsIn(caster, t);
                     float pow = k >= 2 ? 0.6f : 0.5f;
                     thorns(level, caster, t, pow);
                     Vec3 c = Combat.center(t);
@@ -802,7 +836,7 @@ public final class Nobara {
                 if (!t.isAlive() || t.distanceTo(caster) > REACH) {
                     continue;
                 }
-                int k = Math.min(MAX_IN_ONE, nailsIn(caster, t));
+                int k = nailsIn(caster, t);
                 thorns(level, caster, t, 1.6f);
                 if (!screen) {
                     DbCommon.screen(level, Combat.center(t), 36);

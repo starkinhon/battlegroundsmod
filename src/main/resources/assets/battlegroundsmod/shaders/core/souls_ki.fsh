@@ -280,7 +280,7 @@ void main() {
         } else if (kind == 43) {
             float s = vH * Len, q = floor(Time * 12.);
             float v = abs(gn(vec3(vDir * 2.2, s * 1.3 + q * 0.41 + Seed)));
-            float vein = 1. - smoothstep(0.015, 0.045, v);
+            float vein = 1. - smoothstep(0.01, 0.03, v);
             float tear = fbm3(vec3(vDir * 2.5, s * 2. + Seed * 3.)) * 0.5 + 0.5;
             float th = Life * 1.15 - 0.1 + vH * 0.35 * Life;
             a = smoothstep(th, th + 0.1, tear) * Alpha;
@@ -297,10 +297,13 @@ void main() {
             c = mix(Color, Color2, clamp(rm * 0.85 + tip * 0.5, 0., 1.));
             c = mix(c, vec3(0.9, 0.96, 1.), max(hot * 0.9, tip * (1. - smoothstep(0., 0.3, Life)) * 0.6));
         } else {
-            float s = vH * Len, n = gn(vec3(vDir * 1.5, s * 2. - Time * 3. + Seed)) * 0.5 + 0.5;
+            // the flame running along the thread from her hand (fast, Stark 2026-11-28: "mais vivo, fluido"), its edge
+            // licking in and out
+            float s = vH * Len, n = gn(vec3(vDir * 1.5, s * 2. - Time * 9. + Seed)) * 0.5 + 0.5;
             float pulse = exp(-pow((vH - Pulse) * Len * 0.9, 2.));
-            float tear = fbm3(vec3(vDir * 2., s * 1.4 + Seed)) * 0.5 + 0.5;
-            a = (0.75 + 0.25 * n) * smoothstep(Life - 0.05, Life + 0.08, tear) * Alpha;
+            float tear = fbm3(vec3(vDir * 2., s * 1.4 - Time * 4. + Seed)) * 0.5 + 0.5;
+            float lick = smoothstep(0.1, 0.5, f + 0.35 * (fbm3(vec3(vDir * 3., s * 3. - Time * 12. + Seed)) * 0.5 + 0.5));
+            a = (0.7 + 0.3 * n) * lick * smoothstep(Life - 0.05, Life + 0.08, tear) * Alpha;
             if (a < 0.01) discard;
             c = mix(Color, Color2, clamp(smoothstep(0.55, 0.8, n) * 0.45 + pulse, 0., 1.)); c = mix(c, vec3(1., 0.88, 0.88), pulse * 0.6);
         }
