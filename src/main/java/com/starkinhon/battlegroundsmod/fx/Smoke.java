@@ -329,6 +329,32 @@ public final class Smoke {
         decal(level, SmokeOptions.SHADOW, 0, 0.45, 1.3, 1.25, 40, 0, at);
     }
 
+    // A body thrown through a wall (combat/Hurl): dust blown back out of the hole in a cone against dir (the way it was
+    // going), a lighter cloud around it and grains of the wall flying out. size: the thrower's tier (0.7 to 1.4).
+    public static void crash(ServerLevel level, Vec3 at, Vec3 dir, int color, double size) {
+        Vec3 d = dir.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : dir.normalize();
+        Vec3 side = Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : d.cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 up = side.cross(d).normalize();
+        int count = (int) Math.round(14 * size);
+        for (int i = 0; i < count; i++) {
+            double a = r() * TAU;
+            double spread = 0.35 + r() * 0.9;
+            Vec3 out = d.scale(-1).add(side.scale(Math.cos(a) * spread)).add(up.scale(Math.sin(a) * spread)).normalize();
+            double sp = (0.12 + r() * 0.16) * size;
+            put(level, SmokeOptions.DUST, color, 0.9, (0.45 + r() * 0.35) * size, 1.5, 16 + ri(10), 0.86, 0, 0.5, 0,
+                    at.add(g() * 0.3, g() * 0.3, g() * 0.3), out.scale(sp));
+        }
+        for (int i = 0; i < 6; i++) {
+            put(level, SmokeOptions.DUST, mix(color, 0xFFFFFF, 0.2), 0.6, (0.6 + r() * 0.3) * size, 1.3, 18 + ri(8), 0.9, 0, 1, 0,
+                    at.add(g() * 0.5 * size, g() * 0.5 * size, g() * 0.5 * size), new Vec3(g() * 0.03, 0.02, g() * 0.03));
+        }
+        int grain = mix(color, 0x000000, 0.3);
+        for (int i = 0; i < (int) Math.round(10 * size); i++) {
+            Vec3 v = d.scale(-0.6).add(g() * 0.7, 0.4 + r() * 0.6, g() * 0.7).normalize();
+            put(level, SmokeOptions.SPECK, grain, 1, 0.07, 0, 14 + ri(6), 0.97, 1, 1, 0, at, v.scale(0.25 + r() * 0.2));
+        }
+    }
+
     // A small puff of ground dust at the feet (running trails).
     public static void feetDust(ServerLevel level, Vec3 feet, Vec3 velocity) {
         put(level, SmokeOptions.DUST, groundColor(level, feet), 0.8, 0.28 + r() * 0.15, 1.1, 9 + ri(4), 0.85, 0, 0.5, 0, feet.add(0, 0.12, 0), velocity);
