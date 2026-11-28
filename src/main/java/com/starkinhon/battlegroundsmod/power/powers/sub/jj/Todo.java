@@ -4,6 +4,7 @@ package com.starkinhon.battlegroundsmod.power.powers.sub.jj;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.fx.Smoke;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
@@ -27,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -36,13 +39,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // Todo (SubAlma of Jujutsu, tier 6), kit remade with Stark (2026-11-27, preview forja/todo-kit/shinjuku-todo.js v9:
 // "do lixo pro bglh foda"). Creative swaps and heavy punches: his X tears the ground into stones (TodoStone) that stay on
-// the ground, and every skill of his can use any of them, big or small.
+// the ground, and every skill of his can use any of them, big or small. His look (clap ring, swap rings, the body copy
+// left behind, the marker, the hits) is the preview's own, through TodoNet (Stark's test, 2026-11-28).
 // Passive: whoever he swaps with the Z is lost for a moment: the next hit on them is a critical.
 // Z Boogie Woogie: tap = a clap and he swaps with whoever he aims at (25 blocks), a person or one of his stones. Hold =
 //   marks what he aimed at (A); let go aiming at something else (B) and A and B swap (a stone with an enemy too). Let go
@@ -55,11 +62,15 @@ import net.minecraft.world.phys.Vec3;
 // V Black Flash (needs one of his stones within 2 blocks): 1st V throws it about 15 blocks up. 2nd V aiming at the target
 //   before it falls (its flight, about 2 s): the clap swaps the target with the stone; the target drops right onto him,
 //   he jumps and punches up. On the contact everything slows and the screen loses its color for 0.6 s, then the Black
-//   Flash bursts: black lightning, red waves, the ground under him sinks and the target goes up high. No 2nd V in time:
-//   the stone smashes and the ult ends without a Black Flash.
+//   Flash bursts: black lightning, red waves, the ground under him sinks (twice the X's crater) and the target goes up.
+//   No 2nd V in time: the stone smashes and the ult ends without a Black Flash.
 // B Bloco Bala (needs one of his stones within 2 blocks): he kicks it at the enemy (up to 30 blocks), straight like a
 //   bullet; close to them he claps and swaps with it in the air, the stone drops where he was and he keeps flying with
 //   the kick's speed, arriving with a punch.
+// Shift+Z Soco Trocado (one of his stones in front, up to 12 blocks): he runs to the stone, claps, the enemy takes the
+//   stone's place right in front of his fist and the stone goes where the enemy was; the punch throws them back into it.
+// Shift+X Salto (Stark 2026-11-28, Saitama's C as the reference, less destructive): a long low leap to where he aims (4
+//   to 22 blocks) and a punch on landing that tears out a smaller set of stones (2 big, 5 medium, 9 pebbles).
 // Shift+V Black Flash Garantido (full ult bar): the 50-block dash steered by the aim (stays as it was).
 public final class Todo {
     // A stone "glued" to him for the V and the B: within this many blocks of its edge (mobs look further, they don't
@@ -68,8 +79,12 @@ public final class Todo {
     private static final double MOB_REACH = 7;
     // The V's throw: about 15 blocks up.
     private static final double THROW_HEIGHT = 15;
-    // The X's stones: 4 big, 7 medium, 16 pebbles; the 4th one is the big stone that lands in front.
-    private static final int FRONT = 3;
+    // The most stones of one Todo on the ground at once: past it the oldest crumble (the X used to crumble every old
+    // stone; with the Shift+X spreading stones too, Stark wants a field full of them).
+    private static final int MAX_STONES = 40;
+    // The preview's dust shock (0xd9cdb8) and its red (the Black Flash).
+    private static final int DUST = 0xD9CDB8;
+    private static final int RED = 0xFF2A3A;
     // Each Todo's V while its stone is up.
     private static final Map<UUID, Flash> FLASH = new HashMap<>();
 
@@ -83,7 +98,58 @@ public final class Todo {
                 new Ability(200, 0, Todo::fakeClap),
                 new Ability(900, 0, Todo::blackFlash),
                 new Ability(360, 0, Todo::blocoBala)),
-                Arrays.asList(null, null, null, new Ability(900, 0, Todo::guaranteed), null));
+                Arrays.asList(new Ability(240, 0, Todo::stonePunch), new Ability(320, 0, Todo::leap), null,
+                        new Ability(900, 0, Todo::guaranteed), null));
+    }
+
+    // ---------- the look (TodoNet) ----------
+
+    // The flat length (SubCommon.flat gives back a unit vector, so its length() was always 1: the V picked the biggest
+    // stone, not the nearest, and the stones landed on top of each other; Stark's test 2026-11-28).
+    private static double flatLen(Vec3 v) {
+        return Math.hypot(v.x, v.z);
+    }
+
+    // The flat direction of v, or `or` when v has no flat part.
+    private static Vec3 flatDir(Vec3 v, Vec3 or) {
+        double l = flatLen(v);
+        return l < 1.0E-4 ? or : new Vec3(v.x / l, 0, v.z / l);
+    }
+
+    // The preview's hs(): the body's animation stops for that many ticks (the move holds the position itself).
+    private static void hitstop(Entity e, int ticks) {
+        if (e != null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), ticks));
+        }
+    }
+
+    // The preview's hitFx: flash at pos, shock ring, shake (and the manga frame when big). flags: TodoNet.HIT.
+    private static void hit(ServerLevel level, Vec3 pos, boolean big, float shake, int flags) {
+        SubNet.send(level, TodoNet.HIT, 0, pos, Vec3.ZERO, big ? 1 : 0, shake, flags);
+    }
+
+    private static void shock(ServerLevel level, Vec3 pos, float pow, int color, float shake) {
+        SubNet.send(level, TodoNet.SHOCK, 0, pos, Vec3.ZERO, pow, color, shake);
+    }
+
+    // The body copy left where a person stood before a swap (stones leave none), drifting off the way it came.
+    private static void after(ServerLevel level, Entity e, Vec3 from, Vec3 to) {
+        if (e instanceof LivingEntity) {
+            Vec3 drift = flatDir(from.subtract(to), Vec3.ZERO).scale(0.6).add(0, 0.2, 0);
+            SubNet.send(level, TodoNet.AFTER, e.getId(), from, drift, 0, 0, 0);
+        }
+    }
+
+    // The L brackets on the ground round e for `ticks` (sent again to keep them), turn 1 or -1, pulse: the Shift+V's
+    // lock.
+    private static void mark(ServerLevel level, Entity e, int ticks, int turn, boolean pulse) {
+        SubNet.send(level, TodoNet.MARK, e.getId(), e.position(), Vec3.ZERO, ticks, turn, pulse ? 1 : 0);
+    }
+
+    private static void unmark(ServerLevel level, Entity e) {
+        if (e != null) {
+            SubNet.send(level, TodoNet.MARK, e.getId(), e.position(), Vec3.ZERO, 0, 0, 0);
+        }
     }
 
     // ---------- the swap ----------
@@ -93,10 +159,13 @@ public final class Todo {
     static void swap(ServerLevel level, Entity a, Entity b, boolean lost) {
         Vec3 pa = a.position();
         Vec3 pb = b.position();
+        after(level, a, pa, pb);
+        after(level, b, pb, pa);
         put(a, pb);
         put(b, pa);
-        SubNet.send(level, SubNet.SWAP, 0, pa, Vec3.ZERO, 0, 0, 0);
-        SubNet.send(level, SubNet.SWAP, 0, pb, Vec3.ZERO, 0, 0, 0);
+        SubNet.send(level, TodoNet.SWAP, 0, pa, pb.subtract(pa), 0, 0, 0);
+        hitstop(a, 1);
+        hitstop(b, 1);
         if (lost) {
             lost(a);
             lost(b);
@@ -119,9 +188,10 @@ public final class Todo {
         }
     }
 
-    private static void clap(LivingEntity caster, ServerLevel level, boolean real) {
+    // The clap: big = the preview's big ring (the held Z, the B, the V, the Shift+Z); fake = the C (no ring).
+    private static void clap(LivingEntity caster, ServerLevel level, boolean big, boolean fake) {
         SubCommon.pose(caster, "jj.clap");
-        SubNet.send(level, SubNet.CLAP, caster.getId(), DbCommon.hands(caster), Vec3.ZERO, real ? 1 : 0, 0, 0);
+        SubNet.send(level, TodoNet.CLAP, caster.getId(), DbCommon.hands(caster), caster.getLookAngle(), big ? 1 : 0, fake ? 1 : 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 1.8f);
         SubCommon.sound(level, caster.position(), SoundEvents.SLIME_SQUISH, 1.2f, 1.6f);
     }
@@ -132,15 +202,16 @@ public final class Todo {
         return level.getEntitiesOfClass(TodoStone.class, caster.getBoundingBox().inflate(range), s -> s.isAlive() && s.ownedBy(caster));
     }
 
-    // His closest stone glued to him (within REACH of its edge), or null.
+    // His closest stone glued to him (its edge within REACH), or null.
     private static TodoStone nearStone(ServerLevel level, LivingEntity caster) {
         double reach = caster instanceof Player ? REACH : MOB_REACH;
         TodoStone best = null;
         double bestD = Double.MAX_VALUE;
         for (TodoStone s : stones(level, caster, reach + 2)) {
-            double d = SubCommon.flat(s.position().subtract(caster.position())).length() - s.size() * 0.45 - caster.getBbWidth() * 0.5;
-            if (d <= reach && d < bestD && Math.abs(s.getY() - caster.getY()) < 3) {
-                bestD = d;
+            double center = flatLen(s.position().subtract(caster.position()));
+            double edge = center - s.size() * 0.45 - caster.getBbWidth() * 0.5;
+            if (edge <= reach && center < bestD && Math.abs(s.getY() - caster.getY()) < 3) {
+                bestD = center;
                 best = s;
             }
         }
@@ -173,6 +244,30 @@ public final class Todo {
         return Combat.withAllies(() -> JjCommon.target(caster, range));
     }
 
+    // A new set of n stones is coming: the oldest of his crumble so he never has more than MAX_STONES.
+    private static void makeRoom(ServerLevel level, LivingEntity caster, int n) {
+        List<TodoStone> mine = new ArrayList<>(stones(level, caster, 160));
+        int over = mine.size() + n - MAX_STONES;
+        if (over <= 0) {
+            return;
+        }
+        mine.sort(Comparator.comparingInt((TodoStone s) -> s.tickCount).reversed());
+        for (int i = 0; i < over && i < mine.size(); i++) {
+            mine.get(i).crumble();
+        }
+    }
+
+    // The top of the ground under `at`, however far down (up to 96 blocks; past that the world's surface there).
+    private static double floorBelow(ServerLevel level, Vec3 at) {
+        Vec3 from = at.add(0, 1.5, 0);
+        HitResult hit = level.clip(new ClipContext(from, from.add(0, -96, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                CollisionContext.empty()));
+        if (hit.getType() != HitResult.Type.MISS) {
+            return hit.getLocation().y;
+        }
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z));
+    }
+
     // ---------- Z: Boogie Woogie ----------
 
     private static boolean boogie(LivingEntity caster, ServerLevel level) {
@@ -185,40 +280,52 @@ public final class Todo {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int tap = 5;
         int max = 60;
+        // what letting go swaps A with now (its marker turns the other way, the preview's B)
+        Entity[] cand = {null};
         Tasks.add(age -> {
             if (guard.broken()) {
-                SubNet.send(level, SubNet.GROUND_MARK, a.getId(), a.position(), Vec3.ZERO, 0, 0, 1);
+                unmark(level, a);
+                unmark(level, cand[0]);
                 return true;
             }
             boolean holding = SubCommon.held(caster, age, 0) && age < max && a.isAlive();
             if (holding) {
                 if (age >= tap) {
-                    SubNet.send(level, SubNet.GROUND_MARK, a.getId(), a.position(), Vec3.ZERO, 1, 0, 0);
+                    mark(level, a, 4, 1, false);
                     if ((age - tap) % 4 == 0) {
                         // Says what letting go does now (test with friends, 2026-11-25: nobody knew the hold existed).
                         Entity b = swapAim(level, caster, 25);
-                        if (b != null && b != a) {
+                        if (b == a) {
+                            b = null;
+                        }
+                        if (b != cand[0]) {
+                            unmark(level, cand[0]);
+                            cand[0] = b;
+                        }
+                        if (b != null) {
                             SubCommon.warn(caster, "todo.hold_swap", a.getDisplayName(), b.getDisplayName());
                         } else {
                             SubCommon.warn(caster, "todo.hold_mark", a.getDisplayName());
                         }
                     }
+                    if (cand[0] != null && cand[0].isAlive()) {
+                        mark(level, cand[0], 4, -1, false);
+                    }
                 }
                 return false;
             }
-            SubNet.send(level, SubNet.GROUND_MARK, a.getId(), a.position(), Vec3.ZERO, 0, 0, 1);
+            unmark(level, a);
+            unmark(level, cand[0]);
             if (!a.isAlive()) {
                 return true;
             }
-            clap(caster, level, true);
+            clap(caster, level, age >= tap, false);
             SubCommon.busy(caster, 4);
             Entity b = age >= tap ? swapAim(level, caster, 25) : null;
             if (b != null && b != a) {
                 swap(level, a, b, true);
-                DbCommon.screen(level, Combat.center(a), 38);
             } else {
                 swap(level, caster, a, true);
-                DbCommon.screen(level, Combat.center(caster), 38);
                 // A mob that loses sight of him for a moment.
                 if (a instanceof Mob mob && mob.getTarget() == caster) {
                     Stun.apply(mob, 6);
@@ -233,18 +340,18 @@ public final class Todo {
 
     private static boolean quebraChao(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
-        Vec3 fwd = SubCommon.flat(caster.getLookAngle());
-        fwd = fwd.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, caster.getYRot()) : fwd.normalize();
+        Vec3 fwd = flatDir(caster.getLookAngle(), Vec3.directionFromRotation(0, caster.getYRot()));
         Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
         Vec3 start = caster.position();
         Vec3 hop = start.add(fwd.scale(0.9));
         Vec3 c0 = SubCommon.ground(level, start.add(fwd.scale(2)));
         int jump = 8;
+        // the preview's hs(0.12) on the punch: he stays on the ground punch for 2 ticks
+        int stop = 2;
         Vec3[] at = {start};
-        Vec3 face = fwd;
         SubCommon.pose(caster, "jj.slam_leap");
-        SubCommon.busy(caster, jump + 8);
-        JjCommon.carry(caster, jump, at);
+        SubCommon.busy(caster, jump + stop + 8);
+        JjCommon.carry(caster, jump + stop, at);
         Tasks.add(age -> {
             if (guard.broken()) {
                 Freeze.free(caster);
@@ -258,24 +365,32 @@ public final class Todo {
                 }
                 return false;
             }
+            if (age == jump) {
+                punchGround(caster, level, c0, fwd, right, new float[] {1.45f, 1.25f, 1.6f, 1.3f}, 7, 16, 3, 2, 2.3, 1.3);
+                hitstop(caster, stop);
+                return false;
+            }
+            if (age < jump + stop) {
+                return false;
+            }
             Freeze.free(caster);
-            punchGround(caster, level, c0, face, right);
             return true;
         });
         return true;
     }
 
-    // The fist in the ground: crater, hit round it, and the stones fly.
-    private static void punchGround(LivingEntity caster, ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right) {
+    // The fist in the ground: crater (r, deep), hit round it, and the stones fly. big: the sizes of the big ones; then
+    // med medium and small pebbles; front: the big one that lands in front; back: how far behind c0 he stands.
+    private static void punchGround(LivingEntity caster, ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right, float[] big, int med, int small,
+            int front, double back, double r, double deep) {
         BlockState earth = earth(level, c0);
-        DbCommon.screen(level, c0, 39);
-        Tasks.later(2, () -> DbCommon.screen(level, c0, 40));
-        SubNet.send(level, SubNet.CRACKS, 0, c0, Vec3.ZERO, 3.2f, 9, 1);
-        DbCommon.hit(level, c0.add(0, 0.3, 0), 1.3f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
+        // the preview: hitFx big, shake 1.2, the white manga frame and the speed lines; the dust rolling out on the ground
+        hit(level, c0.add(0, 0.3, 0), true, 1.2f, 1);
+        Smoke.groundWave(level, c0, Smoke.groundColor(level, c0), 0.45);
         SubCommon.sound(level, c0, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
         SubCommon.sound(level, c0, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.5f);
         SubCommon.sound(level, c0, SoundEvents.STONE_BREAK, 1.6f, 0.6f);
-        JjCommon.crater(level, c0, 2.3, 1.3, 0);
+        JjCommon.crater(level, c0, r, deep, 0);
         for (LivingEntity e : Combat.inRadius(level, c0.add(0, 0.5, 0), 4, caster)) {
             double d = e.position().distanceTo(c0);
             float k = (float) (1 - 0.5 * Math.min(1, d / 4));
@@ -283,20 +398,18 @@ public final class Todo {
             Stun.apply(e, 25);
             Combat.pushFrom(e, c0.subtract(fwd.scale(0.5)), 0.7 * k, 0.55 * k + 0.2);
         }
-        // A new X: the stones of the last one crumble (one set on the ground at a time).
-        for (TodoStone old : stones(level, caster, 96)) {
-            old.crumble();
-        }
-        float[] sizes = new float[27];
-        for (int i = 0; i < 27; i++) {
-            sizes[i] = i < 4 ? new float[] {1.45f, 1.25f, 1.6f, 1.3f}[i] : i < 11 ? 0.7f + 0.3f * SubCommon.RANDOM.nextFloat()
+        int n = big.length + med + small;
+        makeRoom(level, caster, n);
+        float[] sizes = new float[n];
+        for (int i = 0; i < n; i++) {
+            sizes[i] = i < big.length ? big[i] : i < big.length + med ? 0.7f + 0.3f * SubCommon.RANDOM.nextFloat()
                     : 0.28f + 0.24f * SubCommon.RANDOM.nextFloat();
         }
         List<Vec3> lands = new ArrayList<>();
-        for (int i = 0; i < sizes.length; i++) {
-            lands.add(landing(level, c0, fwd, right, sizes, lands, i));
+        for (int i = 0; i < n; i++) {
+            lands.add(landing(level, c0, fwd, right, sizes, lands, i, front, back));
         }
-        for (int i = 0; i < sizes.length; i++) {
+        for (int i = 0; i < n; i++) {
             Vec3 from = c0.add((SubCommon.RANDOM.nextDouble() - 0.5) * 1.6, 0.15, (SubCommon.RANDOM.nextDouble() - 0.5) * 1.6);
             TodoStone s = TodoStone.create(level, caster, from, sizes[i], stoneState(earth, sizes[i]));
             double t = (0.75 + 0.35 * SubCommon.RANDOM.nextDouble()) * 20;
@@ -309,9 +422,10 @@ public final class Todo {
 
     // Where stone i lands: round the crater, never behind him nor on him, not on the way of the big one in front, and
     // never on top of another stone.
-    private static Vec3 landing(ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right, float[] sizes, List<Vec3> lands, int i) {
-        Vec3 me = c0.subtract(fwd.scale(2));
-        if (i == FRONT) {
+    private static Vec3 landing(ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right, float[] sizes, List<Vec3> lands, int i, int front,
+            double back) {
+        Vec3 me = c0.subtract(fwd.scale(back));
+        if (i == front) {
             return SubCommon.ground(level, me.add(fwd.scale(5.6)).add(right.scale(0.25)));
         }
         Vec3 best = null;
@@ -320,7 +434,7 @@ public final class Todo {
             boolean big = sizes[i] > 0.6f;
             double r = (big ? 3.2 : 2.6) + SubCommon.RANDOM.nextDouble() * (big ? 2.6 : 4.4);
             double side = Math.cos(a) * r * 1.15;
-            double ahead = 2 - Math.sin(a) * r;
+            double ahead = back - Math.sin(a) * r;
             if (ahead < 0.6 && Math.abs(side) < 1.6) {
                 continue;
             }
@@ -331,7 +445,7 @@ public final class Todo {
             best = p;
             boolean apart = true;
             for (int j = 0; j < lands.size(); j++) {
-                if (SubCommon.flat(lands.get(j).subtract(p)).length() <= (sizes[i] + sizes[j]) * 0.62) {
+                if (flatLen(lands.get(j).subtract(p)) <= (sizes[i] + sizes[j]) * 0.62) {
                     apart = false;
                     break;
                 }
@@ -372,6 +486,214 @@ public final class Todo {
             }
         }
         return earth;
+    }
+
+    // ---------- Shift+X: Salto ----------
+
+    // A long low leap to the ground he aims at and a punch there (Saitama's C as the reference, smaller crater): one more
+    // way to spread stones over the field.
+    private static boolean leap(LivingEntity caster, ServerLevel level) {
+        Vec3 start = caster.position();
+        Vec3 look = caster.getLookAngle();
+        Vec3 fwd = flatDir(look, Vec3.directionFromRotation(0, caster.getYRot()));
+        Vec3 aim;
+        if (caster instanceof Player) {
+            Vec3 eye = caster.getEyePosition();
+            BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(28)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                    caster));
+            aim = hit.getType() == HitResult.Type.MISS ? eye.add(look.scale(28)) : hit.getLocation();
+        } else {
+            LivingEntity t = JjCommon.target(caster, 30);
+            aim = t != null ? t.position() : start.add(fwd.scale(10));
+        }
+        Vec3 dir = flatDir(aim.subtract(start), fwd);
+        double d = Mth.clamp(flatLen(aim.subtract(start)), 4, 22);
+        Vec3 goal = start.add(dir.scale(d));
+        double top = Math.max(start.y, aim.y) + 3;
+        Vec3 land0 = new Vec3(goal.x, floorBelow(level, new Vec3(goal.x, top, goal.z)), goal.z);
+        if (land0.y < start.y - 24) {
+            land0 = new Vec3(goal.x, start.y, goal.z);
+        }
+        Vec3 right = new Vec3(-dir.z, 0, dir.x);
+        int time = (int) Math.round(Mth.clamp(6 + 0.5 * d, 8, 18));
+        double h = Math.min(4.6, 1.2 + 0.16 * d);
+        int stop = 2;
+        SubCommon.Guard guard = SubCommon.guard(caster);
+        Vec3[] at = {start};
+        Vec3[] land = {land0};
+        int[] down = {-1};
+        int color = Smoke.groundColor(level, start);
+        NrCommon.teleport(caster, start, NrCommon.yawTo(start, goal));
+        SubCommon.pose(caster, "jj.slam_leap");
+        SubCommon.busy(caster, time + stop + 6);
+        Freeze.hold(caster, time + stop + 2, x -> at[0]);
+        // the push off: dust kicked back and a small dust shock under him
+        Smoke.kick(level, start, dir.scale(-1), color, 1.3, 1.1, 1.3, 14);
+        shock(level, start, 0.3f, DUST, 0.3f);
+        SubCommon.sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.6f);
+        SubCommon.sound(level, start, SoundEvents.GENERIC_SMALL_FALL, 1.2f, 0.6f);
+        Tasks.add(age -> {
+            caster.fallDistance = 0;
+            if (guard.broken()) {
+                Freeze.free(caster);
+                return true;
+            }
+            if (down[0] < 0) {
+                float k = (age + 1) / (float) time;
+                Vec3 next = start.lerp(land[0], k).add(0, h * Math.sin(Math.PI * k), 0);
+                // a wall on the way: he comes down where he is
+                boolean wall = SubCommon.solid(level, next.add(0, 0.4, 0)) || SubCommon.solid(level, next.add(0, caster.getBbHeight() - 0.2, 0));
+                if (wall) {
+                    land[0] = SubCommon.ground(level, at[0]);
+                    next = land[0];
+                }
+                at[0] = next;
+                Smoke.dashTrail(level, at[0], dir, color, 99);
+                if (age == time - 3) {
+                    SubCommon.pose(caster, "jj.slam_fist");
+                }
+                if (age < time - 1 && !wall) {
+                    return false;
+                }
+                at[0] = land[0];
+                down[0] = age;
+                Vec3 c0 = SubCommon.ground(level, land[0].add(dir.scale(1.1)));
+                punchGround(caster, level, c0, dir, right, new float[] {1.35f, 1.5f}, 5, 9, 1, 1.1, 1.8, 0.9);
+                hitstop(caster, stop);
+                return false;
+            }
+            if (age - down[0] < stop) {
+                return false;
+            }
+            Freeze.free(caster);
+            return true;
+        });
+        return true;
+    }
+
+    // ---------- Shift+Z: Soco Trocado ----------
+
+    // The stone for the Shift+Z: the one under the crosshair, else his stone closest to the aim in front of him (12
+    // blocks).
+    private static TodoStone frontStone(ServerLevel level, LivingEntity caster) {
+        double range = 12;
+        if (swapAim(level, caster, range) instanceof TodoStone s) {
+            return s;
+        }
+        Vec3 fwd = flatDir(caster.getLookAngle(), Vec3.directionFromRotation(0, caster.getYRot()));
+        TodoStone best = null;
+        double bestDot = 0.7;
+        for (TodoStone s : stones(level, caster, range)) {
+            Vec3 off = s.position().subtract(caster.position());
+            double l = flatLen(off);
+            if (l > range || Math.abs(off.y) > 4) {
+                continue;
+            }
+            double dot = l < 1.0E-3 ? 1 : (off.x * fwd.x + off.z * fwd.z) / l;
+            if (dot > bestDot) {
+                bestDot = dot;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    // He runs to a stone and claps: the enemy takes the stone's place right in front of his fist, the stone goes where
+    // the enemy was, and the punch throws them back into it (the preview's Z on a stone, as one move).
+    private static boolean stonePunch(LivingEntity caster, ServerLevel level) {
+        TodoStone stone = frontStone(level, caster);
+        if (stone == null) {
+            SubCommon.warn(caster, "todo.sem_pedra_frente");
+            return false;
+        }
+        LivingEntity t = SubCommon.aimed(caster, 30);
+        if (t == null) {
+            t = JjCommon.target(caster, 30);
+        }
+        if (t == null) {
+            SubCommon.warn(caster, "todo.no_target");
+            return false;
+        }
+        LivingEntity target = t;
+        SubCommon.Guard guard = SubCommon.guard(caster);
+        Vec3 start = caster.position();
+        Vec3 fwd = flatDir(stone.position().subtract(start), flatDir(caster.getLookAngle(), new Vec3(0, 0, 1)));
+        // he stops just short of the stone, facing it (a stone right at his feet: he stays where he is)
+        Vec3 near = stone.position().subtract(fwd.scale(0.6 + 0.5 * stone.size()));
+        Vec3 runTo = flatLen(stone.position().subtract(start)) < 0.6 + 0.5 * stone.size() ? start : SubCommon.ground(level, near);
+        int run = 7;
+        int swapAt = 9;
+        int punchAt = 12;
+        int stop = 3;
+        Vec3[] at = {start};
+        Vec3[] tAt = {null};
+        int color = Smoke.groundColor(level, start);
+        NrCommon.teleport(caster, start, NrCommon.yawTo(start, stone.position()));
+        SubCommon.pose(caster, "jj.dash_run");
+        SubCommon.busy(caster, punchAt + stop + 4);
+        Freeze.hold(caster, punchAt + stop + 2, x -> at[0]);
+        Vec3 from = runTo;
+        Tasks.add(age -> {
+            boolean gone = guard.broken() || !target.isAlive();
+            if (gone || (age <= swapAt && !stone.isAlive())) {
+                Freeze.free(caster);
+                if (tAt[0] != null) {
+                    Freeze.free(target);
+                }
+                return true;
+            }
+            if (age < run) {
+                at[0] = start.lerp(from, SubCommon.smooth((age + 1) / (float) run));
+                Smoke.dashTrail(level, at[0], fwd, color, age);
+                return false;
+            }
+            if (age == run) {
+                SubCommon.pose(caster, "jj.clap");
+                return false;
+            }
+            if (age == swapAt) {
+                clap(caster, level, true, false);
+                Vec3 tOld = target.position();
+                Vec3 spot = stone.position();
+                after(level, target, tOld, spot);
+                SubNet.send(level, TodoNet.SWAP, 0, tOld, spot.subtract(tOld), 0, 0, 0);
+                stone.placeAt(tOld);
+                tAt[0] = spot;
+                NrCommon.teleport(target, spot, NrCommon.yawTo(spot, at[0]));
+                Freeze.hold(target, punchAt - swapAt + stop + 2, x -> tAt[0]);
+                lost(target);
+                hitstop(caster, 1);
+                hitstop(target, 1);
+                SubCommon.pose(caster, "jj.div_punch");
+                return false;
+            }
+            if (age < punchAt) {
+                return false;
+            }
+            if (age == punchAt) {
+                Vec3 c = JjCommon.contact(caster, target);
+                Defense.breakGuard(target, caster);
+                Combat.hurt(caster, target, 13);
+                Stun.apply(target, 25);
+                // the preview: hs 0.15, hitFx big, shake 1.4, the manga frame and the speed lines
+                hit(level, c, true, 1.4f, 1);
+                hitstop(caster, stop);
+                hitstop(target, stop);
+                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
+                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.8f);
+                return false;
+            }
+            if (age < punchAt + stop) {
+                return false;
+            }
+            // thrown back along the run, into the stone (it breaks on the way: TodoStone.smashedThrough)
+            Freeze.free(caster);
+            Freeze.free(target);
+            target.setDeltaMovement(fwd.scale(1.35).add(0, 0.25, 0));
+            target.hurtMarked = true;
+            return true;
+        });
+        return true;
     }
 
     // ---------- V: Black Flash ----------
@@ -418,12 +740,14 @@ public final class Todo {
                 SubCommon.pose(caster, "jj.block_throw");
             }
             if (age == toss) {
-                // Straight up over his head: the stone comes down where he stands.
+                // Straight up over his head: the stone comes down where he stands (the real offset: flat() is a unit
+                // vector and sent it a block off to the side).
                 double vy = Math.sqrt(2 * TodoStone.GRAVITY * THROW_HEIGHT);
                 double flight = 2 * vy / TodoStone.GRAVITY;
-                Vec3 side = SubCommon.flat(caster.position().subtract(stone.position())).scale(1 / flight);
-                stone.launch(new Vec3(side.x, vy, side.z), false);
-                DbCommon.screen(level, stone.position(), 38);
+                Vec3 off = caster.position().subtract(stone.position());
+                stone.launch(new Vec3(off.x / flight, vy, off.z / flight), false);
+                // the preview: shake 0.4, a dust shock 0.3
+                shock(level, stone.position(), 0.3f, DUST, 0.4f);
                 SubCommon.sound(level, stone.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
                 SubCommon.sound(level, stone.position(), SoundEvents.STONE_BREAK, 1.2f, 0.7f);
                 return false;
@@ -464,6 +788,19 @@ public final class Todo {
         return true;
     }
 
+    // Where the target lands after the V's swap: right over his head at the stone's height (minus 1), under any ceiling.
+    private static Vec3 overHead(ServerLevel level, LivingEntity caster, LivingEntity t, double y) {
+        Vec3 from = caster.getEyePosition();
+        Vec3 want = new Vec3(caster.getX(), y, caster.getZ());
+        double floor = caster.getY() + caster.getBbHeight() + 0.3;
+        HitResult up = level.clip(new ClipContext(from, want.add(0, t.getBbHeight(), 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                CollisionContext.empty()));
+        if (up.getType() != HitResult.Type.MISS) {
+            y = Math.min(y, up.getLocation().y - t.getBbHeight() - 0.1);
+        }
+        return new Vec3(want.x, Math.max(floor, y), want.z);
+    }
+
     // The 2nd V: the target and the stone swap, the target drops onto him and he goes up to meet it.
     private static void press(LivingEntity caster, ServerLevel level, Flash flash) {
         LivingEntity t = JjCommon.target(caster, 30);
@@ -474,40 +811,45 @@ public final class Todo {
         flash.swapped = true;
         TodoStone stone = flash.stone;
         SubCommon.Guard guard = flash.guard;
-        clap(caster, level, true);
+        clap(caster, level, true, false);
         Vec3 a = t.position();
         Vec3 b = stone.position();
-        Vec3[] tVel = {stone.getDeltaMovement()};
-        SubNet.send(level, SubNet.AFTERIMAGE, t.getId(), a, b.subtract(a), t.getBbHeight(), 0, 0);
-        SubNet.send(level, SubNet.SWAP, 0, a, Vec3.ZERO, 0, 0, 0);
-        SubNet.send(level, SubNet.SWAP, 0, b, Vec3.ZERO, 0, 0, 0);
+        // the target comes in right over him, keeping the stone's fall (Stark 2026-11-28: it used to land a block off)
+        Vec3[] tVel = {new Vec3(0, stone.getDeltaMovement().y, 0)};
+        Vec3[] tAt = {overHead(level, caster, t, b.y - 1)};
+        after(level, t, a, tAt[0]);
+        SubNet.send(level, TodoNet.SWAP, 0, a, b.subtract(a), 0, 0, 0);
         stone.placeAt(a);
-        Vec3[] tAt = {b};
-        NrCommon.teleport(t, b, t.getYRot());
+        NrCommon.teleport(t, tAt[0], t.getYRot());
+        hitstop(caster, 1);
+        hitstop(t, 1);
         int maxFall = 70;
         int slow = 12;
+        int stop = 4;
+        int total = maxFall + slow + stop + 4;
         Vec3[] cAt = {caster.position()};
         Vec3[] cVel = {Vec3.ZERO};
         int[] phase = {0};
         int[] mark = {0};
         Vec3[] hitP = {null};
-        Freeze.hold(t, maxFall + slow + 4, age -> tAt[0]);
-        Freeze.holdLookFree(caster, maxFall + slow + 4, age -> cAt[0]);
-        SubCommon.busy(caster, maxFall + slow + 6);
-        caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, maxFall + slow + 10, 3, false, false));
+        Freeze.hold(t, total, age -> tAt[0]);
+        Freeze.holdLookFree(caster, total, age -> cAt[0]);
+        SubCommon.busy(caster, total + 2);
+        caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, total + 6, 3, false, false));
         Tasks.add(age -> {
             boolean gone = guard.broken() || !t.isAlive();
-            if (gone || age > maxFall + slow + 2) {
+            if (gone || age > total - 2) {
                 FLASH.remove(caster.getUUID());
                 Freeze.free(t);
                 Freeze.free(caster);
+                SubNet.send(level, TodoNet.SQUASH, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
                 t.fallDistance = 0;
                 return true;
             }
             t.fallDistance = 0;
             caster.fallDistance = 0;
             if (phase[0] == 0) {
-                // The target drops, keeping the stone's flight.
+                // The target drops, keeping the stone's fall.
                 tVel[0] = tVel[0].add(0, -TodoStone.GRAVITY, 0);
                 tAt[0] = tAt[0].add(tVel[0]);
                 double h = tAt[0].y - cAt[0].y;
@@ -515,9 +857,9 @@ public final class Todo {
                     SubCommon.pose(caster, "jj.dash_charge");
                 }
                 if (h < 4.2 && tVel[0].y < 0) {
-                    // He jumps to meet it.
-                    Vec3 to = SubCommon.flat(tAt[0].subtract(cAt[0]));
-                    cVel[0] = new Vec3(to.x * 0.08, 0.55, to.z * 0.08);
+                    // He jumps to meet it (straight under it: only the little it is off to the side).
+                    Vec3 to = tAt[0].subtract(cAt[0]);
+                    cVel[0] = new Vec3(Mth.clamp(to.x * 0.25, -0.2, 0.2), 0.55, Mth.clamp(to.z * 0.25, -0.2, 0.2));
                     SubCommon.pose(caster, "jj.uppercut");
                     SubCommon.sound(level, cAt[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.7f);
                     phase[0] = 1;
@@ -535,18 +877,20 @@ public final class Todo {
                 tVel[0] = tVel[0].add(0, -TodoStone.GRAVITY, 0);
                 tAt[0] = tAt[0].add(tVel[0]);
                 Vec3 fist = cAt[0].add(0, caster.getBbHeight() + 0.8, 0);
-                boolean touch = fist.distanceTo(tAt[0].add(0, 0.8, 0)) < 1.6 || tAt[0].y - cAt[0].y < caster.getBbHeight() + 0.4
+                boolean touch = fist.distanceTo(tAt[0].add(0, 0.8, 0)) < 1.4 || tAt[0].y - cAt[0].y < caster.getBbHeight() + 0.4
                         || age - mark[0] > 10;
                 if (!touch) {
                     return false;
                 }
-                // The contact: everything slows and the screen loses its color.
-                hitP[0] = tAt[0].add(0, 0.6, 0);
+                // The contact: real slow motion for 0.6 s, the screen loses its color, the target squashed on the fist.
                 tAt[0] = new Vec3(tAt[0].x, Math.max(tAt[0].y, cAt[0].y + caster.getBbHeight() + 0.3), tAt[0].z);
                 hitP[0] = tAt[0].add(0, 0.6, 0);
                 phase[0] = 2;
                 mark[0] = age;
                 SubNet.send(level, Jj2Net.TODO_GRAY, caster.getId(), hitP[0], new Vec3(0, 1, 0), slow, 0, 0);
+                SubNet.send(level, TodoNet.SQUASH, t.getId(), hitP[0], Vec3.ZERO, slow, 0, 0);
+                hitstop(caster, slow);
+                hitstop(t, slow);
                 Defense.breakGuard(t, caster);
                 Combat.hurt(caster, t, 10);
                 SubCommon.sound(level, hitP[0], SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.5f);
@@ -554,19 +898,38 @@ public final class Todo {
                 return false;
             }
             int k = age - mark[0];
-            // Slow motion: both drift up a hair.
-            cAt[0] = cAt[0].add(0, 0.0024, 0);
-            tAt[0] = tAt[0].add(0, 0.0024, 0);
             if (k < slow) {
+                // Slow motion: both drift up a hair.
+                cAt[0] = cAt[0].add(0, 0.0024, 0);
+                tAt[0] = tAt[0].add(0, 0.0024, 0);
                 return false;
             }
-            Vec3 up = new Vec3(0, 1, 0);
-            Itadori.sendFlash(level, new ModPayloads.BlackFlash(21, caster.getId(), hitP[0], up, 1f, 6));
-            Itadori.sendFlash(level, new ModPayloads.BlackFlash(22, caster.getId(), hitP[0], up, 1f, 0));
-            DbCommon.screen(level, hitP[0], 26);
-            Vec3 g = SubCommon.ground(level, cAt[0]);
-            SubNet.send(level, SubNet.CRACKS, 0, g, Vec3.ZERO, 3f, 10, 1);
-            JjCommon.crater(level, g, 2.6, 1.0, 16);
+            if (k == slow) {
+                // The Black Flash: black lightning up and to the sides, the red flash and shocks, the crater twice the X's.
+                Vec3 up = new Vec3(0, 1, 0);
+                Vec3 side = flatDir(caster.getLookAngle(), new Vec3(0, 0, 1));
+                Vec3 r = new Vec3(-side.z, 0.35, side.x).normalize();
+                Vec3 l = new Vec3(side.z, 0.35, -side.x).normalize();
+                Itadori.sendFlash(level, new ModPayloads.BlackFlash(21, caster.getId(), hitP[0], up, 1f, 6));
+                Itadori.sendFlash(level, new ModPayloads.BlackFlash(22, caster.getId(), hitP[0], up, 1f, 0));
+                Itadori.sendFlash(level, new ModPayloads.BlackFlash(22, caster.getId(), hitP[0], r, 1f, 0));
+                Itadori.sendFlash(level, new ModPayloads.BlackFlash(22, caster.getId(), hitP[0], l, 1f, 0));
+                // the Black Flash's own impact frame stays the one frame (no second red frame over it)
+                hit(level, hitP[0], false, 2.2f, 1 | 2 | 4);
+                shock(level, hitP[0], 1.6f, RED, 0);
+                Vec3 g = SubCommon.ground(level, cAt[0]);
+                shock(level, g, 1.2f, RED, 0);
+                JjCommon.crater(level, g, 4.6, 2.6, 24);
+                Smoke.groundWave(level, g, Smoke.groundColor(level, g), 0.6);
+                hitstop(caster, stop);
+                hitstop(t, stop);
+                SubCommon.sound(level, hitP[0], SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 1.5f);
+                SubCommon.sound(level, hitP[0], SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.6f);
+                return false;
+            }
+            if (k < slow + stop) {
+                return false;
+            }
             FLASH.remove(caster.getUUID());
             Freeze.free(t);
             Freeze.free(caster);
@@ -576,8 +939,6 @@ public final class Todo {
             t.hurtMarked = true;
             caster.setDeltaMovement(0, 0.1, 0);
             caster.hurtMarked = true;
-            SubCommon.sound(level, hitP[0], SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 1.5f);
-            SubCommon.sound(level, hitP[0], SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.6f);
             return true;
         });
     }
@@ -598,15 +959,35 @@ public final class Todo {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int kick = 3;
         int max = 50;
+        int stop = 3;
         double speed = 2.0;
         Vec3 kickedFrom = stone.position();
         Vec3[] cAt = {caster.position()};
         Vec3[] cVel = {Vec3.ZERO};
+        Vec3[] tAt = {null};
+        Vec3[] knock = {null};
         int[] swapAt = {-1};
+        int[] punchAt = {-1};
         SubCommon.pose(caster, "jj.manji_kick");
         SubCommon.busy(caster, 14);
         Freeze.holdLookFree(caster, kick + 2);
         Tasks.add(age -> {
+            if (punchAt[0] >= 0) {
+                // the preview's hs(0.15) on the punch: both stay on the fist, then the target flies
+                if (age - punchAt[0] < stop && t.isAlive()) {
+                    return false;
+                }
+                Freeze.free(caster);
+                Freeze.free(t);
+                if (t.isAlive()) {
+                    t.setDeltaMovement(knock[0]);
+                    t.hurtMarked = true;
+                }
+                caster.setDeltaMovement(SubCommon.flat(cVel[0]).scale(0.1).add(0, 0.1, 0));
+                caster.hurtMarked = true;
+                caster.fallDistance = 0;
+                return true;
+            }
             if (guard.broken() || !t.isAlive() || age > max) {
                 Freeze.free(caster);
                 return true;
@@ -620,7 +1001,9 @@ public final class Todo {
                 }
                 Vec3 dir = Combat.center(t).subtract(stone.center()).normalize();
                 stone.launch(dir.scale(speed).add(0, 0.11, 0), true);
-                DbCommon.screen(level, stone.position(), 38);
+                // the preview: hs 0.07, shake 0.6, a dust shock 0.35
+                shock(level, stone.position(), 0.35f, DUST, 0.6f);
+                hitstop(caster, 1);
                 SubCommon.sound(level, stone.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
                 SubCommon.sound(level, stone.position(), SoundEvents.STONE_BREAK, 1.2f, 0.8f);
                 return false;
@@ -635,18 +1018,18 @@ public final class Todo {
                     return false;
                 }
                 // The clap in the air: he takes the stone's place and keeps its speed.
-                clap(caster, level, true);
+                clap(caster, level, true, false);
                 Vec3 a = caster.position();
                 Vec3 b = stone.position();
                 cVel[0] = stopped ? Combat.center(t).subtract(b).normalize().scale(speed) : stone.getDeltaMovement();
-                SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), a, b.subtract(a), caster.getBbHeight(), 0, 0);
-                SubNet.send(level, SubNet.SWAP, 0, a, Vec3.ZERO, 0, 0, 0);
-                SubNet.send(level, SubNet.SWAP, 0, b, Vec3.ZERO, 0, 0, 0);
+                after(level, caster, a, b);
+                SubNet.send(level, TodoNet.SWAP, 0, a, b.subtract(a), 0, 0, 0);
                 stone.placeAt(a.add(0, 0.6, 0));
                 cAt[0] = b;
                 NrCommon.teleport(caster, b, NrCommon.yawTo(b, t.position()));
-                Freeze.holdLookFree(caster, 24, x -> cAt[0]);
-                SubCommon.busy(caster, 26);
+                Freeze.holdLookFree(caster, 24 + stop, x -> cAt[0]);
+                SubCommon.busy(caster, 26 + stop);
+                hitstop(caster, 1);
                 swapAt[0] = age;
                 return false;
             }
@@ -665,24 +1048,30 @@ public final class Todo {
             if (to.length() > reach + 0.6 && age - swapAt[0] < 22) {
                 return false;
             }
-            Freeze.free(caster);
-            if (to.length() <= reach + 1.2) {
-                Vec3 dir = SubCommon.flat(to).normalize();
-                Vec3 c = Combat.center(t);
-                Defense.breakGuard(t, caster);
-                Combat.hurt(caster, t, 13);
-                Stun.apply(t, 25);
-                t.setDeltaMovement(dir.scale(1.0).add(0, 0.3, 0));
-                t.hurtMarked = true;
-                DbCommon.hit(level, c, 1.1f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
-                DbCommon.screen(level, c, 39);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.8f);
+            if (to.length() > reach + 1.2) {
+                Freeze.free(caster);
+                caster.setDeltaMovement(SubCommon.flat(cVel[0]).scale(0.1).add(0, 0.1, 0));
+                caster.hurtMarked = true;
+                caster.fallDistance = 0;
+                return true;
             }
-            caster.setDeltaMovement(SubCommon.flat(cVel[0]).scale(0.1).add(0, 0.1, 0));
-            caster.hurtMarked = true;
-            caster.fallDistance = 0;
-            return true;
+            Vec3 dir = flatDir(to, flatDir(cVel[0], new Vec3(0, 0, 1)));
+            Vec3 c = Combat.center(t);
+            Defense.breakGuard(t, caster);
+            Combat.hurt(caster, t, 13);
+            Stun.apply(t, 25);
+            knock[0] = dir.scale(1.0).add(0, 0.3, 0);
+            tAt[0] = t.position();
+            Freeze.hold(t, stop + 2, x -> tAt[0]);
+            // the preview: hs 0.15, hitFx big, shake 1.4, the manga frame and the speed lines; the dust under the target
+            hit(level, c, true, 1.4f, 1);
+            Smoke.kick(level, t.position(), dir, Smoke.groundColor(level, t.position()), 1.2, 1.0, 1.2, 12);
+            hitstop(caster, stop);
+            hitstop(t, stop);
+            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
+            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.8f);
+            punchAt[0] = age;
+            return false;
         });
         return true;
     }
@@ -694,7 +1083,7 @@ public final class Todo {
     // ---------- C: Fake Clap ----------
 
     private static boolean fakeClap(LivingEntity caster, ServerLevel level) {
-        clap(caster, level, false);
+        clap(caster, level, false, true);
         SubCommon.busy(caster, 6);
         int fooled = 0;
         for (LivingEntity e : Combat.inRadius(level, caster.position(), 10, caster)) {
@@ -727,8 +1116,9 @@ public final class Todo {
         double maxDist = 50;
         int fit = 14;
         double[] went = {0};
-        Vec3[] dir = {SubCommon.flat(caster.getLookAngle()).normalize()};
+        Vec3[] dir = {flatDir(caster.getLookAngle(), new Vec3(0, 0, 1))};
         LivingEntity[] hit = {null};
+        LivingEntity[] locked = {null};
         Vec3[] contact = {null};
         int[] hitAt = {-1};
         SubCommon.pose(caster, "jj.dash_charge");
@@ -739,6 +1129,7 @@ public final class Todo {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
+                unmark(level, locked[0]);
                 return true;
             }
             if (age < windup) {
@@ -749,7 +1140,9 @@ public final class Todo {
                 if (age == windup) {
                     SubCommon.pose(caster, "jj.dash_run");
                     SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
-                    SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, caster.position()), Vec3.ZERO, 1.6f, 6, 1);
+                    // the push off: dust kicked back, the speed lines and a shake (no flash, no ring)
+                    Smoke.kick(level, caster.position(), dir[0].scale(-1), Smoke.groundColor(level, caster.position()), 1.4, 1.2, 1.5, 16);
+                    hit(level, Combat.center(caster), false, 0.4f, 1 | 8 | 16);
                 }
                 // Steered by the aim, a little up or down too.
                 Vec3 look = caster.getLookAngle();
@@ -761,6 +1154,18 @@ public final class Todo {
                 went[0] += speed;
                 SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), dir[0], 1, 1, 0);
                 SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), caster.position(), dir[0], 1, 0, 0);
+                if ((age - windup) % 2 == 0) {
+                    // the preview: a body copy every 0.07 s along the dash, and the pulsing lock on whoever he aims at
+                    SubNet.send(level, TodoNet.AFTER, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+                    LivingEntity aim = SubCommon.aimed(caster, Math.max(4, maxDist - went[0]));
+                    if (aim != locked[0]) {
+                        unmark(level, locked[0]);
+                        locked[0] = aim;
+                    }
+                }
+                if (locked[0] != null && locked[0].isAlive()) {
+                    mark(level, locked[0], 4, 1, true);
+                }
                 for (LivingEntity e : Combat.inRadius(level, Combat.center(caster).add(dir[0].scale(0.8)), 1.9, caster)) {
                     hit[0] = e;
                     break;
@@ -771,6 +1176,7 @@ public final class Todo {
                         caster.hurtMarked = true;
                         SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
+                        unmark(level, locked[0]);
                         SubCommon.warn(caster, "todo.dash_miss");
                         return true;
                     }
@@ -778,12 +1184,12 @@ public final class Todo {
                 }
                 // He touched someone: he stops dead and the punch is a Black Flash.
                 LivingEntity t = hit[0];
+                unmark(level, locked[0]);
                 hitAt[0] = age;
                 caster.setDeltaMovement(Vec3.ZERO);
                 caster.hurtMarked = true;
                 SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
-                Vec3 flat = SubCommon.flat(t.position().subtract(caster.position()));
-                dir[0] = flat.lengthSqr() < 1.0E-4 ? SubCommon.flat(dir[0]).normalize() : flat.normalize();
+                dir[0] = flatDir(t.position().subtract(caster.position()), flatDir(dir[0], new Vec3(0, 0, 1)));
                 contact[0] = JjCommon.contact(caster, t);
                 Vec3 holdC = caster.position();
                 Vec3 holdT = t.position();
@@ -791,7 +1197,11 @@ public final class Todo {
                 Freeze.hold(caster, fit, a -> holdC);
                 Freeze.hold(t, fit + 2, a -> holdT);
                 Itadori.sendFlash(level, new ModPayloads.BlackFlash(21, caster.getId(), contact[0], dir[0], 1f, fit));
-                DbCommon.screen(level, contact[0], 26);
+                // the preview: hs 0.38, a red shock 1.1, shake 1.6, the speed lines
+                shock(level, contact[0], 1.1f, RED, 1.6f);
+                DbCommon.screen(level, contact[0], 61);
+                hitstop(caster, 8);
+                hitstop(t, 8);
                 Defense.breakGuard(t, caster);
                 Combat.hurt(caster, t, 12);
                 SubCommon.sound(level, contact[0], SoundEvents.LIGHTNING_BOLT_THUNDER, 0.9f, 1.5f);
