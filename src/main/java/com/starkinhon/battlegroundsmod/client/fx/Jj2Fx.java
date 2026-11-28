@@ -829,9 +829,15 @@ final class Jj2Fx {
         if (l == null) {
             l = b.point(0.5, -0.3, 1.28);
         }
+        // The history is kept relative to his feet this frame (Stark 2026-11-28: walking, the flames looked stuck to the
+        // hand a frame rate behind, as world points from earlier frames left behind by the body), and read between samples.
+        Vec3 feet = b.feet();
         java.util.ArrayDeque<double[]> hist = FISTS.computeIfAbsent(f.id, k -> new java.util.ArrayDeque<>());
         if (DbFx.pass) {
-            hist.addLast(new double[] {t, r.x, r.y, r.z, l.x, l.y, l.z});
+            if (!hist.isEmpty() && hist.peekLast()[0] >= t) {
+                hist.removeLast();
+            }
+            hist.addLast(new double[] {t, r.x - feet.x, r.y - feet.y, r.z - feet.z, l.x - feet.x, l.y - feet.y, l.z - feet.z});
             while (hist.size() > 2 && hist.peekFirst()[0] < t - 4) {
                 hist.removeFirst();
             }
@@ -843,10 +849,8 @@ final class Jj2Fx {
         float sc = (float) b.s();
         float sec = (float) (t - f.born) / 20f;
         for (int side = 0; side < 2; side++) {
-            Vec3 p = lagged(hist, t - 0.4, side);
-            if (p == null) {
-                p = side == 0 ? r : l;
-            }
+            Vec3 off = lagged(hist, t - 0.4, side);
+            Vec3 p = off == null ? (side == 0 ? r : l) : feet.add(off);
             Vector3f c = rel(p).add(0, 0.08f * sc, 0);
             if (!KiMesh.ready()) {
                 bb(c, 0.5f * sc, 0, FxDraw.SOFT, 0.55f, BF_BLACK, 0.5f * grow, false);
@@ -872,64 +876,68 @@ final class Jj2Fx {
         }
     }
 
+    // The fist's offset at time t, read between the two samples round it.
     private static Vec3 lagged(java.util.ArrayDeque<double[]> hist, double t, int side) {
-        double[] best = null;
+        double[] before = null;
+        double[] after = null;
         for (double[] h : hist) {
             if (h[0] <= t) {
-                best = h;
+                before = h;
             } else {
-                if (best == null) {
-                    best = h;
-                }
+                after = h;
                 break;
             }
         }
-        if (best == null) {
+        int o = side == 0 ? 1 : 4;
+        if (before == null && after == null) {
             return null;
         }
-        int o = side == 0 ? 1 : 4;
-        return new Vec3(best[o], best[o + 1], best[o + 2]);
+        if (before == null || after == null) {
+            double[] h = before != null ? before : after;
+            return new Vec3(h[o], h[o + 1], h[o + 2]);
+        }
+        double k = (t - before[0]) / Math.max(1.0E-4, after[0] - before[0]);
+        return new Vec3(Mth.lerp(k, before[o], after[o]), Mth.lerp(k, before[o + 1], after[o + 1]), Mth.lerp(k, before[o + 2], after[o + 2]));
     }
 
-    // The Black Flash ring of the 5th punch (preview TIMING2, a 2.2 square: its radii x 1.1 in blocks): on the Itadori's
-    // fist (the one nearer the target), facing the camera. A ring closes from 1.1 to 0.22 in a ticks, thicker as it closes,
-    // with a black outline; a faint trail of the way it already closed; the mark it closes on (a thin white ring of 0.22
-    // with four thicker marks). White turning pale blue as it closes, red in the window. On a hit a red ring bursts from
-    // 0.22 to 1 in 0.3 s; on a miss it just fades.
+    // The Black Flash ring after the 4th punch (preview TIMING2's ring): round the TARGET's chest (Stark 2026-11-28: on
+    // the fist it was too small to see and jumped about with a barrage), facing the camera, S times the preview's size. A
+    // ring closes from 1.1 to 0.22 (x S) in a ticks, thicker as it closes, with a black outline; a faint trail of the way it
+    // already closed; the mark it closes on (a thin white ring with four thicker marks). White turning pale blue as it
+    // closes, red in the window. On a hit a red ring bursts out; on a miss it just fades.
     private static void ring(Fx f, double now, float age, float partial, float out) {
-        LivingEntity e = living(f.id);
+        LivingEntity e = living((int) Math.round(f.dir.x));
         Vec3 cw = f.pos;
+        float sz = 1.6f;
         if (e != null) {
-            Vec3 r = HandTrack.fist(e, true, partial);
-            Vec3 l = HandTrack.fist(e, false, partial);
-            if (r != null && l != null) {
-                cw = r.distanceToSqr(f.pos) <= l.distanceToSqr(f.pos) ? r : l;
-            } else if (r != null || l != null) {
-                cw = r != null ? r : l;
-            } else {
-                cw = body(e, partial).point(0.6, 0.3, 1.3);
-            }
+            cw = e.getPosition(partial).add(0, e.getBbHeight() * 0.55, 0);
+            sz = Math.max(1.6f, e.getBbHeight() / 1.8f * 1.6f);
         }
+        final float S = sz;
         Vector3f c = rel(cw);
         Vector3f n = safe(new Vector3f(c).negate());
+        if (e != null) {
+            // just in front of the body, so the chest never hides half of it
+            c.add(new Vector3f(n).mul(e.getBbWidth() * 0.9f));
+        }
         float k = Mth.clamp(age / f.a, 0, 1.3f);
         if (f.endAt >= 0) {
             float ek = (float) (now - f.endAt + partial) / 6f;
             if (f.result == 1 && ek < 1) {
-                float r = 1.1f * (0.2f + 0.7f * ek);
-                float w = 1.1f * (0.03f * (1 - ek) + 0.005f);
+                float r = S * 1.1f * (0.2f + 0.7f * ek);
+                float w = S * 1.1f * (0.03f * (1 - ek) + 0.005f);
                 ringBand(c, n, r, w * 1.6f, RING_RED, (1 - ek) * out, true);
             }
             return;
         }
         float close = Mth.clamp(k, 0, 1);
-        float rad = 1.1f * (0.2f + 0.8f * (1 - close));
+        float rad = S * 1.1f * (0.2f + 0.8f * (1 - close));
         boolean window = Math.abs(age - f.a) <= f.b;
         float[] col = window ? RING_RED : new float[] {Mth.lerp(close, 1, 0.45f), Mth.lerp(close, 1, 0.75f), 1};
-        float w = 1.1f * Mth.lerp(close, 0.018f, 0.04f) * 1.6f;
+        float w = S * 1.1f * Mth.lerp(close, 0.018f, 0.04f) * 1.6f;
         // the mark it closes on, with its black outline
-        ringBand(c, n, 0.22f, 0.026f * 1.6f, BF_BLACK, 0.9f * out, false);
-        ringBand(c, n, 0.22f, 0.013f * 1.6f, WHITE, out, true);
+        ringBand(c, n, S * 0.22f, S * 0.026f * 1.6f, BF_BLACK, 0.9f * out, false);
+        ringBand(c, n, S * 0.22f, S * 0.013f * 1.6f, WHITE, out, true);
         Vector3f right = safe(new Vector3f(UP).cross(n));
         Vector3f up = new Vector3f(n).cross(right);
         for (int i = 0; i < 4; i++) {
@@ -937,10 +945,10 @@ final class Jj2Fx {
             Vector3f a0 = null;
             for (int j = 0; j <= 4; j++) {
                 float t = ang + (j / 4f - 0.5f) * 0.6f;
-                Vector3f a1 = new Vector3f(c).add(new Vector3f(right).mul(0.22f * Mth.cos(t))).add(new Vector3f(up).mul(0.22f * Mth.sin(t)));
+                Vector3f a1 = new Vector3f(c).add(new Vector3f(right).mul(S * 0.22f * Mth.cos(t))).add(new Vector3f(up).mul(S * 0.22f * Mth.sin(t)));
                 if (a0 != null) {
-                    rib(a0, a1, 0.07f, FxDraw.SOLID, 0, BF_BLACK, 0.9f * out, false);
-                    rib(a0, a1, 0.045f, FxDraw.SOLID, 0, WHITE, out, false);
+                    rib(a0, a1, S * 0.07f, FxDraw.SOLID, 0, BF_BLACK, 0.9f * out, false);
+                    rib(a0, a1, S * 0.045f, FxDraw.SOLID, 0, WHITE, out, false);
                 }
                 a0 = a1;
             }
@@ -948,11 +956,11 @@ final class Jj2Fx {
         // the trail of the way it already closed
         if (close > 0.02f) {
             for (int i = 1; i <= 4; i++) {
-                float tr = 0.24f + (rad - 0.24f) * i / 5f;
-                ringBand(c, n, tr, (rad - 0.24f) / 10f + 0.01f, col, 0.18f * close * 0.6f * out, true);
+                float tr = S * 0.24f + (rad - S * 0.24f) * i / 5f;
+                ringBand(c, n, tr, (rad - S * 0.24f) / 10f + 0.01f, col, 0.18f * close * 0.6f * out, true);
             }
         }
-        ringBand(c, n, rad, w + 0.015f * 1.6f, BF_BLACK, out, false);
+        ringBand(c, n, rad, w + S * 0.015f * 1.6f, BF_BLACK, out, false);
         ringBand(c, n, rad, w, col, out, true);
         if (window) {
             ringBand(c, n, rad, w * 1.4f, RING_RED, 0.6f * out, true);

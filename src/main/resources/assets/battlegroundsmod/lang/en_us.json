@@ -729,7 +729,7 @@
   "power.battlegroundsmod.itadori.short": "Vessel",
   "power.battlegroundsmod.itadori.desc": "Jujutsu SubAlma, Tier 6 (Continental). The strongest body of the SubAlmas, with what he learned in Shinjuku: the Black Flash comes out of the Divergent Fist, the scissors cut from afar and Choso's blood is his too.",
   "ability.battlegroundsmod.itadori.0": "Divergent Fist",
-  "ability.battlegroundsmod.itadori.0.desc": "Lights your fists for 8 punches (or 8 s). Every punch hits twice.\n\nOn the 5th punch a ring closes on the target: press Z right as it closes for a Black Flash.",
+  "ability.battlegroundsmod.itadori.0.desc": "Lights your fists for 8 s. Every punch hits twice. The cooldown only starts when it ends.\n\n4 punches landed open a ring on the target: press Z right as it closes for a Black Flash that sends them flying.",
   "ability.battlegroundsmod.itadori.0.tags": "Melee,Mode,Timing,Black Flash",
   "ability.battlegroundsmod.itadori.1": "Scissor Web",
   "ability.battlegroundsmod.itadori.1.desc": "Palm on the ground: a web opens around you and turns into cuts.\n\nThe ground bursts along the threads. Anyone standing on a thread is cut and thrown up.",

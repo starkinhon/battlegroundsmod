@@ -41,10 +41,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 // Itadori (SubAlma of Jujutsu, tier 6), kit remade with Stark (2026-11-27, preview forja/itadori-kit/shinjuku.js, all
 // approved): what he learned in Shinjuku.
-// Z Punho Divergente (mode): the cursed energy lights both fists (dense, blue inside, black edge) and lags behind them.
-//   For 8 punches (or 8 s) every plain punch lands twice: the punch and, a moment later, the echo, which pushes a little.
-//   On the 5th punch the Black Flash ring closes on the target: Z right when it closes is a Black Flash (2.5x, black
-//   lightning, a throw); a miss is just the double punch. The Black Flash has no key of its own any more.
+// Z Punho Divergente (mode, Stark's test 2026-11-28): the cursed energy lights both fists (dense, blue inside, black
+//   edge) and lags behind them. No cooldown while it lasts (8 s): it starts when the mode ends. Every plain punch (a click
+//   of the combo) lands twice, the punch and a moment later the echo, with the nails' first-hit burst (Nobara's) on the
+//   target. After the 4th punch the Black Flash ring closes round the target: Z right when it closes is the 5th blow, a
+//   Black Flash (the new one, Gojo's look without the cracks on the ground) that throws them far. Missed or late: the
+//   mode ends.
 // X Teia de Tesoura: his palm on the ground and a web of thin faint threads opens round him; a pair of scissors runs along
 //   every spoke turning it into a cut, and every ring it crosses cuts at once. Then the web goes, the ground bursts
 //   along the threads, and whoever stands on one is cut and thrown up.
@@ -61,13 +63,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Shift+Z Escama Vermelha (Choso's, inherited): fist on the chest, the heart beats, the veins light up under the skin once
 //   (0.9 s). 10 s faster and heavier, for 8% of his life.
 public final class Itadori {
-    // The Divergent mode: 8 punches or 8 s.
+    // The Divergent mode: 8 s to land the 4 punches; its cooldown only starts when it ends.
     private static final int MODE_TICKS = 160;
-    private static final int MODE_PUNCHES = 8;
-    private static final int RING_PUNCH = 5;
-    // The ring of the 5th punch closes in RING ticks; the window round it, each side.
-    private static final int RING = 10;
-    private static final int WINDOW = 3;
+    private static final int COOLDOWN = 240;
+    private static final int RING_PUNCH = 4;
+    // The ring after the 4th punch closes in RING ticks (0.8 s, on the target, big enough to read); the window round it,
+    // each side (Stark 2026-11-28: the old 0.5 s ring on the fist was "impossível de acertar").
+    private static final int RING = 16;
+    private static final int WINDOW = 4;
     private static final int ECHO = 3;
     public static final String ESCAMA = "jj_itadori_escama";
     public static final String SOUL_MARK = "jj_itadori_soul";
@@ -95,12 +98,22 @@ public final class Itadori {
 
     public static Power create() {
         return new Power("itadori", 0xE0473C, 1.15f, List.of(
-                new Ability(240, 0, Itadori::divergent),
+                new Ability(COOLDOWN, 0, Itadori::divergent),
                 new Ability(320, 0, Itadori::teia),
                 new Ability(220, 0, Itadori::corte),
                 new Ability(600, 0, Itadori::sangue),
                 new Ability(400, 0, Itadori::marca)),
                 Arrays.asList(new Ability(400, 0, Itadori::escama), null, null, new Ability(3000, 0, ItadoriDomain::use), null));
+    }
+
+    // The body's animation stops for that many ticks (the move holds the position itself).
+    static void hitstop(net.minecraft.world.entity.Entity e, int ticks) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), ticks));
+    }
+
+    // The screen's shock ring at pos and a shake (TodoNet.SHOCK, drawn by TodoFx for anyone near).
+    static void shock(ServerLevel level, Vec3 pos, float pow, int color, float shake) {
+        SubNet.send(level, TodoNet.SHOCK, 0, pos, Vec3.ZERO, pow, color, shake);
     }
 
     static void sendFlash(ServerLevel level, ModPayloads.BlackFlash payload) {
@@ -140,17 +153,34 @@ public final class Itadori {
             rip(itadori, level, target);
         }
         Mode m = MODES.get(itadori.getUUID());
-        if (!plain || m == null || m.done || m.ringOn != null) {
+        if (!plain || m == null || m.done || m.ringOn != null || m.punches >= RING_PUNCH) {
             return;
         }
         m.punches++;
+        // the punch lands with the nails' first-hit burst (Stark 2026-11-28: "combina com o punho divergente")
+        Vec3 at = JjCommon.contact(itadori, target);
+        SubNet.send(level, SubNet.NB_BURST, 0, at, at.subtract(itadori.getEyePosition()).normalize(), 0.22f, 0.4f, 0);
+        Tasks.later(ECHO, () -> echo(itadori, level, target, false));
         if (m.punches == RING_PUNCH) {
-            ring(itadori, level, target, m);
-        } else {
-            Tasks.later(ECHO, () -> echo(itadori, level, target, false));
+            // the ring opens once the 4th punch's echo has landed
+            Tasks.later(ECHO + 1, () -> {
+                if (MODES.get(itadori.getUUID()) == m && !m.done && target.isAlive()) {
+                    ring(itadori, level, target, m);
+                } else {
+                    m.done = true;
+                }
+            });
         }
-        if (m.punches >= MODE_PUNCHES) {
-            m.done = true;
+    }
+
+    // A cooldown no shorter than ticks on slot (the Divergent's starts when its mode ends).
+    private static void cooldownAtLeast(LivingEntity caster, int slot, int ticks) {
+        com.starkinhon.battlegroundsmod.power.PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
+        for (int key : com.starkinhon.battlegroundsmod.power.SkillSwap.cooldownKeys(caster, null, slot)) {
+            data.cooldowns[key] = Math.max(data.cooldowns[key], ticks);
+        }
+        if (caster instanceof ServerPlayer player) {
+            PowerLogic.sync(player);
         }
     }
 
@@ -158,6 +188,10 @@ public final class Itadori {
 
     private static boolean divergent(LivingEntity caster, ServerLevel level) {
         UUID id = caster.getUUID();
+        if (MODES.containsKey(id)) {
+            // (a bot pressing it again while it lasts: nothing)
+            return false;
+        }
         Mode m = new Mode();
         MODES.put(id, m);
         SubCommon.Guard guard = SubCommon.guard(caster);
@@ -165,15 +199,26 @@ public final class Itadori {
         SubCommon.busy(caster, 6);
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 0.7f, 1.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 0.5f, 0.6f);
-        SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, MODE_TICKS + RING + 10, 0, 0);
+        SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, MODE_TICKS + RING + 20, 0, 0);
+        // no cooldown while the mode lasts (it was set by the press itself: taken back next tick)
+        Tasks.later(1, () -> {
+            if (MODES.get(id) == m) {
+                JjCommon.shorten(caster, 0, 0);
+            }
+        });
         Tasks.add(age -> {
-            boolean over = MODES.get(id) != m || guard.broken() || !caster.isAlive() || age >= MODE_TICKS + (m.ringOn != null ? RING + 10 : 0)
+            boolean over = MODES.get(id) != m || guard.broken() || !caster.isAlive()
+                    || (age >= MODE_TICKS && m.ringOn == null && m.punches < RING_PUNCH) || age >= MODE_TICKS + RING + 20
                     || (m.done && m.ringOn == null && age > 2);
             if (over) {
                 if (MODES.get(id) == m) {
                     MODES.remove(id);
                 }
+                if (m.ringOn != null) {
+                    closeRing(level, m, 2);
+                }
                 SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+                cooldownAtLeast(caster, 0, COOLDOWN);
                 return true;
             }
             return false;
@@ -217,7 +262,8 @@ public final class Itadori {
         long start = m.ringStart;
         int win = WINDOW + lag(caster);
         m.casterId = caster.getId();
-        SubNet.send(level, Jj2Net.ITA_RING, caster.getId(), Combat.center(t), Vec3.ZERO, RING, WINDOW, 0);
+        // dir.x carries the target: the ring is drawn round them (on the fist it jumped about with a barrage)
+        SubNet.send(level, Jj2Net.ITA_RING, caster.getId(), Combat.center(t), new Vec3(t.getId(), 0, 0), RING, WINDOW, 0);
         SubCommon.sound(level, t.position(), SoundEvents.BEACON_POWER_SELECT, 0.8f, 1.9f);
         boolean mob = !(caster instanceof Player);
         int mobPress = RING + (SubCommon.RANDOM.nextFloat() < 0.65f ? 0 : (SubCommon.RANDOM.nextBoolean() ? -5 : 5));
@@ -230,9 +276,8 @@ public final class Itadori {
                 return true;
             }
             if (age > RING + win) {
-                // Never pressed: just the double punch.
+                // Never pressed: the mode ends there.
                 closeRing(level, m, 2);
-                echo(caster, level, t, false);
                 SubCommon.warn(caster, "itadori.bf_late");
                 return true;
             }
@@ -240,12 +285,14 @@ public final class Itadori {
         });
     }
 
+    // The ring ends (how 1 = the Black Flash, 2 = missed) and with it the mode.
     private static void closeRing(ServerLevel level, Mode m, int how) {
         if (m.ringOn != null) {
-            SubNet.send(level, Jj2Net.ITA_RING, m.casterId, Combat.center(m.ringOn), Vec3.ZERO, 0, 0, how);
+            SubNet.send(level, Jj2Net.ITA_RING, m.casterId, Combat.center(m.ringOn), new Vec3(m.ringOn.getId(), 0, 0), 0, 0, how);
         }
         m.ringOn = null;
         m.ringStart = -1;
+        m.done = true;
     }
 
     // Z in the mode (players): on the ring, the Black Flash press. True when the press was his.
@@ -266,9 +313,6 @@ public final class Itadori {
         boolean timed = Math.abs(age - RING) <= WINDOW;
         if (!timed || t == null || !t.isAlive() || t.distanceTo(caster) > 6) {
             closeRing(level, m, 2);
-            if (t != null) {
-                echo(caster, level, t, false);
-            }
             SubCommon.warn(caster, age < RING ? "itadori.bf_early" : "itadori.bf_late");
             return;
         }
@@ -276,7 +320,8 @@ public final class Itadori {
         blackFlash(caster, level, t);
     }
 
-    // The Black Flash on the echo (BlackFlashRenderer, Itadori's style: kind = event + 10).
+    // The Black Flash, the 5th blow (BlackFlashRenderer, style 3: Gojo's look without the cracks on the ground, Stark
+    // 2026-11-28; kind = event + 10 * style).
     private static void blackFlash(LivingEntity caster, ServerLevel level, LivingEntity target) {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int fit = 10;
@@ -287,8 +332,11 @@ public final class Itadori {
         SubCommon.busy(caster, fit + 6);
         Freeze.hold(caster, fit);
         Freeze.hold(target, fit + 2, a -> hold);
-        sendFlash(level, new ModPayloads.BlackFlash(11, caster.getId(), contact, dir, 1f, fit));
-        DbCommon.screen(level, contact, 26);
+        sendFlash(level, new ModPayloads.BlackFlash(31, caster.getId(), contact, dir, 1f, fit));
+        // the impact: the screen's red shock ring and a heavy shake, both bodies stopped on the fist
+        SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.9f, 0xFF2A3A, 1.3f);
+        hitstop(caster, 6);
+        hitstop(target, 6);
         Defense.breakGuard(target, caster);
         echoing = true;
         try {
@@ -305,7 +353,8 @@ public final class Itadori {
             }
             if (a == fit) {
                 Freeze.free(target);
-                sendFlash(level, new ModPayloads.BlackFlash(12, caster.getId(), contact, dir, 1f, 0));
+                sendFlash(level, new ModPayloads.BlackFlash(32, caster.getId(), contact, dir, 1f, 0));
+                SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.6f, 0xFF2A3A, 0.8f);
                 echoing = true;
                 try {
                     Combat.hurtMagic(caster, target, 14);
@@ -313,7 +362,8 @@ public final class Itadori {
                     echoing = false;
                 }
                 Stun.apply(target, 30);
-                target.setDeltaMovement(dir.scale(2.2).add(0, 0.5, 0));
+                // thrown far: the finisher of the combo
+                target.setDeltaMovement(dir.scale(2.8).add(0, 0.6, 0));
                 target.hurtMarked = true;
                 JjCommon.crater(level, SubCommon.ground(level, contact), 2.4, 1.4, 14);
                 SubCommon.sound(level, contact, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
@@ -408,6 +458,9 @@ public final class Itadori {
     private static void burstWeb(LivingEntity caster, ServerLevel level, Vec3 center, int seed, boolean big) {
         List<ItadoriWeb.Line> lines = ItadoriWeb.lines(seed, big);
         DbCommon.screen(level, center.add(0, 1, 0), 27);
+        // the cuts bursting: a shock ring on the screen and a shake, bigger for the held (big) web (Stark 2026-11-28: "tá
+        // muito sem impacto")
+        shock(level, center.add(0, 0.6, 0), big ? 1.0f : 0.6f, 0x9CC6FF, big ? 1.4f : 0.8f);
         SubCommon.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 1.3f, 0.8f);
         SubCommon.sound(level, center, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.6f);
         for (LivingEntity e : Combat.inRadius(level, center.add(0, 0.5, 0), ItadoriWeb.radius(big) + 1.2, caster)) {
@@ -434,6 +487,7 @@ public final class Itadori {
             e.setDeltaMovement(e.getDeltaMovement().add(0, 0.95, 0));
             e.hurtMarked = true;
             SubNet.send(level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), 2, 0, 0);
+            hitstop(e, big ? 3 : 2);
         }
         if (!BlockRules.canBreak(level)) {
             return;
@@ -517,6 +571,9 @@ public final class Itadori {
                 Combat.hurtMagic(caster, t, 6);
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 0.5f, caster);
                 Stun.apply(t, 8);
+                // each cut landing: a small shock and a light shake, the body caught for a tick
+                shock(level, c, 0.3f, 0xFFFFFF, 0.35f);
+                hitstop(t, 1);
                 SubCommon.sound(level, c, SoundEvents.SHEEP_SHEAR, 1.3f, 0.8f + 0.2f * (age / 4));
                 SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
             }
@@ -528,6 +585,8 @@ public final class Itadori {
                 Combat.push(t, dir, 0.6, 0.35);
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 0.6f, caster);
                 DbCommon.screen(level, c, 24);
+                shock(level, c, 0.5f, 0xFFFFFF, 0.55f);
+                hitstop(t, 2);
                 SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
                 return true;
             }
@@ -617,6 +676,9 @@ public final class Itadori {
             Stun.apply(target, JjCommon.isBoss(target) ? 52 : 40);
             Combat.push(target, dir, 1.0, 0.45);
             DbCommon.screen(level, tc, 27);
+            shock(level, tc, 0.9f, 0x6FA8FF, 1.2f);
+            hitstop(caster, 3);
+            hitstop(target, 3);
             SubCommon.sound(level, tc, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
             SubCommon.sound(level, tc, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
             SubCommon.sound(level, tc, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.2f);
@@ -665,6 +727,7 @@ public final class Itadori {
         int[] pour = {0};
         boolean[] thick = {false};
         float[] aim = {0, 0};
+        Vec3[] groove = {null};
         Set<Integer> hit = new HashSet<>();
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
@@ -715,20 +778,31 @@ public final class Itadori {
             if (aimed != null) {
                 dir = Combat.center(aimed).subtract(hands).normalize();
             }
-            if (thick[0] && t > pour[0] - 8) {
-                // the end: the jet comes down and rakes the ground from far to near
-                float u = (t - (pour[0] - 8)) / 8f;
+            if (thick[0]) {
+                // the end, as the preview: the jet sinks only a little (0.1 rad from 0.2 s to 0.65 s), as the liquid starts
+                // to feel its weight, so it meets the ground far ahead and rakes it from far to near (Stark 2026-11-28: it
+                // used to turn 70 degrees down at once and stop at his feet)
+                float u = SubCommon.smooth((t - 4) / 9f);
                 float yaw = (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90;
                 float pitch = (float) (-Math.asin(Mth.clamp(dir.y, -1, 1)) * Mth.RAD_TO_DEG);
-                dir = Vec3.directionFromRotation(Mth.lerp(SubCommon.smooth(u), pitch, 70), yaw);
+                dir = Vec3.directionFromRotation(pitch + 5.73f * u, yaw);
             }
             Vec3 end = DbCommon.beamEnd(caster, level, hands, dir, len, thick[0] ? 1.2 : 0.5, true);
             SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, end.subtract(hands), thick[0] ? 0.55f : 0.06f, 0, last ? 1 : 0);
-            if (thick[0] && t > pour[0] - 8 && t % 2 == 0) {
+            if (thick[0] && end.distanceTo(hands) < len - 0.5) {
+                // where it meets the ground: the groove, cut every half block from the last point to this one, and the
+                // blood spilling there
                 Vec3 g = SubCommon.ground(level, end);
                 if (end.y - g.y < 2.5) {
-                    JjCommon.carve(level, g, 0.9, hands);
-                    SubNet.send(level, SubNet.BLOOD_POOL, SubNet.newId(), g, Vec3.ZERO, 200, 0.7f + 0.4f * SubCommon.RANDOM.nextFloat(), 1);
+                    Vec3 from = groove[0] == null || groove[0].distanceTo(g) > 12 ? g : groove[0];
+                    int steps = Math.max(1, (int) Math.ceil(from.distanceTo(g) / 0.5));
+                    for (int i = 1; i <= steps; i++) {
+                        JjCommon.carve(level, from.lerp(g, i / (double) steps), 0.9, hands);
+                    }
+                    groove[0] = g;
+                    if (t % 2 == 0) {
+                        SubNet.send(level, SubNet.BLOOD_POOL, SubNet.newId(), g, Vec3.ZERO, 200, 0.7f + 0.4f * SubCommon.RANDOM.nextFloat(), 1);
+                    }
                 }
             }
             for (LivingEntity e : Combat.alongLine(level, hands, end, thick[0] ? 1.3 : 0.6, caster)) {

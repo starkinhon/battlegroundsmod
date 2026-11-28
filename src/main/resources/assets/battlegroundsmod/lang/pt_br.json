@@ -737,7 +737,7 @@
   "power.battlegroundsmod.itadori.short": "Receptáculo",
   "power.battlegroundsmod.itadori.desc": "SubAlma de Jujutsu, Tier 6 (Continental). O corpo mais forte das SubAlmas, com o que aprendeu em Shinjuku: o Black Flash sai do Punho Divergente, a tesoura corta de longe e o sangue do Choso é dele também.",
   "ability.battlegroundsmod.itadori.0": "Punho Divergente",
-  "ability.battlegroundsmod.itadori.0.desc": "Acende os punhos por 8 socos (ou 8 s). Cada soco acerta duas vezes.\n\nNo 5º soco um anel fecha no alvo: aperte Z bem quando ele fecha pra soltar um Black Flash.",
+  "ability.battlegroundsmod.itadori.0.desc": "Acende os punhos por 8 s. Cada soco acerta duas vezes. A recarga só começa quando acaba.\n\n4 socos acertados abrem um anel no alvo: aperte Z bem quando ele fecha pra soltar um Black Flash que joga longe.",
   "ability.battlegroundsmod.itadori.0.tags": "Corpo a corpo,Modo,Timing,Black Flash",
   "ability.battlegroundsmod.itadori.1": "Teia de Tesoura",
   "ability.battlegroundsmod.itadori.1.desc": "Palma no chão: uma teia abre em volta e vira corte.\n\nO chão estoura pelos fios. Quem estiver em cima de um fio é cortado e jogado pro alto.",

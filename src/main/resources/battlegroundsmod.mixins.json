@@ -9,6 +9,7 @@
     "ClientLevelSkyMixin",
     "FogRendererMixin",
     "EntityMotionMixin",
+    "EntityRendererMixin",
     "CreativeScreenAccessor",
     "CubeMapMixin",
     "CreativeScreenMixin",
