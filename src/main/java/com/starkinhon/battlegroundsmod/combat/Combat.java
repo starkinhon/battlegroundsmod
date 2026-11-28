@@ -351,6 +351,8 @@ public final class Combat {
         player.setDeltaMovement(velocity);
         player.hurtMarked = true;
         com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(player);
+        // their own move, not a throw: it breaks nothing (Hurl)
+        Hurl.own(player);
     }
 
     // Breaks blocks only under mobGriefing and soulsBlockDestruction (BlockRules). The caster is never hurt by their

@@ -92,6 +92,7 @@ public final class PowerEvents {
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.clear();
         com.starkinhon.battlegroundsmod.boss.BossFalas.clear();
         Freeze.clear();
+        com.starkinhon.battlegroundsmod.combat.Hurl.clear();
         Intangible.clear();
         com.starkinhon.battlegroundsmod.combat.Capture.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.clear();

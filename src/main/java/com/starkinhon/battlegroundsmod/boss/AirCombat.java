@@ -984,6 +984,10 @@ public final class AirCombat {
     public static void knock(LivingEntity target, Vec3 velocity, int ticks, boolean slam) {
         if (target instanceof ServerPlayer player && Flight.flying(player)) {
             PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(velocity, ticks, slam));
+            if (!slam) {
+                // thrown hard, the flier breaks the blocks in the way too (the ground players do it through their speed)
+                com.starkinhon.battlegroundsmod.combat.Hurl.onFlightKnock(player, velocity.scale(DT));
+            }
             return;
         }
         target.setDeltaMovement(velocity.scale(DT));

@@ -60,6 +60,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.power.powers.kokushibo.OniBody.init();
         com.starkinhon.battlegroundsmod.power.powers.MoonDemon.init();
         BlockRules.init();
+        com.starkinhon.battlegroundsmod.combat.Hurl.init();
         com.starkinhon.battlegroundsmod.boss.BossFlightLock.init();
         PowerEvents.register();
         com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.register();
@@ -103,6 +104,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.universe.DemonSlayerWorld.register();
         FightRod.register();
         com.starkinhon.battlegroundsmod.combat.Freeze.register();
+        com.starkinhon.battlegroundsmod.combat.Hurl.register();
         com.starkinhon.battlegroundsmod.combat.ServerReset.register();
         com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents.register();
         SoulCommand.addSubcommand(BossCommand::bossbar);

@@ -3124,6 +3124,10 @@ public final class DbFx {
                 ScreenFx.impactFrame(new int[] {4, 3, 4}, 1, 0xFFFFFF, pos, 0);
                 ScreenShake.start(2.2f * near, 50);
             }
+            // A body thrown through a wall (combat/Hurl): a divine soul's throw shakes a little, an end boss's harder. No
+            // frame or flash (it can happen many times a fight).
+            case 62 -> ScreenShake.start(0.5f * near, 7);
+            case 63 -> ScreenShake.start(0.85f * near, 10);
             default -> {
             }
         }

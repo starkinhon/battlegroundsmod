@@ -29,6 +29,7 @@
     "ClimbMixin",
     "LiquidBlockMixin",
     "LevelMixin",
-    "RangedAttributeAccessor"
+    "RangedAttributeAccessor",
+    "ServerEntityMixin"
   ]
 }
