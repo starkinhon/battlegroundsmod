@@ -272,7 +272,9 @@ void main() {
         if (kind == 42) {
             float s = vH * Len;
             float n = fbm3(vec3(vDir * 1.3, s * 1.6 + Time * 14. + Seed)) * 0.5 + 0.5;
-            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * Alpha;
+            // its edge licks in and out like a flame's (Stark 2026-11-28)
+            float lick = smoothstep(0.05, 0.4, f + 0.45 * (fbm3(vec3(vDir * 3., s * 3.5 - Time * 20. + Seed)) * 0.5 + 0.5) - vH * 0.15);
+            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * lick * Alpha;
             if (a < 0.01) discard;
             float rm = 1. - smoothstep(0.12, 0.45, f);
             c = mix(Color, Color2, clamp(rm * 0.9 + smoothstep(0.62, 0.85, n) * 0.5 * (1. - vH), 0., 1.));
@@ -297,13 +299,10 @@ void main() {
             c = mix(Color, Color2, clamp(rm * 0.85 + tip * 0.5, 0., 1.));
             c = mix(c, vec3(0.9, 0.96, 1.), max(hot * 0.9, tip * (1. - smoothstep(0., 0.3, Life)) * 0.6));
         } else {
-            // the flame running along the thread from her hand (fast, Stark 2026-11-28: "mais vivo, fluido"), its edge
-            // licking in and out
-            float s = vH * Len, n = gn(vec3(vDir * 1.5, s * 2. - Time * 9. + Seed)) * 0.5 + 0.5;
+            float s = vH * Len, n = gn(vec3(vDir * 1.5, s * 2. - Time * 3. + Seed)) * 0.5 + 0.5;
             float pulse = exp(-pow((vH - Pulse) * Len * 0.9, 2.));
-            float tear = fbm3(vec3(vDir * 2., s * 1.4 - Time * 4. + Seed)) * 0.5 + 0.5;
-            float lick = smoothstep(0.1, 0.5, f + 0.35 * (fbm3(vec3(vDir * 3., s * 3. - Time * 12. + Seed)) * 0.5 + 0.5));
-            a = (0.7 + 0.3 * n) * lick * smoothstep(Life - 0.05, Life + 0.08, tear) * Alpha;
+            float tear = fbm3(vec3(vDir * 2., s * 1.4 + Seed)) * 0.5 + 0.5;
+            a = (0.75 + 0.25 * n) * smoothstep(Life - 0.05, Life + 0.08, tear) * Alpha;
             if (a < 0.01) discard;
             c = mix(Color, Color2, clamp(smoothstep(0.55, 0.8, n) * 0.45 + pulse, 0., 1.)); c = mix(c, vec3(1., 0.88, 0.88), pulse * 0.6);
         }

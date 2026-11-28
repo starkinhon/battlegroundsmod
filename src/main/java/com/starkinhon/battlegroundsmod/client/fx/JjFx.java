@@ -1848,7 +1848,24 @@ final class JjFx {
             p.alpha = fade * out;
             p.color = NB_INK;
             p.color2 = NB_RIM;
-            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), new Vector3f(dir).negate()), p, KiMesh.BOTH, 6);
+            // along the way it really came (the B's nails rise, then turn), not stuck straight behind the nail
+            Vector3f back = new Vector3f(dir).negate();
+            if (f.a < 1) {
+                Vec3 behind = null;
+                Iterator<Vec3> it = f.trail.descendingIterator();
+                while (it.hasNext()) {
+                    Vec3 q = it.next();
+                    behind = q;
+                    if (q.distanceTo(f.pos) >= p.len * 0.6f) {
+                        break;
+                    }
+                }
+                if (behind != null && behind.distanceTo(f.pos) > 0.3) {
+                    Vector3f way = safe(vec(behind.subtract(f.pos)));
+                    back = safe(new Vector3f(back).lerp(way, 0.7f));
+                }
+            }
+            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), back), p, KiMesh.BOTH, 6);
         }
     }
 
