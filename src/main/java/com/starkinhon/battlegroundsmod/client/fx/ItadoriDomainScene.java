@@ -23,6 +23,7 @@ import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain;
+import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriTrains;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
 
 import net.minecraft.client.Minecraft;
@@ -33,7 +34,6 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
@@ -53,10 +53,10 @@ public final class ItadoriDomainScene {
     private static final float FOG_NEAR = 14, FOG_FAR = 44;
     // The station: its length, the trains (cars, their length and gap), their speeds.
     private static final float L = 86;
-    private static final int NC = 6;
-    private static final float CW = 3.4f, CH = 4.4f, CL = 22f, CY = -0.35f, SP = CL + 0.6f;
-    // How far the trains show (the shader cuts them off past it), and where they wait, just past it.
-    private static final double TRAIN_REVEAL = RD + 12, PARK = TRAIN_REVEAL + 2;
+    private static final int NC = ItadoriTrains.NC;
+    private static final float CW = ItadoriTrains.CW, CH = ItadoriTrains.CH, CL = ItadoriTrains.CL, CY = ItadoriTrains.CY, SP = ItadoriTrains.SP;
+    // How far the trains show (the shader cuts them off past it).
+    private static final double TRAIN_REVEAL = ItadoriTrains.REVEAL_R;
 
     private static final class Dom {
         final int caster;
@@ -68,11 +68,8 @@ public final class ItadoriDomainScene {
         double closeAt = -1;
         double goneAt = -1;
         boolean part;
-        double last = -1;
-        // each train: z, speed, wait. They wait out of sight, past where the station shows (PARK), never parked at the edge
-        // (Stark 2026-11-28).
-        final double[][] trains = {{PARK, -24, 2}, {-PARK - NC * SP, 30, 6}};
-        long seed;
+        // the trains, stepped from the server's seed so they are where they run people over (null before it opens)
+        ItadoriTrains trains;
 
         Dom(int caster, Vec3 center, float yaw, double start) {
             this.caster = caster;
@@ -80,7 +77,6 @@ public final class ItadoriDomainScene {
             this.yaw = yaw;
             this.start = start;
             this.arena = DominioSpec.arena(Minecraft.getInstance().level, center);
-            this.seed = caster * 31L + (long) start;
         }
     }
 
@@ -144,6 +140,7 @@ public final class ItadoriDomainScene {
                     DOMS.add(d);
                 }
                 d.openAt = now;
+                d.trains = new ItadoriTrains((long) a);
                 d.part = dir.z > 0.5;
                 d.yaw = (float) dir.x;
             }
@@ -188,6 +185,7 @@ public final class ItadoriDomainScene {
     }
 
     public static void clear() {
+        lit = null;
         DOMS.clear();
         SHATTERS.clear();
         GLASS.clear();
@@ -202,16 +200,36 @@ public final class ItadoriDomainScene {
         return ScreenFx.now() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
     }
 
+    // ---------- the light up there ----------
+
+    // The arena is above the build height, where the Mine's light is 0: everything drawn with the world's light there
+    // (thrown items, name tags, damage numbers, arrows) went black (Stark 2026-11-28). The open domain's arena (x, y, z),
+    // read by the light mixins (EntityRendererMixin, LevelRendererMixin) from any thread, so it is a plain array swapped
+    // whole.
+    private static volatile double[] lit;
+
+    // Full light at this point: it is in an open Itadori domain's space.
+    public static boolean litAt(double x, double y, double z) {
+        double[] a = lit;
+        if (a == null) {
+            return false;
+        }
+        double dx = x - a[0], dz = z - a[2];
+        return y > a[1] - 40 && y < a[1] + 80 && dx * dx + dz * dz < (RD + 24) * (RD + 24);
+    }
+
     // ---------- every tick: the floor under the local player ----------
 
     public static void tick() {
         if (DOMS.isEmpty() && SHATTERS.isEmpty() && GLASS.isEmpty()) {
+            lit = null;
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         double now = ScreenFx.now();
         SHATTERS.removeIf(s -> now - s.start > 40);
         GLASS.removeIf(g -> now - g.start > g.crack + GLASS_LIFE || mc.level == null);
+        double[] open = null;
         Iterator<Dom> it = DOMS.iterator();
         while (it.hasNext()) {
             Dom d = it.next();
@@ -219,9 +237,16 @@ public final class ItadoriDomainScene {
                 it.remove();
                 continue;
             }
+            if (d.openAt >= 0 && d.goneAt < 0 && open == null) {
+                open = new double[]{d.arena.x, d.arena.y, d.arena.z};
+            }
             if (d.openAt >= 0 && d.goneAt < 0 && mc.player != null) {
                 floor(d, mc.player);
             }
+        }
+        double[] was = lit;
+        if (open == null ? was != null : was == null || was[0] != open[0] || was[1] != open[1] || was[2] != open[2]) {
+            lit = open;
         }
     }
 
@@ -242,6 +267,13 @@ public final class ItadoriDomainScene {
             player.setDeltaMovement(v.x, Math.max(0, v.y), v.z);
             player.setOnGround(true);
             player.resetFallDistance();
+        }
+        // the roof: no one goes above it, jumping or flying
+        double top = d.arena.y + ItadoriDomain.CEILING - player.getBbHeight();
+        if (player.getY() > top && player.getY() < top + 40) {
+            player.setPos(player.getX(), top, player.getZ());
+            Vec3 v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, Math.min(0, v.y), v.z);
         }
         pos = player.position();
         double dx = pos.x - d.arena.x, dz = pos.z - d.arena.z, r = Math.sqrt(dx * dx + dz * dz), max = RD - 1.5;
@@ -340,12 +372,13 @@ public final class ItadoriDomainScene {
                     stationGpu.bind();
                     stationGpu.drawWithShader(view, proj, sh);
                 }
-                if (trainGpu != null && reveal >= RD) {
+                if (trainGpu != null && d.trains != null && reveal >= RD) {
                     sh.safeGetUniform("Reveal").set((float) TRAIN_REVEAL);
+                    double frac = trainTime(d, now) - Math.floor(trainTime(d, now));
                     for (int i = 0; i < 2; i++) {
                         int sd = i == 0 ? -1 : 1;
                         float bob = (float) (0.012 * Math.sin(now / 20 * 23 + sd));
-                        sh.safeGetUniform("Offset").set(sd * 7f, bob, (float) d.trains[i][0]);
+                        sh.safeGetUniform("Offset").set(ItadoriTrains.lane(i), bob, (float) d.trains.z(i, frac));
                         trainGpu.bind();
                         trainGpu.drawWithShader(view, proj, sh);
                     }
@@ -372,25 +405,16 @@ public final class ItadoriDomainScene {
         return r;
     }
 
-    // The trains: by, into the dark, and back after a while.
+    // The trains: by, into the dark, and back after a while (ItadoriTrains, tick by tick as on the server).
     private static void stepTrains(Dom d, double now) {
-        double dt = d.last < 0 ? 0 : Math.max(0, Math.min(10, now - d.last)) / 20;
-        d.last = now;
-        if (reveal(d, now) < RD) {
-            return;
+        if (d.trains != null) {
+            d.trains.advanceTo((int) Math.floor(trainTime(d, now)));
         }
-        for (double[] tr : d.trains) {
-            if (tr[2] > 0) {
-                tr[2] -= dt;
-                continue;
-            }
-            tr[0] += tr[1] * dt;
-            if ((tr[1] < 0 && tr[0] < -PARK - NC * SP) || (tr[1] > 0 && tr[0] > PARK)) {
-                tr[0] = tr[1] < 0 ? PARK : -PARK - NC * SP;
-                d.seed = d.seed * 6364136223846793005L + 1442695040888963407L;
-                tr[2] = 3 + ((d.seed >>> 33) % 1000) / 1000.0 * 4;
-            }
-        }
+    }
+
+    // Ticks since the trains started (they start when the station has shown out to its raio).
+    private static double trainTime(Dom d, double now) {
+        return Math.max(0, now - d.openAt - ItadoriTrains.START);
     }
 
     private static Vec3 toLocal(Dom d, Vec3 world) {
@@ -421,7 +445,8 @@ public final class ItadoriDomainScene {
         try {
             dispatcher.setRenderShadow(false);
             for (Entity entity : mc.level.entitiesForRendering()) {
-                if (!(entity instanceof LivingEntity) || entity.isInvisible() || (entity == viewer && !detached) || !nearArena(d, entity.position())) {
+                // everything there, not only the people: thrown items, arrows, stones (the black hid them)
+                if (entity.isInvisible() || (entity == viewer && !detached) || !nearArena(d, entity.position())) {
                     continue;
                 }
                 Vec3 rel = entity.getPosition(partial).subtract(camera);

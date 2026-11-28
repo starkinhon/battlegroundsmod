@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 // The Black Flash, one effect for every soul that has it (Stark 2026-11-25, approved page forja/black-flash-v3, "insano").
 // Gojo's Shift+Z (power/powers/gojo/AzulFlash), Itadori's X and Todo's Turbilhao and dash (power/powers/sub/jj) all send
 // ModPayloads.BlackFlash; kind = event + 10 * style (event 0 slow motion, 1 the punch, 2 the throw; style 0 Gojo,
-// 1 Itadori, 2 Todo). Everything is drawn by souls_bf, the page's own GLSL, and is a function of (tick - birth):
+// 1 Itadori, 2 Todo, 3 Itadori's Divergent). Everything is drawn by souls_bf, the page's own GLSL, and is a function of (tick - birth):
 //  - bolts: thick crooked shapes (4 levels of displaced midpoints, 1 to 3 branches each), black inside with a vivid red
 //    rim, that grow from the root in 2 ticks, hold, and die eaten from the tip; tiny ones fly off as sparks;
 //  - the core on the fist: the space implodes for a tick and a half and bursts (the lens warp pulls, then pushes);
@@ -42,7 +42,7 @@ public final class BlackFlashRenderer {
     private record Style(float scale, int n, int sparks, float ground, float hold, float fwd, float up, float side, float warp, boolean echo,
             int[] waves) {
         float wavePow(int i) {
-            return this == STYLES[0] ? 0.45f + 0.08f * i : this == STYLES[1] ? 0.55f : 0.6f;
+            return this == STYLES[0] || this == STYLES[3] ? 0.45f + 0.08f * i : this == STYLES[1] ? 0.55f : 0.6f;
         }
     }
 
@@ -50,6 +50,8 @@ public final class BlackFlashRenderer {
             new Style(1.45f, 11, 22, 4.6f, 5, 0.45f, 0.1f, 0, 1.0f, false, new int[] {8, 15, 21, 27, 33}),
             new Style(1.0f, 7, 14, 3.2f, 4, 0.4f, 0.05f, 0, 0.8f, true, new int[] {6, 12}),
             new Style(1.2f, 8, 16, 4.2f, 4, 0.3f, 0.35f, 0.6f, 0.9f, false, new int[] {5, 10}),
+            // 3: Itadori's Divergent finisher (Stark 2026-11-28): Gojo's look, a little smaller, with no cracks on the ground
+            new Style(1.3f, 11, 22, 0f, 5, 0.45f, 0.1f, 0, 1.0f, false, new int[] {8, 15, 21, 27, 33}),
     };
 
     private record Path(float[] pts, float[] ws, float[] ds, float root, float total) {

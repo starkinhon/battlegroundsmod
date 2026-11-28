@@ -1848,7 +1848,24 @@ final class JjFx {
             p.alpha = fade * out;
             p.color = NB_INK;
             p.color2 = NB_RIM;
-            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), new Vector3f(dir).negate()), p, KiMesh.BOTH, 6);
+            // along the way it really came (the B's nails rise, then turn), not stuck straight behind the nail
+            Vector3f back = new Vector3f(dir).negate();
+            if (f.a < 1) {
+                Vec3 behind = null;
+                Iterator<Vec3> it = f.trail.descendingIterator();
+                while (it.hasNext()) {
+                    Vec3 q = it.next();
+                    behind = q;
+                    if (q.distanceTo(f.pos) >= p.len * 0.6f) {
+                        break;
+                    }
+                }
+                if (behind != null && behind.distanceTo(f.pos) > 0.3) {
+                    Vector3f way = safe(vec(behind.subtract(f.pos)));
+                    back = safe(new Vector3f(back).lerp(way, 0.7f));
+                }
+            }
+            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), back), p, KiMesh.BOTH, 6);
         }
     }
 
@@ -1923,7 +1940,9 @@ final class JjFx {
                     .mul(0.8f + r * 6);
             Vector3f p = new Vector3f(at).add(new Vector3f(v).mul(t)).sub(0, 6 * t * t, 0);
             float s = r * (big ? 0.06f + 0.06f * hash(seed, i, 15) : 0.14f + 0.1f * hash(seed, i, 15)) * Math.max(0, 1 - k);
-            bb(p, s * 2, hash(seed, i, 16) * 6 + t * 12, FxDraw.SOLID, 0, ink, 1, false);
+            // a tumbling tetrahedron of ink (the preview's TetrahedronGeometry), not a flat square: the squares read as a
+            // black PNG background (Stark 2026-11-28)
+            inkShard(p, s * 1.6f, hash(seed, i, 16) * 6 + t * 20 * hash(seed, i, 17), hash(seed, i, 18) * 6 + t * 20 * hash(seed, i, 19), ink, rim);
         }
         // the big pop's shell
         if (big) {
@@ -1931,6 +1950,28 @@ final class JjFx {
             if (s < 1) {
                 bb(at, r * (0.4f + 1.8f * easeOut(s)) * 2, 0, FxDraw.RING, 0.18f, new float[] {rim[0] * 1.4f, rim[1] * 1.4f, Math.min(1, rim[2] * 1.4f)}, (1 - s), true);
             }
+        }
+    }
+
+    private static final float[][] TETRA = {{1, 1, 1}, {-1, -1, 1}, {-1, 1, -1}, {1, -1, -1}};
+    private static final int[][] TETRA_F = {{0, 1, 2}, {0, 3, 1}, {0, 2, 3}, {1, 3, 2}};
+
+    // A chip of ink: a tetrahedron of size s turned by (rx, ry), its faces a little lighter or darker (one catches the
+    // rim's blue) so it reads as a solid shard.
+    private static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
+        if (s <= 0.002f) {
+            return;
+        }
+        org.joml.Matrix3f m = new org.joml.Matrix3f().rotateX(rx).rotateY(ry);
+        Vector3f[] v = new Vector3f[4];
+        for (int i = 0; i < 4; i++) {
+            v[i] = m.transform(new Vector3f(TETRA[i][0], TETRA[i][1], TETRA[i][2])).mul(s * 0.58f).add(at);
+        }
+        for (int f = 0; f < 4; f++) {
+            float k = f == 0 ? 0.35f : f * 0.06f;
+            float[] col = {ink[0] + (rim[0] - ink[0]) * k, ink[1] + (rim[1] - ink[1]) * k, ink[2] + (rim[2] - ink[2]) * k};
+            Vector3f a = v[TETRA_F[f][0]], b = v[TETRA_F[f][1]], c = v[TETRA_F[f][2]];
+            FxDraw.quad(a, b, c, c, FxDraw.SOLID, 0, col, 1, false);
         }
     }
 
@@ -1966,10 +2007,12 @@ final class JjFx {
         Vector3f back = safe(vec(f.dir));
         Vector3f main = safe(add(back, 0, 0.15f, 0));
         if (pow < 0.3f) {
-            thorn(at, safe(add(back, 0, 0.2f, 0)), 1.5f, 0.11f, t, 0.6f, 0.07f, 0.1f, 0, hash(id, 1, 20) * 20);
+            thorn(at, safe(add(back, 0, 0.2f, 0)), 1.5f, 0.07f, t, 0.6f, 0.07f, 0.1f, 0, hash(id, 1, 20) * 20);
             return;
         }
-        thorn(at, main, 2.6f + 1.6f * pow, 0.3f + 0.1f * pow, t, 1.0f + 0.3f * pow, 0.07f, 0.12f, 0, hash(id, 1, 20) * 20);
+        // (thinner than the preview's 0.3: at the game's scale the main one came out as a fat ball of veins round the body,
+        // Stark 2026-11-28 "o formato tá errado")
+        thorn(at, main, 2.6f + 1.6f * pow, 0.16f + 0.05f * pow, t, 1.0f + 0.3f * pow, 0.07f, 0.12f, 0, hash(id, 1, 20) * 20);
         Vector3f right = safe(new Vector3f(back).cross(UP));
         int n = 2 + Math.round(pow * 2);
         for (int i = 0; i < n; i++) {
@@ -1977,7 +2020,7 @@ final class JjFx {
             Vector3f side = new Vector3f(right).mul(Mth.cos(a)).add(new Vector3f(UP).mul(Mth.sin(a) * 0.8f + 0.2f));
             Vector3f d = safe(new Vector3f(main).mul(0.6f + 0.5f * hash(id, i, 3)).add(side.mul(0.8f + 0.5f * hash(id, i, 4))));
             float r = hash(id, i, 5);
-            thorn(at, d, 0.9f + 1.3f * r * (0.6f + 0.4f * pow), 0.1f + 0.08f * hash(id, i, 6), t, 0.7f + 0.4f * hash(id, i, 7), 0.06f + 0.05f * hash(id, i, 8),
+            thorn(at, d, 0.9f + 1.3f * r * (0.6f + 0.4f * pow), 0.06f + 0.05f * hash(id, i, 6), t, 0.7f + 0.4f * hash(id, i, 7), 0.06f + 0.05f * hash(id, i, 8),
                     (hash(id, i, 9) - 0.5f) * 0.6f, hash(id, i, 10) * 6.28f, hash(id, i, 11) * 20);
         }
     }

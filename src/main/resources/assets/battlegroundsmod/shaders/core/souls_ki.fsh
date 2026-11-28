@@ -272,7 +272,9 @@ void main() {
         if (kind == 42) {
             float s = vH * Len;
             float n = fbm3(vec3(vDir * 1.3, s * 1.6 + Time * 14. + Seed)) * 0.5 + 0.5;
-            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * Alpha;
+            // its edge licks in and out like a flame's (Stark 2026-11-28)
+            float lick = smoothstep(0.05, 0.4, f + 0.45 * (fbm3(vec3(vDir * 3., s * 3.5 - Time * 20. + Seed)) * 0.5 + 0.5) - vH * 0.15);
+            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * lick * Alpha;
             if (a < 0.01) discard;
             float rm = 1. - smoothstep(0.12, 0.45, f);
             c = mix(Color, Color2, clamp(rm * 0.9 + smoothstep(0.62, 0.85, n) * 0.5 * (1. - vH), 0., 1.));
@@ -280,7 +282,7 @@ void main() {
         } else if (kind == 43) {
             float s = vH * Len, q = floor(Time * 12.);
             float v = abs(gn(vec3(vDir * 2.2, s * 1.3 + q * 0.41 + Seed)));
-            float vein = 1. - smoothstep(0.015, 0.045, v);
+            float vein = 1. - smoothstep(0.01, 0.03, v);
             float tear = fbm3(vec3(vDir * 2.5, s * 2. + Seed * 3.)) * 0.5 + 0.5;
             float th = Life * 1.15 - 0.1 + vH * 0.35 * Life;
             a = smoothstep(th, th + 0.1, tear) * Alpha;

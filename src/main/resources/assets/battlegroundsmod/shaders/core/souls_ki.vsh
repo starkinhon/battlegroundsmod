@@ -211,16 +211,27 @@ void main() {
         float h = Position.y; vec2 d = normalize(Position.xz + 1e-5); // 19 the nail's sheath (W = width), 20 Resonance's barbed thorn (W, Growth, Bend),
         float r, L = Len;                                              // 22 the ult's thread (W, Growth)
         if (kind == 42) {
-            r = W * (0.3 + 0.7 * smoothstep(0., 0.1, h)) * pow(1. - h, 0.8);
+            // a flame of ink, not a stiff cone (Stark 2026-11-28, "uma lingona dura"): tongues running back along it make
+            // it swell and thin, and its tail whips from side to side while the nail flies
+            float fl = gn(vec3(d * 1.4, h * Len * 2.2 - Time * 16. + Seed)) * 0.5 + 0.5;
+            r = W * (0.3 + 0.7 * smoothstep(0., 0.1, h)) * pow(1. - h, 0.8) * (0.7 + 0.6 * fl);
         } else if (kind == 43) {
             L = Len * Growth;
-            float barb = 1. + 0.55 * pow(fract(h * (3. + Len * 0.8) + Seed), 3.);   // barbs: each segment swells and thins
-            r = W * pow(1. - h, 1.15) * (0.72 + 0.56 * (gn(vec3(d * 1.7, h * 5. + Seed)) * 0.5 + 0.5)) * barb;
+            float barb = 1. + 0.4 * pow(fract(h * (3. + Len * 0.8) + Seed), 3.);    // barbs: each segment swells and thins
+            // sharper than the preview (1.15): a spike, not a lump (Stark 2026-11-28)
+            r = W * pow(1. - h, 1.45) * (0.72 + 0.56 * (gn(vec3(d * 1.7, h * 5. + Seed)) * 0.5 + 0.5)) * barb;
         } else {
             L = Len * Growth;
             r = W * (0.8 + 0.4 * (gn(vec3(d, h * Len * 1.2 - Time * 2. + Seed)) * 0.5 + 0.5));
         }
-        P = vec3(d.x * r + (kind == 43 ? Bend * h * h * L : 0.), h * L, d.y * r); n = vec3(d.x, 0., d.y); vDir = d; vH = h;
+        if (kind == 42) {
+            float amp = W * 1.8 * h * h;
+            vec2 whip = vec2(sin(h * Len * 2.6 - Time * 18. + Seed), cos(h * Len * 2.1 - Time * 14. + Seed * 1.3));
+            whip += 0.4 * vec2(sin(h * Len * 5.3 - Time * 27. + Seed * 2.), cos(h * Len * 4.4 - Time * 23. + Seed));
+            P = vec3(d.x * r + whip.x * amp, h * L, d.y * r + whip.y * amp); n = vec3(d.x, 0., d.y); vDir = d; vH = h;
+        } else {
+            P = vec3(d.x * r + (kind == 43 ? Bend * h * h * L : 0.), h * L, d.y * r); n = vec3(d.x, 0., d.y); vDir = d; vH = h;
+        }
     } else if (kind == 49) {                                           // Miwa's Simple Domain: the wall of streaks at its edge (tube, y 0..1; WALL_F reads vDir / vH)
         float h = Position.y; vec2 d = normalize(Position.xz + 1e-5);
         P = Position; n = vec3(d.x, 0., d.y); vDir = d; vH = h;

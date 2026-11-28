@@ -78,6 +78,9 @@ public final class ItadoriDomain {
     // The platform: half its width (the floor is there at the arena's height) and how much lower the tracks lie.
     public static final double PLATFORM_HALF = 5;
     public static final double TRACK_DROP = 1.25;
+    // The roof (its truss and lamps hang down to ~6.55 over the platform): no one's head goes above it, flying or not
+    // (Stark 2026-11-28: "dá pra voar acima do teto").
+    public static final double CEILING = 6.4;
     private static final double RESIST_DRAIN = 8;
     private static final double ESCAPE_SLACK = 1.0;
     private static final int MIN_OPEN = com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.WINDOW + 4;
@@ -86,6 +89,12 @@ public final class ItadoriDomain {
     private static final double VIEW_DISTANCE = 192;
     private static final int HOLD_STEP = 10;
     private static final double FLOOR_SLACK = 1.5;
+    // The trains run over whoever is on the tracks (Stark 2026-11-28): the blow, then, a moment later, back to the middle
+    // of the platform; once per TRAIN_GAP per train pass at most.
+    private static final float TRAIN_DAMAGE = 10;
+    private static final int TRAIN_STUN = 30;
+    private static final int TRAIN_BACK = 15;
+    private static final int TRAIN_GAP = 40;
     private static final String BACK_TAG = "battlegroundsmod_itadori_domain_back";
     public static final String SKILL = "jj.dominio";
     // Payload modes (Jj2Net.ITA_DOMAIN, dir.y).
@@ -113,6 +122,9 @@ public final class ItadoriDomain {
         final Map<LivingEntity, Integer> blows = new HashMap<>();
         // When each one last took a blow on the soul (a long technique hitting every tick counts once per BLOW_GAP).
         final Map<LivingEntity, Integer> lastBlow = new HashMap<>();
+        // The trains (the same as drawn, from the seed sent with the open) and when each one was last run over.
+        ItadoriTrains trains;
+        final Map<LivingEntity, Integer> runOver = new HashMap<>();
         boolean decided;
         boolean inside;
         boolean cancelled;
@@ -360,7 +372,9 @@ public final class ItadoriDomain {
         caster.getData(ModAttachments.POWER).busyTicks = PLAY;
         holdCasterFor(active, PLAY);
         goInside(active);
-        send(active, M_OPEN, 0);
+        int seed = active.level.random.nextInt(1 << 23);
+        active.trains = new ItadoriTrains(seed);
+        send(active, M_OPEN, seed);
         active.level.playSound(null, active.arena.x, active.arena.y, active.arena.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2f, 0.6f);
     }
 
@@ -382,6 +396,7 @@ public final class ItadoriDomain {
             caster.getData(ModAttachments.POWER).busyTicks = 0;
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
         }
+        trains(active);
         boolean cut = p > 0 && p % SOUL_CUT_EVERY == 0;
         for (LivingEntity v : active.caught) {
             if (!v.isAlive() || v.isRemoved() || v.level() != active.level) {
@@ -397,6 +412,53 @@ public final class ItadoriDomain {
         }
         if (active.deadAt < 0 && !active.caught.isEmpty() && active.caught.stream().noneMatch(LivingEntity::isAlive)) {
             active.deadAt = active.age;
+        }
+    }
+
+    // The trains: stepped as on the clients; whoever stands on the tracks in one's way (him spared) is hit and flung along
+    // it, and TRAIN_BACK ticks later is back in the middle of the platform.
+    private static void trains(Active active) {
+        if (active.trains == null) {
+            return;
+        }
+        active.trains.advanceTo(active.age - active.openAt - ItadoriTrains.START);
+        for (Map.Entry<LivingEntity, Integer> e : active.runOver.entrySet()) {
+            LivingEntity v = e.getKey();
+            if (active.age == e.getValue() + TRAIN_BACK && v.isAlive() && !v.isRemoved() && active.back.containsKey(v)) {
+                Vec3 mid = ItadoriTrains.toWorldDir(active.yaw, new Vec3(0, 0, (v.getId() % 5 - 2) * 1.2));
+                put(v, new Vec3(active.arena.x + mid.x, active.arena.y, active.arena.z + mid.z));
+            }
+        }
+        if (active.age - active.openAt < ItadoriTrains.START) {
+            return;
+        }
+        for (LivingEntity v : active.back.keySet()) {
+            if (v == active.caster || !v.isAlive() || v.isRemoved() || v.level() != active.level || spared(v)) {
+                continue;
+            }
+            Integer last = active.runOver.get(v);
+            if (last != null && active.age - last < TRAIN_GAP) {
+                continue;
+            }
+            Vec3 local = ItadoriTrains.toLocal(active.arena, active.yaw, v.position());
+            int i = active.trains.hit(local, v.getBbWidth() / 2, v.getBbHeight());
+            if (i < 0) {
+                continue;
+            }
+            active.runOver.put(v, active.age);
+            Combat.hurt(active.caster, v, TRAIN_DAMAGE);
+            Stun.apply(v, TRAIN_STUN);
+            if (com.starkinhon.battlegroundsmod.combat.Charge.charging(v)) {
+                PowerLogic.interrupt(v);
+            }
+            Vec3 along = ItadoriTrains.toWorldDir(active.yaw, new Vec3(Math.signum(local.x - ItadoriTrains.lane(i)) * 0.35, 0, active.trains.heading(i)));
+            v.setDeltaMovement(along.x * 1.8, 0.75, along.z * 1.8);
+            v.hurtMarked = true;
+            Itadori.hitstop(v, 4);
+            Vec3 c = Combat.center(v);
+            Itadori.shock(active.level, c, 0.9f, 0xFFF6D8, 1.3f);
+            SubCommon.sound(active.level, c, SoundEvents.ANVIL_LAND, 1.4f, 0.6f);
+            SubCommon.sound(active.level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 1.3f);
         }
     }
 
@@ -543,10 +605,11 @@ public final class ItadoriDomain {
                     player.getAbilities().flying = false;
                     player.onUpdateAbilities();
                 }
-                if (player.getY() < y - FLOOR_SLACK || out) {
+                double top = active.arena.y + CEILING - player.getBbHeight();
+                if (player.getY() < y - FLOOR_SLACK || out || player.getY() > top + FLOOR_SLACK) {
                     double k = out ? (RADIUS - 1.5) / r : 1;
                     double nx = active.center.x + dx * k, nz = active.center.z + dz * k;
-                    put(player, new Vec3(nx, Math.max(player.getY(), floorAt(active, nx, nz)), nz));
+                    put(player, new Vec3(nx, Math.min(top, Math.max(player.getY(), floorAt(active, nx, nz))), nz));
                 }
                 continue;
             }
@@ -559,6 +622,12 @@ public final class ItadoriDomain {
                 y = floorAt(active, entity.getX(), entity.getZ());
             }
             DomainSpace.steer(entity, y);
+            double top = active.arena.y + CEILING - entity.getBbHeight();
+            if (entity.getY() > top) {
+                entity.setPos(entity.getX(), Math.max(y, top), entity.getZ());
+                Vec3 v = entity.getDeltaMovement();
+                entity.setDeltaMovement(v.x, Math.min(0, v.y), v.z);
+            }
             if (entity.getY() < y) {
                 entity.setPos(entity.getX(), y, entity.getZ());
             }
