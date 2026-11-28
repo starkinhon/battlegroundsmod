@@ -244,6 +244,15 @@ public final class FxRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .createCompositeState(false));
 
+    // The body Todo swapped away (TodoAfter): see-through, front faces only, no depth write.
+    private static final ShaderStateShard TODO_AFTER_SHADER = new ShaderStateShard(() -> FxShaders.todoAfter);
+    public static final RenderType TODO_AFTER = create("battlegroundsmod_todo_after", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+            false, true, CompositeState.builder()
+                    .setShaderState(TODO_AFTER_SHADER)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
     // A body burning to ash (AshDeath): the entity's own texture through the souls_ash shader.
     private static final ShaderStateShard ASH_SHADER = new ShaderStateShard(() -> FxShaders.ash);
     private static final java.util.Map<ResourceLocation, RenderType> ASH = new java.util.HashMap<>();

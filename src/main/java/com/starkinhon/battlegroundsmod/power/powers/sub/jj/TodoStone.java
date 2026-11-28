@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // One of the stones Todo's X (Quebra-Chao) tears out of the ground (preview forja/todo-kit/shinjuku-todo.js v9, Stark
 // 2026-11-27: "do lixo pro bglh foda"). Real physics: it flies, falls, bounces two or three times losing strength and
@@ -205,6 +208,10 @@ public class TodoStone extends Entity {
                     size() * 0.4, 0.05, size() * 0.4, 0.15);
             float vol = (float) Math.min(1.2, 0.2 + hard * 0.05) * Math.max(0.4f, size());
             level.playSound(null, getX(), getY(), getZ(), blockState().getSoundType().getBreakSound(), SoundSource.PLAYERS, vol, 0.6f);
+            // a big one coming down hard: a small dust shock and a little shake (the pebbles only thud)
+            if (hard > 9 && size() > 0.9f) {
+                SubNet.send(level, TodoNet.SHOCK, 0, position(), Vec3.ZERO, (float) Math.min(0.5, hard * 0.03), 0xD9CDB8, 0.25f);
+            }
         }
     }
 
@@ -217,6 +224,11 @@ public class TodoStone extends Entity {
             if (v.length() > 0.7) {
                 e.setDeltaMovement(v.x * 0.35, Math.max(v.y, 0.18), v.z * 0.35);
                 e.hurtMarked = true;
+                if (level() instanceof ServerLevel level) {
+                    // the preview: the stone smashed on the body, hs 0.08, shake 0.9, a dust shock 0.45
+                    SubNet.send(level, TodoNet.SHOCK, 0, center(), Vec3.ZERO, 0.45f, 0xD9CDB8, 0.9f);
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), 2));
+                }
                 crumble();
                 return;
             }

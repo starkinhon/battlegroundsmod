@@ -44,6 +44,8 @@ public final class FxShaders {
     static ShaderInstance inoRim;
     static ShaderInstance itVeins;
     static ShaderInstance itSoul;
+    // Todo's swap: the body that left, in slices (TodoAfter).
+    static ShaderInstance todoAfter;
     static ShaderInstance voidFlash;
     // The procedural smoke particles (SmokeParticle); without it they just don't draw.
     static ShaderInstance smoke;
@@ -377,6 +379,7 @@ public final class FxShaders {
         register(event, "souls_ino_rim", DefaultVertexFormat.NEW_ENTITY, s -> inoRim = s);
         register(event, "souls_it_veins", DefaultVertexFormat.NEW_ENTITY, s -> itVeins = s);
         register(event, "souls_it_soul", DefaultVertexFormat.NEW_ENTITY, s -> itSoul = s);
+        register(event, "souls_todo_after", DefaultVertexFormat.NEW_ENTITY, s -> todoAfter = s);
     }
 
     private static void register(RegisterShadersEvent event, String name, VertexFormat format, java.util.function.Consumer<ShaderInstance> sink)

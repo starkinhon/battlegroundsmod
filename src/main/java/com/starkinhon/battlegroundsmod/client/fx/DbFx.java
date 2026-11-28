@@ -188,6 +188,10 @@ public final class DbFx {
             Jj2Fx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
+        if (TodoFx.handles(kind)) {
+            TodoFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.handles(kind)) {
             com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.receive(kind, id, pos, dir, a, b, c);
             return;
@@ -376,7 +380,7 @@ public final class DbFx {
     }
 
     static boolean active() {
-        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || KaiohFx.active() || ClashFx.active();
+        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active();
     }
 
     static void clear() {
@@ -392,6 +396,7 @@ public final class DbFx {
         FzFx.clear();
         TjFx.clear();
         Jj2Fx.clear();
+        TodoFx.clear();
         KaiohFx.clear();
         ClashFx.clear();
     }
@@ -525,6 +530,7 @@ public final class DbFx {
         FzFx.draw(now, partial);
         TjFx.draw(now, partial);
         Jj2Fx.draw(now, partial);
+        TodoFx.draw(now, partial);
         KaiohFx.draw(now, partial);
         ClashFx.draw(now, partial);
     }
