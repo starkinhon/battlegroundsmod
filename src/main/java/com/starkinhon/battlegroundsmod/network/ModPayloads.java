@@ -50,6 +50,18 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: the mouse's use button as the Z's shortcut (client/Keybinds.zShortcut). The Z, except that it only
+    // ever starts the Z (Nanami: only the mark, never the second Z's critical, Stark 2026-11-29).
+    public record ZShortcut() implements CustomPacketPayload {
+        public static final Type<ZShortcut> TYPE = payloadType("z_shortcut");
+        public static final StreamCodec<ByteBuf, ZShortcut> STREAM_CODEC = StreamCodec.unit(new ZShortcut());
+
+        @Override
+        public Type<ZShortcut> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the player started a standard move (Movement.Kind index) with this move input.
     public record UseMovement(int kind, float forward, float strafe) implements CustomPacketPayload {
         public static final Type<UseMovement> TYPE = payloadType("use_movement");
@@ -2450,6 +2462,15 @@ public final class ModPayloads {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(ZShortcut.TYPE, ZShortcut.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                if (com.starkinhon.battlegroundsmod.combat.clash.Clash.mash(player)
+                        || com.starkinhon.battlegroundsmod.power.powers.sub.jj.Nanami.shortcutIdle(player)) {
+                    return;
+                }
+                Tasks.as(player, () -> PowerLogic.tryUse(player, 0));
+            }
+        }));
         registrar.playToServer(UseAbility.TYPE, UseAbility.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 // Inside a clash de poderes every ability key is a press, nothing else.

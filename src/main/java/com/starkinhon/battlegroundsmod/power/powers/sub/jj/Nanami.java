@@ -134,6 +134,16 @@ public final class Nanami {
         return false;
     }
 
+    // The use button with his cleaver (the Z's shortcut, ModPayloads.ZShortcut) only marks: with someone marked, where the
+    // Z would strike the critical, it does nothing (Stark 2026-11-29: the second Z only on the Z key).
+    public static boolean shortcutIdle(LivingEntity caster) {
+        if (!"nanami".equals(caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power)) {
+            return false;
+        }
+        LivingEntity marked = MARKED.get(caster.getUUID());
+        return marked != null && marked.isAlive() && SubCommon.hasState(marked, JjCommon.RATIO) && marked.distanceTo(caster) < 12;
+    }
+
     private static void mark(LivingEntity caster, ServerLevel level, LivingEntity t, boolean blade) {
         SubCommon.setState(t, JjCommon.RATIO, MARK);
         MARKED.put(caster.getUUID(), t);

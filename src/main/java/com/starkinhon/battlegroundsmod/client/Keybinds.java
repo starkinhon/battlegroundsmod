@@ -173,7 +173,7 @@ public final class Keybinds {
         // The shortcut: a press of the use button is a press of the Z (always the Z's own skill, Shift or not)
         if (useDown && !useWasDown) {
             lastAbility = ABILITIES.get(0);
-            PacketDistributor.sendToServer(new ModPayloads.UseAbility(0));
+            PacketDistributor.sendToServer(new ModPayloads.ZShortcut());
         }
         useWasDown = useDown;
         if (pressed(EXTRA_ABILITY, 4)) {
