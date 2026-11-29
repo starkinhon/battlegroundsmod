@@ -541,7 +541,7 @@ public final class Gaara {
                         caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 600, 0, false, false));
                         Tasks.add(a -> {
                             caster.fallDistance = 0;
-                            if (a > 2 && (caster.onGround() || caster.isInWater()) || a > 600 || !caster.isAlive()) {
+                            if (a > 2 && (com.starkinhon.battlegroundsmod.power.powers.DomainSpace.grounded(caster) || caster.isInWater()) || a > 600 || !caster.isAlive()) {
                                 caster.removeEffect(MobEffects.SLOW_FALLING);
                                 return true;
                             }
