@@ -2540,6 +2540,8 @@
   "screen.battlegroundsmod.exp.rule_kokushibo.desc": "The oni's day and night: strength, regeneration and night vision.",
   "screen.battlegroundsmod.exp.rule_hurl": "Thrown bodies break blocks",
   "screen.battlegroundsmod.exp.rule_hurl.desc": "A target thrown hard by a blow breaks the blocks in its way. Test: it may become standard.",
+  "screen.battlegroundsmod.exp.rule_blocks": "Real flying blocks",
+  "screen.battlegroundsmod.exp.rule_blocks.desc": "Blows that tear up the ground throw real blocks that land far away. Off: the old look.",
   "screen.battlegroundsmod.exp.rule_tier0": "Tier 0 bosses",
   "screen.battlegroundsmod.exp.rule_tier0.desc": "Bosses you spawn are all Tier 0, the same. Challenges, Dungeon and world bosses don't change.",
   "screen.battlegroundsmod.exp.rule_free": "Free world",

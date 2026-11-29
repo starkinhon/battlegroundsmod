@@ -389,7 +389,12 @@ public final class LuffyFx {
     private static void deb(Vec3 base, double lx, double ly, double lz, double vx, double vy, double vz, double size, boolean deep, boolean bouncy) {
         Vec3 p = toReal(base.add(D(lx, 0, lz)).add(0, ly, 0));
         double vs = Math.sqrt(GS);
-        OpmBlocks.Deb d = OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, deep), p, D(vx * vs, vy * vs, vz * vs), size * Math.min(3, GS), false, 0);
+        // the G5 pieces bouncing like rubber stay drawn; the plain torn ground goes as real blocks when the world throws them
+        // (OpmBlocks.torn, the server's dents)
+        Vec3 v = D(vx * vs, vy * vs, vz * vs);
+        double sz = size * Math.min(3, GS);
+        OpmBlocks.Deb d = bouncy ? OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, sz, false, 0)
+                : OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, sz, false, 0);
         if (d != null) {
             d.bouncy = bouncy;
         }

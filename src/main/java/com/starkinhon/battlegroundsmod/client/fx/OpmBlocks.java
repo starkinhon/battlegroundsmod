@@ -165,6 +165,19 @@ public final class OpmBlocks {
 
     // ---------- the pieces ----------
 
+    // Set by the server (combat/BlocosVoando, ModPayloads.BlocosVoandoSync): the world throws real blocks off the
+    // destruction, so the pieces of torn-up ground (torn) are not drawn here; everything else is.
+    public static volatile boolean realBlocks;
+
+    // A piece of the ground a blow tears out and throws (the server's dents, digs, craters): with real blocks flying
+    // (realBlocks) the server throws those instead and this draws nothing (null, which the callers already take).
+    static Deb torn(BlockState st, Vec3 p, Vec3 v, double size, boolean flt, double drag) {
+        if (realBlocks && !flt) {
+            return null;
+        }
+        return spawn(st, p, v, size, flt, drag);
+    }
+
     // A piece at world p with velocity v (blocks a second), size about size (each side its own), like the page's spawnDeb.
     static Deb spawn(BlockState st, Vec3 p, Vec3 v, double size, boolean flt, double drag) {
         // Experiência do jogador, "Detritos: poucos": 2 in 5 of the thrown pieces (callers already take a null), and they

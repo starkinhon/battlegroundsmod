@@ -81,6 +81,9 @@ public final class PowerEvents {
         Tasks.tick();
         com.starkinhon.battlegroundsmod.combat.clash.Clash.tick();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.flush();
+        if (event.getServer().getTickCount() % 20 == 0) {
+            com.starkinhon.battlegroundsmod.combat.BlocosVoando.sync(event.getServer());
+        }
         if (event.getServer().getTickCount() % 200 == 0) {
             Defense.prune();
             com.starkinhon.battlegroundsmod.combat.Grab.prune();
@@ -90,6 +93,7 @@ public final class PowerEvents {
     private static void onServerStopped(ServerStoppedEvent event) {
         Tasks.clear();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.clear();
+        com.starkinhon.battlegroundsmod.combat.BlocosVoando.clear();
         com.starkinhon.battlegroundsmod.boss.BossFalas.clear();
         Freeze.clear();
         com.starkinhon.battlegroundsmod.combat.Hurl.clear();
@@ -129,6 +133,8 @@ public final class PowerEvents {
     // 2026-11-10): there everyone is born with only the basic attacks and gets souls from the characters they beat.
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            // told again whether real blocks fly (combat/BlocosVoando), within a second
+            com.starkinhon.battlegroundsmod.combat.BlocosVoando.forget(player.getUUID());
             PowerData data = player.getData(ModAttachments.POWER);
             if (!data.receivedBook && !com.starkinhon.battlegroundsmod.power.Progression.on(player)) {
                 data.receivedBook = true;

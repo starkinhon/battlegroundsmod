@@ -61,6 +61,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.power.powers.MoonDemon.init();
         BlockRules.init();
         com.starkinhon.battlegroundsmod.combat.Hurl.init();
+        com.starkinhon.battlegroundsmod.combat.BlocosVoando.init();
         com.starkinhon.battlegroundsmod.boss.BossFlightLock.init();
         PowerEvents.register();
         com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.register();

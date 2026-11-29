@@ -65,6 +65,11 @@ public final class ClientHooks {
         SoulsSettingsScreen.rules(bits, canEdit);
     }
 
+    // Whether the world throws real blocks off the destruction (combat/BlocosVoando).
+    public static void blocosVoando(boolean on) {
+        com.starkinhon.battlegroundsmod.client.fx.OpmBlocks.realBlocks = on;
+    }
+
     public static void blood(com.starkinhon.battlegroundsmod.network.ModPayloads.BloodHit hit) {
         com.starkinhon.battlegroundsmod.client.fx.BloodFx.hit(hit);
     }

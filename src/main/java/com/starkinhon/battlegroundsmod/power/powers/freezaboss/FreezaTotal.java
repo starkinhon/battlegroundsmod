@@ -533,6 +533,10 @@ public final class FreezaTotal {
             for (int y = top + FzIsland.ABOVE; y > top - col.depth(); y--) {
                 at.set(cx + col.dx(), y, cz + col.dz());
                 BlockState st = level.getBlockState(at);
+                // water and lava go too (BlockRules.dissolve)
+                if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, at, st)) {
+                    continue;
+                }
                 if (st.isAir() || !st.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(st) || st.getDestroySpeed(level, at) < 0) {
                     continue;
                 }

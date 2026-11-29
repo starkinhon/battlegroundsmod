@@ -516,6 +516,10 @@ public final class Itadori {
         Vec3 g = SubCommon.ground(level, p);
         BlockPos at = BlockPos.containing(g.x, g.y - 0.5, g.z);
         BlockState s = level.getBlockState(at);
+        // water and lava go too (BlockRules.dissolve)
+        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, at, s)) {
+            return;
+        }
         if (s.isAir() || !s.getFluidState().isEmpty() || BlockRules.keeps(s) || s.getDestroySpeed(level, at) < 0) {
             return;
         }

@@ -9,6 +9,7 @@ import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
+import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -109,8 +110,13 @@ public final class OpmSerious {
         private final Set<Long> seen = new HashSet<>();
         private final boolean on;
         private boolean closed;
-        // the Espirro blows the water away too
-        boolean water;
+        // the water (and lava) goes too: the Espirro's sea, and since 2026-11-29 every dig (BlockRules.LIQUIDS_GO)
+        boolean water = BlockRules.LIQUIDS_GO;
+        // the top block of some columns flies off as a real block (combat/BlocosVoando): from, dir (or null: straight
+        // out from from), how fast out and up (blocks a tick), the share of the columns
+        private boolean flies;
+        private Vec3 flingFrom, flingDir;
+        private double flingOut, flingUp, flingChance;
 
         Dig(ServerLevel level) {
             this.level = level;
@@ -122,6 +128,17 @@ public final class OpmSerious {
 
         boolean on() {
             return on;
+        }
+
+        // Throws the top block of a share of the columns as a real block, when the world does (BlocosVoando.on).
+        Dig fling(Vec3 from, Vec3 dir, double out, double up, double chance) {
+            flies = on && BlocosVoando.on(level);
+            flingFrom = from;
+            flingDir = dir;
+            flingOut = out;
+            flingUp = up;
+            flingChance = chance;
+            return this;
         }
 
         // Each column once (the first span asked for it).
@@ -164,12 +181,18 @@ public final class OpmSerious {
                 }
                 int surface = dig.level.getHeight(Heightmap.Types.MOTION_BLOCKING, c[0], c[1]) - 1;
                 int top = Math.min(c[3], surface + 1);
+                boolean fling = dig.flies && BlocosVoando.random() < dig.flingChance;
                 for (int y = top; y >= c[2]; y--) {
                     budget[1]--;
                     pos.set(c[0], y, c[1]);
                     BlockState st = dig.level.getBlockState(pos);
                     if (breakable(dig.level, pos, st) || dig.water && !st.getFluidState().isEmpty() && !BlockRules.keeps(st)) {
-                        dig.level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                        // the column's top block may fly off for real (the rest goes as before)
+                        if (!fling || !BlocosVoando.tear(dig.level, pos.immutable(), st,
+                                BlocosVoando.away(pos, dig.flingFrom, dig.flingDir, dig.flingOut, dig.flingUp))) {
+                            dig.level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                        }
+                        fling = false;
                         budget[0]--;
                     }
                 }
@@ -378,6 +401,7 @@ public final class OpmSerious {
             if (frame[0] == null) {
                 // The fist lands: the aim is fixed now, everything ahead holds still for the hitstop.
                 frame[0] = Frame.of(caster.position(), aim(caster));
+                dig.fling(caster.position(), frame[0].forward(), 0.55, 0.75, 0.12);
                 SubNet.send(level, SubNet.OPM_SOCO, caster.getId(), caster.position(), frame[0].forward(), seed, 1, breaks ? 1 : 0);
                 SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.5f);
                 for (LivingEntity e : Combat.inRadius(level, frame[0].world(0, 1.4, 4), 6, caster)) {
@@ -534,7 +558,7 @@ public final class OpmSerious {
 
     // The ring round the target sunk to {radius, depth}: the top of each column taken down that far (the cracks deeper).
     static void sink(ServerLevel level, Vec3 c, double[] rd) {
-        Dig dig = new Dig(level);
+        Dig dig = new Dig(level).fling(c, null, 0.3, 0.5, 0.06);
         if (!dig.on()) {
             return;
         }
@@ -559,7 +583,7 @@ public final class OpmSerious {
 
     // A crater R wide (radius) and D deep at the middle, dug a share a tick.
     static void bowl(ServerLevel level, Vec3 h, double R, double D) {
-        Dig dig = new Dig(level);
+        Dig dig = new Dig(level).fling(h, null, 0.7, 0.95, 0.22);
         if (!dig.on()) {
             return;
         }
@@ -621,6 +645,7 @@ public final class OpmSerious {
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int top = Mth.floor(at.y) - 1;
+        boolean flies = BlocosVoando.on(level);
         for (int x = Mth.floor(at.x - rr); x <= Mth.floor(at.x + rr); x++) {
             for (int z = Mth.floor(at.z - rr); z <= Mth.floor(at.z + rr); z++) {
                 double r = Math.hypot(x + 0.5 - at.x, z + 0.5 - at.z);
@@ -631,8 +656,15 @@ public final class OpmSerious {
                 for (int y = top; y > top - d; y--) {
                     pos.set(x, y, z);
                     BlockState st = level.getBlockState(pos);
+                    if (BlockRules.dissolve(level, pos, st)) {
+                        continue;
+                    }
                     if (breakable(level, pos, st)) {
-                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                        // the top block of some columns flies off for real (combat/BlocosVoando)
+                        if (!(y == top && flies && BlocosVoando.random() < 0.35 && BlocosVoando.tear(level, pos.immutable(), st,
+                                BlocosVoando.away(pos, at, null, 0.22 + 0.05 * rr, 0.5 + 0.04 * rr)))) {
+                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                        }
                     }
                 }
             }
@@ -824,6 +856,7 @@ public final class OpmSerious {
             }
             if (frame[0] == null) {
                 frame[0] = Frame.of(caster.position(), aim(caster));
+                dig.fling(caster.position(), frame[0].forward(), 0.5, 0.55, 0.1);
                 SubNet.send(level, SubNet.OPM_ESPIRRO, caster.getId(), caster.position(), frame[0].forward(), seed, 1, breaks ? 1 : 0);
                 if (breaks) {
                     // the trees of the fan, nearest first, found ahead of the front

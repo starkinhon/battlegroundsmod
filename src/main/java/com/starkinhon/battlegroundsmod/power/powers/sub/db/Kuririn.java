@@ -175,6 +175,10 @@ public final class Kuririn {
                     }
                     BlockState state = level.getBlockState(pos);
                     float hard = state.getDestroySpeed(level, pos);
+                    // water and lava go too (BlockRules.dissolve)
+                    if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+                        continue;
+                    }
                     if (state.isAir() || hard < 0 || hard >= 10 || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || !state.getFluidState().isEmpty()) {
                         continue;
                     }

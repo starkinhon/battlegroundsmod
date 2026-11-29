@@ -683,7 +683,7 @@ public final class OpmFx {
                     boolean deep = dd > 2.5 && Math.abs(u) < 0.6;
                     Vec3 p = f.world(x, -rnd() * dd * 0.6, z);
                     Vec3 v = f.dir(side * (2 + rnd() * 9) * (0.3 + Math.abs(u)), (6 + rnd() * 18) * pw * (0.6 + Math.min(1, dd / 4)), (14 + rnd() * 46) * pw);
-                    OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, 0.25 + Math.pow(rnd(), 2.3) * Math.min(1.1, 0.6 + w * 0.05), false, 0.35);
+                    OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, 0.25 + Math.pow(rnd(), 2.3) * Math.min(1.1, 0.6 + w * 0.05), false, 0.35);
                 }
             }
             m.fPrev = F;
@@ -809,7 +809,7 @@ public final class OpmFx {
                     // the dent's ground thrown up (bigger dents than before, 5 to 6 across)
                     for (int j = 0; j < 18; j++) {
                         double g = rnd() * 6.28, rr = rnd() * (1.1 + 1.2 * w);
-                        OpmBlocks.spawn(OpmBlocks.stateAt(at.x + Math.cos(g) * rr, at.z + Math.sin(g) * rr, rnd() < 0.3),
+                        OpmBlocks.torn(OpmBlocks.stateAt(at.x + Math.cos(g) * rr, at.z + Math.sin(g) * rr, rnd() < 0.3),
                                 at.add(Math.cos(g) * rr, 0.1, Math.sin(g) * rr),
                                 new Vec3(Math.cos(g) * (2 + rnd() * 6), 4 + rnd() * 9, Math.sin(g) * (2 + rnd() * 6)), 0.12 + Math.pow(rnd(), 2) * 0.45, false, 0);
                     }
@@ -822,7 +822,7 @@ public final class OpmFx {
                         for (int j = 0; j < 140; j++) {
                             double g = rnd() * 6.28, rr = rd[0] * (0.35 + 0.65 * Math.sqrt(rnd()));
                             Vec3 q = new Vec3(c.x + Math.cos(g) * rr, c.y - rnd() * rd[1], c.z + Math.sin(g) * rr);
-                            OpmBlocks.spawn(OpmBlocks.stateAt(q.x, q.z, rnd() < 0.4), q,
+                            OpmBlocks.torn(OpmBlocks.stateAt(q.x, q.z, rnd() < 0.4), q,
                                     new Vec3(Math.cos(g) * (1 + rnd() * 3), 3 + rnd() * 8, Math.sin(g) * (1 + rnd() * 3)), 0.2 + Math.pow(rnd(), 2) * 0.6, false, 0.2);
                         }
                     }
@@ -902,7 +902,7 @@ public final class OpmFx {
             for (int j = 0; j < 560; j++) {
                 double g = rnd() * 6.28, pw = 0.4 + rnd() * rnd() * 1.6, rr = Math.sqrt(rnd()) * 10;
                 Vec3 p = new Vec3(h.x + Math.cos(g) * rr, h.y - rnd() * OpmShape.CRATER_D * (1 - rr / 12.5), h.z + Math.sin(g) * rr);
-                OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, rr < 6), p,
+                OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, rr < 6), p,
                         new Vec3(Math.cos(g) * 14 * pw + dir.x * 34 * pw, (10 + rnd() * 20) * pw, Math.sin(g) * 14 * pw + dir.z * 34 * pw),
                         0.2 + Math.pow(rnd(), 2) * 1.1, false, 0.3);
             }
@@ -1090,7 +1090,7 @@ public final class OpmFx {
                         splash(p, f.dir(Math.sin(a) * 0.9 * pw, 0.6 + rnd() * 0.8, Math.cos(a) * 0.9 * pw), 3);
                         continue;
                     }
-                    OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, rnd() < 0.25), p, f.dir(Math.sin(a) * 30 * pw, (5 + rnd() * 12) * pw, Math.cos(a) * 30 * pw),
+                    OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, rnd() < 0.25), p, f.dir(Math.sin(a) * 30 * pw, (5 + rnd() * 12) * pw, Math.cos(a) * 30 * pw),
                             0.2 + Math.pow(rnd(), 2.3) * 0.9, false, 0.4);
                 }
                 // the walls of water left standing at the fan's edges: spray and mist along them
@@ -1254,7 +1254,7 @@ public final class OpmFx {
             double x = p.x + Math.cos(g) * rr, z = p.z + Math.sin(g) * rr;
             Vec3 v = new Vec3(Math.cos(g) * out * pw + (dir != null ? dir.x * dpow * pw : 0), up * (0.5 + rnd()),
                     Math.sin(g) * out * pw + (dir != null ? dir.z * dpow * pw : 0));
-            OpmBlocks.spawn(OpmBlocks.stateAt(x, z, rnd() < 0.3), new Vec3(x, p.y + 0.05, z), v, size * (0.4 + Math.pow(rnd(), 2) * 1.6), false, 0.4);
+            OpmBlocks.torn(OpmBlocks.stateAt(x, z, rnd() < 0.3), new Vec3(x, p.y + 0.05, z), v, size * (0.4 + Math.pow(rnd(), 2) * 1.6), false, 0.4);
         }
     }
 
@@ -1763,7 +1763,7 @@ public final class OpmFx {
                         if (Math.abs(y - slam.y) > 12) {
                             continue;
                         }
-                        OpmBlocks.spawn(OpmBlocks.stateAt(x, z, rnd() < 0.3), new Vec3(x, y + 0.05, z),
+                        OpmBlocks.torn(OpmBlocks.stateAt(x, z, rnd() < 0.3), new Vec3(x, y + 0.05, z),
                                 new Vec3(Math.cos(a) * (8 + rnd() * 16), 6 + rnd() * 14, Math.sin(a) * (8 + rnd() * 16)), 0.2 + Math.pow(rnd(), 2) * 1.2, false, 0.4);
                     }
                 }
