@@ -771,6 +771,7 @@ public class PowerSelectScreen extends Screen {
             }
         }
         Power wornP = currentPower();
+        float chipY = 8;
         if (wornP != null && com.starkinhon.battlegroundsmod.client.outfit.Outfits.exists(wornP.id())) {
             boolean on = com.starkinhon.battlegroundsmod.client.outfit.Outfits.selfOn();
             String ol = Component.translatable(on ? "screen.battlegroundsmod.skills.outfit_on" : "screen.battlegroundsmod.skills.outfit_off").getString();
@@ -779,6 +780,18 @@ public class PowerSelectScreen extends Screen {
             chip(ox, 8, ow, 14, ol, R, on, Px.over(ox, 8, ow, 14), 7);
             if (phase == Phase.IN) {
                 hits.add(chipHit(ox, 8, ow, 14, -2, false));
+            }
+            chipY += 17;
+        }
+        // Aparência da Alma (Stark 2026-11-29): under the outfit (Madara, Bills), in its place on the other souls
+        if (wornP != null && SoulSkins.exists(wornP.id())) {
+            boolean on = SoulSkins.selfOn();
+            String sl = Component.translatable(on ? "screen.battlegroundsmod.skills.soul_skin_on" : "screen.battlegroundsmod.skills.soul_skin_off").getString();
+            int sw = Px.tw(sl, 7, true) + 14;
+            float sx = Px.GW - sw - 8;
+            chip(sx, chipY, sw, 14, sl, R, on, Px.over(sx, chipY, sw, 14), 7);
+            if (phase == Phase.IN) {
+                hits.add(chipHit(sx, chipY, sw, 14, -3, false));
             }
         }
     }
@@ -1445,6 +1458,11 @@ public class PowerSelectScreen extends Screen {
             Power wornP = currentPower();
             if (wornP != null) {
                 com.starkinhon.battlegroundsmod.client.outfit.Outfits.toggleSelf(wornP.id());
+            }
+        } else if (best.tab == -3) {
+            Power wornP = currentPower();
+            if (wornP != null) {
+                SoulSkins.toggleSelf(wornP.id());
             }
         } else if (best.tab >= 0) {
             tab = best.tab;

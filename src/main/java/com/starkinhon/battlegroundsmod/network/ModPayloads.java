@@ -2357,6 +2357,33 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> clients: the soul skin a player is wearing (Aparência da Alma: the power's id, "" when off).
+    public record SoulSkinState(int entityId, String power) implements CustomPacketPayload {
+        public static final Type<SoulSkinState> TYPE = payloadType("soul_skin_state");
+        public static final StreamCodec<ByteBuf, SoulSkinState> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SoulSkinState::entityId,
+                ByteBufCodecs.STRING_UTF8, SoulSkinState::power,
+                SoulSkinState::new);
+
+        @Override
+        public Type<SoulSkinState> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: wear the soul's skin or go back to the player's own (Livro das Almas).
+    public record ToggleSoulSkin(boolean on) implements CustomPacketPayload {
+        public static final Type<ToggleSoulSkin> TYPE = payloadType("toggle_soul_skin");
+        public static final StreamCodec<ByteBuf, ToggleSoulSkin> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, ToggleSoulSkin::on,
+                ToggleSoulSkin::new);
+
+        @Override
+        public Type<ToggleSoulSkin> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the player's choices in the Experiência do jogador menu the server needs (world/SoulsRules):
     // the missions' auto tracking. Sent on login and on every change.
     public record SoulsPrefs(boolean autoTrack, boolean flight, boolean teleport, boolean reverse) implements CustomPacketPayload {
@@ -2924,6 +2951,13 @@ public final class ModPayloads {
         registrar.playToServer(ToggleOutfit.TYPE, ToggleOutfit.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 player.getData(ModAttachments.POWER).outfit = payload.on();
+            }
+        }));
+        registrar.playToClient(SoulSkinState.TYPE, SoulSkinState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.soulSkinState(payload.entityId(), payload.power())));
+        registrar.playToServer(ToggleSoulSkin.TYPE, ToggleSoulSkin.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                player.getData(ModAttachments.POWER).soulSkin = payload.on();
             }
         }));
         registrar.playToServer(SoulsPrefs.TYPE, SoulsPrefs.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
