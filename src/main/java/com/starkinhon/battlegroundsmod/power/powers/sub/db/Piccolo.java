@@ -506,7 +506,7 @@ public final class Piccolo {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, 0, Db.GOLD + 16, 1);
-                SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
+                SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, 0, 0, 2);
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -535,7 +535,6 @@ public final class Piccolo {
             boolean held = SubCommon.held(caster, c, bossHold);
             if (c == 0) {
                 SubCommon.pose(caster, "db.testa");
-                SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), new Vec3(0.55, 0, 0), most + 6, Db.WHITE, 1);
             }
             if ((held || c < least) && c < most) {
                 if (held) {
@@ -543,13 +542,15 @@ public final class Piccolo {
                 }
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 2, false, false));
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 0);
+                // No white aura any more (Stark 2026-11-29, preview approved): blue lightning over the body, a star of
+                // yellow points at the fingertips, the place turning magenta (CargaNet.PICCOLO, drawn by CargaPiccolo).
+                SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, k, 0, 0);
                 if (c % 3 == 0) {
                     SubCommon.sound(level, caster.position(), SoundEvents.REDSTONE_TORCH_BURNOUT, 0.6f, 1.4f + k);
                 }
                 return false;
             }
             SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 1);
-            SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
             SubCommon.pose(caster, "db.apontar");
             Vec3 tip = DbCommon.hand(caster).add(caster.getLookAngle().scale(0.1));
             Vec3 dir = caster.getLookAngle();
@@ -559,7 +560,9 @@ public final class Piccolo {
             // Far too fast: 4 blocks a tick, then it blows up where it stops.
             int reach = Math.max(1, (int) Math.ceil(dist / SAPPO_SPEED));
             double ground = DbCommon.groundY(level, end);
-            SubNet.send(level, SubNet.MAKANKO, 0, tip, end.subtract(tip), reach, (float) ground, 0);
+            // c = 1: the remade beam (CargaPiccolo draws the core and the coils; DbFx keeps the shock and the explosion)
+            SubNet.send(level, SubNet.MAKANKO, 0, tip, end.subtract(tip), reach, (float) ground, 1);
+            SubNet.send(level, CargaNet.PICCOLO, aura, tip, end.subtract(tip), k, 0, 1);
             DbCommon.screen(level, tip, 45);
             SubCommon.sound(level, tip, SoundEvents.WARDEN_SONIC_BOOM, 1f, 1.8f);
             SubCommon.sound(level, tip, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4f, 1.4f);

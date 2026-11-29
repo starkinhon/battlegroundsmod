@@ -410,6 +410,8 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.render(camera);
             // Freeza Poder Total: the torn-out island's blocks, flying.
             FzFx.renderBlocks(camera);
+            // The Final Flash's rocks rising round Vegeta (CargaFx).
+            CargaFx.renderBlocks(camera);
             // Toji: the chain turning like a fan, the spear at its end, the buildings toppling, the shattered expansion.
             TjFx.renderWorld(camera);
             // Sukuna's Expansão de Domínio: the shrine, its cuts and its light, then what it does to the screen.

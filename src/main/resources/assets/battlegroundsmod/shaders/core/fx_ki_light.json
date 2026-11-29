@@ -10,6 +10,9 @@
         { "name": "LightAmt", "type": "float", "count": 1, "values": [ 0.0 ] },
         { "name": "LightRadius", "type": "float", "count": 1, "values": [ 11.0 ] },
         { "name": "Stage", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "GradeAmt", "type": "float", "count": 1, "values": [ 0.0 ] }
+        { "name": "GradeAmt", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Dark", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SkyCol", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "SkyAmt", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }
