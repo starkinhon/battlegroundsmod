@@ -16,7 +16,6 @@ import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
-import com.starkinhon.battlegroundsmod.item.NanamiBladeItem;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
@@ -168,25 +167,6 @@ public final class Nanami {
             }
             return false;
         });
-    }
-
-    // His cleaver's click on someone not marked: the cut lands normal and leaves the ruler (the next blow on the point is
-    // the critical). Called from the damage hook after onPoint.
-    static void bladeClick(LivingEntity caster, ServerLevel level, LivingEntity t) {
-        if (!(caster.getMainHandItem().getItem() instanceof NanamiBladeItem) || SubCommon.hasState(t, JjCommon.RATIO)) {
-            return;
-        }
-        PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
-        if (data.busyTicks > 0) {
-            // a skill's own blow, not the plain click
-            return;
-        }
-        LivingEntity old = MARKED.get(caster.getUUID());
-        if (old != null && old != t && old.isAlive() && SubCommon.hasState(old, JjCommon.RATIO)) {
-            SubCommon.clearState(old, JjCommon.RATIO);
-            ruler(level, old, 0);
-        }
-        mark(caster, level, t, true);
     }
 
     // A blow of his that lands on someone he measured (or that the Overtime marked): the point. Called from the damage
