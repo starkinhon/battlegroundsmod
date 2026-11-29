@@ -29,6 +29,7 @@ public final class FxPost {
     private static TextureTarget glow;
     private static TextureTarget bleachGlow;
     private static TextureTarget auraMask;
+    private static TextureTarget kaioMask;
     private static final TextureTarget[] BLOOM = new TextureTarget[BLOOM_LEVELS];
     private static boolean depthThisFrame;
 
@@ -139,6 +140,33 @@ public final class FxPost {
 
     static void endAuraMask() {
         main().bindWrite(true);
+    }
+
+    // The Kaioken outline's mask (GokuFx), at full size: the border is only a few pixels wide. Cleared, with the scene's
+    // depth so bodies behind walls stay hidden. Draw the bodies, then endKaioMask, then kaioOutline.
+    static void beginKaioMask() {
+        RenderTarget main = main();
+        kaioMask = fit(kaioMask, main.width, main.height, true);
+        kaioMask.setClearColor(0, 0, 0, 0);
+        kaioMask.clear(Minecraft.ON_OSX);
+        kaioMask.copyDepthFrom(main);
+        kaioMask.bindWrite(true);
+    }
+
+    static void endKaioMask() {
+        main().bindWrite(true);
+    }
+
+    // The outline over the frame as it is now, read from the mask.
+    static void kaioOutline(ShaderInstance shader) {
+        if (kaioMask == null) {
+            return;
+        }
+        beginPasses();
+        shader.setSampler("MaskSampler", kaioMask.getColorTextureId());
+        shader.safeGetUniform("Screen").set((float) main().width, (float) main().height);
+        pass(shader);
+        endPasses();
     }
 
     // The outline read from the mask, added into the glow layer (call between beginGlow and endGlow).

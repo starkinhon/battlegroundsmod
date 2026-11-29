@@ -1641,6 +1641,31 @@ void main() {
         float fe = length(e / ab), ge = length(e / (ab * ab)) / max(fe, 1e-4);
         l = max(l, smoothstep(0.0047 + aa, 0.0047 - aa, abs(fe - 1.0) / max(ge, 1e-4)));
         alpha = l * step(r, 1.0);
+    } else if (shape >= 65 && shape <= 68) {
+        // Goku (GokuFx, shapes 65-68, the approved preview's own shaders): u runs along the piece, v across it.
+        float a = abs(uv.y * 2.0 - 1.0);
+        float b = uv.x;
+        if (shape == 65) {
+            // a charge ray: hard cel edge, white core, the color at its edge (param 1 = the glow layer's copy)
+            float aa = fwidth(a) * 1.2;
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0, a);
+            float cr = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, a);
+            vec3 col = mix(color.rgb, vec3(1.0), cr);
+            alpha = body * smoothstep(0.0, 0.04, b) * (1.0 - smoothstep(0.55, 1.0, b));
+            base = param > 0.5 ? col * (0.35 + 0.65 * cr) : col;
+        } else if (shape == 66) {
+            // the Genki Dama's wide soft ray: soft across, born at the ball, gone far away
+            alpha = exp(-a * a * 2.6) * smoothstep(0.0, 0.12, b) * (1.0 - smoothstep(0.3, 1.0, b));
+            base = mix(color.rgb, vec3(1.0), 0.25 * exp(-a * a * 8.0));
+        } else if (shape == 67) {
+            // a mote's trail
+            alpha = exp(-a * a * 5.0) * b * b * 0.55;
+        } else {
+            // a mote's head: a white dot with a cream halo
+            float d = length(vec2(uv.y * 2.0 - 1.0, (b - 0.5) * 2.0));
+            alpha = exp(-d * d * 3.2);
+            base = mix(color.rgb, vec3(1.0), exp(-d * d * 14.0));
+        }
     } else {
         alpha = 1.0;
     }

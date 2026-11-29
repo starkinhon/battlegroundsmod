@@ -26,6 +26,9 @@ public final class FxShaders {
     static ShaderInstance temploCloud;
     // Shibuya's screen grade (ShibuyaAirFx).
     static ShaderInstance shibuyaGrade;
+    // Goku (GokuFx): a charging attack's light on the ground and the screen, and the Kaioken's liquid outline.
+    static ShaderInstance kiLight;
+    static ShaderInstance kaioOutline;
     static ShaderInstance impact;
     static ShaderInstance warp;
     static ShaderInstance bloomDown;
@@ -350,6 +353,17 @@ public final class FxShaders {
             register(event, "souls_templo_cloud", DefaultVertexFormat.POSITION, s -> temploCloud = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Templo cloud shader", e);
+        }
+        // On their own: without them Goku keeps his rays, motes and aura, just no blue light or Kaioken outline.
+        try {
+            register(event, "fx_ki_light", DefaultVertexFormat.POSITION, s -> kiLight = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the ki light shader", e);
+        }
+        try {
+            register(event, "fx_kaio_outline", DefaultVertexFormat.POSITION, s -> kaioOutline = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the Kaioken outline shader", e);
         }
         // On its own: without it Shibuya keeps its neon, steam and fog, just no screen grade.
         try {

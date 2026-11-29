@@ -1,0 +1,11 @@
+{
+    "vertex": "battlegroundsmod:fx_blit",
+    "fragment": "battlegroundsmod:fx_kaio_outline",
+    "samplers": [ { "name": "DiffuseSampler" }, { "name": "MaskSampler" } ],
+    "uniforms": [
+        { "name": "Screen", "type": "float", "count": 2, "values": [ 1920.0, 1080.0 ] },
+        { "name": "Thick", "type": "float", "count": 1, "values": [ 6.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Amt", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

@@ -177,12 +177,20 @@ public final class FxWorld {
         boolean flat = FxShaders.flat();
         if (!flat) {
             FxPost.captureScene();
+            // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
+            GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
         }
         if (world) {
             draw(event, flat);
         }
         if (!flat) {
+            // The Kaioken's liquid outline over the finished picture (Goku).
+            GokuFx.outlinePass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        }
+        if (!flat) {
             ScreenFx.levelPasses();
+            // and the screen leaning to that light's color, over everything
+            GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 1);
         }
     }
 
