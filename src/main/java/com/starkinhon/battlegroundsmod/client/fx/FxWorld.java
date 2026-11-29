@@ -185,7 +185,22 @@ public final class FxWorld {
         }
         if (!flat) {
             // The Kaioken's liquid outline over the finished picture (Goku).
-            GokuFx.outlinePass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            // The bodies go into its mask with the camera's own view and projection, as in draw(): with the bare stack
+            // the silhouette lost the camera's turn and stayed stuck to the screen, away from the player (Stark
+            // 2026-11-29, the Kaioken's outline floating beside him).
+            Matrix4fStack modelView = RenderSystem.getModelViewStack();
+            modelView.pushMatrix();
+            modelView.set(event.getModelViewMatrix());
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+            try {
+                GokuFx.outlinePass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            } finally {
+                RenderSystem.restoreProjectionMatrix();
+                modelView.popMatrix();
+                RenderSystem.applyModelViewMatrix();
+            }
         }
         if (!flat) {
             ScreenFx.levelPasses();
