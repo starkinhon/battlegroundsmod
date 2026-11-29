@@ -389,8 +389,12 @@ public final class Kame {
             // The burst that knocks it down.
             Freeze.free(target);
             Combat.hurtMagic(caster, target, 8);
-            // A real stun, a little longer (Stark, 2026-11-09): time to start the Mafuba, which needs a stunned target.
-            Stun.apply(target, 20);
+            // A real stun (Stark, 2026-11-09): time to start the Mafuba, which needs a stunned target. It was 20 ticks, under
+            // Stun.INTERRUPT_TICKS, so it never counted as a real stun: only the shock's own stun was left, ending 2 ticks
+            // after Kame could act again (and on a boss, halved to 23, never real at all). Stark 2026-11-29: "pegou na
+            // quinta tentativa". Now a real stun in full (bosses too) plus the opening mark below.
+            Stun.apply(target, BURST_STUN, true);
+            SubCommon.setState(target, mafubaOpen(caster), MAFUBA_WINDOW);
             Combat.push(target, target.position().subtract(caster.position()), 1.1, 0.45);
             SubNet.send(level, SubNet.KI_BOOM, 0, body, new Vec3(DbCommon.groundY(level, body), 0, 0), 0.6f, Db.KAME_W, 1000 + SubCommon.RANDOM.nextInt(100));
             DbCommon.hit(level, body, 0.9f, Db.KAME_W);
@@ -423,15 +427,28 @@ public final class Kame {
     // The Mafuba has a stunned target in the aim right now (the HUD lights the V: SubHud).
     public static boolean mafubaReady(LivingEntity caster) {
         LivingEntity target = mafubaTarget(caster);
-        return target != null && Stamina.stunnable(target);
+        return target != null && mafubaOpenOn(caster, target);
     }
 
     // Stark 2026-11-26: the C throws the target up and the exact aim kept missing it in the air ("o Mafuba não pega mais
     // no ar"). Now 20 blocks (was 14) and a loose aim that looks for the STUNNED one within ~18 degrees of the crosshair.
     private static final int MAFUBA_RANGE = 20;
 
+    // The C's burst opens the Mafuba on its target for this long (Stark 2026-11-29: right after the C it still said it
+    // needed the C), even if the stun is shortened or wears off first. Only for the Kame who cast that C.
+    private static final int BURST_STUN = Stun.INTERRUPT_TICKS;
+    private static final int MAFUBA_WINDOW = 50;
+
+    private static String mafubaOpen(LivingEntity caster) {
+        return "db_kame_mafuba_open_" + caster.getUUID();
+    }
+
+    private static boolean mafubaOpenOn(LivingEntity caster, LivingEntity target) {
+        return Stamina.stunnable(target) || SubCommon.hasState(target, mafubaOpen(caster));
+    }
+
     private static LivingEntity mafubaTarget(LivingEntity caster) {
-        return SubCommon.aimedLoose(caster, MAFUBA_RANGE, 0.95, Stamina::stunnable);
+        return SubCommon.aimedLoose(caster, MAFUBA_RANGE, 0.95, e -> mafubaOpenOn(caster, e));
     }
 
     private static boolean mafuba(LivingEntity caster, ServerLevel level) {
@@ -441,10 +458,11 @@ public final class Kame {
             return false;
         }
         // Only on a stunned target (Stark, 2026-11-09): the Bankoku Bikkuri Sho (C) opens it.
-        if (!Stamina.stunnable(target)) {
+        if (!mafubaOpenOn(caster, target)) {
             SubCommon.warn(caster, "kame.mafuba_needs_stun");
             return false;
         }
+        SubCommon.clearState(target, mafubaOpen(caster));
         SubCommon.Guard guard = SubCommon.guard(caster);
         boolean boss = target instanceof SoulBoss b && b.isBoss();
         int sealTicks = boss ? SEAL_TICKS * 2 / 3 : SEAL_TICKS;
