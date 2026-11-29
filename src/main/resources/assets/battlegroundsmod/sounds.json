@@ -813,5 +813,14 @@
     "sounds": [
       "battlegroundsmod:kokushibo/forma16_raio"
     ]
+  },
+  "bills_shiftc": {
+    "subtitle": "subtitles.battlegroundsmod.bills_shiftc",
+    "sounds": [
+      {
+        "name": "battlegroundsmod:bills/shiftc",
+        "stream": true
+      }
+    ]
   }
 }
