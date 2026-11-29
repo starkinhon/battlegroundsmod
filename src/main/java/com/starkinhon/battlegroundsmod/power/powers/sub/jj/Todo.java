@@ -1010,8 +1010,13 @@ public final class Todo {
         int kick = 3;
         int max = 50;
         int stop = 3;
-        double speed = 2.0;
+        // Stark 29/11: "diminui 1.5x a velocidade dos blocos" (2.0 -> 1.33 a tick)
+        double speed = 2.0 / 1.5;
+        // and "aumentar o alcance de onde voce pode acertar o inimigo, 1.5x": the swap and the punch reach 1.5x
+        double reachK = 1.5;
         Vec3 kickedFrom = stone.position();
+        Vec3[] sAt = {stone.center()};
+        int dust = Smoke.groundColor(level, kickedFrom);
         Vec3[] cAt = {caster.position()};
         Vec3[] cVel = {Vec3.ZERO};
         Vec3[] tAt = {null};
@@ -1051,6 +1056,7 @@ public final class Todo {
                 }
                 Vec3 dir = Combat.center(t).subtract(stone.center()).normalize();
                 stone.launch(dir.scale(speed).add(0, 0.11, 0), true);
+                sAt[0] = stone.center();
                 // the preview: hs 0.07, shake 0.6, a dust shock 0.35
                 shock(level, stone.position(), 0.35f, DUST, 0.6f);
                 hitstop(caster, 1);
@@ -1062,9 +1068,13 @@ public final class Todo {
                 if (!stone.isAlive()) {
                     return true;
                 }
-                double d = stone.center().distanceTo(Combat.center(t));
+                // its trail while it flies, so it reads from far (Stark 29/11)
+                Vec3 sNow = stone.center();
+                Smoke.bulletTrail(level, sAt[0], sNow, dust, Math.max(0.8, stone.size()));
+                sAt[0] = sNow;
+                double d = sNow.distanceTo(Combat.center(t));
                 boolean stopped = stone.resting() || stone.horizontalCollision || stone.position().distanceTo(kickedFrom) > 32;
-                if (d > 6 && !stopped) {
+                if (d > 6 * reachK && !stopped) {
                     return false;
                 }
                 // The clap in the air: he takes the stone's place and keeps its speed.
@@ -1090,11 +1100,15 @@ public final class Todo {
             cVel[0] = v;
             Vec3 next = cAt[0].add(v);
             Vec3 floor = SubCommon.ground(level, next);
+            Vec3 was = cAt[0];
             cAt[0] = next.y < floor.y ? new Vec3(next.x, floor.y, next.z) : next;
+            // he flies on with the stone's trail
+            double mid = caster.getBbHeight() * 0.5;
+            Smoke.bulletTrail(level, was.add(0, mid, 0), cAt[0].add(0, mid, 0), dust, 1.0);
             if (age - swapAt[0] == 2) {
                 SubCommon.pose(caster, "jj.div_punch");
             }
-            double reach = 1.3 + t.getBbWidth() * 0.5;
+            double reach = (1.3 + t.getBbWidth() * 0.5) * reachK;
             if (to.length() > reach + 0.6 && age - swapAt[0] < 22) {
                 return false;
             }
