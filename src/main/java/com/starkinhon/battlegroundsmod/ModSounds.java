@@ -139,6 +139,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA14 = register("kokushibo_forma14");
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA16 = register("kokushibo_forma16");
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA16_RAIO = register("kokushibo_forma16_raio");
+    // Bills Shift + C (Esfera da Destruição Planetária) custom cutscene SFX, mono 44.1 kHz.
+    public static final Supplier<SoundEvent> BILLS_SHIFTC = register("bills_shiftc");
 
     private ModSounds() {
     }

@@ -126,6 +126,18 @@
   },
   "sons": [
     {
+      "nome": "Shift C (Cutscene completa)",
+      "som": "battlegroundsmod:bills_shiftc",
+      "momento": "uso",
+      "atrasoTicks": 0,
+      "repetirACadaTicks": 0,
+      "vezes": 1,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "pitchFim": 1.0,
+      "onde": "tela"
+    },
+    {
       "nome": "Sumir",
       "som": "minecraft:entity.enderman.teleport",
       "momento": "tp",
