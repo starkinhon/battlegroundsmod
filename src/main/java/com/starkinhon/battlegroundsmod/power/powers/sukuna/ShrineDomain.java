@@ -783,7 +783,7 @@ public final class ShrineDomain {
     // ---- hooks ----
 
     // His Santuário is open and V still answers (the fast version or the close: the HUD's "press again", PressAgain).
-    public static boolean open(LivingEntity caster) {
+    public static boolean pressable(LivingEntity caster) {
         for (Active active : ACTIVE) {
             if (active.caster == caster && !active.closing && !active.cancelled) {
                 return true;

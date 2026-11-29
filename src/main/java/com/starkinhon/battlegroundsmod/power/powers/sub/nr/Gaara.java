@@ -874,13 +874,10 @@ public final class Gaara {
         SINKS.clear();
     }
 
-    // The Sabaku Kyu's shell holds someone and X crushes it; on the platform C lands (the HUD's "press again", power/PressAgain).
+    // The Sabaku Kyu's shell holds someone and X crushes it; on the platform (flying, above) C lands (the HUD's
+    // "press again", power/PressAgain).
     public static boolean coffinHeld(LivingEntity caster) {
         Coffin c = COFFINS.get(caster.getId());
         return c != null && !c.done && !c.crush;
-    }
-
-    public static boolean flying(LivingEntity caster) {
-        return SubCommon.hasState(caster, PLATFORM);
     }
 }
