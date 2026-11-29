@@ -790,7 +790,9 @@ public final class Shikamaru {
                     SubNet.send(level, SubNet.TAG, tagIds.get(i), p, Vec3.ZERO, 1.8f, 0.6f * k, 0);
                 }
             }
-            if (age > kneel + rise) {
+            // The first blast is on kneel + rise itself (it was age > kneel + rise: the nearest one never went off, so
+            // one target meant no blast at all, Stark 2026-11-29).
+            if (age >= kneel + rise && !caught.isEmpty()) {
                 int i = (age - kneel - rise) / gap;
                 if ((age - kneel - rise) % gap == 0 && i < caught.size()) {
                     LivingEntity t = caught.get(i);
@@ -822,6 +824,11 @@ public final class Shikamaru {
                     float k = j == next ? SubCommon.smooth(((age - kneel - rise) % gap) / (float) gap) : 0;
                     SubNet.send(level, SubNet.TAG, tagIds.get(j), caught.get(j).position().add(0, 1.5, 0), Vec3.ZERO, 1.8f, 0.6f + 0.35f * k, 0);
                 }
+            }
+            if (age > kneel && age < lastAt[0]) {
+                // the sea stays full while the papers rise and go off (the client drops a stream not renewed in 4 ticks:
+                // it blinked out under the rising papers)
+                SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, (float) SEA, 0, 0);
             }
             if (age > kneel && age >= lastAt[0]) {
                 float k = 1 - SubCommon.smooth((age - lastAt[0]) / 12f);
