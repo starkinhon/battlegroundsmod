@@ -163,7 +163,7 @@ final class CargaFreeza extends CargaFx.Fx {
         float rad = rPrev + (r - rPrev) * partial;
         // heat: the air shimmers under the ball
         if (thrown < 0 && g > 0.15f && base != null) {
-            DbFx.warp(rel(new Vec3(c.x + camera.x, base.y + 1.2, c.z + camera.z), camera), 3 + 4 * g, 0.5f * g, 0, age + partial);
+            DbFx.warp(rel(new Vec3(c.x + camera.x, base.y + 1.2, c.z + camera.z), camera), 3 + 4 * g, 0.5f * g, 0, age + partial, null);
         }
         for (Loop l : loops) {
             float k = (l.age + partial) / l.life, rise = Mth.sin(Mth.PI * Math.min(1, k * 1.15f));
