@@ -28,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,16 +51,15 @@ import net.minecraft.world.phys.Vec3;
 //   fist into the ground at his feet opens a 10 block bowl 3 deep with a shock wave. The wall is gone.
 // C Wrapped Blade: 3 fast criticals on the 7:3 point (no need to measure first); the cloth snaps on every blow and on the
 //   last it comes loose whole and flies unrolling, and the target is thrown far.
-// V Overtime: he loosens the tie and wraps it round his fist, the scene goes to the warm tone of the end of the afternoon,
-//   and for 12 s everyone round him is marked with the 7:3 on their own. V again: he jumps and punches the 7:3 point of
-//   the ground: the whole area sinks and takes them down with it (that ends it).
+// V Overtime (one press, the preview's horaextra2): he loosens the tie round his fist, the scene goes warm, everyone near
+//   gets the 7:3; he goes from target to target striking each point and ends leaping back to where he started, punching
+//   the ground's 7:3 point: the area sinks and throws them up.
 // B Counter of the Office: stays as it was.
 // The 2 s stun of a 7:3 hit is full on bosses of his tier or weaker, shorter on stronger ones (Stark, 2026-11-11).
 public final class Nanami {
     private static final int MARK = 60;
     public static final String OVERTIME_FIRST = "jj_overtime_first";
     public static final String COUNTER = "jj_nanami_counter";
-    private static final int OVERTIME_TICKS = 240;
     private static final int OVERTIME_RANGE = 12;
     // Who each Nanami marked with 7:3 (with Z or the cleaver; the Overtime marks everyone apart, MARKED_ALL).
     private static final Map<UUID, LivingEntity> MARKED = new HashMap<>();
@@ -489,131 +489,174 @@ public final class Nanami {
 
     // ---------- V: Overtime ----------
 
-    // He loosens the tie and wraps it round his fist; the scene goes warm and everyone near is marked on their own for
-    // 12 s (heavier blows the whole time). The ult is spent here; the second V is the leap (overtimePress).
+    // The new Overtime of the approved preview (horaextra2, Stark 2026-11-29: the game still had the old one, two presses
+    // and the leap alone). One V plays it all: he loosens the tie and wraps it round his fist, the scene goes warm and
+    // everyone near gets the 7:3 one after the other; then he goes from target to target striking each point (a
+    // critical each, the last one bigger), and ends leaping back to where he started and punching the ground's 7:3
+    // point: the area sinks and throws them up. No crack on the ground (the preview: "o chao ja afunda").
+    private static final int OT_TIE = 32;
+    private static final int OT_DASH = 3;
+    private static final int OT_STRIKE = 4;
+    private static final int OT_AIR = 9;
+    private static final int OT_MOST = 8;
+
     private static boolean overtime(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
         UUID id = caster.getUUID();
-        int tie = 14;
-        SubCommon.setState(caster, JjCommon.OVERTIME, OVERTIME_TICKS + tie);
-        SubCommon.setState(caster, OVERTIME_FIRST, OVERTIME_TICKS + tie);
+        int life = OT_TIE + OT_MOST * (OT_STRIKE + 1) + OT_AIR + 60;
+        SubCommon.setState(caster, JjCommon.OVERTIME, life);
         OVERTIME_ON.add(id);
         MARKED_ALL.put(id, new HashSet<>());
+        Vec3 start = caster.position();
+        Vec3[] at = {start};
         SubCommon.pose(caster, "jj.overtime");
-        SubCommon.busy(caster, tie);
-        Freeze.holdLookFree(caster, tie);
-        caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, tie, 3, false, false));
-        SubNet.send(level, Jj2Net.NANAMI_TIE, caster.getId(), caster.position(), Vec3.ZERO, OVERTIME_TICKS + tie, 0, 0);
-        SubNet.send(level, Jj2Net.NANAMI_WARM, caster.getId(), caster.position(), Vec3.ZERO, OVERTIME_TICKS + tie, 0, 0);
+        SubCommon.busy(caster, OT_TIE + 4);
+        Freeze.holdLookFree(caster, life, x -> at[0]);
+        SubNet.send(level, Jj2Net.NANAMI_TIE, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
+        SubNet.send(level, Jj2Net.NANAMI_WARM, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.WOOL_BREAK, 1f, 0.7f);
         SubCommon.sound(level, caster.position(), SoundEvents.BELL_BLOCK, 1.4f, 0.6f);
+        // the ones he strikes, nearest first and then each the nearest to the last (the preview's chain), and their marks
+        List<LivingEntity> foes = new java.util.ArrayList<>();
+        // [0] the one being struck (index), [1] the tick its dash began, [2] the leap's first tick (-1 not yet)
+        int[] st = {-1, 0, -1};
+        Vec3[] from = {start};
+        Vec3[] leapFrom = {start};
         Tasks.add(age -> {
-            boolean on = OVERTIME_ON.contains(id) && SubCommon.hasState(caster, JjCommon.OVERTIME) && caster.isAlive() && !guard.broken();
-            if (!on) {
+            if (guard.broken() || !caster.isAlive()) {
+                Freeze.free(caster);
                 endOvertime(caster, level);
                 return true;
             }
-            if (age == tie) {
-                Freeze.free(caster);
+            SubCommon.busy(caster, 3);
+            caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 3, 3, false, false));
+            if (age == 18) {
+                // the near ones, in the order he will go
+                List<LivingEntity> near = new java.util.ArrayList<>(Combat.inRadius(level, start, OVERTIME_RANGE, caster));
+                Vec3 p = start;
+                while (!near.isEmpty() && foes.size() < OT_MOST) {
+                    Vec3 q = p;
+                    LivingEntity best = near.stream().min(java.util.Comparator.comparingDouble(e -> e.position().distanceToSqr(q))).get();
+                    near.remove(best);
+                    foes.add(best);
+                    p = best.position();
+                }
                 SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f, 0.8f);
             }
-            // Everyone near gets the 7:3 on their own: right after the tie, then every second (a struck point comes back).
-            if (age >= tie && (age - tie) % 20 == 0) {
-                Set<LivingEntity> all = MARKED_ALL.get(id);
-                int left = OVERTIME_TICKS + tie - age;
-                for (LivingEntity e : Combat.inRadius(level, caster.position(), OVERTIME_RANGE, caster)) {
-                    if (!SubCommon.hasState(e, JjCommon.RATIO)) {
-                        SubCommon.setState(e, JjCommon.RATIO, left);
-                        all.add(e);
-                        ruler(level, e, left);
+            // the marks pop on one after the other (preview: 0.95 s, then every 0.1 s)
+            for (int i = 0; i < foes.size(); i++) {
+                if (age == 19 + 2 * i) {
+                    LivingEntity e = foes.get(i);
+                    SubCommon.setState(e, JjCommon.RATIO, life - age);
+                    MARKED_ALL.get(id).add(e);
+                    ruler(level, e, life - age);
+                    shock(level, Combat.center(e), 0xFFE7A0);
+                    SubCommon.sound(level, e.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
+                }
+            }
+            if (age < OT_TIE) {
+                return false;
+            }
+            if (st[2] < 0) {
+                // from target to target
+                if (st[0] < 0 || age - st[1] > OT_STRIKE) {
+                    st[0]++;
+                    while (st[0] < foes.size() && (!foes.get(st[0]).isAlive() || foes.get(st[0]).distanceTo(caster) > OVERTIME_RANGE + 6)) {
+                        st[0]++;
+                    }
+                    if (st[0] >= foes.size()) {
+                        st[2] = age;
+                        leapFrom[0] = at[0];
+                        SubCommon.pose(caster, "jj.slam_leap");
+                        SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 1_000_000, SubCommon.ground(level, start).add(0, 0.04, 0),
+                                new Vec3(0, 1, 0), OT_AIR + 4, 2.6f, 0);
+                        SubCommon.sound(level, at[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
+                    } else {
+                        st[1] = age;
+                        from[0] = at[0];
+                        SubCommon.pose(caster, "jj.ratio_crit");
+                        SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), at[0], Vec3.ZERO, 2, 0, 0);
                     }
                 }
-                if (age == tie && !all.isEmpty()) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
+                if (st[2] < 0) {
+                    LivingEntity t = foes.get(st[0]);
+                    int u = age - st[1];
+                    Vec3 d = SubCommon.flat(t.position().subtract(from[0]));
+                    Vec3 to = t.position().subtract(d.scale(1.05 + t.getBbWidth() * 0.5));
+                    at[0] = from[0].lerp(to, SubCommon.easeOutCubic(Math.min(1, (u + 1) / (float) OT_DASH)));
+                    face(caster, t.position());
+                    SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), at[0], Vec3.ZERO, 2, 0, u >= OT_DASH ? 1 : 0);
+                    if (u == OT_STRIKE - 1) {
+                        // the critical on the point (the hook doubles it and stuns: it is marked)
+                        boolean last = st[0] == foes.size() - 1;
+                        Defense.breakGuard(t, caster);
+                        SubNet.send(level, SubNet.ARC, 0, at[0].add(d.scale(1.2)).add(0, 1.2, 0), d, 1.8f, Db.GOLD, 0);
+                        Combat.hurt(caster, t, 10);
+                        Combat.push(t, d, 0.6, 0.15);
+                        hitstop(caster, last ? 3 : 2);
+                        hitstop(t, last ? 3 : 2);
+                    }
+                    return false;
                 }
             }
-            // Mobs leap on their own after 6 s, if someone is close.
-            if (!(caster instanceof Player) && age == tie + 120) {
-                LivingEntity t = JjCommon.target(caster, 10);
-                if (t != null) {
-                    slam(caster, level);
-                }
+            // the leap back to where he started, the punch on the ground's 7:3 point
+            int u = age - st[2];
+            float k = Math.min(1, (u + 1) / (float) OT_AIR);
+            Vec3 land = start;
+            at[0] = leapFrom[0].lerp(land, k).add(0, Math.sin(k * Math.PI) * 2.6, 0);
+            if (u == OT_AIR - 4) {
+                SubCommon.pose(caster, "jj.slam_fist");
             }
-            return false;
-        });
-        return true;
-    }
-
-    // V again in Overtime: the leap and the punch on the ground's 7:3 point. True if the V was his (and so used).
-    public static boolean overtimePress(ServerPlayer player) {
-        if (!OVERTIME_ON.contains(player.getUUID()) || !(player.level() instanceof ServerLevel level)) {
-            return false;
-        }
-        PowerData data = player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
-        if (data.busyTicks <= 0) {
-            slam(player, level);
-        }
-        return true;
-    }
-
-    // The leap: he lands on the 7:3 point of the ground ahead (or of the one he aims at, 8 blocks at most), the area sinks
-    // and takes them down; the ones marked are struck on the point. Ends the Overtime.
-    private static void slam(LivingEntity caster, ServerLevel level) {
-        UUID id = caster.getUUID();
-        OVERTIME_ON.remove(id);
-        SubCommon.Guard guard = SubCommon.guard(caster);
-        int air = 10;
-        Vec3 start = caster.position();
-        Vec3 fwd = SubCommon.flat(caster.getLookAngle());
-        fwd = fwd.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, caster.getYRot()) : fwd.normalize();
-        LivingEntity aimed = JjCommon.target(caster, 9);
-        Vec3 spot = SubCommon.ground(level, aimed != null && aimed.distanceTo(caster) < 8 ? aimed.position() : start.add(fwd.scale(3)));
-        Vec3 dir = fwd;
-        Vec3[] at = {start};
-        SubCommon.pose(caster, "jj.slam_leap");
-        SubCommon.busy(caster, air + 6);
-        caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, air + 2, 3, false, false));
-        JjCommon.carry(caster, air, at);
-        SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 1_000_000, spot.add(0, 0.04, 0), new Vec3(0, 1, 0), air + 4, 2.6f, 0);
-        SubCommon.sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
-        Tasks.add(age -> {
-            if (guard.broken()) {
-                Freeze.free(caster);
-                endOvertime(caster, level);
-                return true;
-            }
-            if (age < air) {
-                float k = (age + 1) / (float) air;
-                at[0] = start.lerp(spot, k).add(0, Math.sin(k * Math.PI) * 3.4, 0);
-                if (age == air - 4) {
-                    SubCommon.pose(caster, "jj.slam_fist");
-                }
+            if (u < OT_AIR - 1) {
                 return false;
             }
             Freeze.free(caster);
-            SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, spot.add(0, 0.4, 0), dir, 1, 0, 0);
-            SubNet.send(level, SubNet.CRACKS, 0, spot, Vec3.ZERO, 6.5f, 14, 1);
+            Vec3 spot = SubCommon.ground(level, land);
+            Vec3 fwd = SubCommon.flat(caster.getLookAngle());
+            SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, spot.add(0, 0.6, 0), fwd, 1, 0, 0);
+            DbCommon.screen(level, spot, 26);
+            hitstop(caster, 4);
             // The whole area sinks (preview: crater 6.5 wide, 2.8 deep, no crack).
             JjCommon.crater(level, spot, 6.5, 2.8, 70);
             Set<LivingEntity> all = MARKED_ALL.getOrDefault(id, Set.of());
             for (LivingEntity e : Combat.inRadius(level, spot.add(0, 0.8, 0), 8, caster)) {
-                double d = e.position().distanceTo(spot);
-                float k = (float) (1 - 0.45 * Math.min(1, d / 8));
+                double dd = e.position().distanceTo(spot);
+                float kk = (float) (1 - 0.45 * Math.min(1, dd / 8));
                 boolean point = all.contains(e) && SubCommon.hasState(e, JjCommon.RATIO);
-                Combat.hurtMagic(caster, e, (point ? 30 : 20) * k);
+                Combat.hurtMagic(caster, e, (point ? 30 : 20) * kk);
                 if (point) {
                     ratioStun(caster, e);
                 } else {
-                    Stun.apply(e, (int) (25 + 10 * k));
+                    Stun.apply(e, (int) (25 + 10 * kk));
                 }
-                e.setDeltaMovement(e.getDeltaMovement().add(0, -0.8, 0));
-                e.hurtMarked = true;
+                // thrown up and out of the hole (the preview)
+                Combat.pushFrom(e, spot, 0.5, 0.65 + 0.1 * kk);
+                hitstop(e, 4);
             }
             SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 0.55f);
             SubCommon.sound(level, spot, SoundEvents.ANVIL_LAND, 1f, 0.5f);
             endOvertime(caster, level);
             return true;
         });
+        return true;
+    }
+
+    private static void face(LivingEntity e, Vec3 at) {
+        Vec3 d = at.subtract(e.position());
+        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
+        e.setYRot(yaw);
+        e.setYHeadRot(yaw);
+        e.yBodyRot = yaw;
+    }
+
+    // A small shock where a mark pops on (the preview's shock(.., 0.25, '#ffe7a0')).
+    private static void shock(ServerLevel level, Vec3 at, int color) {
+        DbCommon.hit(level, at, 0.6f, color);
+    }
+
+    // V while the Overtime plays: nothing (it is one press now); true so the press is spent here.
+    public static boolean overtimePress(ServerPlayer player) {
+        return OVERTIME_ON.contains(player.getUUID());
     }
 
     private static void endOvertime(LivingEntity caster, ServerLevel level) {
