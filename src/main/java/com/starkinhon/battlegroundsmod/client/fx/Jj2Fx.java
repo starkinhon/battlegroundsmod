@@ -432,11 +432,11 @@ final class Jj2Fx {
         }
     }
 
+    // An end or a part across the bar at x along it. rect turns its centre by the tilt too, so x goes in unturned (it was
+    // turned here first: turned twice, the parts flew off the bar and further off toward the ends, Stark 2026-11-29).
     private static void endPart(Plane pl, float x, float w, float h, float lift, float op) {
-        float cx = x * Mth.cos(RULER_TILT);
-        float cy = x * Mth.sin(RULER_TILT);
-        pl.rect(cx, cy, w + 0.026f, h + 0.026f, RULER_TILT, lift, PAPER, op);
-        pl.rect(cx, cy, w, h, RULER_TILT, lift * 2, INK, op);
+        pl.rect(x, 0, w + 0.026f, h + 0.026f, RULER_TILT, lift, PAPER, op);
+        pl.rect(x, 0, w, h, RULER_TILT, lift * 2, INK, op);
     }
 
     // One pixel of the label: its centre at grid (cx, cy) of the 16 x 10 label centred at (lx, ly), size cells wide.

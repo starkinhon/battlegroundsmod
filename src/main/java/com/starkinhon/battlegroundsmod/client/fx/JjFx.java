@@ -940,17 +940,29 @@ final class JjFx {
         Vector3f c = rel(f.pos);
         Vector3f fwd = safe(vec(f.dir));
         Vector3f side = f.c == 1 ? v(0, 1, 0) : safe(new Vector3f(fwd).cross(UP));
+        if (!DbFx.pass) {
+            return;
+        }
         float r = f.a;
         float[] col = DbFx.colorOf((int) f.b);
-        for (int i = 0; i < 8; i++) {
-            float u0 = i / 8f;
-            float u1 = (i + 1) / 8f;
-            float b0 = -1.6f + u0 * 2.2f * a;
-            float b1 = -1.6f + u1 * 2.2f * a;
-            Vector3f p0 = add(at(at(c, side, Mth.sin(b0) * r), fwd, Mth.cos(b0) * r - r * 0.6f), 0, u0 * 0.3f * (f.c == 1 ? 0 : 1), 0);
-            Vector3f p1 = add(at(at(c, side, Mth.sin(b1) * r), fwd, Mth.cos(b1) * r - r * 0.6f), 0, u1 * 0.3f * (f.c == 1 ? 0 : 1), 0);
-            rib(p0, p1, 0.2f * u1 * r, FxDraw.STREAK, 0.6f, col, 0.8f * u1 * fade, true);
+        // One continuous strip (it was 8 separate streaks, each fading on its own ends: the trail came out cut in beads,
+        // Stark 2026-11-29), thin at the tail, full at the blade.
+        int n = 24;
+        Vector3f[] pts = new Vector3f[n + 1];
+        float[] ws = new float[n + 1];
+        float[] us = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float u = i / (float) n;
+            float b = -1.6f + u * 2.2f * a;
+            pts[i] = add(at(at(c, side, Mth.sin(b) * r), fwd, Mth.cos(b) * r - r * 0.6f), 0, u * 0.3f * (f.c == 1 ? 0 : 1), 0);
+            ws[i] = 0.2f * r * (0.08f + 0.92f * u);
+            us[i] = u;
         }
+        FxDraw.strip(pts, ws, us, FxDraw.SOLID, 0, col, 0.55f * fade, true);
+        for (int i = 0; i <= n; i++) {
+            ws[i] *= 0.45f;
+        }
+        FxDraw.strip(pts, ws, us, FxDraw.SOLID, 0, DbFx.pale(col, 0.6f), 0.8f * fade, true);
     }
 
     // Speed lines behind someone dashing.
