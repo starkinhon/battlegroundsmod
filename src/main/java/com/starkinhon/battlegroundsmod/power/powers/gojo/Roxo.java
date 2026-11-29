@@ -467,6 +467,10 @@ public final class Roxo {
     // No drops, no neighbor updates; air, liquids, containers and unbreakable blocks stay.
     private static boolean eraseBlock(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
+        // water and lava go too (BlockRules.dissolve)
+        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+            return false;
+        }
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return false;
         }

@@ -180,6 +180,10 @@ public final class DbCommon {
                             continue;
                         }
                         BlockState state = level.getBlockState(block);
+                        // water and lava go too (BlockRules.dissolve)
+                        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, block, state)) {
+                            continue;
+                        }
                         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, block) < 0) {
                             continue;
                         }

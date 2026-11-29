@@ -2424,6 +2424,19 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: whether this world throws real blocks off the destruction now (combat/BlocosVoando); while it
+    // does, the clients leave out their own copies of those flying blocks (client/fx/OpmBlocks, Saitama's and Luffy's).
+    public record BlocosVoandoSync(boolean on) implements CustomPacketPayload {
+        public static final Type<BlocosVoandoSync> TYPE = payloadType("blocos_voando_sync");
+        public static final StreamCodec<ByteBuf, BlocosVoandoSync> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, BlocosVoandoSync::on,
+                BlocosVoandoSync::new);
+
+        @Override
+        public Type<BlocosVoandoSync> type() {
+            return TYPE;
+        }
+    }
+
     // The soul's own key (H): the Kokushibo stretches the sword (the awakened forms) or brings it back; the Luffy climbs a
     // Gear, or goes one down with down (Shift held, crouched).
     public record StretchSword(boolean down) implements CustomPacketPayload {
@@ -2926,6 +2939,8 @@ public final class ModPayloads {
         }));
         registrar.playToClient(BloodHit.TYPE, BloodHit.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.blood(payload)));
+        registrar.playToClient(BlocosVoandoSync.TYPE, BlocosVoandoSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.blocosVoando(payload.on())));
         registrar.playToClient(SoulsRulesSync.TYPE, SoulsRulesSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.soulsRules(payload.bits(), payload.canEdit())));
         registrar.playToServer(StretchSword.TYPE, StretchSword.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

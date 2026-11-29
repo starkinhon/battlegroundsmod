@@ -68,14 +68,19 @@ public final class RuinNet {
         send(level, QUAKE, at, Vec3.ZERO, (float) strength, impact ? 1 : 0, tint);
     }
 
+    // With /gamerule soulsBlocosVoando on, real blocks fly in place of the clients' copies (BlocosVoando).
     public static void debris(ServerLevel level, Vec3 at, double radius, double speed, double heat, int count, double size) {
-        if (BlockRules.canBreak(level)) {
+        if (BlocosVoando.on(level)) {
+            BlocosVoando.crater(level, at, radius, speed, count);
+        } else if (BlockRules.canBreak(level)) {
             send(level, DEBRIS, at, new Vec3(radius, speed, heat), count, (float) size, 0);
         }
     }
 
     public static void debrisLine(ServerLevel level, Vec3 from, Vec3 to, int count, double speed) {
-        if (BlockRules.canBreak(level)) {
+        if (BlocosVoando.on(level)) {
+            BlocosVoando.line(level, from, to.subtract(from), count, speed);
+        } else if (BlockRules.canBreak(level)) {
             send(level, DEBRIS_LINE, from, to.subtract(from), count, (float) speed, 0);
         }
     }
