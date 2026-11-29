@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 // stays, the hand, the shell, the wall, the platform), the flat opaque shadows, the paper bomb's fire in the Katon's
 // style, Ino's spirit and threads, the lightning hound and Kamui's spiral. Drawn inside DbFx's passes (its bb/rib/dsk
 // only draw in the pass they name); solid meshes only in the alpha pass. The Visualizador's T is the effect's own age.
-final class NrFx {
+public final class NrFx {
     private static final float[] BLUE = FxDraw.rgb(0x3A9CFF);
     private static final float[] PALE = FxDraw.rgb(0xD8F0FF);
     private static final float[] WHITE = {1, 1, 1};
