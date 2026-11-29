@@ -43,7 +43,7 @@ public final class Tasks {
             this.system = system;
             this.seq = nextSeq++;
             this.owner = current;
-            this.ult = !system && ult;
+            this.ult = !system && Tasks.ult;
             if (!system && linking != null && (current == null || current == linking.owner())) {
                 this.link = linking;
             }
