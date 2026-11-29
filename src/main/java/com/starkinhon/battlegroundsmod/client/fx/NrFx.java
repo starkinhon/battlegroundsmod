@@ -107,7 +107,22 @@ final class NrFx {
     private static final List<Fx> SHOTS = new ArrayList<>();
     private static final Map<Long, Fx> TRACKED = new HashMap<>();
 
+    // The local player riding Gaara's sand platform (game time of the last word from the server, see ridingPlatform).
+    private static long platformAt = Long.MIN_VALUE;
+
     private NrFx() {
+    }
+
+    // Whether the local player is on Gaara's sand platform right now. The platform flies on Minecraft's own flight (the
+    // server's speed and stamina, Gaara.platform), so the Dragon Ball flight (FlightClient) keeps its hands off it:
+    // Stark 2026-11-29, on the platform the DB flight took over and Ctrl fired its boost (ki ring, boom, huge speed).
+    public static boolean ridingPlatform() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || platformAt == Long.MIN_VALUE) {
+            return false;
+        }
+        long since = mc.level.getGameTime() - platformAt;
+        return since >= 0 && since <= 10;
     }
 
     private static long key(int kind, int id) {
@@ -130,6 +145,13 @@ final class NrFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.GA_PLAT) {
+            // sent every tick while it flies (b = 0); crumbling (b > 0) or gone (c = 1) it no longer carries him
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.level != null && mc.player.getId() == id) {
+                platformAt = b <= 0 && c < 0.5f ? mc.level.getGameTime() : Long.MIN_VALUE;
+            }
+        }
         if (kind == SubNet.KK_SUSANOO || kind == SubNet.KK_SHURIKEN) {
             KakashiSusanoo.receive(kind, id, pos, dir, a, b, c, now);
             return;
