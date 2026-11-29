@@ -771,5 +771,47 @@
     "sounds": [
       "battlegroundsmod:kokushibo/alongar"
     ]
+  },
+  "kokushibo_forma7": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma7",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma7"
+    ]
+  },
+  "kokushibo_forma8": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma8",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma8"
+    ]
+  },
+  "kokushibo_forma9": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma9",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma9"
+    ]
+  },
+  "kokushibo_forma10": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma10",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma10"
+    ]
+  },
+  "kokushibo_forma14": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma14",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma14"
+    ]
+  },
+  "kokushibo_forma16": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma16",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma16"
+    ]
+  },
+  "kokushibo_forma16_raio": {
+    "subtitle": "subtitles.battlegroundsmod.kokushibo_forma16_raio",
+    "sounds": [
+      "battlegroundsmod:kokushibo/forma16_raio"
+    ]
   }
 }
