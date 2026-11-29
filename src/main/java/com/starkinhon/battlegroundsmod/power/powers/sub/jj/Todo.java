@@ -1308,4 +1308,82 @@ public final class Todo {
         Flash flash = FLASH.get(caster.getUUID());
         return flash != null && !flash.swapped && flash.stone.isAlive() && !flash.stone.resting();
     }
+
+    // ---------- what the bot reads (boss/TodoTactics) ----------
+
+    // One of his stones is glued to him: the V and the B can go.
+    public static boolean botStoneNear(LivingEntity caster) {
+        return caster.level() instanceof ServerLevel level && nearStone(level, caster) != null;
+    }
+
+    // How many of his stones lie within range of him.
+    public static int botStoneCount(LivingEntity caster, double range) {
+        return caster.level() instanceof ServerLevel level ? stones(level, caster, range).size() : 0;
+    }
+
+    // His closest stone lying on the ground within range (the bot walks to it for the V and the B), or null.
+    public static Entity botNearestStone(LivingEntity caster, double range) {
+        if (!(caster.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        TodoStone best = null;
+        double bestD = range;
+        for (TodoStone s : stones(level, caster, range)) {
+            double d = flatLen(s.position().subtract(caster.position()));
+            if (s.resting() && d < bestD && Math.abs(s.getY() - caster.getY()) < 4) {
+                bestD = d;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    // A stone the Shift+Z would take with him facing `point` (frontStone's cone, a little narrower so the bot only
+    // starts it when it will go).
+    public static boolean botStoneTowards(LivingEntity caster, Vec3 point) {
+        if (!(caster.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        Vec3 fwd = flatDir(point.subtract(caster.position()), Vec3.directionFromRotation(0, caster.getYRot()));
+        for (TodoStone s : stones(level, caster, 12)) {
+            Vec3 off = s.position().subtract(caster.position());
+            double l = flatLen(off);
+            if (l > 11.5 || l < 1.0E-3 || Math.abs(off.y) > 4) {
+                continue;
+            }
+            if ((off.x * fwd.x + off.z * fwd.z) / l > 0.78) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // A stone to swap with to get away from `from` (the Z on a stone): between min and max blocks off, in sight, not on
+    // the side of `from`; the farthest from `from` wins. Null when there is none.
+    public static Entity botEscapeStone(LivingEntity caster, LivingEntity from, double min, double max) {
+        if (!(caster.level() instanceof ServerLevel level)) {
+            return null;
+        }
+        Vec3 eye = caster.getEyePosition();
+        Vec3 away = flatDir(caster.position().subtract(from.position()), Vec3.directionFromRotation(0, caster.getYRot()));
+        TodoStone best = null;
+        double bestD = 0;
+        for (TodoStone s : stones(level, caster, max)) {
+            Vec3 off = s.position().subtract(caster.position());
+            double l = off.length();
+            if (l < min || l > max || !s.resting() || (off.x * away.x + off.z * away.z) / Math.max(1.0E-3, flatLen(off)) < -0.3) {
+                continue;
+            }
+            Vec3 c = s.center();
+            if (level.clip(new ClipContext(eye, c, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() != HitResult.Type.MISS) {
+                continue;
+            }
+            double d = s.position().distanceTo(from.position());
+            if (d > bestD) {
+                bestD = d;
+                best = s;
+            }
+        }
+        return best;
+    }
 }

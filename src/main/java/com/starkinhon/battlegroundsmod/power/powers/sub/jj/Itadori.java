@@ -930,4 +930,9 @@ public final class Itadori {
         Mode m = MODES.get(caster.getUUID());
         return m != null && m.ringOn != null;
     }
+
+    // The Divergent mode is on (the bot doesn't press Z again in it, it punches: boss/SubKits.Itadori).
+    public static boolean divergentOn(LivingEntity caster) {
+        return MODES.containsKey(caster.getUUID());
+    }
 }

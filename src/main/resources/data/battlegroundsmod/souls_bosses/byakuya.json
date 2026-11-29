@@ -152,14 +152,40 @@
       "slot": 3,
       "tipo": "ult",
       "peso": 0.9,
-      "recargaTicks": 900,
-      "recargaMaxTicks": 1100,
+      "recargaTicks": 60,
+      "recargaMaxTicks": 100,
       "avisoTicks": 12,
       "distanciaMin": 0,
       "distanciaMax": 20,
       "giroGrausPorTick": 30,
       "avisoCor": "#f2b6c8",
       "avisoSom": "minecraft:entity.wither.ambient"
+    },
+    "kido": {
+      "slot": 7,
+      "tipo": "alcance",
+      "peso": 0.9,
+      "recargaTicks": 160,
+      "recargaMaxTicks": 240,
+      "avisoTicks": 4,
+      "distanciaMin": 3,
+      "distanciaMax": 24,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#e8f0ff",
+      "avisoSom": "minecraft:entity.lightning_bolt.thunder"
+    },
+    "hakuteiken": {
+      "slot": 11,
+      "tipo": "ult",
+      "peso": 1.0,
+      "recargaTicks": 400,
+      "recargaMaxTicks": 600,
+      "avisoTicks": 6,
+      "distanciaMin": 0,
+      "distanciaMax": 24,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:block.beacon.activate"
     }
   },
   "combos": {
@@ -192,7 +218,9 @@
         "senbonzakura",
         "gokei",
         "senka",
-        "bankai"
+        "bankai",
+        "kido",
+        "hakuteiken"
       ],
       "combos": [
         "senka_e_porrada",

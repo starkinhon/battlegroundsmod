@@ -155,8 +155,8 @@
       "recargaTicks": 900,
       "recargaMaxTicks": 1305,
       "avisoTicks": 6,
-      "distanciaMin": 2,
-      "distanciaMax": 10,
+      "distanciaMin": 0,
+      "distanciaMax": 30,
       "giroGrausPorTick": 14,
       "avisoCor": "#b48cff",
       "avisoSom": "minecraft:entity.player.attack.knockback"
@@ -186,6 +186,32 @@
       "giroGrausPorTick": 14,
       "avisoCor": "#ff2a2a",
       "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
+    "soco_trocado": {
+      "slot": 8,
+      "tipo": "livre",
+      "peso": 1.1,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 340,
+      "avisoTicks": 4,
+      "distanciaMin": 2,
+      "distanciaMax": 14,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#c08040",
+      "avisoSom": "minecraft:entity.player.attack.knockback"
+    },
+    "salto": {
+      "slot": 9,
+      "tipo": "livre",
+      "peso": 0.9,
+      "recargaTicks": 320,
+      "recargaMaxTicks": 460,
+      "avisoTicks": 4,
+      "distanciaMin": 6,
+      "distanciaMax": 22,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#c08040",
+      "avisoSom": "minecraft:entity.ravager.roar"
     }
   },
   "combos": {
@@ -217,6 +243,7 @@
       "peso": 1.0,
       "passos": [
         "quebra_chao",
+        "ir_pedra",
         "bloco_bala"
       ]
     },
@@ -231,7 +258,30 @@
       "peso": 0.8,
       "passos": [
         "quebra_chao",
+        "ir_pedra",
         "black_flash_pedra"
+      ]
+    },
+    "todo_7": {
+      "peso": 1.0,
+      "passos": [
+        "quebra_chao",
+        "soco_trocado"
+      ]
+    },
+    "todo_8": {
+      "peso": 0.9,
+      "passos": [
+        "salto",
+        "ir_pedra",
+        "bloco_bala"
+      ]
+    },
+    "todo_9": {
+      "peso": 0.9,
+      "passos": [
+        "salto",
+        "soco_trocado"
       ]
     }
   },
@@ -246,7 +296,9 @@
         "palma_falsa",
         "black_flash_pedra",
         "bloco_bala",
-        "black_flash"
+        "black_flash",
+        "soco_trocado",
+        "salto"
       ],
       "combos": [
         "todo_1",
@@ -254,7 +306,10 @@
         "todo_3",
         "todo_4",
         "todo_5",
-        "todo_6"
+        "todo_6",
+        "todo_7",
+        "todo_8",
+        "todo_9"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,

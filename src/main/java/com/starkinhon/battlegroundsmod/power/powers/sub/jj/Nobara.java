@@ -432,8 +432,10 @@ public final class Nobara {
                 return false;
             }
             SubNet.send(level, SubNet.NAIL, n.id, n.pos, n.dir, 1, n.trap ? 1 : 0, 0);
-            // Mobs burst them on their own a second after one is in someone.
-            if (!(caster instanceof Player) && n.in != null && level.getGameTime() == n.born + 20 && !SubCommon.hasState(caster, SHARED)) {
+            // Mobs burst them on their own a second after one is in someone, unless the Resonance is about to tear them
+            // (the burst took every nail out and the X then failed for lack of one: Stark 2026-11-29, "bot patao").
+            if (!(caster instanceof Player) && n.in != null && level.getGameTime() == n.born + 20 && !SubCommon.hasState(caster, SHARED)
+                    && caster.getData(ModAttachments.POWER).cooldowns[1] > 40) {
                 hairpin(caster, level);
             }
             return false;
@@ -903,6 +905,11 @@ public final class Nobara {
     // A nail of hers in someone: Z is the Hairpin. Loose nails and someone marked: B calls them in (the HUD's "press again", power/PressAgain).
     public static boolean hairpinReady(LivingEntity caster) {
         return anyIn(caster);
+    }
+
+    // Someone carries her nail or her blood within reach: the X and the V have someone to hit (boss/SubKits.Nobara).
+    public static boolean botLinked(LivingEntity caster) {
+        return caster.level() instanceof ServerLevel level && !tied(caster, level).isEmpty();
     }
 
     public static boolean recallReady(LivingEntity caster, ServerLevel level) {
