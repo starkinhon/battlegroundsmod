@@ -60,6 +60,7 @@ final class FxDraw {
     static final int PETAL = 61;
     static final int SIGIL = 62;
     static final int RASTRO_CORPO = 0, RASTRO_LUZ = 1;
+    // Goku's charge rays, the Genki Dama's wide soft rays and its motes' trail and head (GokuFx): shapes 65 to 68.
 
     private static VertexConsumer additive;
     private static VertexConsumer alpha;

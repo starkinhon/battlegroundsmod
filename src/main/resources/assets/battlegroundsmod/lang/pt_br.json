@@ -2513,6 +2513,8 @@
   "screen.battlegroundsmod.exp.gore.desc": "Pedacinhos nos finalizadores. Só com o sangue ligado.",
   "screen.battlegroundsmod.exp.trails": "Rastro das espadas",
   "screen.battlegroundsmod.exp.trails.desc": "O rastro da lâmina nos golpes de espada.",
+  "screen.battlegroundsmod.exp.attacklight": "Luz dos ataques",
+  "screen.battlegroundsmod.exp.attacklight.desc": "Ataques carregando iluminam o lugar em volta. Sempre desligada com shader pack.",
   "screen.battlegroundsmod.exp.ambient": "Partículas do ambiente",
   "screen.battlegroundsmod.exp.ambient.desc": "Folhas, pétalas, névoa, cinzas e pólen dos biomas.",
   "screen.battlegroundsmod.exp.range": "Distância dos efeitos",

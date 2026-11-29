@@ -110,7 +110,9 @@ public final class Goku {
         int bossCharge = 20 + SubCommon.RANDOM.nextInt(40);
         int bossBeam = 20 + SubCommon.RANDOM.nextInt(40);
         SubCommon.pose(caster, "db.concha");
-        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(0.2, 0, 0), most + 10, color, 1);
+        // The charge has no aura any more (Stark 2026-11-29, preview approved): light rays leak out of the ball in a crown
+        // round the aim, three thin threads circle it and the place turns blue (GokuNet.CHARGE, drawn by GokuFx). It
+        // also stops the old charge aura from switching the Kaioken's own aura off when the beam fired.
         int[] fired = {-1};
         float[] charge = {0};
         Map<Integer, Integer> hitAt = new HashMap<>();
@@ -119,7 +121,9 @@ public final class Goku {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, color, 1);
+                if (fired[0] < 0) {
+                    SubNet.send(level, GokuNet.CHARGE, ball, DbCommon.hands(caster), DbCommon.aim(caster), charge[0], color, 2);
+                }
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -134,6 +138,7 @@ public final class Goku {
                 }
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 3, false, false));
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, (0.06f + 0.16f * k) * big, color + 16, 0);
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), k, color, 0);
                 if (age % 12 == 0) {
                     SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1f, 0.8f + k);
                 }
@@ -142,7 +147,7 @@ public final class Goku {
                 }
                 fired[0] = age;
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, color, 1);
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, color, 1);
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), charge[0], color, 1);
                 SubCommon.pose(caster, "db.empurra");
                 DbCommon.screen(level, hm, 45);
                 SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.4f, 1.3f);
@@ -290,6 +295,7 @@ public final class Goku {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.setState(caster, DbCommon.KAIOKEN, RUSH_KAIOKEN_TICKS);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), RUSH_KAIOKEN_TICKS, Db.RED, 1);
+        outline(level, caster, RUSH_KAIOKEN_TICKS);
         DbCommon.screen(level, Combat.center(caster), 2);
         SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 1.4f, 0.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.4f, 0.5f);
@@ -301,6 +307,7 @@ public final class Goku {
             if (guard.broken() || !SubCommon.hasState(caster, DbCommon.KAIOKEN) || age >= RUSH_KAIOKEN_TICKS) {
                 SubCommon.clearState(caster, DbCommon.KAIOKEN);
                 SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
+                outline(level, caster, 0);
                 return true;
             }
             return false;
@@ -607,7 +614,8 @@ public final class Goku {
         lv++;
         LEVELS.put(caster.getUUID(), lv);
         SubCommon.setState(caster, DbCommon.KAIOKEN, LEVEL_TICKS);
-        SubCommon.pose(caster, "db.kaioken_nivel");
+        // No pose any more (Stark 2026-11-29: the arms' pose looked wrong, "deixa ele sem pose mesmo").
+        outline(level, caster, LEVEL_TICKS);
         SubCommon.busy(caster, 8);
         float scale = lv == 1 ? 1.15f : lv == 2 ? 1.35f : 1.6f;
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), LEVEL_TICKS, Db.RED, scale);
@@ -628,6 +636,12 @@ public final class Goku {
         }
         DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 12);
         return false;
+    }
+
+    // The Kaioken's thin liquid outline on the body (Stark 2026-11-29, preview approved): red, the same at every level,
+    // on while the Kaioken is (C's short one and B's), drawn by GokuFx. ticks 0 takes it off.
+    private static void outline(ServerLevel level, LivingEntity caster, int ticks) {
+        SubNet.send(level, GokuNet.OUTLINE, caster.getId(), caster.position(), Vec3.ZERO, ticks, 0, 0);
     }
 
     private static void kaiokenLoop(LivingEntity caster, ServerLevel level) {
@@ -667,6 +681,7 @@ public final class Goku {
         LEVELS.remove(caster.getUUID());
         SubCommon.clearState(caster, DbCommon.KAIOKEN);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
+        outline(level, caster, 0);
         DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 600);
         if (!caster.isAlive()) {
             return;

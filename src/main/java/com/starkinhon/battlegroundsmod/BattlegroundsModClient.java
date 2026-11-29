@@ -874,6 +874,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.DuelScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ClashFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.GokuFx.tick();
         BossBars.tick();
         Fear.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();

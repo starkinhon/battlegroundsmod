@@ -73,6 +73,11 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue OTHERS_LIGHT = BUILDER
             .comment("Other players' auras and blade trails in a light version (multiplayer).")
             .define("othersLight", false);
+    // The light a charging attack throws on the place round it (Goku's Kamehameha and Genki Dama turning it blue). With a
+    // shader pack on it is always off, like the expansions: the pack has its own light.
+    public static final ModConfigSpec.BooleanValue ATTACK_LIGHT = BUILDER
+            .comment("Charging attacks light up the place round them (the Kamehameha and the Genki Dama turn it blue). Always off with a shader pack.")
+            .define("attackLight", true);
     public static final ModConfigSpec.BooleanValue AUTO_TRACK = BUILDER
             .comment("Missions are tracked on the corner by themselves (the structure you are in, the next step of the Caminho).")
             .define("autoTrackMissions", true);
@@ -249,6 +254,10 @@ public final class FxConfig {
 
     public static boolean ambient() {
         return on(AMBIENT);
+    }
+
+    public static boolean attackLight() {
+        return on(ATTACK_LIGHT);
     }
 
     // Blocks; Double.MAX_VALUE with no limit (the default).

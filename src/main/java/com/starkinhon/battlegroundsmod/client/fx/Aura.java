@@ -671,6 +671,27 @@ public final class Aura {
     }
 
     // The entity's own model, posed as it is now, every body part sent to the mask with its own texture.
+    // A body's plain white silhouette into whatever mask is bound (the Kaioken outline, GokuFx): the same body pass as
+    // the aura's (only the body and what it wears). False when the aura shader is missing.
+    static boolean silhouette(LivingEntity entity, Vec3 rel, float partial) {
+        ShaderInstance shader = FxShaders.aura;
+        if (shader == null) {
+            return false;
+        }
+        if (buffers == null) {
+            buffers = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
+        }
+        shader.safeGetUniform("AuraColor").set(1f, 1f, 1f, 1f);
+        drawing = true;
+        try {
+            draw(Minecraft.getInstance().getEntityRenderDispatcher(), entity, rel, partial);
+            buffers.endBatch();
+        } finally {
+            drawing = false;
+        }
+        return true;
+    }
+
     private static void draw(EntityRenderDispatcher dispatcher, LivingEntity entity, Vec3 rel, float partial) {
         MultiBufferSource mask = type -> {
             ResourceLocation texture = FxRenderTypes.textureOf(type);

@@ -204,6 +204,10 @@ public final class DbFx {
             ClashFx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
+        if (GokuFx.handles(kind)) {
+            GokuFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (NmFx.handles(kind)) {
             NmFx.receive(kind, id, pos, dir, a, b, c);
             return;
@@ -238,6 +242,10 @@ public final class DbFx {
             return;
         }
         double now = ScreenFx.now();
+        if (kind == SubNet.GENKI) {
+            // Goku's approved extras round the ball (motes, blue light, wide soft rays) ride on the same stream.
+            GokuFx.genki(id, pos, dir, a, b, c);
+        }
         if (stream(kind)) {
             Fx f = TRACKED.get(key(kind, id));
             if (f == null || f.endAt >= 0) {
@@ -380,7 +388,7 @@ public final class DbFx {
     }
 
     static boolean active() {
-        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active();
+        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active() || GokuFx.active();
     }
 
     static void clear() {
@@ -399,6 +407,7 @@ public final class DbFx {
         TodoFx.clear();
         KaiohFx.clear();
         ClashFx.clear();
+        GokuFx.clear();
     }
 
     private static double life(Fx f) {
@@ -533,6 +542,7 @@ public final class DbFx {
         TodoFx.draw(now, partial);
         KaiohFx.draw(now, partial);
         ClashFx.draw(now, partial);
+        GokuFx.draw(camera, partial, glow);
     }
 
     // ---------- drawing in the right pass ----------
