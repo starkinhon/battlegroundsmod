@@ -976,6 +976,10 @@ final class JjFx {
         Vector3f side = safe(new Vector3f(back).cross(UP));
         Vector3f feet = rel(e.getPosition(partial));
         float[] col = f.a == 1 ? RED : f.a == 2 ? AIR : CE_INK;
+        if (f.a == 2) {
+            flowTrail(e, partial, out, col);
+            return;
+        }
         for (int i = 0; i < 6; i++) {
             Vector3f p = add(at(feet, side, (hash(i, 3, 1) - 0.5f) * 0.8f), 0, 0.4f + hash(i, 3, 2) * 1.4f, 0);
             p = at(p, back, 0.5f);
@@ -984,6 +988,81 @@ final class JjFx {
                 FxDraw.band(p, at(p, back, 2.2f), 0.4f, 0.7f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, f.id + i * 7), DbFx.pale(col, 0.35f),
                         0.6f * out, false, false);
             }
+        }
+    }
+
+    // Nanami's dashes: the torn air follows the path he really took (it was 6 straight bands stuck to his back, stiff,
+    // Stark 2026-11-29). Each frame keeps where he is; the wisps run back along those points, waving, and the old
+    // points let go after a few ticks, so the trail streams out behind him opposite to where he goes and pulls in
+    // when he stops.
+    private static final Map<Integer, ArrayDeque<double[]>> FLOW = new HashMap<>();
+    private static final float FLOW_LIFE = 7;
+
+    private static void flowTrail(LivingEntity e, float partial, float out, float[] col) {
+        if (DbFx.pass) {
+            return;
+        }
+        float now = e.level().getGameTime() + partial;
+        Vec3 pos = e.getPosition(partial);
+        ArrayDeque<double[]> h = FLOW.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
+        double[] last = h.peekFirst();
+        if (last != null && (now < last[3] - 1 || now - last[3] > 40)) {
+            h.clear();
+            last = null;
+        }
+        if (last == null || Math.abs(pos.x - last[0]) + Math.abs(pos.y - last[1]) + Math.abs(pos.z - last[2]) > 0.08) {
+            h.addFirst(new double[] {pos.x, pos.y, pos.z, now});
+        } else {
+            // standing still: the newest point keeps up with the clock, the rest still lets go
+            last[3] = now;
+        }
+        while (h.size() > 1 && now - h.peekLast()[3] > FLOW_LIFE) {
+            h.removeLast();
+        }
+        if (FLOW.size() > 64) {
+            FLOW.keySet().removeIf(id -> id != e.getId());
+        }
+        int n = h.size();
+        if (n < 2) {
+            return;
+        }
+        // the path from his feet back, camera relative, with how old each point is (0 new, 1 about to go)
+        Vector3f[] path = new Vector3f[n];
+        float[] ages = new float[n];
+        int i = 0;
+        for (double[] q : h) {
+            path[i] = rel(new Vec3(q[0], q[1], q[2]));
+            ages[i] = Math.min(1, (now - (float) q[3]) / FLOW_LIFE);
+            i++;
+        }
+        path[0] = rel(pos);
+        float len = 0;
+        for (int k = 1; k < n; k++) {
+            len += path[k].distance(path[k - 1]);
+        }
+        if (len < 0.3f) {
+            return;
+        }
+        for (int w = 0; w < 6; w++) {
+            float off = (hash(w, 3, 1) - 0.5f) * 0.8f;
+            float up = 0.4f + hash(w, 3, 2) * 1.4f;
+            float phase = hash(w, 3, 4) * Mth.TWO_PI;
+            Vector3f[] pts = new Vector3f[n];
+            float run = 0;
+            for (int k = 0; k < n; k++) {
+                if (k > 0) {
+                    run += path[k].distance(path[k - 1]);
+                }
+                Vector3f a = path[Math.max(0, k - 1)], b = path[Math.min(n - 1, k + 1)];
+                Vector3f dir = safe(new Vector3f(b).sub(a).mul(1, 0, 1));
+                Vector3f side = safe(new Vector3f(dir).cross(UP));
+                // the wave runs back along the trail and grows toward the tail, so it streams
+                float wave = Mth.sin(phase + run * 1.7f - now * 0.9f) * (0.08f + 0.3f * ages[k]);
+                float rise = 0.25f * ages[k] * ages[k];
+                pts[k] = add(at(path[k], side, off * (1 + 0.6f * ages[k]) + wave), 0, up + rise, 0);
+            }
+            FxDraw.band(pts, 0.4f, Math.min(1.2f, len * 0.4f), 0, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, e.getId() + w * 7),
+                    DbFx.pale(col, 0.35f), 0.6f * out, false, false);
         }
     }
 
