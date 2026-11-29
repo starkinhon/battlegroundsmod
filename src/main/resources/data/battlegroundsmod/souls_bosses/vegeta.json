@@ -173,6 +173,19 @@
       "giroGrausPorTick": 12,
       "avisoCor": "#ffd84a",
       "avisoSom": "minecraft:block.glass.break"
+    },
+    "explosao_final": {
+      "slot": 11,
+      "tipo": "ult",
+      "peso": 1.0,
+      "recargaTicks": 2400,
+      "recargaMaxTicks": 2400,
+      "avisoTicks": 10,
+      "distanciaMin": 0,
+      "distanciaMax": 30,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#ffd84a",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
     }
   },
   "combos": {
@@ -197,7 +210,8 @@
         "big_bang",
         "galick_gun",
         "galick_impact",
-        "final_flash"
+        "final_flash",
+        "explosao_final"
       ],
       "combos": [
         "rajada_e_porrada"

@@ -144,6 +144,11 @@ public final class Ino {
         return SPIRITS.containsKey(caster.getId());
     }
 
+    // Her spirit is out of the body: her other techniques do nothing now (the bot waits: boss/SubKits.Ino).
+    public static boolean botSpiritOut(LivingEntity caster) {
+        return spiritOut(caster);
+    }
+
     // ---------- what the piloting player presses (ModPayloads.InoPilotInput) ----------
 
     public static void input(ServerPlayer player, float forward, float strafe, boolean jump, float yaw, float pitch, int attacks) {

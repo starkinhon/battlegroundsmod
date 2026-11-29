@@ -69,6 +69,19 @@ public final class Byakuya {
         return SubCommon.hasState(caster, BANKAI);
     }
 
+    // What the bot reads (boss/SubKits.Byakuya): the V would do something now (the Bankai, or in it the Senkei once the
+    // blades are up), and the Shift+V's Hakuteiken can go.
+    public static boolean botVReady(LivingEntity caster) {
+        if (!inBankai(caster)) {
+            return !SubCommon.hasState(caster, REST);
+        }
+        return !SubCommon.hasState(caster, SENKEI) && BANKAI_TICKS - SubCommon.remaining(caster, BANKAI) >= 48;
+    }
+
+    public static boolean botHakuteikenReady(LivingEntity caster) {
+        return inBankai(caster) && BANKAI_TICKS - SubCommon.remaining(caster, BANKAI) >= 48;
+    }
+
     static Vec3 hand(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();
         Vec3 right = SubCommon.flat(look).cross(new Vec3(0, 1, 0));

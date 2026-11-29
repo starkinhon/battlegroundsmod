@@ -905,4 +905,25 @@ public final class Shikamaru {
         Nui n = NUIS.get(caster.getId());
         return n != null && !n.done && !n.release;
     }
+
+    // What the bot reads (boss/SubKits.Shikamaru): a paper bomb can be thrown, and how many of his armed ones lie within r
+    // of a spot (the Shift+C is worth it with the target standing among them).
+    public static boolean botCanThrow(LivingEntity caster) {
+        return canThrow(caster, false);
+    }
+
+    public static int botArmedNear(LivingEntity caster, Vec3 at, double r) {
+        int n = 0;
+        for (Tag t : tags(caster)) {
+            if (t.set && t.fuse < 0 && t.pos.distanceToSqr(at) <= r * r) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    public static boolean botHolding(LivingEntity caster) {
+        Hold h = HOLDS.get(caster.getId());
+        return h != null && !h.done && h.caught || nuiHeld(caster);
+    }
 }

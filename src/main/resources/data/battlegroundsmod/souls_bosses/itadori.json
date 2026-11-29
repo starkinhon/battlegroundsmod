@@ -209,7 +209,8 @@
         "aproximar",
         "soco",
         "soco",
-        "forte"
+        "soco",
+        "soco"
       ]
     },
     "itadori_2": {
@@ -236,6 +237,14 @@
         "barragem",
         "corte"
       ]
+    },
+    "itadori_5": {
+      "peso": 1.0,
+      "passos": [
+        "divergente",
+        "aproximar",
+        "barragem"
+      ]
     }
   },
   "fases": [
@@ -256,7 +265,8 @@
         "itadori_1",
         "itadori_2",
         "itadori_3",
-        "itadori_4"
+        "itadori_4",
+        "itadori_5"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,

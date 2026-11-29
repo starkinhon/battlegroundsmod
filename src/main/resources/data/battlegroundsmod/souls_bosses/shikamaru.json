@@ -173,6 +173,19 @@
       "giroGrausPorTick": 12,
       "avisoCor": "#fff1d6",
       "avisoSom": "minecraft:entity.firework_rocket.launch"
+    },
+    "detonar": {
+      "slot": 10,
+      "tipo": "livre",
+      "peso": 1.0,
+      "recargaTicks": 20,
+      "recargaMaxTicks": 40,
+      "avisoTicks": 2,
+      "distanciaMin": 0,
+      "distanciaMax": 40,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#ff8a3a",
+      "avisoSom": "minecraft:entity.tnt.primed"
     }
   },
   "combos": {
@@ -196,6 +209,14 @@
         "sinalizador",
         "kagemane"
       ]
+    },
+    "shikamaru_4": {
+      "peso": 0.9,
+      "passos": [
+        "kage_nui",
+        "papel_bomba",
+        "papel_bomba"
+      ]
     }
   },
   "fases": [
@@ -208,12 +229,14 @@
         "kage_nui",
         "papel_bomba",
         "xeque_mate",
-        "sinalizador"
+        "sinalizador",
+        "detonar"
       ],
       "combos": [
         "shikamaru_1",
         "shikamaru_2",
-        "shikamaru_3"
+        "shikamaru_3",
+        "shikamaru_4"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,

@@ -173,6 +173,19 @@
       "giroGrausPorTick": 14,
       "avisoCor": "#c4b2ff",
       "avisoSom": "minecraft:item.armor.equip_iron"
+    },
+    "explodir": {
+      "slot": 11,
+      "tipo": "ult",
+      "peso": 0.7,
+      "recargaTicks": 1200,
+      "recargaMaxTicks": 1600,
+      "avisoTicks": 8,
+      "distanciaMin": 3,
+      "distanciaMax": 15,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#8e7cc3",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
     }
   },
   "combos": {
@@ -226,7 +239,8 @@
         "esmague",
         "durma",
         "exploda",
-        "megafone"
+        "megafone",
+        "explodir"
       ],
       "combos": [
         "inumaki_1",

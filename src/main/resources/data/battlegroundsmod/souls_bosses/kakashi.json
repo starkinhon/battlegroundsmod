@@ -147,6 +147,58 @@
       "giroGrausPorTick": 12,
       "avisoCor": "#ff2a2a",
       "avisoSom": "minecraft:entity.illusioner.mirror_move"
+    },
+    "ninken": {
+      "slot": 7,
+      "tipo": "controle",
+      "peso": 0.9,
+      "recargaTicks": 500,
+      "recargaMaxTicks": 700,
+      "avisoTicks": 6,
+      "distanciaMin": 3,
+      "distanciaMax": 16,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#8a2a2a",
+      "avisoSom": "minecraft:entity.wolf.growl"
+    },
+    "susanoo": {
+      "slot": 3,
+      "tipo": "ult",
+      "peso": 0.8,
+      "recargaTicks": 1400,
+      "recargaMaxTicks": 1900,
+      "avisoTicks": 8,
+      "distanciaMin": 6,
+      "distanciaMax": 30,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#4a8fff",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
+    "kamui_self": {
+      "slot": 9,
+      "tipo": "contra",
+      "peso": 1.0,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 360,
+      "avisoTicks": 0,
+      "distanciaMin": 0,
+      "distanciaMax": 4,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#ff4040",
+      "avisoSom": ""
+    },
+    "sennen": {
+      "slot": 11,
+      "tipo": "controle",
+      "peso": 0.5,
+      "recargaTicks": 1800,
+      "recargaMaxTicks": 2400,
+      "avisoTicks": 4,
+      "distanciaMin": 2,
+      "distanciaMax": 20,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
     }
   },
   "combos": {
@@ -166,6 +218,13 @@
         "soco",
         "soco"
       ]
+    },
+    "kakashi_3": {
+      "peso": 0.9,
+      "passos": [
+        "ninken",
+        "raiju"
+      ]
     }
   },
   "fases": [
@@ -176,11 +235,16 @@
         "barragem",
         "raiju",
         "kamui",
-        "copia"
+        "copia",
+        "ninken",
+        "susanoo",
+        "kamui_self",
+        "sennen"
       ],
       "combos": [
         "kakashi_1",
-        "kakashi_2"
+        "kakashi_2",
+        "kakashi_3"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,
