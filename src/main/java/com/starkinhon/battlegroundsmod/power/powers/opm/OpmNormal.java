@@ -78,7 +78,7 @@ public final class OpmNormal {
 
     // A quick step toward the one in front, flat, up to STEP_MAX blocks (only when there is room to close).
     static void step(LivingEntity caster, LivingEntity target) {
-        if (target == null || !caster.onGround()) {
+        if (target == null || !com.starkinhon.battlegroundsmod.power.powers.DomainSpace.grounded(caster)) {
             return;
         }
         Vec3 d = target.position().subtract(caster.position());

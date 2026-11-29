@@ -460,8 +460,10 @@ public final class Naruto {
         // He sits on the ground to meditate: pressed in the air he settles onto the ground under him (it hung sitting in
         // the air before); with no ground near (high up, over the void) it can't go off.
         Vec3 start = caster.position();
-        Vec3 seat = caster.onGround() ? start : SubCommon.ground(level, start);
-        if (!caster.onGround() && seat.distanceToSqr(start) < 1.0E-4) {
+        // (up in an expansion its floor, with no blocks, is the ground: DomainSpace.grounded)
+        boolean grounded = com.starkinhon.battlegroundsmod.power.powers.DomainSpace.grounded(caster);
+        Vec3 seat = grounded ? start : SubCommon.ground(level, start);
+        if (!grounded && seat.distanceToSqr(start) < 1.0E-4) {
             SubCommon.warn(caster, "naruto.sage_ground");
             return false;
         }

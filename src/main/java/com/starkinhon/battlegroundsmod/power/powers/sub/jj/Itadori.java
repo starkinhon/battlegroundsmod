@@ -416,7 +416,14 @@ public final class Itadori {
     }
 
     private static boolean onSolidGround(LivingEntity caster, ServerLevel level) {
-        if (!caster.onGround() || caster.isInWater() || caster.isInLava()) {
+        if (caster.isInWater() || caster.isInLava()) {
+            return false;
+        }
+        // Up in an expansion (his own, Gojo's, Sukuna's) the floor has no blocks: standing on it is the ground.
+        if (com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(caster)) {
+            return com.starkinhon.battlegroundsmod.power.powers.DomainSpace.grounded(caster);
+        }
+        if (!caster.onGround()) {
             return false;
         }
         BlockPos below = BlockPos.containing(caster.getX(), caster.getY() - 0.2, caster.getZ());

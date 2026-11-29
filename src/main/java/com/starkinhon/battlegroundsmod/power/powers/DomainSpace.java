@@ -55,6 +55,21 @@ public final class DomainSpace {
         return !Double.isNaN(y) && Math.abs(spot.y - y) < 0.6;
     }
 
+    // How close to the floor of an expansion counts as standing on it (grounded).
+    private static final double GROUND_SLACK = 0.3;
+
+    // entity stands on the ground: the world's, or the floor of the expansion it is up in. Up there there are no blocks
+    // under the feet, so a player's onGround (it comes from their own client's move, which hits nothing) stays false even
+    // standing still (Stark 2026-11-29: the Teia de Tesoura of Itadori never went off inside his expansion); there it
+    // goes by the height of the floor instead.
+    public static boolean grounded(LivingEntity entity) {
+        if (entity.onGround()) {
+            return true;
+        }
+        double y = floorY(entity);
+        return !Double.isNaN(y) && Math.abs(entity.getY() - y) < GROUND_SLACK;
+    }
+
     // A blink or a step of entity's to spot stays in the expansion it is up in (always true outside one). Past the edge
     // Gojo's own domain shatters and the Santuário's barrier throws them back.
     public static boolean keepsInside(LivingEntity entity, Vec3 spot) {
