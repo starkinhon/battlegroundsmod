@@ -195,12 +195,16 @@ void main() {
         float I = P2.w;
         float edge = 1. - smoothstep(0.22, 0.62, fb), hot = 1. - smoothstep(0., 0.2, fb);
         float head = smoothstep(P2.x - 0.06, P2.x, vU) * step(P2.x, 0.999);
+        // P3.y = 1: the Dragon Ball ki lightning (CargaFx, Stark 2026-11-29: the haki's polish on the new charges): the
+        // same tube, thread and bloom, but a white-hot core in place of the black one
+        bool ki = P3.y > 0.5;
         if (GlowPass > 0.5) {
             vec3 g = Col * edge * 1.1 * I + mix(Col, vec3(1.), 0.55) * hot * 1.4 * I + vec3(1., 0.92, 0.92) * head * 1.6 * I;
+            if (ki) g += mix(Col, vec3(1.), 0.7) * (1. - edge) * 1.3 * I;
             fragColor = vec4(g * tip * A, 0.);
             return;
         }
-        vec3 c = mix(vec3(0.012, 0., 0.006), Col * min(1., I), edge);
+        vec3 c = mix(ki ? vec3(1., 0.97, 0.94) : vec3(0.012, 0., 0.006), Col * min(1., I), edge);
         c = mix(c, mix(Col, vec3(1., 0.95, 0.95), 0.55), hot);
         c = mix(c, vec3(1.), head * 0.8);
         float a = A * tip;

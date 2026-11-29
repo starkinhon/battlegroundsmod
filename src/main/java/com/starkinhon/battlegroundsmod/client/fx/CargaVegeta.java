@@ -815,16 +815,18 @@ final class CargaVegeta {
             // the bolts (yellow on the charge, blue round the beam): white core, strong edge
             for (Bolt b : bolts) {
                 float fade = b.age < b.life - 1 ? 1 : 1 - partial, flick = 0.85f + 0.15f * RANDOM.nextFloat();
-                for (int i = 0; i < b.n - 1; i++) {
-                    float s0 = i / (float) (b.n - 1), s1 = (i + 1) / (float) (b.n - 1);
-                    band(new Vector3f(b.pts[i]).sub(cam), new Vector3f(b.pts[i + 1]).sub(cam), b.w * (1 - 0.65f * s0) * flick, b.w * (1 - 0.65f * s1) * flick, b.col, fade,
-                            BOLT);
+                // as the haki's tubes (CargaFx.path): the long random path, then its branches thinner
+                Vector3f[] main = new Vector3f[b.n];
+                for (int i = 0; i < b.n; i++) {
+                    main[i] = new Vector3f(b.pts[i]).sub(cam);
                 }
+                path(main, b.n, b.w * flick, b.col, fade);
                 for (Vector3f[] bp : b.branches) {
-                    for (int i = 0; i < bp.length - 1; i++) {
-                        band(new Vector3f(bp[i]).sub(cam), new Vector3f(bp[i + 1]).sub(cam), b.w * 0.55f * (1 - i / (float) bp.length),
-                                b.w * 0.55f * (1 - (i + 1) / (float) bp.length), b.col, fade * 0.9f, BOLT);
+                    Vector3f[] br = new Vector3f[bp.length];
+                    for (int i = 0; i < bp.length; i++) {
+                        br[i] = new Vector3f(bp[i]).sub(cam);
                     }
+                    path(br, br.length, b.w * 0.55f, b.col, fade * 0.9f);
                 }
             }
             if (!fired && !lost) {
