@@ -383,6 +383,12 @@ public final class Todo {
     // med medium and small pebbles; front: the big one that lands in front; back: how far behind c0 he stands.
     private static void punchGround(LivingEntity caster, ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right, float[] big, int med, int small,
             int front, double back, double r, double deep) {
+        punchGround(caster, level, c0, fwd, right, big, med, small, front, back, r, deep, 4);
+    }
+
+    // hitR: the hit round the crater (0: none here, the caller hits in its own way)
+    private static void punchGround(LivingEntity caster, ServerLevel level, Vec3 c0, Vec3 fwd, Vec3 right, float[] big, int med, int small,
+            int front, double back, double r, double deep, double hitR) {
         BlockState earth = earth(level, c0);
         // the preview: hitFx big, shake 1.2, the white manga frame and the speed lines; the dust rolling out on the ground
         hit(level, c0.add(0, 0.3, 0), true, 1.2f, 1);
@@ -391,9 +397,9 @@ public final class Todo {
         SubCommon.sound(level, c0, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.5f);
         SubCommon.sound(level, c0, SoundEvents.STONE_BREAK, 1.6f, 0.6f);
         JjCommon.crater(level, c0, r, deep, 0);
-        for (LivingEntity e : Combat.inRadius(level, c0.add(0, 0.5, 0), 4, caster)) {
+        for (LivingEntity e : hitR <= 0 ? List.<LivingEntity>of() : Combat.inRadius(level, c0.add(0, 0.5, 0), hitR, caster)) {
             double d = e.position().distanceTo(c0);
-            float k = (float) (1 - 0.5 * Math.min(1, d / 4));
+            float k = (float) (1 - 0.5 * Math.min(1, d / hitR));
             Combat.hurt(caster, e, 9 * k);
             Stun.apply(e, 25);
             Combat.pushFrom(e, c0.subtract(fwd.scale(0.5)), 0.7 * k, 0.55 * k + 0.2);
@@ -558,7 +564,11 @@ public final class Todo {
                 at[0] = land[0];
                 down[0] = age;
                 Vec3 c0 = SubCommon.ground(level, land[0].add(dir.scale(1.1)));
-                punchGround(caster, level, c0, dir, right, new float[] {1.35f, 1.5f}, 5, 9, 1, 1.1, 1.8, 0.9);
+                // more than the X (Stark 2026-11-29: "tá destruindo menos que o X normal... sem profundidade"): a crater 3.6
+                // wide and 2.4 deep, then a shock wave through the ground that breaks it open in a ring out to 7.5 blocks and
+                // hits whoever it passes (area damage, no need to land on them)
+                punchGround(caster, level, c0, dir, right, new float[] {1.5f, 1.6f, 1.35f, 1.45f}, 7, 14, 1, 1.1, 3.6, 2.4, 0);
+                shockWave(caster, level, c0);
                 hitstop(caster, stop);
                 return false;
             }
@@ -569,6 +579,46 @@ public final class Todo {
             return true;
         });
         return true;
+    }
+
+    // The Shift+X's shock wave: a ring running out through the ground from c0 (1 to WAVE_R blocks in WAVE_T ticks),
+    // breaking it open as it goes (small pits all round the ring) and hitting everyone it passes once: damage, stun, thrown
+    // out and up. Area damage: where the ground breaks, it hurts.
+    private static final double WAVE_R = 7.5;
+    private static final int WAVE_T = 7;
+
+    private static void shockWave(LivingEntity caster, ServerLevel level, Vec3 c0) {
+        java.util.Set<LivingEntity> hit = new java.util.HashSet<>();
+        shock(level, c0.add(0, 0.3, 0), 1.0f, DUST, 1.3f);
+        Smoke.groundWave(level, c0, Smoke.groundColor(level, c0), 0.8);
+        Tasks.add(age -> {
+            double r0 = 1 + (WAVE_R - 1) * age / (double) WAVE_T;
+            double r1 = 1 + (WAVE_R - 1) * Math.min(1, (age + 1) / (double) WAVE_T);
+            // the ground breaking open along the ring
+            int pits = (int) Math.round(r1 * 2.4);
+            double spin = SubCommon.RANDOM.nextDouble() * Math.PI * 2;
+            for (int i = 0; i < pits; i++) {
+                double a = spin + i * Math.PI * 2 / pits;
+                Vec3 p = SubCommon.ground(level, c0.add(Math.cos(a) * r1, 1.5, Math.sin(a) * r1));
+                JjCommon.crater(level, p, 1.0 + 0.4 * SubCommon.RANDOM.nextDouble(), 0.7 + 0.8 * (1 - r1 / WAVE_R), age % 2 == 0 ? 1 : 0);
+            }
+            if (age % 2 == 0) {
+                SubCommon.sound(level, c0, SoundEvents.STONE_BREAK, 1.4f, 0.5f + 0.06f * age);
+            }
+            for (LivingEntity e : Combat.inRadius(level, c0.add(0, 0.5, 0), r1 + 0.8, caster)) {
+                double d = flatLen(e.position().subtract(c0));
+                if (d < r0 - 1.2 || !hit.add(e) || Math.abs(e.getY() - c0.y) > 3.5) {
+                    continue;
+                }
+                float k = (float) (1 - 0.45 * d / WAVE_R);
+                Combat.hurt(caster, e, 11 * k);
+                Stun.apply(e, 25);
+                Combat.pushFrom(e, c0, 0.9 * k, 0.6 * k + 0.25);
+                hitstop(e, 2);
+                shock(level, Combat.center(e), 0.4f, DUST, 0.4f);
+            }
+            return age >= WAVE_T;
+        });
     }
 
     // ---------- Shift+Z: Soco Trocado ----------
@@ -960,8 +1010,13 @@ public final class Todo {
         int kick = 3;
         int max = 50;
         int stop = 3;
-        double speed = 2.0;
+        // Stark 29/11: "diminui 1.5x a velocidade dos blocos" (2.0 -> 1.33 a tick)
+        double speed = 2.0 / 1.5;
+        // and "aumentar o alcance de onde voce pode acertar o inimigo, 1.5x": the swap and the punch reach 1.5x
+        double reachK = 1.5;
         Vec3 kickedFrom = stone.position();
+        Vec3[] sAt = {stone.center()};
+        int dust = Smoke.groundColor(level, kickedFrom);
         Vec3[] cAt = {caster.position()};
         Vec3[] cVel = {Vec3.ZERO};
         Vec3[] tAt = {null};
@@ -1001,6 +1056,7 @@ public final class Todo {
                 }
                 Vec3 dir = Combat.center(t).subtract(stone.center()).normalize();
                 stone.launch(dir.scale(speed).add(0, 0.11, 0), true);
+                sAt[0] = stone.center();
                 // the preview: hs 0.07, shake 0.6, a dust shock 0.35
                 shock(level, stone.position(), 0.35f, DUST, 0.6f);
                 hitstop(caster, 1);
@@ -1012,9 +1068,13 @@ public final class Todo {
                 if (!stone.isAlive()) {
                     return true;
                 }
-                double d = stone.center().distanceTo(Combat.center(t));
+                // its trail while it flies, so it reads from far (Stark 29/11)
+                Vec3 sNow = stone.center();
+                Smoke.bulletTrail(level, sAt[0], sNow, dust, Math.max(0.8, stone.size()));
+                sAt[0] = sNow;
+                double d = sNow.distanceTo(Combat.center(t));
                 boolean stopped = stone.resting() || stone.horizontalCollision || stone.position().distanceTo(kickedFrom) > 32;
-                if (d > 6 && !stopped) {
+                if (d > 6 * reachK && !stopped) {
                     return false;
                 }
                 // The clap in the air: he takes the stone's place and keeps its speed.
@@ -1040,11 +1100,15 @@ public final class Todo {
             cVel[0] = v;
             Vec3 next = cAt[0].add(v);
             Vec3 floor = SubCommon.ground(level, next);
+            Vec3 was = cAt[0];
             cAt[0] = next.y < floor.y ? new Vec3(next.x, floor.y, next.z) : next;
+            // he flies on with the stone's trail
+            double mid = caster.getBbHeight() * 0.5;
+            Smoke.bulletTrail(level, was.add(0, mid, 0), cAt[0].add(0, mid, 0), dust, 1.0);
             if (age - swapAt[0] == 2) {
                 SubCommon.pose(caster, "jj.div_punch");
             }
-            double reach = 1.3 + t.getBbWidth() * 0.5;
+            double reach = (1.3 + t.getBbWidth() * 0.5) * reachK;
             if (to.length() > reach + 0.6 && age - swapAt[0] < 22) {
                 return false;
             }

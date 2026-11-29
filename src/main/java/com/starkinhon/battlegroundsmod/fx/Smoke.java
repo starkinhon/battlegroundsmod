@@ -235,6 +235,27 @@ public final class Smoke {
         }
     }
 
+    // A kicked stone flying (Todo's B, Stark 29/11: "colocar rastro neles para ser mais visivel"): along the stretch it
+    // covered this tick, a smear of dust in the ground's colour and long white wind streaks behind it. s = the stone's size.
+    public static void bulletTrail(ServerLevel level, Vec3 from, Vec3 to, int color, double s) {
+        Vec3 path = to.subtract(from);
+        double len = path.length();
+        if (len < 1.0e-3) {
+            return;
+        }
+        Vec3 d = path.scale(1 / len);
+        int n = Math.max(2, (int) Math.ceil(len / 0.35));
+        for (int i = 0; i < n; i++) {
+            Vec3 p = from.add(path.scale((i + r()) / n)).add(g() * 0.08 * s, g() * 0.08 * s, g() * 0.08 * s);
+            put(level, SmokeOptions.DUST, color, 0.75, (0.22 + r() * 0.12) * s, 1.6, 12 + ri(6), 0.88, 0, 0.5, 0, p,
+                    d.scale(-0.03).add(0, 0.01, 0));
+        }
+        for (int i = 0; i < 3; i++) {
+            Vec3 p = from.add(path.scale(r())).add(g() * 0.25 * s, g() * 0.25 * s, g() * 0.25 * s);
+            put(level, SmokeOptions.WISP, 0xFFFFFF, 0.8, 0.09 * s, 0, 6 + ri(3), 0.8, 0, 1, (10 + r() * 6) * s, p, d.scale(-0.2));
+        }
+    }
+
     // Jump in the air: a ring of wind opening under the feet, a flat disc of air and wisps thrown out.
     public static void airJump(ServerLevel level, Vec3 feet, int color, double sizeScale) {
         for (int i = 0; i < 16; i++) {

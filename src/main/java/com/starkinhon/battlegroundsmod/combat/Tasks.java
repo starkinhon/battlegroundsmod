@@ -29,6 +29,8 @@ public final class Tasks {
         final boolean system;
         // Whose move started it (null: unknown). Tasks a task starts belong to the same one.
         final Entity owner;
+        // Started by an ult (PowerLogic.cast of an ult slot) or by a task of one: its hits are the ult's.
+        final boolean ult;
         // The attack in flight this task moves (Destructible): while it is held in the air the task waits.
         Destructible.Attack link;
         int age;
@@ -41,6 +43,7 @@ public final class Tasks {
             this.system = system;
             this.seq = nextSeq++;
             this.owner = current;
+            this.ult = !system && Tasks.ult;
             if (!system && linking != null && (current == null || current == linking.owner())) {
                 this.link = linking;
             }
@@ -55,6 +58,8 @@ public final class Tasks {
     // The entry running now, and the attack just tracked by the code running now: the tasks it starts next move it.
     private static Entry running;
     private static Destructible.Attack linking;
+    // Whether the code running now is an ult's: its cast, or a task it started (Entry.ult).
+    private static boolean ult;
 
     private Tasks() {
     }
@@ -89,6 +94,20 @@ public final class Tasks {
     // Marks this point: cancelSince(mark) later drops every (non system) task started after it.
     public static long mark() {
         return nextSeq;
+    }
+
+    // Whether the code running now belongs to an ult (its cast or any task it started, however late): what Miwa's Simple
+    // Domain and the guard ask of a hit, exact for every technique, unlike the attacker's last cast (Stark 2026-11-29:
+    // the Final Flash of a Vegeta was cut by the Miwa's X as a small shot).
+    public static boolean ult() {
+        return ult;
+    }
+
+    // Sets whether the code about to run is an ult's; returns what it was, to put back after.
+    public static boolean ult(boolean now) {
+        boolean before = ult;
+        ult = now;
+        return before;
     }
 
     // Whose code is running now (null: unknown): the owner of the sounds and effects it plays (SkillStop).
@@ -166,13 +185,16 @@ public final class Tasks {
                 }
                 if (entry.onCancel != null) {
                     Entity before = current;
+                    boolean ultBefore = ult;
                     current = entry.owner;
+                    ult = entry.ult;
                     try {
                         entry.onCancel.run();
                     } catch (Exception e) {
                         BattlegroundsMod.LOGGER.error("Battlegrounds task cancel failed", e);
                     } finally {
                         current = before;
+                        ult = ultBefore;
                     }
                 }
                 continue;
@@ -182,7 +204,9 @@ public final class Tasks {
             }
             boolean done;
             Entity before = current;
+            boolean ultBefore = ult;
             current = entry.owner;
+            ult = entry.ult;
             running = entry;
             try {
                 done = entry.task.tick(entry.age++);
@@ -191,6 +215,7 @@ public final class Tasks {
                 done = true;
             } finally {
                 current = before;
+                ult = ultBefore;
                 running = null;
                 linking = null;
             }
@@ -206,5 +231,6 @@ public final class Tasks {
         current = null;
         running = null;
         linking = null;
+        ult = false;
     }
 }

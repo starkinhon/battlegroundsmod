@@ -69,7 +69,7 @@ final class JjDagon {
                 case "peixe/mordida" -> {
                     if (f == 17 && front(m, t, 1.5, 0.2)) {
                         hit(m, t, 25, 0.5f, 4);
-                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.4f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, m.forward(), Vec3.ZERO);
                         sound(m, SoundEvents.FOX_BITE, 1f, 1.5f);
                     }
                     if (f == 30 && front(m, t, 1.2, 0.2)) {
@@ -89,7 +89,7 @@ final class JjDagon {
                     }
                     if (f == 32 && alive(t) && m.gap(t) < 2.5) {
                         hit(m, t, 18, 0.4f, 4);
-                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.4f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, m.forward(), Vec3.ZERO);
                     }
                 }
                 case "caranguejo/pincar" -> {

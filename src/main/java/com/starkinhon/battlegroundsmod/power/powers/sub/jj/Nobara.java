@@ -570,7 +570,7 @@ public final class Nobara {
             Stun.apply(t, JjCommon.tierStun(caster, t, 30), true);
             Combat.push(t, dir, 1.0, 0.2);
             burst(level, at, 0.28f, 0.4f, false);
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at, dir.scale(-1).add(0, 0.2, 0), 0.8f, 0, 0);
+            com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.8f, dir, Vec3.ZERO);
             DbCommon.screen(level, at, 37);
             SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.8f);
             SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 1f);
@@ -770,7 +770,7 @@ public final class Nobara {
                 caster.setHealth(caster.getHealth() - 3);
             }
             burst(level, palm, 0.14f, 0.4f, true);
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, palm, new Vec3(0, 0.6, 0).add(caster.getLookAngle().scale(0.4)), 0.6f, 0, 0);
+            com.starkinhon.battlegroundsmod.combat.Blood.mark(caster, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, new Vec3(0, 0.6, 0).add(caster.getLookAngle().scale(0.4)), Vec3.ZERO);
             SubCommon.sound(level, palm, SoundEvents.ANVIL_LAND, 0.7f, 1.6f);
             SubCommon.sound(level, palm, SoundEvents.PLAYER_HURT, 1f, 1.2f);
             SubCommon.setState(caster, SHARED, SHARED_TICKS + 20);

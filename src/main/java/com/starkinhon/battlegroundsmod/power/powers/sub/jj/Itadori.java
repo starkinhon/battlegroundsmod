@@ -595,9 +595,11 @@ public final class Itadori {
     }
 
     // Held: the Clivar. Charge with the scissors in his hand, dash in, palm on them, the "cut here" line, the scissors close.
+    private static final double CLIVAR_REACH = 12 * 1.6;
+
     private static void clivar(LivingEntity caster, ServerLevel level, SubCommon.Guard guard) {
         int charge = 14;
-        int dash = 3;
+        int dash = 5;
         int close = 10;
         SubCommon.pose(caster, "jj.dash_charge");
         SubCommon.busy(caster, charge + dash + close + 6);
@@ -627,7 +629,8 @@ public final class Itadori {
             }
             if (age == charge) {
                 SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-                t[0] = JjCommon.target(caster, 12);
+                // reach 12 x 1.6 (Stark 2026-11-29: he had to be too close to catch someone with it)
+                t[0] = JjCommon.target(caster, CLIVAR_REACH);
                 if (t[0] == null) {
                     SubCommon.warn(caster, "itadori.miss");
                     JjCommon.shorten(caster, 2, 60);

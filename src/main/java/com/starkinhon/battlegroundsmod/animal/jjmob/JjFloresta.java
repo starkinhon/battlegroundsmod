@@ -170,7 +170,7 @@ final class JjFloresta {
                     if (f == 43 && summonedAlive(m) < 4) {
                         Vec3 at = body(m, 0.9, 0, 0.6);
                         summon(m, "mosca", at, 900, t);
-                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at, m.forward(), 0.8f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(m, com.starkinhon.battlegroundsmod.combat.Blood.BURST, 0.8f, m.forward(), Vec3.ZERO);
                         sound(m, SoundEvents.SLIME_SQUISH, 1.6f, 0.5f);
                     }
                 }
@@ -248,7 +248,7 @@ final class JjFloresta {
         if ((f - 15) % 14 == 7) {
             magic(m, t, 20);
             m.heal(10);
-            SubNet.send(lvl(m), SubNet.BLOOD_SPLASH, 0, Combat.center(t), root.subtract(Combat.center(t)).normalize(), 0.4f, 0, 0);
+            com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, root.subtract(Combat.center(t)).normalize(), Vec3.ZERO);
             sound(m, SoundEvents.HONEY_DRINK, 1.2f, 0.5f);
         }
     }
