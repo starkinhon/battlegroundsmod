@@ -34,8 +34,18 @@ public final class Combat {
                 && !entity.isSpectator()
                 && !(entity instanceof ArmorStand)
                 && !Intangible.is(entity)
+                // Naruto's own shadow clones are never caught by his moves (Stark 2026-11-29: the C went for his X clones)
+                && !ownClone(entity, owner)
                 // a mate of the group is never caught by his friends' moves (ArenaParty.friendly)
                 && (allies > 0 || !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(owner, entity));
+    }
+
+    private static boolean ownClone(Entity entity, Entity owner) {
+        if (!(entity instanceof com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone clone) || owner == null) {
+            return false;
+        }
+        Entity boss = com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner);
+        return boss != null && clone.owner().map(boss.getUUID()::equals).orElse(false);
     }
 
     // Set while a move that is meant to reach a mate too picks its target: Todo's Boogie Woogie swaps a friend (Stark
@@ -272,7 +282,12 @@ public final class Combat {
         DamageSource source = attacker instanceof Player player
                 ? attacker.damageSources().playerAttack(player)
                 : attacker.damageSources().mobAttack(attacker);
-        return DamageDebug.hurt(attacker, target, source, damage);
+        boolean landed = DamageDebug.hurt(attacker, target, source, damage);
+        if (landed) {
+            // Naruto's clones go for whoever their owner is fighting (NarutoClone.pick)
+            com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone.noteHit(attacker, target);
+        }
+        return landed;
     }
 
     // A blow that ignores every defense (Sukuna's World Cutting Slash): no guard, parry, Escudo, intangibility or other
@@ -318,7 +333,11 @@ public final class Combat {
         target.invulnerableTime = 0;
         technique++;
         try {
-            return DamageDebug.hurt(player, target, player.damageSources().indirectMagic(player, player), damage);
+            boolean landed = DamageDebug.hurt(player, target, player.damageSources().indirectMagic(player, player), damage);
+            if (landed) {
+                com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone.noteHit(player, target);
+            }
+            return landed;
         } finally {
             technique--;
         }
