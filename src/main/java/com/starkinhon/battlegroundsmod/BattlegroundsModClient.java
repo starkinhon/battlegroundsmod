@@ -122,6 +122,7 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.PowerSelectScreen.clearSwapHint();
             com.starkinhon.battlegroundsmod.client.ClientHooks.rewind();
             com.starkinhon.battlegroundsmod.client.outfit.Outfits.clear();
+            com.starkinhon.battlegroundsmod.client.SoulSkins.clear();
             com.starkinhon.battlegroundsmod.client.outfit.Sheaths.clear();
             com.starkinhon.battlegroundsmod.client.outfit.GourdLayer.clear();
             com.starkinhon.battlegroundsmod.client.outfit.SwordStretch.clear();

@@ -592,6 +592,11 @@ public final class PowerLogic {
                 data.outfitSent = outfit;
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new ModPayloads.OutfitState(serverPlayer.getId(), outfit));
             }
+            String soulSkin = soulSkinOf(serverPlayer);
+            if (!soulSkin.equals(data.soulSkinSent)) {
+                data.soulSkinSent = soulSkin;
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new ModPayloads.SoulSkinState(serverPlayer.getId(), soulSkin));
+            }
             syncSheath(serverPlayer);
         }
     }
@@ -606,6 +611,7 @@ public final class PowerLogic {
     public static void sendAura(ServerPlayer player, ServerPlayer watcher) {
         PacketDistributor.sendToPlayer(watcher, new ModPayloads.AuraState(player.getId(), auraOf(player)));
         PacketDistributor.sendToPlayer(watcher, new ModPayloads.OutfitState(player.getId(), outfitOf(player)));
+        PacketDistributor.sendToPlayer(watcher, new ModPayloads.SoulSkinState(player.getId(), soulSkinOf(player)));
         PacketDistributor.sendToPlayer(watcher, sheathState(player, sheathCode(player)));
     }
 
@@ -656,6 +662,13 @@ public final class PowerLogic {
     public static String outfitOf(ServerPlayer player) {
         PowerData data = player.getData(ModAttachments.POWER);
         return data.hasPower() && data.outfit ? data.power : "";
+    }
+
+    // The soul skin others should draw on this player (Aparência da Alma): the power's while it is on, else "". Powers
+    // without a skin send their id too; the clients keep the player's own skin for them (client/SoulSkins).
+    public static String soulSkinOf(ServerPlayer player) {
+        PowerData data = player.getData(ModAttachments.POWER);
+        return data.hasPower() && data.soulSkin ? data.power : "";
     }
 
     public static void sync(ServerPlayer player) {
