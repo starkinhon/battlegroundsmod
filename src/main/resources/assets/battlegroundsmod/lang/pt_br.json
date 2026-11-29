@@ -724,6 +724,7 @@
   "message.battlegroundsmod.kakashi.seen": "Sharingan: %s",
   "message.battlegroundsmod.kakashi.copied": "Copiado: %s",
   "message.battlegroundsmod.kakashi.copy_failed": "%s não saiu. A cópia continua.",
+  "message.battlegroundsmod.kakashi.copy_blocked": "O Sharingan não copia %s.",
   "entity.battlegroundsmod.naruto": "Filho da Profecia",
   "entity.battlegroundsmod.sasuke": "O Vingador",
   "entity.battlegroundsmod.kakashi": "Ninja Copiador",

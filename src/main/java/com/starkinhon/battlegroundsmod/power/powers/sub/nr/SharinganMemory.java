@@ -74,13 +74,24 @@ public final class SharinganMemory {
 
     // A skill was just used: every Sharingan near sees it.
     static void saw(ServerLevel level, NrCommon.Cast cast) {
-        if (!NrCommon.copyable(cast)) {
+        if (!NrCommon.skill(cast)) {
             return;
         }
+        // One it can't copy (the Izanami, a Divine Soul's ult...): the eye says so and keeps what it had.
+        boolean blocked = NrCommon.uncopyable(cast);
         AABB box = AABB.ofSize(cast.at(), RANGE * 2, RANGE * 2, RANGE * 2);
         for (LivingEntity k : level.getEntitiesOfClass(LivingEntity.class, box,
                 e -> e != cast.caster() && e.isAlive() && e.position().distanceToSqr(cast.at()) <= RANGE * RANGE)) {
             if (copyKey(k) < 0) {
+                continue;
+            }
+            if (blocked) {
+                if (k instanceof ServerPlayer player) {
+                    Power p = Powers.get(cast.power());
+                    Component name = p != null ? p.abilityName(cast.slot()) : Component.literal("?");
+                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.kakashi.copy_blocked", name)
+                            .withStyle(ChatFormatting.YELLOW), true);
+                }
                 continue;
             }
             Seen held = SEEN.get(k.getUUID());

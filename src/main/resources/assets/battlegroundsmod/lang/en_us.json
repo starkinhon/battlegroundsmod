@@ -716,6 +716,7 @@
   "message.battlegroundsmod.kakashi.seen": "Sharingan: %s",
   "message.battlegroundsmod.kakashi.copied": "Copied: %s",
   "message.battlegroundsmod.kakashi.copy_failed": "%s didn't go off. Copy kept.",
+  "message.battlegroundsmod.kakashi.copy_blocked": "The Sharingan can't copy %s.",
   "entity.battlegroundsmod.naruto": "Child of Prophecy",
   "entity.battlegroundsmod.sasuke": "The Avenger",
   "entity.battlegroundsmod.kakashi": "Copy Ninja",

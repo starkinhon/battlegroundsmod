@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.universe.NarutoGear;
 import com.starkinhon.battlegroundsmod.ModAttachments;
@@ -18,6 +19,13 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.powers.Sukuna;
+import com.starkinhon.battlegroundsmod.power.powers.freezaboss.FreezaTotal;
+import com.starkinhon.battlegroundsmod.power.powers.hashirama.Hashirama;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Makima;
+import com.starkinhon.battlegroundsmod.power.powers.shigaraki.Shigaraki;
+import com.starkinhon.battlegroundsmod.power.powers.toji.Toji;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -179,15 +187,53 @@ public final class NrCommon {
         SharinganMemory.saw(level, new Cast(caster, PowerLogic.ability(p, slot), power, slot, caster.position(), level.getGameTime()));
     }
 
-    // What the Sharingan can copy: any skill but Kakashi's own and a Divine Soul's ult. Only the skill keys (Z X C V B and
-    // their Shift ones): the strong punch, the Barrage and the dash attack are not skills, they have no name in the
-    // language files (Stark 2026-11-26: "ability.battlegroundsmod.nobara.5" showed up on the C slot).
+    // What the Sharingan can copy: any skill but Kakashi's own and the uncopyable ones (a Divine Soul's ult, the Izanami...).
     static boolean copyable(Cast c) {
-        return c.ability != null && skillSlot(c.slot) && !"kakashi".equals(c.power) && !(PowerData.isUlt(c.slot) && !Powers.isSub(c.power));
+        return skill(c) && !uncopyable(c);
+    }
+
+    // What the Sharingan sees at all: only the skill keys (Z X C V B and their Shift ones) of anyone but Kakashi. The strong
+    // punch, the Barrage and the dash attack are not skills, they have no name in the language files (Stark 2026-11-26:
+    // "ability.battlegroundsmod.nobara.5" showed up on the C slot).
+    static boolean skill(Cast c) {
+        return c.ability != null && skillSlot(c.slot) && !"kakashi".equals(c.power);
     }
 
     private static boolean skillSlot(int slot) {
         return slot < PowerData.SLOT_STRONG || slot == PowerData.SLOT_EXTRA || (slot >= PowerData.SLOT_SHIFT && slot <= PowerData.SLOT_SHIFT_EXTRA);
+    }
+
+    // What the Sharingan never copies (Stark 2026-11-29: "nao deve dar pra copiar o izanami do madara, se nao o Kakashi
+    // vira deus tambem"): a Divine Soul's ult, a move used once per life (the Izanami), every move of the end-game
+    // bosses (boss only, their moves lean on the boss), and the Divine Souls' god-level moves, transformations and
+    // moves tied to the owner's own state, listed in UNCOPYABLE.
+    private static final Set<String> UNCOPYABLE = Set.of(
+            // Madara: Shift+X Izanami (also caught by the once-per-life rule).
+            "uchiha_ghost:" + (PowerData.SLOT_SHIFT + 1),
+            // Bills: C Esfera da Destruicao, Shift+C its trip to space (cutscene), B Destruicao Planetaria.
+            "destruction_god:2", "destruction_god:" + PowerData.SLOT_EXTRA, "destruction_god:" + (PowerData.SLOT_SHIFT + 2),
+            // Gojo: C Roxo.
+            "strongest:2",
+            // Sukuna: C Fuga.
+            Sukuna.ID + ":2",
+            // Aizen: X Kyoka Suigetsu (the clone only its owner breaks).
+            "manipulator:1",
+            // Shigaraki: B Absorver (All For One), Shift+Z Regeneracao.
+            Shigaraki.ID + ":" + PowerData.SLOT_EXTRA, Shigaraki.ID + ":" + PowerData.SLOT_SHIFT,
+            // Makima: B Ritual.
+            Makima.ID + ":" + PowerData.SLOT_EXTRA,
+            // Luffy: B Gear 5.
+            Luffy.ID + ":" + PowerData.SLOT_EXTRA);
+    private static final Set<String> UNCOPYABLE_POWERS = Set.of(Hashirama.ID, FreezaTotal.ID, Toji.ID);
+
+    public static boolean uncopyable(Cast c) {
+        if (PowerData.isUlt(c.slot) && !Powers.isSub(c.power)) {
+            return true;
+        }
+        if (c.ability != null && c.ability.cooldown() >= PowerData.SPENT) {
+            return true;
+        }
+        return UNCOPYABLE_POWERS.contains(c.power) || UNCOPYABLE.contains(c.power + ":" + c.slot);
     }
 
     // ---------- Ino's link ----------
