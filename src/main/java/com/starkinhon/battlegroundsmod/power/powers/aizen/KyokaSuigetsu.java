@@ -149,6 +149,12 @@ public final class KyokaSuigetsu {
         return state == null || state.clone == null ? null : state.clone.position();
     }
 
+    // The clone is up and can still be broken by X (the HUD's "press again", PressAgain).
+    public static boolean canBreak(LivingEntity caster) {
+        State state = ACTIVE.get(caster);
+        return state != null && state.clone != null && !state.breaking;
+    }
+
     // X again while it is up. True when there was an illusion to break (the key press is used up either way).
     public static boolean breakIllusion(LivingEntity caster) {
         State state = ACTIVE.get(caster);

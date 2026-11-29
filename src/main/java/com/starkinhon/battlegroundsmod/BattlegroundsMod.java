@@ -99,6 +99,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.universe.JujutsuWorld.register();
         com.starkinhon.battlegroundsmod.world.ColoniaDomeSync.register();
         com.starkinhon.battlegroundsmod.power.powers.sub.SubHud.register();
+        com.starkinhon.battlegroundsmod.power.PressAgain.register();
         com.starkinhon.battlegroundsmod.universe.ReverseCurse.register();
         com.starkinhon.battlegroundsmod.universe.BleachWorld.register();
         com.starkinhon.battlegroundsmod.universe.DemonSlayerWorld.register();

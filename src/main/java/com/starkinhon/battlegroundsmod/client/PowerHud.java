@@ -358,6 +358,13 @@ public final class PowerHud {
             GuiDraw.glow(graphics, x + s / 2f, y + s / 2f, s * 1.1f, R[5] & 0xFFFFFF, 0.3f + 0.25f * pulse);
             RenderSystem.enableBlend();
         }
+        // "Aperte de novo" (power/PressAgain): a soft halo of the soul's light breathing behind the slot.
+        float again = com.starkinhon.battlegroundsmod.power.PressAgain.clientStrength(slot, now);
+        float breath = again > 0 ? againBreath(slot, now) : 0;
+        if (again > 0) {
+            GuiDraw.glow(graphics, x + s / 2f, y + s / 2f, s * 1.05f, (light ? R[5] : R[6]) & 0xFFFFFF, again * (0.16f + 0.24f * breath));
+            RenderSystem.enableBlend();
+        }
         CrystalInventory.slotFrame(graphics, x, y, s, R, hue, light);
         boolean locked = swap == null && !com.starkinhon.battlegroundsmod.power.SoulSync.awake(net.minecraft.client.Minecraft.getInstance().player, power, slot);
         // A sword skill without the sword in the main hand (WeaponSkills): the icon goes dim, like a locked one.
@@ -421,6 +428,10 @@ public final class PowerHud {
             graphics.fill(x + s + 2, y - 2, x + s + 3, y + s + 2, rim);
         }
 
+        if (again > 0.01f && !locked) {
+            pressAgain(graphics, x, y, s, ix, iy, icon, again, breath, now, R, light);
+        }
+
         // The moment it comes back: a diagonal band of light runs over the icon once.
         long since = now - FLASH[slot];
         if (FLASH[slot] > 0 && since >= 0 && since < READY_MS && !cooling) {
@@ -459,6 +470,59 @@ public final class PowerHud {
             graphics.fill(ax, ay + 1, ax + 3, ay + 2, c);
             graphics.fill(ax + 1, ay + 2, ax + 2, ay + 4, c);
         }
+    }
+
+    // The breathing of a key's "aperte de novo" glow, 0 to 1: a slow sine (1.6 s) that starts dark the moment the key lights,
+    // so it swells in and never blinks.
+    private static float againBreath(int slot, long now) {
+        long since = Math.max(0, now - com.starkinhon.battlegroundsmod.power.PressAgain.clientOnAt(slot));
+        return 0.5f - 0.5f * Mth.cos(since / 1600f * Mth.TWO_PI);
+    }
+
+    // "Aperte de novo" (Stark 2026-11-29): the icon lights up a little with each breath, a thin rim of the soul's light
+    // round the slot swells and fades with it, and a spark runs round the rim (a loop: "again") with a fading trail.
+    private static void pressAgain(GuiGraphics graphics, int x, int y, int s, int ix, int iy, int icon, float again, float breath,
+                                   long now, int[] R, boolean light) {
+        int tone = light ? R[1] : R[6];
+        int spark = light ? 0xFFFFFF : CrystalInventory.mix(R[6], 0xFFFFFF, 0.55f);
+        // the icon brightening
+        graphics.fill(ix, iy, ix + icon, iy + icon, CrystalInventory.argb(light ? 0xFFFFFF : R[6], again * (0.04f + 0.12f * breath)));
+        // the rim, one pixel outside the frame
+        int rim = CrystalInventory.argb(tone, again * (0.28f + 0.42f * breath));
+        int x0 = x - 2;
+        int y0 = y - 2;
+        int x1 = x + s + 1;
+        int y1 = y + s + 1;
+        graphics.fill(x0 + 1, y0, x1, y0 + 1, rim);
+        graphics.fill(x0 + 1, y1, x1, y1 + 1, rim);
+        graphics.fill(x0, y0 + 1, x0 + 1, y1, rim);
+        graphics.fill(x1, y0 + 1, x1 + 1, y1, rim);
+        // the spark going round clockwise once every 1.4 s, its trail 7 pixels long
+        int side = x1 - x0;
+        int perimeter = side * 4;
+        float head = (now % 1400L) / 1400f * perimeter;
+        for (int k = 0; k < 8; k++) {
+            float fade = 1 - k / 8f;
+            int[] p = rimPoint(Math.floorMod(Math.round(head) - k, perimeter), x0, y0, side);
+            graphics.fill(p[0], p[1], p[0] + 1, p[1] + 1, CrystalInventory.argb(k == 0 ? spark : tone, again * fade * fade * (k == 0 ? 0.95f : 0.8f)));
+        }
+    }
+
+    // A point on the square ring of the given side starting at (x0, y0), d pixels along it clockwise.
+    private static int[] rimPoint(int d, int x0, int y0, int side) {
+        if (d < side) {
+            return new int[] {x0 + d, y0};
+        }
+        d -= side;
+        if (d < side) {
+            return new int[] {x0 + side, y0 + d};
+        }
+        d -= side;
+        if (d < side) {
+            return new int[] {x0 + side - d, y0 + side};
+        }
+        d -= side;
+        return new int[] {x0, y0 + side - d};
     }
 
     // The Sharingan Copy's key for the local player (Kakashi's C, or the key holding it in Montar Kit).

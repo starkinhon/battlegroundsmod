@@ -473,6 +473,18 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: the keys whose skill takes a second press right now, one bit per slot (power/PressAgain).
+    public record PressAgainState(int mask) implements CustomPacketPayload {
+        public static final Type<PressAgainState> TYPE = payloadType("press_again_state");
+        public static final StreamCodec<ByteBuf, PressAgainState> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, PressAgainState::mask, PressAgainState::new);
+
+        @Override
+        public Type<PressAgainState> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the book's group buttons (challenge/ArenaParty): 0 invite name, 1 accept name's invite, 2 decline
     // it, 3 leave the group.
     public record ArenaPartyAction(int action, String name) implements CustomPacketPayload {
@@ -2662,6 +2674,8 @@ public final class ModPayloads {
                 () -> com.starkinhon.battlegroundsmod.power.SkillSwap.receive(payload.entries())));
         registrar.playToClient(SubHudState.TYPE, SubHudState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.power.powers.sub.SubHud.receive(payload.ready(), payload.kind(), payload.value())));
+        registrar.playToClient(PressAgainState.TYPE, PressAgainState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.power.PressAgain.receive(payload.mask())));
         registrar.playToClient(SharinganSeen.TYPE, SharinganSeen.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.power.powers.sub.nr.SharinganMemory.receive(payload.power(), payload.slot(), payload.ticks())));
         registrar.playToClient(ShenlongState.TYPE, ShenlongState.STREAM_CODEC, (payload, context) -> context.enqueueWork(

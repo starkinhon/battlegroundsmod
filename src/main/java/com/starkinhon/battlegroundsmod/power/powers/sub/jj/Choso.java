@@ -658,4 +658,15 @@ public final class Choso {
         BOUND.clear();
         POOLS.clear();
     }
+
+    // The Supernova's orbs circle him and X bursts them; the Crimson Binding holds someone and C pulls them (the HUD's "press again", power/PressAgain).
+    public static boolean orbsOut(LivingEntity caster) {
+        long[] orbs = ORBS.get(caster.getUUID());
+        return orbs != null && orbs[0] != 0;
+    }
+
+    public static boolean bindingHeld(LivingEntity caster) {
+        LivingEntity held = BOUND.get(caster.getUUID());
+        return held != null && held.isAlive() && SubCommon.hasState(held, JjCommon.BOUND);
+    }
 }

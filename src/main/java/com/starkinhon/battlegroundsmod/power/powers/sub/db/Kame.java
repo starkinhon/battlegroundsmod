@@ -580,4 +580,13 @@ public final class Kame {
             SubCommon.warn(target, "kame.sealed");
         }
     }
+
+    // In the Suiken, Z throws the crooked palm; in the Max Power, X fires the Kamehameha Max (the HUD's "press again", power/PressAgain).
+    public static boolean palmReady(LivingEntity caster) {
+        return SubCommon.hasState(caster, DbCommon.SUIKEN);
+    }
+
+    public static boolean maxReady(LivingEntity caster) {
+        return SubCommon.hasState(caster, DbCommon.MAX_POWER) && !SubCommon.hasState(caster, MAX_FIRING);
+    }
 }

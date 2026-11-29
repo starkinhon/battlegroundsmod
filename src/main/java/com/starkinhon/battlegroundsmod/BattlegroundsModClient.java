@@ -138,6 +138,7 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.BossBars.clear();
             com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.clear();
             com.starkinhon.battlegroundsmod.power.SkillSwap.clearClient();
+            com.starkinhon.battlegroundsmod.power.PressAgain.clearClient();
             com.starkinhon.battlegroundsmod.challenge.ArenaParty.clearClient();
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) ->

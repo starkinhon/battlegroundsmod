@@ -920,4 +920,10 @@ public final class Itadori {
         MODES.clear();
         MARKED.clear();
     }
+
+    // The Black Flash ring is closing round the target and Z is the 5th blow (the HUD's "press again", power/PressAgain).
+    public static boolean ringOpen(LivingEntity caster) {
+        Mode m = MODES.get(caster.getUUID());
+        return m != null && m.ringOn != null;
+    }
 }

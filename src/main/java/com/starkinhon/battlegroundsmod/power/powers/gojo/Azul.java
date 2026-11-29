@@ -205,6 +205,12 @@ public final class Azul {
         return true;
     }
 
+    // His held Blue is out and takes Z as a command (the HUD's "press again", PressAgain).
+    public static boolean commanding(LivingEntity caster) {
+        Control control = CONTROLS.get(caster.getUUID());
+        return control != null && caster.level().getGameTime() - control.seen <= 40;
+    }
+
     // The mouse wheel while his Blue follows the aim: up (+) sends it away, down (-) brings it closer.
     public static void scroll(ServerPlayer player, int steps) {
         Control control = CONTROLS.get(player.getUUID());

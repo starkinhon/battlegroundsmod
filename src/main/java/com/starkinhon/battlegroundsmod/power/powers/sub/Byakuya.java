@@ -65,7 +65,7 @@ public final class Byakuya {
                 Arrays.asList(null, null, null, new Ability(40, 0, Byakuya::hakuteiken), null));
     }
 
-    static boolean inBankai(LivingEntity caster) {
+    public static boolean inBankai(LivingEntity caster) {
         return SubCommon.hasState(caster, BANKAI);
     }
 

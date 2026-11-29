@@ -601,4 +601,9 @@ public final class Piccolo {
         });
         return true;
     }
+
+    // The Hellzone's balls hang round the target and C sends them in (the HUD's "press again", power/PressAgain).
+    public static boolean hellzoneOut(LivingEntity caster) {
+        return SubCommon.hasState(caster, HELLZONE);
+    }
 }

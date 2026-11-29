@@ -1108,4 +1108,9 @@ public final class Freeza {
             }
         }
     }
+
+    // The Death Saucer is out and C blows it up (the HUD's "press again", power/PressAgain).
+    public static boolean saucerOut(LivingEntity caster) {
+        return SubCommon.hasState(caster, SAUCER);
+    }
 }

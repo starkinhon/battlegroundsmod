@@ -331,6 +331,16 @@ public final class InfiniteVoid {
         return true;
     }
 
+    // His domain is open and V still closes it (the HUD's "press again", PressAgain).
+    public static boolean closable(LivingEntity caster) {
+        for (Active active : ACTIVE) {
+            if (active.caster == caster && !active.cancelled && active.age < active.spec.closeTick()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // V again with the domain open: Gojo closes it himself, it shatters right away (everyone back in the world) and he can
     // move again. Returns true when there was one to close.
     public static boolean cancel(LivingEntity caster) {
