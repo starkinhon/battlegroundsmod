@@ -269,6 +269,9 @@ public class BattlegroundsModClient {
         // after anything that cancels the render, and always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class,
                 com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onRenderPre);
+        // The Dragon Ball charges (CargaFx): the Saibaman swelling, Master Roshi's throb (pushed last, always popped).
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPost);
         // Todo's V: the target squashed by the fist in the slow motion (pushed last, always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPost);
@@ -875,6 +878,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.DuelScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ClashFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.GokuFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         BossBars.tick();
         Fear.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();

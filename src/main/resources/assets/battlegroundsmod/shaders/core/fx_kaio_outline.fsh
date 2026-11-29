@@ -6,9 +6,13 @@
 // body's edges, outside the silhouette a thin red border with an almost white thread hugging the body, thicker and
 // thinner from place to place, running upward like a liquid, and a faint red glow past it. MaskSampler holds the
 // bodies (red = 1); Thick is the border's width in pixels.
+// The other Dragon Ball charges use it too (CargaFx, 2026-11-29): Vegeta's Explosão Final in yellow (ColEdge, ColMid,
+// ColCore), and the body tinted from inside (FillCol, FillAmt: the Galick Gun's purple, the Explosão Final's glow, the
+// Saibaman's fuse) with Amt 0 when there is no border.
 uniform sampler2D DiffuseSampler;
 uniform sampler2D MaskSampler;
 uniform vec2 Screen; uniform float Thick; uniform float Time; uniform float Amt;
+uniform vec3 ColEdge; uniform vec3 ColMid; uniform vec3 ColCore; uniform vec3 FillCol; uniform float FillAmt;
 in vec2 uv; out vec4 fragColor;
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -26,7 +30,9 @@ void main(){
   float th = Thick * (0.5 + 0.9 * n1 * n1 + 0.2 * n2 + 1.5 * blob);
   vec2 warp = (vec2(n2, n3) - 0.5) * Thick * 0.45 * px;
   float m = texture(MaskSampler, uv).r;
+  if (m > 0.5) base = mix(base, FillCol * 0.9, FillAmt);
   float d = 1e3;
+  if (Amt <= 0.001) { fragColor = vec4(base, 1.0); return; }
   if (m < 0.5) {
     // distância até o corpo: anéis crescentes, o primeiro que acha é o mais perto
     for (int r = 1; r <= 9; r++) {
@@ -50,7 +56,7 @@ void main(){
       if (hit) { d = -rad; break; }
     }
   }
-  vec3 red = vec3(1.0, 0.07, 0.04), pink = vec3(1.0, 0.3, 0.2), white = vec3(1.0, 0.86, 0.78);
+  vec3 red = ColEdge, pink = ColMid, white = ColCore;
   vec3 o = base;
   if (d < 900.0 && d >= 0.0) {
     float t = d / max(th, 0.5);

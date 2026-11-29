@@ -78,6 +78,9 @@ public final class GokuFx {
         Vec3 axis;
         float k;
         boolean red;
+        // Master Roshi's Kamehameha Max (CargaKame, Stark 2026-11-29): this same charge, thinner and shorter (rays x0.3
+        // wide and long, threads 0.012 on a smaller circle) so it reads weaker than Goku's
+        boolean thin;
         int age;
         int fireAge = -1;
         boolean lost;
@@ -159,7 +162,7 @@ public final class GokuFx {
                 if (c >= 1) {
                     return;
                 }
-                ch = startCharge((int) b == Db.RED);
+                ch = startCharge((int) b % 100 == Db.RED, b >= 100);
                 CHARGES.put(id, ch);
             }
             ch.pos = pos;
@@ -200,15 +203,16 @@ public final class GokuFx {
         }
     }
 
-    private static Charge startCharge(boolean red) {
+    private static Charge startCharge(boolean red, boolean thin) {
         Charge ch = new Charge();
         ch.red = red;
+        ch.thin = thin;
         ch.spin = RANDOM.nextFloat() * TAU;
         ch.axis = new Vec3(0, 0, 1);
         for (int i = 0; i < 3; i++) {
             Arc t = new Arc();
             t.axis = randomDir();
-            t.r = 0.55f + i * 0.32f;
+            t.r = thin ? 0.42f + i * 0.2f : 0.55f + i * 0.32f;
             t.speed = (0.32f + 0.12f * i) * (i % 2 == 1 ? -1 : 1);
             t.ph = RANDOM.nextFloat() * TAU;
             t.arc = 3.4f + RANDOM.nextFloat() * 1.2f;
@@ -307,6 +311,10 @@ public final class GokuFx {
                 r.w0 = (r.wedge ? 0.12f + 0.24f * ch.k + RANDOM.nextFloat() * 0.08f : 0.035f + 0.05f * ch.k + RANDOM.nextFloat() * 0.025f)
                         * (0.35f + 0.65f * e);
                 r.len = (6 + RANDOM.nextFloat() * 14 + 10 * ch.k) * (0.25f + 0.75f * e);
+                if (ch.thin) {
+                    r.w0 *= 0.3f;
+                    r.len *= 0.3f;
+                }
                 ch.rays.add(r);
             }
         }
@@ -454,7 +462,8 @@ public final class GokuFx {
         if (!fired || sinceFire < 4) {
             float fa = fired ? 1 - sinceFire / 4 : smooth(ch.age / 8f) * (0.25f + 0.75f * ch.k * ch.k);
             for (Arc th : ch.threads) {
-                float rad = (th.r + 0.6f * ch.k) * (fired ? 1 + sinceFire * 0.5f : 1);
+                float rad = (th.r + (ch.thin ? 0.35f : 0.6f) * ch.k) * (fired ? 1 + sinceFire * 0.5f : 1);
+                float fw = ch.thin ? 0.012f : 0.035f, fm = ch.thin ? 0.002f : 0.004f;
                 Vector3f ax = new Vector3f(th.axis).normalize();
                 Vector3f u = new Vector3f(ax).cross(Math.abs(ax.y) < 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0)).normalize();
                 Vector3f w = new Vector3f(ax).cross(u);
@@ -472,7 +481,7 @@ public final class GokuFx {
                     }
                     float b = sv * 0.98f;
                     if (prevP != null) {
-                        float wa = 0.035f * (1 - prevB) + 0.004f, wb = 0.035f * (1 - b) + 0.004f;
+                        float wa = fw * (1 - prevB) + fm, wb = fw * (1 - b) + fm;
                         strip(prevP, p, prevS, sd, wa, wb, prevB * 0.6f, b * 0.6f, RAY, 0, edge, fa, false);
                         strip(prevP, p, prevS, sd, wa, wb, prevB * 0.6f, b * 0.6f, RAY, 1, edge, fa * 0.55f, true);
                     }
@@ -543,7 +552,12 @@ public final class GokuFx {
 
     // ---------- the light on the place and the screen's lean (no shader pack, and the menu's switch) ----------
 
-    private record Light(Vec3 pos, float[] col, float amt, float radius, float grade, float reach) {
+    // dark: the world going dark (Vegeta's Explosão Final); sky/skyAmt: the sky pulled to a color (Piccolo's magenta, the
+    // orange after the Explosão Final). The other Dragon Ball charges (CargaFx) hand theirs in too: the strongest wins.
+    record Light(Vec3 pos, float[] col, float amt, float radius, float grade, float reach, float dark, float[] sky, float skyAmt) {
+        Light(Vec3 pos, float[] col, float amt, float radius, float grade, float reach) {
+            this(pos, col, amt, radius, grade, reach, 0, null, 0);
+        }
     }
 
     private static Light light(float partial) {
@@ -560,6 +574,10 @@ public final class GokuFx {
                 best = new Light(g.pos, GENKI_LIGHT, amt, 12 + g.r * 5, 0.55f, g.r);
             }
         }
+        Light other = CargaFx.light(partial);
+        if (other != null && (best == null || other.amt() > best.amt())) {
+            best = other;
+        }
         return best;
     }
 
@@ -570,7 +588,7 @@ public final class GokuFx {
     // stage 0: the ground and the bodies near the ball take its color (before the effects are drawn); stage 1: the whole
     // screen leans to it (after them). Needs the scene's depth (FxPost.captureScene).
     static void lightPass(RenderLevelStageEvent event, Vec3 camera, float partial, int stage) {
-        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty()) || stage == 0 && FxPost.sceneDepth() <= 0) {
+        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active()) || stage == 0 && FxPost.sceneDepth() <= 0) {
             return;
         }
         Light l = light(partial);
@@ -589,6 +607,10 @@ public final class GokuFx {
         sh.safeGetUniform("LightRadius").set(l.radius());
         sh.safeGetUniform("Stage").set((float) stage);
         sh.safeGetUniform("GradeAmt").set(l.amt() * l.grade() * near);
+        sh.safeGetUniform("Dark").set(Mth.clamp(l.dark(), 0, 1));
+        float[] sky = l.sky() != null ? l.sky() : LIGHT_BLUE;
+        sh.safeGetUniform("SkyCol").set(sky[0], sky[1], sky[2]);
+        sh.safeGetUniform("SkyAmt").set(l.sky() != null ? Mth.clamp(l.skyAmt(), 0, 1) : 0);
         FxPost.beginPasses();
         FxPost.pass(sh);
         FxPost.endPasses();
@@ -602,6 +624,12 @@ public final class GokuFx {
     // outline pass over the frame. Its width follows the nearest one's size on screen (0.05 block, Stark 2026-11-29: the
     // same thin one at x3, x10 and x20).
     static void outlinePass(RenderLevelStageEvent event, Vec3 camera, float partial) {
+        kaiokenPass(event, camera, partial);
+        // the other Dragon Ball charges' outline and body tint (Vegeta's yellow, the Galick's purple, the Saibaman's fuse)
+        CargaFx.outlinePass(event, camera, partial);
+    }
+
+    private static void kaiokenPass(RenderLevelStageEvent event, Vec3 camera, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (OUTLINES.isEmpty() || FxShaders.kaioOutline == null || FxShaders.aura == null || mc.level == null) {
             return;
@@ -645,6 +673,10 @@ public final class GokuFx {
         sh.safeGetUniform("Thick").set(Mth.clamp(0.05f * pxPerBlock, 1.5f, 26f));
         sh.safeGetUniform("Time").set((float) ((ScreenFx.now() + partial) / 20.0));
         sh.safeGetUniform("Amt").set(amt);
+        sh.safeGetUniform("ColEdge").set(1f, 0.07f, 0.04f);
+        sh.safeGetUniform("ColMid").set(1f, 0.3f, 0.2f);
+        sh.safeGetUniform("ColCore").set(1f, 0.86f, 0.78f);
+        sh.safeGetUniform("FillAmt").set(0f);
         FxPost.kaioOutline(sh);
     }
 }

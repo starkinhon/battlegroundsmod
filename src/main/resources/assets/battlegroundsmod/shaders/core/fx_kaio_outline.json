@@ -6,6 +6,11 @@
         { "name": "Screen", "type": "float", "count": 2, "values": [ 1920.0, 1080.0 ] },
         { "name": "Thick", "type": "float", "count": 1, "values": [ 6.0 ] },
         { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
-        { "name": "Amt", "type": "float", "count": 1, "values": [ 0.0 ] }
+        { "name": "Amt", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "ColEdge", "type": "float", "count": 3, "values": [ 1.0, 0.07, 0.04 ] },
+        { "name": "ColMid", "type": "float", "count": 3, "values": [ 1.0, 0.3, 0.2 ] },
+        { "name": "ColCore", "type": "float", "count": 3, "values": [ 1.0, 0.86, 0.78 ] },
+        { "name": "FillCol", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "FillAmt", "type": "float", "count": 1, "values": [ 0.0 ] }
     ]
 }

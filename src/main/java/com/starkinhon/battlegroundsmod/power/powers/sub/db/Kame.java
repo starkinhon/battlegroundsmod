@@ -195,12 +195,15 @@ public final class Kame {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        boolean[] fired = {false};
+        // fired[1]: the Kamehameha Max left the hands (the steam is swept back)
+        boolean[] fired = {false, false};
         SubCommon.setState(caster, DbCommon.MAX_POWER, MAX_TICKS);
+        MAX_SHOT.put(caster.getId(), fired);
         SubCommon.pose(caster, "db.flex");
         SubCommon.busy(caster, 14);
-        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(0.6, 0, 0), MAX_AUTO + 50, Db.KAME_W, 1.35f);
-        SubNet.send(level, SubNet.FLEX, 0, caster.position(), Vec3.ZERO, 0, 0, 0);
+        // No blue aura any more (Stark 2026-11-29, preview approved): steam rising from him, a ring of dust at each pump of
+        // the swell and his body throbbing (CargaNet.KAME_MAX, drawn by CargaKame); the FLEX keeps only the shirt (b = 1).
+        SubNet.send(level, SubNet.FLEX, 0, caster.position(), Vec3.ZERO, 0, 1, 0);
         DbCommon.screen(level, Combat.center(caster), 8);
         SubCommon.sound(level, caster.position(), SoundEvents.RAVAGER_ROAR, 1.2f, 1.1f);
         SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.5f, 0.6f);
@@ -208,7 +211,19 @@ public final class Kame {
             boolean on = SubCommon.hasState(caster, DbCommon.MAX_POWER) && !guard.broken();
             // He swells over a second and goes back the same way.
             setSize(caster, on ? 0.4 * SubCommon.smooth(age / 20f) : 0);
+            boolean firing = SubCommon.hasState(caster, MAX_FIRING);
+            float pumpNow = 0;
+            if (on && !firing) {
+                // the swell's three pumps, then a weaker one every 1.3 s while he waits
+                pumpNow = age == 1 ? 0.7f : age == 8 ? 0.85f : age == 15 ? 1f : age > 15 && (age - 15) % 26 == 0 ? 0.45f : 0;
+                if (pumpNow > 0) {
+                    DbCommon.screen(level, caster.position(), 4);
+                }
+            }
+            SubNet.send(level, CargaNet.KAME_MAX, caster.getId(), caster.position(), new Vec3(DbCommon.groundY(level, caster.position()), 0, 0),
+                    firing ? (fired[1] ? 2 : 1) : 0, pumpNow, on ? 0 : 2);
             if (!on) {
+                MAX_SHOT.remove(caster.getId());
                 SubCommon.clearState(caster, DbCommon.MAX_POWER);
                 DbCommon.cooldown(caster, 1, 300);
                 return true;
@@ -225,6 +240,9 @@ public final class Kame {
         return false;
     }
 
+    // The Max Power's flags by caster (CargaKame needs to know when the Kamehameha Max left the hands).
+    private static final Map<Integer, boolean[]> MAX_SHOT = new HashMap<>();
+
     private static void setSize(LivingEntity caster, double extra) {
         AttributeInstance scale = caster.getAttribute(Attributes.SCALE);
         if (scale == null) {
@@ -235,6 +253,9 @@ public final class Kame {
             scale.addTransientModifier(new AttributeModifier(BIG, extra, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
+
+    // GokuNet.CHARGE's color + 100: the thin charge (GokuFx).
+    private static final int THIN_KAME = Db.KAME + 100;
 
     // X again: the original Kamehameha, the strongest move of the SubAlma; the Max Power ends with it.
     private static void kamehamehaMax(LivingEntity caster, ServerLevel level) {
@@ -252,6 +273,9 @@ public final class Kame {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, Db.KAME, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
+                if (age < cup) {
+                    SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 2);
+                }
                 SubCommon.clearState(caster, DbCommon.MAX_POWER);
                 return true;
             }
@@ -259,6 +283,8 @@ public final class Kame {
             if (age < cup) {
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 4, false, false));
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0.1f + 0.32f * SubCommon.smooth(age / 22f) + 0.03f * Mth.sin(age * 2f), Db.KAME + 48, 0);
+                // Goku's charge, thinner and shorter (Stark 2026-11-29: "pra parecer mais fraca")
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 0);
                 if (age % 10 == 0) {
                     SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1.2f, 0.7f + age / 40f);
                 }
@@ -267,6 +293,11 @@ public final class Kame {
             int t = age - cup;
             if (t == 0) {
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, Db.KAME, 1);
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), 1, THIN_KAME, 1);
+                boolean[] shot = MAX_SHOT.get(caster.getId());
+                if (shot != null) {
+                    shot[1] = true;
+                }
                 SubCommon.pose(caster, "db.empurra");
                 DbCommon.screen(level, hm, 45);
                 SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 1.0f);

@@ -661,8 +661,9 @@ public final class Freeza {
         int grow = 110;
         float R = 3.48f;
         SubCommon.pose(caster, "db.dedo_ceu_longo");
-        // his aura, pink (Stark 2026-11-13: each one's own aura color)
-        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(0.6, 0, 0), grow + 4, Db.PINK, 1.2f);
+        // No pink aura any more (Stark 2026-11-29, preview approved): the sun lights the world red, arcs of fire leave its
+        // rim, the air shimmers under it and embers rise from the ground to it (CargaNet.SUPERNOVA, drawn by CargaFreeza).
+        int sun = caster.getId();
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 2f, 0.5f);
         Vec3[] pos = {null};
         Vec3[] vel = {null};
@@ -674,6 +675,7 @@ public final class Freeza {
         // threw it. Now he floats up to 3 blocks while it grows (less under a ceiling), so it is born high and leaves
         // clear of the ground; on the throw he drifts back down with slow falling (no fall damage).
         Vec3 base = caster.position();
+        Vec3 feet = new Vec3(base.x, DbCommon.groundY(level, base), base.z);
         double lift = NOVA_LIFT;
         for (double y = 0.5; y <= NOVA_LIFT + 0.5; y += 0.5) {
             if (SubCommon.solid(level, base.add(0, caster.getBbHeight() + y, 0))) {
@@ -695,6 +697,7 @@ public final class Freeza {
             if (age < grow) {
                 if (guard.broken() || !caster.isAlive() || caster.isRemoved()) {
                     SubNet.send(level, SubNet.DEATH_BALL, id, caster.position(), Vec3.ZERO, 0, 0, 1);
+                    SubNet.send(level, CargaNet.SUPERNOVA, sun, caster.position(), feet, 0, 0, 2);
                     hoverHold[0].run();
                     caster.setNoGravity(false);
                     land(caster);
@@ -711,6 +714,7 @@ public final class Freeza {
                 float g = SubCommon.smooth((age - 4) / 100f);
                 float r = 0.08f + 3.4f * g;
                 SubNet.send(level, SubNet.DEATH_BALL, id, DbCommon.raised(caster).add(0, 0.6 + r, 0), Vec3.ZERO, r, 0, 0);
+                SubNet.send(level, CargaNet.SUPERNOVA, sun, DbCommon.raised(caster).add(0, 0.6 + r, 0), feet, r, g, 0);
                 if (age % 20 == 0) {
                     SubCommon.sound(level, caster.position(), SoundEvents.FIRE_AMBIENT, 2f, 0.4f + g * 0.3f);
                     SubCommon.sound(level, caster.position(), SoundEvents.BEACON_AMBIENT, 2f, 0.4f);
@@ -731,12 +735,16 @@ public final class Freeza {
                 // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
                 ball[0] = Destructible.trackClash(level, caster, pos[0], R,
                         () -> SubNet.send(level, SubNet.DEATH_BALL, id, ball[0].pos(), Vec3.ZERO, R, 0, 1)).clash(1.5f, 0xFF5A3C, 22f)
-                        .clashDraw(p -> SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0));
+                        .clashDraw(p -> {
+                            SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0);
+                            SubNet.send(level, CargaNet.SUPERNOVA, sun, p, feet, R, 1, 1);
+                        });
                 SubCommon.pose(caster, "db.gesto");
                 SubCommon.sound(level, pos[0], SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.5f);
             }
             int t = age - grow;
             if (ball[0] != null && ball[0].gone()) {
+                SubNet.send(level, CargaNet.SUPERNOVA, sun, ball[0].pos(), feet, R, 1, 2);
                 return true;
             }
             // Homing: it turns at most 1.5 rad/s toward the target and speeds up to 24 blocks/s, so it visibly curves but
@@ -762,6 +770,7 @@ public final class Freeza {
             boolean ground = t >= 10 && at.y - R < DbCommon.groundY(level, at) - 0.4 || SubCommon.solid(level, at.add(dir.scale(R * 0.8)));
             if (!touch && !ground && t < 180) {
                 SubNet.send(level, SubNet.DEATH_BALL, id, at, Vec3.ZERO, R, 0, 0);
+                SubNet.send(level, CargaNet.SUPERNOVA, sun, at, feet, R, 1, 1);
                 if (t % 10 == 0) {
                     SubCommon.sound(level, at, SoundEvents.FIRE_AMBIENT, 2.5f, 0.4f);
                 }
@@ -771,6 +780,7 @@ public final class Freeza {
                 ball[0].end();
             }
             SubNet.send(level, SubNet.DEATH_BALL, id, at, Vec3.ZERO, R, 0, 1);
+            SubNet.send(level, CargaNet.SUPERNOVA, sun, at, feet, R, 1, 2);
             nova(caster, level, at);
             return true;
         });

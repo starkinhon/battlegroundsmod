@@ -15,6 +15,12 @@ uniform float LightAmt;
 uniform float LightRadius;
 uniform float Stage;
 uniform float GradeAmt;
+// The other Dragon Ball charges (CargaFx, 2026-11-29): the world going dark (Dark: the ground to a night blue, the sky to
+// almost black; Vegeta's Explosão Final), then the sky pulled to SkyCol by SkyAmt (Piccolo's magenta, the orange after
+// the Explosão Final).
+uniform float Dark;
+uniform vec3 SkyCol;
+uniform float SkyAmt;
 
 in vec2 uv;
 out vec4 fragColor;
@@ -23,7 +29,11 @@ void main() {
     vec3 c = texture(DiffuseSampler, uv).rgb;
     if (Stage < 0.5) {
         float depth = texture(DepthSampler, uv).r;
-        if (depth < 1.0) {
+        if (depth >= 1.0) {
+            c = mix(c, vec3(0.04, 0.047, 0.094), Dark * 0.92);
+            c = mix(c, SkyCol, SkyAmt);
+        } else {
+            c *= mix(vec3(1.0), vec3(0.16, 0.17, 0.26), Dark);
             vec4 v = InverseProj * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
             vec3 wp = (ViewToWorld * vec4(v.xyz / v.w, 1.0)).xyz;
             float d = distance(wp, LightPos);

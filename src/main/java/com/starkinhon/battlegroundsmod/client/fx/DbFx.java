@@ -164,6 +164,10 @@ public final class DbFx {
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (CargaFx.handles(kind)) {
+            CargaFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (DmFx.handles(kind)) {
             DmFx.receive(kind, id, pos, dir, a, b, c);
             return;
@@ -388,7 +392,7 @@ public final class DbFx {
     }
 
     static boolean active() {
-        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active() || GokuFx.active();
+        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active() || GokuFx.active() || CargaFx.active();
     }
 
     static void clear() {
@@ -408,6 +412,7 @@ public final class DbFx {
         KaiohFx.clear();
         ClashFx.clear();
         GokuFx.clear();
+        CargaFx.clear();
     }
 
     private static double life(Fx f) {
@@ -543,6 +548,7 @@ public final class DbFx {
         KaiohFx.draw(now, partial);
         ClashFx.draw(now, partial);
         GokuFx.draw(camera, partial, glow);
+        CargaFx.draw(camera, partial, glow);
     }
 
     // ---------- drawing in the right pass ----------
@@ -1715,7 +1721,7 @@ public final class DbFx {
             makanko3d(f, age, tip, to, reach);
             return;
         }
-        if (age > reach + 11) {
+        if (age > reach + 11 || f.c >= 1) {
             return;
         }
         float fd = 1 - smooth((age - reach) / 10);
@@ -1761,7 +1767,9 @@ public final class DbFx {
         float len = Math.max(0.05f, full * Math.min(1, age / reach));
         float endT = age - reach;
         float tail = endT > 18 ? (endT - 18) * 2.5f : -1;
-        if (tail < len) {
+        // c = 1: the approved remake's beam (yellow core and pink coils, CargaPiccolo) is drawn there; here only the shock
+        // at the fingertips and the explosion far away.
+        if (tail < len && f.c < 1) {
             KiMesh.P core = KiMesh.p(KiMesh.BEAM);
             core.len = len;
             core.w = 0.12f;
@@ -2693,7 +2701,8 @@ public final class DbFx {
         for (int i = 0; i < 8; i++) {
             float ang = i / 8f * Mth.TWO_PI;
             float len = smooth(a / 10) * (1 + Db.hash(i, 11, 1) * 1.6f);
-            if (!pass) {
+            // b = 1: Master Roshi's remade Max Power (CargaKame): no furrows, the dust rings are his
+            if (!pass && f.b != 1) {
                 FxDraw.band(new Vector3f(feet).add(Mth.cos(ang) * 0.3f, 0.03f, Mth.sin(ang) * 0.3f), new Vector3f(feet).add(Mth.cos(ang) * len, 0.03f, Mth.sin(ang) * len),
                         0.45f, 0.4f, FxDraw.SULCO, FxDraw.styled(FxDraw.SULCO_TERRA, i * 9 + 3), DIRT, 0.85f * (1 - smooth((a - 30) / 12)), false, true);
             }
@@ -2878,7 +2887,8 @@ public final class DbFx {
             }
             // Final Flash fired: one manga frame (as in the approved preview).
             case 7 -> {
-                ScreenFx.flash(0xFFF6C8, 0.6f * near, 12);
+                // (the remade charge, Stark 2026-11-29: a strong yellow flash as the beam leaves)
+                ScreenFx.flash(0xFFE433, 0.9f * near, 18);
                 ScreenFx.impactFrame(new int[] {4}, 1, 0xFFFFFF, pos, 0);
                 ScreenShake.start(1.8f * near, 60);
             }
