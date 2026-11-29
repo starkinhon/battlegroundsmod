@@ -33,7 +33,13 @@ public final class Melee {
     public static final Ability BARRAGE = new Ability(140, 10, Melee::barrageMove);
     // Holding the base attack key: the Forte charges this much longer at most, for up to this much more damage...
     private static final int STRONG_CHARGE_TICKS = 30;
-    private static final float STRONG_CHARGE_BONUS = 1.5f;
+    private static final float STRONG_CHARGE_BONUS = 2.0f;
+    // The Forte's blow (Stark 2026-11-29, it was too soft): damage at no charge (x(1 + STRONG_CHARGE_BONUS) full), the
+    // hitstop (ticks, + the charged part at full), the stun after it, and the throw (blocks per tick, x(1 + charged part)).
+    private static final float STRONG_DAMAGE = 28f;
+    private static final int STRONG_HITSTOP = 3, STRONG_HITSTOP_CHARGED = 4;
+    private static final int STRONG_STUN = 22, STRONG_STUN_CHARGED = 15;
+    private static final double STRONG_PUSH = 3.0, STRONG_PUSH_CHARGED = 0.7;
     // The bare-fist poses of the Forte and the Barragem (tools/poses, client/SkillAnimations FIST_PREFIX).
     private static final String STRONG_CHARGE = "soco.forte_carga";
     private static final String STRONG_PUNCH = "soco.forte_golpe";
@@ -426,14 +432,34 @@ public final class Melee {
             if (target != null) {
                 Vec3 hitPos = Combat.center(target);
                 Defense.breakGuard(target, player);
-                if (Combat.hurtBasic(player, target, 25f * mult * power)) {
+                // Heavier (Stark 2026-11-29: "o strong attack ta mt buxa, principalmente carregado"): it lands with a
+                // hitstop on both (the fist sinks in), a stun, a shake on the puncher too and, fully charged, the manga
+                // frame; then the target goes off much harder (a hard throw breaks the blocks in the way, Hurl).
+                int stop = STRONG_HITSTOP + Math.round(STRONG_HITSTOP_CHARGED * charge);
+                if (Combat.hurtBasic(player, target, STRONG_DAMAGE * mult * power)) {
                     hitFx(player, target, "final", PunchFx.FORTE, charge);
                     Stamina.gain(player, StaminaSpec.get().ganhoAcertoPct());
-                    shake(target, 0.5f + charge * 0.5f, 8);
+                    Stun.apply(target, stop + STRONG_STUN + Math.round(STRONG_STUN_CHARGED * charge));
+                    Freeze.hold(target, stop);
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.Hitstop(player.getId(), stop));
+                    shake(player, 0.35f + charge * 0.55f, stop + 5);
+                    shake(target, 0.8f + charge * 0.9f, stop + 8);
+                    if (charge >= 0.999f) {
+                        com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon.screen(level, hitPos, 1);
+                    }
                 }
-                Combat.push(target, look, 2.6 * (1 + 0.8 * charge), 0.6 + 0.3 * charge);
+                double push = STRONG_PUSH * (1 + STRONG_PUSH_CHARGED * charge);
+                double up = 0.55 + 0.35 * charge;
+                Tasks.later(stop, () -> {
+                    if (target.isAlive()) {
+                        Combat.push(target, look, push, up);
+                    }
+                });
                 // Stark's charged punch (SFX studio); a fuller charge carries further and sounds a bit deeper.
                 Fx.sound(level, hitPos, ModSounds.COMBATE_CARREGADO.get(), 1.2f + charge * 0.8f, 1.05f - charge * 0.1f);
+                if (charge >= 0.5f) {
+                    Fx.sound(level, hitPos, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.5f * charge, 1.4f - 0.3f * charge);
+                }
             }
             return true;
         });
