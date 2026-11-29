@@ -121,7 +121,8 @@ public final class Flight {
             BOOSTING.remove(player.getUUID());
             return;
         }
-        if (!flying(player) || TIRED_NOW.getOrDefault(player.getUUID(), false) || BOOSTING.getOrDefault(player.getUUID(), false)) {
+        // on Gaara's sand platform Ctrl is the platform's own burst (Minecraft's sprint flight): no boost, no stamina for it
+        if (!flying(player) || com.starkinhon.battlegroundsmod.power.powers.sub.nr.Gaara.flying(player) || TIRED_NOW.getOrDefault(player.getUUID(), false) || BOOSTING.getOrDefault(player.getUUID(), false)) {
             return;
         }
         if (Stamina.drains(player)) {
