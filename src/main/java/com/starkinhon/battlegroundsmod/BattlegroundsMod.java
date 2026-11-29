@@ -105,6 +105,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.universe.DemonSlayerWorld.register();
         FightRod.register();
         com.starkinhon.battlegroundsmod.combat.Freeze.register();
+        com.starkinhon.battlegroundsmod.combat.Hover.register();
         com.starkinhon.battlegroundsmod.combat.Hurl.register();
         com.starkinhon.battlegroundsmod.combat.ServerReset.register();
         com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents.register();
