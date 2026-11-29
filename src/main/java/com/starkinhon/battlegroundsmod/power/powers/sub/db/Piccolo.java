@@ -552,7 +552,12 @@ public final class Piccolo {
             }
             SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 1);
             SubCommon.pose(caster, "db.apontar");
-            Vec3 tip = DbCommon.hand(caster).add(caster.getLookAngle().scale(0.1));
+            // From the pointing fingers (Stark 2026-11-29: the beam came out under the arm). The db.apontar pose holds
+            // the right arm level at the shoulder (22 px up, 5 px out, 5 degrees in), the fingers 10 px ahead of it.
+            Vec3 flat = SubCommon.flat(caster.getLookAngle());
+            Vec3 right = flat.cross(new Vec3(0, 1, 0));
+            float sc = caster.getBbHeight() / 1.8f;
+            Vec3 tip = caster.position().add(0, 1.375 * sc, 0).add(right.scale(0.26 * sc)).add(flat.scale(0.72 * sc));
             Vec3 dir = caster.getLookAngle();
             // Twice the first port's reach (Stark, 2026-11-09).
             Vec3 end = DbCommon.beamEnd(caster, level, tip, dir, 68, 0.5, true);

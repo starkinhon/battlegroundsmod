@@ -400,6 +400,72 @@ public final class CargaFx {
         return Db.hash(seed, k, salt);
     }
 
+    // ---------- the lightning: the Conqueror's Haki's tube (HakiFx v2) with a white-hot core ----------
+    // Stark 2026-11-29: the new charges' bolts still looked like a preview next to the Gear 5 haki's. So they are drawn as
+    // its round tube (souls_luffy kind 10, LuffyMesh): a fine zigzag boiling 30 times a second over the bolt's shape, a
+    // light that varies in steps and never goes out, the edge and the white-hot thread over 1.0 into the glow layer (the
+    // bloom makes the glow, no flat halo). P3.y = 1 turns the haki's black core white. Without the Luffy shader: the
+    // old flat bands.
+
+    // One bolt as a tube from a to b: its zigzag (zig, k legs) is drawn in the shader; seed picks the shape.
+    private static void tube(Vector3f a, Vector3f b, float r, float[] col, float al, float zig, float k, float seed) {
+        Vector3f d = new Vector3f(b).sub(a);
+        float len = d.length();
+        if (len < 0.05f || al <= 0.003f) {
+            return;
+        }
+        Vector3f z = d.div(len);
+        Vector3f x = new Vector3f(0, 1, 0).cross(z);
+        if (x.lengthSquared() < 1.0E-6f) {
+            x.set(1, 0, 0);
+        }
+        x.normalize();
+        Vector3f y = new Vector3f(z).cross(x);
+        org.joml.Matrix4f m = new org.joml.Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, a.x, a.y, a.z, 1);
+        double now = ScreenFx.now() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        // its light: steps of 1/24 s, 0.75 to 1.35, never off
+        double st = Math.floor(now * 1.2 + seed * 7), v = Math.sin(st * 12.9898 + seed) * 43758.5453;
+        float light = (float) (0.75 + 0.6 * (v - Math.floor(v)));
+        LuffyMesh.P p = LuffyMesh.p(LuffyMesh.HAO);
+        p.glow = true;
+        p.seed = seed;
+        p.alpha = Math.min(1, al);
+        p.p0 = new float[] {len, r, zig, (float) (now * 0.35 + seed)};
+        p.p1 = new float[] {0, 0, k, 1};
+        p.p2 = new float[] {1, 0, 0, light};
+        p.p3 = new float[] {(float) Math.floor(now * 1.5), 1, 0, 0};
+        p.col = col;
+        p.col2 = col;
+        LuffyMesh.queue(LuffyMesh.Mesh.HALO, m, p, LuffyMesh.BOTH, 19);
+    }
+
+    private static boolean tubes() {
+        return LuffyMesh.ready() && DbFx.pass;
+    }
+
+    // the shader's path (HakiFx.point), so a branch leaves from on top of the bolt
+    private static Vector3f tubePoint(Vector3f a, Vector3f b, float zig, float k, float seed, float u) {
+        Vector3f d = new Vector3f(b).sub(a);
+        float len = d.length();
+        Vector3f z = new Vector3f(d).div(Math.max(1.0E-4f, len));
+        Vector3f x = new Vector3f(0, 1, 0).cross(z);
+        if (x.lengthSquared() < 1.0E-6f) {
+            x.set(1, 0, 0);
+        }
+        x.normalize();
+        Vector3f y = new Vector3f(z).cross(x);
+        float f = u * k, q = f - (float) Math.floor(f), env = Mth.sin(u * Mth.PI);
+        int i = (int) Math.floor(f);
+        float zx = tz(seed, i) + (tz(seed, i + 1) - tz(seed, i)) * q, zy = tz(seed, i + 31) + (tz(seed, i + 32) - tz(seed, i + 31)) * q;
+        float k2 = zig * (0.3f + 0.7f * env);
+        return new Vector3f(a).add(x.mul(zx * k2)).add(y.mul(zy * k2)).add(z.mul(u * len));
+    }
+
+    private static float tz(float seed, float i) {
+        double v = Math.sin(i * 91.7 + seed * 13.1) * 43758.5453;
+        return (float) ((v - Math.floor(v)) * 2 - 1);
+    }
+
     // A lightning bolt: a broken line from a to b (the seed changes every tick: it crackles), with one branch.
     static void bolt(Vector3f a, Vector3f b, int seed, float w, float[] col, float al, float jag) {
         Vector3f d = new Vector3f(b).sub(a);
@@ -407,8 +473,21 @@ public final class CargaFx {
         if (len < 0.05f || al <= 0.003f) {
             return;
         }
-        Vector3f dn = d.div(len);
         int segs = Math.max(3, Math.min(10, Math.round(len * 4)));
+        if (tubes()) {
+            float sd = hash(seed, 3, 5) * 10, zig = jag * len * 0.3f;
+            tube(a, b, w * 0.55f, col, al, zig, segs, sd);
+            float u = 0.25f + 0.5f * hash(seed, 7, 3);
+            Vector3f o = tubePoint(a, b, zig, segs, sd, u);
+            Vector3f dn = new Vector3f(d).div(len);
+            Vector3f side = new Vector3f(dn).cross(Math.abs(dn.y) < 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0)).normalize();
+            Vector3f up = new Vector3f(dn).cross(side);
+            Vector3f bd = new Vector3f(dn).add(side.mul((hash(seed, 8, 3) - 0.5f) * 2.4f)).add(up.mul((hash(seed, 9, 3) - 0.5f) * 2.4f)).normalize();
+            float bl = len * (0.25f + 0.2f * hash(seed, 10, 3));
+            tube(o, at(o, bd, bl), w * 0.4f, col, al * 0.85f, jag * bl * 0.3f, Math.max(2, segs / 2), sd + 3.7f);
+            return;
+        }
+        Vector3f dn = d.div(len);
         Vector3f u = new Vector3f(dn).cross(Math.abs(dn.y) < 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0)).normalize();
         Vector3f v = new Vector3f(dn).cross(u);
         Vector3f[] pts = new Vector3f[segs + 1];
@@ -431,10 +510,22 @@ public final class CargaFx {
         }
     }
 
-    // A jagged path drawn as bolt pieces (the Final Flash's long random lightning), width tapering along it.
+    // A jagged path drawn as bolt pieces (the Final Flash's long random lightning), width tapering along it. As tubes:
+    // one per leg, slightly longer than the leg so the pointed ends overlap at the joints.
     static void path(Vector3f[] pts, int n, float w, float[] col, float al) {
         for (int i = 0; i < n - 1; i++) {
             float s0 = i / (float) Math.max(1, n - 1), s1 = (i + 1) / (float) Math.max(1, n - 1);
+            if (tubes()) {
+                Vector3f a = pts[i], b = pts[i + 1], d = new Vector3f(b).sub(a);
+                float len = d.length(), ww = w * (1 - 0.65f * (s0 + s1) / 2);
+                if (len < 0.02f) {
+                    continue;
+                }
+                d.div(len);
+                float ext = Math.min(len * 0.3f, ww * 2);
+                tube(at(a, d, i == 0 ? 0 : -ext), at(b, d, i == n - 2 ? 0 : ext), ww * 0.55f, col, al, len * 0.06f, 2, (float) ((i * 1.37 + n * 0.71) % 10));
+                continue;
+            }
             band(pts[i], pts[i + 1], w * (1 - 0.65f * s0), w * (1 - 0.65f * s1), col, al, BOLT);
         }
     }
