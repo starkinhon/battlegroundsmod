@@ -307,7 +307,6 @@ public final class Nanami {
                     e.setDeltaMovement(side.scale(0.35).add(0, 0.55, 0));
                     e.hurtMarked = true;
                     hitstop(e, 2);
-                    SubNet.send(level, SubNet.CRACKS, 0, at, Vec3.ZERO, 1.6f, 6, 1);
                     SubCommon.sound(level, e.position(), SoundEvents.STONE_BREAK, 1.4f, 0.5f);
                 }
                 JjCommon.crater(level, at, 1.35 + 0.25 * SubCommon.RANDOM.nextDouble(), 1.3 + 0.3 * SubCommon.RANDOM.nextDouble(), 3);
@@ -351,7 +350,6 @@ public final class Nanami {
                 c0[0] = SubCommon.ground(level, caster.position());
                 Vec3 c = c0[0];
                 SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, c.add(0, 0.4, 0), dir, 1, 0, 0);
-                SubNet.send(level, SubNet.CRACKS, 0, c, Vec3.ZERO, (float) BURST_R, 14, 1);
                 DbCommon.screen(level, c, 24);
                 SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 0.55f);
                 SubCommon.sound(level, c, SoundEvents.ANVIL_LAND, 1f, 0.5f);
@@ -384,7 +382,6 @@ public final class Nanami {
                 Stun.apply(e, 25);
                 Combat.pushFrom(e, c, 1.0 * k, 0.55 * k + 0.25);
                 hitstop(e, 3);
-                SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, e.position()), Vec3.ZERO, 1.6f, 6, 1);
             }
             return w >= BURST_T;
         });
@@ -681,7 +678,6 @@ public final class Nanami {
     static void firstHit(LivingEntity caster, ServerLevel level, LivingEntity target) {
         SubCommon.clearState(caster, OVERTIME_FIRST);
         Vec3 g = SubCommon.ground(level, target.position());
-        SubNet.send(level, SubNet.CRACKS, 0, g, Vec3.ZERO, 2.4f, 8, 1);
         JjCommon.crater(level, g, 1.6, 0.8, 8);
         SubCommon.sound(level, g, SoundEvents.STONE_BREAK, 1.6f, 0.5f);
     }
