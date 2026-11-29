@@ -76,6 +76,26 @@ public final class SkillStop {
         }
     }
 
+    // Like sound, but skipping the players in skip (owner may be null: then it cannot be cut off).
+    public static void sound(ServerLevel level, Entity owner, Vec3 pos, SoundEvent sound, float volume, float pitch,
+            java.util.Collection<ServerPlayer> skip) {
+        ResourceLocation id = id(sound);
+        double range = sound.getRange(volume);
+        for (ServerPlayer player : level.players()) {
+            if (skip.contains(player) || player.distanceToSqr(pos) >= range * range) {
+                continue;
+            }
+            if (owner instanceof LivingEntity) {
+                PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(owner.getId(), id, pos, volume, pitch, false,
+                        level.getRandom().nextLong()));
+            } else {
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                        BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), net.minecraft.sounds.SoundSource.PLAYERS, pos.x, pos.y,
+                        pos.z, volume, pitch, level.getRandom().nextLong()));
+            }
+        }
+    }
+
     // For player's ears only, with no distance ("tela" in the skill files).
     public static void screenSound(ServerPlayer player, Entity owner, SoundEvent sound, float volume, float pitch) {
         PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(owner.getId(), id(sound), player.getEyePosition(), volume, pitch, true,

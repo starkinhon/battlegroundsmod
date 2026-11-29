@@ -147,7 +147,7 @@
       "volume": 1.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "usuario"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Stark (linha do tempo)",
@@ -159,115 +159,7 @@
       "volume": 1.0,
       "pitch": 1.0,
       "pitchFim": 1.0,
-      "onde": "usuario"
-    },
-    {
-      "nome": "Chegada",
-      "som": "minecraft:entity.enderman.teleport",
-      "momento": "espaco",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.9,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Vazio",
-      "som": "minecraft:block.portal.ambient",
-      "momento": "espaco",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.35,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Fogo",
-      "som": "minecraft:entity.blaze.burn",
-      "momento": "carga",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 8,
-      "vezes": 0,
-      "volume": 0.9,
-      "pitch": 0.6,
-      "pitchFim": 1.4,
-      "onde": "tela"
-    },
-    {
-      "nome": "Stark (linha do tempo)",
-      "som": "battlegroundsmod:tec_bills_esfera_carga",
-      "momento": "carga",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.0,
-      "pitch": 1.0,
-      "pitchFim": 1.0,
-      "onde": "tela"
-    },
-    {
-      "nome": "Arremesso",
-      "som": "minecraft:entity.blaze.shoot",
-      "momento": "lancar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.5,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Estrondo",
-      "som": "minecraft:entity.warden.sonic_boom",
-      "momento": "lancar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.7,
-      "pitch": 0.8,
-      "pitchFim": 0.8,
-      "onde": "tela"
-    },
-    {
-      "nome": "Implosão",
-      "som": "minecraft:block.beacon.deactivate",
-      "momento": "implodir",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.2,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Sol",
-      "som": "minecraft:item.firecharge.use",
-      "momento": "implodir",
-      "atrasoTicks": 8,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.5,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Rugido",
-      "som": "minecraft:block.fire.ambient",
-      "momento": "implodir",
-      "atrasoTicks": 8,
-      "repetirACadaTicks": 6,
-      "vezes": 0,
-      "volume": 1.5,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "tela"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Voltar",
@@ -279,7 +171,7 @@
       "volume": 1.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "usuario"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Assobio",
@@ -291,7 +183,7 @@
       "volume": 1.2,
       "pitch": 1.4,
       "pitchFim": 1.4,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Sol caindo",
@@ -303,7 +195,7 @@
       "volume": 2.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Explosão",
@@ -315,7 +207,7 @@
       "volume": 3.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Impacto",
@@ -327,7 +219,7 @@
       "volume": 2.0,
       "pitch": 0.5,
       "pitchFim": 0.5,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Trovão",
@@ -339,7 +231,7 @@
       "volume": 1.5,
       "pitch": 0.7,
       "pitchFim": 0.7,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     }
   ],
   "vfx": [
