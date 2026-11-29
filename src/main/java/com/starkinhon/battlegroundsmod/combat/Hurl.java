@@ -58,9 +58,11 @@ public final class Hurl {
     // is left of the speed per block broken; budget: most blocks in one throw; stop: the hitstop when it first hits a
     // wall (ticks); shake: the screen preset (client/fx/DbFx.screen) of that crash; flying: falling blocks per tick.
     enum Tier {
-        SUB(0.95, 18, 0.993, 160, 1, 4, 0.7f, 1),
-        DIVINE(1.75, 36, 0.995, 420, 2, 62, 1.0f, 2),
-        BOSS(2.5, 64, 0.997, 900, 3, 63, 1.4f, 3);
+        // 3x the first version (Stark 2026-11-29: "achei mt fraco, aumenta essa destruição numas 3x"): the hole's cross
+        // section (radius x1.7), the blocks per tick and per throw, and each block slows the body a third as much.
+        SUB(1.65, 54, 0.9977, 480, 1, 4, 1.0f, 2),
+        DIVINE(3.0, 108, 0.9983, 1260, 2, 62, 1.5f, 3),
+        BOSS(4.3, 192, 0.999, 2700, 3, 63, 2.1f, 4);
 
         final double r;
         final int perTick;
@@ -91,7 +93,7 @@ public final class Hurl {
     // Going down faster than this it digs into the ground under it (a slam); slower, the ground under the feet stays.
     private static final double DIG = 0.6;
     // A throw lasts at most this long.
-    private static final int MAX_AGE = 60;
+    private static final int MAX_AGE = 80;
     // How long after a blow of the mod its target counts as thrown by it.
     private static final int HIT_WINDOW = 3;
 
@@ -477,7 +479,7 @@ public final class Hurl {
 
     // The ball a body plows: the tier's, bigger for big bodies (the Giant Luffy, the bosses' size).
     private static double radius(LivingEntity e, Tier tier) {
-        return Math.min(4.5, tier.r * Math.max(1, e.getBbHeight() / 1.8));
+        return Math.min(7.5, tier.r * Math.max(1, e.getBbHeight() / 1.8));
     }
 
     // Breaks the blocks a ball of radius r touches going from a to b (the middle of the body), at most the tier's per tick
@@ -485,7 +487,9 @@ public final class Hurl {
     // (solid ones), solid blocks ahead it could not break, blocks broken under the feet}.
     private static int[] plow(ServerLevel level, Vec3 a, Vec3 b, double r, double feetY, boolean dig, Throw t) {
         int n = 0, walls = 0, flown = 0, below = 0;
-        int steps = Math.max(1, (int) Math.ceil(a.distanceTo(b) / 0.5));
+        // steps of half the radius (at least half a block): the balls still overlap, and a big ball isn't scanned for
+        // every half block
+        int steps = Math.max(1, (int) Math.ceil(a.distanceTo(b) / Math.max(0.5, r * 0.5)));
         int r1 = (int) Math.ceil(r);
         Set<BlockPos> done = new HashSet<>();
         Vec3 dir = b.subtract(a);
@@ -521,7 +525,13 @@ public final class Hurl {
                             continue;
                         }
                         boolean fly = flown < t.tier.flying && SubCommon.RANDOM.nextInt(4) == 0;
-                        JjCommon.breakAt(level, bp, p, fly);
+                        if (fly) {
+                            JjCommon.breakAt(level, bp, p, true);
+                        } else {
+                            // no neighbour updates (like Ruin's craters): hundreds of blocks a tick stay light
+                            BlockBreakFx.erase(level, bp, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                                    | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+                        }
                         if (!level.getBlockState(bp).isAir()) {
                             // a protected block (an arena's wall): it holds
                             if (solid && front) {
