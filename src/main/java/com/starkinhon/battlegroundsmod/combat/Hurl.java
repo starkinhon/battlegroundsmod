@@ -94,8 +94,10 @@ public final class Hurl {
     private static final double DIG = 0.6;
     // A throw lasts at most this long.
     private static final int MAX_AGE = 80;
-    // How long after a blow of the mod its target counts as thrown by it.
-    private static final int HIT_WINDOW = 3;
+    // How long after a blow of the mod its target counts as thrown by it. The throw often comes after the blow's hitstop
+    // (the combo's and the Forte's: up to 7 ticks), so 3 was too short and the Forte never broke anything (Stark's
+    // video 2026-11-29: the dummy against the wall just went straight up).
+    private static final int HIT_WINDOW = 12;
 
     private static final class Hit {
         final LivingEntity attacker;
