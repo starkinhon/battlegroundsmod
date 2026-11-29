@@ -817,7 +817,10 @@
   "bills_shiftc": {
     "subtitle": "subtitles.battlegroundsmod.bills_shiftc",
     "sounds": [
-      "battlegroundsmod:bills/shiftc"
+      {
+        "name": "battlegroundsmod:bills/shiftc",
+        "stream": true
+      }
     ]
   }
 }
