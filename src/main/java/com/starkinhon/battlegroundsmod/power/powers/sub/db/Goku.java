@@ -783,4 +783,10 @@ public final class Goku {
             }
         });
     }
+
+    // In the Kaioken below x20, B goes one level up (the HUD's "press again", power/PressAgain).
+    public static boolean kaiokenCanRise(LivingEntity caster) {
+        int lv = kaiokenLevel(caster);
+        return lv > 0 && lv < 3;
+    }
 }

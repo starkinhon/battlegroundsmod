@@ -899,4 +899,13 @@ public final class Nobara {
         NAILS.clear();
         LINKS.clear();
     }
+
+    // A nail of hers in someone: Z is the Hairpin. Loose nails and someone marked: B calls them in (the HUD's "press again", power/PressAgain).
+    public static boolean hairpinReady(LivingEntity caster) {
+        return anyIn(caster);
+    }
+
+    public static boolean recallReady(LivingEntity caster, ServerLevel level) {
+        return !loose(caster).isEmpty() && nearestMarked(caster, level) != null;
+    }
 }

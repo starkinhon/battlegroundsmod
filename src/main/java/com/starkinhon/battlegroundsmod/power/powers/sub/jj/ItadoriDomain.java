@@ -918,4 +918,14 @@ public final class ItadoriDomain {
             SubNet.sendTo(player, Jj2Net.ITA_DOMAIN, active.caster.getId(), center, new Vec3(active.yaw, mode, part ? 1 : 0), a, active.age, 0);
         }
     }
+
+    // His domain is open and Shift+V (or V) closes it (the HUD's "press again", power/PressAgain).
+    public static boolean closable(LivingEntity caster) {
+        for (Active active : ACTIVE) {
+            if (active.caster == caster && !active.closing && !active.cancelled) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

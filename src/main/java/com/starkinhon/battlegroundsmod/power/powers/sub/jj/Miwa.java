@@ -762,4 +762,13 @@ public final class Miwa {
         LUA.clear();
         CALM.clear();
     }
+
+    // Her Simple Domain is up and X undoes it; the Lua Partida's circle is open and V draws (the HUD's "press again", power/PressAgain).
+    public static boolean domainUp(LivingEntity caster) {
+        return DOMAINS.containsKey(caster.getUUID());
+    }
+
+    public static boolean luaOpen(LivingEntity caster) {
+        return LUA.contains(caster.getUUID());
+    }
 }

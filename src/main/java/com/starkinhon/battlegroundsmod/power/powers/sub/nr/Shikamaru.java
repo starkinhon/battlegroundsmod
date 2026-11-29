@@ -887,4 +887,15 @@ public final class Shikamaru {
         float e = 1 - (1 - f) * (1 - f) * (1 - f);
         return (ui + e) / 3;
     }
+
+    // The Kagemane caught someone and Z climbs to the neck; the Kage Nui pins and X lets go (the HUD's "press again", power/PressAgain).
+    public static boolean chokeReady(LivingEntity caster) {
+        Hold h = HOLDS.get(caster.getId());
+        return h != null && !h.done && h.caught && !h.choke;
+    }
+
+    public static boolean nuiHeld(LivingEntity caster) {
+        Nui n = NUIS.get(caster.getId());
+        return n != null && !n.done && !n.release;
+    }
 }

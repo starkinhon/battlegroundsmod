@@ -826,4 +826,13 @@ public final class Naruto {
     public static void resetStatics() {
         TRAPS.clear();
     }
+
+    // With clones alive X swaps him with one; in the Sage Mode V throws the Rasenshuriken (the HUD's "press again", power/PressAgain).
+    public static boolean swapReady(LivingEntity caster, ServerLevel level) {
+        return !clones(caster, level).isEmpty();
+    }
+
+    public static boolean sageOn(LivingEntity caster) {
+        return SubCommon.hasState(caster, NrCommon.SAGE);
+    }
 }

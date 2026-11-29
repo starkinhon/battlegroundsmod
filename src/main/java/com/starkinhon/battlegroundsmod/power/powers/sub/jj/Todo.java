@@ -1302,4 +1302,10 @@ public final class Todo {
         });
         return true;
     }
+
+    // The Black Flash's stone is up and the 2nd V swaps the target with it (the HUD's "press again", power/PressAgain).
+    public static boolean flashWaiting(LivingEntity caster) {
+        Flash flash = FLASH.get(caster.getUUID());
+        return flash != null && !flash.swapped && flash.stone.isAlive() && !flash.stone.resting();
+    }
 }

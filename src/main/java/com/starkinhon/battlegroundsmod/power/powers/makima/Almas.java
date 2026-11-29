@@ -198,6 +198,11 @@ public final class Almas {
         return true;
     }
 
+    // Her souls are out and wait for "Morram." (the HUD's "press again", PressAgain).
+    public static boolean canMorram(LivingEntity caster) {
+        return !Puppets.of(caster, Puppets.SOUL).isEmpty();
+    }
+
     // V again: "Morram." Both execute at once, then sink back.
     public static boolean morram(LivingEntity caster) {
         List<LivingEntity> souls = Puppets.of(caster, Puppets.SOUL);

@@ -1003,4 +1003,10 @@ public final class Ino {
         FIELDS.clear();
         READ_LAST.clear();
     }
+
+    // She drives someone's body and Z is the Exit (the HUD's "press again", power/PressAgain).
+    public static boolean exitReady(LivingEntity caster) {
+        Spirit s = SPIRITS.get(caster.getId());
+        return s != null && s.controlling && !s.exit;
+    }
 }
