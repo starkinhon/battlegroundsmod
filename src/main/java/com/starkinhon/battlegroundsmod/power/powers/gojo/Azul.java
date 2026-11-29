@@ -205,9 +205,18 @@ public final class Azul {
         return true;
     }
 
+    // His held Blue is out and takes Z as a command (the HUD's "press again", PressAgain).
+    public static boolean commanding(LivingEntity caster) {
+        Control control = CONTROLS.get(caster.getUUID());
+        return control != null && caster.level().getGameTime() - control.seen <= 40;
+    }
+
     // The mouse wheel while his Blue follows the aim: up (+) sends it away, down (-) brings it closer.
     public static void scroll(ServerPlayer player, int steps) {
         Control control = CONTROLS.get(player.getUUID());
+        if (control == null && com.starkinhon.battlegroundsmod.power.powers.sub.db.Freeza.scroll(player, steps)) {
+            return;
+        }
         if (control != null && steps != 0) {
             control.scroll += Mth.clamp(steps, -5, 5);
         }
@@ -810,6 +819,10 @@ public final class Azul {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
+            // water and lava go too (BlockRules.dissolve)
+            if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+                continue;
+            }
             if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
                 continue;
             }
@@ -870,6 +883,10 @@ public final class Azul {
                 continue;
             }
             BlockState state = level.getBlockState(pos);
+            // water and lava go too (BlockRules.dissolve)
+            if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+                continue;
+            }
             if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
                 continue;
             }

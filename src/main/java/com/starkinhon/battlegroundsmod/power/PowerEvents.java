@@ -55,6 +55,8 @@ public final class PowerEvents {
         NeoForge.EVENT_BUS.addListener(PowerEvents::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onLogin);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onRespawn);
+        // before the Shenlong's own drop handling (it remembers what the death dropped)
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PowerLogic::onDrops);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onAttack);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onDamage);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onFall);
@@ -79,6 +81,9 @@ public final class PowerEvents {
         Tasks.tick();
         com.starkinhon.battlegroundsmod.combat.clash.Clash.tick();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.flush();
+        if (event.getServer().getTickCount() % 20 == 0) {
+            com.starkinhon.battlegroundsmod.combat.BlocosVoando.sync(event.getServer());
+        }
         if (event.getServer().getTickCount() % 200 == 0) {
             Defense.prune();
             com.starkinhon.battlegroundsmod.combat.Grab.prune();
@@ -88,8 +93,10 @@ public final class PowerEvents {
     private static void onServerStopped(ServerStoppedEvent event) {
         Tasks.clear();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.clear();
+        com.starkinhon.battlegroundsmod.combat.BlocosVoando.clear();
         com.starkinhon.battlegroundsmod.boss.BossFalas.clear();
         Freeze.clear();
+        com.starkinhon.battlegroundsmod.combat.Hurl.clear();
         Intangible.clear();
         com.starkinhon.battlegroundsmod.combat.Capture.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.clear();
@@ -103,6 +110,7 @@ public final class PowerEvents {
         Izanami.clear();
         com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.clear();
         com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.clear();
+        com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.clear();
         com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.clear();
         com.starkinhon.battlegroundsmod.power.powers.aizen.KyokaSuigetsu.clear();
         com.starkinhon.battlegroundsmod.power.powers.aizen.UmDedo.clear();
@@ -125,6 +133,8 @@ public final class PowerEvents {
     // 2026-11-10): there everyone is born with only the basic attacks and gets souls from the characters they beat.
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            // told again whether real blocks fly (combat/BlocosVoando), within a second
+            com.starkinhon.battlegroundsmod.combat.BlocosVoando.forget(player.getUUID());
             PowerData data = player.getData(ModAttachments.POWER);
             if (!data.receivedBook && !com.starkinhon.battlegroundsmod.power.Progression.on(player)) {
                 data.receivedBook = true;
@@ -141,6 +151,8 @@ public final class PowerEvents {
             }
             com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.onLogin(player);
             com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.onLogin(player);
+            com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.onLogin(player);
+            PowerLogic.ensureSoulWeapon(player);
             PowerLogic.sync(player);
             BossCommand.syncBossBar(player);
         }
@@ -165,6 +177,7 @@ public final class PowerEvents {
     private static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             player.getData(ModAttachments.POWER).resetCombat();
+            PowerLogic.ensureSoulWeapon(player);
             PowerLogic.sync(player);
             PacketDistributor.sendToPlayer(player, new ModPayloads.SyncCharge(-1));
             // The new body keeps the dead one's entity id: no pose or guard of the move they died in carries over.
@@ -239,6 +252,14 @@ public final class PowerEvents {
     // one whose cutscene holds them (Intangible.holdExcept) still lands its own blows.
     private static void onIncomingDamage(LivingIncomingDamageEvent event) {
         com.starkinhon.battlegroundsmod.combat.DamageDebug.incoming(event.getAmount());
+        // No friendly fire in a group: nothing a mate throws hurts (punches, techniques, shots, clones), not even
+        // Sukuna's World Cutting Slash. To fight a friend, leave the group.
+        if (com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(event.getSource().getEntity(), event.getEntity())
+                || com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(event.getSource().getDirectEntity(), event.getEntity())) {
+            event.setCanceled(true);
+            com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("mesmo grupo (party)");
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.combat.Combat.piercing()) {
             // Sukuna's World Cutting Slash: it ignores every defense.
             return;
@@ -261,6 +282,7 @@ public final class PowerEvents {
             return;
         }
         com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.onIncomingDamage(event);
+        com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.onIncomingDamage(event);
         com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.onIncomingDamage(event);
         if (event.isCanceled()) {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("Santuario do Sukuna ou Duelo de Expansoes");
@@ -319,7 +341,7 @@ public final class PowerEvents {
         // The target's Resistencia (2026-11-09): every blow, the same tier's too; the Armadura comes after this, in vanilla.
         if (!event.isCanceled()) {
             event.setAmount(Tiers.resist(event.getEntity(), event.getSource(), event.getAmount()));
-            // Saitama's Pedra Viva: he takes a lot of beating (and the blows fill his Barra Seria).
+            // Saitama: he takes a lot of beating (and the blows fill his Barra Seria).
             event.setAmount(com.starkinhon.battlegroundsmod.power.powers.opm.Opm.resist(event.getEntity(), event.getAmount()));
             com.starkinhon.battlegroundsmod.combat.DamageDebug.finished(event.getAmount());
         } else {
@@ -328,19 +350,20 @@ public final class PowerEvents {
     }
 
     private static void onKnockBack(LivingKnockBackEvent event) {
-        // Saitama's Pedra Viva: nothing moves him.
-        if (Intangible.untouchable(event.getEntity()) || com.starkinhon.battlegroundsmod.power.powers.opm.Opm.is(event.getEntity())) {
+        if (Intangible.untouchable(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
     private static void onProjectileImpact(ProjectileImpactEvent event) {
-        if (event.getRayTraceResult() instanceof EntityHitResult hit && Intangible.untouchable(hit.getEntity())) {
+        if (event.getRayTraceResult() instanceof EntityHitResult hit && (Intangible.untouchable(hit.getEntity())
+                || com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(event.getProjectile(), hit.getEntity()))) {
+            // a mate's shot flies through his friends
             event.setCanceled(true);
         }
-        // Itadori's Chute Manji kicks a shot from the front back at whoever threw it.
+        // Kakashi's Kamui on himself sends a shot back at whoever threw it, from any side.
         if (!event.isCanceled() && event.getRayTraceResult() instanceof EntityHitResult hit
-                && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Itadori.reflect(event.getProjectile(), hit.getEntity())) {
+                && com.starkinhon.battlegroundsmod.power.powers.sub.nr.Kakashi.reflectShot(event.getProjectile(), hit.getEntity())) {
             event.setCanceled(true);
         }
     }

@@ -149,7 +149,7 @@ public final class FxWorld {
         ScreenFx.capture(event);
         boolean world = !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
-                || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active()
+                || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active();
         if (!world && !ScreenFx.needsScene()) {
@@ -161,6 +161,9 @@ public final class FxWorld {
         } else if (DomainScene.inVoid()) {
             // Inside Gojo's domain the void takes the place of the world.
             DomainScene.backdrop(event);
+        } else if (ItadoriDomainScene.inside()) {
+            // Itadori's domain: the station in the black, in place of the world.
+            ItadoriDomainScene.backdrop(event);
         } else if (SukunaDomainScene.active()) {
             // Sukuna's domain: the world drowning in the black water, then the shrine's arena in its place.
             SukunaDomainScene.backdrop(event);
@@ -174,12 +177,35 @@ public final class FxWorld {
         boolean flat = FxShaders.flat();
         if (!flat) {
             FxPost.captureScene();
+            // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
+            GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
         }
         if (world) {
             draw(event, flat);
         }
         if (!flat) {
+            // The Kaioken's liquid outline over the finished picture (Goku).
+            // The bodies go into its mask with the camera's own view and projection, as in draw(): with the bare stack
+            // the silhouette lost the camera's turn and stayed stuck to the screen, away from the player (Stark
+            // 2026-11-29, the Kaioken's outline floating beside him).
+            Matrix4fStack modelView = RenderSystem.getModelViewStack();
+            modelView.pushMatrix();
+            modelView.set(event.getModelViewMatrix());
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.backupProjectionMatrix();
+            RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+            try {
+                GokuFx.outlinePass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
+            } finally {
+                RenderSystem.restoreProjectionMatrix();
+                modelView.popMatrix();
+                RenderSystem.applyModelViewMatrix();
+            }
+        }
+        if (!flat) {
             ScreenFx.levelPasses();
+            // and the screen leaning to that light's color, over everything
+            GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 1);
         }
     }
 
@@ -243,6 +269,10 @@ public final class FxWorld {
             SphereRenderer.render(camera, now, partial);
             SusanooArm.render(source, flat, camera, now, partial);
             DomainScene.render(camera, now, partial);
+            // Itadori's domain breaking like glass (the cracks, then the pieces).
+            ItadoriDomainScene.glass(camera);
+            // Sukuna's Santuário breaking like glass when it closes.
+            SukunaDomainScene.glass(camera);
             // Saitama: the ground's real blocks, the slab, the afterimages; his pieces queued for the passes below.
             OpmFx.render(camera, now, partial);
         }
@@ -294,6 +324,10 @@ public final class FxWorld {
             LuffyMesh.flush(true);
             KakashiSusanoo.flush(camera, now, true);
             AizenMesh.flush(true);
+            if (!space) {
+                BlackFlashRenderer.drawGlow();
+                SukunaCutsRenderer.renderGlow(camera);
+            }
             FxPost.endGlow(FxConfig.on(FxConfig.BLOOM));
             // Bleach: its own layer, only the halo added (as on the approved pages); with bloom off, no halo at all.
             if (BleachMesh.pending() && FxConfig.on(FxConfig.BLOOM) && FxPost.beginBleachGlow()) {
@@ -333,10 +367,8 @@ public final class FxWorld {
             source.endBatch(flat ? FxRenderTypes.FLAT_ADD : FxRenderTypes.VFX_ADD);
         }
         if (!space && BlackFlashRenderer.active()) {
-            // The Black Flash's black lightning over its own red glow.
-            FxDraw.begin(source, event.getCamera(), flat);
-            BlackFlashRenderer.overlay(camera, now, partial);
-            source.endBatch(flat ? FxRenderTypes.FLAT_ALPHA : FxRenderTypes.VFX_ALPHA);
+            // The Black Flash's cracks and black bolts over its own red glow.
+            BlackFlashRenderer.overlay(flat);
         }
         if (!space && RoxoRenderer.active()) {
             // The Purple's body over the glow (its light already went to the bloom under it).
@@ -393,11 +425,15 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.render(camera);
             // Freeza Poder Total: the torn-out island's blocks, flying.
             FzFx.renderBlocks(camera);
+            // The Final Flash's rocks rising round Vegeta (CargaFx).
+            CargaFx.renderBlocks(camera);
             // Toji: the chain turning like a fan, the spear at its end, the buildings toppling, the shattered expansion.
             TjFx.renderWorld(camera);
             // Sukuna's Expansão de Domínio: the shrine, its cuts and its light, then what it does to the screen.
             SukunaDomainScene.render(camera, partial);
             SukunaDomainScene.screen();
+            // Itadori's domain from outside: the dome closing, standing, breaking.
+            ItadoriDomainScene.render(camera, partial);
             // The Duelo de Expansões: the split sky (or the tie's cracks) and the Santuário rising in Gojo's tunnel.
             DuelScene.render(camera, partial);
         }
@@ -634,6 +670,13 @@ public final class FxWorld {
     // A picture by its own texture (Gojo's ink splashes), drawn with the other decals.
     static com.mojang.blaze3d.vertex.VertexConsumer decal(ResourceLocation texture) {
         RenderType type = FxRenderTypes.decal(texture);
+        USED_DECALS.add(type);
+        return buffers.getBuffer(type);
+    }
+
+    // The same with no smoothing between the texture's pixels (FxRenderTypes.decalPixel).
+    static com.mojang.blaze3d.vertex.VertexConsumer decalPixel(ResourceLocation texture) {
+        RenderType type = FxRenderTypes.decalPixel(texture);
         USED_DECALS.add(type);
         return buffers.getBuffer(type);
     }

@@ -18,18 +18,30 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - the Souls game rules the "Mundo" tab shows, which only the world's owner (single player, or the host of a LAN
 //   world) or an operator can change; the server checks it on every change, whatever the client says;
 // - the player's own choice of the missions' auto tracking, kept in their data (the client tells it on login and on
-//   every change).
+//   every change), and the same for the learned techniques they turned off (flight, the teleport behind the target,
+//   the Reverse Cursed Technique).
 public final class SoulsRules {
     // set when the player turned the auto tracking off (absent = on, as before the menu); kept on respawn
     // (StructureMissions.KEEP)
     public static final String AUTO_TRACK_OFF = "souls_sem_rastreio_auto";
+    // set when the player turned off a learned technique in the "Técnicas" tab (Stark 2026-11-26, after the test with
+    // friends: the flight got in the way in PvP). Absent = on. Kept on respawn (StructureMissions.KEEP).
+    public static final String FLIGHT_OFF = "souls_voo_desligado";
+    public static final String TELEPORT_OFF = "souls_teleporte_desligado";
+    public static final String REVERSE_OFF = "souls_reversao_desligada";
 
     private SoulsRules() {
     }
 
     // The rules of the "Mundo" tab, in the order of the bits the client gets (and of the tab's rows).
     public static List<GameRules.Key<GameRules.BooleanValue>> rules() {
-        return List.of(BlockRules.SOULS_BLOCK_DESTRUCTION, Clash.RULE, BossRules.CHAOS, OniBody.PASSIVE, BossRules.ALL_BOSSES_TIER0);
+        return List.of(BlockRules.SOULS_BLOCK_DESTRUCTION, com.starkinhon.battlegroundsmod.combat.Hurl.RULE, Clash.RULE, BossRules.CHAOS, OniBody.PASSIVE, BossRules.ALL_BOSSES_TIER0,
+                com.starkinhon.battlegroundsmod.combat.BlocosVoando.RULE);
+    }
+
+    // One more row after the game rules: the free world (a downloaded map, power/WorldOrigin), saved with the world.
+    private static int freeIndex() {
+        return rules().size();
     }
 
     public static boolean canEdit(ServerPlayer player) {
@@ -46,6 +58,9 @@ public final class SoulsRules {
                 bits |= 1 << i;
             }
         }
+        if (com.starkinhon.battlegroundsmod.power.WorldOrigin.free(player.server)) {
+            bits |= 1 << freeIndex();
+        }
         PacketDistributor.sendToPlayer(player, new ModPayloads.SoulsRulesSync(bits, canEdit(player)));
     }
 
@@ -54,6 +69,8 @@ public final class SoulsRules {
         List<GameRules.Key<GameRules.BooleanValue>> rules = rules();
         if (index >= 0 && index < rules.size() && canEdit(player)) {
             player.serverLevel().getGameRules().getRule(rules.get(index)).set(value, player.server);
+        } else if (index == freeIndex() && canEdit(player)) {
+            com.starkinhon.battlegroundsmod.power.WorldOrigin.set(player.server, value);
         }
         send(player);
     }
@@ -67,6 +84,38 @@ public final class SoulsRules {
             player.getPersistentData().remove(AUTO_TRACK_OFF);
         } else {
             player.getPersistentData().putBoolean(AUTO_TRACK_OFF, true);
+        }
+    }
+
+    public static boolean flight(ServerPlayer player) {
+        return !player.getPersistentData().getBoolean(FLIGHT_OFF);
+    }
+
+    public static boolean teleport(ServerPlayer player) {
+        return !player.getPersistentData().getBoolean(TELEPORT_OFF);
+    }
+
+    public static boolean reverse(ServerPlayer player) {
+        return !player.getPersistentData().getBoolean(REVERSE_OFF);
+    }
+
+    // From the client (ModPayloads.SoulsPrefs), on login and on every change in the menu.
+    public static void setPrefs(ServerPlayer player, boolean autoTrack, boolean flight, boolean teleport, boolean reverse) {
+        setAutoTrack(player, autoTrack);
+        flag(player, FLIGHT_OFF, !flight);
+        flag(player, TELEPORT_OFF, !teleport);
+        flag(player, REVERSE_OFF, !reverse);
+        if (!reverse) {
+            // a heal held while it was turned off stops at once
+            player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).reverseHeld = false;
+        }
+    }
+
+    private static void flag(ServerPlayer player, String key, boolean set) {
+        if (set) {
+            player.getPersistentData().putBoolean(key, true);
+        } else {
+            player.getPersistentData().remove(key);
         }
     }
 }

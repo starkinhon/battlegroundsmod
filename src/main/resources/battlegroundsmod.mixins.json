@@ -4,11 +4,13 @@
   "package": "com.starkinhon.battlegroundsmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "AbstractClientPlayerMixin",
     "CameraMixin",
     "ClientPacketListenerMixin",
     "ClientLevelSkyMixin",
     "FogRendererMixin",
     "EntityMotionMixin",
+    "EntityRendererMixin",
     "CreativeScreenAccessor",
     "CubeMapMixin",
     "CreativeScreenMixin",
@@ -28,6 +30,7 @@
     "ClimbMixin",
     "LiquidBlockMixin",
     "LevelMixin",
-    "RangedAttributeAccessor"
+    "RangedAttributeAccessor",
+    "ServerEntityMixin"
   ]
 }

@@ -589,7 +589,8 @@ function hold(peak, wind, end, back, pre) {
   return { keys };
 }
 // db.concha: W4 E70 back8. Cupped hands at the right hip ("Ka-me-ha-me..."), body turned, knees bent.
-const dbCup = { twist: 34, lean: 4, ...wide, ra: { yaw: 30, pitch: -62 }, la: { yaw: -40, pitch: -60 }, head: { yaw: -20, pitch: 4 } };
+const dbCup = { twist: 34, lean: 4, ...wide, ra: { yaw: 30, pitch: -62 }, la: { yaw: -40, pitch: -60 }, head: { yaw: 0, pitch: 4 } };
+// Head straight at the aim while the body turns (Stark 2026-11-27: it looked aside on the Galick; the rig already undoes the twist).
 S['db.concha'] = hold(dbCup, 5, 70, 8, { ...dbCup, twist: 18, ra: { yaw: 20, pitch: -40 }, la: { yaw: -20, pitch: -40 } });
 // db.empurra: W2 E70 back10. Both hands thrust forward, palms out ("HA!"), feet set wide.
 const dbPush = { twist: 0, lean: 10, ...wide, ra: { yaw: -6, pitch: 4 }, la: { yaw: -6, pitch: 4 }, head: { yaw: 0, pitch: 0 } };
@@ -810,9 +811,6 @@ S['jj.rope_throw'] = hold(jjWhip, 2, 10, 8, { ...jjWhip, twist: 20, ra: { yaw: 4
 // jj.rope_pull: W1 E8 back8. The rope yanked back with both hands, leaning away from it.
 const jjYank = { twist: 20, lean: -16, ...wide, ra: { yaw: 10, pitch: -60 }, la: { yaw: -10, pitch: -40 }, head: { yaw: 0, pitch: -4 } };
 S['jj.rope_pull'] = hold(jjYank, 1, 8, 8);
-// jj.scale_on: W3 E8 back6. Fists clenched low, chest out: the blood runs faster.
-const jjScale = { lean: -6, ...wide, ra: { yaw: 24, pitch: -66 }, la: { yaw: 24, pitch: -66 }, head: { yaw: 0, pitch: -10 } };
-S['jj.scale_on'] = hold(jjScale, 3, 8, 6);
 // jj.scale_punch / jj.scale_punch_l: W1 E4 back3. Short, exact punches, right and left.
 const jjJabR = { twist: -18, lean: 10, ...stance, ra: { yaw: -6, pitch: 0 }, la: { yaw: -30, pitch: -40 }, head: { yaw: 0, pitch: 0 } };
 S['jj.scale_punch'] = hold(jjJabR, 1, 4, 3);
@@ -851,6 +849,10 @@ S['jj.point_blank'] = hold(jjPoint, 2, 8, 8, { ...jjPoint, twist: 20, ra: { yaw:
 // jj.clap: W2 E6 back6. Todo's clap: the hands come together hard in front of the chest.
 const jjClap = { lean: 4, ...wide, ra: { yaw: -40, pitch: -6 }, la: { yaw: -40, pitch: -6 }, head: { yaw: 0, pitch: 0 } };
 S['jj.clap'] = hold(jjClap, 2, 6, 6, { ...jjClap, ra: { yaw: 60, pitch: -6 }, la: { yaw: 60, pitch: -6 } });
+// jj.dominio: W5 E300 back8. Itadori's Expansão de Domínio sign (preview SCENES.dominio, approved 2026-11-27): both hands
+// mirrored up in front of his chin, elbows in; held through the dome and the escape (the server ends it when it opens).
+const jjDomain = { lean: -2, ...stance, ra: { yaw: -40, pitch: 22 }, la: { yaw: -40, pitch: 22 }, head: { yaw: 0, pitch: 4 } };
+S['jj.dominio'] = hold(jjDomain, 5, 300, 8, { ...jjDomain, ra: { yaw: -20, pitch: 10 }, la: { yaw: -20, pitch: 10 } });
 // jj.block_rip: W3 E8 back2. Bent down, both hands under the block, tearing it out of the ground.
 const jjRip = { lean: 50, drop: 6, ...wide, ra: { yaw: -10, pitch: -140 }, la: { yaw: -10, pitch: -140 }, head: { yaw: 0, pitch: -20 } };
 S['jj.block_rip'] = hold(jjRip, 3, 8, 2);
@@ -875,6 +877,9 @@ S['jj.batto_draw'] = hold(jjDraw, 1, 6, 8);
 // jj.line_cut: W1 E10 back8. Past the target in a low lunge, the blade held out behind.
 const jjLine = { twist: -30, lean: 26, drop: 5, rl: { pitch: 50, out: 4 }, ll: { pitch: -40, out: 4 }, ra: { yaw: 50, pitch: -30 }, la: { yaw: 20, pitch: -90 }, head: { yaw: 0, pitch: -6 } };
 S['jj.line_cut'] = hold(jjLine, 1, 10, 8);
+// The Jujutsu poses came after the fix() pass above, so their arms were never turned into the rig's terms and the baked
+// files moved only the body (found 2026-11-27 porting Itadori's domain sign). They get the same pass here.
+for (const k in S) if (k.startsWith('jj.')) S[k].keys = S[k].keys.map(fix);
 
 // ===================== SHIGARAKI (My Hero Academia) =====================
 // The approved preview's poses (forja/shigaraki-tentaculos, poseZ/poseX/poseC/poseB/poseRG/poseShig/poseFM), the same
@@ -921,6 +926,30 @@ function shigZ(hit) {
       legR: -0.5 * lean, legL: 0.4 * lean, head: 0.1 * lean - (hit ? 0.1 * shigSm((t - 0.55) / 0.2) * (1 - rec) : 0) };
   };
 }
+// Itadori's previews (forja/itadori-kit shinjuku.js): the figure faces -z with armR on +x, the character's RIGHT, and a
+// positive rotation.x swings the arm forward (the opposite of the Shigaraki page), so rx flips and armR drives ra (+z
+// rotation swings the +x arm out, as there).
+function itKey(t, p) {
+  const lean = (p.g ? p.g.rx || 0 : 0) * SHIG_D;
+  const aR = p.armR || [0, -0.15], aL = p.armL || [0, 0.15];
+  return P(t, {
+    lean, drop: -(p.g ? p.g.y || 0 : 0) * 16,
+    ra: shigArm(-aR[0], aR[1], lean), la: shigArm(-aL[0], -aL[1], lean),
+    ...stance, head: { yaw: 0, pitch: (p.head || 0) * SHIG_D },
+  }, 'linear');
+}
+function itBake(len, fn) {
+  const keys = [];
+  for (let k = 0; k <= len; k++) keys.push(fix(itKey(k, fn(k / 20))));
+  keys.push(fix(P(len + 1, REST, 'inout')));
+  return { keys };
+}
+// jj.scale_on (Shift+Z Escama Vermelha, SCENES.escama 'ativa'): the right fist comes up onto the chest in 0.3 s, standing;
+// the blood speeds up at 0.35 s (Itadori.escama: beat 7); held to 1.3 s, back down by 1.6 s.
+S['jj.scale_on'] = itBake(32, (t) => {
+  const s = shigSm(t / 0.3) * (1 - shigSm((t - 1.3) / 0.3));
+  return { armR: [1.25 * s, -0.75 * s], armL: [0.1 * s, -0.15 * s] };
+});
 S['shig.toque'] = shigBake(48, shigZ(true));
 S['shig.toque_erra'] = shigBake(48, shigZ(false));
 // X, the breath in and the scream (Onda: BREATH 6, the scream out at 0.3 s).
@@ -929,12 +958,16 @@ S['shig.grito'] = shigBake(42, (t) => {
   return { g: { rx: 0.12 * inh - 0.14 * scr, y: -0.06 * inh }, head: 0.3 * inh - 0.42 * scr,
     armR: [-0.35 * inh + 0.55 * scr, 0.1 + 0.6 * scr], armL: [-0.35 * inh + 0.55 * scr, -0.1 - 0.6 * scr], legR: -0.2 * scr, legL: 0.25 * scr };
 });
-// C, the slap on the ground (0.3 s).
-S['shig.tapa'] = shigBake(22, (t) => {
-  const wind = shigSm(t / 0.3), sl = shigSm((t - 0.3) / 0.08), rec = shigSm((t - 0.75) / 0.35), k = 1 - rec;
-  return { g: { rx: (0.2 * wind + 0.45 * sl) * k, y: -(0.12 * wind + 0.3 * sl) * k }, armR: [(0.5 * wind - 2.3 * sl) * k, 0.1],
-    armL: [-0.2 * sl * k, -0.3 * sl * k], legR: -0.7 * sl * k, legL: 0.35 * sl * k, head: -0.15 * sl * k };
-});
+// C, the slap on the ground (0.3 s); the palm stays down while the hands run along the ground after his aim (remake
+// 2026-11-26, preview maos-do-chao-v2: they run at most 1.86 s), then he gets up. Cut short (caught, or the run ended
+// early): shig.tapa_sai takes him up from the palm on the ground.
+function shigTapa(t, k) {
+  const wind = shigSm(t / 0.3), sl = shigSm((t - 0.3) / 0.08), push = Math.sin(t * 5.5) * 0.03 * shigSm((t - 0.45) / 0.2) * k;
+  return { g: { rx: (0.2 * wind + 0.45 * sl) * k, y: -(0.12 * wind + 0.3 * sl) * k }, armR: [(0.5 * wind - 2.3 * sl) * k + push, 0.1],
+    armL: [-0.2 * sl * k, -0.3 * sl * k], legR: -0.7 * sl * k, legL: 0.35 * sl * k, head: (-0.15 * sl - 0.12 * shigSm((t - 0.4) / 0.3)) * k };
+}
+S['shig.tapa'] = shigBake(44, (t) => shigTapa(t, 1 - shigSm((t - 1.86) / 0.35)));
+S['shig.tapa_sai'] = shigBake(8, (t) => shigTapa(1.0, 1 - shigSm(t / 0.35)));
 // B, the look, the dash and the hand on the head while the power drains (Absorver: LENGTH 50).
 S['shig.absorver'] = shigBake(50, (t) => {
   const look = shigSm(t / 0.35), dash = shigEo((t - 0.4) / 0.25), rec = shigSm((t - 2.0) / 0.45);

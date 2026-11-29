@@ -1,0 +1,18 @@
+{
+    "vertex": "battlegroundsmod:fx_blit",
+    "fragment": "battlegroundsmod:fx_ki_light",
+    "samplers": [ { "name": "DiffuseSampler" }, { "name": "DepthSampler" } ],
+    "uniforms": [
+        { "name": "InverseProj", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ViewToWorld", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "LightPos", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "LightCol", "type": "float", "count": 3, "values": [ 0.3, 0.78, 1.0 ] },
+        { "name": "LightAmt", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "LightRadius", "type": "float", "count": 1, "values": [ 11.0 ] },
+        { "name": "Stage", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "GradeAmt", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Dark", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "SkyCol", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "SkyAmt", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

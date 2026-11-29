@@ -52,6 +52,12 @@ public final class Katon {
     private Katon() {
     }
 
+    // The fire is pouring out and Z stops it (the HUD's "press again", PressAgain).
+    public static boolean breathing(LivingEntity player) {
+        Integer started = BREATHING.get(player);
+        return started != null && started == player.getData(ModAttachments.POWER).interrupts;
+    }
+
     // Z again while the fire pours out: the caster stops it and can move, dodge and fight back at once (else whoever
     // teleports next to him beats him up while he stands rooted). Works even while being hit. Returns true when there
     // was a Katon to stop.

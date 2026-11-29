@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
+import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
+
 // The mod's own shaders (assets/battlegroundsmod/shaders/core). Screen passes use fx_blit for the full-screen quad.
 public final class FxShaders {
     static ShaderInstance radial;
@@ -24,6 +26,9 @@ public final class FxShaders {
     static ShaderInstance temploCloud;
     // Shibuya's screen grade (ShibuyaAirFx).
     static ShaderInstance shibuyaGrade;
+    // Goku (GokuFx): a charging attack's light on the ground and the screen, and the Kaioken's liquid outline.
+    static ShaderInstance kiLight;
+    static ShaderInstance kaioOutline;
     static ShaderInstance impact;
     static ShaderInstance warp;
     static ShaderInstance bloomDown;
@@ -39,6 +44,11 @@ public final class FxShaders {
     static ShaderInstance moon;
     static ShaderInstance moon3d;
     static ShaderInstance flesh;
+    static ShaderInstance inoRim;
+    static ShaderInstance itVeins;
+    static ShaderInstance itSoul;
+    // Todo's swap: the body that left, in slices (TodoAfter).
+    static ShaderInstance todoAfter;
     static ShaderInstance voidFlash;
     // The procedural smoke particles (SmokeParticle); without it they just don't draw.
     static ShaderInstance smoke;
@@ -82,8 +92,11 @@ public final class FxShaders {
     static ShaderInstance sukunaFx;
     // The Clivar's grid over a body (ClivarRenderer).
     static ShaderInstance clivar;
+    // The Black Flash (BlackFlashRenderer: bolts, core, cracks; forja/black-flash-v3).
+    static ShaderInstance bf;
     // Sukuna's Expansão de Domínio (SukunaDomainScene); without them the domain still works, just without its look.
     static ShaderInstance sdSky;
+    static ShaderInstance itaStation;
     // The two skies of the Duelo de Expansões, cyan and red, and the Santuário's cracks in the void (DuelScene).
     static ShaderInstance duelSky;
     static ShaderInstance sdFloor;
@@ -113,10 +126,13 @@ public final class FxShaders {
     static ShaderInstance shenGround;
     static ShaderInstance shenBolt;
 
+    // The Esfera da Destruição Planetária's outer space (SpaceScene): the preview's sky, round Earth and sun.
+    static ShaderInstance esferaSky;
+    static ShaderInstance esferaPlanet;
+    static ShaderInstance esferaSun;
+
     // Shibuya's Telão (client/TelaoRenderer).
     static ShaderInstance telao;
-
-    private static Boolean irisPresent;
 
     private FxShaders() {
     }
@@ -234,6 +250,12 @@ public final class FxShaders {
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Sukuna cuts shader", e);
         }
+        // On its own: a problem here only hides the Black Flash's look (the hit still lands).
+        try {
+            register(event, "souls_bf", DefaultVertexFormat.POSITION_TEX_COLOR, s -> bf = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the Black Flash shader", e);
+        }
         // On its own: a problem here only hides the grid over the Clivar's target (the hit still lands).
         try {
             register(event, "souls_clivar", DefaultVertexFormat.NEW_ENTITY, s -> clivar = s);
@@ -245,6 +267,12 @@ public final class FxShaders {
             register(event, "fx_void_flash", DefaultVertexFormat.POSITION, s -> voidFlash = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the 0.2-second Domain Expansion shader", e);
+        }
+        // On its own: a problem here only leaves Itadori's station undrawn (the domain still works).
+        try {
+            register(event, "souls_ita_station", DefaultVertexFormat.POSITION_COLOR, s -> itaStation = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load Itadori's domain shader", e);
         }
         // On its own too: a problem in the Sukuna's domain shaders never takes the rest down.
         try {
@@ -286,6 +314,14 @@ public final class FxShaders {
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Shenlong shaders", e);
         }
+        // On their own: without them the Esfera's space is the plain gradient, the old stars and the mod's sun.
+        try {
+            register(event, "souls_esfera_sky", DefaultVertexFormat.POSITION, s -> esferaSky = s);
+            register(event, "souls_esfera_planet", DefaultVertexFormat.POSITION_TEX, s -> esferaPlanet = s);
+            register(event, "souls_esfera_sun", DefaultVertexFormat.POSITION_TEX, s -> esferaSun = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the Esfera space shaders", e);
+        }
         // Shigaraki's (each on its own inside).
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigShaders.register(event);
         // On its own: without it the duel still plays, just without its sky.
@@ -318,6 +354,17 @@ public final class FxShaders {
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Templo cloud shader", e);
         }
+        // On their own: without them Goku keeps his rays, motes and aura, just no blue light or Kaioken outline.
+        try {
+            register(event, "fx_ki_light", DefaultVertexFormat.POSITION, s -> kiLight = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the ki light shader", e);
+        }
+        try {
+            register(event, "fx_kaio_outline", DefaultVertexFormat.POSITION, s -> kaioOutline = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the Kaioken outline shader", e);
+        }
         // On its own: without it Shibuya keeps its neon, steam and fog, just no screen grade.
         try {
             register(event, "fx_shibuyagrade", DefaultVertexFormat.POSITION, s -> shibuyaGrade = s);
@@ -343,6 +390,10 @@ public final class FxShaders {
         register(event, "souls_moon", DefaultVertexFormat.PARTICLE, s -> moon = s);
         register(event, "souls_moon3d", DefaultVertexFormat.PARTICLE, s -> moon3d = s);
         register(event, "souls_flesh", DefaultVertexFormat.NEW_ENTITY, s -> flesh = s);
+        register(event, "souls_ino_rim", DefaultVertexFormat.NEW_ENTITY, s -> inoRim = s);
+        register(event, "souls_it_veins", DefaultVertexFormat.NEW_ENTITY, s -> itVeins = s);
+        register(event, "souls_it_soul", DefaultVertexFormat.NEW_ENTITY, s -> itSoul = s);
+        register(event, "souls_todo_after", DefaultVertexFormat.NEW_ENTITY, s -> todoAfter = s);
     }
 
     private static void register(RegisterShadersEvent event, String name, VertexFormat format, java.util.function.Consumer<ShaderInstance> sink)
@@ -354,31 +405,31 @@ public final class FxShaders {
         return radial != null && impact != null && warp != null && bloomDown != null && bloomUp != null && bloomComp != null && vfx != null;
     }
 
-    // With an Iris shader pack on, the frame is not ours to touch mid-level: effects draw flat and the screen
-    // passes run without depth, on the finished picture.
+    // For what is drawn at AFTER_LEVEL (FxWorld and the screen passes). A shader pack (Iris) has already finished its
+    // picture there, so our shaders, the glow layer and the screen passes work as without one (see compat/IrisCompat):
+    // flat only when the shaders are missing, or with a pack when the player turned "Full effects with shader packs" off.
     public static boolean flat() {
-        return !ready() || shaderPackOn();
+        return !ready() || IrisCompat.packOn() && !FxConfig.on(FxConfig.SHADER_PACK_FULL);
     }
 
-    // Iris's API, looked up once (this runs many times a frame: the lookup by name every call was pure waste).
-    private static Object irisApi;
-    private static java.lang.reflect.Method irisPackInUse;
+    // Draws every entity still waiting in the game's buffers, so a shell redrawn over a body (ClivarRenderer, IceShell)
+    // finds the body already in the depth. Vanilla has drawn them by AFTER_ENTITIES, but Iris (installed, even with no
+    // pack) holds all the entities in one batch until later: the shell was drawn first, the body then covered it and the
+    // Clivar's cuts showed only on the body's outline, where the grown shell sticks out (Stark 2026-11-28).
+    public static void flushBodies() {
+        net.minecraft.client.Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
+    }
 
-    private static boolean shaderPackOn() {
-        if (irisPresent == Boolean.FALSE) {
-            return false;
-        }
-        try {
-            if (irisPackInUse == null) {
-                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                irisApi = api.getMethod("getInstance").invoke(null);
-                irisPackInUse = api.getMethod("isShaderPackInUse");
-                irisPresent = true;
-            }
-            return (Boolean) irisPackInUse.invoke(irisApi);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            irisPresent = false;
-            return false;
-        }
+    // The stage where a body redrawn with our shaders goes (AshDeath, IceShell, ClivarRenderer): after the entities, or
+    // with a shader pack after the level, where the pack has finished and our shaders run (mid-level it skips them).
+    public static net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage bodyStage() {
+        return IrisCompat.packOn() ? net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL
+                : net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES;
+    }
+
+    // For what is drawn while the world itself is drawn (after the entities, after the translucent blocks, entity
+    // layers): there a pack skips our shaders, so those draw their vanilla-shader version.
+    public static boolean worldFlat() {
+        return !ready() || IrisCompat.packOn();
     }
 }

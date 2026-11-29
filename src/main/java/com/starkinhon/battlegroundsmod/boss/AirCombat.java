@@ -14,8 +14,10 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.CargaNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.universe.Flight;
 
 import net.minecraft.server.level.ServerLevel;
@@ -984,6 +986,10 @@ public final class AirCombat {
     public static void knock(LivingEntity target, Vec3 velocity, int ticks, boolean slam) {
         if (target instanceof ServerPlayer player && Flight.flying(player)) {
             PacketDistributor.sendToPlayer(player, new ModPayloads.FlightKnock(velocity, ticks, slam));
+            if (!slam) {
+                // thrown hard, the flier breaks the blocks in the way too (the ground players do it through their speed)
+                com.starkinhon.battlegroundsmod.combat.Hurl.onFlightKnock(player, velocity.scale(DT));
+            }
             return;
         }
         target.setDeltaMovement(velocity.scale(DT));
@@ -1096,8 +1102,11 @@ public final class AirCombat {
                 aim = null;
                 beamHit = false;
                 SubCommon.pose(boss, "voo.feixe");
-                // the charge lights its aura in its own color
-                SubNet.send(level, SubNet.KI_AURA, boss.getId(), boss.position(), new Vec3(0.7, 0, 0), 46, auraColor(), 1.15f);
+                // the charge: the hero's own approved one (Stark 2026-11-29: Goku's rays, Vegeta's Final Flash lightning,
+                // Piccolo's blue lightning, Freeza's red sun), the aura only for the others
+                if (!heroCharge()) {
+                    SubNet.send(level, SubNet.KI_AURA, boss.getId(), boss.position(), new Vec3(0.7, 0, 0), 46, auraColor(), 1.15f);
+                }
                 SubCommon.sound(level, boss.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 1.3f);
             }
             return;
@@ -1107,6 +1116,7 @@ public final class AirCombat {
             vel = vel.scale(1 - damp(6));
             float k = (float) Math.min(1, at / 1.05);
             SubNet.send(level, SubNet.KI_BALL, ballId, hands, Vec3.ZERO, (0.12f + 1.1f * k * k) * width / 1.15f * 0.8f + 0.06f, color + 16, 0);
+            heroCharge(level, hands, k, (0.12f + 1.1f * k * k) * width / 1.15f * 0.8f + 0.06f, 0);
             if (boss.tickCount % 6 == 0) {
                 SubCommon.sound(level, hands, SoundEvents.BEACON_AMBIENT, 1.2f, 0.8f + k);
             }
@@ -1119,6 +1129,7 @@ public final class AirCombat {
             }
             if (at >= 1.05) {
                 SubNet.send(level, SubNet.KI_BALL, ballId, hands, Vec3.ZERO, 0, color, 1);
+                heroCharge(level, hands, 1, 0, 1);
                 phase = 2;
                 at = 0;
                 SubCommon.pose(boss, "voo.feixe_solta");
@@ -1135,6 +1146,10 @@ public final class AirCombat {
         Vec3 far = DbCommon.beamEnd(boss, level, hands, dir, 80, width, true);
         Vec3 to = hands.add(far.subtract(hands).scale(Math.min(1, at / 0.22)));
         SubNet.send(level, SubNet.KI_BEAM, beamId, hands, to.subtract(hands), width, color, end ? 1 : 0);
+        if ("vegeta".equals(boss.bossId())) {
+            // the blue lightning runs round the beam while it lasts
+            SubNet.send(level, CargaNet.FINAL_FLASH, boss.getId(), hands, to.subtract(hands), 1, 1, 1);
+        }
         if (!beamHit) {
             for (LivingEntity e : Combat.alongLine(level, hands, to, width * 0.9, boss)) {
                 if (Intangible.untouchableBy(e, boss) || AirFight.dodging(e)) {
@@ -1177,6 +1192,36 @@ public final class AirCombat {
         Vec3 look = (aim != null ? aim : Combat.center(target)).subtract(center(boss));
         look = look.lengthSqr() < 1.0E-4 ? boss.getLookAngle() : look.normalize();
         return center(boss).add(0, 0.25, 0).add(look.scale(0.8));
+    }
+
+    // The bosses whose hero has an approved charge of its own (forja/cargas-db): they charge with it, not the aura.
+    private boolean heroCharge() {
+        return switch (boss.bossId()) {
+            case "goku", "vegeta", "piccolo", "freeza" -> true;
+            default -> false;
+        };
+    }
+
+    // stage 0 charging, 1 fired. r: the ball's radius (Freeza's sun).
+    private void heroCharge(ServerLevel level, Vec3 hands, float k, float r, int stage) {
+        Vec3 aim = aimDir(hands);
+        switch (boss.bossId()) {
+            case "goku" -> SubNet.send(level, GokuNet.CHARGE, ballId, hands, aim, k, Db.KAME, stage);
+            case "vegeta" -> {
+                if (stage == 0) {
+                    SubNet.send(level, CargaNet.FINAL_FLASH, boss.getId(), hands, Vec3.ZERO, k, 1, 0);
+                }
+            }
+            // the boss's beam is its own (no coils): the charge only stops
+            case "piccolo" -> SubNet.send(level, CargaNet.PICCOLO, boss.getId(), hands, Vec3.ZERO, k, 0, stage == 0 ? 0 : 2);
+            case "freeza" -> {
+                Vec3 feet = boss.position();
+                Vec3 under = new Vec3(feet.x, DbCommon.groundY(level, feet), feet.z);
+                SubNet.send(level, CargaNet.SUPERNOVA, boss.getId(), hands, under, Math.max(0.05f, r), k, stage == 0 ? 0 : 2);
+            }
+            default -> {
+            }
+        }
     }
 
     // Each one's aura (Stark 2026-11-13): Goku light, Vegeta purple, Freeza pink, Piccolo and Kuririn white, Bills purple.

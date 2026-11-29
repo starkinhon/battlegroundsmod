@@ -83,10 +83,14 @@ public class BattlegroundsModClient {
         modEventBus.addListener(FxShaders::onRegisterShaders);
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
+        modEventBus.addListener(com.starkinhon.battlegroundsmod.client.TorneioSky::onRegisterEffects);
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        NeoForge.EVENT_BUS.addListener(MeteorRenderer::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.BloodFx::onRenderLevel);
+        // First of every stage event: is it a shader pack's shadow pass (client/compat/IrisCompat)?
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.RenderLevelStageEvent.class,
+                com.starkinhon.battlegroundsmod.client.compat.IrisCompat::onStage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(MeteorRenderer::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.BloodFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.BloodFx::onClientTick);
         com.starkinhon.battlegroundsmod.client.ChallengeScreen.register();
         com.starkinhon.battlegroundsmod.client.DungeonChoiceScreen.register();
@@ -106,6 +110,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsSettingsScreen::onLogin);
         // Shoulder Surfing (optional): its camera starts coupled to the player, once per install.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderSurfingSetup::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.NarratorSetup::onLogin);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.clear();
             com.starkinhon.battlegroundsmod.client.TalkScreen.clear();
@@ -117,10 +122,15 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.PowerSelectScreen.clearSwapHint();
             com.starkinhon.battlegroundsmod.client.ClientHooks.rewind();
             com.starkinhon.battlegroundsmod.client.outfit.Outfits.clear();
+            com.starkinhon.battlegroundsmod.client.SoulSkins.clear();
             com.starkinhon.battlegroundsmod.client.outfit.Sheaths.clear();
             com.starkinhon.battlegroundsmod.client.outfit.GourdLayer.clear();
             com.starkinhon.battlegroundsmod.client.outfit.SwordStretch.clear();
             com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.clear();
+            com.starkinhon.battlegroundsmod.client.fx.TeleRim.clear();
+            com.starkinhon.battlegroundsmod.client.fx.InoRim.clear();
+            com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins.clear();
+            com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul.clear();
             com.starkinhon.battlegroundsmod.client.fx.NichirinBurn.clear();
             com.starkinhon.battlegroundsmod.client.FalaRender.clear();
             com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.clear();
@@ -129,6 +139,7 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.BossBars.clear();
             com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.clear();
             com.starkinhon.battlegroundsmod.power.SkillSwap.clearClient();
+            com.starkinhon.battlegroundsmod.power.PressAgain.clearClient();
             com.starkinhon.battlegroundsmod.challenge.ArenaParty.clearClient();
         });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) ->
@@ -163,7 +174,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, ambient(com.starkinhon.battlegroundsmod.client.fx.MistSeaFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.MistSeaFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.MistSeaFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.RainVillageFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.RainVillageFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.RainVillageFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.RainVillageFx::onFog);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, ambient(com.starkinhon.battlegroundsmod.client.fx.EndValleyFx::onRenderLevel));
@@ -176,53 +187,57 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JujutsuAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JujutsuAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JujutsuAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx::onCameraAngles);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KyotoAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.KyotoAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KyotoAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KyotoAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KyotoAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.TemploAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.TemploAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.TemploAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.TemploAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.TemploAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.HanamiAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.HanamiAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.HanamiAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.HanamiAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.HanamiAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.AldeiaAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.AldeiaAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.AldeiaAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.AldeiaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.AldeiaAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DagonAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.DagonAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DagonAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DagonAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DagonAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.JogoAirFx::onCameraAngles);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FlorestaAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.FlorestaAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FlorestaAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FlorestaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FlorestaAirFx::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onClientTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onInit);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onRenderPre);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.CreativeSubTabs::onRenderPost);
-        NeoForge.EVENT_BUS.addListener(FxWorld::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(FxWorld::onRenderLevel));
+        // With a shader pack: the effects' copies of real blocks, drawn in the world pass so the pack lights them.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.WorldBlocks::onRenderLevel));
         // Create world screen: the "Experiência definitiva" bubble over the Souls world type (pops up ~2 s).
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsWorldTypeBadge::onRenderPost);
         // Saitama: the hole in the clouds (before the game draws them) and his afterimages (from his drawn frames).
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.OpmFx::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.OpmGhosts::onRenderPlayer);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.OpmFx::onRenderLevel));
+        // HIGHEST: the snapshot is taken before Customizable Player Models puts the body's parts back (its own Post), while
+        // the parts it posed are still the model's.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderPlayerEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.OpmGhosts::onRenderPlayer);
         // Luffy: his body in each Gear (Boundman, small after the G3, upside down in the Jet Mergulho, the Fusen) and whoever he squashed.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderPlayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.LuffyFx::onRenderPlayerPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderPlayerEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.LuffyFx::onRenderPlayerPost);
@@ -235,12 +250,13 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.DomainPanorama::onRenderFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onRenderLivingPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onRenderLivingPost);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.StaminaBar::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.FalaRender::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(AshDeath::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.IceShell::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ClivarRenderer::onRenderLevel);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaRenderer::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.StaminaBar::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.FalaRender::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(AshDeath::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.TodoAfter::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.IceShell::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ClivarRenderer::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.FugaRenderer::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaRenderer::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaRenderer::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FzFx::onFog);
@@ -248,11 +264,18 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TimeChamberClient::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TimeChamberClient::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onFog);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TorneioSky::onFog);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, AshDeath::onRenderLiving);
         // The B's flight: both bodies keep facing the way it goes, the target's whole body tumbles and lies down (pushed last,
         // after anything that cancels the render, and always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class,
                 com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onRenderPre);
+        // The Dragon Ball charges (CargaFx): the Saibaman swelling, Master Roshi's throb (pushed last, always popped).
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPost);
+        // Todo's V: the target squashed by the fist in the slow motion (pushed last, always popped).
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPost);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class,
                 com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onRenderPost);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onPlayerTick);
@@ -265,6 +288,11 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.fx.MakimaFx::onRenderLivingPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class,
                 com.starkinhon.battlegroundsmod.client.fx.MakimaFx::onRenderLivingPost);
+        // Inumaki's words on a body: shaking with the voice, crushed into paper, staggering, swelling, gone.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class,
+                com.starkinhon.battlegroundsmod.client.fx.InumakiBody::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class,
+                com.starkinhon.battlegroundsmod.client.fx.InumakiBody::onRenderPost);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.SwordFx::onRenderLivingPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, RenderLivingEvent.Pre.class,
                 com.starkinhon.battlegroundsmod.client.fx.EsferaRenderer::onRenderPre);
@@ -298,7 +326,7 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.AirFightClient::onFrame);
         NeoForge.EVENT_BUS.addListener(BattlegroundsModClient::onClientTick);
         // Shenlong's summoning (the world dims, the dragon rises, the wish menu).
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onRenderLevel);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onRenderLevel));
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onFogColor);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onMovementInput);
@@ -321,6 +349,9 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.AirFightClient::onKey);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, com.starkinhon.battlegroundsmod.client.AirFightClient::tickPre);
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, com.starkinhon.battlegroundsmod.client.fx.AzulRenderer::onScroll);
+        // The mod's keys win over another mod's key on the same key (KeyPriority): first and last of every key event.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyFirst);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyLast);
         // The Duelo de Expansões minigame's keys.
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.fx.DuelScene::onKey);
         // Before StatusBars: a cancelled layer skips the listeners after it, so its custom bars stay hidden too.
@@ -334,6 +365,8 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, BopCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, HakaiCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, EsferaCutscene::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(EsferaCutscene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(EsferaCutscene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, CutscenePlayer::onMovementInput);
         NeoForge.EVENT_BUS.addListener(CutscenePlayer::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(CutscenePlayer::onComputeFov);
@@ -540,11 +573,24 @@ public class BattlegroundsModClient {
         }, ModItems.GUNBAI.get());
     }
 
+    // Every effect's stage listener: nothing is drawn in a shader pack's shadow pass (see client/compat/IrisCompat).
+    private static java.util.function.Consumer<net.neoforged.neoforge.client.event.RenderLevelStageEvent> world(
+            java.util.function.Consumer<net.neoforged.neoforge.client.event.RenderLevelStageEvent> render) {
+        return event -> {
+            if (!com.starkinhon.battlegroundsmod.client.compat.IrisCompat.inShadowPass()) {
+                render.accept(event);
+            }
+        };
+    }
+
     // A biome's ambience drawn only with "Partículas do ambiente" on (Experiência do jogador): all its particles and sheets
     // are drawn after the translucent blocks; the other passes (the sky's suns and aurora) and its fog stay.
     private static java.util.function.Consumer<net.neoforged.neoforge.client.event.RenderLevelStageEvent> ambient(
             java.util.function.Consumer<net.neoforged.neoforge.client.event.RenderLevelStageEvent> render) {
         return event -> {
+            if (com.starkinhon.battlegroundsmod.client.compat.IrisCompat.inShadowPass()) {
+                return;
+            }
             if (FxConfig.ambient() || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
                 render.accept(event);
             }
@@ -588,6 +634,10 @@ public class BattlegroundsModClient {
         // Kakashi's Sennen Goroshi title (over the world, under the HUD).
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "kakashi_title"),
                 com.starkinhon.battlegroundsmod.client.fx.KakashiTitle::render);
+        // Kakashi's Sharingan in close-up in the corner (C Copy).
+        // Over the HUD: it shows only a moment, and under it the mod's corner HUD hid half the eye.
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "kakashi_eye"),
+                com.starkinhon.battlegroundsmod.client.fx.KakashiEye::render);
         // Hashirama's flowers: the sleep closing in.
         event.registerBelowAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "hashirama_sleep"),
                 com.starkinhon.battlegroundsmod.client.fx.hs.HsFx::renderGui);
@@ -656,6 +706,7 @@ public class BattlegroundsModClient {
         event.registerBlockEntityRenderer(ModBlocks.TRAFFIC_LIGHT.get(), com.starkinhon.battlegroundsmod.client.TrafficLightRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.ROPE_ANCHOR_BE.get(), com.starkinhon.battlegroundsmod.client.RopeRenderer::new);
         event.registerEntityRenderer(ModEntities.NINJA_THROWN.get(), com.starkinhon.battlegroundsmod.client.NinjaThrownRenderer::new);
+        event.registerEntityRenderer(ModEntities.TODO_STONE.get(), com.starkinhon.battlegroundsmod.client.TodoStoneRenderer::new);
         event.registerEntityRenderer(ModEntities.MADARA.get(), context -> new SoulBossRenderer<>(context, "madara", true));
         event.registerEntityRenderer(ModEntities.BILLS.get(), context -> new SoulBossRenderer<>(context, "bills", true));
         event.registerEntityRenderer(ModEntities.GOJO.get(), context -> new SoulBossRenderer<>(context, "gojo", true));
@@ -771,7 +822,25 @@ public class BattlegroundsModClient {
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.NichirinBurn.Layer<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.outfit.GourdLayer<>(renderer));
+                renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.TeleRim<>(renderer));
+                renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.InoRim<>(renderer));
+                renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins<>(renderer));
+                renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul<>(renderer));
             }
+        }
+        // Freeza's telekinesis outline goes on every living body (mobs and bosses too), not only players.
+        for (net.minecraft.world.entity.EntityType<?> type : event.getEntityTypes()) {
+            addTeleRim(event.getRenderer(type));
+        }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void addTeleRim(Object renderer) {
+        if (renderer instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer living) {
+            living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.TeleRim(living));
+            living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.InoRim(living));
+            living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins(living));
+            living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul(living));
         }
     }
 
@@ -806,8 +875,11 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.Realismo.tick();
         com.starkinhon.battlegroundsmod.client.fx.DomainScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.DuelScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ClashFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.GokuFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         BossBars.tick();
         Fear.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();

@@ -242,7 +242,9 @@ public final class FlightClient {
             active = false;
             return false;
         }
-        boolean now = player.getAbilities().flying && !player.isCreative() && !player.isSpectator() && !player.isPassenger();
+        // Gaara's sand platform is a flight of its own (Minecraft's, server speed and stamina): not this one.
+        boolean now = player.getAbilities().flying && !player.isCreative() && !player.isSpectator() && !player.isPassenger()
+                && !com.starkinhon.battlegroundsmod.client.fx.NrFx.ridingPlatform();
         AirFightClient.tick(player, now);
         if (!now) {
             if (active) {

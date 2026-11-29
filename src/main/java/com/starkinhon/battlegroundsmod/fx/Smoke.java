@@ -235,6 +235,27 @@ public final class Smoke {
         }
     }
 
+    // A kicked stone flying (Todo's B, Stark 29/11: "colocar rastro neles para ser mais visivel"): along the stretch it
+    // covered this tick, a smear of dust in the ground's colour and long white wind streaks behind it. s = the stone's size.
+    public static void bulletTrail(ServerLevel level, Vec3 from, Vec3 to, int color, double s) {
+        Vec3 path = to.subtract(from);
+        double len = path.length();
+        if (len < 1.0e-3) {
+            return;
+        }
+        Vec3 d = path.scale(1 / len);
+        int n = Math.max(2, (int) Math.ceil(len / 0.35));
+        for (int i = 0; i < n; i++) {
+            Vec3 p = from.add(path.scale((i + r()) / n)).add(g() * 0.08 * s, g() * 0.08 * s, g() * 0.08 * s);
+            put(level, SmokeOptions.DUST, color, 0.75, (0.22 + r() * 0.12) * s, 1.6, 12 + ri(6), 0.88, 0, 0.5, 0, p,
+                    d.scale(-0.03).add(0, 0.01, 0));
+        }
+        for (int i = 0; i < 3; i++) {
+            Vec3 p = from.add(path.scale(r())).add(g() * 0.25 * s, g() * 0.25 * s, g() * 0.25 * s);
+            put(level, SmokeOptions.WISP, 0xFFFFFF, 0.8, 0.09 * s, 0, 6 + ri(3), 0.8, 0, 1, (10 + r() * 6) * s, p, d.scale(-0.2));
+        }
+    }
+
     // Jump in the air: a ring of wind opening under the feet, a flat disc of air and wisps thrown out.
     public static void airJump(ServerLevel level, Vec3 feet, int color, double sizeScale) {
         for (int i = 0; i < 16; i++) {
@@ -327,6 +348,32 @@ public final class Smoke {
             put(level, SmokeOptions.SPECK, grain, 1, 0.07, 0, 14 + ri(6), 0.97, 1, 1, 0, at.add(0, 0.2, 0), v.scale(0.25 + r() * 0.15));
         }
         decal(level, SmokeOptions.SHADOW, 0, 0.45, 1.3, 1.25, 40, 0, at);
+    }
+
+    // A body thrown through a wall (combat/Hurl): dust blown back out of the hole in a cone against dir (the way it was
+    // going), a lighter cloud around it and grains of the wall flying out. size: the thrower's tier (0.7 to 1.4).
+    public static void crash(ServerLevel level, Vec3 at, Vec3 dir, int color, double size) {
+        Vec3 d = dir.lengthSqr() < 1.0E-6 ? new Vec3(0, 1, 0) : dir.normalize();
+        Vec3 side = Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : d.cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 up = side.cross(d).normalize();
+        int count = (int) Math.round(14 * size);
+        for (int i = 0; i < count; i++) {
+            double a = r() * TAU;
+            double spread = 0.35 + r() * 0.9;
+            Vec3 out = d.scale(-1).add(side.scale(Math.cos(a) * spread)).add(up.scale(Math.sin(a) * spread)).normalize();
+            double sp = (0.12 + r() * 0.16) * size;
+            put(level, SmokeOptions.DUST, color, 0.9, (0.45 + r() * 0.35) * size, 1.5, 16 + ri(10), 0.86, 0, 0.5, 0,
+                    at.add(g() * 0.3, g() * 0.3, g() * 0.3), out.scale(sp));
+        }
+        for (int i = 0; i < 6; i++) {
+            put(level, SmokeOptions.DUST, mix(color, 0xFFFFFF, 0.2), 0.6, (0.6 + r() * 0.3) * size, 1.3, 18 + ri(8), 0.9, 0, 1, 0,
+                    at.add(g() * 0.5 * size, g() * 0.5 * size, g() * 0.5 * size), new Vec3(g() * 0.03, 0.02, g() * 0.03));
+        }
+        int grain = mix(color, 0x000000, 0.3);
+        for (int i = 0; i < (int) Math.round(10 * size); i++) {
+            Vec3 v = d.scale(-0.6).add(g() * 0.7, 0.4 + r() * 0.6, g() * 0.7).normalize();
+            put(level, SmokeOptions.SPECK, grain, 1, 0.07, 0, 14 + ri(6), 0.97, 1, 1, 0, at, v.scale(0.25 + r() * 0.2));
+        }
     }
 
     // A small puff of ground dust at the feet (running trails).

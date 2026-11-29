@@ -39,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
 // every key in its G5 version at once, no holding. When it ends he is starving and spent: no stamina, slow, weak and
 // without Gears for a while (as in the anime). B again inside the G5: Gomu Gomu no Giant, 10x his size, every move with
 // his size (reach, areas, damage).
+// Stark 2026-11-26: players no longer hold. The Gear is on the H key (H one up, Shift+H one down, see gearKey) and every
+// key goes off at once in the Gear that is on; bots climb by themselves before a move. Holding is the Joy Boy boss's only.
 public final class Luffy {
     public static final String ID = "rubber_boy";
     // Gomu Gomu no Giant (Stark 2026-11-11): B again while in Gear 5 makes him 10x a player, every move with him
@@ -52,11 +54,26 @@ public final class Luffy {
     public static final String G5 = "luffy_g5", FOME = "luffy_fome", TINY = "luffy_tiny", TIRED = "luffy_tired", FUSEN = "luffy_fusen";
     // The page's TH in ticks: toque, G2, G3, G4, G5.
     static final int[] TH = {0, 5, 10, 18, 28};
+    // Stark 2026-11-26 (test with friends): "very hard to control the Gears". Players and bots get wider windows (G2 at
+    // 0.25 s, G3 at 0.65 s, G4 at 1.1 s) and their screen shows the Gear being reached while they hold (LuffyFx), so it
+    // reads in first person too. The Joy Boy boss keeps TH (its fight is tuned on it).
+    static final int[] TH_ON = {0, 5, 13, 22, 28};
     public static final int G5_TICKS = 1200, FOME_TICKS = 400;
-    // What each Gear costs (percent of the stamina) when the hold reaches it.
-    private static final double[] COST = {0, 5, 8, 14, 0};
-    // A Gear he let go of stays on a moment: the next key starts there (combos without holding again).
+    // What each Gear costs (percent of the stamina) when it turns on. Stark 2026-11-26 (test with friends): the Luffy spent
+    // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Now 3/5/8 = 16%.
+    private static final double[] COST = {0, 3, 5, 8, 0};
+    // A Gear he let go of stays on a moment: the next key starts there (combos without holding again). Only the Joy Boy
+    // boss still plays like this; players and bots turn the Gear on for a while (GEAR_TICKS).
     private static final int KEEP_TICKS = 80;
+    // Stark 2026-11-25: paying the Gear on every blow (hold, stamina, shrinking) made him a pain to play. Now a Gear reached
+    // by holding stays ON for 30 s (G2, G3, G4): every key goes off in it at once, no holding, stamina paid once. Holding
+    // again climbs higher. The price comes when it ends: G3 shrinks him, G4 tires him.
+    // Stark 2026-11-26: climbing started the 30 s over and the G2 had no price, so a Luffy stayed in Gear for 3+ minutes.
+    // Now the 30 s are ONE time shared by all the Gears (climbing keeps the end it had), and when they end the Gears
+    // recharge for GEAR_RECHARGE: holding only fires the plain moves until then.
+    public static final int[] GEAR_TICKS = {0, 600, 600, 600};
+    public static final int GEAR_RECHARGE = 400;
+    private static final int TIRED_TICKS = 60;
     // Held more than this past G4, it goes off by itself.
     private static final int MAX_HOLD = 60;
 
@@ -64,6 +81,27 @@ public final class Luffy {
     }
 
     private static final Map<LivingEntity, Keep> KEEP = new WeakHashMap<>();
+
+    // The Gear that is ON (players and bots): which one and the game tick it ends. A new one replaces the object, so the
+    // old timer knows it was replaced (climbed) and leaves without the end's price.
+    private static final class On {
+        final int gear;
+        final long until;
+        // the highest Gear of this run (its price is paid at the end) and the tick the run started
+        final int peak;
+        final long start;
+
+        On(int gear, long until, int peak, long start) {
+            this.gear = gear;
+            this.until = until;
+            this.peak = peak;
+            this.start = start;
+        }
+    }
+
+    private static final Map<LivingEntity, On> ON = new WeakHashMap<>();
+    // The game tick the Gears are back after the 30 s ended (players and bots).
+    private static final Map<LivingEntity, Long> RECHARGE = new WeakHashMap<>();
     // Who is holding a key right now (one charge at a time).
     private static final Map<LivingEntity, Integer> HOLDING = new WeakHashMap<>();
 
@@ -152,15 +190,149 @@ public final class Luffy {
         }
     }
 
+    // Players and bots keep the Gear on (GEAR_TICKS); the Joy Boy boss keeps its own pacing (KEEP, tuned for its fight).
+    static boolean usesGearOn(LivingEntity caster) {
+        return !(caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss boss && boss.isBoss());
+    }
+
+    // The Gear on right now (0 = none).
+    public static int gearOn(LivingEntity caster) {
+        On on = ON.get(caster);
+        return on != null && on.until > caster.level().getGameTime() ? on.gear : 0;
+    }
+
+    // The Gears are recharging (the shared 30 s ended a moment ago).
+    public static boolean recharging(LivingEntity caster) {
+        Long until = RECHARGE.get(caster);
+        return until != null && until > caster.level().getGameTime();
+    }
+
+    // Turns the Gear on for its 30 s, or moves to another one keeping the time that was left (one time for all Gears).
+    private static void turnOn(LivingEntity caster, ServerLevel level, int gear) {
+        On old = ON.get(caster);
+        long now = level.getGameTime();
+        boolean running = old != null && old.until > now;
+        long until = running ? old.until : now + GEAR_TICKS[gear];
+        On on = new On(gear, until, running ? Math.max(old.peak, gear) : gear, running ? old.start : now);
+        ON.put(caster, on);
+        SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, (float) (until - now), gear, 3);
+        Tasks.add(age -> {
+            if (ON.get(caster) != on) {
+                // climbed to another Gear, or the G5 took over: this one is gone without its price
+                return true;
+            }
+            if (!caster.isAlive() || caster.isRemoved() || !is(caster)) {
+                ON.remove(caster);
+                SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, 0, gear, 4);
+                return true;
+            }
+            if (level.getGameTime() < on.until) {
+                return false;
+            }
+            endRun(caster, level, on, GEAR_RECHARGE);
+            return true;
+        });
+    }
+
+    // The Gear run is over (its 30 s ended, or Shift+H brought him down to the base): the price of the highest Gear he
+    // reached in it, then the Gears recharge.
+    private static void endRun(LivingEntity caster, ServerLevel level, On on, int recharge) {
+        ON.remove(caster);
+        SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, 0, on.gear, 4);
+        gearOver(caster, level, on.peak);
+        RECHARGE.put(caster, level.getGameTime() + recharge);
+        SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, recharge, on.gear, 5);
+    }
+
+    // ---------- H: the Gear key (Stark 2026-11-26) ----------
+
+    // Players: H climbs one Gear (base, G2, G3, G4), Shift+H (crouched) goes one down; Z/X/C/V always go off in the Gear
+    // that is on, no holding. Climbing pays that Gear's stamina and keeps the run's 30 s (one time for all Gears).
+    // Down to the base ends the run early: the price of the highest Gear reached, and the Gears recharge as long as the
+    // run lasted (up to GEAR_RECHARGE), so turning it off and on again never gives more Gear time than letting it run out.
+    public static void gearKey(LivingEntity caster, ServerLevel level, boolean down) {
+        if (!is(caster) || !usesGearOn(caster) || g5(caster)) {
+            return;
+        }
+        if (starving(caster)) {
+            SubCommon.warn(caster, "luffy.fome");
+            return;
+        }
+        if (Stun.is(caster) || Stamina.exhausted(caster)) {
+            return;
+        }
+        On on = ON.get(caster);
+        long now = level.getGameTime();
+        int cur = gearOn(caster);
+        if (down) {
+            if (cur <= 0) {
+                return;
+            }
+            if (cur == 1) {
+                endRun(caster, level, on, (int) Math.max(40, Math.min(GEAR_RECHARGE, now - on.start)));
+            } else {
+                turnOn(caster, level, cur - 1);
+                SubCommon.pose(caster, "luffy.carga" + cur);
+                SubCommon.sound(level, caster.position(), SoundEvents.FIRE_EXTINGUISH, 0.6f, 1.1f);
+            }
+            return;
+        }
+        if (cur >= 3) {
+            return;
+        }
+        if (cur == 0 && recharging(caster)) {
+            SubCommon.warn(caster, "luffy.recarga", (int) Math.ceil((RECHARGE.get(caster) - now) / 20.0));
+            return;
+        }
+        climb(caster, level, cur + 1);
+    }
+
+    // One Gear up: its stamina, the burst on the body, the sound, and it turns on.
+    private static void climb(LivingEntity caster, ServerLevel level, int gear) {
+        if (Stamina.drains(caster)) {
+            Stamina.drain(caster, COST[gear]);
+        }
+        SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), caster.getLookAngle(), 0, gear, 1);
+        SubCommon.pose(caster, "luffy.carga" + (gear + 1));
+        gearSound(level, caster, gear);
+        turnOn(caster, level, gear);
+    }
+
+    // Off without the price (the G5 starts, he starves).
+    private static void turnOff(LivingEntity caster, ServerLevel level) {
+        if (ON.remove(caster) != null) {
+            SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 4);
+        }
+    }
+
+    // The 30 s are over: the G3's price is shrinking (the anime's tiny Luffy), the G4's is a tired body.
+    private static void gearOver(LivingEntity caster, ServerLevel level, int gear) {
+        if (gear == 2) {
+            SubCommon.setState(caster, TINY, 44);
+            caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 44, 2, false, false));
+            caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 44, 1, false, false));
+            SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 1, 44, 0);
+        } else if (gear == 3) {
+            SubCommon.setState(caster, TIRED, TIRED_TICKS);
+            caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TIRED_TICKS, 1, false, false));
+            SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 2, TIRED_TICKS, 0);
+        }
+        SubCommon.sound(level, caster.position(), SoundEvents.FIRE_EXTINGUISH, 0.8f, 0.7f);
+    }
+
     // V is each Gear's own big move, not the bar's: it never waits for the Tambores.
     public static boolean freeUlt(LivingEntity caster) {
         return is(caster);
     }
 
-    static int gearAt(int ticks) {
+    static int[] th(LivingEntity caster) {
+        return usesGearOn(caster) ? TH_ON : TH;
+    }
+
+    static int gearAt(int[] th, int ticks) {
         int g = 0;
-        for (int i = 1; i < TH.length; i++) {
-            if (ticks >= TH[i]) {
+        for (int i = 1; i < th.length; i++) {
+            if (ticks >= th[i]) {
                 g = i;
             }
         }
@@ -178,23 +350,42 @@ public final class Luffy {
             return LuffyMoves.fire(caster, level, key, 4);
         }
         boolean starving = SubCommon.hasState(caster, FOME);
-        int top = starving ? 0 : 3;
+        boolean gearOn = usesGearOn(caster);
+        if (gearOn) {
+            // Stark 2026-11-26: the Gear is on the H key now, every key goes off at once in the Gear that is on. A bot
+            // has no H: it climbs by itself to the Gear it wants (a random one, or its BossOrder) before the move.
+            if (caster instanceof Mob && !starving) {
+                BossOrder.Order order = BossOrder.take(caster);
+                int want = order == null ? SubCommon.RANDOM.nextInt(4) : !order.hold() ? 0 : (int) Math.round(order.charge() * 3);
+                int cur = gearOn(caster);
+                if (want > cur && (cur > 0 || !recharging(caster))) {
+                    for (int g = cur + 1; g <= want; g++) {
+                        climb(caster, level, g);
+                    }
+                }
+            }
+            return LuffyMoves.fire(caster, level, key, starving ? 0 : gearOn(caster));
+        }
+        // the Gears recharging after their 30 s: only the plain moves (the Gear that is on still works)
+        int top = starving || gearOn && gearOn(caster) == 0 && recharging(caster) ? 0 : 3;
+        int[] th = th(caster);
         Keep keep = KEEP.get(caster);
-        int startGear = keep != null && keep.until() > level.getGameTime() ? Math.min(top, keep.gear()) : 0;
-        int start = TH[startGear];
+        int startGear = gearOn ? Math.min(top, gearOn(caster)) : keep != null && keep.until() > level.getGameTime() ? Math.min(top, keep.gear()) : 0;
+        int start = th[startGear];
         // Bots pick how long they hold (a Gear that fits the fight, not always the top). A boss with tactics (the Joy Boy
         // boss) says which Gear it wants through BossOrder: charge 0 = the tap, 1/3 = G2, 2/3 = G3, 1 = G4.
         BossOrder.Order order = BossOrder.take(caster);
         int wanted = order == null ? SubCommon.RANDOM.nextInt(4) : !order.hold() ? 0 : (int) Math.round(order.charge() * 3);
-        int botHold = TH[Math.max(0, Math.min(top, wanted))] + 1;
+        int botHold = th[Math.max(0, Math.min(top, wanted))] + 1;
         SubCommon.Guard guard = SubCommon.guard(caster);
         HOLDING.put(caster, key);
         PowerData data = caster.getData(ModAttachments.POWER);
         int stunAt = data.interrupts;
         SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), caster.getLookAngle(), key, startGear, 0);
         SubCommon.pose(caster, "luffy.carga" + (startGear + 1));
-        // a kept Gear still costs its step (it chained G4 into G4 for free, forever)
-        if (startGear > 0 && Stamina.drains(caster)) {
+        // a kept Gear still costs its step (it chained G4 into G4 for free, forever); a Gear that is ON was paid when it
+        // turned on
+        if (startGear > 0 && !gearOn && Stamina.drains(caster)) {
             Stamina.drain(caster, COST[startGear]);
         }
         int[] shown = {startGear};
@@ -208,7 +399,7 @@ public final class Luffy {
                 return true;
             }
             int t = start + age;
-            int gear = Math.min(top, gearAt(t));
+            int gear = Math.min(top, gearAt(th, t));
             if (gear > shown[0]) {
                 shown[0] = gear;
                 if (Stamina.drains(caster)) {
@@ -218,15 +409,20 @@ public final class Luffy {
                 SubCommon.pose(caster, "luffy.carga" + (gear + 1));
                 gearSound(level, caster, gear);
             }
-            Charge.report(caster, Math.min(1, t / (double) TH[Math.max(1, top)]));
+            Charge.report(caster, Math.min(1, t / (double) th[Math.max(1, top)]));
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 1, false, false));
             boolean held = caster instanceof Mob ? age < botHold : data.abilityHeld;
             boolean exhausted = Stamina.exhausted(caster);
-            if (!held || exhausted || t >= TH[top] + MAX_HOLD) {
+            if (!held || exhausted || t >= th[top] + MAX_HOLD) {
                 HOLDING.remove(caster);
                 SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, key, gear, 2);
-                // only a Gear reached by holding is kept: a move fired from a kept Gear doesn't keep it again
-                if (gear >= 1 && gear != 2 && gear > startGear) {
+                if (gearOn) {
+                    // a Gear reached by holding turns on (a higher one replaces the one on, with its 30 s)
+                    if (gear >= 1 && gear > startGear) {
+                        turnOn(caster, level, gear);
+                    }
+                } else if (gear >= 1 && gear != 2 && gear > startGear) {
+                    // only a Gear reached by holding is kept: a move fired from a kept Gear doesn't keep it again
                     KEEP.put(caster, new Keep(gear, level.getGameTime() + KEEP_TICKS));
                 } else {
                     KEEP.remove(caster);
@@ -273,6 +469,8 @@ public final class Luffy {
         SubCommon.clearState(caster, TINY);
         SubCommon.clearState(caster, TIRED);
         KEEP.remove(caster);
+        turnOff(caster, level);
+        RECHARGE.remove(caster);
         for (int i = 0; i < 4; i++) {
             data.cooldowns[i] = 0;
         }
@@ -288,7 +486,9 @@ public final class Luffy {
         SubCommon.Guard guard = SubCommon.guard(caster);
         long until = level.getGameTime() + G5_TICKS;
         Tasks.add(age -> {
-            if (guard.broken()) {
+            // Stark 2026-11-25: a strong blow or a stun turned the G5 off, so it almost never lasted its minute. Only death or
+            // changing power ends it now (not an interrupt).
+            if (!caster.isAlive() || caster.isRemoved() || !guard.power().equals(caster.getData(ModAttachments.POWER).power)) {
                 SubCommon.clearState(caster, G5);
                 shrink(caster, level);
                 SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
@@ -338,6 +538,7 @@ public final class Luffy {
     private static void starve(LivingEntity caster, ServerLevel level) {
         SubCommon.clearState(caster, G5);
         shrink(caster, level);
+        turnOff(caster, level);
         SubCommon.setState(caster, FOME, FOME_TICKS);
         SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 2, FOME_TICKS, 0);
         Stamina.exhaust(caster);
@@ -355,8 +556,9 @@ public final class Luffy {
 
     // ---------- after a move: G3 shrinks him, G4 tires him ----------
 
+    // (the Joy Boy boss only: players and bots pay it once, when the Gear's 30 s end, see gearOver)
     static void after(LivingEntity caster, ServerLevel level, int gear) {
-        if (g5(caster)) {
+        if (g5(caster) || usesGearOn(caster)) {
             return;
         }
         if (gear == 2) {

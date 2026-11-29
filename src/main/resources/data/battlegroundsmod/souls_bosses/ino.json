@@ -147,6 +147,32 @@
       "giroGrausPorTick": 12,
       "avisoCor": "#9fe8ff",
       "avisoSom": "minecraft:block.amethyst_block.chime"
+    },
+    "teatro": {
+      "slot": 3,
+      "tipo": "ult",
+      "peso": 0.8,
+      "recargaTicks": 1100,
+      "recargaMaxTicks": 1500,
+      "avisoTicks": 8,
+      "distanciaMin": 0,
+      "distanciaMax": 18,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#b05cff",
+      "avisoSom": "minecraft:entity.illusioner.prepare_blindness"
+    },
+    "campo": {
+      "slot": 7,
+      "tipo": "alcance",
+      "peso": 0.9,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 340,
+      "avisoTicks": 4,
+      "distanciaMin": 4,
+      "distanciaMax": 20,
+      "giroGrausPorTick": 14,
+      "avisoCor": "#e7a8ff",
+      "avisoSom": "minecraft:item.crop.plant"
     }
   },
   "combos": {
@@ -158,6 +184,13 @@
         "soco",
         "forte"
       ]
+    },
+    "ino_2": {
+      "peso": 1.0,
+      "passos": [
+        "campo",
+        "shintenshin"
+      ]
     }
   },
   "fases": [
@@ -168,10 +201,13 @@
         "barragem",
         "shintenshin",
         "shinranshin",
-        "ligacao"
+        "ligacao",
+        "teatro",
+        "campo"
       ],
       "combos": [
-        "ino_1"
+        "ino_1",
+        "ino_2"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,

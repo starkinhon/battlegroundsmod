@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 // stays, the hand, the shell, the wall, the platform), the flat opaque shadows, the paper bomb's fire in the Katon's
 // style, Ino's spirit and threads, the lightning hound and Kamui's spiral. Drawn inside DbFx's passes (its bb/rib/dsk
 // only draw in the pass they name); solid meshes only in the alpha pass. The Visualizador's T is the effect's own age.
-final class NrFx {
+public final class NrFx {
     private static final float[] BLUE = FxDraw.rgb(0x3A9CFF);
     private static final float[] PALE = FxDraw.rgb(0xD8F0FF);
     private static final float[] WHITE = {1, 1, 1};
@@ -107,7 +107,22 @@ final class NrFx {
     private static final List<Fx> SHOTS = new ArrayList<>();
     private static final Map<Long, Fx> TRACKED = new HashMap<>();
 
+    // The local player riding Gaara's sand platform (game time of the last word from the server, see ridingPlatform).
+    private static long platformAt = Long.MIN_VALUE;
+
     private NrFx() {
+    }
+
+    // Whether the local player is on Gaara's sand platform right now. The platform flies on Minecraft's own flight (the
+    // server's speed and stamina, Gaara.platform), so the Dragon Ball flight (FlightClient) keeps its hands off it:
+    // Stark 2026-11-29, on the platform the DB flight took over and Ctrl fired its boost (ki ring, boom, huge speed).
+    public static boolean ridingPlatform() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || platformAt == Long.MIN_VALUE) {
+            return false;
+        }
+        long since = mc.level.getGameTime() - platformAt;
+        return since >= 0 && since <= 10;
     }
 
     private static long key(int kind, int id) {
@@ -130,6 +145,13 @@ final class NrFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.GA_PLAT) {
+            // sent every tick while it flies (b = 0); crumbling (b > 0) or gone (c = 1) it no longer carries him
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.level != null && mc.player.getId() == id) {
+                platformAt = b <= 0 && c < 0.5f ? mc.level.getGameTime() : Long.MIN_VALUE;
+            }
+        }
         if (kind == SubNet.KK_SUSANOO || kind == SubNet.KK_SHURIKEN) {
             KakashiSusanoo.receive(kind, id, pos, dir, a, b, c, now);
             return;
@@ -152,6 +174,13 @@ final class NrFx {
         }
         if (kind == SubNet.KK_SENNEN && a < 0.5f) {
             KakashiTitle.show(now);
+            return;
+        }
+        if (kind == SubNet.KK_EYE) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.player.getId() == id) {
+                KakashiEye.copied();
+            }
             return;
         }
         if (stream(kind)) {
@@ -212,6 +241,7 @@ final class NrFx {
         TRACKED.clear();
         KakashiSusanoo.clear();
         GaaraSand.clear();
+        KakashiEye.clear();
     }
 
     private static double life(Fx f) {
@@ -225,7 +255,7 @@ final class NrFx {
             case SubNet.SENBON -> 9;
             case SubNet.STORM -> f.a + 44;
             case SubNet.KIRIN -> 50;
-            case SubNet.AFTERIMAGE -> 15;
+            case SubNet.AFTERIMAGE -> 22;
             case SubNet.SAND_WALL -> 54;
             case SubNet.SAND_BURST -> 62;
             case SubNet.SAND_FLOW -> f.a + 10;
@@ -236,6 +266,8 @@ final class NrFx {
             case SubNet.DUST -> 52;
             case SubNet.KATON_BOOM -> 60;
             case SubNet.KK_SENNEN -> 14;
+            case SubNet.KK_CUT -> 13;
+            case SubNet.KK_SHARDS -> 30;
             default -> 40;
         };
     }
@@ -310,6 +342,8 @@ final class NrFx {
                 case SubNet.DUST -> dust(f, age);
                 case SubNet.KATON_BOOM -> katonBoom(f, age);
                 case SubNet.KK_SENNEN -> star(f, age);
+                case SubNet.KK_CUT -> cut(f, age, partial);
+                case SubNet.KK_SHARDS -> shards(f, age);
                 default -> {
                 }
             }
@@ -335,8 +369,8 @@ final class NrFx {
                 case SubNet.SHADOW_SEA -> shadowSea(f, age, out);
                 case SubNet.FLARE -> flare(f, age, out);
                 case SubNet.BODY_SHADOW -> bodyShadow(f, age, partial, out);
-                case SubNet.NECK_HAND -> neckHand(f, partial, out);
-                case SubNet.SPIKES -> spikes(f, out);
+                case SubNet.NECK_HAND -> neckHand(f, age, partial, out);
+                case SubNet.SPIKES -> spikes(f, age, out);
                 case SubNet.TAG -> tag(f, age, out);
                 case SubNet.SPIRIT -> spirit(f, age, out);
                 case SubNet.CONFUSED -> confused(f, age, partial, out);
@@ -1295,10 +1329,16 @@ final class NrFx {
             // Torn air where he went (Stark 2026-11-20: a red streak read as a wire).
             if (!DbFx.pass) {
                 FxDraw.band(add(from, 0, h * 0.55f, 0), add(to, 0, h * 0.55f, 0), 1.1f, 1.2f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, f.id),
-                        DbFx.pale(RED, 0.25f), 0.6f * (1 - a / 8), false, false);
+                        DbFx.pale(f.b == 2 ? VEGETA_GHOST : RED, 0.25f), 0.6f * (1 - a / 8), false, false);
             }
         }
-        float op = 0.55f * (1 - a / 14);
+        // Stark 2026-11-26: hard to see when the Sharingan read a blow. A trail of silhouettes from where he stood to where
+        // he went (the motion shadow), darker and longer than the single faint one before. b = 1 is that trail (Sasuke's
+        // Sharingan); b = 0 keeps the single faint copy (Todo's swap).
+        boolean trail = f.b > 0;
+        // b = 2: Vegeta's Galick Impact dash, the same trail in his blue (the approved preview's 0x8FA6FF copies).
+        boolean blue = f.b == 2;
+        float op = trail ? 0.8f * (1 - a / 21) : 0.55f * (1 - a / 14);
         if (op <= 0) {
             return;
         }
@@ -1311,17 +1351,36 @@ final class NrFx {
             side.set(1, 0, 0);
         }
         float s = h / 1.8f;
-        float[] ghost = {0.35f, 0.32f, 0.42f};
-        Vector3f fw = new Vector3f(d).normalize();
-        obox(add(p, 0, 1.12f * s, 0), new Vector3f(side).mul(0.25f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.13f * s), ghost, op);
-        obox(add(p, 0, 1.75f * s, 0), new Vector3f(side).mul(0.25f * s), v(0, 0.25f * s, 0), new Vector3f(fw).mul(0.25f * s), ghost, op);
-        for (int i = -1; i <= 1; i += 2) {
-            obox(at(add(p, 0, 0.37f * s, 0), side, i * 0.12f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), ghost, op);
-            obox(at(add(p, 0, 1.12f * s, 0), side, i * 0.37f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), ghost, op);
+        float[] ghost = blue ? VEGETA_GHOST : trail ? new float[] {0.22f, 0.12f, 0.28f} : new float[] {0.35f, 0.32f, 0.42f};
+        Vector3f fw = d.lengthSquared() < 1.0E-4f ? v(0, 0, 1) : new Vector3f(d).normalize();
+        Vector3f path = new Vector3f(to).sub(from);
+        path.y = 0;
+        int copies = trail ? 4 : 1;
+        for (int c = 0; c < copies; c++) {
+            float u = c / (float) copies;
+            // the first copies (where he stood) fade first, the trail runs after him
+            float co = trail ? op * (0.45f + 0.55f * u) * (1 - Math.max(0, a / 21 - u * 0.3f)) : op;
+            if (co <= 0.01f) {
+                continue;
+            }
+            Vector3f q = new Vector3f(p).add(new Vector3f(path).mul(u * 0.8f));
+            silhouette(q, side, fw, s, ghost, co);
         }
-        bb(add(p, 0, h * 0.55f, 0), h * 1.2f, 0, FxDraw.SOFT, 0.2f, RED, 0.2f * op, true);
+        bb(add(p, 0, h * 0.55f, 0), h * 1.2f, 0, FxDraw.SOFT, 0.2f, blue ? VEGETA_GHOST : RED, (trail ? 0.3f : 0.2f) * op, true);
         if (bs.length < 0) {
             return;
+        }
+    }
+
+    private static final float[] VEGETA_GHOST = {0.56f, 0.65f, 1f};
+
+    // One afterimage body: chest, head, legs and arms as boxes.
+    private static void silhouette(Vector3f p, Vector3f side, Vector3f fw, float s, float[] col, float op) {
+        obox(add(p, 0, 1.12f * s, 0), new Vector3f(side).mul(0.25f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.13f * s), col, op);
+        obox(add(p, 0, 1.75f * s, 0), new Vector3f(side).mul(0.25f * s), v(0, 0.25f * s, 0), new Vector3f(fw).mul(0.25f * s), col, op);
+        for (int i = -1; i <= 1; i += 2) {
+            obox(at(add(p, 0, 0.37f * s, 0), side, i * 0.12f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), col, op);
+            obox(at(add(p, 0, 1.12f * s, 0), side, i * 0.37f * s), new Vector3f(side).mul(0.12f * s), v(0, 0.37f * s, 0), new Vector3f(fw).mul(0.12f * s), col, op);
         }
     }
 
@@ -1893,10 +1952,14 @@ final class NrFx {
         float s = e.getBbHeight() / 1.8f;
         float r0 = Math.max(0.3f, e.getBbWidth() * 0.62f);
         dsk(add(feet, 0, 0.026f, 0), UP, r0 * 1.9f, FxDraw.DISC, 0.2f, SHADOW, 0.95f * out, false);
+        int seed = Math.floorMod(f.id, 61);
+        if (f.b > 0.5f) {
+            legGrip(feet, s, r0, seed, t, out);   // only the Kagemane's catch (the page)
+        }
         if (k <= 0.13f) {
             return;
         }
-        int seed = Math.floorMod(f.id, 61);
+        float wig = 0.022f * clamp((k - 0.9f) / 0.1f, 0, 1);
         float turns = 1.15f + 0.2f * hash(seed, 1, 1), a0 = hash(seed, 1, 2) * Mth.TWO_PI, top = (1.48f - 0.25f) * s;
         int n = 40;
         Vector3f last = null;
@@ -1907,6 +1970,7 @@ final class NrFx {
             }
             float ang = a0 + u * turns * Mth.TWO_PI, rr = r0 + 0.05f * Mth.sin(u * 9 + seed) + (1 - u) * 0.12f;
             Vector3f p = add(feet, Mth.cos(ang) * rr, 0.02f + u * top, Mth.sin(ang) * rr);
+            wiggle(p, u, t, wig * smooth(u));
             if (last != null) {
                 float w = (0.17f + 0.1f * (1 - u) + 0.03f * Mth.sin(u * 23 + seed)) * s;
                 rib(last, p, w, FxDraw.SOLID, 0, SHADOW, 0.95f * out, false);
@@ -1915,8 +1979,57 @@ final class NrFx {
         }
     }
 
+    // ALIVE shadows (1st update, forja/shikamaru/shika-vivo.js, the tubes' uWig/uTm): each point of a shadow curve squirms
+    // round where it sits; u = how far along the curve (0..1), age in ticks, w = how much (blocks).
+    private static void wiggle(Vector3f p, float u, float age, float w) {
+        if (w <= 0) {
+            return;
+        }
+        float tm = age / 20f, cx = p.x, cy = p.y;
+        p.add(Mth.sin(u * 17 - tm * 9 + cy) * w, Mth.cos(u * 13 - tm * 7) * 0.4f * w, Mth.cos(u * 15 - tm * 8 + cx) * w);
+    }
+
+    // ALIVE: three shadow fingers climbing the legs of whoever was caught, coiling up to the waist (the page's buildLegGrip:
+    // each its own start, turns and height), growing in 0.45 s one after the other.
+    private static void legGrip(Vector3f feet, float s, float r0, int seed, float t, float out) {
+        float grow = clamp(t / 9f, 0, 1);
+        for (int k = 0; k < 3; k++) {
+            float g = clamp(grow * 1.2f - k * 0.1f, 0, 1);
+            g = 1 - (1 - g) * (1 - g) * (1 - g);
+            if (g <= 0) {
+                continue;
+            }
+            float a0 = k * 2.1f + hash(seed, k, 1) * 0.8f, top = (0.75f + 0.35f * hash(seed, k, 2)) * s;
+            float turns = (0.7f + 0.4f * hash(seed, k, 3)) * (k % 2 != 0 ? -1 : 1);
+            float rs = r0 / 0.5f;
+            Vector3f last = null;
+            int n = 20;
+            for (int i = 0; i <= n; i++) {
+                float u = i / (float) n;
+                if (u > g * 1.01f) {
+                    break;
+                }
+                float a = a0 + u * turns * Mth.TWO_PI, r = (0.5f - 0.2f * u + 0.03f * Mth.sin(u * 11 + k)) * Math.min(rs, 1.3f);
+                Vector3f p = add(feet, Mth.cos(a) * r, 0.02f + u * top, Mth.sin(a) * r);
+                wiggle(p, u, t, 0.035f * smoothstep(0.3f, 1, u));
+                if (last != null) {
+                    // pointed where it grows (the page's uTip 0.18)
+                    float tip = clamp((g - u) / 0.18f, 0, 1);
+                    float w = (0.07f * (1 - 0.8f * u * u) + 0.006f) * 2 * s * (0.35f + 0.65f * tip);
+                    rib(last, p, w, FxDraw.SOLID, 0, SHADOW, 0.95f * out, false);
+                }
+                last = p;
+            }
+        }
+    }
+
+    private static float smoothstep(float e0, float e1, float x) {
+        float k = clamp((x - e0) / (e1 - e0), 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
     // The shadow hand closing on the neck, finger by finger.
-    private static void neckHand(Fx f, float partial, float out) {
+    private static void neckHand(Fx f, float age, float partial, float out) {
         Entity e = FxAnchor.entity(f.id);
         if (e == null) {
             return;
@@ -1939,6 +2052,7 @@ final class NrFx {
                 if (j == 1) {
                     p.lerp(last, 0.5f);
                 }
+                wiggle(p, u, age + fi * 7, 0.022f * smooth(u));
                 rib(last, p, 0.1f * s, FxDraw.SOLID, 0, SHADOW, out, false);
                 last = p;
             }
@@ -1947,7 +2061,7 @@ final class NrFx {
 
     // A Kage Nui needle (forja/shikamaru buildNeedle): it runs low out of his shadow to the target, rises crooked
     // through them and comes out sharp above. One curve per target, each with its own swing, lean and height.
-    private static void spikes(Fx f, float out) {
+    private static void spikes(Fx f, float age, float out) {
         float k0 = f.a * out;
         if (k0 <= 0) {
             return;
@@ -1983,6 +2097,8 @@ final class NrFx {
                 p = at(at(at, side, lean * g * g), back, -0.35f * g * g);
                 p.y += 0.35f + (up - 0.35f) * g;
             }
+            // ALIVE: the threads squirm as they rise, and only a little once they went through
+            wiggle(p, u, age + seed, (f.a < 1 ? 0.16f : 0.03f) * smoothstep(0.55f, 1, u));
             if (last != null) {
                 float ww = u < 0.72f ? w * (0.75f + 0.25f * Mth.sin(u * 13 + seed)) : w * (float) Math.pow(Math.max(0, 1 - (u - 0.72f) / 0.28f), 1.3) + 0.004f;
                 rib(last, p, ww * 2, FxDraw.SOLID, 0, SHADOW, out, false);
@@ -2037,7 +2153,8 @@ final class NrFx {
         d.y = 0;
         float L = d.length();
         Vector3f u = L < 1.0E-3f ? v(0, 0, 1) : new Vector3f(d).div(L);
-        float halfL = L * 0.5f + 1.4f, halfW = w * 1.6f + 1.1f;
+        // room for the alive shadow's side arms (up to ~3.4 blocks out) and the blot's crawling fingers round the target
+        float halfL = L * 0.5f + 2.6f, halfW = w * 1.6f + 3.6f;
         Vector3f c = at(from, u, L * 0.5f);
         c.y += 0.03f;
         org.joml.Matrix4f model = new org.joml.Matrix4f().translation(c).rotateY((float) Math.atan2(u.x, u.z)).scale(halfW, 1, halfL);
@@ -2423,14 +2540,22 @@ final class NrFx {
                 continue;
             }
             Vector3f from = v(seal.x + Mth.cos(a) * 2.6f * PU, seal.y, seal.z + Mth.sin(a) * 2.6f * PU);
-            Vector3f goal = v(tp.x + Mth.cos(a) * r, tp.y, tp.z + Mth.sin(a) * r);
+            // Pakkun (the first, small in his vest) climbs onto the target's head and chews its hair (b = its height)
+            boolean head = i == 0;
+            Vector3f goal = head ? v(tp.x, tp.y + (f.b > 0.1f ? f.b : 1.8f) + 0.02f, tp.z) : v(tp.x + Mth.cos(a) * r, tp.y, tp.z + Mth.sin(a) * r);
             float k = smooth(lt / 0.35f);
             Vector3f p = hold ? goal : lerp(from, goal, k);
             float hop = hold ? 0 : Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI) * 0.9f - 1.2f * (1 - smooth(lt / 0.12f));
-            boolean high = o.part.equals("arm");
-            p.y += (hop + (high ? 0.35f * k : 0)) * PU;
+            boolean high = o.part.equals("arm") && !head;
+            p.y += (head ? hop * 0.5f : hop + (high ? 0.35f * k : 0)) * PU;
             float yaw = (float) Math.atan2(-(tp.x - p.x), -(tp.z - p.z));
             float pitch = hold ? (o.part.equals("leg") ? 0.15f : -0.35f) + Mth.sin(sec * 30 + i) * 0.05f : -0.4f * Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI);
+            if (head && hold) {
+                // on the head he faces the way the target faces, flat, chewing
+                Entity who = FxAnchor.entity(f.id);
+                yaw = who instanceof net.minecraft.world.entity.LivingEntity le ? Mth.PI - le.yBodyRot * Mth.DEG_TO_RAD : yaw;
+                pitch = Mth.sin(sec * 30) * 0.04f;
+            }
             float gait = sec * 18 + i, gk = hold ? 0.15f : 1 - k;
             Matrix4f m = new Matrix4f().translation(p).rotateY(yaw).scale(o.s * PU).rotateX(pitch);
             float L = o.len, H = o.h;
@@ -2444,7 +2569,7 @@ final class NrFx {
             ldBox(hd, 0, 0, 0, 0.32f, 0.3f, 0.3f, o.c, out);
             ldBox(hd, 0, -0.06f, -0.15f - o.snout / 2, 0.2f, 0.15f, o.snout, o.c2, out);
             ldBox(hd, 0, -0.01f, -0.15f - o.snout, 0.08f, 0.06f, 0.05f, NOSE, out);
-            Matrix4f jw = new Matrix4f(hd).translate(0, -0.16f, -0.14f).rotateX(hold ? 0.05f : 0.5f * (1 - k));
+            Matrix4f jw = new Matrix4f(hd).translate(0, -0.16f, -0.14f).rotateX(head && hold ? 0.25f + 0.1f * Mth.sin(sec * 20) : hold ? 0.05f : 0.5f * (1 - k));
             ldBox(jw, 0, 0, -o.snout / 2, 0.18f, 0.05f, o.snout * 0.9f, o.c2, out);
             for (int s = -1; s <= 1; s += 2) {
                 if (o.earUp) {
@@ -2462,6 +2587,81 @@ final class NrFx {
             }
             Matrix4f tl = new Matrix4f(m).translate(0, H + 0.08f, L / 2).rotateY(Mth.sin(gait * 1.3f) * 0.4f).rotateX(o.curl ? 1.4f : 0.6f);
             ldBox(tl, 0, 0, o.tail / 2, 0.06f, 0.06f, o.tail, o.c, out);
+        }
+    }
+
+    // Z Raikiri's cut (the approved page, kakashi4.js "raikiri2"): one thick zigzag bolt splitting the target across, from
+    // the shoulder to the opposite hip, with five short branches; it redraws every tick and goes out in four steps over
+    // half a second. White-blue, not the Chidori's. Follows the target while it flies (id).
+    private static final float[] CUT = FxDraw.rgb(0xDDF1FF);
+
+    private static void cut(Fx f, float t, float partial) {
+        if (t >= 12 || !DbFx.pass) {
+            return;
+        }
+        float k = (float) Math.ceil((1 - t / 12f) * 4) / 4f;
+        Entity e = FxAnchor.entity(f.id);
+        Vector3f feet = rel(e != null ? e.getPosition(partial) : f.pos);
+        float h = e != null ? e.getBbHeight() : Math.max(0.6f, f.a);
+        // Drawn on the side facing the camera, just outside the body (it is depth tested: 0.18 in front of the middle
+        // was inside the hitbox and the body hid it).
+        Vector3f front = new Vector3f(-feet.x, 0, -feet.z);
+        if (front.lengthSquared() < 1.0E-4f) {
+            front.set(-(float) f.dir.x, 0, -(float) f.dir.z);
+        }
+        if (front.lengthSquared() < 1.0E-4f) {
+            front.set(0, 0, 1);
+        }
+        front.normalize();
+        Vector3f right = v(-front.z, 0, front.x);
+        float s = h / 2f;
+        float out = (e != null ? e.getBbWidth() * 0.5f : 0.3f) + 0.15f;
+        Vector3f a = at(at(add(feet, 0, h * 0.93f, 0), right, 0.42f * s), front, out);
+        Vector3f b = at(at(add(feet, 0, h * 0.15f, 0), right, -0.4f * s), front, out);
+        int tk = (int) Math.floor(t);
+        nrBolt(a, b, 4100 + tk, 0.11f * k * s, CUT, 1, 0.18f, 16, 0);
+        nrBolt(a, b, 4150 + tk, 0.05f * k * s, BOLT_HOT, 1, 0.12f, 16, 0);
+        Vector3f ab = new Vector3f(b).sub(a);
+        for (int g = 0; g < 5; g++) {
+            Vector3f p0 = at(a, ab, (2 + g * 3) / 16f);
+            Vector3f bd = new Vector3f(right).mul((hash(91, g, 1) - 0.5f) * 2).add(0, (hash(91, g, 2) - 0.5f) * 1.2f, 0)
+                    .add(new Vector3f(front).mul(0.35f + 0.4f * hash(91, g, 3))).normalize();
+            nrBolt(p0, at(p0, bd, (0.35f + 0.5f * hash(91, g, 4)) * s), 4200 + g * 13 + tk, 0.03f * k * s, CUT, 0.9f, 0.35f, 6, 0);
+        }
+        if (t < 3) {
+            bb(lerp(a, b, 0.5f), 2.2f * s, 0, FxDraw.SOFT, 0.6f, CUT, 0.7f * (1 - t / 3), true);
+        }
+    }
+
+    // X Kamui's spit-out (kakashi4.js "kamui2"): 40 dark shards (most near black, some deep blue) thrown out of the other
+    // side, tumbling and falling.
+    private static final float[] SHARD_DARK = FxDraw.rgb(0x0B0D16);
+    private static final float[] SHARD_BLUE = FxDraw.rgb(0x1C2A6B);
+
+    private static void shards(Fx f, float t) {
+        if (DbFx.pass) {
+            return;
+        }
+        Vector3f c = rel(f.pos);
+        float sec = t / 20f;
+        float op = 1 - smooth((t - 18) / 12f);
+        int seed = f.id;
+        for (int i = 0; i < 40; i++) {
+            Vector3f d = v(hash(seed, i, 1) - 0.5f, hash(seed, i, 2) * 0.8f - 0.2f, hash(seed, i, 3) - 0.5f);
+            if (d.lengthSquared() < 1.0E-4f) {
+                d.set(0, 1, 0);
+            }
+            d.normalize();
+            float speed = (4 + 5 * hash(seed, i, 4)) * PU;
+            float r1 = hash(seed, i, 5);
+            float size = (0.08f + 0.2f * r1 * hash(seed, i, 6)) * PU;
+            Vector3f p = at(c, d, 0.3f * PU + speed * sec);
+            p.y -= 4.9f * sec * sec;
+            Matrix4f m = new Matrix4f().translation(p).rotate(sec * (6 + 8 * hash(seed, i, 7)), sphere(seed + 7, i));
+            Vector3f ax = m.transformDirection(v(size * 0.5f, 0, 0));
+            Vector3f ay = m.transformDirection(v(0, size * 0.18f, 0));
+            Vector3f az = m.transformDirection(v(0, 0, size * 0.35f));
+            obox(p, ax, ay, az, hash(seed, i, 8) < 0.7f ? SHARD_DARK : SHARD_BLUE, op);
         }
     }
 

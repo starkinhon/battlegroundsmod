@@ -31,7 +31,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -65,16 +64,12 @@ public final class RoamingSouls {
         NeoForge.EVENT_BUS.addListener(RoamingSouls::onServerTick);
         // LOWEST and not when cancelled: a death another listener takes back (a revive) is no kill
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, RoamingSouls::onDeath);
-        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> forget(event.getEntity().getUUID()));
+        // Not forgotten on logout (2026-11-27): leaving and coming back cleared the rest, and the same SubAlma could turn
+        // up again right after. The entries end by themselves (by tick count) and the server's stop clears them all.
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             QUIET_UNTIL.clear();
             AWAY_UNTIL.clear();
         });
-    }
-
-    private static void forget(UUID id) {
-        QUIET_UNTIL.remove(id);
-        AWAY_UNTIL.remove(id);
     }
 
     // A SubAlma of the world killed by a player: the rest for every player near it (the party that fought it too).
@@ -97,7 +92,18 @@ public final class RoamingSouls {
         }
     }
 
+    // The grace counts the player's whole time in this world (Stark 2026-11-27: "mundo ta vazio de subalma"): it used
+    // tickCount, which starts over at every death and every login, so in a mod where you die a lot the first five
+    // minutes never ended and nobody turned up.
+    private static int playTime(ServerPlayer player) {
+        return player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME));
+    }
+
     // True while that player rests after a kill.
+    public static boolean resting(ServerPlayer player) {
+        return resting(player, player.getServer().getTickCount());
+    }
+
     private static boolean resting(ServerPlayer player, int now) {
         Integer until = QUIET_UNTIL.get(player.getUUID());
         if (until == null) {
@@ -138,17 +144,16 @@ public final class RoamingSouls {
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             if (player.isSpectator() || !player.isAlive() || level.dimension() != Level.OVERWORLD
-                    || player.tickCount < GRACE_TICKS || level.getDifficulty() == Difficulty.PEACEFUL
+                    || playTime(player) < GRACE_TICKS || level.getDifficulty() == Difficulty.PEACEFUL
                     || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player, now)) {
                 continue;
             }
             RandomSource random = level.getRandom();
             List<String> all = pool(Tiers.of(player));
             List<String> pool = withoutRecent(player, all, now);
-            // in their own biome they turn up more, and more of them are the ones who live there (Stark 2026-11-12:
-            // the Leaf's ninja in the Floresta da Folha, Gaara in the Deserto do Vento)
-            List<String> home = home(level, player.blockPosition(), pool);
-            if (random.nextDouble() >= (home.isEmpty() ? CHANCE : HOME_CHANCE)) {
+            // the same everywhere (Stark 2026-11-27): the home biomes (more of them, and their own ones) left the other
+            // biomes emptier and some SubAlmas turned up much less than others
+            if (random.nextDouble() >= CHANCE) {
                 continue;
             }
             boolean someone = !level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
@@ -160,8 +165,7 @@ public final class RoamingSouls {
             if (at == null) {
                 continue;
             }
-            List<String> homeHere = home(level, at, pool);
-            String first = pick(player, !homeHere.isEmpty() && random.nextDouble() < HOME_PICK ? homeHere : pool, random);
+            String first = pick(player, pool, random);
             if (first == null) {
                 continue;
             }
@@ -196,46 +200,29 @@ public final class RoamingSouls {
         }
     }
 
-    private static final double HOME_CHANCE = 0.7;
-    private static final double HOME_PICK = 0.75;
-    private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome>, List<String>> HOMES = java.util.Map.of(
-            com.starkinhon.battlegroundsmod.world.ModWorldgen.FLORESTA_DA_FOLHA, List.of("naruto", "sasuke", "kakashi", "shikamaru", "ino"),
-            com.starkinhon.battlegroundsmod.world.ModWorldgen.DESERTO_DO_VENTO, List.of("gaara"),
-            // the Dragon Ball ones (2026-11-12): Goku where he grew up, the Kame House's sea, Piccolo and Vegeta in the
-            // Dragon's lands
-            com.starkinhon.battlegroundsmod.world.ModWorldgen.MONTANHAS_PAOZU, List.of("goku"),
-            com.starkinhon.battlegroundsmod.world.ModWorldgen.MAR_DO_SUL, List.of("kame", "kuririn"),
-            com.starkinhon.battlegroundsmod.world.ModWorldgen.TERRAS_DO_DRAGAO, List.of("piccolo", "vegeta"));
-
     // A SubAlma not yet beaten in its challenge comes much less (Stark 2026-11-12): the way to meet Kuririn is his
     // challenge, and after it he turns up more in the world. A draw that lands on one not beaten only goes through
     // NOT_BEATEN of the times, else nobody comes this time; null then.
     private static final double NOT_BEATEN = 0.25;
 
+    // A draw that misses one not beaten goes to one the player has beaten, if any (Stark 2026-11-27: the world was
+    // empty; with few challenges done, three draws in four ended with nobody).
     private static String pick(ServerPlayer player, List<String> from, RandomSource random) {
         if (from.isEmpty()) {
             return null;
         }
         String id = from.get(random.nextInt(from.size()));
-        boolean beaten = ChallengeArenas.wins(player).contains(id);
-        return beaten || random.nextDouble() < NOT_BEATEN ? id : null;
-    }
-
-    // The SubAlmas of the pool who live in the biome at pos.
-    private static List<String> home(ServerLevel level, BlockPos pos, List<String> pool) {
-        var biome = level.getBiome(pos);
-        for (var e : HOMES.entrySet()) {
-            if (biome.is(e.getKey())) {
-                List<String> out = new ArrayList<>();
-                for (String id : e.getValue()) {
-                    if (pool.contains(id)) {
-                        out.add(id);
-                    }
-                }
-                return out;
+        List<String> wins = ChallengeArenas.wins(player);
+        if (wins.contains(id) || random.nextDouble() < NOT_BEATEN) {
+            return id;
+        }
+        List<String> beaten = new ArrayList<>();
+        for (String other : from) {
+            if (wins.contains(other)) {
+                beaten.add(other);
             }
         }
-        return List.of();
+        return beaten.isEmpty() ? null : beaten.get(random.nextInt(beaten.size()));
     }
 
     // The SubAlmas of every challenge book whose tier is at most two above the player's.

@@ -35,6 +35,13 @@ public final class PunchInput {
             PacketDistributor.sendToServer(new ModPayloads.Punch(false));
             return;
         }
+        // Todo in combat mode, Nanami with his cleaver: the use button is the Z (Keybinds.zShortcut), never a block placed or
+        // an item used
+        if (event.isUseItem() && Keybinds.zShortcut(minecraft)) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         if (!event.isAttack() || event.getHand() != InteractionHand.MAIN_HAND || player == null || player.isSpectator()
                 || !CombatMode.freeHand(player) || !com.starkinhon.battlegroundsmod.combat.CombatMode.fighter(player)
                 || !player.getData(ModAttachments.POWER).combat) {

@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
@@ -34,31 +35,39 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // Goku (SubAlma of Dragon Ball, tier 6), the Visualizador's Goku tab.
 // Z Kamehameha: held, the blue ball grows between the cupped hands; let go, the beam comes out, and held again it
 //   grows thicker (0.6 to 1.8), pushes the target and blows up at the end. With the Kaioken on it comes out red and 2x.
 // X Instant Transmission: instant, he vanishes and appears behind the aimed target with a heavy punch that stuns.
-// C Kaioken: a buff (faster, harder punches, the life drains); C again: a red blur of four hits and a kick that launches.
+// C Kaioken Rush: one press, the Kaioken flares, he blinks onto the aimed target: a red blur of four hits and a kick.
 // V Genki Dama: hands to the sky, the light of everything gathers in a glass ball over him (held up to 60 s; full = it
 //   can kill in one hit); thrown, it is guided onto the target (or the crosshair) and blows up into a crater from about
 //   7 blocks wide (2 s) to 52 (the full minute), the damage growing with it.
 // Taught by Senhor Kaioh on his planet (universe/KaiohTraining: Goku's soul, ~500 blocks up; Stark 2026-11-19; SoulSync.TAUGHT
 // keeps them locked for a player until then, mobs and bosses wearing Goku use them freely):
 // B Kaioken x3 / x10 / x20: each press goes up a level (faster, harder punches, more life drained); x10 leaves the body
-//   heavy when it ends and x20 locks it for a moment. C stays the same Kaioken (and its rush).
+//   heavy when it ends and x20 locks it for a moment. C is the Kaioken Rush.
 // Shift+V Mini Genki Dama: the energy of the ground rises in a spiral to the open hand (up to 2.2 s), the ball is thrown
 //   guided onto the target, sinks in pulling the dust and bursts into a column of light (mestres/mini-genki.html v3).
 public final class Goku {
     private static final int TELE_RANGE = 30;
-    private static final int KAIOKEN_TICKS = 200;
+    private static final int RUSH_RANGE = 20;
+    private static final double LOOSE_AIM_DOT = 0.97;
+    private static final int RUSH_KAIOKEN_TICKS = 40;
     // The Kaioken's push on the Kamehameha (rebalance 2026-11-20: x1.5 took 61% of a life).
     private static final float KAIOKEN_BEAM = 1.25f;
     private static final int GENKI_FULL = 1200;
     private static final int GENKI_RANGE = 80;
-    private static final int LEVEL_TICKS = 160;
+    private static final int LEVEL_TICKS = 320; // 16 s (Stark 2026-11-26: 8 s was too short)
     private static final int[] TIMES = {1, 3, 10, 20};
     private static final Map<UUID, Integer> LEVELS = new HashMap<>();
+    // Gathering the Genki Dama he floats this high over the ground (Stark 2026-11-29: the crater of the blast reached
+    // him and he sank with it; from up there the aim is better too), hangs a moment after the throw, then glides down.
+    private static final double GENKI_HEIGHT = 10;
+    private static final int GENKI_HANG = 10;
+    private static final int GENKI_GLIDE = 200;
     private static final int MINI_CHARGE = 44;
     private static final int MINI_RANGE = 60;
 
@@ -67,6 +76,14 @@ public final class Goku {
 
     public static void resetStatics() {
         LEVELS.clear();
+    }
+
+    // Hitstop (Stark 2026-11-29: no Goku move had any): the body's animation stops on the hit for that many ticks, the
+    // bigger the hit the longer, like Kame's, Piccolo's and Itadori's.
+    private static void hitstop(LivingEntity e, int ticks) {
+        if (e != null && ticks > 0) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), ticks));
+        }
     }
 
     public static Power create() {
@@ -93,7 +110,9 @@ public final class Goku {
         int bossCharge = 20 + SubCommon.RANDOM.nextInt(40);
         int bossBeam = 20 + SubCommon.RANDOM.nextInt(40);
         SubCommon.pose(caster, "db.concha");
-        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(0.2, 0, 0), most + 10, color, 1);
+        // The charge has no aura any more (Stark 2026-11-29, preview approved): light rays leak out of the ball in a crown
+        // round the aim, three thin threads circle it and the place turns blue (GokuNet.CHARGE, drawn by GokuFx). It
+        // also stops the old charge aura from switching the Kaioken's own aura off when the beam fired.
         int[] fired = {-1};
         float[] charge = {0};
         Map<Integer, Integer> hitAt = new HashMap<>();
@@ -102,7 +121,9 @@ public final class Goku {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, color, 1);
+                if (fired[0] < 0) {
+                    SubNet.send(level, GokuNet.CHARGE, ball, DbCommon.hands(caster), DbCommon.aim(caster), charge[0], color, 2);
+                }
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -117,6 +138,7 @@ public final class Goku {
                 }
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 3, false, false));
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, (0.06f + 0.16f * k) * big, color + 16, 0);
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), k, color, 0);
                 if (age % 12 == 0) {
                     SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1f, 0.8f + k);
                 }
@@ -125,7 +147,7 @@ public final class Goku {
                 }
                 fired[0] = age;
                 SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, color, 1);
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, color, 1);
+                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), charge[0], color, 1);
                 SubCommon.pose(caster, "db.empurra");
                 DbCommon.screen(level, hm, 45);
                 SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.4f, 1.3f);
@@ -155,7 +177,20 @@ public final class Goku {
             lastEnd[0] = to;
             SubNet.send(level, SubNet.KI_BEAM, beam, hm, to.subtract(hm), thick, color, end ? 1 : 0);
             float damage = (1.1f + 1.2f * charge[0]) * (float) Math.sqrt(thick / 0.6f) * (kaioken ? KAIOKEN_BEAM : 1);
+            java.util.Set<Integer> before = new java.util.HashSet<>(hitAt.keySet());
             DbCommon.hurtAlong(caster, level, hm, to, width, damage, age, 4, hitAt, dir.scale(0.35));
+            // Each tick the beam bites (every 4), whoever it bit jolts; its first touch on someone stops both bodies.
+            boolean first = false;
+            for (Map.Entry<Integer, Integer> bit : hitAt.entrySet()) {
+                if (bit.getValue() == age && level.getEntity(bit.getKey()) instanceof LivingEntity bitten) {
+                    boolean fresh = !before.contains(bit.getKey());
+                    first |= fresh;
+                    hitstop(bitten, fresh ? 3 : 1);
+                }
+            }
+            if (first) {
+                hitstop(caster, 2);
+            }
             if (t % 8 == 0) {
                 SubCommon.sound(level, to, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.6f);
             }
@@ -169,6 +204,11 @@ public final class Goku {
                 if (to.y - ground < 4) {
                     JjCommon.crater(level, new Vec3(to.x, ground, to.z), (3.2 + 1.4 * thick) * (kaioken ? 1.3 : 1), 1.5 + thick * 0.7, 18);
                 }
+                // The end blast: whoever it catches stops longer the thicker the beam got (3 to 6 ticks, one more with the Kaioken).
+                int stop = Math.round(3 + 2.5f * (thick / big - 0.6f) / 1.2f) + (kaioken ? 1 : 0);
+                for (LivingEntity e : Combat.inRadius(level, to, blast, caster)) {
+                    hitstop(e, stop);
+                }
                 DbCommon.hurtRadius(caster, level, to, blast, (9 + 11 * charge[0]) * (kaioken ? KAIOKEN_BEAM : 1), 1.3, 0.45);
                 return true;
             }
@@ -180,7 +220,7 @@ public final class Goku {
     // ---------- X: Instant Transmission ----------
 
     private static boolean teleport(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = SubCommon.aimed(caster, TELE_RANGE);
+        LivingEntity target = looseAim(caster, TELE_RANGE);
         if (target == null) {
             SubCommon.warn(caster, "goku.tele_no_target", TELE_RANGE);
             return false;
@@ -220,7 +260,15 @@ public final class Goku {
             // A real stun (over Stun.INTERRUPT_TICKS): it cuts off whatever the target was doing. Only this one, no hold
             // on top (one prison at a time).
             Stun.apply(target, 40);
-            Combat.push(target, target.position().subtract(caster.position()), 1.5, 0.3);
+            // Hitstop: both bodies stop on the fist for a moment, then the target flies (the heaviest single punch).
+            hitstop(caster, 5);
+            hitstop(target, 5);
+            Vec3 away = target.position().subtract(caster.position());
+            Tasks.later(4, () -> {
+                if (target.isAlive()) {
+                    Combat.push(target, away, 1.5, 0.3);
+                }
+            });
             Vec3 c = Combat.center(target);
             DbCommon.hit(level, c, 1.6f, Db.KAME_W);
             DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4);
@@ -231,67 +279,62 @@ public final class Goku {
         return true;
     }
 
-    // ---------- C: Kaioken ----------
+    // ---------- C: Kaioken Rush ----------
 
+    // One press (Stark 2026-11-26): the Kaioken flares up, he blinks onto the aimed target and lands the four hits and
+    // the kick at once. The red lasts only the rush; the long buff stays with B (Kaioken x3 / x10 / x20). With B already
+    // on, C just does the rush (and the kick ends B's Kaioken, as before).
     private static boolean kaioken(LivingEntity caster, ServerLevel level) {
         if (SubCommon.hasState(caster, DbCommon.KAIOKEN)) {
             return rush(caster, level);
         }
+        if (rushTarget(caster) == null) {
+            SubCommon.warn(caster, "goku.rush_no_target", RUSH_RANGE);
+            return false;
+        }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.setState(caster, DbCommon.KAIOKEN, KAIOKEN_TICKS);
-        SubCommon.pose(caster, "db.grito");
-        SubCommon.busy(caster, 10);
-        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), KAIOKEN_TICKS, Db.RED, 1);
+        SubCommon.setState(caster, DbCommon.KAIOKEN, RUSH_KAIOKEN_TICKS);
+        SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), RUSH_KAIOKEN_TICKS, Db.RED, 1);
+        outline(level, caster, RUSH_KAIOKEN_TICKS);
         DbCommon.screen(level, Combat.center(caster), 2);
         SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 1.4f, 0.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.4f, 0.5f);
         Tasks.add(age -> {
-            boolean on = SubCommon.hasState(caster, DbCommon.KAIOKEN);
-            if (guard.broken() || !on) {
-                SubCommon.clearState(caster, DbCommon.KAIOKEN);
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
-                DbCommon.cooldown(caster, 2, 400);
+            if (kaiokenLevel(caster) > 0) {
+                // B raised it mid-rush: that loop owns the Kaioken (and its aura) now.
                 return true;
             }
-            if (kaiokenLevel(caster) > 0) {
-                // B raised it to x3 or more: that loop drives the speed and the drain now.
-                return false;
-            }
-            caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6, 1, false, false));
-            // One heart a second; it never kills: at two hearts it switches off on its own.
-            if (age > 0 && age % 20 == 0) {
-                if (caster.getHealth() <= 4.5f) {
-                    SubCommon.clearState(caster, DbCommon.KAIOKEN);
-                    SubCommon.warn(caster, "goku.kaioken_limit");
-                } else {
-                    caster.setHealth(Math.max(4, caster.getHealth() - 2));
-                }
-            }
-            if (age == 40 || age % 60 == 0) {
-                SubCommon.sound(level, caster.position(), SoundEvents.FIRE_AMBIENT, 1f, 0.6f);
-            }
-            // Mobs and bosses use the rush too, once someone is close in front of them.
-            if (!(caster instanceof net.minecraft.world.entity.player.Player) && age >= 50 && age % 10 == 0 && SubCommon.aimed(caster, 7) != null) {
-                rush(caster, level);
+            if (guard.broken() || !SubCommon.hasState(caster, DbCommon.KAIOKEN) || age >= RUSH_KAIOKEN_TICKS) {
+                SubCommon.clearState(caster, DbCommon.KAIOKEN);
+                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
+                outline(level, caster, 0);
+                return true;
             }
             return false;
         });
-        // The key stays free for the rush: the cooldown starts when the Kaioken ends.
-        DbCommon.cooldown(caster, 2, 10);
-        return false;
+        return rush(caster, level);
     }
 
-    // C again: four hits from different sides in a red blur, then a kick that launches; the buff ends.
-    private static boolean rush(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = SubCommon.aimed(caster, 8);
+    // A looser aim for X and C (Stark 2026-11-26: from afar the exact aim missed): ~14 degrees round the crosshair.
+    private static LivingEntity looseAim(LivingEntity caster, double range) {
+        return SubCommon.aimedLoose(caster, range, LOOSE_AIM_DOT, e -> true);
+    }
+
+    private static LivingEntity rushTarget(LivingEntity caster) {
+        LivingEntity target = looseAim(caster, RUSH_RANGE);
         if (target == null) {
             for (LivingEntity t : Combat.inCone(caster, 5, 0.4)) {
-                target = t;
-                break;
+                return t;
             }
         }
+        return target;
+    }
+
+    // The rush: four hits from different sides in a red blur, then a kick that launches; the Kaioken ends.
+    private static boolean rush(LivingEntity caster, ServerLevel level) {
+        LivingEntity target = rushTarget(caster);
         if (target == null) {
-            SubCommon.warn(caster, "goku.rush_no_target");
+            SubCommon.warn(caster, "goku.rush_no_target", RUSH_RANGE);
             return false;
         }
         LivingEntity tgt = target;
@@ -337,12 +380,23 @@ public final class Goku {
                 if (k < 4) {
                     Combat.hurt(caster, tgt, 4);
                     Stun.apply(tgt, 12);
+                    // A short stop on each of the four (the last one a little longer, the kick comes next).
+                    hitstop(caster, k == 3 ? 3 : 2);
+                    hitstop(tgt, k == 3 ? 3 : 2);
                     DbCommon.hit(level, Combat.center(tgt), 0.7f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 4);
                     SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 1.1f);
                 } else {
                     Combat.hurt(caster, tgt, 8);
-                    Combat.push(tgt, tgt.position().subtract(caster.position()), 1.6, 0.7);
+                    // The kick: a longer stop on the foot, then the launch.
+                    hitstop(caster, 4);
+                    hitstop(tgt, 4);
+                    Vec3 away = tgt.position().subtract(caster.position());
+                    Tasks.later(3, () -> {
+                        if (tgt.isAlive()) {
+                            Combat.push(tgt, away, 1.6, 0.7);
+                        }
+                    });
                     DbCommon.hit(level, Combat.center(tgt), 1.2f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 3);
                     SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
@@ -363,6 +417,7 @@ public final class Goku {
         Vec3 feet = caster.position();
         SubCommon.pose(caster, "db.ceu");
         SubCommon.sound(level, feet, SoundEvents.BEACON_ACTIVATE, 2f, 0.7f);
+        com.starkinhon.battlegroundsmod.combat.Hover hover = com.starkinhon.battlegroundsmod.combat.Hover.lift(caster, level, GENKI_HEIGHT);
         int[] thrown = {-1};
         Vec3[] at = {null};
         Vec3[] vel = {Vec3.ZERO};
@@ -372,12 +427,16 @@ public final class Goku {
         Tasks.add(age -> {
             if (thrown[0] < 0) {
                 if (guard.broken()) {
-                    // Hit while gathering: it is lost (and half the wait comes back).
+                    // Hit while gathering (a real stun): it is lost (and half the wait comes back), and he glides down.
+                    hover.release(GENKI_GLIDE);
                     SubNet.send(level, SubNet.GENKI, id, caster.position(), feet, size[0], 0, 1);
                     SubCommon.sound(level, caster.position(), SoundEvents.BEACON_DEACTIVATE, 1.5f, 0.8f);
                     return true;
                 }
-                Freeze.holdLookFree(caster, 2);
+                // Rising first (his own speed, the view glides up), then held still up there with the camera free.
+                if (hover.tick()) {
+                    Freeze.holdLookFree(caster, 2);
+                }
                 SubCommon.busy(caster, 3);
                 if (age > 0 && age % 110 == 0) {
                     // Held for up to a minute: the arms stay up.
@@ -440,8 +499,15 @@ public final class Goku {
                 SubCommon.sound(level, top, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.8f);
             }
             int t = age - thrown[0];
+            // Up there for the throw, then he glides down while the ball flies.
+            if (t < GENKI_HANG) {
+                hover.tick();
+            } else {
+                hover.release(GENKI_GLIDE);
+            }
             if (ball[0] != null && ball[0].gone()) {
                 // Taken by a clash (it made the blast) or erased: nothing more here.
+                hover.release(GENKI_GLIDE);
                 return true;
             }
             // Guided (Stark, 2026-11-09): it turns towards the target every tick, starting slow and speeding up.
@@ -477,9 +543,10 @@ public final class Goku {
                 ball[0].end();
             }
             SubNet.send(level, SubNet.GENKI, id, next, caster.position(), r, 0, 1);
+            hover.release(GENKI_GLIDE);
             genkiBlast(caster, level, next, Math.min(1, thrown[0] / (float) GENKI_FULL), thrown[0] >= GENKI_FULL);
             return true;
-        });
+        }, () -> hover.release(GENKI_GLIDE));
         return true;
     }
 
@@ -507,7 +574,11 @@ public final class Goku {
             SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 4f + (float) radius * 0.1f, 0.6f);
         }
         float dmg0 = (float) (15 + 85 * Math.pow(charge, 0.8));
+        // Hitstop: from 4 ticks (2 s of charge) to 10 (the full minute) on whoever it catches, and half on Goku.
+        int stop = Math.round(4 + 6 * charge);
+        hitstop(caster, Math.max(2, stop / 2));
         for (LivingEntity e : Combat.inRadius(level, c, radius, caster)) {
+            hitstop(e, stop);
             double kk = 1 - 0.6 * Math.min(1, Combat.center(e).distanceTo(c) / radius);
             float dmg = (float) (dmg0 * kk);
             if (full) {
@@ -531,7 +602,7 @@ public final class Goku {
         return lv == null || !SubCommon.hasState(entity, DbCommon.KAIOKEN) ? 0 : lv;
     }
 
-    // Each press goes one level up and refreshes the time (8 s). The key stays free until x20; the wait (30 s) starts
+    // Each press goes one level up and refreshes the time (16 s). The key stays free until x20; the wait (30 s) starts
     // when it ends. Approved by Stark 2026-11-19: "levemente mais forte", each level with more consequence.
     private static boolean kaiokenUp(LivingEntity caster, ServerLevel level) {
         int lv = kaiokenLevel(caster);
@@ -543,7 +614,8 @@ public final class Goku {
         lv++;
         LEVELS.put(caster.getUUID(), lv);
         SubCommon.setState(caster, DbCommon.KAIOKEN, LEVEL_TICKS);
-        SubCommon.pose(caster, "db.kaioken_nivel");
+        // No pose any more (Stark 2026-11-29: the arms' pose looked wrong, "deixa ele sem pose mesmo").
+        outline(level, caster, LEVEL_TICKS);
         SubCommon.busy(caster, 8);
         float scale = lv == 1 ? 1.15f : lv == 2 ? 1.35f : 1.6f;
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), LEVEL_TICKS, Db.RED, scale);
@@ -564,6 +636,12 @@ public final class Goku {
         }
         DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 12);
         return false;
+    }
+
+    // The Kaioken's thin liquid outline on the body (Stark 2026-11-29, preview approved): red, the same at every level,
+    // on while the Kaioken is (C's short one and B's), drawn by GokuFx. ticks 0 takes it off.
+    private static void outline(ServerLevel level, LivingEntity caster, int ticks) {
+        SubNet.send(level, GokuNet.OUTLINE, caster.getId(), caster.position(), Vec3.ZERO, ticks, 0, 0);
     }
 
     private static void kaiokenLoop(LivingEntity caster, ServerLevel level) {
@@ -603,6 +681,7 @@ public final class Goku {
         LEVELS.remove(caster.getUUID());
         SubCommon.clearState(caster, DbCommon.KAIOKEN);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
+        outline(level, caster, 0);
         DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 600);
         if (!caster.isAlive()) {
             return;
@@ -777,7 +856,12 @@ public final class Goku {
                     hit.add(e);
                 }
             }
+            int stop = Math.round(3 + 2 * charge);
+            if (!hit.isEmpty()) {
+                hitstop(caster, 2);
+            }
             for (LivingEntity e : hit) {
+                hitstop(e, stop);
                 double kk = 1 - 0.5 * Math.min(1, Combat.center(e).distanceTo(at) / radius);
                 Combat.hurtMagic(caster, e, (float) (dmg * kk));
                 Stun.apply(e, 30);
@@ -787,5 +871,11 @@ public final class Goku {
                 JjCommon.crater(level, c, 2.6 + 1.6 * charge, 1.4 + 1.2 * charge, 16);
             }
         });
+    }
+
+    // In the Kaioken below x20, B goes one level up (the HUD's "press again", power/PressAgain).
+    public static boolean kaiokenCanRise(LivingEntity caster) {
+        int lv = kaiokenLevel(caster);
+        return lv > 0 && lv < 3;
     }
 }

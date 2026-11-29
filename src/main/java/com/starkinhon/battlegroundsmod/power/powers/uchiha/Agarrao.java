@@ -332,6 +332,10 @@ public final class Agarrao {
             Runnable dig = () -> {
                 for (BlockPos block : wave) {
                     BlockState state = level.getBlockState(block);
+                    // water and lava go too (destroyBlock would leave them: BlockRules.dissolve)
+                    if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, block, state)) {
+                        continue;
+                    }
                     if (!state.isAir() && state.getDestroySpeed(level, block) >= 0 && !com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state)) {
                         level.destroyBlock(block, false);
                     }

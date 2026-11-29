@@ -89,6 +89,12 @@ public final class Desmantelar {
     private Desmantelar() {
     }
 
+    // A tap of the combo just went out and the next one is still in its window (the HUD's "press again", PressAgain).
+    public static boolean comboOpen(LivingEntity caster) {
+        State st = STATES.get(caster);
+        return st != null && !st.busy && st.step > 0 && caster.level().getGameTime() <= st.windowUntil;
+    }
+
     public static boolean use(LivingEntity caster, ServerLevel level) {
         State st = STATES.computeIfAbsent(caster, k -> new State());
         if (st.busy && level.getGameTime() - st.busySince < MAX_HOLD + 60) {

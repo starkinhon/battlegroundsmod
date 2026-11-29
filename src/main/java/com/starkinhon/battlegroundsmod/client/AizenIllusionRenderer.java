@@ -6,10 +6,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenIllusion;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -17,11 +19,17 @@ import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 // Kyoka Suigetsu's clone: drawn exactly like the player it copies (their skin, wide or slim arms, their armor and items).
 public class AizenIllusionRenderer extends HumanoidMobRenderer<AizenIllusion, PlayerModel<AizenIllusion>> {
     private final PlayerModel<AizenIllusion> wide;
     private final PlayerModel<AizenIllusion> slim;
+    // The CPM model's texture while a clone of a player with Customizable Player Models is drawn (null otherwise).
+    private ResourceLocation cpmTexture;
 
     public AizenIllusionRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
@@ -46,11 +54,64 @@ public class AizenIllusionRenderer extends HumanoidMobRenderer<AizenIllusion, Pl
     @Override
     public void render(AizenIllusion entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         model = skin(entity).model() == PlayerSkin.Model.SLIM ? slim : wide;
-        super.render(entity, yaw, partial, pose, buffers, light);
+        // held the way a player holds things (PlayerRenderer.setModelProperties), crouched if he was: the clone stands
+        // exactly as he stood (Stark 2026-11-25)
+        model.crouching = entity.isCrouching();
+        HumanoidModel.ArmPose main = armPose(entity.getMainHandItem()), off = armPose(entity.getOffhandItem());
+        if (main.isTwoHanded()) {
+            off = entity.getOffhandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
+        }
+        boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
+        model.rightArmPose = right ? main : off;
+        model.leftArmPose = right ? off : main;
+        com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Bound cpm = com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bind(model,
+                cpmPlayer(entity), skin(entity).texture(), buffers, RenderType::entityCutoutNoCull);
+        cpmTexture = cpm == null ? null : cpm.texture();
+        try {
+            super.render(entity, yaw, partial, pose, buffers, light);
+        } finally {
+            cpmTexture = null;
+            if (cpm != null) {
+                cpm.end();
+            }
+        }
+    }
+
+    private static HumanoidModel.ArmPose armPose(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return HumanoidModel.ArmPose.EMPTY;
+        }
+        if (stack.is(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
+            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        }
+        return HumanoidModel.ArmPose.ITEM;
+    }
+
+    // a player's name hangs over his head all the time, not only when looked at: so does the clone's (a boss's clone
+    // keeps the mob's rule, as the boss has it)
+    @Override
+    protected boolean shouldShowName(AizenIllusion entity) {
+        if (!entity.bossSkin().isEmpty()) {
+            return super.shouldShowName(entity);
+        }
+        return Minecraft.renderNames() && entity.hasCustomName() && entity != Minecraft.getInstance().getCameraEntity();
+    }
+
+    // whose CPM model the clone wears: the player it copies (a boss's clone keeps the boss's skin)
+    // (the player must be in sight: CPM reads its animation state from the entity; otherwise the vanilla skin)
+    private static net.minecraft.world.entity.player.Player cpmPlayer(AizenIllusion entity) {
+        var level = Minecraft.getInstance().level;
+        if (!com.starkinhon.battlegroundsmod.client.compat.CpmCompat.loaded() || level == null || !entity.bossSkin().isEmpty()) {
+            return null;
+        }
+        return entity.owner().map(level::getPlayerByUUID).orElse(null);
     }
 
     @Override
     public ResourceLocation getTextureLocation(AizenIllusion entity) {
+        if (cpmTexture != null) {
+            return cpmTexture;
+        }
         return skin(entity).texture();
     }
 }

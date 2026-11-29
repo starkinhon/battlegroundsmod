@@ -35,7 +35,9 @@ public class PowerData {
             // new key, off by default (Stark 2026-11-22: the Madara and Bills outfits off unless the player turns them on);
             // the old "outfit" key was saved as true by every soul pick, so old worlds would keep the armor on: ignored
             Codec.BOOL.optionalFieldOf("roupa", false).forGetter(d -> d.outfit),
-            Codec.FLOAT.optionalFieldOf("poder", 0f).forGetter(d -> d.poder)
+            Codec.FLOAT.optionalFieldOf("poder", 0f).forGetter(d -> d.poder),
+            // Aparência da Alma (Stark 2026-11-29): off by default, an easter egg whoever wants turns on
+            Codec.BOOL.optionalFieldOf("aparencia", false).forGetter(d -> d.soulSkin)
     ).apply(instance, PowerData::new));
 
     public String power = "";
@@ -46,6 +48,9 @@ public class PowerData {
     // The player wants the soul's 3D outfit drawn (Madara, Bills). Off by default; toggled in the Livro das Almas and
     // kept across soul swaps, so it is the player's choice, never put on by itself.
     public boolean outfit = false;
+    // Aparência da Alma: the player wears the soul's skin (Bills, Madara...). Off by default; toggled in the Livro das
+    // Almas under the outfit and kept across soul swaps, like the outfit (the 3D outfit is drawn over this skin).
+    public boolean soulSkin = false;
     // Poder in the current tier's bar (see Progression): full bar = one tier up.
     public float poder = 0f;
 
@@ -75,8 +80,8 @@ public class PowerData {
     public boolean combat = false;
     // No skills until this game time (the Mangekyo seals them; see PowerLogic.seal).
     public long sealedUntil = 0;
-    // Players: game time the Unlimited Purple (Gojo's Red into his parked Blue) can be made again (Roxo.irrestritoAllowed).
-    // Kept only while the player is online (not saved): a relog during the minute frees it early, which is harmless.
+    // Game time the Unlimited Purple (Gojo's Red into his parked Blue) can be made again (Roxo.irrestritoAllowed), for
+    // players, bots and bosses. Not saved: a relog or a reload during the wait frees it early, which is harmless.
     public long irrestritoUntil = 0;
     // Goes up each time the fighter's moves are cut off (PowerLogic.interrupt): a move running over several ticks
     // keeps the value it started with and stops when it changes.
@@ -117,6 +122,8 @@ public class PowerData {
     public String auraSent = null;
     // Players: the outfit the watchers were last told (the power, "" when off; null = never sent).
     public String outfitSent = null;
+    // Players: the soul skin the watchers were last told (the power, "" when off; null = never sent).
+    public String soulSkinSent = null;
     // Players: what the watchers were last told about Kokushibo's sword (PowerLogic.sheathCode: 0 none, 1 carried in the
     // sheath, 3 carried and drawn; -1 = never sent).
     public int sheathSent = -1;
@@ -130,6 +137,7 @@ public class PowerData {
     public void resendState() {
         auraSent = null;
         outfitSent = null;
+        soulSkinSent = null;
         sheathSent = -1;
         oniPhaseSent = -1;
     }
@@ -141,7 +149,8 @@ public class PowerData {
     public PowerData() {
     }
 
-    private PowerData(String power, float ult, boolean receivedBook, int tier, boolean outfit, float poder) {
+    private PowerData(String power, float ult, boolean receivedBook, int tier, boolean outfit, float poder, boolean soulSkin) {
+        this.soulSkin = soulSkin;
         this.poder = poder;
         this.outfit = outfit;
         this.power = power;
