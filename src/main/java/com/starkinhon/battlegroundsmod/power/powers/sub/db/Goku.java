@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 // Goku (SubAlma of Dragon Ball, tier 6), the Visualizador's Goku tab.
 // Z Kamehameha: held, the blue ball grows between the cupped hands; let go, the beam comes out, and held again it
@@ -61,6 +63,11 @@ public final class Goku {
     private static final int LEVEL_TICKS = 320; // 16 s (Stark 2026-11-26: 8 s was too short)
     private static final int[] TIMES = {1, 3, 10, 20};
     private static final Map<UUID, Integer> LEVELS = new HashMap<>();
+    // Gathering the Genki Dama he floats this high over the ground (Stark 2026-11-29: the crater of the blast reached
+    // him and he sank with it; from up there the aim is better too), hangs a moment after the throw, then glides down.
+    private static final double GENKI_HEIGHT = 10;
+    private static final int GENKI_HANG = 10;
+    private static final int GENKI_GLIDE = 200;
     private static final int MINI_CHARGE = 44;
     private static final int MINI_RANGE = 60;
 
@@ -69,6 +76,14 @@ public final class Goku {
 
     public static void resetStatics() {
         LEVELS.clear();
+    }
+
+    // Hitstop (Stark 2026-11-29: no Goku move had any): the body's animation stops on the hit for that many ticks, the
+    // bigger the hit the longer, like Kame's, Piccolo's and Itadori's.
+    private static void hitstop(LivingEntity e, int ticks) {
+        if (e != null && ticks > 0) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), ticks));
+        }
     }
 
     public static Power create() {
@@ -157,7 +172,20 @@ public final class Goku {
             lastEnd[0] = to;
             SubNet.send(level, SubNet.KI_BEAM, beam, hm, to.subtract(hm), thick, color, end ? 1 : 0);
             float damage = (1.1f + 1.2f * charge[0]) * (float) Math.sqrt(thick / 0.6f) * (kaioken ? KAIOKEN_BEAM : 1);
+            java.util.Set<Integer> before = new java.util.HashSet<>(hitAt.keySet());
             DbCommon.hurtAlong(caster, level, hm, to, width, damage, age, 4, hitAt, dir.scale(0.35));
+            // Each tick the beam bites (every 4), whoever it bit jolts; its first touch on someone stops both bodies.
+            boolean first = false;
+            for (Map.Entry<Integer, Integer> bit : hitAt.entrySet()) {
+                if (bit.getValue() == age && level.getEntity(bit.getKey()) instanceof LivingEntity bitten) {
+                    boolean fresh = !before.contains(bit.getKey());
+                    first |= fresh;
+                    hitstop(bitten, fresh ? 3 : 1);
+                }
+            }
+            if (first) {
+                hitstop(caster, 2);
+            }
             if (t % 8 == 0) {
                 SubCommon.sound(level, to, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.6f);
             }
@@ -170,6 +198,11 @@ public final class Goku {
                 double ground = DbCommon.groundY(level, to);
                 if (to.y - ground < 4) {
                     JjCommon.crater(level, new Vec3(to.x, ground, to.z), (3.2 + 1.4 * thick) * (kaioken ? 1.3 : 1), 1.5 + thick * 0.7, 18);
+                }
+                // The end blast: whoever it catches stops longer the thicker the beam got (3 to 6 ticks, one more with the Kaioken).
+                int stop = Math.round(3 + 2.5f * (thick / big - 0.6f) / 1.2f) + (kaioken ? 1 : 0);
+                for (LivingEntity e : Combat.inRadius(level, to, blast, caster)) {
+                    hitstop(e, stop);
                 }
                 DbCommon.hurtRadius(caster, level, to, blast, (9 + 11 * charge[0]) * (kaioken ? KAIOKEN_BEAM : 1), 1.3, 0.45);
                 return true;
@@ -222,7 +255,15 @@ public final class Goku {
             // A real stun (over Stun.INTERRUPT_TICKS): it cuts off whatever the target was doing. Only this one, no hold
             // on top (one prison at a time).
             Stun.apply(target, 40);
-            Combat.push(target, target.position().subtract(caster.position()), 1.5, 0.3);
+            // Hitstop: both bodies stop on the fist for a moment, then the target flies (the heaviest single punch).
+            hitstop(caster, 5);
+            hitstop(target, 5);
+            Vec3 away = target.position().subtract(caster.position());
+            Tasks.later(4, () -> {
+                if (target.isAlive()) {
+                    Combat.push(target, away, 1.5, 0.3);
+                }
+            });
             Vec3 c = Combat.center(target);
             DbCommon.hit(level, c, 1.6f, Db.KAME_W);
             DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4);
@@ -332,12 +373,23 @@ public final class Goku {
                 if (k < 4) {
                     Combat.hurt(caster, tgt, 4);
                     Stun.apply(tgt, 12);
+                    // A short stop on each of the four (the last one a little longer, the kick comes next).
+                    hitstop(caster, k == 3 ? 3 : 2);
+                    hitstop(tgt, k == 3 ? 3 : 2);
                     DbCommon.hit(level, Combat.center(tgt), 0.7f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 4);
                     SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 1.1f);
                 } else {
                     Combat.hurt(caster, tgt, 8);
-                    Combat.push(tgt, tgt.position().subtract(caster.position()), 1.6, 0.7);
+                    // The kick: a longer stop on the foot, then the launch.
+                    hitstop(caster, 4);
+                    hitstop(tgt, 4);
+                    Vec3 away = tgt.position().subtract(caster.position());
+                    Tasks.later(3, () -> {
+                        if (tgt.isAlive()) {
+                            Combat.push(tgt, away, 1.6, 0.7);
+                        }
+                    });
                     DbCommon.hit(level, Combat.center(tgt), 1.2f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 3);
                     SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
@@ -358,6 +410,7 @@ public final class Goku {
         Vec3 feet = caster.position();
         SubCommon.pose(caster, "db.ceu");
         SubCommon.sound(level, feet, SoundEvents.BEACON_ACTIVATE, 2f, 0.7f);
+        com.starkinhon.battlegroundsmod.combat.Hover hover = com.starkinhon.battlegroundsmod.combat.Hover.lift(caster, level, GENKI_HEIGHT);
         int[] thrown = {-1};
         Vec3[] at = {null};
         Vec3[] vel = {Vec3.ZERO};
@@ -367,12 +420,16 @@ public final class Goku {
         Tasks.add(age -> {
             if (thrown[0] < 0) {
                 if (guard.broken()) {
-                    // Hit while gathering: it is lost (and half the wait comes back).
+                    // Hit while gathering (a real stun): it is lost (and half the wait comes back), and he glides down.
+                    hover.release(GENKI_GLIDE);
                     SubNet.send(level, SubNet.GENKI, id, caster.position(), feet, size[0], 0, 1);
                     SubCommon.sound(level, caster.position(), SoundEvents.BEACON_DEACTIVATE, 1.5f, 0.8f);
                     return true;
                 }
-                Freeze.holdLookFree(caster, 2);
+                // Rising first (his own speed, the view glides up), then held still up there with the camera free.
+                if (hover.tick()) {
+                    Freeze.holdLookFree(caster, 2);
+                }
                 SubCommon.busy(caster, 3);
                 if (age > 0 && age % 110 == 0) {
                     // Held for up to a minute: the arms stay up.
@@ -435,8 +492,15 @@ public final class Goku {
                 SubCommon.sound(level, top, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.8f);
             }
             int t = age - thrown[0];
+            // Up there for the throw, then he glides down while the ball flies.
+            if (t < GENKI_HANG) {
+                hover.tick();
+            } else {
+                hover.release(GENKI_GLIDE);
+            }
             if (ball[0] != null && ball[0].gone()) {
                 // Taken by a clash (it made the blast) or erased: nothing more here.
+                hover.release(GENKI_GLIDE);
                 return true;
             }
             // Guided (Stark, 2026-11-09): it turns towards the target every tick, starting slow and speeding up.
@@ -472,9 +536,10 @@ public final class Goku {
                 ball[0].end();
             }
             SubNet.send(level, SubNet.GENKI, id, next, caster.position(), r, 0, 1);
+            hover.release(GENKI_GLIDE);
             genkiBlast(caster, level, next, Math.min(1, thrown[0] / (float) GENKI_FULL), thrown[0] >= GENKI_FULL);
             return true;
-        });
+        }, () -> hover.release(GENKI_GLIDE));
         return true;
     }
 
@@ -502,7 +567,11 @@ public final class Goku {
             SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 4f + (float) radius * 0.1f, 0.6f);
         }
         float dmg0 = (float) (15 + 85 * Math.pow(charge, 0.8));
+        // Hitstop: from 4 ticks (2 s of charge) to 10 (the full minute) on whoever it catches, and half on Goku.
+        int stop = Math.round(4 + 6 * charge);
+        hitstop(caster, Math.max(2, stop / 2));
         for (LivingEntity e : Combat.inRadius(level, c, radius, caster)) {
+            hitstop(e, stop);
             double kk = 1 - 0.6 * Math.min(1, Combat.center(e).distanceTo(c) / radius);
             float dmg = (float) (dmg0 * kk);
             if (full) {
@@ -772,7 +841,12 @@ public final class Goku {
                     hit.add(e);
                 }
             }
+            int stop = Math.round(3 + 2 * charge);
+            if (!hit.isEmpty()) {
+                hitstop(caster, 2);
+            }
             for (LivingEntity e : hit) {
+                hitstop(e, stop);
                 double kk = 1 - 0.5 * Math.min(1, Combat.center(e).distanceTo(at) / radius);
                 Combat.hurtMagic(caster, e, (float) (dmg * kk));
                 Stun.apply(e, 30);
