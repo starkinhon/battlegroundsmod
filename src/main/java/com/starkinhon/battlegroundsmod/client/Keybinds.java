@@ -69,6 +69,21 @@ public final class Keybinds {
     private static final int CYCLE_INDEX = 7;
     // The base attack's key too: held, a Forte or Barragem that ended started again by itself.
     private static final int USE_INDEX = 8;
+    // Whether the mouse's use button was down last tick (Todo's shortcut for the Z, see todoShortcut).
+    private static boolean useWasDown;
+
+    // Todo in combat mode: the mouse's use button (right button on a normal mouse) is a shortcut for the Z, the
+    // Boogie Woogie, the same use with the same cooldown, held = the Z held (Stark 2026-11-29: "deixar a gameplay dele mais
+    // rapida"). Only in combat mode, so out of it the button still places blocks and eats. PunchInput cancels the
+    // vanilla use meanwhile.
+    public static boolean todoShortcut(Minecraft minecraft) {
+        var player = minecraft.player;
+        if (player == null || player.isSpectator() || minecraft.screen != null) {
+            return false;
+        }
+        PowerData data = player.getData(ModAttachments.POWER);
+        return data.combat && "todo".equals(data.power) && com.starkinhon.battlegroundsmod.combat.CombatMode.fighter(player);
+    }
 
     // A real press of the key this tick (not the system repeating it while held). The clicks are always drained.
     private static boolean pressed(KeyMapping key, int index) {
@@ -114,7 +129,9 @@ public final class Keybinds {
         Minecraft minecraft = Minecraft.getInstance();
         boolean ready = minecraft.player != null && minecraft.screen == null;
         // Down before the use, so a charged skill knows the key is held from its first tick.
-        boolean held = ready && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown));
+        boolean shortcut = ready && todoShortcut(minecraft);
+        boolean useDown = shortcut && minecraft.options.keyUse.isDown();
+        boolean held = ready && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown) || useDown);
         if (held != abilityHeld) {
             abilityHeld = held;
             PacketDistributor.sendToServer(new ModPayloads.AbilityHold(held));
@@ -145,6 +162,12 @@ public final class Keybinds {
                 }
             }
         }
+        // Todo's shortcut: a press of the use button is a press of the Z (always the Boogie Woogie, Shift or not)
+        if (useDown && !useWasDown) {
+            lastAbility = ABILITIES.get(0);
+            PacketDistributor.sendToServer(new ModPayloads.UseAbility(0));
+        }
+        useWasDown = useDown;
         if (pressed(EXTRA_ABILITY, 4)) {
             if (ready) {
                 lastAbility = EXTRA_ABILITY;
