@@ -96,7 +96,7 @@ public final class Miwa {
         return new Power("miwa", 0x6FB8E8, 0.95f, List.of(
                 // The approved playable preview's cooldowns (miwa-jogo.js CD): Z 2.5 s, C 5 s, B 8 s (Stark 2026-11-27: "mal ataca").
                 new Ability(50, 0, Miwa::batto),
-                new Ability(300, 0, Miwa::simpleDomain),
+                new Ability(400, 0, Miwa::simpleDomain),
                 new Ability(100, 0, Miwa::lineCut),
                 new Ability(1000, 0, Miwa::lua),
                 new Ability(160, 0, Miwa::counterStance)));
@@ -409,7 +409,8 @@ public final class Miwa {
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
                 SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, 1, (float) RADIUS, 1);
                 SubCommon.sound(level, center, SoundEvents.BEACON_DEACTIVATE, 1f, 1.6f);
-                DbCommon.cooldown(caster, 1, 300);
+                // Stark 2026-11-29: 20 s of cooldown
+                DbCommon.cooldown(caster, 1, 400);
                 return true;
             }
             SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, Math.min(1, age / 4f), (float) RADIUS, 0);
@@ -476,6 +477,11 @@ public final class Miwa {
         Vec3 c = d == null ? null : d.at;
         if (c == null || !inOwnDomain(miwa) || !Combat.technique() || enemy == miwa
                 || new Vec3(enemy.getX() - c.x, 0, enemy.getZ() - c.z).length() < RADIUS + 0.5 || JjCommon.isBoss(enemy)) {
+            return amount;
+        }
+        // An ult goes through: the hit comes from an ult's code (Tasks.ult, exact for every technique), or, for what
+        // hurts outside a task, the attacker's last cast was the ult.
+        if (com.starkinhon.battlegroundsmod.combat.Tasks.ult()) {
             return amount;
         }
         if (enemy.hasData(ModAttachments.POWER)) {

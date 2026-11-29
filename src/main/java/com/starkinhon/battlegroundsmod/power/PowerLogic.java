@@ -313,7 +313,15 @@ public final class PowerLogic {
         enterCombat(caster);
         // A launched technique at someone flying lands on them (no combat flight without Dragon Ball): the look goes there.
         Combat.aimAtFlier(caster, 64);
-        if (!ability(caster, power, slot).action().use(caster, level)) {
+        // Everything the ult starts (its tasks, however late they hit) is the ult's: Tasks.ult.
+        boolean ultBefore = com.starkinhon.battlegroundsmod.combat.Tasks.ult(PowerData.isUlt(slot));
+        boolean used;
+        try {
+            used = ability(caster, power, slot).action().use(caster, level);
+        } finally {
+            com.starkinhon.battlegroundsmod.combat.Tasks.ult(ultBefore);
+        }
+        if (!used) {
             return false;
         }
         data.lastCastSlot = slot;

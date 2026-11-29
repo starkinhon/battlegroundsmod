@@ -292,7 +292,14 @@ public final class Defense {
     // Whether this hit is an ult's technique: the attacker's last cast was the ult, recent enough, and the damage comes
     // from a technique (not the punches thrown meanwhile).
     private static boolean ultHit(LivingEntity attacker, DefesaSpec spec) {
-        if (spec.ult() == null || !Combat.technique() || !attacker.hasData(ModAttachments.POWER)) {
+        if (spec.ult() == null || !Combat.technique()) {
+            return false;
+        }
+        // the hit comes from the code of an ult (exact, Tasks.ult); the last cast stays for what hurts outside a task
+        if (Tasks.ult()) {
+            return true;
+        }
+        if (!attacker.hasData(ModAttachments.POWER)) {
             return false;
         }
         var data = attacker.getData(ModAttachments.POWER);
