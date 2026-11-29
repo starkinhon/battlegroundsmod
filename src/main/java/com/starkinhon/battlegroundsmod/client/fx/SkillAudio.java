@@ -30,9 +30,12 @@ public final class SkillAudio {
 
     // A sound from the server (ModPayloads.OwnedSound). screen: for our ears only, wherever we are.
     public static void play(int owner, ResourceLocation id, Vec3 pos, float volume, float pitch, boolean screen, long seed) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (screen && minecraft.player != null) {
-            pos = minecraft.player.getEyePosition();
+        if (screen) {
+            // Held on the listener, with no distance: a cutscene takes us (and the camera) far from where it started, and a
+            // sound left on that spot faded away mid-scene (Stark 2026-11-29, Bills' Shift+C).
+            play(owner, new SimpleSoundInstance(id, SoundSource.PLAYERS, volume, pitch, RandomSource.create(seed), false, 0,
+                    SoundInstance.Attenuation.NONE, 0, 0, 0, true));
+            return;
         }
         SoundEvent event = SoundEvent.createVariableRangeEvent(id);
         play(owner, new SimpleSoundInstance(event, SoundSource.PLAYERS, volume, pitch, RandomSource.create(seed), pos.x, pos.y, pos.z));
