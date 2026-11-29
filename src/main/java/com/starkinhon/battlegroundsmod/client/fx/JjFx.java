@@ -401,7 +401,7 @@ final class JjFx {
                 case SubNet.HOLD_RINGS -> holdRings(f, age, partial, out);
                 case SubNet.COUGH -> cough(f, age, partial, out);
                 case SubNet.SLEEP -> sleep(f, age, partial, out);
-                case SubNet.SIMPLE_DOMAIN, SubNet.MW_RING -> simpleDomain(f, now, age, out);
+                case SubNet.SIMPLE_DOMAIN, SubNet.MW_RING -> simpleDomain(f, now, age, partial, out);
                 case SubNet.MW_MARK -> mwMark(f, age, partial, out);
                 default -> {
                 }
@@ -2517,7 +2517,7 @@ final class JjFx {
     }
 
     // The Simple Domain: the lit ring with its swirl on the ground (kind 25) and the wall of streaks rising at its edge (kind 26).
-    private static void simpleDomain(Fx f, double now, float age, float out) {
+    private static void simpleDomain(Fx f, double now, float age, float partial, float out) {
         if (!DbFx.pass || !KiMesh.ready() || out <= 0) {
             return;
         }
@@ -2527,7 +2527,16 @@ final class JjFx {
             MW_FLASH.put(f.id, fl);
         }
         float r = f.b, t = age / 20f;
-        Vector3f c = add(rel(f.pos), 0, 0.04f, 0);
+        // Miwa's circle rides on her feet (Stark 2026-11-29): one message a tick, so it is drawn between the last two
+        Vec3 at = f.pos;
+        if (f.trail.size() >= 2) {
+            Vec3[] tr = f.trail.toArray(new Vec3[0]);
+            Vec3 prev = tr[tr.length - 2];
+            if (prev.distanceToSqr(f.pos) < 9) {
+                at = prev.lerp(f.pos, Mth.clamp(partial, 0, 1));
+            }
+        }
+        Vector3f c = add(rel(at), 0, 0.04f, 0);
         KiMesh.P p = KiMesh.p(KiMesh.MW_DOMAIN);
         p.ringMax = r;
         p.life = f.a;
@@ -2545,7 +2554,7 @@ final class JjFx {
         w.alpha = 0.8f * smooth(f.a) * out;
         w.seed = (f.id % 89) * 0.53f;
         w.w = r;
-        KiMesh.queue(KiMesh.Mesh.TUBE, new Matrix4f().translation(rel(f.pos)).scale(r, 1.5f, r), w, KiMesh.BOTH, 7);
+        KiMesh.queue(KiMesh.Mesh.TUBE, new Matrix4f().translation(rel(at)).scale(r, 1.5f, r), w, KiMesh.BOTH, 7);
     }
 
     // The draw's arc (SLASH_F): sweeps in `sweep` s, then tears from the tail.

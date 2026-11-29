@@ -41,15 +41,16 @@ import net.minecraft.world.phys.Vec3;
 // Z Batto (1st update, approved playable preview forja/miwa-kit/miwa-jogo.js, Stark 2026-11-27): hold, a ring closes on
 //   the ground round her; let go while it touches the inner one (+-0.2 s) = Batto Perfeito: a 7 block draw through the
 //   target, 30 damage, 1.5 s stun, no cooldown and 3 s off her other skills. Out of time = a 4 block draw, 14 damage.
-// X Simple Domain: comes out at once and never locks her (to combo with). The circle (4 blocks) stays 8 s where she cast
-//   it; with her inside, whoever steps in is cut on their own and thrown out (up to 3 cuts), shots are cut down, a
+// X Simple Domain: comes out at once and never locks her (to combo with). The circle (4 blocks) stays 8 s on her feet,
+//   following her as she walks (it is her technique on her own body, Stark 2026-11-29); stunned it closes. With it, whoever steps in is cut on their own and thrown out (up to 3 cuts), shots are cut down, a
 //   Domain Expansion has no hold on her, the Batto's ring closes twice as fast and the Lua Partida doubles. Techniques
 //   from outside: small ones are cut, a beam splits round her with half its damage, an ult or a boss goes through.
 //   Each automatic cut fills a mark. X again undoes it.
 // C Line Cut: 8 blocks in an instant through the target, a slit left in the ground; the cut opens after she sheathes.
 // B New Shadow Counter: a 1.2 s window (a ring round her shows it); a blow in it vanishes, she appears behind the attacker already cutting (2 s stun).
 //   Nobody hits: she is open for a moment.
-// V Batto: Lua Partida (ult): eyes shut, the circle grows to 12 blocks (24 cast in her Simple Domain) for 5 s; whoever comes in is marked (still uncut).
+// V Batto: Lua Partida (ult): eyes shut, the circle grows to 12 blocks (24 cast in her Simple Domain) for 5 s, on her feet
+//   and following her (Stark 2026-11-29); whoever comes in is marked (still uncut). Stunned, it closes with no draw.
 //   At the end, or V again, one single draw cuts every one marked together and the ground inside the circle (3 s stun).
 // The sword never cracks (Stark). Stuns follow the tier rule (JjCommon.tierStun).
 public final class Miwa {
@@ -74,8 +75,16 @@ public final class Miwa {
     private static final int COUNTER_TICKS = 24;
     // In the counter's window.
     public static final String COUNTER = "jj_miwa_counter";
-    // Where her Simple Domain stands, while it stands.
-    private static final Map<UUID, Vec3> DOMAINS = new HashMap<>();
+    // Her Simple Domain while it stands: on her feet, moved with her every tick.
+    private static final class Circle {
+        Vec3 at;
+
+        Circle(Vec3 at) {
+            this.at = at;
+        }
+    }
+
+    private static final Map<UUID, Circle> DOMAINS = new HashMap<>();
     private static final Set<UUID> LUA = new HashSet<>();
     // Bainha Calma: when she last cut, and marks the Simple Domain gave her on top.
     private static final Map<UUID, long[]> CALM = new HashMap<>();
@@ -348,7 +357,8 @@ public final class Miwa {
 
     // Is she standing in her own Simple Domain right now?
     public static boolean inOwnDomain(LivingEntity e) {
-        Vec3 c = DOMAINS.get(e.getUUID());
+        Circle d = DOMAINS.get(e.getUUID());
+        Vec3 c = d == null ? null : d.at;
         return c != null && new Vec3(e.getX() - c.x, 0, e.getZ() - c.z).length() < RADIUS && Math.abs(e.getY() - c.y) < 2.5;
     }
 
@@ -361,13 +371,15 @@ public final class Miwa {
         if (DOMAINS.remove(caster.getUUID()) != null) {
             return false;
         }
-        Vec3 center = caster.position();
+        Circle circle = new Circle(caster.position());
+        Vec3 center0 = circle.at;
         int id = SubNet.newId();
-        DOMAINS.put(caster.getUUID(), center);
+        DOMAINS.put(caster.getUUID(), circle);
+        SubCommon.Guard guard = SubCommon.guard(caster);
         // At once and without locking her: no stance, no busy.
         DbCommon.cooldown(caster, 1, 10);
-        SubCommon.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
-        SubCommon.sound(level, center, SoundEvents.TRIPWIRE_CLICK_ON, 1.2f, 1.8f);
+        SubCommon.sound(level, center0, SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
+        SubCommon.sound(level, center0, SoundEvents.TRIPWIRE_CLICK_ON, 1.2f, 1.8f);
         boolean mob = !(caster instanceof Player);
         int mobTicks = 120;
         if (mob) {
@@ -379,10 +391,16 @@ public final class Miwa {
         int[] flashes = {0};
         int[] cuts = {0};
         Tasks.add(age -> {
-            boolean end = !caster.isAlive() || DOMAINS.get(caster.getUUID()) != center || age >= (mob ? mobTicks : DOMAIN_TICKS);
+            // On her feet: it goes where she goes. A stun (a strong blow, an ult) closes it.
+            if (caster.isAlive()) {
+                circle.at = caster.position();
+            }
+            Vec3 center = circle.at;
+            boolean end = !caster.isAlive() || DOMAINS.get(caster.getUUID()) != circle || age >= (mob ? mobTicks : DOMAIN_TICKS)
+                    || guard.broken() || Stun.is(caster);
             Vec3 fl = new Vec3(flash[0].x, flashes[0], flash[0].z);
             if (end) {
-                if (DOMAINS.get(caster.getUUID()) == center) {
+                if (DOMAINS.get(caster.getUUID()) == circle) {
                     DOMAINS.remove(caster.getUUID());
                 }
                 if (mob) {
@@ -454,7 +472,8 @@ public final class Miwa {
     // A technique on her from outside her circle while she stands in it (JjCommon.onIncomingDamage). Returns the damage left:
     // a small one (a ki blast, a shot) is cut, a beam splits round her with half, an ult or a boss goes through untouched.
     public static float domainTakes(LivingEntity miwa, ServerLevel level, LivingEntity enemy, float amount) {
-        Vec3 c = DOMAINS.get(miwa.getUUID());
+        Circle d = DOMAINS.get(miwa.getUUID());
+        Vec3 c = d == null ? null : d.at;
         if (c == null || !inOwnDomain(miwa) || !Combat.technique() || enemy == miwa
                 || new Vec3(enemy.getX() - c.x, 0, enemy.getZ() - c.z).length() < RADIUS + 0.5 || JjCommon.isBoss(enemy)) {
             return amount;
@@ -633,7 +652,7 @@ public final class Miwa {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        Vec3 center = caster.position();
+        Vec3[] at = {caster.position()};
         // Cast in her own Simple Domain, the circle doubles (approved preview 2026-11-27).
         boolean doubled = inOwnDomain(caster);
         double R = doubled ? LUA_R * 2 : LUA_R;
@@ -645,14 +664,22 @@ public final class Miwa {
         SubCommon.pose(caster, "jj.miwa_lua");
         SubCommon.busy(caster, ticks + 10);
         DbCommon.cooldown(caster, 3, 20);
-        Freeze.holdLookFree(caster, ticks + 6);
-        SubCommon.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.4f, 0.9f);
+        if (mob) {
+            // a player walks with the circle on her feet (Stark 2026-11-29); mobs keep still in it
+            Freeze.holdLookFree(caster, ticks + 6);
+        }
+        SubCommon.sound(level, at[0], SoundEvents.BEACON_ACTIVATE, 1.4f, 0.9f);
         Set<LivingEntity> marked = new LinkedHashSet<>();
         Vec3[] flash = {new Vec3(0, 0, -1)};
         int[] flashes = {0};
         Tasks.add(age -> {
+            // On her feet: it goes where she goes. A stun (a strong blow, an ult) closes it with no draw.
+            if (caster.isAlive()) {
+                at[0] = caster.position();
+            }
+            Vec3 center = at[0];
             Vec3 fl = new Vec3(flash[0].x, flashes[0], flash[0].z);
-            if (guard.broken() || !caster.isAlive()) {
+            if (guard.broken() || !caster.isAlive() || Stun.is(caster)) {
                 LUA.remove(caster.getUUID());
                 Freeze.free(caster);
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
