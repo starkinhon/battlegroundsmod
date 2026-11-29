@@ -47,7 +47,7 @@ final class JjShibuya {
                     if (f == 21 && front(m, t, 1.6, 0.2)) {
                         hit(m, t, 30, 0.5f, 4);
                         bleed(m, t, 60);
-                        SubNet.send(lvl(m), SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.4f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, m.forward(), Vec3.ZERO);
                         sound(m, SoundEvents.FOX_BITE, 1f, 1.6f);
                     }
                 }
@@ -93,7 +93,7 @@ final class JjShibuya {
                     if ((f == 21 || f == 35 || f == 49) && holding(m, t)) {
                         hit(m, t, 22, 0.5f, 4);
                         bleed(m, t, 40);
-                        SubNet.send(lvl(m), SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.5f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.5f, m.forward(), Vec3.ZERO);
                         sound(m, SoundEvents.FOX_BITE, 1f, 0.6f);
                     }
                     if (f == 59 && holding(m, t)) {
@@ -189,7 +189,7 @@ final class JjShibuya {
         if (f == 40 && holding(m, t)) {
             hit(m, t, 70, 0.9f, 4);
             screen(t, 0, 12);
-            SubNet.send(lvl(m), SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.8f, 0, 0);
+            com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.8f, m.forward(), Vec3.ZERO);
             sound(m, SoundEvents.FOX_BITE, 1.6f, 0.4f);
         }
         if (f == 64 && holding(m, t)) {

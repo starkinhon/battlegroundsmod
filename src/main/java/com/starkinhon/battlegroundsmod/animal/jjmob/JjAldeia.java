@@ -103,7 +103,7 @@ final class JjAldeia {
                         hit(m, t, 55, 0.7f, 4);
                         bleed(m, t, 40);
                         Combat.push(t, m.forward(), 1.0, 0.3);
-                        SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.6f, 0, 0);
+                        com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, m.forward(), Vec3.ZERO);
                     }
                 }
                 default -> {
@@ -244,7 +244,7 @@ final class JjAldeia {
             hit(m, t, 110, 1.0f, 4);
             bleed(m, t, 80);
             rip(m, t.getEyePosition().subtract(0, 0.2, 0), 0.6f);
-            SubNet.send(level, SubNet.BLOOD_SPLASH, 0, t.getEyePosition(), m.forward(), 1f, 0, 0);
+            com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 1f, m.forward(), Vec3.ZERO);
             sound(m, SoundEvents.SHEEP_SHEAR, 2f, 0.6f);
             letGo(m);
         }
