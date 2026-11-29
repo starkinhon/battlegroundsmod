@@ -239,6 +239,9 @@ public final class Naruto {
         double[][] homes = {{-1.6, 0.6}, {1.6, 0.6}, {0.7, -1.2}};
         List<NarutoClone> mine = new ArrayList<>();
         boolean[] swapped = {false};
+        // Whoever he aims at as he seals: the clones go straight for it (Stark 2026-11-29).
+        LivingEntity aimed = caster instanceof Mob ? null : SubCommon.aimed(caster, 40);
+        float side = (float) (Math.random() * Math.PI * 2);
         Tasks.add(age -> {
             if (age < 18) {
                 return guard.broken();
@@ -251,6 +254,11 @@ public final class Naruto {
                 Vec3 at = SubCommon.ground(level, local(caster, homes[i / 2][0], homes[i / 2][1]));
                 NarutoClone c = spawnClone(caster, level, at, caster.getYRot(), CLONE_TICKS, false);
                 if (c != null) {
+                    // Three sides of the target, a third of a turn apart.
+                    c.slot(side + i / 2 * (float) (Math.PI * 2 / 3));
+                    if (aimed != null && aimed.isAlive()) {
+                        c.aimAt(aimed);
+                    }
                     mine.add(c);
                 }
                 if (i / 2 == 0) {
