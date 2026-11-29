@@ -131,6 +131,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA5 = register("kokushibo_forma5");
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA6 = register("kokushibo_forma6");
     public static final Supplier<SoundEvent> KOKUSHIBO_ALONGAR = register("kokushibo_alongar");
+    // Kokushibo awakened forms (7, 8, 9, 10, 14, 16) + 16th form lightning strike, mono 44.1 kHz.
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA7 = register("kokushibo_forma7");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA8 = register("kokushibo_forma8");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA9 = register("kokushibo_forma9");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA10 = register("kokushibo_forma10");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA14 = register("kokushibo_forma14");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA16 = register("kokushibo_forma16");
+    public static final Supplier<SoundEvent> KOKUSHIBO_FORMA16_RAIO = register("kokushibo_forma16_raio");
 
     private ModSounds() {
     }

@@ -156,10 +156,16 @@ public final class MoonFormSkill {
             case 3 -> ModSounds.KOKUSHIBO_FORMA3.get();
             case 5 -> ModSounds.KOKUSHIBO_FORMA5.get();
             case 6 -> ModSounds.KOKUSHIBO_FORMA6.get();
+            case 7 -> ModSounds.KOKUSHIBO_FORMA7.get();
+            case 8 -> ModSounds.KOKUSHIBO_FORMA8.get();
+            case 9 -> ModSounds.KOKUSHIBO_FORMA9.get();
+            case 10 -> ModSounds.KOKUSHIBO_FORMA10.get();
+            case 14 -> ModSounds.KOKUSHIBO_FORMA14.get();
+            case 16 -> ModSounds.KOKUSHIBO_FORMA16.get();
             default -> null;
         };
         if (moonSfx != null) {
-            SubCommon.sound(level, feet, moonSfx, form == 6 ? 2.2f : 1.8f, 1.0f);
+            SubCommon.sound(level, feet, moonSfx, awakened ? 2.6f : (form == 6 ? 2.2f : 1.8f), 1.0f);
         } else {
             SubCommon.sound(level, feet, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.55f);
             SubCommon.sound(level, feet, SoundEvents.AMETHYST_BLOCK_CHIME, 2.0f, 0.7f);
@@ -362,8 +368,7 @@ public final class MoonFormSkill {
                     continue;
                 }
                 Vec3 at = basis.world(c.g);
-                SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 2.2f, 0.7f);
-                SubCommon.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 1.6f, 1.4f);
+                SubCommon.sound(level, at, ModSounds.KOKUSHIBO_FORMA16_RAIO.get(), 2.2f, 0.94f + SubCommon.RANDOM.nextFloat() * 0.12f);
                 for (LivingEntity target : Combat.inRadius(level, at.add(0, 1, 0), CRATER_RADIUS, caster)) {
                     strike(target, 300000 + i, (int) Math.round(t * 20), at);
                 }
