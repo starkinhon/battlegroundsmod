@@ -767,7 +767,12 @@ public final class Freeza {
             }
             boolean touch = !Combat.inRadius(level, at, R + 0.3, caster).isEmpty();
             // The first half second after the throw it can't burst on the ground (only on someone or a wall ahead).
-            boolean ground = t >= 10 && at.y - R < DbCommon.groundY(level, at) - 0.4 || SubCommon.solid(level, at.add(dir.scale(R * 0.8)));
+            // The ground is looked for under the ball's bottom: from its center (8 blocks down at most) a ball floating
+            // higher found nothing, took its own center for the ground and burst in the air half a second after the throw
+            // (Stark 2026-11-29, "explode sem atingir nada").
+            double bottom = at.y - R;
+            boolean ground = t >= 10 && bottom < DbCommon.groundY(level, new Vec3(at.x, bottom, at.z)) - 0.4
+                    || SubCommon.solid(level, at.add(dir.scale(R * 0.8)));
             if (!touch && !ground && t < 180) {
                 SubNet.send(level, SubNet.DEATH_BALL, id, at, Vec3.ZERO, R, 0, 0);
                 SubNet.send(level, CargaNet.SUPERNOVA, sun, at, feet, R, 1, 1);
