@@ -599,7 +599,7 @@ public final class Itadori {
 
     private static void clivar(LivingEntity caster, ServerLevel level, SubCommon.Guard guard) {
         int charge = 14;
-        int dash = 3;
+        int dash = 5;
         int close = 10;
         SubCommon.pose(caster, "jj.dash_charge");
         SubCommon.busy(caster, charge + dash + close + 6);

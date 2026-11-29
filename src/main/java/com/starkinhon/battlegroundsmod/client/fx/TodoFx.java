@@ -420,29 +420,40 @@ public final class TodoFx {
         float turn = t * (f.b < 0 ? -1 : 1);
         Vec3 feet = e.getPosition(partial);
         Vec3 g = e.onGround() ? feet : ground(feet);
-        Vector3f c = rel(new Vec3(feet.x, g.y + 0.04, feet.z));
+        Vector3f c = rel(new Vec3(feet.x, g.y + 0.06, feet.z));
         for (int i = 0; i < 4; i++) {
             float a = i * Mth.HALF_PI + Mth.PI / 4;
             float rot = -a + Mth.PI * 0.75f;
             Vector3f corner = new Vector3f(Mth.cos(a) * 0.62f, 0, Mth.sin(a) * 0.62f);
-            bar(c, corner, rot, turn, 0.14f, 0, 0.32f, 0.05f, sc, op);
-            bar(c, corner, rot, turn, 0, 0.14f, 0.05f, 0.32f, sc, op);
+            // thicker than the preview's 0.05 and glowing white (Stark 2026-11-29: "mal dá para enxergar")
+            bar(c, corner, rot, turn, 0.14f, 0, 0.32f, 0.08f, sc, op);
+            bar(c, corner, rot, turn, 0, 0.14f, 0.08f, 0.32f, sc, op);
         }
     }
 
     // One bar of a bracket: centred at (x, z) in the corner's own frame, size (w along x, d along z).
     private static void bar(Vector3f c, Vector3f corner, float rot, float turn, float x, float z, float w, float d, float sc, float op) {
+        Vector3f[] p = quadOf(c, corner, rot, turn, x, z, w, d, sc, 0);
+        if (!DbFx.pass) {
+            FxDraw.quad(p[0], p[1], p[2], p[3], FxDraw.SOLID, 0, WHITE, op, false);
+        } else {
+            // the glow: the bar itself lit white, and a soft white halo round it
+            FxDraw.quad(p[0], p[1], p[2], p[3], FxDraw.SOLID, 0, WHITE, op * 0.9f, true);
+            Vector3f[] h = quadOf(c, corner, rot, turn, x, z, w, d, sc, 0.16f);
+            FxDraw.quad(h[0], h[1], h[2], h[3], FxDraw.SOFT, 0, WHITE, op * 0.7f, true);
+        }
+    }
+
+    // The bar's corners, grown by pad on every side.
+    private static Vector3f[] quadOf(Vector3f c, Vector3f corner, float rot, float turn, float x, float z, float w, float d, float sc, float pad) {
         Vector3f[] p = new Vector3f[4];
-        float[][] k = {{-w / 2, -d / 2}, {w / 2, -d / 2}, {w / 2, d / 2}, {-w / 2, d / 2}};
+        float hw = w / 2 + pad, hd = d / 2 + pad;
+        float[][] k = {{-hw, -hd}, {hw, -hd}, {hw, hd}, {-hw, hd}};
         for (int i = 0; i < 4; i++) {
             Vector3f local = DbFx.rotY(new Vector3f(x + k[i][0], 0, z + k[i][1]), rot).add(corner);
             p[i] = new Vector3f(c).add(DbFx.rotY(local, turn).mul(sc));
         }
-        if (!DbFx.pass) {
-            FxDraw.quad(p[0], p[1], p[2], p[3], FxDraw.SOLID, 0, WHITE, op, false);
-        } else {
-            FxDraw.quad(p[0], p[1], p[2], p[3], FxDraw.SOLID, 0, PALE_BLUE, op * 0.25f, true);
-        }
+        return p;
     }
 
     // ---------- a hit ----------
