@@ -43,7 +43,8 @@ import net.minecraft.world.phys.Vec3;
 //   blocks), and bites: 2 s paralysis.
 // X Kamui: the Mangekyo, the space round the target turns into a spiral and swallows it: out of the fight for 4 s, then
 //   spat back out, hurt. Shift+X Kamui on himself: intangible for a second, the blow goes through him.
-// C Sharingan Copy: the last skill anyone used near him in the last 10 s, once, 20% stronger.
+// C Sharingan Copy: the last skill anyone used near him in the last 10 s, once, 20% stronger. Some can't be copied
+// (NrCommon.uncopyable: the Izanami, Divine Souls' ults and god-level moves, the end-game bosses).
 // B Ninken: a seal of blood on the ground where he aims (16 blocks), armed 40 s; whoever steps on it is held 2.5 s by the
 //   eight ninken coming out of the ground (the tier rule cuts it on stronger ones and bosses).
 // V Perfect Susanoo: it rises from below with him at its head, each hand holding a Kamui shuriken; it throws both where he
@@ -385,6 +386,12 @@ public final class Kakashi {
         }
         var power = Powers.get(cast.power());
         Component name = power != null ? power.abilityName(cast.slot()) : Component.literal("?");
+        // Some moves the Sharingan can't take (the Izanami, a Divine Soul's ult...): it says so and C is not spent.
+        if (NrCommon.uncopyable(cast)) {
+            SubCommon.warn(caster, "kakashi.copy_blocked", name);
+            SubCommon.sound(level, caster.position(), SoundEvents.ENDER_EYE_DEATH, 0.8f, 0.7f);
+            return false;
+        }
         SubCommon.pose(caster, "nr.selo");
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
         SubCommon.warn(caster, "kakashi.copied", name);

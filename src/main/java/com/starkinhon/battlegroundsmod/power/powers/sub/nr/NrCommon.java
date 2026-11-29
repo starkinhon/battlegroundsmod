@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.universe.NarutoGear;
 import com.starkinhon.battlegroundsmod.ModAttachments;
@@ -18,6 +19,13 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.powers.Sukuna;
+import com.starkinhon.battlegroundsmod.power.powers.freezaboss.FreezaTotal;
+import com.starkinhon.battlegroundsmod.power.powers.hashirama.Hashirama;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Makima;
+import com.starkinhon.battlegroundsmod.power.powers.shigaraki.Shigaraki;
+import com.starkinhon.battlegroundsmod.power.powers.toji.Toji;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -167,8 +175,8 @@ public final class NrCommon {
         }
     }
 
-    // The last move someone else used within range in the last 10 s that the Sharingan can copy (a Divine Soul's ult
-    // can't), or null.
+    // The last move someone else used within range in the last 10 s, or null. It may be one the Sharingan can't copy
+    // (see uncopyable): Kakashi then says so instead of copying an older one.
     public static Cast lastCast(LivingEntity kakashi, double range) {
         long now = kakashi.level().getGameTime();
         for (int i = CASTS.size() - 1; i >= 0; i--) {
@@ -176,7 +184,7 @@ public final class NrCommon {
             if (c.caster == kakashi || c.caster.level() != kakashi.level() || now - c.time > 200 || c.ability == null) {
                 continue;
             }
-            if ("kakashi".equals(c.power) || (PowerData.isUlt(c.slot) && !Powers.isSub(c.power))) {
+            if ("kakashi".equals(c.power)) {
                 continue;
             }
             if (c.at.distanceTo(kakashi.position()) <= range) {
@@ -184,6 +192,39 @@ public final class NrCommon {
             }
         }
         return null;
+    }
+
+    // What the Sharingan never copies (Stark 2026-11-29: "nao deve dar pra copiar o izanami do madara, se nao o Kakashi
+    // vira deus tambem"): a Divine Soul's ult, a move used once per life (the Izanami), every move of the end-game
+    // bosses (boss only, their moves lean on the boss), and the Divine Souls' god-level moves, transformations and
+    // moves tied to the owner's own state, listed in UNCOPYABLE.
+    private static final Set<String> UNCOPYABLE = Set.of(
+            // Madara: Shift+X Izanami (also caught by the once-per-life rule).
+            "uchiha_ghost:" + (PowerData.SLOT_SHIFT + 1),
+            // Bills: C Esfera da Destruicao, Shift+C its trip to space (cutscene), B Destruicao Planetaria.
+            "destruction_god:2", "destruction_god:" + PowerData.SLOT_EXTRA, "destruction_god:" + (PowerData.SLOT_SHIFT + 2),
+            // Gojo: C Roxo.
+            "strongest:2",
+            // Sukuna: C Fuga.
+            Sukuna.ID + ":2",
+            // Aizen: X Kyoka Suigetsu (the clone only its owner breaks).
+            "manipulator:1",
+            // Shigaraki: B Absorver (All For One), Shift+Z Regeneracao.
+            Shigaraki.ID + ":" + PowerData.SLOT_EXTRA, Shigaraki.ID + ":" + PowerData.SLOT_SHIFT,
+            // Makima: B Ritual.
+            Makima.ID + ":" + PowerData.SLOT_EXTRA,
+            // Luffy: B Gear 5.
+            Luffy.ID + ":" + PowerData.SLOT_EXTRA);
+    private static final Set<String> UNCOPYABLE_POWERS = Set.of(Hashirama.ID, FreezaTotal.ID, Toji.ID);
+
+    public static boolean uncopyable(Cast c) {
+        if (PowerData.isUlt(c.slot) && !Powers.isSub(c.power)) {
+            return true;
+        }
+        if (c.ability != null && c.ability.cooldown() >= PowerData.SPENT) {
+            return true;
+        }
+        return UNCOPYABLE_POWERS.contains(c.power) || UNCOPYABLE.contains(c.power + ":" + c.slot);
     }
 
     // ---------- Ino's link ----------
