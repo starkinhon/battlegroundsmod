@@ -557,7 +557,7 @@ public final class Dungeon {
         DungeonSpec spec = DungeonSpec.get();
         PacketDistributor.sendToPlayer(player, new ModPayloads.DungeonChoices(member.chaos, member.offer, member.lives, run.stage,
                 spec.etapas().size(), player.getData(ModAttachments.POWER).power, member.pendingSoul, member.boss, member.souls,
-                member.bonus > 0 && member.pendingSoul.isEmpty()));
+                member.bonus > 0 && member.pendingSoul.isEmpty(), member.roulette));
     }
 
     // Draws this player's cards (after the soul's answer) and shows them.
@@ -738,6 +738,10 @@ public final class Dungeon {
     public static void pick(ServerPlayer player, int index, int arg) {
         Run run = RUNS.get(player.getUUID());
         Member member = member(player);
+        if (index == STOP_ROULETTE) {
+            stopRoulette(player, run, member);
+            return;
+        }
         if (run == null || member == null || !member.choosing || !member.pendingSoul.isEmpty() || index < 0
                 || index >= member.offer.size()) {
             return;
@@ -763,6 +767,19 @@ public final class Dungeon {
             }
         }
         next(run);
+    }
+
+    // DungeonPick index of the "Desativar Roleta" button on the cards screen (Stark 2026-11-30).
+    public static final int STOP_ROULETTE = -2;
+
+    // The player turns the Roleta off by hand between fights: it stops like on a fall (the skills it drew stay) and the same cards
+    // come back without the button. It does not use up the pick.
+    private static void stopRoulette(ServerPlayer player, Run run, Member member) {
+        if (run == null || member == null || !member.choosing || !member.roulette) {
+            return;
+        }
+        endRoulette(player, member);
+        send(player, run, member, member.bonus > 0);
     }
 
     // Everyone has chosen: the next fight.

@@ -135,6 +135,11 @@ public final class DungeonChoiceScreen extends Screen {
     public static void choices(ModPayloads.DungeonChoices choices) {
         Minecraft mc = Minecraft.getInstance();
         DungeonChoiceScreen screen = mc.screen instanceof DungeonChoiceScreen open ? open : new DungeonChoiceScreen();
+        if (mc.screen == screen && screen.step == Step.CARDS && choices.offer().isEmpty()) {
+            // the same cards back after "Desativar Roleta": no new entrance
+            screen.choices = choices;
+            return;
+        }
         screen.choices = choices;
         screen.go(choices.offer().isEmpty() ? Step.CARDS : Step.SOUL);
         if (mc.screen != screen) {
@@ -417,6 +422,22 @@ public final class DungeonChoiceScreen extends Screen {
             float k = Px.easeBack(Px.clamp((t - stepAt - i * 0.07f) / 0.4f, 0, 1));
             card(i, ids.get(i), x0 + i * (w + gap), cy - 60 + (1 - k) * 24, w, h, Math.min(in, k));
         }
+        if (choices.chaos() && choices.roulette()) {
+            stopRouletteButton(x0 + n * w + (n - 1) * gap, cy - 60 + h + 3, in);
+        }
+    }
+
+    // Caos with the Roleta on (Stark 2026-11-30): a small button under the cards, right side, that turns it off. The pick stays.
+    private void stopRouletteButton(float right, float y, float a) {
+        String label = tr("desativar_roleta");
+        float bw = Px.tw(label, 8, true) + 14, bh = 12, bx = right - bw;
+        boolean hot = Px.over(bx, y, bw, bh);
+        Px.button(bx, y, bw, bh, 0x8A4A1E, hot);
+        Px.T(label, bx + bw / 2, y + 3, hot ? Px.WHITE : 0xFFB27A, 8, true, 0, true, a);
+        Px.hit(bx, y, bw, bh, () -> {
+            click();
+            PacketDistributor.sendToServer(new ModPayloads.DungeonPick(com.starkinhon.battlegroundsmod.challenge.Dungeon.STOP_ROULETTE, -1));
+        });
     }
 
     private void card(int index, String id, float x, float y, float w, float h, float a) {
