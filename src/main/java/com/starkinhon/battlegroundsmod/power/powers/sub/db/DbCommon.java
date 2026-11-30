@@ -147,7 +147,7 @@ public final class DbCommon {
         SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1f + radius * 0.2f, 1.2f - Math.min(0.5f, radius * 0.08f));
     }
 
-    // A big crater (the charged Genki Dama, tens of blocks wide): a ring a tick from the middle out so the server never
+    // A big crater (the charged Genki Dama, tens of blocks wide): from the middle out over ticks so the server never
     // breaks it all at once (like Bills' Destruction Touch), deep in the middle and shallow at the rim, with what stands
     // over it (trees, houses) gone too. No drops, no neighbor updates; some blocks on the way are thrown out instead,
     // the ones nearer the middle higher. Only with soulsBlockDestruction (and mobGriefing).
@@ -160,48 +160,82 @@ public final class DbCommon {
         BlockPos mid = BlockPos.containing(center);
         int[] flown = {0};
         int flyMax = (int) Math.min(60, 8 + radius);
-        Tasks.repeat(Math.max(1, ticks), tick -> {
-            double from = radius * tick / ticks;
-            double to = radius * (tick + 1) / ticks;
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    double flat = Math.sqrt(dx * dx + dz * dz);
-                    if (flat < from || flat >= to && tick < ticks - 1 || flat > radius) {
+        // the columns from the middle out (dx, dz, distance x 64)
+        java.util.List<int[]> list = new java.util.ArrayList<>();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                double flat = Math.sqrt(dx * dx + dz * dz);
+                if (flat <= radius) {
+                    list.add(new int[] {dx, dz, (int) Math.round(flat * 64)});
+                }
+            }
+        }
+        list.sort((a, b) -> Integer.compare(a[2], b[2]));
+        int[][] cols = list.toArray(new int[0][]);
+        int[] next = {0};
+        int span = Math.max(1, ticks);
+        // The front still reaches the rim in about `ticks` ticks, but never more than CRATER_BUDGET block changes a pulse,
+        // every big crater together, and only on every CRATER_PULSE-th tick (Stark 2026-11-30, a LAN friend: "na
+        // genkidama meu jogo só congelou"). The full Genki Dama's crater is ~100k blocks: a ring a tick took up to ~15k
+        // blocks out in one tick, and the friend's client re-meshed every touched chunk section every tick.
+        Tasks.add(age -> {
+            if (age % CRATER_PULSE != 0) {
+                return false;
+            }
+            double front = radius * Math.min(1, (age + CRATER_PULSE) / (double) span) * 64;
+            while (next[0] < cols.length && (cols[next[0]][2] <= front || age >= span) && craterRoom(level)) {
+                int[] col = cols[next[0]++];
+                int dx = col[0], dz = col[1];
+                double k = col[2] / 64.0 / radius;
+                // A ragged rim: each column a little deeper or shallower than its neighbors.
+                double rough = 0.85 + 0.3 * SubCommon.RANDOM.nextDouble();
+                int bottom = -(int) Math.round(depth * Math.sqrt(Math.max(0, 1 - k * k)) * rough);
+                int top = (int) Math.round(up * (1 - k * 0.5));
+                for (int dy = top; dy >= bottom; dy--) {
+                    BlockPos block = mid.offset(dx, dy, dz);
+                    if (!level.isLoaded(block)) {
                         continue;
                     }
-                    double k = flat / radius;
-                    // A ragged rim: each column a little deeper or shallower than its neighbors.
-                    double rough = 0.85 + 0.3 * SubCommon.RANDOM.nextDouble();
-                    int bottom = -(int) Math.round(depth * Math.sqrt(Math.max(0, 1 - k * k)) * rough);
-                    int top = (int) Math.round(up * (1 - k * 0.5));
-                    for (int dy = top; dy >= bottom; dy--) {
-                        BlockPos block = mid.offset(dx, dy, dz);
-                        if (!level.isLoaded(block)) {
-                            continue;
-                        }
-                        BlockState state = level.getBlockState(block);
-                        // water and lava go too (BlockRules.dissolve)
-                        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, block, state)) {
-                            continue;
-                        }
-                        if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, block) < 0) {
-                            continue;
-                        }
-                        if (dy <= 1 && dy >= bottom - 1 && flown[0] < flyMax && SubCommon.RANDOM.nextInt(40) == 0) {
-                            flown[0]++;
-                            FallingBlockEntity thrown = FallingBlockEntity.fall(level, block, state);
-                            thrown.dropItem = false;
-                            Vec3 out = new Vec3(dx, 0, dz);
-                            out = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
-                            thrown.setDeltaMovement(out.scale(0.5 + 0.8 * SubCommon.RANDOM.nextDouble()).add(0, 0.6 + 1.0 * (1 - k) * SubCommon.RANDOM.nextDouble(), 0));
-                            thrown.hurtMarked = true;
-                        } else {
-                            com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, block, state, Block.UPDATE_CLIENTS);
-                        }
+                    BlockState state = level.getBlockState(block);
+                    // water and lava go too (BlockRules.dissolve)
+                    if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, block, state)) {
+                        craterSpent++;
+                        continue;
+                    }
+                    if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, block) < 0) {
+                        continue;
+                    }
+                    craterSpent++;
+                    if (dy <= 1 && dy >= bottom - 1 && flown[0] < flyMax && SubCommon.RANDOM.nextInt(40) == 0) {
+                        flown[0]++;
+                        FallingBlockEntity thrown = FallingBlockEntity.fall(level, block, state);
+                        thrown.dropItem = false;
+                        Vec3 out = new Vec3(dx, 0, dz);
+                        out = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
+                        thrown.setDeltaMovement(out.scale(0.5 + 0.8 * SubCommon.RANDOM.nextDouble()).add(0, 0.6 + 1.0 * (1 - k) * SubCommon.RANDOM.nextDouble(), 0));
+                        thrown.hurtMarked = true;
+                    } else {
+                        com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, block, state, Block.UPDATE_CLIENTS);
                     }
                 }
             }
+            return next[0] >= cols.length;
         });
+    }
+
+    // Block changes a pulse for every bigCrater together, and the pulse (ticks): see bigCrater.
+    private static final int CRATER_BUDGET = 6000;
+    private static final int CRATER_PULSE = 2;
+    private static long craterTick = Long.MIN_VALUE;
+    private static int craterSpent;
+
+    private static boolean craterRoom(ServerLevel level) {
+        long now = level.getGameTime();
+        if (now != craterTick) {
+            craterTick = now;
+            craterSpent = 0;
+        }
+        return craterSpent < CRATER_BUDGET;
     }
 
     public static void screen(ServerLevel level, Vec3 at, int preset) {
