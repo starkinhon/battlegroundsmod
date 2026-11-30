@@ -148,19 +148,6 @@
       "avisoCor": "#ffffff",
       "avisoSom": "minecraft:block.note_block.basedrum"
     },
-    "gigante": {
-      "slot": 7,
-      "tipo": "roteiro",
-      "peso": 1.0,
-      "recargaTicks": 40,
-      "recargaMaxTicks": 40,
-      "avisoTicks": 6,
-      "distanciaMin": 0,
-      "distanciaMax": 64,
-      "giroGrausPorTick": 30,
-      "avisoCor": "#ffffff",
-      "avisoSom": "minecraft:entity.slime.jump"
-    },
     "forte": {
       "slot": 4,
       "tipo": "golpe",
@@ -293,8 +280,7 @@
         "especial",
         "forte",
         "barragem",
-        "gear5",
-        "gigante"
+        "gear5"
       ],
       "combos": [
         "borracha",

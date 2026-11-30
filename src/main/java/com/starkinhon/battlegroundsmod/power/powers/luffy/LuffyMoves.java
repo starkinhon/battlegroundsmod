@@ -76,15 +76,12 @@ public final class LuffyMoves {
         LivingEntity best = null;
         double bestD = Double.MAX_VALUE;
         Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        // The Giant reaches 10x as far, so a wide cone picked whatever stood anywhere ahead (Stark: "the moves went
-        // where I wasn't aiming"). He takes the one closest to his crosshair, in a narrow cone.
-        boolean giant = k(caster) > 1.5;
         for (LivingEntity e : Combat.inRadius((ServerLevel) caster.level(), eye, range + 1, caster)) {
             Vec3 to = Combat.center(e).subtract(eye);
             double d = to.length();
             double dot = to.normalize().dot(look);
-            double score = giant ? 1 - dot : d;
-            if (score < bestD && dot > (giant ? 0.97 : 0.8)) {
+            double score = d;
+            if (score < bestD && dot > 0.8) {
                 best = e;
                 bestD = score;
             }
@@ -98,16 +95,10 @@ public final class LuffyMoves {
         return d.lengthSqr() < 1.0E-4 ? SubCommon.flat(caster.getLookAngle()) : d.normalize();
     }
 
-    // The Giant (10x) reaches and breaks with his size, hits 2x as hard (3x with the 10x reach flattened anyone in seconds,
-    // Stark 2026-11-20) and throws twice as far.
-    private static double k(LivingEntity caster) {
-        return Luffy.size(caster);
-    }
-
     static void launch(ServerLevel level, LivingEntity caster, LivingEntity target, Vec3 velocity) {
         boolean boss = target instanceof SoulBoss b && b.isBoss();
         Vec3 base = boss ? velocity.multiply(0.35, 0.5, 0.35) : velocity;
-        Vec3 v = k(caster) > 1.5 ? base.scale(2) : base;
+        Vec3 v = base;
         target.setDeltaMovement(v);
         target.hurtMarked = true;
         Tasks.later(1, () -> {
@@ -129,7 +120,7 @@ public final class LuffyMoves {
     private static final float DAMAGE_MULT = 1.4f;
 
     private static void hit(LivingEntity caster, LivingEntity target, float damage, int stun) {
-        Combat.hurt(caster, target, (k(caster) > 1.5 ? damage * 2 : damage) * DAMAGE_MULT);
+        Combat.hurt(caster, target, damage * DAMAGE_MULT);
         if (stun > 0) {
             Stun.apply(target, stun);
         }
@@ -141,17 +132,12 @@ public final class LuffyMoves {
                 HAKI_SHOWN.put(target, t);
                 Vec3 c = Combat.center(target);
                 Vec3 d = c.subtract(caster.getEyePosition());
-                SubNet.send(level, SubNet.LUFFY_HAKI, target.getId(), c, d.lengthSqr() < 1e-6 ? caster.getLookAngle() : d.normalize(), haki, (float) k(caster), 0);
+                SubNet.send(level, SubNet.LUFFY_HAKI, target.getId(), c, d.lengthSqr() < 1e-6 ? caster.getLookAngle() : d.normalize(), haki, 1f, 0);
             }
         }
     }
 
     private static void dent(LivingEntity caster, ServerLevel level, Vec3 at, double r, double deep, int pieces, int rubber) {
-        // the giant's holes are his size, up to 4x (more would stall the server breaking blocks)
-        double g = Math.min(4, k(caster));
-        r *= g;
-        deep *= Math.min(3, g);
-        pieces = (int) Math.min(900, pieces * Math.min(2.5, g));
         SubNet.send(level, SubNet.LUFFY_DENT, 0, at, Vec3.ZERO, (float) r, pieces, rubber);
         if (rubber == 0 && BlockRules.canBreak(level)) {
             OpmSerious.dent(level, SubCommon.ground(level, at), r, deep);
@@ -159,13 +145,11 @@ public final class LuffyMoves {
     }
 
     private static void rubber(LivingEntity caster, ServerLevel level, Vec3 at, double strength) {
-        // b = how much bigger the ring runs (the giant's)
-        SubNet.send(level, SubNet.LUFFY_RUBBER, 0, SubCommon.ground(level, at), Vec3.ZERO, (float) strength, (float) Math.min(3, k(caster)), 0);
+        SubNet.send(level, SubNet.LUFFY_RUBBER, 0, SubCommon.ground(level, at), Vec3.ZERO, (float) strength, 1f, 0);
     }
 
     // Everyone around p (but the caster) bounces up as the rubber wave passes them (the page's dummies).
     private static void reverb(ServerLevel level, LivingEntity caster, Vec3 p, double radius, float damage, Set<LivingEntity> skip) {
-        radius *= k(caster);
         for (LivingEntity e : Combat.inRadius(level, p, radius, caster)) {
             if (skip.contains(e)) {
                 continue;
@@ -194,7 +178,7 @@ public final class LuffyMoves {
     static final int[] PISTOL_CD = {80, 160, 240, 300, 360}, GATLING_CD = {160, 160, 240, 300, 360}, BAZOOKA_CD = {160, 160, 240, 300, 360};
 
     static boolean fire(LivingEntity caster, ServerLevel level, int key, int gear) {
-        double reach = REACH[key][gear] * k(caster);
+        double reach = REACH[key][gear];
         LivingEntity target = key == 3 && gear == 2 ? null : front(caster, reach);
         Vec3 aim = target != null ? Combat.center(target) : caster.getEyePosition().add(caster.getLookAngle().scale(reach));
         Vec3 dir = flatTo(caster, aim);
@@ -227,7 +211,6 @@ public final class LuffyMoves {
 
     // Whoever is where the fist lands: the target, or anyone along the line up to the aim point.
     private static List<LivingEntity> struck(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 aim, double radius) {
-        radius *= k(caster);
         if (target != null && target.isAlive()) {
             Vec3 c = Combat.center(target);
             List<LivingEntity> near = Combat.inRadius(level, c, radius, caster);
@@ -319,7 +302,7 @@ public final class LuffyMoves {
         int end = at(dur[gear]);
         SubCommon.busy(caster, end + 6);
         Freeze.holdLookFree(caster, end + 4);
-        double reach = REACH[1][gear] * k(caster);
+        double reach = REACH[1][gear];
         // The small punches' damage lands in blows every 4 ticks (the Escudo de tier takes a flat part off every blow, so
         // a dozen 1-2 damage punches did nothing against a higher tier; armor also eats small blows more).
         java.util.Map<LivingEntity, Float> owed = new java.util.HashMap<>();
@@ -627,7 +610,7 @@ public final class LuffyMoves {
                 });
             }
             // the branches of the bolt running over the ground
-            for (LivingEntity e : Combat.inRadius(level, p, 8 * k(caster), caster)) {
+            for (LivingEntity e : Combat.inRadius(level, p, 8, caster)) {
                 if (!hitSet.contains(e)) {
                     hit(caster, e, 30f, 30);
                 }

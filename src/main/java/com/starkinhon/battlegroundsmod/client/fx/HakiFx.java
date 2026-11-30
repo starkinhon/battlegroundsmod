@@ -703,7 +703,7 @@ public final class HakiFx {
         }
     }
 
-    // a fist's world point from a camera-relative matrix (LuffyFx: the Giant's pieces are drawn small about the camera)
+    // a fist's world point from a camera-relative matrix (LuffyFx: a big Luffy's pieces are drawn small about the camera)
     static Vec3 world(Matrix4f m, float x, float y, float z, Vec3 camera, double scale) {
         Vector3f v = m.transformPosition(x, y, z, new Vector3f());
         return camera.add(v.x * scale, v.y * scale, v.z * scale);

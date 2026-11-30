@@ -59,10 +59,6 @@ public final class Melee {
         float buff = com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon.meleeMultiplier(player)
                 * com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.meleeMultiplier(player)
                 * com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon.meleeMultiplier(player);
-        // the Giant Luffy hits 3x as hard with his bare fists too, like his moves
-        if (com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.size(player) > 1.5) {
-            buff *= 3;
-        }
         // Playful Cloud (a special grade cursed tool) hits harder than a bare fist in every melee move.
         if (com.starkinhon.battlegroundsmod.item.PlayfulCloudItem.held(player)) {
             buff *= com.starkinhon.battlegroundsmod.item.PlayfulCloudItem.DAMAGE_MULT;
@@ -70,7 +66,7 @@ public final class Melee {
         return power == null ? buff : power.meleeMultiplier() * buff;
     }
 
-    // How big the puncher is (the SCALE attribute: the Giant Luffy is 10): reach and the look of the hits go with it.
+    // How big the puncher is (the SCALE attribute, e.g. the Tita card): reach and the look of the hits go with it.
     static double size(LivingEntity attacker) {
         return Math.max(1, attacker.getScale());
     }

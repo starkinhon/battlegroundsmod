@@ -219,7 +219,7 @@ public final class Smoke {
         dashTrail(level, feet, dir, color, tick, 1);
     }
 
-    // Same for a body s times bigger (the Giant Luffy): everything grows and spreads with him.
+    // Same for a body s times bigger (the Tita card): everything grows and spreads with him.
     public static void dashTrail(ServerLevel level, Vec3 feet, Vec3 dir, int color, int tick, double s) {
         Vec3 d = flat(dir, new Vec3(0, 0, 1));
         Vec3 side = side(d);
