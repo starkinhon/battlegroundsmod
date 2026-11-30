@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "Joy Boy",
-    "subtitulo": "O guerreiro da libertação",
     "cor": "#c0392b"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 3,
     "golpesParaFugir": 2,
     "chanceFugirAoApanhar": 0.4
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "pistol": {
@@ -235,11 +229,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.7,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.6,
@@ -265,11 +255,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 0.85,
       "pausaTicks": 6,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 40,
-      "titulo": "Gear Fourth",
-      "subtitulo": "Boundman"
+      "despertado": false
     },
     {
       "comecaEm": 0.25,
@@ -296,11 +282,7 @@
       "reacaoTicks": 4,
       "chanceReacao": 1.0,
       "pausaTicks": 4,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 50,
-      "titulo": "Gear 5",
-      "subtitulo": "Os Tambores da Libertação"
+      "despertado": false
     }
   ]
 }

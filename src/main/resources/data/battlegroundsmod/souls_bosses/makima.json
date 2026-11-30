@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "Demônio do Controle",
-    "subtitulo": "Seja um bom cachorro",
     "cor": "#c9665a"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2,
     "golpesParaFugir": 2,
     "chanceFugirAoApanhar": 0.7
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "bang": {
@@ -229,11 +223,7 @@
       "reacaoTicks": 7,
       "chanceReacao": 0.8,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -259,11 +249,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 1.0,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 40,
-      "titulo": "Controle Total",
-      "subtitulo": "Morram."
+      "despertado": false
     }
   ]
 }

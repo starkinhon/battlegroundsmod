@@ -169,9 +169,6 @@ public final class ChallengeArenas {
         if (placing > 0 || level.isClientSide()) {
             return false;
         }
-        if (level.dimension() == Torneio.LEVEL) {
-            return Torneio.balcony(pos);
-        }
         if (!isArena(level.dimension())) {
             return false;
         }

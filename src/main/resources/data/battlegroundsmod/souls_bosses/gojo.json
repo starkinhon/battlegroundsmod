@@ -14,9 +14,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "The Strongest",
-    "subtitulo": "Entre o céu e a terra, só eu sou o honrado",
     "cor": "#4fc3ff"
   },
   "percepcao": {
@@ -79,9 +76,6 @@
     "multPunir": 2,
     "golpesParaFugir": 3,
     "chanceFugirAoApanhar": 0.5
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "azul": {
@@ -326,11 +320,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.8,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "blue",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -362,11 +352,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 1.0,
       "pausaTicks": 10,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 50,
-      "titulo": "O Mais Forte",
-      "subtitulo": "Nah, I'd win"
+      "despertado": false
     }
   ]
 }

@@ -56,7 +56,6 @@ T = {}
 # ---------------------------------------------------------------- Dragon Ball
 # Capsule Corp: Bulma's lab.
 T['capsula'] = table(thing('M:radar_dragao', 0.15), thing('M:scouter', 0.15), thing('M:senzu', 0.35, 1, 2),
-                     thing('M:cristal_multiversal', 0.15),
                      pool((3, 5), [('redstone', 8, 4, 12), ('copper_ingot', 8, 4, 10), ('iron_ingot', 8, 3, 8),
                                    ('gold_ingot', 4, 2, 5), ('quartz', 5, 4, 10), ('diamond', 3, 1, 3),
                                    ('ender_pearl', 4, 1, 3), ('glowstone_dust', 3, 3, 8), ('comparator', 1),
@@ -72,7 +71,7 @@ T['karin'] = table(thing('M:senzu', 1.0, 1, 3), thing('golden_apple', 0.35),
                    pool((2, 4), [('gold_ingot', 5, 2, 6), ('diamond', 3, 1, 2), ('ender_pearl', 5, 2, 4),
                                  ('experience_bottle', 4, 3, 6), ('honey_bottle', 3, 1, 3), ('emerald', 3, 2, 4)]))
 # Cell's ring: a prize for the fighters.
-T['cell'] = table(thing('M:senzu', 0.5, 1, 2), thing('M:cristal_multiversal', 0.1),
+T['cell'] = table(thing('M:senzu', 0.5, 1, 2),
                   pool((3, 5), [('diamond', 4, 1, 3), ('gold_ingot', 5, 2, 6), ('iron_ingot', 6, 3, 8),
                                 ('experience_bottle', 5, 3, 8), ('ender_pearl', 5, 1, 3), ('golden_apple', 1),
                                 ('gunpowder', 6, 2, 6)]))
@@ -82,7 +81,7 @@ T['nave'] = table(thing('M:scouter', 0.15), thing('M:radar_dragao', 0.08), thing
                                 ('gunpowder', 9, 3, 8), ('gold_ingot', 3, 1, 4), ('ender_pearl', 4, 1, 3),
                                 ('diamond', 2, 1, 2), ('chain', 3, 2, 6)]))
 # Babidi's ship: dark magic.
-T['babidi'] = table(thing('M:senzu', 0.35, 1, 2), thing('M:cristal_multiversal', 0.2),
+T['babidi'] = table(thing('M:senzu', 0.35, 1, 2),
                     pool((3, 5), [('ender_pearl', 8, 2, 5), ('obsidian', 4, 2, 5), ('amethyst_shard', 5, 3, 8),
                                   ('gold_ingot', 5, 2, 6), ('diamond', 3, 1, 3), ('experience_bottle', 5, 3, 7),
                                   ('gunpowder', 6, 2, 6), ('crying_obsidian', 2, 1, 3)]))
@@ -113,7 +112,7 @@ T['vila'] = table(thing('M:senzu', 0.15),
                   pool((3, 5), [('glow_berries', 6, 3, 8), ('melon_slice', 6, 4, 10), ('emerald', 5, 2, 5),
                                 ('lapis_lazuli', 4, 3, 8), ('ender_pearl', 3, 1, 2), ('bread', 4, 2, 5),
                                 ('diamond', 1)]))
-T['guru'] = table(thing('golden_apple', 0.35), thing('M:cristal_multiversal', 0.15),
+T['guru'] = table(thing('golden_apple', 0.35),
                   pool((3, 5), [('diamond', 4, 1, 3), ('lapis_lazuli', 5, 4, 10), ('experience_bottle', 6, 4, 8),
                                 ('emerald', 4, 2, 5), ('ender_pearl', 4, 1, 3), ('gold_ingot', 4, 2, 5)]))
 
@@ -169,11 +168,11 @@ T['suprimentos_deserto'] = table(pool((1, 3), [('bread', 5, 1, 4), ('gunpowder',
 # Every structure's own chest has at least one item of its universe (PC test 2026-11-12: some opened with only
 # Minecraft things). One draw from these, on top of the rarer chances above.
 THEME = {
-    'capsula': [('M:senzu', 6), ('M:scouter', 2), ('M:radar_dragao', 2), ('M:cristal_multiversal', 2)],
+    'capsula': [('M:senzu', 6), ('M:scouter', 2), ('M:radar_dragao', 2)],
     'goku': [('M:senzu', 6), ('M:esfera_dragao_4', 1)],
-    'cell': [('M:senzu', 6), ('M:cristal_multiversal', 1)],
+    'cell': [('M:senzu', 6)],
     'nave': [('M:senzu', 5), ('M:scouter', 3), ('M:radar_dragao', 1)],
-    'babidi': [('M:senzu', 5), ('M:cristal_multiversal', 2)],
+    'babidi': [('M:senzu', 5)],
     'buu': [('M:senzu', 1)],
     'kame': [('M:senzu', 1)],
     'lookout': [('M:senzu', 1)],
@@ -181,7 +180,7 @@ THEME = {
     'nave_freeza': [('M:scouter', 3), ('M:senzu', 3)],
     'nave_capsula': [('M:senzu', 5), ('M:radar_dragao', 1)],
     'vila': [('M:senzu', 4), ('M:esfera_dragao_1', 1)],
-    'guru': [('M:senzu', 4), ('M:cristal_multiversal', 2)],
+    'guru': [('M:senzu', 4)],
     'folha': [('M:ramen', 5), ('M:pilula_soldado', 4), ('M:bandana_ninja', 1)],
     'morte': [('M:pilula_soldado', 5), ('M:ramen', 3), ('M:kunai_hiraishin', 1)],
     'covil': [('M:pilula_soldado', 4), ('M:bolsa_veneno', 3), ('M:celula_hashirama', 1)],

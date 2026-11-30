@@ -70,7 +70,6 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.power.WorldOrigin.register();
         com.starkinhon.battlegroundsmod.power.Achievements.register();
         com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.register();
-        com.starkinhon.battlegroundsmod.challenge.Torneio.register();
         com.starkinhon.battlegroundsmod.challenge.Universes.register();
         com.starkinhon.battlegroundsmod.universe.DragonBallWorld.register();
         com.starkinhon.battlegroundsmod.item.ScouterItem.register();
@@ -110,13 +109,11 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.combat.Hurl.register();
         com.starkinhon.battlegroundsmod.combat.ServerReset.register();
         com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents.register();
-        SoulCommand.addSubcommand(BossCommand::bossbar);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.combat.DamageDebug::command);
         SoulCommand.addSubcommand(BossCommand::boss);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.power.Progression::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.power.SoulSync::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.ChallengeArenas::command);
-        SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.Universes::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::ballsCommand);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.command.StaminaCommand::build);

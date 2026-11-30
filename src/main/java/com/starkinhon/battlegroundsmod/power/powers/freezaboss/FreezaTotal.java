@@ -1039,9 +1039,6 @@ public final class FreezaTotal {
             float tired = tired(caster);
             if (age % 20 == 0) {
                 SubNet.send(level, FzNet.DOOM, caster.getId(), hole, Vec3.ZERO, 1, 72, 0);
-                if (caster instanceof FreezaTotalEntity fe) {
-                    fe.clock(Math.max(0, (CLOCK - age) / 20));
-                }
             }
             if (age % 200 == 0) {
                 // the aura at 100%, failing as he tires

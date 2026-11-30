@@ -16,10 +16,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 
 // /realismo <tornado|fogo|fumaca|explosao|lava|vento> [raio] [altura] [segundos]: puts a realistic volume where you look,
 // to test and tune them in game (client only, nobody else sees it). /realismo limpar clears them.
+// Only in the dev game (gradlew runClient), never in the released jar (Stark 2026-11-30).
 public final class RealismoCommand {
     private static final String[] TYPES = {"tornado", "fogo", "fumaca", "explosao", "lava", "vento"};
 
@@ -27,6 +29,9 @@ public final class RealismoCommand {
     }
 
     public static void register(RegisterClientCommandsEvent event) {
+        if (FMLEnvironment.production) {
+            return;
+        }
         RequiredArgumentBuilder<CommandSourceStack, String> type = Commands.argument("tipo", StringArgumentType.word())
                 .suggests((c, b) -> SharedSuggestionProvider.suggest(TYPES, b))
                 .executes(c -> spawn(c, 0, 0, 0));

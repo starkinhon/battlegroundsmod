@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/root",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:cristal_multiversal"
+      "id": "minecraft:echo_shard"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.multiverso.title"

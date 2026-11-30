@@ -175,7 +175,7 @@ for u in UNIS:
         adv("alvos", f"bestiario_{uid}", uid, "minecraft:skeleton_skull", "task", impossible(mobs),
             (f"Bestiário {pt}", f"{en} Bestiary"), BEST_DESC)
         ALVOS["bestiario_" + uid] = mobs
-adv("alvos", "multiverso", "root", B + "cristal_multiversal", "challenge", impossible([u["id"] for u in UNIS]),
+adv("alvos", "multiverso", "root", "minecraft:echo_shard", "challenge", impossible([u["id"] for u in UNIS]),
     ("Senhor do Multiverso", "Lord of the Multiverse"), ("Feche a fileira de todos os universos", "Close every universe's row"))
 adv("alvos", "devorador_de_deuses", "multiverso", "minecraft:dragon_egg", "challenge", impossible(DIVINE_TARGETS),
     ("Devorador de Deuses", "Devourer of Gods"), ("Derrote todas as Almas Divinas. Você zerou o Souls", "Defeat every Divine Soul. You beat Souls"))

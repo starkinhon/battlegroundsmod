@@ -273,42 +273,4 @@ public final class Universes {
         player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0);
         player.setRespawnPosition(level.dimension(), pos, 0, true, false);
     }
-
-    // /soul universo: where you live. /soul universo <id> [jogador] (ops): go there without a crystal.
-    // /soul universo zerar [jogador] (ops): forget the choice, so the screen asks again.
-    public static LiteralArgumentBuilder<CommandSourceStack> command() {
-        return Commands.literal("universo")
-                .executes(context -> {
-                    ServerPlayer player = context.getSource().getPlayerOrException();
-                    String home = home(player);
-                    ChallengeSpec.Universe spec = home.isEmpty() ? null : ChallengeSpec.get().universe(home);
-                    context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.universe_is",
-                            spec != null ? spec.nome() : "-"), false);
-                    return 1;
-                })
-                .then(Commands.literal("zerar").requires(source -> source.hasPermission(2))
-                        .executes(context -> forget(context.getSource(), context.getSource().getPlayerOrException()))
-                        .then(Commands.argument("jogador", EntityArgument.player())
-                                .executes(context -> forget(context.getSource(), EntityArgument.getPlayer(context, "jogador")))))
-                .then(Commands.argument("id", StringArgumentType.word()).requires(source -> source.hasPermission(2))
-                        .suggests((context, builder) -> {
-                            for (ChallengeSpec.Universe universe : ChallengeSpec.get().universos()) {
-                                if (!universe.world()) {
-                                    continue;
-                                }
-                                builder.suggest(universe.id());
-                            }
-                            return builder.buildFuture();
-                        })
-                        .executes(context -> travel(context.getSource().getPlayerOrException(), StringArgumentType.getString(context, "id"), false) ? 1 : 0)
-                        .then(Commands.argument("jogador", EntityArgument.player())
-                                .executes(context -> travel(EntityArgument.getPlayer(context, "jogador"), StringArgumentType.getString(context, "id"), false) ? 1 : 0)));
-    }
-
-    private static int forget(CommandSourceStack source, ServerPlayer player) {
-        player.setData(ModAttachments.UNIVERSE, NONE);
-        player.setData(ModAttachments.UNIVERSE_POS, Map.of());
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.universe_forgot", player.getDisplayName()), true);
-        return 1;
-    }
 }

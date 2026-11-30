@@ -5,7 +5,6 @@ package com.starkinhon.battlegroundsmod.power;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModItems;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
-import com.starkinhon.battlegroundsmod.command.BossCommand;
 import com.starkinhon.battlegroundsmod.combat.CombatMode;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
@@ -154,7 +153,6 @@ public final class PowerEvents {
             com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.onLogin(player);
             PowerLogic.ensureSoulWeapon(player);
             PowerLogic.sync(player);
-            BossCommand.syncBossBar(player);
         }
     }
 

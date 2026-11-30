@@ -15,8 +15,8 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 // How a boss fights, read from data/battlegroundsmod/souls_bosses/<boss>.json ("souls-boss/1"). The moves themselves
 // are the power's skills (souls_skills/), so a boss and a player with the same soul hit exactly the same.
 public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma, Atributos atributos, Intro intro, Percepcao percepcao,
-        Barra barra, Distancias distancias, Movimento movimento, Ritmo ritmo, Investida investida, PassoSombra passoSombra, PuloDuplo puloDuplo,
-        Teleporte teleporte, Reacoes reacoes, UltFinal ultFinal,
+        Distancias distancias, Movimento movimento, Ritmo ritmo, Investida investida, PassoSombra passoSombra, PuloDuplo puloDuplo,
+        Teleporte teleporte, Reacoes reacoes,
         Map<String, Skill> skills, Map<String, Combo> combos, List<Fase> fases, String estilo) {
 
     // estilo: how it moves between moves. Missing or "ninja" = dashes, back dodges and double jumps (Madara);
@@ -30,24 +30,8 @@ public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma
     public record Atributos(double vida, double armadura, double velocidade, double resistenciaEmpurrao, double alcanceVisao, float multDano) {
     }
 
-    // The entrance when it spawns: untouchable and still for duracaoTicks, with a title on nearby screens.
-    public record Intro(int duracaoTicks, String titulo, String subtitulo, String cor) {
-    }
-
-    // Custom boss bar: textures/gui/bossbar/<textura>/0.png (full life) to <frames>.png (empty), drawn largura x altura
-    // GUI pixels. Players can switch it off with /soul bossbar.
-    // brilho: color of the light that circles the bar ("#9b30ff"), or none.
-    public record Barra(String textura, int frames, int largura, int altura, String brilho) {
-        public int glowColor() {
-            if (brilho == null || brilho.isBlank()) {
-                return -1;
-            }
-            try {
-                return Integer.parseInt(brilho.startsWith("#") ? brilho.substring(1) : brilho, 16) & 0xFFFFFF;
-            } catch (NumberFormatException e) {
-                return -1;
-            }
-        }
+    // cor: the boss's color, used by its dashes, shadow steps and teleports ("#9b30ff").
+    public record Intro(String cor) {
     }
 
     // intervaloDecisao: how often a new move is picked. aleatoriedade 0 always takes the best move, 1 picks by weight.
@@ -98,13 +82,6 @@ public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma
             int golpesParaContra, int janelaPressaoTicks, int punirTicks, double multPunir, int golpesParaFugir, double chanceFugirAoApanhar) {
     }
 
-    // The boss-only ult when it is about to die (vida = life fraction, once per fight): everyone within raio freezes,
-    // the camera zooms on its face (zoomTicks) then turns to the sky (ceuTicks) as the Meteoro appears, falling
-    // multQueda times slower and hitting multDano times harder. It waits still until the impact plus esperaDepoisTicks.
-    public record UltFinal(boolean ativa, double vida, int zoomTicks, int ceuTicks, int voltarTicks, double multQueda, float multDano,
-            double raio, int esperaDepoisTicks, String titulo, String subtitulo) {
-    }
-
     // slot: which move of the power (0-3 = Z X C V, 4 = strong attack, 5 = barrage, 7 = the fifth skill on B).
     // tipo tells the AI what the move is for: alcance (ranged), controle (stun), contra (counter), ult, golpe (heavy hit),
     // barragem (multi-hit), hakai (Bills' V: erases a target low on life, else throws the hakai ball), anti (Bills'
@@ -151,8 +128,7 @@ public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma
     // Cooldowns: x multRecarga, minus menosRecargaTicks (e.g. 80 = 4 s shorter). multVelocidade speeds up both paces.
     public record Fase(double comecaEm, List<String> skills, List<String> combos, double agressividade, double multRecarga,
             int menosRecargaTicks, double multVelocidade, double multAviso,
-            int reacaoTicks, double chanceReacao, int pausaTicks, boolean despertado, String corBarra, int transicaoTicks, String titulo,
-            String subtitulo) {
+            int reacaoTicks, double chanceReacao, int pausaTicks, boolean despertado) {
     }
 
     private static final Gson GSON = new Gson();

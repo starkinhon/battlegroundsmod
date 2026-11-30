@@ -13,9 +13,6 @@
     "multDano": 1.15
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "Assassino de Feiticeiros",
-    "subtitulo": "Zero energia amaldiçoada",
     "cor": "#b8b4be"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2,
     "golpesParaFugir": 4,
     "chanceFugirAoApanhar": 0.15
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "sumico": {
@@ -215,11 +209,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 0.8,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.6,
@@ -243,11 +233,7 @@
       "reacaoTicks": 4,
       "chanceReacao": 0.9,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 16,
-      "titulo": "Restrição Celestial",
-      "subtitulo": "Nenhum sensor acha ele"
+      "despertado": false
     },
     {
       "comecaEm": 0.25,
@@ -272,11 +258,7 @@
       "reacaoTicks": 3,
       "chanceReacao": 0.95,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 16,
-      "titulo": "Sem amarras",
-      "subtitulo": "O Assassino de Feiticeiros"
+      "despertado": false
     }
   ]
 }
