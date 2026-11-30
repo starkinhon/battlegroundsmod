@@ -89,8 +89,10 @@ public final class Goku {
     public static Power create() {
         return new Power("goku", 0x5AB8FF, 1.1f, List.of(
                 new Ability(240, 0, Goku::kamehameha),
-                new Ability(140, 0, Goku::teleport),
-                new Ability(400, 0, Goku::kaioken),
+                // Stark 2026-11-30 (x1 of the sub-souls): more recharge on the Instant Transmission (was 7 s) and on the
+                // Kaioken Rush (was 20 s), which decided the fight.
+                new Ability(240, 0, Goku::teleport),
+                new Ability(600, 0, Goku::kaioken),
                 new Ability(1200, 0, Goku::genki),
                 new Ability(600, 0, Goku::kaiokenUp)),
                 Arrays.asList(null, null, null, new Ability(500, 0, Goku::miniGenki)));
@@ -682,7 +684,8 @@ public final class Goku {
         SubCommon.clearState(caster, DbCommon.KAIOKEN);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
         outline(level, caster, 0);
-        DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 600);
+        // Stark 2026-11-30: 40 s once it ends (was 30 s), "ele praticamente define uma luta"
+        DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 800);
         if (!caster.isAlive()) {
             return;
         }

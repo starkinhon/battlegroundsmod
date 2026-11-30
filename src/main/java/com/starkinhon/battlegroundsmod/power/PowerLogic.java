@@ -214,6 +214,7 @@ public final class PowerLogic {
                     com.starkinhon.battlegroundsmod.item.GojoBlindfoldItem.cooldown(player, power, ability.cooldown()));
             if (skill && power != null && !swapped) {
                 com.starkinhon.battlegroundsmod.power.powers.MoonDemon.lockOthers(player, power, slot);
+                com.starkinhon.battlegroundsmod.power.powers.sub.Rukia.lockOthers(player, power, slot);
             }
         }
         sync(player);
