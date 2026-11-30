@@ -98,6 +98,12 @@ public final class Hurl {
     // (the combo's and the Forte's: up to 7 ticks), so 3 was too short and the Forte never broke anything (Stark's
     // video 2026-11-29: the dummy against the wall just went straight up).
     private static final int HIT_WINDOW = 12;
+    // Most blocks all the throws together break in one server tick (Stark 2026-11-30, a LAN friend: "no meio da luta
+    // começa a ter um atraso, aí o jogo volta do nada"). Each throw also keeps to its tier's perTick for the whole tick:
+    // a player's path used to be plowed in up to 8 pieces a tick (behind the copy, its step and the ping ahead), each
+    // with the full perTick, so a divine throw could take ~860 blocks out in a single tick.
+    private static final int WORLD_PER_TICK = 240;
+    private static int worldLeft = WORLD_PER_TICK;
 
     private static final class Hit {
         final LivingEntity attacker;
@@ -130,6 +136,8 @@ public final class Hurl {
         Vec3 last;
         // players: the level it started in (a portal ends it)
         net.minecraft.world.level.Level level;
+        // blocks it may still break this tick (the tier's perTick, shared by every plow of the tick)
+        int left;
 
         Throw(Tier tier, Vec3 pos, Vec3 v, boolean flying) {
             this.tier = tier;
@@ -155,11 +163,17 @@ public final class Hurl {
         NeoForge.EVENT_BUS.addListener(Hurl::onDamage);
         NeoForge.EVENT_BUS.addListener(Hurl::onEntityTick);
         NeoForge.EVENT_BUS.addListener(Hurl::onServerTick);
+        NeoForge.EVENT_BUS.addListener(Hurl::onServerTickStart);
     }
 
     public static void clear() {
         HITS.clear();
         ACTIVE.clear();
+        worldLeft = WORLD_PER_TICK;
+    }
+
+    private static void onServerTickStart(ServerTickEvent.Pre event) {
+        worldLeft = WORLD_PER_TICK;
     }
 
     private static boolean allowed(ServerLevel level) {
@@ -284,6 +298,7 @@ public final class Hurl {
             ACTIVE.remove(e);
             return;
         }
+        t.left = t.tier.perTick;
         double r = radius(e, t.tier);
         double mid = e.getBbHeight() * 0.5;
         Vec3 a = e.position().add(0, mid, 0);
@@ -441,16 +456,18 @@ public final class Hurl {
         boolean dig = t.v.y <= -DIG;
         Vec3 real = player.position().add(0, mid, 0);
         Vec3 here = t.pos.add(0, mid, 0);
-        plow(level, real, here, r, Math.min(player.getY(), t.pos.y), dig, t);
+        t.left = t.tier.perTick;
+        // the copy's own step first (it decides the wall), then what the real body still has to pass, then ahead
         Vec3 step = here.add(t.v);
         int[] first = plow(level, here, step, r, t.pos.y, dig, t);
-        if (first[1] > 0 && first[0] == 0) {
+        if (first[1] > 0 && first[0] == 0 && t.left > 0 && worldLeft > 0) {
             return null;
         }
+        plow(level, real, here, r, Math.min(player.getY(), t.pos.y), dig, t);
         int lead = lead(player);
         Vec3 p = step;
         Vec3 v = t.v;
-        for (int i = 0; i < lead && t.budget > 0; i++) {
+        for (int i = 0; i < lead && t.budget > 0 && t.left > 0; i++) {
             v = t.flying ? v.scale(0.896) : new Vec3(v.x * 0.91, (v.y - 0.08) * 0.98, v.z * 0.91);
             if (!keeps(v)) {
                 break;
@@ -485,8 +502,9 @@ public final class Hurl {
     }
 
     // Breaks the blocks a ball of radius r touches going from a to b (the middle of the body), at most the tier's per tick
-    // and within the throw's budget. The ground under the feet (below feetY) is left unless dig. Returns {blocks broken
-    // (solid ones), solid blocks ahead it could not break, blocks broken under the feet}.
+    // (shared by every plow of the tick: Throw.left; and by all throws: WORLD_PER_TICK) and within the throw's budget.
+    // The ground under the feet (below feetY) is left unless dig. Returns {blocks broken (solid ones), solid blocks ahead
+    // it could not break, blocks broken under the feet}.
     private static int[] plow(ServerLevel level, Vec3 a, Vec3 b, double r, double feetY, boolean dig, Throw t) {
         int n = 0, walls = 0, flown = 0, below = 0;
         // steps of half the radius (at least half a block): the balls still overlap, and a big ball isn't scanned for
@@ -496,7 +514,10 @@ public final class Hurl {
         Set<BlockPos> done = new HashSet<>();
         Vec3 dir = b.subtract(a);
         Vec3 unit = dir.lengthSqr() < 1.0E-6 ? Vec3.ZERO : dir.normalize();
-        for (int s = 1; s <= steps && n < t.tier.perTick && t.budget > 0; s++) {
+        if (t.left <= 0 || worldLeft <= 0) {
+            return new int[] {0, 0, 0};
+        }
+        for (int s = 1; s <= steps && t.left > 0 && worldLeft > 0 && t.budget > 0; s++) {
             Vec3 p = a.lerp(b, s / (double) steps);
             for (int x = -r1; x <= r1; x++) {
                 for (int y = -r1; y <= r1; y++) {
@@ -547,10 +568,12 @@ public final class Hurl {
                         if (solid) {
                             n++;
                             t.budget--;
+                            t.left--;
+                            worldLeft--;
                             if (c.y < feetY) {
                                 below++;
                             }
-                            if (n >= t.tier.perTick || t.budget <= 0) {
+                            if (t.left <= 0 || worldLeft <= 0 || t.budget <= 0) {
                                 return new int[] {n, walls, below};
                             }
                         }

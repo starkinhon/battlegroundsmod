@@ -31,6 +31,7 @@
     "LiquidBlockMixin",
     "LevelMixin",
     "RangedAttributeAccessor",
-    "ServerEntityMixin"
+    "ServerEntityMixin",
+    "ServerMoveCheckMixin"
   ]
 }
