@@ -29,16 +29,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * Every non-removed mod item falls into exactly one tab (Items & Consumables is the catch-all), so nothing ever disappears.
  */
 public final class ModCreativeTabs {
-    // Items of characters taken out of the game: never shown, even while their code still exists.
-    // When Sukuna comes back as a Divine Soul, take his ids out of this list.
-    private static final Set<String> REMOVED = Set.of(
-            // gone from the game (Stark 2026-11-13); still registered so old worlds keep loading
-            "ichigo_spawn_egg", "soul_ichigo",
-            "urahara_spawn_egg", "soul_urahara",
-            "soul_sukuna_cuts",
-            "orihime_spawn_egg", "soul_orihime",
-            // Luffy and Saitama: hidden until they are ready.
-            "soul_rubber_boy", "soul_one_punch");
+    // Items never shown in the creative tabs. Empty since 2026-11-30: the ids of the characters taken out are gone
+    // from the registry, and Luffy and Saitama (hidden until they were ready) show again (Stark).
+    private static final Set<String> REMOVED = Set.of();
 
     // Weapons that are not TieredItem (thrown or special melee).
     private static final Set<String> WEAPON_IDS = Set.of(
