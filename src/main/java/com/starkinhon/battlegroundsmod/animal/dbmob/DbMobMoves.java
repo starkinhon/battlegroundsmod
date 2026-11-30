@@ -440,7 +440,7 @@ public final class DbMobMoves {
                 BLEEDING.put(t.getId(), left - 1);
                 if (left % 20 == 0) {
                     Combat.hurtMagic(m.isAlive() ? m : t, t, 8);
-                    SubNet.send(l, SubNet.BLOOD_SPLASH, 0, Combat.center(t), new Vec3(0, -1, 0), 0.4f, 0, 0);
+                    com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, Vec3.ZERO, Vec3.ZERO);
                 }
                 return false;
             }
@@ -688,7 +688,7 @@ public final class DbMobMoves {
             case "raptor/bote" -> {
                 if (holding(m, t) && (tick == 34 || tick == 44 || tick == 52)) {
                     sound(m, t.position(), SoundEvents.FOX_BITE, 1.4f, 0.7f);
-                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.5f, 0, 0);
+                    com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.5f, m.forward(), Vec3.ZERO);
                     owe(m, t, 22);
                     if (tick != 34) {
                         pay(m, false);
@@ -707,7 +707,7 @@ public final class DbMobMoves {
                 }
                 if (tick == 36 || tick == 46 || tick == 56) {
                     sound(m, t.position(), SoundEvents.FOX_BITE, 1.6f, 0.5f);
-                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.6f, 0, 0);
+                    com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, m.forward(), Vec3.ZERO);
                     owe(m, t, 30);
                     if (tick != 36) {
                         pay(m, false);
@@ -1243,7 +1243,7 @@ public final class DbMobMoves {
                 MobGrief.mow(m, m.position(), m.forward(), 2.4, 1.0, 1.6);
                 if (front(m, t, 2.4, 0.2)) {
                     hit(m, t, 60, 0.6f, 10);
-                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), m.forward(), 0.6f, 0, 0);
+                    com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, m.forward(), Vec3.ZERO);
                     bleed(m, t, 80);
                 }
             }

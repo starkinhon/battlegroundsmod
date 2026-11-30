@@ -28,6 +28,8 @@ import net.minecraft.util.Mth;
 // Rotations are degrees and positions pixels, as the editor shows them (x and y flipped into Minecraft's axes). Before the first keyframe a
 // channel holds its first value, after the last its last, so the final pose stays as long as the skill wants it.
 // Bones: Head, Body, Right Arm, Left Arm, Right Leg, Left Leg (spaces, underscores and case don't matter).
+// One more bone, Corpo, turns and moves the WHOLE player around the hips (rotation and position, same axes as the
+// others): leaning into a throw, back while charging. It is not a model part: CorpoPose turns the PoseStack with it.
 // One more bone, Item, turns what the right hand holds about the wrist (the sword moves): its rotation is degrees in
 // the hand's own frame, applied Z then Y then X, with nothing flipped (see SkillAnimations.wrist).
 // Optional, for the skill poses made with tools/poses: "soltar": s, where a held skill waits (the time stops there until
@@ -78,7 +80,7 @@ public final class KeyframeAnimation {
         if (wrist == null) {
             return null;
         }
-        float[] v = sample(wrist, seconds);
+        float[] v = turn(sample(wrist, seconds), weight);
         return new float[] {v[0] * DEG * weight, v[1] * DEG * weight, v[2] * DEG * weight};
     }
 
@@ -94,41 +96,80 @@ public final class KeyframeAnimation {
             return Optional.empty();
         }
         try (Reader reader = resource.get().openAsReader()) {
-            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-            List<Channel> channels = new ArrayList<>();
-            Keyframe[] wrist = null;
-            float end = 0;
-            for (JsonElement element : root.getAsJsonArray("animations")) {
-                JsonObject anim = element.getAsJsonObject();
-                String bone = anim.get("bone").getAsString().toLowerCase().replace(" ", "").replace("_", "");
-                String targetName = anim.get("target").getAsString();
-                int target = "position".equals(targetName) ? 1 : "scale".equals(targetName) ? 2 : 0;
-                List<Keyframe> keys = new ArrayList<>();
-                for (JsonElement k : anim.getAsJsonArray("keyframes")) {
-                    JsonObject key = k.getAsJsonObject();
-                    JsonArray v = key.getAsJsonArray("target");
-                    String interpolation = key.has("interpolation") ? key.get("interpolation").getAsString() : "linear";
-                    keys.add(new Keyframe(key.get("timestamp").getAsFloat(), v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
-                            "catmullrom".equals(interpolation)));
-                }
-                keys.sort((a, b) -> Float.compare(a.time(), b.time()));
-                if (!keys.isEmpty()) {
-                    end = Math.max(end, keys.get(keys.size() - 1).time());
-                }
-                if (!keys.isEmpty() && "item".equals(bone)) {
-                    wrist = keys.toArray(new Keyframe[0]);
-                } else if (!keys.isEmpty()) {
-                    channels.add(new Channel(bone, target, keys.toArray(new Keyframe[0])));
-                }
-            }
-            float length = root.has("length") ? root.get("length").getAsFloat() : end;
-            float release = root.has("soltar") ? root.get("soltar").getAsFloat() : -1;
-            boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
-            return Optional.of(new KeyframeAnimation(channels, wrist, length, release, followLook));
+            return Optional.of(fromJson(JsonParser.parseReader(reader).getAsJsonObject()));
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Bad animation {}", id, e);
             return Optional.empty();
         }
+    }
+
+    // Reads an animation in the file's shape (the editor of the Souls Dev builds them live, see override).
+    public static KeyframeAnimation fromJson(JsonObject root) {
+        List<Channel> channels = new ArrayList<>();
+        Keyframe[] wrist = null;
+        float end = 0;
+        for (JsonElement element : root.getAsJsonArray("animations")) {
+            JsonObject anim = element.getAsJsonObject();
+            String bone = anim.get("bone").getAsString().toLowerCase().replace(" ", "").replace("_", "");
+            String targetName = anim.get("target").getAsString();
+            int target = "position".equals(targetName) ? 1 : "scale".equals(targetName) ? 2 : 0;
+            List<Keyframe> keys = new ArrayList<>();
+            for (JsonElement k : anim.getAsJsonArray("keyframes")) {
+                JsonObject key = k.getAsJsonObject();
+                JsonArray v = key.getAsJsonArray("target");
+                String interpolation = key.has("interpolation") ? key.get("interpolation").getAsString() : "linear";
+                keys.add(new Keyframe(key.get("timestamp").getAsFloat(), v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
+                        "catmullrom".equals(interpolation)));
+            }
+            keys.sort((a, b) -> Float.compare(a.time(), b.time()));
+            if (!keys.isEmpty()) {
+                end = Math.max(end, keys.get(keys.size() - 1).time());
+            }
+            if (!keys.isEmpty() && "item".equals(bone)) {
+                wrist = keys.toArray(new Keyframe[0]);
+            } else if (!keys.isEmpty()) {
+                channels.add(new Channel(bone, target, keys.toArray(new Keyframe[0])));
+            }
+        }
+        float length = root.has("length") ? root.get("length").getAsFloat() : end;
+        float release = root.has("soltar") ? root.get("soltar").getAsFloat() : -1;
+        boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
+        return new KeyframeAnimation(channels, wrist, length, release, followLook);
+    }
+
+    // Dev only (the animation editor of the Souls Dev, never in the released game): this skill plays this animation
+    // from now on, in place of its file (null: back to the file). A skill with no file gets one this way too.
+    public static void override(String skill, KeyframeAnimation animation) {
+        if (animation == null) {
+            CACHE.remove(skill);
+        } else {
+            CACHE.put(skill, Optional.of(animation));
+        }
+    }
+
+    // The whole body's turn and shift at this time (the Corpo bone), scaled by weight, in the PoseStack's axes before
+    // Minecraft flips the model (y up): {x, y, z radians, x, y, z pixels}. Null when the animation has no Corpo bone.
+    // Flipping the model turns x and y round, the same as the editor's, so the file's numbers go in as they are.
+    public float[] corpo(float seconds, float weight) {
+        float[] out = null;
+        for (Channel channel : channels) {
+            if (!"corpo".equals(channel.bone()) || channel.target() == 2) {
+                continue;
+            }
+            if (out == null) {
+                out = new float[6];
+            }
+            float[] v = sample(channel.keys(), seconds);
+            if (channel.target() == 0) {
+                v = turn(v, weight);
+            }
+            int at = channel.target() == 1 ? 3 : 0;
+            float k = channel.target() == 1 ? weight : DEG * weight;
+            out[at] = v[0] * k;
+            out[at + 1] = v[1] * k;
+            out[at + 2] = v[2] * k;
+        }
+        return out;
     }
 
     // Poses the model at time seconds, weight 0-1 (to blend it out at the end).
@@ -151,11 +192,31 @@ public final class KeyframeAnimation {
                 part.y -= v[1] * weight;
                 part.z += v[2] * weight;
             } else {
+                v = turn(v, weight);
                 part.xRot -= v[0] * DEG * weight;
                 part.yRot -= v[1] * DEG * weight;
                 part.zRot += v[2] * DEG * weight;
             }
         }
+    }
+
+    // While an animation blends out (weight below 1) its turn is scaled down towards none, so a part that ends turned
+    // round a full circle (the 2nd Moon Form ends with the body at 360 degrees and the arms at 200/-187/171, the same
+    // pose as 20/7/-9) would spin all the way back on the way out (Stark 2026-11-30: "da mais uma girada bizarra").
+    // Every turn here is Z then Y then X, where x, y, z and x+180, 180-y, z+180 are the same pose: blend out from the
+    // one of those, each angle taken within -180..180, that is closest to no turn at all. At weight 1 nothing changes.
+    static float[] turn(float[] v, float weight) {
+        if (weight >= 1) {
+            return v;
+        }
+        float ax = wrap(v[0]), ay = wrap(v[1]), az = wrap(v[2]);
+        float bx = wrap(v[0] + 180), by = wrap(180 - v[1]), bz = wrap(v[2] + 180);
+        return ax * ax + ay * ay + az * az <= bx * bx + by * by + bz * bz
+                ? new float[] {ax, ay, az} : new float[] {bx, by, bz};
+    }
+
+    private static float wrap(float degrees) {
+        return Mth.wrapDegrees(degrees);
     }
 
     private static ModelPart part(HumanoidModel<?> model, String bone) {

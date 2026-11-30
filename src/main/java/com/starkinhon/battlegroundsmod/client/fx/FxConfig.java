@@ -30,6 +30,11 @@ public final class FxConfig {
     public static final ModConfigSpec.IntValue REALISMO_QUALITY = BUILDER
             .comment("Quality of the realistic volumes: 1 fast, 2 normal, 3 high (more steps and detail, heavier).")
             .defineInRange("realismQuality", 2, 1, 3);
+    // Shader packs (Iris): the effects are drawn after the pack's finished picture, so they keep their full look. Off is
+    // the old simple look (no glow, bloom or soft edges), kept in case some pack shows something wrong.
+    public static final ModConfigSpec.BooleanValue SHADER_PACK_FULL = BUILDER
+            .comment("With a shader pack on (Iris): effects keep their full look (glow, bloom, bending, blur). Off: the simple look.")
+            .define("shaderPackFullEffects", true);
     public static final ModConfigSpec.DoubleValue SHAKE = BUILDER
             .comment("How much the camera shakes (0 turns it off).")
             .defineInRange("shake", 1.0, 0.0, 2.0);
@@ -68,6 +73,11 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue OTHERS_LIGHT = BUILDER
             .comment("Other players' auras and blade trails in a light version (multiplayer).")
             .define("othersLight", false);
+    // The light a charging attack throws on the place round it (Goku's Kamehameha and Genki Dama turning it blue). With a
+    // shader pack on it is always off, like the expansions: the pack has its own light.
+    public static final ModConfigSpec.BooleanValue ATTACK_LIGHT = BUILDER
+            .comment("Charging attacks light up the place round them (the Kamehameha and the Genki Dama turn it blue). Always off with a shader pack.")
+            .define("attackLight", true);
     public static final ModConfigSpec.BooleanValue AUTO_TRACK = BUILDER
             .comment("Missions are tracked on the corner by themselves (the structure you are in, the next step of the Caminho).")
             .define("autoTrackMissions", true);
@@ -78,11 +88,28 @@ public final class FxConfig {
             .comment("Hint bubbles and cards (the soul swap card, the Souls world type bubble).")
             .define("hints", true);
 
-    // The pixel blood (client/fx/BloodFx). Off by default (Stark 2026-11-23): the player turns it on in the Experiência do
-    // jogador menu.
+    // The pixel blood (client/fx/BloodFx). On (medium) by default since Stark 2026-11-26 (it was off since 2026-11-23); the
+    // player turns it down or off in the Experiência do jogador menu.
     public static final ModConfigSpec.IntValue BLOOD = BUILDER
             .comment("Pixel blood on hits: 0 off, 1 a little, 2 medium, 3 more.")
-            .defineInRange("blood", 0, 0, 3);
+            .defineInRange("blood", 2, 0, 3);
+    // Config files made while the blood was off by default hold blood = 0 without the player ever choosing it: the first
+    // world joined with this version turns it on once (client/SoulsSettingsScreen.onLogin), then the player's choice stays.
+    public static final ModConfigSpec.BooleanValue BLOOD_DEFAULT_ON = BUILDER
+            .comment("Already turned the blood on once when it became on by default (set by the mod, no need to touch).")
+            .define("bloodDefaultOnDone", false);
+
+    // The Técnicas tab of the Experiência do jogador menu (Stark 2026-11-26, after the test with friends): a learned
+    // technique can be turned off (the flight got in the way in PvP). The server keeps the choice (world/SoulsRules).
+    public static final ModConfigSpec.BooleanValue FLIGHT_ON = BUILDER
+            .comment("The learned flight (jump twice to take off). Off: no take-off, the double jump is the normal one.")
+            .define("flight", true);
+    public static final ModConfigSpec.BooleanValue TELEPORT_ON = BUILDER
+            .comment("The teleport to the target (Ctrl twice).")
+            .define("teleport", true);
+    public static final ModConfigSpec.BooleanValue REVERSE_ON = BUILDER
+            .comment("The learned Reverse Cursed Technique (hold N).")
+            .define("reverseCurse", true);
     public static final ModConfigSpec.BooleanValue GORE = BUILDER
             .comment("Small flesh bits on the finishers (only with the blood on).")
             .define("gore", true);
@@ -96,6 +123,12 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue SHOULDER_SURFING_SETUP = BUILDER
             .comment("Already turned Shoulder Surfing's camera coupling on once (set by the mod, no need to touch).")
             .define("shoulderSurfingSetupDone", false);
+
+    // Set by client/NarratorSetup the first time a world is joined (Stark 2026-11-26): the narrator's Ctrl + B shortcut
+    // comes off, once. After that the player's own choice is kept.
+    public static final ModConfigSpec.BooleanValue NARRATOR_SETUP = BUILDER
+            .comment("Already turned Minecraft's narrator shortcut (Ctrl + B) off once (set by the mod, no need to touch).")
+            .define("narratorSetupDone", false);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -223,6 +256,10 @@ public final class FxConfig {
         return on(AMBIENT);
     }
 
+    public static boolean attackLight() {
+        return on(ATTACK_LIGHT);
+    }
+
     // Blocks; Double.MAX_VALUE with no limit (the default).
     public static double effectRange() {
         return switch (num(EFFECT_RANGE)) {
@@ -259,6 +296,29 @@ public final class FxConfig {
         } catch (IllegalStateException e) {
             return 1;
         }
+    }
+
+    public static boolean flight() {
+        return on(FLIGHT_ON);
+    }
+
+    public static boolean teleport() {
+        return on(TELEPORT_ON);
+    }
+
+    public static boolean reverse() {
+        return on(REVERSE_ON);
+    }
+
+    // Once per config file: the blood off from the old default goes on (see BLOOD_DEFAULT_ON).
+    public static void bloodDefaultOn() {
+        if (get(BLOOD_DEFAULT_ON)) {
+            return;
+        }
+        if (num(BLOOD) == 0) {
+            set(BLOOD, 2);
+        }
+        set(BLOOD_DEFAULT_ON, true);
     }
 
     public static int blood() {

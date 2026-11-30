@@ -37,7 +37,25 @@ public final class BlockRules {
         if (level.dimension() == com.starkinhon.battlegroundsmod.world.TimeChamber.LEVEL) {
             return false;
         }
+        // the Torneio do Poder always breaks (Stark 2026-11-26: "bem destrutível"); /soul torneio refazer puts it back
+        if (level.dimension() == com.starkinhon.battlegroundsmod.challenge.Torneio.LEVEL) {
+            return true;
+        }
         return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && level.getGameRules().getBoolean(SOULS_BLOCK_DESTRUCTION);
+    }
+
+    // Water and lava go with the blocks the skills break, as if disintegrated (Stark 2026-11-29: "fazer com que liquidos
+    // tipo agua e lava tmb sejam destrutiveis"). false = left standing again, as before.
+    public static final boolean LIQUIDS_GO = true;
+
+    // A water or lava block (not a block holding water) where a skill breaks blocks: taken out quietly (no flowing in
+    // right away), true. False: not a liquid, nothing done.
+    public static boolean dissolve(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, BlockState state) {
+        if (!LIQUIDS_GO || !(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
+            return false;
+        }
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        return true;
     }
 
     // A block the skills and the mobs leave standing because it holds a block entity (a chest, a sign, a spawner: its

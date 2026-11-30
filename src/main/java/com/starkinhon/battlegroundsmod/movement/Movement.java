@@ -241,7 +241,8 @@ public final class Movement {
         TeleporteSpec spec = TeleporteSpec.get();
         MovementData data = data(player);
         long now = player.level().getGameTime();
-        if (!free(player) || Freeze.isFrozen(player)) {
+        // turned off in the Experiência do jogador menu (Técnicas tab): Ctrl 2x does nothing, not even the locked warning
+        if (!free(player) || Freeze.isFrozen(player) || !com.starkinhon.battlegroundsmod.world.SoulsRules.teleport(player)) {
             return;
         }
         if (!teleportUnlocked(player)) {
@@ -265,7 +266,7 @@ public final class Movement {
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_no_target", (int) spec.alcance()), true);
             return;
         }
-        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.apart(player, target) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.apart(player, target)) {
+        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.apart(player, target) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.apart(player, target) || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.apart(player, target)) {
             // A Domain Expansion is a space of its own: no way in or out by teleport.
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_domain"), true);
             return;
@@ -297,13 +298,18 @@ public final class Movement {
     // Who the player aims at, else who they fought last.
     private static LivingEntity teleportTarget(ServerPlayer player, TeleporteSpec spec) {
         LivingEntity aimed = Combat.raycastTarget(player, spec.alcance());
+        // never to someone in the introduction, nor out of it to another player (Stark 2026-11-25)
+        if (aimed != null && com.starkinhon.battlegroundsmod.intro.Intro.teleportBlocked(player, aimed)) {
+            aimed = null;
+        }
         if (aimed != null) {
             return aimed;
         }
         PowerData power = player.getData(ModAttachments.POWER);
         if (power.foughtId >= 0 && player.level().getGameTime() - power.foughtAt <= spec.lembrarAlvoTicks()
                 && player.level().getEntity(power.foughtId) instanceof LivingEntity fought && Combat.isTarget(fought, player)
-                && fought.distanceTo(player) <= spec.alcance()) {
+                && fought.distanceTo(player) <= spec.alcance()
+                && !com.starkinhon.battlegroundsmod.intro.Intro.teleportBlocked(player, fought)) {
             return fought;
         }
         return null;

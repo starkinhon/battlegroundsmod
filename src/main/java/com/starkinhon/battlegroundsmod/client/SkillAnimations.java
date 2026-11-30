@@ -327,6 +327,25 @@ public final class SkillAnimations {
                 .orElse(spec);
     }
 
+    // The whole body's turn of the keyframe animation playing on this entity right now (its Corpo bone, see
+    // KeyframeAnimation.corpo), blended out with the rest; null when there is none. Read by CorpoPose while rendering.
+    public static float[] corpo(LivingEntity entity, float partial) {
+        if (previewAnimation != null && entity.getId() == previewId) {
+            return previewAnimation.corpo(previewSeconds, 1);
+        }
+        Keyframed keyframed = KEYFRAMED.get(entity.getId());
+        if (keyframed == null) {
+            return null;
+        }
+        double raw = raw(entity, keyframed, entity.tickCount + partial);
+        double end = end(keyframed);
+        if (raw > end + KEYFRAME_OUT || raw < -1) {
+            return null;
+        }
+        float weight = (float) (raw <= end ? 1 : 1 - (raw - end) / KEYFRAME_OUT);
+        return keyframed.animation().corpo((float) seconds(keyframed, raw), weight);
+    }
+
     // Seconds into a keyframe animation at raw ticks since it started: it waits at its "soltar" mark until let go.
     private static double seconds(Keyframed keyframed, double raw) {
         float release = keyframed.animation().release();
@@ -415,8 +434,39 @@ public final class SkillAnimations {
         return WRIST.get(entity.getId());
     }
 
+    // Dev only (the animation editor of the Souls Dev): poses this entity with this animation at this time, over
+    // anything else, while the editor is open. -1 / null: off.
+    private static int previewId = -1;
+    private static KeyframeAnimation previewAnimation;
+    private static float previewSeconds;
+
+    public static void preview(int entityId, KeyframeAnimation animation, float seconds) {
+        previewId = animation == null ? -1 : entityId;
+        previewAnimation = animation;
+        previewSeconds = seconds;
+    }
+
+    // The last move this entity started (for the animation editor: it opens on the skill just used), or null.
+    public static String lastSkill(int entityId) {
+        Last last = LAST.get(entityId);
+        return last == null ? null : last.skill();
+    }
+
     // Called after the vanilla pose is set up. Angles are added on top, so the head still follows the aim.
     public static void apply(LivingEntity entity, HumanoidModel<?> model, float ageInTicks) {
+        if (previewAnimation != null && entity.getId() == previewId) {
+            standStill(model);
+            previewAnimation.apply(model, previewSeconds, 1);
+            float[] wrist = previewAnimation.wrist(previewSeconds, 1);
+            if (wrist == null) {
+                WRIST.remove(entity.getId());
+            } else {
+                WRIST.put(entity.getId(), wrist);
+            }
+            model.hat.copyFrom(model.head);
+            SHIFTED.add(model);
+            return;
+        }
         Keyframed keyframed = KEYFRAMED.get(entity.getId());
         if (keyframed != null && ageInTicks != 0) {
             double raw = raw(entity, keyframed, ageInTicks);
@@ -646,6 +696,26 @@ public final class SkillAnimations {
         }
         arm.y += 10 - 10 * cos;
         arm.z = -10 * sin;
+    }
+
+    // Before Minecraft poses a player model (PlayerModelMixin): what its own pose never resets goes back to where the
+    // player model is built with it (the x and z of the head, body and legs, the side tilt of the head and body, the
+    // scale of every part), so nothing a draw left behind carries over to the next one. The same resting places
+    // standStill uses (with Customizable Player Models the parts are CPM's own, so not their initial pose).
+    public static void rest(HumanoidModel<?> model) {
+        model.head.x = 0;
+        model.head.z = 0;
+        model.head.zRot = 0;
+        model.body.x = 0;
+        model.body.z = 0;
+        model.body.zRot = 0;
+        model.rightLeg.x = -1.9f;
+        model.rightLeg.z = 0;
+        model.leftLeg.x = 1.9f;
+        model.leftLeg.z = 0;
+        for (ModelPart part : new ModelPart[] {model.head, model.hat, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg}) {
+            part.xScale = part.yScale = part.zScale = 1;
+        }
     }
 
     // Vanilla never resets these z offsets, and every player shares one model, so undo them for the next player drawn.

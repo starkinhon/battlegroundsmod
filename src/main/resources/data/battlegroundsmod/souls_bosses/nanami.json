@@ -129,8 +129,8 @@
       "recargaTicks": 320,
       "recargaMaxTicks": 464,
       "avisoTicks": 6,
-      "distanciaMin": 2,
-      "distanciaMax": 8,
+      "distanciaMin": 0,
+      "distanciaMax": 18,
       "giroGrausPorTick": 14,
       "avisoCor": "#f0d080",
       "avisoSom": "minecraft:block.anvil.land"

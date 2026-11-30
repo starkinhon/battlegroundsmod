@@ -235,7 +235,7 @@ public final class SubNet {
     // The Divergent Fist: id = Itadori, pos = where it landed, dir = the punch; the second impact comes a ticks later
     // (b = 1: only the second impact, the stored delay going off; c = height above the ground).
     public static final int DIVERGENT = 101;
-    // The Black Flash's ring closing on the fist (stream): id = Itadori, pos = the fist, a = how closed (0..1).
+    // The Black Flash's ring closing on the fist (stream): id = Itadori, pos = the fist, a = how closed (0..1), b = the window (ring units).
     public static final int BF_RING = 102;
     // The Manji Kick's guard (stream): id = Itadori, a = how up (0..1).
     public static final int GUARD = 103;
@@ -326,6 +326,10 @@ public final class SubNet {
     // Simple Domain's circle (stream, kinds 25 and 26): id = its own, pos = center, a = how open (0..1), b = radius,
     // dir = (x, flashes so far, z): the last cut's direction and a count, so each new cut lights the circle where it was.
     public static final int SIMPLE_DOMAIN = 161;
+    // Port of the approved previews of the 1st update, lote 3 (Nobara, Miwa, Inumaki): 620-639 (faixas-ids-efeitos).
+    // Miwa's Batto rings on the ground (stream, same drawing as the Simple Domain's circle, never its wall): id = its own,
+    // pos = her feet, a = how lit (0..1), b = radius.
+    public static final int MW_RING = 620;
     // The draw's sweep round her: pos = her middle, dir = forward, a = radius.
     public static final int MIWA_ARC = 162;
     // The streak of the Line Cut from pos to pos + dir.
@@ -365,6 +369,14 @@ public final class SubNet {
     // The Raiju hound (stream): id = its own, pos = its chest on the ground, dir = where it runs, a = gait phase,
     // b = jaw open 0..1; c = 1 gone.
     public static final int KK_HOUND = 247;
+    // Kakashi's 1st update visuals (lot 1 range 580-599; NrFx draws them).
+    // Z Raikiri's cut: a thick zigzag bolt splitting the target from shoulder to the opposite hip (shot): id = the target,
+    // pos = its feet, dir = the way the blow went, a = its height in blocks.
+    public static final int KK_CUT = 580;
+    // X Kamui's spit-out: 40 dark shards thrown out of the other side (shot): pos = the middle.
+    public static final int KK_SHARDS = 581;
+    // C Copy: the Sharingan in close-up on the copier's own screen (id = Kakashi; only his client shows it).
+    public static final int KK_EYE = 582;
     // Gaara's sand hand (stream): id = its own, pos = the ground under the wrist, dir = (lean, curl 0..1, wrist height in
     // page units), a = yaw (atan2 of the way it faces), b = how far it has crumbled (0..1), c = -(rise + 1) while it lives
     // (rise 0..1), 1 gone.
@@ -413,6 +425,15 @@ public final class SubNet {
     // A tree taken out whole by a serious move (sent just before its blocks go, so the client still reads them): pos = the
     // trunk's lowest log, dir = the fall's direction (a = 0, b = strength) or its flight velocity (a = 1), c = spin seed.
     public static final int OPM_TREE = 211;
+    // He broke out of a stun with his fists (Opm.shrugOff): id = Saitama.
+    public static final int OPM_SHRUG = 212;
+    // A normal move of the remade kit (2026-11-25), id = Saitama, pos = his feet, dir = where it goes, a = which: 1 Gancho
+    // (b = target id), 2 Chute, 3 Counter catch, 4 Counter flick (b = target id), 5 Soco Normal, 6 Pulo jump (pos = where he
+    // lands), 7 Pulo punch (pos = the punch), 8 Pulo explosion.
+    public static final int OPM_NORMAL = 213;
+    // The Socos Omnidirecionais Serios: id = Saitama, pos = the slam, a = seed, b = the caught target's id (-1: nobody, only
+    // the slam), c = phase (0 start, 1 slam (dir.y = height the target rises to), 2 cut short).
+    public static final int OPM_OMNI = 214;
     public static final int OPM_LAST = 219;
     // Luffy (client/fx/LuffyFx). The charge of a held key: id, a = key (0 Z, 1 X, 2 C, 3 V), b = gear (0 base .. 4 G5),
     // c = 0 started, 1 went up a gear, 2 over (released or broken).
@@ -433,12 +454,20 @@ public final class SubNet {
     public static final int LUFFY_LAST = 239;
 
     // Todo's Black Flash Garantido. TODO_FLAME (stream): id = Todo, a = 0..1 how strong, b = 1 while he dashes (the flames
-    // stretch back; the orange fire behind him only on the wind-up). BF_SPARKS (shot): pos = contact, dir = the blow, a = count:
-    // short zigzags of black lightning with a red edge flying out.
+    // stretch back; the orange fire behind him only on the wind-up). BF_SPARKS: no longer sent (the Black Flash's sparks and
+    // waves are client/fx/BlackFlashRenderer's now, Stark 2026-11-25); the id stays taken.
     public static final int TODO_FLAME = 169;
     public static final int BF_SPARKS = 170;
     // Inumaki's megaphone in his hand (stream): id = Inumaki, a = 1 while held, c = 1 put away.
     public static final int MEGAPHONE = 171;
+    // Inumaki's commands with impact (1st update port, lote 3: 620-639, see faixas-ids-efeitos). Sound rings flying from
+    // his mouth along the voice: pos = mouth, dir = to the target, a = how many, b = how wide they open.
+    public static final int INU_RIPPLE = 621;
+    // What a word does to a body (client/fx/InumakiBody): id = the body, a = mode (1 tremble, 2 paper, 3 drowsy,
+    // 4 swell, 5 gone, 0 clears), b = ticks.
+    public static final int INU_BODY = 622;
+    // "Blow away" finishing someone above him: the twinkling star high in the sky at pos, a = size.
+    public static final int INU_STAR = 623;
     // Nobara, remade (forja/nobara-kit, souls_ki kinds 19-22). The Hairpin's burst: ONE sphere that bursts into spikes of
     // black ink with a blue rim (kind 21): a = radius, b = life in seconds, c = 1 the red ink of the ult.
     public static final int NB_BURST = 172;
@@ -487,6 +516,7 @@ public final class SubNet {
     // The Bankai's ice flower on id (pos = its feet): frozen, the flower opens, all shatters 2.15 s later.
     public static final int BL_FLOWER = 287;
     // Byakuya's Senbonzakura: id = Byakuya; c = 0 the river starts from his hand (it follows his aim), 1 let go (it comes back).
+    // c = 2: the river chases target a (entity id; -1 = no target, straight along the aim again).
     public static final int BL_SENBON = 290;
     // A petal's cut: a short pink spark at pos.
     public static final int BL_CUT = 291;
@@ -530,8 +560,8 @@ public final class SubNet {
     public static final int INO_POLLEN = 268;
     // Pollen mark on entity id (stream): c = 1 ends it.
     public static final int INO_MARK = 269;
-    // Mind Theater (stream): id = its own, pos = Ino, dir.x = dome alpha, dir.y = Ino's aura, a = radius, b = sky,
-    // c = 1 ends it.
+    // Mind Theater (stream): id = its own, pos = Ino, dir.x = dome alpha, dir.y = Ino's aura, dir.z = Ino's entity id + 1
+    // (her lilac outline), a = radius, b = sky, c = 1 ends it.
     public static final int INO_THEATER = 270;
     // Puppet strings (stream): id = the target, pos = Ino's hand, dir = the target (absolute), a = grow, b = snap,
     // c = 1 ends it.
@@ -548,6 +578,9 @@ public final class SubNet {
     public static final int INO_INVERT = 276;
     // Flower seeds thrown from pos to dir (absolute), a = ticks in flight.
     public static final int INO_SEEDS = 277;
+    // Ino's mind aura on the body she pilots (Z), port of the 1st update (batch 4 ids: 640-659): id = the body, a = 1 on,
+    // 0 off (it fades).
+    public static final int INO_BODY_AURA = 640;
 
     public static final int STYLE_SUKUNA = 0;
     public static final int STYLE_PINK = 1;

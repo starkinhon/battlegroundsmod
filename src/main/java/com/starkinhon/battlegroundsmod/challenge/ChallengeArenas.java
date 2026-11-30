@@ -166,7 +166,13 @@ public final class ChallengeArenas {
     // (the skills set blocks directly, so a barrier's blast resistance never comes into it). In the arena dimensions
     // nothing but the arena builder may change a barrier or bedrock block (LevelMixin asks here before every setBlock).
     public static boolean protectedBlock(Level level, BlockPos pos) {
-        if (placing > 0 || level.isClientSide() || !isArena(level.dimension())) {
+        if (placing > 0 || level.isClientSide()) {
+            return false;
+        }
+        if (level.dimension() == Torneio.LEVEL) {
+            return Torneio.balcony(pos);
+        }
+        if (!isArena(level.dimension())) {
             return false;
         }
         BlockState old = level.getBlockState(pos);
@@ -274,7 +280,7 @@ public final class ChallengeArenas {
         if (session.regenAt < session.regen.size()) {
             if (arena.getGameTime() % 10 == 0) {
                 for (ServerPlayer player : players) {
-                    player.displayClientMessage(Component.literal("A arena está se refazendo..."), true);
+                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.refazendo"), true);
                 }
             }
             return true;
@@ -297,7 +303,8 @@ public final class ChallengeArenas {
         BlockPos spot = safeSpot(arena, session, c.offset(meta.jogador()[0], meta.jogador()[1], meta.jogador()[2]));
         for (int i = 0; i < players.size(); i++) {
             ServerPlayer player = players.get(i);
-            if (player.isSpectator() || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(player)) {
+            // (nor up in the sky for the Esfera da Destruição Planetária's cutscene: it brings them back when it ends)
+            if (player.isSpectator() || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(player) || com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(player)) {
                 continue;
             }
             int step = (i + 1) / 2 * 2 * (i % 2 == 1 ? 1 : -1);
@@ -309,10 +316,10 @@ public final class ChallengeArenas {
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
             player.fallDistance = 0;
-            player.displayClientMessage(Component.literal("A arena se refez!").withStyle(s -> s.withColor(0xF2C94C)), true);
+            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.refez").withStyle(s -> s.withColor(0xF2C94C)), true);
         }
         Entity boss = session.boss == null ? null : arena.getEntity(session.boss);
-        if (boss != null && boss.isAlive() && !(boss instanceof net.minecraft.world.entity.LivingEntity living
+        if (boss != null && boss.isAlive() && !com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(boss) && !(boss instanceof net.minecraft.world.entity.LivingEntity living
                 && com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(living))) {
             BlockPos at = safeSpot(arena, session, spawnPos(session));
             boss.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
@@ -408,7 +415,7 @@ public final class ChallengeArenas {
     // What an arena without a generated file falls back to: the old round arena of its universe's blocks.
     private static ArenaTemplate.Meta discMeta(String id, ChallengeSpec spec) {
         int r = spec.raio();
-        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id);
+        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true);
     }
 
     public static void register() {
@@ -681,7 +688,7 @@ public final class ChallengeArenas {
         session.build = new Build(template, meta, session.center, arena);
         session.buildStart = arena.getGameTime();
         for (ServerPlayer player : team) {
-            player.displayClientMessage(Component.literal("Preparando a arena..."), true);
+            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.preparando"), true);
         }
         return true;
     }
@@ -954,7 +961,7 @@ public final class ChallengeArenas {
                         for (ServerPlayer player : players) {
                             catchFall(player, arena, session);
                             if (now % 20 == 0) {
-                                player.displayClientMessage(Component.literal("Esperando todos escolherem o modo..."), true);
+                                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.esperando_modo"), true);
                             }
                         }
                         break;
@@ -988,7 +995,7 @@ public final class ChallengeArenas {
                         } else {
                             // It keeps vanishing: the fight ends with no win instead of standing still forever.
                             for (ServerPlayer player : players) {
-                                player.displayClientMessage(Component.literal("O desafiante sumiu da arena. A luta foi cancelada."), false);
+                                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.sumiu"), false);
                             }
                             abandon(server, session, players);
                         }
@@ -1014,10 +1021,13 @@ public final class ChallengeArenas {
         }
     }
 
+    // (someone up in the sky for the Esfera's cutscene only if nobody else is left)
     private static ServerPlayer nearest(Entity from, List<ServerPlayer> players) {
         ServerPlayer best = players.get(0);
         for (ServerPlayer player : players) {
-            if (player.distanceToSqr(from) < best.distanceToSqr(from)) {
+            boolean away = com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(player);
+            boolean bestAway = com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(best);
+            if (away != bestAway ? bestAway : player.distanceToSqr(from) < best.distanceToSqr(from)) {
                 best = player;
             }
         }
@@ -1032,6 +1042,11 @@ public final class ChallengeArenas {
         // was the challenger's own expansion, brought it back out of it). It is the expansion that brings it back when it ends.
         if (boss instanceof net.minecraft.world.entity.LivingEntity living
                 && com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(living)) {
+            return;
+        }
+        // Up in the sky for Bills' Esfera da Destruição Planetária (taken there on purpose, held, brought back down at
+        // its end): pulling it back into the ring would fight that hold every tick.
+        if (com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(boss)) {
             return;
         }
         ArenaTemplate.Meta meta = session.meta;
@@ -1182,7 +1197,7 @@ public final class ChallengeArenas {
     // (a cutscene moves them on purpose) nor up in an expansion's space (it brings them back when it ends).
     private static void keepUnderCeiling(ServerPlayer player, ServerLevel arena, Session session) {
         if (player.isSpectator() || com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(player)
-                || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(player)) {
+                || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(player) || com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(player)) {
             return;
         }
         int radius = session.meta.raio();
@@ -1769,6 +1784,11 @@ public final class ChallengeArenas {
                         double d = Math.sqrt(dx * dx + dz * dz);
                         int col = column(dx, dz);
                         int low = col >= 0 ? t.lowest(col) : -8;
+                        if (!m.parede()) {
+                            // the Torneio do Poder: its solid inside comes with the chunks (TorneioGenerator), not from
+                            // the arena file, so only what is over its rock is cleared
+                            low = Math.max(low, -8);
+                        }
                         int top = m.altura() + 1;
                         if (phase == 1) {
                             if (d > half) {
@@ -1780,7 +1800,7 @@ public final class ChallengeArenas {
                                     ops += put(c.getX() + dx, c.getY() + y, c.getZ() + dz, air);
                                 }
                             }
-                        } else {
+                        } else if (m.parede()) {
                             BlockState barrier = Blocks.BARRIER.defaultBlockState();
                             boolean ring = d > m.raio() + 0.5 && d <= m.raio() + 1.5;
                             if (ring) {

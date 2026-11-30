@@ -671,6 +671,27 @@ public final class Aura {
     }
 
     // The entity's own model, posed as it is now, every body part sent to the mask with its own texture.
+    // A body's plain white silhouette into whatever mask is bound (the Kaioken outline, GokuFx): the same body pass as
+    // the aura's (only the body and what it wears). False when the aura shader is missing.
+    static boolean silhouette(LivingEntity entity, Vec3 rel, float partial) {
+        ShaderInstance shader = FxShaders.aura;
+        if (shader == null) {
+            return false;
+        }
+        if (buffers == null) {
+            buffers = MultiBufferSource.immediate(new ByteBufferBuilder(262144));
+        }
+        shader.safeGetUniform("AuraColor").set(1f, 1f, 1f, 1f);
+        drawing = true;
+        try {
+            draw(Minecraft.getInstance().getEntityRenderDispatcher(), entity, rel, partial);
+            buffers.endBatch();
+        } finally {
+            drawing = false;
+        }
+        return true;
+    }
+
     private static void draw(EntityRenderDispatcher dispatcher, LivingEntity entity, Vec3 rel, float partial) {
         MultiBufferSource mask = type -> {
             ResourceLocation texture = FxRenderTypes.textureOf(type);
@@ -687,12 +708,16 @@ public final class Aura {
         };
         int hurtTime = entity.hurtTime;
         entity.hurtTime = 0;
+        // No shadow: with Sodium/Iris installed the blob shadow under the feet reached this redirect with the body's own
+        // texture and showed the whole skin flat on the ground (Stark 2026-11-26, Decadência and Hakai on the dummies).
+        dispatcher.setRenderShadow(false);
         try {
             dispatcher.render(entity, rel.x, rel.y, rel.z, Mth.lerp(partial, entity.yRotO, entity.getYRot()), partial, new PoseStack(), mask,
                     0xF000F0);
         } catch (RuntimeException e) {
             // A renderer that can't be drawn this way just has no outline.
         } finally {
+            dispatcher.setRenderShadow(true);
             entity.hurtTime = hurtTime;
         }
     }

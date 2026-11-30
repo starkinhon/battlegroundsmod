@@ -204,6 +204,9 @@ final class IntroScript {
                 boss.introHold = true;
                 heldForCard = true;
             }
+            // and the player can't be touched while reading: no hit, knockback, stun or grab from what was already flying
+            // (Stark 2026-11-25: on a LAN the Hashirama kept beating a friend up while the card was open)
+            com.starkinhon.battlegroundsmod.combat.Intangible.hold(player, 3);
             keepEnemy(player);
             return;
         }
@@ -461,6 +464,7 @@ final class IntroScript {
         data.tier = Math.min(p.getData(ModAttachments.POWER).tier, INTRO_TIER);
         // the lent soul uses the player's own outfit choice (off unless they turned it on, Stark 2026-11-22)
         data.outfit = p.getData(ModAttachments.POWER).outfit;
+        data.soulSkin = p.getData(ModAttachments.POWER).soulSkin;
         p.setData(ModAttachments.POWER, data);
         // lent techniques (the real ones are in the backup; nothing here counts as learned, Achievements.counts):
         // the Controle de Energia, so the river of the Vale do Fim (and any water on the way) is ground, not a trap,

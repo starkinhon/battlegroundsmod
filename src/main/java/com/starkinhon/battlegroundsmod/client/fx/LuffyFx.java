@@ -76,13 +76,14 @@ public final class LuffyFx {
             {"ゴムゴムの銃乱打", "ゴムゴムのJET銃乱打", "ゴムゴムの象銃乱打", "ゴムゴムの大猿王群鴉砲", "ゴムゴムの銃乱打"},
             {"ゴムゴムのバズーカ", "ゴムゴムのJETバズーカ", "ゴムゴムの灰熊銃", "ゴムゴムの獅子・バズーカ", "ゴムゴムのバズーカ"},
             {"ゴムゴムのライフル", "ゴムゴムのJET", "ゴムゴムの風船", "ゴムゴムの猿王銃", "ゴムゴムの雷"}};
+    // The caption's second line: the move's name as said in the anime, or a lang key where it was in Portuguese (OpmFx resolves it).
     private static final String[][] PT = {
             {"GOMU GOMU NO... PISTOL!", "GEAR SECOND · JET PISTOL!", "GEAR THIRD · GIGANT PISTOL!", "GEAR FOURTH · KONG GUN!", "GEAR FIFTH · BAJRANG GUN!"},
             {"GOMU GOMU NO... GATLING!", "GEAR SECOND · JET GATLING!", "GEAR THIRD · ELEPHANT GATLING!", "GEAR FOURTH · KONG ORGAN!",
-                    "GEAR FIFTH · GATLING DO NIKA!"},
+                    "caption.battlegroundsmod.luffy.nika_gatling"},
             {"GOMU GOMU NO... BAZOOKA!", "GEAR SECOND · JET BAZOOKA!", "GEAR THIRD · GRIZZLY MAGNUM!", "GEAR FOURTH · LEO BAZOOKA!",
-                    "GEAR FIFTH · BAZOOKA DO NIKA!"},
-            {"GOMU GOMU NO... RIFLE!", "GEAR SECOND · JET MERGULHO!", "GEAR THIRD · GOMU GOMU NO FUSEN!", "GEAR FOURTH · KING KONG GUN!",
+                    "caption.battlegroundsmod.luffy.nika_bazooka"},
+            {"GOMU GOMU NO... RIFLE!", "caption.battlegroundsmod.luffy.jet_rifle", "GEAR THIRD · GOMU GOMU NO FUSEN!", "GEAR FOURTH · KING KONG GUN!",
                     "GEAR FIFTH · GOMU GOMU NO KAMINARI!"}};
     // How long each move plays (seconds), per key and Gear.
     private static final double[][] END = {{1.0, 0.6, 1.5, 1.2, 1.7}, {1.6, 1.5, 1.9, 1.7, 2.1}, {1.0, 0.6, 1.4, 1.3, 1.6}, {1.0, 1.35, 1.55, 6.0, 2.1}};
@@ -106,21 +107,24 @@ public final class LuffyFx {
         int key = -1, lv;
         double chargeStart, lvAt;
         double g5Until = -1, fomeUntil = -1, tinyStart = -1, tinyEnd = -1;
-        int keepGear = -1;
-        double keepUntil = -1, fusenHit = -100;
+        int keepGear = -1, onGear;
+        double keepUntil = -1, fusenHit = -100, onUntil = -1, rechargeUntil = -1;
         Move move;
         // what the last frame drew on him (for his body, drawn by the game before the effects)
         boolean armOn, hideArms, hidden;
         double flip = -1, spin, lift, balloon;
         int lookLv;
         double lookK;
-        // Boundman's steam (forja/luffy-g4): where each column leaves his body this frame (set while his body is drawn),
-        // his size and the page's light turned with him
-        final Vec3[] steamSrc = new Vec3[COLS.length];
-        int steamFrame = -1;
-        double steamScale = 1;
+        // Boundman's steam (forja/luffy-vapor/g4m.html, the middle ground approved 2026-11-26): the page's light turned
+        // with him, and the weight of the collar and the elbow tails: a spring that stays behind his body when he moves
+        // or bounces and swings back (lagL in blocks, lagV its speed, lagAt where his chest was last frame)
         float[] light = {0, 1, 0};
-        final List<Col> cols = new ArrayList<>();
+        final double[] lagL = new double[3], lagV = new double[3];
+        Vec3 lagAt;
+        long lagNs;
+        // his jumps: the mod's smoke where he leaves the ground (wasGround last frame, airY/airAt where and when he left)
+        boolean wasGround = true, airPending;
+        double airY, airAt, bouncePh = -1;
         // Gear 5 (forja/luffy-g5): the cloud's strength this frame; standing still he sits down and bounces on his
         // backside (sitK 0 walking .. 1 bouncing), the sash's loose end
         double collarA, sitK, bounceT, stillFor, lastPh = -1;
@@ -133,17 +137,6 @@ public final class LuffyFx {
         }
     }
 
-    // One column of steam: the points it let go, the oldest first (x, y, z, vx, vy, vz, age).
-    private static final class Col {
-        final List<double[]> pts = new ArrayList<>();
-        double acc;
-    }
-
-    // the page's columns: thickness (px), life (s), points a second, seed; from the right shoulder, the left shoulder,
-    // three on the back, the elbows and the knees
-    private static final double[][] COLS = {{1.5, 1.7, 18, 1.3}, {1.7, 1.9, 17, 2.9}, {1.9, 2.0, 16, 4.1}, {1.6, 1.8, 17, 5.7}, {1.3, 1.5, 19, 6.6},
-            {1.5, 1.5, 18, 7.4}, {1.6, 1.6, 18, 8.8}, {1.1, 1.2, 20, 9.9}, {1.2, 1.3, 20, 11.2}};
-    private static int FRAME;
 
     private static final class Move {
         final int id, key, gear, target;
@@ -176,7 +169,7 @@ public final class LuffyFx {
         boolean fist, hit;
     }
 
-    private record Burst(Vec3 pos, Vec3 dir, float size, float life, double born, float arc, float sp, float thin, float seed, float[] tint, float drift) {
+    private record Burst(Vec3 pos, Vec3 dir, float size, float life, double born, float arc, float sp, float thin, float seed, float[] tint, float drift, float near) {
     }
 
     private record Rubber(Vec3 c, float w, double born, float size) {
@@ -191,32 +184,13 @@ public final class LuffyFx {
     private static final List<Burst> BURSTS = new ArrayList<>();
     private static final List<Rubber> RUBBERS = new ArrayList<>();
     private static final Map<Integer, Squash> SQUASH = new HashMap<>();
-    // whoever he sent flying: tumbles in the air and lands lying flat (the page's stepFig: spin while flying, then flat)
-    private static final Map<Integer, Knock> KNOCK = new HashMap<>();
-
-    private static final class Knock {
-        final double born, spin;
-        final Vec3 fwd;
-        double landed = -1, airAngle;
-        boolean flew;
-
-        Knock(double born, Vec3 fwd, double spin) {
-            this.born = born;
-            this.fwd = fwd;
-            this.spin = spin;
-        }
-    }
-
-    // the page's launch spins (rad/s) by Gear: toque, G2, G3, G4, G5
-    private static final double[] SPIN = {-2.5, -9, -2, -14, -6};
-
     public static boolean active() {
-        if (!BURSTS.isEmpty() || !RUBBERS.isEmpty() || !SQUASH.isEmpty() || !KNOCK.isEmpty() || HakiFx.active()) {
+        if (!BURSTS.isEmpty() || !RUBBERS.isEmpty() || !SQUASH.isEmpty() || HakiFx.active()) {
             return true;
         }
         double now = ScreenFx.now();
         for (Body b : BODIES.values()) {
-            if (b.holding || b.move != null || b.g5Until > now || b.keepUntil > now || b.tinyEnd > now || b.fomeUntil > now) {
+            if (b.holding || b.move != null || b.g5Until > now || b.keepUntil > now || b.onUntil > now || b.rechargeUntil > now || b.tinyEnd > now || b.fomeUntil > now) {
                 return true;
             }
         }
@@ -228,7 +202,6 @@ public final class LuffyFx {
         BURSTS.clear();
         RUBBERS.clear();
         SQUASH.clear();
-        KNOCK.clear();
         HakiFx.clear();
     }
 
@@ -281,6 +254,8 @@ public final class LuffyFx {
     private static double GS = 1;
     // the body being drawn is the local player seen in first person: what sits round his head stays off his screen
     private static boolean SELF_FP;
+    // in first person his own pieces fade out closer than this to his eye (blocks; the Giant's times his size)
+    private static final double NEAR_FP = 2.6;
 
     private static Vec3 toSmall(Vec3 p) {
         return GS == 1 || p == null ? p : FEET.add(p.subtract(FEET).scale(1 / GS));
@@ -385,7 +360,7 @@ public final class LuffyFx {
         size *= GS;
         drift *= GS;
         BURSTS.add(new Burst(pos, d, (float) size, (float) life, NOW + delay * 20, (float) arc, sp > 0 ? sp : 12 + (int) (rnd() * 9), (float) thin,
-                (float) (rnd() * 10), rgb(tint), (float) drift));
+                (float) (rnd() * 10), rgb(tint), (float) drift, LuffyMesh.near));
     }
 
     private static void burst(Vec3 pos, Vec3 dir, double size, double life) {
@@ -414,7 +389,12 @@ public final class LuffyFx {
     private static void deb(Vec3 base, double lx, double ly, double lz, double vx, double vy, double vz, double size, boolean deep, boolean bouncy) {
         Vec3 p = toReal(base.add(D(lx, 0, lz)).add(0, ly, 0));
         double vs = Math.sqrt(GS);
-        OpmBlocks.Deb d = OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, deep), p, D(vx * vs, vy * vs, vz * vs), size * Math.min(3, GS), false, 0);
+        // the G5 pieces bouncing like rubber stay drawn; the plain torn ground goes as real blocks when the world throws them
+        // (OpmBlocks.torn, the server's dents)
+        Vec3 v = D(vx * vs, vy * vs, vz * vs);
+        double sz = size * Math.min(3, GS);
+        OpmBlocks.Deb d = bouncy ? OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, sz, false, 0)
+                : OpmBlocks.torn(OpmBlocks.stateAt(p.x, p.z, deep), p, v, sz, false, 0);
         if (d != null) {
             d.bouncy = bouncy;
         }
@@ -457,8 +437,24 @@ public final class LuffyFx {
                     bd.lv = gear;
                     bd.lvAt = now;
                     levelUp(id, pos, gear);
-                } else {
+                } else if (c < 2.5f) {
                     bd.holding = false;
+                } else if (c < 3.5f) {
+                    // the Gear is ON for a ticks (Stark 2026-11-25): his body keeps showing it, his screen counts it
+                    bd.holding = false;
+                    bd.onGear = gear;
+                    bd.onUntil = now + a;
+                    bd.rechargeUntil = -1;
+                    // the body look stays (G2's steam, G4's Boundman); the G3 has none between moves
+                    bd.keepGear = gear == 1 || gear == 3 ? gear : -1;
+                    bd.keepUntil = gear == 1 || gear == 3 ? bd.onUntil : -1;
+                } else if (c < 4.5f) {
+                    // the Gear is over (or the G5 took over)
+                    bd.onUntil = -1;
+                    bd.keepUntil = -1;
+                } else {
+                    // the shared 30 s ended: the Gears recharge for a ticks (Stark 2026-11-26)
+                    bd.rechargeUntil = now + a;
                 }
             }
             case SubNet.LUFFY_FIRE -> {
@@ -473,9 +469,9 @@ public final class LuffyFx {
                 Vec3 fallback = eye.add(dir.normalize().scale(REACH[Math.min(3, key)][gear] * size));
                 Move m = new Move(id, key, gear, (int) c, now, pos, dir, fallback);
                 bd.move = m;
-                if (gear == 1 || gear == 3) {
+                if ((gear == 1 || gear == 3) && !(bd.onUntil > now && bd.onGear != gear)) {
                     bd.keepGear = gear;
-                    bd.keepUntil = now + END[key][gear] * 20 + 80;
+                    bd.keepUntil = Math.max(bd.keepUntil, now + END[key][gear] * 20 + 80);
                 }
                 // the ground he will tear up, as it is now (before the server takes it out)
                 OpmBlocks.remember(f, -6, 6, -2, 26, (x, z) -> true);
@@ -523,6 +519,10 @@ public final class LuffyFx {
                     HakiFx.weak(id, now + Math.max(1, b));
                 } else {
                     HakiFx.hit(pos, dir, a > 1.5f, Math.max(0.5, b));
+                    // Gear 5: the cartoon word and doodles round the blow (LuffyToonFx)
+                    if (a > 1.5f) {
+                        LuffyToonFx.hit(id, pos, dir, Math.max(0.5, b));
+                    }
                 }
             }
             case SubNet.LUFFY_AFTER -> {
@@ -577,7 +577,11 @@ public final class LuffyFx {
         say(id, LVNAME[lv], false);
         OpmFx.ring(feet, 3 + lv, 0.5f);
         OpmFx.shake(feet, 0.35 + lv * 0.2);
-        shock(feet.add(0, 1.2, 0), 0.6f + 0.2f * lv, lv == 4 ? 0xFFFFFF : 0xFFE6D0, 0.4f);
+        // the air bending round him is a shell about his head: on his own screen in first person it only blurs the view
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.player != null && mc.player.getId() == id && mc.options.getCameraType().isFirstPerson())) {
+            shock(feet.add(0, 1.2, 0), 0.6f + 0.2f * lv, lv == 4 ? 0xFFFFFF : 0xFFE6D0, 0.4f);
+        }
     }
 
     // ---------- the look of each Gear (the page's look()) ----------
@@ -730,14 +734,21 @@ public final class LuffyFx {
             bd.collarA = 0;
             SELF_FP = e == mc.player && mc.options.getCameraType().isFirstPerson();
             sitIdle(bd, e, dt);
+            jumpSmoke(bd, e, partial);
             // his rubber is his own skin: the hand's color from whatever skin the player uses
-            TONE = SkinTone.of(e, SKIN);
+            // with Customizable Player Models his rubber is the Joy Boy skin's (CPM models differ too much in texture
+            // size and layout to read a hand from; Stark 2026-11-26: "vamos pegar uma textura pré-definida")
+            TONE = e instanceof AbstractClientPlayer cp && com.starkinhon.battlegroundsmod.client.compat.CpmCompat.skin(cp) != null
+                    ? SkinTone.of(JOY_BOY_TEX, SKIN) : SkinTone.of(e, SKIN);
             TONE_RIM = mix(TONE, 0xFFFFFF, 0.3);
             Vec3 feet = e.getPosition(partial);
             FEET = feet;
             GS = e instanceof LivingEntity giant && giant.getScale() > 1.5f ? giant.getScale() : 1;
             CAM = GS == 1 ? cam : feet.add(cam.subtract(feet).scale(1 / GS));
             LuffyMesh.worldScale = (float) GS;
+            // Stark 2026-11-26: in first person his own arms, fists and balloon filled the screen. What he draws closer than
+            // NEAR_FP blocks to his own eye fades out (dithered), so he sees the blow leave his shoulder and land.
+            LuffyMesh.near = SELF_FP ? (float) (NEAR_FP * GS) : 0;
             Vec3 look = bd.move != null ? bd.move.look : e.getViewVector(partial);
             F = Frame.of(feet, look);
             // G5: the Conqueror's haki leaks out of him (red and yellow bolts)
@@ -773,16 +784,11 @@ public final class LuffyFx {
         CAM = cam;
         SELF_FP = false;
         LuffyMesh.worldScale = 1;
-        for (Body bd : BODIES.values()) {
-            Entity e = level.getEntity(bd.id);
-            columns(bd, cam, dt, e == mc.player && mc.options.getCameraType().isFirstPerson());
-        }
+        LuffyMesh.near = 0;
         HakiFx.render(cam, now, partial, dt);
-        FRAME++;
         bursts();
         rubberGround(cam, now);
         SQUASH.values().removeIf(s -> (now - s.born()) / 20 > 2.4);
-        KNOCK.values().removeIf(k -> (now - k.born) / 20 > 6 || k.landed >= 0 && (now - k.landed) / 20 > 2.6);
     }
 
     private static void setLook(Body bd, int lv, double k) {
@@ -913,11 +919,8 @@ public final class LuffyFx {
             TP = toSmall(TP);
         }
         TG = new Vec3(TP.x, GS == 1 ? groundY(TP.x, TP.z) : TP.y, TP.z);
-        // the blow sent it flying (the server's launch): from here it tumbles and lands flat, as on the page
-        if (TGT instanceof LivingEntity le && !SQUASH.containsKey(le.getId()) && !KNOCK.containsKey(le.getId()) && !le.onGround()
-                && le.getDeltaMovement().y > 0.08) {
-            KNOCK.put(le.getId(), new Knock(NOW, F.forward(), SPIN[lv]));
-        }
+        // the blow sends it flying (the server's launch) and it flies like after any other hit: no tumbling,
+        // no lying flat, no turning around (Stark 2026-11-26: "o cara vai voar pra trás normal")
         // the caption (Japanese over Portuguese)
         double a = u < 0.08 ? u / 0.08 : u < 0.75 ? 1 : Math.max(0, 1 - (u - 0.75) / 0.25);
         OpmFx.caption(FEET, JP[m.key][lv], PT[m.key][lv], (float) a);
@@ -1839,6 +1842,7 @@ public final class LuffyFx {
             p.p0 = new float[] {(float) k, b.arc(), b.sp(), b.thin()};
             p.col = b.tint();
             p.seed = b.seed();
+            p.near = b.near();
             LuffyMesh.queue(LuffyMesh.Mesh.QUAD, mm, p, LuffyMesh.BOTH, 21);
         }
     }
@@ -1890,7 +1894,7 @@ public final class LuffyFx {
                     BlockState under = st.is(Blocks.GRASS_BLOCK) ? Blocks.DIRT.defaultBlockState() : st;
                     pose.pushPose();
                     pose.translate(wx - cam.x, top + h - cam.y, wz - cam.z);
-                    blocks.renderSingleBlock(st, pose, source, light, OverlayTexture.NO_OVERLAY);
+                    WorldBlocks.single(blocks, st, pose, source, light);
                     drawn++;
                     // the column's side down to the real ground, so the swell reads as earth and not a floating slab
                     // (only as deep as the lowest neighbour column leaves showing)
@@ -1899,7 +1903,7 @@ public final class LuffyFx {
                     int sides = Math.min(4, (int) Math.ceil(h - Math.max(0, low)));
                     for (int k = 1; k <= sides; k++) {
                         pose.translate(0, -1, 0);
-                        blocks.renderSingleBlock(under, pose, source, light, OverlayTexture.NO_OVERLAY);
+                        WorldBlocks.single(blocks, under, pose, source, light);
                         drawn++;
                     }
                     pose.popPose();
@@ -1926,6 +1930,8 @@ public final class LuffyFx {
 
     // ---------- his body (drawn by the game) ----------
 
+    // Luffy's own skin (the Joy Boy boss's): what Boundman and his rubber wear on a player with a CPM model
+    private static final ResourceLocation JOY_BOY_TEX = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "textures/entity/joy_boy.png");
     private static final ResourceLocation WHITE_TEX = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "textures/outfit/white.png");
     private static final java.util.Set<Integer> PUSHED = new java.util.HashSet<>();
 
@@ -1990,8 +1996,9 @@ public final class LuffyFx {
         for (ModelPart p : arms(m, bd.armOn || bd.hideArms, bd.hideArms)) {
             hide(p);
         }
-        // Gear 5 sitting: his arms and legs are drawn by the Layer in the sitting pose (setupAnim would undo ours)
-        if (sitting(bd)) {
+        // Gear 5 sitting: his arms and legs are drawn by the Layer in the sitting pose (setupAnim would undo ours);
+        // with CPM they are posed in setupAnim instead (cpmPose) and drawn by CPM
+        if (sitting(bd) && !com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bound(m)) {
             for (ModelPart p : new ModelPart[] {m.rightArm, m.rightSleeve, m.leftArm, m.leftSleeve, m.rightLeg, m.rightPants, m.leftLeg, m.leftPants}) {
                 hide(p);
             }
@@ -2070,21 +2077,30 @@ public final class LuffyFx {
             float k = (float) Math.min(1, bd.balloon);
             LivingEntity player = entity;
             float yaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-            var buf = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-            int light = packedLight;
-            Object[][] moved = {{m.head, 0f, 1.3f}, {m.hat, 0f, 1.3f}, {m.rightArm, 1.35f, 0.25f}, {m.rightSleeve, 1.35f, 0.25f}, {m.leftArm, -1.35f, 0.25f},
-                    {m.leftSleeve, -1.35f, 0.25f}, {m.rightLeg, 0.45f, 0f}, {m.rightPants, 0.45f, 0f}, {m.leftLeg, -0.45f, 0f}, {m.leftPants, -0.45f, 0f}};
-            for (Object[] o : moved) {
-                ModelPart p = (ModelPart) o[0];
-                pose.pushPose();
-                pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-                // his right is -x here, before the model's own flip
-                pose.translate(-(float) o[1] * k, (float) o[2] * k, 0);
-                pose.scale(-1, -1, 1);
-                pose.scale(0.9375f, 0.9375f, 0.9375f);
-                pose.translate(0, -1.501, 0);
-                p.render(pose, buf, light, OverlayTexture.NO_OVERLAY);
-                pose.popPose();
+            // with CPM: his CPM model's head and limbs (CPM is done with the body by now: bound again for these)
+            com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Bound cpm = entity instanceof net.minecraft.world.entity.player.Player pl
+                    ? com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bind(m, pl, texture, buffers, RenderType::entityCutoutNoCull) : null;
+            try {
+                var buf = buffers.getBuffer(cpm != null ? cpm.renderType() : RenderType.entityCutoutNoCull(texture));
+                int light = packedLight;
+                Object[][] moved = {{m.head, 0f, 1.3f}, {m.hat, 0f, 1.3f}, {m.rightArm, 1.35f, 0.25f}, {m.rightSleeve, 1.35f, 0.25f}, {m.leftArm, -1.35f, 0.25f},
+                        {m.leftSleeve, -1.35f, 0.25f}, {m.rightLeg, 0.45f, 0f}, {m.rightPants, 0.45f, 0f}, {m.leftLeg, -0.45f, 0f}, {m.leftPants, -0.45f, 0f}};
+                for (Object[] o : moved) {
+                    ModelPart p = (ModelPart) o[0];
+                    pose.pushPose();
+                    pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
+                    // his right is -x here, before the model's own flip
+                    pose.translate(-(float) o[1] * k, (float) o[2] * k, 0);
+                    pose.scale(-1, -1, 1);
+                    pose.scale(0.9375f, 0.9375f, 0.9375f);
+                    pose.translate(0, -1.501, 0);
+                    p.render(pose, buf, light, OverlayTexture.NO_OVERLAY);
+                    pose.popPose();
+                }
+            } finally {
+                if (cpm != null) {
+                    cpm.end();
+                }
             }
         }
         pose.popPose();
@@ -2107,14 +2123,26 @@ public final class LuffyFx {
             PlayerModel<T> m = getParentModel();
             ResourceLocation skinTex;
             boolean skinSlim;
+            // Customizable Player Models: while CPM draws him its parts are in the model (with CPM's UVs) and his skin
+            // is the CPM model's texture (Stark 2026-11-26: the Gears showed the vanilla skin and whole planes)
+            com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Skin cpm = player instanceof AbstractClientPlayer cp
+                    && com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bound(m) ? com.starkinhon.battlegroundsmod.client.compat.CpmCompat.skin(cp) : null;
+            int units = 64, unitsV = 64;
             if (player instanceof AbstractClientPlayer p) {
                 skinTex = p.getSkin().texture();
                 skinSlim = p.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+                if (cpm != null) {
+                    skinTex = cpm.texture();
+                    units = cpm.width();
+                    unitsV = cpm.height();
+                }
             } else {
                 skinTex = getTextureLocation(player);
                 skinSlim = false;
             }
-            var buf = buffer.getBuffer(RenderType.entityTranslucent(WHITE_TEX));
+            // the G2 glow over his own parts: with CPM those are its boxes and see-through planes (hair, capes), which
+            // a plain white texture filled in as solid panels; on the CPM texture only its pixels take the pink
+            var buf = buffer.getBuffer(RenderType.entityTranslucent(cpm != null ? cpm.texture() : WHITE_TEX));
             int overlay = OverlayTexture.NO_OVERLAY;
             float k = (float) bd.lookK;
             // only the inner parts: the skin's outer layer (hat, jacket, sleeves, pants) is a bigger box that is mostly
@@ -2127,10 +2155,15 @@ public final class LuffyFx {
                 }
             } else if (bd.lookLv == 3) {
                 if (boundman(bd)) {
-                    drawBoundman(pose, buffer, light, player, skinTex, skinSlim, m, bd, partialTick);
+                    // with CPM: the Joy Boy skin (CPM textures differ in size and layout; Stark 2026-11-26)
+                    if (cpm != null) {
+                        drawBoundman(pose, buffer, light, player, JOY_BOY_TEX, false, 64, 64, m, bd, partialTick);
+                    } else {
+                        drawBoundman(pose, buffer, light, player, skinTex, skinSlim, units, unitsV, m, bd, partialTick);
+                    }
                 }
             } else if (bd.lookLv == 4 && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z) {
-                drawNika(pose, buffer, light, player, skinTex, skinSlim, m, bd, partialTick);
+                drawNika(pose, buffer, light, player, skinTex, skinSlim, cpm != null, m, bd, partialTick);
             }
         }
     }
@@ -2193,11 +2226,11 @@ public final class LuffyFx {
     private static final Vector3f PAGE_LIGHT = new Vector3f(0.55f, 0.85f, 0.65f).normalize();
 
     // The page's build() and step(): the skin on the page's boxes (barrel chest, sunk head, short thighs), haki forearms,
-    // fists and shins, bouncing every 1.1 s; the steam collar and the elbow tails go with him, the columns are let go here
-    // and rise in the world (columns()).
-    private static void drawBoundman(PoseStack pose, MultiBufferSource buffer, int light, LivingEntity player, ResourceLocation skinTex, boolean skinSlim, PlayerModel<?> m,
-            Body bd, float partial) {
-        BoundmanSkin.Skin sk = BoundmanSkin.of(skinTex, skinSlim);
+    // fists and shins, bouncing every 1.1 s; the steam collar and the elbow tails go with him (the middle ground: no columns
+    // and no puffs at his feet, Stark 2026-11-26).
+    private static void drawBoundman(PoseStack pose, MultiBufferSource buffer, int light, LivingEntity player, ResourceLocation skinTex, boolean skinSlim, int units,
+            int unitsV, PlayerModel<?> m, Body bd, float partial) {
+        BoundmanSkin.Skin sk = BoundmanSkin.of(skinTex, skinSlim, units);
         VertexConsumer vc = buffer.getBuffer(RenderType.entityCutoutNoCull(sk.tex()));
         int ov = LivingEntityRenderer.getOverlayCoords(player, 0);
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -2216,10 +2249,7 @@ public final class LuffyFx {
         pose.scale((float) (1 + 0.06 * contact), (float) (1 - 0.08 * contact + 0.03 * air), (float) (1 + 0.06 * contact));
         Vector3f L = pose.last().pose().transformDirection(new Vector3f(PAGE_LIGHT)).normalize();
         bd.light = new float[] {L.x, L.y, L.z};
-        bd.steamScale = player.getScale();
-        bd.steamFrame = FRAME;
-        java.util.Arrays.fill(bd.steamSrc, null);
-        BoxDraw d = new BoxDraw(pose, vc, light, ov, bd.light, cam);
+        BoxDraw d = new BoxDraw(pose, vc, light, ov, bd.light, cam, new double[3], 1f / units, 1f / unitsV);
         // short legs: the thigh with the skin's trousers, haki shin and foot
         for (int s = -1; s <= 1; s += 2) {
             pose.pushPose();
@@ -2229,7 +2259,6 @@ public final class LuffyFx {
             d.skin(s < 0 ? BoundmanSkin.RLEG : sk.lleg(), 0, -2.6f, 0, 6.4f, 5.5f, 6.4f, 0, 6);
             pose.translate(0, -5.2f, 0.4f);
             pose.mulPose(Axis.XP.rotation((float) (0.12 + 0.35 * contact)));
-            bd.steamSrc[s < 0 ? 7 : 8] = d.at(0, 0, -1);
             d.haki(0, -4, 0, 6, 8.5f, 6.2f, s * 3.1f);
             d.haki(0, -8.4f, 1.6f, 6.3f, 2.6f, 9.4f, s * 5.7f);
             pose.popPose();
@@ -2250,12 +2279,10 @@ public final class LuffyFx {
             d.skin(s < 0 ? sk.rarm() : sk.larm(), 0, 0, 0, 8, 6, 8.5f, 0, 3);
             pose.popPose();
         }
-        bd.steamSrc[2] = d.at(-4.5f, 31, -6.5f);
-        bd.steamSrc[3] = d.at(3.5f, 30.5f, -6.2f);
-        bd.steamSrc[4] = d.at(9.5f, 27, -4);
-        // the head sunk between the shoulders, a bit forward, looking where he looks
+        // the head sits on top of the chest (its neck at the chest's top, 31 px), a bit forward, looking where he looks;
+        // it used to pivot at 28.4 and sank 2.6 px into the chest (Stark 2026-11-26)
         pose.pushPose();
-        pose.translate(0, 28.4f, 1.6f);
+        pose.translate(0, 31f, 1.6f);
         pose.mulPose(Axis.YP.rotation(-m.head.yRot));
         pose.mulPose(Axis.XP.rotation(m.head.xRot));
         d.skin(BoundmanSkin.HEAD, 0, 4, 0, 8, 8, 8, 0, 8);
@@ -2270,12 +2297,10 @@ public final class LuffyFx {
             pose.translate(s * 11.5f, 28, 0);
             pose.mulPose(Axis.XP.rotation((float) (-0.15 + (s < 0 ? -0.35 : 0.1)) + (s < 0 ? m.rightArm.xRot : m.leftArm.xRot) * 0.5f));
             pose.mulPose(Axis.ZP.rotation(s * 0.95f));
-            bd.steamSrc[s < 0 ? 0 : 1] = d.at(s * 1.5f, 1, s < 0 ? -1.5f : -0.5f);
             d.skin(s < 0 ? sk.rarm() : sk.larm(), 0, -3.2f, 0, 7.2f, 7, 7.2f, 0, 6);
             pose.translate(0, -6.8f, 0);
             pose.mulPose(Axis.XP.rotation((float) (s < 0 ? -1.4 - 0.12 * air : -1.85 + 0.1 * air)));
             pose.mulPose(Axis.ZP.rotation(-s * 0.55f));
-            bd.steamSrc[s < 0 ? 5 : 6] = d.at(0, -1, 0);
             d.haki(0, -4.2f, 0, 8, 9, 8.4f, s * 1.7f + 9);
             pose.translate(0, -12.5f, 0.3f);
             d.haki(0, 0, 0, 11.5f, 10.5f, 11, s * 2.3f + 17);
@@ -2290,18 +2315,24 @@ public final class LuffyFx {
             }
             pose.popPose();
         }
-        // the steam collar (low at his chest, over the shoulders, up behind his head) and a tail from each elbow
+        // the steam collar (low at his chest, over the shoulders, up behind his head) and a tail from each elbow, with
+        // their weight: the spring follows his chest (his walk and his bounce together)
+        lag(bd, d.at(0, 24, 0), player.getScale());
+        System.arraycopy(bd.lagL, 0, d.lag(), 0, 3);
         for (double[] c : RING) {
-            d.cloud(c, 1.3f);
+            // the collar stays behind most up high (behind his head)
+            d.cloud(c, 1.3f, clamp((c[1] / 16 - 1.6) / 1.0, 0, 1));
         }
         for (double[] c : TAILS) {
-            d.cloud(c, 2.1f);
+            // a tail stays behind most at its tip
+            d.cloud(c, 2.1f, c[4]);
         }
         pose.popPose();
     }
 
     // one Boundman draw: the skin's boxes in the game's buffer, the haki and the steam on LuffyMesh at the same place
-    private record BoxDraw(PoseStack pose, VertexConsumer vc, int light, int ov, float[] L, Vec3 cam) {
+    // (k, kv: 1 / the skin's width and height in pixels, 64, or a CPM texture's own)
+    private record BoxDraw(PoseStack pose, VertexConsumer vc, int light, int ov, float[] L, Vec3 cam, double[] lag, float k, float kv) {
         Vec3 at(float x, float y, float z) {
             Vector3f v = pose.last().pose().transformPosition(x, y, z, new Vector3f());
             return cam.add(v.x, v.y, v.z);
@@ -2324,8 +2355,8 @@ public final class LuffyFx {
                     v0 = r[1] + r0;
                     v1 = r[1] + Math.min(r1, r[3]);
                 }
-                float u0 = r[0] / 64f, u1 = (r[0] + r[2]) / 64f;
-                float[][] uv = {{u0, v0 / 64f}, {u1, v0 / 64f}, {u1, v1 / 64f}, {u0, v1 / 64f}};
+                float u0 = r[0] * k, u1 = (r[0] + r[2]) * k;
+                float[][] uv = {{u0, v0 * kv}, {u1, v0 * kv}, {u1, v1 * kv}, {u0, v1 * kv}};
                 for (int c = 0; c < 4; c++) {
                     vc.addVertex(p, x + q[i][c][0], y + q[i][c][1], z + q[i][c][2]).setColor(-1).setUv(uv[c][0], uv[c][1]).setOverlay(ov).setLight(light)
                             .setNormal(p, n[i][0], n[i][1], n[i][2]);
@@ -2343,23 +2374,26 @@ public final class LuffyFx {
             LuffyMesh.queue(LuffyMesh.Mesh.RBOX, new Matrix4f(pose.last().pose()).translate(x, y, z), p, LuffyMesh.FRONT, 9);
         }
 
-        // a lump of the collar or a tail: c = (x, y, z, radius, u) in pixels on his body
-        void cloud(double[] c, float seed) {
+        // a lump of the collar or a tail: c = (x, y, z, radius, u) in pixels on his body; w = how much of the spring's lag
+        // it takes (the page's 0.3 + 0.7 w). The middle ground has no outline (no BACK pass) and soft edges.
+        void cloud(double[] c, float seed, double w) {
             float r = (float) c[3];
-            Matrix4f M = new Matrix4f(pose.last().pose()).translate((float) c[0], (float) c[1], (float) c[2]).scale(r);
+            double k = 0.3 + 0.7 * w;
+            Matrix4f M = new Matrix4f().translation((float) (lag[0] * k), (float) (lag[1] * k), (float) (lag[2] * k)).mul(pose.last().pose())
+                    .translate((float) c[0], (float) c[1], (float) c[2]).scale(r);
             float[] anchor = {(float) (c[0] / 16 + seed * 7), (float) (c[1] / 16), (float) (c[2] / 16), r / 16};
             float[] p3 = {(float) (1.12 / r), (float) c[4], 0, 0};
             LuffyMesh.P p = cloudP(0, 0, (float) (1.4 / r), seed, anchor, L, p3);
             LuffyMesh.queue(LuffyMesh.Mesh.BLOB, M, p, LuffyMesh.FRONT, 9);
-            LuffyMesh.P o = cloudP(0, (float) (0.24 / r), (float) (1.4 / r), seed, anchor, L, p3);
-            o.p0[2] = 1;
-            LuffyMesh.queue(LuffyMesh.Mesh.BLOB, M, o, LuffyMesh.BACK, 9);
         }
     }
 
     private static LuffyMesh.P cloudP(float age, float grow, float lump, float seed, float[] anchor, float[] L, float[] p3) {
         LuffyMesh.P p = LuffyMesh.p(LuffyMesh.CLOUD);
         p.glow = false;
+        // soft edges: blended far to near and writing no depth, so a lump's see-through rim never cuts a hole in the
+        // lump behind it
+        p.solid = false;
         p.t = (float) TIME;
         p.seed = seed;
         p.p0 = new float[] {age, grow, 0, lump};
@@ -2429,70 +2463,117 @@ public final class LuffyFx {
         }
     }
 
-    // The page's tickColumn: each column lets points go from his skin; they rise, sway, thicken and tear away up high.
-    // Each point is a lump of steam; the lumps sit so close and share one noise, so a column reads as one tube.
-    private static void columns(Body bd, Vec3 cam, double dt, boolean selfFp) {
-        boolean on = bd.steamFrame == FRAME && bd.lookLv == 3;
-        if (bd.cols.isEmpty()) {
-            for (int i = 0; i < COLS.length; i++) {
-                bd.cols.add(new Col());
+    // The page's tickLag: a spring behind the movement of his chest (omega 9, damping 0.35: it stays behind and swings
+    // back), aiming at -0.07 of his speed, never more than 0.18 block (times his size).
+    private static void lag(Body bd, Vec3 chest, double scale) {
+        // a shader pack's shadow pass: the chest isn't at its world place there, the spring keeps its state
+        if (com.starkinhon.battlegroundsmod.client.compat.IrisCompat.shadowPassNow()) {
+            return;
+        }
+        long ns = System.nanoTime();
+        double dt = bd.lagNs == 0 ? 0 : (ns - bd.lagNs) / 1e9;
+        double[] L = bd.lagL, V = bd.lagV;
+        // a teleport, a long pause or the first frame: no speed, the spring rests
+        if (bd.lagAt == null || dt <= 0 || dt > 0.25 || chest.distanceTo(bd.lagAt) > 2 * scale) {
+            if (bd.lagAt == null || dt > 0.25 || chest.distanceTo(bd.lagAt) > 2 * scale) {
+                java.util.Arrays.fill(L, 0);
+                java.util.Arrays.fill(V, 0);
+            }
+            bd.lagAt = chest;
+            bd.lagNs = ns;
+            return;
+        }
+        // drawn twice in one frame (shadows, mirrors): nothing to step
+        if (dt < 1e-4) {
+            return;
+        }
+        double[] vel = {(chest.x - bd.lagAt.x) / dt, (chest.y - bd.lagAt.y) / dt, (chest.z - bd.lagAt.z) / dt};
+        bd.lagAt = chest;
+        bd.lagNs = ns;
+        double w = 9, z = 0.35, len = 0;
+        for (int a = 0; a < 3; a++) {
+            V[a] += ((-0.07 * vel[a] - L[a]) * w * w - 2 * z * w * V[a]) * dt;
+            L[a] += V[a] * dt;
+            len += L[a] * L[a];
+        }
+        len = Math.sqrt(len);
+        double max = 0.18 * scale;
+        if (len > max) {
+            for (int a = 0; a < 3; a++) {
+                L[a] *= max / len;
             }
         }
-        double K = 0.9375 * bd.steamScale, time = TIME;
-        boolean any = false;
-        for (int i = 0; i < COLS.length; i++) {
-            Col c = bd.cols.get(i);
-            double[] spec = COLS[i];
-            double life = spec[1], seed = spec[3];
-            Vec3 head = on ? bd.steamSrc[i] : null;
-            if (head != null) {
-                c.acc += dt * spec[2];
-                while (c.acc >= 1) {
-                    c.acc -= 1;
-                    c.pts.add(new double[] {head.x, head.y, head.z, (rnd() - 0.5) * 0.06 * K, (0.28 + 0.14 * rnd()) * K, (-0.05 - 0.06 * rnd()) * K, 0});
-                }
-            }
-            for (double[] q : c.pts) {
-                q[6] += dt / life;
-                q[4] += 0.18 * K * dt;
-                q[3] += Math.sin(q[1] / K * 6 + time * 1.3 + seed) * 0.25 * K * dt;
-                q[5] += Math.cos(q[1] / K * 5 + time * 1.1 + seed * 2) * 0.2 * K * dt;
-                q[0] += q[3] * dt;
-                q[1] += q[4] * dt;
-                q[2] += q[5] * dt;
-                // a column stays above where it leaves him: when he drops from a bounce it is pushed along
-                if (head != null) {
-                    q[1] = Math.max(q[1], head.y + q[6] * life * 0.26 * K);
-                }
-            }
-            c.pts.removeIf(q -> q[6] >= 1);
-            while (c.pts.size() > 47) {
-                c.pts.remove(0);
-            }
-            any |= !c.pts.isEmpty();
-            // seen from inside his own head the steam would fill his screen
-            if (selfFp) {
-                continue;
-            }
-            double base = spec[0] / 16 * K;
-            int cnt = c.pts.size();
-            for (int j = 0; j <= cnt; j++) {
-                double[] q = j < cnt ? c.pts.get(j) : head == null ? null : new double[] {head.x, head.y, head.z, 0, 0, 0, 0};
-                if (q == null) {
-                    break;
-                }
-                double age = q[6], r = base * (0.45 + 2.0 * Math.pow(age, 0.75)) * (j == cnt ? 0.6 : 1);
-                Matrix4f M = new Matrix4f().translation((float) (q[0] - cam.x), (float) (q[1] - cam.y), (float) (q[2] - cam.z)).scale((float) r);
-                float[] anchor = {(float) (q[0] % 1024), (float) (q[1] % 1024), (float) (q[2] % 1024), (float) r};
-                float lump = 0.85f;
-                LuffyMesh.queue(LuffyMesh.Mesh.BLOB, M, cloudP((float) age, 0, lump, (float) seed, anchor, bd.light, new float[4]), LuffyMesh.FRONT, 9);
-                LuffyMesh.P o = cloudP((float) age, (float) ((0.005 * K + r * 0.1) / r), lump, (float) seed, anchor, bd.light, new float[4]);
-                o.p0[2] = 1;
-                LuffyMesh.queue(LuffyMesh.Mesh.BLOB, M, o, LuffyMesh.BACK, 9);
-            }
+        if (!Double.isFinite(L[0] + L[1] + L[2] + V[0] + V[1] + V[2])) {
+            java.util.Arrays.fill(L, 0);
+            java.util.Arrays.fill(V, 0);
         }
-        if (!any && !on) {
-            bd.cols.clear();
+    }
+
+    // Stark 2026-11-26: in Gear 4 no little puffs at his feet; the mod's own jump smoke (the Fumaça Nova, the double
+    // jump's: dust in the ground's color rolling out low in a ring and a few grains) comes out every time he lands from
+    // a bounce while he stands on the ground (the page's 1.1 s bounce, the same clock drawBoundman uses), and also where
+    // he leaves the ground when the player jumps. Seen on every client (each one watches his body); a step off a ledge
+    // (no rise) puffs nothing.
+    private static void jumpSmoke(Body bd, Entity e, float partial) {
+        boolean g4 = bd.lookLv == 3 && bd.lookK > 0.5 && !e.isInWater() && e.level() instanceof ClientLevel;
+        boolean ground = onGround(e);
+        // the bounce: the phase wraps when his feet touch down
+        double t = (e.tickCount + partial) / 20.0 + bd.id * 0.37, ph = (t % 1.1) / 1.1;
+        boolean touch = bd.bouncePh >= 0 && ph < bd.bouncePh;
+        bd.bouncePh = g4 ? ph : -1;
+        if (g4 && touch && ground) {
+            jumpPuff((ClientLevel) e.level(), new Vec3(e.getX(), e.getY() + 0.05, e.getZ()), e);
+        }
+        // a real jump
+        if (bd.wasGround && !ground) {
+            bd.airPending = true;
+            bd.airY = e.getY();
+            bd.airAt = NOW;
+        }
+        bd.wasGround = ground;
+        if (!bd.airPending) {
+            return;
+        }
+        if (ground || NOW - bd.airAt > 6) {
+            bd.airPending = false;
+            return;
+        }
+        if (e.getY() < bd.airY + 0.08) {
+            return;
+        }
+        bd.airPending = false;
+        if (g4) {
+            jumpPuff((ClientLevel) e.level(), new Vec3(e.getX(), bd.airY + 0.05, e.getZ()), e);
+        }
+    }
+
+    // on the ground: the entity's own flag (a remote player's can lag) or something solid right under his feet
+    private static boolean onGround(Entity e) {
+        if (e.onGround()) {
+            return true;
+        }
+        BlockPos p = BlockPos.containing(e.getX(), e.getY() - 0.15, e.getZ());
+        return e.getDeltaMovement().y <= 0.01 && e.getY() - p.getY() < 1.2 && !e.level().getBlockState(p).getCollisionShape(e.level(), p).isEmpty();
+    }
+
+    private static void jumpPuff(ClientLevel lv, Vec3 feet, Entity e) {
+        if (feet.distanceToSqr(REALCAM) > 64 * 64) {
+            return;
+        }
+        double s = e instanceof LivingEntity l ? l.getScale() : 1;
+        int col = com.starkinhon.battlegroundsmod.fx.Smoke.groundColor(lv, feet);
+        java.util.Random r = new java.util.Random();
+        for (int i = 0; i < 14; i++) {
+            double a = i / 14.0 * Math.PI * 2 + r.nextDouble() * 0.3, sp = (0.13 + r.nextDouble() * 0.07) * Math.sqrt(s);
+            lv.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.BILLOW, col, 0.55f,
+                    (float) ((0.4 + r.nextDouble() * 0.2) * s), 1.2f, 12 + r.nextInt(5), 0.86f, 0, 0.4f, 0), true,
+                    feet.x + Math.cos(a) * 0.3 * s, feet.y, feet.z + Math.sin(a) * 0.3 * s, Math.cos(a) * sp, -0.01, Math.sin(a) * sp);
+        }
+        for (int i = 0; i < 5; i++) {
+            double a = r.nextDouble() * Math.PI * 2;
+            lv.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.DUST, col, 0.8f,
+                    (float) ((0.28 + r.nextDouble() * 0.15) * s), 1.1f, 9 + r.nextInt(4), 0.85f, 0, 0.5f, 0), true,
+                    feet.x + Math.cos(a) * 0.2 * s, feet.y + 0.07, feet.z + Math.sin(a) * 0.2 * s, Math.cos(a) * 0.06, 0.03, Math.sin(a) * 0.06);
         }
     }
 
@@ -2543,10 +2624,39 @@ public final class LuffyFx {
 
     private static final int CLOTH = 0xFFF6F5F2, SASH = 0xFF8A45B8;
 
+    // the page's sitting pose of the right arm, left arm, right leg, left leg: {x, z} turns (the page's z turns the
+    // other way in the model's y-down frame)
+    private static float[][] sitPose(Body bd, LivingEntity player, float partial) {
+        float K = (float) smooth(bd.sitK);
+        double[] b = bounce(bd);
+        double fl = b[2] * K, sq = Math.max(0, b[1]) * K, t = (player.tickCount + partial) / 20.0, wig = Math.sin(t * 6.5);
+        return new float[][] {{(float) (-2.75 + 0.1 * wig), -0.35f}, {(float) (-0.9 + 0.3 * wig - 0.5 * fl), (float) -(1.3 + 0.5 * fl + 0.3 * sq)},
+                {(float) (-1.95 - 0.25 * fl + 0.12 * wig), 0.22f}, {(float) (-1.35 - 0.2 * fl - 0.12 * wig), -0.3f}};
+    }
+
+    // With Customizable Player Models (called at the end of the model's pose, PlayerModelMixin): CPM draws his limbs
+    // itself from the pose they have when the body is drawn, so the G5 sitting pose goes on them here, not in the Layer
+    // after the body (Stark 2026-11-26: G5 sat with the vanilla skin's limbs over the CPM ones, and no bounce).
+    public static void cpmPose(LivingEntity entity, PlayerModel<?> m, float ageInTicks) {
+        Body bd = BODIES.get(entity.getId());
+        if (bd == null || !sitting(bd) || !com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bound(m)) {
+            return;
+        }
+        float K = (float) smooth(bd.sitK);
+        float[][] sp = sitPose(bd, entity, ageInTicks - entity.tickCount);
+        ModelPart[] limbs = {m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+        for (int i = 0; i < 4; i++) {
+            ModelPart p = limbs[i];
+            p.xRot = Mth.lerp(K, p.xRot, sp[i][0]);
+            p.yRot = Mth.lerp(K, p.yRot, 0);
+            p.zRot = Mth.lerp(K, p.zRot, sp[i][1]);
+        }
+    }
+
     // The page's G5 over his own skin: the open white shirt, the wide sleeves and the shorts with their fur hems, the
     // purple sash with its loose end, the cloud at his neck with its flames; sitting, his arms and legs in the page's pose.
-    private static void drawNika(PoseStack pose, MultiBufferSource buffer, int light, LivingEntity player, ResourceLocation skinTex, boolean skinSlim, PlayerModel<?> m,
-            Body bd, float partial) {
+    private static void drawNika(PoseStack pose, MultiBufferSource buffer, int light, LivingEntity player, ResourceLocation skinTex, boolean skinSlim, boolean cpm,
+            PlayerModel<?> m, Body bd, float partial) {
         int ov = LivingEntityRenderer.getOverlayCoords(player, 0);
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         boolean sit = sitting(bd);
@@ -2555,13 +2665,11 @@ public final class LuffyFx {
         for (int i = 0; i < 4; i++) {
             saved[i] = new float[] {limbs[i].xRot, limbs[i].yRot, limbs[i].zRot};
         }
-        if (sit) {
+        // with CPM his limbs were put in the sitting pose with the rest of his body (cpmPose) and CPM draws them
+        if (sit && !cpm) {
             // the page's sitting pose (the page's z turns the other way in the model's y-down frame)
             float K = (float) smooth(bd.sitK);
-            double[] b = bounce(bd);
-            double fl = b[2] * K, sq = Math.max(0, b[1]) * K, t = (player.tickCount + partial) / 20.0, wig = Math.sin(t * 6.5);
-            float[][] sitPose = {{(float) (-2.75 + 0.1 * wig), -0.35f}, {(float) (-0.9 + 0.3 * wig - 0.5 * fl), (float) -(1.3 + 0.5 * fl + 0.3 * sq)},
-                    {(float) (-1.95 - 0.25 * fl + 0.12 * wig), 0.22f}, {(float) (-1.35 - 0.2 * fl - 0.12 * wig), -0.3f}};
+            float[][] sitPose = sitPose(bd, player, partial);
             ModelPart[] over = {m.rightSleeve, m.leftSleeve, m.rightPants, m.leftPants};
             VertexConsumer skin = buffer.getBuffer(RenderType.entityCutoutNoCull(skinTex));
             for (int i = 0; i < 4; i++) {
@@ -2819,12 +2927,11 @@ public final class LuffyFx {
             event.setCanceled(true);
             return;
         }
-        if (SQUASH.isEmpty() && KNOCK.isEmpty()) {
+        if (SQUASH.isEmpty()) {
             return;
         }
         Squash s = SQUASH.get(event.getEntity().getId());
         if (s == null) {
-            knock(event);
             return;
         }
         double q = (ScreenFx.now() - s.born()) / 20;
@@ -2871,49 +2978,6 @@ public final class LuffyFx {
         pose.mulPose(Axis.YP.rotation(yaw));
     }
 
-    private static void knock(RenderLivingEvent.Pre<?, ?> event) {
-        LivingEntity e = event.getEntity();
-        Knock k = KNOCK.get(e.getId());
-        if (k == null) {
-            return;
-        }
-        double now = ScreenFx.now();
-        // a mob's onGround is not always sent to us: no longer falling counts as down too
-        boolean ground = e.onGround() || (now - k.born) / 20 > 0.25 && Math.abs(e.getY() - e.yo) < 0.004 && e.getDeltaMovement().y <= 0.01;
-        if (!ground) {
-            k.flew = true;
-        } else if (k.flew && k.landed < 0) {
-            k.landed = now;
-        }
-        if (!k.flew) {
-            return;
-        }
-        // the axis that turns his head back toward Luffy (the page's rotation.x going negative)
-        Vector3f axis = new Vector3f(0, 1, 0).cross(new Vector3f((float) -k.fwd.x, 0, (float) -k.fwd.z)).normalize();
-        float h = e.getBbHeight();
-        PoseStack pose = event.getPoseStack();
-        pose.pushPose();
-        SQUASHED.add(e.getId());
-        if (k.landed < 0) {
-            // in the air: tumbling about its middle
-            k.airAngle = Math.abs(k.spin) * (now - k.born) / 20;
-            pose.translate(0, h / 2, 0);
-            pose.mulPose(new Quaternionf().rotationAxis((float) k.airAngle, axis));
-            pose.translate(0, -h / 2, 0);
-        } else {
-            // down flat, then back up at the end
-            double q = (now - k.landed) / 20;
-            double flat = q < 0.12 ? smooth(q / 0.12) : 1 - smooth((q - 2.3) / 0.3);
-            float ang = (float) (Math.PI / 2 * flat);
-            // resting on the back of the torso (half its depth), not on the hitbox's half width
-            pose.translate(0, 0.16f * flat, 0);
-            pose.mulPose(new Quaternionf().rotationAxis(ang, axis));
-        }
-        // turned away from Luffy, so falling head-first back toward him lands on the back:
-        // face up, arms and legs on the ground instead of hanging under a face-down body
-        pose.mulPose(Axis.YP.rotation((float) Math.PI));
-    }
-
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
         if (SQUASHED.remove(event.getEntity().getId())) {
@@ -2934,21 +2998,74 @@ public final class LuffyFx {
             return;
         }
         Body bd = BODIES.get(mc.player.getId());
-        if (bd == null) {
-            return;
-        }
         double now = ScreenFx.now();
         Font font = mc.font;
         int w = graphics.guiWidth(), h = graphics.guiHeight();
+        gearHint(mc, graphics, font, bd, now, w, h);
+        if (bd == null) {
+            return;
+        }
+        int[] color = {0xFFE8E8E8, 0xFFF0B0A0, 0xFFF4E3C8, 0xFFE05050};
+        if (bd.holding && bd.g5Until <= now) {
+            // Stark 2026-11-26: the Gear being reached while he holds, under the crosshair (in first person he can't see
+            // his body change). Base until the first Gear.
+            int lv = Math.max(0, Math.min(3, bd.lv));
+            Component text = lv == 0 ? Component.translatable("hud.battlegroundsmod.luffy.hold_base")
+                    : Component.translatable("hud.battlegroundsmod.luffy.hold", lv + 1);
+            graphics.drawString(font, text, w / 2 - font.width(text) / 2, h / 2 + 18, color[lv], true);
+        }
         if (bd.g5Until > now) {
             double left = (bd.g5Until - now) / 20;
             Component text = Component.translatable("hud.battlegroundsmod.luffy.g5", (int) Math.ceil(left));
             boolean blink = left < 5 && ((int) (left * 4)) % 2 == 0;
-            graphics.drawString(font, text, w / 2 - font.width(text) / 2, h / 2 + 30, blink ? 0xFFFFFFFF : 0xFFF4F1EA, true);
+            graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, blink ? 0xFFFFFFFF : 0xFFF4F1EA, true);
+        } else if (bd.onUntil > now && bd.onGear >= 1) {
+            // the Gear that is on and its time (players and bots keep it 30 s, Stark 2026-11-25)
+            double left = (bd.onUntil - now) / 20;
+            Component text = Component.translatable("hud.battlegroundsmod.luffy.gear", bd.onGear + 1, (int) Math.ceil(left));
+            graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, color[bd.onGear], true);
         } else if (bd.fomeUntil > now) {
             double left = (bd.fomeUntil - now) / 20;
             Component text = Component.translatable("hud.battlegroundsmod.luffy.fome", (int) Math.ceil(left));
-            graphics.drawString(font, text, w / 2 - font.width(text) / 2, h / 2 + 30, 0xFFE0A050, true);
+            graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, 0xFFE0A050, true);
+        } else if (bd.rechargeUntil > now) {
+            double left = (bd.rechargeUntil - now) / 20;
+            Component text = Component.translatable("hud.battlegroundsmod.luffy.recharge", (int) Math.ceil(left));
+            graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, 0xFF9AA4B0, true);
         }
+    }
+
+    // Stark 2026-11-26: the Gear is on the H key. A short hint under the Gear line, small and dim: "[H] GEAR ▲" in the
+    // base, "[H] ▲  [⇧H] ▼" with a Gear on, "[⇧H] ▼" in the G4. Only in combat with the Luffy, never in the G5 or starving.
+    private static void gearHint(Minecraft mc, GuiGraphics graphics, Font font, Body bd, double now, int w, int h) {
+        if (!com.starkinhon.battlegroundsmod.combat.CombatMode.fighter(mc.player)
+                || !com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(mc.player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power)) {
+            return;
+        }
+        if (bd != null && (bd.g5Until > now || bd.fomeUntil > now || bd.rechargeUntil > now && !(bd.onUntil > now))) {
+            return;
+        }
+        int on = bd != null && bd.onUntil > now ? bd.onGear : 0;
+        String key = com.starkinhon.battlegroundsmod.client.Keybinds.STRETCH_SWORD.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+        Component text = on <= 0 ? Component.translatable("hud.battlegroundsmod.luffy.key_up", key)
+                : on >= 3 ? Component.translatable("hud.battlegroundsmod.luffy.key_down", key)
+                : Component.translatable("hud.battlegroundsmod.luffy.key_both", key);
+        graphics.pose().pushPose();
+        float k = 0.75f;
+        int tw = Math.round(font.width(text) * k);
+        // under the Gear line when one is on, else where that line would be
+        graphics.pose().translate(hudX(mc, w, tw), on > 0 ? h - 9 : h - 17, 0);
+        graphics.pose().scale(k, k, 1);
+        graphics.drawString(font, text, 0, 0, 0xB0C8CCD2, true);
+        graphics.pose().popPose();
+    }
+
+    // Stark 2026-11-26 (GUI scale 3): in the middle of the screen the Gear lines sat on his body and the stamina arc. They
+    // go to the right of the hotbar now (past the offhand slot when it is on that side), left-aligned, so they follow the
+    // hotbar at any GUI scale; a window too narrow for them pulls them back in from the right edge.
+    private static int hudX(Minecraft mc, int w, int textWidth) {
+        boolean offhandRight = mc.player != null && mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+        int x = w / 2 + 91 + 6 + (offhandRight ? 26 : 0);
+        return Math.max(0, Math.min(x, w - 4 - textWidth));
     }
 }

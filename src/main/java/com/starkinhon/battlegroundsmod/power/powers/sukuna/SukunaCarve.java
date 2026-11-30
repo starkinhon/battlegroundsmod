@@ -101,6 +101,10 @@ public final class SukunaCarve {
             return false;
         }
         BlockState state = level.getBlockState(pos);
+        // water and lava go too (BlockRules.dissolve)
+        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+            return false;
+        }
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return false;
         }

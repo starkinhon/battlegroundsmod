@@ -20,6 +20,7 @@ import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubHud;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
@@ -43,7 +44,8 @@ import net.minecraft.world.phys.Vec3;
 // X Kage Nui: the shadow splits toward up to 4 enemies (20 blocks) and rises in a needle into each, pinned while the
 //   stamina lasts. X again lets go.
 // C Paper bomb: only throws. A tap throws one where he aims (22 blocks); held, a fan opens one by one up to 6 at once.
-//   10 armed at most; 10 in the pouch, one back every 3 s; they last 60 s. One goes off when an enemy steps on it and
+//   10 armed at most; 10 in the pouch, one back every 5 s; they stay until they go off (Stark 2026-11-26: no timer,
+//   the field is the strategy), and only his death or a change of soul takes them away; a stun no longer wipes them. One goes off when an enemy steps on it and
 //   lights its neighbours (4.6 blocks) one after the other. Shift+C sets them all off. The strategy is the Z: walk a
 //   caught target into the field. Held by his shadow through 4 or more blasts: the pit, buried and stunned 3 s.
 // V Xeque-mate: he kneels 1 s, the shadow floods 16 blocks round him and catches everyone, a paper bomb rises from each
@@ -60,12 +62,14 @@ public final class Shikamaru {
     static final double DRAIN_SAME = 10;
     static final double DRAIN_WEAKER = 5;
     static final double CHOKE_DRAIN = 1.5;
-    static final int MAX_TAGS = 6;
+    // Stark 2026-11-26: "poder plantar até 10" (was 6). The fan still opens 6 at a time.
+    static final int MAX_TAGS = 10;
+    static final int FAN_MAX = 6;
     static final double TAG_RANGE = 22;
-    static final int TAG_LIFE = 1200;
     static final int TAG_REFILL = 100;
     static final double CHAIN = 4.6;
-    static final float TAG_DAMAGE = 8;
+    // Stark 2026-11-26: "o papel-bomba tem que dar mais dano", 1.5x (was 8).
+    static final float TAG_DAMAGE = 12;
     static final int PIT_HITS = 4;
     static final int PIT_STUN = 60;
     static final double SEA = 16;
@@ -152,6 +156,14 @@ public final class Shikamaru {
         return budget.left <= 0;
     }
 
+    // How much of the shadow's hold is left, 0 to 1: the 4 s ceiling or the stamina, whichever runs out first (the bar by
+    // the crosshair: SubHud; test with friends, 2026-11-25: nobody saw why the shadow let go).
+    private static float shadowLeft(LivingEntity caster, Budget budget, int held) {
+        float time = 1 - held / (float) HOLD_MAX;
+        float bar = Stamina.drains(caster) ? (float) (Stamina.get(caster) / Stamina.max(caster)) : (float) (budget.left / 100);
+        return Math.max(0, Math.min(time, bar));
+    }
+
     private static boolean keyHeld(LivingEntity caster, int age, int bossTicks) {
         return caster instanceof Mob ? age < bossTicks : caster.getData(ModAttachments.POWER).abilityHeld;
     }
@@ -216,7 +228,7 @@ public final class Shikamaru {
                     }
                     return true;
                 }
-                SubNet.send(level, SubNet.SHADOW, id, from, target.position().subtract(from), SubCommon.smooth(age / (float) stretch), 0.3f, 0);
+                SubNet.send(level, SubNet.SHADOW, id, from, target.position().subtract(from), lunges(age / (float) stretch), 0.3f, 0);
                 return false;
             }
             if (age == stretch) {
@@ -237,6 +249,7 @@ public final class Shikamaru {
                 return true;
             }
             int held = age - stretch;
+            SubHud.meter(caster, SubHud.SHADOW, shadowLeft(caster, budget, held));
             if (caster instanceof Mob mob && target instanceof net.minecraft.world.entity.player.Player) {
                 // A character holding a PLAYER stands its ground (Stark 2026-11-19: its AI kept walking at the player, so the
                 // player was walked backwards out of the arena every time). It chokes from where it is instead.
@@ -273,11 +286,12 @@ public final class Shikamaru {
                 SubCommon.sound(level, target.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1f, 0.4f);
             }
             if (chokeAt[0] < 0) {
-                SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0.12f, 0, 0);
+                // b = 1: the Kagemane's catch, the shadow fingers climb the legs (alive shadows, 1st update)
+                SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0.12f, 1, 0);
                 return false;
             }
             int a = age - chokeAt[0];
-            SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0.12f + 0.88f * SubCommon.smooth(a / 16f), 0, 0);
+            SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0.12f + 0.88f * SubCommon.smooth(a / 16f), 1, 0);
             if (a >= 16) {
                 SubNet.send(level, SubNet.NECK_HAND, target.getId(), target.position(), Vec3.ZERO, a - 16, 0, 0);
             }
@@ -421,6 +435,9 @@ public final class Shikamaru {
                     }
                 }
                 boolean out = d > 0 && spend(caster, budget, d);
+                if (d > 0) {
+                    SubHud.meter(caster, SubHud.SHADOW, shadowLeft(caster, budget, held));
+                }
                 if (out) {
                     SubCommon.warn(caster, "shikamaru.out_of_breath");
                 }
@@ -467,7 +484,7 @@ public final class Shikamaru {
         return tags;
     }
 
-    // Papers left in the pouch (6 at most, one back every 5 s; rebalance 2026-11-20, it was 10 and 3 s).
+    // Papers left in the pouch (10 at most, one back every 5 s; Stark 2026-11-26, it was 6).
     private static int pouch(LivingEntity caster) {
         long now = caster.level().getGameTime();
         long[] p = POUCH.computeIfAbsent(caster.getId(), k -> new long[] {MAX_TAGS, now});
@@ -553,7 +570,7 @@ public final class Shikamaru {
             return false;
         }
         int i = (age - 5) / 2;
-        if (!held || i >= MAX_TAGS || !canThrow(caster, i == 0)) {
+        if (!held || i >= FAN_MAX || !canThrow(caster, i == 0)) {
             return true;
         }
         Vec3 aim = SubCommon.aimPoint(caster, TAG_RANGE);
@@ -602,7 +619,9 @@ public final class Shikamaru {
                 tag.set = true;
                 SubCommon.sound(level, aim, SoundEvents.ARROW_HIT, 0.9f, 0.8f);
             }
-            if (guard.broken() || age > TAG_LIFE) {
+            // No timer: a planted paper stays until it goes off. Only his death or another soul takes it (not a stun,
+            // which bumps the interrupts the guard watches).
+            if (!caster.isAlive() || caster.isRemoved() || !guard.power().equals(caster.getData(ModAttachments.POWER).power)) {
                 tag.gone = true;
                 SubNet.send(level, SubNet.TAG, tag.id, aim, Vec3.ZERO, 1, 0, 1);
                 return true;
@@ -771,7 +790,9 @@ public final class Shikamaru {
                     SubNet.send(level, SubNet.TAG, tagIds.get(i), p, Vec3.ZERO, 1.8f, 0.6f * k, 0);
                 }
             }
-            if (age > kneel + rise) {
+            // The first blast is on kneel + rise itself (it was age > kneel + rise: the nearest one never went off, so
+            // one target meant no blast at all, Stark 2026-11-29).
+            if (age >= kneel + rise && !caught.isEmpty()) {
                 int i = (age - kneel - rise) / gap;
                 if ((age - kneel - rise) % gap == 0 && i < caught.size()) {
                     LivingEntity t = caught.get(i);
@@ -803,6 +824,11 @@ public final class Shikamaru {
                     float k = j == next ? SubCommon.smooth(((age - kneel - rise) % gap) / (float) gap) : 0;
                     SubNet.send(level, SubNet.TAG, tagIds.get(j), caught.get(j).position().add(0, 1.5, 0), Vec3.ZERO, 1.8f, 0.6f + 0.35f * k, 0);
                 }
+            }
+            if (age > kneel && age < lastAt[0]) {
+                // the sea stays full while the papers rise and go off (the client drops a stream not renewed in 4 ticks:
+                // it blinked out under the rising papers)
+                SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, (float) SEA, 0, 0);
             }
             if (age > kneel && age >= lastAt[0]) {
                 float k = 1 - SubCommon.smooth((age - lastAt[0]) / 12f);
@@ -857,5 +883,47 @@ public final class Shikamaru {
         HITS.clear();
         SCREEN.clear();
         FANNING.clear();
+    }
+
+    // ALIVE shadow (1st update, forja/shikamaru/shika-vivo.js): the way runs in three lunges (it darts, stops, feels), not
+    // one smooth slide. x = 0..1 of the run.
+    static float lunges(float x) {
+        float u = Math.min(3, Math.max(0, x) * 3);
+        float ui = Math.min(2, (float) Math.floor(u));
+        float f = Math.min(1, (u - ui) * 1.15f);
+        float e = 1 - (1 - f) * (1 - f) * (1 - f);
+        return (ui + e) / 3;
+    }
+
+    // The Kagemane caught someone and Z climbs to the neck; the Kage Nui pins and X lets go (the HUD's "press again", power/PressAgain).
+    public static boolean chokeReady(LivingEntity caster) {
+        Hold h = HOLDS.get(caster.getId());
+        return h != null && !h.done && h.caught && !h.choke;
+    }
+
+    public static boolean nuiHeld(LivingEntity caster) {
+        Nui n = NUIS.get(caster.getId());
+        return n != null && !n.done && !n.release;
+    }
+
+    // What the bot reads (boss/SubKits.Shikamaru): a paper bomb can be thrown, and how many of his armed ones lie within r
+    // of a spot (the Shift+C is worth it with the target standing among them).
+    public static boolean botCanThrow(LivingEntity caster) {
+        return canThrow(caster, false);
+    }
+
+    public static int botArmedNear(LivingEntity caster, Vec3 at, double r) {
+        int n = 0;
+        for (Tag t : tags(caster)) {
+            if (t.set && t.fuse < 0 && t.pos.distanceToSqr(at) <= r * r) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    public static boolean botHolding(LivingEntity caster) {
+        Hold h = HOLDS.get(caster.getId());
+        return h != null && !h.done && h.caught || nuiHeld(caster);
     }
 }

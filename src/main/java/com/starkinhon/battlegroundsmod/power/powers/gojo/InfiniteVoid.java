@@ -67,6 +67,8 @@ public final class InfiniteVoid {
     private static final int PLACE_SYNC_TICKS = 4;
     // Someone below the floor by more than this (lag, a knockback) is put back on it.
     private static final double FLOOR_SLACK = 1.5;
+    // How fast someone paralyzed up in the air comes down onto the floor, blocks a tick.
+    private static final double DROP_STEP = 0.9;
     // Saved on players taken inside, so a server stop never leaves them in the sky (see onLogin).
     private static final String BACK_TAG = "battlegroundsmod_void_back";
     // How far past the edge (or above or below the inside's floor) Gojo can be before he counts as gone from it.
@@ -124,6 +126,8 @@ public final class InfiniteVoid {
     }
 
     public static boolean use(LivingEntity caster, ServerLevel level) {
+        // Opening on Itadori's domain (in it, or caught by it): his breaks first, everyone back in the world.
+        com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.giveWay(caster);
         // Answering a Santuário that just opened (the Duelo de Expansões): it gives way first, so everyone is back in the
         // world before the domain reads where it opens.
         LivingEntity answered = com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.answering(caster);
@@ -253,6 +257,8 @@ public final class InfiniteVoid {
                         // Swallowed by the white: whatever they were doing is cut off.
                         PowerLogic.interrupt(victim);
                     }
+                    // A boss or bot tries to get out like a player would, on a budget in place of stamina.
+                    com.starkinhon.battlegroundsmod.power.powers.DomainEscape.caught(victim, active, center, radius, () -> ACTIVE.contains(active));
                     if (Stamina.resists(victim)) {
                         // A player with stamina left holds off the information for a while (drained below).
                         if (victim instanceof ServerPlayer resisting) {
@@ -325,6 +331,16 @@ public final class InfiniteVoid {
         return true;
     }
 
+    // His domain is open and V still closes it (the HUD's "press again", PressAgain).
+    public static boolean closable(LivingEntity caster) {
+        for (Active active : ACTIVE) {
+            if (active.caster == caster && !active.cancelled && active.age < active.spec.closeTick()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // V again with the domain open: Gojo closes it himself, it shatters right away (everyone back in the world) and he can
     // move again. Returns true when there was one to close.
     public static boolean cancel(LivingEntity caster) {
@@ -361,8 +377,13 @@ public final class InfiniteVoid {
     // with his own), or null.
     public static LivingEntity openedNear(LivingEntity other, int window) {
         for (Active active : ACTIVE) {
-            if (active.caster != other && !active.cancelled && active.caster.isAlive() && active.age <= window
-                    && active.level == other.level() && other.position().distanceTo(active.center) <= active.spec.radius()) {
+            // The answer window runs the whole time the domain is still out in the world, up to when the tunnel takes
+            // everyone (the same 10 s a player has to run out of it): 2 s from the press was too short to answer a boss
+            // Gojo's domain at all (playtest 2026-11-25, Stark: "nao ta dando pra duelar expansao com o gojo").
+            boolean answerable = active.age <= window || active.age < active.spec.tunnelTick();
+            if (active.caster != other && !active.cancelled && !active.handed && !active.paused && !active.inside && answerable
+                    && active.caster.isAlive() && active.level == other.level()
+                    && other.position().distanceTo(active.center) <= active.spec.radius()) {
                 return active.caster;
             }
         }
@@ -768,8 +789,18 @@ public final class InfiniteVoid {
                     }
                 }
             }
+            boolean held = entity != active.caster && active.caught.contains(entity) && !active.free.contains(entity);
+            if (held && Freeze.heldLoose(entity) && entity.hurtTime <= 0 && entity.getY() > y + 0.05) {
+                // Paralyzed up in the air: a hit threw them up just as their hold was renewed, or they were flying when
+                // the stamina ran out. The hold kept them there for good, stuck up in the sky (Stark 2026-11-26: "alguém
+                // vai parar no teto"). They fall back onto the floor, a step a tick. Only under the domain's own hold: a
+                // move of Gojo's carrying them through the air (Azul) keeps them where it takes them.
+                put(entity, new Vec3(entity.getX(), Math.max(y, entity.getY() - DROP_STEP), entity.getZ()));
+            }
             if (entity instanceof ServerPlayer player) {
-                if (player.getAbilities().flying && active.granted.contains(player)) {
+                // Nobody caught flies in here (the Voo of Dragon Ball gives them a flight of its own, not one granted
+                // here): they stay on the floor like everyone the domain holds.
+                if (player.getAbilities().flying && (active.granted.contains(player) || held)) {
                     player.getAbilities().flying = false;
                     player.onUpdateAbilities();
                 }

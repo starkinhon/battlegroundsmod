@@ -36,8 +36,8 @@ public final class Keybinds {
     public static final KeyMapping SKILLS_MENU = key("skills_menu", GLFW.GLFW_KEY_U);
     // Turns combat mode on (it stays on until pressed again) or off. K is free in vanilla and in the mod.
     public static final KeyMapping TOGGLE_COMBAT = key("toggle_combat", GLFW.GLFW_KEY_K);
-    // Kokushibo: stretches his sword (the awakened forms on Z, X, C, B and V, the 16th on Shift + V) or brings it back.
-    // H is free in vanilla and in the mod.
+    // The soul's own key. Kokushibo: stretches his sword (the awakened forms on Z, X, C, B and V, the 16th on Shift + V) or
+    // brings it back. Luffy: one Gear up, Shift + H one Gear down (Stark 2026-11-26). H is free in vanilla and in the mod.
     public static final KeyMapping STRETCH_SWORD = key("stretch_sword", GLFW.GLFW_KEY_H);
     // Opens the Diário de Missões (the map of the structures and their missions).
     public static final KeyMapping MISSIONS = key("missions", GLFW.GLFW_KEY_J);
@@ -69,6 +69,29 @@ public final class Keybinds {
     private static final int CYCLE_INDEX = 7;
     // The base attack's key too: held, a Forte or Barragem that ended started again by itself.
     private static final int USE_INDEX = 8;
+    // Whether the mouse's use button was down last tick (the shortcut for the Z, see zShortcut).
+    private static boolean useWasDown;
+
+    // The mouse's use button (right button on a normal mouse) as a shortcut for the Z: the same use with the same
+    // cooldown, held = the Z held, the other skills as always (Stark 2026-11-29). PunchInput cancels the vanilla use
+    // meanwhile.
+    // - Todo, in combat mode: the Boogie Woogie ("deixar a gameplay dele mais rapida"); out of it the button still places
+    //   blocks and eats.
+    // - Nanami, with his cleaver in the main hand: the 7:3 (the swords' passive as Stark first meant it; the cleaver's
+    //   plain hit no longer marks).
+    public static boolean zShortcut(Minecraft minecraft) {
+        var player = minecraft.player;
+        if (player == null || player.isSpectator() || minecraft.screen != null
+                || !com.starkinhon.battlegroundsmod.combat.CombatMode.fighter(player)) {
+            return false;
+        }
+        PowerData data = player.getData(ModAttachments.POWER);
+        if ("todo".equals(data.power)) {
+            return data.combat;
+        }
+        return "nanami".equals(data.power)
+                && player.getMainHandItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.NanamiBladeItem;
+    }
 
     // A real press of the key this tick (not the system repeating it while held). The clicks are always drained.
     private static boolean pressed(KeyMapping key, int index) {
@@ -114,13 +137,16 @@ public final class Keybinds {
         Minecraft minecraft = Minecraft.getInstance();
         boolean ready = minecraft.player != null && minecraft.screen == null;
         // Down before the use, so a charged skill knows the key is held from its first tick.
-        boolean held = ready && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown));
+        boolean shortcut = ready && zShortcut(minecraft);
+        boolean useDown = shortcut && minecraft.options.keyUse.isDown();
+        boolean held = ready && (EXTRA_ABILITY.isDown() || ABILITIES.stream().anyMatch(KeyMapping::isDown) || useDown);
         if (held != abilityHeld) {
             abilityHeld = held;
             PacketDistributor.sendToServer(new ModPayloads.AbilityHold(held));
         }
         // Only sent with a connection: logged out, the server is told again (key up) as soon as the next world starts.
-        boolean reverse = ready && REVERSE.isDown();
+        // turned off in the Experiência do jogador menu (Técnicas tab): N does nothing
+        boolean reverse = ready && com.starkinhon.battlegroundsmod.client.fx.FxConfig.reverse() && REVERSE.isDown();
         if (reverse != reverseHeld && minecraft.getConnection() != null) {
             reverseHeld = reverse;
             PacketDistributor.sendToServer(new ModPayloads.ReverseHold(reverse));
@@ -144,6 +170,12 @@ public final class Keybinds {
                 }
             }
         }
+        // The shortcut: a press of the use button is a press of the Z (always the Z's own skill, Shift or not)
+        if (useDown && !useWasDown) {
+            lastAbility = ABILITIES.get(0);
+            PacketDistributor.sendToServer(new ModPayloads.ZShortcut());
+        }
+        useWasDown = useDown;
         if (pressed(EXTRA_ABILITY, 4)) {
             if (ready) {
                 lastAbility = EXTRA_ABILITY;
@@ -171,7 +203,7 @@ public final class Keybinds {
             PacketDistributor.sendToServer(new ModPayloads.ToggleCombat());
         }
         if (pressed(STRETCH_SWORD, STRETCH_INDEX) && hasPower) {
-            PacketDistributor.sendToServer(new ModPayloads.StretchSword());
+            PacketDistributor.sendToServer(new ModPayloads.StretchSword(minecraft.options.keyShift.isDown()));
         }
         if (pressed(CYCLE_ATTACK, CYCLE_INDEX) && hasPower) {
             BaseAttacks.cycle(minecraft.options.keyShift.isDown());

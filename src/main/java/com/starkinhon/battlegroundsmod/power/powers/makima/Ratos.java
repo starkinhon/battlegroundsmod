@@ -131,6 +131,12 @@ public final class Ratos {
         return SubCommon.ground(level, at);
     }
 
+    // Her rats are out and Shift+C takes her to one (the HUD's "press again", PressAgain).
+    public static boolean canJump(LivingEntity caster) {
+        Pack pack = PACKS.get(caster.getUUID());
+        return pack != null && !pack.jumped && !pack.rats.isEmpty() && Makima.is(caster);
+    }
+
     // Shift+C again while her rats are out: she goes to the one she looks at.
     public static boolean press(LivingEntity caster) {
         Pack pack = PACKS.get(caster.getUUID());

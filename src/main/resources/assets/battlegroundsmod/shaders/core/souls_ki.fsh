@@ -123,6 +123,8 @@ void main() {
             float wob = gn(vec3(h * L * 0.35, Seed, Time * 0.25)) * 0.18;   // the way snakes a little
             float s = abs(q.x - wob * (1. - h) * h * 4.);
             float w = W * (1.05 - 0.45 * sin(3.1416 * h));             // thinner in the middle, like ink running
+            // ALIVE (1st update, forja/shikamaru/shika-vivo.js): it swallows in waves that run to the target
+            w *= 1. + 1.1 * pow(0.5 + 0.5 * sin(h * L * 0.9 - Time * 7.), 4.) * smoothstep(0.05, 0.2, h);
             if (Twist > 0.5) w = W * (1. - 0.35 * h) - gn(vec3(h * tip * 0.5, 9., Time * 0.3)) * 0.06;
             if (q.y > tip) { s = length(q - vec2(0., tip)); w = W * 0.9; }
             if (q.y < 0.) s = length(q);
@@ -130,14 +132,34 @@ void main() {
             float fing = Twist > 0.5 ? 0. : smoothstep(0.8, 0., length(t)) * (gn(vec3(ang * 2.2, Seed + 3., Time * 1.6)) * 0.5 + 0.5) * 0.45 * (1. - Thresh);
             d = length(q) - 0.62 * Pulse;
             if (Growth > 0.) d = min(d, s - w - fing);                // the fingers at the tip feel ahead as it runs
-            d = min(d, length(q - vec2(0., L)) - 0.75 * Thresh);
+            if (Growth > 0. && Twist < 0.5) {
+                // ALIVE: short arms come out of the sides, feel the ground and go back (each its own time, side and size)
+                for (int k = 0; k < 5; k++) {
+                    float fk = float(k), hk = 0.15 + 0.17 * fk + 0.04 * sin(Seed + fk);
+                    if (hk > Growth) continue;
+                    float side = mod(fk, 2.) < 0.5 ? 1. : -1., life = max(0., sin(Time * (1.1 + 0.23 * fk) + fk * 1.9 + Seed));
+                    vec2 base = vec2(0., L * hk), out2 = normalize(vec2(-side, 0.35 * sin(fk * 3.1 + Time * 0.7)));
+                    vec2 tipk = base + out2 * (0.9 + 1.9 * life) * (0.6 + 0.4 * W / 0.3);
+                    vec2 bend = vec2(-out2.y, out2.x) * sin(Time * 3.1 + fk * 2.3) * 0.35 * length(tipk - base);   // it bends in the middle, like a finger
+                    vec2 midk = mix(base, tipk, 0.5) + bend, tipb = tipk + bend * 0.6;
+                    vec2 pa = q - base, ba = midk - base; float h1 = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0., 1.); float s1 = length(pa - ba * h1);
+                    vec2 pb = q - midk, bb = tipb - midk; float h2 = clamp(dot(pb, bb) / max(dot(bb, bb), 1e-4), 0., 1.); float s2 = length(pb - bb * h2);
+                    float wk = W * 0.65 * (0.4 + 0.6 * life);
+                    d = min(d, min(s1 - wk * (1. - 0.25 * h1), s2 - wk * (0.75 - 0.4 * h2) - 0.04 * smoothstep(0.8, 1., h2) * life));   // a round tip that feels
+                }
+            }
+            {   // ALIVE: the blot opens fingers that crawl round the target
+                vec2 q2 = q - vec2(0., L); float a2 = atan(q2.y, q2.x);
+                float lob = pow(gn(vec3(cos(a2) * 1.6, sin(a2) * 1.6, Time * 0.9 + Seed)) * 0.5 + 0.5, 2.) * 1.5;
+                d = min(d, length(q2) - Thresh * (0.75 + lob * (0.6 + 0.4 * sin(Time * 2.3 + a2 * 3.))));
+            }
         } else {
             // RingR = the flood's radius: its edge licks forward in tongues of its own.
             float ang = atan(q.y, q.x);
             float lick = (gn(vec3(cos(ang) * 3.2, sin(ang) * 3.2, Time * 0.5)) * 0.5 + 0.5) * 1.6 + fbm3(vec3(q * 0.35, Time * 0.2)) * 0.8;
             d = min(length(q) - 0.62, length(q) - RingR - lick * min(1., RingR / 4.));
         }
-        d += fbm3(vec3(q * 2.4, Time * 0.35)) * 0.07;                  // a living edge
+        d += fbm3(vec3(q * 2.4, Time * 1.1)) * 0.09 + gn(vec3(q * 7., Time * 2.2)) * 0.025;   // a boiling edge (ALIVE)
         float aa = max(fwidth(d), 0.01), a = smoothstep(aa, -aa, d) * Alpha * 0.93;
         if (a < 0.003) discard;
         float edge = smoothstep(-0.09, -0.02, d);                      // a lighter thread on the edge, to read the shape
@@ -250,7 +272,9 @@ void main() {
         if (kind == 42) {
             float s = vH * Len;
             float n = fbm3(vec3(vDir * 1.3, s * 1.6 + Time * 14. + Seed)) * 0.5 + 0.5;
-            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * Alpha;
+            // its edge licks in and out like a flame's (Stark 2026-11-28)
+            float lick = smoothstep(0.05, 0.4, f + 0.45 * (fbm3(vec3(vDir * 3., s * 3.5 - Time * 20. + Seed)) * 0.5 + 0.5) - vH * 0.15);
+            a = smoothstep(vH * 1.05 - 0.12, vH * 1.05 + 0.04, n + (1. - vH) * 0.35) * lick * Alpha;
             if (a < 0.01) discard;
             float rm = 1. - smoothstep(0.12, 0.45, f);
             c = mix(Color, Color2, clamp(rm * 0.9 + smoothstep(0.62, 0.85, n) * 0.5 * (1. - vH), 0., 1.));
@@ -258,7 +282,7 @@ void main() {
         } else if (kind == 43) {
             float s = vH * Len, q = floor(Time * 12.);
             float v = abs(gn(vec3(vDir * 2.2, s * 1.3 + q * 0.41 + Seed)));
-            float vein = 1. - smoothstep(0.015, 0.045, v);
+            float vein = 1. - smoothstep(0.01, 0.03, v);
             float tear = fbm3(vec3(vDir * 2.5, s * 2. + Seed * 3.)) * 0.5 + 0.5;
             float th = Life * 1.15 - 0.1 + vH * 0.35 * Life;
             a = smoothstep(th, th + 0.1, tear) * Alpha;
@@ -565,6 +589,25 @@ void main() {
         a *= smoothstep(0., 0.15, Growth);                             // off is really off (no thin sliver before the burst)
         if (a < 0.003) discard;
         emit(col * a * (0.75 + 0.9 * heat) * (1. - 0.18 * Style), a * mix(0.55, 0.55, Style));
+    } else if (kind == 85) {                                           // Itadori's cursed energy on the fists (forja/itadori-kit shinjuku.js CURSED_F)
+        // the Dragon Ball shell (same vertex), but denser, blue inside and a BLACK edge on the flame's outer outline only
+        float face = f;
+        vec3 q = vec3(vO.x * 2.3, vO.y * 1.7 - Phase * 1.35, vO.z * 2.3) + Seed * 3.;
+        float warp = fbm3(q * 0.8 + 11.) * 0.9; float big = fbm4(q + vec3(warp, 0., -warp)); float fine = gn(q * 3.3 + vec3(0., -Phase * 1.9, 0.));
+        float fire = (0.88 * big + 0.12 * fine) * 0.5 + 0.5;
+        float dens = fire + 0.5 * smoothstep(0.2, 0.8, rim) + 0.6 * clamp(vD * 1.6, 0., 1.) + 0.22 * (1. - smoothstep(0., 0.3, vH)) - 0.22 * vH * vH;
+        float front = Growth * 1.4; dens -= 0.7 * smoothstep(front - 0.3, front, vH);
+        float aa = max(fwidth(dens), 1e-3);
+        float flame = smoothstep(Thresh - aa, Thresh + aa, dens);
+        float band = (1. - smoothstep(Thresh + 0.03, Thresh + 0.17, dens)) * smoothstep(0.08, 0.35, rim);
+        float heat = clamp(0.2 + 1.3 * (fire - 0.5) + 0.5 * face - 0.3 * vH + 0.35 * clamp(vD, 0., 1.), 0., 1.);
+        vec3 col = mix(vec3(0.03, 0.12, 0.7), vec3(0.15, 0.45, 1.) * 1.9, smoothstep(0.1, 0.5, heat));
+        col = mix(col, vec3(0.75, 0.9, 1.) * 1.7, smoothstep(0.65, 1., heat) * 0.7);
+        col = mix(col, vec3(0.01, 0.01, 0.03), band);
+        float a = flame * mix(0.5, 1.0, pow(rim, 0.8)); a = max(a, band * flame);
+        a *= smoothstep(0., 0.08, vH) * (1. - 0.5 * smoothstep(0.85, 1., vH)) * Alpha;
+        if (a < 0.003) discard;
+        emit(col * a, a);
     } else if (kind == 70) {                                           // the aura's light leaking over the ground (forja/auras-db-v2 GROUND_F)
         vec2 p = (vUv - 0.5) * 8.; float r = length(p), ang = atan(p.y, p.x);
         vec2 dv = vec2(cos(ang), sin(ang));

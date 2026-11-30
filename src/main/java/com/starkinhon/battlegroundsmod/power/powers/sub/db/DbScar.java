@@ -90,6 +90,10 @@ public final class DbScar {
                         continue;
                     }
                     BlockState state = level.getBlockState(pos);
+                    // water and lava go too (BlockRules.dissolve)
+                    if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+                        continue;
+                    }
                     if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
                         continue;
                     }

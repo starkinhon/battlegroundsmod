@@ -362,8 +362,16 @@ public abstract class SoulBoss extends Monster {
                         && com.starkinhon.battlegroundsmod.power.Progression.on(server.getServer()))) {
             return false;
         }
-        return com.starkinhon.battlegroundsmod.skill.ChallengeSpec.get().universeOf(bossId()) != null;
+        if (com.starkinhon.battlegroundsmod.skill.ChallengeSpec.get().universeOf(bossId()) == null) {
+            return false;
+        }
+        // Most wait for the first blow, a few of the hot-blooded ones come at you on sight (Stark 2026-11-27: "a
+        // maioria, algumas mais agressivas podem vir pra cima msm"). Never the ones flying across the sky (Stark
+        // 2026-11-19: Vegeta coming out of nowhere to beat you up was a pain): those keep SkyPassers' rules.
+        return !AGGRESSIVE.contains(bossId()) || AirCombat.passing(this);
     }
+
+    private static final java.util.Set<String> AGGRESSIVE = java.util.Set.of("vegeta", "freeza", "sasuke", "todo");
 
     @Override
     protected void customServerAiStep() {
@@ -382,6 +390,24 @@ public abstract class SoulBoss extends Monster {
         }
     }
 
+    // Never stuck invisible (Stark 2026-11-26, Torneio: Gojo and Mestre Kame went fully invisible for good). The vanish
+    // moves (Zanzoken, the hammer, the kick from behind, Toji's dash...) hide the body for a split second and show it again
+    // when they end, but a move cut off midway (target changed, knocked, landed) never showed it again. Invisible for more
+    // than 3 s, with no invisibility effect and not held out of the fight (Kamui), it shows up again.
+    private int invisibleTicks;
+
+    private void unstickInvisible() {
+        if (!isInvisible() || hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY)
+                || com.starkinhon.battlegroundsmod.combat.Intangible.is(this)) {
+            invisibleTicks = 0;
+            return;
+        }
+        if (++invisibleTicks > 60) {
+            invisibleTicks = 0;
+            setInvisible(false);
+        }
+    }
+
     @Override
     public void tick() {
         // Every task the boss's moves start is its own (the Izanami only cuts off the moves of those caught in it).
@@ -397,7 +423,9 @@ public abstract class SoulBoss extends Monster {
         if (!(level() instanceof ServerLevel level)) {
             return;
         }
-        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(this)) {
+        unstickInvisible();
+        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(this)
+                || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(this)) {
             // Caught in Gojo's domain: no moves, nothing until it shatters.
             bossEvent.setProgress(getHealth() / getMaxHealth());
             return;
@@ -432,6 +460,7 @@ public abstract class SoulBoss extends Monster {
         if (target != null && !stillHunting(target)) {
             super.setTarget(null);
         }
+        splitFocus();
         if (getTarget() == null && isBoss() && tickCount % 20 == 0) {
             sense(level);
         }
@@ -531,8 +560,30 @@ public abstract class SoulBoss extends Monster {
         lethalBypass = false;
         if (hurt && ai != null && source.getEntity() instanceof LivingEntity attacker) {
             ai.onHurt(attacker);
+            focus.hurtBy(attacker, amount, level().getGameTime());
         }
         return hurt;
+    }
+
+    // Splitting the focus between the players fighting it (combat/FocusSplit). Not while it is someone's puppet, in a
+    // scene of its own or the introduction, in the air combat, a clash or running out of an expansion.
+    private final com.starkinhon.battlegroundsmod.combat.FocusSplit focus = new com.starkinhon.battlegroundsmod.combat.FocusSplit();
+
+    private void splitFocus() {
+        if (ai == null || puppetOwner != null || introFace != null || introHold || introPlain || staged()
+                || com.starkinhon.battlegroundsmod.power.powers.makima.Puppets.isPuppet(this)
+                || AirCombat.owns(this) || com.starkinhon.battlegroundsmod.combat.clash.Clash.inClash(this)
+                || com.starkinhon.battlegroundsmod.power.powers.DomainEscape.fleeing(this)) {
+            return;
+        }
+        LivingEntity current = getTarget();
+        boolean calm = ai.calm() && powerData().busyTicks <= 0 && !Freeze.isFrozen(this)
+                && !com.starkinhon.battlegroundsmod.combat.Capture.trapped(this)
+                && (current == null || !com.starkinhon.battlegroundsmod.combat.Capture.trapped(current));
+        focus.tick(this, calm, !neutral(), p -> stillHunting(p) && !Intangible.is(p)
+                && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.apart(this, p)
+                && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.apart(this, p)
+                && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.apart(this, p));
     }
 
     // Relentless: once it has a target it never lets go because of distance or losing sight (the vanilla target goals

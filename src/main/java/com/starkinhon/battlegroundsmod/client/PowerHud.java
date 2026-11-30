@@ -9,6 +9,8 @@ import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubHud;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.SharinganMemory;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -186,7 +188,7 @@ public final class PowerHud {
             boolean variant = shiftHeld && slot >= PowerData.SLOT_SHIFT;
             slot(graphics, font, power, data, slot, x, y, s, ult, ultReady, variant, now, t, R, hue, light);
             int keyLeft = keyChip(graphics, font, power, slot, left + 3, y + s / 2 - 5, data.cooldowns[slot] > 0, R, light);
-            if (namesAlpha > 0.03f) {
+            if (namesAlpha > 0.03f || sharinganHeld(slot) != null) {
                 name(graphics, font, power, slot, keyLeft - 3, y + s / 2 - 4, ult, namesAlpha, R);
             }
         }
@@ -195,6 +197,35 @@ public final class PowerHud {
         }
         RenderSystem.disableBlend();
         graphics.pose().popPose();
+        meter(graphics, font, power);
+    }
+
+    // The small bar under the crosshair (SubHud): Inumaki's throat, Shikamaru's shadow.
+    private static void meter(GuiGraphics graphics, Font font, Power power) {
+        int kind = SubHud.clientKind();
+        boolean mine = kind == SubHud.THROAT ? "inumaki".equals(power.id()) : kind == SubHud.SHADOW && "shikamaru".equals(power.id());
+        if (!mine) {
+            return;
+        }
+        float v = Mth.clamp(SubHud.clientValue(), 0, 1);
+        int w = 44;
+        int x = graphics.guiWidth() / 2 - w / 2;
+        int y = graphics.guiHeight() / 2 + 14;
+        int color;
+        if (kind == SubHud.THROAT) {
+            // purple, going red near the burst
+            color = v < 0.7f ? 0xFFB49CFF : 0xFFFF4A4A;
+        } else {
+            color = v > 0.3f ? 0xFF9FB06A : 0xFFFFB02E;
+        }
+        Component label = Component.translatable(kind == SubHud.THROAT ? "hud.battlegroundsmod.throat" : "hud.battlegroundsmod.shadow");
+        graphics.pose().pushPose();
+        graphics.pose().translate(graphics.guiWidth() / 2f, y - 1, 0);
+        graphics.pose().scale(0.75f, 0.75f, 1);
+        graphics.drawString(font, label, -font.width(label) / 2, -9, color, true);
+        graphics.pose().popPose();
+        graphics.fill(x - 1, y - 1, x + w + 1, y + 3, 0xC0000000);
+        graphics.fill(x, y, x + Math.round(w * v), y + 2, color);
     }
 
     // 1 normally; compact: the size the column has one GUI scale down ((s - 1) / s, so 3/4 at interface 4).
@@ -313,6 +344,12 @@ public final class PowerHud {
         com.starkinhon.battlegroundsmod.power.SkillSwap.Ref swap = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(
                 net.minecraft.client.Minecraft.getInstance().player, slot);
         float pulse = 0.5f + 0.5f * Mth.sin(now / 260f);
+        // Kakashi's C (the Sharingan Copy): the slot shows the skill the eye memorized, or a dim eye when it holds none.
+        boolean sharingan = sharinganKey(slot);
+        com.starkinhon.battlegroundsmod.power.SkillSwap.Ref held = sharingan ? sharinganHeld(slot) : null;
+        if (held != null && SharinganMemory.clientSeenAt > FLASH[slot]) {
+            FLASH[slot] = SharinganMemory.clientSeenAt;
+        }
 
         int ix = x + 1;
         int iy = y + 1;
@@ -321,10 +358,24 @@ public final class PowerHud {
             GuiDraw.glow(graphics, x + s / 2f, y + s / 2f, s * 1.1f, R[5] & 0xFFFFFF, 0.3f + 0.25f * pulse);
             RenderSystem.enableBlend();
         }
+        // "Aperte de novo" (power/PressAgain): a soft halo of the soul's light breathing behind the slot.
+        float again = com.starkinhon.battlegroundsmod.power.PressAgain.clientStrength(slot, now);
+        float breath = again > 0 ? againBreath(slot, now) : 0;
+        if (again > 0) {
+            GuiDraw.glow(graphics, x + s / 2f, y + s / 2f, s * 1.05f, (light ? R[5] : R[6]) & 0xFFFFFF, again * (0.16f + 0.24f * breath));
+            RenderSystem.enableBlend();
+        }
         CrystalInventory.slotFrame(graphics, x, y, s, R, hue, light);
         boolean locked = swap == null && !com.starkinhon.battlegroundsmod.power.SoulSync.awake(net.minecraft.client.Minecraft.getInstance().player, power, slot);
-        SkillIcons.draw(graphics, font, swap != null ? swap.power() : power, swap != null ? swap.slot() : slot, ix, iy, icon,
-                locked ? 0.22f : cooling ? 0.42f : 1f);
+        // A sword skill without the sword in the main hand (WeaponSkills): the icon goes dim, like a locked one.
+        boolean unarmed = !locked && held == null && com.starkinhon.battlegroundsmod.power.WeaponSkills.missing(
+                net.minecraft.client.Minecraft.getInstance().player, power, slot) != null;
+        if (held != null) {
+            SkillIcons.draw(graphics, font, held.power(), held.slot(), ix, iy, icon, locked ? 0.22f : cooling ? 0.42f : 1f);
+        } else {
+            SkillIcons.draw(graphics, font, swap != null ? swap.power() : power, swap != null ? swap.slot() : slot, ix, iy, icon,
+                    locked || unarmed ? 0.22f : cooling ? 0.42f : sharingan ? 0.5f : 1f);
+        }
         RenderSystem.enableBlend();
         if (locked) {
             // Not awakened yet (Sincronia, Livro das Almas): a small padlock instead of the cooldown.
@@ -358,6 +409,16 @@ public final class PowerHud {
                     graphics.fill(ix + q, iy + surface, ix + q + 1, iy + surface + 1, CrystalInventory.argb(R[6], 0.95f));
                 }
             }
+        } else if (SubHud.clientReady() == slot) {
+            // Ready because of the fight (a stunned target in the aim for the Hellzone or the Mafuba: SubHud): a gold rim
+            // blinking fast, so it reads as "now".
+            float fast = 0.5f + 0.5f * Mth.sin(now / 90f);
+            int rim = 0xFF000000 | 0xFFD84A;
+            rim = (Math.round((0.55f + 0.45f * fast) * 255) << 24) | (rim & 0xFFFFFF);
+            graphics.fill(x - 3, y - 3, x + s + 3, y - 2, rim);
+            graphics.fill(x - 3, y + s + 2, x + s + 3, y + s + 3, rim);
+            graphics.fill(x - 3, y - 2, x - 2, y + s + 2, rim);
+            graphics.fill(x + s + 2, y - 2, x + s + 3, y + s + 2, rim);
         } else if (ult) {
             // Full: a bright rim, like the hotbar's selected slot, breathing.
             int rim = CrystalInventory.argb(light ? R[1] : R[6], 0.6f + 0.4f * pulse);
@@ -365,6 +426,10 @@ public final class PowerHud {
             graphics.fill(x - 3, y + s + 2, x + s + 3, y + s + 3, rim);
             graphics.fill(x - 3, y - 2, x - 2, y + s + 2, rim);
             graphics.fill(x + s + 2, y - 2, x + s + 3, y + s + 2, rim);
+        }
+
+        if (again > 0.01f && !locked) {
+            pressAgain(graphics, x, y, s, ix, iy, icon, again, breath, now, R, light);
         }
 
         // The moment it comes back: a diagonal band of light runs over the icon once.
@@ -382,7 +447,15 @@ public final class PowerHud {
             }
         }
 
-        if (swap != null) {
+        if (held != null) {
+            // the copy's time: a red bar under the icon running out, and the owner's color in the corner
+            int bar = Math.round(icon * SharinganMemory.clientLeft());
+            graphics.fill(ix, y + s - 3, ix + icon, y + s - 1, 0xFF1A0306);
+            graphics.fill(ix, y + s - 3, ix + bar, y + s - 1, 0xFFE0242C);
+            int owner = SoulColors.of(held.power());
+            graphics.fill(x + s - 5, y, x + s, y + 5, 0xFF000000 | R[0]);
+            graphics.fill(x + s - 4, y + 1, x + s - 1, y + 4, 0xFF000000 | owner);
+        } else if (swap != null) {
             // stolen: a small square in the owner's color in the bottom right corner
             int owner = SoulColors.of(swap.power());
             graphics.fill(x + s - 5, y + s - 5, x + s, y + s, 0xFF000000 | R[0]);
@@ -399,8 +472,78 @@ public final class PowerHud {
         }
     }
 
+    // The breathing of a key's "aperte de novo" glow, 0 to 1: a slow sine (1.6 s) that starts dark the moment the key lights,
+    // so it swells in and never blinks.
+    private static float againBreath(int slot, long now) {
+        long since = Math.max(0, now - com.starkinhon.battlegroundsmod.power.PressAgain.clientOnAt(slot));
+        return 0.5f - 0.5f * Mth.cos(since / 1600f * Mth.TWO_PI);
+    }
+
+    // "Aperte de novo" (Stark 2026-11-29): the icon lights up a little with each breath, a thin rim of the soul's light
+    // round the slot swells and fades with it, and a spark runs round the rim (a loop: "again") with a fading trail.
+    private static void pressAgain(GuiGraphics graphics, int x, int y, int s, int ix, int iy, int icon, float again, float breath,
+                                   long now, int[] R, boolean light) {
+        int tone = light ? R[1] : R[6];
+        int spark = light ? 0xFFFFFF : CrystalInventory.mix(R[6], 0xFFFFFF, 0.55f);
+        // the icon brightening
+        graphics.fill(ix, iy, ix + icon, iy + icon, CrystalInventory.argb(light ? 0xFFFFFF : R[6], again * (0.04f + 0.12f * breath)));
+        // the rim, one pixel outside the frame
+        int rim = CrystalInventory.argb(tone, again * (0.28f + 0.42f * breath));
+        int x0 = x - 2;
+        int y0 = y - 2;
+        int x1 = x + s + 1;
+        int y1 = y + s + 1;
+        graphics.fill(x0 + 1, y0, x1, y0 + 1, rim);
+        graphics.fill(x0 + 1, y1, x1, y1 + 1, rim);
+        graphics.fill(x0, y0 + 1, x0 + 1, y1, rim);
+        graphics.fill(x1, y0 + 1, x1 + 1, y1, rim);
+        // the spark going round clockwise once every 1.4 s, its trail 7 pixels long
+        int side = x1 - x0;
+        int perimeter = side * 4;
+        float head = (now % 1400L) / 1400f * perimeter;
+        for (int k = 0; k < 8; k++) {
+            float fade = 1 - k / 8f;
+            int[] p = rimPoint(Math.floorMod(Math.round(head) - k, perimeter), x0, y0, side);
+            graphics.fill(p[0], p[1], p[0] + 1, p[1] + 1, CrystalInventory.argb(k == 0 ? spark : tone, again * fade * fade * (k == 0 ? 0.95f : 0.8f)));
+        }
+    }
+
+    // A point on the square ring of the given side starting at (x0, y0), d pixels along it clockwise.
+    private static int[] rimPoint(int d, int x0, int y0, int side) {
+        if (d < side) {
+            return new int[] {x0 + d, y0};
+        }
+        d -= side;
+        if (d < side) {
+            return new int[] {x0 + side, y0 + d};
+        }
+        d -= side;
+        if (d < side) {
+            return new int[] {x0 + side - d, y0 + side};
+        }
+        d -= side;
+        return new int[] {x0, y0 + side - d};
+    }
+
+    // The Sharingan Copy's key for the local player (Kakashi's C, or the key holding it in Montar Kit).
+    private static boolean sharinganKey(int slot) {
+        net.minecraft.world.entity.player.Player who = net.minecraft.client.Minecraft.getInstance().player;
+        return who != null && SharinganMemory.copyKey(who) == slot;
+    }
+
+    private static com.starkinhon.battlegroundsmod.power.SkillSwap.Ref sharinganHeld(int slot) {
+        return sharinganKey(slot) ? SharinganMemory.clientHeld() : null;
+    }
+
     private static void name(GuiGraphics graphics, Font font, Power power, int slot, int right, int y, boolean ult, float alpha, int[] R) {
         net.minecraft.world.entity.player.Player who = net.minecraft.client.Minecraft.getInstance().player;
+        com.starkinhon.battlegroundsmod.power.SkillSwap.Ref held = sharinganHeld(slot);
+        if (held != null) {
+            // what C copies now, always on while the eye holds it, in the Sharingan's red
+            Component copy = held.power().abilityName(held.slot());
+            graphics.drawString(font, copy, right - font.width(copy), y, 0xFFFF4A4A, true);
+            return;
+        }
         Component name = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(who, slot) != null
                 ? com.starkinhon.battlegroundsmod.power.SkillSwap.name(who, power, slot)
                 : com.starkinhon.battlegroundsmod.power.powers.MoonDemon.abilityName(power, who, slot);

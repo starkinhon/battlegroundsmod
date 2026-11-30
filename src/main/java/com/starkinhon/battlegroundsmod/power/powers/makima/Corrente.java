@@ -231,6 +231,12 @@ public final class Corrente {
         return g != null && !g.over && !g.morram;
     }
 
+    // Her chains out of the ground hold someone and wait for "Morram." (the HUD's "press again", PressAgain).
+    public static boolean canMorram(LivingEntity caster) {
+        Ground g = GROUND.get(caster.getUUID());
+        return g != null && !g.over && !g.morram;
+    }
+
     // V again while the chains hold: "Morram." (from 2.9 s on; earlier it waits for that).
     public static boolean morram(LivingEntity caster) {
         Ground g = GROUND.get(caster.getUUID());

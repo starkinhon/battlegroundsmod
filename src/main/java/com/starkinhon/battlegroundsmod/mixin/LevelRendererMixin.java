@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.world.NamekWorld;
@@ -45,6 +46,18 @@ public abstract class LevelRendererMixin {
         // (and under the Colônia's barrier, which has its own smoky sky)
         if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()) {
             ci.cancel();
+        }
+    }
+
+    // Itadori's domain is up above the build height, where the light is 0: what reads the light from the world there
+    // (damage numbers, other mods' labels) went black (Stark 2026-11-28). Full light inside it. No blocks are up there,
+    // so the chunk light is not touched.
+    @Inject(method = "getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I",
+            at = @At("HEAD"), cancellable = true, require = 0)
+    private static void battlegroundsmod$itadoriDomainLight(net.minecraft.world.level.BlockAndTintGetter level,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.litAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
+            cir.setReturnValue(net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
         }
     }
 }

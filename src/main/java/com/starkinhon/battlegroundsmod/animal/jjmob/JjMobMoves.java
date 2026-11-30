@@ -653,7 +653,7 @@ final class JjMobMoves {
                 BLEEDING.put(t.getId(), left - 1);
                 if (left % 20 == 0) {
                     Combat.hurtMagic(m.isAlive() ? m : t, t, 8 * power(m));
-                    SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), new Vec3(0, -1, 0), 0.4f, 0, 0);
+                    com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.4f, Vec3.ZERO, Vec3.ZERO);
                 }
                 return false;
             }

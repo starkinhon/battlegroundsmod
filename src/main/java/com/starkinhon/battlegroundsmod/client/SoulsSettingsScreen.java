@@ -43,12 +43,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   game as it looks today: the lower options only take away.
 // - Interface: the missions' auto tracking, the cooldown seconds, the hint bubbles, Kokushibo's kanji and Saitama's
 //   camera cuts.
+// - Técnicas (Stark 2026-11-26): the learned flight, the teleport (Ctrl 2x) and the Reverse Cursed Technique can be
+//   turned off (they got in the way in PvP); the server keeps the choice (world/SoulsRules).
 // - Mundo: the Souls game rules of the world; only its owner or an operator changes them (the server checks it,
 //   world/SoulsRules).
 // The player's options are saved in the client config file (client/fx/FxConfig) at every click; the rules go to the
 // server. Drawn on the menus' pixel grid (client/ui/Px), like the Livro and the Diário.
 public class SoulsSettingsScreen extends Screen {
-    private static final int TAB_PERF = 0, TAB_UI = 1, TAB_WORLD = 2;
+    private static final int TAB_PERF = 0, TAB_UI = 1, TAB_SKILLS = 2, TAB_WORLD = 3;
     private static final int ACCENT = rgb(176, 140, 255);
 
     // the world's rules as the server last said (bit i = SoulsRules.rules().get(i)), and whether this player may change them
@@ -89,32 +91,60 @@ public class SoulsSettingsScreen extends Screen {
         if (!(event.getScreen() instanceof PauseScreen pause) || !pause.showsPauseMenu()) {
             return;
         }
+        // Stark 2026-11-26: the button takes the place of "Save and Quit to Title" / "Disconnect", which moves one row down.
+        // Only the middle column counts (Customizable Player Models and other mods sit in the corners).
         int w = 204, h = 20, mid = pause.width / 2, bottom = -1;
+        net.minecraft.client.gui.components.AbstractWidget quit = null;
         for (net.minecraft.client.gui.components.events.GuiEventListener l : event.getListenersList()) {
             if (l instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.visible
                     && Math.abs(widget.getX() + widget.getWidth() / 2 - mid) <= 4 && widget.getWidth() >= 98) {
                 bottom = Math.max(bottom, widget.getY() + widget.getHeight());
+                if (isQuit(widget)) {
+                    quit = widget;
+                }
             }
         }
-        int x = mid - w / 2, y = bottom < 0 ? pause.height / 4 + 152 : bottom + 4;
-        if (y + h > pause.height - 4) {
-            w = 130;
-            x = pause.width - w - 6;
-            y = pause.height - h - 6;
+        int x = mid - w / 2, y;
+        if (quit != null && quit.getY() + quit.getHeight() + 4 + h <= pause.height - 4) {
+            y = quit.getY();
+            w = quit.getWidth();
+            x = quit.getX();
+            int down = h + 4;
+            for (net.minecraft.client.gui.components.events.GuiEventListener l : event.getListenersList()) {
+                if (l instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.visible
+                        && widget.getY() >= quit.getY() && Math.abs(widget.getX() + widget.getWidth() / 2 - mid) <= 4
+                        && widget.getWidth() >= 98) {
+                    widget.setY(widget.getY() + down);
+                }
+            }
+        } else {
+            y = bottom < 0 ? pause.height / 4 + 152 : bottom + 4;
+            if (y + h > pause.height - 4) {
+                w = 130;
+                x = pause.width - w - 6;
+                y = pause.height - h - 6;
+            }
         }
         event.addListener(Button.builder(Component.translatable("screen.battlegroundsmod.exp.button"),
                 b -> Minecraft.getInstance().setScreen(new SoulsSettingsScreen(pause))).bounds(x, y, w, h).build());
     }
 
-    // A world joined: the server learns this player's choice of the missions' auto tracking.
+    private static boolean isQuit(net.minecraft.client.gui.components.AbstractWidget widget) {
+        return widget.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && (t.getKey().equals("menu.returnToMenu") || t.getKey().equals("menu.disconnect") || t.getKey().equals("gui.disconnect"));
+    }
+
+    // A world joined: the server learns this player's choice of the missions' auto tracking and of the techniques.
     public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
         rulesKnown = false;
+        FxConfig.bloodDefaultOn();
         sendPrefs();
     }
 
     private static void sendPrefs() {
         if (Minecraft.getInstance().getConnection() != null) {
-            PacketDistributor.sendToServer(new ModPayloads.SoulsPrefs(FxConfig.autoTrack()));
+            PacketDistributor.sendToServer(new ModPayloads.SoulsPrefs(FxConfig.autoTrack(), FxConfig.flight(), FxConfig.teleport(),
+                    FxConfig.reverse()));
         }
     }
 
@@ -170,6 +200,7 @@ public class SoulsSettingsScreen extends Screen {
             list.add(new Opt("trails", offOn, () -> b(FxConfig.bladeTrails()), v -> FxConfig.set(FxConfig.BLADE_TRAILS, v == 1), false));
             list.add(new Opt("blood", labels("off", "little", "medium", "more"), FxConfig::blood, v -> FxConfig.set(FxConfig.BLOOD, v), false));
             list.add(new Opt("gore", offOn, () -> b(FxConfig.gore()), v -> FxConfig.set(FxConfig.GORE, v == 1), false));
+            list.add(new Opt("attacklight", offOn, () -> b(FxConfig.attackLight()), v -> FxConfig.set(FxConfig.ATTACK_LIGHT, v == 1), false));
             list.add(new Opt("ambient", offOn, () -> b(FxConfig.ambient()), v -> FxConfig.set(FxConfig.AMBIENT, v == 1), false));
             list.add(new Opt("range", labels("16", "32", "64", "all"), () -> FxConfig.get(FxConfig.EFFECT_RANGE),
                     v -> FxConfig.set(FxConfig.EFFECT_RANGE, v), false));
@@ -185,9 +216,22 @@ public class SoulsSettingsScreen extends Screen {
             list.add(new Opt("hints", offOn, () -> b(FxConfig.hints()), v -> FxConfig.set(FxConfig.HINTS, v == 1), false));
             list.add(new Opt("kanji", offOn, () -> b(FxConfig.formKanji()), v -> FxConfig.setFormKanji(v == 1), false));
             list.add(new Opt("saitama", offOn, () -> b(FxConfig.saitamaCuts()), v -> FxConfig.set(FxConfig.SAITAMA_CUTS, v == 1), false));
+        } else if (which == TAB_SKILLS) {
+            list.add(new Opt("flight", offOn, () -> b(FxConfig.flight()), v -> {
+                FxConfig.set(FxConfig.FLIGHT_ON, v == 1);
+                sendPrefs();
+            }, false));
+            list.add(new Opt("teleport", offOn, () -> b(FxConfig.teleport()), v -> {
+                FxConfig.set(FxConfig.TELEPORT_ON, v == 1);
+                sendPrefs();
+            }, false));
+            list.add(new Opt("reverse", offOn, () -> b(FxConfig.reverse()), v -> {
+                FxConfig.set(FxConfig.REVERSE_ON, v == 1);
+                sendPrefs();
+            }, false));
         } else {
-            // the order of world/SoulsRules.rules()
-            String[] rules = {"rule_destruction", "rule_clash", "rule_bots", "rule_kokushibo", "rule_tier0"};
+            // the order of world/SoulsRules.rules(), then the free world (power/WorldOrigin)
+            String[] rules = {"rule_destruction", "rule_hurl", "rule_clash", "rule_bots", "rule_kokushibo", "rule_tier0", "rule_blocks", "rule_free"};
             for (int i = 0; i < rules.length; i++) {
                 int bit = 1 << i, index = i;
                 list.add(new Opt(rules[i], offOn, () -> b((ruleBits & bit) != 0), v -> {
@@ -225,7 +269,7 @@ public class SoulsSettingsScreen extends Screen {
             T(tr("subtitle"), x + 12, y + 10, MUTED, 6);
 
             // the tabs, on the left
-            String[] tabs = {"tab_perf", "tab_ui", "tab_world"};
+            String[] tabs = {"tab_perf", "tab_ui", "tab_skills", "tab_world"};
             float tx = x + 10, ty = y + 24, tw0 = 88, th = 18;
             for (int i = 0; i < tabs.length; i++) {
                 float yy = ty + i * (th + 4);

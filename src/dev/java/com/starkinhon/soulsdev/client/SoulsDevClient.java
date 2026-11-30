@@ -11,7 +11,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 
 // Parte do cliente do Souls Dev: /devc (DevCliente), roteiros (Roteiro), teclas simuladas (Teclas), câmera de teste
-// (CameraDev + mixin), prints e gravação de frames (Gravador), abrir mundo sozinho (AutoMundo).
+// (CameraDev + mixin), prints e gravação de frames (Gravador), abrir mundo sozinho (AutoMundo), editor de animação (anim).
 @Mod(value = SoulsDev.MODID, dist = Dist.CLIENT)
 public final class SoulsDevClient {
     public SoulsDevClient(IEventBus modBus, ModContainer container) {
@@ -22,6 +22,9 @@ public final class SoulsDevClient {
         NeoForge.EVENT_BUS.register(Gravador.class);
         NeoForge.EVENT_BUS.register(AutoMundo.class);
         NeoForge.EVENT_BUS.register(Mira.class);
+        // editor de animação dentro do jogo (F7 / /devc anim)
+        NeoForge.EVENT_BUS.register(com.starkinhon.soulsdev.client.anim.AnimEditor.class);
+        modBus.addListener(com.starkinhon.soulsdev.client.anim.AnimEditor::registrarTeclas);
         // Sem o tutorial "Mova-se com WASD" fixo no canto dos prints.
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn e) ->
                 net.minecraft.client.Minecraft.getInstance().getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE));

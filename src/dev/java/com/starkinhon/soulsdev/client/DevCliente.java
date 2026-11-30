@@ -44,6 +44,7 @@ public final class DevCliente {
             "/devc print <nome>  - PNG em _claude_shots (subpastas valem: luffy/z1)",
             "/devc gravar <nome> [cada N quadros]  /  gravar parar  - um PNG por quadro",
             "/devc marca <texto>  - escreve no latest.log (pra achar o momento depois)",
+            "/devc anim [skill] [novo|mod]  - editor de animação (F7 abre na última skill usada); novo = do zero, mod = a do jogo",
             "/devc fechar  - fecha a tela aberta   /devc sair  - fecha o jogo",
             "/devc mouse <x> <y>  - põe o mouse nesse ponto da tela (pixels de GUI)",
             "/devc alvo <alma <id>|aba <n>|constelacao <id>|voltar|selo|despertar|traje>  - mouse em cima disso no Livro das Almas",
@@ -67,6 +68,15 @@ public final class DevCliente {
                         return erro(c, e.getMessage());
                     }
                 })));
+        // editor de animação (também abre com F7 na última skill usada)
+        root.then(Commands.literal("anim")
+                .executes(c -> ok(c, com.starkinhon.soulsdev.client.anim.AnimEditor.pedir(null, null)))
+                .then(Commands.argument("skill", StringArgumentType.word())
+                        .executes(c -> ok(c, com.starkinhon.soulsdev.client.anim.AnimEditor.pedir(StringArgumentType.getString(c, "skill"), null)))
+                        .then(Commands.literal("novo").executes(c -> ok(c,
+                                com.starkinhon.soulsdev.client.anim.AnimEditor.pedir(StringArgumentType.getString(c, "skill"), true))))
+                        .then(Commands.literal("mod").executes(c -> ok(c,
+                                com.starkinhon.soulsdev.client.anim.AnimEditor.pedir(StringArgumentType.getString(c, "skill"), false))))));
         root.then(Commands.literal("tecla")
                 .then(Commands.argument("tecla", StringArgumentType.word())
                         .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("z", "x", "c", "v", "b", "shift", "alt", "espaco",

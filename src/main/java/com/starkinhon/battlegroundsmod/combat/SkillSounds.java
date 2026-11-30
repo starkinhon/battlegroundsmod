@@ -23,9 +23,13 @@ public final class SkillSounds {
     private SkillSounds() {
     }
 
+    private static final String OUTSIDE = "fora_";
+
     // Plays every sound tied to momento, which happens "at" ticks from now. duration is how long that moment lasts (used by endless repeats); where
     // turns an "onde" into a position, asked again each time the sound plays so it follows moving things, and may
-    // return null to skip. "tela" sounds play for the screen players only, without distance.
+    // return null to skip. "tela" sounds play for the screen players only, without distance. "fora_<onde>" plays at
+    // <onde> for everyone EXCEPT the screen players (the ones nearby who are not in the cutscene, when the scene has
+    // its own full mix on "tela").
     public static void play(ServerLevel level, List<Som> sons, String momento, int at, int duration, Function<String, Vec3> where,
             List<ServerPlayer> screen) {
         if (sons == null) {
@@ -62,9 +66,15 @@ public final class SkillSounds {
                         }
                         return;
                     }
-                    Vec3 pos = where.apply(som.onde());
+                    String onde = som.onde();
+                    boolean outside = onde != null && onde.startsWith(OUTSIDE);
+                    Vec3 pos = where.apply(outside ? onde.substring(OUTSIDE.length()) : onde);
                     if (pos != null) {
-                        Fx.sound(level, pos, event, som.volume(), pitch);
+                        if (outside) {
+                            SkillStop.sound(level, owner, pos, event, som.volume(), pitch, screen);
+                        } else {
+                            Fx.sound(level, pos, event, som.volume(), pitch);
+                        }
                     }
                 };
                 if (delay == 0) {

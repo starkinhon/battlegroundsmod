@@ -222,6 +222,10 @@ public class SoulBossAI extends Goal {
 
     @Override
     public void tick() {
+        if (com.starkinhon.battlegroundsmod.power.powers.DomainEscape.fleeing(boss)) {
+            // Running out of an expansion (DomainEscape steers it): nothing of the fight touches the navigation.
+            return;
+        }
         LivingEntity t = boss.getTarget();
         if (t == null) {
             return;
@@ -1515,6 +1519,12 @@ public class SoulBossAI extends Goal {
 
     public boolean usingMove() {
         return state != State.IDLE;
+    }
+
+    // Free to turn to someone else (combat/FocusSplit): no move, combo, reaction or punish going, the target not stunned.
+    public boolean calm() {
+        return state == State.IDLE && plan.isEmpty() && reaction == null && punishLeft <= 0
+                && (target == null || !targetStunned());
     }
 
     // /gamerule soulbotscaoticos: no strategy, pure chaos. Tactics skip their waiting and keeping distance under it.

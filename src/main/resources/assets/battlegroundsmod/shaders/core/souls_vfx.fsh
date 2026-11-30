@@ -89,6 +89,15 @@
 //             wisps as it ages; param byte = look * 64 + seed; look 0 the body (alpha layer), 1 its light (additive)
 //  48 lamina   the Susanoo's blade swing: a fan of marbled chakra on the swept surface (u = age, v = guard to tip), the
 //             old side torn into flame (additive); param = seed / 255
+//  61 petal    Ino's mind aura (forja/ino-kit/ino-aura.js petalTex): a flower petal, pink-white at the top to lilac at
+//             the base, a faint white midrib (alpha layer); color only drives the alpha
+//  62 sigil    Ino's seal on the ground (ino-aura.js sigilTex): two thin diamonds, a circle and an eight-petal flower in
+//             the middle, lilac lines (additive, lies on the ground)
+//  69-74 carga the Dragon Ball charges' pieces (CargaFx, the approved previews' "px" shader): u along, v across; param
+//             < 0.5 the alpha layer, >= 0.5 the glow layer's copy. 69 band (hard edge, white core, fades at the ends),
+//             70 soft blob (glow only), 71 lightning band, 72 hard ring (param byte = glow * 128 + thickness * 127), 73 star arm, 74 drawn tube (light stripe, dark rim)
+//  76 puff    a drawn puff (the Makankosappo's head): hard edge, shaded lower crescent; alpha layer only (param < 0.5)
+//  75 galick   the Galick Gun's dome: color.r = charge, color.g = burst, color.b >= 0.5 glow; param byte = crackle step
 // A very dark color never burns white (dark rims and lines stay dark).
 // Near walls and the ground the effect fades out instead of cutting a hard line (soft particles).
 uniform sampler2D Sampler1;
@@ -810,6 +819,14 @@ float lnZigD(float u, float sd, float step) {
 float linearDepth(float d) {
     float z = d * 2.0 - 1.0;
     return 2.0 * DepthRange.x * DepthRange.y / (DepthRange.y + DepthRange.x - z * (DepthRange.y - DepthRange.x));
+}
+
+// The Galick Gun's dome (shape 75): in each sector a triangular point (a few big, most small), changing with the step.
+float galickHash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float galickSpikes(float th, float n, float seed) {
+    float s = th / 6.28318 * n + seed * 0.37, i = floor(s), f = fract(s);
+    float h = galickHash(i + seed * 17.3), tri = 1.0 - abs(2.0 * f - 1.0);
+    return pow(tri, 2.2) * (h > 0.82 ? (h - 0.82) * 5.5 : h * 0.18);
 }
 
 void main() {
@@ -1612,6 +1629,141 @@ void main() {
         base = col;
         alpha = edge * prof * (0.35 + 0.55 * smoothstep(0.35, 0.75, m)) * (0.55 + 0.45 * v);
         core = smoothstep(0.92, 1.0, v) * (1.0 - smoothstep(0.0, 0.2, u)) * 0.5;
+    } else if (shape == 61) {
+        // the petal: the canvas petal (64 px, bezier from the base at y 28 up to the tip at -28, widest ~15 px) as a profile
+        float v = p.y * 0.5 + 0.5;                                     // 0 the base, 1 the tip
+        float hw = 0.47 * pow(max(0.0, sin(3.14159 * clamp(v, 0.0, 1.0))), 0.75);
+        float aa = max(fwidth(p.x), 0.01);
+        alpha = smoothstep(hw + aa, hw - aa, abs(p.x)) * step(0.0, v) * step(v, 1.0);
+        base = mix(vec3(0.773, 0.549, 1.0), vec3(1.0, 0.839, 0.949), v);
+        float rib = smoothstep(0.03 + aa, 0.03 - aa, abs(p.x)) * step(0.11, v) * step(v, 0.86);
+        base = mix(base, vec3(1.0), rib * 0.6);
+    } else if (shape == 62) {
+        // the seal (256 px canvas): diamonds r 118 (3 px) and 92 (1.5 px), circle r 60, eight ellipses 9 x 22 at 36 out
+        vec2 q = abs(p);
+        float aa = max(fwidth(p.x), 0.002);
+        float d1 = abs(q.x + 0.72 * q.y - 0.72 * 0.922) / 1.2329;
+        float d2 = abs(q.x + 0.72 * q.y - 0.72 * 0.719) / 1.2329;
+        float l = smoothstep(0.0117 + aa, 0.0117 - aa, d1);
+        l = max(l, smoothstep(0.0059 + aa, 0.0059 - aa, d2));
+        l = max(l, smoothstep(0.0047 + aa, 0.0047 - aa, abs(r - 0.469)));
+        float an = atan(p.x, -p.y);                                    // the flower: eight petals, the first straight up
+        float k = floor(an / 0.785398 + 0.5) * 0.785398;
+        vec2 e = vec2(cos(k) * p.x + sin(k) * p.y, -sin(k) * p.x + cos(k) * p.y) - vec2(0.0, -0.281);
+        vec2 ab = vec2(0.0703, 0.172);
+        float fe = length(e / ab), ge = length(e / (ab * ab)) / max(fe, 1e-4);
+        l = max(l, smoothstep(0.0047 + aa, 0.0047 - aa, abs(fe - 1.0) / max(ge, 1e-4)));
+        alpha = l * step(r, 1.0);
+    } else if (shape >= 65 && shape <= 68) {
+        // Goku (GokuFx, shapes 65-68, the approved preview's own shaders): u runs along the piece, v across it.
+        float a = abs(uv.y * 2.0 - 1.0);
+        float b = uv.x;
+        if (shape == 65) {
+            // a charge ray: hard cel edge, white core, the color at its edge (param 1 = the glow layer's copy)
+            float aa = fwidth(a) * 1.2;
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0, a);
+            float cr = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, a);
+            vec3 col = mix(color.rgb, vec3(1.0), cr);
+            alpha = body * smoothstep(0.0, 0.04, b) * (1.0 - smoothstep(0.55, 1.0, b));
+            base = param > 0.5 ? col * (0.35 + 0.65 * cr) : col;
+        } else if (shape == 66) {
+            // the Genki Dama's wide soft ray: soft across, born at the ball, gone far away
+            alpha = exp(-a * a * 2.6) * smoothstep(0.0, 0.12, b) * (1.0 - smoothstep(0.3, 1.0, b));
+            base = mix(color.rgb, vec3(1.0), 0.25 * exp(-a * a * 8.0));
+        } else if (shape == 67) {
+            // a mote's trail
+            alpha = exp(-a * a * 5.0) * b * b * 0.55;
+        } else {
+            // a mote's head: a white dot with a cream halo
+            float d = length(vec2(uv.y * 2.0 - 1.0, (b - 0.5) * 2.0));
+            alpha = exp(-d * d * 3.2);
+            base = mix(color.rgb, vec3(1.0), exp(-d * d * 14.0));
+        }
+    } else if (shape >= 69 && shape <= 74) {
+        // The Dragon Ball charges' pieces (CargaFx, shapes 69-74, the approved previews' own "px" shader, 2026-11-29):
+        // u (uv.x) runs along the piece, v (uv.y) across it; param < 0.5 the alpha layer, else the glow layer's copy.
+        float sx = uv.y * 2.0 - 1.0;
+        float sy = uv.x;
+        bool gl = param > 0.5;
+        vec3 xc = color.rgb;
+        float al = 1.0;
+        if (shape == 69) {
+            // a band: hard cel edge, white core
+            float a = abs(sx), aa = fwidth(a) * 1.2 + 1e-3;
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0, a), cr = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, a);
+            xc = mix(xc, vec3(1.0), cr);
+            al = body * smoothstep(0.0, 0.05, sy) * (1.0 - smoothstep(0.7, 1.0, sy));
+            if (gl) { xc *= 0.35 + 0.65 * cr; al *= 0.55; }
+        } else if (shape == 70) {
+            // a soft blob (glow layer only)
+            float r = length(vec2(sx, sy * 2.0 - 1.0));
+            al = gl ? pow(max(0.0, 1.0 - r), 2.2) : 0.0;
+        } else if (shape == 71) {
+            // a lightning band: hard edge, thin white core, no fade at the ends
+            float a = abs(sx), aa = fwidth(a) * 1.2 + 1e-3;
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0, a), cr = 1.0 - smoothstep(0.38 - aa, 0.38 + aa, a);
+            xc = mix(xc, vec3(1.0), cr);
+            al = body;
+            if (gl) { xc *= 0.4 + 0.6 * cr; al *= 0.4; }
+        } else if (shape == 72) {
+            // a hard ring (Big Bang's rim, the Saibaman's popping bubbles): the param byte's low 7 bits = thickness * 127
+            float th = max(0.02, mod(floor(param * 255.0 + 0.5), 128.0) / 127.0), r = length(vec2(sx, sy * 2.0 - 1.0)), aa = fwidth(r) * 1.2 + 1e-3;
+            float ring = smoothstep(1.0 - th - aa, 1.0 - th, r) * (1.0 - smoothstep(1.0 - aa, 1.0, r));
+            float cr = smoothstep(1.0 - th * 0.75 - aa, 1.0 - th * 0.75, r) * (1.0 - smoothstep(1.0 - th * 0.25 - aa, 1.0 - th * 0.25, r));
+            xc = mix(xc, vec3(1.0), cr);
+            al = ring;
+            if (gl) { al *= 0.6; }
+        } else if (shape == 73) {
+            // one arm of a star: a band thinning to points at both ends
+            float a = abs(sx), along = abs(sy * 2.0 - 1.0), w = pow(1.0 - along, 1.6), aa = fwidth(a) * 1.2 + 1e-3;
+            float body = 1.0 - smoothstep(w - aa, w, a), cr = 1.0 - smoothstep(w * 0.45 - aa, w * 0.45, a);
+            xc = mix(xc, vec3(1.0), cr);
+            al = body;
+            if (gl) { al *= 0.7; }
+        } else {
+            // a drawn tube (the Makankosappo's coil): the color, a light stripe, a dark rim; no fade at the ends
+            float a = abs(sx), aa = fwidth(a) * 1.2 + 1e-3;
+            float body = 1.0 - smoothstep(1.0 - aa, 1.0, a), hi = 1.0 - smoothstep(0.32 - aa, 0.32 + aa, abs(sx + 0.25)), rim = smoothstep(0.78 - aa, 0.78 + aa, a);
+            xc = mix(xc, mix(xc, vec3(1.0), 0.35), hi);
+            xc = mix(xc, xc * vec3(0.55, 0.3, 0.5), rim);
+            al = body;
+            if (gl) { xc *= 0.2; al *= 0.4; }
+        }
+        base = xc;
+        alpha = al;
+    } else if (shape == 76) {
+        // a drawn puff (the Makankosappo's fat head): hard edge, a shaded crescent on the lower side; it never glows
+        vec2 q = vec2(uv.y * 2.0 - 1.0, uv.x * 2.0 - 1.0);
+        float r = length(q), aa = fwidth(r) * 1.2 + 1e-3;
+        float body = 1.0 - smoothstep(1.0 - aa, 1.0, r);
+        float rl = length(q - vec2(0.28, 0.32)), lit = 1.0 - smoothstep(0.92 - aa, 0.92 + aa, rl);
+        base = mix(color.rgb * vec3(0.74, 0.8, 0.92), color.rgb, lit);
+        alpha = param > 0.5 ? 0.0 : body;
+    } else if (shape == 75) {
+        // the Galick Gun's dome round Vegeta (CargaFx): a disc facing the camera, white middle, lilac ring, a purple rim torn
+        // into points that crackle. color.r = the charge, color.g = the burst, color.b >= 0.5 the glow layer; param = the
+        // crackle's step (changes every 2 ticks).
+        float k = color.r, burst = color.g, stp = floor(param * 255.0 + 0.5);
+        bool gl = color.b > 0.5;
+        float r = length(p), th = atan(p.y, p.x) + 3.14159;
+        float spk = galickSpikes(th, 22.0, stp) + 0.6 * galickSpikes(th + 0.13, 37.0, stp + 5.0);
+        float wob = 0.035 * sin(th * 5.0 + stp * 1.7) + 0.025 * sin(th * 9.0 - stp * 2.3);
+        float edge = 0.62 * (1.0 + wob + (0.25 + 0.55 * k) * spk * (1.0 + 0.35 * burst));
+        float d = r / edge, aa = fwidth(d) * 1.2 + 1e-3;
+        float body = 1.0 - smoothstep(1.0 - aa, 1.0, d);
+        vec3 white = vec3(1.0, 0.95, 1.0), lil = vec3(0.8, 0.62, 1.0), vio = vec3(0.52, 0.26, 1.0);
+        float b1 = smoothstep(0.55 - aa, 0.55 + aa, d), b2 = smoothstep(0.84 - aa, 0.84 + aa, d);
+        vec3 xc = mix(mix(white, lil, b1), vio, b2);
+        xc = mix(xc, vec3(1.0), burst * 0.6);
+        float al = mix(0.12, 0.42, b1);
+        al = mix(al, 0.9, b2) * body;
+        if (gl) {
+            base = mix(vio, white, clamp(1.0 - d, 0.0, 1.0)) * (0.45 + 0.45 * burst);
+            alpha = al * 0.4;
+        } else {
+            base = xc;
+            alpha = al;
+        }
     } else {
         alpha = 1.0;
     }
@@ -1623,7 +1775,7 @@ void main() {
     // The Black Box's walls and lances stay solid right in front of whoever is inside, and shards, wings and orbs sit
     // right on bodies (no soft fade), and so does the Red's orb at Gojo's fingertip. The flight's wake (42) lies on the
     // ground itself: faded there it was all but gone (first test of #318). Freeza's ground warnings (36-40) too.
-    if (SoftOn > 0.5 && (shape < 12 || shape > 16) && shape != 20 && shape != 21 && shape != 28 && shape != 33 && shape != 34 && (shape < 36 || shape > 40) && shape != 42 && shape != 43 && shape != 44) {
+    if (SoftOn > 0.5 && (shape < 12 || shape > 16) && shape != 20 && shape != 21 && shape != 28 && shape != 33 && shape != 34 && (shape < 36 || shape > 40) && shape != 42 && shape != 43 && shape != 44 && shape != 61 && shape != 62 && (shape < 69 || shape > 76)) {
         float scene = linearDepth(texture(Sampler1, gl_FragCoord.xy / Screen).r);
         fade = clamp((scene - viewDist) / 0.6, 0.0, 1.0);
     }

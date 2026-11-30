@@ -56,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   screen goes from the black aura and the six eyes (cut tick QUICK_FROM) straight to the domain cutting. If the wave
 //   caught nobody it opens fast too.
 // - the escape (Stark 2026-11-23, same rule as Gojo's): after the wave, a player who still resists with stamina is not
-//   held: the Santuário waits (up to ESCAPE_TICKS, Sukuna still in his sign) while their stamina drains (ESCAPE_DRAIN
+//   held: the Santuário waits (up to escapeTicks, Sukuna still in his sign) while their stamina drains (escapeDrain
 //   per second, no slowing: Sukuna has no Blue to pull them, so his is the easier one to run from). Past the raio
 //   (+ ESCAPE_SLACK) they are free of it; at zero stamina they are paralyzed like everyone. It opens when nobody is left
 //   resisting (or the time is up). A bot Sukuna whose Santuário ends up with nobody caught closes it. Not in the duel's
@@ -77,7 +77,9 @@ public final class ShrineDomain {
     public static final int CUT_RED = 154;
     // How long it lasts once everyone moves (Gojo's void: 30 s).
     public static final int FREE_TICKS = 600;
-    public static final int CLOSE_TICKS = 12;
+    // Closing: it cracks and breaks like glass (client SukunaDomainScene, 12 ticks of cracks), the pieces fall, and only
+    // then everyone comes back (Stark 2026-11-28: it used to just go black in 12 ticks, "não quebra como vidro").
+    public static final int CLOSE_TICKS = 24;
     // The sure hits (Tier 0 values, the attacker's tier scales them like every move, Combat.hurt).
     public static final int CUT_EVERY = 16;
     public static final int CUT_STUN = 8;
@@ -88,11 +90,13 @@ public final class ShrineDomain {
     private static final float CLIVAR_DAMAGE = 4;
     // Stamina a resisting player loses per second inside (percent of the max).
     private static final double RESIST_DRAIN = 8;
-    // The escape after the wave: the longest the Santuário waits for those resisting, what they lose per second while
-    // it waits (percent of the max), and how far past the raio they must get.
-    private static final int ESCAPE_TICKS = 120;
-    private static final double ESCAPE_DRAIN = 16;
+    // The escape: how far past the raio they must get. The window and the drain are Gojo's (Stark 2026-11-25: "o mesmo
+    // tempo de janela de fuga que a do Gojo, pra ser justo"): from the press up to when his tunnel takes everyone (his
+    // fases.choque + fases.branco, 10 s) and his drenoEstaminaPorSegundo, read from gojo.dominio (escapeTicks/escapeDrain).
     private static final double ESCAPE_SLACK = 1.0;
+    // Even with nobody resisting, it never opens before this many ticks from the press: the Duelo de Expansões' answer
+    // window (DomainDuel.WINDOW) is up by then, and the press no longer reads as instant (Stark 2026-11-25).
+    private static final int MIN_OPEN = com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.WINDOW + 4;
     private static final int BURNOUT_TICKS = 200;
     private static final double VIEW_DISTANCE = 192;
     private static final int HOLD_STEP = 10;
@@ -103,6 +107,16 @@ public final class ShrineDomain {
     public static final int M_WAVE = 0, M_CUTSCENE = 1, M_QUICK = 2, M_CLOSE = 3, M_GONE = 4;
     // The cutscene from the six eyes on (QUICK_FROM): the Santuário that took Gojo's tunnel over in the duel.
     public static final int M_TAKEOVER = 5;
+
+    // The longest the Santuário waits after the wave on those resisting: Gojo's window from the press, less the wave.
+    private static int escapeTicks() {
+        return Math.max(MIN_OPEN, DominioSpec.get(false).tunnelTick()) - WAVE;
+    }
+
+    // What those resisting lose per second while it waits (percent of the max): Gojo's drain.
+    private static double escapeDrain() {
+        return DominioSpec.get(false).acerto().drain();
+    }
 
     private static final class Active {
         final LivingEntity caster;
@@ -185,6 +199,8 @@ public final class ShrineDomain {
                 return false;
             }
         }
+        // Opening on Itadori's domain (in it, or caught by it): his breaks first, everyone back in the world.
+        com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.giveWay(caster);
         if (com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.sukunaOpened(caster, level)) {
             // Gojo's domain opened just before, with Sukuna inside its reach: the two fight for it (duel/DomainDuel).
             return true;
@@ -234,11 +250,12 @@ public final class ShrineDomain {
     }
 
     // The Sukuna whose Santuário opened at most window ticks ago with other inside its raio, or already taken up into
-    // its space (a Gojo who can still answer with his own), or null.
+    // its space (a Gojo who can still answer with his own), or null. While it still waits on those resisting (the 10 s
+    // escape, not decided yet) it can always be answered: the answer window is the escape window (playtest 2026-11-25).
     public static LivingEntity openedNear(LivingEntity other, int window) {
         for (Active active : ACTIVE) {
             if (active.caster != other && !active.closing && !active.cancelled && !active.yielded && active.caster.isAlive()
-                    && active.ticks <= window && active.level == other.level()
+                    && (active.ticks <= window || !active.decided && active.waited >= 0) && active.level == other.level()
                     && (other.position().distanceTo(active.center) <= RADIUS || active.back.containsKey(other))) {
                 return active.caster;
             }
@@ -300,12 +317,12 @@ public final class ShrineDomain {
                 wave(active, age);
             } else if (!active.decided && !escape(active)) {
                 if (caster instanceof Player || active.waited < 0 || active.caught.stream().anyMatch(LivingEntity::isAlive)) {
-                    if (active.waited > 0) {
-                        // It waited on someone resisting: Sukuna held in his sign again for the whole opening, from here.
+                    decide(active);
+                    if (active.waited > 0 && !active.quick) {
+                        // It waited: Sukuna held in his sign again for the whole opening, from here.
                         caster.getData(ModAttachments.POWER).busyTicks = CUT_PLAY;
                         holdCaster(active, CUT_PLAY);
                     }
-                    decide(active);
                 } else {
                     // A bot whose every target ran: no empty Santuário standing in the world.
                     close(active);
@@ -337,7 +354,7 @@ public final class ShrineDomain {
     // Everyone caught stays truly still (a tick of overlap so nobody slips free in between).
     private static void keepHeld(Active active, int age) {
         for (LivingEntity v : active.caught) {
-            if (v.isAlive() && !v.isRemoved() && (age % HOLD_STEP == 0 || !Freeze.isFrozen(v))) {
+            if (v.isAlive() && !v.isRemoved() && (active.decided || !Stamina.resists(v)) && (age % HOLD_STEP == 0 || !Freeze.isFrozen(v))) {
                 hold(active, v);
             }
         }
@@ -359,10 +376,13 @@ public final class ShrineDomain {
         if (victim.hasData(ModAttachments.POWER)) {
             PowerLogic.interrupt(victim);
         }
+        // A boss or bot tries to get out like a player would, on a budget in place of stamina.
+        com.starkinhon.battlegroundsmod.power.powers.DomainEscape.caught(victim, active, active.center, RADIUS, () -> ACTIVE.contains(active));
         if (Stamina.resists(victim) && victim instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.shrine_resist").withStyle(st -> st.withColor(0xFF6070)), true);
         }
-        if (paralyze) {
+        if (paralyze && (active.decided || !Stamina.resists(victim))) {
+            // Before it opens, those resisting with stamina are not held (as in Gojo's): they can run from the press.
             hold(active, victim);
         }
         if (active.inside) {
@@ -395,13 +415,15 @@ public final class ShrineDomain {
         if (com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.foe(caster) != null) {
             return false;
         }
+        // Ticks of waiting it still owes the minimum (MIN_OPEN from the press), whoever resists.
+        boolean early = !active.caught.isEmpty() && WAVE + Math.max(0, active.waited) < MIN_OPEN;
         if (active.waited < 0) {
-            if (active.caught.stream().noneMatch(v -> v.isAlive() && Stamina.resists(v))) {
+            if (!early && active.caught.stream().noneMatch(v -> v.isAlive() && Stamina.resists(v))) {
                 return false;
             }
             active.waited = 0;
         }
-        if (active.waited >= ESCAPE_TICKS) {
+        if (active.waited >= escapeTicks()) {
             return false;
         }
         active.waited++;
@@ -433,14 +455,14 @@ public final class ShrineDomain {
                 }
                 continue;
             }
-            Stamina.drain(v, ESCAPE_DRAIN / 20.0);
+            Stamina.drain(v, escapeDrain() / 20.0);
             if (Stamina.resists(v)) {
                 waiting = true;
             } else {
                 hold(active, v);
             }
         }
-        return waiting;
+        return waiting || early;
     }
 
     // The wave is done: what it stopped is swallowed; the cutscene plays if it caught someone, else it opens fast.
@@ -759,6 +781,16 @@ public final class ShrineDomain {
     }
 
     // ---- hooks ----
+
+    // His Santuário is open and V still answers (the fast version or the close: the HUD's "press again", PressAgain).
+    public static boolean pressable(LivingEntity caster) {
+        for (Active active : ACTIVE) {
+            if (active.caster == caster && !active.closing && !active.cancelled) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     // V again: the second press within DOUBLE_TAP ticks of the first makes it the fast version; any later press closes it.
     public static boolean press(LivingEntity caster) {

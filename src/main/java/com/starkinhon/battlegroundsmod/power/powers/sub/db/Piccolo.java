@@ -293,6 +293,12 @@ public final class Piccolo {
         return best;
     }
 
+    // The Hellzone has a stunned target in reach right now (the HUD lights the C: SubHud).
+    public static boolean hellzoneReady(LivingEntity caster, ServerLevel level) {
+        LivingEntity aimed = SubCommon.aimed(caster, 24);
+        return aimed != null && Stamina.stunnable(aimed) || stunnedInFront(caster, level, 24) != null;
+    }
+
     private static boolean hellzone(LivingEntity caster, ServerLevel level) {
         if (SubCommon.hasState(caster, HELLZONE)) {
             SubCommon.clearState(caster, HELLZONE);
@@ -500,7 +506,7 @@ public final class Piccolo {
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, 0, Db.GOLD + 16, 1);
-                SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
+                SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, 0, 0, 2);
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -529,7 +535,6 @@ public final class Piccolo {
             boolean held = SubCommon.held(caster, c, bossHold);
             if (c == 0) {
                 SubCommon.pose(caster, "db.testa");
-                SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), new Vec3(0.55, 0, 0), most + 6, Db.WHITE, 1);
             }
             if ((held || c < least) && c < most) {
                 if (held) {
@@ -537,15 +542,22 @@ public final class Piccolo {
                 }
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 2, false, false));
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 0);
+                // No white aura any more (Stark 2026-11-29, preview approved): blue lightning over the body, a star of
+                // yellow points at the fingertips, the place turning magenta (CargaNet.PICCOLO, drawn by CargaPiccolo).
+                SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, k, 0, 0);
                 if (c % 3 == 0) {
                     SubCommon.sound(level, caster.position(), SoundEvents.REDSTONE_TORCH_BURNOUT, 0.6f, 1.4f + k);
                 }
                 return false;
             }
             SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 1);
-            SubNet.send(level, SubNet.KI_AURA, aura, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
             SubCommon.pose(caster, "db.apontar");
-            Vec3 tip = DbCommon.hand(caster).add(caster.getLookAngle().scale(0.1));
+            // From the pointing fingers (Stark 2026-11-29: the beam came out under the arm). The db.apontar pose holds
+            // the right arm level at the shoulder (22 px up, 5 px out, 5 degrees in), the fingers 10 px ahead of it.
+            Vec3 flat = SubCommon.flat(caster.getLookAngle());
+            Vec3 right = flat.cross(new Vec3(0, 1, 0));
+            float sc = caster.getBbHeight() / 1.8f;
+            Vec3 tip = caster.position().add(0, 1.375 * sc, 0).add(right.scale(0.26 * sc)).add(flat.scale(0.72 * sc));
             Vec3 dir = caster.getLookAngle();
             // Twice the first port's reach (Stark, 2026-11-09).
             Vec3 end = DbCommon.beamEnd(caster, level, tip, dir, 68, 0.5, true);
@@ -553,7 +565,9 @@ public final class Piccolo {
             // Far too fast: 4 blocks a tick, then it blows up where it stops.
             int reach = Math.max(1, (int) Math.ceil(dist / SAPPO_SPEED));
             double ground = DbCommon.groundY(level, end);
-            SubNet.send(level, SubNet.MAKANKO, 0, tip, end.subtract(tip), reach, (float) ground, 0);
+            // c = 1: the remade beam (CargaPiccolo draws the core and the coils; DbFx keeps the shock and the explosion)
+            SubNet.send(level, SubNet.MAKANKO, 0, tip, end.subtract(tip), reach, (float) ground, 1);
+            SubNet.send(level, CargaNet.PICCOLO, aura, tip, end.subtract(tip), k, 0, 1);
             DbCommon.screen(level, tip, 45);
             SubCommon.sound(level, tip, SoundEvents.WARDEN_SONIC_BOOM, 1f, 1.8f);
             SubCommon.sound(level, tip, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4f, 1.4f);
@@ -594,5 +608,10 @@ public final class Piccolo {
             return true;
         });
         return true;
+    }
+
+    // The Hellzone's balls hang round the target and C sends them in (the HUD's "press again", power/PressAgain).
+    public static boolean hellzoneOut(LivingEntity caster) {
+        return SubCommon.hasState(caster, HELLZONE);
     }
 }

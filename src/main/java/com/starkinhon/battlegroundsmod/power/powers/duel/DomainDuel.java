@@ -52,6 +52,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   paying heavy stamina; each reopening lasts less.
 // Bots answer an enemy's domain too: a Gojo or Sukuna mob near the other's domain opens its own after a human delay.
 public final class DomainDuel {
+    // The least time from the press either domain can still be answered in. Each one also stays answerable while it is
+    // still out in the world (Gojo's until his tunnel, the Santuário until it opens): InfiniteVoid/ShrineDomain.openedNear.
     public static final int WINDOW = 40;
     // The playable introduction's duel ends like the manga's (intro/IntroScript): these Gojos always win it.
     public static final java.util.Set<java.util.UUID> GOJO_WINS = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -207,6 +209,14 @@ public final class DomainDuel {
         return false;
     }
 
+    // The bots that decided to answer an enemy domain and are in their human delay: they don't try to run out of it
+    // (DomainEscape) unless the answer doesn't come.
+    private static final java.util.Set<LivingEntity> ANSWERING = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    public static boolean willAnswer(LivingEntity entity) {
+        return ANSWERING.contains(entity);
+    }
+
     // A Gojo or Sukuna mob near an enemy domain opening answers with its own, after a human delay (not always).
     private static void botsAnswer(LivingEntity opener, ServerLevel level, String power) {
         Vec3 center = opener.position();
@@ -225,7 +235,9 @@ public final class DomainDuel {
                 continue;
             }
             int delay = 10 + RANDOM.nextInt(18);
+            ANSWERING.add(e);
             Tasks.later(delay, () -> Tasks.as(e, () -> {
+                ANSWERING.remove(e);
                 if (e.isAlive() && canClash(e) && PowerLogic.cast(e, PowerData.SLOT_ULT)) {
                     e.getData(ModAttachments.POWER).cooldowns[PowerData.SLOT_ULT] = 900;
                 }

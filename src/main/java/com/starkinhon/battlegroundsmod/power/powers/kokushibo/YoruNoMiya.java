@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.kokushibo;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -136,7 +137,7 @@ public final class YoruNoMiya {
                 PacketDistributor.sendToPlayer(player, payload);
             }
         }
-        SubCommon.sound(level, eye, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
+        SubCommon.sound(level, eye, ModSounds.KOKUSHIBO_FORMA1.get(), 1.8f, 1.0f);
         Tasks.later(HIT_DELAY, () -> cut(caster, level, eye, look));
         return true;
     }
@@ -147,9 +148,6 @@ public final class YoruNoMiya {
         }
         Vec3[] fr = frame(eye, look);
         Vec3 centre = fr[0];
-        SubCommon.sound(level, centre, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2f, 1.6f);
-        SubCommon.sound(level, centre, SoundEvents.AMETHYST_BLOCK_CHIME, 2.0f, 0.7f);
-        SubCommon.sound(level, centre, SoundEvents.GENERIC_EXPLODE.value(), 1.1f, 1.5f);
         // not in the challenge arenas (Stark 2026-11-13: in his arena he wore the whole floor away fast)
         if (BlockRules.canBreak(level) && !com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension())) {
             carve(level, fr, caster.position());
@@ -282,6 +280,10 @@ public final class YoruNoMiya {
             return;
         }
         BlockState state = level.getBlockState(pos);
+        // water and lava go too (BlockRules.dissolve)
+        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+            return;
+        }
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return;
         }

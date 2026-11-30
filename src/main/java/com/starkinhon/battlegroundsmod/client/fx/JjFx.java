@@ -120,10 +120,17 @@ final class JjFx {
         return ((long) kind << 32) | (id & 0xFFFFFFFFL);
     }
 
+    // Itadori's zone aura (both fists, DIV_AURA b = 1) and his Divergent aura (b = 0 / 2) are two streams on the same
+    // body: sharing one key they took turns every tick (the left fist and the body shell blinking) and the Divergent's
+    // end cut the zone's flames, which then popped back from zero.
+    private static long streamKey(int kind, int id, float b) {
+        return kind == SubNet.DIV_AURA && b == 1 ? key(kind | 0x4000, id) : key(kind, id);
+    }
+
     private static boolean stream(int kind) {
         return switch (kind) {
             case SubNet.DIV_AURA, SubNet.DIV_MARK, SubNet.CUT_LOOP, SubNet.BLOOD_SWEEP, SubNet.MAX_CHARGE, SubNet.METEOR, SubNet.BF_RING, SubNet.GUARD, SubNet.DASH_TRAIL, SubNet.BLOOD_BALL, SubNet.BLOOD_ORBS, SubNet.ROPE,
-                    SubNet.GROUND_MARK, SubNet.NAIL, SubNet.DOLL, SubNet.SIMPLE_DOMAIN, SubNet.TODO_FLAME, SubNet.MEGAPHONE, SubNet.NB_LINK, SubNet.HAMMER,
+                    SubNet.GROUND_MARK, SubNet.NAIL, SubNet.DOLL, SubNet.SIMPLE_DOMAIN, SubNet.MW_RING, SubNet.TODO_FLAME, SubNet.MEGAPHONE, SubNet.NB_LINK, SubNet.HAMMER,
                     SubNet.PALM_NAIL, SubNet.MW_MARK -> true;
             default -> false;
         };
@@ -139,11 +146,21 @@ final class JjFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        // c 1: Itadori's V raking the ground: the mod's pixel blood, no glowing pool
+        if (kind == SubNet.BLOOD_POOL && c == 1) {
+            BloodFx.spill(pos, 6, com.starkinhon.battlegroundsmod.combat.Blood.RED);
+            return;
+        }
+        if (kind == SubNet.INU_BODY) {
+            InumakiBody.set(id, (int) a, b);
+            return;
+        }
         if (stream(kind)) {
-            Fx f = TRACKED.get(key(kind, id));
+            long k = streamKey(kind, id, b);
+            Fx f = TRACKED.get(k);
             if (f == null || f.endAt >= 0) {
                 f = new Fx(kind, id, pos, dir, a, b, c, now);
-                TRACKED.put(key(kind, id), f);
+                TRACKED.put(k, f);
             }
             if (f.a != a) {
                 f.changed = now;
@@ -185,6 +202,7 @@ final class JjFx {
         SHOTS.clear();
         TRACKED.clear();
         MW_FLASH.clear();
+        HandTrack.clear();
     }
 
     private static double life(Fx f) {
@@ -193,7 +211,6 @@ final class JjFx {
             case SubNet.INK_BURST -> 20;
             case SubNet.CUT_SNAP -> 21;
             case SubNet.GROUND_SPIKES -> 41;
-            case SubNet.BF_SPARKS -> 26;
             case SubNet.ARC -> 8;
             case SubNet.CRACKS -> 70;
             case SubNet.BLOOD_BEAM -> 30;
@@ -209,6 +226,8 @@ final class JjFx {
             case SubNet.CLAP -> 13;
             case SubNet.SWAP -> 11;
             case SubNet.VOICE -> 44;
+            case SubNet.INU_RIPPLE -> (0.05 * f.a + 0.55) * 20 + 2;
+            case SubNet.INU_STAR -> 50;
             case SubNet.CRUSH -> 62;
             case SubNet.MIWA_LINE -> 9;
             case SubNet.MIWA_ARC -> 4;
@@ -225,7 +244,8 @@ final class JjFx {
 
     private static float fadeOut(Fx f) {
         return switch (f.kind) {
-            case SubNet.DIV_AURA, SubNet.DIV_MARK, SubNet.GUARD -> 5;
+            case SubNet.DIV_AURA -> 10;
+            case SubNet.DIV_MARK, SubNet.GUARD -> 5;
             case SubNet.CUT_LOOP -> 3;
             case SubNet.BLOOD_SWEEP -> 6;
             case SubNet.MAX_CHARGE, SubNet.METEOR -> 3;
@@ -234,6 +254,7 @@ final class JjFx {
             case SubNet.BF_RING -> 2;
             case SubNet.ROPE -> 6;
             case SubNet.SIMPLE_DOMAIN -> 10;
+            case SubNet.MW_RING -> 3;
             case SubNet.NB_LINK -> 7;
             case SubNet.HAMMER -> 3;
             case SubNet.PALM_NAIL -> 6;
@@ -279,7 +300,6 @@ final class JjFx {
                 case SubNet.ARC -> arc(f, age);
                 case SubNet.CUT_SNAP -> cutSnap(f, age);
                 case SubNet.GROUND_SPIKES -> groundSpikes(f, age);
-                case SubNet.BF_SPARKS -> bfSparks(f, age);
                 case SubNet.CRACKS -> {
                     Vector3f c = rel(f.pos);
                     crackRing(c, age, f.a, 5 + (int) f.b, Math.max(5, (int) f.b), 0.9f * (1 - smooth((age - 46) / 22)));
@@ -311,6 +331,8 @@ final class JjFx {
                 case SubNet.CLAP -> clapFx(rel(f.pos), age, f.a == 1);
                 case SubNet.SWAP -> swapFlash(rel(f.pos), age);
                 case SubNet.VOICE -> voice(f, age);
+                case SubNet.INU_RIPPLE -> ripples(f, age);
+                case SubNet.INU_STAR -> inuStar(f, age);
                 case SubNet.NB_BURST -> nbBurst(f, age);
                 case SubNet.THORNS -> thorns(f, age);
                 case SubNet.CRUSH -> crush(f, age);
@@ -379,7 +401,7 @@ final class JjFx {
                 case SubNet.HOLD_RINGS -> holdRings(f, age, partial, out);
                 case SubNet.COUGH -> cough(f, age, partial, out);
                 case SubNet.SLEEP -> sleep(f, age, partial, out);
-                case SubNet.SIMPLE_DOMAIN -> simpleDomain(f, now, age, out);
+                case SubNet.SIMPLE_DOMAIN, SubNet.MW_RING -> simpleDomain(f, now, age, partial, out);
                 case SubNet.MW_MARK -> mwMark(f, age, partial, out);
                 default -> {
                 }
@@ -532,8 +554,8 @@ final class JjFx {
         KiMesh.queue(KiMesh.Mesh.AURA, m, p, KiMesh.BOTH, 10);
     }
 
-    static void fistShell(Vector3f fist, float t, float growth, float flash, float seed) {
-        ceShell(add(fist, 0, 0.1f, 0), UP, 1, 0.2f, 0.34f, 0.2f, t, growth, 1, flash, seed, 0.5f, 0.75f, 0.9f, 0.12f);
+    static void fistShell(Vector3f fist, float t, float growth, float alpha, float flash, float seed) {
+        ceShell(add(fist, 0, 0.1f, 0), UP, 1, 0.2f, 0.34f, 0.2f, t, growth, alpha, flash, seed, 0.5f, 0.75f, 0.9f, 0.12f);
     }
 
     // The cursed energy on Itadori: on the fist that strikes (b = 0), both fists in the zone (b = 1), or the fist and
@@ -544,16 +566,37 @@ final class JjFx {
             return;
         }
         Body b = body(e, partial);
-        float g = f.a * out;
+        // Fading out (Stark 2026-11-26: the zone's hand flames vanished at once): the flames shrink only halfway and
+        // the rest goes in opacity, over fadeOut's 10 ticks; the zone's flames also grow in over 4 ticks.
+        float in = f.b == 1 ? smooth(age / 4) : 1;
+        float g = f.a * in * (0.5f + 0.5f * out);
+        float op = out * in;
         boolean self = FxAnchor.firstPersonSelf(f.id);
-        fistShell(rel(fist(b, 1)), age, g, f.b == 2 ? 0.6f : 0, 1.3f);
+        fistShell(rel(realFist(e, b, 1, self, partial)), age, g, op, f.b == 2 ? 0.6f : 0, 1.3f);
         if (f.b == 1) {
-            fistShell(rel(fist(b, -1)), age, g, 0, 2.9f);
+            fistShell(rel(realFist(e, b, -1, self, partial)), age, g, op, 0, 2.9f);
         }
         if (f.b == 2 && !self) {
             float s = (float) b.s();
-            ceShell(rel(b.point(0, 0, 1.0)), UP, 1, 0.66f * s, 1.16f * s, 0.54f * s, age, g, 0.9f, 0, 4.1f, 0.42f, 0.75f, 0.7f, 0.12f);
+            ceShell(rel(b.point(0, 0, 1.0)), UP, 1, 0.66f * s, 1.16f * s, 0.54f * s, age, g, 0.9f * op, 0, 4.1f, 0.42f, 0.75f, 0.7f, 0.12f);
         }
+    }
+
+    // Where the fist really is (right: side 1, left: side -1), so the flame rides the punch (test with friends 2026-11-25:
+    // it floated at a fixed spot in front of the chest, on the wrong hand, and looked bugged). The arm as last drawn
+    // (HandTrack); in first person with no move playing, where the vanilla hand shows; else a guess in front of him.
+    private static Vec3 realFist(LivingEntity e, Body b, int side, boolean self, float partial) {
+        Vec3 p = HandTrack.fist(e, side == 1, partial);
+        if (p != null) {
+            return p;
+        }
+        if (self) {
+            Vec3 look = e.getViewVector(partial);
+            Vec3 right = look.cross(new Vec3(0, 1, 0));
+            right = right.lengthSqr() < 1.0E-4 ? b.right() : right.normalize();
+            return e.getEyePosition(partial).add(look.scale(0.6)).add(right.scale(0.34 * side)).add(0, -0.36, 0);
+        }
+        return b.point(0.5, 0.3 * side, 1.28);
     }
 
     // The delay stored on someone (holding Z): a small blue flame on the chest, pulsing.
@@ -862,73 +905,18 @@ final class JjFx {
         }
     }
 
-    // Sparks of black lightning: each a short zigzag of its own (black, red edge) flying out from the blow and flickering out.
-    private static void bfSparks(Fx f, float age) {
-        Vector3f c = rel(f.pos);
-        Vector3f fw = safe(vec(f.dir));
-        int n = Math.max(1, (int) f.a);
-        for (int i = 0; i < n; i++) {
-            int s = f.id * 13 + i;
-            float life = 9 + 16 * hash(s, i, 1);
-            float a = age - 2 * hash(s, i, 2);
-            if (a < 0 || a > life) {
-                continue;
-            }
-            float u = a / life;
-            if (u > 0.55f && hash(s, (int) (age * 2), 3) < u - 0.2f) {
-                continue;
-            }
-            Vector3f d = new Vector3f(fw).mul(0.5f * hash(s, i, 4)).add(sphere(s, i)).normalize();
-            float dist = (1.5f + 5.5f * hash(s, i, 5)) * easeOut(Math.min(1, a / life * 1.6f));
-            Vector3f p = at(c, d, dist);
-            p.y -= 0.6f * u * u;
-            float len = (0.25f + 0.7f * hash(s, i, 6)) * (1 - u * u);
-            Vector3f dd = new Vector3f(d).add(sphere(s + 9, i).mul(0.7f)).normalize();
-            bfBolt(p, at(p, dd, len), s + (int) (age / 3), 0.012f + 0.016f * hash(s, i, 7), 1 - u * u * u);
-        }
-    }
-
     // The Black Flash's ring: it closes round the fist; press when it touches. The fist crackles with black lightning.
     private static void bfRing(Fx f, float age, float out) {
         Vector3f p = rel(f.pos);
         float ring = f.a;
         Vector3f n = new Vector3f(p).negate();
         dsk(p, n, Mth.lerp(ring, 2.6f, 0.5f), FxDraw.RING, 0.05f, WHITE, (0.4f + 0.6f * ring) * out, true);
-        dsk(p, n, 0.5f, FxDraw.RING, 0.03f, RED, 0.5f * out, true);
-        float k = 0.55f * ring * ring * out;
-        if (k > 0.01f) {
-            int ep = (int) Math.floor(age / 2);
-            int count = 2 + Math.round(7 * k);
-            for (int i = 0; i < count; i++) {
-                int s = ep * 37 + i * 11;
-                bfBolt(p, at(p, sphere(s, i), 0.25f + 0.55f * k * hash(s, i, 2)), s, 0.018f + 0.02f * k, k);
-            }
-            bb(p, 0.8f + 1.6f * k, age * 0.1f, FxDraw.SOFT, 0.3f, RED, 0.55f * k, true);
-        }
-    }
-
-    private static Vector3f[] boltPts(Vector3f a, Vector3f b, int seed, float jag, int segs) {
-        Vector3f d = new Vector3f(b).sub(a);
-        float len = d.length();
-        Vector3f[] bs = basis(d);
-        Vector3f[] pts = new Vector3f[segs + 1];
-        pts[0] = new Vector3f(a);
-        float amp = jag * len * 0.3f;
-        for (int i = 1; i <= segs; i++) {
-            float t = i / (float) segs;
-            float m = i == segs ? 0 : amp * (float) Math.sqrt(Mth.sin(t * Mth.PI));
-            pts[i] = at(at(at(a, d, t), bs[0], (hash(seed, i, 1) - 0.5f) * 2 * m), bs[1], (hash(seed, i, 2) - 0.5f) * 2 * m);
-        }
-        return pts;
-    }
-
-    // Black lightning with a red edge.
-    private static void bfBolt(Vector3f a, Vector3f b, int seed, float w, float op) {
-        Vector3f[] pts = boltPts(a, b, seed, 0.45f, 6);
-        for (int i = 1; i < pts.length; i++) {
-            rib(pts[i - 1], pts[i], w * 3.2f, FxDraw.BEAM, 0.15f, RED, op * 0.75f, true);
-            rib(pts[i - 1], pts[i], w, FxDraw.BEAM, 0, BLACK, op, false);
-        }
+        // b = the window in ring units: once the closing ring is inside it, the target ring lights up and stays lit
+        // (press now). It turns on once, no blinking.
+        float hot = ring + 1.0E-4f >= 1 - f.b ? 1 : 0;
+        dsk(p, n, 0.5f + 0.06f * hot, FxDraw.RING, 0.03f + 0.025f * hot, RED, (0.5f + 0.5f * hot) * out, true);
+        // the crackle: the Black Flash's own little bolts (client/fx/BlackFlashRenderer), as on Gojo's fist
+        BlackFlashRenderer.charge(f.pos, 0.55f * ring * ring * out, age);
     }
 
     // The Manji Kick's guard: a thin ring in front of him.
@@ -952,17 +940,29 @@ final class JjFx {
         Vector3f c = rel(f.pos);
         Vector3f fwd = safe(vec(f.dir));
         Vector3f side = f.c == 1 ? v(0, 1, 0) : safe(new Vector3f(fwd).cross(UP));
+        if (!DbFx.pass) {
+            return;
+        }
         float r = f.a;
         float[] col = DbFx.colorOf((int) f.b);
-        for (int i = 0; i < 8; i++) {
-            float u0 = i / 8f;
-            float u1 = (i + 1) / 8f;
-            float b0 = -1.6f + u0 * 2.2f * a;
-            float b1 = -1.6f + u1 * 2.2f * a;
-            Vector3f p0 = add(at(at(c, side, Mth.sin(b0) * r), fwd, Mth.cos(b0) * r - r * 0.6f), 0, u0 * 0.3f * (f.c == 1 ? 0 : 1), 0);
-            Vector3f p1 = add(at(at(c, side, Mth.sin(b1) * r), fwd, Mth.cos(b1) * r - r * 0.6f), 0, u1 * 0.3f * (f.c == 1 ? 0 : 1), 0);
-            rib(p0, p1, 0.2f * u1 * r, FxDraw.STREAK, 0.6f, col, 0.8f * u1 * fade, true);
+        // One continuous strip (it was 8 separate streaks, each fading on its own ends: the trail came out cut in beads,
+        // Stark 2026-11-29), thin at the tail, full at the blade.
+        int n = 24;
+        Vector3f[] pts = new Vector3f[n + 1];
+        float[] ws = new float[n + 1];
+        float[] us = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float u = i / (float) n;
+            float b = -1.6f + u * 2.2f * a;
+            pts[i] = add(at(at(c, side, Mth.sin(b) * r), fwd, Mth.cos(b) * r - r * 0.6f), 0, u * 0.3f * (f.c == 1 ? 0 : 1), 0);
+            ws[i] = 0.2f * r * (0.08f + 0.92f * u);
+            us[i] = u;
         }
+        FxDraw.strip(pts, ws, us, FxDraw.SOLID, 0, col, 0.55f * fade, true);
+        for (int i = 0; i <= n; i++) {
+            ws[i] *= 0.45f;
+        }
+        FxDraw.strip(pts, ws, us, FxDraw.SOLID, 0, DbFx.pale(col, 0.6f), 0.8f * fade, true);
     }
 
     // Speed lines behind someone dashing.
@@ -976,6 +976,10 @@ final class JjFx {
         Vector3f side = safe(new Vector3f(back).cross(UP));
         Vector3f feet = rel(e.getPosition(partial));
         float[] col = f.a == 1 ? RED : f.a == 2 ? AIR : CE_INK;
+        if (f.a == 2) {
+            flowTrail(e, partial, out, col);
+            return;
+        }
         for (int i = 0; i < 6; i++) {
             Vector3f p = add(at(feet, side, (hash(i, 3, 1) - 0.5f) * 0.8f), 0, 0.4f + hash(i, 3, 2) * 1.4f, 0);
             p = at(p, back, 0.5f);
@@ -984,6 +988,81 @@ final class JjFx {
                 FxDraw.band(p, at(p, back, 2.2f), 0.4f, 0.7f, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, f.id + i * 7), DbFx.pale(col, 0.35f),
                         0.6f * out, false, false);
             }
+        }
+    }
+
+    // Nanami's dashes: the torn air follows the path he really took (it was 6 straight bands stuck to his back, stiff,
+    // Stark 2026-11-29). Each frame keeps where he is; the wisps run back along those points, waving, and the old
+    // points let go after a few ticks, so the trail streams out behind him opposite to where he goes and pulls in
+    // when he stops.
+    private static final Map<Integer, ArrayDeque<double[]>> FLOW = new HashMap<>();
+    private static final float FLOW_LIFE = 7;
+
+    private static void flowTrail(LivingEntity e, float partial, float out, float[] col) {
+        if (DbFx.pass) {
+            return;
+        }
+        float now = e.level().getGameTime() + partial;
+        Vec3 pos = e.getPosition(partial);
+        ArrayDeque<double[]> h = FLOW.computeIfAbsent(e.getId(), k -> new ArrayDeque<>());
+        double[] last = h.peekFirst();
+        if (last != null && (now < last[3] - 1 || now - last[3] > 40)) {
+            h.clear();
+            last = null;
+        }
+        if (last == null || Math.abs(pos.x - last[0]) + Math.abs(pos.y - last[1]) + Math.abs(pos.z - last[2]) > 0.08) {
+            h.addFirst(new double[] {pos.x, pos.y, pos.z, now});
+        } else {
+            // standing still: the newest point keeps up with the clock, the rest still lets go
+            last[3] = now;
+        }
+        while (h.size() > 1 && now - h.peekLast()[3] > FLOW_LIFE) {
+            h.removeLast();
+        }
+        if (FLOW.size() > 64) {
+            FLOW.keySet().removeIf(id -> id != e.getId());
+        }
+        int n = h.size();
+        if (n < 2) {
+            return;
+        }
+        // the path from his feet back, camera relative, with how old each point is (0 new, 1 about to go)
+        Vector3f[] path = new Vector3f[n];
+        float[] ages = new float[n];
+        int i = 0;
+        for (double[] q : h) {
+            path[i] = rel(new Vec3(q[0], q[1], q[2]));
+            ages[i] = Math.min(1, (now - (float) q[3]) / FLOW_LIFE);
+            i++;
+        }
+        path[0] = rel(pos);
+        float len = 0;
+        for (int k = 1; k < n; k++) {
+            len += path[k].distance(path[k - 1]);
+        }
+        if (len < 0.3f) {
+            return;
+        }
+        for (int w = 0; w < 6; w++) {
+            float off = (hash(w, 3, 1) - 0.5f) * 0.8f;
+            float up = 0.4f + hash(w, 3, 2) * 1.4f;
+            float phase = hash(w, 3, 4) * Mth.TWO_PI;
+            Vector3f[] pts = new Vector3f[n];
+            float run = 0;
+            for (int k = 0; k < n; k++) {
+                if (k > 0) {
+                    run += path[k].distance(path[k - 1]);
+                }
+                Vector3f a = path[Math.max(0, k - 1)], b = path[Math.min(n - 1, k + 1)];
+                Vector3f dir = safe(new Vector3f(b).sub(a).mul(1, 0, 1));
+                Vector3f side = safe(new Vector3f(dir).cross(UP));
+                // the wave runs back along the trail and grows toward the tail, so it streams
+                float wave = Mth.sin(phase + run * 1.7f - now * 0.9f) * (0.08f + 0.3f * ages[k]);
+                float rise = 0.25f * ages[k] * ages[k];
+                pts[k] = add(at(path[k], side, off * (1 + 0.6f * ages[k]) + wave), 0, up + rise, 0);
+            }
+            FxDraw.band(pts, 0.4f, Math.min(1.2f, len * 0.4f), 0, FxDraw.ENERGIA, FxDraw.styled(FxDraw.ENERGIA_AR, e.getId() + w * 7),
+                    DbFx.pale(col, 0.35f), 0.6f * out, false, false);
         }
     }
 
@@ -1817,6 +1896,8 @@ final class JjFx {
     private static final float[] NAIL_M = FxDraw.rgb(0xA3A9B2);
     private static final float[] NAIL_H = FxDraw.rgb(0x6D727C);
     private static final float NAIL_LEN = 0.42f;
+    // Nails 1.5x smaller (Stark 2026-11-26: "estão muito grandes"; approved preview forja/nobara-kit NAIL_K).
+    static final float NAIL_K = 1 / 1.5f;
 
     // The preview's makeNail: shaft, point and a flat head; the point at `tip`, pointing along dir. No glow of its own.
     static void nbNail(Vector3f tip, Vector3f dir, float len, float a) {
@@ -1824,47 +1905,165 @@ final class JjFx {
             return;
         }
         Vector3f d = safe(dir);
+        len *= NAIL_K;
         Vector3f head = at(tip, d, -len * 0.93f);
-        rib(head, at(tip, d, -len * 0.12f), 0.034f, FxDraw.SOLID, 0, NAIL_M, a, false);
-        rib(at(tip, d, -len * 0.18f), tip, 0.02f, FxDraw.SOLID, 0, NAIL_M, a, false);
-        rib(at(head, d, -0.009f), at(head, d, 0.009f), 0.104f, FxDraw.SOLID, 0, NAIL_H, a, false);
+        rib(head, at(tip, d, -len * 0.12f), 0.034f * NAIL_K, FxDraw.SOLID, 0, NAIL_M, a, false);
+        rib(at(tip, d, -len * 0.18f), tip, 0.02f * NAIL_K, FxDraw.SOLID, 0, NAIL_M, a, false);
+        rib(at(head, d, -0.009f * NAIL_K), at(head, d, 0.009f * NAIL_K), 0.104f * NAIL_K, FxDraw.SOLID, 0, NAIL_H, a, false);
     }
 
     // A nail (the preview's flying nail with TRAIL_V/TRAIL_F, souls_ki kind 19): the sheath of ink behind it while it flies,
     // gone in 0.15 s once it sticks. Stuck: the point 0.14 into the body (pos = where it went in).
     private static void nailFx(Fx f, float age, float out) {
         Vector3f dir = safe(vec(f.dir));
-        Vector3f tip = at(rel(f.pos), dir, f.a < 1 ? 0 : 0.14f);
+        Vector3f tip = at(rel(f.pos), dir, f.a < 1 ? 0 : 0.14f * NAIL_K);
         nbNail(tip, dir, NAIL_LEN, out);
+        if (f.a >= 1 && f.b >= 1 && DbFx.pass) {
+            // A loose nail of the Trilha de Pregos (b = 1): the preview's faint blue glow, so the trail can be seen.
+            float pulse = 0.75f + 0.25f * Mth.sin(age * 0.2f + f.id);
+            Vector3f head = at(tip, dir, -NAIL_LEN * NAIL_K * 0.9f);
+            bb(head, 0.55f, 0, FxDraw.SOFT, 0.15f, NB_RIM, 0.4f * pulse * out, true);
+            bb(head, 0.16f, 0, FxDraw.SOFT, 0.15f, NB_WHITE, 0.5f * pulse * out, true);
+        }
         float since = f.a < 1 ? 0 : (float) (ScreenFx.now() - f.changed);
-        float fade = f.a < 1 ? 1 : 1 - since / 3f;
+        // stuck: the sheath goes in 2 ticks (the preview's uA -= 7/s) and shrinks back to the nail, never left through the body
+        float fade = f.a < 1 ? 1 : 1 - since / 2f;
         Vec3 first = f.trail.peekFirst();
         if (fade > 0 && first != null && f.b < 1 && DbFx.pass && KiMesh.ready()) {
             float ran = (float) first.distanceTo(f.pos);
             KiMesh.P p = KiMesh.p(KiMesh.NAIL_TRAIL);
-            p.len = Math.max(0.01f, Math.min(f.a < 1 ? 3.2f : 2.4f, ran));
+            p.len = Math.max(0.01f, Math.min(f.a < 1 ? 3.2f : 2.4f * fade, ran));
             p.w = 0.1f + 0.03f * Math.floorMod(f.id, 3);
             p.seed = hash(f.id, 3, 19) * 20;
             p.time = age / 20f;
             p.alpha = fade * out;
             p.color = NB_INK;
             p.color2 = NB_RIM;
-            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), new Vector3f(dir).negate()), p, KiMesh.BOTH, 6);
+            // along the way it really came (the B's nails rise, then turn), not stuck straight behind the nail
+            Vector3f back = new Vector3f(dir).negate();
+            if (f.a < 1) {
+                Vec3 behind = null;
+                Iterator<Vec3> it = f.trail.descendingIterator();
+                while (it.hasNext()) {
+                    Vec3 q = it.next();
+                    behind = q;
+                    if (q.distanceTo(f.pos) >= p.len * 0.6f) {
+                        break;
+                    }
+                }
+                if (behind != null && behind.distanceTo(f.pos) > 0.3) {
+                    Vector3f way = safe(vec(behind.subtract(f.pos)));
+                    back = safe(new Vector3f(back).lerp(way, 0.7f));
+                }
+            }
+            KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(at(tip, dir, 0.02f), back), p, KiMesh.BOTH, 6);
         }
     }
 
-    // The Hairpin's burst (BURST_V/BURST_F, kind 21): a = radius, b = life (s), c = 1 red.
+    // A nail's impact (a = radius, b = life in s, c = 1 the red ink of the ult, dir = where the nail flew, zero = towards
+    // the camera). Remade from the approved preview (makeBurst, Stark 2026-11-26 "ficou mt melhor"), no ink ball any more.
     private static void nbBurst(Fx f, float age) {
-        float k = age / Math.max(1, f.b * 20);
-        if (k >= 1 || !DbFx.pass || !KiMesh.ready()) {
+        int seed = (int) (hash((int) (f.pos.x * 31 + f.pos.z * 17 + f.pos.y * 7), (int) f.born, 21) * 100000);
+        Vector3f dir = f.dir.lengthSqr() > 1.0E-6 ? vec(f.dir) : null;
+        nbImpact(rel(f.pos), dir, f.a, Math.min(f.b, f.a >= 0.3f ? 0.55f : 0.32f), age / 20f, seed, f.c == 1);
+    }
+
+    private static final float[] NB_WHITE = {1, 1, 1};
+
+    // The preview's makeBurst: 1) a white-blue star on the hole for two frames, 2) metal sparks spraying back in a cone,
+    // 3) a thin blue ring opening round the hole, 4) black ink chips flying and shrinking. A big one (r >= 0.3, the Hairpin's
+    // pop) also gets a blue shell bursting and more sparks. t in seconds; dir = where the nail flew (null = at the camera).
+    static void nbImpact(Vector3f at, Vector3f flew, float r, float life, float t, int seed, boolean red) {
+        if (t < 0 || t > life) {
             return;
         }
-        KiMesh.P p = KiMesh.p(KiMesh.NB_BURST);
-        p.life = k;
-        p.seed = hash((int) (f.pos.x * 31 + f.pos.z * 17 + f.pos.y * 7), (int) f.born, 21) * 20;
-        p.color = f.c == 1 ? LK_INK : NB_INK;
-        p.color2 = f.c == 1 ? LK_RIM : NB_RIM;
-        KiMesh.queue(KiMesh.Mesh.BALL, KiMesh.sphere(rel(f.pos), f.a), p, KiMesh.FRONT, 7);
+        boolean big = r >= 0.3f;
+        float[] rim = red ? LK_RIM : NB_RIM, ink = red ? LK_INK : NB_INK;
+        float[] starCol = {rim[0] + (1 - rim[0]) * 0.6f, rim[1] + (1 - rim[1]) * 0.6f, rim[2] + (1 - rim[2]) * 0.6f};
+        // The spray runs back where the nail came from.
+        Vector3f dir = flew != null ? safe(new Vector3f(flew).negate()) : safe(new Vector3f(at).negate());
+        float k = t / life;
+        // 1) the star
+        float sk = t < 0.035f ? 1 : Math.max(0, 1 - (t - 0.035f) / 0.07f);
+        if (sk > 0) {
+            float size = r * (big ? 4.2f : 3.4f) * (0.8f + 0.4f * sk);
+            float spin = hash(seed, 1, 3) * 1.6f;
+            Vector3f lx = FxDraw.left(), uy = FxDraw.up();
+            bb(at, size * 0.45f, 0, FxDraw.SOFT, 0, starCol, sk, true);
+            for (int i = 0; i < 8; i++) {
+                float a = spin + i * Mth.HALF_PI + (i >= 4 ? Mth.HALF_PI / 2 : 0);
+                float len = size * (i >= 4 ? 0.27f : 0.48f);
+                Vector3f d = new Vector3f(lx).mul(Mth.cos(a)).add(new Vector3f(uy).mul(Mth.sin(a)));
+                rib(at, at(at, d, len), size * (i >= 4 ? 0.05f : 0.07f), FxDraw.STREAK, 0.9f, i >= 4 ? starCol : NB_WHITE, sk, true);
+            }
+        }
+        // 2) the sparks: each its own speed in a cone round dir, drag and gravity
+        Vector3f t1 = safe(new Vector3f(dir).cross(Math.abs(dir.y) < 0.9f ? UP : new Vector3f(1, 0, 0)));
+        Vector3f t2 = new Vector3f(dir).cross(t1);
+        int n = Math.round(8 + r * 40);
+        float drag = (1 - (float) Math.exp(-5 * t)) / 5;
+        float fall = 9 * (t / 5 - drag / 5);
+        for (int i = 0; i < n; i++) {
+            float l = 0.5f + 0.5f * hash(seed, i, 7);
+            float fk = Math.max(0, 1 - t / (life * l));
+            if (fk <= 0) {
+                continue;
+            }
+            float a = hash(seed, i, 4) * Mth.TWO_PI, c = 0.15f + hash(seed, i, 5) * 1.1f;
+            float speed = (big ? 7 : 4.5f) * (0.5f + hash(seed, i, 6)) * (0.6f + r * 2);
+            Vector3f v = new Vector3f(dir).mul(Mth.cos(c)).add(new Vector3f(t1).mul(Mth.sin(c) * Mth.cos(a))).add(new Vector3f(t2).mul(Mth.sin(c) * Mth.sin(a))).mul(speed);
+            Vector3f p = new Vector3f(at).add(new Vector3f(v).mul(drag)).sub(0, fall, 0);
+            Vector3f vel = new Vector3f(v).mul((float) Math.exp(-5 * t)).sub(0, 9 * drag, 0);
+            Vector3f tail = new Vector3f(p).sub(vel.mul(0.035f));
+            float w = fk * fk;
+            float[] col = {w, w * 0.95f + 0.05f * fk, fk};
+            rib(tail, p, 0.018f, FxDraw.STREAK, 0.9f, col, Math.min(1, fk * 1.2f), true);
+        }
+        // 3) the thin ring round the hole
+        float rk = Math.min(1, t / (life * 0.55f));
+        float ringR = r * (0.5f + (big ? 1.8f : 2.8f) * easeOut(rk));
+        // (the preview's RingGeometry(0.86, 1): a band 14% of the radius; 0.07 was too thin to see in game)
+        dsk(at, dir, ringR * 2, FxDraw.RING, 0.28f, rim, Math.min(1, (1 - rk) * (1 - rk) * 1.3f), true);
+        // 4) ink chips
+        int chips = big ? 7 : 4;
+        for (int i = 0; i < chips; i++) {
+            Vector3f v = new Vector3f(dir).mul(1 + hash(seed, i, 11)).add((hash(seed, i, 12) - 0.5f) * 2.4f, hash(seed, i, 13) * 1.6f, (hash(seed, i, 14) - 0.5f) * 2.4f)
+                    .mul(0.8f + r * 6);
+            Vector3f p = new Vector3f(at).add(new Vector3f(v).mul(t)).sub(0, 6 * t * t, 0);
+            float s = r * (big ? 0.06f + 0.06f * hash(seed, i, 15) : 0.14f + 0.1f * hash(seed, i, 15)) * Math.max(0, 1 - k);
+            // a tumbling tetrahedron of ink (the preview's TetrahedronGeometry), not a flat square: the squares read as a
+            // black PNG background (Stark 2026-11-28)
+            inkShard(p, s * 1.6f, hash(seed, i, 16) * 6 + t * 20 * hash(seed, i, 17), hash(seed, i, 18) * 6 + t * 20 * hash(seed, i, 19), ink, rim);
+        }
+        // the big pop's shell
+        if (big) {
+            float s = Math.min(1, t / 0.16f);
+            if (s < 1) {
+                bb(at, r * (0.4f + 1.8f * easeOut(s)) * 2, 0, FxDraw.RING, 0.18f, new float[] {rim[0] * 1.4f, rim[1] * 1.4f, Math.min(1, rim[2] * 1.4f)}, (1 - s), true);
+            }
+        }
+    }
+
+    private static final float[][] TETRA = {{1, 1, 1}, {-1, -1, 1}, {-1, 1, -1}, {1, -1, -1}};
+    private static final int[][] TETRA_F = {{0, 1, 2}, {0, 3, 1}, {0, 2, 3}, {1, 3, 2}};
+
+    // A chip of ink: a tetrahedron of size s turned by (rx, ry), its faces a little lighter or darker (one catches the
+    // rim's blue) so it reads as a solid shard.
+    private static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
+        if (s <= 0.002f) {
+            return;
+        }
+        org.joml.Matrix3f m = new org.joml.Matrix3f().rotateX(rx).rotateY(ry);
+        Vector3f[] v = new Vector3f[4];
+        for (int i = 0; i < 4; i++) {
+            v[i] = m.transform(new Vector3f(TETRA[i][0], TETRA[i][1], TETRA[i][2])).mul(s * 0.58f).add(at);
+        }
+        for (int f = 0; f < 4; f++) {
+            float k = f == 0 ? 0.35f : f * 0.06f;
+            float[] col = {ink[0] + (rim[0] - ink[0]) * k, ink[1] + (rim[1] - ink[1]) * k, ink[2] + (rim[2] - ink[2]) * k};
+            Vector3f a = v[TETRA_F[f][0]], b = v[TETRA_F[f][1]], c = v[TETRA_F[f][2]];
+            FxDraw.quad(a, b, c, c, FxDraw.SOLID, 0, col, 1, false);
+        }
     }
 
     // One barbed thorn (THORN_V/THORN_F, kind 20), from `from` along dir; t in seconds.
@@ -1888,20 +2087,23 @@ final class JjFx {
     // Resonance on one body (the preview's resonate): a main thorn tearing out the back, branches each with its own length,
     // curve and thickness, a small burst where the nail was. a = power; under 0.3 the ult's hit coming back (one short thorn).
     private static void thorns(Fx f, float age) {
-        if (!DbFx.pass || !KiMesh.ready()) {
-            return;
-        }
         float t = age / 20f, pow = f.a;
         int id = f.id;
         Vector3f at = rel(f.pos);
+        // The nail's impact where it was (both passes: its ink chips are not glow).
+        burstAt(at, pow < 0.3f ? 0.3f : 0.2f + 0.08f * pow, pow < 0.3f ? 0.35f : 0.4f, t, id);
+        if (!DbFx.pass || !KiMesh.ready()) {
+            return;
+        }
         Vector3f back = safe(vec(f.dir));
         Vector3f main = safe(add(back, 0, 0.15f, 0));
         if (pow < 0.3f) {
-            thorn(at, safe(add(back, 0, 0.2f, 0)), 1.5f, 0.11f, t, 0.6f, 0.07f, 0.1f, 0, hash(id, 1, 20) * 20);
-            burstAt(at, 0.3f, 0.35f, t, id);
+            thorn(at, safe(add(back, 0, 0.2f, 0)), 1.5f, 0.07f, t, 0.6f, 0.07f, 0.1f, 0, hash(id, 1, 20) * 20);
             return;
         }
-        thorn(at, main, 2.6f + 1.6f * pow, 0.3f + 0.1f * pow, t, 1.0f + 0.3f * pow, 0.07f, 0.12f, 0, hash(id, 1, 20) * 20);
+        // (thinner than the preview's 0.3: at the game's scale the main one came out as a fat ball of veins round the body,
+        // Stark 2026-11-28 "o formato tá errado")
+        thorn(at, main, 2.6f + 1.6f * pow, 0.16f + 0.05f * pow, t, 1.0f + 0.3f * pow, 0.07f, 0.12f, 0, hash(id, 1, 20) * 20);
         Vector3f right = safe(new Vector3f(back).cross(UP));
         int n = 2 + Math.round(pow * 2);
         for (int i = 0; i < n; i++) {
@@ -1909,22 +2111,13 @@ final class JjFx {
             Vector3f side = new Vector3f(right).mul(Mth.cos(a)).add(new Vector3f(UP).mul(Mth.sin(a) * 0.8f + 0.2f));
             Vector3f d = safe(new Vector3f(main).mul(0.6f + 0.5f * hash(id, i, 3)).add(side.mul(0.8f + 0.5f * hash(id, i, 4))));
             float r = hash(id, i, 5);
-            thorn(at, d, 0.9f + 1.3f * r * (0.6f + 0.4f * pow), 0.1f + 0.08f * hash(id, i, 6), t, 0.7f + 0.4f * hash(id, i, 7), 0.06f + 0.05f * hash(id, i, 8),
+            thorn(at, d, 0.9f + 1.3f * r * (0.6f + 0.4f * pow), 0.06f + 0.05f * hash(id, i, 6), t, 0.7f + 0.4f * hash(id, i, 7), 0.06f + 0.05f * hash(id, i, 8),
                     (hash(id, i, 9) - 0.5f) * 0.6f, hash(id, i, 10) * 6.28f, hash(id, i, 11) * 20);
         }
-        burstAt(at, 0.2f + 0.08f * pow, 0.4f, t, id);
     }
 
     private static void burstAt(Vector3f at, float r, float life, float t, int seed) {
-        if (t > life) {
-            return;
-        }
-        KiMesh.P p = KiMesh.p(KiMesh.NB_BURST);
-        p.life = t / life;
-        p.seed = hash(seed, 7, 21) * 20;
-        p.color = NB_INK;
-        p.color2 = NB_RIM;
-        KiMesh.queue(KiMesh.Mesh.BALL, KiMesh.sphere(at, r), p, KiMesh.FRONT, 7);
+        nbImpact(at, null, r, life, t, seed, false);
     }
 
     // The ult's red thread (LINK_V/LINK_F, kind 22) from her palm to the nail in someone; a hit coming back runs it as a pulse.
@@ -1957,6 +2150,12 @@ final class JjFx {
     private static void hammer(Fx f, double now, float age, float partial, float out) {
         LivingEntity e = living(f.id);
         if (e == null || DbFx.pass) {
+            return;
+        }
+        // Holding her own hammer (the 3D one): that one swings with the arm's pose, so the old drawn one stays out (Stark
+        // 2026-11-26: the skills still showed the placeholder hammer while the real one was in her hand). Without it in
+        // hand (a mob, an empty hand), the drawn one still shows.
+        if (e.getMainHandItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.NobaraHammerItem) {
             return;
         }
         float th;
@@ -2061,8 +2260,11 @@ final class JjFx {
             {0.3f, 24, 0.9f, 0.55f, 0.89f, 1.4f, 2.6f, 0},       // through the megaphone
             {0.3f, 24, 0.9f, 0.55f, 0.89f, 1.4f, 2.6f, 1},       // "Sleep" through the megaphone
             {0.3f, 32, 0.7f, 0.75f, 1.19f, 1.4f, 3.5f, 0},       // "Blow away"
-            {0, 0, 0, 0, 0.5f, 0.9f, 1.6f, 0}};                  // the word alone
-    private static final String[] WORD_TEXT = {"", "止まれ", "潰れろ", "眠れ", "吹っ飛べ"};
+            {0, 0, 0, 0, 0.5f, 0.9f, 1.6f, 0},                   // the word alone
+            {0.14f, 55, 0.7f, 1.1f, 0.5f, 1.0f, 1.8f, 2}};       // "Explode": red ink (1st update)
+    private static final String[] WORD_TEXT = {"", "止まれ", "潰れろ", "眠れ", "吹っ飛べ", "爆ぜろ"};
+    private static final float[] RED_INK = FxDraw.rgb(0x2B0A12);
+    private static final float[] RED_RIM = FxDraw.rgb(0xFF6A7A);
     private static final float[] VOICE_INK = FxDraw.rgb(0x140B20);
     private static final float[] VOICE_RIM = FxDraw.rgb(0x8F5BFF);
     private static final float[] SLEEP_INK = FxDraw.rgb(0x2A2142);
@@ -2085,14 +2287,61 @@ final class JjFx {
             p.pitch = st[3];
             p.time = t;
             p.seed = Math.floorMod(f.id * 7 + (int) (f.born * 3), 97) * 0.093f;
-            p.color = st[7] > 0 ? SLEEP_INK : VOICE_INK;
-            p.color2 = st[7] > 0 ? SLEEP_RIM : VOICE_RIM;
+            p.color = st[7] == 2 ? RED_INK : st[7] > 0 ? SLEEP_INK : VOICE_INK;
+            p.color2 = st[7] == 2 ? RED_RIM : st[7] > 0 ? SLEEP_RIM : VOICE_RIM;
             KiMesh.queue(KiMesh.Mesh.TUBE, KiMesh.along(from, d), p, KiMesh.BOTH, 6);
         }
         int w = (int) f.c;
         if (w > 0 && w < WORD_TEXT.length && st[4] > 0) {
             Vector3f dir = len > 0.1f ? new Vector3f(d).div(len) : v(0, 0, 1);
             word(WORD_TEXT[w], from, dir, t, st[4], st[5], st[6], f.id + w);
+        }
+    }
+
+    // The sound rings (the approved preview's makeRipples): thin rings flying out of the mouth along the voice, opening and
+    // fading, each with its own delay and thickness. a = how many, b = how wide.
+    private static final float[] RIPPLE = {0.86f, 0.78f, 1.0f};
+
+    private static void ripples(Fx f, float age) {
+        Vector3f from = rel(f.pos);
+        Vector3f d = vec(f.dir);
+        float len = d.length();
+        if (len < 0.1f) {
+            return;
+        }
+        Vector3f dir = new Vector3f(d).div(len);
+        int n = Math.round(f.a);
+        float spread = f.b <= 0 ? 1 : f.b, t = age / 20f;
+        for (int i = 0; i < n; i++) {
+            float k = (t - i * 0.05f) / 0.55f;
+            if (k <= 0 || k > 1) {
+                continue;
+            }
+            float e3 = 1 - (1 - k) * (1 - k) * (1 - k);
+            Vector3f p = at(from, dir, len * e3);
+            float size = (0.5f + 3.2f * k) * spread * 0.82f;
+            dsk(p, dir, size, FxDraw.RING, 0.05f + 0.06f * hash(f.id, i, 31), RIPPLE, (1 - k) * 0.9f, true);
+        }
+    }
+
+    // The twinkling star a finished body becomes high in the sky ("Blow away" on someone above him): four long points.
+    private static final float[] STAR_WARM = {1f, 0.98f, 0.91f};
+
+    private static void inuStar(Fx f, float age) {
+        float st = age / 20f;
+        float tw = 0.5f + 0.5f * Mth.sin(st * 14);
+        float size = (5 + 3 * tw) * Math.min(1, st * 3) * (1 - smooth((st - 1.6f) / 0.5f)) * Math.max(0.2f, f.a);
+        if (size <= 0.01f) {
+            return;
+        }
+        Vector3f c = rel(f.pos);
+        Vector3f lx = FxDraw.left(), uy = FxDraw.up();
+        float spin = st * 0.8f;
+        bb(c, size * 0.5f, 0, FxDraw.SOFT, 0, STAR_WARM, 0.9f, true);
+        for (int i = 0; i < 4; i++) {
+            float a = spin + i * Mth.HALF_PI;
+            Vector3f dd = new Vector3f(lx).mul(Mth.cos(a)).add(new Vector3f(uy).mul(Mth.sin(a)));
+            rib(c, at(c, dd, size * 0.47f), size * 0.14f, FxDraw.STREAK, 0.9f, STAR_WARM, 1, true);
         }
     }
 
@@ -2255,11 +2504,19 @@ final class JjFx {
         Vec3 right = look.cross(new Vec3(0, 1, 0));
         right = right.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : right.normalize();
         Vec3 base = e.getEyePosition(partial).add(0, -0.2 * s, 0).add(look.scale(0.4 * s)).add(right.scale(0.1 * s)).add(0, -0.3 * (1 - k), 0);
+        Minecraft mc = Minecraft.getInstance();
+        if (e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
+            // In his own first person it sat in front of the eyes and covered the screen: low on the right, like a held item.
+            base = e.getEyePosition(partial).add(0, -0.42 * s, 0).add(look.scale(0.5 * s)).add(right.scale(0.32 * s)).add(0, -0.3 * (1 - k), 0);
+        }
         Vector3f d = vec(look).normalize();
-        Vector3f u = safe(new Vector3f(d).cross(vec(right)));
+        // Stark 2026-11-26: it was upside down (u = d x right points DOWN, so the grip stood up) and the back was missing
+        // (only one side of each quad was drawn, the inside and the mouthpiece were open). u is up now, every quad is drawn
+        // from both sides (the inside darker) and the narrow end is closed.
+        Vector3f u = safe(new Vector3f(vec(right)).cross(d));
         Vector3f r = vec(right);
         Vector3f b0 = rel(base);
-        float[] white = FxDraw.rgb(0xE8E4DA), dark = FxDraw.rgb(0x3A3A44);
+        float[] white = FxDraw.rgb(0xE8E4DA), dark = FxDraw.rgb(0x3A3A44), inner = FxDraw.rgb(0x8A8780);
         int n = 16;
         float len = 0.5f * s, ra = 0.07f * s, rb = 0.24f * s;
         for (int i = 0; i < n; i++) {
@@ -2270,13 +2527,21 @@ final class JjFx {
             float[] lc = {white[0] * light, white[1] * light, white[2] * light};
             Vector3f p0 = at(b0, o0, ra), p1 = at(b0, o1, ra);
             Vector3f q0 = at(at(b0, d, len), o0, rb), q1 = at(at(b0, d, len), o1, rb);
-            FxDraw.quad(p0, p1, q1, q0, FxDraw.SOLID, 0, lc, out, false);
+            twoSided(p0, p1, q1, q0, lc, inner, out);
             Vector3f w0 = at(at(b0, d, len + 0.03f * s), o0, rb + 0.025f * s), w1 = at(at(b0, d, len + 0.03f * s), o1, rb + 0.025f * s);
-            FxDraw.quad(q0, q1, w1, w0, FxDraw.SOLID, 0, dark, out, false);
+            twoSided(q0, q1, w1, w0, dark, dark, out);
+            // the mouthpiece: the narrow end closed
+            Vector3f back = at(b0, d, -0.02f * s);
+            twoSided(back, back, p1, p0, dark, dark, out);
         }
+        // the grip under it
         Vector3f g = at(b0, u, -0.06f * s);
-        FxDraw.quad(at(g, r, -0.03f * s), at(g, r, 0.03f * s), at(at(g, r, 0.03f * s), u, -0.2f * s), at(at(g, r, -0.03f * s), u, -0.2f * s), FxDraw.SOLID, 0, dark, out,
-                false);
+        twoSided(at(g, r, -0.03f * s), at(g, r, 0.03f * s), at(at(g, r, 0.03f * s), u, -0.2f * s), at(at(g, r, -0.03f * s), u, -0.2f * s), dark, dark, out);
+    }
+
+    private static void twoSided(Vector3f a, Vector3f b, Vector3f c, Vector3f d, float[] front, float[] backCol, float out) {
+        FxDraw.quad(a, b, c, d, FxDraw.SOLID, 0, front, out, false);
+        FxDraw.quad(d, c, b, a, FxDraw.SOLID, 0, backCol, out, false);
     }
 
     // ---------- Miwa ----------
@@ -2343,7 +2608,7 @@ final class JjFx {
     }
 
     // The Simple Domain: the lit ring with its swirl on the ground (kind 25) and the wall of streaks rising at its edge (kind 26).
-    private static void simpleDomain(Fx f, double now, float age, float out) {
+    private static void simpleDomain(Fx f, double now, float age, float partial, float out) {
         if (!DbFx.pass || !KiMesh.ready() || out <= 0) {
             return;
         }
@@ -2353,7 +2618,16 @@ final class JjFx {
             MW_FLASH.put(f.id, fl);
         }
         float r = f.b, t = age / 20f;
-        Vector3f c = add(rel(f.pos), 0, 0.04f, 0);
+        // Miwa's circle rides on her feet (Stark 2026-11-29): one message a tick, so it is drawn between the last two
+        Vec3 at = f.pos;
+        if (f.trail.size() >= 2) {
+            Vec3[] tr = f.trail.toArray(new Vec3[0]);
+            Vec3 prev = tr[tr.length - 2];
+            if (prev.distanceToSqr(f.pos) < 9) {
+                at = prev.lerp(f.pos, Mth.clamp(partial, 0, 1));
+            }
+        }
+        Vector3f c = add(rel(at), 0, 0.04f, 0);
         KiMesh.P p = KiMesh.p(KiMesh.MW_DOMAIN);
         p.ringMax = r;
         p.life = f.a;
@@ -2363,15 +2637,15 @@ final class JjFx {
         p.rot = (float) Math.atan2(-f.dir.z, f.dir.x);
         p.phase = (float) ((now - fl[1]) / 20);
         KiMesh.queue(KiMesh.Mesh.QUAD, plane(c, v(1, 0, 0), r * 1.15f, v(0, 1, 0), v(0, 0, -1), r * 1.15f), p, KiMesh.BOTH, 7);
-        if (r < 1) {
-            return;                                                    // the counter's small window: the ring alone
+        if (r < 1 || f.kind == SubNet.MW_RING) {
+            return;                                                    // the counter's small window, the Batto's rings: the ring alone
         }
         KiMesh.P w = KiMesh.p(KiMesh.MW_WALL);
         w.time = t;
         w.alpha = 0.8f * smooth(f.a) * out;
         w.seed = (f.id % 89) * 0.53f;
         w.w = r;
-        KiMesh.queue(KiMesh.Mesh.TUBE, new Matrix4f().translation(rel(f.pos)).scale(r, 1.5f, r), w, KiMesh.BOTH, 7);
+        KiMesh.queue(KiMesh.Mesh.TUBE, new Matrix4f().translation(rel(at)).scale(r, 1.5f, r), w, KiMesh.BOTH, 7);
     }
 
     // The draw's arc (SLASH_F): sweeps in `sweep` s, then tears from the tail.

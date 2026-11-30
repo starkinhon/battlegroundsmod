@@ -50,6 +50,18 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: the mouse's use button as the Z's shortcut (client/Keybinds.zShortcut). The Z, except that it only
+    // ever starts the Z (Nanami: only the mark, never the second Z's critical, Stark 2026-11-29).
+    public record ZShortcut() implements CustomPacketPayload {
+        public static final Type<ZShortcut> TYPE = payloadType("z_shortcut");
+        public static final StreamCodec<ByteBuf, ZShortcut> STREAM_CODEC = StreamCodec.unit(new ZShortcut());
+
+        @Override
+        public Type<ZShortcut> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the player started a standard move (Movement.Kind index) with this move input.
     public record UseMovement(int kind, float forward, float strafe) implements CustomPacketPayload {
         public static final Type<UseMovement> TYPE = payloadType("use_movement");
@@ -433,6 +445,46 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: what this player's Sharingan memorized (Kakashi's C, power/powers/sub/nr/SharinganMemory): the skill's soul
+    // and slot and how long it keeps it; slot -1 = the eye is empty.
+    public record SharinganSeen(String power, int slot, int ticks) implements CustomPacketPayload {
+        public static final Type<SharinganSeen> TYPE = payloadType("sharingan_seen");
+        public static final StreamCodec<ByteBuf, SharinganSeen> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, SharinganSeen::power, ByteBufCodecs.INT, SharinganSeen::slot, ByteBufCodecs.VAR_INT,
+                SharinganSeen::ticks, SharinganSeen::new);
+
+        @Override
+        public Type<SharinganSeen> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: a SubAlma's fight hints (power/powers/sub/SubHud): the key lit as ready (-1 none), the meter by the
+    // crosshair (0 none, 1 Inumaki's throat, 2 Shikamaru's shadow) and how full it is (0 to 1).
+    public record SubHudState(int ready, int kind, float value) implements CustomPacketPayload {
+        public static final Type<SubHudState> TYPE = payloadType("sub_hud_state");
+        public static final StreamCodec<ByteBuf, SubHudState> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.INT, SubHudState::ready, ByteBufCodecs.VAR_INT, SubHudState::kind, ByteBufCodecs.FLOAT,
+                SubHudState::value, SubHudState::new);
+
+        @Override
+        public Type<SubHudState> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: the keys whose skill takes a second press right now, one bit per slot (power/PressAgain).
+    public record PressAgainState(int mask) implements CustomPacketPayload {
+        public static final Type<PressAgainState> TYPE = payloadType("press_again_state");
+        public static final StreamCodec<ByteBuf, PressAgainState> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, PressAgainState::mask, PressAgainState::new);
+
+        @Override
+        public Type<PressAgainState> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the book's group buttons (challenge/ArenaParty): 0 invite name, 1 accept name's invite, 2 decline
     // it, 3 leave the group.
     public record ArenaPartyAction(int action, String name) implements CustomPacketPayload {
@@ -743,6 +795,31 @@ public final class ModPayloads {
 
         @Override
         public Type<ShenlongState> type() {
+            return TYPE;
+        }
+    }
+
+    // The Torneio do Poder (challenge/TorneioMatch). Server -> client: open the menu that sets it up.
+    public record TorneioOpen() implements CustomPacketPayload {
+        public static final Type<TorneioOpen> TYPE = payloadType("torneio_open");
+        public static final StreamCodec<ByteBuf, TorneioOpen> STREAM_CODEC = StreamCodec.unit(new TorneioOpen());
+
+        @Override
+        public Type<TorneioOpen> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: start the Torneio do Poder with these fighters, teams by universe or everyone against everyone,
+    // all at Tier 0 or each at its own, and the team (universe) the players fight for.
+    public record TorneioStart(List<String> ids, boolean teams, boolean tier0, String team) implements CustomPacketPayload {
+        public static final Type<TorneioStart> TYPE = payloadType("torneio_start");
+        public static final StreamCodec<ByteBuf, TorneioStart> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(64)), TorneioStart::ids, ByteBufCodecs.BOOL, TorneioStart::teams,
+                ByteBufCodecs.BOOL, TorneioStart::tier0, ByteBufCodecs.STRING_UTF8, TorneioStart::team, TorneioStart::new);
+
+        @Override
+        public Type<TorneioStart> type() {
             return TYPE;
         }
     }
@@ -2280,12 +2357,40 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> clients: the soul skin a player is wearing (Aparência da Alma: the power's id, "" when off).
+    public record SoulSkinState(int entityId, String power) implements CustomPacketPayload {
+        public static final Type<SoulSkinState> TYPE = payloadType("soul_skin_state");
+        public static final StreamCodec<ByteBuf, SoulSkinState> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SoulSkinState::entityId,
+                ByteBufCodecs.STRING_UTF8, SoulSkinState::power,
+                SoulSkinState::new);
+
+        @Override
+        public Type<SoulSkinState> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: wear the soul's skin or go back to the player's own (Livro das Almas).
+    public record ToggleSoulSkin(boolean on) implements CustomPacketPayload {
+        public static final Type<ToggleSoulSkin> TYPE = payloadType("toggle_soul_skin");
+        public static final StreamCodec<ByteBuf, ToggleSoulSkin> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, ToggleSoulSkin::on,
+                ToggleSoulSkin::new);
+
+        @Override
+        public Type<ToggleSoulSkin> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the player's choices in the Experiência do jogador menu the server needs (world/SoulsRules):
     // the missions' auto tracking. Sent on login and on every change.
-    public record SoulsPrefs(boolean autoTrack) implements CustomPacketPayload {
+    public record SoulsPrefs(boolean autoTrack, boolean flight, boolean teleport, boolean reverse) implements CustomPacketPayload {
         public static final Type<SoulsPrefs> TYPE = payloadType("souls_prefs");
         public static final StreamCodec<ByteBuf, SoulsPrefs> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, SoulsPrefs::autoTrack,
+                ByteBufCodecs.BOOL, SoulsPrefs::autoTrack, ByteBufCodecs.BOOL, SoulsPrefs::flight,
+                ByteBufCodecs.BOOL, SoulsPrefs::teleport, ByteBufCodecs.BOOL, SoulsPrefs::reverse,
                 SoulsPrefs::new);
 
         @Override
@@ -2346,10 +2451,24 @@ public final class ModPayloads {
         }
     }
 
-    // Kokushibo's key: stretches the sword (the awakened forms) or brings it back.
-    public record StretchSword() implements CustomPacketPayload {
+    // Server -> client: whether this world throws real blocks off the destruction now (combat/BlocosVoando); while it
+    // does, the clients leave out their own copies of those flying blocks (client/fx/OpmBlocks, Saitama's and Luffy's).
+    public record BlocosVoandoSync(boolean on) implements CustomPacketPayload {
+        public static final Type<BlocosVoandoSync> TYPE = payloadType("blocos_voando_sync");
+        public static final StreamCodec<ByteBuf, BlocosVoandoSync> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, BlocosVoandoSync::on,
+                BlocosVoandoSync::new);
+
+        @Override
+        public Type<BlocosVoandoSync> type() {
+            return TYPE;
+        }
+    }
+
+    // The soul's own key (H): the Kokushibo stretches the sword (the awakened forms) or brings it back; the Luffy climbs a
+    // Gear, or goes one down with down (Shift held, crouched).
+    public record StretchSword(boolean down) implements CustomPacketPayload {
         public static final Type<StretchSword> TYPE = payloadType("stretch_sword");
-        public static final StreamCodec<ByteBuf, StretchSword> STREAM_CODEC = StreamCodec.unit(new StretchSword());
+        public static final StreamCodec<ByteBuf, StretchSword> STREAM_CODEC = ByteBufCodecs.BOOL.map(StretchSword::new, StretchSword::down);
 
         @Override
         public Type<StretchSword> type() {
@@ -2395,6 +2514,15 @@ public final class ModPayloads {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(ZShortcut.TYPE, ZShortcut.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                if (com.starkinhon.battlegroundsmod.combat.clash.Clash.mash(player)
+                        || com.starkinhon.battlegroundsmod.power.powers.sub.jj.Nanami.shortcutIdle(player)) {
+                    return;
+                }
+                Tasks.as(player, () -> PowerLogic.tryUse(player, 0));
+            }
+        }));
         registrar.playToServer(UseAbility.TYPE, UseAbility.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 // Inside a clash de poderes every ability key is a press, nothing else.
@@ -2584,8 +2712,21 @@ public final class ModPayloads {
         }));
         registrar.playToClient(SyncSkillSwaps.TYPE, SyncSkillSwaps.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.power.SkillSwap.receive(payload.entries())));
+        registrar.playToClient(SubHudState.TYPE, SubHudState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.power.powers.sub.SubHud.receive(payload.ready(), payload.kind(), payload.value())));
+        registrar.playToClient(PressAgainState.TYPE, PressAgainState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.power.PressAgain.receive(payload.mask())));
+        registrar.playToClient(SharinganSeen.TYPE, SharinganSeen.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.power.powers.sub.nr.SharinganMemory.receive(payload.power(), payload.slot(), payload.ticks())));
         registrar.playToClient(ShenlongState.TYPE, ShenlongState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.state(payload)));
+        registrar.playToClient(TorneioOpen.TYPE, TorneioOpen.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.TorneioScreen.open()));
+        registrar.playToServer(TorneioStart.TYPE, TorneioStart.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.challenge.TorneioMatch.start(player, payload.ids(), payload.teams(), payload.tier0(), payload.team());
+            }
+        }));
         registrar.playToServer(ShenlongWish.TYPE, ShenlongWish.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.pick(player, payload.wish());
@@ -2812,9 +2953,17 @@ public final class ModPayloads {
                 player.getData(ModAttachments.POWER).outfit = payload.on();
             }
         }));
+        registrar.playToClient(SoulSkinState.TYPE, SoulSkinState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.soulSkinState(payload.entityId(), payload.power())));
+        registrar.playToServer(ToggleSoulSkin.TYPE, ToggleSoulSkin.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                player.getData(ModAttachments.POWER).soulSkin = payload.on();
+            }
+        }));
         registrar.playToServer(SoulsPrefs.TYPE, SoulsPrefs.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.starkinhon.battlegroundsmod.world.SoulsRules.setAutoTrack(player, payload.autoTrack());
+                com.starkinhon.battlegroundsmod.world.SoulsRules.setPrefs(player, payload.autoTrack(), payload.flight(), payload.teleport(),
+                        payload.reverse());
             }
         }));
         registrar.playToServer(SoulsRule.TYPE, SoulsRule.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
@@ -2824,11 +2973,19 @@ public final class ModPayloads {
         }));
         registrar.playToClient(BloodHit.TYPE, BloodHit.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.blood(payload)));
+        registrar.playToClient(BlocosVoandoSync.TYPE, BlocosVoandoSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.blocosVoando(payload.on())));
         registrar.playToClient(SoulsRulesSync.TYPE, SoulsRulesSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.soulsRules(payload.bits(), payload.canEdit())));
         registrar.playToServer(StretchSword.TYPE, StretchSword.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                Tasks.as(player, () -> com.starkinhon.battlegroundsmod.power.powers.MoonDemon.stretch(player));
+                Tasks.as(player, () -> {
+                    if (com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.is(player)) {
+                        com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.gearKey(player, player.serverLevel(), payload.down());
+                    } else {
+                        com.starkinhon.battlegroundsmod.power.powers.MoonDemon.stretch(player);
+                    }
+                });
             }
         }));
         registrar.playBidirectional(SoulSwapHint.TYPE, SoulSwapHint.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

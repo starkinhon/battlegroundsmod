@@ -373,7 +373,7 @@ public final class AshDeath {
     }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || ASHES.isEmpty() || FxShaders.ash == null || FxShaders.flat()) {
+        if (event.getStage() != FxShaders.bodyStage() || ASHES.isEmpty() || FxShaders.ash == null || FxShaders.flat()) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
@@ -471,7 +471,9 @@ public final class AshDeath {
             }
             String path = texture.getPath();
             // Only the body and what it wears: no shadow, fire overlay, enchant glint or name tag.
-            if (!(path.startsWith("textures/") || path.startsWith("skins/")) || path.contains("shadow") || path.contains("glint")
+            // dynamic/: a skin made at runtime (the Customizable Player Models skin is one): without it a CPM player's stone
+            // body was thrown away whole and he went invisible (Stark 2026-11-28, Explosão Final).
+            if (!(path.startsWith("textures/") || path.startsWith("skins/") || path.startsWith("dynamic/")) || path.contains("shadow") || path.contains("glint")
                     || path.contains("atlas")) {
                 // A new one each time: an enchanted item in the hand (the Livro das Almas) asks for its glint and its
                 // own buffer and joins the two, and the game refuses joining one buffer to itself ("Duplicate
@@ -484,6 +486,9 @@ public final class AshDeath {
         int hurtTime = entity.hurtTime;
         entity.deathTime = 0;
         entity.hurtTime = 0;
+        // No shadow: with Sodium/Iris installed the blob shadow under the feet reached this redirect with the body's own
+        // texture and showed the whole skin flat on the ground (Stark 2026-11-26, Decadência and Hakai on the dummies).
+        dispatcher.setRenderShadow(false);
         try {
             dispatcher.render(entity, rel.x, rel.y, rel.z, Mth.lerp(partial, entity.yRotO, entity.getYRot()), partial, new PoseStack(), ash,
                     0xF000F0);
@@ -492,6 +497,7 @@ public final class AshDeath {
             com.starkinhon.battlegroundsmod.BattlegroundsMod.LOGGER.warn("Ash/stone body of {} can't be drawn; vanilla draws it", entity, e);
             BROKEN.add(entity.getId());
         } finally {
+            dispatcher.setRenderShadow(true);
             entity.deathTime = deathTime;
             entity.hurtTime = hurtTime;
         }

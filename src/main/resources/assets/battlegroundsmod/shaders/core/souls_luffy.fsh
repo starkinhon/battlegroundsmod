@@ -15,6 +15,9 @@ uniform vec4 P0;
 uniform vec4 P1;
 uniform vec4 P2;
 uniform vec4 P3;
+// his own pieces in first person (Stark 2026-11-26: the arms filled the screen): closer than Near blocks to the eye they
+// fade out in a 4x4 dither, gone under 55% of it (0 = off)
+uniform float Near;
 
 in vec3 vN;
 in vec3 vV;
@@ -46,6 +49,16 @@ vec3 lambert(vec3 c, vec3 N) { return c * mix(vec3(0.267, 0.333, 0.4), vec3(1.),
 
 void main() {
     int k = int(Kind + 0.5);
+    if (Near > 0.) {
+        float fade = smoothstep(Near * 0.55, Near, length(vV));
+        if (fade < 1.) {
+            ivec2 q = ivec2(gl_FragCoord.xy) & 3;
+            int i = q.x + q.y * 4;
+            float th = (i == 0 ? 0. : i == 1 ? 8. : i == 2 ? 2. : i == 3 ? 10. : i == 4 ? 12. : i == 5 ? 4. : i == 6 ? 14. : i == 7 ? 6.
+                    : i == 8 ? 3. : i == 9 ? 11. : i == 10 ? 1. : i == 11 ? 9. : i == 12 ? 15. : i == 13 ? 7. : i == 14 ? 13. : 5.) / 16. + 1. / 32.;
+            if (fade < th) discard;
+        }
+    }
     vec3 N = normalize(vN), V = normalize(vV);
     float f = abs(dot(N, V)), rim = 1. - f;
     // the world's up in view space: the page lights in world space
@@ -145,19 +158,29 @@ void main() {
         if (GlowPass > 0.5) { fragColor = vec4(0.); return; }
         fragColor = vec4(c, 1.);
     } else if (k == 9) {
-        // CLOUD_F (forja/luffy-g4 steam): torn by noise as it ages (P0.x), cel in 3 bands, P0.z = the outline
+        // CLOUD_F (forja/luffy-vapor/g4m.html, the middle ground approved 2026-11-26): the page's meio(): the light in a
+        // soft gradient keeping 40% of the old bands, no outline, a faint back light on the rim, and the edge fading out
+        // by the rim and the noise (premultiplied alpha); as it ages (P0.x) it dissolves softly, not torn in bits.
+        // P3.y = its place along the tube: in front of the chest (u near 0 or 1) the collar is thin, so there the edge
+        // stays solid, or the collar looks cut in the middle
+        if (GlowPass > 0.5) { fragColor = vec4(0.); return; }
         float n = gn(vO * 2.7 + vec3(0., -T * .5, 0.)) * .8 + gn(vO * 6.6) * .2;
         float thr = -1.25 + 2.25 * pow(P0.x, 3.2);
-        if (n < thr) discard;
-        if (GlowPass > 0.5) { fragColor = vec4(0.); return; }
-        if (P0.z > 0.5) { fragColor = vec4(.42, .47, .58, 1.); return; }
-        float d = dot(N, normalize(vL));
-        vec3 c = d > .25 ? vec3(.97, .98, 1.) : d > -.25 ? vec3(.84, .87, .93) : vec3(.64, .69, .8);
-        if (n < thr + .08) c = vec3(.72, .77, .87);
-        fragColor = vec4(c, 1.);
+        float a = smoothstep(thr - .35, thr + .45, n) * (1. - smoothstep(.55, 1., P0.x));
+        vec3 Lw = normalize(vL);
+        float d = dot(N, Lw) + n * .28;
+        float kk = smoothstep(-.5, .65, d);
+        kk = mix(kk, smoothstep(.25, .75, kk), .4);
+        vec3 c = mix(vec3(.6, .65, .76), vec3(.985, .99, 1.), kk);
+        c += vec3(.1, .1, .09) * pow(rim, 3.) * (.5 + .5 * max(0., -dot(V, Lw)));
+        float fr = 1. - smoothstep(.04, .24, min(P3.y, 1. - P3.y));
+        a *= mix(1. - smoothstep(.6, 1., rim + n * .2), 1., fr * .9);
+        a *= A;
+        if (a < .02) discard;
+        fragColor = vec4(c * a, a);
     } else if (k == 10) {
         // HAO_F (forja/luffy-haki): black core, a thin edge in the haki's color (Col) with a light rim, eaten from the root
-        // (P2.y) and grown to the tip (P2.x); P2.z = 1 the soft glow (Col2) around it. The light is measured across the tube,
+        // (P2.y) and grown to the tip (P2.x). The light is measured across the tube,
         // so a bolt seen along its length does not turn into a bright plate.
         if (vU > P2.x || vU < P2.y) discard;
         vec3 Tt = normalize(vL), Vp = V - Tt * dot(V, Tt);
@@ -165,13 +188,25 @@ void main() {
         float tip = (1. - smoothstep(P2.x - 0.06, P2.x, vU)) * smoothstep(P2.y, P2.y + 0.06, vU);
         // right by the lens a bolt would fill the screen like a plate: it fades out from 4 blocks in, gone under 1.2
         tip *= smoothstep(1.2, 4.0, length(vV));
-        if (GlowPass > 0.5) { fragColor = vec4(0.); return; }
-        if (P2.z > 0.5) {
-            float a = pow(fb, 3.) * 0.55 * A * tip;
-            fragColor = vec4(mix(Col2, vec3(1.), pow(fb, 6.) * 0.25) * a, a);
+        // v2 (forja/luffy-haki/haki2.js, approved 2026-11-26 "muito lindo"): a black core, the edge burning in the haki's
+        // color and a white-hot thread on the silhouette; the growing head burns white. The glow around it is the bloom:
+        // the glow pass adds the edge, the thread and the head into the glow layer. P2.w = the bolt's light (it varies,
+        // it never goes out)
+        float I = P2.w;
+        float edge = 1. - smoothstep(0.22, 0.62, fb), hot = 1. - smoothstep(0., 0.2, fb);
+        float head = smoothstep(P2.x - 0.06, P2.x, vU) * step(P2.x, 0.999);
+        // P3.y = 1: the Dragon Ball ki lightning (CargaFx, Stark 2026-11-29: the haki's polish on the new charges): the
+        // same tube, thread and bloom, but a white-hot core in place of the black one
+        bool ki = P3.y > 0.5;
+        if (GlowPass > 0.5) {
+            vec3 g = Col * edge * 1.1 * I + mix(Col, vec3(1.), 0.55) * hot * 1.4 * I + vec3(1., 0.92, 0.92) * head * 1.6 * I;
+            if (ki) g += mix(Col, vec3(1.), 0.7) * (1. - edge) * 1.3 * I;
+            fragColor = vec4(g * tip * A, 0.);
             return;
         }
-        vec3 c = fb > 0.3 ? vec3(0.02, 0.003, 0.01) : fb > 0.13 ? Col : mix(Col, vec3(1.), 0.4);
+        vec3 c = mix(ki ? vec3(1., 0.97, 0.94) : vec3(0.012, 0., 0.006), Col * min(1., I), edge);
+        c = mix(c, mix(Col, vec3(1., 0.95, 0.95), 0.55), hot);
+        c = mix(c, vec3(1.), head * 0.8);
         float a = A * tip;
         fragColor = vec4(c * a, a);
     } else if (k == 11) {
@@ -185,7 +220,9 @@ void main() {
         float hot = (1. - smoothstep(0., 0.5, P0.x)) * 0.9;
         vec3 c = crack > 0.5 ? mix(vec3(0.03, 0.02, 0.02), Col, hot) : vec3(0.1, 0.08, 0.07);
         float a = max(burn * 0.8, crack * 0.95) * fade * A;
-        if (a < 0.01 || GlowPass > 0.5) discard;
+        // the cracks still hot glow (v2)
+        if (GlowPass > 0.5) { float g = crack * hot * fade * A; if (g < 0.01) discard; fragColor = vec4(Col * g * 1.2, 0.); return; }
+        if (a < 0.01) discard;
         fragColor = vec4(c * a, a);
     } else if (k == 12) {
         // the pressure ring running out over the ground: P0 = (age s, half size of the quad); a dark band, the haki's edge
@@ -200,13 +237,17 @@ void main() {
         vec4 o = vec4(0., 0., 0., band * 0.55);
         o = o * (1. - edge) + vec4(Col * edge, edge);
         o = o * (1. - dust) + vec4(vec3(0.96, 0.96, 0.98) * dust, dust);
-        if (o.a < 0.01 || GlowPass > 0.5) discard;
+        // its edge in the bloom (v2)
+        if (GlowPass > 0.5) { if (edge < 0.01) discard; fragColor = vec4(Col * edge * A * 0.9, 0.); return; }
+        if (o.a < 0.01) discard;
         fragColor = o * A;
     } else if (k == 13) {
         // the shock shell: dark and see-through, a thin edge in the haki's color, torn by noise as it fades (P0.x = 1 .. 0)
         float n = fbm3(vO * 3.2 + vec3(0., -T * 2., Seed)) * 0.5 + 0.5;
         float d = rim * (0.65 + 0.7 * n) - (1. - P0.x) * 0.9;
-        if (d < 0.45 || GlowPass > 0.5) discard;
+        if (d < 0.45) discard;
+        // only the burning edge goes into the bloom (v2)
+        if (GlowPass > 0.5) { if (d <= 0.86) discard; fragColor = vec4(Col * smoothstep(0.86, 0.95, d) * 0.9 * A, 0.); return; }
         vec3 c = d > 0.86 ? Col : vec3(0.05, 0.005, 0.02);
         float a = smoothstep(0.45, 0.6, d) * (d > 0.86 ? 0.7 : 0.18) * A;
         fragColor = vec4(c * a, a);

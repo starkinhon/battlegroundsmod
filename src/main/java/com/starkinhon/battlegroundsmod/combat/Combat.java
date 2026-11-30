@@ -33,7 +33,32 @@ public final class Combat {
                 && living.isAlive()
                 && !entity.isSpectator()
                 && !(entity instanceof ArmorStand)
-                && !Intangible.is(entity);
+                && !Intangible.is(entity)
+                // Naruto's own shadow clones are never caught by his moves (Stark 2026-11-29: the C went for his X clones)
+                && !ownClone(entity, owner)
+                // a mate of the group is never caught by his friends' moves (ArenaParty.friendly)
+                && (allies > 0 || !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(owner, entity));
+    }
+
+    private static boolean ownClone(Entity entity, Entity owner) {
+        if (!(entity instanceof com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone clone) || owner == null) {
+            return false;
+        }
+        Entity boss = com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner);
+        return boss != null && clone.owner().map(boss.getUUID()::equals).orElse(false);
+    }
+
+    // Set while a move that is meant to reach a mate too picks its target: Todo's Boogie Woogie swaps a friend (Stark
+    // 2026-11-26: "com excessao do todo, que deve conseguir usar o boogie woogie").
+    private static int allies;
+
+    public static <T> T withAllies(java.util.function.Supplier<T> pick) {
+        allies++;
+        try {
+            return pick.get();
+        } finally {
+            allies--;
+        }
     }
 
     // Someone the aim may lock onto. Shibuya's pedestrians (npc/Pedestre) can be hit and killed by any blow, but the aim
@@ -257,7 +282,12 @@ public final class Combat {
         DamageSource source = attacker instanceof Player player
                 ? attacker.damageSources().playerAttack(player)
                 : attacker.damageSources().mobAttack(attacker);
-        return DamageDebug.hurt(attacker, target, source, damage);
+        boolean landed = DamageDebug.hurt(attacker, target, source, damage);
+        if (landed) {
+            // Naruto's clones go for whoever their owner is fighting (NarutoClone.pick)
+            com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone.noteHit(attacker, target);
+        }
+        return landed;
     }
 
     // A blow that ignores every defense (Sukuna's World Cutting Slash): no guard, parry, Escudo, intangibility or other
@@ -303,13 +333,22 @@ public final class Combat {
         target.invulnerableTime = 0;
         technique++;
         try {
-            return DamageDebug.hurt(player, target, player.damageSources().indirectMagic(player, player), damage);
+            boolean landed = DamageDebug.hurt(player, target, player.damageSources().indirectMagic(player, player), damage);
+            if (landed) {
+                com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone.noteHit(player, target);
+            }
+            return landed;
         } finally {
             technique--;
         }
     }
 
     public static void push(Entity target, Vec3 direction, double strength, double up) {
+        if (target instanceof LivingEntity living && com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon.hasState(living,
+                com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.KAMUI_COUNTER)) {
+            // Kakashi inside his own Kamui (Shift+X): nothing throws him
+            return;
+        }
         Vec3 flat = new Vec3(direction.x, 0, direction.z);
         flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize().scale(strength);
         if (target instanceof net.minecraft.server.level.ServerPlayer player && com.starkinhon.battlegroundsmod.universe.Flight.flying(player)) {
@@ -331,6 +370,8 @@ public final class Combat {
         player.setDeltaMovement(velocity);
         player.hurtMarked = true;
         com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(player);
+        // their own move, not a throw: it breaks nothing (Hurl)
+        Hurl.own(player);
     }
 
     // Breaks blocks only under mobGriefing and soulsBlockDestruction (BlockRules). The caster is never hurt by their

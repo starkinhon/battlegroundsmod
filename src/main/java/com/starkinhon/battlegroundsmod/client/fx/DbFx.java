@@ -89,6 +89,11 @@ public final class DbFx {
         boolean hasOrigin;
         // The Supernova's tremor waves already felt (each one shakes the screen once).
         int waves;
+        // A furrow, one piece per block along it: the height it lies at (the top of the first whole block up to 5 under
+        // the line) and how much of it shows (fades out on its own when its block is broken). NaN = not looked at yet.
+        float[] scarY;
+        float[] scarShow;
+        double scarSeen = -1;
 
         Fx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c, double now) {
             this.kind = kind;
@@ -159,6 +164,10 @@ public final class DbFx {
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (CargaFx.handles(kind)) {
+            CargaFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (DmFx.handles(kind)) {
             DmFx.receive(kind, id, pos, dir, a, b, c);
             return;
@@ -179,6 +188,14 @@ public final class DbFx {
             TjFx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
+        if (Jj2Fx.handles(kind)) {
+            Jj2Fx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
+        if (TodoFx.handles(kind)) {
+            TodoFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.handles(kind)) {
             com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.receive(kind, id, pos, dir, a, b, c);
             return;
@@ -189,6 +206,10 @@ public final class DbFx {
         }
         if (ClashFx.handles(kind)) {
             ClashFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
+        if (GokuFx.handles(kind)) {
+            GokuFx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
         if (NmFx.handles(kind)) {
@@ -207,7 +228,8 @@ public final class DbFx {
             OpmFx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
-        if (kind == SubNet.KATON || kind == SubNet.KATON_BOOM || kind == SubNet.SHADOW_SEA || kind == SubNet.FLARE || kind >= SubNet.NARUTO_MIN && kind <= SubNet.NARUTO_MAX) {
+        if (kind == SubNet.KATON || kind == SubNet.KATON_BOOM || kind == SubNet.SHADOW_SEA || kind == SubNet.FLARE || kind >= SubNet.NARUTO_MIN && kind <= SubNet.NARUTO_MAX
+                || kind == SubNet.KK_CUT || kind == SubNet.KK_SHARDS || kind == SubNet.KK_EYE) {
             NrFx.receive(kind, id, pos, dir, a, b, c);
             return;
         }
@@ -224,6 +246,10 @@ public final class DbFx {
             return;
         }
         double now = ScreenFx.now();
+        if (kind == SubNet.GENKI) {
+            // Goku's approved extras round the ball (motes, blue light, wide soft rays) ride on the same stream.
+            GokuFx.genki(id, pos, dir, a, b, c);
+        }
         if (stream(kind)) {
             Fx f = TRACKED.get(key(kind, id));
             if (f == null || f.endAt >= 0) {
@@ -366,7 +392,7 @@ public final class DbFx {
     }
 
     static boolean active() {
-        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || KaiohFx.active() || ClashFx.active();
+        return !SHOTS.isEmpty() || !TRACKED.isEmpty() || NrFx.active() || JjFx.active() || InoFx.active() || NmFx.active() || DmFx.active() || JmFx.active() || FzFx.active() || TjFx.active() || Jj2Fx.active() || TodoFx.active() || KaiohFx.active() || ClashFx.active() || GokuFx.active() || CargaFx.active();
     }
 
     static void clear() {
@@ -381,8 +407,12 @@ public final class DbFx {
         JmFx.clear();
         FzFx.clear();
         TjFx.clear();
+        Jj2Fx.clear();
+        TodoFx.clear();
         KaiohFx.clear();
         ClashFx.clear();
+        GokuFx.clear();
+        CargaFx.clear();
     }
 
     private static double life(Fx f) {
@@ -448,6 +478,7 @@ public final class DbFx {
         if (glow) {
             prune(now);
         }
+        speedLines(now + partial);
         pass = glow;
         cam = camera;
         for (Fx f : SHOTS) {
@@ -512,8 +543,12 @@ public final class DbFx {
         JmFx.draw(now, partial);
         FzFx.draw(now, partial);
         TjFx.draw(now, partial);
+        Jj2Fx.draw(now, partial);
+        TodoFx.draw(now, partial);
         KaiohFx.draw(now, partial);
         ClashFx.draw(now, partial);
+        GokuFx.draw(camera, partial, glow);
+        CargaFx.draw(camera, partial, glow);
     }
 
     // ---------- drawing in the right pass ----------
@@ -527,6 +562,12 @@ public final class DbFx {
     static void rib(Vector3f a, Vector3f b, float w, int shape, float param, float[] col, float op, boolean glow) {
         if (glow == pass && op > 0.002f) {
             FxDraw.ribbon(a, b, w, shape, param, col, op, glow);
+        }
+    }
+
+    static void dskSpin(Vector3f c, Vector3f n, float size, float spin, int shape, float param, float[] col, float op, boolean glow) {
+        if (glow == pass && op > 0.002f) {
+            FxDraw.diskSpin(c, n, size, spin, shape, param, col, op, glow);
         }
     }
 
@@ -1216,6 +1257,24 @@ public final class DbFx {
 
     // ---------- each move ----------
 
+    // Galick Gun's ball (Vegeta): a full violet sphere. The blast dome burned it out white at a low life and came out a
+    // torn pink cloud at a high one (tested 0.3 to 0.58 in the game), so it is drawn as discs: a solid (not added) deep
+    // violet body with a lighter middle, a violet glow round it and short turning rays. Nothing in it goes white.
+    private static final float[] GALICK_BALL = FxDraw.rgb(0x5A1FD0);
+    private static final float[] GALICK_MID = FxDraw.rgb(0x9A6BFF);
+    private static final float[] GALICK_GLOW = FxDraw.rgb(0x7A3CFF);
+
+    private static void galickBall(Vector3f p, float r, float out, float age) {
+        if (out <= 0 || r <= 0.01f) {
+            return;
+        }
+        float pulse = 1 + 0.06f * Mth.sin(age * 1.7f);
+        bb(p, r * 3.2f * pulse, 0, FxDraw.SOFT, 0.9f, GALICK_BALL, 0.95f * out, false);
+        bb(p, r * 1.9f * pulse, 0, FxDraw.SOFT, 0.7f, GALICK_MID, 0.9f * out, false);
+        bb(p, r * 6.2f, 0, FxDraw.SOFT, 0.15f, GALICK_GLOW, 0.45f * out, true);
+        bb(p, r * 4.2f, age * 0.06f, FxDraw.FLARE, 6 / 32f, GALICK_GLOW, 0.55f * out, true);
+    }
+
     private static void ball(Fx f, float age, float out) {
         int style = (int) f.b / 16;
         float[] col = color(f.b % 16);
@@ -1224,6 +1283,10 @@ public final class DbFx {
         if (style == 3) {
             // A ball being charged in the hands (Masenko), crackling at life 0.36 with its own noise.
             kiBall(p, r, col, out, age, 0.36f, 1.3f + (f.id % 97) * 0.61f);
+            return;
+        }
+        if (style == 5) {
+            galickBall(p, r, out, age);
             return;
         }
         if (style == 4) {
@@ -1658,7 +1721,7 @@ public final class DbFx {
             makanko3d(f, age, tip, to, reach);
             return;
         }
-        if (age > reach + 11) {
+        if (age > reach + 11 || f.c >= 1) {
             return;
         }
         float fd = 1 - smooth((age - reach) / 10);
@@ -1704,7 +1767,9 @@ public final class DbFx {
         float len = Math.max(0.05f, full * Math.min(1, age / reach));
         float endT = age - reach;
         float tail = endT > 18 ? (endT - 18) * 2.5f : -1;
-        if (tail < len) {
+        // c = 1: the approved remake's beam (yellow core and pink coils, CargaPiccolo) is drawn there; here only the shock
+        // at the fingertips and the explosion far away.
+        if (tail < len && f.c < 1) {
             KiMesh.P core = KiMesh.p(KiMesh.BEAM);
             core.len = len;
             core.w = 0.12f;
@@ -1876,6 +1941,10 @@ public final class DbFx {
 
     private static void telekinesis(Fx f, float age, float partial, float out) {
         Entity e = FxAnchor.entity(f.id);
+        if (f.b >= 2) {
+            teleLive(f, e, age, partial, out);
+            return;
+        }
         Vector3f c = e != null ? rel(e.getPosition(partial).add(0, e.getBbHeight() * 0.5, 0)) : rel(f.pos);
         float a = smooth(age / 8) * Mth.clamp(f.a, 0, 1) * out;
         if (KiMesh.ready()) {
@@ -1889,6 +1958,43 @@ public final class DbFx {
                     COLORS[Db.PINK], 0.4f * a, true);
         }
         bb(rel(f.dir), 0.5f, 0, FxDraw.SOFT, 0.6f, COLORS[Db.PURPLE], 0.6f * a, true);
+    }
+
+    private static final float[] TELE_ARC = FxDraw.rgb(0xF0D6FF);
+    private static final float[] PSYCHO_ARC = FxDraw.rgb(0xFF6AE0);
+
+    // The Telecinese viva (b = 2) and the Death Psycho Bomb (b = 3), as approved (forja/freeza-kit/telec-viva.js): no
+    // wire and no dome, only the purple outline trembling on the body (TeleRim, a = its strength, over 1 swelling to pink)
+    // and thin broken sparks running over the body, each on its own path that changes every tick.
+    private static void teleLive(Fx f, Entity e, float age, float partial, float out) {
+        if (e == null) {
+            return;
+        }
+        float a = smooth(age / 6) * out;
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            TeleRim.touch(f.id, f.a * a, level.getGameTime() + partial);
+        }
+        if (!pass) {
+            return;
+        }
+        Vec3 feet = e.getPosition(partial);
+        float h = e.getBbHeight();
+        float w = Math.max(0.3f, e.getBbWidth());
+        int tk = (int) Math.floor(age);
+        float[] col = f.b >= 3 ? PSYCHO_ARC : TELE_ARC;
+        for (int i = 0; i < 6; i++) {
+            if (Mth.sin((age + i * 3.7f) * 0.9f + i) < -0.2f) {
+                continue;
+            }
+            Vector3f p = rel(feet.add((Db.hash(tk, i, 1) - 0.5) * w * 1.2, Db.hash(tk, i, 2) * h, (Db.hash(tk, i, 3) - 0.5) * w));
+            for (int j = 0; j < 7; j++) {
+                Vector3f q = new Vector3f(p).add((Db.hash(tk, i * 9 + j, 4) - 0.5f) * 0.24f, (Db.hash(tk, i * 9 + j, 5) - 0.5f) * 0.24f,
+                        (Db.hash(tk, i * 9 + j, 6) - 0.5f) * 0.24f);
+                rib(p, q, 0.035f, FxDraw.STREAK, 0.6f, col, Mth.clamp(f.a, 0, 1) * a * (0.5f + 0.5f * Db.hash(tk, i, 7)), true);
+                p = q;
+            }
+        }
     }
 
     private static void solar(Fx f, float a) {
@@ -2305,8 +2411,12 @@ public final class DbFx {
     private static final float[] PICCOLO_CUFF = FxDraw.rgb(0xA0402A);
 
     // A stretched arm waiting to be drawn with its owner's skin, after the effects (drawArms).
-    private record SkinArm(Vector3f a, Vector3f b, Vector3f right, Vec3 mid, ResourceLocation skin, boolean slim) {
+    // (w, h: the skin's size in pixels, 64 x 64, or a CPM model texture's own: the vanilla layout is in its top left corner)
+    private record SkinArm(Vector3f a, Vector3f b, Vector3f right, Vec3 mid, ResourceLocation skin, boolean slim, int w, int h) {
     }
+
+    // 1 / the size of the skin being drawn (skinQuad's UVs), set per arm by drawArms
+    private static float skinKU = 1 / 64f, skinKV = 1 / 64f;
 
     private static final List<SkinArm> ARMS = new ArrayList<>();
 
@@ -2332,8 +2442,11 @@ public final class DbFx {
             if (ARMS.size() > 16) {
                 ARMS.clear();
             }
-            ARMS.add(new SkinArm(a, b, new Vector3f((float) right.x, (float) right.y, (float) right.z), shoulder.lerp(f.pos, 0.5), skin.texture(),
-                    skin.model() == PlayerSkin.Model.SLIM));
+            // with Customizable Player Models: the CPM model's texture (Stark 2026-11-26: Piccolo's arm had the vanilla skin)
+            com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Skin cpm = com.starkinhon.battlegroundsmod.client.compat.CpmCompat.skin(player);
+            ARMS.add(new SkinArm(a, b, new Vector3f((float) right.x, (float) right.y, (float) right.z), shoulder.lerp(f.pos, 0.5),
+                    cpm != null ? cpm.texture() : skin.texture(), skin.model() == PlayerSkin.Model.SLIM, cpm != null ? cpm.width() : 64,
+                    cpm != null ? cpm.height() : 64));
             return;
         }
         box(a, at(a, new Vector3f(b).sub(a).normalize(), 0.25f), 0.27f, PICCOLO_CUFF, out);
@@ -2352,6 +2465,8 @@ public final class DbFx {
         for (SkinArm arm : ARMS) {
             int light = mc.level == null ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(mc.level, BlockPos.containing(arm.mid()));
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(arm.skin()));
+            skinKU = 1f / arm.w();
+            skinKV = 1f / arm.h();
             skinArm(out, pose, arm, light, 0, 0);
             // The sleeve layer, a hair bigger.
             skinArm(out, pose, arm, light, 16, 0.03f);
@@ -2428,11 +2543,11 @@ public final class DbFx {
     // A quad with the skin's pixels u0..u1 across (a to b) and v0..v1 down (a to d).
     private static void skinQuad(VertexConsumer out, PoseStack.Pose pose, Vector3f a, Vector3f b, Vector3f c, Vector3f d, float u0, float u1, float v0,
             float v1, Vector3f n, int light) {
-        float k = 1 / 64f;
-        skinVertex(out, pose, a, u0 * k, v0 * k, n, light);
-        skinVertex(out, pose, b, u1 * k, v0 * k, n, light);
-        skinVertex(out, pose, c, u1 * k, v1 * k, n, light);
-        skinVertex(out, pose, d, u0 * k, v1 * k, n, light);
+        float k = skinKU, kv = skinKV;
+        skinVertex(out, pose, a, u0 * k, v0 * kv, n, light);
+        skinVertex(out, pose, b, u1 * k, v0 * kv, n, light);
+        skinVertex(out, pose, c, u1 * k, v1 * kv, n, light);
+        skinVertex(out, pose, d, u0 * k, v1 * kv, n, light);
     }
 
     private static void skinVertex(VertexConsumer out, PoseStack.Pose pose, Vector3f p, float u, float v, Vector3f n, int light) {
@@ -2586,7 +2701,8 @@ public final class DbFx {
         for (int i = 0; i < 8; i++) {
             float ang = i / 8f * Mth.TWO_PI;
             float len = smooth(a / 10) * (1 + Db.hash(i, 11, 1) * 1.6f);
-            if (!pass) {
+            // b = 1: Master Roshi's remade Max Power (CargaKame): no furrows, the dust rings are his
+            if (!pass && f.b != 1) {
                 FxDraw.band(new Vector3f(feet).add(Mth.cos(ang) * 0.3f, 0.03f, Mth.sin(ang) * 0.3f), new Vector3f(feet).add(Mth.cos(ang) * len, 0.03f, Mth.sin(ang) * len),
                         0.45f, 0.4f, FxDraw.SULCO, FxDraw.styled(FxDraw.SULCO_TERRA, i * 9 + 3), DIRT, 0.85f * (1 - smooth((a - 30) / 12)), false, true);
             }
@@ -2610,14 +2726,73 @@ public final class DbFx {
         float len = Math.min(full, a * 7);
         float op = 0.8f * smooth(a / 4) * (1 - smooth((a - (f.b - 30)) / 30));
         Vector3f side = new Vector3f(d).cross(0, 1, 0).normalize(f.a / 2);
-        Vector3f end = at(start, d, len);
         if (!pass) {
             // A furrow torn in the ground (Stark 2026-11-20: never the old flat BEAM strip, it read as a neon wire). The
             // thin eye lasers (Gero) leave it scorched.
+            // One piece per block, each lying on the first whole block under the line (up to 5 down), so a beam that dug
+            // the ground away leaves it down in the hole instead of floating where the ground was; a piece whose block
+            // breaks later fades out on its own, its edges blending into the pieces around it (Stark 2026-11-27).
+            int pieces = Math.max(1, (int) Math.ceil(full));
+            float step = full / pieces;
+            if (f.scarY == null || f.scarY.length != pieces) {
+                f.scarY = new float[pieces];
+                f.scarShow = new float[pieces];
+                java.util.Arrays.fill(f.scarY, Float.NaN);
+            }
+            double now = ScreenFx.now();
+            float dt = f.scarSeen < 0 ? 0 : (float) Math.min(4, now - f.scarSeen);
+            f.scarSeen = now;
+            Vec3 dirW = new Vec3(d.x, 0, d.z);
+            for (int i = 0; i < pieces; i++) {
+                Vec3 mid = f.pos.add(dirW.scale((i + 0.5) * step));
+                float y = scarFloor(mid);
+                if (Float.isNaN(f.scarY[i])) {
+                    f.scarY[i] = Float.isNaN(y) ? (float) f.pos.y : y;
+                    f.scarShow[i] = Float.isNaN(y) ? 0 : 1;
+                } else if (!Float.isNaN(y) && Math.abs(y - f.scarY[i]) < 0.01f) {
+                    f.scarShow[i] = Math.min(1, f.scarShow[i] + dt * 0.25f);
+                } else {
+                    // its block is gone (or the ground moved): this piece fades out in about half a second
+                    f.scarShow[i] = Math.max(0, f.scarShow[i] - dt * 0.1f);
+                    if (f.scarShow[i] <= 0 && !Float.isNaN(y)) {
+                        f.scarY[i] = y;
+                    }
+                }
+            }
             int seed = (int) (Math.abs(f.pos.x * 7.3 + f.pos.z * 13.1));
             int style = f.a <= 0.35f ? FxDraw.SULCO_QUEIMADO : FxDraw.SULCO_TERRA;
-            FxDraw.band(new Vector3f(start).add(0, 0.03f, 0), new Vector3f(end).add(0, 0.03f, 0), Math.max(0.6f, f.a * 1.6f), Math.min(1.2f, len * 0.3f),
-                    FxDraw.SULCO, FxDraw.styled(style, seed), DIRT, op, false, true);
+            float width = Math.max(0.6f, f.a * 1.6f);
+            float taper = Math.min(1.2f, full * 0.3f);
+            // Each piece in 4 slices; a slice's strength runs smoothly from its piece's centre to the neighbour's, so a
+            // fading piece blends out instead of being cut square.
+            final int slices = 4;
+            for (int i = 0; i < pieces; i++) {
+                float here = f.scarShow[i];
+                float prev = i > 0 && Math.abs(f.scarY[i - 1] - f.scarY[i]) < 0.01f ? f.scarShow[i - 1] : here;
+                float next = i + 1 < pieces && Math.abs(f.scarY[i + 1] - f.scarY[i]) < 0.01f ? f.scarShow[i + 1] : here;
+                if (Math.max(here, Math.max(prev, next)) <= 0.01f) {
+                    continue;
+                }
+                float lift = (float) (f.scarY[i] - f.pos.y) + 0.03f;
+                for (int k = 0; k < slices; k++) {
+                    float s0 = (i + k / (float) slices) * step;
+                    if (s0 >= len) {
+                        break;
+                    }
+                    float s1 = Math.min(len, (i + (k + 1) / (float) slices) * step);
+                    float u = (k + 0.5f) / slices - 0.5f;
+                    float show = Mth.lerp(2 * Math.abs(u), here, (here + (u < 0 ? prev : next)) * 0.5f);
+                    if (show <= 0.01f) {
+                        continue;
+                    }
+                    float mid = (s0 + s1) * 0.5f;
+                    float edge = Math.min(1, Math.min(mid, full - mid) / Math.max(1.0E-3f, taper));
+                    float w = width * Math.max(0.05f, edge * (2 - edge));
+                    Vector3f p0 = at(start, d, s0).add(0, lift, 0);
+                    Vector3f p1 = at(start, d, s1).add(0, lift, 0);
+                    FxDraw.band(new Vector3f[] {p0, p1}, w, 0, s0, FxDraw.SULCO, FxDraw.styled(style, seed), DIRT, op * show, false, true);
+                }
+            }
         }
         for (int i = 0; i < 6; i++) {
             Vector3f q = at(start, d, 3 + i * Math.max(1, full / 8));
@@ -2625,9 +2800,48 @@ public final class DbFx {
         }
     }
 
+    // The top of the first whole block under a furrow's line, from just over it down to 5 blocks under; NaN = none.
+    private static float scarFloor(Vec3 at) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return (float) at.y;
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int top = Mth.floor(at.y + 0.4);
+        for (int y = top; y >= top - 6; y--) {
+            pos.set(Mth.floor(at.x), y, Mth.floor(at.z));
+            var shape = mc.level.getBlockState(pos).getCollisionShape(mc.level, pos);
+            if (!shape.isEmpty()) {
+                float surface = (float) (y + shape.max(net.minecraft.core.Direction.Axis.Y));
+                if (surface <= at.y + 0.5 && surface >= at.y - 5) {
+                    return surface;
+                }
+                if (surface > at.y + 0.5) {
+                    continue;
+                }
+                return Float.NaN;
+            }
+        }
+        return Float.NaN;
+    }
+
     // ---------- screen effects (the Visualizador's setup lists) ----------
 
     // Impact frame modes: 0 white, 1 color, 2 inverted, 3 manga.
+    // The speed lines (preset 61): when they started, how close, where. Drawn as the focus lines of grade 14 with no
+    // grey and no dark edge, so only the lines show; 1 - l^2 over 8 ticks like the preview's LINES pass.
+    private static double linesAt = -100;
+    private static float linesNear;
+    private static Vec3 linesPos = Vec3.ZERO;
+
+    private static void speedLines(double now) {
+        float l = (float) ((now - linesAt) / 8);
+        if (l < 0 || l >= 1) {
+            return;
+        }
+        ScreenFx.sustainGrade(14, (1 - l * l) * linesNear, 0, 0, 1, linesPos);
+    }
+
     static void screen(int preset, Vec3 pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
@@ -2673,7 +2887,8 @@ public final class DbFx {
             }
             // Final Flash fired: one manga frame (as in the approved preview).
             case 7 -> {
-                ScreenFx.flash(0xFFF6C8, 0.6f * near, 12);
+                // (the remade charge, Stark 2026-11-29: a strong yellow flash as the beam leaves)
+                ScreenFx.flash(0xFFE433, 0.9f * near, 18);
                 ScreenFx.impactFrame(new int[] {4}, 1, 0xFFFFFF, pos, 0);
                 ScreenShake.start(1.8f * near, 60);
             }
@@ -2761,11 +2976,8 @@ public final class DbFx {
                 ScreenFx.radialBlur(pos, 0.9f * near, 10);
                 ScreenFx.fovKick(9 * near, 12);
             }
-            // Black Flash (Itadori): three of the Black Flash's own frames.
-            case 26 -> {
-                ScreenFx.impactFrame(new int[] {6, 7, 9}, 1, 0xFF0018, pos, 0);
-                ScreenShake.start(1.1f * near, 14);
-            }
+            // Black Flash (Itadori, Todo): the shake; its impact frame is BlackFlashRenderer's (one, still, at most every 2 s).
+            case 26 -> ScreenShake.start(1.1f * near, 14);
             // Manji Kick.
             case 27 -> {
                 ScreenFx.impactFrame(new int[] {3, 2}, 1, 0xFFFFFF, pos, 0);
@@ -2914,6 +3126,12 @@ public final class DbFx {
                 ScreenFx.radialBlur(pos, near, 18);
             }
             // The Mini Genki Dama bursting into its column of light: four manga frames (negative, positive) and a short quake.
+            // The preview's speedLines(): white speed lines shot in from the edges, fading out in 0.4 s (Vegeta's rush).
+            case 61 -> {
+                linesAt = ScreenFx.now();
+                linesNear = near;
+                linesPos = pos;
+            }
             case 60 -> {
                 ScreenFx.flash(0xE8F6FF, 0.45f * near, 6);
                 ScreenFx.impactFrame(new int[] {4, 3, 4, 3}, 1, 0xFFFFFF, pos, 0);
@@ -2926,6 +3144,10 @@ public final class DbFx {
                 ScreenFx.impactFrame(new int[] {4, 3, 4}, 1, 0xFFFFFF, pos, 0);
                 ScreenShake.start(2.2f * near, 50);
             }
+            // A body thrown through a wall (combat/Hurl): a divine soul's throw shakes a little, an end boss's harder. No
+            // frame or flash (it can happen many times a fight).
+            case 62 -> ScreenShake.start(0.5f * near, 7);
+            case 63 -> ScreenShake.start(0.85f * near, 10);
             default -> {
             }
         }

@@ -93,7 +93,7 @@ public final class PowerLogic {
                     ? Component.translatable("message.battlegroundsmod.inata_falta." + slot)
                     : SoulSync.taught(power, slot)
                     ? Component.translatable("message.battlegroundsmod.goku.kaioh_falta", power.abilityName(slot))
-                    : Component.translatable("message.battlegroundsmod.sync_locked", power.abilityName(slot)), true);
+                    : Component.translatable("message.battlegroundsmod.sync_locked", power.abilityName(slot), Component.keybind("key.battlegroundsmod.skills_menu")), true);
             return;
         }
         if (slot >= 0 && slot < PowerData.SLOT_COUNT && player.isAlive() && !player.isSpectator()) {
@@ -119,6 +119,10 @@ public final class PowerLogic {
             // V with his domain open: Gojo closes it.
             return;
         }
+        if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.press(player)) {
+            // Shift+V with his domain open: Itadori closes it.
+            return;
+        }
         if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.press(player)) {
             // V with his Santuário open: Sukuna closes it (the second press right after the first: the fast version).
             return;
@@ -133,8 +137,20 @@ public final class PowerLogic {
             // Shift+C with her rats out: Makima goes to the one she looks at.
             return;
         }
-        if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Itadori.tesouraPress(player)) {
-            // V with the Corte de Tesoura marks up: Itadori marks one more thing, or closes every pair of scissors.
+        if (slot == 0 && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Itadori.divergentPress(player)) {
+            // Z in Itadori's Divergent mode: the Black Flash press on the ring (nothing off it).
+            return;
+        }
+        if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Nanami.overtimePress(player)) {
+            // V in Nanami's Overtime: the leap onto the ground's 7:3 point.
+            return;
+        }
+        if (PowerData.isUlt(slot) && "miwa".equals(data.power) && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Miwa.luaPress(player)) {
+            // V again with the Lua Partida's circle open: Miwa draws at once.
+            return;
+        }
+        if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sub.jj.Todo.flashPress(player)) {
+            // V with the Black Flash's stone up: Todo swaps the target with it.
             return;
         }
         if (slot == 0 && com.starkinhon.battlegroundsmod.power.powers.uchiha.Katon.cancel(player)) {
@@ -145,11 +161,22 @@ public final class PowerLogic {
             // Z with his held Blue out: a command to it (park, shoot, circle), not a new Blue.
             return;
         }
+        if (slot >= 0 && slot < PowerData.SLOT_COUNT && !swapped) {
+            // A sword skill without the sword in the main hand (WeaponSkills): only the message, no cooldown spent.
+            net.minecraft.world.item.Item weapon = WeaponSkills.missing(player, power, slot);
+            if (weapon != null) {
+                player.displayClientMessage(WeaponSkills.message(weapon), true);
+                return;
+            }
+        }
         if (slot < 0 || slot >= PowerData.SLOT_COUNT || !canCast(player, data, slot)) {
             return;
         }
         boolean skill = !isBaseAttack(slot);
-        if (skill && com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
+        // Answering the other one's domain (the Duelo de Expansões) works out of stamina too: the domain's own drain is
+        // what empties it while they wait to answer (playtest 2026-11-25).
+        boolean clash = slot == PowerData.SLOT_ULT && com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.canClash(player);
+        if (skill && !clash && com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
             // Out of stamina: only the base fighting until it comes back.
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.stamina_exhausted"), true);
             return;
@@ -172,7 +199,9 @@ public final class PowerLogic {
             data.ult = 0;
         }
         if (skill) {
-            com.starkinhon.battlegroundsmod.combat.Stamina.spend(player, ultimate);
+            if (swapped || !com.starkinhon.battlegroundsmod.power.powers.makima.Makima.freeOfStamina(player, slot)) {
+                com.starkinhon.battlegroundsmod.combat.Stamina.spend(player, ultimate);
+            }
             fightSync(player, ability);
         } else {
             com.starkinhon.battlegroundsmod.combat.Stamina.gain(player,
@@ -185,6 +214,7 @@ public final class PowerLogic {
                     com.starkinhon.battlegroundsmod.item.GojoBlindfoldItem.cooldown(player, power, ability.cooldown()));
             if (skill && power != null && !swapped) {
                 com.starkinhon.battlegroundsmod.power.powers.MoonDemon.lockOthers(player, power, slot);
+                com.starkinhon.battlegroundsmod.power.powers.sub.Rukia.lockOthers(player, power, slot);
             }
         }
         sync(player);
@@ -227,10 +257,16 @@ public final class PowerLogic {
             return !caster.isSpectator() && caster.isAlive() && data.cooldowns[slot] <= 0 && !sealed(caster);
         }
         boolean counter = ability.counter() || ability.beatenCounter() && !Stun.real(caster);
-        return !caster.isSpectator() && caster.isAlive() && data.cooldowns[slot] <= 0 && data.busyTicks <= 0 && !Freeze.isFrozen(caster)
+        // Saitama hits back out of a stun with the base fighting (stamina, once every 8 s)
+        if (isBaseAttack(slot) && !Stun.canAttack(caster) && data.cooldowns[slot] <= 0 && data.busyTicks <= 0) {
+            com.starkinhon.battlegroundsmod.power.powers.opm.Opm.shrugOff(caster);
+        }
+        boolean free = data.busyTicks <= 0 || com.starkinhon.battlegroundsmod.power.powers.sub.jj.Miwa.castsWhileBusy(data.power, slot);
+        return !caster.isSpectator() && caster.isAlive() && data.cooldowns[slot] <= 0 && free && !Freeze.isFrozen(caster)
                 && (counter || Stun.canAttack(caster)) && !Defense.isGuarding(caster) && !sealed(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(caster)
-                && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster);
+                && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster)
+                && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(caster);
     }
 
     public static boolean sealed(LivingEntity caster) {
@@ -278,7 +314,15 @@ public final class PowerLogic {
         enterCombat(caster);
         // A launched technique at someone flying lands on them (no combat flight without Dragon Ball): the look goes there.
         Combat.aimAtFlier(caster, 64);
-        if (!ability(caster, power, slot).action().use(caster, level)) {
+        // Everything the ult starts (its tasks, however late they hit) is the ult's: Tasks.ult.
+        boolean ultBefore = com.starkinhon.battlegroundsmod.combat.Tasks.ult(PowerData.isUlt(slot));
+        boolean used;
+        try {
+            used = ability(caster, power, slot).action().use(caster, level);
+        } finally {
+            com.starkinhon.battlegroundsmod.combat.Tasks.ult(ultBefore);
+        }
+        if (!used) {
             return false;
         }
         data.lastCastSlot = slot;
@@ -360,6 +404,7 @@ public final class PowerLogic {
             "byakuya", com.starkinhon.battlegroundsmod.ModItems.SENBONZAKURA,
             "miwa", com.starkinhon.battlegroundsmod.ModItems.MIWA_SWORD,
             "nobara", com.starkinhon.battlegroundsmod.ModItems.NOBARA_HAMMER,
+            "sasuke", com.starkinhon.battlegroundsmod.ModItems.KUSANAGI,
             com.starkinhon.battlegroundsmod.power.powers.MoonDemon.ID, com.starkinhon.battlegroundsmod.ModItems.KOKUSHIBO_SWORD,
             "manipulator", com.starkinhon.battlegroundsmod.ModItems.AIZEN_SWORD);
 
@@ -421,6 +466,32 @@ public final class PowerLogic {
         }
     }
 
+    // The soul's weapon is never lost for good now that its skills need it in hand (WeaponSkills, 2026-11-26): the death
+    // doesn't drop it (onDrops) and coming back (respawn, login) gives one again if the inventory has none. Login also hands
+    // the Kusanagi to a Sasuke picked before the soul gave it.
+    public static void ensureSoulWeapon(ServerPlayer player) {
+        net.minecraft.world.item.Item own = soulWeapon(player.getData(ModAttachments.POWER).power);
+        if (own == null || player.getInventory().contains(new net.minecraft.world.item.ItemStack(own))
+                || player.containerMenu.getCarried().is(own)) {
+            return;
+        }
+        net.minecraft.world.item.ItemStack weaponStack = new net.minecraft.world.item.ItemStack(own);
+        if (!player.getInventory().add(weaponStack)) {
+            player.drop(weaponStack, false);
+        }
+    }
+
+    // The dying player's own soul weapon stays out of the death's drops (ensureSoulWeapon gives it back on respawn).
+    public static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        net.minecraft.world.item.Item own = soulWeapon(player.getData(ModAttachments.POWER).power);
+        if (own != null) {
+            event.getDrops().removeIf(drop -> drop.getItem().is(own));
+        }
+    }
+
     public static void select(ServerPlayer player, Power power) {
         PowerData data = player.getData(ModAttachments.POWER);
         data.power = power.id();
@@ -459,6 +530,10 @@ public final class PowerLogic {
             return;
         }
         float gain = Math.min(ULT_MAX_PER_HIT, damageDealt * ULT_PER_DAMAGE);
+        // Saitama's Barra Seria fills faster (the Serio is his whole kit's payoff)
+        if (com.starkinhon.battlegroundsmod.power.powers.opm.Opm.is(player)) {
+            gain *= com.starkinhon.battlegroundsmod.power.powers.opm.Opm.FILL;
+        }
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + gain);
     }
 
@@ -518,6 +593,11 @@ public final class PowerLogic {
                 data.outfitSent = outfit;
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new ModPayloads.OutfitState(serverPlayer.getId(), outfit));
             }
+            String soulSkin = soulSkinOf(serverPlayer);
+            if (!soulSkin.equals(data.soulSkinSent)) {
+                data.soulSkinSent = soulSkin;
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new ModPayloads.SoulSkinState(serverPlayer.getId(), soulSkin));
+            }
             syncSheath(serverPlayer);
         }
     }
@@ -532,6 +612,7 @@ public final class PowerLogic {
     public static void sendAura(ServerPlayer player, ServerPlayer watcher) {
         PacketDistributor.sendToPlayer(watcher, new ModPayloads.AuraState(player.getId(), auraOf(player)));
         PacketDistributor.sendToPlayer(watcher, new ModPayloads.OutfitState(player.getId(), outfitOf(player)));
+        PacketDistributor.sendToPlayer(watcher, new ModPayloads.SoulSkinState(player.getId(), soulSkinOf(player)));
         PacketDistributor.sendToPlayer(watcher, sheathState(player, sheathCode(player)));
     }
 
@@ -554,7 +635,7 @@ public final class PowerLogic {
     // comes out to fight). 3: drawn, held in combat mode (or by someone without a power, who never enters it), or in the
     // off hand. +4: Kokushibo has the sword stretched (H): the sheath's flesh went into the blade, so there is no sheath on
     // the hip and the long sword stays in his hand even out of combat mode (Stark, 2026-11-08).
-    // +8: the Cabaça de Areia is in the inventory (it rides on the back, client GourdLayer).
+    // +8: the Cabaça de Areia is worn in the chest slot (it rides on the back, client GourdLayer).
     public static int sheathCode(ServerPlayer player) {
         int gourd = com.starkinhon.battlegroundsmod.universe.NarutoGear.hasGourd(player) ? 8 : 0;
         if (!carriesSheath(player)) {
@@ -582,6 +663,13 @@ public final class PowerLogic {
     public static String outfitOf(ServerPlayer player) {
         PowerData data = player.getData(ModAttachments.POWER);
         return data.hasPower() && data.outfit ? data.power : "";
+    }
+
+    // The soul skin others should draw on this player (Aparência da Alma): the power's while it is on, else "". Powers
+    // without a skin send their id too; the clients keep the player's own skin for them (client/SoulSkins).
+    public static String soulSkinOf(ServerPlayer player) {
+        PowerData data = player.getData(ModAttachments.POWER);
+        return data.hasPower() && data.soulSkin ? data.power : "";
     }
 
     public static void sync(ServerPlayer player) {

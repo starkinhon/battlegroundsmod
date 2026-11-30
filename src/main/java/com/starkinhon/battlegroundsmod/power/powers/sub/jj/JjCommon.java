@@ -93,9 +93,11 @@ public final class JjCommon {
         }
     }
 
-    // Someone carried along a path: kept at at[0] each tick (the move's task moves it), for ticks.
+    // Someone carried along a path: kept at at[0] each tick (the move's task moves it), for ticks. The hold reads at[0]
+    // a tick behind the move (it runs first) and lets go on its tick number ticks, so it lasts one tick more: without it
+    // the last step of the path was never applied (lote 3, 27/11: dashes stopped short). Moves free it themselves.
     public static void carry(LivingEntity e, int ticks, Vec3[] at) {
-        Freeze.hold(e, ticks, age -> at[0]);
+        Freeze.hold(e, ticks + 1, age -> at[0]);
     }
 
     // The point in front of someone's chest where a punch lands on a target.
@@ -119,6 +121,9 @@ public final class JjCommon {
         }
         if (SubCommon.hasState(attacker, OVERTIME)) {
             k *= 1.6f;
+        }
+        if (SubCommon.hasState(attacker, Itadori.ESCAMA)) {
+            k *= 1.3f;
         }
         return k;
     }
@@ -211,6 +216,10 @@ public final class JjCommon {
 
     private static void breakOne(ServerLevel level, BlockPos.MutableBlockPos pos, Vec3 from, int[] flown, int flyMax, double up) {
         BlockState state = level.getBlockState(pos);
+        // water and lava go too (BlockRules.dissolve)
+        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+            return;
+        }
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return;
         }
@@ -247,16 +256,14 @@ public final class JjCommon {
             Miwa.counter(target, level, enemy);
             return;
         }
-        // Itadori's Manji Kick: a blow from the front is caught and answered with the kick.
-        if (attacker instanceof LivingEntity enemy && SubCommon.hasState(target, MANJI)) {
-            Vec3 to = SubCommon.flat(enemy.position().subtract(target.position()));
-            boolean front = to.dot(SubCommon.flat(target.getLookAngle())) > 0.1;
-            if (front && (attacker == direct || direct instanceof Projectile) && enemy.distanceTo(target) < 8) {
+        // Miwa's Simple Domain: a technique from outside her circle is cut (small) or split (a beam, half damage).
+        if (attacker instanceof LivingEntity enemy && "miwa".equals(power(target)) && Miwa.inOwnDomain(target)) {
+            float left = Miwa.domainTakes(target, level, enemy, event.getAmount());
+            if (left <= 0) {
                 event.setCanceled(true);
-                SubCommon.clearState(target, MANJI);
-                Itadori.counter(target, level, enemy);
                 return;
             }
+            event.setAmount(left);
         }
         // Nanami's Counter of the Office: a blow on him is stopped on the cloth and answered on the 7:3 point.
         if (attacker instanceof LivingEntity enemy && SubCommon.hasState(target, Nanami.COUNTER) && enemy.distanceTo(target) < 7) {
@@ -265,8 +272,12 @@ public final class JjCommon {
             return;
         }
         // Nanami's 7:3: his blow on the point of someone he measured is a critical with 2 s of stun.
-        if (attacker instanceof LivingEntity enemy && "nanami".equals(power(enemy)) && SubCommon.hasState(target, RATIO) && Nanami.onPoint(enemy, level, target)) {
-            event.setAmount(event.getAmount() * 2);
+        if (attacker instanceof LivingEntity enemy && "nanami".equals(power(enemy))) {
+            // (the cleaver's plain hit no longer marks: the mouse's use button is the Z's shortcut, Keybinds.zShortcut,
+            // Stark 2026-11-29)
+            if (SubCommon.hasState(target, RATIO) && Nanami.onPoint(enemy, level, target)) {
+                event.setAmount(event.getAmount() * 2);
+            }
         }
         // Choso's Supernova: an orb takes the hit (a punch or a shot) and bursts.
         if (Choso.orbTakes(target, level, direct != null ? direct : attacker)) {
@@ -304,9 +315,9 @@ public final class JjCommon {
         if (attacker instanceof LivingEntity enemy && "miwa".equals(power(enemy))) {
             Miwa.struck(enemy);
         }
-        // Itadori's Ritmo: every blow he lands fills it.
+        // Itadori: the Divergent mode's echo and the marked soul.
         if (attacker instanceof LivingEntity enemy && "itadori".equals(power(enemy))) {
-            Itadori.landed(enemy);
+            Itadori.onHit(enemy, level, target, direct == attacker && !Combat.technique());
         }
     }
 
@@ -350,6 +361,7 @@ public final class JjCommon {
         FIGHT.clear();
         Itadori.clear();
         Nanami.clear();
+        Todo.clear();
         Miwa.clear();
         Choso.clear();
         Nobara.clear();

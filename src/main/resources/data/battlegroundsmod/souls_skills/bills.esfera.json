@@ -4,24 +4,24 @@
   "nome": "Esfera da Destruição Planetária",
   "tempo": {
     "costasTicks": 16,
-    "chegadaTicks": 36,
-    "alvoTicks": 70,
+    "chegadaTicks": 27,
+    "alvoTicks": 26,
     "cargaTicks": 60,
     "lancarTicks": 14,
-    "vooTicks": 40,
-    "explosaoTicks": 36
+    "vooTicks": 79,
+    "explosaoTicks": 135
   },
   "alvo": {
     "alcance": 40
   },
   "esfera": {
-    "raioCarga": 0.45,
-    "raioGigante": 6,
+    "raioCarga": 5,
+    "raioGigante": 9,
     "raioQueda": 12,
     "raioExplosao": 12
   },
   "espaco": {
-    "tamanho": 240,
+    "tamanho": 120,
     "distancia": 260,
     "abaixo": 240,
     "lado": 0,
@@ -126,6 +126,18 @@
   },
   "sons": [
     {
+      "nome": "Shift C (Cutscene completa)",
+      "som": "battlegroundsmod:bills_shiftc",
+      "momento": "uso",
+      "atrasoTicks": 0,
+      "repetirACadaTicks": 0,
+      "vezes": 1,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "pitchFim": 1.0,
+      "onde": "tela"
+    },
+    {
       "nome": "Sumir",
       "som": "minecraft:entity.enderman.teleport",
       "momento": "tp",
@@ -135,7 +147,7 @@
       "volume": 1.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "usuario"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Stark (linha do tempo)",
@@ -147,127 +159,7 @@
       "volume": 1.0,
       "pitch": 1.0,
       "pitchFim": 1.0,
-      "onde": "usuario"
-    },
-    {
-      "nome": "Chegada",
-      "som": "minecraft:entity.enderman.teleport",
-      "momento": "espaco",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.9,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Vazio",
-      "som": "minecraft:block.portal.ambient",
-      "momento": "espaco",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.35,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Fogo",
-      "som": "minecraft:entity.blaze.burn",
-      "momento": "carga",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 8,
-      "vezes": 0,
-      "volume": 0.9,
-      "pitch": 0.6,
-      "pitchFim": 1.4,
-      "onde": "tela"
-    },
-    {
-      "nome": "Stark (linha do tempo)",
-      "som": "battlegroundsmod:tec_bills_esfera_carga",
-      "momento": "carga",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.0,
-      "pitch": 1.0,
-      "pitchFim": 1.0,
-      "onde": "tela"
-    },
-    {
-      "nome": "Arremesso",
-      "som": "minecraft:entity.blaze.shoot",
-      "momento": "lancar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.5,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Estrondo",
-      "som": "minecraft:entity.warden.sonic_boom",
-      "momento": "lancar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 0.7,
-      "pitch": 0.8,
-      "pitchFim": 0.8,
-      "onde": "tela"
-    },
-    {
-      "nome": "Implosão",
-      "som": "minecraft:block.beacon.deactivate",
-      "momento": "implodir",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.2,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Sol",
-      "som": "minecraft:item.firecharge.use",
-      "momento": "implodir",
-      "atrasoTicks": 8,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.5,
-      "pitch": 0.5,
-      "pitchFim": 0.5,
-      "onde": "tela"
-    },
-    {
-      "nome": "Rugido",
-      "som": "minecraft:block.fire.ambient",
-      "momento": "implodir",
-      "atrasoTicks": 8,
-      "repetirACadaTicks": 6,
-      "vezes": 0,
-      "volume": 1.5,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "tela"
-    },
-    {
-      "nome": "Impacto do sol",
-      "som": "minecraft:entity.warden.attack_impact",
-      "momento": "contato",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.5,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "tela"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Voltar",
@@ -279,7 +171,7 @@
       "volume": 1.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "usuario"
+      "onde": "fora_usuario"
     },
     {
       "nome": "Assobio",
@@ -291,7 +183,7 @@
       "volume": 1.2,
       "pitch": 1.4,
       "pitchFim": 1.4,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Sol caindo",
@@ -303,7 +195,7 @@
       "volume": 2.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Explosão",
@@ -315,7 +207,7 @@
       "volume": 3.0,
       "pitch": 0.6,
       "pitchFim": 0.6,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Impacto",
@@ -327,7 +219,7 @@
       "volume": 2.0,
       "pitch": 0.5,
       "pitchFim": 0.5,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     },
     {
       "nome": "Trovão",
@@ -339,7 +231,7 @@
       "volume": 1.5,
       "pitch": 0.7,
       "pitchFim": 0.7,
-      "onde": "alvo"
+      "onde": "fora_alvo"
     }
   ],
   "vfx": [
@@ -409,7 +301,8 @@
       "cor": "#ffb020",
       "cor2": "#ffffff",
       "vidaTicks": 10,
-      "alcance": 128
+      "alcance": 128,
+      "inicio": 6
     },
     {
       "tipo": "estrela",
@@ -420,7 +313,8 @@
       "cor": "#ffd040",
       "cor2": "#ffffff",
       "vidaTicks": 12,
-      "alcance": 128
+      "alcance": 128,
+      "inicio": 6
     },
     {
       "tipo": "distorcao",
@@ -432,39 +326,16 @@
       "cor": "#ffd040",
       "tinta": 0.05,
       "vidaTicks": 12,
-      "alcance": 128
+      "alcance": 128,
+      "inicio": 6
     },
     {
       "tipo": "tremor",
       "momento": "implodir",
       "forca": 0.8,
       "vidaTicks": 12,
-      "alcance": 128
-    },
-    {
-      "tipo": "flash",
-      "momento": "contato",
-      "cor": "#fff2c0",
-      "forca": 0.6,
-      "vidaTicks": 6,
-      "alcance": 256
-    },
-    {
-      "tipo": "tremor",
-      "momento": "contato",
-      "forca": 1.2,
-      "vidaTicks": 14,
-      "alcance": 256
-    },
-    {
-      "tipo": "clarao",
-      "momento": "contato",
-      "tamanho": 10,
-      "quantidade": 10,
-      "cor": "#ffb020",
-      "cor2": "#ffffff",
-      "vidaTicks": 10,
-      "alcance": 200
+      "alcance": 128,
+      "inicio": 6
     },
     {
       "tipo": "riscosTp",

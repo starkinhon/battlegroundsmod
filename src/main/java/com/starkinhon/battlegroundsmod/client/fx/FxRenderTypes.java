@@ -188,6 +188,21 @@ public final class FxRenderTypes extends RenderType {
                         .createCompositeState(false)));
     }
 
+    // A picture drawn as is with no smoothing between its pixels (Luffy's Gear 5 words and doodles, made in Minecraft's
+    // blocky pixels), see-through where the texture is; hidden behind what is in front of it.
+    private static final java.util.Map<ResourceLocation, RenderType> DECAL_PIXELS = new java.util.HashMap<>();
+
+    public static RenderType decalPixel(ResourceLocation texture) {
+        return DECAL_PIXELS.computeIfAbsent(texture, t -> create("battlegroundsmod_decal_pixel_" + t.getPath().replace('/', '_'), DefaultVertexFormat.POSITION_TEX_COLOR,
+                VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
+                        .setShaderState(FLAT_SHADER)
+                        .setTextureState(new TextureStateShard(t, false, false))
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .setCullState(NO_CULL)
+                        .createCompositeState(false)));
+    }
+
     // The same picture added as light on top of itself, so its bright parts glow.
     private static final java.util.Map<ResourceLocation, RenderType> DECAL_GLOWS = new java.util.HashMap<>();
 
@@ -201,6 +216,42 @@ public final class FxRenderTypes extends RenderType {
                         .setCullState(NO_CULL)
                         .createCompositeState(false)));
     }
+
+    // Ino's lilac outline over a body (InoRim): additive, no depth write, front faces only (the page's ShaderMaterial).
+    private static final ShaderStateShard INO_RIM_SHADER = new ShaderStateShard(() -> FxShaders.inoRim);
+    public static final RenderType INO_RIM = create("battlegroundsmod_ino_rim", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+            false, true, CompositeState.builder()
+                    .setShaderState(INO_RIM_SHADER)
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
+    // Itadori's veins under the skin (ItadoriVeins): additive, no depth write (drawn and flushed one body at a time).
+    private static final ShaderStateShard IT_VEINS_SHADER = new ShaderStateShard(() -> FxShaders.itVeins);
+    public static final RenderType IT_VEINS = create("battlegroundsmod_it_veins", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+            false, true, CompositeState.builder()
+                    .setShaderState(IT_VEINS_SHADER)
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
+    // Itadori's soul over a body (ItadoriSoul): additive, no depth write, front faces only.
+    private static final ShaderStateShard IT_SOUL_SHADER = new ShaderStateShard(() -> FxShaders.itSoul);
+    public static final RenderType IT_SOUL = create("battlegroundsmod_it_soul", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+            false, true, CompositeState.builder()
+                    .setShaderState(IT_SOUL_SHADER)
+                    .setTransparencyState(LIGHTNING_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
+
+    // The body Todo swapped away (TodoAfter): see-through, front faces only, no depth write.
+    private static final ShaderStateShard TODO_AFTER_SHADER = new ShaderStateShard(() -> FxShaders.todoAfter);
+    public static final RenderType TODO_AFTER = create("battlegroundsmod_todo_after", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+            false, true, CompositeState.builder()
+                    .setShaderState(TODO_AFTER_SHADER)
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false));
 
     // A body burning to ash (AshDeath): the entity's own texture through the souls_ash shader.
     private static final ShaderStateShard ASH_SHADER = new ShaderStateShard(() -> FxShaders.ash);
@@ -266,7 +317,7 @@ public final class FxRenderTypes extends RenderType {
 
     // False when the shader is missing or a shader pack is on: then the flesh is only tinted on a vanilla entity type.
     public static boolean fleshReady() {
-        return FxShaders.flesh != null && !FxShaders.flat();
+        return FxShaders.flesh != null && !FxShaders.worldFlat();
     }
 
     public static RenderType flesh(ResourceLocation texture) {
@@ -289,8 +340,9 @@ public final class FxRenderTypes extends RenderType {
                     .setCullState(CULL)
                     .createCompositeState(true));
 
-    public static boolean dballReady() {
-        return FxShaders.dball != null && !FxShaders.flat();
+    // gui: drawn in the inventory or the hotbar, after the world, where a shader pack lets our shaders run.
+    public static boolean dballReady(boolean gui) {
+        return FxShaders.dball != null && (gui ? FxShaders.ready() : !FxShaders.worldFlat());
     }
 
     // The texture a vanilla render type draws with, or null when it has none or can't be read.

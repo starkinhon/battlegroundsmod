@@ -155,7 +155,7 @@ public final class DbMobs {
         int[] clungAt = {-1};
         Tasks.add(age -> {
             if (gone(caster) || !target.isAlive()) {
-                SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.GREEN, 0);
+                SubNet.send(level, CargaNet.SAIBAMAN, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 2);
                 return true;
             }
             if (age == 6) {
@@ -183,7 +183,9 @@ public final class DbMobs {
             caster.setDeltaMovement(Vec3.ZERO);
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 2, false, false));
             float beat = 0.5f + 0.5f * Mth.sin(held * (0.4f + held * 0.03f));
-            SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(0.6 + beat, 0, 0), 8, Db.GREEN, 0.8f + held * 0.02f);
+            // No green aura any more (Stark 2026-11-29, preview approved): it swells like a bomb, acid bubbles pop on it and
+            // the fuse flashes at each beat (CargaNet.SAIBAMAN, drawn by CargaSaibaman).
+            SubNet.send(level, CargaNet.SAIBAMAN, caster.getId(), caster.position(), Vec3.ZERO, held / 30f, beat, 0);
             if (held % 6 == 0) {
                 SubCommon.sound(level, caster.position(), SoundEvents.CREEPER_PRIMED, 1f, 1.2f + held * 0.02f);
             }
@@ -192,7 +194,7 @@ public final class DbMobs {
                 return false;
             }
             Vec3 c = Combat.center(target);
-            SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.GREEN, 0);
+            SubNet.send(level, CargaNet.SAIBAMAN, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 2);
             DbCommon.boom(level, c, 3.2f, Db.GREEN, 1000 + SubCommon.RANDOM.nextInt(100));
             DbCommon.screen(level, c, 8);
             DbCommon.hurtRadius(caster, level, c, 3.6, 150, 1.4, 0.5);

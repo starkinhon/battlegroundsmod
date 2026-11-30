@@ -31,6 +31,19 @@ public class SoulMob extends SoulBoss {
         return false;
     }
 
+    // The remade SubAlmas read their own kit (SubTactics: Todo's stones, Nobara's nails...); the rest keep the plain AI.
+    private BossTactics tactics;
+    private boolean tacticsMade;
+
+    @Override
+    public BossTactics tactics() {
+        if (!tacticsMade) {
+            tacticsMade = true;
+            tactics = SubTactics.of(this);
+        }
+        return tactics;
+    }
+
     @Override
     public String bossId() {
         // Its entity id (battlegroundsmod:byakuya -> byakuya). Read from the type, not a field: the constructors of
