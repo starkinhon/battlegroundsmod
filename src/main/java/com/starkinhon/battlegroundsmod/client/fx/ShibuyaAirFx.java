@@ -807,12 +807,17 @@ public final class ShibuyaAirFx {
 
     // the city's light pollution low on the horizon at night (magenta to orange, slowly changing); by day a band of
     // yellowish smog (a ring round the camera drawn behind everything: the terrain covers it, only the sky shows it)
+    // (Stark 2026-11-30, modpack with Iris/Sodium: a beige "plate" stuck at 60 blocks, covering every far building and
+    // pillar, and a hard curved line in the sky. There the sky stage can come after the terrain, so the ring at 60 blocks
+    // was drawn over what was already on the screen. Now the ring stands past the last chunk (inside the far plane, which
+    // is 4x the render distance): with the depth test the terrain hides it whatever the order, and seen from the camera it
+    // is the same ring (only angles count). Its top also fades to nothing: it used to end at 13% in one line.)
     private static void renderSky(MultiBufferSource.BufferSource buffers, PoseStack.Pose last, Vec3 cam, float fade) {
         boolean n = night > 0.5f;
         VertexConsumer out = buffers.getBuffer(n ? FxRenderTypes.GLOW : FxRenderTypes.AREA_FLAT);
-        double r = 60;
+        double r = Math.max(60, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 * 1.6);
         int segs = 48;
-        double[] ys = {-0.12, -0.03, 0.02, 0.07, 0.16, 0.37};
+        double[] ys = {-0.12, -0.03, 0.02, 0.07, 0.16, 0.37, 0.5, 0.62};
         Vec3 o = Vec3.ZERO;
         for (int s = 0; s < segs; s++) {
             double a0 = s / (double) segs * Math.PI * 2, a1 = (s + 1) / (double) segs * Math.PI * 2;
@@ -830,6 +835,9 @@ public final class ShibuyaAirFx {
 
     private static float[] skyCol(double ang, double y, boolean n) {
         double band = Math.exp(-Math.pow((y - 0.02) / 0.11, 2)), wide = Math.exp(-Math.pow((y - 0.05) / 0.32, 2));
+        // the top fades out (no line where the ring ends)
+        double top = near01(y, 0.3, 0.62);
+        wide *= 1 - top * top * (3 - 2 * top);
         if (n) {
             double m = 0.5 + 0.5 * Math.sin(ang * 3 + Math.sin(ang * 7) * 1.2 + time * 0.03), k = band * 0.24 + wide * 0.05;
             return new float[] {(float) ((0.95 + 0.05 * m) * k), (float) ((0.38 + 0.2 * m) * k), (float) ((0.66 - 0.36 * m) * k), 1};
