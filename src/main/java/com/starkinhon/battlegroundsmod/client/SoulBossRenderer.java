@@ -39,9 +39,13 @@ public class SoulBossRenderer<T extends SoulBoss> extends HumanoidMobRenderer<T,
     @Override
     public void render(T entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         boolean pushed = FlightPose.push(entity, pose, partial);
+        boolean leaned = CorpoPose.push(entity, pose, partial);
         try {
             super.render(entity, yaw, partial, pose, buffers, light);
         } finally {
+            if (leaned) {
+                pose.popPose();
+            }
             if (pushed) {
                 pose.popPose();
             }

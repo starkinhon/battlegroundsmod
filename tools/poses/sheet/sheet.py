@@ -16,6 +16,7 @@
 #  - rotacao na ordem do ModelPart (rotationZYX: X primeiro, depois Y, depois Z), pivo, escala;
 #  - interpolacao linear ou catmullrom (Mth.catmullrom) igual ao Java; antes da 1a chave segura a 1a, depois da ultima
 #    segura a ultima;
+#  - bone Corpo gira o boneco inteiro no quadril (CorpoPose);
 #  - no jogo o braco NAO vem junto quando o tronco gira (as partes sao irmas). A sheet desenha exatamente isso, por isso
 #    ombro solto aparece aqui igual aparece no jogo.
 # "soltar" (skill segurada) e mostrado como se a tecla fosse solta na hora; "segueMira" fica com a mira reta.
@@ -44,6 +45,7 @@ GRUPOS = OrderedDict([
 
 BONES = ['head', 'body', 'rightarm', 'leftarm', 'rightleg', 'leftleg']
 # Pivo de pe (SkillAnimations.standStill) e caixa (x0, y0, z0, largura, altura, fundo) do jogador (braco largo).
+QUADRIL = (0.0, 12.0, 0.0)  # pivo do Corpo
 PIVO = {'head': (0, 0, 0), 'body': (0, 0, 0), 'rightarm': (-5, 2, 0), 'leftarm': (5, 2, 0),
         'rightleg': (-1.9, 12, 0), 'leftleg': (1.9, 12, 0)}
 CAIXA = {'head': (-4, -8, -4, 8, 8, 8), 'body': (-4, 0, -2, 8, 12, 4), 'rightarm': (-3, -2, -2, 4, 12, 4),
@@ -129,6 +131,25 @@ def pose(anim, seconds):
             p['rot'][0] -= v[0] * d
             p['rot'][1] -= v[1] * d
             p['rot'][2] += v[2] * d
+    # Corpo: o boneco inteiro gira/anda em volta do quadril (CorpoPose no Java), mesmos eixos das outras partes
+    giro = [0.0, 0.0, 0.0]
+    anda = [0.0, 0.0, 0.0]
+    tem = False
+    for bone, target, keys in anim['channels']:
+        if bone != 'corpo' or target == 2:
+            continue
+        tem = True
+        v = sample(keys, seconds)
+        if target == 1:
+            anda = [-v[0], -v[1], v[2]]
+        else:
+            giro = [-v[0] * d, -v[1] * d, v[2] * d]
+    if tem:
+        B = mul(rz(giro[2]), mul(ry(giro[1]), rx(giro[0])))
+        for p in parts.values():
+            p['M'] = mul(B, rot_of(p))
+            w = apply(B, [p['pos'][i] - QUADRIL[i] for i in range(3)])
+            p['pos'] = [QUADRIL[i] + w[i] + anda[i] for i in range(3)]
     wrist = None
     if anim['wrist'] is not None:
         w = sample(anim['wrist'], seconds)
@@ -166,6 +187,8 @@ def transpose(m):
 
 
 def rot_of(p):
+    if 'M' in p:  # ja inclui o giro do Corpo
+        return p['M']
     # JOML rotationZYX(z, y, x) = Rz * Ry * Rx
     return mul(rz(p['rot'][2]), mul(ry(p['rot'][1]), rx(p['rot'][0])))
 
