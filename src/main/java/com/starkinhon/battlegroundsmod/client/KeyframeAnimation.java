@@ -28,6 +28,8 @@ import net.minecraft.util.Mth;
 // Rotations are degrees and positions pixels, as the editor shows them (x and y flipped into Minecraft's axes). Before the first keyframe a
 // channel holds its first value, after the last its last, so the final pose stays as long as the skill wants it.
 // Bones: Head, Body, Right Arm, Left Arm, Right Leg, Left Leg (spaces, underscores and case don't matter).
+// One more bone, Corpo, turns and moves the WHOLE player around the hips (rotation and position, same axes as the
+// others): leaning into a throw, back while charging. It is not a model part: CorpoPose turns the PoseStack with it.
 // One more bone, Item, turns what the right hand holds about the wrist (the sword moves): its rotation is degrees in
 // the hand's own frame, applied Z then Y then X, with nothing flipped (see SkillAnimations.wrist).
 // Optional, for the skill poses made with tools/poses: "soltar": s, where a held skill waits (the time stops there until
@@ -143,6 +145,28 @@ public final class KeyframeAnimation {
         } else {
             CACHE.put(skill, Optional.of(animation));
         }
+    }
+
+    // The whole body's turn and shift at this time (the Corpo bone), scaled by weight, in the PoseStack's axes before
+    // Minecraft flips the model (y up): {x, y, z radians, x, y, z pixels}. Null when the animation has no Corpo bone.
+    // Flipping the model turns x and y round, the same as the editor's, so the file's numbers go in as they are.
+    public float[] corpo(float seconds, float weight) {
+        float[] out = null;
+        for (Channel channel : channels) {
+            if (!"corpo".equals(channel.bone()) || channel.target() == 2) {
+                continue;
+            }
+            if (out == null) {
+                out = new float[6];
+            }
+            float[] v = sample(channel.keys(), seconds);
+            int at = channel.target() == 1 ? 3 : 0;
+            float k = channel.target() == 1 ? weight : DEG * weight;
+            out[at] = v[0] * k;
+            out[at + 1] = v[1] * k;
+            out[at + 2] = v[2] * k;
+        }
+        return out;
     }
 
     // Poses the model at time seconds, weight 0-1 (to blend it out at the end).

@@ -327,6 +327,25 @@ public final class SkillAnimations {
                 .orElse(spec);
     }
 
+    // The whole body's turn of the keyframe animation playing on this entity right now (its Corpo bone, see
+    // KeyframeAnimation.corpo), blended out with the rest; null when there is none. Read by CorpoPose while rendering.
+    public static float[] corpo(LivingEntity entity, float partial) {
+        if (previewAnimation != null && entity.getId() == previewId) {
+            return previewAnimation.corpo(previewSeconds, 1);
+        }
+        Keyframed keyframed = KEYFRAMED.get(entity.getId());
+        if (keyframed == null) {
+            return null;
+        }
+        double raw = raw(entity, keyframed, entity.tickCount + partial);
+        double end = end(keyframed);
+        if (raw > end + KEYFRAME_OUT || raw < -1) {
+            return null;
+        }
+        float weight = (float) (raw <= end ? 1 : 1 - (raw - end) / KEYFRAME_OUT);
+        return keyframed.animation().corpo((float) seconds(keyframed, raw), weight);
+    }
+
     // Seconds into a keyframe animation at raw ticks since it started: it waits at its "soltar" mark until let go.
     private static double seconds(Keyframed keyframed, double raw) {
         float release = keyframed.animation().release();
