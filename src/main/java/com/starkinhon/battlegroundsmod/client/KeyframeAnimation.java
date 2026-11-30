@@ -94,40 +94,54 @@ public final class KeyframeAnimation {
             return Optional.empty();
         }
         try (Reader reader = resource.get().openAsReader()) {
-            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-            List<Channel> channels = new ArrayList<>();
-            Keyframe[] wrist = null;
-            float end = 0;
-            for (JsonElement element : root.getAsJsonArray("animations")) {
-                JsonObject anim = element.getAsJsonObject();
-                String bone = anim.get("bone").getAsString().toLowerCase().replace(" ", "").replace("_", "");
-                String targetName = anim.get("target").getAsString();
-                int target = "position".equals(targetName) ? 1 : "scale".equals(targetName) ? 2 : 0;
-                List<Keyframe> keys = new ArrayList<>();
-                for (JsonElement k : anim.getAsJsonArray("keyframes")) {
-                    JsonObject key = k.getAsJsonObject();
-                    JsonArray v = key.getAsJsonArray("target");
-                    String interpolation = key.has("interpolation") ? key.get("interpolation").getAsString() : "linear";
-                    keys.add(new Keyframe(key.get("timestamp").getAsFloat(), v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
-                            "catmullrom".equals(interpolation)));
-                }
-                keys.sort((a, b) -> Float.compare(a.time(), b.time()));
-                if (!keys.isEmpty()) {
-                    end = Math.max(end, keys.get(keys.size() - 1).time());
-                }
-                if (!keys.isEmpty() && "item".equals(bone)) {
-                    wrist = keys.toArray(new Keyframe[0]);
-                } else if (!keys.isEmpty()) {
-                    channels.add(new Channel(bone, target, keys.toArray(new Keyframe[0])));
-                }
-            }
-            float length = root.has("length") ? root.get("length").getAsFloat() : end;
-            float release = root.has("soltar") ? root.get("soltar").getAsFloat() : -1;
-            boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
-            return Optional.of(new KeyframeAnimation(channels, wrist, length, release, followLook));
+            return Optional.of(fromJson(JsonParser.parseReader(reader).getAsJsonObject()));
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Bad animation {}", id, e);
             return Optional.empty();
+        }
+    }
+
+    // Reads an animation in the file's shape (the editor of the Souls Dev builds them live, see override).
+    public static KeyframeAnimation fromJson(JsonObject root) {
+        List<Channel> channels = new ArrayList<>();
+        Keyframe[] wrist = null;
+        float end = 0;
+        for (JsonElement element : root.getAsJsonArray("animations")) {
+            JsonObject anim = element.getAsJsonObject();
+            String bone = anim.get("bone").getAsString().toLowerCase().replace(" ", "").replace("_", "");
+            String targetName = anim.get("target").getAsString();
+            int target = "position".equals(targetName) ? 1 : "scale".equals(targetName) ? 2 : 0;
+            List<Keyframe> keys = new ArrayList<>();
+            for (JsonElement k : anim.getAsJsonArray("keyframes")) {
+                JsonObject key = k.getAsJsonObject();
+                JsonArray v = key.getAsJsonArray("target");
+                String interpolation = key.has("interpolation") ? key.get("interpolation").getAsString() : "linear";
+                keys.add(new Keyframe(key.get("timestamp").getAsFloat(), v.get(0).getAsFloat(), v.get(1).getAsFloat(), v.get(2).getAsFloat(),
+                        "catmullrom".equals(interpolation)));
+            }
+            keys.sort((a, b) -> Float.compare(a.time(), b.time()));
+            if (!keys.isEmpty()) {
+                end = Math.max(end, keys.get(keys.size() - 1).time());
+            }
+            if (!keys.isEmpty() && "item".equals(bone)) {
+                wrist = keys.toArray(new Keyframe[0]);
+            } else if (!keys.isEmpty()) {
+                channels.add(new Channel(bone, target, keys.toArray(new Keyframe[0])));
+            }
+        }
+        float length = root.has("length") ? root.get("length").getAsFloat() : end;
+        float release = root.has("soltar") ? root.get("soltar").getAsFloat() : -1;
+        boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
+        return new KeyframeAnimation(channels, wrist, length, release, followLook);
+    }
+
+    // Dev only (the animation editor of the Souls Dev, never in the released game): this skill plays this animation
+    // from now on, in place of its file (null: back to the file). A skill with no file gets one this way too.
+    public static void override(String skill, KeyframeAnimation animation) {
+        if (animation == null) {
+            CACHE.remove(skill);
+        } else {
+            CACHE.put(skill, Optional.of(animation));
         }
     }
 

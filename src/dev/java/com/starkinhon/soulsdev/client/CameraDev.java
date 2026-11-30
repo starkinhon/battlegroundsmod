@@ -29,7 +29,7 @@ public final class CameraDev {
     }
 
     private enum Modo {
-        LADO, FRENTE, TRAS, CIMA, PONTO, FIXA, DUELO
+        LADO, FRENTE, TRAS, CIMA, PONTO, FIXA, DUELO, ORBITA
     }
 
     private static Modo modo;
@@ -78,6 +78,14 @@ public final class CameraDev {
         SoulsDev.log("camera fixa " + pos + " yaw=" + yaw + " pitch=" + pitch);
     }
 
+    // Gira em volta do jogador (editor de animação): yaw/pitch da câmera em graus, distância em blocos, olhando pro peito.
+    public static void orbita(float yaw, float pitch, double distancia) {
+        modo = Modo.ORBITA;
+        fixaYaw = yaw;
+        fixaPitch = pitch;
+        dist = distancia;
+    }
+
     public static void congelar() {
         if (ultima != null) {
             fixa(ultima.pos(), ultima.yaw(), ultima.pitch());
@@ -118,9 +126,17 @@ public final class CameraDev {
             case PONTO -> olhando(ponto, peito);
             case FIXA -> new Pose(ponto, fixaYaw, fixaPitch);
             case DUELO -> duelo(player, peito, partialTick);
+            case ORBITA -> orbita(peito);
         };
         ultima = pose;
         return pose;
+    }
+
+    private static Pose orbita(Vec3 centro) {
+        float y = fixaYaw * Mth.DEG_TO_RAD, p = fixaPitch * Mth.DEG_TO_RAD;
+        // pra onde a câmera olha (mesma conta do Entity.calculateViewVector); ela fica atrás disso
+        Vec3 olhar = new Vec3(-Mth.sin(y) * Mth.cos(p), -Mth.sin(p), Mth.cos(y) * Mth.cos(p));
+        return new Pose(centro.subtract(olhar.scale(dist)), fixaYaw, fixaPitch);
     }
 
     // De lado, olhando pro meio entre o jogador e o mob/boss mais perto, longe o bastante pra caber os dois.
