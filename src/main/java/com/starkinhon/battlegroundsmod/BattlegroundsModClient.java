@@ -4,12 +4,9 @@ package com.starkinhon.battlegroundsmod;
 
 import java.util.List;
 
-import com.starkinhon.battlegroundsmod.client.BossBars;
-import com.starkinhon.battlegroundsmod.client.BossCutscene;
 import com.starkinhon.battlegroundsmod.client.InoClient;
 import com.starkinhon.battlegroundsmod.client.EsferaCutscene;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
-import com.starkinhon.battlegroundsmod.client.Fear;
 import com.starkinhon.battlegroundsmod.client.BopCutscene;
 import com.starkinhon.battlegroundsmod.client.GrabCutscene;
 import com.starkinhon.battlegroundsmod.client.HakaiCutscene;
@@ -83,7 +80,6 @@ public class BattlegroundsModClient {
         modEventBus.addListener(FxShaders::onRegisterShaders);
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
-        modEventBus.addListener(com.starkinhon.battlegroundsmod.client.TorneioSky::onRegisterEffects);
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // First of every stage event: is it a shader pack's shadow pass (client/compat/IrisCompat)?
@@ -136,7 +132,6 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.clear();
             com.starkinhon.battlegroundsmod.client.fx.ScreenFx.clear();
             com.starkinhon.battlegroundsmod.client.ScreenShake.clear();
-            com.starkinhon.battlegroundsmod.client.BossBars.clear();
             com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.clear();
             com.starkinhon.battlegroundsmod.power.SkillSwap.clearClient();
             com.starkinhon.battlegroundsmod.power.PressAgain.clearClient();
@@ -264,7 +259,6 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TimeChamberClient::onFog);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TimeChamberClient::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onFog);
-        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.TorneioSky::onFog);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, AshDeath::onRenderLiving);
         // The B's flight: both bodies keep facing the way it goes, the target's whole body tumbles and lies down (pushed last,
         // after anything that cancels the render, and always popped).
@@ -337,7 +331,6 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class,
                 com.starkinhon.battlegroundsmod.client.fx.ShenlongScene::onRenderPlayer);
-        NeoForge.EVENT_BUS.addListener(BossBars::onBossBar);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.RealismoCommand::register);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsCommand::register);
         // /souls panorama: the six faces of a menu panorama, shot over the next ticks (PanoramaCapture)
@@ -365,7 +358,6 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.CrystalHotbar::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Post.class, StatusBars::onRenderLayerPost);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, FaceCutscene::onMovementInput);
-        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, BossCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, GrabCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, BopCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, HakaiCutscene::onMovementInput);
@@ -861,7 +853,6 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.LimpBody.tick();
         FaceCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.tick();
-        BossCutscene.tick();
         ShoulderCutscene.tick();
         GrabCutscene.tick();
         BopCutscene.tick();
@@ -885,8 +876,6 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.ClashFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.GokuFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
-        BossBars.tick();
-        Fear.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();
         com.starkinhon.battlegroundsmod.client.fx.FlightFx.tick();
     }

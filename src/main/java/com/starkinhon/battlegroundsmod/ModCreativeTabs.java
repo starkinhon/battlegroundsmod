@@ -29,17 +29,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * Every non-removed mod item falls into exactly one tab (Items & Consumables is the catch-all), so nothing ever disappears.
  */
 public final class ModCreativeTabs {
-    // Items of characters taken out of the game: never shown, even while their code still exists.
-    // When Sukuna comes back as a Divine Soul, take his ids out of this list.
-    private static final Set<String> REMOVED = Set.of(
-            // gone from the game (Stark 2026-11-13); still registered so old worlds keep loading
-            "cristal_multiversal",
-            "ichigo_spawn_egg", "soul_ichigo",
-            "urahara_spawn_egg", "soul_urahara",
-            "soul_sukuna_cuts",
-            "orihime_spawn_egg", "soul_orihime",
-            // Luffy and Saitama: hidden until they are ready.
-            "soul_rubber_boy", "soul_one_punch");
+    // Items never shown in the creative tabs. Empty since 2026-11-30: the ids of the characters taken out are gone
+    // from the registry, and Luffy and Saitama (hidden until they were ready) show again (Stark).
+    private static final Set<String> REMOVED = Set.of();
 
     // Weapons that are not TieredItem (thrown or special melee).
     private static final Set<String> WEAPON_IDS = Set.of(
@@ -51,7 +43,7 @@ public final class ModCreativeTabs {
             "joy_boy_spawn_egg", "saitama_spawn_egg", "hashirama_spawn_egg", "freeza_total_spawn_egg", "toji_spawn_egg",
             "shigaraki_spawn_egg", "makima_spawn_egg", "kokushibo_spawn_egg", "aizen_spawn_egg");
 
-    // Testing and sandbox tools.
+    // Testing and sandbox tools: shown first in the Itens tab.
     private static final Set<String> DEV_IDS = Set.of(
             "fight_rod", "dummy_spawn_egg", "dummy_attacker_spawn_egg");
 
@@ -96,9 +88,12 @@ public final class ModCreativeTabs {
                     .title(Component.translatable("itemGroup.battlegroundsmod.items"))
                     .withTabsBefore(key("weapons_tab"))
                     .icon(() -> ModItems.SENZU.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> acceptAll(output,
-                            item -> !isDev(item) && !isSoulOrBook(item) && !isWeapon(item)
-                                    && !(item instanceof SpawnEggItem) && !(item instanceof BlockItem)))
+                    .displayItems((parameters, output) -> {
+                        // the Vara da Luta and the training dummies first (they had a "Dev e Teste" tab until 2026-11-30)
+                        acceptAll(output, ModCreativeTabs::isDev);
+                        acceptAll(output, item -> !isDev(item) && !isSoulOrBook(item) && !isWeapon(item)
+                                && !(item instanceof SpawnEggItem) && !(item instanceof BlockItem));
+                    })
                     .build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BLOCKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("blocks_tab",
@@ -139,17 +134,9 @@ public final class ModCreativeTabs {
                             item -> item instanceof SpawnEggItem && !isBossEgg(item) && !isDev(item)))
                     .build());
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DEV = BattlegroundsMod.CREATIVE_MODE_TABS.register("dev_tab",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.dev"))
-                    .withTabsBefore(key("mob_eggs_tab"))
-                    .icon(() -> ModItems.FIGHT_ROD.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> acceptAll(output, ModCreativeTabs::isDev))
-                    .build());
-
     // All mod creative tabs, used by CreativeSubTabs to attach universe filter arrows where applicable.
     public static final List<DeferredHolder<CreativeModeTab, CreativeModeTab>> ALL = List.of(
-            SOULS_AND_BOOKS, WEAPONS, ITEMS, BLOCKS, BOSS_EGGS, MOB_EGGS, DEV);
+            SOULS_AND_BOOKS, WEAPONS, ITEMS, BLOCKS, BOSS_EGGS, MOB_EGGS);
 
     private ModCreativeTabs() {
     }

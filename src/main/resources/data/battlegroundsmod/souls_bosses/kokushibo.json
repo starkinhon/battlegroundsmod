@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "Lua Superior Um",
-    "subtitulo": "Seis olhos, uma lâmina",
     "cor": "#9b4dca"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2.5,
     "golpesParaFugir": 3,
     "chanceFugirAoApanhar": 0.4
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "yoru": {
@@ -332,11 +326,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.8,
       "pausaTicks": 10,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.6,
@@ -363,11 +353,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 1.0,
       "pausaTicks": 10,
-      "despertado": false,
-      "corBarra": "pink",
-      "transicaoTicks": 0,
-      "titulo": "Lua Despertada",
-      "subtitulo": "Respiração da Lua, a espada alongada"
+      "despertado": false
     }
   ]
 }

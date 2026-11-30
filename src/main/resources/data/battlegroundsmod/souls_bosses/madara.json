@@ -13,16 +13,7 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 50,
-    "titulo": "Fantasma dos Uchiha",
-    "subtitulo": "Acorde para a realidade",
     "cor": "#d12f2f"
-  },
-  "barra": {
-    "textura": "madara",
-    "frames": 16,
-    "largura": 220,
-    "altura": 38
   },
   "percepcao": {
     "intervaloDecisaoTicks": 5,
@@ -84,19 +75,6 @@
     "multPunir": 3,
     "golpesParaFugir": 2,
     "chanceFugirAoApanhar": 0.5
-  },
-  "ultFinal": {
-    "ativa": true,
-    "vida": 0.12,
-    "zoomTicks": 45,
-    "ceuTicks": 60,
-    "voltarTicks": 15,
-    "multQueda": 4,
-    "multDano": 1.5,
-    "raio": 48,
-    "esperaDepoisTicks": 20,
-    "titulo": "Meteoro",
-    "subtitulo": "Corra."
   },
   "skills": {
     "katon": {
@@ -317,11 +295,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.7,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.6,
@@ -350,11 +324,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 0.85,
       "pausaTicks": 6,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 40,
-      "titulo": "Sharingan",
-      "subtitulo": "Agora eu estou falando sério"
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -386,11 +356,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 0.85,
       "pausaTicks": 6,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.3,
@@ -422,11 +388,7 @@
       "reacaoTicks": 4,
       "chanceReacao": 1.0,
       "pausaTicks": 4,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 60,
-      "titulo": "Despertar",
-      "subtitulo": "Sinta a dor do mundo"
+      "despertado": false
     }
   ]
 }

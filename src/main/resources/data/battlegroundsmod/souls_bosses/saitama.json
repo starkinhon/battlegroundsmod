@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "Careca de Capa",
-    "subtitulo": "Um herói por hobby",
     "cor": "#f2c94c"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 3,
     "golpesParaFugir": 99,
     "chanceFugirAoApanhar": 0.0
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "socos": {
@@ -305,11 +299,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.8,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -341,11 +331,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 0.95,
       "pausaTicks": 5,
-      "despertado": false,
-      "corBarra": "yellow",
-      "transicaoTicks": 40,
-      "titulo": "Modo Sério",
-      "subtitulo": "..."
+      "despertado": false
     }
   ]
 }

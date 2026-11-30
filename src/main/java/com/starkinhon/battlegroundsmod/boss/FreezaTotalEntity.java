@@ -27,7 +27,6 @@ public class FreezaTotalEntity extends SoulBoss {
     private FreezaTotalTactics tactics;
     private long armorUntil;
     private final Deque<Long> hits = new ArrayDeque<>();
-    private int clockShown = -1;
 
     public FreezaTotalEntity(EntityType<? extends FreezaTotalEntity> type, Level level) {
         super(type, level);
@@ -70,16 +69,6 @@ public class FreezaTotalEntity extends SoulBoss {
             hits.pollFirst();
         }
         return hits.size();
-    }
-
-    // "Namek explodes in m:ss" on the bar.
-    public void clock(int seconds) {
-        if (seconds == clockShown) {
-            return;
-        }
-        clockShown = seconds;
-        setBarName(seconds <= 0 ? Component.translatable("boss.battlegroundsmod.freeza_total.esgotado")
-                : Component.translatable("boss.battlegroundsmod.freeza_total.relogio", seconds / 60, String.format("%02d", seconds % 60)));
     }
 
     @Override

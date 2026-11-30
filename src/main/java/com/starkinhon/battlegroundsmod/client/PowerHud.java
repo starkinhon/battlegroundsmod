@@ -67,7 +67,7 @@ public final class PowerHud {
 
     private static boolean cutscene() {
         return com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.hidesHud() || GrabCutscene.active() || BopCutscene.active() || HakaiCutscene.active() || EsferaCutscene.active()
-                || BossCutscene.active() || ShoulderCutscene.active();
+                || ShoulderCutscene.active();
     }
 
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {

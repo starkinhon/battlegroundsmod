@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.command;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -15,15 +16,21 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 // /soul: the one command for everything in the mod. /soul ajuda lists what the player can use; /poder still works as
 // a shortcut to the same tree.
 //
 // Other parts of the mod add their own subcommands with addSubcommand, from the mod constructor (before commands
-// are registered), e.g. SoulCommand.addSubcommand(BossCommand::build) for /soul bossbar.
+// are registered), e.g. SoulCommand.addSubcommand(BossCommand::boss) for /soul boss.
 public final class SoulCommand {
     private static final List<Supplier<LiteralArgumentBuilder<CommandSourceStack>>> EXTRA = new ArrayList<>();
+    // Test and debug tools (Stark 2026-11-30, before the CurseForge release): they only exist in the dev game
+    // (gradlew runClient, the threads' test scripts), never in the jar players download.
+    private static final Set<String> DEV_ONLY = Set.of("boss", "debugdano", "hitbox", "aereo", "skillcompleta", "despertar",
+            "estrutura", "estruturadb", "bau", "falar", "korin", "missaoponto", "toji", "navefreeza", "santuario", "passagem",
+            "desejo");
 
     private SoulCommand() {
     }
@@ -39,13 +46,22 @@ public final class SoulCommand {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("soul");
         root.then(Commands.literal("ajuda").executes(context -> help(dispatcher, context.getSource())));
         for (LiteralArgumentBuilder<CommandSourceStack> sub : PowerCommand.subcommands()) {
-            root.then(sub.requires(source -> source.hasPermission(2)));
+            if (allowed(sub)) {
+                root.then(sub.requires(source -> source.hasPermission(2)));
+            }
         }
         for (Supplier<LiteralArgumentBuilder<CommandSourceStack>> build : EXTRA) {
-            root.then(build.get());
+            LiteralArgumentBuilder<CommandSourceStack> sub = build.get();
+            if (allowed(sub)) {
+                root.then(sub);
+            }
         }
         LiteralCommandNode<CommandSourceStack> node = dispatcher.register(root.executes(context -> help(dispatcher, context.getSource())));
         dispatcher.register(Commands.literal("poder").redirect(node));
+    }
+
+    private static boolean allowed(LiteralArgumentBuilder<CommandSourceStack> sub) {
+        return !FMLEnvironment.production || !DEV_ONLY.contains(sub.getLiteral());
     }
 
     private static int help(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {

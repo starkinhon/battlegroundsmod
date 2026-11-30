@@ -26,7 +26,7 @@ public final class CutsceneHud {
 
     public static boolean hidden() {
         return com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.hidesHud() || GrabCutscene.active() || BopCutscene.active() || HakaiCutscene.active() || EsferaCutscene.active()
-                || BossCutscene.active() || FaceCutscene.hidesHud() || CutscenePlayer.hidesHud()
+                || FaceCutscene.hidesHud() || CutscenePlayer.hidesHud()
                 || com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.hidesHud() || com.starkinhon.battlegroundsmod.client.fx.DuelScene.cutscene()
                 || com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene();
     }

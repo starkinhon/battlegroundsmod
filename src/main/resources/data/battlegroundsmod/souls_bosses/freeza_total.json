@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 70,
-    "titulo": "Imperador do Universo",
-    "subtitulo": "Ajoelhe-se.",
     "cor": "#b27cff"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2,
     "golpesParaFugir": 4,
     "chanceFugirAoApanhar": 0.2
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "kienzan": {
@@ -297,11 +291,7 @@
       "reacaoTicks": 7,
       "chanceReacao": 0.7,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -332,11 +322,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.9,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 20,
-      "titulo": "Poder Total",
-      "subtitulo": "Namek explode em 5 minutos"
+      "despertado": false
     }
   ]
 }

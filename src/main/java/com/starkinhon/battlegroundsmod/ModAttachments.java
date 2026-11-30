@@ -23,10 +23,6 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<MovementData>> MOVEMENT = ATTACHMENT_TYPES.register("movement",
             () -> AttachmentType.builder(() -> new MovementData()).build());
 
-    // The player turned the custom boss bars off (/soul bossbar). Saved and kept on death.
-    public static final Supplier<AttachmentType<Boolean>> BOSS_BAR_OFF = ATTACHMENT_TYPES.register("boss_bar_off",
-            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
-
     // The player already went through the playable introduction (intro/Intro), or skipped it. Saved and kept on death.
     public static final Supplier<AttachmentType<Boolean>> INTRO_DONE = ATTACHMENT_TYPES.register("souls_intro_feita",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());

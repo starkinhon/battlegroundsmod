@@ -3,7 +3,6 @@
 package com.starkinhon.battlegroundsmod;
 
 import com.starkinhon.battlegroundsmod.skill.ComboSpec;
-import com.starkinhon.battlegroundsmod.skill.MedoSpec;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -21,16 +20,6 @@ public final class ModEffects {
     // No fall damage while it lasts; given by the standard moves and taken away on landing (see Movement).
     public static final DeferredHolder<MobEffect, MobEffect> PULO_DUPLO = MOB_EFFECTS.register("pulo_duplo", () -> new Marker(0xBFE8FF));
     public static final DeferredHolder<MobEffect, MobEffect> ESQUIVA = MOB_EFFECTS.register("esquiva", () -> new Marker(0xE8DCC0));
-
-    // Fear: slower and a heavier jump, with a shaking screen and a racing heartbeat (client/Fear). Values in padrao.medo.json.
-    public static final DeferredHolder<MobEffect, MobEffect> MEDO = MOB_EFFECTS.register("medo", () -> {
-        MedoSpec spec = MedoSpec.get();
-        return new Harmful(0x3A0A0A)
-                .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "medo_speed"),
-                        -spec.lentidao(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-                .addAttributeModifier(Attributes.JUMP_STRENGTH, ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "medo_jump"),
-                        -spec.pulo(), AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-    });
 
     // Stunned by a hit: slow, no jump, no attacks, skills or dodges (combat/Stun). Values in padrao.combo.json.
     public static final DeferredHolder<MobEffect, MobEffect> ATORDOADO = MOB_EFFECTS.register("atordoado", () -> {

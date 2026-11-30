@@ -10,7 +10,6 @@ import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.movement.Movement;
-import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 
@@ -18,11 +17,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -42,7 +39,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 // A boss that carries a soul: it has the power's PowerData, so it casts the same skills as a player with that soul.
 // How it fights comes from its souls_bosses file and SoulBossAI. It uses every move of every phase from the start (the
@@ -50,7 +46,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public abstract class SoulBoss extends Monster {
     // The phase, mirrored to clients (the aura shows the sharingan's eye trail from a given phase on).
     private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(SoulBoss.class, EntityDataSerializers.INT);
-    private final ServerBossEvent bossEvent = new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private boolean configured;
     // The allbossestier0 rule as last applied, so flipping it changes bosses already in the world.
     private boolean tier0Applied;
@@ -106,7 +101,6 @@ public abstract class SoulBoss extends Monster {
         }
     }
     private int phase;
-    // Entrance or phase change in progress: the AI waits.
     private boolean lethalBypass;
     SoulBossAI ai;
     // The Dragon Ball souls' flight and air fight (AirCombat), made on the first tick of one that flies.
@@ -226,7 +220,7 @@ public abstract class SoulBoss extends Monster {
                 BossSpec.Fase f = s.fase(0);
                 return new BossSpec.Fase(f.comecaEm(), java.util.List.copyOf(skills), java.util.List.copyOf(combos), f.agressividade(),
                         f.multRecarga(), f.menosRecargaTicks(), f.multVelocidade(), f.multAviso(), f.reacaoTicks(), f.chanceReacao(),
-                        f.pausaTicks(), f.despertado(), f.corBarra(), 0, null, null);
+                        f.pausaTicks(), f.despertado());
             });
         }
     }
@@ -427,7 +421,6 @@ public abstract class SoulBoss extends Monster {
         if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(this)
                 || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(this)) {
             // Caught in Gojo's domain: no moves, nothing until it shatters.
-            bossEvent.setProgress(getHealth() / getMaxHealth());
             return;
         }
         BossSpec spec = spec();
@@ -452,7 +445,6 @@ public abstract class SoulBoss extends Monster {
                 return;
             }
         }
-        bossEvent.setVisible(false);
         data.awakened = fase().despertado();
         // It has everything from the start, the sharingan's eye trail too (clients read the last phase).
         entityData.set(DATA_PHASE, spec.fases().size() - 1);
@@ -464,7 +456,6 @@ public abstract class SoulBoss extends Monster {
         if (getTarget() == null && isBoss() && tickCount % 20 == 0) {
             sense(level);
         }
-        bossEvent.setProgress(getHealth() / getMaxHealth());
     }
 
     private void configure(ServerLevel level, BossSpec spec) {
@@ -472,7 +463,6 @@ public abstract class SoulBoss extends Monster {
         applyStats(level, spec);
         setHealth(getMaxHealth());
         phase = 0;
-        bossEvent.setColor(barColor(spec.fase(0).corBarra()));
     }
 
     // Attributes and tier, from the file or the allbossestier0 rule. Health keeps its fraction when the max changes.
@@ -527,10 +517,6 @@ public abstract class SoulBoss extends Monster {
         if (instance != null && value > 0) {
             instance.setBaseValue(value);
         }
-    }
-
-    private static BossEvent.BossBarColor barColor(String name) {
-        return name == null ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.byName(name);
     }
 
     // Free for its phase scene: no move of anyone's holds it (Freeze), keeps it in a cutscene (Intangible) or a trap.
@@ -730,37 +716,6 @@ public abstract class SoulBoss extends Monster {
     }
 
     @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        // Set before the player is added: a bar starts visible, and a common mob that was just born flashed one at the
-        // top of the screen until its first tick hid it (Stark 2026-11-10).
-        bossEvent.setVisible(false);
-        bossEvent.addPlayer(player);
-        BossSpec.Barra barra = spec().barra();
-        if (barra != null && barra.textura() != null) {
-            PacketDistributor.sendToPlayer(player, new ModPayloads.BossBarStyle(bossEvent.getId(), barra.textura(), barra.frames(),
-                    barra.largura(), barra.altura(), barra.glowColor()));
-        }
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        bossEvent.removePlayer(player);
-    }
-
-    // A boss whose bar says more than its name (Freeza Poder Total's clock); null puts the name back.
-    protected void setBarName(net.minecraft.network.chat.Component name) {
-        bossEvent.setName(name == null ? getDisplayName() : name);
-    }
-
-    @Override
-    public void setCustomName(net.minecraft.network.chat.Component name) {
-        super.setCustomName(name);
-        bossEvent.setName(getDisplayName());
-    }
-
-    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("BossConfigured", configured);
@@ -782,18 +737,6 @@ public abstract class SoulBoss extends Monster {
         dungeonFight = tag.getBoolean("DungeonFight");
         challengeFight = tag.getBoolean("ChallengeFight");
         playerSpawned = tag.getBoolean("PlayerSpawned");
-        if (configured && !level().isClientSide()) {
-            // The bar's color is set when a phase starts: after a reload it was back to red until the next phase.
-            try {
-                BossSpec spec = spec();
-                bossEvent.setColor(barColor(spec.fase(Math.min(phase, spec.fases().size() - 1)).corBarra()));
-            } catch (RuntimeException e) {
-                // no file for it (yet): keeps the default bar
-            }
-        }
-        if (hasCustomName()) {
-            bossEvent.setName(getDisplayName());
-        }
     }
 
     // Vanilla resets the pitch to level every tick when nothing is being looked at; the AI aims skills with it,

@@ -14,17 +14,7 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 60,
-    "titulo": "God of Destruction",
-    "subtitulo": "Prepare-se para ser destruído",
     "cor": "#9b30ff"
-  },
-  "barra": {
-    "textura": "bills",
-    "frames": 20,
-    "largura": 260,
-    "altura": 60,
-    "brilho": "#9b30ff"
   },
   "percepcao": {
     "intervaloDecisaoTicks": 6,
@@ -86,9 +76,6 @@
     "multPunir": 2,
     "golpesParaFugir": 3,
     "chanceFugirAoApanhar": 0.5
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "hakai": {
@@ -295,11 +282,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.8,
       "pausaTicks": 12,
-      "despertado": false,
-      "corBarra": "purple",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.5,
@@ -330,11 +313,7 @@
       "reacaoTicks": 5,
       "chanceReacao": 1.0,
       "pausaTicks": 10,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 50,
-      "titulo": "Deus da Destruição",
-      "subtitulo": "Agora você me irritou"
+      "despertado": false
     }
   ]
 }

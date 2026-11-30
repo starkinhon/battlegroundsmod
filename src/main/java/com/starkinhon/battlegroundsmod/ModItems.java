@@ -302,12 +302,6 @@ public final class ModItems {
             "livro_desafios", properties -> new com.starkinhon.battlegroundsmod.item.ChallengeBookItem("", properties),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
-    // Cristal Multiversal: takes the player to another universe (challenge/Universes). Simple for now; the Fenda with
-    // its tunnel comes later (Stark 2026-11-10).
-    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.MultiversalCrystalItem> MULTIVERSAL_CRYSTAL = BattlegroundsMod.ITEMS.registerItem(
-            "cristal_multiversal", com.starkinhon.battlegroundsmod.item.MultiversalCrystalItem::new,
-            new Item.Properties().stacksTo(16).rarity(Rarity.RARE));
-
     // Dragon Ball items (universe/DragonBallWorld). Stark 2026-11-11: only the balls, the radar, the scouter and the senzu
     // stay; the Espada Z, the Bastão Mágico and the Papel-Bomba went away.
     public static final DeferredItem<com.starkinhon.battlegroundsmod.item.SenzuItem> SENZU = BattlegroundsMod.ITEMS.registerItem("senzu",

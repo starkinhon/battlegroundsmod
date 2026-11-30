@@ -419,27 +419,8 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.SphereRenderer.blast(pos, awakened);
     }
 
-    public static void bossBarStyle(UUID barId, String texture, int frames, int width, int height, int glow) {
-        BossBars.style(barId, texture, frames, width, height, glow);
-    }
-
     public static void fala(int entityId, String text, int color1, int color2) {
         FalaRender.add(entityId, text, color1, color2);
-    }
-
-    public static void bossBarToggle(boolean on) {
-        BossBars.enabled = on;
-    }
-
-    public static void bossCutscene(int entityId, int zoom, int sky, int back, Vec3 lookAt) {
-        if (com.starkinhon.battlegroundsmod.client.fx.DomainScene.blocksCutscenes()) {
-            return;
-        }
-        var player = Minecraft.getInstance().player;
-        if (CutscenePlayer.start("madara.boss_meteoro", entityId, player != null ? player.getId() : -1, false)) {
-            return;
-        }
-        BossCutscene.start(entityId, zoom, sky, back, lookAt);
     }
 
     public static void auraState(int entityId, String power) {

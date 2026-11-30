@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 70,
-    "titulo": "Deus dos Shinobi",
-    "subtitulo": "O Primeiro Hokage",
     "cor": "#6b8e4e"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2,
     "golpesParaFugir": 4,
     "chanceFugirAoApanhar": 0.2
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "floresta": {
@@ -322,11 +316,7 @@
       "reacaoTicks": 7,
       "chanceReacao": 0.7,
       "pausaTicks": 9,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     },
     {
       "comecaEm": 0.6,
@@ -359,11 +349,7 @@
       "reacaoTicks": 6,
       "chanceReacao": 0.9,
       "pausaTicks": 7,
-      "despertado": false,
-      "corBarra": "red",
-      "transicaoTicks": 20,
-      "titulo": "Modo Sábio",
-      "subtitulo": "Buda das Mil Mãos"
+      "despertado": false
     }
   ]
 }

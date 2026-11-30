@@ -13,9 +13,6 @@
     "multDano": 1.0
   },
   "intro": {
-    "duracaoTicks": 0,
-    "titulo": "",
-    "subtitulo": "",
     "cor": "#ffffff"
   },
   "percepcao": {
@@ -78,9 +75,6 @@
     "multPunir": 2,
     "golpesParaFugir": 3,
     "chanceFugirAoApanhar": 0.3
-  },
-  "ultFinal": {
-    "ativa": false
   },
   "skills": {
     "forte": {
@@ -190,11 +184,7 @@
       "reacaoTicks": 7,
       "chanceReacao": 0.6,
       "pausaTicks": 8,
-      "despertado": false,
-      "corBarra": "white",
-      "transicaoTicks": 0,
-      "titulo": "",
-      "subtitulo": ""
+      "despertado": false
     }
   ]
 }

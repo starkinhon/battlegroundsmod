@@ -801,31 +801,6 @@ public final class ModPayloads {
         }
     }
 
-    // The Torneio do Poder (challenge/TorneioMatch). Server -> client: open the menu that sets it up.
-    public record TorneioOpen() implements CustomPacketPayload {
-        public static final Type<TorneioOpen> TYPE = payloadType("torneio_open");
-        public static final StreamCodec<ByteBuf, TorneioOpen> STREAM_CODEC = StreamCodec.unit(new TorneioOpen());
-
-        @Override
-        public Type<TorneioOpen> type() {
-            return TYPE;
-        }
-    }
-
-    // Client -> server: start the Torneio do Poder with these fighters, teams by universe or everyone against everyone,
-    // all at Tier 0 or each at its own, and the team (universe) the players fight for.
-    public record TorneioStart(List<String> ids, boolean teams, boolean tier0, String team) implements CustomPacketPayload {
-        public static final Type<TorneioStart> TYPE = payloadType("torneio_start");
-        public static final StreamCodec<ByteBuf, TorneioStart> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(64)), TorneioStart::ids, ByteBufCodecs.BOOL, TorneioStart::teams,
-                ByteBufCodecs.BOOL, TorneioStart::tier0, ByteBufCodecs.STRING_UTF8, TorneioStart::team, TorneioStart::new);
-
-        @Override
-        public Type<TorneioStart> type() {
-            return TYPE;
-        }
-    }
-
     // Client -> server: the wish picked on Shenlong's menu.
     public record ShenlongWish(String wish) implements CustomPacketPayload {
         public static final Type<ShenlongWish> TYPE = payloadType("shenlong_wish");
@@ -2247,42 +2222,6 @@ public final class ModPayloads {
         }
     }
 
-    // Server -> client: a boss's ult cutscene (zoom on its face, then look up at lookAt in the sky, then back).
-    public record BossCutscene(int entityId, int zoomTicks, int skyTicks, int backTicks, Vec3 lookAt) implements CustomPacketPayload {
-        public static final Type<BossCutscene> TYPE = payloadType("boss_cutscene");
-        public static final StreamCodec<ByteBuf, BossCutscene> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, BossCutscene::entityId,
-                ByteBufCodecs.VAR_INT, BossCutscene::zoomTicks,
-                ByteBufCodecs.VAR_INT, BossCutscene::skyTicks,
-                ByteBufCodecs.VAR_INT, BossCutscene::backTicks,
-                VEC3, BossCutscene::lookAt,
-                BossCutscene::new);
-
-        @Override
-        public Type<BossCutscene> type() {
-            return TYPE;
-        }
-    }
-
-    // Server -> client: draw this boss bar with the boss's own frames (textures/gui/bossbar/<texture>/).
-    // glow: color of the light circling the bar, -1 for none.
-    public record BossBarStyle(UUID barId, String texture, int frames, int width, int height, int glow) implements CustomPacketPayload {
-        public static final Type<BossBarStyle> TYPE = payloadType("boss_bar_style");
-        public static final StreamCodec<ByteBuf, BossBarStyle> STREAM_CODEC = StreamCodec.composite(
-                UUIDUtil.STREAM_CODEC, BossBarStyle::barId,
-                ByteBufCodecs.STRING_UTF8, BossBarStyle::texture,
-                ByteBufCodecs.VAR_INT, BossBarStyle::frames,
-                ByteBufCodecs.VAR_INT, BossBarStyle::width,
-                ByteBufCodecs.VAR_INT, BossBarStyle::height,
-                ByteBufCodecs.INT, BossBarStyle::glow,
-                BossBarStyle::new);
-
-        @Override
-        public Type<BossBarStyle> type() {
-            return TYPE;
-        }
-    }
-
     // Server -> client: a boss says a line over its head (boss/BossFalas). text is a lang key or plain text.
     public record Fala(int entityId, String text, int color1, int color2) implements CustomPacketPayload {
         public static final Type<Fala> TYPE = payloadType("fala");
@@ -2295,18 +2234,6 @@ public final class ModPayloads {
 
         @Override
         public Type<Fala> type() {
-            return TYPE;
-        }
-    }
-
-    // Server -> client: custom boss bars on or off for this player (/soul bossbar).
-    public record BossBarToggle(boolean on) implements CustomPacketPayload {
-        public static final Type<BossBarToggle> TYPE = payloadType("boss_bar_toggle");
-        public static final StreamCodec<ByteBuf, BossBarToggle> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, BossBarToggle::on, BossBarToggle::new);
-
-        @Override
-        public Type<BossBarToggle> type() {
             return TYPE;
         }
     }
@@ -2722,13 +2649,6 @@ public final class ModPayloads {
                 () -> com.starkinhon.battlegroundsmod.power.powers.sub.nr.SharinganMemory.receive(payload.power(), payload.slot(), payload.ticks())));
         registrar.playToClient(ShenlongState.TYPE, ShenlongState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.state(payload)));
-        registrar.playToClient(TorneioOpen.TYPE, TorneioOpen.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> com.starkinhon.battlegroundsmod.client.TorneioScreen.open()));
-        registrar.playToServer(TorneioStart.TYPE, TorneioStart.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
-                com.starkinhon.battlegroundsmod.challenge.TorneioMatch.start(player, payload.ids(), payload.teams(), payload.tier0(), payload.team());
-            }
-        }));
         registrar.playToServer(ShenlongWish.TYPE, ShenlongWish.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.pick(player, payload.wish());
@@ -2932,14 +2852,8 @@ public final class ModPayloads {
                 () -> ClientHooks.planetSphere(payload.id(), payload.mode(), payload.pos(), payload.radius(), payload.giant())));
         registrar.playToClient(PlanetBlast.TYPE, PlanetBlast.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.planetBlast(payload.pos(), payload.awakened())));
-        registrar.playToClient(BossBarStyle.TYPE, BossBarStyle.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.bossBarStyle(payload.barId(), payload.texture(), payload.frames(), payload.width(), payload.height(), payload.glow())));
-        registrar.playToClient(BossCutscene.TYPE, BossCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.bossCutscene(payload.entityId(), payload.zoomTicks(), payload.skyTicks(), payload.backTicks(), payload.lookAt())));
         registrar.playToClient(Fala.TYPE, Fala.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.fala(payload.entityId(), payload.text(), payload.color1(), payload.color2())));
-        registrar.playToClient(BossBarToggle.TYPE, BossBarToggle.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.bossBarToggle(payload.on())));
         registrar.playToClient(KatonBall.TYPE, KatonBall.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.katonBall(payload.id(), payload.casterId(), payload.mode(), payload.pos(), payload.velocity(), payload.radius(),
                         payload.maxRadius(), payload.ticks())));
