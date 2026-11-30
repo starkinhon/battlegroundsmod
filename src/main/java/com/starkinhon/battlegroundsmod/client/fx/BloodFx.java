@@ -22,12 +22,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -45,15 +49,15 @@ public final class BloodFx {
     private static final RandomSource R = RandomSource.create();
 
     // ---- the caps
-    // Stark 2026-11-30: 1.5x more blood on every level (Pouco/Médio/Mais); the caps grew the same 1.5x so the bigger blows
-    // aren't cut by the bucket, the gore bits stay as they were.
-    private static final float MORE = 1.5f;
-    private static final int MAX_DROPS = 600;
-    private static final int MAX_BORN_PER_TICK = 135;
-    private static final int MAX_STAINS = 4500;
+    // Stark 2026-11-30: more blood on every level (Pouco/Médio/Mais), first 1.5x, then "diminuir pra 1.3x geral"; the
+    // caps follow the same 1.3x so the bigger blows aren't cut by the bucket, the gore bits stay as they were.
+    private static final float MORE = 1.3f;
+    private static final int MAX_DROPS = 520;
+    private static final int MAX_BORN_PER_TICK = 117;
+    private static final int MAX_STAINS = 3900;
     private static final int MAX_BITS = 24;
-    private static final float BUCKET_CAP = 135;
-    private static final float BUCKET_REFILL = 2.25f; // per tick: 45 drops a second for one body, at most
+    private static final float BUCKET_CAP = 117;
+    private static final float BUCKET_REFILL = 1.95f; // per tick: 39 drops a second for one body, at most
     private static final double MAX_DISTANCE = 64;
 
     // ---- the motion (per tick; the preview's 20 blocks/s² gravity and 0.5/s drag)
@@ -228,6 +232,8 @@ public final class BloodFx {
                 }
                 pool(e, 1.35f, 2, b.color);
             }
+            case Blood.DRAG -> drag(level, b, cut, (h.flags() & Blood.FLAG_CONTACT) != 0, power, mult);
+            case Blood.SPLAT -> wallSplash(level, b, cut, power, mult);
             default -> {
             }
         }
@@ -291,6 +297,134 @@ public final class BloodFx {
         wound(b.e, 0.6, cleave ? 2 : 3, 10, b.color);
     }
 
+    // ---- the arremesso destrutivo (combat/Hurl): a body thrown through the blocks
+
+    // Along the way. Scraping the blocks: a gush thrown low that lags behind the body and rains on the ground around the
+    // path, and a smear on the floor where it drags. Only flying: a drip or two.
+    private static void drag(ClientLevel level, Body b, Vec3 vel, boolean contact, float power, float mult) {
+        Entity e = b.e;
+        if (!contact) {
+            int n = budget(e, Math.max(1, Math.round(1.2f * power * mult)));
+            for (int i = 0; i < n; i++) {
+                drop(b.at(0.55), vel.scale(rnd(0.2, 0.5)).add(rnd(-0.03, 0.03), rnd(-0.02, 0.03), rnd(-0.03, 0.03)), sizePick(false), 0, b.color);
+            }
+            return;
+        }
+        int n = budget(e, Math.round(5 * power * mult));
+        for (int i = 0; i < n; i++) {
+            Vec3 o = b.at(rnd(0.2, 0.5)).add(b.side.scale(rnd(-0.25, 0.25)));
+            Vec3 v = vel.scale(rnd(0.1, 0.45)).add(b.side.scale(rnd(-1.8, 1.8) / 20)).add(0, rnd(0.5, 2.4) / 20, 0);
+            drop(o, v, sizePick(R.nextFloat() < 0.5f), R.nextFloat() < 0.5f ? 0 : 1, b.color);
+        }
+        smear(level, b, vel, power, mult);
+    }
+
+    // The smear the body leaves dragging over the floor: a ragged dashed streak back along the last two ticks of the way.
+    private static void smear(ClientLevel level, Body b, Vec3 vel, float power, float mult) {
+        Vec3 end = b.e.position();
+        Vec3 flatVel = new Vec3(vel.x, 0, vel.z);
+        double len = flatVel.length() * 2;
+        if (len < 0.1) {
+            return;
+        }
+        Vec3 start = end.subtract(flatVel.scale(2));
+        int count = (int) Math.min(36 * Math.min(1, mult), Math.ceil(len * 16 * 0.8));
+        int width = power > 1.25f ? 2 : 1;
+        for (int i = 0; i < count; i++) {
+            if (R.nextFloat() < 0.3f) {
+                continue;
+            }
+            Vec3 p = start.lerp(end, (i + R.nextDouble()) / count);
+            double floor = floorUnder(level, p);
+            if (Double.isNaN(floor) || p.y - floor > 0.6) {
+                continue;
+            }
+            long px = Mth.floor(p.x * 16), pz = Mth.floor(p.z * 16);
+            for (int w = -width; w <= width; w++) {
+                if (w != 0 && R.nextFloat() < 0.45f) {
+                    continue;
+                }
+                double off = w + rnd(-0.5, 0.5);
+                paint(level, 1, 1, floor, px + Math.round(b.side.x * off), pz + Math.round(b.side.z * off),
+                        Math.abs(w) == width && w != 0 ? 1 : R.nextFloat() < 0.6f ? 0 : 1, b.color, w == 0 && R.nextFloat() < 0.12f);
+            }
+        }
+    }
+
+    // Hitting the wall (or the ground of a slam), and where it stops: a blot on that face with fingers and drips, most of
+    // the drops thrown on into it and a few falling back to the ground. Half of it never waits for the bucket (the trail
+    // may have emptied it, and the crash is the moment that has to read).
+    private static void wallSplash(ClientLevel level, Body b, Vec3 way, float power, float mult) {
+        Entity e = b.e;
+        Vec3 d = way.lengthSqr() < 1e-6 ? b.dir : way.normalize();
+        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 u = Math.abs(d.y) > 0.9 ? new Vec3(1, 0, 0) : d.cross(up).normalize();
+        Vec3 w = d.cross(u).normalize();
+        Vec3 c = b.at(0.5);
+        int n0 = Math.round(16 * power * mult);
+        int n = Math.max(budget(e, n0), n0 / 2);
+        int into = n * 7 / 10;
+        for (int i = 0; i < n; i++) {
+            Vec3 v = i < into
+                    ? d.scale(rnd(4, 9)).add(u.scale(rnd(-3.5, 3.5))).add(w.scale(rnd(-3.5, 3.5)))
+                    : d.scale(-rnd(0.5, 2)).add(u.scale(rnd(-2, 2))).add(0, rnd(0.5, 2.5), 0);
+            drop(c.add(d.scale(0.2)), v.scale(1 / 20.0), sizePick(i < into), R.nextFloat() < 0.55f ? 0 : 1, b.color);
+        }
+        BlockHitResult hr = level.clip(new ClipContext(c, c.add(d.scale(e.getBbWidth() * 0.5 + 2.5)), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, e));
+        if (hr.getType() == HitResult.Type.BLOCK) {
+            blot(level, hr, power, b.color);
+        }
+        wound(e, 0.5, 2, 8, b.color);
+    }
+
+    // The splash's mark on the face the body hit: a ragged blob on the 16 pixel grid, a few fingers out of it and, on a
+    // wall, drips running down.
+    private static void blot(ClientLevel level, BlockHitResult hr, float power, int color) {
+        Direction face = hr.getDirection();
+        int axis = face.getAxis().ordinal();
+        int sign = face.getAxisDirection().getStep();
+        Vec3 at = hr.getLocation();
+        double plane = coord(axis, at.x, at.y, at.z);
+        long a0 = Mth.floor(coord(axisA(axis), at.x, at.y, at.z) * 16), b0 = Mth.floor(coord(axisB(axis), at.x, at.y, at.z) * 16);
+        float radius = 2.5f + 2f * Mth.clamp(power, 0.6f, 1.8f);
+        float seed = R.nextFloat() * 100;
+        int rr = (int) Math.ceil(radius) + 2;
+        for (int db = -rr; db <= rr; db++) {
+            for (int da = -rr; da <= rr; da++) {
+                float dist = Mth.sqrt(da * da + db * db) + hash(da + seed, db) * 1.8f + Mth.sin((float) Math.atan2(db, da) * 3 + seed) * 1.0f;
+                if (dist < radius) {
+                    paint(level, axis, sign, plane, a0 + da, b0 + db, dist < radius * 0.45f ? 0 : 1, color, dist < radius * 0.25f && R.nextFloat() < 0.4f);
+                }
+            }
+        }
+        for (int f = 0, fingers = 4 + R.nextInt(4); f < fingers; f++) {
+            double ang = R.nextDouble() * Math.PI * 2;
+            double len = radius + rnd(1.5, 4.5);
+            for (double k = radius * 0.7; k < len; k += 1) {
+                paint(level, axis, sign, plane, a0 + Math.round(Math.cos(ang) * k), b0 + Math.round(Math.sin(ang) * k), k > len - 1.5 ? 2 : 1, color, false);
+            }
+            if (R.nextFloat() < 0.5f) {
+                paint(level, axis, sign, plane, a0 + Math.round(Math.cos(ang) * (len + 1.5)), b0 + Math.round(Math.sin(ang) * (len + 1.5)), 1, color, false);
+            }
+        }
+        if (axis != 1) {
+            for (int i = 0, runs = 2 + R.nextInt(3); i < runs; i++) {
+                Run r = new Run();
+                r.axis = axis;
+                r.sign = sign;
+                r.plane = plane;
+                r.a = a0 + Math.round(rnd(-radius * 0.7, radius * 0.7));
+                r.b = b0 - Math.round(radius * 0.6f);
+                r.left = 4 + R.nextInt(6);
+                r.next = tick + 4 + R.nextInt(10);
+                r.band = 1;
+                r.color = color;
+                RUNS.add(r);
+            }
+        }
+    }
+
     // The preview's PB.burst: up along y at `up` blocks/s (0.6..1.4 of it) with a spread, per tick.
     private static Vec3 burstV(double along, double up, double spread) {
         double k = 0.6 + 0.8 * R.nextDouble();
@@ -306,7 +440,7 @@ public final class BloodFx {
         return big ? (r < 0.5f ? 1 : r < 0.92f ? 2 : 3) : (r < 0.7f ? 1 : 2);
     }
 
-    // The option's level (1 a little, 2 medium, 3 more) times the 1.5x.
+    // The option's level (1 a little, 2 medium, 3 more) times the 1.3x.
     private static float levelMult(int amount) {
         return (amount == 1 ? 0.55f : amount == 3 ? 1.6f : 1f) * MORE;
     }

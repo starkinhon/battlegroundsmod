@@ -48,11 +48,19 @@ public final class Blood {
     public static final int BURST = 7;
     // Inumaki's "Get crushed" finishing: the body is pressed into a pool, drops spraying out round it.
     public static final int SQUASH = 8;
+    // Arremesso destrutivo (combat/Hurl, Stark 2026-11-30): a body thrown through the blocks bleeds along the way, drops
+    // falling and spraying over the ground, a smear where it drags (cut = its speed, blocks per tick).
+    public static final int DRAG = 9;
+    // The same throw hitting a wall (or the ground of a slam) and where it stops: a splash on that face (cut = the way it
+    // went, blocks per tick).
+    public static final int SPLAT = 10;
 
     public static final int FLAG_FATAL = 1;
+    // DRAG: the body is touching the blocks (breaking them or sliding on the ground), not only flying.
+    public static final int FLAG_CONTACT = 2;
 
     // Kinds by how strong they look: a stronger mark replaces a weaker one in the same tick.
-    private static final int[] RANK = {0, 2, 3, 1, 1, 5, 4, 6, 6};
+    private static final int[] RANK = {0, 2, 3, 1, 1, 5, 4, 6, 6, 0, 4};
     // At most this many bodies bleed per tick in the whole server (an area ult on a crowd).
     private static final int MAX_PER_TICK = 40;
 
@@ -108,6 +116,21 @@ public final class Blood {
 
     public static void mark(LivingEntity target, int kind, float power, LivingEntity attacker) {
         mark(target, kind, power, attacker == null ? Vec3.ZERO : target.position().subtract(attacker.position()), Vec3.ZERO);
+    }
+
+    // The throw's blood (Hurl): sent at once, apart from the blows of the tick (a blow landing in the same tick keeps its
+    // own look). Hurl already spaces these out, a few a second per body at most.
+    public static void hurl(LivingEntity target, int kind, int flags, float power, Vec3 v) {
+        if (target == null || !(target.level() instanceof ServerLevel)) {
+            return;
+        }
+        int color = color(target);
+        if (color == 0) {
+            return;
+        }
+        Vec3 dir = flat(v);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new ModPayloads.BloodHit(target.getId(), (byte) kind, (byte) flags,
+                power, color, (float) dir.x, (float) dir.z, (float) v.x, (float) v.y, (float) v.z));
     }
 
     private static Vec3 flat(Vec3 v) {

@@ -138,6 +138,9 @@ public final class Hurl {
         net.minecraft.world.level.Level level;
         // blocks it may still break this tick (the tier's perTick, shared by every plow of the tick)
         int left;
+        // the blood (Blood.DRAG / SPLAT): the age of the last splash, the way it was going last (never zero)
+        int splashed = -100;
+        Vec3 way = Vec3.ZERO;
 
         Throw(Tier tier, Vec3 pos, Vec3 v, boolean flying) {
             this.tier = tier;
@@ -296,8 +299,10 @@ public final class Hurl {
         Vec3 v = e.getDeltaMovement();
         if (++t.age > MAX_AGE || t.budget <= 0 || !keeps(v)) {
             ACTIVE.remove(e);
+            landed(level, e, t, e.position().add(0, e.getBbHeight() * 0.5, 0));
             return;
         }
+        way(t, v);
         t.left = t.tier.perTick;
         double r = radius(e, t.tier);
         double mid = e.getBbHeight() * 0.5;
@@ -310,6 +315,7 @@ public final class Hurl {
             e.hurtMarked = true;
         }
         contact(level, e, t, out[0], v, a, r);
+        bleed(e, t, v, out[0] > 0 || e.onGround());
         if (t.stop > 0) {
             t.held = v;
             e.setDeltaMovement(Vec3.ZERO);
@@ -407,8 +413,10 @@ public final class Hurl {
         boolean stopped = t.still >= 3 && t.age > lead(player) + 2;
         if (++t.age > MAX_AGE || t.budget <= 0 || !keeps(t.v) || stopped) {
             ACTIVE.remove(player);
+            landed(level, player, t, real.add(0, player.getBbHeight() * 0.5, 0));
             return;
         }
+        way(t, t.v);
         // the copy runs a ping ahead of the real body; pulled back only when it is off by more than that (a bump, a
         // teleport)
         double off = t.v.length() * (lead(player) + 2) + 3;
@@ -419,6 +427,7 @@ public final class Hurl {
         if (hit == null) {
             // a wall the throw can't break right in front: it stops there
             ACTIVE.remove(player);
+            splash(player, t, t.v);
             return;
         }
         int n = hit[0];
@@ -428,6 +437,7 @@ public final class Hurl {
         double r = radius(player, t.tier);
         Vec3 a = t.pos.add(0, player.getBbHeight() * 0.5, 0);
         contact(level, player, t, n, t.v, a, r);
+        bleed(player, t, t.v, n > 0 || SubCommon.solid(level, t.pos.add(0, -0.3, 0)));
         if (t.stop > 0) {
             t.held = t.v;
             send(player, t, Vec3.ZERO);
@@ -611,8 +621,61 @@ public final class Hurl {
             SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + 0.25f * t.tier.ordinal(), 1.35f - 0.2f * t.tier.ordinal());
             SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.6f);
             t.stop = t.tier.stop;
+            splash(e, t, v);
         } else if (t.age % 3 == 0) {
             Smoke.kick(level, mid.subtract(0, e.getBbHeight() * 0.5, 0), dir, Smoke.groundColor(level, at), 0.8 * t.tier.size, 0.8, 0.6, 3);
+        }
+    }
+
+    // ---------- the blood (combat/Blood, client/fx/BloodFx) ----------
+
+    private static void way(Throw t, Vec3 v) {
+        if (v.lengthSqr() > 1.0E-4) {
+            t.way = v;
+        }
+    }
+
+    // How much it bleeds: the bigger the tier and the faster the body, the more (the client keeps it within its caps).
+    private static float bloodPower(Throw t, Vec3 v) {
+        double speed = Math.max(v.length(), t.way.length());
+        return (float) ((0.8 + 0.3 * t.tier.ordinal()) * Math.max(0.6, Math.min(1.4, speed / 1.4)));
+    }
+
+    // Along the way: every other tick while it scrapes the blocks (a gush over the ground and a smear where it drags),
+    // a drip every fourth while it only flies.
+    private static void bleed(LivingEntity e, Throw t, Vec3 v, boolean contact) {
+        if (t.stop > 0 || t.age % (contact ? 2 : 4) != 0) {
+            return;
+        }
+        Blood.hurl(e, Blood.DRAG, contact ? Blood.FLAG_CONTACT : 0, bloodPower(t, v), v.lengthSqr() > 1.0E-4 ? v : t.way);
+    }
+
+    // The crash on a wall (or the ground of a slam): a splash on that face. Never twice within a few ticks (the first
+    // crash and the stop right after it are one hit).
+    private static void splash(LivingEntity e, Throw t, Vec3 v) {
+        if (t.age - t.splashed < 6) {
+            return;
+        }
+        t.splashed = t.age;
+        Vec3 way = v.lengthSqr() > 1.0E-4 ? v : t.way;
+        if (way.lengthSqr() > 1.0E-4) {
+            Blood.hurl(e, Blood.SPLAT, 0, bloodPower(t, way) * 1.15f, way);
+        }
+    }
+
+    // The throw ended: if it ended against a wall (the one in front, or the crater it was still digging), the last splash
+    // goes there.
+    private static void landed(ServerLevel level, LivingEntity e, Throw t, Vec3 mid) {
+        if (!e.isAlive() || t.way.lengthSqr() < 1.0E-4) {
+            return;
+        }
+        Vec3 dir = t.way.normalize();
+        double reach = e.getBbWidth() * 0.5 + 1.5;
+        boolean wall = level.clip(new net.minecraft.world.level.ClipContext(mid, mid.add(dir.scale(reach)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, e))
+                .getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+        if (wall || t.touching) {
+            splash(e, t, t.way);
         }
     }
 }
