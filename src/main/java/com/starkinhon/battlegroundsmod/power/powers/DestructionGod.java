@@ -33,7 +33,7 @@ public final class DestructionGod {
                 new Ability(1600, 0, Hakai::use),
                 new Ability(1200, 0, DestructionTouch::use)),
                 // Z, C and the ult have a Shift variant; Shift + X or B still use the normal skill.
-                Arrays.asList(new Ability(800, 0, DestructionEnergy::rain), null, new Ability(900, 0, Esfera::use),
+                Arrays.asList(new Ability(800, 0, DestructionEnergy::rain), null, new Ability(2400, 0, Esfera::use),
                         new Ability(1200, 0, Hakaizinho::use)));
     }
 }
