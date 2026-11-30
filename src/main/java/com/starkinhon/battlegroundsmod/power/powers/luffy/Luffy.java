@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 // Tambores da Libertacao (the ult bar, filled fighting): B with it full turns him into the total Gear 5 for 1 minute,
 // every key in its G5 version at once, no holding. When it ends he is starving and spent: no stamina, slow, weak and
 // without Gears for a while (as in the anime). B again inside the G5: Gomu Gomu no Giant, 10x his size, every move with
-// his size (reach, areas, damage).
+// his size (reach, areas, damage). Stark 2026-11-30: the Giant is the Joy Boy boss's only now (unbalanced for players).
 // Stark 2026-11-26: players no longer hold. The Gear is on the H key (H one up, Shift+H one down, see gearKey) and every
 // key goes off at once in the Gear that is on; bots climb by themselves before a move. Holding is the Joy Boy boss's only.
 public final class Luffy {
@@ -450,7 +450,9 @@ public final class Luffy {
 
     static boolean gear5(LivingEntity caster, ServerLevel level) {
         if (g5(caster)) {
-            return toggleGiant(caster, level);
+            // Stark 2026-11-30: the Giant was too strong in players' hands; only the Joy Boy boss still grows. For a
+            // player, a bot or a Kakashi copy, B inside the G5 does nothing.
+            return !usesGearOn(caster) && toggleGiant(caster, level);
         }
         PowerData data = caster.getData(ModAttachments.POWER);
         boolean free = caster instanceof ServerPlayer p && (p.isCreative() || data.noCooldown);

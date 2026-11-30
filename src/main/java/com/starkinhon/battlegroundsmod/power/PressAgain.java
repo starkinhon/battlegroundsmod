@@ -94,7 +94,6 @@ public final class PressAgain {
     private static final List<Skill> SKILLS = List.of(
             new Skill("sukuna", Z, (p, l) -> Desmantelar.comboOpen(p)),
             new Skill("shigaraki", B, (p, l) -> Absorver.holding(p) && Absorver.ready(p)),
-            new Skill(Luffy.ID, B, (p, l) -> Luffy.g5(p)),
             new Skill(Opm.ID, V, (p, l) -> Opm.serious(p)),
             new Skill("byakuya", V, (p, l) -> Byakuya.inBankai(p)),
             new Skill("kame", Z, (p, l) -> Kame.palmReady(p)),
