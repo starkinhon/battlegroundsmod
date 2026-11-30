@@ -68,12 +68,13 @@ public final class Kakashi {
     public static Power create() {
         return new Power("kakashi", 0x56653A, 1.0f, List.of(
                 new Ability(200, 0, Kakashi::raikiri),
-                new Ability(400, 0, Kakashi::kamui),
+                // Stark 2026-11-30 (x1 of the sub-souls): both Kamui got more recharge, X 20 -> 30 s, Shift+X 12 -> 20 s.
+                new Ability(600, 0, Kakashi::kamui),
                 // 20 s after using the copy (Stark 2026-11-27)
                 new Ability(400, 0, Kakashi::copy),
                 new Ability(1400, 0, Kakashi::susanoo),
                 new Ability(500, 0, Kakashi::ninken)),
-                Arrays.asList(null, new Ability(240, 0, Kakashi::kamuiSelf), null, new Ability(1800, 0, Kakashi::sennen), null));
+                Arrays.asList(null, new Ability(400, 0, Kakashi::kamuiSelf), null, new Ability(1800, 0, Kakashi::sennen), null));
     }
 
     private static Vec3 lowHand(LivingEntity caster) {

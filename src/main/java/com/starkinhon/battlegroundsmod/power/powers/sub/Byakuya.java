@@ -50,6 +50,8 @@ public final class Byakuya {
     // Z (Stark 2026-11-26: "poderia durar mais, ir mais longe"): 32 blocks (was 22), 5 s held (was 3; Bankai 6.5, was 4).
     public static final float SENBON_RANGE = 32;
     private static final int SENBON_TICKS = 100;
+    // The least a Z lasts, held or not.
+    static final int SENBON_MIN = 30;
     private static final int SENBON_TICKS_BANKAI = 130;
 
     private Byakuya() {
@@ -137,7 +139,9 @@ public final class Byakuya {
             }
             SubCommon.busy(caster, 2);
             boolean held = SubCommon.held(caster, age, bossHold);
-            if (back[0] < 0 && (age >= most || (age >= 8 && !held))) {
+            // a tap still gives the river its time to find, reach and coil round the target (Stark 2026-11-30: it was 8
+            // ticks, the petals came back before they ever cut)
+            if (back[0] < 0 && (age >= most || (age >= SENBON_MIN && !held))) {
                 back[0] = age;
                 SubNet.send(level, SubNet.BL_SENBON, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
             }
