@@ -1305,7 +1305,8 @@ public final class OpmFx {
                 shake(pos, 2);
                 burst(pos, 70, 10, 4, 0.35, null, 0);
                 shock(pos.add(0, 0.6, 0), 1.2f, 0xFFF2D6, 0.4f);
-                OpmBlocks.remember(Frame.of(pos, dir), -16, 16, -16, 16, (x, z) -> x * x + z * z < 16 * 16);
+                double rr = OpmNormal.PJ_R + 2;
+                OpmBlocks.remember(Frame.of(pos, dir), -rr, rr, -rr, rr, (x, z) -> x * x + z * z < rr * rr);
             }
             case 8 -> {
                 // the cracked ground blows up: plates of it jump, the small stuff flies, everyone inside goes up
@@ -1338,7 +1339,7 @@ public final class OpmFx {
             case 2, 5 -> 1.0;
             case 3 -> 0.4;
             case 4 -> 0.5;
-            case 6 -> 1.3;
+            case 6 -> 1.6;
             case 7 -> 0.9;
             default -> 1.6;
         };
@@ -1424,7 +1425,7 @@ public final class OpmFx {
             }
             case 6 -> {
                 // the jump: the push off where he stood, his afterimages in the air
-                double up = OpmNormal.PJ_UP / 20.0, land = OpmNormal.PJ_LAND / 20.0;
+                double up = OpmNormal.PJ_UP / 20.0, land = (m.target > 0 ? m.target : OpmNormal.PJ_LAND) / 20.0;
                 Vec3 from = pos.subtract(m.aim);
                 if (prev < up && t >= up) {
                     burst(from, 60, 12, 5, 0.3, null, 0);

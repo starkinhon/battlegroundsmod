@@ -510,102 +510,230 @@ public final class OpmNormal {
 
     // ---------- Shift+C: Pulo + Soco no Chao ----------
 
-    // Crouch until 0.28 s, in the air until 1.1 s (10 high at the top), the punch in the ground; the cracks run 15 out in half
-    // a second and at 1.65 s the cracked ground blows up.
-    public static final int PJ_UP = 6, PJ_LAND = 22, PJ_BLOW = 33;
-    public static final double PJ_DIST = 24, PJ_HIGH = 10, PJ_R = 15;
+    // Remade 2026-11-30 (Stark: "ele só pula pra cima e volta, era pro pulo dele ser tal como o do Todo, só que mais forte, e
+    // sem deixar blocos sobrando"). Before, aiming at someone the distance came out of a dot with a unit vector (never over
+    // 1 block), so he went straight up and down where he stood. Now it is the Todo's Shift+X leap, bigger: a long leap to
+    // the ground he aims at (4 to 34 blocks; the one aimed at: right in front of them), low and fast, a wall on the way
+    // brings him down there. The fist lands: a crater 4.5 wide and 3 deep, hitstop, and a shock wave runs out through the
+    // ground to PJ_R cracking it open and hitting whoever it passes (stun 25, so the blow-up 0.55 s later catches them).
+    // Then the cracked ground blows up (the ring sunk). No real blocks are thrown off by this move (no Todo stones, nothing
+    // left lying about): the pieces in the air are the clients' copies, which sink away.
+    public static final int PJ_UP = 5, PJ_LAND = 26, PJ_BLOW_AFTER = 11;
+    public static final double PJ_MIN = 4, PJ_DIST = 34, PJ_R = 18;
+    private static final int PJ_STOP = 3, PJ_WAVE_T = 8;
+    private static final double PJ_CRATER_R = 4.5, PJ_CRATER_D = 3;
 
     static boolean pulo(LivingEntity caster, ServerLevel level) {
         Opm.track(caster);
         Vec3 from = caster.position();
-        Vec3 dir = SubCommon.flat(caster.getLookAngle());
-        // how far: the one aimed at (up to 24), else the crosshair's point, else the whole 24; never onto a cliff or into a hole
+        Vec3 look = caster.getLookAngle();
+        Vec3 fwd = SubCommon.flat(look);
+        // where: the one aimed at (land just in front of them), else the ground under the crosshair, else as far as it goes
         LivingEntity aimed = SubCommon.aimed(caster, PJ_DIST + 4);
-        double dist = PJ_DIST;
+        Vec3 aim;
         if (aimed != null) {
-            dist = Math.min(PJ_DIST, Math.max(2, SubCommon.flat(aimed.position().subtract(from)).dot(dir) - 1.1));
+            Vec3 to = aimed.position().subtract(from);
+            double l = Math.hypot(to.x, to.z);
+            aim = l < 1.0E-3 ? aimed.position() : aimed.position().subtract(new Vec3(to.x / l, 0, to.z / l).scale(1.1 + aimed.getBbWidth() * 0.5));
         } else {
-            Vec3 p = Combat.raycastPoint(caster, PJ_DIST + 8);
-            double d = new Vec3(p.x - from.x, 0, p.z - from.z).length();
-            if (d > 2 && d < PJ_DIST) {
-                dist = d;
+            aim = Combat.raycastPoint(caster, PJ_DIST + 6);
+        }
+        Vec3 off = aim.subtract(from);
+        double flatOff = Math.hypot(off.x, off.z);
+        Vec3 dir = flatOff < 0.5 ? fwd : new Vec3(off.x / flatOff, 0, off.z / flatOff);
+        double d = Mth.clamp(flatOff, PJ_MIN, PJ_DIST);
+        Vec3 goal = from.add(dir.scale(d));
+        double floor = com.starkinhon.battlegroundsmod.power.powers.DomainSpace.floorY(caster);
+        double landY;
+        if (!Double.isNaN(floor)) {
+            // inside an expansion: its floor has no blocks
+            landY = floor;
+        } else {
+            landY = floorBelow(level, new Vec3(goal.x, Math.max(from.y, aim.y) + 3, goal.z));
+            if (landY < from.y - 24) {
+                // a drop too deep (the sea, a ravine): he lands at the height he left from
+                landY = from.y;
             }
         }
-        Vec3 to = null;
-        for (double d = dist; d >= 1; d -= 1) {
-            Vec3 at = from.add(dir.scale(d));
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
-            if (Math.abs(top - from.y) <= 9) {
-                to = new Vec3(at.x, top, at.z);
-                break;
-            }
-        }
-        if (to == null) {
-            to = from;
-        }
-        Vec3 land = to;
+        Vec3 land0 = new Vec3(goal.x, landY, goal.z);
+        int fly = (int) Math.round(Mth.clamp(8 + 0.4 * d, 10, PJ_LAND - PJ_UP));
+        double h = Math.min(7.5, 1.6 + 0.2 * d) + Math.max(0, land0.y - from.y) * 0.5;
+        int landAt = PJ_UP + fly;
         SubCommon.Guard guard = SubCommon.guard(caster);
+        Vec3[] at = {from};
+        Vec3[] land = {land0};
+        int[] down = {-1};
+        com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.teleport(caster, from,
+                com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.yawTo(from, goal));
         SubCommon.pose(caster, "opm.pulo");
-        SubCommon.busy(caster, PJ_BLOW + 4);
-        caster.getData(ModAttachments.POWER).noFallTicks = Math.max(caster.getData(ModAttachments.POWER).noFallTicks, PJ_LAND + 30);
-        Runnable release = Freeze.holdLookFree(caster, PJ_LAND + 4, age -> {
-            if (age < PJ_UP) {
-                return from;
-            }
-            double k = Math.min(1, (age - PJ_UP) / (double) (PJ_LAND - PJ_UP));
-            return from.lerp(land, k).add(0, PJ_HIGH * 4 * k * (1 - k), 0);
-        });
-        SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), land, land.subtract(from), 6, 0, 0);
-        Vec3 c = land.add(dir.scale(1.1));
+        SubCommon.busy(caster, landAt + PJ_BLOW_AFTER + 4);
+        caster.getData(ModAttachments.POWER).noFallTicks = Math.max(caster.getData(ModAttachments.POWER).noFallTicks, landAt + 30);
+        Runnable release = Freeze.hold(caster, landAt + PJ_STOP + 2, x -> at[0]);
+        SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), land0, land0.subtract(from), 6, landAt, 0);
         Tasks.add(age -> {
-            if (guard.broken() && age < PJ_LAND) {
+            caster.fallDistance = 0;
+            if (guard.broken() && down[0] < 0) {
                 release.run();
                 return true;
             }
+            if (age < PJ_UP) {
+                return false;
+            }
             if (age == PJ_UP) {
-                // the push off: a small dent where he stood
+                // the push off: a small dent where he stood and a puff of dust
                 if (BlockRules.canBreak(level)) {
-                    OpmSerious.dent(level, from, 1.4, 1);
+                    dentClean(level, from, 1.6, 1);
                 }
-                SubCommon.sound(level, from, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 1.6f);
+                SubCommon.sound(level, from, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.5f);
+                SubCommon.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.5f);
             }
-            if (age == PJ_LAND) {
-                SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 7, 0, 0);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.5f, 0.6f);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.2f);
-                if (BlockRules.canBreak(level)) {
-                    OpmSerious.dent(level, c, 1.8, 1.5);
+            if (down[0] < 0) {
+                double k = (age - PJ_UP + 1) / (double) fly;
+                Vec3 next = from.lerp(land[0], k).add(0, h * Math.sin(Math.PI * k), 0);
+                // a wall on the way: he comes down where he is
+                boolean wall = SubCommon.solid(level, next.add(0, 0.4, 0)) || SubCommon.solid(level, next.add(0, caster.getBbHeight() - 0.2, 0));
+                if (wall) {
+                    land[0] = SubCommon.ground(level, at[0]);
+                    next = land[0];
                 }
-                for (LivingEntity e : Combat.inRadius(level, c, 3, caster)) {
-                    Combat.hurt(caster, e, 10f);
-                    Stun.apply(e, 12);
+                at[0] = next;
+                if (age < landAt - 1 && !wall) {
+                    return false;
                 }
+                at[0] = land[0];
+                down[0] = age;
+                landing(caster, level, land[0], dir);
+                return false;
             }
-            // the cracks run out (the top block along jagged lines)
-            if (age > PJ_LAND && age <= PJ_LAND + 10 && (age - PJ_LAND) % 3 == 1 && BlockRules.canBreak(level)) {
-                OpmSerious.crack(level, c, PJ_R * Math.min(1, (age - PJ_LAND) / 10.0) + 1);
+            if (age - down[0] == PJ_STOP) {
+                release.run();
             }
-            if (age == PJ_BLOW) {
-                SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 8, 0, 0);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.7f);
-                SubCommon.sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.2f, 0.6f);
-                if (BlockRules.canBreak(level)) {
-                    OpmSerious.sink(level, c, new double[] {PJ_R, 1.8});
-                }
-                for (LivingEntity e : Combat.inRadius(level, c, PJ_R, caster)) {
-                    double d = SubCommon.flat(e.position().subtract(c)).length();
-                    if (Math.abs(e.getY() - c.y) > 6) {
-                        continue;
-                    }
-                    Combat.hurt(caster, e, 55f);
-                    Stun.apply(e, 25);
-                    Vec3 out = SubCommon.flat(e.position().subtract(c));
-                    launch(level, caster, e, out.scale(0.15 + 0.25 * d / PJ_R).add(0, boss(e) ? 0.5 : 0.95, 0));
-                }
+            if (age - down[0] == PJ_BLOW_AFTER) {
+                blowUp(caster, level, land[0].add(dir.scale(1.1)), dir);
                 return true;
             }
             return false;
         });
         return true;
+    }
+
+    // The fist in the ground: crater, hitstop, the shock wave running out.
+    private static void landing(LivingEntity caster, ServerLevel level, Vec3 land, Vec3 dir) {
+        Vec3 c = land.add(dir.scale(1.1));
+        SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 7, 0, 0);
+        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.6f, 0.55f);
+        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.9f);
+        boolean breaks = BlockRules.canBreak(level);
+        if (breaks) {
+            dentClean(level, c, PJ_CRATER_R, PJ_CRATER_D);
+        }
+        hitstop(caster, PJ_STOP);
+        Set<LivingEntity> hit = new HashSet<>();
+        // right under the fist
+        for (LivingEntity e : Combat.inRadius(level, c, 3.5, caster)) {
+            if (Math.abs(e.getY() - c.y) > 4 || !hit.add(e)) {
+                continue;
+            }
+            Combat.hurt(caster, e, 14f);
+            Stun.apply(e, 25);
+            hitstop(e, PJ_STOP);
+        }
+        // the shock wave through the ground: 2 to PJ_R blocks in PJ_WAVE_T ticks
+        Tasks.add(age -> {
+            double r0 = 2 + (PJ_R - 2) * age / (double) PJ_WAVE_T;
+            double r1 = 2 + (PJ_R - 2) * Math.min(1, (age + 1) / (double) PJ_WAVE_T);
+            if (breaks && (age % 2 == 0 || age == PJ_WAVE_T)) {
+                OpmSerious.crack(level, c, r1 + 1);
+                if (age == PJ_WAVE_T) {
+                    clearLoose(level, c, PJ_R + 1);
+                }
+            }
+            if (age % 2 == 0) {
+                SubCommon.sound(level, c, SoundEvents.STONE_BREAK, 1.5f, 0.45f + 0.05f * age);
+            }
+            for (LivingEntity e : Combat.inRadius(level, c.add(0, 0.5, 0), r1 + 0.8, caster)) {
+                double dd = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
+                if (dd < r0 - 1.5 || Math.abs(e.getY() - c.y) > 4 || !hit.add(e)) {
+                    continue;
+                }
+                float k = (float) (1 - 0.5 * dd / PJ_R);
+                Combat.hurt(caster, e, 10f * k);
+                Stun.apply(e, 25);
+                Combat.pushFrom(e, c, 0.35 * k, 0.45);
+                hitstop(e, 2);
+            }
+            return age >= PJ_WAVE_T;
+        });
+    }
+
+    // The cracked ground blows up: the ring sunk, everyone inside thrown up and out.
+    private static void blowUp(LivingEntity caster, ServerLevel level, Vec3 c, Vec3 dir) {
+        SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 8, 0, 0);
+        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.6f);
+        SubCommon.sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.4f, 0.55f);
+        if (BlockRules.canBreak(level)) {
+            OpmSerious.sink(level, c, new double[] {PJ_R, 2.2}, false);
+        }
+        for (LivingEntity e : Combat.inRadius(level, c, PJ_R, caster)) {
+            if (Math.abs(e.getY() - c.y) > 6) {
+                continue;
+            }
+            double dd = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
+            Combat.hurt(caster, e, 55f);
+            Stun.apply(e, 25);
+            hitstop(e, 3);
+            Vec3 out = SubCommon.flat(e.position().subtract(c));
+            launch(level, caster, e, out.scale(0.15 + 0.3 * dd / PJ_R).add(0, boss(e) ? 0.5 : 1.0, 0));
+        }
+    }
+
+    // A bowl like OpmSerious.dent, but nothing torn off flies as a real block (nothing left lying about), and the plants
+    // that stood on the dug columns go too (no grass floating in the air).
+    static void dentClean(ServerLevel level, Vec3 at, double rr, double deep) {
+        OpmSerious.dent(level, at, rr, deep, false);
+        clearLoose(level, at, rr + 0.5);
+    }
+
+    // What stands loose over the ground round at out to r: a plant, a flower, snow left over a column that lost its top
+    // (the cracks and dents take blocks out quietly, so nothing pops these off by itself).
+    static void clearLoose(ServerLevel level, Vec3 at, double r) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int y0 = Mth.floor(at.y) - 4, y1 = Mth.floor(at.y) + 2;
+        for (int x = Mth.floor(at.x - r); x <= Mth.floor(at.x + r); x++) {
+            for (int z = Mth.floor(at.z - r); z <= Mth.floor(at.z + r); z++) {
+                if ((x + 0.5 - at.x) * (x + 0.5 - at.x) + (z + 0.5 - at.z) * (z + 0.5 - at.z) > r * r) {
+                    continue;
+                }
+                for (int y = y1; y >= y0; y--) {
+                    p.set(x, y, z);
+                    BlockState st = level.getBlockState(p);
+                    if (st.isAir() || !st.getFluidState().isEmpty() || BlockRules.keeps(st)) {
+                        continue;
+                    }
+                    if (!st.canSurvive(level, p)) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void hitstop(LivingEntity e, int ticks) {
+        if (e != null) {
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(e,
+                    new com.starkinhon.battlegroundsmod.network.ModPayloads.Hitstop(e.getId(), ticks));
+        }
+    }
+
+    // The ground under a spot: the first collider straight down from at (96 blocks), else the heightmap.
+    private static double floorBelow(ServerLevel level, Vec3 at) {
+        Vec3 f = at.add(0, 1.5, 0);
+        net.minecraft.world.phys.HitResult hit = level.clip(new net.minecraft.world.level.ClipContext(f, f.add(0, -96, 0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+            return hit.getLocation().y;
+        }
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z));
     }
 }
