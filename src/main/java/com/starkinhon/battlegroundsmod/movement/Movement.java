@@ -354,7 +354,7 @@ public final class Movement {
         }
         Vec3 feet = entity.position();
         Vec3 push = new Vec3(velocity.x, 0, velocity.z);
-        // a bigger body (the Giant Luffy, SCALE 10) kicks up dust as big as he is
+        // a bigger body (the Tita card, a big SCALE) kicks up dust as big as he is
         double body = Math.max(1, entity.getScale());
         double sizeScale = poeira.tamanho() / 0.7 * body;
         if (kind == Kind.PULO_DUPLO || push.lengthSqr() < 1.0E-4) {

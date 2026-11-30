@@ -247,14 +247,14 @@ public final class LuffyFx {
 
     private static Frame F;
     private static Vec3 CAM, C, TP, TG, FEET;
-    // the real camera (CAM is moved for the Giant, whose pieces are drawn small about it)
+    // the real camera (CAM is moved for a big Luffy, e.g. the Tita card, whose pieces are drawn small about it)
     private static Vec3 REALCAM = Vec3.ZERO;
-    // The Giant: GS = his size. While his moves draw, CAM/C/TP are taken into his "small world" (shrunk about his feet),
+    // A big Luffy (SCALE > 1.5, e.g. the Dungeon's Tita card): GS = his size. While his moves draw, CAM/C/TP are taken into his "small world" (shrunk about his feet),
     // the moves run at normal size there, and what they make is put back at his size (LuffyMesh.worldScale, toReal).
     private static double GS = 1;
     // the body being drawn is the local player seen in first person: what sits round his head stays off his screen
     private static boolean SELF_FP;
-    // in first person his own pieces fade out closer than this to his eye (blocks; the Giant's times his size)
+    // in first person his own pieces fade out closer than this to his eye (blocks; times his size when big)
     private static final double NEAR_FP = 2.6;
 
     private static Vec3 toSmall(Vec3 p) {
@@ -462,7 +462,7 @@ public final class LuffyFx {
                 int key = (int) a, gear = (int) b;
                 bd.holding = false;
                 Frame f = Frame.of(pos, dir);
-                // the Giant's eye is 10x higher and he reaches 10x as far: without a target the move goes where he looks
+                // a big Luffy's eye is higher: without a target the move goes where he looks
                 Entity self = mc.level.getEntity(id);
                 double size = self instanceof LivingEntity giant && giant.getScale() > 1.5f ? giant.getScale() : 1;
                 Vec3 eye = pos.add(0, 1.62 * size, 0);
@@ -490,16 +490,7 @@ public final class LuffyFx {
             }
             case SubNet.LUFFY_G5 -> {
                 Body bd = body(id);
-                if (a > 3.5f) {
-                    // back to his size
-                    say(id, "...", false);
-                } else if (a > 2.5f) {
-                    // Gomu Gomu no Giant!
-                    say(id, "Gomu Gomu no... GIANT!", true);
-                    OpmFx.whiteCut(pos, now);
-                    OpmFx.lines(now);
-                    OpmFx.shake(pos, 2);
-                } else if (a > 1.5f) {
+                if (a > 1.5f) {
                     bd.g5Until = -1;
                     bd.fomeUntil = now + b;
                 } else if (a > 0.5f) {
@@ -1864,7 +1855,7 @@ public final class LuffyFx {
         for (Rubber rb : RUBBERS) {
             // slower and narrower than the page (26 blocks/s): at Minecraft's scale the page's ring went past any spot
             // in a fifth of a second and read as nothing; this one rolls past Luffy's feet in waves you can follow
-            // (the Giant's ring runs bigger: rb.size up to 3x)
+            // (rb.size: how much bigger the ring runs; 1 now)
             double age = (now - rb.born()) / 20, R = age * 13 * rb.size(), wid = (3 + age * 2.5) * rb.size(), fade = Math.exp(-age * 0.7) * rb.w() * Math.sqrt(rb.size());
             double r0 = Math.max(0, R - wid * 1.4), r1 = Math.min(56, R + wid * 1.4);
             if (fade < 0.04 || r0 >= r1) {

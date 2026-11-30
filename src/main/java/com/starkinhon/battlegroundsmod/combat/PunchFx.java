@@ -42,7 +42,7 @@ public final class PunchFx {
         hit(level, kind, pos, dir, color, charge, ground, 1);
     }
 
-    // Same, drawn size times bigger (the puncher's own scale: the Giant Luffy hits with a 10x fist).
+    // Same, drawn size times bigger (the puncher's own scale: a Tita-size body hits with a bigger fist).
     public static void hit(ServerLevel level, int kind, Vec3 pos, Vec3 dir, int color, float charge, double ground, double size) {
         send(level, kind | sizeBits(size), -1, pos, dir, color, charge, (float) ground);
     }

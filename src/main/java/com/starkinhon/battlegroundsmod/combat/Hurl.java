@@ -496,7 +496,7 @@ public final class Hurl {
 
     // ---------- the blocks ----------
 
-    // The ball a body plows: the tier's, bigger for big bodies (the Giant Luffy, the bosses' size).
+    // The ball a body plows: the tier's, bigger for big bodies (the Tita card, the bosses' size).
     private static double radius(LivingEntity e, Tier tier) {
         return Math.min(7.5, tier.r * Math.max(1, e.getBbHeight() / 1.8));
     }
