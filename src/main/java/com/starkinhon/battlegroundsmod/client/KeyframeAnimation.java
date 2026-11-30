@@ -80,7 +80,7 @@ public final class KeyframeAnimation {
         if (wrist == null) {
             return null;
         }
-        float[] v = sample(wrist, seconds);
+        float[] v = turn(sample(wrist, seconds), weight);
         return new float[] {v[0] * DEG * weight, v[1] * DEG * weight, v[2] * DEG * weight};
     }
 
@@ -160,6 +160,9 @@ public final class KeyframeAnimation {
                 out = new float[6];
             }
             float[] v = sample(channel.keys(), seconds);
+            if (channel.target() == 0) {
+                v = turn(v, weight);
+            }
             int at = channel.target() == 1 ? 3 : 0;
             float k = channel.target() == 1 ? weight : DEG * weight;
             out[at] = v[0] * k;
@@ -189,11 +192,31 @@ public final class KeyframeAnimation {
                 part.y -= v[1] * weight;
                 part.z += v[2] * weight;
             } else {
+                v = turn(v, weight);
                 part.xRot -= v[0] * DEG * weight;
                 part.yRot -= v[1] * DEG * weight;
                 part.zRot += v[2] * DEG * weight;
             }
         }
+    }
+
+    // While an animation blends out (weight below 1) its turn is scaled down towards none, so a part that ends turned
+    // round a full circle (the 2nd Moon Form ends with the body at 360 degrees and the arms at 200/-187/171, the same
+    // pose as 20/7/-9) would spin all the way back on the way out (Stark 2026-11-30: "da mais uma girada bizarra").
+    // Every turn here is Z then Y then X, where x, y, z and x+180, 180-y, z+180 are the same pose: blend out from the
+    // one of those, each angle taken within -180..180, that is closest to no turn at all. At weight 1 nothing changes.
+    static float[] turn(float[] v, float weight) {
+        if (weight >= 1) {
+            return v;
+        }
+        float ax = wrap(v[0]), ay = wrap(v[1]), az = wrap(v[2]);
+        float bx = wrap(v[0] + 180), by = wrap(180 - v[1]), bz = wrap(v[2] + 180);
+        return ax * ax + ay * ay + az * az <= bx * bx + by * by + bz * bz
+                ? new float[] {ax, ay, az} : new float[] {bx, by, bz};
+    }
+
+    private static float wrap(float degrees) {
+        return Mth.wrapDegrees(degrees);
     }
 
     private static ModelPart part(HumanoidModel<?> model, String bone) {
