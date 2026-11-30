@@ -558,7 +558,15 @@ public final class OpmSerious {
 
     // The ring round the target sunk to {radius, depth}: the top of each column taken down that far (the cracks deeper).
     static void sink(ServerLevel level, Vec3 c, double[] rd) {
-        Dig dig = new Dig(level).fling(c, null, 0.3, 0.5, 0.06);
+        sink(level, c, rd, true);
+    }
+
+    // fly false: nothing thrown off as a real block (Saitama's Shift+C leaves nothing lying about).
+    static void sink(ServerLevel level, Vec3 c, double[] rd, boolean fly) {
+        Dig dig = new Dig(level);
+        if (fly) {
+            dig.fling(c, null, 0.3, 0.5, 0.06);
+        }
         if (!dig.on()) {
             return;
         }
@@ -640,12 +648,17 @@ public final class OpmSerious {
 
     // A small bowl where a foot or a fist came down: R wide, deep at the middle.
     public static void dent(ServerLevel level, Vec3 at, double rr, double deep) {
+        dent(level, at, rr, deep, true);
+    }
+
+    // fly false: nothing torn off flies as a real block (Saitama's Shift+C leaves nothing lying about).
+    public static void dent(ServerLevel level, Vec3 at, double rr, double deep, boolean fly) {
         if (!BlockRules.canBreak(level)) {
             return;
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int top = Mth.floor(at.y) - 1;
-        boolean flies = BlocosVoando.on(level);
+        boolean flies = fly && BlocosVoando.on(level);
         for (int x = Mth.floor(at.x - rr); x <= Mth.floor(at.x + rr); x++) {
             for (int z = Mth.floor(at.z - rr); z <= Mth.floor(at.z + rr); z++) {
                 double r = Math.hypot(x + 0.5 - at.x, z + 0.5 - at.z);
