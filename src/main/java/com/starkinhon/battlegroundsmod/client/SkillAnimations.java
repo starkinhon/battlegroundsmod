@@ -415,8 +415,39 @@ public final class SkillAnimations {
         return WRIST.get(entity.getId());
     }
 
+    // Dev only (the animation editor of the Souls Dev): poses this entity with this animation at this time, over
+    // anything else, while the editor is open. -1 / null: off.
+    private static int previewId = -1;
+    private static KeyframeAnimation previewAnimation;
+    private static float previewSeconds;
+
+    public static void preview(int entityId, KeyframeAnimation animation, float seconds) {
+        previewId = animation == null ? -1 : entityId;
+        previewAnimation = animation;
+        previewSeconds = seconds;
+    }
+
+    // The last move this entity started (for the animation editor: it opens on the skill just used), or null.
+    public static String lastSkill(int entityId) {
+        Last last = LAST.get(entityId);
+        return last == null ? null : last.skill();
+    }
+
     // Called after the vanilla pose is set up. Angles are added on top, so the head still follows the aim.
     public static void apply(LivingEntity entity, HumanoidModel<?> model, float ageInTicks) {
+        if (previewAnimation != null && entity.getId() == previewId) {
+            standStill(model);
+            previewAnimation.apply(model, previewSeconds, 1);
+            float[] wrist = previewAnimation.wrist(previewSeconds, 1);
+            if (wrist == null) {
+                WRIST.remove(entity.getId());
+            } else {
+                WRIST.put(entity.getId(), wrist);
+            }
+            model.hat.copyFrom(model.head);
+            SHIFTED.add(model);
+            return;
+        }
         Keyframed keyframed = KEYFRAMED.get(entity.getId());
         if (keyframed != null && ageInTicks != 0) {
             double raw = raw(entity, keyframed, ageInTicks);
