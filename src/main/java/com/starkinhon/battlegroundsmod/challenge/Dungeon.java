@@ -725,6 +725,7 @@ public final class Dungeon {
         if (take && soul != null) {
             PowerLogic.select(player, soul);
             freshKit(player, member);
+            newPower(player, member);
             SoulSync.completeAll(player, soul);
             say(player, "Você absorveu a alma de " + soul.name().getString() + ".");
         } else if (soul != null) {
@@ -794,6 +795,7 @@ public final class Dungeon {
                 all.addAll(Powers.divine());
                 trade(player, all);
                 freshKit(player, member);
+                newPower(player, member);
             }
             case "senzu" -> {
                 giveSeeds(player, spec.sementesPremio());
@@ -813,6 +815,7 @@ public final class Dungeon {
                 }
                 PowerLogic.select(player, chosen);
                 freshKit(player, member);
+                newPower(player, member);
                 SoulSync.completeAll(player, chosen);
                 say(player, "Você escolheu a alma de " + chosen.name().getString() + ".");
             }
@@ -855,10 +858,12 @@ public final class Dungeon {
                 // 2026-11-20: "se escolher roleta de novo, ela força a trocar tudo de novo")
                 member.stolen.clear();
                 member.roulette = true;
-                say(player, "Roleta: a cada luta todas as suas técnicas mudam, até você cair ou roubar uma técnica.");
+                say(player, "Roleta: a cada luta todas as suas técnicas mudam, até você cair ou pegar outro poder.");
             }
             case "ginyu" -> {
                 member.ginyu = true;
+                // the next fight comes with another soul: the Roleta stops now, before it draws that fight's keys
+                newPower(player, member);
                 say(player, "Troca de Corpos: na próxima luta você entra com a alma de quem vai enfrentar.");
             }
             case "edo" -> {
@@ -910,8 +915,18 @@ public final class Dungeon {
         SkillSwap.clear(player);
     }
 
-    // The Roleta stops (Stark 2026-11-20): a fall, or taking a skill (Roubar Tecnica, Montar Kit). A change of soul does not stop
-    // it any more. The skills it drew last stay on the keys for good; picking the card again draws every key again.
+    // The Roleta stops (Stark 2026-11-20): a fall, or taking a skill (Roubar Tecnica, Montar Kit). Stark 2026-11-30: also anything
+    // else that gives another power (Alma Aleatoria, Alma Escolhida, Troca de Corpos, absorbing a soul: see newPower); the cards
+    // that leave the power alone (Edo Tensei, Dobro ou Nada, Tita, Semente, Vida, Seguir) keep it spinning. The skills it drew
+    // last stay on the keys for good (a change of soul wipes them anyway, freshKit); picking the card again draws every key again.
+    private static void newPower(ServerPlayer player, Member member) {
+        if (!member.roulette) {
+            return;
+        }
+        member.roulette = false;
+        say(player, "A Roleta parou: você pegou outro poder.");
+    }
+
     private static void endRoulette(ServerPlayer player, Member member) {
         if (!member.roulette) {
             return;
