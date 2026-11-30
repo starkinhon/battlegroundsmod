@@ -409,7 +409,7 @@ public final class ModPayloads {
     // boss = the soul of the character just beaten (the Caos card that steals a skill takes from it), beaten = the souls the
     // "Alma Escolhida" card offers, bonus = an extra card won with "Dobro ou Nada".
     public record DungeonChoices(boolean chaos, List<String> ids, int lives, int won, int total, String soul, String offer, String boss,
-            List<String> beaten, boolean bonus) implements CustomPacketPayload {
+            List<String> beaten, boolean bonus, boolean roulette) implements CustomPacketPayload {
         public static final Type<DungeonChoices> TYPE = payloadType("dungeon_choices");
         public static final StreamCodec<ByteBuf, DungeonChoices> STREAM_CODEC = StreamCodec.of((buf, p) -> {
             ByteBufCodecs.BOOL.encode(buf, p.chaos());
@@ -422,10 +422,12 @@ public final class ModPayloads {
             ByteBufCodecs.STRING_UTF8.encode(buf, p.boss());
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).encode(buf, p.beaten());
             ByteBufCodecs.BOOL.encode(buf, p.bonus());
+            ByteBufCodecs.BOOL.encode(buf, p.roulette());
         }, buf -> new DungeonChoices(ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf),
                 ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
                 ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf),
-                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf), ByteBufCodecs.BOOL.decode(buf)));
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf), ByteBufCodecs.BOOL.decode(buf),
+                ByteBufCodecs.BOOL.decode(buf)));
 
         @Override
         public Type<DungeonChoices> type() {

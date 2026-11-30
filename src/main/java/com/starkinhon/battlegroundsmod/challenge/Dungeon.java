@@ -557,7 +557,7 @@ public final class Dungeon {
         DungeonSpec spec = DungeonSpec.get();
         PacketDistributor.sendToPlayer(player, new ModPayloads.DungeonChoices(member.chaos, member.offer, member.lives, run.stage,
                 spec.etapas().size(), player.getData(ModAttachments.POWER).power, member.pendingSoul, member.boss, member.souls,
-                member.bonus > 0 && member.pendingSoul.isEmpty()));
+                member.bonus > 0 && member.pendingSoul.isEmpty(), member.roulette));
     }
 
     // Draws this player's cards (after the soul's answer) and shows them.
@@ -725,7 +725,6 @@ public final class Dungeon {
         if (take && soul != null) {
             PowerLogic.select(player, soul);
             freshKit(player, member);
-            newPower(player, member);
             SoulSync.completeAll(player, soul);
             say(player, "absorveu", soul.name());
         } else if (soul != null) {
@@ -739,6 +738,10 @@ public final class Dungeon {
     public static void pick(ServerPlayer player, int index, int arg) {
         Run run = RUNS.get(player.getUUID());
         Member member = member(player);
+        if (index == STOP_ROULETTE) {
+            stopRoulette(player, run, member);
+            return;
+        }
         if (run == null || member == null || !member.choosing || !member.pendingSoul.isEmpty() || index < 0
                 || index >= member.offer.size()) {
             return;
@@ -764,6 +767,19 @@ public final class Dungeon {
             }
         }
         next(run);
+    }
+
+    // DungeonPick index of the "Desativar Roleta" button on the cards screen (Stark 2026-11-30).
+    public static final int STOP_ROULETTE = -2;
+
+    // The player turns the Roleta off by hand between fights: it stops like on a fall (the skills it drew stay) and the same cards
+    // come back without the button. It does not use up the pick.
+    private static void stopRoulette(ServerPlayer player, Run run, Member member) {
+        if (run == null || member == null || !member.choosing || !member.roulette) {
+            return;
+        }
+        endRoulette(player, member);
+        send(player, run, member, member.bonus > 0);
     }
 
     // Everyone has chosen: the next fight.
@@ -795,7 +811,6 @@ public final class Dungeon {
                 all.addAll(Powers.divine());
                 trade(player, all);
                 freshKit(player, member);
-                newPower(player, member);
             }
             case "senzu" -> {
                 giveSeeds(player, spec.sementesPremio());
@@ -815,7 +830,6 @@ public final class Dungeon {
                 }
                 PowerLogic.select(player, chosen);
                 freshKit(player, member);
-                newPower(player, member);
                 SoulSync.completeAll(player, chosen);
                 say(player, "escolheu_alma", chosen.name());
             }
@@ -862,8 +876,6 @@ public final class Dungeon {
             }
             case "ginyu" -> {
                 member.ginyu = true;
-                // the next fight comes with another soul: the Roleta stops now, before it draws that fight's keys
-                newPower(player, member);
                 say(player, "ginyu_carta");
             }
             case "edo" -> {
@@ -915,18 +927,8 @@ public final class Dungeon {
         SkillSwap.clear(player);
     }
 
-    // The Roleta stops (Stark 2026-11-20): a fall, or taking a skill (Roubar Tecnica, Montar Kit). Stark 2026-11-30: also anything
-    // else that gives another power (Alma Aleatoria, Alma Escolhida, Troca de Corpos, absorbing a soul: see newPower); the cards
-    // that leave the power alone (Edo Tensei, Dobro ou Nada, Tita, Semente, Vida, Seguir) keep it spinning. The skills it drew
-    // last stay on the keys for good (a change of soul wipes them anyway, freshKit); picking the card again draws every key again.
-    private static void newPower(ServerPlayer player, Member member) {
-        if (!member.roulette) {
-            return;
-        }
-        member.roulette = false;
-        say(player, "roleta_outro_poder");
-    }
-
+    // The Roleta stops (Stark 2026-11-20): a fall, or taking a skill (Roubar Tecnica, Montar Kit). A change of soul does not stop
+    // it any more. The skills it drew last stay on the keys for good; picking the card again draws every key again.
     private static void endRoulette(ServerPlayer player, Member member) {
         if (!member.roulette) {
             return;
