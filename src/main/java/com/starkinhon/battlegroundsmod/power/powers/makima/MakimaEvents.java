@@ -86,6 +86,8 @@ public final class MakimaEvents {
         if (damage <= 0) {
             return;
         }
+        // a blow on her (paid or not) holds her stamina's out-of-combat refill for a while (blocksRegen)
+        HIT_AT.put(victim.getUUID(), level.getGameTime());
         float paid = pay(level, victim, damage);
         if (paid <= 0) {
             return;
@@ -122,6 +124,23 @@ public final class MakimaEvents {
     public static boolean contractOn(LivingEntity makima) {
         return !STAMINA_READY.containsKey(makima.getUUID());
     }
+    // How long after a blow on her the stamina's out-of-combat refill stays off: the same 30 s combat mode lingers.
+    private static final int REGEN_HOLD_TICKS = com.starkinhon.battlegroundsmod.combat.CombatMode.LINGER_TICKS;
+    // The game time of the last blow on her, per Makima (a player).
+    private static final java.util.Map<java.util.UUID, Long> HIT_AT = new java.util.HashMap<>();
+
+    // Whether her stamina must not fill back up by itself now (Stamina.tick). Hits and damage don't start combat mode, so
+    // a Makima taking blows without using moves counted as out of combat and her bar refilled 10% a second while it paid
+    // for every blow: endless life and a regen in the Dungeon (Stark 2026-11-30). While the contract is on and she was hit
+    // in the last 30 s, it doesn't refill; once it rests in the red it refills as anyone's.
+    public static boolean blocksRegen(LivingEntity entity) {
+        if (!Makima.is(entity) || !contractOn(entity)) {
+            return false;
+        }
+        Long at = HIT_AT.get(entity.getUUID());
+        return at != null && entity.level().getGameTime() - at < REGEN_HOLD_TICKS;
+    }
+
     // Once her stamina runs dry paying for blows, it can't pay again for this long (her puppets always can). Stark
     // 2026-11-26 (after the test): the bar pays blow after blow until it's empty, then the 60 s start; never per blow.
     private static final int STAMINA_COOLDOWN = 1200;
@@ -145,7 +164,9 @@ public final class MakimaEvents {
             var en = it.next();
             LivingEntity e = en.getKey();
             float[] m = en.getValue();
-            if (!e.isAlive() || e.isRemoved() || m[1] <= 0 || m[0] <= 0) {
+            // a blow paid while she was Makima stops mending the moment the soul is another one (Dungeon's Alma Aleatória,
+            // Troca de Corpos): the contract is hers, never the next soul's
+            if (!e.isAlive() || e.isRemoved() || m[1] <= 0 || m[0] <= 0 || !Makima.is(e)) {
                 it.remove();
                 continue;
             }
@@ -359,6 +380,7 @@ public final class MakimaEvents {
         Puppets.clear();
         MENDING.clear();
         STAMINA_READY.clear();
+        HIT_AT.clear();
         Ritual.clear();
         Ratos.clear();
         Corrente.clear();
