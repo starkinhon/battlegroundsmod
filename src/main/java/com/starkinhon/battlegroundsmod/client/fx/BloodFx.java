@@ -45,12 +45,15 @@ public final class BloodFx {
     private static final RandomSource R = RandomSource.create();
 
     // ---- the caps
-    private static final int MAX_DROPS = 400;
-    private static final int MAX_BORN_PER_TICK = 90;
-    private static final int MAX_STAINS = 3000;
+    // Stark 2026-11-30: 1.5x more blood on every level (Pouco/Médio/Mais); the caps grew the same 1.5x so the bigger blows
+    // aren't cut by the bucket, the gore bits stay as they were.
+    private static final float MORE = 1.5f;
+    private static final int MAX_DROPS = 600;
+    private static final int MAX_BORN_PER_TICK = 135;
+    private static final int MAX_STAINS = 4500;
     private static final int MAX_BITS = 24;
-    private static final float BUCKET_CAP = 90;
-    private static final float BUCKET_REFILL = 1.5f; // per tick: 30 drops a second for one body, at most
+    private static final float BUCKET_CAP = 135;
+    private static final float BUCKET_REFILL = 2.25f; // per tick: 45 drops a second for one body, at most
     private static final double MAX_DISTANCE = 64;
 
     // ---- the motion (per tick; the preview's 20 blocks/s² gravity and 0.5/s drag)
@@ -124,7 +127,7 @@ public final class BloodFx {
         if (e.position().distanceTo(cam) > Math.min(MAX_DISTANCE, FxConfig.effectRange())) {
             return;
         }
-        float mult = (amount == 1 ? 0.55f : amount == 3 ? 1.6f : 1f) * (FxConfig.effectQuality() == 0 ? 0.5f : FxConfig.effectQuality() == 1 ? 0.75f : 1f);
+        float mult = levelMult(amount) * (FxConfig.effectQuality() == 0 ? 0.5f : FxConfig.effectQuality() == 1 ? 0.75f : 1f);
         boolean fatal = (h.flags() & Blood.FLAG_FATAL) != 0;
         boolean gore = FxConfig.gore();
         int kind = h.kind();
@@ -146,7 +149,7 @@ public final class BloodFx {
             case Blood.SLASH -> slash(b, cut, budget(e, Math.round(11 * power * mult)), 1.4, 3.6, false);
             case Blood.CLEAVE -> {
                 slash(b, cut, budget(e, Math.round(9 * power * mult)), 1.5, 4.0, true);
-                if (gore && R.nextFloat() < 0.75f * Math.min(1, mult)) {
+                if (gore && R.nextFloat() < 0.75f * Math.min(1, mult / MORE)) {
                     bit(b.at(0.6), b.v(rnd(-0.6, 2.0), rnd(-1.6, 1.6), rnd(1.2, 2.6)), b.color);
                 }
             }
@@ -182,7 +185,7 @@ public final class BloodFx {
                     drop(back, b.v(rnd(8, 10.5), rnd(-1.6, 1.6), rnd(1.4, 3)), sizePick(false), 0, b.color);
                 }
                 if (gore) {
-                    int bits = Math.max(1, Math.round(2 * Math.min(1, mult)));
+                    int bits = Math.max(1, Math.round(2 * Math.min(1, mult / MORE)));
                     for (int i = 0; i < bits; i++) {
                         bit(back, b.v(rnd(3, 5), rnd(-1.2, 1.2), rnd(1, 2.5)), b.color);
                     }
@@ -197,7 +200,7 @@ public final class BloodFx {
                 for (int i = 0; i < n; i++) {
                     drop(o, burstV(0, 2.5, 8), sizePick(true), R.nextFloat() < 0.3f ? 1 : 0, b.color);
                 }
-                for (int i = 0, high = Math.round((fatal ? 14 : 6) * Math.min(1, mult)); i < high; i++) {
+                for (int i = 0, high = Math.round((fatal ? 14 : 6) * Math.min(MORE, mult)); i < high; i++) {
                     drop(o, burstV(0, 6, 4), sizePick(true), 0, b.color);
                 }
                 if (gore) {
@@ -303,6 +306,11 @@ public final class BloodFx {
         return big ? (r < 0.5f ? 1 : r < 0.92f ? 2 : 3) : (r < 0.7f ? 1 : 2);
     }
 
+    // The option's level (1 a little, 2 medium, 3 more) times the 1.5x.
+    private static float levelMult(int amount) {
+        return (amount == 1 ? 0.55f : amount == 3 ? 1.6f : 1f) * MORE;
+    }
+
     // How many of n drops this body may still shed now (its bucket refills over time).
     private static int budget(Entity e, int n) {
         float[] bucket = BUCKETS.computeIfAbsent(e.getId(), k -> new float[] {BUCKET_CAP, tick});
@@ -321,7 +329,7 @@ public final class BloodFx {
         if (amount <= 0 || mc.level == null || at.distanceTo(mc.gameRenderer.getMainCamera().getPosition()) > Math.min(MAX_DISTANCE, FxConfig.effectRange())) {
             return;
         }
-        int k = Math.max(1, Math.round(n * (amount == 1 ? 0.55f : amount == 3 ? 1.6f : 1f)));
+        int k = Math.max(1, Math.round(n * levelMult(amount)));
         for (int i = 0; i < k; i++) {
             double ang = R.nextDouble() * Math.PI * 2;
             double sp = rnd(0.05, 0.22);
