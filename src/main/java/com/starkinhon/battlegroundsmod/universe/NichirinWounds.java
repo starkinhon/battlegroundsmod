@@ -82,7 +82,8 @@ public final class NichirinWounds {
     }
 
     public static boolean oni(LivingEntity target) {
-        return DemonSlayerWorld.isOni(target) || OniBody.is(target);
+        // A player with Kokushibo's soul is an oni only with his passive on (gamerule passivakokushibo).
+        return DemonSlayerWorld.isOni(target) || OniBody.is(target) && OniBody.passive(target);
     }
 
     private static CompoundTag tag(LivingEntity entity) {

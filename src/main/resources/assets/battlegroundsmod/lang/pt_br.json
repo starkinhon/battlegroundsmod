@@ -305,7 +305,7 @@
   "ability.battlegroundsmod.uchiha_ghost.8.desc": "Dois meteoros caem um depois do outro onde você mira.",
   "ability.battlegroundsmod.uchiha_ghost.8.tags": "Área",
   "gamerule.passivakokushibo": "Passiva do Kokushibo (dia e noite)",
-  "gamerule.passivakokushibo.description": "Desligado, o Kokushibo (jogador e boss) fica sem buffs e debuffs de dia/noite e sem Visão Noturna: regeneração fraca e força normal o tempo todo.",
+  "gamerule.passivakokushibo.description": "Desligado, o Kokushibo (jogador e boss) fica sem regeneração e sem buffs e debuffs de dia/noite e Visão Noturna: igual a um jogador normal, só com as técnicas.",
   "gamerule.soulsDesativarVoo": "Desativar voo",
   "gamerule.soulsDesativarVoo.description": "Ligado, nenhum jogador voa no mundo: Voo, plataforma de areia do Gaara e outros voos do mod. Quem estiver no ar desce planando. Criativo e espectador continuam voando.",
   "gamerule.soulsBlockDestruction": "Skills do Souls quebram blocos",

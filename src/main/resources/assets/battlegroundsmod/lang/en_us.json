@@ -305,7 +305,7 @@
   "ability.battlegroundsmod.uchiha_ghost.8.desc": "Two meteors fall one after the other where you aim.",
   "ability.battlegroundsmod.uchiha_ghost.8.tags": "Area",
   "gamerule.passivakokushibo": "Kokushibo's passive (day and night)",
-  "gamerule.passivakokushibo.description": "Off, Kokushibo (player and boss) gets no day/night buffs or debuffs and no Night Vision: weak regeneration and normal strength all the time.",
+  "gamerule.passivakokushibo.description": "Off, Kokushibo (player and boss) gets no regeneration, no day/night buffs or debuffs and no Night Vision: a normal player with his moves.",
   "gamerule.soulsDesativarVoo": "Turn off flying",
   "gamerule.soulsDesativarVoo.description": "On, no player can fly anywhere in the world: the Voo, Gaara's sand platform and any other flight from the mod. Anyone in the air glides down. Creative and spectator still fly.",
   "gamerule.soulsBlockDestruction": "Souls skills break blocks",
