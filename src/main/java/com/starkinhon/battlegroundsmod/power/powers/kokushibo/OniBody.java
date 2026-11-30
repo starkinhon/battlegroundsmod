@@ -57,7 +57,10 @@ public final class OniBody {
     private static final ResourceLocation SPEED_ID = id("oni_speed");
 
     // /gamerule passivakokushibo false (Stark, 2026-11-08): no day and night for the oni, player or boss: no buffs or
-    // debuffs, no Night Vision, the normal (weak) regeneration and normal strength all the time. A sword still cuts it.
+    // debuffs, no Night Vision, normal strength all the time.
+    // And no regeneration at all (Stark, 2026-11-30: "tirar toda a regen do kokushibo, e ele se comportar como um player
+    // normal, só que com as técnicas"): off, he heals like anyone else (food) and a player with his soul is no oni for
+    // the Nichirin either (universe/NichirinWounds.oni). The moves and his melee multiplier stay.
     public static final GameRules.Key<GameRules.BooleanValue> PASSIVE =
             GameRules.register("passivakokushibo", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
 
@@ -72,6 +75,11 @@ public final class OniBody {
         return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, path);
     }
 
+    // The oni's passive (regeneration, day and night) is on in this world.
+    public static boolean passive(LivingEntity entity) {
+        return entity.level().getGameRules().getBoolean(PASSIVE);
+    }
+
     public static boolean is(LivingEntity entity) {
         return entity.hasData(ModAttachments.POWER) && POWER.equals(entity.getData(ModAttachments.POWER).power);
     }
@@ -79,7 +87,7 @@ public final class OniBody {
     // Night and the full moon only where there is a sky and a moon (the overworld); the sun only weakens him out under it.
     public static int phase(LivingEntity entity) {
         Level level = entity.level();
-        if (!level.getGameRules().getBoolean(PASSIVE)) {
+        if (!passive(entity)) {
             return NORMAL;
         }
         if (!level.dimensionType().hasSkyLight() || level.dimensionType().hasCeiling() || level.dimensionType().hasFixedTime()) {
@@ -117,7 +125,7 @@ public final class OniBody {
         nightVision(entity, phase == NIGHT || phase == FULL_MOON);
         PowerData data = entity.getData(ModAttachments.POWER);
         long now = entity.level().getGameTime();
-        if (entity.isAlive() && now >= data.oniRegenCutUntil && entity.getHealth() < entity.getMaxHealth() && entity.tickCount % 10 == 0) {
+        if (passive(entity) && entity.isAlive() && now >= data.oniRegenCutUntil && entity.getHealth() < entity.getMaxHealth() && entity.tickCount % 10 == 0) {
             double rate = REGEN[phase];
             if (entity instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss boss) {
                 // No healing during his entrance or the awakening scene (he can't be hit then).
