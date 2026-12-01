@@ -563,6 +563,17 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: the soul picked in the one-use Livro das Almas (item/SoulBookOnceItem).
+    public record SoulBookPick(String power) implements CustomPacketPayload {
+        public static final Type<SoulBookPick> TYPE = payloadType("soul_book_pick");
+        public static final StreamCodec<ByteBuf, SoulBookPick> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, SoulBookPick::power, SoulBookPick::new);
+
+        @Override
+        public Type<SoulBookPick> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the introduction's teaching card was closed.
     public record IntroAck(String kind) implements CustomPacketPayload {
         public static final Type<IntroAck> TYPE = payloadType("intro_ack");
@@ -2536,6 +2547,11 @@ public final class ModPayloads {
                 } else {
                     PowerLogic.selectFromBook(player, payload.power());
                 }
+            }
+        }));
+        registrar.playToServer(SoulBookPick.TYPE, SoulBookPick.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.item.SoulBookOnceItem.pick(player, payload.power());
             }
         }));
         registrar.playToClient(SyncPower.TYPE, SyncPower.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
