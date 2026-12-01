@@ -1637,6 +1637,23 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: a soul item laid in its boss's arena for the photos (/soul desafios vitrine): the same glow and
+    // beam as a stolen soul on the ground, with no ceremony before it. Sent again every few seconds, so it comes back
+    // after the item leaves and re-enters the client's view.
+    public record SoulShowcase(int itemId, String power, int color) implements CustomPacketPayload {
+        public static final Type<SoulShowcase> TYPE = payloadType("soul_showcase");
+        public static final StreamCodec<ByteBuf, SoulShowcase> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SoulShowcase::itemId,
+                ByteBufCodecs.STRING_UTF8, SoulShowcase::power,
+                ByteBufCodecs.INT, SoulShowcase::color,
+                SoulShowcase::new);
+
+        @Override
+        public Type<SoulShowcase> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: Bills' Hakai cutscene for him and his target (the shots and timing come from bills.hakai.json).
     public record HakaiCutscene(int casterId, int targetId, boolean awakened) implements CustomPacketPayload {
         public static final Type<HakaiCutscene> TYPE = payloadType("hakai_cutscene");
@@ -2795,6 +2812,8 @@ public final class ModPayloads {
                 () -> ClientHooks.soulCeremonyAnchor(payload.entityId(), payload.x(), payload.y(), payload.z())));
         registrar.playToClient(SoulCeremonyDrop.TYPE, SoulCeremonyDrop.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.soulCeremonyDrop(payload.entityId(), payload.itemId())));
+        registrar.playToClient(SoulShowcase.TYPE, SoulShowcase.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.soulShowcase(payload.itemId(), payload.power(), payload.color())));
         registrar.playToClient(HakaiCutscene.TYPE, HakaiCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.hakaiCutscene(payload.casterId(), payload.targetId(), payload.awakened())));
         registrar.playToClient(HakaiDeath.TYPE, HakaiDeath.STREAM_CODEC, (payload, context) -> context.enqueueWork(

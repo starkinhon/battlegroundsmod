@@ -1075,6 +1075,8 @@
   "screen.battlegroundsmod.challenges.back": "Voltar da arena",
   "screen.battlegroundsmod.challenges.hint": "Vencer faz o personagem aparecer sempre no mundo do universo (antes, só de vez em quando)",
   "message.battlegroundsmod.arena_missing": "A dimensão das arenas não carregou. Crie um mundo novo ou confira os datapacks.",
+  "message.battlegroundsmod.arena_showcase": "%s: a alma está no lugar do chefe. /soul desafios sair pra voltar",
+  "message.battlegroundsmod.arena_showcase_none": "Sem alma de chefe pra %s",
   "message.battlegroundsmod.arena_busy": "Termine o desafio atual primeiro.",
   "message.battlegroundsmod.arena_taken": "Alguém já está lutando nessa arena.",
   "message.battlegroundsmod.arena_no_entity": "Esse personagem ainda não tem mob no jogo: %s",
