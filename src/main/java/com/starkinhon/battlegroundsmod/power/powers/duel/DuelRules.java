@@ -7,7 +7,7 @@ import java.util.List;
 
 // The rules of the Duelo de Expansões minigames, the same on the server (DomainDuel: the bots, the score, the result)
 // and on the clients (client/fx/DuelScene: the HUD, the keys), ported from the preview Stark approved
-// (forja/duelo-expansoes, v2, 2026-11-09 06:46: "esse minigame é viciante"). One of three is drawn for each duel:
+// (forja/duelo-expansoes, v2, 2026-11-09 06:46: "esse minigame é viciante"). One of three is drawn for each duel (draw: a shuffled bag, all three before any repeats):
 // - Sequência: 10 keys out of W A S D Q E, one at a time, the same for both; the window shrinks from 0.8 s to 0.45 s
 //   and only the first press counts.
 // - Cabo de guerra: 5 s alternating A and D as fast as they can; each beat pushes the line between the two skies.
@@ -59,8 +59,26 @@ public final class DuelRules {
     private DuelRules() {
     }
 
-    public static int game(int seed) {
-        return Math.floorMod(seed, 3);
+    // The draw for each duel, server side (DomainDuel): a bag with the three games, shuffled, taken one at a time and
+    // refilled when empty, so every game shows up in any run of three duels and none repeats back to back across bags
+    // (Stark 2026-12-01: five duels in a row, all Refinamento; an honest 1-in-3 draw lets that happen).
+    private static final List<Integer> BAG = new ArrayList<>();
+    private static int lastGame = -1;
+
+    public static synchronized int draw(net.minecraft.util.RandomSource random) {
+        if (BAG.isEmpty()) {
+            BAG.add(SEQ);
+            BAG.add(CABO);
+            BAG.add(REF);
+            for (int i = BAG.size() - 1; i > 0; i--) {
+                java.util.Collections.swap(BAG, i, random.nextInt(i + 1));
+            }
+            if (BAG.get(0) == lastGame) {
+                java.util.Collections.swap(BAG, 0, 1 + random.nextInt(BAG.size() - 1));
+            }
+        }
+        lastGame = BAG.remove(0);
+        return lastGame;
     }
 
     public static int slotStart(int i) {

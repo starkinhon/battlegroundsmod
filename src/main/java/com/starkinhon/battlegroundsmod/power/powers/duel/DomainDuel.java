@@ -347,7 +347,7 @@ public final class DomainDuel {
         d.phase = Phase.DUEL;
         d.t = 0;
         d.seed = 1 + RANDOM.nextInt(1_000_000);
-        d.game = DuelRules.game(d.seed);
+        d.game = DuelRules.draw(RANDOM);
         for (int side = 0; side < 2; side++) {
             LivingEntity e = d.fighter(side);
             d.human[side] = e instanceof ServerPlayer;
