@@ -28,7 +28,8 @@ public final class SoulCommand {
     private static final List<Supplier<LiteralArgumentBuilder<CommandSourceStack>>> EXTRA = new ArrayList<>();
     // Test and debug tools (Stark 2026-11-30, before the CurseForge release): they only exist in the dev game
     // (gradlew runClient, the threads' test scripts), never in the jar players download.
-    private static final Set<String> DEV_ONLY = Set.of("boss", "debugdano", "hitbox", "aereo", "skillcompleta", "despertar",
+    // skillcompleta is NOT here: Stark uses it in the real jar to record clips (2026-12-01). It still needs op/cheats.
+    private static final Set<String> DEV_ONLY = Set.of("boss", "debugdano", "hitbox", "aereo", "despertar",
             "estrutura", "estruturadb", "bau", "falar", "korin", "missaoponto", "toji", "navefreeza", "santuario", "passagem",
             "desejo");
 
