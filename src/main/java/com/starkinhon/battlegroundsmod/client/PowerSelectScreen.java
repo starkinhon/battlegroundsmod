@@ -781,6 +781,16 @@ public class PowerSelectScreen extends Screen {
             }
             tx += w + 3;
         }
+        if (once && !spent) {
+            // "Aleatório" (Stark 2026-12-01): the book picks for you, a Divine Soul a bit rarer than a SubAlma (randomSoul)
+            String nm = Component.translatable("screen.battlegroundsmod.soul_book.random").getString();
+            int w = Px.tw(nm, 7, true) + 14;
+            float rx = tx + 6;
+            chip(rx, 31, w, 14, nm, SoulPlate.rampOf(0xFFD966, 0.5f), false, Px.over(rx, 31, w, 14), 7);
+            if (phase == Phase.IN) {
+                hits.add(chipHit(rx, 31, w, 14, -4, false));
+            }
+        }
         if (tab == 1 && uni != null) {
             Cons c = cons.stream().filter(q -> q.id.equals(uni)).findFirst().orElse(null);
             int[] UR = c != null ? uniRamp(c.color) : R;
@@ -832,6 +842,43 @@ public class PowerSelectScreen extends Screen {
         }
         SoulPlate.plate(x, y, w, h, 2, rr);
         Px.T(label, x + w / 2f + 0.5f, y + (h - px * 0.8f) / 2f, on || hot ? WHITE : 0xA0A0AA, px, true, 0, true, 1);
+    }
+
+    // Each Divine Soul weighs half a SubAlma in the one-use book's random pick (Stark 2026-12-01: "leve chance reduzida pra
+    // vir divina"). With 10 divine and 21 SubAlmas that is 5 / 26, about 19% for a Divine Soul (31% if all weighed the same).
+    private static final double RANDOM_DIVINE_WEIGHT = 0.5;
+
+    // A soul for the "Aleatório" button: any divine or SubAlma but the one worn now.
+    private Power randomSoul() {
+        String worn = current();
+        List<Power> pool = new ArrayList<>();
+        List<Double> weights = new ArrayList<>();
+        double total = 0;
+        for (Power p : Powers.divine()) {
+            if (!p.id().equals(worn)) {
+                pool.add(p);
+                weights.add(RANDOM_DIVINE_WEIGHT);
+                total += RANDOM_DIVINE_WEIGHT;
+            }
+        }
+        for (Power p : Powers.sub()) {
+            if (!p.id().equals(worn)) {
+                pool.add(p);
+                weights.add(1.0);
+                total += 1.0;
+            }
+        }
+        if (pool.isEmpty()) {
+            return null;
+        }
+        double r = Math.random() * total;
+        for (int i = 0; i < pool.size(); i++) {
+            r -= weights.get(i);
+            if (r < 0) {
+                return pool.get(i);
+            }
+        }
+        return pool.get(pool.size() - 1);
     }
 
     private static Hit chipHit(float x, float y, float w, float h, int tab, boolean back) {
@@ -1485,7 +1532,15 @@ public class PowerSelectScreen extends Screen {
             return false;
         }
         click();
-        if (best.tab == -2) {
+        if (best.tab == -4) {
+            Power rolled = once && !spent ? randomSoul() : null;
+            if (rolled != null) {
+                sel = rolled;
+                hold = 0;
+                holding = false;
+                startAbsorb(rolled);
+            }
+        } else if (best.tab == -2) {
             Power wornP = currentPower();
             if (wornP != null) {
                 com.starkinhon.battlegroundsmod.client.outfit.Outfits.toggleSelf(wornP.id());
