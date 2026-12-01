@@ -2985,6 +2985,8 @@
   "caminho.battlegroundsmod.maki.livro": "Dois desafios no Livro. Depois a gente conversa.",
   "message.battlegroundsmod.caminho.acordou": "ALGO ACORDOU",
   "message.battlegroundsmod.caminho.acordou_sub": "Os mais fortes estão soltos no mundo",
+  "hud.battlegroundsmod.missao.ocultar": "Segure %s para ocultar",
+  "hud.battlegroundsmod.missao.mostrar": "Segure %s para mostrar as missões",
   "hud.battlegroundsmod.missao.nova": "NOVA MISSÃO",
   "hud.battlegroundsmod.missao.caminho": "Caminho",
   "hud.battlegroundsmod.caminho.conversar": "Botão direito: conversar",

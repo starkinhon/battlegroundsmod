@@ -3007,6 +3007,8 @@
   "caminho.battlegroundsmod.maki.livro": "Two challenges in the Book. Then we talk.",
   "message.battlegroundsmod.caminho.acordou": "SOMETHING WOKE UP",
   "message.battlegroundsmod.caminho.acordou_sub": "The strongest are loose in the world",
+  "hud.battlegroundsmod.missao.ocultar": "Hold %s to hide",
+  "hud.battlegroundsmod.missao.mostrar": "Hold %s to show missions",
   "hud.battlegroundsmod.missao.nova": "NEW MISSION",
   "hud.battlegroundsmod.missao.caminho": "Path",
   "hud.battlegroundsmod.caminho.conversar": "Right click: talk",
