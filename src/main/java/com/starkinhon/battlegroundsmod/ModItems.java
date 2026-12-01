@@ -26,6 +26,10 @@ public final class ModItems {
     public static final DeferredItem<PowerBookItem> POWER_BOOK = BattlegroundsMod.ITEMS.registerItem("power_book",
             PowerBookItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    // The one-use Livro das Almas: any soul, once (item/SoulBookOnceItem, Stark 2026-12-01).
+    public static final DeferredItem<com.starkinhon.battlegroundsmod.item.SoulBookOnceItem> SOUL_BOOK_ONCE = BattlegroundsMod.ITEMS.registerItem(
+            "soul_book_once", com.starkinhon.battlegroundsmod.item.SoulBookOnceItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
     // Pick two mobs and make them fight (fight/FightRod).
     public static final DeferredItem<FightRodItem> FIGHT_ROD = BattlegroundsMod.ITEMS.registerItem("fight_rod",
             FightRodItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));

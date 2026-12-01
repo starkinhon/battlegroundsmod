@@ -109,18 +109,39 @@ public class PowerSelectScreen extends Screen {
         swapHintPending = false;
     }
 
+    // Opened by the one-use Livro das Almas (item/SoulBookOnceItem): every soul can be picked, once; the pick goes to
+    // the server as SoulBookPick (the book is used up there). The player's own kit is not offered, the soul worn is not
+    // picked again and nothing is released from here.
+    private final boolean once;
+    // the one pick of that book was made: nothing else is picked, and the book closes after the absorb
+    private boolean spent = false;
+
     public PowerSelectScreen() {
+        this(false);
+    }
+
+    private PowerSelectScreen(boolean once) {
         super(Component.translatable("screen.battlegroundsmod.select_power"));
+        this.once = once;
     }
 
     // U (the old constellation screen's key) opens the book too, wherever the player is.
     public static void open() {
+        open(false);
+    }
+
+    // The one-use Livro das Almas: the same book, every soul open.
+    public static void openOnce() {
+        open(true);
+    }
+
+    private static void open(boolean once) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) {
             return;
         }
         SkillIcons.reload();
-        mc.setScreen(new PowerSelectScreen());
+        mc.setScreen(new PowerSelectScreen(once));
         // Singleplayer (not open to LAN): the world freezes while the book is open (isPauseScreen), so freeze
         // the world sounds too, like the ESC menu does. Closing the screen resumes them (Minecraft.setScreen(null)).
         if (pausesWorld(mc)) {
@@ -178,13 +199,13 @@ public class PowerSelectScreen extends Screen {
         if (p == Powers.INATA) {
             return SoulSync.innateAny(minecraft.player) || p.id().equals(current());
         }
-        return !Progression.clientOn || minecraft.player.isCreative() || SoulSync.known(minecraft.player, p.id()) || p.id().equals(current());
+        return once || !Progression.clientOn || minecraft.player.isCreative() || SoulSync.known(minecraft.player, p.id()) || p.id().equals(current());
     }
 
     private List<Power> orbit() {
         List<Power> list = new ArrayList<>(tab == 0 ? Powers.divine() : Powers.sub().stream().filter(p -> uniId(p).equals(uni)).toList());
         list.sort(Comparator.comparing(PowerSelectScreen::uniId));
-        if (tab == 0 && minecraft != null && minecraft.player != null) {
+        if (tab == 0 && !once && minecraft != null && minecraft.player != null) {
             // The player's own kit with every technique a master taught (Kamehameha, Rasengan), to go back to it.
             for (Power p : Powers.innate()) {
                 if (SoulSync.innateAny(minecraft.player) || p.id().equals(current())) {
@@ -423,7 +444,8 @@ public class PowerSelectScreen extends Screen {
                     }
                 }
             }
-            if (holding && sel != null && absorbing == null && (sel.id().equals(current()) || owned(sel))) {
+            if (holding && sel != null && absorbing == null && !(once && (spent || sel.id().equals(current()) || sel == Powers.INATA))
+                    && (sel.id().equals(current()) || owned(sel))) {
                 hold = Math.min(1, hold + dt / 0.8f);
                 if (hold >= 1) {
                     if (sel.id().equals(current())) {
@@ -746,6 +768,9 @@ public class PowerSelectScreen extends Screen {
         int[] R = s != null ? SoulPlate.ramp(s.id()) : SoulPlate.rampOf(glowC, 0.5f);
         Px.T(Component.translatable("screen.battlegroundsmod.soul_book.title").getString().toUpperCase(), 8, 7,
                 mix(R[5], WHITE, 0.55f), 12, true, -1, true, 1);
+        if (once) {
+            Px.T(Component.translatable("screen.battlegroundsmod.soul_book.once").getString(), 8, 22, 0xFFD966, 6, false, -1, true, 1);
+        }
         float tx = 8;
         for (int i = 0; i < 2; i++) {
             String nm = Component.translatable(i == 0 ? "screen.battlegroundsmod.select_power.divine" : "screen.battlegroundsmod.select_power.sub").getString();
@@ -1131,9 +1156,10 @@ public class PowerSelectScreen extends Screen {
         // the hold button: a lit plate with a soft glow, filling with a wave of light while held
         int bbw = w - 20, bh = 17;
         float bbx = x + 10, by = y + h - bh - 7;
-        boolean can = isCur || owned(s);
+        boolean can = once ? !spent && !isCur && s != Powers.INATA : isCur || owned(s);
         boolean hot = can && Px.over(bbx, by, bbw, bh);
-        String label = Component.translatable(isCur ? (hold > 0 ? "screen.battlegroundsmod.soul_book.releasing" : "screen.battlegroundsmod.soul_book.release")
+        String label = Component.translatable(once && isCur ? "screen.battlegroundsmod.soul_book.once_current"
+                : isCur ? (hold > 0 ? "screen.battlegroundsmod.soul_book.releasing" : "screen.battlegroundsmod.soul_book.release")
                 : !owned(s) ? "screen.battlegroundsmod.soul_book.not_owned_short"
                 : hold > 0 ? "screen.battlegroundsmod.soul_book.absorbing" : "screen.battlegroundsmod.soul_book.hold").getString();
         if (!can) {
@@ -1343,7 +1369,8 @@ public class PowerSelectScreen extends Screen {
         int[][] b = body(cx(), gy());
         sx0 = q != null ? q[0] : b[0][0] + b[0][2] / 2f;
         sy0 = q != null ? q[1] : b[0][1] - 18;
-        PacketDistributor.sendToServer(new ModPayloads.SelectPower(s.id()));
+        spent = once;
+        PacketDistributor.sendToServer(once ? new ModPayloads.SoulBookPick(s.id()) : new ModPayloads.SelectPower(s.id()));
     }
 
     private void stepAbsorb(GuiGraphics g, float dt) {
@@ -1387,6 +1414,10 @@ public class PowerSelectScreen extends Screen {
         if (absorbT > 2.2f) {
             absorbing = null;
             flash = 0;
+            if (spent) {
+                // the one-use book is gone: out of the head the way it came
+                onClose();
+            }
         }
     }
 

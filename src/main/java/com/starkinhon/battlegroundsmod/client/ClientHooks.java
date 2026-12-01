@@ -448,6 +448,11 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new PowerSelectScreen());
     }
 
+    // The one-use Livro das Almas (item/SoulBookOnceItem): the same book with every soul open.
+    public static void openPowerSelectOnce() {
+        PowerSelectScreen.openOnce();
+    }
+
     // Makima: the wheel of the mobs she keeps (C held) or the Ritual's sheet (B).
     public static void makimaOpen(int kind, int count, java.util.List<String> entries) {
         Minecraft mc = Minecraft.getInstance();

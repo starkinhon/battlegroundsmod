@@ -59,6 +59,7 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         Set<Item> added = new LinkedHashSet<>();
                         acceptUnique(output, added, ModItems.POWER_BOOK.get());
+                        acceptUnique(output, added, ModItems.SOUL_BOOK_ONCE.get());
                         acceptUnique(output, added, ModItems.CHALLENGE_BOOK.get());
                         for (Power power : Powers.divine()) {
                             acceptSoul(output, added, power);
@@ -148,6 +149,7 @@ public final class ModCreativeTabs {
     private static boolean isSoulOrBook(Item item) {
         return item instanceof SoulItem
                 || item == ModItems.POWER_BOOK.get()
+                || item == ModItems.SOUL_BOOK_ONCE.get()
                 || item == ModItems.CHALLENGE_BOOK.get();
     }
 

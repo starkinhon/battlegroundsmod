@@ -155,6 +155,9 @@ public final class Intro {
                 player.drop(insect, false);
             }
         }
+        // and the one-use Livro das Almas (Stark 2026-12-01): any soul to start with, at the end of the tutorial or when it
+        // is skipped. Once per player per world, like the insect (INTRO_DONE); only where souls are earned.
+        com.starkinhon.battlegroundsmod.item.SoulBookOnceItem.give(player);
         NeoForge.EVENT_BUS.post(new IntroDoneEvent(player, skipped));
     }
 
