@@ -20,6 +20,7 @@ import static com.starkinhon.battlegroundsmod.client.ui.Px.tw;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
 import com.starkinhon.battlegroundsmod.client.ui.Art;
 import com.starkinhon.battlegroundsmod.client.ui.Journal;
 import com.starkinhon.battlegroundsmod.client.ui.Px;
@@ -175,8 +176,15 @@ public final class QuestHud {
         }
         Px.begin(graphics, -1, -1);
         try {
-            float y = corner(minecraft);
-            tracked(minecraft, y);
+            if (FxConfig.questHudHidden()) {
+                hiddenHint();
+            } else {
+                float y = corner(minecraft);
+                float end = tracked(minecraft, y);
+                if (cornerShown() || end > y) {
+                    hint("ocultar", end - 6);
+                }
+            }
             arrival();
             done();
         } finally {
@@ -339,10 +347,10 @@ public final class QuestHud {
     }
 
     // The mission tracked in the journal, small, under the corner panel (unless it is the one already shown).
-    private static void tracked(Minecraft minecraft, float y) {
+    private static float tracked(Minecraft minecraft, float y) {
         String t = Journal.tracked;
         if (t == null || t.isEmpty()) {
-            return;
+            return y;
         }
         Journal.Mission m = Journal.mission(t);
         String id = cornerShown() ? QuestHud.id : "";
@@ -350,12 +358,12 @@ public final class QuestHud {
         // the corner panel already runs this mission (the Kame's milk: "kame_casco_leite"), with its own arrow to the
         // spot: a second line pointing at the structure sent Stark the wrong way (2026-11-13)
         if (m == null || m == here || !id.isEmpty() && (id.equals(t) || id.startsWith(t + "_"))) {
-            return;
+            return y;
         }
         // done (for good or for today): gone at once, the server drops the tracking on its next sync
         String state = Journal.entry(t).state();
         if (state.equals("concluida") || state.equals("feita")) {
-            return;
+            return y;
         }
         int[] w = Journal.way(t);
         String where = m.lugar() + (w != null ? " · " + w[0] + " m" : " · " + tr("outro_mundo"));
@@ -394,6 +402,42 @@ public final class QuestHud {
                 }
             }
         }
+        return y + 38;
+    }
+
+    // ---- hiding the corner (Stark 2026-12-01): hold the missions key (J unless remapped, Keybinds) to hide the
+    // missions in the corner, hold it again to show them; the choice stays saved (FxConfig.QUEST_HUD_HIDDEN). The
+    // arrival title and MISSÃO CONCLUÍDA still show.
+    private static long toggledAt = -1;
+
+    static void toggleHidden() {
+        FxConfig.set(FxConfig.QUEST_HUD_HIDDEN, !FxConfig.questHudHidden());
+        toggledAt = System.currentTimeMillis();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 0.6f));
+    }
+
+    // The key's name as the player set it in Controls.
+    private static String keyName() {
+        return Keybinds.MISSIONS.getTranslatedKeyMessage().getString();
+    }
+
+    // The small line under the panels: "Segure J para ocultar".
+    private static void hint(String key, float y) {
+        T(tr(key, keyName()), 6, y, MUTED, 6, false, -1, true, 0.85f);
+    }
+
+    // Just hidden: a few seconds of "Segure J para mostrar" where the panels were, then nothing.
+    private static void hiddenHint() {
+        if (toggledAt < 0) {
+            return;
+        }
+        float t = (System.currentTimeMillis() - toggledAt) / 1000f;
+        if (t > 3) {
+            toggledAt = -1;
+            return;
+        }
+        float a = t > 2.4f ? (3 - t) / 0.6f : 1;
+        T(tr("mostrar", keyName()), 6, 8, MUTED, 6, false, -1, true, 0.85f * a);
     }
 
     // Walking into a structure: the place's name comes down, a gold line, the mission and what it gives.

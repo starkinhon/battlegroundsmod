@@ -69,6 +69,15 @@ public final class Keybinds {
     private static final int CYCLE_INDEX = 7;
     // The base attack's key too: held, a Forte or Barragem that ended started again by itself.
     private static final int USE_INDEX = 8;
+    // Ticks the missions key has been down (0 = up), and how long a hold is: past it the key hides or shows the
+    // missions in the corner instead of opening the Diário.
+    private static int missionsHeld;
+    private static final int MISSIONS_HOLD = 10;
+
+    // The missions key closed the Diário (MissionScreen): ignored until it comes up.
+    static void missionsClosed() {
+        missionsHeld = -1;
+    }
     // Whether the mouse's use button was down last tick (the shortcut for the Z, see zShortcut).
     private static boolean useWasDown;
 
@@ -194,8 +203,28 @@ public final class Keybinds {
                 SoulsSettingsScreen.open();
             }
         }
+        // The missions key (J unless remapped): a tap opens the Diário as before, held MISSIONS_HOLD ticks it hides or
+        // shows the missions in the corner (QuestHud) and letting go then opens nothing (Stark 2026-12-01). The Diário
+        // opens when the key comes up, since only then a tap is told from a hold.
+        boolean missionsClicked = false;
         while (MISSIONS.consumeClick()) {
-            if (minecraft.screen == null) {
+            missionsClicked = true;
+        }
+        if (missionsHeld < 0) {
+            // the key closed the Diário: still down, it neither opens it again nor hides the missions
+            if (!MISSIONS.isDown()) {
+                missionsHeld = 0;
+            }
+        } else if (ready && MISSIONS.isDown()) {
+            missionsHeld++;
+            if (missionsHeld == MISSIONS_HOLD) {
+                QuestHud.toggleHidden();
+            }
+        } else {
+            // a tap shorter than a tick never shows as down: its click alone counts
+            boolean tap = missionsHeld > 0 ? missionsHeld < MISSIONS_HOLD : missionsClicked;
+            missionsHeld = 0;
+            if (tap && minecraft.screen == null) {
                 minecraft.setScreen(new MissionScreen());
             }
         }

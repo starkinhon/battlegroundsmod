@@ -81,6 +81,10 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue AUTO_TRACK = BUILDER
             .comment("Missions are tracked on the corner by themselves (the structure you are in, the next step of the Caminho).")
             .define("autoTrackMissions", true);
+    // Holding the missions key (J) hides the missions in the corner, holding it again shows them (Stark 2026-12-01).
+    public static final ModConfigSpec.BooleanValue QUEST_HUD_HIDDEN = BUILDER
+            .comment("The missions in the corner are hidden (hold the missions key to hide or show them).")
+            .define("questHudHidden", false);
     public static final ModConfigSpec.BooleanValue COOLDOWN_NUMBERS = BUILDER
             .comment("The seconds left on a skill's cooldown, over its icon.")
             .define("cooldownNumbers", true);
@@ -276,6 +280,10 @@ public final class FxConfig {
 
     public static boolean autoTrack() {
         return on(AUTO_TRACK);
+    }
+
+    public static boolean questHudHidden() {
+        return on(QUEST_HUD_HIDDEN);
     }
 
     public static boolean cooldownNumbers() {

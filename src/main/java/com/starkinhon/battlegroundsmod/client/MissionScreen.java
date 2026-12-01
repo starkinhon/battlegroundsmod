@@ -1189,6 +1189,7 @@ public class MissionScreen extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (Keybinds.MISSIONS.matches(keyCode, scanCode)) {
+            Keybinds.missionsClosed();
             onClose();
             return true;
         }
