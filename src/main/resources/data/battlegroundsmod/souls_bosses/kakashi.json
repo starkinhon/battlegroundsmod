@@ -168,19 +168,6 @@
       "avisoCor": "#4a8fff",
       "avisoSom": "minecraft:entity.warden.sonic_charge"
     },
-    "kamui_self": {
-      "slot": 9,
-      "tipo": "contra",
-      "peso": 1.0,
-      "recargaTicks": 240,
-      "recargaMaxTicks": 360,
-      "avisoTicks": 0,
-      "distanciaMin": 0,
-      "distanciaMax": 4,
-      "giroGrausPorTick": 14,
-      "avisoCor": "#ff4040",
-      "avisoSom": ""
-    },
     "sennen": {
       "slot": 11,
       "tipo": "controle",
@@ -232,7 +219,6 @@
         "copia",
         "ninken",
         "susanoo",
-        "kamui_self",
         "sennen"
       ],
       "combos": [

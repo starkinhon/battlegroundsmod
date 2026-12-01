@@ -356,7 +356,7 @@ public final class SubNet {
     // A Kamui shuriken (stream): id = its own, pos, dir = the way it flies (zero while held), a = size in blocks, b = opacity.
     public static final int KK_SHURIKEN = 242;
     // The Kamui swallowing a ball of space (stream): id = its own, pos = center, dir = axis, a = radius in blocks,
-    // b = how far it has swallowed (0..1), c = 1 gone. Big or small (X Kamui, the shuriken's hit, Shift+X round himself).
+    // b = how far it has swallowed (0..1), c = 1 gone. Big or small (X Kamui, the shuriken's hit).
     public static final int KK_VORTEX = 243;
     // The ninken seal on the ground (stream): pos, a = opacity, b = 1 it lit up (dogs out); c = 1 gone.
     public static final int KK_SEAL = 244;

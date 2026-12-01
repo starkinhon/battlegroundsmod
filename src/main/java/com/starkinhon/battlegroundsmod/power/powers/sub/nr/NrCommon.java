@@ -50,15 +50,12 @@ public final class NrCommon {
     public static final String MARKED = "nr_sharingan_marked";
     // Nothing touches them (Sasuke dashing with the Chidori, sliding out of a blow read by the Sharingan).
     public static final String UNTOUCHABLE = "nr_untouchable";
-    // Kakashi's Shift+X: what is thrown at him goes into the Kamui and comes back out at whoever threw it.
-    public static final String KAMUI_COUNTER = "nr_kamui_counter";
     // Kakashi up in his Perfect Susanoo (V): no stun knocks him out of it.
     public static final String SUSANOO_UP = "nr_susanoo_up";
 
-    // Stun.apply: Kakashi inside his own Kamui (Shift+X) or up in the Susanoo (V) is not stunned (Stark 2026-11-26: any
-    // blow cut the Susanoo while it grew).
+    // Stun.apply: Kakashi up in the Susanoo (V) is not stunned (Stark 2026-11-26: any blow cut the Susanoo while it grew).
     public static boolean stunProof(LivingEntity entity) {
-        return SubCommon.hasState(entity, KAMUI_COUNTER) || SubCommon.hasState(entity, SUSANOO_UP);
+        return SubCommon.hasState(entity, SUSANOO_UP);
     }
     public static final String PARALYZED = "nr_paralyzed";
     public static final String COPY = "nr_copy";
@@ -263,16 +260,6 @@ public final class NrCommon {
             return;
         }
         PowerData data = target.getData(ModAttachments.POWER);
-        // Kakashi's Kamui on himself: a blow from close goes through him; a shot or a technique from afar is swallowed and
-        // sent back (Stark 2026-11-26: "jogou qualquer coisa? Kamui em mim, devolvo pra você").
-        if (SubCommon.hasState(target, KAMUI_COUNTER)) {
-            event.setCanceled(true);
-            if (attacker instanceof LivingEntity enemy && enemy != target && enemy.isAlive()
-                    && (direct instanceof net.minecraft.world.entity.projectile.Projectile || target.distanceTo(enemy) > 4.5)) {
-                Kakashi.kamuiReturn(target, level, enemy, event.getAmount());
-            }
-            return;
-        }
         // Sasuke going through a blow (the Chidori's dash, the slide out of a blow he read).
         if (attacker != null && SubCommon.hasState(target, UNTOUCHABLE)) {
             event.setCanceled(true);
