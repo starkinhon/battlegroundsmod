@@ -413,7 +413,7 @@ public final class QuestHud {
     static void toggleHidden() {
         FxConfig.set(FxConfig.QUEST_HUD_HIDDEN, !FxConfig.questHudHidden());
         toggledAt = System.currentTimeMillis();
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f, 0.6f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 0.6f));
     }
 
     // The key's name as the player set it in Controls.
