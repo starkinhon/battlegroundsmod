@@ -75,6 +75,53 @@ public final class KeyframeAnimation {
         return length;
     }
 
+    private float hold = -1;
+
+    // Seconds where the move's pose is last held before the arms come back down to standing: where a clash de poderes
+    // holds the body (Stark 2026-12-01: they let go of the pose in a clash, since most moves end back at standing).
+    // From the end, past the arms at rest, back up the last way down while it keeps going down. When that lands on
+    // barely any pose: the last moment the arms are 85% as far from rest as they ever get. The whole length when no
+    // arm moves at all.
+    public float hold() {
+        if (hold >= 0) {
+            return hold;
+        }
+        float step = 0.025f;
+        int n = Math.max(0, (int) Math.ceil(length / step));
+        float[] amount = new float[n + 1];
+        float most = 0;
+        for (int i = 0; i <= n; i++) {
+            float t = Math.min(length, i * step);
+            for (Channel channel : channels) {
+                if (channel.target() == 0 && ("rightarm".equals(channel.bone()) || "leftarm".equals(channel.bone()))) {
+                    float[] v = turn(sample(channel.keys(), t), 0);
+                    amount[i] += Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]);
+                }
+            }
+            most = Math.max(most, amount[i]);
+        }
+        float at = length;
+        if (most >= 10) {
+            float posed = Math.max(30, most * 0.35f);
+            int i = n;
+            while (i > 0 && amount[i] < posed) {
+                i--;
+            }
+            while (i > 0 && amount[i - 1] > amount[i] + 1) {
+                i--;
+            }
+            if (amount[i] < posed) {
+                i = n;
+                while (i > 0 && amount[i] < most * 0.85f) {
+                    i--;
+                }
+            }
+            at = Math.min(length, i * step);
+        }
+        hold = at;
+        return at;
+    }
+
     // The hand's turn at this time (radians x, y, z, scaled by weight), or null when the animation doesn't turn it.
     public float[] wrist(float seconds, float weight) {
         if (wrist == null) {
