@@ -1191,6 +1191,36 @@ public final class ChallengeArenas {
             boss.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
             boss.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             boss.fallDistance = 0;
+            return;
+        }
+        // Over the barrier ceiling (Stark 2026-12-02, Dungeon Caos in the metro platform, whose ceiling is only 8 blocks up:
+        // Vegeta's Galick Impact put him above the target after the uppercut, through the ceiling, and he was left standing
+        // on the invisible barrier up there for good). The same as keepUnderCeiling does for the players: back down on the
+        // ground under where it was. Not while a technique holds it (a move carries it on purpose; it is checked again the
+        // tick it is let go).
+        if (y > meta.altura() + 1.5 && !com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(boss)
+                && boss.level() instanceof ServerLevel level) {
+            int ceiling = session.center.getY() + meta.altura() + 1;
+            double cx = session.center.getX() + 0.5, cz = session.center.getZ() + 0.5;
+            double d = Math.sqrt(dx * dx + dz * dz);
+            double keep = radius - 3.0;
+            double k = d > keep && d > 1e-3 ? keep / d : 1;
+            double x = cx + dx * k, z = cz + dz * k;
+            Vec3 from = new Vec3(x, ceiling - 1.0, z);
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(from, from.subtract(0, meta.altura() + 40, 0),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, boss));
+            Vec3 to;
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS && hit.getLocation().y < ceiling - 2) {
+                to = hit.getLocation();
+            } else {
+                BlockPos at = safeSpot(level, session, spawnPos(session));
+                to = new Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            }
+            BattlegroundsMod.LOGGER.warn("[arena] {}: desafiante acima do teto em {} {} {} (teto {}), volta em {} {} {}", session.id,
+                    (int) boss.getX(), (int) boss.getY(), (int) boss.getZ(), ceiling, (int) to.x, (int) to.y, (int) to.z);
+            boss.teleportTo(to.x, to.y, to.z);
+            boss.setDeltaMovement(Vec3.ZERO);
+            boss.fallDistance = 0;
         }
     }
 
