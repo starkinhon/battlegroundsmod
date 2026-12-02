@@ -91,6 +91,11 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue HINTS = BUILDER
             .comment("Hint bubbles and cards (the soul swap card, the Souls world type bubble).")
             .define("hints", true);
+    // The tutorials already seen on this PC (client/DiarioTutorial, client/FirstTips): each shows once, on any world.
+    // "Mostrar dicas de novo" in the Experiência do jogador menu empties it.
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> TUTORIALS_SEEN = BUILDER
+            .comment("Tutorials and first-time tips already shown on this PC.")
+            .defineListAllowEmpty("tutorialsSeen", java.util.List.of(), () -> "", o -> o instanceof String);
 
     // The pixel blood (client/fx/BloodFx). On (medium) by default since Stark 2026-11-26 (it was off since 2026-11-23); the
     // player turns it down or off in the Experiência do jogador menu.
@@ -297,6 +302,51 @@ public final class FxConfig {
     public static boolean hints() {
         return on(HINTS);
     }
+
+    // Seen this tutorial or tip already (on this PC)? Before the file loads: no, but it isn't saved either.
+    public static boolean seen(String id) {
+        try {
+            return TUTORIALS_SEEN.get().contains(id);
+        } catch (IllegalStateException e) {
+            return SEEN_SESSION.contains(id);
+        }
+    }
+
+    public static void markSeen(String id) {
+        SEEN_SESSION.add(id);
+        try {
+            java.util.List<String> list = new java.util.ArrayList<>(TUTORIALS_SEEN.get());
+            if (!list.contains(id)) {
+                list.add(id);
+                TUTORIALS_SEEN.set(list);
+                SPEC.save();
+            }
+        } catch (IllegalStateException e) {
+            // the file isn't loaded yet: it stays for this session only
+        }
+    }
+
+    // Some tutorial or tip was already shown on this PC.
+    public static boolean anySeen() {
+        try {
+            return !TUTORIALS_SEEN.get().isEmpty() || !SEEN_SESSION.isEmpty();
+        } catch (IllegalStateException e) {
+            return !SEEN_SESSION.isEmpty();
+        }
+    }
+
+    // "Mostrar dicas de novo": every tutorial and tip shows again.
+    public static void resetSeen() {
+        SEEN_SESSION.clear();
+        try {
+            TUTORIALS_SEEN.set(java.util.List.of());
+            SPEC.save();
+        } catch (IllegalStateException e) {
+            // the file isn't loaded yet
+        }
+    }
+
+    private static final java.util.Set<String> SEEN_SESSION = new java.util.HashSet<>();
 
     public static float shake() {
         try {

@@ -94,6 +94,8 @@ public class MissionScreen extends Screen {
     private static Boolean lastPath;
     private boolean showPath = lastPath != null ? lastPath : PathClient.on();
     private final PathTab path = new PathTab();
+    // the first-time light over the Caminho tab (null when already seen, off, or outside the progression)
+    private DiarioTutorial tutorial = showPath ? DiarioTutorial.maybe() : null;
 
     private int dUni = lastUni;
     private Mission mapSel;
@@ -154,7 +156,22 @@ public class MissionScreen extends Screen {
         Px.hits.clear();
         try {
             if (showPath) {
+                boolean tut = tutorial != null && tutorial.active();
+                float mx = Px.mx, my = Px.my;
+                if (tut) {
+                    // nothing under the light reacts to the mouse
+                    Px.mx = -1;
+                    Px.my = -1;
+                }
                 path.draw(dt);
+                if (tut) {
+                    PathTab.tabs(true, () -> { }, () -> { });
+                    Px.hits.clear();
+                    Px.mx = mx;
+                    Px.my = my;
+                    tutorial.draw(path, dt);
+                    return;
+                }
             } else {
                 Uni u = UNIS.get(dUni);
                 drawMap(dt, u, list(u.id()));
@@ -986,6 +1003,9 @@ public class MissionScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (showPath && tutorial != null && tutorial.click(Px.toGrid(mouseX), Px.toGrid(mouseY))) {
+            return true;
+        }
         if (button == 0) {
             float gx = Px.toGrid(mouseX), gy = Px.toGrid(mouseY);
             if (Px.click(gx, gy)) {
@@ -1046,12 +1066,23 @@ public class MissionScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (showPath && tutorial != null && tutorial.key(keyCode)) {
+            return true;
+        }
         if (Keybinds.MISSIONS.matches(keyCode, scanCode)) {
             Keybinds.missionsClosed();
             onClose();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void removed() {
+        if (tutorial != null) {
+            tutorial.closed();
+        }
+        super.removed();
     }
 
     @Override
