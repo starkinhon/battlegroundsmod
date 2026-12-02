@@ -127,7 +127,7 @@ public final class AirCombat {
             return false;
         }
         if (target == null || !target.isAlive() || boss.staged() || !Stun.canAttack(boss) || Freeze.isFrozen(boss)
-                || com.starkinhon.battlegroundsmod.power.PowerLogic.sealed(boss) || casting()) {
+                || com.starkinhon.battlegroundsmod.power.PowerLogic.sealed(boss) || casting() || boss.introHold) {
             return false;
         }
         BossSpec spec = boss.spec();
@@ -146,6 +146,16 @@ public final class AirCombat {
                     || skill.slot() == com.starkinhon.battlegroundsmod.power.PowerData.SLOT_BARRAGE
                     || "anti".equals(skill.tipo())
                     || skill.needsStun() && !Stun.is(target)) {
+                continue;
+            }
+            // The introduction's free fight allows only what the script lists (SoulBoss.introMoves; empty = none of its
+            // techniques): the air kit skipped it, and the Vegeta of Act 2 fired his Explosao Final mid-tutorial (Stark
+            // 2026-12-02), stone, intangible and sealed for 20 s, a crater in the arena and the step stuck.
+            if (boss.introMoves != null && !boss.introMoves.contains(name)) {
+                continue;
+            }
+            // The kit's own rule, as on the ground (SubKits.Vegeta): the Explosao Final only as the last card
+            if ("explosao_final".equals(name) && !SubKits.Vegeta.lastCard(boss, target)) {
                 continue;
             }
             // the distance it was made for, a little looser in the air (the fight keeps 9-12 blocks off)

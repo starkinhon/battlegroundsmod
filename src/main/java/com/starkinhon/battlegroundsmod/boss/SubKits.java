@@ -271,6 +271,11 @@ final class SubKits {
             return !"explosao_final".equals(name) || myLife <= 0.25 && theirLife >= 0.15;
         }
 
+        // The same rule for the air fight (AirCombat casts its kit without SoulBossAI).
+        static boolean lastCard(SoulBoss boss, net.minecraft.world.entity.LivingEntity target) {
+            return life(boss) <= 0.25 && life(target) >= 0.15;
+        }
+
         @Override
         protected double prefer(SoulBossAI ai, String name, boolean combo, double score) {
             return "explosao_final".equals(name) ? score * 2 : score;
