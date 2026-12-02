@@ -1100,7 +1100,8 @@ final class IntroScript {
         ending();
     }
 
-    // Down there: the talk, the Duelo de Expansões, the cut on the tunnel's white and the logo.
+    // Down there: the talk, the Duelo de Expansões and the cut on the tunnel's white, straight back to the real world (no
+    // logo card any more: Stark 2026-12-02 "ao invés de cortar pra logo do mod, volta pro mundo real").
     private void ending() {
         // Gojo and Sukuna stand where they are, face to face, through the talk and the duel (Stark 2026-11-19: Gojo walked
         // off, up the stairs, and cast his domain from there, looking elsewhere)
@@ -1125,10 +1126,7 @@ final class IntroScript {
         add(ui("flash", "", 1, 0));
         add(wait(8));
         add(leaveAct());
-        add(ui("logo", "", 0, 0));
-        add(wait(10));
-        add(ui("flash", "", 0, 0));
-        add(wait(130));
+        // the script ends here: Intro.end puts the player back in their world under this white, which fades out there
     }
 
     // Gojo a few steps ahead of the player, on the way to the far end of the crossing.

@@ -46,7 +46,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   the key twice), the air moves' cards, and the button as a spacebar. The game pauses on it (single player).
 // - the mission in the corner (a strip of the book: face, place, what to do, a brush stroke of progress), the place's
 //   name coming down big with a brush stroke under it,
-//   a line of speech at the bottom, the white flash of a soul swap with its text, the black between scenes, the logo.
+//   a line of speech at the bottom, the white flash of a soul swap with its text, the black between scenes.
 // Texts are in the lang files: intro.battlegroundsmod.card.<id>(.text/.keys/.cards/.button), .goal.<id>,
 // .title.<id>(.sub), .say.<id>(.who), .flash.<id>.
 public final class IntroHud {
@@ -65,10 +65,12 @@ public final class IntroHud {
     // speech
     private static String who = "", line = "";
     private static long sayAt = -1, sayUntil;
-    // white flash, black, logo
+    // white flash, black
     private static float flash, flashTo, black, blackTo;
     private static String flashText = "";
-    private static long logoAt = -1;
+    // the end of act 3: the tunnel's white held over the real world for a moment (its chunks coming in), then faded out
+    private static final long UNVEIL_MS = 1200;
+    private static long unveilAt = -1;
     private static int loading = -1;
     // Act 3 in the real Shibuya: night on this player's screen only (the world's own time goes on for everyone else)
     private static boolean night;
@@ -261,11 +263,18 @@ public final class IntroHud {
             case "run" -> running = a > 0;
             // the question before the scenes: opened once the world is on screen (holdNight), never over the loading one
             case "ask" -> askPending = a > 0;
-            case "logo" -> {
-                logoAt = now;
-                goal = "";
+            // a > 0: the intro played to the end, back in the real world under the tunnel's white (no logo card,
+            // Stark 2026-12-02): everything off but that white, which fades out after UNVEIL_MS
+            case "clear" -> {
+                float white = flash;
+                clear();
+                if (a > 0 && white > 0) {
+                    flash = white;
+                    flashTo = 1;
+                    flashText = "";
+                    unveilAt = now + UNVEIL_MS;
+                }
             }
-            case "clear" -> clear();
             default -> {
             }
         }
@@ -277,7 +286,7 @@ public final class IntroHud {
         sayAt = -1;
         flash = flashTo = 0;
         black = blackTo = 0;
-        logoAt = -1;
+        unveilAt = -1;
         loading = -1;
         night = false;
         spared = false;
@@ -332,13 +341,17 @@ public final class IntroHud {
     }
 
     public static boolean active() {
-        return !goal.isEmpty() || titleAt >= 0 || black > 0 || flash > 0 || logoAt >= 0 || sayAt >= 0;
+        return !goal.isEmpty() || titleAt >= 0 || black > 0 || flash > 0 || sayAt >= 0;
     }
 
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         long now = System.currentTimeMillis();
         float dt = Math.min(0.1f, (now - last) / 1000f);
         last = now;
+        if (unveilAt >= 0 && now >= unveilAt) {
+            unveilAt = -1;
+            flashTo = 0;
+        }
         flash = approach(flash, flashTo, dt / 0.25f);
         black = approach(black, blackTo, dt / 0.5f);
         Minecraft minecraft = Minecraft.getInstance();
@@ -357,15 +370,14 @@ public final class IntroHud {
         }
     }
 
-    // The flash, the black and the logo: a layer of their own over every other one (BattlegroundsModClient registers it
+    // The flash and the black: a layer of their own over every other one (BattlegroundsModClient registers it
     // last), so nothing of the HUD (the base attack's name, the bars) shows through a fade (Stark 2026-11-19 video).
     // No "loading" bar on the black either: only the fade (Stark: "tira esses carregando o terreno").
     public static void renderCover(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || flash <= 0 && black <= 0 && logoAt < 0) {
+        if (minecraft.player == null || flash <= 0 && black <= 0) {
             return;
         }
-        long now = System.currentTimeMillis();
         Px.begin(graphics, -1, -1);
         try {
             if (flash > 0) {
@@ -375,7 +387,6 @@ public final class IntroHud {
             if (black > 0) {
                 R(0, 0, GW, GH, BLACK, black);
             }
-            drawLogo(now);
         } finally {
             Px.end();
         }
@@ -383,7 +394,7 @@ public final class IntroHud {
 
     // Covering the screen right now (black or white): the world's "loading terrain" screen is not shown over it.
     public static boolean covering() {
-        return blackTo > 0 || black > 0.5f || flashTo > 0 || logoAt >= 0;
+        return blackTo > 0 || black > 0.5f || flashTo > 0;
     }
 
     private static float approach(float v, float to, float step) {
@@ -489,19 +500,6 @@ public final class IntroHud {
         for (int i = 0; i < lines.size(); i++) {
             T(lines.get(i), cx, y + 8 + i * 12, CREAM, 9, false, 0, true, a);
         }
-    }
-
-    private static void drawLogo(long now) {
-        if (logoAt < 0) {
-            return;
-        }
-        float a = ease((now - logoAt) / 1200f), cx = GW / 2f, cy = GH / 2f - 14;
-        R(0, 0, GW, GH, BLACK, Math.min(1, a * 1.2f));
-        Px.glow(cx, cy, 160, rgb(90, 50, 160), 0.35f * a);
-        float k = ease((now - logoAt - 500) / 1000f);
-        T("SOULS", cx, cy - 26, CREAM, 44, true, 0, true, k);
-        inkRule(cx - 130, cx + 130, cy + 22, k);
-        T("B A T T L E G R O U N D S", cx, cy + 28, rgb(255, 214, 110), 11, true, 0, true, k);
     }
 
     // ---- the teaching card
