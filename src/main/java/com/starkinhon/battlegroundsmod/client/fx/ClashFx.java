@@ -264,13 +264,15 @@ public final class ClashFx {
                 d.boomAt = pos;
                 d.winner = (int) c;
                 d.updated = now;
+                // The blast closes the clash hard (Stark 2026-12-01: impact): stronger than the rumble it ends.
                 if (mine(d)) {
                     ScreenFx.flash(0xFFFFFF, 0.8f, 10);
-                    ScreenShake.start(1.6f, 24);
+                    ScreenFx.radialBlur(pos, 0.6f, 14);
+                    ScreenShake.start(2.2f, 30);
                 } else {
                     Minecraft mc = Minecraft.getInstance();
                     if (mc.player != null && mc.player.position().distanceTo(pos) < 40) {
-                        ScreenShake.start(0.9f, 16);
+                        ScreenShake.start(1.1f, 18);
                     }
                 }
             }
@@ -362,6 +364,14 @@ public final class ClashFx {
             if (!d.over()) {
                 // the crown turns faster on every press
                 d.spin += 0.125f + 0.1f * (d.pulseA + d.pulseB);
+                // A light rumble the whole clash (Stark 2026-12-01: "ta sem impacto"), a bit more on every press and as
+                // one side gains; those near it feel it softer. Refreshed every tick, so a bigger shake still wins.
+                float rumble = 0.22f + 0.18f * Math.max(d.pulseA, d.pulseB) + 0.12f * Math.min(1, Math.abs(d.lean));
+                if (mine(d)) {
+                    ScreenShake.start(rumble, 4);
+                } else if (mc.player != null && mc.player.position().distanceTo(d.point) < 30) {
+                    ScreenShake.start(rumble * 0.5f, 4);
+                }
                 if (mine(d) && (d.pulseA > 0.75f || d.pulseB > 0.75f) && d.rnd.nextFloat() < 0.35f) {
                     mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_BLAST, 0.9f + 0.3f * d.rnd.nextFloat(), 0.35f));
                 }

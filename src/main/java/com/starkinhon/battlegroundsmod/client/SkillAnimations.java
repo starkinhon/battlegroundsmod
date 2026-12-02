@@ -235,7 +235,7 @@ public final class SkillAnimations {
         }
         Keyframed k = KEYFRAMED.get(id);
         if (k != null) {
-            int shift = (int) Math.floor(who.tickCount - k.startTick() - end(k));
+            int shift = (int) Math.floor(who.tickCount - k.startTick() - pinned(k));
             if (shift > 0) {
                 KEYFRAMED.put(id, new Keyframed(k.animation(), k.startTick() + shift, k.endTicks(), k.skill(),
                         k.releasedAt() < 0 ? -1 : k.releasedAt() + shift));
@@ -263,7 +263,23 @@ public final class SkillAnimations {
             // the wave and goes on with the cutscene when it opens (Stark 2026-11-23).
             raw -= com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.poseDelay(entity.getId());
         }
-        return PINNED.contains(entity.getId()) ? Math.min(raw, end(keyframed)) : raw;
+        return PINNED.contains(entity.getId()) ? Math.min(raw, pinned(keyframed)) : raw;
+    }
+
+    // How far a keyframe animation may run while held in a clash: to its strongest pose (KeyframeAnimation.hold), not
+    // to its end, where most moves are back at standing (Stark 2026-12-01: they let go of the pose in the clash).
+    private static double pinned(Keyframed keyframed) {
+        KeyframeAnimation a = keyframed.animation();
+        double end = end(keyframed);
+        float release = a.release();
+        if (release < 0) {
+            return Math.min(end, a.hold() * 20);
+        }
+        if (keyframed.releasedAt() < 0) {
+            // still waiting at its "soltar" mark (seconds stops there by itself)
+            return end;
+        }
+        return Math.min(end, keyframed.releasedAt() - keyframed.startTick() + Math.max(0, a.hold() - release) * 20);
     }
 
     // Drops every pose this entity had (the local player respawned: same entity id, its clock back to 0).
