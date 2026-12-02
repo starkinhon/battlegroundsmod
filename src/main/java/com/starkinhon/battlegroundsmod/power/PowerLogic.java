@@ -15,12 +15,8 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.powers.uchiha.Susanoo;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -37,9 +33,6 @@ public final class PowerLogic {
     // Most of the ult one hit can give: a big skill no longer refills it in one go (Destruction Touch gave the whole bar).
     private static final float ULT_MAX_PER_HIT = 15f;
     private static final int SYNC_INTERVAL = 4;
-    private static final double ULT_TITLE_RANGE = 48;
-    // Powers whose ult draws its own title, so the vanilla one is not sent.
-    private static final java.util.Set<String> OWN_ULT_TITLE = java.util.Set.of("strongest", "one_punch", "rubber_boy");
 
     private PowerLogic() {
     }
@@ -337,10 +330,6 @@ public final class PowerLogic {
         }
         // The Ino's Leitura Mental: every Ino near feels the skill start.
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.Ino.sense(caster, level);
-        if (power != null && PowerData.isUlt(slot)) {
-            // a stolen ult (the Dungeon's Montar Kit) announces its own name, from its owner
-            announceUlt(caster, swappedRef != null ? swappedRef.power() : power, swappedRef != null ? swappedRef.slot() : slot);
-        }
         return true;
     }
 
@@ -350,33 +339,6 @@ public final class PowerLogic {
         CombatMode.enter(caster);
         if (caster instanceof ServerPlayer player) {
             syncSheath(player);
-        }
-    }
-
-    // Big title on the screen of everyone nearby. Makes ults read well on video.
-    private static void announceUlt(LivingEntity player, Power power, int slot) {
-        // Gojo's Domain Expansion writes its own words on the screen ("Expansão de Domínio:" then "Vazio Infinito."),
-        // and its long name in the big vanilla title runs off the screen.
-        if (OWN_ULT_TITLE.contains(power.id())) {
-            return;
-        }
-        // Sukuna's Expansão writes its own words too, and its long name ran off both edges (test 2026-11-09).
-        if (com.starkinhon.battlegroundsmod.power.powers.Sukuna.ID.equals(power.id()) && slot == 3) {
-            return;
-        }
-        // Kokushibo's 6th Form (V with the normal sword) goes without the big title (Stark, 2026-11-08).
-        if (com.starkinhon.battlegroundsmod.power.powers.MoonDemon.ID.equals(power.id())
-                && !com.starkinhon.battlegroundsmod.power.powers.MoonDemon.stretched(player)) {
-            return;
-        }
-        Component title = power.abilityName(slot).copy().withStyle(s -> s.withColor(power.color()).withBold(true));
-        Component subtitle = player.getDisplayName().copy().withStyle(ChatFormatting.GRAY);
-        for (ServerPlayer other : Combat.level(player).players()) {
-            if (other.distanceTo(player) <= ULT_TITLE_RANGE) {
-                other.connection.send(new ClientboundSetTitlesAnimationPacket(5, 30, 10));
-                other.connection.send(new ClientboundSetTitleTextPacket(title));
-                other.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-            }
         }
     }
 
