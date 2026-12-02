@@ -22,6 +22,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //   espera <ticks>                - espera (20 ticks = 1 s de relógio, mesmo com /tick rate lento)
 //   espera arena <id> <max>       - espera o jogador entrar na arena de desafio <id> (ela fica pronta e ele é levado
 //                                   pra lá), no máximo <max> ticks
+//   espera bioma <id> <max>       - espera o jogador estar no bioma <id> (ex.: battlegroundsmod:vale_do_fim; o /dev irbioma
+//                                   leva vários segundos achando o lugar), no máximo <max> ticks
 //   sair                          - fecha o jogo (salva o mundo)
 //   qualquer outra coisa          - comando, com ou sem "/" (/dev..., /devc..., /soul..., /tp, /tick rate 5...)
 // Cada linha vai pro latest.log com [soulsdev] e o tick, pra casar com os quadros gravados.
@@ -36,6 +38,7 @@ public final class Roteiro {
     private static int proxima;
     private static int espera;
     private static String esperaArena;
+    private static String esperaBioma;
     private static String nome;
     private static boolean pendenteAuto;
 
@@ -115,6 +118,18 @@ public final class Roteiro {
         }
         if (espera > 0) {
             espera--;
+            if (esperaBioma != null) {
+                boolean chegou = mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
+                        .map(k -> k.location().toString().equals(esperaBioma)).orElse(false);
+                if (chegou) {
+                    SoulsDev.log("roteiro " + nome + ": bioma " + esperaBioma + " alcançado");
+                    esperaBioma = null;
+                    espera = 0;
+                } else if (espera == 0) {
+                    SoulsDev.log("roteiro " + nome + ": bioma " + esperaBioma + " NAO alcançado a tempo");
+                    esperaBioma = null;
+                }
+            }
             if (esperaArena != null) {
                 if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(mc.player.level().dimension())
                         && esperaArena.equals(com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.arenaAt(mc.player.getX(), mc.player.getZ()))) {
@@ -143,6 +158,17 @@ public final class Roteiro {
                 } catch (RuntimeException e) {
                     esperaArena = null;
                     erro(numero, "espera arena <id> <max>: " + linha);
+                }
+                return;
+            }
+            if (linha.startsWith("espera bioma ")) {
+                String[] p = linha.substring(13).trim().split("\\s+");
+                try {
+                    esperaBioma = p[0];
+                    espera = Integer.parseInt(p[1]);
+                } catch (RuntimeException e) {
+                    esperaBioma = null;
+                    erro(numero, "espera bioma <id> <max>: " + linha);
                 }
                 return;
             }

@@ -1,0 +1,286 @@
+# Panoramas do menu (PR do menu inicial, Stark 2026-12-02): só os biomas (2 pedaços de cada).
+# Rodar num mundo NOVO do tipo Souls:
+#   gradlew runClient -Pmundo=Panoramas -PmundoTipo=battlegroundsmod:souls -Proteiro=panoramas-biomas
+# Sai em run/screenshots/souls_panorama/<bioma>_<data>/ (as arenas saem como arena_<id>_...). No fim o jogo fecha sozinho.
+# Depois escolher os bonitos e copiar pra src/main/resources/assets/battlegroundsmod/textures/gui/title/souls_panorama/.
+
+/devc fechar
+/dev preparar
+/devc hud off
+/gamemode creative
+/gamerule sendCommandFeedback false
+/effect give @s minecraft:invisibility infinite 0 true
+espera 300
+/soul intro pular
+espera 100
+/devc fechar
+/dev preparar
+/devc hud off
+
+# terras_do_dragao (1)
+/dev irbioma battlegroundsmod:terras_do_dragao 0
+espera bioma battlegroundsmod:terras_do_dragao 1200
+espera 200
+souls panorama
+espera 80
+
+# terras_do_dragao (2)
+/dev irbioma battlegroundsmod:terras_do_dragao 1
+espera bioma battlegroundsmod:terras_do_dragao 1200
+espera 200
+souls panorama
+espera 80
+
+# picos_do_dragao (1)
+/dev irbioma battlegroundsmod:picos_do_dragao 0
+espera bioma battlegroundsmod:picos_do_dragao 1200
+espera 200
+souls panorama
+espera 80
+
+# picos_do_dragao (2)
+/dev irbioma battlegroundsmod:picos_do_dragao 1
+espera bioma battlegroundsmod:picos_do_dragao 1200
+espera 200
+souls panorama
+espera 80
+
+# deserto_vermelho (1)
+/dev irbioma battlegroundsmod:deserto_vermelho 0
+espera bioma battlegroundsmod:deserto_vermelho 1200
+espera 200
+souls panorama
+espera 80
+
+# deserto_vermelho (2)
+/dev irbioma battlegroundsmod:deserto_vermelho 1
+espera bioma battlegroundsmod:deserto_vermelho 1200
+espera 200
+souls panorama
+espera 80
+
+# terra_sagrada_de_karin (1)
+/dev irbioma battlegroundsmod:terra_sagrada_de_karin 0
+espera bioma battlegroundsmod:terra_sagrada_de_karin 1200
+espera 200
+souls panorama
+espera 80
+
+# terra_sagrada_de_karin (2)
+/dev irbioma battlegroundsmod:terra_sagrada_de_karin 1
+espera bioma battlegroundsmod:terra_sagrada_de_karin 1200
+espera 200
+souls panorama
+espera 80
+
+# montanhas_paozu (1)
+/dev irbioma battlegroundsmod:montanhas_paozu 0
+espera bioma battlegroundsmod:montanhas_paozu 1200
+espera 200
+souls panorama
+espera 80
+
+# montanhas_paozu (2)
+/dev irbioma battlegroundsmod:montanhas_paozu 1
+espera bioma battlegroundsmod:montanhas_paozu 1200
+espera 200
+souls panorama
+espera 80
+
+# norte_gelado (1)
+/dev irbioma battlegroundsmod:norte_gelado 0
+espera bioma battlegroundsmod:norte_gelado 1200
+espera 200
+souls panorama
+espera 80
+
+# norte_gelado (2)
+/dev irbioma battlegroundsmod:norte_gelado 1
+espera bioma battlegroundsmod:norte_gelado 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_da_folha (1)
+/dev irbioma battlegroundsmod:floresta_da_folha 0
+espera bioma battlegroundsmod:floresta_da_folha 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_da_folha (2)
+/dev irbioma battlegroundsmod:floresta_da_folha 1
+espera bioma battlegroundsmod:floresta_da_folha 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_da_morte (1)
+/dev irbioma battlegroundsmod:floresta_da_morte 0
+espera bioma battlegroundsmod:floresta_da_morte 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_da_morte (2)
+/dev irbioma battlegroundsmod:floresta_da_morte 1
+espera bioma battlegroundsmod:floresta_da_morte 1200
+espera 200
+souls panorama
+espera 80
+
+# deserto_do_vento (1)
+/dev irbioma battlegroundsmod:deserto_do_vento 0
+espera bioma battlegroundsmod:deserto_do_vento 1200
+espera 200
+souls panorama
+espera 80
+
+# deserto_do_vento (2)
+/dev irbioma battlegroundsmod:deserto_do_vento 1
+espera bioma battlegroundsmod:deserto_do_vento 1200
+espera 200
+souls panorama
+espera 80
+
+# vila_da_chuva (1)
+/dev irbioma battlegroundsmod:vila_da_chuva 0
+espera bioma battlegroundsmod:vila_da_chuva 1200
+espera 200
+souls panorama
+espera 80
+
+# vila_da_chuva (2)
+/dev irbioma battlegroundsmod:vila_da_chuva 1
+espera bioma battlegroundsmod:vila_da_chuva 1200
+espera 200
+souls panorama
+espera 80
+
+# vale_do_fim (1)
+/dev irbioma battlegroundsmod:vale_do_fim 0
+espera bioma battlegroundsmod:vale_do_fim 1200
+espera 200
+souls panorama
+espera 80
+
+# vale_do_fim (2)
+/dev irbioma battlegroundsmod:vale_do_fim 1
+espera bioma battlegroundsmod:vale_do_fim 1200
+espera 200
+souls panorama
+espera 80
+
+# monte_myoboku (1)
+/dev irbioma battlegroundsmod:monte_myoboku 0
+espera bioma battlegroundsmod:monte_myoboku 1200
+espera 200
+souls panorama
+espera 80
+
+# monte_myoboku (2)
+/dev irbioma battlegroundsmod:monte_myoboku 1
+espera bioma battlegroundsmod:monte_myoboku 1200
+espera 200
+souls panorama
+espera 80
+
+# templos_antigos (1)
+/dev irbioma battlegroundsmod:templos_antigos 0
+espera bioma battlegroundsmod:templos_antigos 1200
+espera 200
+souls panorama
+espera 80
+
+# templos_antigos (2)
+/dev irbioma battlegroundsmod:templos_antigos 1
+espera bioma battlegroundsmod:templos_antigos 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_negra (1)
+/dev irbioma battlegroundsmod:floresta_negra 0
+espera bioma battlegroundsmod:floresta_negra 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_negra (2)
+/dev irbioma battlegroundsmod:floresta_negra 1
+espera bioma battlegroundsmod:floresta_negra 1200
+espera 200
+souls panorama
+espera 80
+
+# aldeia_amaldicoada (1)
+/dev irbioma battlegroundsmod:aldeia_amaldicoada 0
+espera bioma battlegroundsmod:aldeia_amaldicoada 1200
+espera 200
+souls panorama
+espera 80
+
+# aldeia_amaldicoada (2)
+/dev irbioma battlegroundsmod:aldeia_amaldicoada 1
+espera bioma battlegroundsmod:aldeia_amaldicoada 1200
+espera 200
+souls panorama
+espera 80
+
+# colonia_do_jogo_do_abate (1)
+/dev irbioma battlegroundsmod:colonia_do_jogo_do_abate 0
+espera bioma battlegroundsmod:colonia_do_jogo_do_abate 1200
+espera 200
+souls panorama
+espera 80
+
+# colonia_do_jogo_do_abate (2)
+/dev irbioma battlegroundsmod:colonia_do_jogo_do_abate 1
+espera bioma battlegroundsmod:colonia_do_jogo_do_abate 1200
+espera 200
+souls panorama
+espera 80
+
+# shibuya (1)
+/dev irbioma battlegroundsmod:shibuya 0
+espera bioma battlegroundsmod:shibuya 1200
+espera 200
+souls panorama
+espera 80
+
+# shibuya (2)
+/dev irbioma battlegroundsmod:shibuya 1
+espera bioma battlegroundsmod:shibuya 1200
+espera 200
+souls panorama
+espera 80
+
+# outono_de_kyoto (1)
+/dev irbioma battlegroundsmod:outono_de_kyoto 0
+espera bioma battlegroundsmod:outono_de_kyoto 1200
+espera 200
+souls panorama
+espera 80
+
+# outono_de_kyoto (2)
+/dev irbioma battlegroundsmod:outono_de_kyoto 1
+espera bioma battlegroundsmod:outono_de_kyoto 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_de_hanami (1)
+/dev irbioma battlegroundsmod:floresta_de_hanami 0
+espera bioma battlegroundsmod:floresta_de_hanami 1200
+espera 200
+souls panorama
+espera 80
+
+# floresta_de_hanami (2)
+/dev irbioma battlegroundsmod:floresta_de_hanami 1
+espera bioma battlegroundsmod:floresta_de_hanami 1200
+espera 200
+souls panorama
+espera 80
+
+sair
