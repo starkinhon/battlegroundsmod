@@ -34,7 +34,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // Toji hunting in Shibuya (Stark 2026-11-22), the way Freeza's ship lands on the Dragon Ball land (FzShip): a player of
-// tier Universal or above who walks Shibuya is found now and then, at most once a day, and after he came once
+// tier Universal or above who finished the Jujutsu path (GuidedPath.bossOpen) and walks Shibuya is found now and then, at most once a day, and after he came once
 // only every 10 Minecraft days for the whole world (boss/WorldBossCooldown; /soul toji skips it). The title warns, and he comes
 // down 40-60 blocks away out of nowhere (no cursed energy: nothing saw him coming), a crater where he lands. Beaten
 // there he drops the rare loot (EndBossLoot) and the Alvos advancement. With no player near for 3 minutes he leaves.
@@ -79,7 +79,8 @@ public final class TojiHunt {
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK != CHECK / 3 || alive()
-                || !Progression.on(player) || player.isSpectator() || player.isCreative() || Tiers.of(player) > TIER) {
+                || !Progression.on(player) || player.isSpectator() || player.isCreative() || Tiers.of(player) > TIER
+                || !com.starkinhon.battlegroundsmod.universe.GuidedPath.bossOpen(player, "jujutsu")) {
             return;
         }
         if (player.level().dimension() != Level.OVERWORLD || !player.serverLevel().getBiome(player.blockPosition()).is(ModWorldgen.SHIBUYA)

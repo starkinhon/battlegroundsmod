@@ -922,6 +922,11 @@ public final class NarutoActivities {
             return false;
         }
         if ("senju".equals(side) && Tiers.of(player) <= HASHIRAMA_TIER) {
+            // he only wakes for who finished the Naruto path (Stark 2026-12-02)
+            if (!GuidedPath.bossOpen(player, "naruto")) {
+                say(player, "hashirama_caminho");
+                return true;
+            }
             return valeHashirama(player, level, site);
         }
         long t = level.getDayTime() % 24000L;
