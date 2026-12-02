@@ -13,12 +13,12 @@
       ]
     },
     "description": {
-      "translate": "power.battlegroundsmod.itadori.desc"
+      "translate": "advancements.battlegroundsmod.almas.alma.description"
     },
     "frame": "goal",
     "show_toast": true,
     "announce_to_chat": false,
-    "hidden": true
+    "hidden": false
   },
   "criteria": {
     "done": {

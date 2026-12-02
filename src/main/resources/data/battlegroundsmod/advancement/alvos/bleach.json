@@ -16,25 +16,25 @@
     "hidden": false
   },
   "criteria": {
-    "rukia": {
+    "White Snow Dancer": {
       "trigger": "minecraft:impossible"
     },
-    "byakuya": {
+    "Captain of the Sixth": {
       "trigger": "minecraft:impossible"
     },
-    "aizen": {
+    "The Manipulator": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "rukia"
+      "White Snow Dancer"
     ],
     [
-      "byakuya"
+      "Captain of the Sixth"
     ],
     [
-      "aizen"
+      "The Manipulator"
     ]
   ]
 }

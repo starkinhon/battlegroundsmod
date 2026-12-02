@@ -16,43 +16,67 @@
     "hidden": false
   },
   "criteria": {
-    "bills": {
+    "God of Destruction": {
       "trigger": "minecraft:impossible"
     },
-    "madara": {
+    "Uchiha Ghost": {
       "trigger": "minecraft:impossible"
     },
-    "gojo": {
+    "The Strongest": {
       "trigger": "minecraft:impossible"
     },
-    "sukuna": {
+    "King of Curses": {
       "trigger": "minecraft:impossible"
     },
-    "aizen": {
+    "The Manipulator": {
       "trigger": "minecraft:impossible"
     },
-    "kokushibo": {
+    "Upper Moon One": {
+      "trigger": "minecraft:impossible"
+    },
+    "Symbol of Fear": {
+      "trigger": "minecraft:impossible"
+    },
+    "Control Devil": {
+      "trigger": "minecraft:impossible"
+    },
+    "Caped Baldy": {
+      "trigger": "minecraft:impossible"
+    },
+    "Joy Boy": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "bills"
+      "God of Destruction"
     ],
     [
-      "madara"
+      "Uchiha Ghost"
     ],
     [
-      "gojo"
+      "The Strongest"
     ],
     [
-      "sukuna"
+      "King of Curses"
     ],
     [
-      "aizen"
+      "The Manipulator"
     ],
     [
-      "kokushibo"
+      "Upper Moon One"
+    ],
+    [
+      "Symbol of Fear"
+    ],
+    [
+      "Control Devil"
+    ],
+    [
+      "Caped Baldy"
+    ],
+    [
+      "Joy Boy"
     ]
   ]
 }

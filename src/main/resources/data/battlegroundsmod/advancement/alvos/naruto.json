@@ -16,49 +16,49 @@
     "hidden": false
   },
   "criteria": {
-    "shikamaru": {
+    "Shadow Strategist": {
       "trigger": "minecraft:impossible"
     },
-    "ino": {
+    "Mind Thief": {
       "trigger": "minecraft:impossible"
     },
-    "kakashi": {
+    "Copy Ninja": {
       "trigger": "minecraft:impossible"
     },
-    "gaara": {
+    "Fifth Kazekage": {
       "trigger": "minecraft:impossible"
     },
-    "naruto": {
+    "Child of Prophecy": {
       "trigger": "minecraft:impossible"
     },
-    "sasuke": {
+    "The Avenger": {
       "trigger": "minecraft:impossible"
     },
-    "madara": {
+    "Uchiha Ghost": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "shikamaru"
+      "Shadow Strategist"
     ],
     [
-      "ino"
+      "Mind Thief"
     ],
     [
-      "kakashi"
+      "Copy Ninja"
     ],
     [
-      "gaara"
+      "Fifth Kazekage"
     ],
     [
-      "naruto"
+      "Child of Prophecy"
     ],
     [
-      "sasuke"
+      "The Avenger"
     ],
     [
-      "madara"
+      "Uchiha Ghost"
     ]
   ]
 }

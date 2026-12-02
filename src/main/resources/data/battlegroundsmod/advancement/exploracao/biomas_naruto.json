@@ -16,7 +16,7 @@
     "hidden": false
   },
   "criteria": {
-    "floresta_da_folha": {
+    "Leaf Forest": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -32,7 +32,7 @@
         ]
       }
     },
-    "floresta_da_morte": {
+    "Death Forest": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -48,7 +48,7 @@
         ]
       }
     },
-    "deserto_do_vento": {
+    "Wind Desert": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -64,7 +64,7 @@
         ]
       }
     },
-    "mar_da_nevoa": {
+    "Mist Sea": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -80,7 +80,7 @@
         ]
       }
     },
-    "vila_da_chuva": {
+    "Rain Village": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -96,7 +96,7 @@
         ]
       }
     },
-    "vale_do_fim": {
+    "Valley of the End": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -112,7 +112,7 @@
         ]
       }
     },
-    "monte_myoboku": {
+    "Mount Myoboku": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -131,25 +131,25 @@
   },
   "requirements": [
     [
-      "floresta_da_folha"
+      "Leaf Forest"
     ],
     [
-      "floresta_da_morte"
+      "Death Forest"
     ],
     [
-      "deserto_do_vento"
+      "Wind Desert"
     ],
     [
-      "mar_da_nevoa"
+      "Mist Sea"
     ],
     [
-      "vila_da_chuva"
+      "Rain Village"
     ],
     [
-      "vale_do_fim"
+      "Valley of the End"
     ],
     [
-      "monte_myoboku"
+      "Mount Myoboku"
     ]
   ]
 }

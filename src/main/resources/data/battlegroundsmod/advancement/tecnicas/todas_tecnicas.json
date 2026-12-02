@@ -16,43 +16,43 @@
     "hidden": false
   },
   "criteria": {
-    "voo": {
+    "Flight": {
       "trigger": "minecraft:impossible"
     },
-    "kaioh": {
+    "King Kai's Training": {
       "trigger": "minecraft:impossible"
     },
-    "marca_majin": {
+    "Majin Mark": {
       "trigger": "minecraft:impossible"
     },
-    "modo_sabio": {
+    "Sage Mode": {
       "trigger": "minecraft:impossible"
     },
-    "controle_energia": {
+    "Energy Control": {
       "trigger": "minecraft:impossible"
     },
-    "reversao": {
+    "Reverse Cursed Technique": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "voo"
+      "Flight"
     ],
     [
-      "kaioh"
+      "King Kai's Training"
     ],
     [
-      "marca_majin"
+      "Majin Mark"
     ],
     [
-      "modo_sabio"
+      "Sage Mode"
     ],
     [
-      "controle_energia"
+      "Energy Control"
     ],
     [
-      "reversao"
+      "Reverse Cursed Technique"
     ]
   ]
 }

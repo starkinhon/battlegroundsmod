@@ -16,193 +16,193 @@
     "hidden": false
   },
   "criteria": {
-    "kuririn": {
+    "Strongest Earthling": {
       "trigger": "minecraft:impossible"
     },
-    "piccolo": {
+    "Demon King": {
       "trigger": "minecraft:impossible"
     },
-    "kame": {
+    "Turtle Hermit": {
       "trigger": "minecraft:impossible"
     },
-    "goku": {
+    "Earth's Saiyan": {
       "trigger": "minecraft:impossible"
     },
-    "vegeta": {
+    "Prince of Saiyans": {
       "trigger": "minecraft:impossible"
     },
-    "freeza": {
+    "Emperor of the Universe": {
       "trigger": "minecraft:impossible"
     },
-    "destruction_god": {
+    "God of Destruction": {
       "trigger": "minecraft:impossible"
     },
-    "shikamaru": {
+    "Shadow Strategist": {
       "trigger": "minecraft:impossible"
     },
-    "ino": {
+    "Mind Thief": {
       "trigger": "minecraft:impossible"
     },
-    "kakashi": {
+    "Copy Ninja": {
       "trigger": "minecraft:impossible"
     },
-    "gaara": {
+    "Fifth Kazekage": {
       "trigger": "minecraft:impossible"
     },
-    "naruto": {
+    "Child of Prophecy": {
       "trigger": "minecraft:impossible"
     },
-    "sasuke": {
+    "The Avenger": {
       "trigger": "minecraft:impossible"
     },
-    "uchiha_ghost": {
+    "Ghost of the Uchiha": {
       "trigger": "minecraft:impossible"
     },
-    "nobara": {
+    "Straw Doll": {
       "trigger": "minecraft:impossible"
     },
-    "miwa": {
+    "Kyoto Swordswoman": {
       "trigger": "minecraft:impossible"
     },
-    "nanami": {
+    "The Salaryman": {
       "trigger": "minecraft:impossible"
     },
-    "inumaki": {
+    "Cursed Speech": {
       "trigger": "minecraft:impossible"
     },
-    "itadori": {
+    "The Vessel": {
       "trigger": "minecraft:impossible"
     },
-    "choso": {
+    "Big Brother": {
       "trigger": "minecraft:impossible"
     },
-    "todo": {
+    "Best Friend": {
       "trigger": "minecraft:impossible"
     },
-    "strongest": {
+    "The Strongest": {
       "trigger": "minecraft:impossible"
     },
-    "sukuna": {
+    "King of Curses": {
       "trigger": "minecraft:impossible"
     },
-    "rukia": {
+    "White Snow Dancer": {
       "trigger": "minecraft:impossible"
     },
-    "byakuya": {
+    "Captain of the Sixth": {
       "trigger": "minecraft:impossible"
     },
-    "moon_demon": {
+    "Upper Moon One": {
       "trigger": "minecraft:impossible"
     },
-    "makima": {
+    "Control Devil": {
       "trigger": "minecraft:impossible"
     },
-    "manipulator": {
+    "The Manipulator": {
       "trigger": "minecraft:impossible"
     },
-    "one_punch": {
+    "Caped Baldy": {
       "trigger": "minecraft:impossible"
     },
-    "rubber_boy": {
+    "Joy Boy": {
       "trigger": "minecraft:impossible"
     },
-    "shigaraki": {
+    "Symbol of Fear": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "kuririn"
+      "Strongest Earthling"
     ],
     [
-      "piccolo"
+      "Demon King"
     ],
     [
-      "kame"
+      "Turtle Hermit"
     ],
     [
-      "goku"
+      "Earth's Saiyan"
     ],
     [
-      "vegeta"
+      "Prince of Saiyans"
     ],
     [
-      "freeza"
+      "Emperor of the Universe"
     ],
     [
-      "destruction_god"
+      "God of Destruction"
     ],
     [
-      "shikamaru"
+      "Shadow Strategist"
     ],
     [
-      "ino"
+      "Mind Thief"
     ],
     [
-      "kakashi"
+      "Copy Ninja"
     ],
     [
-      "gaara"
+      "Fifth Kazekage"
     ],
     [
-      "naruto"
+      "Child of Prophecy"
     ],
     [
-      "sasuke"
+      "The Avenger"
     ],
     [
-      "uchiha_ghost"
+      "Ghost of the Uchiha"
     ],
     [
-      "nobara"
+      "Straw Doll"
     ],
     [
-      "miwa"
+      "Kyoto Swordswoman"
     ],
     [
-      "nanami"
+      "The Salaryman"
     ],
     [
-      "inumaki"
+      "Cursed Speech"
     ],
     [
-      "itadori"
+      "The Vessel"
     ],
     [
-      "choso"
+      "Big Brother"
     ],
     [
-      "todo"
+      "Best Friend"
     ],
     [
-      "strongest"
+      "The Strongest"
     ],
     [
-      "sukuna"
+      "King of Curses"
     ],
     [
-      "rukia"
+      "White Snow Dancer"
     ],
     [
-      "byakuya"
+      "Captain of the Sixth"
     ],
     [
-      "moon_demon"
+      "Upper Moon One"
     ],
     [
-      "makima"
+      "Control Devil"
     ],
     [
-      "manipulator"
+      "The Manipulator"
     ],
     [
-      "one_punch"
+      "Caped Baldy"
     ],
     [
-      "rubber_boy"
+      "Joy Boy"
     ],
     [
-      "shigaraki"
+      "Symbol of Fear"
     ]
   ]
 }

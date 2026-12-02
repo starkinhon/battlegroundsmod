@@ -32,6 +32,7 @@
     "LevelMixin",
     "RangedAttributeAccessor",
     "ServerEntityMixin",
+    "ServerAdvancementManagerMixin",
     "ServerMoveCheckMixin"
   ]
 }

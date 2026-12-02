@@ -16,37 +16,43 @@
     "hidden": false
   },
   "criteria": {
-    "dragonball": {
+    "Dragon Ball": {
       "trigger": "minecraft:impossible"
     },
-    "naruto": {
+    "Naruto": {
       "trigger": "minecraft:impossible"
     },
-    "jujutsu": {
+    "Jujutsu Kaisen": {
       "trigger": "minecraft:impossible"
     },
-    "bleach": {
+    "Bleach": {
       "trigger": "minecraft:impossible"
     },
-    "demonslayer": {
+    "Demon Slayer": {
+      "trigger": "minecraft:impossible"
+    },
+    "Other Worlds": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "dragonball"
+      "Dragon Ball"
     ],
     [
-      "naruto"
+      "Naruto"
     ],
     [
-      "jujutsu"
+      "Jujutsu Kaisen"
     ],
     [
-      "bleach"
+      "Bleach"
     ],
     [
-      "demonslayer"
+      "Demon Slayer"
+    ],
+    [
+      "Other Worlds"
     ]
   ]
 }

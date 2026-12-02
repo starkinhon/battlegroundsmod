@@ -16,25 +16,25 @@
     "hidden": false
   },
   "criteria": {
-    "hashirama": {
+    "God of Shinobi": {
       "trigger": "minecraft:impossible"
     },
-    "freeza_total": {
+    "Emperor at Full Power": {
       "trigger": "minecraft:impossible"
     },
-    "toji": {
+    "Sorcerer Killer": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "hashirama"
+      "God of Shinobi"
     ],
     [
-      "freeza_total"
+      "Emperor at Full Power"
     ],
     [
-      "toji"
+      "Sorcerer Killer"
     ]
   ]
 }

@@ -16,7 +16,7 @@
     "hidden": false
   },
   "criteria": {
-    "templos_antigos": {
+    "Ancient Temples": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -32,7 +32,7 @@
         ]
       }
     },
-    "floresta_negra": {
+    "Black Forest": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -48,7 +48,7 @@
         ]
       }
     },
-    "aldeia_amaldicoada": {
+    "Cursed Village": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -64,7 +64,7 @@
         ]
       }
     },
-    "mar_de_dagon": {
+    "Dagon's Sea": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -80,7 +80,7 @@
         ]
       }
     },
-    "floresta_de_hanami": {
+    "Hanami's Forest": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -96,7 +96,7 @@
         ]
       }
     },
-    "terras_do_jogo": {
+    "Jogo's Lands": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -112,7 +112,7 @@
         ]
       }
     },
-    "outono_de_kyoto": {
+    "Kyoto Autumn": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -128,7 +128,7 @@
         ]
       }
     },
-    "colonia_do_jogo_do_abate": {
+    "Culling Game Colony": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -144,7 +144,7 @@
         ]
       }
     },
-    "shibuya": {
+    "Shibuya": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -163,31 +163,31 @@
   },
   "requirements": [
     [
-      "templos_antigos"
+      "Ancient Temples"
     ],
     [
-      "floresta_negra"
+      "Black Forest"
     ],
     [
-      "aldeia_amaldicoada"
+      "Cursed Village"
     ],
     [
-      "mar_de_dagon"
+      "Dagon's Sea"
     ],
     [
-      "floresta_de_hanami"
+      "Hanami's Forest"
     ],
     [
-      "terras_do_jogo"
+      "Jogo's Lands"
     ],
     [
-      "outono_de_kyoto"
+      "Kyoto Autumn"
     ],
     [
-      "colonia_do_jogo_do_abate"
+      "Culling Game Colony"
     ],
     [
-      "shibuya"
+      "Shibuya"
     ]
   ]
 }
