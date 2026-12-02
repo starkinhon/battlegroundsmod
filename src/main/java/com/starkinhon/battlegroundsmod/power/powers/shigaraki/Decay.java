@@ -254,6 +254,11 @@ public final class Decay {
     // The Decadência on a body, from touch (a point on it) at speed blocks per second: damage over the ticks it takes to
     // cover it (total, spread out), a stun as long, and the crumbling if it dies of it. Not twice at once on a body.
     public static boolean body(LivingEntity caster, LivingEntity target, Vec3 touch, float speed, float total, int stun) {
+        return body(caster, target, touch, speed, total, stun, true);
+    }
+
+    // stuns false: the passive's drying (Esfarelar), with the same damage but no stun of any kind (Esfarelar.soft).
+    public static boolean body(LivingEntity caster, LivingEntity target, Vec3 touch, float speed, float total, int stun, boolean stuns) {
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || !DECAYING.add(target.getId())) {
             return false;
         }
@@ -261,7 +266,9 @@ public final class Decay {
         int ticks = Math.max(10, Math.round((h + 0.6f) / speed * 20));
         SubNet.send(level, Shigaraki.BODY, target.getId(), touch, new Vec3(speed, ticks, 0), 0, 0, 0);
         SubCommon.sound(level, touch, ModSounds.SHIGARAKI_DECAY_ENTIDADE.get(), 1.3f, 1.0f);
-        Stun.apply(target, Math.max(stun, ticks));
+        if (stuns) {
+            Stun.apply(target, Math.max(stun, ticks));
+        }
         int id = target.getId();
         float per = total * Shigaraki.DAMAGE_MULT / ticks;
         // The damage goes in a few blows (every CHUNK ticks), not a tiny one each tick: the Escudo de tier takes a flat
@@ -277,9 +284,14 @@ public final class Decay {
             // the drying body stays where it was touched (the preview): a hurt every tick would knock it away
             owed[0] += per;
             if (age % CHUNK == CHUNK - 1 || age >= ticks) {
-                Vec3 v = target.getDeltaMovement();
-                Combat.hurt(caster, target, owed[0]);
-                target.setDeltaMovement(v);
+                float blow = owed[0];
+                if (stuns) {
+                    Vec3 v = target.getDeltaMovement();
+                    Combat.hurt(caster, target, blow);
+                    target.setDeltaMovement(v);
+                } else {
+                    Esfarelar.soft(target, () -> Combat.hurt(caster, target, blow));
+                }
                 owed[0] = 0;
             }
             if (wasAlive && target.isDeadOrDying()) {

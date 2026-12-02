@@ -44,6 +44,30 @@ public final class Esfarelar {
     private Esfarelar() {
     }
 
+    // Set while the passive's own damage is dealt (the crumbling each second, the level-up's drying): those blows never
+    // stun (Stark 2026-12-02). No Cooldown effect (PowerEvents.onDamage), no hitstun, and the body's hurtTime is put
+    // back so a move that stops when its user gets hit (Sukuna's chants) keeps going. The damage stays the same.
+    private static int passive;
+
+    public static boolean passive() {
+        return passive > 0;
+    }
+
+    // Deals one blow of the passive (see passive): the target keeps its motion and its hurtTime.
+    static void soft(LivingEntity target, Runnable blow) {
+        Vec3 v = target.getDeltaMovement();
+        int hurtTime = target.hurtTime, hurtDuration = target.hurtDuration;
+        passive++;
+        try {
+            blow.run();
+        } finally {
+            passive--;
+            target.setDeltaMovement(v);
+            target.hurtTime = hurtTime;
+            target.hurtDuration = hurtDuration;
+        }
+    }
+
     static boolean isShigaraki(LivingEntity e) {
         return e.hasData(ModAttachments.POWER) && "shigaraki".equals(e.getData(ModAttachments.POWER).power);
     }
@@ -90,8 +114,9 @@ public final class Esfarelar {
 
     private static void levelUp(ServerLevel level, LivingEntity attacker, LivingEntity target, Mark m) {
         Vec3 touch = target.position().add(0, target.getBbHeight() * 0.6, 0);
-        // the Toque's own crumbling on the body from the touch (fast, so no real stun), a little damage with it
-        Decay.body(attacker, target, touch, 3f, 2f * m.level, 0);
+        // the Toque's own crumbling on the body from the touch, a little damage with it, and no stun at all (it is the
+        // passive, not a blow: Stark 2026-12-02)
+        Decay.body(attacker, target, touch, 3f, 2f * m.level, 0, false);
         SubCommon.sound(level, touch, SoundEvents.SAND_BREAK, 1.2f, 0.6f - 0.06f * m.level);
         SubCommon.sound(level, touch, SoundEvents.GRAVEL_BREAK, 0.9f, 0.5f);
         SubCommon.warn(target, "shigaraki.decay_level", m.level, MAX_LEVEL);
@@ -117,9 +142,8 @@ public final class Esfarelar {
             float share = PER_SECOND[m.level] * target.getMaxHealth();
             float dmg = share / Math.max(0.01f, Tiers.damageMultiplier(m.by));
             boolean wasAlive = !target.isDeadOrDying();
-            Vec3 v = target.getDeltaMovement();
-            Combat.hurtPiercing(m.by, target, dmg);
-            target.setDeltaMovement(v);
+            LivingEntity by = m.by;
+            soft(target, () -> Combat.hurtPiercing(by, target, dmg));
             if (m.level >= 3) {
                 SubCommon.sound(level, target.position(), SoundEvents.SAND_BREAK, 0.5f + 0.1f * m.level, 0.7f);
             }
