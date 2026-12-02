@@ -374,6 +374,21 @@ public final class DomainScene {
         minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_ATTACK_CRIT, 0.6f, 1f));
     }
 
+    // The local player stands inside someone else's open domain (FirstTips).
+    public static boolean insideOther() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (DOMAINS.isEmpty() || minecraft.player == null) {
+            return false;
+        }
+        for (Domain d : DOMAINS) {
+            double t = time(d, 0);
+            if (d.caster != minecraft.player.getId() && t >= d.spec.whiteTick() && t < d.goneAt() && d.contains(minecraft.player.position())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void clear() {
         BRAIN.clear();
         DOMAINS.clear();

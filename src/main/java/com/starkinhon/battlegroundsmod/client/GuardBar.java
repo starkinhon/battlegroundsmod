@@ -47,6 +47,11 @@ public final class GuardBar {
         value = synced;
     }
 
+    // The guard is broken right now (FirstTips).
+    static boolean broken() {
+        return value < 0;
+    }
+
     static void setGunbai(float synced) {
         gunbai = synced;
     }

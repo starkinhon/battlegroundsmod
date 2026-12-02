@@ -214,6 +214,12 @@ public class SoulsSettingsScreen extends Screen {
                     v -> FxConfig.set(FxConfig.COMPACT_COLUMN, v == 1), false));
             list.add(new Opt("cooldown", offOn, () -> b(FxConfig.cooldownNumbers()), v -> FxConfig.set(FxConfig.COOLDOWN_NUMBERS, v == 1), false));
             list.add(new Opt("hints", offOn, () -> b(FxConfig.hints()), v -> FxConfig.set(FxConfig.HINTS, v == 1), false));
+            // the Diário's light and the first-time tips (DiarioTutorial, FirstTips) show once per PC; this brings them back
+            list.add(new Opt("hints_again", labels("seen", "again"), () -> FxConfig.anySeen() ? 0 : 1, v -> {
+                if (v == 1) {
+                    FxConfig.resetSeen();
+                }
+            }, false));
             list.add(new Opt("kanji", offOn, () -> b(FxConfig.formKanji()), v -> FxConfig.setFormKanji(v == 1), false));
             list.add(new Opt("saitama", offOn, () -> b(FxConfig.saitamaCuts()), v -> FxConfig.set(FxConfig.SAITAMA_CUTS, v == 1), false));
         } else if (which == TAB_SKILLS) {

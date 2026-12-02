@@ -347,6 +347,9 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles.class,
                 InoClient::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, InoClient::tick);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, com.starkinhon.battlegroundsmod.client.FirstTips::tick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.class,
+                com.starkinhon.battlegroundsmod.client.FirstTips::chat);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, PunchInput::onInteraction);
         // the combat flight hotbar shortcuts (1/2/3) and afterimages from rendered bodies
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.AirFightClient::onKey);
@@ -611,6 +614,8 @@ public class BattlegroundsModClient {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),
                 com.starkinhon.battlegroundsmod.client.QuestHud::render);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "first_tips"),
+                com.starkinhon.battlegroundsmod.client.FirstTips::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "intro_hud"),
                 com.starkinhon.battlegroundsmod.client.IntroHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "scouter"),

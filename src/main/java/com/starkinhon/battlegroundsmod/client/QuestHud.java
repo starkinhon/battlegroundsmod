@@ -154,8 +154,12 @@ public final class QuestHud {
         return null;
     }
 
+    // Where the corner ends on the grid this frame (FirstTips sits right under it).
+    static float bottom = 8;
+
     public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
+        bottom = 8;
         if (minecraft.player == null || minecraft.options.hideGui || CutsceneHud.hidden() || minecraft.screen != null || IntroHud.active() || IntroHud.running()) {
             // held at their start while something covers the HUD (the talk scene, a menu): seen when it closes
             // (only until it starts: one already on screen runs out, it does not play again after the next talk)
@@ -178,9 +182,11 @@ public final class QuestHud {
         try {
             if (FxConfig.questHudHidden()) {
                 hiddenHint();
+                bottom = toggledAt >= 0 ? 20 : 8;
             } else {
                 float y = corner(minecraft);
                 float end = tracked(minecraft, y);
+                bottom = end;
                 if (cornerShown() || end > y) {
                     hint("ocultar", end - 6);
                 }

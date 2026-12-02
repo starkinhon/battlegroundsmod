@@ -126,6 +126,32 @@ final class PathTab {
         tipY = y;
     }
 
+    // Where the Diário's first-time tutorial (DiarioTutorial) shines its light, as {cx, cy, rx, ry} on the grid:
+    // 0 the tabs, 1 the three masters, 2 the current star of the followed path, 3 Ocultar missão, 4 Os mais fortes.
+    float[] spot(int which) {
+        switch (which) {
+            case 0: {
+                float r = tabsRight();
+                return new float[] {(10 + r) / 2f, 14, (r - 10) / 2f + 8, 15};
+            }
+            case 1:
+                return new float[] {x(240), y(204), 182, 24};
+            case 2: {
+                int u = Math.max(0, PathClient.UNIS.indexOf(PathClient.active));
+                float[] s = star(u, Math.min(PathClient.step(u), PathClient.STEPS - 1));
+                return new float[] {Math.round(s[0]), Math.round(s[1]), 15, 15};
+            }
+            case 3: {
+                String lb = tr(PathClient.hidden ? "caminho.mostrar_missao" : "caminho.ocultar_missao");
+                int w = Px.tw(lb, 8, true);
+                float sx = Px.GW - 14 - w - 11, x0 = sx - 8, bw = w + 23;
+                return new float[] {x0 + bw / 2f, 14, bw / 2f + 8, 14};
+            }
+            default:
+                return new float[] {x(FIM_X), y(FIM_Y + 10), 64, 28};
+        }
+    }
+
     // ---------------------------------------------------------------- the tabs (also over the map)
 
     // Two words at the top left, no box: the open one white, the other dim (lit under the mouse).
@@ -466,7 +492,7 @@ final class PathTab {
     // ---------------------------------------------------------------- stars, lines, medallions
 
     // A star: a white core and a cross in the path's color, never a dark outline.
-    private static void star(float x, float y, int[] rm, float a, boolean big) {
+    static void star(float x, float y, int[] rm, float a, boolean big) {
         int xi = Math.round(x), yi = Math.round(y);
         Px.P(xi, yi, WHITE, a);
         Px.P(xi - 1, yi, rm[6], a * 0.8f);
@@ -569,7 +595,7 @@ final class PathTab {
     private static int texNext;
 
     // Draws the picture painted by make at (x, y) with alpha a, painting it the first time; false when there is none.
-    private static boolean tex(String key, float x, float y, float a, Supplier<Canvas> make) {
+    static boolean tex(String key, float x, float y, float a, Supplier<Canvas> make) {
         if (MISSING.contains(key)) {
             return false;
         }
