@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -62,6 +63,8 @@ public final class Clash {
                     net.minecraft.world.level.GameRules.BooleanValue.create(true));
 
     private static final int TIME = 14 * 20;
+    // the loser's stun when the blast reaches them (3 s, a real one: it cuts whatever they start)
+    private static final int LOSER_STUN = 60;
     private static final double DT = 0.05;
     // How many blocks the point moves per unit of lean speed per second (the page's SPAN).
     private static final double SPAN = 7.2;
@@ -646,6 +649,11 @@ public final class Clash {
         }
         if (win != null) {
             DbCommon.hurtRadius(win.owner, level, at, size, sum, 1.6, 0.6);
+            // Losing a power clash leaves you wide open (Stark 2026-12-02: Vegeta lost it and came right back hitting him)
+            LivingEntity lost = (win == duel.a ? duel.b : duel.a).owner;
+            if (lost.isAlive()) {
+                Stun.apply(lost, LOSER_STUN, true);
+            }
         } else {
             // a draw: each side's half hits the other (and anyone near), both thrown away from the middle
             DbCommon.hurtRadius(duel.a.owner, level, at, size + 2, sum * 0.3f, 1.8, 0.6);

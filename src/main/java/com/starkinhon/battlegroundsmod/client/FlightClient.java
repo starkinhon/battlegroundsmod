@@ -271,6 +271,19 @@ public final class FlightClient {
             FlightFx.burst(player.position().add(0, 0.2, 0), new Vec3(0, 1, 0), 0.8f);
             boom(player.position(), false);
         }
+        if (com.starkinhon.battlegroundsmod.client.fx.ClashFx.inMine()) {
+            // In a power clash the server holds them where it started. The flight kept flying them (and leaning the body
+            // with the speed) and the server kept putting them back: the body drifted off its beam and tumbled about in
+            // the clash (Stark's video 2026-12-02). Still, upright, until it ends.
+            vx = vy = vz = 0;
+            knockTicks = 0;
+            driveTicks = 0;
+            boost = false;
+            player.setDeltaMovement(Vec3.ZERO);
+            player.fallDistance = 0;
+            speed01 = 0;
+            return false;
+        }
         if (driveTicks > 0) {
             // a skill moving the player (see serverMotion): its speed as it is, a little less each tick once it stops sending
             driveTicks--;

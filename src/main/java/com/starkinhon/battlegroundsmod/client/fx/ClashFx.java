@@ -287,6 +287,17 @@ public final class ClashFx {
         return mc.player != null && (d.aId == mc.player.getId() || d.bId == mc.player.getId());
     }
 
+    // The player at this screen is in a clash still going (held in place by the server, Freeze): their flight must not
+    // fly them meanwhile.
+    public static boolean inMine() {
+        for (Duel d : DUELS.values()) {
+            if (!d.over() && mine(d)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // 1: the player is side A, -1: side B, 0: watching.
     private static int side(Duel d) {
         Minecraft mc = Minecraft.getInstance();

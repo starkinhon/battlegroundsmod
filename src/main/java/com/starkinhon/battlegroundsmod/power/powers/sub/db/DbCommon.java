@@ -50,9 +50,14 @@ public final class DbCommon {
         LivingEntity locked = com.starkinhon.battlegroundsmod.combat.AirFight.target(caster);
         // Its beam already out at someone in the air fight: straight where it was fired (Stark 2026-12-02: the beams
         // followed the target every tick and the dodge was useless). The lock only helps the aim when it fires.
+        // The first ticks of the beam still follow the target (the launch, LAUNCH ticks). It locked on the very first
+        // tick, on the spot where a Vegeta in his Sumico was hidden or on one right on top of the caster, and the
+        // Kamehameha went off sideways or into the ground (Stark's videos 2026-12-02).
         BeamLock held = BEAM_LOCK.get(caster.getUUID());
-        if (held != null && held.until() >= caster.level().getGameTime() && locked != null
-                && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(locked)) {
+        long now = caster.level().getGameTime();
+        if (held != null && held.until() >= now && locked != null && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(locked)
+                && (now - held.since() >= LAUNCH || locked.isInvisible())) {
+            // gone in a Sumico: it holds still instead of chasing where it hid (the launch starts over when it shows up)
             return held.dir();
         }
         if (locked != null && locked.isAlive() && locked.distanceTo(caster) <= 48) {
@@ -100,8 +105,12 @@ public final class DbCommon {
         return SubCommon.ground(level, at).y;
     }
 
-    private record BeamLock(Vec3 dir, long until) {
+    // since: the tick its beam came out (or its target showed up again); until: kept alive by every tick it is out
+    private record BeamLock(Vec3 dir, long until, long since) {
     }
+
+    // the ticks a beam still turns after its target when it comes out (see aim)
+    private static final int LAUNCH = 4;
 
     // whose beam is out right now, and the direction it left in (see aim)
     private static final java.util.Map<java.util.UUID, BeamLock> BEAM_LOCK = new java.util.concurrent.ConcurrentHashMap<>();
@@ -110,8 +119,12 @@ public final class DbCommon {
     public static Vec3 beamEnd(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 dir, double range, double radius, boolean pierce) {
         long now = level.getGameTime();
         BeamLock was = BEAM_LOCK.get(caster.getUUID());
-        // the first tick of a beam keeps its direction; each tick it is still out keeps it alive a moment longer
-        BEAM_LOCK.put(caster.getUUID(), new BeamLock(was != null && was.until() >= now - 1 ? was.dir() : dir, now + 2));
+        // The direction it goes this tick (aim: after the launch it is the one it left in); each tick it is still out
+        // keeps it alive a moment longer. A target hidden in its Sumico starts the launch again when it shows up.
+        boolean going = was != null && was.until() >= now - 1;
+        LivingEntity at = com.starkinhon.battlegroundsmod.combat.AirFight.target(caster);
+        long since = !going || at != null && at.isInvisible() ? now : was.since();
+        BEAM_LOCK.put(caster.getUUID(), new BeamLock(dir, now + 2, since));
         if (BEAM_LOCK.size() > 64) {
             BEAM_LOCK.values().removeIf(b -> b.until() < now - 20);
         }

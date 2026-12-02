@@ -31,8 +31,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Space/Shift up and down, Ctrl dodges) and FlightPose stands the body up in the fighting stance.
 // K off lets go: the normal flight with the boost, to flee or cross the map.
 public final class AirFightClient {
-    private static final double REACH = 48;
-    private static final double KEEP = 72;
+    // Stark 2026-12-02: the lock let go "out of nowhere" with the soul a bit off (a blast threw him past 72 blocks, or the
+    // soul backed off for its beam): it keeps the one it has much farther, and finds one again from farther too.
+    private static final double REACH = 64;
+    private static final double KEEP = 120;
     private static int targetId = -1;
     private static int sent = -2;
     // the ki dash the server asked for (AirFight.MOVE_DASH): at whom, ticks left
