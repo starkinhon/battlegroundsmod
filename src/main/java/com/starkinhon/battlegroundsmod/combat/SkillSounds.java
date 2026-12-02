@@ -32,12 +32,23 @@ public final class SkillSounds {
     // its own full mix on "tela").
     public static void play(ServerLevel level, List<Som> sons, String momento, int at, int duration, Function<String, Vec3> where,
             List<ServerPlayer> screen) {
+        play(level, sons, momento, at, duration, where, screen, Tasks.owner(), false);
+    }
+
+    // Like play, for the sounds of the domain owner opened: they belong to the domain, not to owner's moves, so a stun on
+    // owner does not cut them; SkillStop.stopDomain(owner) does.
+    public static void playDomain(LivingEntity owner, ServerLevel level, List<Som> sons, String momento, int at, int duration,
+            Function<String, Vec3> where, List<ServerPlayer> screen) {
+        play(level, sons, momento, at, duration, where, screen, owner, true);
+    }
+
+    private static void play(ServerLevel level, List<Som> sons, String momento, int at, int duration, Function<String, Vec3> where,
+            List<ServerPlayer> screen, Entity owner, boolean domain) {
         if (sons == null) {
             return;
         }
         // Whose move this is: if it is cut off before a sound's turn (SkillStop), that sound never plays.
-        Entity owner = Tasks.owner();
-        int epoch = SkillStop.epoch(owner);
+        int epoch = domain ? SkillStop.domainEpoch(owner) : SkillStop.epoch(owner);
         for (Som som : sons) {
             if (som == null || !momento.equals(som.momento())) {
                 continue;
@@ -53,12 +64,14 @@ public final class SkillSounds {
                 float pitch = (float) (som.pitch() + (som.pitchFim() - som.pitch()) * Math.min(1, k));
                 int delay = Math.max(0, at) + Math.max(0, som.atrasoTicks()) + i * every;
                 Runnable sound = () -> {
-                    if (owner != null && SkillStop.epoch(owner) != epoch) {
+                    if (owner != null && (domain ? SkillStop.domainEpoch(owner) : SkillStop.epoch(owner)) != epoch) {
                         return;
                     }
                     if ("tela".equals(som.onde())) {
                         for (ServerPlayer player : screen) {
-                            if (owner instanceof LivingEntity) {
+                            if (domain) {
+                                SkillStop.screenSound(player, SkillStop.domainKey(owner), event, som.volume(), pitch);
+                            } else if (owner instanceof LivingEntity) {
                                 SkillStop.screenSound(player, owner, event, som.volume(), pitch);
                             } else {
                                 player.playNotifySound(event, SoundSource.PLAYERS, som.volume(), pitch);
@@ -70,7 +83,13 @@ public final class SkillSounds {
                     boolean outside = onde != null && onde.startsWith(OUTSIDE);
                     Vec3 pos = where.apply(outside ? onde.substring(OUTSIDE.length()) : onde);
                     if (pos != null) {
-                        if (outside) {
+                        if (domain) {
+                            if (outside) {
+                                SkillStop.sound(level, owner, SkillStop.domainKey(owner), pos, event, som.volume(), pitch, screen);
+                            } else {
+                                SkillStop.sound(level, SkillStop.domainKey(owner), pos, event, som.volume(), pitch);
+                            }
+                        } else if (outside) {
                             SkillStop.sound(level, owner, pos, event, som.volume(), pitch, screen);
                         } else {
                             Fx.sound(level, pos, event, som.volume(), pitch);

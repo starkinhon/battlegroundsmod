@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -33,12 +33,55 @@ public final class SkillAudio {
         if (screen) {
             // Held on the listener, with no distance: a cutscene takes us (and the camera) far from where it started, and a
             // sound left on that spot faded away mid-scene (Stark 2026-11-29, Bills' Shift+C).
-            play(owner, new SimpleSoundInstance(id, SoundSource.PLAYERS, volume, pitch, RandomSource.create(seed), false, 0,
-                    SoundInstance.Attenuation.NONE, 0, 0, 0, true));
+            play(owner, new Fading(id, volume, pitch, seed, null));
             return;
         }
-        SoundEvent event = SoundEvent.createVariableRangeEvent(id);
-        play(owner, new SimpleSoundInstance(event, SoundSource.PLAYERS, volume, pitch, RandomSource.create(seed), pos.x, pos.y, pos.z));
+        play(owner, new Fading(id, volume, pitch, seed, pos));
+    }
+
+    // How long a cut-off sound takes to fade away: short enough to read as a cut, long enough not to click (Stark
+    // 2026-12-02: the domain's sounds had to stop clean when it is closed or broken).
+    private static final int FADE_TICKS = 4;
+
+    // A move's sound that can fade out instead of stopping dead.
+    private static final class Fading extends AbstractTickableSoundInstance {
+        private final float full;
+        private int fade = -1;
+
+        Fading(ResourceLocation id, float volume, float pitch, long seed, Vec3 pos) {
+            super(SoundEvent.createVariableRangeEvent(id), SoundSource.PLAYERS, RandomSource.create(seed));
+            this.volume = volume;
+            this.full = volume;
+            this.pitch = pitch;
+            if (pos == null) {
+                this.attenuation = SoundInstance.Attenuation.NONE;
+                this.relative = true;
+            } else {
+                this.x = pos.x;
+                this.y = pos.y;
+                this.z = pos.z;
+            }
+        }
+
+        void fadeOut() {
+            if (fade < 0) {
+                fade = 0;
+            }
+        }
+
+        @Override
+        public void tick() {
+            if (fade < 0) {
+                return;
+            }
+            fade++;
+            if (fade >= FADE_TICKS) {
+                volume = 0;
+                stop();
+            } else {
+                volume = full * (1 - fade / (float) FADE_TICKS);
+            }
+        }
     }
 
     public static void play(Object owner, SoundInstance sound) {
@@ -53,7 +96,11 @@ public final class SkillAudio {
         }
         var manager = Minecraft.getInstance().getSoundManager();
         for (Playing p : list) {
-            manager.stop(p.sound());
+            if (p.sound() instanceof Fading fading && manager.isActive(fading)) {
+                fading.fadeOut();
+            } else {
+                manager.stop(p.sound());
+            }
         }
     }
 

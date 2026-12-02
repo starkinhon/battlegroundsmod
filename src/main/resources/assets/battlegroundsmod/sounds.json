@@ -822,5 +822,23 @@
         "stream": true
       }
     ]
+  },
+  "gojo_dominio_branco": {
+    "subtitle": "subtitles.battlegroundsmod.gojo_dominio_branco",
+    "sounds": [
+      "battlegroundsmod:gojo/dominio_branco"
+    ]
+  },
+  "gojo_dominio_tunel": {
+    "subtitle": "subtitles.battlegroundsmod.gojo_dominio_tunel",
+    "sounds": [
+      "battlegroundsmod:gojo/dominio_tunel"
+    ]
+  },
+  "gojo_dominio_tunel_retoma": {
+    "subtitle": "subtitles.battlegroundsmod.gojo_dominio_tunel",
+    "sounds": [
+      "battlegroundsmod:gojo/dominio_tunel_retoma"
+    ]
   }
 }

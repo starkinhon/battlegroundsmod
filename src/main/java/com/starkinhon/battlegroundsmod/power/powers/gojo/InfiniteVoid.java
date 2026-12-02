@@ -161,10 +161,10 @@ public final class InfiniteVoid {
             screen.add(player);
         }
         Function<String, Vec3> where = onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : center.add(0, 1, 0);
-        SkillSounds.play(level, spec.sons(), "uso", 0, wave, where, screen);
-        SkillSounds.play(level, spec.sons(), "onda", wave, white - wave, where, screen);
-        SkillSounds.play(level, spec.sons(), "branco", white, tunnel - white, where, screen);
-        SkillSounds.play(level, spec.sons(), "tunel", tunnel, voidTick - tunnel, where, screen);
+        SkillSounds.playDomain(caster, level, spec.sons(), "uso", 0, wave, where, screen);
+        SkillSounds.playDomain(caster, level, spec.sons(), "onda", wave, white - wave, where, screen);
+        SkillSounds.playDomain(caster, level, spec.sons(), "branco", white, tunnel - white, where, screen);
+        SkillSounds.playDomain(caster, level, spec.sons(), "tunel", tunnel, voidTick - tunnel, where, screen);
 
         Set<LivingEntity> caught = active.caught;
         boolean[] closing = {false};
@@ -198,8 +198,9 @@ public final class InfiniteVoid {
                 // It shatters now: what it still had going (the tunnel's and the void's sounds, its effects) stops with it.
                 closing[0] = true;
                 com.starkinhon.battlegroundsmod.combat.SkillStop.stop(caster);
+                com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(caster);
                 send(level, center, new ModPayloads.GojoDomain(caster.getId(), center, awakened, 1, 0));
-                SkillSounds.play(level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
+                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
                 // Everyone inside is back in the world when it shatters.
                 Tasks.later(spec.shatterDelay(), () -> {
                     comeBack(active);
@@ -233,11 +234,11 @@ public final class InfiniteVoid {
                 }
             }
             if (age == voidTick) {
-                SkillSounds.play(level, spec.sons(), "vazio", 0, close - voidTick, where, screen);
+                SkillSounds.playDomain(caster, level, spec.sons(), "vazio", 0, close - voidTick, where, screen);
             }
             if (age == close) {
                 closing[0] = true;
-                SkillSounds.play(level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
+                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
             }
             if (age < release) {
                 // Everyone within the domain's reach is paralyzed from the press, not only once the white reaches them.
@@ -415,6 +416,16 @@ public final class InfiniteVoid {
         active.paused = on;
         send(active.level, active.center, new ModPayloads.GojoDomain(caster.getId(), active.center, active.awakened, 5, on ? 1 : 0));
         int voidTick = active.spec.voidTick();
+        if (on) {
+            // The duel has the clock now: the tunnel's sound fades out (it would reach its peak, the void opening, in the
+            // middle of the minigame) and comes back from where it stopped when the clock runs again (Stark 2026-12-02).
+            com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(caster);
+        } else if (caster.isAlive() && !active.cancelled && active.age >= active.spec.tunnelTick() && active.age < voidTick - RESUME_MIN) {
+            List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.of();
+            Vec3 center = active.center;
+            SkillSounds.playDomain(caster, active.level, active.spec.sons(), "tunel_retoma", 0, voidTick - active.age,
+                    onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : center.add(0, 1, 0), screen);
+        }
         if (!on && caster.isAlive() && active.age < voidTick && active.spec.dominio().pararUsuario()) {
             int left = voidTick - active.age;
             caster.getData(ModAttachments.POWER).busyTicks = left;
@@ -485,6 +496,9 @@ public final class InfiniteVoid {
 
     // How long the clients keep drawing the tunnel after it is taken over: until the Santuário's dark covers the screen.
     private static final int HANDOVER_DROP = 8;
+    // The tunnel's sound only comes back after a duel when at least this much of the tunnel is left (a tie goes straight
+    // to the void).
+    private static final int RESUME_MIN = 10;
 
     // Sukuna won the Duelo de Expansões (Stark, 2026-11-09): the tunnel is taken over by the red, it never shatters and
     // nobody goes back to the world in between. Gojo's domain is gone right here (no sounds, no holds, no Brain Damage
@@ -516,6 +530,7 @@ public final class InfiniteVoid {
         Freeze.free(caster);
         caster.removeEffect(ModEffects.ENRAIZADO);
         com.starkinhon.battlegroundsmod.combat.SkillStop.stop(caster);
+        com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(caster);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
         burnout(active);
         ACTIVE.remove(active);
@@ -1018,6 +1033,7 @@ public final class InfiniteVoid {
                 active.back.clear();
                 active.granted.clear();
                 send(active.level, active.center, new ModPayloads.GojoDomain(active.caster.getId(), active.center, active.awakened, 3, -1));
+                com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(active.caster);
                 ACTIVE.remove(active);
             }
         }
