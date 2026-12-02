@@ -120,18 +120,6 @@
       "onde": "usuario"
     },
     {
-      "nome": "Voz Expansão",
-      "som": "battlegroundsmod:gojo_dominio_uso",
-      "momento": "uso",
-      "atrasoTicks": 40,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 3.0,
-      "pitch": 1.0,
-      "pitchFim": 1.0,
-      "onde": "usuario"
-    },
-    {
       "nome": "Onda de choque",
       "som": "minecraft:entity.warden.sonic_boom",
       "momento": "onda",
@@ -171,6 +159,18 @@
       "nome": "Vazio Infinito (Túnel)",
       "som": "battlegroundsmod:gojo_dominio_tunel",
       "momento": "tunel",
+      "atrasoTicks": 0,
+      "repetirACadaTicks": 0,
+      "vezes": 1,
+      "volume": 3.0,
+      "pitch": 1.0,
+      "pitchFim": 1.0,
+      "onde": "usuario"
+    },
+    {
+      "nome": "Vazio Infinito (Túnel, volta do duelo)",
+      "som": "battlegroundsmod:gojo_dominio_tunel_retoma",
+      "momento": "tunel_retoma",
       "atrasoTicks": 0,
       "repetirACadaTicks": 0,
       "vezes": 1,

@@ -34,6 +34,34 @@ public final class SkillStop {
         return owner == null ? 0 : EPOCH.getOrDefault(owner, 0);
     }
 
+    // A Domain's own sounds, kept apart from its caster's moves: a stun on Gojo inside his open domain cuts the move he
+    // was making, not the domain's tunnel or void (they stop only with the domain itself, stopDomain). On the clients they
+    // are held under domainKey(owner) in place of the owner's id.
+    private static final Map<Entity, Integer> DOMAIN_EPOCH = new WeakHashMap<>();
+
+    public static int domainKey(Entity owner) {
+        return -2 - owner.getId();
+    }
+
+    public static int domainEpoch(Entity owner) {
+        return owner == null ? 0 : DOMAIN_EPOCH.getOrDefault(owner, 0);
+    }
+
+    // The domain of owner is over (closed, shattered, taken over) or held still: what it still has playing fades out on
+    // every client and what it still had scheduled never plays.
+    public static void stopDomain(LivingEntity owner) {
+        if (!(owner.level() instanceof ServerLevel level)) {
+            return;
+        }
+        DOMAIN_EPOCH.merge(owner, 1, Integer::sum);
+        ModPayloads.StopOwnerFx payload = new ModPayloads.StopOwnerFx(domainKey(owner));
+        for (ServerPlayer player : level.players()) {
+            if (player == owner || player.distanceToSqr(owner) < REACH_SQR) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
+    }
+
     public static void stop(LivingEntity owner) {
         if (!(owner.level() instanceof ServerLevel level)) {
             return;
@@ -66,9 +94,14 @@ public final class SkillStop {
 
     // Plays sound for owner's move at pos, to everyone who would hear it (vanilla's reach: 16 blocks, more when louder).
     public static void sound(ServerLevel level, Entity owner, Vec3 pos, SoundEvent sound, float volume, float pitch) {
+        sound(level, owner.getId(), pos, sound, volume, pitch);
+    }
+
+    // Same, held on the clients under key (an owner's id, or a domainKey).
+    public static void sound(ServerLevel level, int key, Vec3 pos, SoundEvent sound, float volume, float pitch) {
         ResourceLocation id = id(sound);
         double range = sound.getRange(volume);
-        ModPayloads.OwnedSound payload = new ModPayloads.OwnedSound(owner.getId(), id, pos, volume, pitch, false, level.getRandom().nextLong());
+        ModPayloads.OwnedSound payload = new ModPayloads.OwnedSound(key, id, pos, volume, pitch, false, level.getRandom().nextLong());
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos) < range * range) {
                 PacketDistributor.sendToPlayer(player, payload);
@@ -79,6 +112,12 @@ public final class SkillStop {
     // Like sound, but skipping the players in skip (owner may be null: then it cannot be cut off).
     public static void sound(ServerLevel level, Entity owner, Vec3 pos, SoundEvent sound, float volume, float pitch,
             java.util.Collection<ServerPlayer> skip) {
+        sound(level, owner, owner == null ? 0 : owner.getId(), pos, sound, volume, pitch, skip);
+    }
+
+    // Same, held on the clients under key (an owner's id, or a domainKey).
+    public static void sound(ServerLevel level, Entity owner, int key, Vec3 pos, SoundEvent sound, float volume, float pitch,
+            java.util.Collection<ServerPlayer> skip) {
         ResourceLocation id = id(sound);
         double range = sound.getRange(volume);
         for (ServerPlayer player : level.players()) {
@@ -86,7 +125,7 @@ public final class SkillStop {
                 continue;
             }
             if (owner instanceof LivingEntity) {
-                PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(owner.getId(), id, pos, volume, pitch, false,
+                PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(key, id, pos, volume, pitch, false,
                         level.getRandom().nextLong()));
             } else {
                 player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
@@ -98,7 +137,11 @@ public final class SkillStop {
 
     // For player's ears only, with no distance ("tela" in the skill files).
     public static void screenSound(ServerPlayer player, Entity owner, SoundEvent sound, float volume, float pitch) {
-        PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(owner.getId(), id(sound), player.getEyePosition(), volume, pitch, true,
+        screenSound(player, owner.getId(), sound, volume, pitch);
+    }
+
+    public static void screenSound(ServerPlayer player, int key, SoundEvent sound, float volume, float pitch) {
+        PacketDistributor.sendToPlayer(player, new ModPayloads.OwnedSound(key, id(sound), player.getEyePosition(), volume, pitch, true,
                 player.getRandom().nextLong()));
     }
 
