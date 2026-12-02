@@ -380,7 +380,10 @@ public final class AirCombat {
             return;
         }
         // A skill has it (its own, or someone's stun or hold): it hangs there under it, the air AI waits.
-        if (!falling && (held() || st == St.AR && kit(target))) {
+        // Its own techniques only between its moves: a technique fired mid-run wiped the run (and the CHOQUE that
+        // answers the player's dash), so the punch exchange in the sky almost never happened (Stark 2026-12-02).
+        boolean free = act == Act.NONE && knocked <= 0 && !AirFight.exchanging(boss);
+        if (!falling && (held() || st == St.AR && free && kit(target))) {
             hoverCasting(target);
             send();
             return;
@@ -1260,7 +1263,9 @@ public final class AirCombat {
 
     // The player started a ki dash at it: it answers with its own, they meet halfway (the exchange).
     public void answerDash(LivingEntity player) {
-        if (st == St.AR && !Stun.is(boss) && (act == Act.NONE || act == Act.RAJADA) && boss.getTarget() == player) {
+        // its own technique playing (a beam's charge) has it busy: no answer then
+        if (st == St.AR && !Stun.is(boss) && !held() && !AirFight.exchanging(boss)
+                && (act == Act.NONE || act == Act.RAJADA || act == Act.RECUA && phase == 0) && boss.getTarget() == player) {
             start(Act.CHOQUE);
         }
     }

@@ -221,8 +221,9 @@ public final class AirFight {
         boolean[] rolled = {false};
         Vec3[] prevA = {center(player)};
         Vec3[] prevT = {center(target)};
-        // The soul answers a third of the dashes with its own: they meet halfway, the exchange.
-        if (target instanceof SoulBoss boss && boss.air() != null && level.random.nextDouble() < 0.3) {
+        // The soul answers half of the dashes with its own: they meet halfway, the exchange (a third was too rare with
+        // its techniques taking turns, Stark 2026-12-02: "nunca mais rolou aquele clashzinho").
+        if (target instanceof SoulBoss boss && boss.air() != null && level.random.nextDouble() < 0.5) {
             boss.air().answerDash(player);
         }
         Tasks.add(age -> {
