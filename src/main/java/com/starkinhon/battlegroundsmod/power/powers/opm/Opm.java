@@ -96,7 +96,7 @@ public final class Opm {
             data.cooldowns[i] = 0;
         }
         SubNet.send(level, SubNet.OPM_SERIO, caster.getId(), caster.position(), caster.getLookAngle(), 1, SERIO_TICKS, SERIO_MOVES);
-        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_MODO_SERIO.get(), 2.5f, 1.0f);
+        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_MODO_SERIO.get(), 4.0f, 1.0f);
         // the ground under him cracks open as the mode turns on
         OpmSerious.wake(caster, level);
         SubCommon.warn(caster, "opm.serio_on");
