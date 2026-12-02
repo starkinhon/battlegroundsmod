@@ -770,38 +770,57 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
         boolean showCrit = total > 1;
         String count = showCrit ? doneCrit.size() + "/" + total : "";
 
-        int maxW = Math.max(120, Math.min(240, width - 16));
-        int titleW = font.width(d.getTitle());
-        int barW = Mth.clamp(titleW + 40 + (count.isEmpty() ? 0 : font.width(count) + 8), 120, maxW);
-        int bodyW = barW - 28;
-        int textW = bodyW - 12;
-        List<FormattedCharSequence> lines = font.split(d.getDescription(), textW);
+        // The box hangs off the real node (Stark 2026-12-02: a copy of the icon drawn a few pixels off looked like a
+        // second advancement): the title bar starts at the node's right edge, the text box right under it.
         List<String> crit = new ArrayList<>();
+        int critW = 0;
         if (showCrit) {
             doneCrit.stream().sorted().forEach(c -> crit.add("+" + c));
             leftCrit.stream().sorted().forEach(c -> crit.add("x" + c));
+            for (String c : crit) {
+                critW = Math.max(critW, font.width("x " + c.substring(1)));
+            }
         }
-        int critRows = (crit.size() + 1) / 2;
+        int maxW = Math.max(120, Math.min(300, width - 16));
+        int titleW = font.width(d.getTitle()) + (count.isEmpty() ? 0 : font.width(count) + 10);
+        int want = Math.max(titleW + 14, 140);
+        // criteria: two columns when the names fit, otherwise one
+        int cols = 1;
+        if (showCrit) {
+            if (critW * 2 + 10 + 12 <= maxW) {
+                cols = 2;
+                want = Math.max(want, critW * 2 + 10 + 12);
+            } else {
+                want = Math.max(want, Math.min(maxW, critW + 12));
+            }
+        }
+        int boxW = Math.min(maxW, want);
+        int textW = boxW - 12;
+        int colW = cols == 2 ? (textW - 10) / 2 + 10 : textW;
+        List<FormattedCharSequence> lines = font.split(d.getDescription(), textW);
+        int critRows = (crit.size() + cols - 1) / cols;
         int bodyH = 6 + lines.size() * 10 + (showCrit ? 10 + critRows * 10 : 0) + 2;
-        int h = 24 + bodyH;
+        int barH = 20;
+        int h = barH + bodyH - 2;
 
-        int x = nx - 3;
-        int y = ny + (nSize - NODE) / 2;
-        if (x + barW > width - 4) {
-            x = Math.max(4, nx + nSize - barW + 3);
-        }
+        boolean left = nx + nSize - 2 + boxW > width - 4;
+        int x = left ? nx - boxW + 2 : nx + nSize - 2;
+        int y = ny + nSize / 2 - barH / 2;
+        x = Mth.clamp(x, 4, Math.max(4, width - boxW - 4));
         if (y + h > height - 4) {
             y = Math.max(4, height - h - 4);
+        }
+        if (y < 4) {
+            y = 4;
         }
 
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);
-        // body under the bar
-        int bx = x + 26;
-        int by = y + 22;
-        g.fill(bx, by, bx + bodyW, by + bodyH, 0xFF000000);
-        g.fill(bx + 1, by + 1, bx + bodyW - 1, by + bodyH - 1, 0xFF555555);
-        g.fill(bx + 2, by + 2, bx + bodyW - 2, by + bodyH - 2, 0xFF212121);
+        int bx = x;
+        int by = y + barH - 2;
+        g.fill(bx, by, bx + boxW, by + bodyH, 0xFF000000);
+        g.fill(bx + 1, by + 1, bx + boxW - 1, by + bodyH - 1, 0xFF555555);
+        g.fill(bx + 2, by + 2, bx + boxW - 2, by + bodyH - 2, 0xFF212121);
         int color = d.getType() == AdvancementType.CHALLENGE ? 0xE35BFF : 0x55FF55;
         int ly = by + 6;
         for (FormattedCharSequence line : lines) {
@@ -815,26 +834,22 @@ public final class ProezasScreen extends Screen implements ClientAdvancements.Li
             g.fill(px + 1, ly + 2, px + pw - 1, ly + 4, 0xFF3A3A3A);
             g.fill(px + 1, ly + 2, px + 1 + Math.round((pw - 2) * doneCrit.size() / (float) total), ly + 4, 0xFFF2B33D);
             ly += 10;
-            int colW = textW / 2;
             for (int i = 0; i < crit.size(); i++) {
                 String c = crit.get(i);
                 boolean ok = c.charAt(0) == '+';
-                int cx = bx + 6 + (i % 2) * colW;
-                int cy = ly + (i / 2) * 10;
+                int cx = bx + 6 + (i % cols) * colW;
+                int cy = ly + (i / cols) * 10;
                 String mark = ok ? "+ " : "x ";
                 g.drawString(font, mark, cx, cy, ok ? 0x55FF55 : 0xFF5555, false);
-                String name = font.plainSubstrByWidth(c.substring(1), colW - font.width(mark) - 2);
+                String name = font.plainSubstrByWidth(c.substring(1), (cols == 2 ? colW - 10 : colW) - font.width(mark));
                 g.drawString(font, name, cx + font.width(mark), cy, 0xDDDDDD, false);
             }
         }
-        // the title bar, over the node like vanilla
-        g.blitSprite(ResourceLocation.withDefaultNamespace(isDone ? "advancements/box_obtained" : "advancements/box_unobtained"), x, y, barW, 26);
-        g.blitSprite(frame(d.getType(), isDone), x + 3, y, NODE, NODE);
-        g.renderFakeItem(d.getIcon(), x + 8, y + 5);
-        g.pose().translate(0, 0, 200);
-        g.drawString(font, d.getTitle(), x + 34, y + 9, 0xFFFFFF, true);
+        // the title bar on top, beside the node
+        g.blitSprite(ResourceLocation.withDefaultNamespace(isDone ? "advancements/box_obtained" : "advancements/box_unobtained"), x, y, boxW, barH);
+        g.drawString(font, d.getTitle(), x + 6, y + 6, 0xFFFFFF, true);
         if (!count.isEmpty()) {
-            g.drawString(font, count, x + barW - 6 - font.width(count), y + 9, 0xFFFFFF, true);
+            g.drawString(font, count, x + boxW - 6 - font.width(count), y + 6, 0xFFFFFF, true);
         }
         g.pose().popPose();
     }
