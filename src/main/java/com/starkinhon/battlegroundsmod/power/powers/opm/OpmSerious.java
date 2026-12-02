@@ -774,6 +774,9 @@ public final class OpmSerious {
                 }
             }
             if (age == MESA_DOWN) {
+                // the mix has no blow for the landing: the vanilla boom stays here
+                SubCommon.sound(level, f.world(0, 4, OpmShape.HINGE + 33), SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.3f);
+                SubCommon.sound(level, f.world(0, 4, OpmShape.HINGE + 33), SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.4f);
                 // It comes down upside down on the far side: whatever is there is crushed and thrown out sideways.
                 double far = OpmShape.HINGE + SK;
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, slabBox(f, OpmShape.HINGE, far + 2, -4, 16),
