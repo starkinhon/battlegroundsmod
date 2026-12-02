@@ -546,11 +546,13 @@ public final class Freeza {
             Vec3 next;
             if (phase[0] == 0) {
                 // Out: it follows the target and cuts it, then goes on past.
-                if (target != null && target.isAlive() && !cutOut.contains(target.getId())) {
+                // In the air fight it goes straight to where the target was when thrown (AirFight.straightAt).
+                boolean straight = target != null && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(target);
+                if (target != null && target.isAlive() && !cutOut.contains(target.getId()) && !straight) {
                     goal[0] = Combat.center(target);
                 }
                 Vec3 to = goal[0].subtract(p[0]);
-                if (to.length() < speed && (target == null || cutOut.contains(target.getId()) || !target.isAlive())) {
+                if (to.length() < speed && (target == null || straight || cutOut.contains(target.getId()) || !target.isAlive())) {
                     phase[0] = 1;
                     turnAt[0] = t;
                     turnFrom[0] = p[0];
