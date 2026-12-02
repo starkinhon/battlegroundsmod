@@ -53,6 +53,12 @@ public final class StatusBars {
             }
             return;
         }
+        if (name.equals(VanillaGuiLayers.CROSSHAIR) && AirFightClient.active()) {
+            // The combat flight locked on someone: its own camera looks between the two, the crosshair only got in the
+            // way of the view (Stark 2026-12-02).
+            event.setCanceled(true);
+            return;
+        }
         if (name.equals(VanillaGuiLayers.SELECTED_ITEM_NAME) && BaseAttacks.movesItemName()) {
             // Drawn above the attack selector by BaseAttacks, so the ult title can sit right over the hearts.
             event.setCanceled(true);
