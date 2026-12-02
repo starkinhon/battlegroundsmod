@@ -37,7 +37,7 @@ public final class CreativeCharacterSearch {
             Map.entry("kusanagi", List.of("sasuke")), Map.entry("dedo_sukuna", List.of("sukuna")),
             Map.entry("venda_gojo", List.of("gojo")), Map.entry("cabaca_gaara", List.of("gaara")),
             Map.entry("celula_hashirama", List.of("hashirama")), Map.entry("lanca_invertida", List.of("toji")),
-            Map.entry("nuvem_brincalhona", List.of("goku")), Map.entry("remedio_tamayo", List.of("npc_tamayo")),
+            Map.entry("nuvem_brincalhona", List.of("goku")),
             Map.entry("pergaminho_sapo", List.of("npc_jiraiya")),
             Map.entry("sharingan", List.of("sasuke", "kakashi", "madara")));
 

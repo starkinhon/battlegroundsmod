@@ -101,8 +101,8 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.power.powers.sub.SubHud.register();
         com.starkinhon.battlegroundsmod.power.PressAgain.register();
         com.starkinhon.battlegroundsmod.universe.ReverseCurse.register();
-        com.starkinhon.battlegroundsmod.universe.BleachWorld.register();
-        com.starkinhon.battlegroundsmod.universe.DemonSlayerWorld.register();
+        com.starkinhon.battlegroundsmod.universe.NichirinWounds.register();
+        com.starkinhon.battlegroundsmod.item.SoulCandyItem.register();
         FightRod.register();
         com.starkinhon.battlegroundsmod.combat.Freeze.register();
         com.starkinhon.battlegroundsmod.combat.Hover.register();

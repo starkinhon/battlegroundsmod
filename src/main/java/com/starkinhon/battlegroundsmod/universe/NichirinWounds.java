@@ -83,7 +83,12 @@ public final class NichirinWounds {
 
     public static boolean oni(LivingEntity target) {
         // A player with Kokushibo's soul is an oni only with his passive on (gamerule passivakokushibo).
-        return DemonSlayerWorld.isOni(target) || OniBody.is(target) && OniBody.passive(target);
+        return isKokushibo(target) || OniBody.is(target) && OniBody.passive(target);
+    }
+
+    // Kokushibo the boss (the Demon Slayer common demons left the game, Stark 2026-12-02).
+    private static boolean isKokushibo(LivingEntity target) {
+        return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).getPath().equals("kokushibo");
     }
 
     private static CompoundTag tag(LivingEntity entity) {

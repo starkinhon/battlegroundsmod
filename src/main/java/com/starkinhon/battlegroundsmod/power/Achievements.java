@@ -19,7 +19,6 @@ import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.challenge.Dungeon;
 import com.starkinhon.battlegroundsmod.universe.DbQuests;
-import com.starkinhon.battlegroundsmod.world.TimeChamber;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -199,9 +198,6 @@ public final class Achievements {
         }
         if (DbQuests.done(player) >= DbQuests.total() || com.starkinhon.battlegroundsmod.universe.GuidedPath.finished(player, "dragonball")) {
             grant(player, "exploracao/missoes_bulma");
-        }
-        if (TimeChamber.yearDone(player)) {
-            grant(player, "exploracao/sala_tempo");
         }
     }
 

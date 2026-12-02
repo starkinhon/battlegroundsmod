@@ -82,10 +82,6 @@ public final class UniverseSpawns {
                 JjMobSpawns.tick(level, player);
                 continue;
             }
-            if (DemonSlayerWorld.UNIVERSE.equals(id) && level.isDay()) {
-                // The demons hide from the sun.
-                continue;
-            }
             List<String> mobs = universe.mobs();
             if (DragonBallWorld.UNIVERSE.equals(id)) {
                 if (com.starkinhon.battlegroundsmod.world.DragonBallPlaces.onNamek(player)) {
