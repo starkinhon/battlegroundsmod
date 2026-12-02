@@ -283,19 +283,6 @@
       "freeza",
       "bills"
     ],
-    "bestiario_dragonball": [
-      "soldado_red_ribbon",
-      "saibaman",
-      "soldado_freeza",
-      "bandido_deserto",
-      "pirata",
-      "yeti",
-      "raptor",
-      "tiranossauro",
-      "dino_chifrudo",
-      "tigre_sabre",
-      "androide_gero"
-    ],
     "naruto": [
       "shikamaru",
       "ino",
@@ -304,10 +291,6 @@
       "naruto",
       "sasuke",
       "madara"
-    ],
-    "bestiario_naruto": [
-      "ninja_renegado",
-      "ninja_som"
     ],
     "jujutsu": [
       "nobara",
@@ -320,28 +303,13 @@
       "gojo",
       "sukuna"
     ],
-    "bestiario_jujutsu": [
-      "maldicao_menor",
-      "maldicao_grau2",
-      "feiticeiro_renegado"
-    ],
     "bleach": [
       "rukia",
       "byakuya",
       "aizen"
     ],
-    "bestiario_bleach": [
-      "hollow",
-      "arrancar",
-      "menos_grande"
-    ],
     "demonslayer": [
       "kokushibo"
-    ],
-    "bestiario_demonslayer": [
-      "oni_comum",
-      "oni_lua_inferior",
-      "oni_espadachim"
     ],
     "fim_de_jogo": [
       "hashirama",
@@ -363,7 +331,6 @@
     "marca_majin",
     "modo_sabio",
     "controle_energia",
-    "reversao",
-    "shunpo"
+    "reversao"
   ]
 }

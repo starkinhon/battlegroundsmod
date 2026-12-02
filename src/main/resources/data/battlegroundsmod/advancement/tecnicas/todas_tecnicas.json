@@ -33,9 +33,6 @@
     },
     "reversao": {
       "trigger": "minecraft:impossible"
-    },
-    "shunpo": {
-      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -56,9 +53,6 @@
     ],
     [
       "reversao"
-    ],
-    [
-      "shunpo"
     ]
   ]
 }
