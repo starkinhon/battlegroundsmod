@@ -199,7 +199,7 @@ public final class OpmNormal {
         int end = (int) Math.ceil((NS0 + NSN * NSD) * 20) + 6;
         SubCommon.busy(caster, end);
         SubNet.send(level, SubNet.OPM_SOCOS, caster.getId(), caster.position(), caster.getLookAngle(), first == null ? -1 : first.getId(), 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.6f);
+        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_Z_SOCOS.get(), 2.0f, 1.0f);
         Tasks.add(age -> {
             if (guard.broken()) {
                 return true;
@@ -252,11 +252,6 @@ public final class OpmNormal {
                     }
                     SubNet.send(level, SubNet.OPM_RING, 0, caster.position().add(dir.scale(3)), Vec3.ZERO, 7, 0.9f, 0);
                 }
-                SubCommon.sound(level, eye.add(dir.scale(2)), last ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK,
-                        last ? 1.3f : 0.6f, last ? 0.8f : 1.2f + 0.02f * i);
-                if (last) {
-                    SubCommon.sound(level, eye.add(dir.scale(3)), SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.5f);
-                }
             }
             return t1 > NS0 + NSN * NSD + 0.1;
         });
@@ -279,7 +274,7 @@ public final class OpmNormal {
                 return false;
             }
             LivingEntity target = front(caster, REACH + 0.6);
-            SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.9f);
+            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_GANCHO.get(), 2.0f, 1.0f);
             if (target == null) {
                 return true;
             }
@@ -310,7 +305,6 @@ public final class OpmNormal {
             SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, flatFrom(caster, target), 1, target.getId(), 0);
             SubNet.send(level, SubNet.OPM_FLASH, target.getId(), p, Vec3.ZERO, 1.0f, 1, 0);
             SubNet.send(level, SubNet.OPM_RING, 0, c, Vec3.ZERO, 9, 1.0f, 0);
-            SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 0.7f, 1.4f);
             return true;
         });
         return true;
@@ -333,7 +327,7 @@ public final class OpmNormal {
             }
             LivingEntity target = front(caster, REACH + 1.2);
             Vec3 dir = target != null ? flatFrom(caster, target) : SubCommon.flat(caster.getLookAngle());
-            SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1f, 0.8f);
+            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_CHUTE.get(), 2.0f, 1.0f);
             SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), caster.position(), dir, 2, target == null ? -1 : target.getId(), 0);
             if (target != null) {
                 Defense.breakGuard(target, caster);
@@ -343,7 +337,6 @@ public final class OpmNormal {
                 plow(level, target, 26, true);
                 Vec3 c = target.position().add(0, 1.0, 0).subtract(dir.scale(0.45));
                 SubNet.send(level, SubNet.OPM_FLASH, target.getId(), c, dir, 1.0f, 1, 0);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
             }
             // the crescent of air runs 16 blocks over the ground: a groove, and whoever is in the line is taken along
             groove(level, caster, caster.position().add(dir.scale(1.5)), dir, target);
@@ -400,7 +393,7 @@ public final class OpmNormal {
         SubNet.send(level, SubNet.OPM_FLASH, caster.getId(), fist, Vec3.ZERO, 0.4f, 0, 0);
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), fist, dir, 3, enemy.getId(), 0);
         SubNet.send(level, SubNet.OPM_SAY, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, fist, SoundEvents.SHIELD_BLOCK, 1f, 1.4f);
+        SubCommon.sound(level, fist, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_B_COUNTER.get(), 2.0f, 1.0f);
         PowerData data = caster.getData(ModAttachments.POWER);
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + Opm.COUNTER_FILL);
         Tasks.add(age -> {
@@ -418,8 +411,6 @@ public final class OpmNormal {
             landing(level, caster, enemy);
             SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), head, dir, 4, enemy.getId(), 0);
             SubNet.send(level, SubNet.OPM_FLASH, enemy.getId(), head, dir, 1.0f, 2, 0);
-            SubCommon.sound(level, head, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 1.6f);
-            SubCommon.sound(level, head, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.7f);
             return true;
         });
     }

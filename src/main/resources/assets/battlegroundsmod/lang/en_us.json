@@ -3410,5 +3410,14 @@
   "ability.battlegroundsmod.rukia.2.tags": "Ranged,Freezes",
   "ability.battlegroundsmod.rukia.3.tags": "Special,Area,Freezes",
   "ability.battlegroundsmod.rukia.4.tags": "Prison,Ranged,Explosion",
-  "subtitles.battlegroundsmod.bills_shiftc": "Planetary Sphere of Destruction"
+  "subtitles.battlegroundsmod.bills_shiftc": "Planetary Sphere of Destruction",
+  "subtitles.battlegroundsmod.saitama_z_socos": "Consecutive Normal Punches",
+  "subtitles.battlegroundsmod.saitama_x_gancho": "Uppercut",
+  "subtitles.battlegroundsmod.saitama_c_chute": "Kick",
+  "subtitles.battlegroundsmod.saitama_b_counter": "ok.",
+  "subtitles.battlegroundsmod.saitama_modo_serio": "Serious Mode activated",
+  "subtitles.battlegroundsmod.saitama_z_serio": "Serious Punch",
+  "subtitles.battlegroundsmod.saitama_c_serio": "Serious Table Flip",
+  "subtitles.battlegroundsmod.saitama_x_serio": "Omnidirectional Serious Punches",
+  "subtitles.battlegroundsmod.saitama_v_serio": "Serious Sneeze"
 }

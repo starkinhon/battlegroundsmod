@@ -107,20 +107,9 @@ public final class OpmOmni {
                     lumps[0]++;
                     OpmSerious.hit(caster, t, HOPS / LUMPS, 20, Vec3.ZERO, level);
                 }
-                if (age % 2 == 0) {
-                    SubCommon.sound(level, oc[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.4f + SubCommon.RANDOM.nextFloat() * 0.5f);
-                }
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, oc[0], SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.9f + SubCommon.RANDOM.nextFloat() * 0.4f);
-                }
-            }
-            if (age == at(OHF) + 1) {
-                SubCommon.sound(level, oc[0], SoundEvents.BEACON_POWER_SELECT, 2f, 0.5f);
             }
             if (age == at(OR)) {
                 // the 50 punch at once: the sphere of pressure; at the ground below the ring sinks and the trees fall
-                SubCommon.sound(level, oc[0], SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.5f);
-                SubCommon.sound(level, oc[0], SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.8f);
                 for (LivingEntity e : Combat.inRadius(level, oc[0], 30, caster)) {
                     if (e != t) {
                         Vec3 out = e.position().subtract(oc[0]).normalize();
@@ -129,7 +118,6 @@ public final class OpmOmni {
                 }
             }
             if (age == at(OR) + 7) {
-                SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
                 if (breaks) {
                     OpmSerious.sink(level, slam, new double[] {34, 2.4});
                 }
@@ -137,8 +125,6 @@ public final class OpmOmni {
             }
             if (age == at(OF)) {
                 holdTarget[0].run();
-                SubCommon.sound(level, oc[0], SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.6f);
-                SubCommon.sound(level, oc[0], SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
                 boolean boss = t instanceof SoulBoss b && b.isBoss();
                 OpmSerious.hit(caster, t, FINAL, 40, dir.scale(boss ? 2.5 : 6).add(0, 0.5, 0), level);
                 safeLanding(t, 240);
@@ -154,7 +140,6 @@ public final class OpmOmni {
             }
             if (age == at(OF + BACK1)) {
                 caster.removeEffect(MobEffects.INVISIBILITY);
-                SubCommon.sound(level, home, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.3f);
             }
             return age >= at(OF + BACK1) + 2;
         });
@@ -164,8 +149,6 @@ public final class OpmOmni {
     // The slam: the crater, the push, and who is caught. Returns true when the move is over (nobody caught).
     private static boolean slam(ServerLevel level, LivingEntity caster, LivingEntity want, Vec3 slam, Vec3 dir, int seed, boolean breaks,
             Runnable[] holdSelf, Runnable[] holdTarget, LivingEntity[] caught, Vec3[] oc, Vec3[] hide) {
-        SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
-        SubCommon.sound(level, slam, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
         // the one aimed at if the slam reaches it, else the nearest it reaches
         LivingEntity t = null;
         if (want.isAlive() && want.position().distanceTo(slam) <= CATCH_R + want.getBbWidth()) {
@@ -192,10 +175,13 @@ public final class OpmOmni {
         }
         if (t == null) {
             // nobody went up: it was only the slam
+            SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+            SubCommon.sound(level, slam, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
             holdSelf[0].run();
             SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, -1, 1);
             return true;
         }
+        SubCommon.sound(level, slam, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_SERIO.get(), 6.0f, 1.0f);
         caught[0] = t;
         // as high as the sky lets it (a roof, a cave: lower)
         Vec3 up0 = slam.add(0, 1.5, 0);

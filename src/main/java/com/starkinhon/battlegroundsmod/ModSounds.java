@@ -141,6 +141,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA16_RAIO = register("kokushibo_forma16_raio");
     // Bills Shift + C (Esfera da Destruição Planetária) custom cutscene SFX, mono 44.1 kHz.
     public static final Supplier<SoundEvent> BILLS_SHIFTC = register("bills_shiftc");
+    // Saitama (One Punch) custom SFX, mono 44.1 kHz.
+    public static final Supplier<SoundEvent> SAITAMA_Z_SOCOS = register("saitama_z_socos");
+    public static final Supplier<SoundEvent> SAITAMA_X_GANCHO = register("saitama_x_gancho");
+    public static final Supplier<SoundEvent> SAITAMA_C_CHUTE = register("saitama_c_chute");
+    public static final Supplier<SoundEvent> SAITAMA_B_COUNTER = register("saitama_b_counter");
+    public static final Supplier<SoundEvent> SAITAMA_MODO_SERIO = register("saitama_modo_serio");
+    public static final Supplier<SoundEvent> SAITAMA_Z_SERIO = register("saitama_z_serio");
+    public static final Supplier<SoundEvent> SAITAMA_C_SERIO = register("saitama_c_serio");
+    public static final Supplier<SoundEvent> SAITAMA_X_SERIO = register("saitama_x_serio");
+    public static final Supplier<SoundEvent> SAITAMA_V_SERIO = register("saitama_v_serio");
 
     private ModSounds() {
     }
