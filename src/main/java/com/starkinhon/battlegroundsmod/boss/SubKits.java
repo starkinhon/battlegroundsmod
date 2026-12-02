@@ -156,7 +156,7 @@ final class SubKits {
     }
 
     // Kakashi: the C copies only what his eye saw (nothing seen = nothing to copy, it used to fail); the rest of the kit
-    // (B Ninken, V Susanoo, Shift+X Kamui on himself as the counter, Shift+V Sennen Goroshi) is in his boss file now.
+    // (B Ninken, V Susanoo, Shift+V Sennen Goroshi) is in his boss file now.
     static final class Kakashi extends SubTactics {
         Kakashi(SoulBoss boss) {
             super(boss);

@@ -44,8 +44,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   and the lightning becomes a hound of bolts that runs along the ground after the target, turning if it dodges (24
 //   blocks), and bites: 2 s paralysis.
 // X Kamui: the Mangekyo, the spiral opens on the target (or the aimed spot) and sucks everyone round it into the middle,
-//   stunned; then they vanish for a moment and are spat back out, hurt. Shift+X Kamui on himself: a counter, a blow from
-//   close goes through him and anything thrown from afar comes back out at the thrower (2026-11-26).
+//   stunned; then they vanish for a moment and are spat back out, hurt. (The Shift+X, Kamui on himself, was taken out of
+//   the game on Stark 2026-12-01: he can't do that in the anime. The Shift+X slot is empty.)
 // C Sharingan Copy: the eye memorizes the last skill used within 24 blocks (kept 15 s, shown on the C slot: SharinganMemory);
 //   C uses it once, 20% stronger.
 //   Some skills are never copied (NrCommon.uncopyable: the Izanami, Divine Souls' ults and god-level moves, the end-game
@@ -68,13 +68,13 @@ public final class Kakashi {
     public static Power create() {
         return new Power("kakashi", 0x56653A, 1.0f, List.of(
                 new Ability(200, 0, Kakashi::raikiri),
-                // Stark 2026-11-30 (x1 of the sub-souls): both Kamui got more recharge, X 20 -> 30 s, Shift+X 12 -> 20 s.
+                // Stark 2026-11-30 (x1 of the sub-souls): the Kamui got more recharge, X 20 -> 30 s.
                 new Ability(600, 0, Kakashi::kamui),
                 // 20 s after using the copy (Stark 2026-11-27)
                 new Ability(400, 0, Kakashi::copy),
                 new Ability(1400, 0, Kakashi::susanoo),
                 new Ability(500, 0, Kakashi::ninken)),
-                Arrays.asList(null, new Ability(400, 0, Kakashi::kamuiSelf), null, new Ability(1800, 0, Kakashi::sennen), null));
+                Arrays.asList(null, null, null, new Ability(1800, 0, Kakashi::sennen), null));
     }
 
     private static Vec3 lowHand(LivingEntity caster) {
@@ -448,88 +448,6 @@ public final class Kakashi {
 
     private static void limp(LivingEntity target, int phase, int ticks, float strength) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new ModPayloads.Limp(target.getId(), phase, ticks, strength));
-    }
-
-    // ---------- Shift+X: Kamui on himself ----------
-
-    // Remade 2026-11-26 (Stark: a counter, "jogou prego? Kamui em mim, devolvo pra você"): for ~1.1 s a blow from close goes
-    // through him (as before) and anything thrown from afar, a shot or a technique, goes into the Kamui and comes back out
-    // at whoever threw it. No stun or push gets him meanwhile (Stun.apply, Combat.push).
-    private static final int KAMUI_SELF_TICKS = 22;
-    // The most one returned blow takes (a Divine ult would kill in one go otherwise), and its stun.
-    private static final float KAMUI_RETURN_MAX = 16;
-    private static final Map<UUID, Set<UUID>> RETURNED = new HashMap<>();
-
-    private static boolean kamuiSelf(LivingEntity caster, ServerLevel level) {
-        int id = SubNet.newId();
-        int len = KAMUI_SELF_TICKS;
-        RETURNED.put(caster.getUUID(), new HashSet<>());
-        SubCommon.setState(caster, NrCommon.UNTOUCHABLE, len);
-        SubCommon.setState(caster, NrCommon.KAMUI_COUNTER, len);
-        SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, len + 6, 3, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 0.6f);
-        Tasks.add(age -> {
-            float k = age < 3 ? SubCommon.smooth(age / 3f) : 1 - SubCommon.smooth((age - len + 4) / 4f);
-            Vec3 c = Combat.center(caster);
-            SubNet.send(level, SubNet.KK_VORTEX, id, c, caster.getLookAngle(), (float) (1.9 * PU) * k, 0.25f, age >= len ? 1 : 0);
-            if (age >= len || !caster.isAlive()) {
-                RETURNED.remove(caster.getUUID());
-                return true;
-            }
-            return false;
-        });
-        return true;
-    }
-
-    // A blow from afar swallowed by the Shift+X: it comes out of a Kamui at the one who threw it (once per enemy per use,
-    // so a beam that hits every tick is returned once).
-    public static void kamuiReturn(LivingEntity kakashi, ServerLevel level, LivingEntity enemy, float amount) {
-        Set<UUID> done = RETURNED.get(kakashi.getUUID());
-        if (done == null || !done.add(enemy.getUUID())) {
-            return;
-        }
-        Vec3 at = Combat.center(enemy);
-        Vec3 axis = kakashi.getEyePosition().subtract(at).normalize();
-        int id = SubNet.newId();
-        Tasks.add(age -> {
-            float k = SubCommon.smooth(age / 4f) * (1 - SubCommon.smooth((age - 8) / 6f));
-            SubNet.send(level, SubNet.KAMUI, id, at, axis, k, -Math.max(0.01f, 1 - age / 10f), age >= 14 ? 1 : 0);
-            return age >= 14;
-        });
-        Tasks.later(3, () -> {
-            if (!enemy.isAlive() || !kakashi.isAlive()) {
-                return;
-            }
-            Combat.hurtMagic(kakashi, enemy, Math.min(KAMUI_RETURN_MAX, Math.max(4, amount)));
-            Stun.apply(enemy, JjCommon.control(kakashi, enemy, 15));
-            Combat.push(enemy, enemy.position().subtract(kakashi.position()), 0.6, 0.3);
-            DbCommon.screen(level, at, 4);
-        });
-        SubCommon.sound(level, kakashi.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.4f);
-        SubCommon.sound(level, at, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.7f);
-    }
-
-    // A real shot (an arrow, a kunai) at Kakashi in his Kamui: it flies back at whoever threw it. Called from the projectile
-    // impact event; true when it was sent back (the impact is cancelled).
-    public static boolean reflectShot(net.minecraft.world.entity.projectile.Projectile shot, net.minecraft.world.entity.Entity hitEntity) {
-        if (!(hitEntity instanceof LivingEntity kakashi) || !(kakashi.level() instanceof ServerLevel level)
-                || !SubCommon.hasState(kakashi, NrCommon.KAMUI_COUNTER)) {
-            return false;
-        }
-        Vec3 v = shot.getDeltaMovement();
-        net.minecraft.world.entity.Entity owner = shot.getOwner();
-        double speed = Math.max(1.2, v.length() * 1.3);
-        Vec3 back = owner != null && owner.isAlive() && owner != kakashi
-                ? Combat.center(owner).subtract(shot.position()).normalize()
-                : v.normalize().scale(-1);
-        shot.setDeltaMovement(back.scale(speed));
-        shot.setOwner(kakashi);
-        shot.hurtMarked = true;
-        if (shot instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow) {
-            arrow.pickup = net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
-        }
-        SubCommon.sound(level, shot.position(), SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.6f);
-        return true;
     }
 
     // ---------- C: Sharingan Copy ----------
