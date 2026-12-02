@@ -19,7 +19,6 @@ import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.challenge.Dungeon;
 import com.starkinhon.battlegroundsmod.universe.DbQuests;
-import com.starkinhon.battlegroundsmod.world.TimeChamber;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -42,12 +41,20 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 public final class Achievements {
     private static List<String> souls = List.of();
     private static Map<String, List<Integer>> skills = Map.of();
-    // universe id (and "bestiario_<universe>") -> the characters (or common mobs) of its row
+    // universe id -> the characters of its row
     private static Map<String, List<String>> targets = Map.of();
     private static List<String> divine = List.of();
     private static List<String> techniques = List.of();
+    // advancement -> (id the code knows -> criterion name). The criteria carry readable names because Better
+    // Advancements lists them in the tooltip (Stark 2026-12-02: "aparecendo ids nos nomes").
+    private static Map<String, Map<String, String>> criteria = Map.of();
 
     private Achievements() {
+    }
+
+    // The souls in conquistas.json order (power/AdvancementLayout lays the Souls tab out by it).
+    public static List<String> soulOrder() {
+        return souls;
     }
 
     public static void register() {
@@ -75,6 +82,15 @@ public final class Achievements {
             targets = tg;
             divine = strings(root.get("divinas"));
             techniques = strings(root.get("tecnicas"));
+            Map<String, Map<String, String>> cr = new LinkedHashMap<>();
+            if (root.has("criterios")) {
+                root.getAsJsonObject("criterios").entrySet().forEach(e -> {
+                    Map<String, String> names = new LinkedHashMap<>();
+                    e.getValue().getAsJsonObject().entrySet().forEach(n -> names.put(n.getKey(), n.getValue().getAsString()));
+                    cr.put(e.getKey(), Map.copyOf(names));
+                });
+            }
+            criteria = cr;
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("conquistas.json", e);
         }
@@ -104,7 +120,8 @@ public final class Achievements {
     }
 
     // One criterion of a many-part advancement (the bar Better Advancements draws: "Universo Naruto 4/7").
-    private static void award(ServerPlayer player, String id, String criterion) {
+    private static void award(ServerPlayer player, String id, String key) {
+        String criterion = criteria.getOrDefault(id, Map.of()).getOrDefault(key, key);
         AdvancementHolder holder = holder(player, id);
         if (holder == null || !Progression.on(player)) {
             return;
@@ -157,9 +174,7 @@ public final class Achievements {
             if (!row.getValue().contains(id)) {
                 continue;
             }
-            if (!row.getKey().startsWith("bestiario_")) {
-                grant(player, "alvos/" + beatId(id));
-            }
+            grant(player, "alvos/" + beatId(id));
             award(player, "alvos/" + row.getKey(), id);
         }
         if (divine.contains(id)) {
@@ -193,15 +208,12 @@ public final class Achievements {
             beat(player, win);       // arena wins from before (and the ones the death event did not see)
         }
         for (String universe : targets.keySet()) {
-            if (!universe.startsWith("bestiario_") && has(player, "alvos/" + universe)) {
+            if (has(player, "alvos/" + universe)) {
                 award(player, "alvos/multiverso", universe);
             }
         }
         if (DbQuests.done(player) >= DbQuests.total() || com.starkinhon.battlegroundsmod.universe.GuidedPath.finished(player, "dragonball")) {
             grant(player, "exploracao/missoes_bulma");
-        }
-        if (TimeChamber.yearDone(player)) {
-            grant(player, "exploracao/sala_tempo");
         }
     }
 

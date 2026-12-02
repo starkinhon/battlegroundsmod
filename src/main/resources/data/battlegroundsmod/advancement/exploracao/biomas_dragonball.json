@@ -16,7 +16,7 @@
     "hidden": false
   },
   "criteria": {
-    "terras_do_dragao": {
+    "Dragon Lands": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -32,7 +32,7 @@
         ]
       }
     },
-    "picos_do_dragao": {
+    "Dragon Peaks": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -48,7 +48,7 @@
         ]
       }
     },
-    "deserto_vermelho": {
+    "Diablo Desert": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -64,7 +64,7 @@
         ]
       }
     },
-    "terra_sagrada_de_karin": {
+    "Karin's Sacred Land": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -80,7 +80,7 @@
         ]
       }
     },
-    "mar_do_sul": {
+    "South Sea": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -96,7 +96,7 @@
         ]
       }
     },
-    "norte_gelado": {
+    "Frozen North": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -112,7 +112,7 @@
         ]
       }
     },
-    "montanhas_paozu": {
+    "Mount Paozu": {
       "trigger": "minecraft:location",
       "conditions": {
         "player": [
@@ -131,25 +131,25 @@
   },
   "requirements": [
     [
-      "terras_do_dragao"
+      "Dragon Lands"
     ],
     [
-      "picos_do_dragao"
+      "Dragon Peaks"
     ],
     [
-      "deserto_vermelho"
+      "Diablo Desert"
     ],
     [
-      "terra_sagrada_de_karin"
+      "Karin's Sacred Land"
     ],
     [
-      "mar_do_sul"
+      "South Sea"
     ],
     [
-      "norte_gelado"
+      "Frozen North"
     ],
     [
-      "montanhas_paozu"
+      "Mount Paozu"
     ]
   ]
 }

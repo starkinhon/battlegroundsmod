@@ -16,7 +16,7 @@
     "hidden": false
   },
   "criteria": {
-    "nuvem_brincalhona": {
+    "Playful Cloud": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -26,7 +26,7 @@
         ]
       }
     },
-    "gunbai": {
+    "Gunbai": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -36,7 +36,7 @@
         ]
       }
     },
-    "kusanagi": {
+    "Kusanagi Sword": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -46,7 +46,7 @@
         ]
       }
     },
-    "dedo_sukuna": {
+    "Sukuna's Finger": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -56,7 +56,7 @@
         ]
       }
     },
-    "venda_gojo": {
+    "Gojo's Blindfold": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -66,7 +66,7 @@
         ]
       }
     },
-    "lanca_invertida": {
+    "Inverted Spear of Heaven": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -76,7 +76,7 @@
         ]
       }
     },
-    "espada_nichirin": {
+    "Nichirin Sword": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -89,25 +89,25 @@
   },
   "requirements": [
     [
-      "nuvem_brincalhona"
+      "Playful Cloud"
     ],
     [
-      "gunbai"
+      "Gunbai"
     ],
     [
-      "kusanagi"
+      "Kusanagi Sword"
     ],
     [
-      "dedo_sukuna"
+      "Sukuna's Finger"
     ],
     [
-      "venda_gojo"
+      "Gojo's Blindfold"
     ],
     [
-      "lanca_invertida"
+      "Inverted Spear of Heaven"
     ],
     [
-      "espada_nichirin"
+      "Nichirin Sword"
     ]
   ]
 }

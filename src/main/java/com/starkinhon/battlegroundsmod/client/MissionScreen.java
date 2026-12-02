@@ -58,8 +58,7 @@ public class MissionScreen extends Screen {
     }
 
     private static final List<Uni> UNIS = List.of(new Uni("dragonball", "Dragon Ball", 0xFF9A2E, "npc_bulma"), new Uni("naruto", "Naruto", 0xF28C28, "npc_jiraiya"),
-            new Uni("jujutsu", "Jujutsu", 0x7A5CFF, "npc_yaga"), new Uni("bleach", "Bleach", 0xE8E8F0, "npc_urahara"),
-            new Uni("demonslayer", "Demon Slayer", 0xC7A2FF, "npc_urokodaki"));
+            new Uni("jujutsu", "Jujutsu", 0x7A5CFF, "npc_yaga"));
 
     // The map pictures (635 x 320 pixel art, drawn as 2540 x 1280) and where each structure sits on them.
     private static final Map<String, Map<String, float[]>> SITES = new HashMap<>();

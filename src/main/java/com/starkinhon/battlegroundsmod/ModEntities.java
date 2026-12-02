@@ -353,20 +353,12 @@ public final class ModEntities {
     public static final Supplier<EntityType<SoulMob>> MALDICAO_GRAU2 = mob("maldicao_grau2");
     public static final Supplier<EntityType<SoulMob>> FEITICEIRO_RENEGADO = mob("feiticeiro_renegado");
 
-    // Common enemies of Bleach (Hueco Mundo) and Demon Slayer.
-    public static final Supplier<EntityType<SoulMob>> HOLLOW = mob("hollow");
-    public static final Supplier<EntityType<SoulMob>> ARRANCAR = mob("arrancar");
-    public static final Supplier<EntityType<SoulMob>> MENOS_GRANDE = mob("menos_grande");
-    public static final Supplier<EntityType<SoulMob>> ONI_COMUM = mob("oni_comum");
-    public static final Supplier<EntityType<SoulMob>> ONI_LUA_INFERIOR = mob("oni_lua_inferior");
-    public static final Supplier<EntityType<SoulMob>> ONI_ESPADACHIM = mob("oni_espadachim");
-
     // The common enemies of the universes (no Escudo, see SoulBoss.common). The placeholder Fighters (humano, rua,
-    // quarteirao) were removed 2026-11-20: worlds that still hold one just skip it on load (unknown entity id).
+    // quarteirao) were removed 2026-11-20, the Bleach and Demon Slayer ones (hollow, arrancar, menos_grande, oni_comum,
+    // oni_lua_inferior, oni_espadachim) 2026-12-02: worlds that still hold one just skip it on load (unknown entity id).
     public static final java.util.List<Supplier<EntityType<SoulMob>>> FIGHTERS = java.util.List.of(
             ANBU_RAIZ,
-            MALDICAO_MENOR, MALDICAO_GRAU2, FEITICEIRO_RENEGADO, HOLLOW, ARRANCAR, MENOS_GRANDE,
-            ONI_COMUM, ONI_LUA_INFERIOR, ONI_ESPADACHIM, RADITZ, PUI_PUI, DABURA);
+            MALDICAO_MENOR, MALDICAO_GRAU2, FEITICEIRO_RENEGADO, RADITZ, PUI_PUI, DABURA);
 
     // Friendly NPCs of the universes (npc/UniverseNpc): they teach, give and talk, never fight.
     public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_GOHAN = npc("npc_gohan");
@@ -387,10 +379,6 @@ public final class ModEntities {
     public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_BUBBLES = ENTITY_TYPES.register("npc_bubbles",
             () -> EntityType.Builder.<com.starkinhon.battlegroundsmod.npc.UniverseNpc>of(com.starkinhon.battlegroundsmod.npc.UniverseNpc::new, MobCategory.CREATURE)
                     .sized(0.5f, 1.25f).eyeHeight(1.1f).clientTrackingRange(10).build("npc_bubbles"));
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_YORUICHI = npc("npc_yoruichi");
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_URAHARA = npc("npc_urahara");
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_UROKODAKI = npc("npc_urokodaki");
-    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> NPC_TAMAYO = npc("npc_tamayo");
 
     private static Supplier<EntityType<com.starkinhon.battlegroundsmod.npc.UniverseNpc>> npc(String id) {
         return ENTITY_TYPES.register(id, () -> EntityType.Builder.<com.starkinhon.battlegroundsmod.npc.UniverseNpc>of(
@@ -492,9 +480,5 @@ public final class ModEntities {
         event.put(NPC_MAKI.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
         event.put(NPC_KAIOH.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
         event.put(NPC_BUBBLES.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
-        event.put(NPC_YORUICHI.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
-        event.put(NPC_URAHARA.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
-        event.put(NPC_UROKODAKI.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
-        event.put(NPC_TAMAYO.get(), com.starkinhon.battlegroundsmod.npc.UniverseNpc.createAttributes().build());
     }
 }

@@ -30,8 +30,10 @@
     "ClimbMixin",
     "LiquidBlockMixin",
     "LevelMixin",
+    "PlayerAdvancementsMixin",
     "RangedAttributeAccessor",
     "ServerEntityMixin",
+    "ServerAdvancementManagerMixin",
     "ServerMoveCheckMixin"
   ]
 }

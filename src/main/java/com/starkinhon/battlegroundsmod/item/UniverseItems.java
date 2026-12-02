@@ -43,12 +43,8 @@ public final class UniverseItems {
             Map.entry("nobara", "jujutsu"), Map.entry("todo", "jujutsu"), Map.entry("inumaki", "jujutsu"),
             Map.entry("miwa", "jujutsu"), Map.entry("maldicao_menor", "jujutsu"), Map.entry("maldicao_grau2", "jujutsu"),
             Map.entry("feiticeiro_renegado", "jujutsu"), Map.entry("npc_shoko", "jujutsu"), Map.entry("npc_yaga", "jujutsu"), Map.entry("npc_maki", "jujutsu"),
-            Map.entry("manipulator", "bleach"), Map.entry("byakuya", "bleach"), Map.entry("rukia", "bleach"), Map.entry("hollow", "bleach"),
-            Map.entry("arrancar", "bleach"), Map.entry("menos_grande", "bleach"), Map.entry("npc_yoruichi", "bleach"),
-            Map.entry("npc_urahara", "bleach"),
-            Map.entry("moon_demon", "demonslayer"), Map.entry("kokushibo", "demonslayer"), Map.entry("oni_comum", "demonslayer"),
-            Map.entry("oni_lua_inferior", "demonslayer"), Map.entry("oni_espadachim", "demonslayer"),
-            Map.entry("npc_urokodaki", "demonslayer"), Map.entry("npc_tamayo", "demonslayer"));
+            Map.entry("manipulator", "bleach"), Map.entry("byakuya", "bleach"), Map.entry("rukia", "bleach"),
+            Map.entry("moon_demon", "demonslayer"), Map.entry("kokushibo", "demonslayer"));
 
     // Items, by item id.
     private static final Map<String, String> ITEMS = Map.ofEntries(
@@ -70,8 +66,7 @@ public final class UniverseItems {
             Map.entry("nanami_blade", "jujutsu"), Map.entry("miwa_sword", "jujutsu"), Map.entry("nobara_hammer", "jujutsu"),
             Map.entry("aizen_sword", "bleach"), Map.entry("pilula_alma", "bleach"),
             Map.entry("sode_no_shirayuki", "bleach"), Map.entry("senbonzakura", "bleach"),
-            Map.entry("kokushibo_sword", "demonslayer"), Map.entry("espada_nichirin", "demonslayer"),
-            Map.entry("flor_glicinia", "demonslayer"), Map.entry("remedio_tamayo", "demonslayer"));
+            Map.entry("kokushibo_sword", "demonslayer"), Map.entry("espada_nichirin", "demonslayer"));
 
     // Blocks from ModBlocks, by block/item id (JujutsuBlocks are matched via JujutsuBlocks.has).
     private static final Map<String, String> BLOCKS = Map.ofEntries(

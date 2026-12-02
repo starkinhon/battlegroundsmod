@@ -283,19 +283,6 @@
       "freeza",
       "bills"
     ],
-    "bestiario_dragonball": [
-      "soldado_red_ribbon",
-      "saibaman",
-      "soldado_freeza",
-      "bandido_deserto",
-      "pirata",
-      "yeti",
-      "raptor",
-      "tiranossauro",
-      "dino_chifrudo",
-      "tigre_sabre",
-      "androide_gero"
-    ],
     "naruto": [
       "shikamaru",
       "ino",
@@ -304,10 +291,6 @@
       "naruto",
       "sasuke",
       "madara"
-    ],
-    "bestiario_naruto": [
-      "ninja_renegado",
-      "ninja_som"
     ],
     "jujutsu": [
       "nobara",
@@ -320,28 +303,19 @@
       "gojo",
       "sukuna"
     ],
-    "bestiario_jujutsu": [
-      "maldicao_menor",
-      "maldicao_grau2",
-      "feiticeiro_renegado"
-    ],
     "bleach": [
       "rukia",
       "byakuya",
       "aizen"
     ],
-    "bestiario_bleach": [
-      "hollow",
-      "arrancar",
-      "menos_grande"
-    ],
     "demonslayer": [
       "kokushibo"
     ],
-    "bestiario_demonslayer": [
-      "oni_comum",
-      "oni_lua_inferior",
-      "oni_espadachim"
+    "outros": [
+      "shigaraki",
+      "makima",
+      "saitama",
+      "joy_boy"
     ],
     "fim_de_jogo": [
       "hashirama",
@@ -355,7 +329,11 @@
     "gojo",
     "sukuna",
     "aizen",
-    "kokushibo"
+    "kokushibo",
+    "shigaraki",
+    "makima",
+    "saitama",
+    "joy_boy"
   ],
   "tecnicas": [
     "voo",
@@ -363,8 +341,114 @@
     "marca_majin",
     "modo_sabio",
     "controle_energia",
-    "reversao",
-    "shunpo",
-    "marca_cacador"
-  ]
+    "reversao"
+  ],
+  "criterios": {
+    "almas/colecionador": {
+      "kuririn": "Strongest Earthling",
+      "piccolo": "Demon King",
+      "kame": "Turtle Hermit",
+      "goku": "Earth's Saiyan",
+      "vegeta": "Prince of Saiyans",
+      "freeza": "Emperor of the Universe",
+      "destruction_god": "God of Destruction",
+      "shikamaru": "Shadow Strategist",
+      "ino": "Mind Thief",
+      "kakashi": "Copy Ninja",
+      "gaara": "Fifth Kazekage",
+      "naruto": "Child of Prophecy",
+      "sasuke": "The Avenger",
+      "uchiha_ghost": "Ghost of the Uchiha",
+      "nobara": "Straw Doll",
+      "miwa": "Kyoto Swordswoman",
+      "nanami": "The Salaryman",
+      "inumaki": "Cursed Speech",
+      "itadori": "The Vessel",
+      "choso": "Big Brother",
+      "todo": "Best Friend",
+      "strongest": "The Strongest",
+      "sukuna": "King of Curses",
+      "rukia": "White Snow Dancer",
+      "byakuya": "Captain of the Sixth",
+      "moon_demon": "Upper Moon One",
+      "makima": "Control Devil",
+      "manipulator": "The Manipulator",
+      "one_punch": "Caped Baldy",
+      "rubber_boy": "Joy Boy",
+      "shigaraki": "Symbol of Fear"
+    },
+    "alvos/bleach": {
+      "rukia": "White Snow Dancer",
+      "byakuya": "Captain of the Sixth",
+      "aizen": "The Manipulator"
+    },
+    "alvos/devorador_de_deuses": {
+      "bills": "God of Destruction",
+      "madara": "Uchiha Ghost",
+      "gojo": "The Strongest",
+      "sukuna": "King of Curses",
+      "aizen": "The Manipulator",
+      "kokushibo": "Upper Moon One",
+      "shigaraki": "Symbol of Fear",
+      "makima": "Control Devil",
+      "saitama": "Caped Baldy",
+      "joy_boy": "Joy Boy"
+    },
+    "alvos/dragonball": {
+      "kuririn": "Strongest Earthling",
+      "piccolo": "Demon King",
+      "kame": "Turtle Hermit",
+      "goku": "Earth's Saiyan",
+      "vegeta": "Prince of Saiyans",
+      "freeza": "Emperor of the Universe",
+      "bills": "God of Destruction"
+    },
+    "alvos/fim_de_jogo": {
+      "hashirama": "God of Shinobi",
+      "freeza_total": "Emperor at Full Power",
+      "toji": "Sorcerer Killer"
+    },
+    "alvos/jujutsu": {
+      "nobara": "Straw Doll",
+      "miwa": "Kyoto Swordswoman",
+      "nanami": "The Salaryman",
+      "inumaki": "Cursed Speech",
+      "itadori": "The Vessel",
+      "choso": "Big Brother",
+      "todo": "Best Friend",
+      "gojo": "The Strongest",
+      "sukuna": "King of Curses"
+    },
+    "alvos/multiverso": {
+      "dragonball": "Dragon Ball",
+      "naruto": "Naruto",
+      "jujutsu": "Jujutsu Kaisen",
+      "bleach": "Bleach",
+      "demonslayer": "Demon Slayer",
+      "outros": "Other Worlds"
+    },
+    "alvos/naruto": {
+      "shikamaru": "Shadow Strategist",
+      "ino": "Mind Thief",
+      "kakashi": "Copy Ninja",
+      "gaara": "Fifth Kazekage",
+      "naruto": "Child of Prophecy",
+      "sasuke": "The Avenger",
+      "madara": "Uchiha Ghost"
+    },
+    "tecnicas/todas_tecnicas": {
+      "voo": "Flight",
+      "kaioh": "King Kai's Training",
+      "marca_majin": "Majin Mark",
+      "modo_sabio": "Sage Mode",
+      "controle_energia": "Energy Control",
+      "reversao": "Reverse Cursed Technique"
+    },
+    "alvos/outros": {
+      "shigaraki": "Symbol of Fear",
+      "makima": "Control Devil",
+      "saitama": "Caped Baldy",
+      "joy_boy": "Joy Boy"
+    }
+  }
 }

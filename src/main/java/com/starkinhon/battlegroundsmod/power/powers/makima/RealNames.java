@@ -35,8 +35,7 @@ public final class RealNames {
             // NPCs
             Map.entry("npc_gohan", "Gohan"), Map.entry("npc_korin", "Mestre Karin"), Map.entry("npc_jiraiya", "Jiraiya"),
             Map.entry("npc_teuchi", "Teuchi"), Map.entry("npc_shoko", "Shoko Ieiri"), Map.entry("npc_yaga", "Diretor Yaga"),
-            Map.entry("npc_yoruichi", "Yoruichi"), Map.entry("npc_urahara", "Kisuke Urahara"),
-            Map.entry("npc_urokodaki", "Urokodaki"), Map.entry("npc_tamayo", "Tamayo"), Map.entry("npc_bulma", "Bulma"),
+            Map.entry("npc_bulma", "Bulma"),
             Map.entry("npc_mestre_kame", "Mestre Kame"), Map.entry("npc_boo", "Majin Boo"),
             Map.entry("npc_kakashi", "Kakashi Hatake"), Map.entry("npc_maki", "Maki Zenin"));
 

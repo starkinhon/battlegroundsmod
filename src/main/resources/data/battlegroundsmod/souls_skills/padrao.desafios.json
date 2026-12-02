@@ -60,7 +60,7 @@
     {
       "id": "bleach", "nome": "Bleach", "cor": "#E8E8F0",
       "descricao": "Hueco Mundo: um deserto sem fim numa noite eterna.",
-      "mobs": ["hollow", "arrancar", "menos_grande"],
+      "mobs": [],
       "piso": ["minecraft:white_concrete_powder", "minecraft:sand", "minecraft:white_concrete_powder", "minecraft:smooth_quartz"],
       "pilar": "minecraft:quartz_pillar",
       "desafios": [
@@ -72,7 +72,7 @@
     {
       "id": "demonslayer", "nome": "Demon Slayer", "cor": "#C7A2FF",
       "descricao": "Montanhas, florestas de pinheiro, cerejeiras e neve.",
-      "mobs": ["oni_comum", "oni_lua_inferior", "oni_espadachim"],
+      "mobs": [],
       "piso": ["minecraft:podzol", "minecraft:coarse_dirt", "minecraft:podzol", "minecraft:moss_block"],
       "pilar": "minecraft:spruce_log",
       "desafios": [

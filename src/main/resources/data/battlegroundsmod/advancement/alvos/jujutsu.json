@@ -16,61 +16,61 @@
     "hidden": false
   },
   "criteria": {
-    "nobara": {
+    "Straw Doll": {
       "trigger": "minecraft:impossible"
     },
-    "miwa": {
+    "Kyoto Swordswoman": {
       "trigger": "minecraft:impossible"
     },
-    "nanami": {
+    "The Salaryman": {
       "trigger": "minecraft:impossible"
     },
-    "inumaki": {
+    "Cursed Speech": {
       "trigger": "minecraft:impossible"
     },
-    "itadori": {
+    "The Vessel": {
       "trigger": "minecraft:impossible"
     },
-    "choso": {
+    "Big Brother": {
       "trigger": "minecraft:impossible"
     },
-    "todo": {
+    "Best Friend": {
       "trigger": "minecraft:impossible"
     },
-    "gojo": {
+    "The Strongest": {
       "trigger": "minecraft:impossible"
     },
-    "sukuna": {
+    "King of Curses": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "nobara"
+      "Straw Doll"
     ],
     [
-      "miwa"
+      "Kyoto Swordswoman"
     ],
     [
-      "nanami"
+      "The Salaryman"
     ],
     [
-      "inumaki"
+      "Cursed Speech"
     ],
     [
-      "itadori"
+      "The Vessel"
     ],
     [
-      "choso"
+      "Big Brother"
     ],
     [
-      "todo"
+      "Best Friend"
     ],
     [
-      "gojo"
+      "The Strongest"
     ],
     [
-      "sukuna"
+      "King of Curses"
     ]
   ]
 }

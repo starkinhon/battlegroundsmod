@@ -16,49 +16,49 @@
     "hidden": false
   },
   "criteria": {
-    "kuririn": {
+    "Strongest Earthling": {
       "trigger": "minecraft:impossible"
     },
-    "piccolo": {
+    "Demon King": {
       "trigger": "minecraft:impossible"
     },
-    "kame": {
+    "Turtle Hermit": {
       "trigger": "minecraft:impossible"
     },
-    "goku": {
+    "Earth's Saiyan": {
       "trigger": "minecraft:impossible"
     },
-    "vegeta": {
+    "Prince of Saiyans": {
       "trigger": "minecraft:impossible"
     },
-    "freeza": {
+    "Emperor of the Universe": {
       "trigger": "minecraft:impossible"
     },
-    "bills": {
+    "God of Destruction": {
       "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
     [
-      "kuririn"
+      "Strongest Earthling"
     ],
     [
-      "piccolo"
+      "Demon King"
     ],
     [
-      "kame"
+      "Turtle Hermit"
     ],
     [
-      "goku"
+      "Earth's Saiyan"
     ],
     [
-      "vegeta"
+      "Prince of Saiyans"
     ],
     [
-      "freeza"
+      "Emperor of the Universe"
     ],
     [
-      "bills"
+      "God of Destruction"
     ]
   ]
 }
