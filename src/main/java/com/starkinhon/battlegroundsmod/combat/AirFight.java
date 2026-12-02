@@ -215,7 +215,10 @@ public final class AirFight {
         SubCommon.pose(player, "voo.arrancada");
         Fx.sound(level, player.position(), SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2f, 0.6f);
         DbCommon.screen(level, center(player), 4);
-        boolean[] dodged = {false};
+        // The soul rolls its Zanzoken once, the first time the dash gets within 5 blocks. It used to be one flag for
+        // "rolled" and "dodged": the 85% of rolls that kept it there still blocked the hit, so the dash circled the soul
+        // for its whole 1.8 s and never landed (Stark's video 2026-12-02: "o rush bugado").
+        boolean[] rolled = {false};
         Vec3[] prevA = {center(player)};
         Vec3[] prevT = {center(target)};
         // The soul answers a third of the dashes with its own: they meet halfway, the exchange.
@@ -241,15 +244,15 @@ public final class AirFight {
                 exchange(level, player, target);
                 return true;
             }
-            if (!dodged[0] && dist < 5 && target instanceof SoulBoss boss && boss.air() != null) {
-                dodged[0] = true;
+            if (!rolled[0] && dist < 5 && target instanceof SoulBoss boss && boss.air() != null) {
+                rolled[0] = true;
                 if (level.random.nextDouble() < 0.15 && boss.air().zanzoken(player)) {
                     end(player, data);
                     return true;
                 }
             }
             double hitRadius = 2.6 + Math.min(3.0, closing * 0.65);
-            if (!dodged[0] && segDist <= hitRadius && !dodging(target) && !Intangible.untouchableBy(target, player)) {
+            if (segDist <= hitRadius && !dodging(target) && !Intangible.untouchableBy(target, player)) {
                 end(player, data);
                 dashHit(level, player, target);
                 return true;
