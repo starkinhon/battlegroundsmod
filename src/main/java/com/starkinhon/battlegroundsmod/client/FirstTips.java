@@ -43,6 +43,7 @@ public final class FirstTips {
     private static long shownAt;
     private static int balls;
     private static int tick;
+    private static boolean ultWasLow;
 
     private FirstTips() {
     }
@@ -70,6 +71,7 @@ public final class FirstTips {
         if (player == null) {
             QUEUE.clear();
             shown = null;
+            ultWasLow = false;
             return;
         }
         if (!open(minecraft)) {
@@ -80,9 +82,12 @@ public final class FirstTips {
             if (GuardBar.broken()) {
                 want(GUARDA);
             }
-            if (data.ult >= PowerData.MAX_ULT) {
+            // only a bar seen filling up (not one already full on joining) and only with the ult awake (SoulSync)
+            boolean full = data.ult >= PowerData.MAX_ULT;
+            if (full && ultWasLow && com.starkinhon.battlegroundsmod.power.SoulSync.awake(player, com.starkinhon.battlegroundsmod.power.Powers.get(data.power), PowerData.SLOT_ULT)) {
                 want(ULT);
             }
+            ultWasLow = !full;
             if (data.combat && data.stamina >= 0 && data.stamina <= data.staminaMax * 0.05f) {
                 want(ESTAMINA);
             }
