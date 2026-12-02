@@ -19,7 +19,6 @@
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
-    "LogoRendererMixin",
     "PlayerModelMixin",
     "WorldCreationUiStateMixin"
   ],

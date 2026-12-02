@@ -1,8 +1,0 @@
-Logo do menu principal (no lugar de "MINECRAFT" + "JAVA EDITION").
-
-Coloque aqui: souls_logo.png
-- Tamanho ideal: 1024 x 256 (proporção 4:1), fundo transparente.
-- Outro tamanho também serve: o menu desenha com 256 pixels de largura (pixels da interface) e mantém a proporção,
-  com no máximo 64 de altura (se passar, ele diminui pra caber sem cobrir os botões).
-- Sem o arquivo, fica a logo do Minecraft normal.
-- Pra ver na hora sem fechar o jogo: F3+T recarrega as texturas.
