@@ -78,6 +78,12 @@ public class BattlegroundsModClient {
         modEventBus.addListener(BattlegroundsModClient::onAddLayers);
         modEventBus.addListener(BattlegroundsModClient::onRegisterLayerDefinitions);
         modEventBus.addListener(FxShaders::onRegisterShaders);
+        // the title logo and panoramas are looked up again after each resource reload
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+                    com.starkinhon.battlegroundsmod.client.SoulsLogo.reset();
+                    com.starkinhon.battlegroundsmod.client.SoulsPanorama.reset();
+                }));
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC);
@@ -103,6 +109,8 @@ public class BattlegroundsModClient {
         });
         // Experiência do jogador (key O): the button on the pause menu, and the auto tracking choice told to the server.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsSettingsScreen::onScreenInit);
+        // Title screen: Discord and support buttons in Realms' row (SoulsTitleScreen)
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsTitleScreen::onInit);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsSettingsScreen::onLogin);
         // Shoulder Surfing (optional): its camera starts coupled to the player, once per install.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderSurfingSetup::onLogin);

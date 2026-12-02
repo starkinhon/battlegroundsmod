@@ -3424,5 +3424,9 @@
   "subtitles.battlegroundsmod.saitama_z_serio": "Serious Punch",
   "subtitles.battlegroundsmod.saitama_c_serio": "Serious Table Flip",
   "subtitles.battlegroundsmod.saitama_x_serio": "Omnidirectional Serious Punches",
-  "subtitles.battlegroundsmod.saitama_v_serio": "Serious Sneeze"
+  "subtitles.battlegroundsmod.saitama_v_serio": "Serious Sneeze",
+  "menu.battlegroundsmod.title.discord": "Discord",
+  "menu.battlegroundsmod.title.discord.dica": "Join the community: news, bugs and people to fight.",
+  "menu.battlegroundsmod.title.apoio": "Support",
+  "menu.battlegroundsmod.title.apoio.dica": "The mod is free and always will be. If you want to help it grow, this is the place."
 }

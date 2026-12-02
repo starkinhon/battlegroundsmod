@@ -3424,5 +3424,9 @@
   "subtitles.battlegroundsmod.saitama_z_serio": "Soco Sério",
   "subtitles.battlegroundsmod.saitama_c_serio": "Virada de Mesa Séria",
   "subtitles.battlegroundsmod.saitama_x_serio": "Socos Sérios Omnidirecionais",
-  "subtitles.battlegroundsmod.saitama_v_serio": "Espirro Sério"
+  "subtitles.battlegroundsmod.saitama_v_serio": "Espirro Sério",
+  "menu.battlegroundsmod.title.discord": "Discord",
+  "menu.battlegroundsmod.title.discord.dica": "Entra na comunidade: novidades, bugs e gente pra trocar soco.",
+  "menu.battlegroundsmod.title.apoio": "Apoiar",
+  "menu.battlegroundsmod.title.apoio.dica": "O mod é de graça e vai continuar sendo. Se quiser ajudar ele a crescer, é aqui."
 }

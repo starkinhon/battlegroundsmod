@@ -80,6 +80,7 @@ public final class DevComandos {
             "/dev preparar  - dia fixo, sem chuva, sem mobs nascendo",
             "/dev info <alvos>  - vida, posição, alvo, travas (também vai pro latest.log)",
             "/dev tecnica <id> [tirar]  - ensina (ou tira) uma técnica de universo pra você (ex.: voo, sennin, reversao)",
+            "/dev irbioma <bioma> [vez]  - vai pro ponto mais alto de um pedaço do bioma (panoramas do menu)",
             "/dev voo  - modo de jogo, mayfly, voando, velocidade do voo, posição e velocidade (vai pro latest.log)",
             "Cliente: /devc ajuda (roteiro, teclas, câmera, print, gravar)"};
 
@@ -160,6 +161,12 @@ public final class DevComandos {
                         .then(Commands.literal("tirar")
                                 .executes(c -> tecnica(c.getSource(), StringArgumentType.getString(c, "id"), true)))));
         root.then(Commands.literal("voo").executes(c -> voo(c.getSource())));
+        root.then(Commands.literal("irbioma")
+                .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())
+                        .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"), 0))
+                        .then(Commands.argument("vez", IntegerArgumentType.integer(0, 20))
+                                .executes(c -> irBioma(c.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(c, "bioma"),
+                                        IntegerArgumentType.getInteger(c, "vez"))))));
         dispatcher.register(root);
     }
 
@@ -178,6 +185,52 @@ public final class DevComandos {
     }
 
     // Estado do voo (o do Minecraft e o voo DB), pra roteiros que testam voo e troca de modo de jogo.
+    // /dev irbioma <bioma> [vez]: pros panoramas do menu (roteiro panoramas). Acha o bioma (como o /locate, saindo de um
+    // ponto diferente a cada "vez", pra cada tentativa cair num pedaço diferente), olha 25 pontos em volta (até 48 blocos)
+    // e leva você pro mais alto que for chão de verdade do bioma (sem água, sem tronco nem folha), 4 blocos acima, voando.
+    private static int irBioma(CommandSourceStack source, net.minecraft.resources.ResourceLocation id, int vez) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = source.getLevel();
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> key =
+                net.minecraft.resources.ResourceKey.create(Registries.BIOME, id);
+        BlockPos origem = new BlockPos(vez * 1700, 64, vez * -900);
+        var achou = level.findClosestBiome3d(h -> h.is(key), origem, 6400, 32, 64);
+        if (achou == null) {
+            falhar(source, "irbioma: " + id + " não achado (vez " + vez + ")");
+            return 0;
+        }
+        BlockPos centro = achou.getFirst();
+        BlockPos melhor = null;
+        for (int dx = -48; dx <= 48; dx += 24) {
+            for (int dz = -48; dz <= 48; dz += 24) {
+                int x = centro.getX() + dx;
+                int z = centro.getZ() + dz;
+                var chunk = level.getChunk(x >> 4, z >> 4);
+                int y = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+                BlockPos chao = new BlockPos(x, y - 1, z);
+                var bloco = level.getBlockState(chao);
+                if (!level.getBiome(new BlockPos(x, y, z)).is(key) || !bloco.getFluidState().isEmpty()
+                        || bloco.is(net.minecraft.tags.BlockTags.LOGS) || bloco.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                    continue;
+                }
+                if (melhor == null || y > melhor.getY()) {
+                    melhor = new BlockPos(x, y, z);
+                }
+            }
+        }
+        if (melhor == null) {
+            var chunk = level.getChunk(centro.getX() >> 4, centro.getZ() >> 4);
+            melhor = new BlockPos(centro.getX(), chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    centro.getX() & 15, centro.getZ() & 15) + 1, centro.getZ());
+        }
+        player.teleportTo(level, melhor.getX() + 0.5, melhor.getY() + 4, melhor.getZ() + 0.5, player.getYRot(), 0.0F);
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
+        player.onUpdateAbilities();
+        dizer(source, "irbioma " + id + " vez " + vez + " -> " + melhor.getX() + " " + melhor.getY() + " " + melhor.getZ());
+        return 1;
+    }
+
     private static int voo(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         var ab = player.getAbilities();

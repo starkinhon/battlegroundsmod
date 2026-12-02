@@ -32,6 +32,12 @@ public final class SoulsPanorama {
     private SoulsPanorama() {
     }
 
+    // after a resource reload (F3+T, a resource pack switched) the lot is drawn again from what is loaded now
+    public static void reset() {
+        picked = false;
+        chosen = null;
+    }
+
     public static boolean isVanilla(ResourceLocation firstFace) {
         return "minecraft".equals(firstFace.getNamespace()) && VANILLA.equals(firstFace.getPath());
     }
