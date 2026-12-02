@@ -348,8 +348,10 @@ public final class QuestHud {
     // "Rastrear missões sozinho" off (Experiência do jogador): the structure's mission and the Caminho's next step no
     // longer come up in the corner by themselves; an activity the player started (the Kame's training, a fight) still
     // shows its count, and the mission tracked in the journal shows as always.
+    // The Caminho the player follows in the Diário always shows (Stark 2026-12-02: "Following" there and nothing here with
+    // the option off); it goes off only with Ocultar missão or by holding the missions key.
     private static boolean cornerShown() {
-        return !id.isEmpty() && (com.starkinhon.battlegroundsmod.client.fx.FxConfig.autoTrack() || activityPlace(id) != null);
+        return !id.isEmpty() && (com.starkinhon.battlegroundsmod.client.fx.FxConfig.autoTrack() || activityPlace(id) != null || id.startsWith("cam_"));
     }
 
     // The mission tracked in the journal, small, under the corner panel (unless it is the one already shown).

@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
 import com.starkinhon.battlegroundsmod.client.ui.Canvas;
 import com.starkinhon.battlegroundsmod.client.ui.Px;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -142,7 +143,7 @@ final class PathTab {
                 return new float[] {Math.round(s[0]), Math.round(s[1]), 15, 15};
             }
             case 3: {
-                String lb = tr(PathClient.hidden ? "caminho.mostrar_missao" : "caminho.ocultar_missao");
+                String lb = tr(offScreen() ? "caminho.mostrar_missao" : "caminho.ocultar_missao");
                 int w = Px.tw(lb, 8, true);
                 float sx = Px.GW - 14 - w - 11, x0 = sx - 8, bw = w + 23;
                 return new float[] {x0 + bw / 2f, 14, bw / 2f + 8, 14};
@@ -330,11 +331,11 @@ final class PathTab {
         float mk = Px.clamp((t - 0.05f - u * 0.08f) / 0.3f, 0, 1);
         boolean pickable = on && !done && !act;
         boolean mhot = mk >= 1 && pickable && Px.over(cx - 16, my - 16, 32, 32);
-        if (act && !PathClient.hidden) {
+        if (act && !offScreen()) {
             Px.glow(cx, my, 32, rm[4], 0.22f + 0.06f * (float) Math.sin(t * 2));
         }
         medal(cx, my, 13, on ? rm : GRAY, mhot, mk * (on ? 1 : 0.7f));
-        if (act && !PathClient.hidden && !mhot) {
+        if (act && !offScreen() && !mhot) {
             aura(cx, my, 19, rm, 14, 0.7f);
         }
         face("textures/entity/" + FACE[u] + ".png", cx, my, 12, mk * (on ? (act || done ? 1 : 0.85f) : 0.45f));
@@ -356,9 +357,9 @@ final class PathTab {
         if (!on) {
             return;
         }
-        String st = done ? tr("caminho.completo") : act ? tr(PathClient.hidden ? "caminho.oculto" : "caminho.seguindo")
+        String st = done ? tr("caminho.completo") : act ? tr(offScreen() ? "caminho.oculto" : "caminho.seguindo")
                 : tr("caminho.passo", step + 1, PathClient.STEPS);
-        Px.T(st, cx, ty, done ? rm[5] : act ? (PathClient.hidden ? DIM : rm[5]) : 0xA09CB4, 8, false, 0, false, mk);
+        Px.T(st, cx, ty, done ? rm[5] : act ? (offScreen() ? DIM : rm[5]) : 0xA09CB4, 8, false, 0, false, mk);
         ty += 10;
         if (!done) {
             String id = "cam_" + SHORT[u] + (step + 1);
@@ -449,7 +450,7 @@ final class PathTab {
         }
         int ui = Math.max(0, PathClient.UNIS.indexOf(PathClient.active));
         int[] rm = RM[ui];
-        boolean hidden = PathClient.hidden;
+        boolean hidden = offScreen();
         String lb = tr(hidden ? "caminho.mostrar_missao" : "caminho.ocultar_missao");
         int w = Px.tw(lb, 8, true);
         float bx = Px.GW - 14 - w, by = 10, sx = bx - 11, sy = by + 4;
@@ -482,11 +483,28 @@ final class PathTab {
             showTip(List.of(tr(hidden ? "caminho.volta_canto" : "caminho.sai_canto"), tr("caminho.conta")), rm, Px.GW - 60, by + 46);
         }
         Px.hit(sx - 8, by - 4, w + 23, 17, () -> {
-            boolean show = PathClient.hidden;
-            PacketDistributor.sendToServer(new ModPayloads.PathTrack(show));
-            PathClient.hidden = !show;
+            if (offScreen()) {
+                // Mostrar missão brings the corner back whichever way it went off: this button, or holding J
+                if (PathClient.hidden) {
+                    PacketDistributor.sendToServer(new ModPayloads.PathTrack(true));
+                    PathClient.hidden = false;
+                }
+                if (FxConfig.questHudHidden()) {
+                    FxConfig.set(FxConfig.QUEST_HUD_HIDDEN, false);
+                }
+            } else {
+                PacketDistributor.sendToServer(new ModPayloads.PathTrack(false));
+                PathClient.hidden = true;
+            }
             click();
         });
+    }
+
+    // The path is off the corner of the screen: taken off here (Ocultar missão) or the whole corner hidden by holding
+    // the missions key (QuestHud, FxConfig.QUEST_HUD_HIDDEN). Either way the Diário says so and Mostrar missão undoes it
+    // (Stark 2026-12-02: "Following" in the Diário and nothing in the corner).
+    static boolean offScreen() {
+        return PathClient.hidden || FxConfig.questHudHidden();
     }
 
     // ---------------------------------------------------------------- stars, lines, medallions
