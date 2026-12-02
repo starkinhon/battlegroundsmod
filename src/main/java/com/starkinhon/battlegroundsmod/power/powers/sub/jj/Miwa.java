@@ -343,14 +343,10 @@ public final class Miwa {
     }
 
     // The dash's last step: the hold lets go a tick before it would put her at the end (Freeze.hold ends at age == ticks),
-    // so every dash stopped short (Batto in front of the target, Corte em Linha 3 of its 8 blocks). Put her there.
+    // so every dash stopped short (Batto in front of the target, Corte em Linha 3 of its 8 blocks). She glides onto it
+    // (no teleport, Stark 2026-12-02).
     private static void arrive(LivingEntity caster, Vec3 end) {
-        if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
-            player.connection.teleport(end.x, end.y, end.z, player.getYRot(), player.getXRot(),
-                    java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.Y_ROT, net.minecraft.world.entity.RelativeMovement.X_ROT));
-        } else {
-            caster.moveTo(end.x, end.y, end.z, caster.getYRot(), caster.getXRot());
-        }
+        com.starkinhon.battlegroundsmod.combat.Glide.settle(caster, end);
     }
 
     // ---------- X: Simple Domain ----------

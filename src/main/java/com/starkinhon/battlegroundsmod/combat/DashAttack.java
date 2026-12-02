@@ -22,12 +22,17 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // The Dash Attack, the first base attack: a fast slide towards the aim that follows the mouse, sticks to whoever the
-// fighter is fighting when it gets close and lands a combo hit on them, so the combo goes on from there.
+// fighter is fighting when it gets close and lands a combo hit on them, so the combo goes on from there. Moved by speed
+// only (combat/Glide): on latching it keeps running and settles in front of them, no snap.
 // Values in souls_skills/padrao.dash_ataque.json (DashAtaqueSpec).
 public final class DashAttack {
     public static final String SKILL = "padrao.dash_ataque";
     // The bare-fist slide pose (tools/poses); on contact the combo's Direto plays.
     private static final String FIST_RUN = "soco.dash";
+    // At most this many ticks closing in on a latched target before the hit lands anyway.
+    private static final int CLOSE_TICKS = 4;
+    // How much further than the settle spot the target may be and still be hit when the closing runs out.
+    private static final double REACH_SLACK = 1.6;
 
     private DashAttack() {
     }
@@ -66,15 +71,43 @@ public final class DashAttack {
         }
         SkillSounds.play(level, spec.sons(), "uso", 0, ticks, onde -> attacker.position(), List.of());
         Fx.effects(level, SKILL, false, "uso", attacker.position().add(0, 1, 0), dir[0]);
+        // Who the slide latched onto, and for how many ticks it has been closing in on them.
+        LivingEntity[] latched = {null};
+        int[] closing = {0};
         Tasks.add(age -> {
             if (!attacker.isAlive() || data.interrupts != interrupts || Freeze.isFrozen(attacker) || !Stun.canAttack(attacker)) {
                 stop(attacker, data, false);
                 return true;
             }
-            LivingEntity target = latchTarget(attacker, data, spec);
-            if (target != null) {
-                stick(attacker, target, spec);
-                return true;
+            if (latched[0] == null) {
+                latched[0] = latchTarget(attacker, data, spec);
+                if (latched[0] != null && SwordArts.held(attacker)) {
+                    // The sword goes through them on its own run (SwordArts.dashCut).
+                    SwordArts.dashCut(attacker, latched[0], spec);
+                    return true;
+                }
+            }
+            if (latched[0] != null) {
+                LivingEntity target = latched[0];
+                if (!target.isAlive() || !Combat.isTarget(target, attacker)) {
+                    stop(attacker, data, true);
+                    return true;
+                }
+                // Closing in by speed alone (no teleport, Stark 2026-12-02): it keeps running and settles in front of them.
+                Vec3 spot = frontOf(attacker, target, spec);
+                data.busyTicks = Math.max(data.busyTicks, 2);
+                double left = Glide.towards(attacker, spot, spec.velocidade());
+                attacker.resetFallDistance();
+                trail(level, attacker, dir[0], spec, age);
+                if (left <= Glide.ARRIVED || closing[0]++ >= CLOSE_TICKS || stuck(attacker, spot)) {
+                    if (attacker.distanceTo(target) <= target.getBbWidth() * 0.5 + spec.distanciaGrudar() + REACH_SLACK) {
+                        stick(attacker, target, spec);
+                    } else {
+                        stop(attacker, data, true);
+                    }
+                    return true;
+                }
+                return false;
             }
             if (age >= ticks) {
                 stop(attacker, data, true);
@@ -116,34 +149,40 @@ public final class DashAttack {
                 .orElse(null);
     }
 
-    // Snaps in front of the target, facing it, and lands the hit.
-    private static void stick(LivingEntity attacker, LivingEntity target, DashAtaqueSpec spec) {
-        if (SwordArts.held(attacker)) {
-            SwordArts.dashCut(attacker, target, spec);
-            return;
-        }
-        PowerData data = attacker.getData(ModAttachments.POWER);
-        data.busyTicks = 0;
+    // Where the slide settles: in front of the target, on the side it came from.
+    private static Vec3 frontOf(LivingEntity attacker, LivingEntity target, DashAtaqueSpec spec) {
         Vec3 away = attacker.position().subtract(target.position());
         Vec3 flat = new Vec3(away.x, 0, away.z);
         flat = flat.lengthSqr() < 1.0E-4 ? Combat.flatLook(target) : flat.normalize();
-        Vec3 spot = target.position().add(flat.scale(target.getBbWidth() * 0.5 + spec.distanciaGrudar()));
-        Vec3 look = Combat.center(target).subtract(spot.add(0, attacker.getEyeHeight(), 0));
-        float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
-        float xRot = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
-        boolean room = attacker.level().noCollision(attacker, attacker.getBoundingBox().move(spot.subtract(attacker.position())));
-        if (attacker instanceof ServerPlayer player) {
-            if (room) {
-                player.connection.teleport(spot.x, spot.y, spot.z, yRot, xRot);
-            }
-        } else {
-            if (room) {
-                attacker.moveTo(spot.x, spot.y, spot.z, yRot, xRot);
-            }
-            attacker.setYHeadRot(yRot);
+        return target.position().add(flat.scale(target.getBbWidth() * 0.5 + spec.distanciaGrudar()));
+    }
+
+    // A wall (or anything solid) between them and the spot: the slide can't get any closer.
+    private static boolean stuck(LivingEntity attacker, Vec3 spot) {
+        Vec3 gap = spot.subtract(attacker.position());
+        Vec3 step = new Vec3(gap.x, 0, gap.z);
+        if (step.lengthSqr() < 1.0E-4) {
+            return false;
         }
-        attacker.setDeltaMovement(Vec3.ZERO);
-        attacker.hurtMarked = true;
+        step = step.normalize().scale(Math.min(0.5, step.length()));
+        return !attacker.level().noCollision(attacker, attacker.getBoundingBox().move(step));
+    }
+
+    // Lands the hit where the slide settled. It keeps a part of its speed (Glide.ease), so it slides into the blow
+    // instead of stopping dead. Mobs turn to face the target; a player's camera is left alone.
+    private static void stick(LivingEntity attacker, LivingEntity target, DashAtaqueSpec spec) {
+        PowerData data = attacker.getData(ModAttachments.POWER);
+        data.busyTicks = 0;
+        if (!(attacker instanceof ServerPlayer)) {
+            Vec3 look = Combat.center(target).subtract(attacker.getEyePosition());
+            float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
+            float xRot = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
+            attacker.setYRot(yRot);
+            attacker.setXRot(xRot);
+            attacker.setYHeadRot(yRot);
+            attacker.setYBodyRot(yRot);
+        }
+        Glide.ease(attacker);
         com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(attacker);
 
         ComboSpec combo = ComboSpec.get();
@@ -168,9 +207,7 @@ public final class DashAttack {
     private static void stop(LivingEntity attacker, PowerData data, boolean slowDown) {
         data.busyTicks = 0;
         if (slowDown && attacker.isAlive()) {
-            Vec3 now = attacker.getDeltaMovement();
-            attacker.setDeltaMovement(now.x * 0.3, now.y, now.z * 0.3);
-            attacker.hurtMarked = true;
+            Glide.ease(attacker);
             com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(attacker);
         }
     }

@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
+import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -51,6 +52,9 @@ public final class Agarrao {
     private static final int AFTER_SLAM_TICKS = 8;
     // The hole opens from the middle out over this many ticks.
     private static final int CRATER_TICKS = 3;
+    // Coming out of the dash onto the hold spot: at most this many ticks, closing this share of the gap each tick.
+    private static final int CLOSE_TICKS = 3;
+    private static final double CLOSE_SHARE = 0.75;
 
     private Agarrao() {
     }
@@ -108,7 +112,7 @@ public final class Agarrao {
                 return true;
             }
             if (caught != null) {
-                grab(caster, caught, level, spec, awakened, data);
+                close(caster, caught, level, spec, awakened, data, interrupts);
                 return true;
             }
             if (step <= 0.05 || t > maxDash + 2) {
@@ -155,17 +159,6 @@ public final class Agarrao {
         Fx.effects(level, SKILL, awakened, "olhosLigar", caster, maxDash + 4);
     }
 
-    // Where Madara can stand at spot (same height, else a step up or down), or where he already is.
-    private static Vec3 standSpot(ServerLevel level, LivingEntity caster, Vec3 spot) {
-        for (double dy : new double[] {0, 1, -1}) {
-            Vec3 at = spot.add(0, dy, 0);
-            if (level.noCollision(caster, caster.getBoundingBox().move(at.subtract(caster.position())))) {
-                return at;
-            }
-        }
-        return caster.position();
-    }
-
     // A boss says its line (souls_bosses: fala) over its head, for everyone near (boss/BossFalas).
     private static void taunt(LivingEntity caster, LivingEntity target) {
         if (!(caster instanceof SoulBoss boss)) {
@@ -195,8 +188,47 @@ public final class Agarrao {
         }
     }
 
-    private static void grab(LivingEntity caster, LivingEntity target, ServerLevel level, AgarraoSpec spec, boolean awakened, PowerData data) {
+    // The hand has them: he comes out of the dash still running and settles at the hold spot by speed alone (no teleport,
+    // Stark 2026-12-02), a couple of ticks, then the grab itself.
+    private static void close(LivingEntity caster, LivingEntity target, ServerLevel level, AgarraoSpec spec, boolean awakened, PowerData data,
+            int interrupts) {
         reappear(caster, level, spec);
+        double speed = Math.max(0.1, spec.dash().velocidade());
+        Tasks.add(age -> {
+            if (!caster.isAlive() || data.interrupts != interrupts || Freeze.isFrozen(caster)) {
+                miss(caster, level, spec, awakened, data);
+                return true;
+            }
+            if (!target.isAlive() || !Capture.canGrab(caster, target)) {
+                miss(caster, level, spec, awakened, data);
+                return true;
+            }
+            Vec3 forward = flatTo(caster, target);
+            Vec3 side = new Vec3(-forward.z, 0, forward.x);
+            Vec3 spot = target.position().subtract(forward.scale(spec.agarrar().distancia())).subtract(side.scale(spec.agarrar().lado()));
+            data.busyTicks = Math.max(data.busyTicks, 2);
+            double left = Glide.towards(caster, spot, speed, CLOSE_SHARE);
+            caster.resetFallDistance();
+            if (left <= Glide.ARRIVED || age >= CLOSE_TICKS || blocked(caster, spot)) {
+                grab(caster, target, level, spec, awakened, data);
+                return true;
+            }
+            return false;
+        });
+    }
+
+    // Something solid right between him and the hold spot.
+    private static boolean blocked(LivingEntity caster, Vec3 spot) {
+        Vec3 gap = spot.subtract(caster.position());
+        Vec3 step = new Vec3(gap.x, 0, gap.z);
+        if (step.lengthSqr() < 1.0E-4) {
+            return false;
+        }
+        step = step.normalize().scale(Math.min(0.5, step.length()));
+        return !caster.level().noCollision(caster, caster.getBoundingBox().move(step));
+    }
+
+    private static void grab(LivingEntity caster, LivingEntity target, ServerLevel level, AgarraoSpec spec, boolean awakened, PowerData data) {
         Fx.effects(level, SKILL, awakened, "olhosDesligar", caster, 0);
         // Out of the hakai ball (or any trap) first: one grab at a time.
         Capture.take(target);
@@ -207,21 +239,12 @@ public final class Agarrao {
         int impact = spec.slamTick();
         data.busyTicks = impact + AFTER_SLAM_TICKS;
 
-        // The dash ends right where the target was: Madara comes out at the spot from which his hold point (distancia
-        // ahead, lado to the side) is the target's own block, facing it. If that spot is blocked, he stops where he is.
+        // The dash already brought him to the hold spot (close); he stops there and turns to face them, the camera
+        // turning in place (Glide.turn) instead of being put back on the server's copy of him.
         Vec3 forward = flatTo(caster, target);
         float yRot = (float) (Mth.atan2(-forward.x, forward.z) * Mth.RAD_TO_DEG);
-        Vec3 side = new Vec3(-forward.z, 0, forward.x);
-        Vec3 stand = standSpot(level, caster, target.position().subtract(forward.scale(spec.agarrar().distancia()))
-                .subtract(side.scale(spec.agarrar().lado())));
-        caster.setDeltaMovement(Vec3.ZERO);
-        if (caster instanceof ServerPlayer player) {
-            player.connection.teleport(stand.x, stand.y, stand.z, yRot, 0);
-        } else {
-            caster.moveTo(stand.x, stand.y, stand.z, yRot, 0);
-            caster.setYHeadRot(yRot);
-        }
-        caster.hurtMarked = true;
+        Glide.push(caster, Vec3.ZERO);
+        Glide.turn(caster, yRot, 0);
         Freeze.hold(caster, impact + AFTER_SLAM_TICKS);
 
         // Held by the neck where the Forja puts them: up over the lift, kept up, then slammed straight down.
