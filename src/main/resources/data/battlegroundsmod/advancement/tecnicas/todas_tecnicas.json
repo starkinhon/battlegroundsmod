@@ -36,9 +36,6 @@
     },
     "shunpo": {
       "trigger": "minecraft:impossible"
-    },
-    "marca_cacador": {
-      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -62,9 +59,6 @@
     ],
     [
       "shunpo"
-    ],
-    [
-      "marca_cacador"
     ]
   ]
 }
