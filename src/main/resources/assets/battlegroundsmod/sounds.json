@@ -876,5 +876,59 @@
         "stream": true
       }
     ]
+  },
+  "saitama_z_socos": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_z_socos",
+    "sounds": [
+      "battlegroundsmod:saitama/z_socos"
+    ]
+  },
+  "saitama_x_gancho": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_x_gancho",
+    "sounds": [
+      "battlegroundsmod:saitama/x_gancho"
+    ]
+  },
+  "saitama_c_chute": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_c_chute",
+    "sounds": [
+      "battlegroundsmod:saitama/c_chute"
+    ]
+  },
+  "saitama_b_counter": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_b_counter",
+    "sounds": [
+      "battlegroundsmod:saitama/b_counter"
+    ]
+  },
+  "saitama_modo_serio": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_modo_serio",
+    "sounds": [
+      "battlegroundsmod:saitama/modo_serio"
+    ]
+  },
+  "saitama_z_serio": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_z_serio",
+    "sounds": [
+      "battlegroundsmod:saitama/z_serio"
+    ]
+  },
+  "saitama_c_serio": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_c_serio",
+    "sounds": [
+      "battlegroundsmod:saitama/c_serio"
+    ]
+  },
+  "saitama_x_serio": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_x_serio",
+    "sounds": [
+      "battlegroundsmod:saitama/x_serio"
+    ]
+  },
+  "saitama_v_serio": {
+    "subtitle": "subtitles.battlegroundsmod.saitama_v_serio",
+    "sounds": [
+      "battlegroundsmod:saitama/v_serio"
+    ]
   }
 }
