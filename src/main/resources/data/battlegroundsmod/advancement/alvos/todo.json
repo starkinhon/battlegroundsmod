@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/choso",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_todo"
+      "id": "battlegroundsmod:todo_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

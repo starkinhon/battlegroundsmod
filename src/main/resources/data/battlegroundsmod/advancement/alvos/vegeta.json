@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/goku",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_vegeta"
+      "id": "battlegroundsmod:vegeta_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

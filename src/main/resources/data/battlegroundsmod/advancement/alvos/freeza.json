@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/vegeta",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_freeza"
+      "id": "battlegroundsmod:freeza_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

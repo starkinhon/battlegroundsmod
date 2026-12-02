@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/naruto",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_shikamaru"
+      "id": "battlegroundsmod:shikamaru_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

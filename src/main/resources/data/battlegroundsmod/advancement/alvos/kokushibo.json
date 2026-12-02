@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/demonslayer",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_moon_demon"
+      "id": "battlegroundsmod:kokushibo_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

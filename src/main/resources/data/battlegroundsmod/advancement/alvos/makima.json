@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/shigaraki",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_makima"
+      "id": "battlegroundsmod:makima_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

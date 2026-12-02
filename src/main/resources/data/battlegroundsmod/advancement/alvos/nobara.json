@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/jujutsu",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_nobara"
+      "id": "battlegroundsmod:nobara_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

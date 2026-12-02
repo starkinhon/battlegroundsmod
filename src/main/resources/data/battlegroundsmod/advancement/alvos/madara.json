@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/sasuke",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_uchiha_ghost"
+      "id": "battlegroundsmod:madara_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/makima",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_one_punch"
+      "id": "battlegroundsmod:saitama_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

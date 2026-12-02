@@ -151,6 +151,8 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.IntroHud.holdNight());
         // The intro's own fade covers its dimension changes: no "Carregando terreno" screen over it (Stark 2026-11-19).
         // The player does not move meanwhile anyway (LocalPlayer only ticks over a loaded chunk).
+        // The mod's own advancements screen in place of vanilla's and Better Advancements' (Stark 2026-12-02).
+        com.starkinhon.battlegroundsmod.client.ProezasScreen.register();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
             if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
                     && com.starkinhon.battlegroundsmod.client.IntroHud.covering()) {

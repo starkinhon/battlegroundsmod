@@ -84,8 +84,8 @@ public final class AdvancementLayout {
 
     private static List<String> order(String parent) {
         if (parent.equals("almas/root")) {
-            // the collector and the Soul Insect, then the souls in the order of the soul screen
-            List<String> list = new ArrayList<>(List.of("almas/colecionador", "soul_insect"));
+            // Soul Hunger, then the collector (Stark 2026-12-02), then the souls in the order of the soul screen
+            List<String> list = new ArrayList<>(List.of("soul_insect", "almas/colecionador"));
             for (String soul : Achievements.soulOrder()) {
                 list.add("almas/" + soul);
             }
