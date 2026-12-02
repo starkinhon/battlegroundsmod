@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 import com.mojang.blaze3d.platform.NativeImage;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.client.ui.Canvas;
 import com.starkinhon.battlegroundsmod.client.ui.Px;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
@@ -177,40 +179,39 @@ final class PathTab {
     // ---------------------------------------------------------------- the sky
 
     // The night: the game darkened, a nebula band going gold, blue and violet under the three paths, fixed stars, a
-    // vignette, and some stars twinkling live.
+    // vignette (PathSky, painted at the screen's real resolution off the render thread, fading in when ready), and
+    // some stars twinkling live.
+    private static String skyKey;
+    private static CompletableFuture<int[]> skyJob;
+    private static long skyAt;
+
     private void sky() {
         float fade = Px.easeOut(t / 0.3f);
         Px.R(0, 0, Px.GW, Px.GH, Px.rgb(5, 6, 16), 0.86f * fade);
         int gw = Px.GW, gh = Px.GH;
         float c0 = x(CX[0]), c1 = x(CX[1]), c2 = x(CX[2]);
-        tex("sky|" + gw + "|" + gh + "|" + Math.round(c0), 0, 0, fade, () -> {
-            Canvas c = new Canvas(gw, gh);
-            for (int y = 0; y < gh; y += 2) {
-                for (int x = 0; x < gw; x += 2) {
-                    float yc = gh * 0.5f + (float) Math.sin(x * 0.016f) * 14 + (float) Math.sin(x * 0.043f + 1) * 6;
-                    float band = (float) Math.exp(-Math.pow((y - yc) / 46f, 2));
-                    float n = Canvas.vnoise(x / 34f, y / 22f, 5) * 0.6f + Canvas.vnoise(x / 12f, y / 9f, 6) * 0.4f;
-                    float a = band * n * n * 1.1f;
-                    if (a < 0.03f) {
-                        continue;
-                    }
-                    int u = x < gw / 2f ? 0 : 1;
-                    float s = Px.clamp(u == 0 ? (x - c0) / (c1 - c0) : (x - c1) / (c2 - c1), 0, 1);
-                    int lo = Px.mix(RM[u][2], RM[u + 1][2], s), hi = Px.mix(RM[u][4], RM[u + 1][4], s);
-                    c.R(x, y, 2, 2, Px.mix(lo, hi, Px.clamp(n * 1.3f - 0.3f, 0, 1)), Math.min(0.5f, a * 0.55f));
-                }
+        // one real pixel per screen pixel, capped so a huge window does not paint a giant picture
+        int k = Math.max(1, Math.min(Px.S, (int) Math.sqrt(4_500_000.0 / (gw * gh))));
+        int w = gw * k, h = gh * k;
+        String key = "sky|" + w + "|" + h + "|" + Math.round(c0);
+        if (!key.equals(skyKey)) {
+            if (skyKey != null) {
+                drop(skyKey);
             }
-            for (int i = 0; i < 240; i++) {
-                c.P(Canvas.hash(i, 1, 77) * gw, Canvas.hash(i, 2, 77) * gh, WHITE, 0.1f + Canvas.hash(i, 3, 77) * 0.4f);
+            skyKey = key;
+            skyAt = 0;
+            float[] cx = {c0, c1, c2};
+            skyJob = CompletableFuture.supplyAsync(() -> PathSky.paint(w, h, k, cx, RM), Util.backgroundExecutor());
+        }
+        CompletableFuture<int[]> job = skyJob;
+        if (job.isDone() && !job.isCompletedExceptionally()) {
+            long now = Util.getMillis();
+            if (skyAt == 0) {
+                skyAt = now;
             }
-            for (int y = 0; y < gh; y += 2) {
-                float v = Math.abs(y - gh / 2f) / (gh / 2f);
-                if (v > 0.62f) {
-                    c.R(0, y, gw, 2, 0, (v - 0.62f) * 0.9f);
-                }
-            }
-            return c;
-        });
+            float in = Px.clamp((now - skyAt) / 300f, 0, 1);
+            tex(key, 0, 0, fade * in, gw, gh, () -> new Canvas(w, h, job.join()));
+        }
         for (int i = 0; i < 26; i++) {
             float sx = Canvas.hash(i, 1, 91) * gw, sy = Canvas.hash(i, 2, 91) * gh;
             float s = (float) Math.sin(t * (0.6f + Canvas.hash(i, 3, 91)) * 2 + i * 1.7f);
@@ -614,6 +615,12 @@ final class PathTab {
 
     // Draws the picture painted by make at (x, y) with alpha a, painting it the first time; false when there is none.
     static boolean tex(String key, float x, float y, float a, Supplier<Canvas> make) {
+        return tex(key, x, y, a, -1, -1, make);
+    }
+
+    // Same, stretched to dw x dh grid pixels (-1 = the picture's own size): a picture painted at the real screen
+    // resolution drawn over the whole grid.
+    static boolean tex(String key, float x, float y, float a, int dw, int dh, Supplier<Canvas> make) {
         if (MISSING.contains(key)) {
             return false;
         }
@@ -635,9 +642,22 @@ final class PathTab {
         int[] s = TEX_SIZE.get(key);
         RenderSystem.enableBlend();
         RenderSystem.setShaderColor(1, 1, 1, Math.min(1, a));
-        Px.g.blit(rl, Math.round(x), Math.round(y), 0, 0, s[0], s[1], s[0], s[1]);
+        if (dw < 0) {
+            Px.g.blit(rl, Math.round(x), Math.round(y), 0, 0, s[0], s[1], s[0], s[1]);
+        } else {
+            Px.g.blit(rl, Math.round(x), Math.round(y), dw, dh, 0, 0, s[0], s[1], s[0], s[1]);
+        }
         RenderSystem.setShaderColor(1, 1, 1, 1);
         return true;
+    }
+
+    // Frees a picture made by tex (the sky is big, and a new one is painted when the window changes size).
+    private static void drop(String key) {
+        ResourceLocation rl = TEX.remove(key);
+        TEX_SIZE.remove(key);
+        if (rl != null) {
+            Minecraft.getInstance().getTextureManager().release(rl);
+        }
     }
 
     // A skin's face (8 x 8 front + the hat layer) cut round, r = radius.

@@ -17,6 +17,16 @@ public final class Canvas {
         this.px = new int[w * h];
     }
 
+    // A canvas over pixels painted elsewhere (ARGB, w * h, row by row).
+    public Canvas(int w, int h, int[] px) {
+        if (px.length != w * h) {
+            throw new IllegalArgumentException("pixels " + px.length + " != " + w + " x " + h);
+        }
+        this.w = w;
+        this.h = h;
+        this.px = px;
+    }
+
     // Paints a box of rgb with alpha a over what is there.
     public void R(float x, float y, float w, float h, int rgb, float a) {
         int x0 = Math.round(x), y0 = Math.round(y), x1 = Math.round(x + w), y1 = Math.round(y + h);
