@@ -1077,7 +1077,8 @@ public final class AirCombat {
             case "bills" -> Db.PURPLE;
             case "goku" -> Db.BLUE;
             case "vegeta" -> Db.GOLD;
-            case "piccolo" -> Db.GREEN;
+            // gold: the Makankosappo's fingertip and core, not a green beam
+            case "piccolo" -> Db.GOLD;
             case "kuririn" -> Db.ORANGE;
             case "freeza" -> Db.PINK;
             default -> Db.WHITE;
@@ -1173,7 +1174,18 @@ public final class AirCombat {
         Vec3 dir = aimDir(hands);
         Vec3 far = DbCommon.beamEnd(boss, level, hands, dir, 80, width, true);
         Vec3 to = hands.add(far.subtract(hands).scale(Math.min(1, at / 0.22)));
-        SubNet.send(level, SubNet.KI_BEAM, beamId, hands, to.subtract(hands), width, color, end ? 1 : 0);
+        if ("piccolo".equals(boss.bossId())) {
+            // His is the Makankosappo (Stark 2026-12-02: a fat green beam in the air, "loucura"): the same remade one as on
+            // the ground (Piccolo.sappo: the core and the coils by CargaPiccolo, the shock by DbFx), sent once as it fires.
+            if (at < DT * 1.5) {
+                double ground = DbCommon.groundY(level, far);
+                int reach = Math.max(1, (int) Math.ceil(hands.distanceTo(far) / 4));
+                SubNet.send(level, SubNet.MAKANKO, 0, hands, far.subtract(hands), reach, (float) ground, 1);
+                SubNet.send(level, CargaNet.PICCOLO, boss.getId(), hands, far.subtract(hands), 1, 0, 1);
+            }
+        } else {
+            SubNet.send(level, SubNet.KI_BEAM, beamId, hands, to.subtract(hands), width, color, end ? 1 : 0);
+        }
         if ("vegeta".equals(boss.bossId())) {
             // the blue lightning runs round the beam while it lasts
             SubNet.send(level, CargaNet.FINAL_FLASH, boss.getId(), hands, to.subtract(hands), 1, 1, 1);
@@ -1240,8 +1252,12 @@ public final class AirCombat {
                     SubNet.send(level, CargaNet.FINAL_FLASH, boss.getId(), hands, Vec3.ZERO, k, 1, 0);
                 }
             }
-            // the boss's beam is its own (no coils): the charge only stops
-            case "piccolo" -> SubNet.send(level, CargaNet.PICCOLO, boss.getId(), hands, Vec3.ZERO, k, 0, stage == 0 ? 0 : 2);
+            // fired: beam() sends the Makankosappo itself (stage 1 with its line); here only the charge
+            case "piccolo" -> {
+                if (stage == 0) {
+                    SubNet.send(level, CargaNet.PICCOLO, boss.getId(), hands, Vec3.ZERO, k, 0, 0);
+                }
+            }
             case "freeza" -> {
                 Vec3 feet = boss.position();
                 Vec3 under = new Vec3(feet.x, DbCommon.groundY(level, feet), feet.z);
