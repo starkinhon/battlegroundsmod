@@ -3412,5 +3412,8 @@
   "ability.battlegroundsmod.rukia.4.tags": "Prison,Ranged,Explosion",
   "subtitles.battlegroundsmod.bills_shiftc": "Planetary Sphere of Destruction",
   "subtitles.battlegroundsmod.gojo_dominio_branco": "Unlimited Void",
-  "subtitles.battlegroundsmod.gojo_dominio_tunel": "Unlimited Void opens"
+  "subtitles.battlegroundsmod.gojo_dominio_tunel": "Unlimited Void opens",
+  "subtitles.battlegroundsmod.sukuna_dominio_cutscene": "Malevolent Shrine opens",
+  "subtitles.battlegroundsmod.sukuna_dominio_ambience": "Malevolent Shrine",
+  "subtitles.battlegroundsmod.sukuna_dominio_cortes": "Malevolent Shrine slashes"
 }

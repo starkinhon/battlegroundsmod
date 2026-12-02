@@ -118,6 +118,8 @@ public final class SukunaDomainScene {
         double closeAt = -1;
         double goneAt = -1;
         boolean camera;
+        // It came in at the six eyes (the fast version, or the duel's takeover): its sound starts there too.
+        boolean fromEyes;
         final java.util.Set<Integer> played = new java.util.HashSet<>();
         // the blocks that turn to water: x, y (the top of the ground), z
         int[] cells;
@@ -130,6 +132,21 @@ public final class SukunaDomainScene {
             this.start = start;
             this.yaw = yaw;
             this.arena = DominioSpec.arena(Minecraft.getInstance().level, center);
+        }
+
+        // Stark's mix (2026-12-02): the opening, then the inside's two loops. Kept apart so the fast version can fade its
+        // opening out where it jumps to the cutting while the loops start.
+        Object openingKey() {
+            return "sukuna_domain_opening:" + caster;
+        }
+
+        Object insideKey() {
+            return "sukuna_domain_inside:" + caster;
+        }
+
+        void silence() {
+            SkillAudio.stop(openingKey());
+            SkillAudio.stop(insideKey());
         }
     }
 
@@ -169,6 +186,7 @@ public final class SukunaDomainScene {
         switch (mode) {
             case ShrineDomain.M_WAVE -> {
                 if (d != null) {
+                    d.silence();
                     DOMS.remove(d);
                     endCamera(d);
                 }
@@ -202,6 +220,7 @@ public final class SukunaDomainScene {
                 }
                 d.decided = true;
                 d.quick = mode == ShrineDomain.M_QUICK;
+                d.fromEyes = d.quick || mode == ShrineDomain.M_TAKEOVER;
                 d.part = part;
                 d.yaw = a / 10f;
                 d.target = b;
@@ -214,6 +233,8 @@ public final class SukunaDomainScene {
             case ShrineDomain.M_CLOSE -> {
                 if (d != null && d.closeAt < 0) {
                     d.closeAt = now;
+                    // closed, broken or cut off: its sound fades out short (the glass breaking has its own)
+                    d.silence();
                     endCamera(d);
                     // the ball and its space only stand once it was decided: before that there is nothing to break
                     if (d.decided) {
@@ -225,6 +246,8 @@ public final class SukunaDomainScene {
             case ShrineDomain.M_GONE -> {
                 if (d != null) {
                     d.goneAt = now;
+                    // gone without breaking (it gave way to the Duelo de Expansões, or Sukuna died): its sound fades out
+                    d.silence();
                     endCamera(d);
                 }
             }
@@ -264,6 +287,7 @@ public final class SukunaDomainScene {
 
     public static void clear() {
         for (Dom d : DOMS) {
+            d.silence();
             endCamera(d);
         }
         DOMS.clear();
@@ -357,6 +381,7 @@ public final class SukunaDomainScene {
             Dom d = it.next();
             double age = age(d, now);
             if ((d.goneAt >= 0 && now > d.goneAt + 12) || age > ShrineDomain.WAVE + ShrineDomain.CUT_LEN + ShrineDomain.FREE_TICKS + 200 || mc.level == null) {
+                d.silence();
                 endCamera(d);
                 it.remove();
                 continue;
@@ -418,10 +443,16 @@ public final class SukunaDomainScene {
         if (!d.decided || d.closeAt >= 0 || mc.player == null) {
             return;
         }
-        boolean in = d.part || mc.player.position().distanceTo(d.arena) < ShrineDomain.RADIUS + 8;
-        if (!in) {
+        boolean near = mc.player.position().distanceTo(d.arena) < ShrineDomain.RADIUS + 8;
+        boolean in = d.part || near;
+        if (!in || mc.player.isDeadOrDying() || (c >= ShrineDomain.CUT_PLAY && !near)) {
+            // not in it (or no longer: dead, or put back in the world while it stands): none of its sound
+            if (d.played.add(90009)) {
+                d.silence();
+            }
             return;
         }
+        mix(d, c);
         if (!d.quick) {
             once(d, mc, 68, c, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, 0.8f, 1.6f);
             once(d, mc, 69, c, SoundEvents.GENERIC_SPLASH, 0.6f, 0.35f);
@@ -442,6 +473,36 @@ public final class SukunaDomainScene {
                 }
             }
         }
+    }
+
+    // Stark's mix (2026-12-02), on this client's own clock of the cut (it already waited on those resisting): the opening
+    // from the cut's start in time with the scenes (the dark at 4.5 s, the shrine lit at 10.7 s), or from the six eyes
+    // for the fast version and the duel's takeover; the inside's ambience and cuts looping from the end of the opening
+    // until it closes. Each file levelled at -17 LUFS.
+    private static final int OPENING = 90001, OPENING_EYES = 90002, INSIDE = 90003;
+
+    private static void mix(Dom d, double c) {
+        if (d.played.contains(90009)) {
+            return;
+        }
+        if (!d.fromEyes && c >= 0 && c < 10 && d.played.add(OPENING)) {
+            SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
+        }
+        if (d.fromEyes && c >= ShrineDomain.QUICK_FROM && c < ShrineDomain.QUICK_FROM + 10 && d.played.add(OPENING_EYES)) {
+            SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene_retoma"), 1.0f, false);
+        }
+        if (c >= ShrineDomain.CUT_PLAY - 4 && d.played.add(INSIDE)) {
+            if (d.quick) {
+                // the fast version jumps from the red straight to the cutting: its opening fades out there
+                SkillAudio.stop(d.openingKey());
+            }
+            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_ambience"), 0.7f, true);
+            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_cortes"), 0.85f, true);
+        }
+    }
+
+    private static ResourceLocation sound(String name) {
+        return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name);
     }
 
     private static void once(Dom d, Minecraft mc, int at, double c, SoundEvent sound, float pitch, float volume) {
