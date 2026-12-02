@@ -78,6 +78,11 @@ public class BattlegroundsModClient {
         modEventBus.addListener(BattlegroundsModClient::onAddLayers);
         modEventBus.addListener(BattlegroundsModClient::onRegisterLayerDefinitions);
         modEventBus.addListener(FxShaders::onRegisterShaders);
+        // the menu panoramas are looked up again after each resource reload
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
+                e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
+                    com.starkinhon.battlegroundsmod.client.SoulsPanorama.reset();
+                }));
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC);
