@@ -53,7 +53,10 @@ public final class Stun {
             }
             ticks /= 2;
         }
-        boolean wasStunned = is(target);
+        // Already in a REAL stun (held in a trap, falling with the Esfera): the punches' short hitstun doesn't count. It
+        // used to: a punch right before the Kaioken Rush left Vegeta "already stunned", so the rush's 40-tick stun never
+        // cut his Final Flash and he fired it anyway (Stark's video 2026-12-02).
+        boolean wasStunned = real(target);
         if (ticks > 0) {
             target.addEffect(new MobEffectInstance(ModEffects.ATORDOADO, ticks, 0, false, false, true));
         }
