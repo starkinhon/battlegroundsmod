@@ -39,6 +39,14 @@ public final class SkillAudio {
         play(owner, new Fading(id, volume, pitch, seed, pos));
     }
 
+    // A sound the client itself times (a scene's own clock), for our ears only, kept under key so stop(key) fades it out.
+    // loop: it plays again from the start until stopped (the file must loop clean).
+    public static void screen(Object key, ResourceLocation id, float volume, boolean loop) {
+        Fading sound = new Fading(id, volume, 1, RandomSource.create().nextLong(), null);
+        sound.loop(loop);
+        play(key, sound);
+    }
+
     // How long a cut-off sound takes to fade away: short enough to read as a cut, long enough not to click (Stark
     // 2026-12-02: the domain's sounds had to stop clean when it is closed or broken).
     private static final int FADE_TICKS = 4;
@@ -61,6 +69,10 @@ public final class SkillAudio {
                 this.y = pos.y;
                 this.z = pos.z;
             }
+        }
+
+        void loop(boolean on) {
+            this.looping = on;
         }
 
         void fadeOut() {

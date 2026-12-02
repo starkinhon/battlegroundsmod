@@ -840,5 +840,41 @@
     "sounds": [
       "battlegroundsmod:gojo/dominio_tunel_retoma"
     ]
+  },
+  "sukuna_dominio_cutscene": {
+    "subtitle": "subtitles.battlegroundsmod.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "battlegroundsmod:sukuna/dominio_cutscene",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_cutscene_retoma": {
+    "subtitle": "subtitles.battlegroundsmod.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "battlegroundsmod:sukuna/dominio_cutscene_retoma",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_ambience": {
+    "subtitle": "subtitles.battlegroundsmod.sukuna_dominio_ambience",
+    "sounds": [
+      {
+        "name": "battlegroundsmod:sukuna/dominio_ambience",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_cortes": {
+    "subtitle": "subtitles.battlegroundsmod.sukuna_dominio_cortes",
+    "sounds": [
+      {
+        "name": "battlegroundsmod:sukuna/dominio_cortes",
+        "stream": true
+      }
+    ]
   }
 }
