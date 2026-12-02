@@ -75,6 +75,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.item.ScouterItem.register();
         com.starkinhon.battlegroundsmod.universe.CapsuleHouses.register();
         com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.register();
+        com.starkinhon.battlegroundsmod.item.KeptOnDeath.register();
         com.starkinhon.battlegroundsmod.universe.DbQuests.register();
         com.starkinhon.battlegroundsmod.universe.Flight.register();
         com.starkinhon.battlegroundsmod.combat.AirFight.register();
