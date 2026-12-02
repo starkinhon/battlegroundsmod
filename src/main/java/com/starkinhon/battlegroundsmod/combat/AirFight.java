@@ -195,6 +195,17 @@ public final class AirFight {
         Fx.sound(Combat.level(player), player.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.8f);
     }
 
+    // In the combat flight (a player flying, a soul fighting in the air): the fast techniques thrown at them go straight
+    // after the throw (the aim helps only when they leave the hand), so the dodge (Ctrl) works. Stark 2026-12-02: the
+    // homing ones like the Big Bang made the dodge useless in the air. The slow ones (Genki Dama, Supernova, Death Ball,
+    // Hakai) keep turning.
+    public static boolean straightAt(LivingEntity target) {
+        if (target instanceof Player player) {
+            return Flight.flying(player);
+        }
+        return target instanceof SoulBoss boss && AirCombat.flying(boss);
+    }
+
     public static boolean dodging(LivingEntity entity) {
         return entity instanceof Player && entity.level().getGameTime() - entity.getData(ModAttachments.POWER).airDodgeAt <= 7;
     }
@@ -520,7 +531,8 @@ public final class AirFight {
                 SubNet.send(level, SubNet.KI_BALL, id, pos[0], Vec3.ZERO, 0, color, 1);
                 return true;
             }
-            if (!deflected[0] && target.isAlive() && age > 1) {
+            // aimed when thrown; only the parried one (sent back on its thrower) keeps homing
+            if (!deflected[0] && target.isAlive() && age > 1 && (reflected || !straightAt(target))) {
                 Vec3 want = center(target).subtract(pos[0]);
                 double l = want.length();
                 if (l > 1.0E-3) {

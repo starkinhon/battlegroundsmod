@@ -222,9 +222,19 @@ public final class AirCombat {
         boss.fallDistance = 0;
         vel = Vec3.ZERO;
         lastSet = null;
-        if (target != null && target.isAlive() && !Stun.is(boss) && !Freeze.isFrozen(boss)) {
+        // Its beam out (Final Flash, Galick, Kamehameha, Makankosappo...): the aim stays where it was when it fired, the
+        // beam goes straight and the dodge works (Stark 2026-12-02). It used to turn after the target every tick.
+        boolean firing = boss.level().getGameTime() - beamAt <= 2 && target != null && AirFight.straightAt(target);
+        if (target != null && target.isAlive() && !Stun.is(boss) && !Freeze.isFrozen(boss) && !firing) {
             aimAt(target);
         }
+    }
+
+    private long beamAt = -100;
+
+    // A beam of its own technique is out this tick (DbCommon.beamEnd).
+    public void beamFired() {
+        beamAt = boss.level().getGameTime();
     }
 
     private record Hit(boolean big, boolean slam, double knock, double reach, boolean finisher, float damage) {

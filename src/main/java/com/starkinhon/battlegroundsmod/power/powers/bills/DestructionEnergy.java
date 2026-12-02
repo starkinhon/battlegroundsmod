@@ -236,7 +236,9 @@ public final class DestructionEnergy {
                 Vec3 to = aim.subtract(at);
                 to = to.lengthSqr() < 1.0E-6 ? caster.getLookAngle() : to.normalize();
                 // Leaves outwards first, then curves in: a spray of shots instead of a single line.
-                Vec3 start = orb.dir().scale(0.6).add(to).normalize().scale(tiro.velocidade());
+                // At someone in the air fight it goes straight (AirFight.straightAt): no curving in, it leaves aimed.
+                Vec3 start = (target != null && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(target) ? to
+                        : orb.dir().scale(0.6).add(to).normalize()).scale(tiro.velocidade());
                 SkillSounds.play(level, spec.sons(), "lancar", 0, 0, onde -> at, screen);
                 Fx.effects(level, RAIN, awakened, "lancar", at, to);
                 fly(caster, level, flight, orb.id(), at, start, target, screen);
@@ -316,7 +318,9 @@ public final class DestructionEnergy {
                 target[0] = Combat.inRadius(level, pos[0], f.detect(), caster).stream()
                         .min(Comparator.comparingDouble(e -> Combat.center(e).distanceToSqr(pos[0]))).orElse(null);
             }
-            Vec3 goal = target[0] != null ? Combat.center(target[0])
+            // In the air fight it goes straight from the throw (AirFight.straightAt): the dodge has to work.
+            boolean straight = target[0] != null && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(target[0]);
+            Vec3 goal = straight ? pos[0].add(vel[0]) : target[0] != null ? Combat.center(target[0])
                     : caster.isAlive() ? aimPoint(caster, f.reach()) : pos[0].add(vel[0]);
             Vec3 to = goal.subtract(pos[0]);
             Vec3 want = to.lengthSqr() < 1.0E-6 ? vel[0] : to.normalize().scale(speed);

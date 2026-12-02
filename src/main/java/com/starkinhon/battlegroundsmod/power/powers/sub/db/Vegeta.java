@@ -340,7 +340,8 @@ public final class Vegeta {
             }
             // Homing: it turns after the target every tick (a tight turn, it doesn't orbit) and flies fast.
             LivingEntity target = prey[0];
-            if (target != null && target.isAlive() && !target.isRemoved()) {
+            // In the air fight it goes straight from the throw (AirFight.straightAt): the dodge has to work.
+            if (target != null && target.isAlive() && !target.isRemoved() && !com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(target)) {
                 Vec3 want = Combat.center(target).subtract(pos[0]);
                 if (want.lengthSqr() > 1.0E-4) {
                     dir[0] = dir[0].lerp(want.normalize(), 0.45).normalize();
