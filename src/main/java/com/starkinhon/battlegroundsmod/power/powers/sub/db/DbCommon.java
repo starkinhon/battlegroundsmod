@@ -48,6 +48,13 @@ public final class DbCommon {
     // late and the beam went off to the side in the 2026-11-13 test), else along the look.
     public static Vec3 aim(LivingEntity caster) {
         LivingEntity locked = com.starkinhon.battlegroundsmod.combat.AirFight.target(caster);
+        // Its beam already out at someone in the air fight: straight where it was fired (Stark 2026-12-02: the beams
+        // followed the target every tick and the dodge was useless). The lock only helps the aim when it fires.
+        BeamLock held = BEAM_LOCK.get(caster.getUUID());
+        if (held != null && held.until() >= caster.level().getGameTime() && locked != null
+                && com.starkinhon.battlegroundsmod.combat.AirFight.straightAt(locked)) {
+            return held.dir();
+        }
         if (locked != null && locked.isAlive() && locked.distanceTo(caster) <= 48) {
             Vec3 d = com.starkinhon.battlegroundsmod.combat.Combat.center(locked).subtract(caster.getEyePosition());
             if (d.lengthSqr() > 1.0E-4) {
@@ -93,8 +100,25 @@ public final class DbCommon {
         return SubCommon.ground(level, at).y;
     }
 
+    private record BeamLock(Vec3 dir, long until) {
+    }
+
+    // whose beam is out right now, and the direction it left in (see aim)
+    private static final java.util.Map<java.util.UUID, BeamLock> BEAM_LOCK = new java.util.concurrent.ConcurrentHashMap<>();
+
     // Where a beam from `from` along `dir` stops: the first block, or the first one hit (pierce = goes through everyone).
     public static Vec3 beamEnd(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 dir, double range, double radius, boolean pierce) {
+        long now = level.getGameTime();
+        BeamLock was = BEAM_LOCK.get(caster.getUUID());
+        // the first tick of a beam keeps its direction; each tick it is still out keeps it alive a moment longer
+        BEAM_LOCK.put(caster.getUUID(), new BeamLock(was != null && was.until() >= now - 1 ? was.dir() : dir, now + 2));
+        if (BEAM_LOCK.size() > 64) {
+            BEAM_LOCK.values().removeIf(b -> b.until() < now - 20);
+        }
+        // a soul fighting in the air stops turning after the target while its beam is out (AirCombat.beamFired)
+        if (caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss soul && soul.air() != null) {
+            soul.air().beamFired();
+        }
         Vec3 far = from.add(dir.scale(range));
         var hit = level.clip(new net.minecraft.world.level.ClipContext(from, far, net.minecraft.world.level.ClipContext.Block.COLLIDER,
                 net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
