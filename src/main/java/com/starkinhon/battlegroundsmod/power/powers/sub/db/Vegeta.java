@@ -751,6 +751,7 @@ public final class Vegeta {
             if (guard.broken() || !caster.isAlive() || !target.isAlive() || target.isRemoved() || real > IP_HOLD - 2) {
                 over[0] = true;
                 release.run();
+                unstick(level, caster, tp[0], fwd, start);
                 SubNet.send(level, SubNet.KI_BALL, ballId, cp[0], Vec3.ZERO, 0, Db.GOLD, 1);
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
                 SubCommon.pose(caster, "");
@@ -818,7 +819,10 @@ public final class Vegeta {
                 // Thrown ~10 blocks up, slowing near the top.
                 float k = SubCommon.easeOutCubic(Math.min(1, (age - IP_UPPER) / 13f));
                 Vec3 up = hammerFrom[0].lerp(apex[0], k);
-                tp[0] = SubCommon.solid(level, up.add(0, 1.8, 0)) ? tp[0] : up;
+                // Stops under a ceiling: the path of its head is checked, not only where it ends (a step of 2 blocks went
+                // through a thin ceiling).
+                double head = Math.max(0.5, target.getBbHeight());
+                tp[0] = blocked(level, tp[0].add(0, head, 0), up.add(0, head + 0.1, 0)) ? tp[0] : up;
             }
             if (age == IP_VANISH) {
                 SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
@@ -826,14 +830,14 @@ public final class Vegeta {
             }
             if (age == IP_ABOVE) {
                 // Out of nowhere above it, a little behind (on his own side): the hammer goes FORWARD.
-                above[0] = tp[0].subtract(fwd.scale(1.0)).add(0, 2.2, 0);
+                above[0] = overTarget(level, caster, tp[0], fwd);
                 SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), cp[0], above[0].subtract(cp[0]), caster.getBbHeight(), 2, 0);
                 cp[0] = above[0];
                 SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                 SubCommon.pose(caster, "voo.martelo");
             }
             if (age > IP_ABOVE && age < IP_HAMMER) {
-                cp[0] = tp[0].subtract(fwd.scale(1.0)).add(0, 2.2, 0);
+                cp[0] = overTarget(level, caster, tp[0], fwd);
                 face(caster, tp[0]);
             }
             if (age == IP_HAMMER) {
@@ -921,6 +925,7 @@ public final class Vegeta {
             if (age >= boomAt + IP_AFTER) {
                 over[0] = true;
                 release.run();
+                unstick(level, caster, tp[0], fwd, start);
                 com.starkinhon.battlegroundsmod.combat.Stun.apply(target, 25);
                 // Down from the air without hurting himself.
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
@@ -939,6 +944,47 @@ public final class Vegeta {
         DbCommon.hit(level, c, size, Db.GOLD);
         DbCommon.screen(level, c, preset);
         SubCommon.sound(level, c, size > 1 ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f + 0.3f * SubCommon.RANDOM.nextFloat());
+    }
+
+    // Where he comes out above the target (a little behind it, 2.2 blocks up), never through a ceiling: the hold carries
+    // him without collisions, so in a low place (the metro platform, ceiling 8 blocks up) he was put on the other side of
+    // it, over the arena's barrier ceiling, and stayed up there when the rush ended (Stark 2026-12-02, Dungeon Caos).
+    // Under a roof he comes out as high as fits under it, never below the target.
+    private static Vec3 overTarget(ServerLevel level, LivingEntity caster, Vec3 target, Vec3 fwd) {
+        Vec3 want = target.subtract(fwd.scale(1.0)).add(0, 2.2, 0);
+        double tall = caster.getBbHeight() + 0.1;
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(target.add(0, 0.9, 0), want.add(0, tall, 0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+            return want;
+        }
+        return new Vec3(want.x, Math.max(target.y, Math.min(want.y, hit.getLocation().y - tall)), want.z);
+    }
+
+    // A block anywhere on the line between two points.
+    private static boolean blocked(ServerLevel level, Vec3 from, Vec3 to) {
+        return level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()))
+                .getType() != net.minecraft.world.phys.HitResult.Type.MISS;
+    }
+
+    // When the rush ends (or breaks): if the hold left him inside blocks, he is put where he fits: on the ground just
+    // behind the target, else where he started the rush. Out in the air he just comes down (slow falling).
+    private static void unstick(ServerLevel level, LivingEntity caster, Vec3 target, Vec3 fwd, Vec3 start) {
+        if (level.noCollision(caster)) {
+            return;
+        }
+        Vec3 behind = target.subtract(fwd.scale(1.2));
+        Vec3[] spots = {new Vec3(behind.x, floorBelow(level, behind), behind.z), new Vec3(target.x, floorBelow(level, target), target.z), start};
+        for (Vec3 at : spots) {
+            if (level.noCollision(caster, caster.getBoundingBox().move(at.subtract(caster.position())))) {
+                caster.teleportTo(at.x, at.y, at.z);
+                caster.setDeltaMovement(Vec3.ZERO);
+                caster.fallDistance = 0;
+                return;
+            }
+        }
     }
 
     // The top of the ground under `at`, however far down (up to 96 blocks; past that the world's surface there).
