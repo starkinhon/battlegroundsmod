@@ -1085,8 +1085,10 @@ public class MissionScreen extends Screen {
         super.removed();
     }
 
+    // Pauses the world in singleplayer, like the Esc menu (Stark 2026-12-02: mobs kept hitting him while he read the
+    // Caminho and its tutorial). On a server or an open LAN the game never pauses.
     @Override
     public boolean isPauseScreen() {
-        return false;
+        return true;
     }
 }
