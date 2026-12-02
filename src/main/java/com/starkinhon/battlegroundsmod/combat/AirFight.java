@@ -130,7 +130,7 @@ public final class AirFight {
             }
             if (player.level().getEntity(id) instanceof LivingEntity t && Combat.isTarget(t, player)
                     && !(t instanceof Player p && (p.isCreative() || com.starkinhon.battlegroundsmod.challenge.ArenaParty.mates(player, p)))
-                    && t.distanceToSqr(player) < 80 * 80) {
+                    && t.distanceToSqr(player) < 120 * 120) {  // AirFightClient.KEEP
                 return t;
             }
             return null;
