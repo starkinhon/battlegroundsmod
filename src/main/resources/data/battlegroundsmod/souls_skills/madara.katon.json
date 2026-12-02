@@ -24,9 +24,9 @@
   },
   "forma": {
     "tipo": "cone",
-    "comprimento": 25,
+    "comprimento": 37.5,
     "raioInicio": 0,
-    "raioFim": 10
+    "raioFim": 20
   },
   "camadas": {
     "inicio": {
@@ -218,11 +218,11 @@
       "momento": "explosao",
       "seguir": "boca",
       "duraMomento": true,
-      "comprimento": 25,
-      "raio": 10,
-      "velocidade": 1.4,
-      "quantidade": 16,
-      "tamanho": 4.5,
+      "comprimento": 37.5,
+      "raio": 20,
+      "velocidade": 2.1,
+      "quantidade": 22,
+      "tamanho": 6,
       "cor": "#ff4a0a",
       "cor2": "#fff3b0",
       "primeiraPessoa": 0.8
