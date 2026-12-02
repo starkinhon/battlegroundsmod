@@ -199,7 +199,11 @@ public final class OpmNormal {
         int end = (int) Math.ceil((NS0 + NSN * NSD) * 20) + 6;
         SubCommon.busy(caster, end);
         SubNet.send(level, SubNet.OPM_SOCOS, caster.getId(), caster.position(), caster.getLookAngle(), first == null ? -1 : first.getId(), 0, 0);
-        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_Z_SOCOS.get(), 2.0f, 1.0f);
+        // where the barrage happens (he steps up to 6 blocks to the target and is carried a few more), not where he started:
+        // there the mix faded away as he went (Stark 2026-12-02)
+        Vec3 socosAt = first != null ? caster.position().lerp(first.position(), 0.6)
+                : caster.position().add(SubCommon.flat(caster.getLookAngle()).scale(3));
+        SubCommon.sound(level, socosAt, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_Z_SOCOS.get(), 3.0f, 1.0f);
         Tasks.add(age -> {
             if (guard.broken()) {
                 return true;
@@ -274,7 +278,7 @@ public final class OpmNormal {
                 return false;
             }
             LivingEntity target = front(caster, REACH + 0.6);
-            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_GANCHO.get(), 2.0f, 1.0f);
+            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_GANCHO.get(), 3.0f, 1.0f);
             if (target == null) {
                 return true;
             }
@@ -327,7 +331,7 @@ public final class OpmNormal {
             }
             LivingEntity target = front(caster, REACH + 1.2);
             Vec3 dir = target != null ? flatFrom(caster, target) : SubCommon.flat(caster.getLookAngle());
-            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_CHUTE.get(), 2.0f, 1.0f);
+            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_CHUTE.get(), 3.0f, 1.0f);
             SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), caster.position(), dir, 2, target == null ? -1 : target.getId(), 0);
             if (target != null) {
                 Defense.breakGuard(target, caster);
@@ -393,7 +397,7 @@ public final class OpmNormal {
         SubNet.send(level, SubNet.OPM_FLASH, caster.getId(), fist, Vec3.ZERO, 0.4f, 0, 0);
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), fist, dir, 3, enemy.getId(), 0);
         SubNet.send(level, SubNet.OPM_SAY, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, fist, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_B_COUNTER.get(), 2.0f, 1.0f);
+        SubCommon.sound(level, fist, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_B_COUNTER.get(), 3.0f, 1.0f);
         PowerData data = caster.getData(ModAttachments.POWER);
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + Opm.COUNTER_FILL);
         Tasks.add(age -> {
