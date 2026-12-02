@@ -185,7 +185,8 @@ public final class Intro {
             run.dispose();
         }
         restore(player);
-        ui(player, "clear", "", 0, 0);
+        // played to the end: the tunnel's white stays on while the world comes back, then fades out on it
+        ui(player, "clear", "", markDone && !skipped ? 1 : 0, 0);
         if (markDone) {
             finish(player, skipped);
         }
