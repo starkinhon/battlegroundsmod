@@ -131,6 +131,10 @@ public final class SukunaDomainScene {
             this.yaw = yaw;
             this.arena = DominioSpec.arena(Minecraft.getInstance().level, center);
         }
+
+        Object soundKey() {
+            return "shrine:" + caster;
+        }
     }
 
     // The ball breaking like glass, on its own (the domain itself may be gone while the pieces still fall).
@@ -169,6 +173,7 @@ public final class SukunaDomainScene {
         switch (mode) {
             case ShrineDomain.M_WAVE -> {
                 if (d != null) {
+                    SkillAudio.stop(d.soundKey());
                     DOMS.remove(d);
                     endCamera(d);
                 }
@@ -214,6 +219,7 @@ public final class SukunaDomainScene {
             case ShrineDomain.M_CLOSE -> {
                 if (d != null && d.closeAt < 0) {
                     d.closeAt = now;
+                    SkillAudio.stop(d.soundKey());
                     endCamera(d);
                     // the ball and its space only stand once it was decided: before that there is nothing to break
                     if (d.decided) {
@@ -225,6 +231,7 @@ public final class SukunaDomainScene {
             case ShrineDomain.M_GONE -> {
                 if (d != null) {
                     d.goneAt = now;
+                    SkillAudio.stop(d.soundKey());
                     endCamera(d);
                 }
             }
@@ -264,6 +271,7 @@ public final class SukunaDomainScene {
 
     public static void clear() {
         for (Dom d : DOMS) {
+            SkillAudio.stop(d.soundKey());
             endCamera(d);
         }
         DOMS.clear();
@@ -423,6 +431,9 @@ public final class SukunaDomainScene {
             return;
         }
         if (!d.quick) {
+            if (c >= 0 && c < 10 && d.played.add(90001)) {
+                playCustom(d, "sukuna_dominio_cutscene", 1.0f, false);
+            }
             once(d, mc, 68, c, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, 0.8f, 1.6f);
             once(d, mc, 69, c, SoundEvents.GENERIC_SPLASH, 0.6f, 0.35f);
             once(d, mc, 92, c, SoundEvents.AMBIENT_UNDERWATER_ENTER, 1.0f, 1.0f);
@@ -432,6 +443,10 @@ public final class SukunaDomainScene {
         once(d, mc, 139, c, SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.5f, 0.8f);
         once(d, mc, 150, c, SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 0.7f);
         if (c >= ShrineDomain.CUT_PLAY - 4) {
+            if (d.played.add(90002)) {
+                playCustom(d, "sukuna_dominio_ambience", 0.70f, true);
+                playCustom(d, "sukuna_dominio_cortes", 0.85f, true);
+            }
             // the wide beams passing close and the red cuts: a cut's sound in the air
             double s = src(c);
             int kl = (int) Math.floor((s - LCUT0) / LCUT_DT);
@@ -442,6 +457,14 @@ public final class SukunaDomainScene {
                 }
             }
         }
+    }
+
+    private static void playCustom(Dom d, String path, float volume, boolean looping) {
+        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                com.starkinhon.battlegroundsmod.BattlegroundsMod.MODID, path);
+        SkillAudio.play(d.soundKey(), new SimpleSoundInstance(id, net.minecraft.sounds.SoundSource.PLAYERS, volume, 1.0f,
+                net.minecraft.util.RandomSource.create(), looping, 0,
+                net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE, 0, 0, 0, true));
     }
 
     private static void once(Dom d, Minecraft mc, int at, double c, SoundEvent sound, float pitch, float volume) {
