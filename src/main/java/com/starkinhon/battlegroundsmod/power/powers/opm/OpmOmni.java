@@ -92,6 +92,10 @@ public final class OpmOmni {
                     caster.teleportTo(home.x, home.y, home.z);
                 }
                 SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, t == null ? -1 : t.getId(), 2);
+                if (t != null) {
+                    // the target died up there: the rest of the mix (the hops, the 50 at once, the final) goes quiet too
+                    stopSound(level, slam);
+                }
                 return true;
             }
             if (age < at(OS)) {
@@ -107,20 +111,9 @@ public final class OpmOmni {
                     lumps[0]++;
                     OpmSerious.hit(caster, t, HOPS / LUMPS, 20, Vec3.ZERO, level);
                 }
-                if (age % 2 == 0) {
-                    SubCommon.sound(level, oc[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.4f + SubCommon.RANDOM.nextFloat() * 0.5f);
-                }
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, oc[0], SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.9f + SubCommon.RANDOM.nextFloat() * 0.4f);
-                }
-            }
-            if (age == at(OHF) + 1) {
-                SubCommon.sound(level, oc[0], SoundEvents.BEACON_POWER_SELECT, 2f, 0.5f);
             }
             if (age == at(OR)) {
                 // the 50 punch at once: the sphere of pressure; at the ground below the ring sinks and the trees fall
-                SubCommon.sound(level, oc[0], SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.5f);
-                SubCommon.sound(level, oc[0], SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.8f);
                 for (LivingEntity e : Combat.inRadius(level, oc[0], 30, caster)) {
                     if (e != t) {
                         Vec3 out = e.position().subtract(oc[0]).normalize();
@@ -129,7 +122,6 @@ public final class OpmOmni {
                 }
             }
             if (age == at(OR) + 7) {
-                SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
                 if (breaks) {
                     OpmSerious.sink(level, slam, new double[] {34, 2.4});
                 }
@@ -137,8 +129,6 @@ public final class OpmOmni {
             }
             if (age == at(OF)) {
                 holdTarget[0].run();
-                SubCommon.sound(level, oc[0], SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.6f);
-                SubCommon.sound(level, oc[0], SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
                 boolean boss = t instanceof SoulBoss b && b.isBoss();
                 OpmSerious.hit(caster, t, FINAL, 40, dir.scale(boss ? 2.5 : 6).add(0, 0.5, 0), level);
                 safeLanding(t, 240);
@@ -154,7 +144,6 @@ public final class OpmOmni {
             }
             if (age == at(OF + BACK1)) {
                 caster.removeEffect(MobEffects.INVISIBILITY);
-                SubCommon.sound(level, home, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.3f);
             }
             return age >= at(OF + BACK1) + 2;
         });
@@ -164,8 +153,6 @@ public final class OpmOmni {
     // The slam: the crater, the push, and who is caught. Returns true when the move is over (nobody caught).
     private static boolean slam(ServerLevel level, LivingEntity caster, LivingEntity want, Vec3 slam, Vec3 dir, int seed, boolean breaks,
             Runnable[] holdSelf, Runnable[] holdTarget, LivingEntity[] caught, Vec3[] oc, Vec3[] hide) {
-        SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
-        SubCommon.sound(level, slam, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
         // the one aimed at if the slam reaches it, else the nearest it reaches
         LivingEntity t = null;
         if (want.isAlive() && want.position().distanceTo(slam) <= CATCH_R + want.getBbWidth()) {
@@ -192,6 +179,8 @@ public final class OpmOmni {
         }
         if (t == null) {
             // nobody went up: it was only the slam
+            SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+            SubCommon.sound(level, slam, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
             holdSelf[0].run();
             SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, -1, 1);
             return true;
@@ -204,6 +193,8 @@ public final class OpmOmni {
         double h = hit.getType() == HitResult.Type.MISS ? HIGH : Math.max(4, hit.getLocation().y - slam.y - 4);
         h = Math.min(h, level.getMaxBuildHeight() - 8 - slam.y);
         oc[0] = slam.add(0, h, 0);
+        // the whole move's sound (Stark's mix): halfway up, so the ground and the two up there all hear it
+        SubCommon.sound(level, slam.add(0, h * 0.5, 0), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_SERIO.get(), 6.0f, 1.0f);
         SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, new Vec3(dir.x, h, dir.z), seed, t.getId(), 1);
         Vec3 start = t.position(), top = oc[0].add(0, -1, 0);
         int len = at(OF) - at(OS) + 1;
@@ -218,6 +209,17 @@ public final class OpmOmni {
         holdSelf[0] = Freeze.hold(caster, len + 2, a -> a < 4 ? slam.subtract(dir.scale(0.8)) : hide[0]);
         caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, len + at(BACK1) + 4, 0, false, false));
         return false;
+    }
+
+    // Cuts the X Serio mix on the clients near the move (the caster lives on, so SkillStop does not).
+    private static void stopSound(ServerLevel level, Vec3 at) {
+        net.minecraft.network.protocol.game.ClientboundStopSoundPacket stop = new net.minecraft.network.protocol.game.ClientboundStopSoundPacket(
+                com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_SERIO.get().getLocation(), null);
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(at) < 160 * 160) {
+                player.connection.send(stop);
+            }
+        }
     }
 
     // Thrown from up there: no fall damage on the way down (the blow is the damage).

@@ -384,6 +384,7 @@ public final class OpmSerious {
         // Planted where he stands, the camera free: the punch goes where he looks when it lands.
         Runnable release = Freeze.holdLookFree(caster, SOCO_TUBE + 6);
         SubNet.send(level, SubNet.OPM_SOCO, caster.getId(), caster.position(), SubCommon.flat(aim(caster)), seed, 0, breaks ? 1 : 0);
+        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_Z_SERIO.get(), 4.0f, 1.0f);
         Frame[] frame = {null};
         Dig dig = new Dig(level);
         Set<LivingEntity> done = new HashSet<>();
@@ -403,7 +404,6 @@ public final class OpmSerious {
                 frame[0] = Frame.of(caster.position(), aim(caster));
                 dig.fling(caster.position(), frame[0].forward(), 0.55, 0.75, 0.12);
                 SubNet.send(level, SubNet.OPM_SOCO, caster.getId(), caster.position(), frame[0].forward(), seed, 1, breaks ? 1 : 0);
-                SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.5f);
                 for (LivingEntity e : Combat.inRadius(level, frame[0].world(0, 1.4, 4), 6, caster)) {
                     Freeze.hold(e, SOCO_TUBE - SOCO_PUNCH);
                 }
@@ -413,10 +413,6 @@ public final class OpmSerious {
             double tp = (age - SOCO_TUBE) / 20.0;
             if (tp < 0) {
                 return false;
-            }
-            if (tp < 0.06) {
-                SubCommon.sound(level, f.world(0, 1.4, 3), SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.6f);
-                SubCommon.sound(level, f.world(0, 1.4, 3), SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
             }
             double front = OpmShape.frontAt(tp);
             // Whoever the tube's front has passed (each once): thrown along it, far.
@@ -750,11 +746,7 @@ public final class OpmSerious {
                 }
             }
             if (age == MESA_GRAB) {
-                SubCommon.sound(level, feet, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
-            }
-            if (age == MESA_UP) {
-                SubCommon.sound(level, f.world(0, 0, 30), SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
-                SubCommon.sound(level, f.world(0, 0, 30), SoundEvents.ANVIL_LAND, 2f, 0.4f);
+                SubCommon.sound(level, feet, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_SERIO.get(), 4.5f, 1.0f);
             }
             if (age == MESA_UP + 1) {
                 // Whoever stood on it is thrown up by it (higher nearer the far edge, which rises fastest).
@@ -782,6 +774,7 @@ public final class OpmSerious {
                 }
             }
             if (age == MESA_DOWN) {
+                // the mix has no blow for the landing: the vanilla boom stays here
                 SubCommon.sound(level, f.world(0, 4, OpmShape.HINGE + 33), SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.3f);
                 SubCommon.sound(level, f.world(0, 4, OpmShape.HINGE + 33), SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.4f);
                 // It comes down upside down on the far side: whatever is there is crushed and thrown out sideways.
@@ -885,7 +878,7 @@ public final class OpmSerious {
                     trees[0] = new Scan(level, flat(cols));
                 }
                 SubCommon.sound(level, caster.getEyePosition(), SoundEvents.PANDA_SNEEZE, 3f, 0.5f);
-                SubCommon.sound(level, caster.getEyePosition(), SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+                SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
                 return false;
             }
             Frame f = frame[0];
