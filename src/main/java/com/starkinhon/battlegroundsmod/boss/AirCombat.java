@@ -211,6 +211,11 @@ public final class AirCombat {
     // While its own technique plays in the air: it hovers there facing the target, the skill does the rest.
     private void hoverCasting(LivingEntity target) {
         st = St.AR;
+        // Cut off in the middle of its Sumico or Martelo (gone, about to come back): act went to NONE without the appear,
+        // so it stayed invisible and fought on like that, a power clash against "an invisible guy" (Stark 2026-12-02).
+        if (act != Act.NONE && boss.isInvisible() && !AirFight.exchanging(boss)) {
+            boss.setInvisible(false);
+        }
         act = Act.NONE;
         phase = 0;
         pending = null;
