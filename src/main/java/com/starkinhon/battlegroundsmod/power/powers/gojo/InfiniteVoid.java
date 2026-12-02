@@ -160,11 +160,13 @@ public final class InfiniteVoid {
         if (caster instanceof ServerPlayer player) {
             screen.add(player);
         }
-        Function<String, Vec3> where = onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : center.add(0, 1, 0);
+        Function<String, Vec3> where = onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : spot(active);
         SkillSounds.playDomain(caster, level, spec.sons(), "uso", 0, wave, where, screen);
         SkillSounds.playDomain(caster, level, spec.sons(), "onda", wave, white - wave, where, screen);
         SkillSounds.playDomain(caster, level, spec.sons(), "branco", white, tunnel - white, where, screen);
-        SkillSounds.playDomain(caster, level, spec.sons(), "tunel", tunnel, voidTick - tunnel, where, screen);
+        // The tunnel's sound starts in the task below, once everyone is up in the domain's space: started here (on a
+        // timer) it could land a tick before they were taken up, left down in the world where nobody heard it (Stark
+        // 2026-12-02: "simplesmente para do nada na hora do tunel").
 
         Set<LivingEntity> caught = active.caught;
         boolean[] closing = {false};
@@ -200,7 +202,7 @@ public final class InfiniteVoid {
                 com.starkinhon.battlegroundsmod.combat.SkillStop.stop(caster);
                 com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(caster);
                 send(level, center, new ModPayloads.GojoDomain(caster.getId(), center, awakened, 1, 0));
-                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
+                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> spot(active), screen);
                 // Everyone inside is back in the world when it shatters.
                 Tasks.later(spec.shatterDelay(), () -> {
                     comeBack(active);
@@ -220,6 +222,7 @@ public final class InfiniteVoid {
             }
             if (age == tunnel) {
                 faceOff(active);
+                SkillSounds.playDomain(caster, level, spec.sons(), "tunel", 0, voidTick - tunnel, where, screen);
             }
             if (active.inside) {
                 if (age >= close + spec.shatterDelay()) {
@@ -238,7 +241,7 @@ public final class InfiniteVoid {
             }
             if (age == close) {
                 closing[0] = true;
-                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> center.add(0, 1, 0), screen);
+                SkillSounds.playDomain(caster, level, spec.sons(), "quebra", 0, spec.closeTicks(), onde -> spot(active), screen);
             }
             if (age < release) {
                 // Everyone within the domain's reach is paralyzed from the press, not only once the white reaches them.
@@ -422,9 +425,8 @@ public final class InfiniteVoid {
             com.starkinhon.battlegroundsmod.combat.SkillStop.stopDomain(caster);
         } else if (caster.isAlive() && !active.cancelled && active.age >= active.spec.tunnelTick() && active.age < voidTick - RESUME_MIN) {
             List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.of();
-            Vec3 center = active.center;
             SkillSounds.playDomain(caster, active.level, active.spec.sons(), "tunel_retoma", 0, voidTick - active.age,
-                    onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : center.add(0, 1, 0), screen);
+                    onde -> caster.isAlive() ? caster.position().add(0, 1, 0) : spot(active), screen);
         }
         if (!on && caster.isAlive() && active.age < voidTick && active.spec.dominio().pararUsuario()) {
             int left = voidTick - active.age;
@@ -959,6 +961,12 @@ public final class InfiniteVoid {
             }
             return;
         }
+    }
+
+    // Where the domain's sounds play when they are not on Gojo: up in its space while everyone is in there (the shatter
+    // plays before they come back down), its center in the world otherwise.
+    private static Vec3 spot(Active active) {
+        return (active.inside ? active.arena : active.center).add(0, 1, 0);
     }
 
     // pos is within range of the domain, out in the world or inside.
