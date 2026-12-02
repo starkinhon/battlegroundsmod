@@ -12,7 +12,6 @@ import static com.starkinhon.battlegroundsmod.client.ui.Px.T;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.TEXT;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.WHITE;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.clamp;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.ink;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.lerp;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.mix;
 import static com.starkinhon.battlegroundsmod.client.ui.Px.rgb;
@@ -34,8 +33,6 @@ import com.starkinhon.battlegroundsmod.client.ui.Journal.Mission;
 import com.starkinhon.battlegroundsmod.client.ui.Px;
 import com.starkinhon.battlegroundsmod.client.ui.SkinDraw;
 import com.starkinhon.battlegroundsmod.client.ui.UiIcons;
-import com.starkinhon.battlegroundsmod.network.ModPayloads;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -88,13 +85,15 @@ public class MissionScreen extends Screen {
     }
 
     private static final float MAP_W = 2540, MAP_H = 1280;
+    // the map's title and line go one row lower: the Caminho | Mapa tabs sit at the top left
+    private static final int HDR_Y = 16;
     private static final int[] ST_C = {GOLD, rgb(120, 200, 255), rgb(120, 230, 120), rgb(200, 170, 255), rgb(110, 100, 130)};
     private static final String[] ST_K = {"pronta", "andamento", "feita", "concluida", "oculta"};
     private static int lastUni;
     // the Caminho tab open (the first time the Diário opens with the path on, it opens there)
     private static Boolean lastPath;
     private boolean showPath = lastPath != null ? lastPath : PathClient.on();
-    private float pathT;
+    private final PathTab path = new PathTab();
 
     private int dUni = lastUni;
     private Mission mapSel;
@@ -154,45 +153,27 @@ public class MissionScreen extends Screen {
         Px.begin(graphics, mouseX, mouseY);
         Px.hits.clear();
         try {
-            // two tabs side by side at the top, CAMINHO | MAPA (Stark: with one toggle he thought the map was gone);
-            // registered first so they win the click
-            float tw = 64, th = 18, by = 5, gap = 4;
-            float cx = GW / 2f - tw - gap / 2f, mx = GW / 2f + gap / 2f;
-            Px.hit(cx, by, tw, th, () -> {
-                if (!showPath) {
-                    showPath = true;
-                    lastPath = true;
-                    click();
-                }
-            });
-            Px.hit(mx, by, tw, th, () -> {
-                if (showPath) {
-                    showPath = false;
-                    lastPath = false;
-                    click();
-                }
-            });
             if (showPath) {
-                drawPath(dt);
+                path.draw(dt);
             } else {
                 Uni u = UNIS.get(dUni);
                 drawMap(dt, u, list(u.id()));
             }
-            tab(cx, by, tw, th, tr("caminho"), showPath);
-            tab(mx, by, tw, th, tr("mapa"), !showPath);
+            // Caminho | Mapa: two words at the top left, no box (PathTab); registered last so they win the click
+            PathTab.tabs(showPath, () -> {
+                showPath = true;
+                lastPath = true;
+                path.reset();
+                click();
+            }, () -> {
+                showPath = false;
+                lastPath = false;
+                click();
+            });
             Px.drawTip();
         } finally {
             Px.end();
         }
-    }
-
-    // A plain tab: the open one is a cream card with dark letters, the other a dark one.
-    private void tab(float x, float y, float w, float h, String label, boolean on) {
-        boolean hot = Px.over(x, y, w, h);
-        R(x + 1, y + 2, w, h, Px.BLACK, 0.35f);
-        R(x, y, w, h, on ? rgb(240, 232, 214) : rgb(28, 24, 30), on ? 1 : hot ? 0.9f : 0.75f);
-        R(x, y + h - 1, w, 1, on ? rgb(190, 176, 150) : rgb(10, 8, 12), 1);
-        T(label, x + w / 2f, y + 5, on ? rgb(44, 32, 24) : hot ? WHITE : rgb(190, 184, 176), 7, true, 0, false, 1);
     }
 
     // ------------------------------------------------------------------------------------------------ the map
@@ -257,7 +238,8 @@ public class MissionScreen extends Screen {
         }
         String title = tr("titulo");
         String sub = tr("sub", u.nome(), String.format("%02d", found), String.format("%02d", list.size()));
-        float[][] hdr = {{6, 2, 14 + tw(title, 12, true), 18}, {6, 18, 14 + tw(sub, 6), 30}, {GW - 170, 0, GW, 27}};
+        float[][] hdr = {{6, 0, PathTab.tabsRight(), 24}, {6, 2 + HDR_Y, 14 + tw(title, 12, true), 18 + HDR_Y}, {6, 18 + HDR_Y, 14 + tw(sub, 6), 30 + HDR_Y},
+                {GW - 170, 0, GW, 27}};
         mapHov = null;
         List<Mission> order = new ArrayList<>();
         for (Mission m : list) {
@@ -435,11 +417,11 @@ public class MissionScreen extends Screen {
             }
         }
         // ---- top: title and the universe tabs ----
-        for (int i = 0; i < 30; i += 2) {
-            R(0, i, GW, 2, rgb(6, 7, 14), 0.6f * (1 - i / 30f));
+        for (int i = 0; i < 30 + HDR_Y; i += 2) {
+            R(0, i, GW, 2, rgb(6, 7, 14), 0.6f * (1 - i / (30f + HDR_Y)));
         }
-        T(title, 10, 7, rgb(255, 246, 230), 12, true);
-        T(sub, 10, 21, rgb(214, 206, 196), 6);
+        T(title, 10, 7 + HDR_Y, rgb(255, 246, 230), 12, true);
+        T(sub, 10, 21 + HDR_Y, rgb(214, 206, 196), 6);
         if (mapSel == null) {
             T(tr("arraste"), GW - 10, GH - 13, rgb(190, 186, 206), 6, false, 1, true, 1);
         }
@@ -998,129 +980,6 @@ public class MissionScreen extends Screen {
         if (comp ? yy + 24 <= bottom - 10 : yy <= bottom - 10) {
             T(Px.fit(reset(m, state), pw - 16, 7), px + 8, bottom - 8, "feita".equals(state) ? Art.INK_STATE[2] : Art.J_GREY, 7, false, -1, false, 1);
         }
-    }
-
-    // ------------------------------------------------------------------------------------------------ the Caminho
-
-    private static final String[] PATH_FACE = {"npc_mestre_kame", "npc_kakashi", "npc_yaga"};
-    private static final int[] PATH_COLOR = {0xFF9A2E, 0xF28C28, 0x7A5CFF};
-    private static final String[] PATH_SHORT = {"db", "nr", "jj"};
-
-    // The three paths side by side, each a line of 7 beads: the done ones with a check, the current one lit (with
-    // what to do), the next ones "???". Clicking a path's head makes it the one the corner shows. Under them, the last one.
-    private void drawPath(float dt) {
-        pathT += dt;
-        R(0, 0, GW, GH, rgb(8, 7, 14), 0.94f);
-        for (int i = 0; i < 30; i += 2) {
-            R(0, i, GW, 2, rgb(6, 7, 14), 0.6f * (1 - i / 30f));
-        }
-        T(tr("caminho.titulo"), 10, 7, rgb(255, 246, 230), 12, true);
-        T(tr("caminho.sub"), 10, 21, rgb(190, 186, 206), 6);
-        if (!PathClient.on()) {
-            T(tr("caminho.vazio"), GW / 2f, GH / 2f - 4, MUTED, 8, false, 0, true, 1);
-            return;
-        }
-        float colW = Math.min(150, (GW - 40) / 3f), gap = (GW - colW * 3) / 4f;
-        float top = 38;
-        for (int u = 0; u < 3; u++) {
-            String uni = PathClient.UNIS.get(u);
-            float x = gap + u * (colW + gap);
-            int col = PATH_COLOR[u];
-            int step = PathClient.step(u);
-            boolean done = step >= PathClient.STEPS, act = uni.equals(PathClient.active);
-            // the head: the master who opens it, its name, ACOMPANHANDO on the one the corner shows
-            boolean over = Px.over(x, top, colW, 22);
-            card(x, top, colW, 22, col, act || over);
-            SkinDraw.head(PATH_FACE[u], x + 11, top + 11, 1.1f, 0xFFFFFFFF);
-            T(tr("caminho." + uni), x + 22, top + 4, act ? ink(col) : WHITE, 8, true);
-            T(done ? tr("caminho.completo") : act ? tr(PathClient.hidden ? "caminho.oculto" : "caminho.seguindo")
-                    : tr("caminho.passo", Math.min(step + 1, PathClient.STEPS), PathClient.STEPS),
-                    x + 22, top + 13, act ? PathClient.hidden ? MUTED : GOLD : MUTED, 6);
-            if (!act && !done) {
-                final String pick = uni;
-                Px.hit(x, top, colW, 22, () -> {
-                    PacketDistributor.sendToServer(new ModPayloads.PathPick(pick));
-                    PathClient.active = pick;
-                    PathClient.hidden = false;
-                    click();
-                }, List.of(tr("caminho.seguir")), List.of(WHITE));
-            } else if (act) {
-                // the one being followed: take it off the screen or put it back (Stark 2026-11-20); the path keeps going
-                final boolean show = PathClient.hidden;
-                Px.hit(x, top, colW, 22, () -> {
-                    PacketDistributor.sendToServer(new ModPayloads.PathTrack(show));
-                    PathClient.hidden = !show;
-                    click();
-                }, List.of(tr(show ? "caminho.mostrar" : "caminho.ocultar")), List.of(WHITE));
-            }
-            // the line of steps
-            float y = top + 32, lineX = x + 9;
-            for (int i = 0; i < PathClient.STEPS; i++) {
-                String id = "cam_" + PATH_SHORT[u] + (i + 1);
-                boolean ok = i < step, now = i == step;
-                float rowH = now ? 30 : 19;
-                if (i < PathClient.STEPS - 1) {
-                    R(lineX, y + 5, 1, rowH, ok ? col : rgb(70, 64, 86), ok ? 0.8f : 0.6f);
-                }
-                if (ok) {
-                    bead(lineX, y + 4, 4, mix(col, Px.BLACK, 0.2f), true);
-                    Px.check(lineX - 2, y + 2, WHITE, 1);
-                    String nm = Px.fit(Component.translatable("quest.battlegroundsmod." + id + ".titulo").getString(), colW - 20, 7);
-                    T(nm, x + 18, y + 1, rgb(150, 145, 170), 7);
-                    R(x + 18, y + 4, tw(nm, 7), 1, rgb(150, 145, 170), 0.7f);
-                } else if (now) {
-                    float pulse = 0.5f + 0.5f * (float) Math.sin(pathT * 4);
-                    Px.glow(lineX, y + 4, 9, col, 0.35f + 0.25f * pulse);
-                    bead(lineX, y + 4, 5, col, true);
-                    bead(lineX, y + 4, 5, mix(col, WHITE, 0.5f), false);
-                    String nm = Px.fit(Component.translatable("quest.battlegroundsmod." + id + ".titulo").getString(), colW - 20, 8);
-                    T(nm, x + 18, y, WHITE, 8, true);
-                    List<String> w = Px.wrap(Component.translatable("quest.battlegroundsmod." + id).getString(), colW - 20, 6);
-                    for (int k = 0; k < Math.min(2, w.size()); k++) {
-                        T(w.get(k), x + 18, y + 11 + k * 8, rgb(200, 196, 214), 6);
-                    }
-                } else {
-                    bead(lineX, y + 4, 3, rgb(60, 56, 76), true);
-                    bead(lineX, y + 4, 3, rgb(110, 100, 130), false);
-                    T("???", x + 18, y + 1, rgb(110, 100, 130), 7);
-                }
-                y += rowH;
-            }
-        }
-        // the last one: Os mais fortes
-        int last = PathClient.last();
-        float fy = GH - 30, fw = Math.min(260, GW - 40), fx = GW / 2f - fw / 2f;
-        card(fx, fy, fw, 20, last == 0 ? rgb(70, 64, 80) : 0xD8352A, last == 1);
-        String nm = last == 0 ? tr("caminho.fim_fechado") : Component.translatable("quest.battlegroundsmod.cam_fim.titulo").getString();
-        T(nm, GW / 2f, fy + 3, last == 0 ? MUTED : WHITE, 8, true, 0, true, 1);
-        String sub = last == 0 ? tr("caminho.fim_dica") : last == 2 ? tr("caminho.completo")
-                : Component.translatable("quest.battlegroundsmod.cam_fim").getString();
-        T(Px.fit(sub, fw - 12, 6), GW / 2f, fy + 12, last == 1 ? GOLD : MUTED, 6, false, 0, true, 1);
-    }
-
-    // A round bead (filled or a ring) of radius r centered on (cx, cy).
-    private static void bead(float cx, float cy, int r, int rgb, boolean fill) {
-        for (int j = -r; j <= r; j++) {
-            int w = Math.round((float) Math.sqrt(Math.max(0, r * r - j * j + r * 0.6f)));
-            if (fill) {
-                R(cx - w, cy + j, w * 2 + 1, 1, rgb, 1);
-            } else {
-                P(cx - w, cy + j, rgb, 1);
-                P(cx + w, cy + j, rgb, 1);
-            }
-        }
-        if (!fill) {
-            R(cx - Math.round(r * 0.5f), cy - r, Math.round(r * 0.5f) * 2 + 1, 1, rgb, 1);
-            R(cx - Math.round(r * 0.5f), cy + r, Math.round(r * 0.5f) * 2 + 1, 1, rgb, 1);
-        }
-    }
-
-    // A flat card with a stripe of color on its left edge.
-    private static void card(float x, float y, float w, float h, int col, boolean lit) {
-        R(x + 1, y + 2, w, h, Px.BLACK, 0.35f);
-        R(x, y, w, h, lit ? rgb(36, 30, 40) : rgb(22, 18, 26), 0.92f);
-        R(x, y, 3, h, col, lit ? 1 : 0.7f);
-        R(x + 3, y + h - 1, w - 3, 1, Px.BLACK, 0.5f);
     }
 
     // ------------------------------------------------------------------------------------------------ input
