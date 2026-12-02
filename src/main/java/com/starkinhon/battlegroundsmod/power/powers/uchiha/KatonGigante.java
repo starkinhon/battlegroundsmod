@@ -45,6 +45,9 @@ public final class KatonGigante {
     public static final String SKILL = "madara.katon_gigante";
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static int nextId;
+    // Enemy contact: the ball blows up when an enemy's center comes within this many ball radii. Was 0.9 (the center
+    // had to be inside the ball, so it often flew past people); 1.6 matches the flame tongues drawn around the shell.
+    private static final double HITBOX = 1.6;
 
     private KatonGigante() {
     }
@@ -159,7 +162,7 @@ public final class KatonGigante {
                 at = clip.getLocation().subtract(dir.scale(touch));
             } else if (!level.noCollision(null, AABB.ofSize(to, touch, touch, touch))) {
                 hit = true;
-            } else if (!Combat.inRadius(level, to, radius * 0.9, caster).isEmpty()) {
+            } else if (!Combat.inRadius(level, to, radius * HITBOX, caster).isEmpty()) {
                 hit = true;
             }
             if (age % 6 == 0) {
