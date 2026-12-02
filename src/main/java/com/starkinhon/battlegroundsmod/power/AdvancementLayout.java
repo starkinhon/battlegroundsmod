@@ -3,12 +3,14 @@
 package com.starkinhon.battlegroundsmod.power;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementTree;
 
@@ -27,7 +29,25 @@ public final class AdvancementLayout {
             "tecnicas/root", List.of("tecnicas/tecnica_reversao", "tecnicas/tecnica_voo", "tecnicas/tecnica_kaioh",
                     "tecnicas/tecnica_marca_majin", "tecnicas/tecnica_modo_sabio", "tecnicas/tecnica_controle_energia"));
 
+    // The mod's tabs, first and in this order (mixin/PlayerAdvancementsMixin).
+    public static final List<String> TAB_ORDER = List.of("almas/root", "alvos/root", "tiers/root", "tecnicas/root", "exploracao/root");
+
     private AdvancementLayout() {
+    }
+
+    // The advancements sent to a player, the mod's tab roots first in TAB_ORDER; everything else keeps its order.
+    public static Collection<AdvancementHolder> sorted(Collection<AdvancementHolder> added) {
+        List<AdvancementHolder> list = new ArrayList<>(added);
+        list.sort(Comparator.comparingInt(AdvancementLayout::tabRank));
+        return list;
+    }
+
+    private static int tabRank(AdvancementHolder holder) {
+        if (!holder.id().getNamespace().equals(BattlegroundsMod.MODID)) {
+            return TAB_ORDER.size();
+        }
+        int i = TAB_ORDER.indexOf(holder.id().getPath());
+        return i < 0 ? TAB_ORDER.size() : i;
     }
 
     public static void apply(AdvancementTree tree) {
