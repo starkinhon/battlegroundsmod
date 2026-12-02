@@ -335,7 +335,7 @@ public final class GuidedPath {
 
     // Moves a path on while its step is done; returns whether it moved.
     private static boolean check(ServerPlayer player, String uni, boolean loud) {
-        boolean moved = false;
+        boolean moved = false, was = finished(player, uni);
         int guard = 0;
         while (!finished(player, uni) && done(player, uni, step(player, uni)) && guard++ < STEPS) {
             complete(player, uni, loud && uni.equals(active(player)));
@@ -343,6 +343,9 @@ public final class GuidedPath {
         }
         if (moved) {
             afterMove(player, uni, loud);
+            if (!was && finished(player, uni)) {
+                unlocked(player, uni, loud);
+            }
         }
         if (fin(player) == 0 && finished(player, "dragonball") && finished(player, "naruto") && finished(player, "jujutsu")) {
             player.getPersistentData().putInt(FINAL, 1);
@@ -380,6 +383,25 @@ public final class GuidedPath {
             PacketDistributor.sendToPlayer(player, new ModPayloads.MissionEvent(sid, sid, color(uni), true, List.copyOf(rewards)));
         }
         push(player, uni, step);
+    }
+
+    // A finished path opens its end-game boss (Stark 2026-12-02: "as missões agora vão ser requisito pra liberar os chefes"):
+    // Dragon Ball the Freeza em Poder Total ship (FzShip), Naruto Hashirama at the Senju crest (NarutoActivities), Jujutsu
+    // Toji in Shibuya (TojiHunt). The tier, the once a day and the 10 days of the world still hold on top of it.
+    public static boolean bossOpen(ServerPlayer player, String uni) {
+        return finished(player, uni);
+    }
+
+    // The title and a chat line saying which boss the path just opened (only when it ends live, not on an old save).
+    private static void unlocked(ServerPlayer player, String uni, boolean loud) {
+        if (!loud) {
+            return;
+        }
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.libera." + uni)
+                .withStyle(s -> s.withColor(0xD8352A).withBold(true))));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.libera." + uni + ".sub")));
+        player.sendSystemMessage(Component.translatable("message.battlegroundsmod.caminho.libera." + uni + ".chat").withStyle(s -> s.withColor(0xFF8A7A)));
     }
 
     // Makes sure the player is at least at this tier (Stark: "concluindo a missão anterior você ganha o tier 9").

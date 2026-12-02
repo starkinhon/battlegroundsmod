@@ -42,7 +42,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // Freeza's ship landing on the Dragon Ball land (Stark 2026-11-19): the end-game fight comes to a player of tier Universal
-// or above who walks there, now and then, at most once a day for him and, after it came once, once every 10 Minecraft
+// or above who finished the Dragon Ball path (GuidedPath.bossOpen) and walks there, now and then, at most once a day for him and, after it came once, once every 10 Minecraft
 // days for the whole world (boss/WorldBossCooldown; /soul navefreeza skips it). The sky warns first (the title, the hum), the ship
 // comes down slowly from 150 blocks (drawn by the client from FzShipShape, EpicFx SHIP), lands on a flat spot 45-70 blocks
 // away with a burst of dust, becomes real blocks, and Freeza in Full Power steps out of the door. When he dies or is gone
@@ -89,7 +89,7 @@ public final class FzShip {
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK != CHECK / 2 || current != null
                 || !Progression.on(player) || player.isSpectator()
-                || Tiers.of(player) > TIER) {
+                || Tiers.of(player) > TIER || !com.starkinhon.battlegroundsmod.universe.GuidedPath.bossOpen(player, "dragonball")) {
             return;
         }
         if (!DragonBallWorld.UNIVERSE.equals(UniverseBiomes.universeAt(player.level(), player.blockPosition()))
