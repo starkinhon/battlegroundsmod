@@ -188,10 +188,13 @@ END_BOSSES = [("hashirama", "battlegroundsmod:hashirama_spawn_egg",
               # Toji Fushiguro (Stark 2026-11-22), hunting in Shibuya.
               ("toji", "battlegroundsmod:toji_spawn_egg",
                ("Vença o Assassino de Feiticeiros em Shibuya", "Beat the Sorcerer Killer in Shibuya"))]
-adv("alvos", "fim_de_jogo", "devorador_de_deuses", "minecraft:nether_star", "challenge", impossible([b[0] for b in END_BOSSES]),
-    ("Os Três Mais Fortes", "The Three Strongest"), ("Derrote Hashirama, Freeza no Poder Total e Toji", "Defeat Hashirama, Full Power Freeza and Toji"))
+# One straight line after the Devourer: the three bosses, then "The Three Strongest" that closes them (Stark 2026-12-02).
+prev = "devorador_de_deuses"
 for c, icon, desc in END_BOSSES:
-    adv("alvos", c, "fim_de_jogo", icon, "challenge", J, tr(BEAT_TITLE, entity_name(c)), desc)
+    adv("alvos", c, prev, icon, "challenge", J, tr(BEAT_TITLE, entity_name(c)), desc)
+    prev = c
+adv("alvos", "fim_de_jogo", prev, "minecraft:nether_star", "challenge", impossible([b[0] for b in END_BOSSES]),
+    ("Os Três Mais Fortes", "The Three Strongest"), ("Derrote Hashirama, Freeza no Poder Total e Toji", "Defeat Hashirama, Full Power Freeza and Toji"))
 ALVOS["fim_de_jogo"] = [b[0] for b in END_BOSSES]
 
 # ======================= Técnicas =======================

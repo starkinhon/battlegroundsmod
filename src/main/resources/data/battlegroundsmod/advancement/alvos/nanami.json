@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/miwa",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_nanami"
+      "id": "battlegroundsmod:nanami_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

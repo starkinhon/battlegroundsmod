@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/outros",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_shigaraki"
+      "id": "battlegroundsmod:shigaraki_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

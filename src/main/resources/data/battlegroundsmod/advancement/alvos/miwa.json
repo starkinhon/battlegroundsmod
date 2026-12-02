@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/nobara",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_miwa"
+      "id": "battlegroundsmod:miwa_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

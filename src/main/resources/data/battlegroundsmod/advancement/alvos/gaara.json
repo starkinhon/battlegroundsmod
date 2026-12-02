@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/kakashi",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_gaara"
+      "id": "battlegroundsmod:gaara_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/dragonball",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_kuririn"
+      "id": "battlegroundsmod:kuririn_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

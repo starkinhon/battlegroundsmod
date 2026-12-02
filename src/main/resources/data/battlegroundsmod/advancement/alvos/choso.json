@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/itadori",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_choso"
+      "id": "battlegroundsmod:choso_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

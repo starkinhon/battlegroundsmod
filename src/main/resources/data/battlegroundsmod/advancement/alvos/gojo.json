@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/todo",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_strongest"
+      "id": "battlegroundsmod:gojo_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

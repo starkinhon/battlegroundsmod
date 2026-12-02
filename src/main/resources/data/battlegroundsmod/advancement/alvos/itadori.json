@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/inumaki",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_itadori"
+      "id": "battlegroundsmod:itadori_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

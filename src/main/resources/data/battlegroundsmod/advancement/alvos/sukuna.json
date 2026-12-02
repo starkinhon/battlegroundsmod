@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/gojo",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_sukuna"
+      "id": "battlegroundsmod:sukuna_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

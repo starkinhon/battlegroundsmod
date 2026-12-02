@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/freeza",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_destruction_god"
+      "id": "battlegroundsmod:bills_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

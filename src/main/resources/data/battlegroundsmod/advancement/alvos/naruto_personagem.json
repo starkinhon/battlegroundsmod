@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/gaara",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_naruto"
+      "id": "battlegroundsmod:naruto_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

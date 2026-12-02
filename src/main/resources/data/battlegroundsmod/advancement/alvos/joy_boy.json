@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/saitama",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_rubber_boy"
+      "id": "battlegroundsmod:joy_boy_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

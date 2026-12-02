@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/piccolo",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_kame"
+      "id": "battlegroundsmod:kame_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

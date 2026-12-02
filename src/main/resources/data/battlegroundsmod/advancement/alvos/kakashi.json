@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/ino",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_kakashi"
+      "id": "battlegroundsmod:kakashi_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

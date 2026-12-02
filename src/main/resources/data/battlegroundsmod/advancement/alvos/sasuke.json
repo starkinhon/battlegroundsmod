@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/naruto_personagem",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_sasuke"
+      "id": "battlegroundsmod:sasuke_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

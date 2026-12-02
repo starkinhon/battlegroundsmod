@@ -1,5 +1,5 @@
 {
-  "parent": "battlegroundsmod:alvos/devorador_de_deuses",
+  "parent": "battlegroundsmod:alvos/toji",
   "display": {
     "icon": {
       "id": "minecraft:nether_star"

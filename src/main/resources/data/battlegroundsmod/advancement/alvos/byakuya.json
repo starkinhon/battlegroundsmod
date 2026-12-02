@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/rukia",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_byakuya"
+      "id": "battlegroundsmod:byakuya_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

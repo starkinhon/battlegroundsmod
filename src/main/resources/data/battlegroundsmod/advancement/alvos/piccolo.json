@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/kuririn",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_piccolo"
+      "id": "battlegroundsmod:piccolo_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",

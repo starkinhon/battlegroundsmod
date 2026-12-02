@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:alvos/byakuya",
   "display": {
     "icon": {
-      "id": "battlegroundsmod:soul_manipulator"
+      "id": "battlegroundsmod:aizen_spawn_egg"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.alvos.vencer",
