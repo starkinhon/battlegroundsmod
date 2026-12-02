@@ -476,16 +476,19 @@ public final class SukunaDomainScene {
     }
 
     // Stark's mix (2026-12-02), on this client's own clock of the cut (it already waited on those resisting): the opening
-    // from the cut's start in time with the scenes (the dark at 4.5 s, the shrine lit at 10.7 s), or from the six eyes
-    // for the fast version and the duel's takeover; the inside's ambience and cuts looping from the end of the opening
-    // until it closes. Each file levelled at -17 LUFS.
+    // OPENING_AT ticks into the cut, so its big hit (12.0 s into the file, after a short silence) lands when everyone
+    // plays and the shaking starts (CUT_PLAY - 4); or, for the fast version and the duel's takeover, from the six eyes
+    // (dominio_cutscene_retoma: the file from QUICK_FROM - OPENING_AT on). Started at the cut's start it ran 2 s ahead
+    // of the scenes (Stark's test, 2026-12-02). The inside's ambience and cuts loop from the end of the opening until it
+    // closes. Levels as the game's hits (opening -13 LUFS, the two loops together about the same).
     private static final int OPENING = 90001, OPENING_EYES = 90002, INSIDE = 90003;
+    private static final int OPENING_AT = 40;
 
     private static void mix(Dom d, double c) {
         if (d.played.contains(90009)) {
             return;
         }
-        if (!d.fromEyes && c >= 0 && c < 10 && d.played.add(OPENING)) {
+        if (!d.fromEyes && c >= OPENING_AT && c < OPENING_AT + 10 && d.played.add(OPENING)) {
             SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
         }
         if (d.fromEyes && c >= ShrineDomain.QUICK_FROM && c < ShrineDomain.QUICK_FROM + 10 && d.played.add(OPENING_EYES)) {
@@ -496,8 +499,8 @@ public final class SukunaDomainScene {
                 // the fast version jumps from the red straight to the cutting: its opening fades out there
                 SkillAudio.stop(d.openingKey());
             }
-            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_ambience"), 0.7f, true);
-            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_cortes"), 0.85f, true);
+            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_ambience"), 1.0f, true);
+            SkillAudio.screen(d.insideKey(), sound("sukuna_dominio_cortes"), 1.0f, true);
         }
     }
 
