@@ -261,21 +261,39 @@ final class SubKits {
 
     // Vegeta: the Explosao Final (Shift+V) is the last card: only low on life (it leaves the bot with 1 heart and stone
     // for 20 s), and never on someone already nearly dead.
+    // And rare (Stark 2026-12-03: "vegeta ta usando DEMAIS a explosao final, deixa ela rara"): every Vegeta beaten down
+    // to a quarter of his life fired it, so almost every fight with him ended in the dome. Now the first time he gets
+    // that low he rolls once whether this fight has the card (CARD_CHANCE), and he plays it at most once in his life
+    // (Vegeta.explosaoFinal marks it spent). The roll is kept on the mob (persistent data), so a reload never rerolls it.
     static final class Vegeta extends SubTactics {
+        static final double CARD_CHANCE = 0.25;
+        // 0 or missing = not rolled yet, 1 = this fight has the card, 2 = no card (or already played)
+        private static final String CARD = com.starkinhon.battlegroundsmod.power.powers.sub.db.Vegeta.BOT_CARD;
+
         Vegeta(SoulBoss boss) {
             super(boss);
         }
 
         @Override
         protected boolean can(SoulBossAI ai, String name) {
-            return !"explosao_final".equals(name) || myLife <= 0.25 && theirLife >= 0.15;
+            return !"explosao_final".equals(name) || lastCard(boss, ai.target());
         }
 
         // The same rule for the air fight (AirCombat casts its kit without SoulBossAI).
         static boolean lastCard(SoulBoss boss, net.minecraft.world.entity.LivingEntity target) {
-            return life(boss) <= 0.25 && life(target) >= 0.15;
+            if (target == null || life(boss) > 0.25 || life(target) < 0.15) {
+                return false;
+            }
+            net.minecraft.nbt.CompoundTag tag = boss.getPersistentData();
+            int card = tag.getInt(CARD);
+            if (card == 0) {
+                card = boss.getRandom().nextDouble() < CARD_CHANCE ? 1 : 2;
+                tag.putInt(CARD, card);
+            }
+            return card == 1;
         }
 
+        // When the fight has the card, he does play it while it holds.
         @Override
         protected double prefer(SoulBossAI ai, String name, boolean combo, double score) {
             return "explosao_final".equals(name) ? score * 2 : score;
