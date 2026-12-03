@@ -34,6 +34,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -46,7 +47,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   of 45 (WAVE ticks): everyone it reaches is caught, their move cut off, held.
 // - the escape is the Santuário's, to the tick (Stark: "pra ele n ter vantagem"): those resisting with stamina run free
 //   while it waits (Gojo's window and drain, DominioSpec), past the raio they got away, at zero they are held; the bots
-//   and bosses run the same way (DomainEscape).
+//   and bosses run the same way (DomainEscape). Unlike the Santuário, those resisting are slowed like in Gojo's, and the
+//   drain starts the moment the dome reaches them, not only once it closed (Stark 2026-12-03: "n deixa lenta").
 // - then everyone goes into its own space above the world (DominioSpec.arena) and the station shows from the inside out
 //   (client/fx/ItadoriDomainScene): the platform, its pillars and roof, the trains on both sides, all round it black.
 //   Inside FREE_TICKS (30 s, Gojo's void). The sure hit is the Desmantelar on the soul: every SOUL_CUT_EVERY ticks a cut
@@ -82,6 +84,8 @@ public final class ItadoriDomain {
     // (Stark 2026-11-28: "dá pra voar acima do teto").
     public static final double CEILING = 6.4;
     private static final double RESIST_DRAIN = 8;
+    // Those resisting with stamina are slowed (Gojo's Slowness III), refreshed every HOLD_STEP.
+    private static final int SLOW_AMP = 2;
     private static final double ESCAPE_SLACK = 1.0;
     private static final int MIN_OPEN = com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.WINDOW + 4;
     private static final int BURNOUT_TICKS = 200;
@@ -256,7 +260,22 @@ public final class ItadoriDomain {
         for (LivingEntity victim : Combat.inRadius(active.level, active.center, front, active.caster)) {
             catchOne(active, victim);
         }
+        for (LivingEntity v : active.caught) {
+            if (v.isAlive() && !v.isRemoved() && Stamina.resists(v)) {
+                Stamina.drain(v, escapeDrain() / 20.0);
+                if (Stamina.resists(v)) {
+                    slow(active, v);
+                }
+            }
+        }
         keepHeld(active);
+    }
+
+    // Resisting with stamina: slowed while it lasts.
+    private static void slow(Active active, LivingEntity v) {
+        if (active.age % HOLD_STEP == 0 || !v.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            v.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HOLD_STEP + 1, SLOW_AMP, false, false, false));
+        }
     }
 
     private static void keepHeld(Active active) {
@@ -348,6 +367,7 @@ public final class ItadoriDomain {
             }
             if (v.level() != active.level || Combat.center(v).distanceToSqr(active.center) > far) {
                 active.caught.remove(v);
+                v.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 if (v instanceof ServerPlayer player) {
                     player.displayClientMessage(Component.translatable("message.battlegroundsmod.domain_escaped").withStyle(st -> st.withColor(0x8FB8FF)), true);
                 }
@@ -356,6 +376,7 @@ public final class ItadoriDomain {
             Stamina.drain(v, escapeDrain() / 20.0);
             if (Stamina.resists(v)) {
                 waiting = true;
+                slow(active, v);
             } else {
                 hold(active, v);
             }
@@ -405,6 +426,10 @@ public final class ItadoriDomain {
             boolean resisting = Stamina.resists(v);
             if (resisting) {
                 Stamina.drain(v, RESIST_DRAIN / 20.0);
+                resisting = Stamina.resists(v);
+                if (resisting) {
+                    slow(active, v);
+                }
             }
             if (cut) {
                 soulCut(active, v, resisting);
@@ -656,6 +681,9 @@ public final class ItadoriDomain {
 
     // Gone: everyone back in the world, his technique burnt out.
     private static void finish(Active active, boolean burn) {
+        for (LivingEntity v : active.caught) {
+            v.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        }
         comeBack(active);
         if (burn) {
             burnout(active);
