@@ -31,7 +31,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public final class ModCreativeTabs {
     // Items never shown in the creative tabs. Empty since 2026-11-30: the ids of the characters taken out are gone
     // from the registry, and Luffy and Saitama (hidden until they were ready) show again (Stark).
-    private static final Set<String> REMOVED = Set.of();
+    // marca_majin: only the icon of the Marca Majin achievement (Stark 2026-12-03), never an item to hold.
+    private static final Set<String> REMOVED = Set.of("marca_majin");
 
     // Weapons that are not TieredItem (thrown or special melee).
     private static final Set<String> WEAPON_IDS = Set.of(
