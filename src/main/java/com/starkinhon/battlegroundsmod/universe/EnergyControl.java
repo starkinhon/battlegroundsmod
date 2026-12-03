@@ -3,19 +3,26 @@
 package com.starkinhon.battlegroundsmod.universe;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -48,6 +55,7 @@ public final class EnergyControl {
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> RUN_SERVER.remove(e.getEntity().getUUID()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> sync(e.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> sync(e.getEntity()));
+        NeoForge.EVENT_BUS.addListener(EnergyControl::popUp);
     }
 
     // Sends the player's learned techniques to its client (call after learning one).
@@ -70,28 +78,59 @@ public final class EnergyControl {
     }
 
     // LiquidBlock's collision (mixin/LiquidBlockMixin): the water's top is ground for a player who knows it, standing over it.
+    // Inside the arena dimensions (the book's challenges, the Dungeon runs, the introduction) everyone stands on the water,
+    // the player without the technique and the mobs and bosses too (Stark 2026-12-03: the fight against Nobara "99% das
+    // vezes vai pra água"); only the water, the wall run stays the technique's.
     public static VoxelShape waterShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (!(context instanceof EntityCollisionContext ec)) {
-            return null;
-        }
-        // the introduction's enemies (SoulBoss.introMoves set by the script) stand on the water like the player
-        if (ec.getEntity() instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss boss && boss.introMoves != null) {
-            if (!state.getFluidState().is(FluidTags.WATER) || !level.getFluidState(pos.above()).isEmpty()
-                    || boss.isUnderWater() || !context.isAbove(SURFACE, pos, true)) {
-                return null;
-            }
-            return SURFACE;
-        }
-        if (!(ec.getEntity() instanceof Player player)) {
+        if (!(context instanceof EntityCollisionContext ec) || !(ec.getEntity() instanceof LivingEntity living)) {
             return null;
         }
         if (!state.getFluidState().is(FluidTags.WATER) || !level.getFluidState(pos.above()).isEmpty()) {
             return null;
         }
-        if (!free(player) || player.isUnderWater() || !knows(player) || !context.isAbove(SURFACE, pos, true)) {
+        if (living.isUnderWater() || !context.isAbove(SURFACE, pos, true)) {
             return null;
         }
-        return SURFACE;
+        if (living instanceof Player player) {
+            return free(player) && (inArena(player) || knows(player)) ? SURFACE : null;
+        }
+        // the introduction's enemies (SoulBoss.introMoves set by the script) stand on the water like the player
+        boolean intro = living instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss boss && boss.introMoves != null;
+        return intro || arenaMob(living) ? SURFACE : null;
+    }
+
+    // In the arena dimensions (challenges, Dungeon, introduction): water is ground for everyone there.
+    public static boolean inArena(Entity entity) {
+        return entity != null && ChallengeArenas.isArena(entity.level().dimension());
+    }
+
+    private static boolean arenaMob(LivingEntity living) {
+        return inArena(living) && !(living instanceof WaterAnimal) && !(living instanceof ArmorStand) && !living.isPassenger();
+    }
+
+    // Who fell into the water in an arena pops back up onto it (the AI cannot climb out of open water, and the fight should
+    // not turn into a swim). Only at the surface of a water block with air over it: crouching sinks the player as before,
+    // and a deep dive swims up first. The client moves its own player; the server moves the mobs.
+    private static void popUp(EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof LivingEntity living) || !inArena(living) || !living.isInWater() || living.isUnderWater()) {
+            return;
+        }
+        if (living instanceof Player player) {
+            if (!player.level().isClientSide() || !player.isLocalPlayer() || !free(player)) {
+                return;
+            }
+        } else if (living.level().isClientSide() || !arenaMob(living) || living.isNoGravity()) {
+            return;
+        }
+        BlockPos feet = living.blockPosition();
+        if (!living.level().getFluidState(feet).is(FluidTags.WATER) || !living.level().getFluidState(feet.above()).isEmpty()
+                || !living.level().getBlockState(feet.above()).getCollisionShape(living.level(), feet.above()).isEmpty()) {
+            return;
+        }
+        Vec3 v = living.getDeltaMovement();
+        if (v.y <= 0.1) {
+            living.setDeltaMovement(v.x, 0.42, v.z);
+        }
     }
 
     // LivingEntity.onClimbable (mixin/ClimbMixin): pushing against a block's side climbs it.
