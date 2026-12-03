@@ -2466,6 +2466,8 @@
   "screen.battlegroundsmod.exp.trails.desc": "O rastro da lâmina nos golpes de espada.",
   "screen.battlegroundsmod.exp.attacklight": "Luz dos ataques",
   "screen.battlegroundsmod.exp.attacklight.desc": "Ataques carregando iluminam o lugar em volta. Sempre desligada com shader pack.",
+  "screen.battlegroundsmod.exp.nightsight": "Visão no escuro",
+  "screen.battlegroundsmod.exp.nightsight.desc": "Lugares breu total (caverna funda cavada na briga) clareiam sozinhos. Só na sua tela.",
   "screen.battlegroundsmod.exp.ambient": "Partículas do ambiente",
   "screen.battlegroundsmod.exp.ambient.desc": "Folhas, pétalas, névoa, cinzas e pólen dos biomas.",
   "screen.battlegroundsmod.exp.range": "Distância dos efeitos",

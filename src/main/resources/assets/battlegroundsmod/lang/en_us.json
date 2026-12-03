@@ -2456,6 +2456,8 @@
   "screen.battlegroundsmod.exp.trails.desc": "The blade's trail on sword moves.",
   "screen.battlegroundsmod.exp.attacklight": "Attack light",
   "screen.battlegroundsmod.exp.attacklight.desc": "Charging attacks light up the place around them. Always off with a shader pack.",
+  "screen.battlegroundsmod.exp.nightsight": "Night vision in the dark",
+  "screen.battlegroundsmod.exp.nightsight.desc": "Pitch black places (a deep cave dug in a fight) light up by themselves. Only on your screen.",
   "screen.battlegroundsmod.exp.ambient": "Ambient particles",
   "screen.battlegroundsmod.exp.ambient.desc": "The biomes' leaves, petals, mist, ash and pollen.",
   "screen.battlegroundsmod.exp.range": "Effects distance",
