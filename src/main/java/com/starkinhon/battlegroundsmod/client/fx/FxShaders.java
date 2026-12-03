@@ -54,6 +54,8 @@ public final class FxShaders {
     static ShaderInstance smoke;
     // The Dragon Ball kits' 3D effects (KiMesh); on its own, so a problem here only hides them.
     static ShaderInstance ki;
+    // Ino's flower beds, instanced (InoFlowers); without it the flowers go through KiMesh one by one.
+    static ShaderInstance inoFlower;
     // Saitama's serious moves (OpmMesh).
     static ShaderInstance opm;
     // Luffy's moves (LuffyMesh).
@@ -153,6 +155,11 @@ public final class FxShaders {
             register(event, "souls_ki", DefaultVertexFormat.POSITION, s -> ki = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Dragon Ball 3D effect shader", e);
+        }
+        try {
+            register(event, "souls_ino_flower", DefaultVertexFormat.POSITION, s -> inoFlower = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load Ino's flower shader", e);
         }
         try {
             register(event, "souls_opm", DefaultVertexFormat.POSITION, s -> opm = s);

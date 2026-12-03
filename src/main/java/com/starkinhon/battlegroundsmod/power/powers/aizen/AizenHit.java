@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 // What the remade kit's blows share (forja/aizen-kit, approved 2026-11-22): damage falling off from the middle of a blast
@@ -38,6 +39,34 @@ final class AizenHit {
             }
         }
         return hit;
+    }
+
+    // blast, but anyone whose body touches the sphere is in it (the nearest point of their box within R), not only whose
+    // middle is: someone standing inside a big sphere with their middle just past its edge was left unhurt.
+    static List<LivingEntity> blastBody(LivingEntity caster, ServerLevel level, Vec3 center, double R, float center0, float edge, double push,
+            double up, int stun) {
+        List<LivingEntity> hit = Combat.inRadius(level, center, R + 4, caster).stream()
+                .filter(e -> near(e.getBoundingBox(), center) <= R)
+                .toList();
+        for (LivingEntity target : hit) {
+            double k = Mth.clamp(near(target.getBoundingBox(), center) / Math.max(0.1, R), 0, 1);
+            Combat.hurtMagic(caster, target, (float) Mth.lerp(k, center0, edge));
+            if (push > 0) {
+                Combat.pushFrom(target, center, push * (1 - 0.5 * k), up);
+            }
+            if (stun > 0) {
+                Stun.apply(target, stun);
+            }
+        }
+        return hit;
+    }
+
+    // How far the nearest point of box is from p (0 inside it).
+    static double near(AABB box, Vec3 p) {
+        double dx = Math.max(Math.max(box.minX - p.x, 0), p.x - box.maxX);
+        double dy = Math.max(Math.max(box.minY - p.y, 0), p.y - box.maxY);
+        double dz = Math.max(Math.max(box.minZ - p.z, 0), p.z - box.maxZ);
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     // The ground's top at x, z (the point's own height when the chunk isn't there).

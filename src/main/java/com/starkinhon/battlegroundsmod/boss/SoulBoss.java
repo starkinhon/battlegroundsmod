@@ -86,6 +86,10 @@ public abstract class SoulBoss extends Monster {
         return dungeonFight;
     }
 
+    public boolean isChallengeFight() {
+        return challengeFight;
+    }
+
     // A SubAlma raised by the Modo Dificil to a stronger tier than its own hits at the player's SubAlma scale
     // (Combat.subScale): the bosses' multSubAlmas assumed a SubAlma stays at its low tier, so raised to the divine souls'
     // tier it hit harder than them (Stark 2026-11-22: Goku's Kaioken above Sukuna's Clivar).

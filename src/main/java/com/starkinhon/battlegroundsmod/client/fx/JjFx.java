@@ -65,8 +65,6 @@ final class JjFx {
     private static final float[] LILAC = FxDraw.rgb(0xE2D4FF);
     private static final float[] STEEL = {0.82f, 0.86f, 0.9f};
     private static final float[] STEEL_D = {0.6f, 0.62f, 0.66f};
-    private static final float[] ROCK = {0.42f, 0.42f, 0.45f};
-    private static final float[] ROCK_D = {0.28f, 0.28f, 0.3f};
     private static final float[] CRACK = {0.04f, 0.035f, 0.03f};
     private static final float[] MIWA = FxDraw.rgb(0x8FD0FF);
     private static final float[] MW_GLINT_C = FxDraw.rgb(0xC8E4FF);
@@ -146,6 +144,10 @@ final class JjFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.NB_BURST && c == 2) {
+            // Babidi's mark (universe/MajinMark): the M of whoever wears it pulses with the hit
+            MajinFx.flick(id, now);
+        }
         // c 1: Itadori's V raking the ground: the mod's pixel blood, no glowing pool
         if (kind == SubNet.BLOOD_POOL && c == 1) {
             BloodFx.spill(pos, 6, com.starkinhon.battlegroundsmod.combat.Blood.RED);
@@ -302,9 +304,13 @@ final class JjFx {
                 case SubNet.GROUND_SPIKES -> groundSpikes(f, age);
                 case SubNet.CRACKS -> {
                     Vector3f c = rel(f.pos);
-                    crackRing(c, age, f.a, 5 + (int) f.b, Math.max(5, (int) f.b), 0.9f * (1 - smooth((age - 46) / 22)));
-                    if (f.c == 1) {
-                        debris(add(c, 0, 0.2f, 0), age, 7 + (int) f.b, 14, f.a / 2.4f, v(0, 0, 0), ROCK);
+                    // No flat gray squares flying out of it anymore (Stark, 2026-12-03); bit 2 = the world breaks real
+                    // blocks there, so no drawn crack either.
+                    int flags = (int) f.c;
+                    if ((flags & 2) == 0) {
+                        crackRing(c, age, f.a, 5 + (int) f.b, Math.max(5, (int) f.b), 0.9f * (1 - smooth((age - 46) / 22)));
+                    }
+                    if ((flags & 1) != 0) {
                         DbFx.nrDust(c, age, 31 + (int) f.b, 12, f.a / 2.2f, DUST, 44);
                     }
                 }
@@ -793,7 +799,6 @@ final class JjFx {
             bb(c, 1.2f + r, age * 0.2f, FxDraw.FLARE, 6 / 32f, WHITE, 1 - age / 4, true);
         }
         if (f.b == 0) {
-            debris(add(c, 0, 0.1f, 0), age, f.id, 8, r / 1.6f, v(0, 0, 0), ROCK);
             DbFx.nrDust(add(c, 0, -0.4f, 0), age, f.id + 3, 10, r, DUST, 30);
         }
     }
@@ -1083,34 +1088,6 @@ final class JjFx {
                 rib(last, p, 0.07f * (1 - j / 6f), FxDraw.BEAM, 0.9f, CRACK, op, false);
                 last = p;
             }
-        }
-    }
-
-    // Bits of rock thrown up and falling back.
-    static void debris(Vector3f base, float age, int seed, int n, float s, Vector3f dir, float[] col) {
-        if (age < 0 || age > 50) {
-            return;
-        }
-        // Experiência do jogador, "Detritos: poucos": 2 in 5 of them, and they fade from 20 ticks instead of 40
-        boolean few = FxConfig.fewDebris();
-        if (few) {
-            if (age > 30) {
-                return;
-            }
-            n = Math.max(1, n * 2 / 5);
-        }
-        float fadeFrom = few ? 20 : 40;
-        float ground = base.y - 0.15f;
-        for (int i = 0; i < n; i++) {
-            float vx = (hash(seed, i, 1) - 0.5f) * 0.12f + dir.x * 0.1f * hash(seed, i, 4);
-            float vy = 0.08f + hash(seed, i, 2) * 0.12f;
-            float vz = (hash(seed, i, 3) - 0.5f) * 0.12f + dir.z * 0.12f * hash(seed, i, 4);
-            Vector3f p = add(base, vx * age, vy * age - 0.006f * age * age, vz * age);
-            if (p.y < ground) {
-                p.y = ground;
-            }
-            bb(p, (0.14f + 0.24f * hash(seed, i, 5)) * s, age * 0.15f * hash(seed, i, 6) + i, FxDraw.SOLID, 0, i % 3 != 0 ? col : ROCK_D,
-                    age > fadeFrom ? 1 - (age - fadeFrom) / 10 : 1, false);
         }
     }
 
@@ -1848,7 +1825,6 @@ final class JjFx {
             }
         }
         crackRing(c, a - 2, reach, 11, 14, 0.9f * (1 - smooth((a - 60) / 20)));
-        debris(cc, a, 19, 26, 1.8f, v(0, 1, 0), ROCK);
         DbFx.nrDust(c, a - 4, 43, 18, 2.2f, SMOKE_COL, 50);
     }
 
@@ -1893,6 +1869,8 @@ final class JjFx {
     private static final float[] NB_RIM = FxDraw.rgb(0x3D8BFF);
     private static final float[] LK_INK = FxDraw.rgb(0x1C0409);
     private static final float[] LK_RIM = FxDraw.rgb(0xFF2D3F);
+    private static final float[] MJ_INK = FxDraw.rgb(0x0C0412);
+    private static final float[] MJ_RIM = FxDraw.rgb(0xA24CF0);
     private static final float[] NAIL_M = FxDraw.rgb(0xA3A9B2);
     private static final float[] NAIL_H = FxDraw.rgb(0x6D727C);
     private static final float NAIL_LEN = 0.42f;
@@ -1965,7 +1943,7 @@ final class JjFx {
     private static void nbBurst(Fx f, float age) {
         int seed = (int) (hash((int) (f.pos.x * 31 + f.pos.z * 17 + f.pos.y * 7), (int) f.born, 21) * 100000);
         Vector3f dir = f.dir.lengthSqr() > 1.0E-6 ? vec(f.dir) : null;
-        nbImpact(rel(f.pos), dir, f.a, Math.min(f.b, f.a >= 0.3f ? 0.55f : 0.32f), age / 20f, seed, f.c == 1);
+        nbImpact(rel(f.pos), dir, f.a, Math.min(f.b, f.a >= 0.3f ? 0.55f : 0.32f), age / 20f, seed, Math.round(f.c));
     }
 
     private static final float[] NB_WHITE = {1, 1, 1};
@@ -1974,11 +1952,17 @@ final class JjFx {
     // 3) a thin blue ring opening round the hole, 4) black ink chips flying and shrinking. A big one (r >= 0.3, the Hairpin's
     // pop) also gets a blue shell bursting and more sparks. t in seconds; dir = where the nail flew (null = at the camera).
     static void nbImpact(Vector3f at, Vector3f flew, float r, float life, float t, int seed, boolean red) {
+        nbImpact(at, flew, r, life, t, seed, red ? 1 : 0);
+    }
+
+    // palette: 0 Nobara's blue, 1 red, 2 the Marca Majin's purple (forja/majin-marca nailBurst: rim #a24cf0, ink #0c0412).
+    static void nbImpact(Vector3f at, Vector3f flew, float r, float life, float t, int seed, int palette) {
+        boolean red = palette == 1, majin = palette == 2;
         if (t < 0 || t > life) {
             return;
         }
         boolean big = r >= 0.3f;
-        float[] rim = red ? LK_RIM : NB_RIM, ink = red ? LK_INK : NB_INK;
+        float[] rim = majin ? MJ_RIM : red ? LK_RIM : NB_RIM, ink = majin ? MJ_INK : red ? LK_INK : NB_INK;
         float[] starCol = {rim[0] + (1 - rim[0]) * 0.6f, rim[1] + (1 - rim[1]) * 0.6f, rim[2] + (1 - rim[2]) * 0.6f};
         // The spray runs back where the nail came from.
         Vector3f dir = flew != null ? safe(new Vector3f(flew).negate()) : safe(new Vector3f(at).negate());
@@ -2016,7 +2000,7 @@ final class JjFx {
             Vector3f vel = new Vector3f(v).mul((float) Math.exp(-5 * t)).sub(0, 9 * drag, 0);
             Vector3f tail = new Vector3f(p).sub(vel.mul(0.035f));
             float w = fk * fk;
-            float[] col = {w, w * 0.95f + 0.05f * fk, fk};
+            float[] col = majin ? new float[] {w * 0.9f + 0.1f * fk, w * 0.7f, fk} : new float[] {w, w * 0.95f + 0.05f * fk, fk};
             rib(tail, p, 0.018f, FxDraw.STREAK, 0.9f, col, Math.min(1, fk * 1.2f), true);
         }
         // 3) the thin ring round the hole
@@ -2049,7 +2033,7 @@ final class JjFx {
 
     // A chip of ink: a tetrahedron of size s turned by (rx, ry), its faces a little lighter or darker (one catches the
     // rim's blue) so it reads as a solid shard.
-    private static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
+    static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
         if (s <= 0.002f) {
             return;
         }

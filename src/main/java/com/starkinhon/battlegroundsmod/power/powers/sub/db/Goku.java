@@ -62,6 +62,10 @@ public final class Goku {
     private static final int GENKI_RANGE = 80;
     private static final int LEVEL_TICKS = 320; // 16 s (Stark 2026-11-26: 8 s was too short)
     private static final int[] TIMES = {1, 3, 10, 20};
+    // B's Kaioken life cost per second, as a share of the max health, by level (index 1 x3, 2 x10, 3 x20).
+    private static final float[] KAIOKEN_DRAIN = {0, 0.006f, 0.010f, 0.015f};
+    // It switches off before the health would drop under this share of the max.
+    private static final float KAIOKEN_FLOOR = 0.15f;
     private static final Map<UUID, Integer> LEVELS = new HashMap<>();
     // Gathering the Genki Dama he floats this high over the ground (Stark 2026-11-29: the crater of the blast reached
     // him and he sank with it; from up there the aim is better too), hangs a moment after the throw, then glides down.
@@ -169,8 +173,9 @@ public final class Goku {
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, color, 1);
                 return true;
             }
-            // in a clash the Kaioken's level weighs too: plain 1.25, x3 1.35, x10 1.5, x20 1.65 (Stark 2026-11-21)
-            float clashWeight = kaioken ? new float[] {1.25f, 1.35f, 1.5f, 1.65f}[Math.min(3, kaiokenLevel(caster))] : 1f;
+            // in a clash: a special (Stark 2026-12-03: full charge 1.6, let go at once 60% of it), and the Kaioken's level
+            // climbs on top of it up to an ult at x20 (Clash.KAIOKEN)
+            float clashWeight = kaioken ? Clash.KAIOKEN[Math.min(3, kaiokenLevel(caster))] : Clash.ESPECIAL;
             to = Clash.beam(caster, level, beam, hm, to, width, clashWeight, kaioken ? 0xFF4A3A : 0x62C6FF,
                     (9 + 11 * charge[0]) * (kaioken ? KAIOKEN_BEAM : 1));
             if (Clash.locked(beam)) {
@@ -492,10 +497,10 @@ public final class Goku {
                 }
                 locked[0] = target;
                 vel[0] = genkiGoal(caster, locked[0]).subtract(top).normalize().scale(0.3);
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, top, size[0],
                         () -> SubNet.send(level, SubNet.GENKI, id, ball[0].pos(), caster.position(), size[0], 0, 1))
-                        .clash(1.6f, 0x7FD8FF, 16 + 14 * Math.min(1, thrown[0] / (float) GENKI_FULL))
+                        .hakai().clash(Clash.ULT, 0x7FD8FF, 16 + 14 * Math.min(1, thrown[0] / (float) GENKI_FULL))
                         .clashDraw(p -> SubNet.send(level, SubNet.GENKI, id, p, caster.position(), (float) ball[0].radius(), 0, 0));
                 SubCommon.pose(caster, "db.empurra");
                 SubCommon.sound(level, top, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.8f);
@@ -658,14 +663,17 @@ public final class Goku {
             }
             peak[0] = Math.max(peak[0], lv);
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6, lv, false, false));
-            // x3 drains 2 a second, x10 3, x20 4; never kills: near the floor it switches off on its own.
-            float drain = 1 + lv;
+            // A share of the max health every second (Stark 2026-12-03: the old fixed 2/3/4 was nothing at Tier 0 and
+            // brutal at Tier 10), the same at every tier. Never kills: at the floor it switches off on its own.
+            float max = caster.getMaxHealth();
+            float drain = max * KAIOKEN_DRAIN[lv];
+            float floor = max * KAIOKEN_FLOOR;
             if (age > 0 && age % 20 == 0) {
-                if (caster.getHealth() <= drain + 2.5f) {
+                if (caster.getHealth() - drain < floor) {
                     SubCommon.clearState(caster, DbCommon.KAIOKEN);
                     SubCommon.warn(caster, "goku.kaioken_limit");
                 } else {
-                    caster.setHealth(Math.max(4, caster.getHealth() - drain));
+                    caster.setHealth(caster.getHealth() - drain);
                 }
             }
             if (age % 40 == 20) {
@@ -752,10 +760,10 @@ public final class Goku {
                 from[0] = hand;
                 locked[0] = miniTarget(caster, level);
                 vel[0] = genkiGoal(caster, locked[0]).subtract(hand).normalize().scale(0.9);
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, hand, size[0],
                         () -> SubNet.send(level, KaiohNet.MINI_GENKI, id, ball[0].pos(), caster.position(), size[0], 2, 0))
-                        .clash(1.1f, 0x9FE4FF, 8 + 6 * charge[0])
+                        .hakai().clash(Clash.ESPECIAL, 0x9FE4FF, 8 + 6 * charge[0])
                         .clashDraw(p -> SubNet.send(level, KaiohNet.MINI_GENKI, id, p, caster.position(), (float) ball[0].radius(), 1, 0));
                 SubCommon.pose(caster, "db.empurra");
                 SubCommon.sound(level, hand, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 0.7f);

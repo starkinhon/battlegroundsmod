@@ -327,9 +327,9 @@ public final class Vegeta {
                 prey[0] = target;
                 Vec3 goal = target != null ? Combat.center(target) : SubCommon.aimPoint(caster, BB_RANGE);
                 dir[0] = goal.subtract(from[0]).normalize();
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], BB_BALL,
-                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).clash(1.1f, 0x6FA8FF, 14f)
+                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).hakai().clash(Clash.BASE, 0x6FA8FF, 14f)
                         .clashDraw(p -> SubNet.send(level, SubNet.BIG_BANG, id, p, Vec3.ZERO, 0.7f, 1, 0));
                 SubCommon.sound(level, from[0], SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.4f);
             }
@@ -627,7 +627,7 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.PURPLE, 1);
                 return true;
             }
-            to = Clash.beam(caster, level, beam, hm, to, width, big[0] ? 1.2f : 0.9f, 0xB45CFF, big[0] ? 8 + 10 * charge[0] : 6);
+            to = Clash.beam(caster, level, beam, hm, to, width, big[0] ? Clash.ESPECIAL : Clash.BASE, 0xB45CFF, big[0] ? 8 + 10 * charge[0] : 6);
             if (Clash.locked(beam)) {
                 end = false;
             }
@@ -1088,7 +1088,7 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.KI_BEAM, beam, from, Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
-            to = Clash.beam(caster, level, beam, from, to, 1.6, 1.3f, 0xFFE066, 14f);
+            to = Clash.beam(caster, level, beam, from, to, 1.6, Clash.ULT, 0xFFE066, 14f);
             if (Clash.locked(beam)) {
                 done = false;
             }

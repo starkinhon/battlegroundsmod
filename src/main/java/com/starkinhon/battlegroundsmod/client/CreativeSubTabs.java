@@ -12,11 +12,16 @@ import com.starkinhon.battlegroundsmod.item.UniverseItems;
 import com.starkinhon.battlegroundsmod.mixin.CreativeScreenAccessor;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 // Universe filter arrows inside the mod's utility creative tabs:
@@ -47,17 +52,7 @@ public final class CreativeSubTabs {
     }
 
     private static boolean ours(CreativeModeTab tab) {
-        if (tab == null) {
-            return false;
-        }
-        boolean isModTab = false;
-        for (var holder : ModCreativeTabs.ALL) {
-            if (holder.get() == tab) {
-                isModTab = true;
-                break;
-            }
-        }
-        if (!isModTab) {
+        if (tab == null || !isModTab(tab)) {
             return false;
         }
         Boolean multi = MULTI.get(tab);
@@ -69,6 +64,15 @@ public final class CreativeSubTabs {
             }
         }
         return multi;
+    }
+
+    private static boolean isModTab(CreativeModeTab tab) {
+        for (var holder : ModCreativeTabs.ALL) {
+            if (holder.get() == tab) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasMultipleGroups(CreativeModeTab tab) {
@@ -134,26 +138,52 @@ public final class CreativeSubTabs {
         }
     }
 
-    public static void onRenderPost(ScreenEvent.Render.Post event) {
-        if (!(event.getScreen() instanceof CreativeModeInventoryScreen screen) || !ours(current)) {
+    // Draws the tab title (the mod tabs hide the vanilla one) and the page name between the arrows. Runs right after
+    // the screen's own labels and before the tooltips, so a tooltip is never covered. Coordinates are relative to the
+    // screen's corner here. The title never runs under the arrows: full name, else the short one, else scaled down.
+    public static void onForeground(ContainerScreenEvent.Render.Foreground event) {
+        if (!(event.getContainerScreen() instanceof CreativeModeInventoryScreen)) {
             return;
         }
-        Component name = Component.translatable("creative.soulsbattlegrounds.page." + page(current));
-        var font = Minecraft.getInstance().font;
-        int center = screen.getGuiLeft() + 148;
-        int width = font.width(name);
-        int maxW = 50;
-        if (width <= maxW) {
-            event.getGuiGraphics().drawString(font, name, center - width / 2, screen.getGuiTop() + 6, 0x404040, false);
-        } else {
-            float scale = (float) maxW / width;
-            var pose = event.getGuiGraphics().pose();
-            pose.pushPose();
-            pose.translate(center, screen.getGuiTop() + 9.5f, 0);
-            pose.scale(scale, scale, 1.0f);
-            event.getGuiGraphics().drawString(font, name, -width / 2, -font.lineHeight / 2, 0x404040, false);
-            pose.popPose();
+        CreativeModeTab tab = CreativeScreenAccessor.battlegrounds$selectedTab();
+        if (tab == null || !isModTab(tab)) {
+            return;
         }
+        GuiGraphics graphics = event.getGuiGraphics();
+        var font = Minecraft.getInstance().font;
+        boolean arrows = ours(tab);
+        // Left arrow starts at x 112; without arrows the title can go up to the scroll bar.
+        int titleMax = arrows ? 101 : 165;
+        Component title = tab.getDisplayName();
+        if (font.width(title) > titleMax && tab.getDisplayName().getContents() instanceof TranslatableContents tc) {
+            String shortKey = tc.getKey() + ".short";
+            if (Language.getInstance().has(shortKey)) {
+                title = Component.translatable(shortKey);
+            }
+        }
+        drawFitted(graphics, font, title, 8, 6, titleMax, false, tab.getLabelColor());
+        if (arrows) {
+            Component name = Component.translatable("creative.soulsbattlegrounds.page." + page(tab));
+            drawFitted(graphics, font, name, 148, 6, 50, true, 0x404040);
+        }
+    }
+
+    // Text at (x, y), or centered on x; scaled down around its middle when wider than max.
+    private static void drawFitted(GuiGraphics graphics, Font font, Component text, int x, int y, int max,
+            boolean centered, int color) {
+        int width = font.width(text);
+        int left = centered ? x - Math.min(width, max) / 2 : x;
+        if (width <= max) {
+            graphics.drawString(font, text, left, y, color, false);
+            return;
+        }
+        float scale = (float) max / width;
+        var pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(left, y + font.lineHeight / 2.0f, 0);
+        pose.scale(scale, scale, 1.0f);
+        graphics.drawString(font, text, 0, -font.lineHeight / 2, color, false);
+        pose.popPose();
     }
 
     private static void update() {

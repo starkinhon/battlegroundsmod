@@ -24,7 +24,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -41,6 +40,15 @@ public final class SoulSync {
     // A level costs this many enemies of the player's own tier (Progression.value), a bit more each level.
     public static final double KILLS_PER_LEVEL = 4;
     public static final double GROWTH = 0.35;
+
+    // The moments of the Sincronia (Stark 2026-12-03, preview forja/despertares v9, drawn by client/fx/DespertarFx and
+    // client/DespertarHud): a new soul (its crystal dives into the chest, its name on the screen), a level (the fallen
+    // enemy's energy flows in, a small crown of crystals, a toast in the interface's plate), a skill awakened (a crown, its
+    // key lights up in the column) and the kit complete (the crystal breaks into seven shards that spiral into the chest).
+    public static final int MOMENT_SOUL = 1, MOMENT_LEVEL = 2, MOMENT_SKILL = 3, MOMENT_KIT = 4;
+    // Where the energy of the enemy that just fell comes from (Progression.onDeath sets it around the payment): the
+    // level's motes fly from there to the chest.
+    public static net.minecraft.world.phys.Vec3 from;
 
     public record Entry(int level, float xp, int points, List<Integer> awake) {
         public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -239,6 +247,9 @@ public final class SoulSync {
         if (!known(player, power)) {
             put(player, power, Entry.NEW);
             sync(player);
+            if (Progression.on(player) && !com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
+                moment(player, MOMENT_SOUL, power, 0, 0, 0);
+            }
         }
     }
 
@@ -267,9 +278,8 @@ public final class SoulSync {
                 points, e.awake());
         put(player, power.id(), next);
         if (gained > 0) {
-            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_level", power.name().copy()
-                    .withStyle(s -> s.withColor(power.color())), level, Component.keybind("key.soulsbattlegrounds.skills_menu")), false);
-            com.starkinhon.battlegroundsmod.combat.Fx.sound(player.serverLevel(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.8f, 1.4f);
+            // the moment and its toast take the place of the chat line and the vanilla level up sound
+            moment(player, MOMENT_LEVEL, power.id(), level, 0, gained);
         }
         sync(player);
     }
@@ -284,9 +294,13 @@ public final class SoulSync {
         List<Integer> awake = new ArrayList<>(e.awake());
         awake.add(slot);
         put(player, powerId, new Entry(e.level(), e.xp(), e.points() - 1, List.copyOf(awake)));
-        com.starkinhon.battlegroundsmod.combat.Fx.sound(player.serverLevel(), player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.2f);
-        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_awake", power.abilityName(slot)), true);
         sync(player);
+        if (powerId.equals(player.getData(ModAttachments.POWER).power)) {
+            // no toast here: the level's one already said it (Stark 2026-12-03); the whole kit awake is the big moment
+            moment(player, awake.size() >= skills(power).size() ? MOMENT_KIT : MOMENT_SKILL, powerId, e.level(), slot, 0);
+        } else {
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_awake", power.abilityName(slot)), true);
+        }
     }
 
     // /soul skillcompleta: the whole kit awake (testing, recording).
@@ -314,6 +328,12 @@ public final class SoulSync {
             player.setData(ModAttachments.TECHNIQUES, List.copyOf(next));
             com.starkinhon.battlegroundsmod.universe.EnergyControl.sync(player);
         }
+    }
+
+    private static void moment(ServerPlayer player, int kind, String power, int level, int slot, int points) {
+        net.minecraft.world.phys.Vec3 f = kind == MOMENT_LEVEL ? from : null;
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.SoulMoment(player.getId(), kind, power, level, slot, points,
+                f != null, f == null ? 0 : (float) f.x, f == null ? 0 : (float) f.y, f == null ? 0 : (float) f.z));
     }
 
     public static void sync(ServerPlayer player) {

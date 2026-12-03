@@ -107,6 +107,9 @@ float spiralBand(float s, float w, out float core) {
     core = 1. - smoothstep(0., w * 0.32, d); return 1. - smoothstep(w * 0.5 - aa, w * 0.5 + aa, d);
 }
 
+// Babidi's mark (forja/majin-marca NOISE inkCol): ink in two flat bands, a violet lip on the edge of the tear.
+vec3 inkCol(float tone, float edge) { vec3 c = mix(vec3(0.018, 0.010, 0.028), vec3(0.105, 0.048, 0.150), tone); return mix(c, vec3(0.66, 0.33, 0.95), edge); }
+
 void main() {
     vec3 N = normalize(vN), V = normalize(vV);
     float f = abs(dot(N, V)), rim = 1. - f;
@@ -608,6 +611,38 @@ void main() {
         a *= smoothstep(0., 0.08, vH) * (1. - 0.5 * smoothstep(0.85, 1., vH)) * Alpha;
         if (a < 0.003) discard;
         emit(col * a, a);
+    } else if (kind == 86) {                                           // Babidi's mark: the ink aura (AURA_F; Thresh = uThresh, Alpha = uAlpha)
+        vec3 Nv = normalize(vN), Vv = normalize(vV); float rimA = 1. - abs(dot(Nv, Vv)); float tq = floor(Time * 12.) / 12.;
+        vec3 q = vec3(vO.x * 2.2, vO.y * 1.6 - tq * 1.35, vO.z * 2.2) + Seed * 3.;
+        float w = fbm3(q * 0.8 + 7.) * 0.8; float n = fbm4(q + vec3(w, 0., -w)) * 0.5 + 0.5;
+        float dens = n + 0.55 * smoothstep(0.15, 0.85, rimA) + 0.5 * vD + 0.12 * (1. - smoothstep(0., 0.35, vH)) - 0.22 * vH * vH;
+        float d = dens - Thresh; if (d < 0.) discard;
+        float fw = max(fwidth(d), 1e-3), edge = 1. - smoothstep(0., fw * 2.5, d);
+        float tone = step(0.52, fbm3(q * 1.6 + 3.) * 0.5 + 0.5 + 0.25 * vH);
+        float a = mix(0.8, 0.97, pow(rimA, 0.85)); a = max(a, edge * 0.95); a = max(a, 0.75 * vD);
+        a *= smoothstep(0., 0.1, vH) * Alpha; if (a < 0.01) discard;
+        vec3 c = inkCol(tone, edge);
+        emit(c * a, a);
+    } else if (kind == 87) {                                           // Babidi's mark: the ink pool under the feet (Growth = uGrow, Thresh = uThresh)
+        vec2 p = (vUv * 2. - 1.) * 2.2; float r = length(p), ang = atan(p.y, p.x); float tq = floor(Time * 12.) / 12.;
+        float n = fbm3(vec3(cos(ang) * 1.4, sin(ang) * 1.4, tq * 0.5 + Seed)) * 0.5 + 0.5;
+        float fg = pow(clamp(gn(vec3(cos(ang) * 3.2, sin(ang) * 3.2, tq * 0.35 + Seed + 5.)), 0., 1.), 2.);
+        float R = Growth * (0.5 + 0.45 * n + 0.8 * fg);
+        float d = (R - r) - Thresh * 1.2 + fbm3(vec3(p * 2., tq * 0.7)) * 0.12; if (d < 0.) discard;
+        float fw = max(fwidth(d), 1e-3), edge = 1. - smoothstep(0., fw * 2.2, d);
+        float tone = step(0.5, fbm3(vec3(p * 1.5, tq * 0.4 + 9.)) * 0.5 + 0.5);
+        float a = 0.9 * Alpha;
+        emit(inkCol(tone, edge) * a, a);
+    } else if (kind == 88) {                                           // Babidi's mark: the ink wave on the ground (WAVE_F; Life = uAge s, W = uScale)
+        vec2 p = (vUv * 2. - 1.) * 10.; float r = length(p), ang = atan(p.y, p.x);
+        float e = 1. - pow(1. - clamp(Life / 0.85, 0., 1.), 3.); float R = e * 9. * W;
+        float n = gn(vec3(cos(ang) * 2.6, sin(ang) * 2.6, Seed)) * 0.5 + 0.5, n2 = fbm3(vec3(p * 0.9, Seed + 3.)) * 0.5 + 0.5;
+        float front = R * (0.86 + 0.24 * n); if (r > front) discard;
+        float wd = 0.35 + 1.3 * e * W, v = 1. - (front - r) / wd;
+        float d = v + (n2 - 0.5) * 0.7 - Life * 0.6 - 0.12; if (d < 0.) discard;
+        float fw = max(fwidth(d), 1e-3), edge = 1. - smoothstep(0., fw * 2., d), lip = smoothstep(front - 0.1 - 0.06 * W, front, r) * (1. - clamp(Life / 1.2, 0., 1.));
+        float a = 0.92 * Alpha;
+        emit(inkCol(step(0.55, n2), max(edge * 0.8, lip)) * a, a);
     } else if (kind == 70) {                                           // the aura's light leaking over the ground (forja/auras-db-v2 GROUND_F)
         vec2 p = (vUv - 0.5) * 8.; float r = length(p), ang = atan(p.y, p.x);
         vec2 dv = vec2(cos(ang), sin(ang));

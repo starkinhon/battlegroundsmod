@@ -47,6 +47,12 @@ public final class CombatMode {
         if (!(entity instanceof net.minecraft.world.entity.player.Player)) {
             return false;
         }
+        // In the challenge arenas (Desafios, Dungeons, intro) the soulless human always fights with the base moves, also in
+        // a world without progression (flat world, downloaded map): there he went in with no Barragem, Forte or Dash
+        // Attack and had to grab a soul in creative to play (Stark, 2026-12-03). Same check on both sides (the dimension).
+        if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(entity.level().dimension())) {
+            return true;
+        }
         if (entity.level().isClientSide()) {
             return com.starkinhon.battlegroundsmod.power.Progression.clientOn;
         }

@@ -2,7 +2,7 @@
   "parent": "soulsbattlegrounds:tecnicas/root",
   "display": {
     "icon": {
-      "id": "minecraft:redstone"
+      "id": "soulsbattlegrounds:marca_majin"
     },
     "title": {
       "translate": "advancements.soulsbattlegrounds.tecnicas.tecnica_marca_majin.title"

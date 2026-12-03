@@ -116,7 +116,13 @@ public final class DbCommon {
     private static final java.util.Map<java.util.UUID, BeamLock> BEAM_LOCK = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Where a beam from `from` along `dir` stops: the first block, or the first one hit (pierce = goes through everyone).
+    // With soulsBlockDestruction on it bores through the blocks on its way first (combat/BeamBore).
     public static Vec3 beamEnd(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 dir, double range, double radius, boolean pierce) {
+        return beamEnd(caster, level, from, dir, range, radius, pierce, true);
+    }
+
+    // bore false: it stops on the first block even with soulsBlockDestruction on (a jet made to rake the ground).
+    public static Vec3 beamEnd(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 dir, double range, double radius, boolean pierce, boolean bore) {
         long now = level.getGameTime();
         BeamLock was = BEAM_LOCK.get(caster.getUUID());
         // The direction it goes this tick (aim: after the launch it is the one it left in); each tick it is still out
@@ -131,6 +137,10 @@ public final class DbCommon {
         // a soul fighting in the air stops turning after the target while its beam is out (AirCombat.beamFired)
         if (caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss soul && soul.air() != null) {
             soul.air().beamFired();
+        }
+        // the blocks on its way torn out before it finds where it stops (Stark 2026-12-03)
+        if (bore) {
+            com.starkinhon.battlegroundsmod.combat.BeamBore.bore(caster, level, from, dir, range, radius);
         }
         Vec3 far = from.add(dir.scale(range));
         var hit = level.clip(new net.minecraft.world.level.ClipContext(from, far, net.minecraft.world.level.ClipContext.Block.COLLIDER,

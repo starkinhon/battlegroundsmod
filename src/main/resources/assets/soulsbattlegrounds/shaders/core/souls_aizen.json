@@ -163,6 +163,14 @@
                 1,
                 1
             ]
+        },
+        {
+            "name": "Ghost",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1
+            ]
         }
     ]
 }

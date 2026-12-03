@@ -46,8 +46,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   reaches is caught: their move is cut off and they are paralyzed; a player with stamina left is told they resist.
 // - if it caught someone ("se a expansão pegar mesmo"), the cutscene plays (the approved cut, CUT_LEN ticks, see the
 //   client's SukunaDomainScene): everyone caught stays truly paralyzed, nobody can touch Sukuna and nobody but him can
-//   touch those caught. At CUT_INSIDE (the screen black under the water) everyone is taken into a space of its own above
-//   the world (DominioSpec.arena, the same as Gojo's), the nearest one 20 blocks in front of him.
+//   touch those caught. The sign plays in the world as normal gameplay; at CUT_DROP (the drop, where the cutscene
+//   starts) everyone is taken into a space of its own above the world (DominioSpec.arena, the same as Gojo's), the nearest one 20 blocks in front of him.
 // - from CUT_PLAY (the camera back over his shoulder, second 13 of the cutscene) everyone moves freely until it closes,
 //   FREE_TICKS later. Inside: the Desmantelar cuts all over cut everyone but Sukuna a little and stun them a little
 //   (CUT_EVERY / CUT_STUN; a player still resisting with stamina is not stunned, and their stamina drains), and Clivar,
@@ -70,6 +70,10 @@ public final class ShrineDomain {
     public static final int DOUBLE_TAP = 8;
     // The cutscene's own clock (Stark's cut in the preview's editor), in ticks after the wave.
     public static final int CUT_INSIDE = 128;
+    // The sign (cut 0 to CUT_DROP) is played in the world as normal gameplay, everyone where they are (Stark 2026-12-03:
+    // the close on the hands swapped the world for a flat field that had nothing to do with it). The cutscene and the
+    // trip into the domain's own space start at the drop.
+    public static final int CUT_DROP = 60;
     public static final int CUT_PLAY = 282;
     public static final int CUT_LEN = 428;
     // The fast version shows the cut from here (the black aura and the six eyes) to CUT_RED, then jumps to CUT_PLAY.
@@ -107,6 +111,11 @@ public final class ShrineDomain {
     public static final int M_WAVE = 0, M_CUTSCENE = 1, M_QUICK = 2, M_CLOSE = 3, M_GONE = 4;
     // The cutscene from the six eyes on (QUICK_FROM): the Santuário that took Gojo's tunnel over in the duel.
     public static final int M_TAKEOVER = 5;
+    // Stark's opening sound starts now, OPENING_LEAD ticks before the cut (client SukunaDomainScene.mix).
+    public static final int M_OPENING = 6;
+    // Where Stark's opening sits on the cut's clock (his reference video, 2026-12-03): dominio_cutscene.ogg starts 0.96 s
+    // before the cut (cut 0, when it is decided). Sent from the press only when the cut will come at MIN_OPEN.
+    public static final int OPENING_LEAD = 19;
 
     // The longest the Santuário waits after the wave on those resisting: Gojo's window from the press, less the wave.
     private static int escapeTicks() {
@@ -147,6 +156,8 @@ public final class ShrineDomain {
         int ticks;
         // Ticks spent waiting on those resisting (the escape), -1 before it started.
         int waited = -1;
+        // The opening's sound was sent (M_OPENING) ahead of the cut.
+        boolean opening;
         int closeAt = -1;
         int deadAt = -1;
 
@@ -313,6 +324,11 @@ public final class ShrineDomain {
                 }
                 return false;
             }
+            if (raw == MIN_OPEN - OPENING_LEAD && !active.opening && calm(active)) {
+                // Nobody resists: the cut comes at MIN_OPEN, so Stark's opening starts OPENING_LEAD ticks ahead of it.
+                active.opening = true;
+                send(active, M_OPENING, 0, -1);
+            }
             if (age < WAVE) {
                 wave(active, age);
             } else if (!active.decided && !escape(active)) {
@@ -465,6 +481,26 @@ public final class ShrineDomain {
         return waiting || early;
     }
 
+    // Still waiting for the minimum only (someone caught, nobody resisting, no duel): the cut comes right at MIN_OPEN.
+    private static boolean calm(Active active) {
+        if (active.decided || active.quick || active.closing || active.cancelled || active.skip > 0) {
+            return false;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.foe(active.caster) != null) {
+            return false;
+        }
+        boolean anyone = false;
+        for (LivingEntity v : active.caught) {
+            if (v.isAlive() && !v.isRemoved()) {
+                if (Stamina.resists(v)) {
+                    return false;
+                }
+                anyone = true;
+            }
+        }
+        return anyone;
+    }
+
     // The wave is done: what it stopped is swallowed; the cutscene plays if it caught someone, else it opens fast.
     private static void decide(Active active) {
         active.decided = true;
@@ -485,9 +521,12 @@ public final class ShrineDomain {
         }
         int yaw10 = Math.round(active.forward * 10);
         send(active, active.quick ? M_QUICK : active.skip > WAVE ? M_TAKEOVER : M_CUTSCENE, yaw10, target != null ? target.getId() : -1);
-        // Everyone goes into the domain's own space right now, before the opening scenes (Stark 07:27): the ground turning
-        // to water, the drop and the drowning play on its clean flat stage, so no block of the world gets in the way.
-        goInside(active);
+        // Everyone goes into the domain's own space when the cutscene starts, at the drop (Stark 07:27: the drop and the
+        // drowning play on its clean flat stage, so no block of the world gets in the way). The sign before it stays in
+        // the world (CUT_DROP); the fast version and the takeover start past it, so they go in right now as before.
+        if (active.cut() >= CUT_DROP) {
+            goInside(active);
+        }
         if (active.quick) {
             freeCaster(active);
             release(active);
@@ -523,7 +562,7 @@ public final class ShrineDomain {
     private static void inside(Active active) {
         double c = active.cut();
         int age = active.age;
-        if (!active.inside && c >= CUT_INSIDE) {
+        if (!active.inside && c >= CUT_DROP) {
             goInside(active);
         }
         if (active.inside) {

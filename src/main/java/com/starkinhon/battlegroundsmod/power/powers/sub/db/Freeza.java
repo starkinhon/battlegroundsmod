@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.db;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 import java.util.Set;
 
@@ -511,7 +512,14 @@ public final class Freeza {
         int[] turnAt = {0};
         Vec3[] turnFrom = {null};
         Vec3[] turnDir = {null};
+        // Thrown, a hakaizinho erases it in flight (Stark 2026-12-03).
+        Destructible.Attack[] disc = {null};
         Tasks.add(age -> {
+            if (disc[0] != null && disc[0].gone()) {
+                SubCommon.clearState(caster, SAUCER);
+                DbCommon.cooldown(caster, 2, 260);
+                return true;
+            }
             boolean popped = !SubCommon.hasState(caster, SAUCER) && age > form;
             if (age < form) {
                 if (guard.broken()) {
@@ -532,8 +540,11 @@ public final class Freeza {
                 p[0] = DbCommon.raised(caster).add(0, 0.45, 0);
                 goal[0] = target != null ? Combat.center(target) : SubCommon.aimPoint(caster, SAUCER_RANGE).add(0, 1, 0);
                 SubCommon.sound(level, p[0], SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.2f);
+                disc[0] = Destructible.trackLoose(level, caster, p[0], 0.6,
+                        () -> SubNet.send(level, SubNet.SAW, id, p[0], new Vec3(0, 1, 0), 0.6f, Db.PINK, 1));
             }
             if (popped) {
+                disc[0].end();
                 // C again: it bursts before coming back (no second cut).
                 SubNet.send(level, SubNet.SAW, id, p[0], new Vec3(0, 1, 0), 0.6f, Db.PINK, 1);
                 DbCommon.boom(level, p[0], 1.2f, Db.PINK, 21);
@@ -593,6 +604,7 @@ public final class Freeza {
             }
             Vec3 prev = p[0];
             p[0] = next;
+            disc[0].move(next);
             path.add(next);
             if (path.size() > 40) {
                 path.remove(0);
@@ -633,6 +645,7 @@ public final class Freeza {
             boolean gone = t > 240 || (phase[0] == 2 && cutBack.contains(caster.getId()) && next.distanceTo(Combat.center(caster)) > 6)
                     || sawBlocked(level, prev, next);
             if (gone) {
+                disc[0].end();
                 SubNet.send(level, SubNet.SAW, id, next, new Vec3(0, 1, 0), 0.6f, Db.PINK, 1);
                 SubCommon.clearState(caster, SAUCER);
                 DbCommon.cooldown(caster, 2, 260);
@@ -734,9 +747,9 @@ public final class Freeza {
                 goal[0] = SubCommon.aimPoint(caster, 50).add(0, R - 0.4, 0);
                 Vec3 to = (target[0] != null ? target[0].position() : goal[0]).subtract(pos[0]);
                 vel[0] = SubCommon.flat(to).scale(0.25).add(0, 0.125, 0);
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, pos[0], R,
-                        () -> SubNet.send(level, SubNet.DEATH_BALL, id, ball[0].pos(), Vec3.ZERO, R, 0, 1)).clash(1.5f, 0xFF5A3C, 22f)
+                        () -> SubNet.send(level, SubNet.DEATH_BALL, id, ball[0].pos(), Vec3.ZERO, R, 0, 1)).hakai().clash(Clash.ULT, 0xFF5A3C, 22f)
                         .clashDraw(p -> {
                             SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0);
                             SubNet.send(level, CargaNet.SUPERNOVA, sun, p, feet, R, 1, 1);

@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
 
-// Draws nothing: tells the aura where the eyes are this frame, from the head as it is really posed (players and bosses).
+// Draws nothing: tells the aura (and NrFx's glowing eyes) where the eyes are this frame, from the head as it is really posed (players and bosses).
 public class AuraEyesLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     public AuraEyesLayer(RenderLayerParent<T, M> parent) {
         super(parent);
@@ -20,5 +20,7 @@ public class AuraEyesLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount,
             float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         Aura.recordEyes(entity, poseStack, getParentModel().head, partialTick);
+        // the Naruto kit's glowing eyes (Sage, Sharingan, Ino) follow the posed head too
+        NrFx.recordEyes(entity, poseStack, getParentModel().head);
     }
 }

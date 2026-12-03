@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.bills;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 import java.util.function.Function;
 
@@ -137,7 +138,7 @@ public final class DestructionSphere {
         float[] radius = {small};
         Destructible.Attack attack = Destructible.track(level, caster, start, small, () -> send(level, id, 2, pos[0], 0, false))
                 // Clash de poderes (Stark 2026-11-21: against Bills only this sphere): held by the clash, it is sent from there.
-                .clash(1.35f, 0xA040FF, 20f).clashDraw(p -> {
+                .clash(Clash.DIVINA_TECNICA, 0xA040FF, 20f).clashDraw(p -> {
                     pos[0] = p;
                     send(level, id, 0, p, radius[0], radius[0] > small);
                 });

@@ -19,6 +19,9 @@
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
+    "NightSightMixin",
+    "NightSightScaleMixin",
+    "MinecraftAttackMixin",
     "PlayerModelMixin",
     "WorldCreationUiStateMixin"
   ],

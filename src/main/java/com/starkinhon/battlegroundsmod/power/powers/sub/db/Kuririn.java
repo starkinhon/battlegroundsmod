@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -117,15 +118,25 @@ public final class Kuririn {
         return true;
     }
 
-    // One disc flying flat and straight: hurts each one once, cuts the blocks in its plane, stops at range.
+    // One disc flying flat and straight: hurts each one once, cuts the blocks in its plane, stops at range. A hakaizinho
+    // erases it in flight (Stark 2026-12-03).
     private static void fly(LivingEntity caster, ServerLevel level, int id, Vec3 start, Vec3 dir) {
         Set<Integer> cut = DbCommon.once();
         int life = (int) (DISC_RANGE / DISC_SPEED);
         Vec3[] last = {start};
         int[] slid = {0};
+        Destructible.Attack disc = Destructible.trackLoose(level, caster, start, DISC_RADIUS,
+                () -> SubNet.send(level, SubNet.SAW, id, last[0], new Vec3(0, 1, 0), DISC_RADIUS, Db.GOLD, 1));
         Tasks.add(age -> {
+            if (disc.gone()) {
+                return true;
+            }
             Vec3 p = start.add(dir.scale(age * DISC_SPEED));
             boolean end = age >= life;
+            disc.move(p);
+            if (end) {
+                disc.end();
+            }
             SubNet.send(level, SubNet.SAW, id, p, new Vec3(0, 1, 0), DISC_RADIUS, Db.GOLD, end ? 1 : 0);
             for (LivingEntity t : Combat.alongLine(level, last[0], p, DISC_RADIUS + 0.2, caster)) {
                 if (cut.add(t.getId())) {
@@ -378,10 +389,18 @@ public final class Kuririn {
         Vec3[] vel = {null};
         int[] slid = {0};
         int bossSteer = 30 + SubCommon.RANDOM.nextInt(40);
+        // Thrown, a hakaizinho erases it in flight (Stark 2026-12-03).
+        Destructible.Attack[] disc = {null};
         SubCommon.pose(caster, "db.disco_alto");
         Tasks.add(age -> {
+            if (disc[0] != null && disc[0].gone()) {
+                return true;
+            }
             if (guard.broken()) {
                 SubNet.send(level, SubNet.SAW, id, pos[0] == null ? DbCommon.raised(caster) : pos[0], new Vec3(0, 1, 0), 0, Db.GOLD_W, 1);
+                if (disc[0] != null) {
+                    disc[0].end();
+                }
                 return true;
             }
             if (age < form) {
@@ -401,6 +420,8 @@ public final class Kuririn {
                 SubCommon.pose(caster, "db.arremesso");
                 SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 1.3f, 1.1f);
                 vel[0] = caster.getLookAngle();
+                disc[0] = Destructible.trackLoose(level, caster, pos[0], BIG_RADIUS,
+                        () -> SubNet.send(level, SubNet.SAW, id, pos[0], new Vec3(0, 1, 0), BIG_RADIUS, Db.GOLD_W, 1));
             }
             if (t == 4) {
                 SubCommon.pose(caster, "db.apontar");
@@ -425,6 +446,10 @@ public final class Kuririn {
             Vec3 p = before.add(vel[0].scale(speed));
             pos[0] = p;
             boolean end = t >= flight;
+            disc[0].move(p);
+            if (end) {
+                disc[0].end();
+            }
             // Tilted a little into its turns.
             Vec3 bank = new Vec3(0, 1, 0).add(vel[0].cross(new Vec3(0, 1, 0)).scale(0.25 * Mth.sin(t * 0.2f)));
             SubNet.send(level, SubNet.SAW, id, p, bank.normalize(), BIG_RADIUS, Db.GOLD_W, end ? 1 : 0);

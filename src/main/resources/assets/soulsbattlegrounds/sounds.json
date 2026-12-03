@@ -859,6 +859,15 @@
       }
     ]
   },
+  "sukuna_dominio_cutscene_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_cutscene_corte",
+        "stream": true
+      }
+    ]
+  },
   "sukuna_dominio_ambience": {
     "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_ambience",
     "sounds": [

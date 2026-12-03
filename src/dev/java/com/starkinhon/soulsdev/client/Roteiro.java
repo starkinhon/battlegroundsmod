@@ -116,6 +116,10 @@ public final class Roteiro {
             // Ainda carregando o mundo.
             return;
         }
+        if (com.starkinhon.battlegroundsmod.client.PanoramaCapture.busy()) {
+            // /souls panorama esperando os chunks carregarem: o roteiro para até a foto sair (Stark 03/12, panoramas furados)
+            return;
+        }
         if (espera > 0) {
             espera--;
             if (esperaBioma != null) {

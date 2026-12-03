@@ -312,7 +312,7 @@ public final class Kame {
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
                 return true;
             }
-            to = Clash.beam(caster, level, beam, hm, to, 1.1, 1.1f, 0x62C6FF, 14f);
+            to = Clash.beam(caster, level, beam, hm, to, 1.1, Clash.ESPECIAL, 0x62C6FF, 14f);
             if (Clash.locked(beam)) {
                 end = false;
             }

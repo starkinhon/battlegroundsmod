@@ -328,6 +328,11 @@ public final class Aura {
         return null;
     }
 
+    // Whether the aura itself is drawing a body again right now (outline pass): not the body's real draw.
+    static boolean redrawing() {
+        return drawing;
+    }
+
     // Called while a body is drawn (AuraEyesLayer), with the pose of its model: where its eyes are right now.
     public static void recordEyes(LivingEntity entity, PoseStack pose, ModelPart head, float partial) {
         if (drawing || !entity.isAlive() || FxAnchor.firstPersonSelf(entity.getId())) {

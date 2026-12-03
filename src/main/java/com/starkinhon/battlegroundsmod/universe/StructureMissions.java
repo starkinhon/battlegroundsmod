@@ -57,8 +57,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 // - the crashed ship: the gravity machine (DbActivities.gravity);
 // - Cell's ring: the Cell Games, with ring out (DbActivities.waves);
 // - Raditz's crater: the pod's scouter beeps and three Saibamen come out of the ground; the pod opens after them, once;
-// - Babidi's ship: its guardians; the first time beaten, Babidi's mark (MajinMark); crouching 3 s in the ship lets it go
-//   or takes it back;
+// - Babidi's ship: its guardians; beaten, Babidi's mark (MajinMark), worn until death
 // - Buu's house: a sweet for Buu, a rare item of any universe, daily (DbActivities.boo);
 // - Namek: Guru wakes the hidden power (once), and the village defended from Freeza's soldiers (daily);
 // - Naruto: each structure shows what its activity is (universe/NarutoActivities).
@@ -87,9 +86,6 @@ public final class StructureMissions {
     // How high up the tower a climb has to be before flying ends it with Korin's "Voando não vale!".
     private static final int CLIMB_SCOLD = 12;
     private static final String GURU_DONE = "souls_guru_despertou";
-
-    // Babidi's ship: seconds crouched in a row (3 = the mark is let go or taken back).
-    private static final Map<UUID, Integer> CROUCH = new HashMap<>();
 
     private static final int GREET_AGAIN = 20 * 60 * 5;
 
@@ -218,7 +214,6 @@ public final class StructureMissions {
     }
 
     private static void leave(ServerPlayer player) {
-        CROUCH.remove(player.getUUID());
         if (HERE.remove(player.getUUID()) != null) {
             DbQuests.sync(player);
         }
@@ -341,13 +336,10 @@ public final class StructureMissions {
             return new Here(key(s), "est_raditz", 0, 0, 0xD04A3A);
         }
         if ((s = at(level, WorldSites.BABIDI, pos, 26)) != null) {
-            babidiCrouch(player, s);
             boolean free = DbActivities.dailyFree(player, "souls_babidi_dia");
             String id;
             if (free) {
                 id = MajinMark.knows(player) ? "est_babidi" : "est_babidi_marca";
-            } else if (MajinMark.knows(player)) {
-                id = MajinMark.active(player) ? "est_babidi_soltar" : "est_babidi_aceitar";
             } else {
                 id = "est_babidi_feito";
             }
@@ -581,7 +573,7 @@ public final class StructureMissions {
 
     // The player's persistent data is lost on respawn: what the structures remember (done once, used today) is carried
     // over, so dying neither resets a daily reward nor gives a once-only one again.
-    private static final List<String> KEEP = List.of(PODS_DONE, "souls_desafio_dificil", KORIN_DONE, GURU_DONE, MissionJournal.FOUND, MissionJournal.TRACKED, "souls_majin_solta", DbActivities.CAPSULE_DAY,
+    private static final List<String> KEEP = List.of(PODS_DONE, "souls_desafio_dificil", KORIN_DONE, GURU_DONE, MissionJournal.FOUND, MissionJournal.TRACKED, DbActivities.CAPSULE_DAY,
             "souls_boo_dia", "souls_cell_dia", "souls_babidi_dia", "souls_namek_dia", "souls_kame_dia", "souls_kame_feito",
             "souls_gravidade_dia", "souls_gravidade_s",
             // the masters (universe/MasterTraining, KaiohTraining): what they taught stays taught
@@ -602,30 +594,11 @@ public final class StructureMissions {
         }
     }
 
-    // ---------------------------------------------------------------- Babidi's ship: the mark
-
-    private static void babidiCrouch(ServerPlayer player, WorldSites.Site s) {
-        if (!MajinMark.knows(player) || DbActivities.fighting(player)) {
-            CROUCH.remove(player.getUUID());
-            return;
-        }
-        if (!player.isCrouching()) {
-            CROUCH.remove(player.getUUID());
-            return;
-        }
-        int n = CROUCH.merge(player.getUUID(), 1, Integer::sum);
-        if (n == 3) {
-            // one flip per crouch: staying down doesn't flip it back (stand up and crouch again for that)
-            CROUCH.put(player.getUUID(), Integer.MIN_VALUE / 2);
-            MajinMark.toggle(player);
-        }
-    }
-
     public static void resetStatics() {
         HERE.clear();
         GREETED.clear();
         PODS.clear();
         CLIMB.clear();
-        CROUCH.clear();
+        MajinMark.resetStatics();
     }
 }
