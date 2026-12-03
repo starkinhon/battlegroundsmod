@@ -55,6 +55,11 @@ public final class CutsceneCamera {
         }
     }
 
+    // Whether any cutscene is playing (the combat camera, client/ShoulderCam, stays out of the way meanwhile).
+    public static boolean anyOpen() {
+        return !OPEN.isEmpty();
+    }
+
     // The player's own camera, from before the first cutscene opened.
     public static CameraType savedType() {
         return savedType;

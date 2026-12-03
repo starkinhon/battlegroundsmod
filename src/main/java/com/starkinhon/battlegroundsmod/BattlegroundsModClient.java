@@ -113,6 +113,10 @@ public class BattlegroundsModClient {
         // Shoulder Surfing (optional): its camera starts coupled to the player, once per install.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderSurfingSetup::onLogin);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.NarratorSetup::onLogin);
+        // The mod's own combat camera (over the shoulder in the F5 back view): first join, swap key, hidden body up close.
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderCam::onLogin);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::tick);
+        NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::onRenderLiving);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.clear();
             com.starkinhon.battlegroundsmod.client.TalkScreen.clear();
@@ -616,9 +620,12 @@ public class BattlegroundsModClient {
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         Keybinds.ALL.forEach(event::register);
+        event.register(com.starkinhon.battlegroundsmod.client.ShoulderCam.SWAP_SHOULDER);
     }
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "combat_crosshair"), com.starkinhon.battlegroundsmod.client.ShoulderCam::renderCrosshair);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "despertar_hud"), DespertarHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),

@@ -38,6 +38,7 @@ public abstract class CameraMixin {
     @Inject(method = "setup", at = @At("TAIL"))
     private void soulsbattlegrounds$cutscene(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
             float partialTick, CallbackInfo ci) {
+        com.starkinhon.battlegroundsmod.client.ShoulderCam.beginFrame();
         // A cutscene from the Editor de Cutscenes has the camera to itself (null between its stretches: the player's view).
         // Sukuna's Expansão de Domínio holds the camera of everyone caught in it while its cutscene plays.
         // The Duelo de Expansões holds the camera of the two (and of those watching inside) on their faces.
@@ -75,6 +76,14 @@ public abstract class CameraMixin {
             Vec3 back = com.starkinhon.battlegroundsmod.client.fx.KakashiSusanoo.pullBack(entity.getId(), camera.getPosition(), camera.getLookVector(), partialTick);
             if (back != null) {
                 setPosition(back);
+            } else {
+                // The mod's own combat camera, over the shoulder (client/ShoulderCam), in the F5 back view.
+                com.starkinhon.battlegroundsmod.client.ShoulderCam.Pose pose = com.starkinhon.battlegroundsmod.client.ShoulderCam.apply(camera, entity,
+                        partialTick, thirdPersonReverse);
+                if (pose != null) {
+                    setRotation(pose.yaw(), pose.pitch());
+                    setPosition(pose.position());
+                }
             }
         }
         float[] shake = ScreenShake.offsets();
