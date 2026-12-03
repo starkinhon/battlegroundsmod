@@ -19,8 +19,9 @@ import net.minecraft.world.level.Level;
 // The Itadori mob can turn into him (takeOver): low on life, once, by chance, Sukuna takes the body.
 public class SukunaEntity extends SoulBoss {
     // The Itadori's life (fraction) where Sukuna may take over, and the chance it happens (rolled once per Itadori).
+    // Low chance (Stark 2026-12-03: was 30%, "deixa uma porcentagem baixa de chance de rolar").
     private static final float TAKE_OVER_LIFE = 0.3f;
-    private static final double TAKE_OVER_CHANCE = 0.3;
+    private static final double TAKE_OVER_CHANCE = 0.1;
 
     public SukunaEntity(EntityType<? extends SukunaEntity> type, Level level) {
         super(type, level);
@@ -44,8 +45,10 @@ public class SukunaEntity extends SoulBoss {
     // Every tick of an Itadori mob: low on life, once, a chance Sukuna takes over the body. The Itadori is gone and the
     // Sukuna boss stands in its place, looking the same way, after the same target.
     public static void takeOver(SoulBoss itadori, ServerLevel level) {
-        // Not in a Dungeon fight: the etapa is the Itadori's, and Sukuna has his own later (the Livro dos Desafios keeps the takeover).
-        if (itadori.dungeonFight()) {
+        // Only the world's Itadori mob. Not in a Dungeon fight (the etapa is the Itadori's, Sukuna has his own later) and
+        // not in the Livro dos Desafios: Sukuna has his own arena there, and a low-tier player against both was hopeless
+        // (Stark 2026-12-03).
+        if (itadori.dungeonFight() || itadori.isChallengeFight()) {
             return;
         }
         if (!itadori.isAlive() || itadori.getPersistentData().getBoolean("SukunaRolled")
