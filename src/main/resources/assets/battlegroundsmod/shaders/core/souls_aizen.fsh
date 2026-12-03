@@ -17,6 +17,8 @@ uniform float Time;
 uniform float Seed;
 uniform float Alpha;
 uniform float GlowPass;
+// see-through factor for a solid piece (1 = as drawn); the owner's own wings in third person (AizenMesh.Piece.ghost)
+uniform float Ghost;
 uniform vec4 A;
 uniform vec4 B;
 uniform vec3 TintA;
@@ -68,10 +70,10 @@ void emit(vec3 premul, float a) {
     if (GlowPass > 0.5) {
         float k = smoothstep(0.55, 0.7, dot(premul, vec3(0.299, 0.587, 0.114)));
         if (k < 0.003) discard;
-        fragColor = vec4(premul * k * 0.6, 0.);
+        fragColor = vec4(premul * k * 0.6 * Ghost, 0.);
         return;
     }
-    fragColor = vec4(premul, a);
+    fragColor = vec4(premul, a) * Ghost;
 }
 
 void main() {
