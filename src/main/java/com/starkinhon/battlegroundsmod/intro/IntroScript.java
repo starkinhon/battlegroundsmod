@@ -976,7 +976,7 @@ final class IntroScript {
             }
             BlockPos ground = sidewalk(overworld, ox + 96, c + 8, y);
             p.teleportTo(overworld, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 90, 0);
-            prepare(p, "itadori", List.of(), 0);
+            prepare(p, "itadori", all("itadori"), 0);
             s.act = 2;
             return true;
         };
@@ -1086,7 +1086,7 @@ final class IntroScript {
     // Act 3 on the arenas (a world with no Shibuya near): the crossing, then the station.
     private void arenaThree() {
         add(build(2));
-        add(enter(2, "itadori", List.of(), 0));
+        add(enter(2, "itadori", all("itadori"), 0));
         add(spawnGojo());
         add(ui("flash", "", 0, 0));
         add(ui("title", "shibuya", 80, 0));
@@ -1097,7 +1097,7 @@ final class IntroScript {
         add(wait(30));
         add(build(3));
         add(leaveCrossing());
-        add(enter(3, "itadori", List.of(), 0));
+        add(enter(3, "itadori", all("itadori"), 0));
         add(metroGojo());
         add(spawn(() -> ModEntities.SUKUNA.get(), 1f));
         add(wait(30));

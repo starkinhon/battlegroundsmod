@@ -85,8 +85,8 @@ public final class PowerLogic {
             return;
         }
         if (!isBaseAttack(slot) && com.starkinhon.battlegroundsmod.intro.Intro.skillsLocked(player)) {
-            // Act 3 of the introduction: the Itadori has no skills there, none (Stark 2026-12-03).
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.intro_sem_skills"), true);
+            // Act 3 of the introduction: the Itadori's skills show on the HUD (Gojo's tip about Shift), but a press does
+            // nothing, no message either (Stark 2026-12-03).
             return;
         }
         if (power != null && !swapped && !SoulSync.awake(player, power, slot)) {
