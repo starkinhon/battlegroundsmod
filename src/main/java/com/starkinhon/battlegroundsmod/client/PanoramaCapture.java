@@ -25,6 +25,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import org.lwjgl.opengl.GL11;
@@ -48,31 +50,48 @@ public final class PanoramaCapture {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     // ticks of warm up (each one renders the six faces off screen, nothing saved)
     private static final int WARMUP_TICKS = 20;
+    // Stark 2026-12-03: Vale do Fim, Floresta da Folha and Montanhas Paozu came out with chunks missing (bits of land
+    // floating, sky where the ground goes): the shot went before the world around had arrived. Now the shot waits
+    // for every chunk inside the render distance to be on the client and built, and steady for a second, before the
+    // warm up. At most a minute; past that it shoots anyway and says so.
+    private static final int LOAD_MAX_TICKS = 1200;
+    private static final int LOAD_STEADY_TICKS = 20;
 
     private static int pendingSize;
     private static int ticksLeft = -1;
+    private static boolean loading;
+    private static int loadTicks;
+    private static int steadyTicks;
 
     private PanoramaCapture() {
     }
 
     public static boolean busy() {
-        return ticksLeft >= 0;
+        return loading || ticksLeft >= 0;
     }
 
     // from the command: the shot goes on the next ticks, after the chat has closed
     public static void request(int size) {
         pendingSize = size;
         ticksLeft = WARMUP_TICKS;
+        loading = true;
+        loadTicks = 0;
+        steadyTicks = 0;
     }
 
     public static void tick(ClientTickEvent.Post event) {
-        if (ticksLeft < 0) {
+        if (!busy()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.getCameraEntity() != mc.player) {
             // left the world or a cutscene took the camera: the shot is dropped
             ticksLeft = -1;
+            loading = false;
+            return;
+        }
+        if (loading) {
+            waitForChunks(mc);
             return;
         }
         boolean save = ticksLeft == 0;
@@ -109,6 +128,54 @@ public final class PanoramaCapture {
                 mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.salvo", link)
                         .append(Component.literal(" (screenshots/souls_panorama)").withStyle(ChatFormatting.GRAY)), false);
             }));
+        }
+    }
+
+    // One tick of waiting for the world around: counts the chunks of the render distance circle that the client has,
+    // and turns the six ways off screen (nothing saved) so the sections behind the player get queued and built too.
+    private static void waitForChunks(Minecraft mc) {
+        loadTicks++;
+        int radius = Math.max(2, mc.options.getEffectiveRenderDistance() - 1);
+        ChunkPos center = mc.player.chunkPosition();
+        int wanted = 0;
+        int have = 0;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius) {
+                    continue;
+                }
+                wanted++;
+                if (mc.level.getChunkSource().getChunk(center.x + dx, center.z + dz, ChunkStatus.FULL, false) != null) {
+                    have++;
+                }
+            }
+        }
+        try {
+            renderFaces(mc, pendingSize, null, new ArrayList<>());
+        } catch (Exception e) {
+            LOGGER.error("Panorama do Souls falhou", e);
+            loading = false;
+            ticksLeft = -1;
+            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.falhou", String.valueOf(e.getMessage()))
+                    .withStyle(ChatFormatting.RED), false);
+            return;
+        }
+        boolean ready = have >= wanted && mc.levelRenderer.hasRenderedAllSections();
+        steadyTicks = ready ? steadyTicks + 1 : 0;
+        if (steadyTicks >= LOAD_STEADY_TICKS) {
+            LOGGER.info("Panorama do Souls: mundo carregado ({} chunks) em {} ticks", wanted, loadTicks);
+            loading = false;
+            return;
+        }
+        if (loadTicks >= LOAD_MAX_TICKS) {
+            LOGGER.warn("Panorama do Souls: mundo nao carregou inteiro ({}/{} chunks), tirando assim mesmo", have, wanted);
+            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.incompleto", have, wanted)
+                    .withStyle(ChatFormatting.GOLD), false);
+            loading = false;
+            return;
+        }
+        if (loadTicks % 10 == 1) {
+            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.carregando", have, wanted), true);
         }
     }
 

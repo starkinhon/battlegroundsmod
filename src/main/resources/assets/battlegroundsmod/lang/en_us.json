@@ -3347,6 +3347,8 @@
   "message.battlegroundsmod.panorama.ocupado": "A panorama is already being taken, wait a bit.",
   "message.battlegroundsmod.panorama.camera": "Not now: the camera isn't on your character.",
   "message.battlegroundsmod.panorama.tirando": "Hold still for a second... taking the panorama.",
+  "message.battlegroundsmod.panorama.carregando": "Loading the world for the panorama: %s/%s chunks",
+  "message.battlegroundsmod.panorama.incompleto": "The world didn't fully load (%s/%s chunks), took it anyway",
   "message.battlegroundsmod.panorama.falhou": "Couldn't save the panorama: %s",
   "message.battlegroundsmod.panorama.salvo": "Panorama saved: %s",
   "message.battlegroundsmod.cutscene_erro": "[Souls] The %s cutscene has an error: %s",
