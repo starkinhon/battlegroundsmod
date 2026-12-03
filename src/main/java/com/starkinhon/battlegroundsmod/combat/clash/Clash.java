@@ -68,7 +68,30 @@ public final class Clash {
     private static final double DT = 0.05;
     // How many blocks the point moves per unit of lean speed per second (the page's SPAN).
     private static final double SPAN = 7.2;
-    private static final float SURGE_PUSH = 9;
+    // The Shift shove: while it lasts this side pushes as if it pressed this much harder (on top of its press curve, which
+    // tops out at 1), times its own power class, so a weaker move can hold for a moment but not turn the clash around.
+    private static final float SURGE_PUSH = 1.0f;
+    // How fast the point runs at full advantage (lean units per second, times SPAN blocks).
+    private static final double PUSH_SPEED = 1.4;
+
+    // Power classes (Stark 2026-12-03, thread "Rebalancear força dos golpes no clash"): the move's class decides the clash.
+    // A higher class always swallows a lower one, faster or slower depending on the presses (Galick Gun x Supernova: the
+    // Supernova eats it even when Vegeta mashes hard); the same class is decided by the presses (Final Flash x Supernova).
+    // A divine soul's ult against a final boss is the one hard-but-possible step (ratio 1.14, just under what the fastest
+    // presses give).
+    public static final float BASE = 1.0f;
+    public static final float ESPECIAL = 1.6f;
+    public static final float ULT = 2.6f;
+    public static final float DIVINA_TECNICA = 2.6f;
+    public static final float DIVINA_ULT = 4.2f;
+    public static final float BOSS = 4.8f;
+    // Kaioken on Goku's Kamehameha (a special, 1.6, without it): the rush's red one, x3, x10, x20 (x20 reaches an ult:
+    // it can hold the Supernova).
+    public static final float[] KAIOKEN = {1.8f, 2.0f, 2.3f, 2.6f};
+    // Tier: 2% per tier of difference, never more than 10% either way (it used to be 8% stacked: Tier 0 x Tier 8 was x1.85
+    // and a Galick Gun ate the Supernova in under 2 s).
+    private static final double TIER_STEP = 1.02;
+    private static final double TIER_CAP = 1.10;
     private static final int SURGE_TICKS = 14;
     private static final double MIN_GAP = 1.6;
 
@@ -97,8 +120,8 @@ public final class Clash {
         final Shot beam;
         final Destructible.Attack ball;
         final float weight;
-        // How hard this side pushes per press: the power's weight, the owner's tier and how charged it was.
-        final float strength;
+        // How hard this side pushes per press: the power's class and how charged it was (the tier edge is put on in Duel).
+        float strength;
         final int rgb;
         final float power;
         Vec3 origin;
@@ -136,20 +159,33 @@ public final class Clash {
         }
     }
 
-    // Stark 2026-11-21: the push mixes three things. The power's weight (squared, so 1.25 against 1.1 is a clear edge),
-    // the tier (each tier above the other is 8% more) and the charge (a beam let go at once pushes 60%, full 100%).
-    // A move that doesn't charge counts as full; a bot as three quarters charged (it holds its own random time).
+    // The push mixes the power's class (BASE..BOSS, see above) and the charge (a beam let go at once pushes 60%, full 100%);
+    // the tier is applied between the two sides in Duel. A move that doesn't charge counts as full, and so does a bot (it
+    // used to count as 3/4, which made the classes lie). Whatever a final boss throws is at least BOSS.
     private static float strength(LivingEntity owner, float weight) {
-        int tier = com.starkinhon.battlegroundsmod.power.Tiers.of(owner);
-        float tierK = (float) Math.pow(1.08, com.starkinhon.battlegroundsmod.power.Tiers.HUMANO - tier);
-        float charge = 0.75f;
+        float charge = 1;
         if (owner instanceof ServerPlayer) {
             var data = owner.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
             // charged in the last 5 s: this move's charge; otherwise a move without one (full)
             boolean recent = owner.level().getGameTime() - data.chargeReportedAt <= 100;
             charge = recent ? data.chargeProgress : 1;
         }
-        return weight * weight * tierK * (0.6f + 0.4f * charge);
+        if (finalBoss(owner)) {
+            weight = Math.max(weight, BOSS);
+        }
+        return weight * (0.6f + 0.4f * charge);
+    }
+
+    private static boolean finalBoss(LivingEntity owner) {
+        return owner instanceof com.starkinhon.battlegroundsmod.boss.FreezaTotalEntity
+                || owner instanceof com.starkinhon.battlegroundsmod.boss.HashiramaEntity
+                || owner instanceof com.starkinhon.battlegroundsmod.boss.TojiEntity;
+    }
+
+    // How much a press rate counts: it gives less the faster it goes (4.6/s gives 0.68, 8/s 0.86, 12/s 0.95), so mashing
+    // decides between moves of the same class but can't carry a move over a higher one.
+    private static double pressCurve(double rate) {
+        return 1 - Math.exp(-rate / 4);
     }
 
     private static final class Duel {
@@ -173,6 +209,12 @@ public final class Clash {
             this.len = Math.max(2 * MIN_GAP + 0.5, a.origin.distanceTo(b.origin));
             Vec3 axis = axis();
             this.d = Mth.clamp(point.subtract(a.origin).dot(axis), MIN_GAP, len - MIN_GAP);
+            // the tier edge, split between both sides (the higher tier gets up to +10% over the other)
+            int ta = com.starkinhon.battlegroundsmod.power.Tiers.of(a.owner);
+            int tb = com.starkinhon.battlegroundsmod.power.Tiers.of(b.owner);
+            double edge = Mth.clamp(Math.pow(TIER_STEP, tb - ta), 1 / TIER_CAP, TIER_CAP);
+            a.strength *= (float) Math.sqrt(edge);
+            b.strength /= (float) Math.sqrt(edge);
         }
 
         Vec3 axis() {
@@ -516,10 +558,12 @@ public final class Clash {
             duel.timer--;
             press(duel, duel.a, 1, now);
             press(duel, duel.b, -1, now);
-            // The weight counts squared: the stronger power wins clearly when both press alike (1.25 vs 1.1 was too close).
-            double fa = duel.a.rate * duel.a.strength + (duel.a.surge > 0 ? SURGE_PUSH : 0);
-            double fb = duel.b.rate * duel.b.strength + (duel.b.surge > 0 ? SURGE_PUSH : 0);
-            duel.vel += ((fa - fb) * 0.075 - duel.vel) * (1 - Math.exp(-DT / 0.25));
+            // Each side's push is its class times its press curve; the point runs by the share of the push (so two big
+            // powers move it as fast as two small ones, only the ratio matters).
+            double fa = duel.a.strength * (pressCurve(duel.a.rate) + (duel.a.surge > 0 ? SURGE_PUSH : 0));
+            double fb = duel.b.strength * (pressCurve(duel.b.rate) + (duel.b.surge > 0 ? SURGE_PUSH : 0));
+            double share = fa + fb > 1.0E-4 ? (fa - fb) / (fa + fb) : 0;
+            duel.vel += (share * PUSH_SPEED - duel.vel) * (1 - Math.exp(-DT / 0.25));
             duel.d = Mth.clamp(duel.d + duel.vel * SPAN * DT, 0, duel.len);
             float k = 1 - duel.timer / (float) TIME;
             duel.radius = 1.4f + 0.7f * k * k * (3 - 2 * k);
