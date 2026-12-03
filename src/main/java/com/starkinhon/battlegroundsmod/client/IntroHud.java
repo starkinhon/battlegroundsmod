@@ -177,7 +177,8 @@ public final class IntroHud {
 
     // A key of the card that does nothing as it is: no key at all, or the same key as another action (another mod's
     // too). The vanilla hotbar save/load keys (C and X) are left out: they never get in the skills' way.
-    private static KeyMapping clash(List<String[]> rows) {
+    // {the card's key, the other key on the same button (null when the card's key is unbound)}, or null when all is fine.
+    private static KeyMapping[] clash(List<String[]> rows) {
         var o = Minecraft.getInstance().options;
         for (String[] r : rows) {
             for (String w : r[0].split(" ")) {
@@ -186,11 +187,11 @@ public final class IntroHud {
                     continue;
                 }
                 if (m.isUnbound()) {
-                    return m;
+                    return new KeyMapping[] {m, null};
                 }
                 for (KeyMapping other : o.keyMappings) {
                     if (other != m && other != o.keySaveHotbarActivator && other != o.keyLoadHotbarActivator && other.same(m)) {
-                        return m;
+                        return new KeyMapping[] {m, other};
                     }
                 }
             }
@@ -741,8 +742,11 @@ public final class IntroHud {
             String text = keys(opt("card." + id + ".text"));
             List<String[]> keys = pairs(opt("card." + id + ".keys"));
             // a key that does nothing as it is gets one line saying so (the button still does the card's job)
-            KeyMapping bad = clash(keys);
-            String warn = bad == null ? "" : tr("card.conflito", keyName(bad));
+            // naming the other key and its mod (Stark 2026-12-03: "conflicts with another key" left him guessing which)
+            KeyMapping[] bad = clash(keys);
+            String warn = bad == null ? "" : bad[1] == null ? tr("card.conflito", keyName(bad[0]))
+                    : tr("card.conflito_com", keyName(bad[0]), Component.translatable(bad[1].getName()).getString(),
+                            Component.translatable(bad[1].getCategory()).getString());
             List<String[]> cards = pairs(opt("card." + id + ".cards"));
             boolean left = !opt("card." + id + ".left").isEmpty();
             String title = getTitle().getString();

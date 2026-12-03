@@ -2995,6 +2995,7 @@
   "intro.battlegroundsmod.card.entendi": "Entendi",
   "intro.battlegroundsmod.card.vira": "vira",
   "intro.battlegroundsmod.card.conflito": "%s está em conflito com outra tecla. Troque em Controles.",
+  "intro.battlegroundsmod.card.conflito_com": "%s também é %s (%s). Troque em Controles.",
   "intro.battlegroundsmod.title.vale": "VALE DO FIM",
   "intro.battlegroundsmod.title.vale.sub": "Você é Madara Uchiha",
   "intro.battlegroundsmod.title.vale.face": "madara",
