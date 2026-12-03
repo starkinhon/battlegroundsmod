@@ -24,9 +24,11 @@ import java.util.Map;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -239,6 +241,7 @@ public final class NrFx {
     static void clear() {
         SHOTS.clear();
         TRACKED.clear();
+        POSED.clear();
         KakashiSusanoo.clear();
         GaaraSand.clear();
         KakashiEye.clear();
@@ -308,6 +311,9 @@ public final class NrFx {
             if (f.endAt >= 0 && now - f.endAt > fadeOut(f)) {
                 it.remove();
             }
+        }
+        if (!POSED.isEmpty()) {
+            POSED.keySet().removeIf(id -> !TRACKED.containsKey(key(SubNet.EYES, id)));
         }
     }
 
@@ -581,8 +587,58 @@ public final class NrFx {
         }
     }
 
-    // The eyes of an entity this frame (two points just in front of the face).
+    // Where the glowing eyes sit on the face, in head pixels (Steve's face: the eyes are columns -3..-1 and 1..3, row 4 of
+    // 8, the face at z -4; a hair in front so the glow isn't cut by the head). x +2 is the body's left eye.
+    private static final float EYE_X = 2, EYE_Y = -3.5f, EYE_Z = -4.4f;
+    // A posed sample older than this is not used (the body was not drawn this frame: off screen, culled).
+    private static final long POSED_NS = 100_000_000L;
+
+    private record Posed(long at, Vec3 left, Vec3 right) {
+    }
+
+    // The eyes as really drawn this frame, read from the model's head (AuraEyesLayer): sitting to meditate, crouching, an
+    // animation bending the head, the eyes go with it. Before they sat at the standing eye height, floating over the head
+    // while Naruto sat in the Sage meditation (Stark 2026-12-03).
+    private static final Map<Integer, Posed> POSED = new HashMap<>();
+
+    // Called while a body is drawn, with its model's head as posed: keeps where its eyes are, only when it has eyes on.
+    public static void recordEyes(Entity entity, PoseStack pose, ModelPart head) {
+        int id = entity.getId();
+        if (Aura.redrawing()) {
+            return;
+        }
+        if (!TRACKED.containsKey(key(SubNet.EYES, id))) {
+            if (!POSED.isEmpty()) {
+                POSED.remove(id);
+            }
+            return;
+        }
+        pose.pushPose();
+        head.translateAndRotate(pose);
+        Matrix4f m = pose.last().pose();
+        Vector3f l = m.transformPosition(new Vector3f(EYE_X / 16, EYE_Y / 16, EYE_Z / 16));
+        Vector3f r = m.transformPosition(new Vector3f(-EYE_X / 16, EYE_Y / 16, EYE_Z / 16));
+        pose.popPose();
+        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 left = camera.add(l.x, l.y, l.z);
+        Vec3 right = camera.add(r.x, r.y, r.z);
+        // The same body is drawn outside the world too (the inventory, minimap icons, a shader's shadow pass): there the
+        // pose is not "world minus camera". Only a point really near the head counts (same guard as Aura.recordEyes).
+        Vec3 head0 = entity.getEyePosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        double reach = Math.max(1.0, entity.getBbHeight() * 0.6);
+        if (left.distanceToSqr(head0) > reach * reach || right.distanceToSqr(head0) > reach * reach) {
+            return;
+        }
+        POSED.put(id, new Posed(System.nanoTime(), left, right));
+    }
+
+    // The eyes of an entity this frame (two points just in front of the face): from its posed head when it was drawn
+    // this frame, else (a body with no humanoid model) in front of its eye height.
     private static Vector3f[] eyesOf(Entity e, float partial) {
+        Posed posed = POSED.get(e.getId());
+        if (posed != null && System.nanoTime() - posed.at() < POSED_NS) {
+            return new Vector3f[] {rel(posed.left()), rel(posed.right())};
+        }
         Vec3 look = e.getViewVector(partial);
         Vec3 flat = new Vec3(look.x, 0, look.z);
         flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
