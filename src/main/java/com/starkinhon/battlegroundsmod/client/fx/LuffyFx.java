@@ -95,6 +95,11 @@ public final class LuffyFx {
 
     // the current body's skin tone and its light rim (set per body in render(); default = the page's tan)
     private static int TONE = 0xF0C09A, TONE_RIM = 0xFFE7CF;
+    // the skin his rubber arm wears (Stark 2026-12-02, forja/luffy-braco-skin: "o que estica" is his own arm): the
+    // player's skin, or the Joy Boy skin with CPM (as the rubber's color, see TONE) and for the Joy Boy boss; SLIM = its
+    // arms are 3 pixels wide
+    private static ResourceLocation SKIN_TEX;
+    private static boolean SKIN_SLIM;
     private static final int SKIN = 0xF0C09A, PINK = 0xF39A92, HAKI = 0x1C171C, WHITE = 0xF4F1EA, RIM = 0xFFE7CF, VEST = 0xC8262B, BAND = 0xC4202A;
     private static final int BOLT_N = 5;
 
@@ -606,7 +611,12 @@ public final class LuffyFx {
     }
 
     private static void solidBox(Matrix4f m, double x, double y, double z, double w, double h, double d, int col, boolean kkg) {
-        LuffyMesh.P p = LuffyMesh.p(LuffyMesh.SOLID);
+        solidBox(m, x, y, z, w, h, d, col, kkg, null);
+    }
+
+    // skin: the fist in his own skin (wearSkin's), or null for the flat color
+    private static void solidBox(Matrix4f m, double x, double y, double z, double w, double h, double d, int col, boolean kkg, LuffyMesh.P skin) {
+        LuffyMesh.P p = skin != null ? skin.copy() : LuffyMesh.p(LuffyMesh.SOLID);
         p.col = rgb(col);
         p.glow = false;
         p.p0[0] = kkg ? 1 : 0;
@@ -619,7 +629,8 @@ public final class LuffyFx {
         }
         Matrix4f M = lookAt(a.from, a.aim, CAM);
         LuffyMesh.P p = LuffyMesh.p(LuffyMesh.ARM);
-        p.p0 = new float[] {(float) a.L, 0.115f, (float) a.infl, (float) a.amp};
+        // in his skin as thick as his real arm (4 pixels), the flat rubber a little thinner as before
+        p.p0 = new float[] {(float) a.L, SKIN_TEX != null ? 0.125f : 0.115f, (float) a.infl, (float) a.amp};
         p.p1 = new float[] {(float) a.ph, (float) a.n, (float) a.bx, (float) a.ba};
         p.p2 = new float[] {(float) a.toon, (float) a.tw, (float) a.hx, (float) a.blur};
         p.p3 = new float[] {(float) a.haki, (float) a.lit, (float) a.litOff, 0};
@@ -629,7 +640,16 @@ public final class LuffyFx {
         if (a.blur > 0) {
             p.solid = false;
         }
+        boolean left = F != null && a.from.subtract(F.origin()).dot(F.left()) > 0;
+        wearSkin(p, a, left, false);
         LuffyMesh.queue(a.mesh, M, p, LuffyMesh.BOTH, 10);
+        // the skin's outer layer (sleeve, glove) over it, solid arms only
+        if (p.skin != null && a.blur <= 0) {
+            LuffyMesh.P o = LuffyMesh.p(LuffyMesh.ARM);
+            o.p0 = p.p0; o.p1 = p.p1; o.p2 = p.p2; o.p3 = p.p3; o.col = p.col; o.col2 = p.col2; o.glow = false;
+            wearSkin(o, a, left, true);
+            LuffyMesh.queue(a.mesh, M, o, LuffyMesh.BOTH, 10);
+        }
         if (!a.fist) {
             return;
         }
@@ -641,10 +661,36 @@ public final class LuffyFx {
         }
         Matrix4f fm = new Matrix4f(M).translate(0, 0, (float) (a.L + a.off * a.fs)).rotateZ((float) a.spin)
                 .scale((float) (a.fs * a.fx), (float) (a.fs * a.fy), (float) (a.fs * a.fz));
-        solidBox(fm, 0, 0, 0, 0.3, 0.28, 0.3, a.col, a.kkg);
-        solidBox(fm, 0, 0.07, 0.15, 0.31, 0.08, 0.06, a.col, a.kkg);
+        // the fist is his own hand (the skin's hand rows round it, the knuckles ahead), but the King Kong Gun's
+        LuffyMesh.P sp = null;
+        if (!a.kkg) {
+            sp = LuffyMesh.p(LuffyMesh.SOLID);
+            wearSkin(sp, a, left, false);
+            sp.p0[2] = (float) a.haki;
+            sp.p0[3] = (float) a.toon;
+        }
+        solidBox(fm, 0, 0, 0, 0.3, 0.28, 0.3, a.col, a.kkg, sp);
+        solidBox(fm, 0, 0.07, 0.15, 0.31, 0.08, 0.06, a.col, a.kkg, sp);
         if (a.thumb) {
-            solidBox(fm, 0.15, -0.03, 0.08, 0.08, 0.16, 0.12, a.col, a.kkg);
+            solidBox(fm, 0.15, -0.03, 0.08, 0.08, 0.16, 0.12, a.col, a.kkg, sp);
+        }
+    }
+
+    // The rubber in his own skin: the arm's place on it (right or left, the outer layer), and the Gear's color over it
+    // (G2's pink; the haki is laid over by the shader).
+    private static void wearSkin(LuffyMesh.P p, Arm a, boolean left, boolean over) {
+        if (SKIN_TEX == null) {
+            return;
+        }
+        p.skin = SKIN_TEX;
+        float w = SKIN_SLIM ? 3 : 4;
+        p.reg = left ? new float[] {over ? 48 : 32, 48, w, 4} : new float[] {40, over ? 32 : 16, w, 4};
+        p.over = over ? 1 : 0;
+        if (a.haki <= 0) {
+            float[] c = rgb(a.col), t = rgb(TONE);
+            for (int i = 0; i < 3; i++) {
+                p.tint[i] = Math.min(2, c[i] / Math.max(0.05f, t[i]));
+            }
         }
     }
 
@@ -732,6 +778,13 @@ public final class LuffyFx {
             TONE = e instanceof AbstractClientPlayer cp && com.starkinhon.battlegroundsmod.client.compat.CpmCompat.skin(cp) != null
                     ? SkinTone.of(JOY_BOY_TEX, SKIN) : SkinTone.of(e, SKIN);
             TONE_RIM = mix(TONE, 0xFFFFFF, 0.3);
+            if (e instanceof AbstractClientPlayer cp && com.starkinhon.battlegroundsmod.client.compat.CpmCompat.skin(cp) == null) {
+                SKIN_TEX = cp.getSkin().texture();
+                SKIN_SLIM = cp.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+            } else {
+                SKIN_TEX = JOY_BOY_TEX;
+                SKIN_SLIM = true;
+            }
             Vec3 feet = e.getPosition(partial);
             FEET = feet;
             GS = e instanceof LivingEntity giant && giant.getScale() > 1.5f ? giant.getScale() : 1;
