@@ -111,6 +111,11 @@ public final class ShrineDomain {
     public static final int M_WAVE = 0, M_CUTSCENE = 1, M_QUICK = 2, M_CLOSE = 3, M_GONE = 4;
     // The cutscene from the six eyes on (QUICK_FROM): the Santuário that took Gojo's tunnel over in the duel.
     public static final int M_TAKEOVER = 5;
+    // Stark's opening sound starts now, OPENING_LEAD ticks before the cut (client SukunaDomainScene.mix).
+    public static final int M_OPENING = 6;
+    // Where Stark's opening sits on the cut's clock (his reference video, 2026-12-03): dominio_cutscene.ogg starts 0.96 s
+    // before the cut (cut 0, when it is decided). Sent from the press only when the cut will come at MIN_OPEN.
+    public static final int OPENING_LEAD = 19;
 
     // The longest the Santuário waits after the wave on those resisting: Gojo's window from the press, less the wave.
     private static int escapeTicks() {
@@ -151,6 +156,8 @@ public final class ShrineDomain {
         int ticks;
         // Ticks spent waiting on those resisting (the escape), -1 before it started.
         int waited = -1;
+        // The opening's sound was sent (M_OPENING) ahead of the cut.
+        boolean opening;
         int closeAt = -1;
         int deadAt = -1;
 
@@ -317,6 +324,11 @@ public final class ShrineDomain {
                 }
                 return false;
             }
+            if (raw == MIN_OPEN - OPENING_LEAD && !active.opening && calm(active)) {
+                // Nobody resists: the cut comes at MIN_OPEN, so Stark's opening starts OPENING_LEAD ticks ahead of it.
+                active.opening = true;
+                send(active, M_OPENING, 0, -1);
+            }
             if (age < WAVE) {
                 wave(active, age);
             } else if (!active.decided && !escape(active)) {
@@ -467,6 +479,26 @@ public final class ShrineDomain {
             }
         }
         return waiting || early;
+    }
+
+    // Still waiting for the minimum only (someone caught, nobody resisting, no duel): the cut comes right at MIN_OPEN.
+    private static boolean calm(Active active) {
+        if (active.decided || active.quick || active.closing || active.cancelled || active.skip > 0) {
+            return false;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.foe(active.caster) != null) {
+            return false;
+        }
+        boolean anyone = false;
+        for (LivingEntity v : active.caught) {
+            if (v.isAlive() && !v.isRemoved()) {
+                if (Stamina.resists(v)) {
+                    return false;
+                }
+                anyone = true;
+            }
+        }
+        return anyone;
     }
 
     // The wave is done: what it stopped is swallowed; the cutscene plays if it caught someone, else it opens fast.

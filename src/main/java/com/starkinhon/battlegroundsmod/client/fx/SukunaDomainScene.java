@@ -124,6 +124,9 @@ public final class SukunaDomainScene {
         boolean cine;
         // It came in at the six eyes (the fast version, or the duel's takeover): its sound starts there too.
         boolean fromEyes;
+        // Near enough to hear Stark's mix (the wave can catch them); when its opening started (M_OPENING), -1 before.
+        boolean hears;
+        double openingAt = -1;
         final java.util.Set<Integer> played = new java.util.HashSet<>();
         // the blocks that turn to water: x, y (the top of the ground), z
         int[] cells;
@@ -196,10 +199,7 @@ public final class SukunaDomainScene {
                 }
                 Dom fresh = new Dom(casterId, center, now, a / 10f);
                 DOMS.add(fresh);
-                // Stark's opening starts right on the press, as he mixed it, for everyone the wave can catch
-                if (mc.player != null && mc.player.position().distanceTo(center) <= ShrineDomain.RADIUS + 8 && fresh.played.add(OPENING)) {
-                    SkillAudio.screen(fresh.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
-                }
+                fresh.hears = mc.player != null && mc.player.position().distanceTo(center) <= ShrineDomain.RADIUS + 8;
                 // load the shrine's meshes now, while the wave plays: loading them when it first shows froze the game
                 // for 1.5 s on the first domain of the session (test 2026-11-09)
                 if (shrineReady()) {
@@ -235,6 +235,23 @@ public final class SukunaDomainScene {
                 d.target = b;
                 d.cine = !d.quick && part;
                 openCamera(d, cut(d, now));
+                if (mode == ShrineDomain.M_CUTSCENE && d.hears) {
+                    // Stark's opening on the cut's clock: started OPENING_LEAD ticks ahead (M_OPENING) when nobody resisted.
+                    // It waited longer (someone resisted, or walked in late), or it never started: from the cut on, the
+                    // opening from its 0.96 s (dominio_cutscene_corte), so it never runs ahead of the picture.
+                    boolean onTime = d.openingAt >= 0 && now - d.openingAt <= ShrineDomain.OPENING_LEAD + 3;
+                    if (!onTime) {
+                        SkillAudio.stop(d.openingKey());
+                        d.played.add(OPENING);
+                        SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene_corte"), 1.0f, false);
+                    }
+                }
+            }
+            case ShrineDomain.M_OPENING -> {
+                if (d != null && !d.decided && d.hears && d.played.add(OPENING)) {
+                    d.openingAt = now;
+                    SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
+                }
             }
             case ShrineDomain.M_CLOSE -> {
                 if (d != null && d.closeAt < 0) {
@@ -492,9 +509,11 @@ public final class SukunaDomainScene {
         }
     }
 
-    // Stark's mix (2026-12-02). The opening is timed from the press of V, the way he mixed it (Stark 2026-12-03): it
-    // starts in event(M_WAVE) for everyone near, the wave and the wait before the cut included. Started with the cut
-    // (and then 2 s into it) it ran late. The fast version and the duel's takeover come in at the six eyes: from there
+    // Stark's mix (2026-12-02). The opening sits on the cut's clock as in his reference video (2026-12-03): it starts
+    // ShrineDomain.OPENING_LEAD ticks (0.96 s) before cut 0. Started on the press it ran 1.25 s ahead (the cut comes at
+    // MIN_OPEN, 44 ticks after the press, or later while someone resists); started on the cut it ran 0.96 s late. The
+    // server sends M_OPENING when the cut will come on time; otherwise the cut starts dominio_cutscene_corte (the opening
+    // from its 0.96 s), see event(M_CUTSCENE). The fast version and the duel's takeover come in at the six eyes: from there
     // dominio_cutscene_retoma, the opening from the press's 8.4 s on (the cut decided MIN_OPEN = 44 ticks after the press,
     // plus QUICK_FROM). The inside's ambience and cuts loop from CUT_PLAY - 4 until it closes. Levels as the game's hits
     // (opening -13 LUFS, the two loops together about the same).
