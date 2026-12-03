@@ -801,7 +801,8 @@ public final class Itadori {
                 float pitch = (float) (-Math.asin(Mth.clamp(dir.y, -1, 1)) * Mth.RAD_TO_DEG);
                 dir = Vec3.directionFromRotation(pitch + 5.73f * u, yaw);
             }
-            Vec3 end = DbCommon.beamEnd(caster, level, hands, dir, len, thick[0] ? 1.2 : 0.5, true);
+            // no boring: the jet is made to meet the ground far ahead and rake it (its groove), not to dig a well
+            Vec3 end = DbCommon.beamEnd(caster, level, hands, dir, len, thick[0] ? 1.2 : 0.5, true, false);
             SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, end.subtract(hands), thick[0] ? 0.55f : 0.06f, 0, last ? 1 : 0);
             if (thick[0] && end.distanceTo(hands) < len - 0.5) {
                 // where it meets the ground: the groove, cut every half block from the last point to this one, and the
