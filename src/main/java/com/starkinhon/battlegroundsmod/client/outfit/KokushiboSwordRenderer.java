@@ -30,6 +30,7 @@ public class KokushiboSwordRenderer extends BlockEntityWithoutLevelRenderer {
     private static final org.joml.Vector3f GRIP_PIVOT = new org.joml.Vector3f(0f, -0.125f, 0.0875f);
     // The same for Minecraft's own swords (item/handheld display, the fist at 3/16, 3/16 of the item square). Aizen's
     // sword used it too until it was held like this one (2026-12-03); now it turns about GRIP_PIVOT.
+    private static final float VANILLA_LIFT = 0.2f;
     private static final org.joml.Vector3f AIZEN_GRIP_PIVOT = new org.joml.Vector3f(0f, -0.11994f, 0.09648f);
 
     // Minecraft's own swords and axes (and other mods' ones, drawn the same way): the item/handheld display is the one
@@ -48,6 +49,12 @@ public class KokushiboSwordRenderer extends BlockEntityWithoutLevelRenderer {
         if (vanillaHandheld(stack)) {
             pose.translate(AIZEN_GRIP_PIVOT.x, AIZEN_GRIP_PIVOT.y, AIZEN_GRIP_PIVOT.z);
             pose.mulPose(turn);
+            if (wrist.length > 3) {
+                // The common sword moves are baked for Kokushibo's grip (toSword: 0.2 rad up from the item's own
+                // diagonal); a vanilla sword sprite lies on that diagonal, so it is lifted the same 0.2 rad (about the
+                // hand's x, which is the item's z after the handheld display), fading out with the move.
+                pose.mulPose(Axis.XP.rotation(VANILLA_LIFT * wrist[3]));
+            }
             pose.translate(-AIZEN_GRIP_PIVOT.x, -AIZEN_GRIP_PIVOT.y, -AIZEN_GRIP_PIVOT.z);
         } else if (isKokushibo(stack)
                 || stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.AizenSwordItem
