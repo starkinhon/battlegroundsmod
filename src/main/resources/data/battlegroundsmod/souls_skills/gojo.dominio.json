@@ -146,8 +146,8 @@
     {
       "nome": "Vazio Infinito (Branco)",
       "som": "battlegroundsmod:gojo_dominio_branco",
-      "momento": "branco",
-      "atrasoTicks": 0,
+      "momento": "uso",
+      "atrasoTicks": 76,
       "repetirACadaTicks": 0,
       "vezes": 1,
       "volume": 3.0,

@@ -720,6 +720,8 @@ public final class OpmSerious {
         boolean breaks = BlockRules.canBreak(level);
         Runnable release = Freeze.hold(caster, MESA_DOWN + 4);
         SubNet.send(level, SubNet.OPM_MESA, caster.getId(), feet, fwd, seed, 0, breaks ? 1 : 0);
+        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow
+        SubCommon.sound(level, feet, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_SERIO.get(), 4.5f, 1.0f);
         // The slab as it was (null: left where it is: air, water, a chest, bedrock).
         BlockState[] slab = new BlockState[SI * SJ * SK];
         Set<LivingEntity> done = new HashSet<>();
@@ -744,9 +746,6 @@ public final class OpmSerious {
                         }
                     }
                 }
-            }
-            if (age == MESA_GRAB) {
-                SubCommon.sound(level, feet, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_SERIO.get(), 4.5f, 1.0f);
             }
             if (age == MESA_UP + 1) {
                 // Whoever stood on it is thrown up by it (higher nearer the far edge, which rises fastest).
@@ -837,6 +836,8 @@ public final class OpmSerious {
         boolean breaks = BlockRules.canBreak(level);
         Runnable release = Freeze.holdLookFree(caster, SN_SHELL + 4);
         SubNet.send(level, SubNet.OPM_ESPIRRO, caster.getId(), caster.position(), SubCommon.flat(aim(caster)), seed, 0, breaks ? 1 : 0);
+        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow (its sneeze lands at 2.1 s, the burst at SN_OUT)
+        SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
         Frame[] frame = {null};
         Dig dig = new Dig(level);
         dig.water = true;
@@ -875,7 +876,6 @@ public final class OpmSerious {
                     trees[0] = new Scan(level, flat(cols));
                 }
                 SubCommon.sound(level, caster.getEyePosition(), SoundEvents.PANDA_SNEEZE, 3f, 0.5f);
-                SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
                 return false;
             }
             Frame f = frame[0];

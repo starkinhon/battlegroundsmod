@@ -270,6 +270,8 @@ public final class OpmNormal {
         step(caster, front(caster, REACH + STEP_MAX));
         SubCommon.pose(caster, "opm.gancho");
         SubCommon.busy(caster, 12);
+        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow
+        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_GANCHO.get(), 3.0f, 1.0f);
         Tasks.add(age -> {
             if (guard.broken()) {
                 return true;
@@ -278,7 +280,6 @@ public final class OpmNormal {
                 return false;
             }
             LivingEntity target = front(caster, REACH + 0.6);
-            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_GANCHO.get(), 3.0f, 1.0f);
             if (target == null) {
                 return true;
             }
@@ -322,6 +323,8 @@ public final class OpmNormal {
         step(caster, front(caster, REACH + STEP_MAX));
         SubCommon.pose(caster, "opm.chute");
         SubCommon.busy(caster, 10);
+        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow
+        SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_CHUTE.get(), 3.0f, 1.0f);
         Tasks.add(age -> {
             if (guard.broken()) {
                 return true;
@@ -331,7 +334,6 @@ public final class OpmNormal {
             }
             LivingEntity target = front(caster, REACH + 1.2);
             Vec3 dir = target != null ? flatFrom(caster, target) : SubCommon.flat(caster.getLookAngle());
-            SubCommon.sound(level, caster.position(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_CHUTE.get(), 3.0f, 1.0f);
             SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), caster.position(), dir, 2, target == null ? -1 : target.getId(), 0);
             if (target != null) {
                 Defense.breakGuard(target, caster);
