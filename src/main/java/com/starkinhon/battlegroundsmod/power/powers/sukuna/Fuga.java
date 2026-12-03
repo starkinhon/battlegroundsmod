@@ -92,7 +92,15 @@ public final class Fuga {
         // One hold at a time: whatever had it lets go, and it stands still (turning, not walking) until the release.
         com.starkinhon.battlegroundsmod.combat.Capture.take(victim);
         com.starkinhon.battlegroundsmod.combat.Capture.grabbed(victim, caster, FIRE_TICK + 4);
-        victim.addEffect(new MobEffectInstance(ModEffects.ENRAIZADO, FIRE_TICK + 4, 0, false, false, false));
+        // Stark (2026-12-03): the one held could still use any skill or punch during the charge (as Makima he stunned
+        // Sukuna and the arrow never came). Like the Hakai's cutscene: frozen in place (camera free, no punches, guard,
+        // dodge or items; a boss or mob gets its AI off) and sealed (no skill at all, counters included, and whatever
+        // it was doing stops) until the release. If Sukuna is taken out before it, both end on the spot.
+        PowerData held = victim.getData(ModAttachments.POWER);
+        long sealedBefore = held.sealedUntil;
+        int[] cooldownsBefore = held.cooldowns.clone();
+        Runnable unfreeze = com.starkinhon.battlegroundsmod.combat.Freeze.holdLookFree(victim, FIRE_TICK + 4);
+        com.starkinhon.battlegroundsmod.power.PowerLogic.seal(victim, FIRE_TICK + 4);
         com.starkinhon.battlegroundsmod.boss.BossFalas.line(caster, "fala.battlegroundsmod.sukuna.fuga", com.starkinhon.battlegroundsmod.boss.BossFalas.colors(com.starkinhon.battlegroundsmod.power.powers.Sukuna.ID));
         String power = data.power;
         int interrupts = data.interrupts;
@@ -106,7 +114,8 @@ public final class Fuga {
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(caster.getData(ModAttachments.POWER).power)
                     || caster.getData(ModAttachments.POWER).interrupts != interrupts) {
                 caster.removeEffect(ModEffects.ENRAIZADO);
-                victim.removeEffect(ModEffects.ENRAIZADO);
+                unfreeze.run();
+                unseal(victim, sealedBefore, cooldownsBefore, tick);
                 send(caster, STOP, caster.position(), Vec3.ZERO);
                 return true;
             }
@@ -122,6 +131,22 @@ public final class Fuga {
             return true;
         });
         return true;
+    }
+
+    // Sukuna was cut off ticks into the charge: the one he held gets its skills back as they were (the seal's lock off
+    // every slot, a cooldown it already had keeps running), not 11 s later.
+    private static void unseal(LivingEntity victim, long sealedBefore, int[] cooldownsBefore, int ticks) {
+        if (!victim.isAlive() || victim.isRemoved()) {
+            return;
+        }
+        PowerData data = victim.getData(ModAttachments.POWER);
+        data.sealedUntil = Math.min(data.sealedUntil, sealedBefore);
+        for (int i = 0; i < data.cooldowns.length && i < cooldownsBefore.length; i++) {
+            data.cooldowns[i] = Math.min(data.cooldowns[i], Math.max(0, cooldownsBefore[i] - ticks));
+        }
+        if (victim instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);
+        }
     }
 
     // The fire's voice while it forms: crackling as the ribbons whip out, a roar as the ball takes them in, the hiss of
