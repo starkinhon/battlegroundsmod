@@ -15,7 +15,6 @@ import com.starkinhon.battlegroundsmod.skill.ComboSpec;
 import com.starkinhon.battlegroundsmod.skill.DashAtaqueSpec;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -23,15 +22,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 // The Dash Attack, the first base attack: a fast slide towards the aim that follows the mouse, sticks to whoever the
 // fighter is fighting when it gets close and lands a combo hit on them, so the combo goes on from there. Moved by speed
-// only (combat/Glide): on latching it keeps running and settles in front of them, no snap.
+// only (combat/Glide): in reach it hits on the latch, else it runs at them and hits as soon as they are in reach. No snap.
 // Values in souls_skills/padrao.dash_ataque.json (DashAtaqueSpec).
 public final class DashAttack {
     public static final String SKILL = "padrao.dash_ataque";
     // The bare-fist slide pose (tools/poses); on contact the combo's Direto plays.
     private static final String FIST_RUN = "soco.dash";
-    // At most this many ticks closing in on a latched target before the hit lands anyway.
+    // At most this many ticks closing in on a latched target that is not in reach yet.
     private static final int CLOSE_TICKS = 4;
-    // How much further than the settle spot the target may be and still be hit when the closing runs out.
+    // How much further than the settle spot the target may be and still be hit.
     private static final double REACH_SLACK = 1.6;
 
     private DashAttack() {
@@ -93,18 +92,21 @@ public final class DashAttack {
                     stop(attacker, data, true);
                     return true;
                 }
-                // Closing in by speed alone (no teleport, Stark 2026-12-02): it keeps running and settles in front of them.
+                // Already in reach: the hit lands now, the same tick it latches (Stark 2026-12-03: waiting to settle
+                // first made the dash late and let it miss; before #754 it landed on the latch).
+                if (inReach(attacker, target, spec)) {
+                    stick(attacker, target, spec);
+                    return true;
+                }
+                // Too far yet: closing in by speed alone (no teleport, Stark 2026-12-02), at full speed, and the hit
+                // lands the first tick they are in reach.
                 Vec3 spot = frontOf(attacker, target, spec);
                 data.busyTicks = Math.max(data.busyTicks, 2);
-                double left = Glide.towards(attacker, spot, spec.velocidade());
+                Glide.towards(attacker, spot, spec.velocidade(), 1.0);
                 attacker.resetFallDistance();
                 trail(level, attacker, dir[0], spec, age);
-                if (left <= Glide.ARRIVED || closing[0]++ >= CLOSE_TICKS || stuck(attacker, spot)) {
-                    if (attacker.distanceTo(target) <= target.getBbWidth() * 0.5 + spec.distanciaGrudar() + REACH_SLACK) {
-                        stick(attacker, target, spec);
-                    } else {
-                        stop(attacker, data, true);
-                    }
+                if (closing[0]++ >= CLOSE_TICKS || stuck(attacker, spot)) {
+                    stop(attacker, data, true);
                     return true;
                 }
                 return false;
@@ -168,21 +170,22 @@ public final class DashAttack {
         return !attacker.level().noCollision(attacker, attacker.getBoundingBox().move(step));
     }
 
-    // Lands the hit where the slide settled. It keeps a part of its speed (Glide.ease), so it slides into the blow
-    // instead of stopping dead. Mobs turn to face the target; a player's camera is left alone.
+    // Close enough for the dash's hit: within its settle distance plus some slack.
+    private static boolean inReach(LivingEntity attacker, LivingEntity target, DashAtaqueSpec spec) {
+        return attacker.distanceTo(target) <= target.getBbWidth() * 0.5 + spec.distanciaGrudar() + REACH_SLACK;
+    }
+
+    // Lands the hit where they are. Like before #754, they face the target and stop dead on the blow (the weight of the
+    // hit, and the knockback and the next punch go at them), but without moving them: for a player only the camera turns
+    // (Glide.turn, position relative zero) and the stop is a speed of zero, so nothing jumps.
     private static void stick(LivingEntity attacker, LivingEntity target, DashAtaqueSpec spec) {
         PowerData data = attacker.getData(ModAttachments.POWER);
         data.busyTicks = 0;
-        if (!(attacker instanceof ServerPlayer)) {
-            Vec3 look = Combat.center(target).subtract(attacker.getEyePosition());
-            float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
-            float xRot = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
-            attacker.setYRot(yRot);
-            attacker.setXRot(xRot);
-            attacker.setYHeadRot(yRot);
-            attacker.setYBodyRot(yRot);
-        }
-        Glide.ease(attacker);
+        Vec3 look = Combat.center(target).subtract(attacker.getEyePosition());
+        float yRot = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);
+        float xRot = (float) (-Mth.atan2(look.y, Math.sqrt(look.x * look.x + look.z * look.z)) * Mth.RAD_TO_DEG);
+        Glide.turn(attacker, yRot, xRot);
+        Glide.ease(attacker, 0);
         com.starkinhon.battlegroundsmod.power.powers.opm.Opm.own(attacker);
 
         ComboSpec combo = ComboSpec.get();
