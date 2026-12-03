@@ -104,8 +104,7 @@ public final class ChallengeArenas {
     private static final int REGEN_MAX_BLOCKS = 250_000;
     private static final long REGEN_NANOS = 25_000_000L;
 
-    // SHOWCASE: /soul desafios vitrine, the arena with its boss's soul lying where the boss would spawn, for the photos.
-    private enum State { BUILDING, COUNTDOWN, FIGHT, DONE, SHOWCASE }
+    private enum State { BUILDING, COUNTDOWN, FIGHT, DONE }
 
     private static final class Session {
         String id;
@@ -146,9 +145,6 @@ public final class ChallengeArenas {
         // block the fight changed.
         long breachAt = -1;
         long lastChange;
-        // /soul desafios vitrine: no fight, only the soul on the boss's spot (its item, to send its glow again).
-        boolean showcase;
-        int showcaseItem = -1;
     }
 
     private record Saved(BlockState state, net.minecraft.nbt.CompoundTag tag) {
@@ -618,120 +614,6 @@ public final class ChallengeArenas {
         return true;
     }
 
-    // ---- The showcase (/soul desafios vitrine): the arena put back as for a fight, with no boss and no countdown. The
-    // boss's soul lies where the boss would spawn, with the light of a stolen soul (the beam for a divine one). It can't
-    // be picked up and isn't paid on the way out; /soul desafios sair goes home as usual.
-
-    private static boolean showcase(ServerPlayer player, String id) {
-        ChallengeSpec spec = ChallengeSpec.get();
-        int slot = spec.slot(id);
-        ChallengeSpec.Universe universe = spec.universeOf(id);
-        if (slot < 0 || universe == null || soulOf(id) == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_showcase_none", id), false);
-            return false;
-        }
-        ArenaTemplate.Meta meta = ArenaTemplate.meta(id);
-        ArenaTemplate template = meta == null ? null : ArenaTemplate.get(id);
-        if (template == null) {
-            meta = discMeta(id, spec);
-        }
-        ResourceKey<Level> key = meta.noite() && player.server.getLevel(ARENAS_NIGHT) != null ? ARENAS_NIGHT : ARENAS;
-        ServerLevel arena = player.server.getLevel(key);
-        if (arena == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_missing"), false);
-            return false;
-        }
-        if (com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_busy"), true);
-            return false;
-        }
-        for (Session other : sessions()) {
-            if (other.id.equals(id)) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_taken"), true);
-                return false;
-            }
-        }
-        Session session = new Session();
-        session.id = id;
-        session.meta = meta;
-        session.arena = key;
-        session.showcase = true;
-        session.center = new BlockPos(slot * SPACING, template == null ? FLOOR_Y : floorY(meta), ROW_Z);
-        boolean fromArena = isArena(player.level().dimension());
-        session.back.put(player.getUUID(), new Back(fromArena ? Universes.homeLevel(player).dimension() : player.level().dimension(),
-                fromArena ? Universes.homePos(player) : player.position(), player.getYRot()));
-        session.members.add(player.getUUID());
-        SESSIONS.put(player.getUUID(), session);
-        if (template == null) {
-            placing++;
-            try {
-                buildDisc(arena, session.center, spec, universe);
-            } finally {
-                placing--;
-            }
-            enterShowcase(arena, session, List.of(player));
-            return true;
-        }
-        session.state = State.BUILDING;
-        session.build = new Build(template, meta, session.center, arena);
-        session.buildStart = arena.getGameTime();
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_building", name(id)), true);
-        return true;
-    }
-
-    // The soul the boss of that challenge drops (its BossSpec's power), or null.
-    private static String soulOf(String id) {
-        try {
-            String power = BossSpec.get(id).poder();
-            return power != null && ModItems.SOULS.get(power) != null ? power : null;
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
-    private static void enterShowcase(ServerLevel arena, Session session, List<ServerPlayer> players) {
-        ArenaTemplate.Meta meta = session.meta;
-        int r = meta.raio();
-        AABB box = new AABB(session.center).inflate(r + 3, 0, r + 3).expandTowards(0, meta.altura() + 4, 0).expandTowards(0, -16, 0);
-        for (Entity entity : arena.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
-            entity.discard();
-        }
-        String power = soulOf(session.id);
-        BlockPos at = spawnPos(session);
-        net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(arena, at.getX() + 0.5, at.getY() + 0.1,
-                at.getZ() + 0.5, new ItemStack(ModItems.SOULS.get(power).get()), 0, 0, 0);
-        item.setNeverPickUp();
-        item.setUnlimitedLifetime();
-        if (arena.addFreshEntity(item)) {
-            session.showcaseItem = item.getId();
-        }
-        // The player where the fight would start, facing the soul.
-        BlockPos spot = session.center.offset(meta.jogador()[0], meta.jogador()[1], meta.jogador()[2]);
-        double dx = at.getX() - spot.getX(), dz = at.getZ() - spot.getZ();
-        float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
-        for (ServerPlayer player : players) {
-            com.starkinhon.battlegroundsmod.power.powers.DomainSpace.release(player, false);
-            com.starkinhon.battlegroundsmod.power.powers.uchiha.Izanami.release(player);
-            player.teleportTo(arena, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, yaw, 0);
-            player.fallDistance = 0;
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_showcase", name(session.id)), true);
-        }
-        // its glow goes on the next even 2 s (the client is in the arena by then and sees the item), then every 2 s
-        session.state = State.SHOWCASE;
-    }
-
-    private static void showcaseGlow(ServerLevel arena, Session session, List<ServerPlayer> players) {
-        Entity item = session.showcaseItem < 0 ? null : arena.getEntity(session.showcaseItem);
-        if (item == null || !item.isAlive()) {
-            return;
-        }
-        String power = soulOf(session.id);
-        ModPayloads.SoulShowcase payload = new ModPayloads.SoulShowcase(item.getId(), power, com.starkinhon.battlegroundsmod.boss.SoulCeremony.color(power));
-        for (ServerPlayer player : players) {
-            PacketDistributor.sendToPlayer(player, payload);
-        }
-    }
-
     // ---- The Dungeon (Dungeon.java drives the run; this only builds the arena, spawns the character and reports the end).
 
     // Whether some fight already holds this arena.
@@ -951,8 +833,7 @@ public final class ChallengeArenas {
         }
         Vec3 pos = back == null ? Vec3.atBottomCenterOf(level.getSharedSpawnPos()) : back.pos();
         float yaw = back == null ? player.getYRot() : back.yaw();
-        // a showcase's soul is only for the photos: it stays there (and goes with the arena, closeIfEmpty)
-        List<ItemStack> souls = session.showcase ? List.of() : souls(player.server, session, false);
+        List<ItemStack> souls = souls(player.server, session, false);
         com.starkinhon.battlegroundsmod.power.powers.uchiha.Izanami.release(player);
         player.teleportTo(level, pos.x, pos.y, pos.z, yaw, 0);
         paySouls(player, session, souls);
@@ -1067,11 +948,7 @@ public final class ChallengeArenas {
                                 session.buildNanos / 1_000_000, session.build.t.blocks);
                         session.build.release();
                         session.build = null;
-                        if (session.showcase) {
-                            enterShowcase(arena, session, players);
-                        } else {
-                            enter(arena, session, players);
-                        }
+                        enter(arena, session, players);
                     }
                 }
                 case COUNTDOWN -> {
@@ -1126,14 +1003,6 @@ public final class ChallengeArenas {
                         if (now % 20 == 0 && boss instanceof Mob mob && !players.contains(mob.getTarget())) {
                             mob.setTarget(nearest(boss, players));
                         }
-                    }
-                }
-                case SHOWCASE -> {
-                    for (ServerPlayer player : players) {
-                        catchFall(player, arena, session);
-                    }
-                    if (now % 40 == 0) {
-                        showcaseGlow(arena, session, players);
                     }
                 }
                 case DONE -> {
@@ -1580,7 +1449,7 @@ public final class ChallengeArenas {
                 }
                 return;
             }
-            if (session.state != State.DONE && !session.showcase) {
+            if (session.state != State.DONE) {
                 player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_lost", name(session.id)), false);
             }
             closeIfEmpty(player.server, session);
@@ -2118,8 +1987,7 @@ public final class ChallengeArenas {
 
     // /soul desafios: the Livro dos Desafios (every universe in one book). /soul desafios sair: leave the arena.
     // /soul desafios liberar <id|todos> [jogador], /soul desafios zerar [jogador] and /soul desafios ir <id> (ops): for
-    // testing (ir = the book's button, straight into that arena). /soul desafios vitrine <id> (ops): the arena with no
-    // boss, its soul lying on the boss's spot with its light, for the CurseForge photos (Stark 2026-12-01).
+    // testing (ir = the book's button, straight into that arena).
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("desafios")
                 .executes(context -> {
@@ -2145,24 +2013,6 @@ public final class ChallengeArenas {
                                     }
                                     start(player, StringArgumentType.getString(context, "id"));
                                     return 1;
-                                })))
-                .then(Commands.literal("vitrine").requires(source -> source.hasPermission(2))
-                        .then(Commands.argument("id", StringArgumentType.word())
-                                .suggests((context, builder) -> {
-                                    for (ChallengeSpec.Universe universe : ChallengeSpec.get().universos()) {
-                                        for (ChallengeSpec.Challenge challenge : universe.desafios()) {
-                                            builder.suggest(challenge.id());
-                                        }
-                                    }
-                                    return builder.buildFuture();
-                                })
-                                .executes(context -> {
-                                    ServerPlayer player = context.getSource().getPlayerOrException();
-                                    Session old = SESSIONS.remove(player.getUUID());
-                                    if (old != null) {
-                                        closeIfEmpty(player.server, old);     // from one showcase straight to the next
-                                    }
-                                    return showcase(player, StringArgumentType.getString(context, "id")) ? 1 : 0;
                                 })))
                 .then(Commands.literal("convidar").then(Commands.argument("jogador", EntityArgument.player())
                         .executes(context -> {

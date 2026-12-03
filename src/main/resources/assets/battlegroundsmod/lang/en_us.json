@@ -1064,8 +1064,6 @@
   "screen.battlegroundsmod.challenges.back": "Leave the arena",
   "screen.battlegroundsmod.challenges.hint": "Winning makes the character spawn often in its universe (before, only now and then)",
   "message.battlegroundsmod.arena_missing": "The arena dimension did not load. Create a new world or check the datapacks.",
-  "message.battlegroundsmod.arena_showcase": "%s: the soul is on the boss's spot. /soul desafios sair to go back",
-  "message.battlegroundsmod.arena_showcase_none": "No boss soul for %s",
   "message.battlegroundsmod.arena_busy": "Finish the current challenge first.",
   "message.battlegroundsmod.arena_taken": "Someone is already fighting in that arena.",
   "message.battlegroundsmod.arena_no_entity": "This character has no mob in the game yet: %s",

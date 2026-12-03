@@ -316,10 +316,6 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.drop(entityId, itemId);
     }
 
-    public static void soulShowcase(int itemId, String power, int color) {
-        com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.showcase(itemId, power, color);
-    }
-
     public static void hakaiDeath(int entityId, boolean awakened) {
         AshDeath.startHakai(entityId, awakened);
     }
