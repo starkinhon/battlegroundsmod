@@ -59,7 +59,8 @@ public final class Fuga {
     public static final double DARK_RADIUS = 70;
 
     // Phases sent to the clients (ModPayloads.FugaFx).
-    public static final int START = 0, SHOT = 1, HIT = 2, STOP = 3;
+    // ERASED: the arrow was pulverized in flight (the hakaizinho): it is gone, wherever it was.
+    public static final int START = 0, SHOT = 1, HIT = 2, STOP = 3, ERASED = 4;
 
     private Fuga() {
     }
@@ -186,9 +187,10 @@ public final class Fuga {
         Fx.sound(level, tip, SoundEvents.BLAZE_SHOOT, 2f, 0.4f);
         Fx.sound(level, tip, SoundEvents.FIRECHARGE_USE, 2f, 0.7f);
         // Clash de poderes (Stark 2026-11-21): the clients fly the arrow, so they also stop it and move it with the
-        // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own.
-        Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> {
-        }).clash(1.4f, 0xFF5A1E, 18f);
+        // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own. Pulverized by a hakaizinho
+        // (Stark 2026-12-03), the clients drop the arrow and its darkness fades.
+        Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> send(caster, ERASED, tip, Vec3.ZERO))
+                .hakai().clash(1.4f, 0xFF5A1E, 18f);
         Tasks.add(tick -> {
             if (arrow.gone()) {
                 return true;

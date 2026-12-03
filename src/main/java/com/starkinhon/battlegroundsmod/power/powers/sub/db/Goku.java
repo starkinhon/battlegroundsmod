@@ -492,10 +492,10 @@ public final class Goku {
                 }
                 locked[0] = target;
                 vel[0] = genkiGoal(caster, locked[0]).subtract(top).normalize().scale(0.3);
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, top, size[0],
                         () -> SubNet.send(level, SubNet.GENKI, id, ball[0].pos(), caster.position(), size[0], 0, 1))
-                        .clash(1.6f, 0x7FD8FF, 16 + 14 * Math.min(1, thrown[0] / (float) GENKI_FULL))
+                        .hakai().clash(1.6f, 0x7FD8FF, 16 + 14 * Math.min(1, thrown[0] / (float) GENKI_FULL))
                         .clashDraw(p -> SubNet.send(level, SubNet.GENKI, id, p, caster.position(), (float) ball[0].radius(), 0, 0));
                 SubCommon.pose(caster, "db.empurra");
                 SubCommon.sound(level, top, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.8f);
@@ -752,10 +752,10 @@ public final class Goku {
                 from[0] = hand;
                 locked[0] = miniTarget(caster, level);
                 vel[0] = genkiGoal(caster, locked[0]).subtract(hand).normalize().scale(0.9);
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, hand, size[0],
                         () -> SubNet.send(level, KaiohNet.MINI_GENKI, id, ball[0].pos(), caster.position(), size[0], 2, 0))
-                        .clash(1.1f, 0x9FE4FF, 8 + 6 * charge[0])
+                        .hakai().clash(1.1f, 0x9FE4FF, 8 + 6 * charge[0])
                         .clashDraw(p -> SubNet.send(level, KaiohNet.MINI_GENKI, id, p, caster.position(), (float) ball[0].radius(), 1, 0));
                 SubCommon.pose(caster, "db.empurra");
                 SubCommon.sound(level, hand, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 0.7f);

@@ -12,6 +12,7 @@ import java.util.UUID;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -586,7 +587,13 @@ public final class Naruto {
         SubCommon.busy(caster, throwAt + 6);
         Vec3[] from = {null};
         Vec3[] to = {aim};
+        // Thrown, a hakaizinho erases it in flight before it opens (Stark 2026-12-03).
+        Destructible.Attack[] ball = {null};
+        Vec3[] at = {null};
         Tasks.add(age -> {
+            if (ball[0] != null && ball[0].gone()) {
+                return true;
+            }
             if (guard.broken() && age < throwAt) {
                 SubNet.send(level, SubNet.RASENSHURIKEN, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -610,13 +617,19 @@ public final class Naruto {
                 SubCommon.pose(caster, "db.arremesso");
                 SubCommon.sound(level, over, SoundEvents.TRIDENT_THROW.value(), 1.4f, 0.8f);
                 SubCommon.clearState(caster, NrCommon.SAGE);
+                at[0] = over;
+                ball[0] = Destructible.trackLoose(level, caster, over, 1.2,
+                        () -> SubNet.send(level, SubNet.RASENSHURIKEN, id, at[0], Vec3.ZERO, 1, 1.2f, 1));
             }
             int a = age - throwAt;
             Vec3 p = from[0].lerp(to[0], SubCommon.easeOutCubic(Math.min(1, a / (float) fly)));
+            at[0] = p;
+            ball[0].move(p);
             if (a < fly && !SubCommon.solid(level, p)) {
                 SubNet.send(level, SubNet.RASENSHURIKEN, id, p, Vec3.ZERO, 1, 1.2f, 0);
                 return false;
             }
+            ball[0].end();
             SubNet.send(level, SubNet.RASENSHURIKEN, id, p, Vec3.ZERO, 1, 1.2f, 1);
             explode(caster, level, p);
             return true;

@@ -161,6 +161,15 @@ public final class RoxoRenderer {
                 (float) size.y, ScreenFx.now(), new AttackClock()));
     }
 
+    // Pulverized in flight (Bills' hakaizinho): the shot near pos is gone at once.
+    public static void erase(Vec3 pos, double radius) {
+        double now = ScreenFx.now();
+        SHOTS.removeIf(s -> {
+            float age = (float) Math.min(s.clock().peek(now - s.born()), s.end());
+            return s.from().add(s.dir().scale(s.flown(age))).distanceTo(pos) < radius + s.radius() + 3;
+        });
+    }
+
     public static void irrestrito(Vec3 center, Vec3 size, Vec3 timing, int blast) {
         IRRS.add(new Irr(center, (float) size.x, (float) size.y, (float) size.z, (float) timing.x, (float) timing.y, (float) timing.z,
                 Math.max(1, blast), ScreenFx.now()));
