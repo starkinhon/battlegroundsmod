@@ -3297,6 +3297,8 @@
   "message.battlegroundsmod.panorama.ocupado": "Já tem um panorama saindo, espera um pouco.",
   "message.battlegroundsmod.panorama.camera": "Agora não dá: a câmera não tá no seu personagem.",
   "message.battlegroundsmod.panorama.tirando": "Fica parado um segundo... tirando o panorama.",
+  "message.battlegroundsmod.panorama.carregando": "Carregando o mundo pro panorama: %s/%s chunks",
+  "message.battlegroundsmod.panorama.incompleto": "O mundo não carregou inteiro (%s/%s chunks), tirei assim mesmo",
   "message.battlegroundsmod.panorama.falhou": "Não deu pra salvar o panorama: %s",
   "message.battlegroundsmod.panorama.salvo": "Panorama salvo: %s",
   "message.battlegroundsmod.cutscene_erro": "[Souls] A cutscene de %s tem um erro: %s",
