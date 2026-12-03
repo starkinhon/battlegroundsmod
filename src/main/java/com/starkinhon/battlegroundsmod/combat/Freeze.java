@@ -38,6 +38,10 @@ public final class Freeze {
         Vec3 push;
         // Set by place: where this hold keeps them, over its own anchor.
         Vec3 at;
+        // Where the anchor was last tick, and whether it has moved: a player carried along it is flown by speed (carry).
+        Vec3 last;
+        int lastAge = -2;
+        boolean carried;
         int age;
         boolean done;
 
@@ -210,6 +214,9 @@ public final class Freeze {
                 }
                 pos = thrown;
             }
+            if (entity instanceof ServerPlayer player && carry(player, grip, pos)) {
+                return false;
+            }
             entity.setDeltaMovement(Vec3.ZERO);
             if (hold.lookFree()) {
                 // Only the position is put back; the rotation is sent as relative zero so the camera is never yanked.
@@ -239,6 +246,45 @@ public final class Freeze {
         });
         return () -> release(entity, grip);
     }
+
+    // A player carried along a moving anchor (a grab lifting them, a slam, a dash that takes them along) is flown there by
+    // speed instead of put there by a teleport every tick (Stark 2026-12-02: moves felt like "code placing me in
+    // positions"). A teleport lands them with no frames in between and stops them; a speed is flown by their own client
+    // and drawn smooth every frame. Each tick: the anchor's own step this tick, plus a share of how far off they are.
+    // A hold that never moves keeps putting them back exactly (a hitstop must not drift). Way off (a wall in the path,
+    // lag) they are put back as before. Their camera is left free while carried; face() still turns it.
+    private static boolean carry(ServerPlayer player, Grip grip, Vec3 pos) {
+        // Only a step from the tick just before counts (a newer hold may have had them in between).
+        Vec3 prev = grip.lastAge == grip.age - 1 ? grip.last : null;
+        grip.last = pos;
+        grip.lastAge = grip.age;
+        boolean moving = prev != null && prev.distanceToSqr(pos) > 1.0E-6 && prev.distanceToSqr(pos) < CARRY_SNAP * CARRY_SNAP;
+        if (moving) {
+            grip.carried = true;
+        }
+        if (!grip.carried) {
+            return false;
+        }
+        Vec3 here = player.position();
+        if (here.distanceToSqr(pos) > CARRY_SNAP * CARRY_SNAP) {
+            return false;
+        }
+        Vec3 velocity = pos.subtract(here).scale(CARRY_PULL);
+        if (moving) {
+            velocity = velocity.add(pos.subtract(prev));
+        } else if (velocity.lengthSqr() < 1.0E-5) {
+            // settled on a spot that stopped moving
+            velocity = Vec3.ZERO;
+        }
+        player.setDeltaMovement(velocity);
+        player.hurtMarked = true;
+        player.resetFallDistance();
+        return true;
+    }
+
+    // carry: the share of how far off they are closed each tick, and how far off they may be before being put back.
+    private static final double CARRY_PULL = 0.6;
+    private static final double CARRY_SNAP = 3.0;
 
     // A loose hold's tick: where they are kept now that a hit may have thrown them. null for a player in the middle of a
     // hit (their client moves them; the server only keeps them inside the barrier).
@@ -296,7 +342,10 @@ public final class Freeze {
         entity.setYHeadRot(yaw);
         entity.setYBodyRot(yaw);
         if (entity instanceof ServerPlayer player) {
-            player.connection.teleport(entity.getX(), entity.getY(), entity.getZ(), yaw, pitch);
+            // Only the view turns: the position goes as relative zero, so a player being carried keeps flying smooth
+            // (an absolute one put them on the server's copy of them and stopped them).
+            player.connection.teleport(entity.getX(), entity.getY(), entity.getZ(), yaw, pitch,
+                    EnumSet.of(RelativeMovement.X, RelativeMovement.Y, RelativeMovement.Z));
         }
     }
 

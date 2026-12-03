@@ -138,15 +138,34 @@ public final class SwordArts {
         Fx.sound(level, attacker.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.5f);
         DashAtaqueSpec.Golpe hit = spec.golpe();
         float damage = (float) (combo.golpe(step).dano() * hit.multiplicadorDano()) * Melee.multiplier(attacker);
+        Vec3 from = attacker.position();
+        Vec3[] run = {Vec3.ZERO};
         Tasks.add(age -> {
             if (!attacker.isAlive() || data.interrupts != interrupts) {
                 return true;
+            }
+            if (age < DASH_PASS) {
+                if (!Stun.canAttack(attacker) || Freeze.isFrozen(attacker)) {
+                    return true;
+                }
+                // Runs through them by speed (no teleport, Stark 2026-12-02): the way to the far side split evenly over
+                // the ticks before the pass and sent each tick, so his own client flies him past them. Planned once (a
+                // gap measured from the server's lagging copy of him would push him past the spot).
+                if (age == 0) {
+                    Vec3 spot = throughSpot(attacker, target, level);
+                    run[0] = spot == null ? Vec3.ZERO : new Vec3(spot.x - from.x, 0, spot.z - from.z).scale(1.0 / DASH_PASS);
+                }
+                if (run[0].lengthSqr() > 0) {
+                    Glide.push(attacker, new Vec3(run[0].x, Math.min(attacker.getDeltaMovement().y, 0.1), run[0].z));
+                    attacker.resetFallDistance();
+                }
+                return false;
             }
             if (age == DASH_PASS) {
                 if (!Stun.canAttack(attacker) || Freeze.isFrozen(attacker)) {
                     return true;
                 }
-                passThrough(attacker, target, level, color);
+                passThrough(attacker, from, run[0].scale(DASH_PASS), level, color);
                 if (target.isAlive() && Combat.isTarget(target, attacker)) {
                     // They stand there, not knowing yet.
                     Freeze.hold(target, DASH_REVEAL - DASH_PASS);
@@ -172,33 +191,37 @@ public final class SwordArts {
         });
     }
 
-    // Puts him on the far side of the target, still facing the way he ran (his back to them). If there's no room,
-    // he cuts from where he is.
-    private static void passThrough(LivingEntity attacker, LivingEntity target, ServerLevel level, int color) {
+    // The far side of the target, on the line he runs along; null when a wall (or no room) is in the way, and then he
+    // cuts from where he is.
+    private static Vec3 throughSpot(LivingEntity attacker, LivingEntity target, ServerLevel level) {
         Vec3 from = attacker.position();
         Vec3 to = target.position().subtract(from);
         Vec3 flat = new Vec3(to.x, 0, to.z);
         flat = flat.lengthSqr() < 1.0E-4 ? Combat.flatLook(attacker) : flat.normalize();
         Vec3 spot = target.position().add(flat.scale(target.getBbWidth() * 0.5 + DASH_THROUGH));
+        spot = new Vec3(spot.x, from.y, spot.z);
         boolean room = attacker.level().noCollision(attacker, attacker.getBoundingBox().move(spot.subtract(from)))
                 && level.clip(new ClipContext(from.add(0, 1, 0), spot.add(0, 1, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, attacker))
                         .getType() == HitResult.Type.MISS;
+        return room ? spot : null;
+    }
+
+    // He is past them: the run eases off into a short slide (Glide.ease), his back to them, and a streak of light marks
+    // where he went through. No sprite puffs or rings: the blade's own light does the rest.
+    private static void passThrough(LivingEntity attacker, Vec3 from, Vec3 ran, ServerLevel level, int color) {
         Fx.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.9f);
-        if (!room) {
+        if (ran.lengthSqr() < 1.0E-4) {
             return;
         }
-        float yRot = (float) (Mth.atan2(-flat.x, flat.z) * Mth.RAD_TO_DEG);
-        if (attacker instanceof ServerPlayer player) {
-            player.connection.teleport(spot.x, spot.y, spot.z, yRot, player.getXRot());
-        } else {
-            attacker.moveTo(spot.x, spot.y, spot.z, yRot, attacker.getXRot());
+        Glide.ease(attacker);
+        if (!(attacker instanceof ServerPlayer)) {
+            float yRot = (float) (Mth.atan2(-ran.x, ran.z) * Mth.RAD_TO_DEG);
+            attacker.setYRot(yRot);
             attacker.setYHeadRot(yRot);
+            attacker.setYBodyRot(yRot);
         }
-        attacker.setDeltaMovement(flat.scale(0.15));
-        attacker.hurtMarked = true;
-        // A streak of light where he went through. No sprite puffs or rings: the blade's own light does the rest.
         int light = Melee.lighter(color);
-        Fx.line(level, ModParticles.streak(light, 1.6f, 6), from.add(0, 1, 0), spot.add(0, 1, 0), 0.5);
+        Fx.line(level, ModParticles.streak(light, 1.6f, 6), from.add(0, 1, 0), from.add(ran).add(0, 1, 0), 0.5);
     }
 
     // ---------- Ataque Forte ----------

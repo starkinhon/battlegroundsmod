@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
+import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.movement.Movement;
@@ -53,6 +54,9 @@ public final class Clivar {
     // Ticks (the preview's CL_T): the crouch before the sprint, the sprint's longest, carrying to the wall, the measuring,
     // the silhouette, holding after the snap, winding the arm back.
     public static final int PREP = 3, DASH = 16, PIN = 3, MEASURE = 48, SIL = 5, HOLD = 12, WIND = 9;
+    // Coming out of the run onto arm's length: at most this many ticks, closing this share of the gap each tick.
+    private static final int CLOSE_TICKS = 3;
+    private static final double CLOSE_SHARE = 0.75;
     private static final double SPEED = 1.9, DISTANCE = 30, GRAB_REACH = 1.2, GRAB_RADIUS = 0.8, LOCK_RANGE = 34;
     // Where his gripping hand is in the hold (sukuna.clivar_pega: right arm up at 132 degrees, tools/sukuna/bake_clivar.js),
     // blocks on a 1.8-block body: ahead, up from his feet, to his right. The target hangs from it by the neck.
@@ -135,7 +139,7 @@ public final class Clivar {
                 return true;
             }
             if (caught != null) {
-                grab(caster, caught, level, data);
+                close(caster, caught, level, data, interrupts);
                 return true;
             }
             if (step <= 0.05 || t > DASH + 2 || t > 1 && caster.horizontalCollision) {
@@ -181,6 +185,28 @@ public final class Clivar {
         cooldown(caster, MISS_COOLDOWN);
     }
 
+    // The hand has them: he comes out of the run still moving and settles at arm's length by speed alone (no teleport,
+    // Stark 2026-12-02), a couple of ticks, then the grab itself.
+    private static void close(LivingEntity caster, LivingEntity target, ServerLevel level, PowerData data, int interrupts) {
+        Tasks.add(age -> {
+            if (!caster.isAlive() || data.interrupts != interrupts || Freeze.isFrozen(caster) || !target.isAlive()
+                    || !Capture.canGrab(caster, target)) {
+                miss(caster, data);
+                return true;
+            }
+            Vec3 fwd = flatTo(caster, target);
+            Vec3 spot = target.position().subtract(fwd.scale(REACH * caster.getBbHeight() / 1.8));
+            data.busyTicks = Math.max(data.busyTicks, 2);
+            double left = Glide.towards(caster, spot, SPEED, CLOSE_SHARE);
+            caster.resetFallDistance();
+            if (left <= Glide.ARRIVED || age >= CLOSE_TICKS || caster.horizontalCollision && age > 0) {
+                grab(caster, target, level, data);
+                return true;
+            }
+            return false;
+        }, () -> BUSY.remove(caster));
+    }
+
     private static void grab(LivingEntity caster, LivingEntity target, ServerLevel level, PowerData data) {
         Capture.take(target);
         Vec3 fwd = flatTo(caster, target);
@@ -197,16 +223,11 @@ public final class Clivar {
         Vec3 pinFeet = wall ? new Vec3(hit.getLocation().x, startFeet.y, hit.getLocation().z).add(normal.scale(half + 0.05)) : startFeet;
         Vec3 face = wall ? wallFace(hit.getBlockPos(), hit.getDirection(), startFeet.y) : Vec3.ZERO;
         int pin = wall ? PIN : 0, m0 = pin + 2, snap = m0 + MEASURE, wind = snap + HOLD, thr = wind + WIND;
-        Vec3 stand = standSpot(level, caster, startFeet.subtract(fwd.scale(REACH * body)));
+        // The run already brought him to arm's length (close): he holds them from where he stands, turning to face them.
+        Vec3 stand = caster.position();
         Vec3 pinStand = wall ? standSpot(level, caster, pinFeet.subtract(fwd.scale(REACH * body))) : stand;
-        caster.setDeltaMovement(Vec3.ZERO);
-        if (caster instanceof ServerPlayer player) {
-            player.connection.teleport(stand.x, stand.y, stand.z, yRot, 0);
-        } else {
-            caster.moveTo(stand.x, stand.y, stand.z, yRot, 0);
-            caster.setYHeadRot(yRot);
-        }
-        caster.hurtMarked = true;
+        Glide.push(caster, Vec3.ZERO);
+        Glide.turn(caster, yRot, 0);
         data.busyTicks = Math.max(data.busyTicks, thr + 6);
         // Stark 2026-11-09: the camera stays free. In the open he turns with it and the body hanging from his hand goes
         // round with him; the throw goes where he faces. Pinned to a wall nothing turns.

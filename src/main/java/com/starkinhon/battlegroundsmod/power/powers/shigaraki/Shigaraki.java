@@ -93,9 +93,10 @@ public final class Shigaraki {
         return flat.lengthSqr() < 1.0E-4 ? Combat.flatLook(from) : flat.normalize();
     }
 
-    // The end of a dash, exact: a player moves on their own client, where the dash's velocities drift on (friction) between
-    // the server's ticks or get dropped (two in one client tick), so they end blocks short or past the goal; put them on it,
-    // unless a wall stands between (the dash stops at walls).
+    // The end of a dash: a player moves on their own client, where the dash's velocities drift on (friction) between the
+    // server's ticks or get dropped (two in one client tick), so they end short of or past the goal. One last push of a
+    // share of the gap glides them onto it (it was a teleport, a snap: Stark 2026-12-02), unless a wall stands between
+    // (the dash stops at walls).
     static void landOn(LivingEntity caster, Vec3 goal) {
         if (caster instanceof ServerPlayer p) {
             double dx = goal.x - p.getX(), dz = goal.z - p.getZ();
@@ -105,7 +106,7 @@ public final class Shigaraki {
                     return;
                 }
             }
-            p.connection.teleport(goal.x, p.getY(), goal.z, p.getYRot(), p.getXRot());
+            com.starkinhon.battlegroundsmod.combat.Glide.settle(p, new Vec3(goal.x, p.getY(), goal.z));
         }
     }
 
