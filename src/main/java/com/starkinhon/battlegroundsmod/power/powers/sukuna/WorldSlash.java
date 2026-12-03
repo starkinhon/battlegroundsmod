@@ -43,6 +43,10 @@ public final class WorldSlash {
     // How close along a line the cut samples the blocks, and how many it may change in one tick.
     private static final double STEP = 0.7;
     private static final int BUDGET = 6000;
+    // How thick the standing and the lying slits are (Stark 2026-12-03: "aumenta em 2x o raio a espessura"): the plane is
+    // sampled at these offsets across it, two blocks through instead of one. The hit reaches the same half a block further.
+    private static final double[] THICK = {-0.5, 0, 0.5};
+    private static final double HIT_SIDE = 1.3;
 
     private WorldSlash() {
     }
@@ -75,14 +79,15 @@ public final class WorldSlash {
         Set<Integer> hit = new HashSet<>();
         LongOpenHashSet done = new LongOpenHashSet();
         double grow = 0.306 * unit;
+        // how far along the slit is cut: it trails the crescent when a tick's share of blocks runs out, and catches up
+        // on the next ticks (no gaps left in a mountain)
+        double[] carved = {0.6};
         Tasks.add(age -> {
             if (!caster.isAlive() && age > 0) {
                 return true;
             }
             double from = age == 0 ? -1.5 : SPEED * age, upTo = Math.min(REACH, SPEED * (age + 1));
-            // how tall it is out there (it grows out of the hand over its first blocks)
-            double g = Math.min(1, Math.pow(Math.max(upTo, 0.05) / grow, 0.75));
-            double top = SukunaCuts.TIP * unit * g;
+            double top = height(upTo, grow, unit);
             // standing it goes a few blocks into the ground under him; flat it spans the same both ways
             double below = flat ? top : Math.min(top, (origin.y - feet) + DEPTH);
             // whoever is in its plane
@@ -95,25 +100,43 @@ public final class WorldSlash {
                 }
                 Vec3 rel = Combat.center(e).subtract(origin);
                 double along = rel.dot(way), off = Math.abs(rel.dot(face)), h = rel.dot(up);
-                double half = e.getBbWidth() / 2 + 0.8;
+                double half = e.getBbWidth() / 2 + HIT_SIDE;
                 if (along < from - half || along > upTo + half || off > half || h > top + e.getBbHeight() / 2 || h < -below - e.getBbHeight() / 2) {
                     continue;
                 }
                 hit.add(e.getId());
                 strike(caster, e, DAMAGE, way, unit / 1.75 * 0.42 * 2.2);
             }
-            // the slit through the blocks, in its plane
+            // the slit through the blocks, in its plane, two blocks thick (THICK)
             if (cut) {
                 int[] budget = {flat ? BUDGET * 3 / 2 : BUDGET};
-                for (double s = Math.max(0.6, from); s < upTo && budget[0] > 0; s += STEP) {
+                double s = carved[0];
+                while (s < upTo && budget[0] > 0) {
+                    double t = height(s, grow, unit);
+                    double bot = flat ? t : Math.min(t, (origin.y - feet) + DEPTH);
                     Vec3 p = origin.add(way.scale(s));
-                    for (double hh = -below; hh <= top && budget[0] > 0; hh += STEP) {
-                        carve(level, p.add(up.scale(hh)), done, budget, caster);
+                    for (double hh = -bot; hh <= t && budget[0] > 0; hh += STEP) {
+                        Vec3 q = p.add(up.scale(hh));
+                        for (double d : THICK) {
+                            carve(level, q.add(face.scale(d)), done, budget, caster);
+                        }
                     }
+                    if (budget[0] <= 0) {
+                        // this column again next tick (what is cut already is skipped)
+                        break;
+                    }
+                    s += STEP;
                 }
+                carved[0] = s;
+                return upTo >= REACH && carved[0] >= REACH;
             }
             return upTo >= REACH;
         });
+    }
+
+    // How tall the standing crescent is at distance s from the hand (it grows out of it over its first blocks).
+    private static double height(double s, double grow, double unit) {
+        return SukunaCuts.TIP * unit * Math.min(1, Math.pow(Math.max(s, 0.05) / grow, 0.75));
     }
 
     // The waffle: origin is the hand, above: its height over the ground.
@@ -204,7 +227,11 @@ public final class WorldSlash {
         Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
     }
 
-    // One block of the slit, if it is there to cut: not air, fluid, a block entity or unbreakable; loaded.
+    // One block of the slit, loaded and not air. It cuts everything but bedrock (Stark 2026-12-03: "faz cortar tudo, tudo
+    // mesmo, tudo mesmo, exceto bedrock"): obsidian, water and lava, waterlogged blocks, chests and other block entities
+    // (a chest's items fall out, as when it breaks), barriers and the other unbreakable blocks. Also left: the
+    // Kubikiribocho stuck in its grave, which the mission takes out and puts back (cutting it would lose the sword), and
+    // an arena's barriers and bedrock (ChallengeArenas.protectedBlock refuses the change by itself).
     private static void carve(ServerLevel level, Vec3 p, LongOpenHashSet done, int[] budget, LivingEntity caster) {
         BlockPos pos = BlockPos.containing(p);
         if (SukunaCarve.underFeet(caster, pos)) {
@@ -214,15 +241,14 @@ public final class WorldSlash {
             return;
         }
         BlockState state = level.getBlockState(pos);
-        // water and lava go too (BlockRules.dissolve)
-        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
-            return;
-        }
-        if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
+        if (state.isAir() || state.is(Blocks.BEDROCK) || state.getBlock() instanceof com.starkinhon.battlegroundsmod.world.StuckSwordBlock) {
             return;
         }
         budget[0]--;
-        com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        // water and lava taken out quietly, as everywhere (BlockRules.dissolve); anything else erased, a liquid in it too
+        if (!com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
+            com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
     }
 
     private static void sounds(ServerLevel level, Vec3 at) {
