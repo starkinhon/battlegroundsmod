@@ -62,6 +62,10 @@ public final class Goku {
     private static final int GENKI_RANGE = 80;
     private static final int LEVEL_TICKS = 320; // 16 s (Stark 2026-11-26: 8 s was too short)
     private static final int[] TIMES = {1, 3, 10, 20};
+    // B's Kaioken life cost per second, as a share of the max health, by level (index 1 x3, 2 x10, 3 x20).
+    private static final float[] KAIOKEN_DRAIN = {0, 0.006f, 0.010f, 0.015f};
+    // It switches off before the health would drop under this share of the max.
+    private static final float KAIOKEN_FLOOR = 0.15f;
     private static final Map<UUID, Integer> LEVELS = new HashMap<>();
     // Gathering the Genki Dama he floats this high over the ground (Stark 2026-11-29: the crater of the blast reached
     // him and he sank with it; from up there the aim is better too), hangs a moment after the throw, then glides down.
@@ -658,14 +662,17 @@ public final class Goku {
             }
             peak[0] = Math.max(peak[0], lv);
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6, lv, false, false));
-            // x3 drains 2 a second, x10 3, x20 4; never kills: near the floor it switches off on its own.
-            float drain = 1 + lv;
+            // A share of the max health every second (Stark 2026-12-03: the old fixed 2/3/4 was nothing at Tier 0 and
+            // brutal at Tier 10), the same at every tier. Never kills: at the floor it switches off on its own.
+            float max = caster.getMaxHealth();
+            float drain = max * KAIOKEN_DRAIN[lv];
+            float floor = max * KAIOKEN_FLOOR;
             if (age > 0 && age % 20 == 0) {
-                if (caster.getHealth() <= drain + 2.5f) {
+                if (caster.getHealth() - drain < floor) {
                     SubCommon.clearState(caster, DbCommon.KAIOKEN);
                     SubCommon.warn(caster, "goku.kaioken_limit");
                 } else {
-                    caster.setHealth(Math.max(4, caster.getHealth() - drain));
+                    caster.setHealth(caster.getHealth() - drain);
                 }
             }
             if (age % 40 == 20) {
