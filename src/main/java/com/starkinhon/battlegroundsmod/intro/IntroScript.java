@@ -63,6 +63,9 @@ final class IntroScript {
     private BlockPos center;
     private ServerLevel level;
     private int act = -1;
+    // Act 3 (Shibuya and the station): the Itadori follows Gojo and watches, with no skills at all (Stark 2026-12-03:
+    // "bloqueia o itadori de conseguir usar skills na parte 3 da intro, todas"). Read by PowerLogic.tryUse (Intro).
+    boolean noSkills;
 
     // Act 3 in this world's real Shibuya (Stark 2026-11-19 video: "faz no bioma de Shibuya, não nas arenas", the
     // pedestrians and the lights): the metro station found for it ({ox, c, cityY}: ShibuyaFeature.introStation),
@@ -899,6 +902,7 @@ final class IntroScript {
     // to the arenas: the steps of either come in here, once the search is over (behind the white of Act 2's end).
     private void actThree() {
         add((s, p, t) -> {
+            s.noSkills = true;
             if (!s.shibuya.isDone() && t < 400) {
                 return false;
             }

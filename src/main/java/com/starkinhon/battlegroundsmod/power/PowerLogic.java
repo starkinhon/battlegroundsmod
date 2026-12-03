@@ -84,6 +84,11 @@ public final class PowerLogic {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_power"), true);
             return;
         }
+        if (!isBaseAttack(slot) && com.starkinhon.battlegroundsmod.intro.Intro.skillsLocked(player)) {
+            // Act 3 of the introduction: the Itadori's skills show on the HUD (Gojo's tip about Shift), but a press does
+            // nothing, no message either (Stark 2026-12-03).
+            return;
+        }
         if (power != null && !swapped && !SoulSync.awake(player, power, slot)) {
             // Not awakened yet: the Sincronia opens it in the Livro das Almas (or a master teaches it).
             player.displayClientMessage(power == Powers.INATA

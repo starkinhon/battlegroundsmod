@@ -71,6 +71,13 @@ public final class Intro {
         return RUNS.containsKey(player.getUUID());
     }
 
+    // No skill key works for this player right now (Act 3: the Itadori only follows Gojo and watches). The base fighting
+    // (Forte, Barragem, Dash Attack) is not a skill and stays.
+    public static boolean skillsLocked(ServerPlayer player) {
+        IntroScript run = RUNS.isEmpty() ? null : RUNS.get(player.getUUID());
+        return run != null && run.noSkills;
+    }
+
     // Nobody teleports to someone in the introduction, and nobody in it teleports to someone outside it (Stark 2026-11-25:
     // "não deve dar pra dar tp no player que tá no tutorial"). For the mod's own teleports to a target (Ctrl 2x).
     public static boolean teleportBlocked(net.minecraft.world.entity.Entity who, net.minecraft.world.entity.Entity target) {
