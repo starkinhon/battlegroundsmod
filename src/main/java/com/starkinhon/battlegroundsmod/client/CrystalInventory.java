@@ -406,6 +406,12 @@ public final class CrystalInventory {
     // inner frame line plus L shaped corner pieces. Lit frame pixels go to lit, star spots to spots (packed y << 16 | x).
     static void plate(int[] buf, int bw, int x0, int y0, int w, int h, int cut, int[] R, float hue, boolean light, boolean ornate,
             List<Integer> lit, List<Integer> spots) {
+        plate(buf, bw, x0, y0, w, h, cut, R, hue, light, ornate, lit, spots, true);
+    }
+
+    // Same; grain false leaves out the faint diagonal grain (the Sincronia toast, Stark 2026-12-03).
+    static void plate(int[] buf, int bw, int x0, int y0, int w, int h, int cut, int[] R, float hue, boolean light, boolean ornate,
+            List<Integer> lit, List<Integer> spots, boolean grain) {
         // Taken from the ramp (its darks lean in hue), so a yellow soul's plate is warm brown, not olive green.
         int top = light ? mix(R[6], 0xFFFFFF, 0.25f) : mix(R[1], R[2], 0.12f);
         int bot = light ? mix(R[5], R[6], 0.45f) : mix(R[0], R[1], 0.55f);
@@ -424,7 +430,7 @@ public final class CrystalInventory {
                 int depth = Math.min(Math.min(i, j), Math.min(w - 1 - i, h - 1 - j));
                 float band = (float) Math.floor(j / (float) h * 6) / 5f;
                 int c = mix(top, bot, band);
-                if ((i - j + 999) % 7 == 0) {
+                if (grain && (i - j + 999) % 7 == 0) {
                     c = mix(c, hi, light ? 0.18f : 0.05f);
                 }
                 if (depth == 0 || corner == cut) {

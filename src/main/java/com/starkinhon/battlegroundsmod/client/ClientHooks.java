@@ -90,6 +90,10 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.set(entityId, on);
     }
 
+    public static void soulMoment(com.starkinhon.battlegroundsmod.network.ModPayloads.SoulMoment m) {
+        com.starkinhon.battlegroundsmod.client.fx.DespertarFx.start(m);
+    }
+
     public static void majinScene(int entityId, int scene, float dx, float dz) {
         com.starkinhon.battlegroundsmod.client.fx.MajinFx.scene(entityId, scene, dx, dz);
     }

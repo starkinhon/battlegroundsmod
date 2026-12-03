@@ -25,6 +25,7 @@ import com.starkinhon.battlegroundsmod.fx.ModParticles;
 import com.starkinhon.battlegroundsmod.client.Keybinds;
 import com.starkinhon.battlegroundsmod.client.MovementInput;
 import com.starkinhon.battlegroundsmod.client.PowerHud;
+import com.starkinhon.battlegroundsmod.client.DespertarHud;
 import com.starkinhon.battlegroundsmod.client.PunchInput;
 import com.starkinhon.battlegroundsmod.client.BaseAttacks;
 import com.starkinhon.battlegroundsmod.client.CombatInput;
@@ -129,6 +130,8 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.outfit.SwordStretch.clear();
             com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.clear();
             com.starkinhon.battlegroundsmod.client.fx.MajinFx.clear();
+            com.starkinhon.battlegroundsmod.client.fx.DespertarFx.clear();
+            com.starkinhon.battlegroundsmod.client.DespertarHud.clear();
             com.starkinhon.battlegroundsmod.client.fx.TeleRim.clear();
             com.starkinhon.battlegroundsmod.client.fx.InoRim.clear();
             com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins.clear();
@@ -615,6 +618,7 @@ public class BattlegroundsModClient {
 
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "despertar_hud"), DespertarHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),
                 com.starkinhon.battlegroundsmod.client.QuestHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "first_tips"),

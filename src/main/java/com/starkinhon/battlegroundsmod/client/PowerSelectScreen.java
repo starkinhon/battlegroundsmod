@@ -1571,6 +1571,11 @@ public class PowerSelectScreen extends Screen {
             holding = true;
         } else if (best.awaken >= 0 && sel != null) {
             PacketDistributor.sendToServer(new ModPayloads.AwakenSkill(sel.id(), best.awaken));
+            if (sel.id().equals(minecraft.player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power)) {
+                // the worn soul: the book closes by itself so the moment shows (DespertarFx, Stark 2026-12-03)
+                onClose();
+                return true;
+            }
             float x = best.x + 11, y = best.y + 11;
             for (int k = 0; k < 34; k++) {
                 float an = (float) (Math.random() * Mth.TWO_PI), sp = 10 + (float) Math.random() * 50;

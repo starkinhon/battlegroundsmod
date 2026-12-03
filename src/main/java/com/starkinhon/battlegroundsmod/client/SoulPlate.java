@@ -70,11 +70,16 @@ public final class SoulPlate {
 
     // The plate at (x, y); returns its lit edge pixels on the grid, for the light and the stars.
     public static List<int[]> plate(float x, float y, int w, int h, int cut, int[] r) {
-        String key = "plate|" + w + "|" + h + "|" + cut + "|" + java.util.Arrays.toString(r);
+        return plate(x, y, w, h, cut, r, true);
+    }
+
+    // Same; grain false: no diagonal grain on the background (the Sincronia toast, Stark 2026-12-03).
+    public static List<int[]> plate(float x, float y, int w, int h, int cut, int[] r, boolean grain) {
+        String key = "plate|" + w + "|" + h + "|" + cut + "|" + java.util.Arrays.toString(r) + (grain ? "" : "|clean");
         Art.blit(key, x, y, () -> {
             int[] buf = new int[w * h];
             List<Integer> lit = new ArrayList<>(), spots = new ArrayList<>();
-            CrystalInventory.plate(buf, w, 0, 0, w, h, cut, r, 0, false, false, lit, spots);
+            CrystalInventory.plate(buf, w, 0, 0, w, h, cut, r, 0, false, false, lit, spots, grain);
             Canvas c = new Canvas(w, h);
             for (int j = 0; j < h; j++) {
                 for (int i = 0; i < w; i++) {
