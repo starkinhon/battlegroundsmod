@@ -325,6 +325,26 @@ public final class MapPlaces {
         level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
+    // What the build itself knocked loose (kelp and seagrass left without water, a flower under a wall) lies on the
+    // ground as items: gone once the place is done. Only fresh items nobody threw, so a player's drop stays.
+    private static void sweep(ServerLevel level, Build build) {
+        if (build.puts.isEmpty()) {
+            return;
+        }
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE;
+        int x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (Build.Put put : build.puts) {
+            BlockPos p = put.pos();
+            x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ());
+            x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ());
+        }
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(x0 - 3, y0 - 3, z0 - 3, x1 + 4, y1 + 8, z1 + 4);
+        for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, box, e -> e.getOwner() == null && e.getAge() < 20 * 120)) {
+            item.discard();
+        }
+    }
+
     private static void finish(ServerLevel level, Job job) {
         QUEUED.remove(level.dimension().location() + "/" + job.place().id());
         Data data = data(level);
@@ -332,6 +352,7 @@ public final class MapPlaces {
             data.setDirty();
         }
         StructureRegen.built(level, job.place().id(), job.build());
+        sweep(level, job.build());
         if (job.place().done() != null) {
             job.place().done().accept(level, job.build());
         }
