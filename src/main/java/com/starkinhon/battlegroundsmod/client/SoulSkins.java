@@ -68,6 +68,8 @@ public final class SoulSkins {
     }
     // the Saitama in Serious Mode, like his boss (SaitamaRenderer): wide arms
     private static final Look SAITAMA_SERIO = new Look("saitama_serio", false);
+    // the Joy Boy in Gear 5 (Nika), like his boss (JoyBoyRenderer): the white G5 skin, slim like joy_boy
+    private static final Look JOY_BOY_G5 = new Look("joy_boy_g5", true);
 
     // entity id -> the power whose skin they wear
     private static final Map<Integer, String> WORN = new HashMap<>();
@@ -129,6 +131,8 @@ public final class SoulSkins {
         }
         if (look.texture().equals("saitama") && com.starkinhon.battlegroundsmod.client.fx.OpmFx.isSerious(player)) {
             look = SAITAMA_SERIO;
+        } else if (look.texture().equals("joy_boy") && com.starkinhon.battlegroundsmod.client.fx.LuffyFx.isGear5(player)) {
+            look = JOY_BOY_G5;
         }
         Object[] cached = CACHE.get(player.getId());
         if (cached != null && cached[0] == own && cached[1] == look) {
