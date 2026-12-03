@@ -515,15 +515,15 @@ public class SoulBossAI extends Goal {
         return dash(spec);
     }
 
-    // Something thrown at him (a meteor, a giant fireball, a slash, another sphere): the hakaizinho goes straight at it
-    // and pulverizes it. Returns true when he started the shot.
+    // Something thrown at him that it can erase (a meteor, a giant fireball, a slash, a Genki Dama...): the hakaizinho goes
+    // straight at it and pulverizes it. Returns true when he started the shot.
     private boolean shootDown(BossSpec spec, BossSpec.Fase fase) {
         String anti = firstOfType(spec, fase, "anti");
         if (anti == null || !off(spec, anti) || now % 2 != 0) {
             return false;
         }
         BossSpec.Skill skill = spec.skills().get(anti);
-        Destructible.Attack attack = Destructible.nearestThreat(level(), boss, skill.distanciaMax());
+        Destructible.Attack attack = Destructible.nearestErasable(level(), boss, skill.distanciaMax());
         if (attack == null) {
             return false;
         }

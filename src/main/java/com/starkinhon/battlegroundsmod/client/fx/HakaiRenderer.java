@@ -71,6 +71,7 @@ public final class HakaiRenderer {
     public static void erase(String skill, Vec3 pos, float radius) {
         MeteorRenderer.erase(pos, radius);
         EsferaRenderer.erase(pos, radius);
+        RoxoRenderer.erase(pos, radius);
         FxWorld.erase(skill);
     }
 

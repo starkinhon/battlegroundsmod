@@ -38,8 +38,14 @@ public final class Destructible {
         private float clashPower;
         // Falls from the sky (Madara's meteor): winning against it blows it up high instead of sending it back to its owner.
         private boolean clashFalls;
-        // Tracked only for the clash (trackClash): erasing, holding and the bots' threat scan leave it alone, as before.
+        // Tracked for the clash or the hakaizinho only (trackClash, trackLoose): holding and the bots' threat scan leave it
+        // alone, as before.
         private boolean clashOnly;
+        // The hakaizinho can pulverize it (Stark 2026-12-03: "tudo que é lançado, menos boss"). True for track, false for
+        // trackClash unless hakai() says so.
+        private boolean erasable = true;
+        // Over when this says so, even if its task never calls end() (a move with many ways out, like the Blue).
+        private java.util.function.BooleanSupplier alive;
         // A ball the server streams to the clients every tick: while its task is paused by the clash, the clash sends it
         // through this (where it is held this tick). Null for a ball the clients fly on their own (the meteor, the giant
         // katon): those stop where they locked and the clients move them with the clash point (client/fx/ClashFx).
@@ -83,9 +89,29 @@ public final class Destructible {
             ended = true;
         }
 
+        // Gone, ended or no longer alive: nothing more to do with it.
+        boolean over() {
+            return gone || ended || alive != null && !alive.getAsBoolean();
+        }
+
+        // The hakaizinho can pulverize it too, unless a boss threw it (Stark 2026-12-03: the end-game bosses' moves stay).
+        public Attack hakai() {
+            this.erasable = !(owner instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss);
+            return this;
+        }
+
+        public boolean erasable() {
+            return erasable;
+        }
+
+        public Attack whileAlive(java.util.function.BooleanSupplier alive) {
+            this.alive = alive;
+            return this;
+        }
+
         // Stopped in the air right now: Tasks skips the moves linked to it, so it neither moves nor ages.
         public boolean held() {
-            return !gone && !ended && level.getGameTime() < holdUntil;
+            return !over() && level.getGameTime() < holdUntil;
         }
 
         // Takes part in the clash: how hard it pushes, its color (0xRRGGBB) and what it adds to the final blast.
@@ -104,7 +130,7 @@ public final class Destructible {
 
         // Drawn by the clash this tick at at (no-op for a ball the clients fly on their own).
         public void clashDrawAt(Vec3 at) {
-            if (clashDraw != null && !gone && !ended) {
+            if (clashDraw != null && !over()) {
                 clashDraw.accept(at);
             }
         }
@@ -144,7 +170,7 @@ public final class Destructible {
 
         // Erased by the clash: the move stops without its impact (the clash made the blast) and the clients drop it.
         public void erase() {
-            if (gone || ended) {
+            if (over()) {
                 return;
             }
             gone = true;
@@ -175,7 +201,16 @@ public final class Destructible {
     public static Attack trackClash(ServerLevel level, Entity owner, Vec3 pos, double radius, Runnable onErase) {
         Attack attack = track(level, owner, pos, radius, onErase);
         attack.clashOnly = true;
+        attack.erasable = false;
         return attack;
+    }
+
+    // A thrown move only the hakaizinho should know about (the Kienzan, the Death Saucer, the Rasenshuriken, the Blue):
+    // like trackClash, holding and the bots' threat scan skip it, so nothing else changes for it; erasing it does.
+    public static Attack trackLoose(ServerLevel level, Entity owner, Vec3 pos, double radius, Runnable onErase) {
+        Attack attack = track(level, owner, pos, radius, onErase);
+        attack.clashOnly = true;
+        return attack.hakai();
     }
 
     // The live clashable balls of a level (combat/clash/Clash).
@@ -183,7 +218,7 @@ public final class Destructible {
         prune();
         List<Attack> out = new ArrayList<>();
         for (Attack attack : LIVE) {
-            if (attack.clashable && attack.level == level && !attack.gone && !attack.ended) {
+            if (attack.clashable && attack.level == level && !attack.over()) {
                 out.add(attack);
             }
         }
@@ -194,7 +229,7 @@ public final class Destructible {
         prune();
         List<Attack> out = new ArrayList<>();
         for (Attack attack : LIVE) {
-            if (attack.clashable && !attack.gone && !attack.ended) {
+            if (attack.clashable && !attack.over()) {
                 out.add(attack);
             }
         }
@@ -207,7 +242,7 @@ public final class Destructible {
         prune();
         List<Attack> erased = new ArrayList<>();
         for (Attack attack : List.copyOf(LIVE)) {
-            if (attack.level != level || attack.gone || attack.ended || attack.clashOnly || attack.owner == spare && spare != null) {
+            if (attack.level != level || attack.over() || !attack.erasable || attack.owner == spare && spare != null) {
                 continue;
             }
             if (distanceToSegment(attack.pos, a, b) <= attack.radius + radius) {
@@ -225,7 +260,7 @@ public final class Destructible {
     public static void holdAround(ServerLevel level, Vec3 center, double radius, int ticks, Entity spare) {
         prune();
         for (Attack attack : LIVE) {
-            if (attack.level == level && !attack.gone && !attack.ended && !attack.clashOnly && (spare == null || attack.owner != spare)
+            if (attack.level == level && !attack.over() && !attack.clashOnly && (spare == null || attack.owner != spare)
                     && attack.pos.distanceTo(center) <= attack.radius + radius) {
                 attack.hold(ticks);
             }
@@ -238,7 +273,26 @@ public final class Destructible {
         Attack best = null;
         double bestGap = range;
         for (Attack attack : LIVE) {
-            if (attack.level != level || attack.gone || attack.ended || attack.clashOnly || attack.owner == me) {
+            if (attack.level != level || attack.over() || attack.clashOnly || attack.owner == me) {
+                continue;
+            }
+            double gap = attack.pos.distanceTo(me.position()) - attack.radius;
+            if (gap <= bestGap) {
+                bestGap = gap;
+                best = attack;
+            }
+        }
+        return best;
+    }
+
+    // The closest attack in flight that the hakaizinho can erase, not me's own, whose body comes within range of me, or
+    // null (the Bills boss shooting down what is thrown at him).
+    public static Attack nearestErasable(ServerLevel level, Entity me, double range) {
+        prune();
+        Attack best = null;
+        double bestGap = range;
+        for (Attack attack : LIVE) {
+            if (attack.level != level || attack.over() || !attack.erasable || attack.owner == me) {
                 continue;
             }
             double gap = attack.pos.distanceTo(me.position()) - attack.radius;
@@ -264,7 +318,7 @@ public final class Destructible {
     }
 
     private static void prune() {
-        LIVE.removeIf(attack -> attack.gone || attack.ended || attack.level.getGameTime() - attack.born > MAX_AGE);
+        LIVE.removeIf(attack -> attack.over() || attack.level.getGameTime() - attack.born > MAX_AGE);
     }
 
     private static double distanceToSegment(Vec3 p, Vec3 a, Vec3 b) {
