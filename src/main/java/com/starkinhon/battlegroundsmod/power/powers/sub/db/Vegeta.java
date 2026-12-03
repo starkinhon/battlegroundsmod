@@ -424,7 +424,13 @@ public final class Vegeta {
     private static final int FINAL_BURNS = 10;
     private static final int FINAL_BURN_EVERY = 6;
 
+    // The bots' last card (SubKits.Vegeta): 2 once it is played, so a Vegeta mob fires it at most once in his life.
+    public static final String BOT_CARD = "souls_vegeta_ultima_carta";
+
     private static boolean explosaoFinal(LivingEntity caster, ServerLevel level) {
+        if (!(caster instanceof Player)) {
+            caster.getPersistentData().putInt(BOT_CARD, 2);
+        }
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 start = caster.position();
         SubCommon.pose(caster, "db.bracos_abertos");
