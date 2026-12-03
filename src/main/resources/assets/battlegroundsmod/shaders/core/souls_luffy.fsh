@@ -65,12 +65,13 @@ vec4 skinPx(float x0, float y0, float w, float h, float a, float b) {
 }
 
 // The tube (kind 0): its four sides are the arm's (+y the front, +x the inside of a right arm, as the vanilla arm raised
-// ahead); along it the shoulder (the top 4 rows, with the sleeve) keeps its size and the forearm (rows 4 to 8) repeats
-// in whole tiles to the fist, which is the hand (kind 7). s = pixels from the shoulder, L = the tube's length in pixels.
+// ahead); along it the shoulder (the top 4 rows, with the sleeve) keeps its size and the forearm (rows 4 to 8) stretches
+// to the fist, which is the hand (kind 7). s = pixels from the shoulder, L = the tube's length in pixels.
 vec4 skinTube(vec2 c, vec3 n, float s, float L) {
     float x = SkinReg.x, y = SkinReg.y, w = SkinReg.z, d = SkinReg.w;
     float row = s;
-    if (s > 4.) { float mid = max(L - 4., 4.); float n4 = max(1., floor(mid / 4. + 0.5)); row = 4. + fract((s - 4.) / (mid / n4)) * 4.; }
+    // Stark 2026-12-03: the forearm STRETCHES to the fist (repeated, a sleeve's shading turned into stripes)
+    if (s > 4.) row = 4. + clamp((s - 4.) / max(L - 4., 1.), 0., 1.) * 4.;
     float b = row / 12.;
     if (abs(n.y) > abs(n.x)) {
         return n.y > 0. ? skinPx(x + d, y + d, w, 12., c.x * 0.5 + 0.5, b) : skinPx(x + 2. * d + w, y + d, w, 12., 0.5 - c.x * 0.5, b);
