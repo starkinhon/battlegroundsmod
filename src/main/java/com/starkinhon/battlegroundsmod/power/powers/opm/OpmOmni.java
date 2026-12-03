@@ -73,6 +73,10 @@ public final class OpmOmni {
         Vec3 slam = SubCommon.ground(level, home.add(dir.scale(ahead)));
         boolean breaks = BlockRules.canBreak(level);
         SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, -1, 0);
+        // the whole move's sound (Stark's mix) from the key press, as he mixed it (Stark 2026-12-03): halfway up to where the
+        // fight goes, so the ground and the two up there all hear it; cut if nobody goes up or the target dies up there
+        SubCommon.sound(level, slam.add(0, height(level, slam) * 0.5, 0), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_SERIO.get(),
+                6.0f, 1.0f);
         Runnable[] holdSelf = {Freeze.hold(caster, at(OS) + 2)};
         Runnable[] holdTarget = {null};
         LivingEntity[] caught = {null};
@@ -92,10 +96,8 @@ public final class OpmOmni {
                     caster.teleportTo(home.x, home.y, home.z);
                 }
                 SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, dir, seed, t == null ? -1 : t.getId(), 2);
-                if (t != null) {
-                    // the target died up there: the rest of the mix (the hops, the 50 at once, the final) goes quiet too
-                    stopSound(level, slam);
-                }
+                // cut off (or the target died up there): the rest of the mix goes quiet too
+                stopSound(level, slam);
                 return true;
             }
             if (age < at(OS)) {
@@ -178,7 +180,8 @@ public final class OpmOmni {
             }
         }
         if (t == null) {
-            // nobody went up: it was only the slam
+            // nobody went up: it was only the slam (the mix of the whole move stops here)
+            stopSound(level, slam);
             SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
             SubCommon.sound(level, slam, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
             holdSelf[0].run();
@@ -186,15 +189,8 @@ public final class OpmOmni {
             return true;
         }
         caught[0] = t;
-        // as high as the sky lets it (a roof, a cave: lower)
-        Vec3 up0 = slam.add(0, 1.5, 0);
-        HitResult hit = level.clip(new ClipContext(up0, up0.add(0, HIGH, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-                net.minecraft.world.phys.shapes.CollisionContext.empty()));
-        double h = hit.getType() == HitResult.Type.MISS ? HIGH : Math.max(4, hit.getLocation().y - slam.y - 4);
-        h = Math.min(h, level.getMaxBuildHeight() - 8 - slam.y);
+        double h = height(level, slam);
         oc[0] = slam.add(0, h, 0);
-        // the whole move's sound (Stark's mix): halfway up, so the ground and the two up there all hear it
-        SubCommon.sound(level, slam.add(0, h * 0.5, 0), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_X_SERIO.get(), 6.0f, 1.0f);
         SubNet.send(level, SubNet.OPM_OMNI, caster.getId(), slam, new Vec3(dir.x, h, dir.z), seed, t.getId(), 1);
         Vec3 start = t.position(), top = oc[0].add(0, -1, 0);
         int len = at(OF) - at(OS) + 1;
@@ -209,6 +205,15 @@ public final class OpmOmni {
         holdSelf[0] = Freeze.hold(caster, len + 2, a -> a < 4 ? slam.subtract(dir.scale(0.8)) : hide[0]);
         caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, len + at(BACK1) + 4, 0, false, false));
         return false;
+    }
+
+    // How high the fight goes over the slam: as high as the sky lets it (a roof, a cave: lower).
+    private static double height(ServerLevel level, Vec3 slam) {
+        Vec3 up0 = slam.add(0, 1.5, 0);
+        HitResult hit = level.clip(new ClipContext(up0, up0.add(0, HIGH, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        double h = hit.getType() == HitResult.Type.MISS ? HIGH : Math.max(4, hit.getLocation().y - slam.y - 4);
+        return Math.min(h, level.getMaxBuildHeight() - 8 - slam.y);
     }
 
     // Cuts the X Serio mix on the clients near the move (the caster lives on, so SkillStop does not).
