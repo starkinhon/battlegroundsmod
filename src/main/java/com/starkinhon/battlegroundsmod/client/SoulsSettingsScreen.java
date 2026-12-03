@@ -207,6 +207,10 @@ public class SoulsSettingsScreen extends Screen {
                     v -> FxConfig.set(FxConfig.EFFECT_RANGE, v), false));
             list.add(new Opt("others", offOn, () -> b(FxConfig.othersLight()), v -> FxConfig.set(FxConfig.OTHERS_LIGHT, v == 1), false));
         } else if (which == TAB_UI) {
+            // the combat camera (client/ShoulderCam); with Shoulder Surfing installed that one runs instead
+            list.add(new Opt("camera", offOn, () -> b(FxConfig.get(FxConfig.COMBAT_CAMERA)), v -> FxConfig.set(FxConfig.COMBAT_CAMERA, v == 1), false));
+            list.add(new Opt("camera_dist", labels("near", "normal", "far"), () -> FxConfig.get(FxConfig.COMBAT_CAMERA_DISTANCE),
+                    v -> FxConfig.set(FxConfig.COMBAT_CAMERA_DISTANCE, v), false));
             list.add(new Opt("autotrack", offOn, () -> b(FxConfig.autoTrack()), v -> {
                 FxConfig.set(FxConfig.AUTO_TRACK, v == 1);
                 sendPrefs();

@@ -131,6 +131,23 @@ public final class FxConfig {
             .comment("The skills column on the right one GUI scale smaller (at GUI scale 4 it looks like scale 3).")
             .define("compactSkillColumn", false);
 
+    // The mod's own combat camera (client/ShoulderCam, Stark 2026-12-03): over the shoulder in place of the F5 back view.
+    // Off with Shoulder Surfing installed (that one runs).
+    public static final ModConfigSpec.BooleanValue COMBAT_CAMERA = BUILDER
+            .comment("Over-the-shoulder combat camera in place of Minecraft's back view (F5). Not used with Shoulder Surfing installed.")
+            .define("combatCamera", true);
+    public static final ModConfigSpec.IntValue COMBAT_CAMERA_DISTANCE = BUILDER
+            .comment("Combat camera distance: 0 near, 1 normal, 2 far.")
+            .defineInRange("combatCameraDistance", 1, 0, 2);
+    public static final ModConfigSpec.BooleanValue COMBAT_CAMERA_LEFT = BUILDER
+            .comment("Combat camera over the left shoulder (the swap shoulder key changes it).")
+            .define("combatCameraLeft", false);
+    // Set by client/ShoulderCam the first time a world is joined without Shoulder Surfing: the player starts in the combat
+    // camera, once. After that the player's own F5 choice is kept.
+    public static final ModConfigSpec.BooleanValue COMBAT_CAMERA_SETUP = BUILDER
+            .comment("Already started in the combat camera once (set by the mod, no need to touch).")
+            .define("combatCameraSetupDone", false);
+
     // Set by client/ShoulderSurfingSetup the first time a world is joined with Shoulder Surfing installed (Stark
     // 2026-11-23): its camera starts coupled, once. After that the player's own choice is kept.
     public static final ModConfigSpec.BooleanValue SHOULDER_SURFING_SETUP = BUILDER
