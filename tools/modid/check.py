@@ -1,6 +1,6 @@
 """Checagem do mod id (troca do id antigo pro soulsbattlegrounds, 2026-12-03). Roda no CI; sai com 1 se achar erro.
 
-1) Nenhum arquivo do repo (texto, e as estruturas .nbt descompactadas) pode ter o id antigo. Exceções de propósito:
+1) Nenhum arquivo do repo (texto, e todo arquivo gzip descompactado: .nbt, .gz, arenas .bin) pode ter o id antigo. Exceções de propósito:
    o pacote Java com.starkinhon.<antigo> (nome interno do código, o jogador nunca vê), o endereço do repositório no
    GitHub e o nome do arquivo .jar.
 2) O id novo tem que bater em todo lugar: gradle.properties, BattlegroundsMod.MODID, pasta assets/<id>, data/<id>
@@ -38,13 +38,13 @@ for f in filter(None, files):
     if OLD in f and not any(p.search(f) for p in ALLOWED):
         bad.append('id antigo no NOME do arquivo: ' + f)
     raw = open(f, 'rb').read()
-    if f.endswith('.nbt'):
+    if raw[:2] == b'\x1f\x8b':  # qualquer arquivo gzip (.nbt, .gz, arenas .bin)
         try:
             raw = gzip.decompress(raw)
         except OSError:
             pass
         if OLD.encode() in raw:
-            bad.append('id antigo dentro da estrutura: ' + f)
+            bad.append('id antigo dentro do arquivo compactado: ' + f)
         continue
     if OLD.encode() not in raw:
         continue
