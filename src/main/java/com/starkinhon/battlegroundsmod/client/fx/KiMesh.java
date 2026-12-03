@@ -186,12 +186,12 @@ public final class KiMesh {
     // ---------- drawing (FxWorld) ----------
 
     public static boolean pending() {
-        return !QUEUE.isEmpty();
+        return !QUEUE.isEmpty() || InoFlowers.pending();
     }
 
     // glow false: into the frame; true: into the glow layer (between FxPost.beginGlow and endGlow).
     public static void flush(boolean glow) {
-        if (QUEUE.isEmpty() || !ready()) {
+        if (QUEUE.isEmpty() && !InoFlowers.pending() || !ready()) {
             return;
         }
         ShaderInstance shader = FxShaders.ki;
@@ -216,6 +216,8 @@ public final class KiMesh {
                         draw(shader, c, false, view, proj);
                     }
                 }
+                // Ino's flower beds: the same lit solids, all of them in one instanced draw per mesh.
+                InoFlowers.flush(view, proj);
                 RenderSystem.depthMask(false);
                 RenderSystem.enableBlend();
             }
@@ -255,6 +257,7 @@ public final class KiMesh {
     // End of the frame: the next one queues again.
     public static void endFrame() {
         QUEUE.clear();
+        InoFlowers.endFrame();
     }
 
     private static void set(ShaderInstance s, Cmd c, boolean glow) {
@@ -322,12 +325,7 @@ public final class KiMesh {
                 continue;
             }
             BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION);
-            switch (m) {
-                case TUBE, SPIRAL, WIND, THIN -> tube(b, m.a, m.b);
-                case QUAD -> quad(b);
-                case BOX -> box(b);
-                default -> sphere(b, m.a, m.b);
-            }
+            shape(m, b::addVertex);
             VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
             vbo.bind();
             vbo.upload(b.buildOrThrow());
@@ -336,8 +334,33 @@ public final class KiMesh {
         }
     }
 
+    // Where each vertex of a unit mesh goes (the VertexBuffer above, or InoFlowers' instanced copy of the same mesh).
+    interface Sink {
+        void v(float x, float y, float z);
+    }
+
+    static void shape(Mesh m, Sink b) {
+        switch (m) {
+            case TUBE, SPIRAL, WIND, THIN -> tube(b, m.a, m.b);
+            case QUAD -> quad(b);
+            case BOX -> box(b);
+            default -> sphere(b, m.a, m.b);
+        }
+    }
+
+    // The unit mesh as a flat list of triangle corners (x, y, z each), the same ones its VertexBuffer holds.
+    static float[] positions(Mesh m) {
+        List<float[]> out = new ArrayList<>();
+        shape(m, (x, y, z) -> out.add(new float[] {x, y, z}));
+        float[] f = new float[out.size() * 3];
+        for (int i = 0; i < out.size(); i++) {
+            System.arraycopy(out.get(i), 0, f, i * 3, 3);
+        }
+        return f;
+    }
+
     // Unit sphere, like THREE.SphereGeometry(1, w, h).
-    private static void sphere(BufferBuilder b, int w, int h) {
+    private static void sphere(Sink b, int w, int h) {
         for (int j = 0; j < h; j++) {
             float t0 = (float) Math.PI * j / h, t1 = (float) Math.PI * (j + 1) / h;
             for (int i = 0; i < w; i++) {
@@ -354,7 +377,7 @@ public final class KiMesh {
     }
 
     // Open unit tube: radius 1, y from 0 to 1 (like CylinderGeometry(1, 1, 1, w, h, true) moved up by half).
-    private static void tube(BufferBuilder b, int w, int h) {
+    private static void tube(Sink b, int w, int h) {
         for (int j = 0; j < h; j++) {
             float y0 = j / (float) h, y1 = (j + 1) / (float) h;
             for (int i = 0; i < w; i++) {
@@ -368,14 +391,14 @@ public final class KiMesh {
     }
 
     // Flat square from -1 to 1 in x and z.
-    private static void quad(BufferBuilder b) {
+    private static void quad(Sink b) {
         float[] a = {-1, 0, -1}, c = {1, 0, -1}, d = {1, 0, 1}, e = {-1, 0, 1};
         tri(b, a, d, c);
         tri(b, a, e, d);
     }
 
     // Unit box from -0.5 to 0.5 (THREE.BoxGeometry(1, 1, 1)), outward faces.
-    private static void box(BufferBuilder b) {
+    private static void box(Sink b) {
         float h = 0.5f;
         float[][] v = {{-h, -h, -h}, {h, -h, -h}, {h, h, -h}, {-h, h, -h}, {-h, -h, h}, {h, -h, h}, {h, h, h}, {-h, h, h}};
         int[][] f = {{0, 3, 2, 1}, {4, 5, 6, 7}, {0, 4, 7, 3}, {1, 2, 6, 5}, {3, 7, 6, 2}, {0, 1, 5, 4}};
@@ -385,9 +408,9 @@ public final class KiMesh {
         }
     }
 
-    private static void tri(BufferBuilder b, float[] p, float[] q, float[] r) {
-        b.addVertex(p[0], p[1], p[2]);
-        b.addVertex(q[0], q[1], q[2]);
-        b.addVertex(r[0], r[1], r[2]);
+    private static void tri(Sink b, float[] p, float[] q, float[] r) {
+        b.v(p[0], p[1], p[2]);
+        b.v(q[0], q[1], q[2]);
+        b.v(r[0], r[1], r[2]);
     }
 }

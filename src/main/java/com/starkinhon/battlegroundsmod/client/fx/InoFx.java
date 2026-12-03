@@ -802,6 +802,10 @@ public final class InoFx {
     }
 
     private static void solid(KiMesh.Mesh mesh, Matrix4f m, float[] col) {
+        // All the beds' pieces in one instanced draw (InoFlowers); one KiMesh draw each only if that is not there.
+        if (InoFlowers.add(mesh, m, col)) {
+            return;
+        }
         KiMesh.P p = KiMesh.p(KiMesh.INO_SOLID);
         p.color = col;
         p.glow = false;
