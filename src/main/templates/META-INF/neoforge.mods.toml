@@ -39,7 +39,7 @@ displayName="${mod_name}" #mandatory
 #logoFile="soulsbattlegrounds.png" #optional
 
 # A text field displayed in the mod UI
-credits="Stark e Claude. Copyright (c) 2026 Stark (starkinhon), All Rights Reserved. Biomas, efeitos (VFX/shaders) e sistemas originais do mod: proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Mod feito por fãs, sem ligação oficial com Naruto, Dragon Ball, Jujutsu Kaisen ou seus donos."
+credits="Stark e Claude. Skins: FAEKYFF (Kokushibo, Saitama sério), S-suke (Aizen). Copyright (c) 2026 Stark (starkinhon), All Rights Reserved. Biomas, efeitos (VFX/shaders) e sistemas originais do mod: proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Mod feito por fãs, sem ligação oficial com Dragon Ball, Naruto, Jujutsu Kaisen, Bleach, Demon Slayer, My Hero Academia, One Piece, Chainsaw Man, One Punch Man ou seus donos."
 
 # The authors of the mod, displayed in the mod UI (optional)
 #authors=""
@@ -47,9 +47,13 @@ authors="Stark (starkinhon), Claude"
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Combate estilo Battleground: arenas, habilidades e lutas intensas no Minecraft.
-Mod feito por fãs. Personagens e técnicas pertencem aos seus donos.
-© 2026 Stark e Claude. All Rights Reserved: não redistribua, não descompile, não extraia assets e não use para treinar IA (ver META-INF/LICENSE no jar).
+Anime battleground fights in Minecraft: pick a soul, learn its moves and fight in arenas, dungeons and a world built around them. Best with friends.
+Fan-made. Not affiliated with Dragon Ball, Naruto, Jujutsu Kaisen, Bleach, Demon Slayer, My Hero Academia, One Piece, Chainsaw Man, One Punch Man or their owners. Characters and techniques belong to them.
+© 2026 Stark and Claude. All Rights Reserved: do not redistribute, decompile, extract assets or use to train AI (see META-INF/LICENSE in the jar).
+
+Combate de battleground de anime no Minecraft: escolha uma alma, aprenda os golpes e lute em arenas, dungeons e num mundo feito pra elas. Melhor com os amigos.
+Mod feito por fãs, sem ligação oficial com as obras acima. Personagens e técnicas pertencem aos seus donos.
+© 2026 Stark e Claude. Todos os direitos reservados: não redistribua, não descompile, não extraia assets e não use para treinar IA (ver META-INF/LICENSE no jar).
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
