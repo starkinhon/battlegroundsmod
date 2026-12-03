@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
@@ -418,7 +419,7 @@ public final class Choso {
             target.hurtMarked = true;
             DbCommon.screen(level, c, 31);
             SubNet.send(level, SubNet.BLOOD_SPLASH, 0, c, new Vec3(0, -1, 0), 1.2f, 0, 0);
-            SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, feet), Vec3.ZERO, 1.6f, 5, 1);
+            SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, feet), Vec3.ZERO, 1.6f, 5, cracks(level));
             pool(caster, level, target.position());
             SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
             return true;
@@ -628,10 +629,16 @@ public final class Choso {
         return true;
     }
 
+    // The CRACKS flags: always the dust; the drawn crack only in a world without block destruction (with it on, the
+    // real hole is the mark).
+    private static float cracks(ServerLevel level) {
+        return BlockRules.canBreak(level) ? 3 : 1;
+    }
+
     private static void crash(LivingEntity caster, ServerLevel level, Vec3 at) {
         JjCommon.crater(level, at, 2.4, 1.3, 14);
         DbCommon.screen(level, at, 30);
-        SubNet.send(level, SubNet.CRACKS, 0, at, Vec3.ZERO, 2.6f, 8, 1);
+        SubNet.send(level, SubNet.CRACKS, 0, at, Vec3.ZERO, 2.6f, 8, cracks(level));
         SubNet.send(level, SubNet.BLOOD_SPLASH, 0, at.add(0, 0.4, 0), new Vec3(0, 1, 0), 1.6f, 0, 0);
         // Stark 2026-11-26: "só some". The ball shatters: blood thrown out all round, dust, and a pool stays where it fell.
         for (int i = 0; i < 6; i++) {

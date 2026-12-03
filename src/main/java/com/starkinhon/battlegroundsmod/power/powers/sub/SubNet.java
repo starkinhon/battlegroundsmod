@@ -243,7 +243,8 @@ public final class SubNet {
     public static final int INK_BURST = 104;
     // A swing's arc at pos (the middle of it), facing dir: a = radius, b = color (Db.*), c = 1 a vertical swing.
     public static final int ARC = 105;
-    // Cracks on the ground at pos: a = radius, b = how many, c = 1 with rubble and dust.
+    // Cracks on the ground at pos: a = radius, b = how many, c = flags (1 = with dust, 2 = no drawn crack because the
+    // world breaks real blocks there; Stark 2026-12-03: the crack only where destruction is off).
     public static final int CRACKS = 106;
     // Speed lines behind a dashing entity (stream): id = the entity, a = color (0 cyan, 1 red, 2 air).
     public static final int DASH_TRAIL = 107;

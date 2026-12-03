@@ -65,8 +65,6 @@ final class JjFx {
     private static final float[] LILAC = FxDraw.rgb(0xE2D4FF);
     private static final float[] STEEL = {0.82f, 0.86f, 0.9f};
     private static final float[] STEEL_D = {0.6f, 0.62f, 0.66f};
-    private static final float[] ROCK = {0.42f, 0.42f, 0.45f};
-    private static final float[] ROCK_D = {0.28f, 0.28f, 0.3f};
     private static final float[] CRACK = {0.04f, 0.035f, 0.03f};
     private static final float[] MIWA = FxDraw.rgb(0x8FD0FF);
     private static final float[] MW_GLINT_C = FxDraw.rgb(0xC8E4FF);
@@ -306,9 +304,13 @@ final class JjFx {
                 case SubNet.GROUND_SPIKES -> groundSpikes(f, age);
                 case SubNet.CRACKS -> {
                     Vector3f c = rel(f.pos);
-                    crackRing(c, age, f.a, 5 + (int) f.b, Math.max(5, (int) f.b), 0.9f * (1 - smooth((age - 46) / 22)));
-                    if (f.c == 1) {
-                        debris(add(c, 0, 0.2f, 0), age, 7 + (int) f.b, 14, f.a / 2.4f, v(0, 0, 0), ROCK);
+                    // No flat gray squares flying out of it anymore (Stark, 2026-12-03); bit 2 = the world breaks real
+                    // blocks there, so no drawn crack either.
+                    int flags = (int) f.c;
+                    if ((flags & 2) == 0) {
+                        crackRing(c, age, f.a, 5 + (int) f.b, Math.max(5, (int) f.b), 0.9f * (1 - smooth((age - 46) / 22)));
+                    }
+                    if ((flags & 1) != 0) {
                         DbFx.nrDust(c, age, 31 + (int) f.b, 12, f.a / 2.2f, DUST, 44);
                     }
                 }
@@ -797,7 +799,6 @@ final class JjFx {
             bb(c, 1.2f + r, age * 0.2f, FxDraw.FLARE, 6 / 32f, WHITE, 1 - age / 4, true);
         }
         if (f.b == 0) {
-            debris(add(c, 0, 0.1f, 0), age, f.id, 8, r / 1.6f, v(0, 0, 0), ROCK);
             DbFx.nrDust(add(c, 0, -0.4f, 0), age, f.id + 3, 10, r, DUST, 30);
         }
     }
@@ -1087,34 +1088,6 @@ final class JjFx {
                 rib(last, p, 0.07f * (1 - j / 6f), FxDraw.BEAM, 0.9f, CRACK, op, false);
                 last = p;
             }
-        }
-    }
-
-    // Bits of rock thrown up and falling back.
-    static void debris(Vector3f base, float age, int seed, int n, float s, Vector3f dir, float[] col) {
-        if (age < 0 || age > 50) {
-            return;
-        }
-        // Experiência do jogador, "Detritos: poucos": 2 in 5 of them, and they fade from 20 ticks instead of 40
-        boolean few = FxConfig.fewDebris();
-        if (few) {
-            if (age > 30) {
-                return;
-            }
-            n = Math.max(1, n * 2 / 5);
-        }
-        float fadeFrom = few ? 20 : 40;
-        float ground = base.y - 0.15f;
-        for (int i = 0; i < n; i++) {
-            float vx = (hash(seed, i, 1) - 0.5f) * 0.12f + dir.x * 0.1f * hash(seed, i, 4);
-            float vy = 0.08f + hash(seed, i, 2) * 0.12f;
-            float vz = (hash(seed, i, 3) - 0.5f) * 0.12f + dir.z * 0.12f * hash(seed, i, 4);
-            Vector3f p = add(base, vx * age, vy * age - 0.006f * age * age, vz * age);
-            if (p.y < ground) {
-                p.y = ground;
-            }
-            bb(p, (0.14f + 0.24f * hash(seed, i, 5)) * s, age * 0.15f * hash(seed, i, 6) + i, FxDraw.SOLID, 0, i % 3 != 0 ? col : ROCK_D,
-                    age > fadeFrom ? 1 - (age - fadeFrom) / 10 : 1, false);
         }
     }
 
@@ -1852,7 +1825,6 @@ final class JjFx {
             }
         }
         crackRing(c, a - 2, reach, 11, 14, 0.9f * (1 - smooth((a - 60) / 20)));
-        debris(cc, a, 19, 26, 1.8f, v(0, 1, 0), ROCK);
         DbFx.nrDust(c, a - 4, 43, 18, 2.2f, SMOKE_COL, 50);
     }
 
