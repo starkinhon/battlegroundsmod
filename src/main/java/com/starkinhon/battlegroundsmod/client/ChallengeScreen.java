@@ -749,7 +749,10 @@ public class ChallengeScreen extends Screen {
                     BookData.Skill sk = c.skills().get(i);
                     float kx = x + 8 + (i % 2) * colW, ky = yy + (i / 2) * 11;
                     keyChip(KEYS[sk.key()], kx, ky, 10, r, Px.over(kx, ky, colW - 2, 10));
-                    T(Px.fit(sk.name(), colW - 16, 7), kx + 13, ky + 1, mix(r[6], rgb(230, 226, 220), 0.6f), 7, false, -1, true, 1);
+                    // the skill's icon next to the key here too (Stark 2026-12-03: the compact grid showed only the keys)
+                    SoulPlate.glass(kx + 12, ky, 10, r);
+                    skillIcon(c, sk, kx + 12, ky, 10);
+                    T(Px.fit(sk.name(), colW - 28, 7), kx + 25, ky + 1, mix(r[6], rgb(230, 226, 220), 0.6f), 7, false, -1, true, 1);
                     skillTip(sk, col, kx, ky, colW - 2, 10);
                 }
                 yy += (float) Math.ceil(nSk / 2f) * 11 + 3;
