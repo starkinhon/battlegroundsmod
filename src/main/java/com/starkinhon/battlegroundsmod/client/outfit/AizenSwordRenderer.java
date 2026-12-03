@@ -19,8 +19,7 @@ import net.minecraft.world.item.ItemStack;
 // Draws Aizen's sword item with the 3D model from the Armario Souls viewer (OutfitDefs.sword()). The item model
 // (models/item/aizen_sword.json) uses the vanilla handheld transforms, so here the sword is laid out like a vanilla
 // sword sprite: grip near the bottom left corner of the 0..1 square, tip toward the top right, edge toward the top left
-// (forward and down in the hand). In third person it is tilted up about 36 degrees more, so it points forward and up
-// like in the viewer. In the inventory, on the ground and in frames it is shrunk to fit, centred.
+// (forward and down in the hand). In third person it is held like Kokushibo's sword (same grip point and tilt). In the inventory, on the ground and in frames it is shrunk to fit, centred.
 public class AizenSwordRenderer extends BlockEntityWithoutLevelRenderer {
     private static List<OutfitDefs.Piece> pieces;
     private static boolean broken;
@@ -48,10 +47,15 @@ public class AizenSwordRenderer extends BlockEntityWithoutLevelRenderer {
     // In hand: from the item's 0..1 square (after its display transform) to the sword's own space (+y the tip, 1 = one
     // pixel of the player model, 0 = the guard). Also where client/fx/SwordFx finds the blade.
     public static void toSword(PoseStack poseStack, boolean thirdPerson) {
-        // the fist sits where a vanilla sword's handle is
-        poseStack.translate(3 / 16f, 3 / 16f, 0.5f);
         if (thirdPerson) {
-            poseStack.mulPose(Axis.ZP.rotation(-0.62f));
+            // Held like Kokushibo's sword (KokushiboSwordRenderer.toSword): grip in the middle of the fist, pointing
+            // straight ahead, about 11 degrees up. Tilted 36 degrees up it went out under the arm with the handle
+            // through the forearm (Stark, 2026-12-03: "deixa como as outras").
+            poseStack.translate(2.825f / 16, 3.084f / 16, 0.5f);
+            poseStack.mulPose(Axis.ZP.rotation(-0.2f));
+        } else {
+            // the fist sits where a vanilla sword's handle is
+            poseStack.translate(3 / 16f, 3 / 16f, 0.5f);
         }
         toSwordSpace(poseStack, thirdPerson ? 1.15f : 1.0f, OutfitDefs.SWORD_GRIP);
     }
