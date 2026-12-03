@@ -82,7 +82,7 @@ public final class Clash {
     public static final float BASE = 1.0f;
     public static final float ESPECIAL = 1.6f;
     public static final float ULT = 2.6f;
-    public static final float DIVINA_TECNICA = 2.6f;
+    public static final float DIVINA_TECNICA = 3.0f;
     public static final float DIVINA_ULT = 4.2f;
     public static final float BOSS = 4.8f;
     // Kaioken on Goku's Kamehameha (a special, 1.6, without it): the rush's red one, x3, x10, x20 (x20 reaches an ult:
