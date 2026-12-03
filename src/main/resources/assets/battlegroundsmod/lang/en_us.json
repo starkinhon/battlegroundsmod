@@ -1554,6 +1554,7 @@
   "message.battlegroundsmod.makima.ordem_none": "No one in front of her to obey.",
   "message.battlegroundsmod.makima.c_none": "No puppets kept: kill mobs to keep them.",
   "message.battlegroundsmod.makima.c_full": "Three puppets are already out.",
+  "message.battlegroundsmod.makima.c_inicio": "%s puppets wait in your shadow. Press C.",
   "message.battlegroundsmod.makima.ordem_sem_alvo": "Aim at someone (or fight someone) for the puppets to attack.",
   "message.battlegroundsmod.makima.c_cheio": "Her shadow is full (9 kept): %s fell apart.",
   "message.battlegroundsmod.makima.ritual_unknown": "She knows no one called %s nearby. Nothing was spent.",

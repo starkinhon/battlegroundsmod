@@ -43,6 +43,7 @@ public final class MakimaEvents {
         NeoForge.EVENT_BUS.addListener(MakimaEvents::onTick);
         NeoForge.EVENT_BUS.addListener(MakimaEvents::onJoin);
         NeoForge.EVENT_BUS.addListener(MakimaEvents::onStopped);
+        NeoForge.EVENT_BUS.addListener(MakimaEvents::onRespawn);
     }
 
     // Her puppets and she never hurt each other.
@@ -352,8 +353,16 @@ public final class MakimaEvents {
         }
         // Whoever she sees with her own eyes, she knows by name.
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            if (!Makima.is(player) || !(player.level() instanceof ServerLevel level)) {
+            if (!Makima.is(player)) {
+                // Another soul now: the next time she takes Makima she comes with her puppets again.
+                player.getPersistentData().remove(Fantoche.PLAYER_SEEDED);
                 continue;
+            }
+            if (!(player.level() instanceof ServerLevel level)) {
+                continue;
+            }
+            if (player.isAlive() && !player.isSpectator()) {
+                Fantoche.seedPlayer(player);
             }
             Vec3 eye = player.getEyePosition();
             Vec3 look = player.getLookAngle();
@@ -363,6 +372,14 @@ public final class MakimaEvents {
                     Ritual.see(player, e, "olhos");
                 }
             }
+        }
+    }
+
+    // A new life: she comes back with her puppets kept again (Fantoche.seedPlayer, within a second). Leaving the End
+    // isn't a death.
+    private static void onRespawn(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        if (!event.isEndConquered()) {
+            event.getEntity().getPersistentData().remove(Fantoche.PLAYER_SEEDED);
         }
     }
 
