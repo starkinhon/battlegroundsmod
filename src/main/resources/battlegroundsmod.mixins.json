@@ -19,6 +19,7 @@
     "ItemInHandRendererMixin",
     "LevelRendererMixin",
     "LivingEntityRendererMixin",
+    "MinecraftAttackMixin",
     "PlayerModelMixin",
     "WorldCreationUiStateMixin"
   ],

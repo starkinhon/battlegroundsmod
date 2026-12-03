@@ -357,6 +357,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.class,
                 com.starkinhon.battlegroundsmod.client.FirstTips::chat);
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, PunchInput::onInteraction);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, PunchInput::tick);
         // the combat flight hotbar shortcuts (1/2/3) and afterimages from rendered bodies
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.AirFightClient::onKey);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, com.starkinhon.battlegroundsmod.client.AirFightClient::tickPre);
