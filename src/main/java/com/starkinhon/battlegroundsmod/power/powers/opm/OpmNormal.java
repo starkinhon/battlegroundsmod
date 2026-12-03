@@ -399,7 +399,6 @@ public final class OpmNormal {
         SubNet.send(level, SubNet.OPM_FLASH, caster.getId(), fist, Vec3.ZERO, 0.4f, 0, 0);
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), fist, dir, 3, enemy.getId(), 0);
         SubNet.send(level, SubNet.OPM_SAY, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, fist, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_B_COUNTER.get(), 3.0f, 1.0f);
         PowerData data = caster.getData(ModAttachments.POWER);
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + Opm.COUNTER_FILL);
         Tasks.add(age -> {
@@ -411,6 +410,8 @@ public final class OpmNormal {
             }
             Vec3 head = enemy.position().add(0, enemy.getBbHeight() * 0.92, 0).subtract(dir.scale(0.3));
             Combat.hurt(caster, enemy, 80f);
+            // Stark's counter sound plays on the flick itself, not when the blow is caught (his test 2026-12-03).
+            SubCommon.sound(level, head, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_B_COUNTER.get(), 3.0f, 1.0f);
             // Against a boss the flick only pushes (and a real stun).
             launch(level, caster, enemy, boss(enemy) ? dir.scale(0.6).add(0, 0.2, 0) : dir.scale(1.9).add(0, 0.5, 0));
             Stun.apply(enemy, 50);
