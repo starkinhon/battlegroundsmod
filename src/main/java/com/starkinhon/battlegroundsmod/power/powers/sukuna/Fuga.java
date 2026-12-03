@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sukuna;
 
 import java.util.HashSet;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
@@ -190,7 +191,7 @@ public final class Fuga {
         // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own. Pulverized by a hakaizinho
         // (Stark 2026-12-03), the clients drop the arrow and its darkness fades.
         Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> send(caster, ERASED, tip, Vec3.ZERO))
-                .hakai().clash(1.4f, 0xFF5A1E, 18f);
+                .hakai().clash(Clash.DIVINA_TECNICA, 0xFF5A1E, 18f);
         Tasks.add(tick -> {
             if (arrow.gone()) {
                 return true;

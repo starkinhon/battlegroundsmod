@@ -10,7 +10,10 @@
       .multiply(new THREE.Matrix4().makeRotationY(180 * D))
       .multiply(new THREE.Matrix4().makeTranslation(1 / 16, 0.125, -0.625));
   }
-  // Wrist -> the sword's own space (display thirdperson_righthand + AizenSwordRenderer third person).
+  // Wrist -> the sword's own space (display thirdperson_righthand + AizenSwordRenderer third person). Since 2026-12-03
+  // Aizen's sword is held like Kokushibo's (grip in the middle of the fist, about 11 degrees up); it used to sit 36
+  // degrees up, and the moves baked for that pointed every other sword (and his, after the change) 24 to 36 degrees too
+  // low: the thrust and the last cut of the combo hung straight down (Stark, 2026-12-03).
   function swordFromHand() {
     const m = new THREE.Matrix4();
     const mul = (x) => m.multiply(x);
@@ -18,8 +21,8 @@
     mul(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, -90 * D, 55 * D, 'XYZ')));
     mul(new THREE.Matrix4().makeScale(0.85, 0.85, 0.85));
     mul(new THREE.Matrix4().makeTranslation(-0.5, -0.5, -0.5));
-    mul(new THREE.Matrix4().makeTranslation(3 / 16, 3 / 16, 0.5));
-    mul(new THREE.Matrix4().makeRotationZ(-0.62));
+    mul(new THREE.Matrix4().makeTranslation(2.825 / 16, 3.084 / 16, 0.5));
+    mul(new THREE.Matrix4().makeRotationZ(-0.2));
     mul(new THREE.Matrix4().makeRotationZ(-Math.PI / 4));
     mul(new THREE.Matrix4().makeRotationY(Math.PI));
     mul(new THREE.Matrix4().makeScale(1.15 / 16, 1.15 / 16, 1.15 / 16));
@@ -29,8 +32,11 @@
   function wristMatrix(w) {
     return new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(w[0] * D, w[1] * D, w[2] * D, 'ZYX'));
   }
+  // The wrist turns about the grip (KokushiboSwordRenderer.GRIP_PIVOT), so the grip stays in the fist.
   function swordFromArm(w) {
-    return handFromArm().multiply(wristMatrix(w || [0, 0, 0])).multiply(swordFromHand());
+    const g = new THREE.Vector3(0, -0.125, 0.0875);
+    return handFromArm().multiply(new THREE.Matrix4().makeTranslation(g.x, g.y, g.z)).multiply(wristMatrix(w || [0, 0, 0]))
+      .multiply(new THREE.Matrix4().makeTranslation(-g.x, -g.y, -g.z)).multiply(swordFromHand());
   }
 
   function ease(kind, u) {

@@ -42,6 +42,8 @@ public final class AizenMesh {
         public int sides = FRONT, order = 10;
         // false: never in the glow layer; solid: opaque, drawn first, writes depth (the page's plain ShaderMaterial)
         public boolean glow = true, solid;
+        // a solid piece below 1 is see-through: its depth goes in first, so only its front surface shows, at this opacity
+        public float ghost = 1;
 
         public Piece(int kind) {
             this.kind = kind;
@@ -79,7 +81,7 @@ public final class AizenMesh {
             System.arraycopy(a, 0, p.a, 0, 4);
             System.arraycopy(b, 0, p.b, 0, 4);
             p.tintA = tintA.clone(); p.tintB = tintB.clone(); p.tintC = tintC.clone();
-            p.sides = sides; p.order = order; p.glow = glow; p.solid = solid;
+            p.sides = sides; p.order = order; p.glow = glow; p.solid = solid; p.ghost = ghost;
             return p;
         }
     }
@@ -232,6 +234,25 @@ public final class AizenMesh {
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             Matrix4f view = RenderSystem.getModelViewMatrix(), proj = RenderSystem.getProjectionMatrix();
+            if (!glow) {
+                // see-through solids: depth only first, so the color below lands once, on the nearest surface
+                RenderSystem.colorMask(false, false, false, false);
+                RenderSystem.depthMask(true);
+                try {
+                    for (Cmd c : QUEUE) {
+                        if (!c.p().solid || c.p().ghost >= 1 || !c.geo().upload()) {
+                            continue;
+                        }
+                        set(shader, c, false);
+                        cull(c);
+                        c.geo().vbo.bind();
+                        c.geo().vbo.drawWithShader(view, proj, shader);
+                        VertexBuffer.unbind();
+                    }
+                } finally {
+                    RenderSystem.colorMask(true, true, true, true);
+                }
+            }
             for (Cmd c : QUEUE) {
                 if (glow && !c.p().glow) {
                     continue;
@@ -240,13 +261,8 @@ public final class AizenMesh {
                     continue;
                 }
                 set(shader, c, glow);
-                RenderSystem.depthMask(c.p().solid && !glow);
-                if (c.cull() == 0) {
-                    RenderSystem.disableCull();
-                } else {
-                    RenderSystem.enableCull();
-                    GL11.glCullFace(c.cull());
-                }
+                RenderSystem.depthMask(c.p().solid && c.p().ghost >= 1 && !glow);
+                cull(c);
                 c.geo().vbo.bind();
                 c.geo().vbo.drawWithShader(view, proj, shader);
                 VertexBuffer.unbind();
@@ -263,6 +279,15 @@ public final class AizenMesh {
         }
     }
 
+    private static void cull(Cmd c) {
+        if (c.cull() == 0) {
+            RenderSystem.disableCull();
+        } else {
+            RenderSystem.enableCull();
+            GL11.glCullFace(c.cull());
+        }
+    }
+
     public static void endFrame() {
         QUEUE.clear();
     }
@@ -275,6 +300,7 @@ public final class AizenMesh {
         s.safeGetUniform("Seed").set(p.seed);
         s.safeGetUniform("Alpha").set(p.alpha);
         s.safeGetUniform("GlowPass").set(glow ? 1f : 0f);
+        s.safeGetUniform("Ghost").set(Math.max(0, Math.min(1, p.ghost)));
         s.safeGetUniform("A").set(p.a[0], p.a[1], p.a[2], p.a[3]);
         s.safeGetUniform("B").set(p.b[0], p.b[1], p.b[2], p.b[3]);
         s.safeGetUniform("TintA").set(p.tintA[0], p.tintA[1], p.tintA[2]);

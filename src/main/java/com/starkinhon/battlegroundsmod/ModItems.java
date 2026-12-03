@@ -286,6 +286,9 @@ public final class ModItems {
             "livro_desafios", properties -> new com.starkinhon.battlegroundsmod.item.ChallengeBookItem("", properties),
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+    // Only an icon: the Marca Majin achievement's M (Stark's 50x50 drawing, 2026-12-03). Not in any creative tab.
+    public static final DeferredItem<Item> MARCA_MAJIN = BattlegroundsMod.ITEMS.registerSimpleItem("marca_majin", new Item.Properties().stacksTo(1));
+
     // Dragon Ball items (universe/DragonBallWorld). Stark 2026-11-11: only the balls, the radar, the scouter and the senzu
     // stay; the Espada Z, the Bastão Mágico and the Papel-Bomba went away.
     public static final DeferredItem<com.starkinhon.battlegroundsmod.item.SenzuItem> SENZU = BattlegroundsMod.ITEMS.registerItem("senzu",

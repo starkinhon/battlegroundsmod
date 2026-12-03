@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -13,4 +14,10 @@ import net.minecraft.world.item.CreativeModeTab;
 public interface CreativeScreenAccessor {
     @Invoker("selectTab")
     void battlegrounds$selectTab(CreativeModeTab tab);
+
+    // The open tab, so CreativeSubTabs can draw the mod tabs' titles.
+    @Accessor("selectedTab")
+    static CreativeModeTab battlegrounds$selectedTab() {
+        throw new AssertionError();
+    }
 }

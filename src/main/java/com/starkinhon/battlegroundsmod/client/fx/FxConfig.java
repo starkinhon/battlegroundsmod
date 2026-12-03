@@ -78,6 +78,10 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue ATTACK_LIGHT = BUILDER
             .comment("Charging attacks light up the place round them (the Kamehameha and the Genki Dama turn it blue). Always off with a shader pack.")
             .define("attackLight", true);
+    // Night vision by itself when the light at the player's eyes is zero or nearly (client/fx/NightSight, Stark 2026-12-03).
+    public static final ModConfigSpec.BooleanValue AUTO_NIGHT_VISION = BUILDER
+            .comment("Night vision by itself in pitch black places (deep caves dug in a fight). Only on your screen, no effect icon.")
+            .define("autoNightVision", true);
     public static final ModConfigSpec.BooleanValue AUTO_TRACK = BUILDER
             .comment("Missions are tracked on the corner by themselves (the structure you are in, the next step of the Caminho).")
             .define("autoTrackMissions", true);
@@ -267,6 +271,10 @@ public final class FxConfig {
 
     public static boolean attackLight() {
         return on(ATTACK_LIGHT);
+    }
+
+    public static boolean autoNightVision() {
+        return on(AUTO_NIGHT_VISION);
     }
 
     // Blocks; Double.MAX_VALUE with no limit (the default).

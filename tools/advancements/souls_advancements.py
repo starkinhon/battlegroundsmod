@@ -227,7 +227,7 @@ for t in range(9, -1, -1):
 TECH = [
     ("voo", "minecraft:feather", "Céu Aberto", "Aprenda a voar no Dragon Ball", "Open Sky", "Learn to fly in Dragon Ball"),
     ("kaioh", "minecraft:grass_block", "Treino do Senhor Kaioh", "Termine o treino no planeta do Senhor Kaioh", "King Kai's Training", "Finish the training on King Kai's planet"),
-    ("marca_majin", "minecraft:redstone", "Marca Majin", "Deixe o Babidi marcar você", "Majin Mark", "Let Babidi mark you"),
+    ("marca_majin", "battlegroundsmod:marca_majin", "Marca Majin", "Deixe o Babidi marcar você", "Majin Mark", "Let Babidi mark you"),
     ("modo_sabio", "minecraft:lily_pad", "Modo Sábio", "Aprenda o Modo Sábio no Naruto", "Sage Mode", "Learn Sage Mode in Naruto"),
     ("controle_energia", "minecraft:water_bucket", "Controle de Energia", "Aprenda com o Kakashi a andar na água e correr nas árvores", "Energy Control", "Learn from Kakashi to walk on water and run up trees"),
     ("reversao", "minecraft:enchanted_golden_apple", "Energia Reversa", "Aprenda a Técnica Reversa no Jujutsu", "Reverse Cursed Technique", "Learn the Reverse Cursed Technique in Jujutsu"),

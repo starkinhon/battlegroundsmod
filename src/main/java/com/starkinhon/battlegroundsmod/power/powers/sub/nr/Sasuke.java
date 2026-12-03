@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.nr;
 
 import java.util.HashMap;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 import java.util.Map;
 
@@ -142,7 +143,7 @@ public final class Sasuke {
         Destructible.Attack attack = Destructible.track(level, caster, start, KATON_BALL,
                 () -> SubNet.send(level, SubNet.KATON, id, held[0], Vec3.ZERO, 0, 0, 1))
                 // Clash de poderes: held by the clash, the ball is sent from there.
-                .clash(0.9f, 0xFF7A20, 10f).clashDraw(p -> {
+                .clash(Clash.BASE, 0xFF7A20, 10f).clashDraw(p -> {
                     held[0] = p;
                     SubNet.send(level, SubNet.KATON, id, p, tail, (float) KATON_BALL, 2.6f, 0);
                 });

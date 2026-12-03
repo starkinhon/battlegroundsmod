@@ -127,7 +127,7 @@ public final class Piccolo {
                 SubNet.send(level, SubNet.KI_BEAM, beam, o, Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
-            to = Clash.beam(caster, level, beam, o, to, 0.8, 0.9f, 0xFFD24A, 10f);
+            to = Clash.beam(caster, level, beam, o, to, 0.8, Clash.BASE, 0xFFD24A, 10f);
             if (Clash.locked(beam)) {
                 end = false;
             }

@@ -2,7 +2,7 @@
   "parent": "battlegroundsmod:tecnicas/root",
   "display": {
     "icon": {
-      "id": "minecraft:redstone"
+      "id": "battlegroundsmod:marca_majin"
     },
     "title": {
       "translate": "advancements.battlegroundsmod.tecnicas.tecnica_marca_majin.title"

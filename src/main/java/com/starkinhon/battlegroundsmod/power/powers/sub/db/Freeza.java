@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.db;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 import java.util.Set;
 
@@ -748,7 +749,7 @@ public final class Freeza {
                 vel[0] = SubCommon.flat(to).scale(0.25).add(0, 0.125, 0);
                 // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, pos[0], R,
-                        () -> SubNet.send(level, SubNet.DEATH_BALL, id, ball[0].pos(), Vec3.ZERO, R, 0, 1)).hakai().clash(1.5f, 0xFF5A3C, 22f)
+                        () -> SubNet.send(level, SubNet.DEATH_BALL, id, ball[0].pos(), Vec3.ZERO, R, 0, 1)).hakai().clash(Clash.ULT, 0xFF5A3C, 22f)
                         .clashDraw(p -> {
                             SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0);
                             SubNet.send(level, CargaNet.SUPERNOVA, sun, p, feet, R, 1, 1);

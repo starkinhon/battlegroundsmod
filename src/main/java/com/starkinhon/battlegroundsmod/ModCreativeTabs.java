@@ -25,13 +25,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * The mod's creative tabs, separated by utility:
- * Souls & Books, Weapons, Items & Consumables, Blocks & Decoration, Boss Spawn Eggs, Mob Spawn Eggs, and Dev & Testing.
- * Every non-removed mod item falls into exactly one tab (Items & Consumables is the catch-all), so nothing ever disappears.
+ * Souls & Books, Weapons, Items & Consumables, Boss Spawn Eggs and Mob Spawn Eggs.
+ * Blocks (biome, structure and arena decoration) have no tab since 2026-12-03 (Stark): they are not the focus of the
+ * mod. They still exist in the game and can be picked with middle click or /give. Every other mod item falls into
+ * exactly one tab (Items & Consumables is the catch-all).
+ * The tabs hide the vanilla title: CreativeSubTabs draws it so it never runs under the universe arrows.
  */
 public final class ModCreativeTabs {
     // Items never shown in the creative tabs. Empty since 2026-11-30: the ids of the characters taken out are gone
     // from the registry, and Luffy and Saitama (hidden until they were ready) show again (Stark).
-    private static final Set<String> REMOVED = Set.of();
+    // marca_majin: only the icon of the Marca Majin achievement (Stark 2026-12-03), never an item to hold.
+    private static final Set<String> REMOVED = Set.of("marca_majin");
 
     // Weapons that are not TieredItem (thrown or special melee).
     private static final Set<String> WEAPON_IDS = Set.of(
@@ -49,6 +53,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SOULS_AND_BOOKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("souls_books_tab",
             () -> CreativeModeTab.builder()
+                    .hideTitle()
                     .title(Component.translatable("itemGroup.battlegroundsmod.souls_books"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     // Bills' soul (Stark 2026-11-19).
@@ -77,6 +82,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WEAPONS = BattlegroundsMod.CREATIVE_MODE_TABS.register("weapons_tab",
             () -> CreativeModeTab.builder()
+                    .hideTitle()
                     .title(Component.translatable("itemGroup.battlegroundsmod.weapons"))
                     .withTabsBefore(key("souls_books_tab"))
                     .icon(() -> ModItems.KOKUSHIBO_SWORD.get().getDefaultInstance())
@@ -86,6 +92,7 @@ public final class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS = BattlegroundsMod.CREATIVE_MODE_TABS.register("items_tab",
             () -> CreativeModeTab.builder()
+                    .hideTitle()
                     .title(Component.translatable("itemGroup.battlegroundsmod.items"))
                     .withTabsBefore(key("weapons_tab"))
                     .icon(() -> ModItems.SENZU.get().getDefaultInstance())
@@ -97,37 +104,18 @@ public final class ModCreativeTabs {
                     })
                     .build());
 
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BLOCKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("blocks_tab",
-            () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.blocks"))
-                    .withTabsBefore(key("items_tab"))
-                    .icon(() -> ModBlocks.VERMILION_WOOD.asItem().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        Set<Item> added = new LinkedHashSet<>();
-                        for (Item item : modItems()) {
-                            if (!isDev(item) && item instanceof BlockItem) {
-                                acceptUnique(output, added, item);
-                            }
-                        }
-                        ModBlocks.BLOCK_ITEMS.getEntries().forEach(holder -> {
-                            Item item = holder.get();
-                            if (!isRemoved(item)) {
-                                acceptUnique(output, added, item);
-                            }
-                        });
-                    })
-                    .build());
-
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BOSS_EGGS = BattlegroundsMod.CREATIVE_MODE_TABS.register("boss_eggs_tab",
             () -> CreativeModeTab.builder()
+                    .hideTitle()
                     .title(Component.translatable("itemGroup.battlegroundsmod.boss_eggs"))
-                    .withTabsBefore(key("blocks_tab"))
+                    .withTabsBefore(key("items_tab"))
                     .icon(() -> ModItems.GOJO_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> acceptAll(output, ModCreativeTabs::isBossEgg))
                     .build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOB_EGGS = BattlegroundsMod.CREATIVE_MODE_TABS.register("mob_eggs_tab",
             () -> CreativeModeTab.builder()
+                    .hideTitle()
                     .title(Component.translatable("itemGroup.battlegroundsmod.mob_eggs"))
                     .withTabsBefore(key("boss_eggs_tab"))
                     .icon(() -> ModItems.SAIBAMAN_SPAWN_EGG.get().getDefaultInstance())
@@ -137,7 +125,7 @@ public final class ModCreativeTabs {
 
     // All mod creative tabs, used by CreativeSubTabs to attach universe filter arrows where applicable.
     public static final List<DeferredHolder<CreativeModeTab, CreativeModeTab>> ALL = List.of(
-            SOULS_AND_BOOKS, WEAPONS, ITEMS, BLOCKS, BOSS_EGGS, MOB_EGGS);
+            SOULS_AND_BOOKS, WEAPONS, ITEMS, BOSS_EGGS, MOB_EGGS);
 
     private ModCreativeTabs() {
     }

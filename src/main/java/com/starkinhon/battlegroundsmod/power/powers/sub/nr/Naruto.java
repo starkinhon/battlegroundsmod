@@ -473,7 +473,10 @@ public final class Naruto {
         int open = 54;
         int burst = 60;
         SubCommon.pose(caster, "nr.meditar");
-        SubCommon.setState(caster, NrCommon.MEDITATE, burst);
+        // A few ticks past the end: the task starts the tick after this one, so a state of exactly 'burst' ran out on its
+        // last tick and the end of a quiet meditation read as broken ("Sage Mode: your meditation was broken!", Stark
+        // 2026-12-03). The end clears it itself.
+        SubCommon.setState(caster, NrCommon.MEDITATE, burst + 10);
         SubCommon.clearState(caster, NrCommon.MEDITATE_BROKEN);
         Freeze.holdLookFree(caster, burst, age -> start.lerp(seat, SubCommon.smooth(age / 5f)));
         DbCommon.cooldown(caster, 3, 20);
@@ -484,6 +487,11 @@ public final class Naruto {
                 boolean broken = SubCommon.hasState(caster, NrCommon.MEDITATE_BROKEN) || !SubCommon.hasState(caster, NrCommon.MEDITATE);
                 if (guard.broken() || broken) {
                     SubNet.send(level, SubNet.SAGE_GATHER, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
+                    if (age >= open) {
+                        // the eyes had already opened (last ticks of the sitting): broken, they close too, or the
+                        // orange eyes stayed on the whole 30 s with no Sage Mode (Stark 2026-12-03 video)
+                        SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 0, 0, 0);
+                    }
                     Freeze.free(caster);
                     SubCommon.clearState(caster, NrCommon.MEDITATE);
                     if (caster.isAlive()) {

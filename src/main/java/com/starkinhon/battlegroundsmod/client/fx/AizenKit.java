@@ -1277,7 +1277,7 @@ public final class AizenKit {
                 Entity clone = hidden ? cloneOf(e) : null;
                 Matrix4f wingBody = !self ? body : clone != null && !FxAnchor.firstPersonSelf(clone.getId()) ? bodyFrame(clone) : null;
                 if (open > 0.001f && wingBody != null) {
-                    wings(wingBody, glow);
+                    wings(wingBody, glow, !hidden && ownThirdPerson(caster) ? OWN_WINGS : 1);
                 }
                 Matrix4f sparkBody = hidden ? wingBody : body;
                 if (sparkBody != null && open > 0.3f && k > 0.4f && rnd() < (k < 3 ? 0.7f : 0.25f)) {
@@ -1297,7 +1297,16 @@ public final class AizenKit {
             }
         }
 
-        void wings(Matrix4f body, float glow) {
+        // Stark 2026-12-03: in third person / Shoulder Surfing his own wings filled the screen; only on his own
+        // screen they go half see-through (everyone else, and his clone under the Kyoka, keep them solid).
+        static final float OWN_WINGS = 0.4f;
+
+        static boolean ownThirdPerson(int id) {
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            return mc.player != null && mc.player.getId() == id && mc.getCameraEntity() == mc.player && !mc.options.getCameraType().isFirstPerson();
+        }
+
+        void wings(Matrix4f body, float glow, float ghost) {
             Matrix4f root = new Matrix4f(body).translate(0, 1.38f, 0.16f);
             for (int sgI = 0; sgI < 2; sgI++) {
                 float sg = sgI == 0 ? 1 : -1;
@@ -1318,6 +1327,7 @@ public final class AizenKit {
                     w.alpha = 1;
                     w.sides = AizenMesh.DOUBLE;
                     w.solid();
+                    w.ghost = ghost;
                     AizenMesh.queue(WINGS[kind], piv, w);
                     if (kind == 2) {
                         AizenMesh.Piece tl = new AizenMesh.Piece(AizenMesh.LIT);
@@ -1326,6 +1336,7 @@ public final class AizenKit {
                         tl.sides = AizenMesh.DOUBLE;
                         tl.glow = false;
                         tl.solid();
+                        tl.ghost = ghost;
                         AizenMesh.queue(tendril, piv, tl);
                     }
                 }
