@@ -936,6 +936,33 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: a moment of the Sincronia on a player (power/SoulSync.MOMENT_*, drawn by client/fx/DespertarFx and
+    // client/DespertarHud): kind, the soul, its level, the skill's slot, the points gained, and where the fallen enemy's
+    // energy comes from (hasFrom, x, y, z) for a level.
+    public record SoulMoment(int entityId, int kind, String power, int level, int slot, int points, boolean hasFrom, float x, float y,
+            float z) implements CustomPacketPayload {
+        public static final Type<SoulMoment> TYPE = payloadType("soul_moment");
+        public static final StreamCodec<ByteBuf, SoulMoment> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, p.entityId());
+            ByteBufCodecs.VAR_INT.encode(buf, p.kind());
+            ByteBufCodecs.STRING_UTF8.encode(buf, p.power());
+            ByteBufCodecs.VAR_INT.encode(buf, p.level());
+            ByteBufCodecs.VAR_INT.encode(buf, p.slot());
+            ByteBufCodecs.VAR_INT.encode(buf, p.points());
+            ByteBufCodecs.BOOL.encode(buf, p.hasFrom());
+            ByteBufCodecs.FLOAT.encode(buf, p.x());
+            ByteBufCodecs.FLOAT.encode(buf, p.y());
+            ByteBufCodecs.FLOAT.encode(buf, p.z());
+        }, buf -> new SoulMoment(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.STRING_UTF8.decode(buf),
+                ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.FLOAT.decode(buf), ByteBufCodecs.FLOAT.decode(buf), ByteBufCodecs.FLOAT.decode(buf)));
+
+        @Override
+        public Type<SoulMoment> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: the Nichirin's Feridas do Sol on a demon (universe/NichirinWounds), for the burns drawn on its
     // body (client/fx/NichirinBurn). wounds: open now; ticks: until they close; neckTicks: the neck cut's burn
     // (-1 for the rest of the fight, 0 none); flags: 1 a new cut just landed, 2 the neck was just cut.
@@ -2719,6 +2746,8 @@ public final class ModPayloads {
                 () -> ClientHooks.majin(payload.entityId(), payload.on())));
         registrar.playToClient(MajinScene.TYPE, MajinScene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.majinScene(payload.entityId(), payload.scene(), payload.dx(), payload.dz())));
+        registrar.playToClient(SoulMoment.TYPE, SoulMoment.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.soulMoment(payload)));
         registrar.playToClient(NichirinBurn.TYPE, NichirinBurn.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.nichirinBurn(payload.entityId(), payload.wounds(), payload.ticks(), payload.neckTicks(), payload.flags())));
         registrar.playToServer(AirLock.TYPE, AirLock.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

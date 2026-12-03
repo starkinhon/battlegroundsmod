@@ -124,8 +124,14 @@ public final class Progression {
         if (victimTier == null) {
             return;
         }
-        pay(killer, victim, victimTier);
-        shareWithParty(killer, victim, victimTier);
+        // the fallen enemy's energy flows from its body into whoever levels the Sincronia (SoulSync.MOMENT_LEVEL)
+        SoulSync.from = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+        try {
+            pay(killer, victim, victimTier);
+            shareWithParty(killer, victim, victimTier);
+        } finally {
+            SoulSync.from = null;
+        }
     }
 
     // What beating this enemy is worth to a player of this tier (0 when it is 3+ tiers weaker).

@@ -369,6 +369,12 @@ public final class PowerHud {
         }
         CrystalInventory.slotFrame(graphics, x, y, s, R, hue, light);
         boolean locked = swap == null && !com.starkinhon.battlegroundsmod.power.SoulSync.awake(net.minecraft.client.Minecraft.getInstance().player, power, slot);
+        // Just awakened (Sincronia, DespertarHud): the padlock until it lights, the icon fading in, a band of light over it.
+        float[] wake = locked || swap != null ? null : DespertarHud.slotWake(power.id(), slot);
+        if (wake != null && wake[0] <= 0) {
+            locked = true;
+        }
+        float wakeAlpha = wake != null ? wake[0] : 1;
         // A sword skill without the sword in the main hand (WeaponSkills): the icon goes dim, like a locked one.
         boolean unarmed = !locked && held == null && com.starkinhon.battlegroundsmod.power.WeaponSkills.missing(
                 net.minecraft.client.Minecraft.getInstance().player, power, slot) != null;
@@ -376,12 +382,24 @@ public final class PowerHud {
             SkillIcons.draw(graphics, font, held.power(), held.slot(), ix, iy, icon, locked ? 0.22f : cooling ? 0.42f : 1f);
         } else {
             SkillIcons.draw(graphics, font, swap != null ? swap.power() : power, swap != null ? swap.slot() : slot, ix, iy, icon,
-                    locked || unarmed ? 0.22f : cooling ? 0.42f : sharingan ? 0.5f : 1f);
+                    (locked || unarmed ? 0.22f : cooling ? 0.42f : sharingan ? 0.5f : 1f) * (locked ? 1 : wakeAlpha));
         }
         RenderSystem.enableBlend();
+        if (wake != null) {
+            wakeSweep(graphics, x, y, s, ix, iy, icon, wake[1], R);
+        }
         if (locked) {
             // Not awakened yet (Sincronia, Livro das Almas): a small padlock instead of the cooldown.
             SoulBookDraw.padlock(graphics, x + s / 2 - 4, y + s / 2 - 5);
+            // the points in hand can wake it: a white rim blinking (DespertarHud.ready)
+            float ready = wake == null ? DespertarHud.ready(power, slot) : 0;
+            if (ready > 0) {
+                int rim = (Math.round((0.35f + 0.65f * ready) * 255) << 24) | 0xFFFFFF;
+                graphics.fill(x - 2, y - 2, x + s + 2, y - 1, rim);
+                graphics.fill(x - 2, y + s + 1, x + s + 2, y + s + 2, rim);
+                graphics.fill(x - 2, y - 1, x - 1, y + s + 1, rim);
+                graphics.fill(x + s + 1, y - 1, x + s + 2, y + s + 1, rim);
+            }
             return;
         }
 
@@ -472,6 +490,26 @@ public final class PowerHud {
             graphics.fill(ax, ay + 1, ax + 3, ay + 2, c);
             graphics.fill(ax + 1, ay + 2, ax + 2, ay + 4, c);
         }
+    }
+
+    // A skill waking (the preview's drawCol sweep): a soft band of light running across the icon and a rim in the soul's
+    // light round the slot, swelling and going.
+    private static void wakeSweep(GuiGraphics graphics, int x, int y, int s, int ix, int iy, int icon, float sw, int[] R) {
+        if (sw <= 0 || sw >= 1) {
+            return;
+        }
+        float bx = ix - icon + sw * icon * 3;
+        for (int q = 0; q < icon; q++) {
+            float d = Math.abs(ix + q + 0.5f - bx) / 7f;
+            if (d < 1) {
+                graphics.fill(ix + q, iy, ix + q + 1, iy + icon, (Math.round(0.9f * (1 - d) * 255) << 24) | 0xFFFFFF);
+            }
+        }
+        int rim = CrystalInventory.argb(R[6], Mth.sin(sw * Mth.PI));
+        graphics.fill(x - 3, y - 3, x + s + 3, y - 2, rim);
+        graphics.fill(x - 3, y + s + 2, x + s + 3, y + s + 3, rim);
+        graphics.fill(x - 3, y - 2, x - 2, y + s + 2, rim);
+        graphics.fill(x + s + 2, y - 2, x + s + 3, y + s + 2, rim);
     }
 
     // The breathing of a key's "aperte de novo" glow, 0 to 1: a slow sine (1.6 s) that starts dark the moment the key lights,
