@@ -28,6 +28,8 @@ uniform vec4 P3;
 uniform vec4 SkinReg;
 uniform float SkinOn;
 uniform float Over;
+// the arm bent as his real arm (LuffyMesh.P.bend): xyz = the direction it leaves the shoulder, w = 1 on
+uniform vec4 Bend;
 
 out vec3 vN;
 out vec3 vV;
@@ -52,6 +54,14 @@ float gn(vec3 p) {
 const mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
 float fbm3(vec3 p) { float s = 0., w = 0.5; for (int o = 0; o < 3; o++) { s += w * gn(p); p = ROT * p * 2.03; w *= 0.5; } return s; }
 float hz(float i) { return fract(sin(i * 91.7 + Seed * 13.1) * 43758.5453) * 2. - 1.; }
+// the rotation that takes +z to the unit vector t (Rodrigues)
+mat3 rotTo(vec3 t) {
+    float c = t.z;
+    if (c < -0.9999) return mat3(1., 0., 0., 0., -1., 0., 0., 0., -1.);
+    vec3 v = vec3(-t.y, t.x, 0.);
+    mat3 K = mat3(0., v.z, -v.y, -v.z, 0., v.x, v.y, -v.x, 0.);
+    return mat3(1.) + K + K * K / (1. + c);
+}
 float hj(float i, float j) { return fract(sin(i * 57.3 + j * 7.77 + Seed * 3.1) * 43758.5453) * 2. - 1.; }
 
 void main() {
@@ -67,8 +77,12 @@ void main() {
         float u = Position.z; vec2 cs = Position.xy;
         float thin = clamp(sqrt(0.75 / max(uL, 0.75)), 0.42, 1.);
         float bub = uBa * exp(-pow((u - uBx) / 0.11, 2.));
-        float r = uR * mix(thin, 1., smoothstep(0.5, 1., uInfl - 1.)) * uInfl * (1. + bub) * (1. + 0.18 * uToon * sin(u * 18. - uPh * 2.));
-        r *= mix(1., 0.82, smoothstep(0.92, 1., u)) * mix(0.9, 1., smoothstep(0., 0.08, u));
+        float tk = mix(thin, 1., smoothstep(0.5, 1., uInfl - 1.));
+        float r = uR * uInfl * (1. + bub) * (1. + 0.18 * uToon * sin(u * 18. - uPh * 2.));
+        // in his skin (forja/luffy-braco-skin) the shoulder and the hand keep the arm's size and only the middle
+        // thins, at most 28%; the flat rubber thins all along and tapers at both ends
+        if (SkinOn > 0.5) r *= mix(1., max(tk, 0.72), sin(u * 3.14159));
+        else r *= tk * mix(1., 0.82, smoothstep(0.92, 1., u)) * mix(0.9, 1., smoothstep(0., 0.08, u));
         float env = sin(u * 3.14159);
         vec2 wob = vec2(sin(u * 3.14159 * uN - uPh), 0.6 * cos(u * 3.14159 * uN * 0.7 - uPh * 1.3)) * uAmp * env;
         float ang = uTw * u; mat2 rot = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
@@ -78,6 +92,18 @@ void main() {
         vec2 ro = cs * sc * r + cs * Over * (0.25 / 16.);
         P = vec3(wob + hel + rot * ro, u * uL);
         Nl = vec3(rot * Normal.xy, 0.);
+        if (Bend.w > 0.5) {
+            // a cubic curve from the shoulder (leaving it along Bend.xyz) to the fist (arriving along +z), the
+            // cross-section turned with it (the page's arm(): handles 0.35 and 0.3 of the length)
+            vec3 d0 = normalize(Bend.xyz + vec3(0., 0., 1e-4));
+            vec3 b1 = d0 * 0.35 * uL, b2 = vec3(0., 0., 0.7 * uL), b3 = vec3(0., 0., uL);
+            float it = 1. - u;
+            vec3 c = 3. * it * it * u * b1 + 3. * it * u * u * b2 + u * u * u * b3;
+            vec3 tg = 3. * it * it * b1 + 6. * it * u * (b2 - b1) + 3. * u * u * (b3 - b2);
+            mat3 R = rotTo(normalize(tg + vec3(0., 0., 1e-5)));
+            P = c + R * vec3(P.xy, 0.);
+            Nl = R * Nl;
+        }
         vU = u;
     } else if (k == 6) {
         // BOLT_V: P0 = (L, R, Zig, Ph), P1 = (Bend, Wob, K, Toon)

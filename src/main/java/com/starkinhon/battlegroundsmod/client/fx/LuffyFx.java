@@ -100,6 +100,8 @@ public final class LuffyFx {
     // arms are 3 pixels wide
     private static ResourceLocation SKIN_TEX;
     private static boolean SKIN_SLIM;
+    // his body's yaw (radians, the way his torso faces, which lags his head): his real shoulders are on it
+    private static double BYAW;
     private static final int SKIN = 0xF0C09A, PINK = 0xF39A92, HAKI = 0x1C171C, WHITE = 0xF4F1EA, RIM = 0xFFE7CF, VEST = 0xC8262B, BAND = 0xC4202A;
     private static final int BOLT_N = 5;
 
@@ -627,10 +629,43 @@ public final class LuffyFx {
         if (a.from == null || a.aim == null) {
             return;
         }
-        Matrix4f M = lookAt(a.from, a.aim, CAM);
+        boolean left = F != null && a.from.subtract(F.origin()).dot(F.left()) > 0;
+        // Stark 2026-12-03 (first test): the arm looked like an extra piece, off his body and too thin. In his skin the
+        // arm that leaves a shoulder is his real arm (forja/luffy-braco-skin's arm()): it starts at the top of his
+        // real arm (the model's shoulder, on his torso's yaw, not his head's), leaves it the way the arm hangs and
+        // bends to the target (a curve), and short (as the move starts and as it comes back) it is his arm hanging
+        // at his side, so it never pops off him.
+        Vec3 from = a.from, aim = a.aim;
+        double L = a.L;
+        Vector3f d0 = null;
+        if (SKIN_TEX != null && F != null) {
+            Vec3 piv = pivot(left);
+            if (a.from.distanceTo(piv) < 0.4) {
+                Vec3 down = new Vec3(0, -1, 0), toAim = a.aim.subtract(piv);
+                if (toAim.lengthSqr() < 1.0E-6) {
+                    toAim = F.forward();
+                }
+                toAim = toAim.normalize();
+                double w = smooth((a.L - 0.75) / 1.25);
+                double rest = 8 / 16.0 * MS;
+                Vec3 tip = piv.add(down.scale(rest)).lerp(piv.add(toAim.scale(a.L)), w);
+                Vec3 dir = down.lerp(toAim, w);
+                dir = dir.lengthSqr() < 1.0E-6 ? toAim : dir.normalize();
+                from = piv.subtract(dir.scale(2 / 16.0 * MS));
+                aim = tip;
+                L = Math.max(0.05, tip.distanceTo(from));
+                d0 = new Vector3f((float) dir.x, (float) dir.y, (float) dir.z);
+            }
+        }
+        Matrix4f M = lookAt(from, aim, CAM);
         LuffyMesh.P p = LuffyMesh.p(LuffyMesh.ARM);
-        // in his skin as thick as his real arm (4 pixels), the flat rubber a little thinner as before
-        p.p0 = new float[] {(float) a.L, SKIN_TEX != null ? 0.125f : 0.115f, (float) a.infl, (float) a.amp};
+        if (d0 != null) {
+            // the start's direction in the arm's own axes (M's columns are its axes)
+            Vector3f c0 = M.getColumn(0, new Vector3f()), c1 = M.getColumn(1, new Vector3f()), c2 = M.getColumn(2, new Vector3f());
+            p.bend = new float[] {d0.dot(c0), d0.dot(c1), d0.dot(c2), 1};
+        }
+        // in his skin as thick as his real arm (4 pixels of a model drawn at 0.9375), the flat rubber as before
+        p.p0 = new float[] {(float) L, SKIN_TEX != null ? (float) (0.125 * MS) : 0.115f, (float) a.infl, (float) a.amp};
         p.p1 = new float[] {(float) a.ph, (float) a.n, (float) a.bx, (float) a.ba};
         p.p2 = new float[] {(float) a.toon, (float) a.tw, (float) a.hx, (float) a.blur};
         p.p3 = new float[] {(float) a.haki, (float) a.lit, (float) a.litOff, 0};
@@ -640,13 +675,12 @@ public final class LuffyFx {
         if (a.blur > 0) {
             p.solid = false;
         }
-        boolean left = F != null && a.from.subtract(F.origin()).dot(F.left()) > 0;
         wearSkin(p, a, left, false);
         LuffyMesh.queue(a.mesh, M, p, LuffyMesh.BOTH, 10);
         // the skin's outer layer (sleeve, glove) over it, solid arms only
         if (p.skin != null && a.blur <= 0) {
             LuffyMesh.P o = LuffyMesh.p(LuffyMesh.ARM);
-            o.p0 = p.p0; o.p1 = p.p1; o.p2 = p.p2; o.p3 = p.p3; o.col = p.col; o.col2 = p.col2; o.glow = false;
+            o.p0 = p.p0; o.p1 = p.p1; o.p2 = p.p2; o.p3 = p.p3; o.col = p.col; o.col2 = p.col2; o.glow = false; o.bend = p.bend;
             wearSkin(o, a, left, true);
             LuffyMesh.queue(a.mesh, M, o, LuffyMesh.BOTH, 10);
         }
@@ -655,11 +689,11 @@ public final class LuffyFx {
         }
         // the Conqueror's haki winds round the fist: G4 red, G5 red and yellow (nothing in the other gears)
         if (B != null && B.move != null && (B.move.gear == 3 || B.move.gear == 4)) {
-            Vec3 fistW = HakiFx.world(M, 0, 0, (float) (a.L + a.off * a.fs), REALCAM, GS);
+            Vec3 fistW = HakiFx.world(M, 0, 0, (float) (L + a.off * a.fs), REALCAM, GS);
             Vec3 rootW = HakiFx.world(M, 0, 0, 0, REALCAM, GS);
             HakiFx.wrap(fistW, rootW, B.move.gear == 4, GS, 0.17 * a.fs * Math.max(a.fx, a.fz) * GS);
         }
-        Matrix4f fm = new Matrix4f(M).translate(0, 0, (float) (a.L + a.off * a.fs)).rotateZ((float) a.spin)
+        Matrix4f fm = new Matrix4f(M).translate(0, 0, (float) (L + a.off * a.fs)).rotateZ((float) a.spin)
                 .scale((float) (a.fs * a.fx), (float) (a.fs * a.fy), (float) (a.fs * a.fz));
         // the fist is his own hand (the skin's hand rows round it, the knuckles ahead), but the King Kong Gun's
         LuffyMesh.P sp = null;
@@ -674,6 +708,14 @@ public final class LuffyFx {
         if (a.thumb) {
             solidBox(fm, 0.15, -0.03, 0.08, 0.08, 0.16, 0.12, a.col, a.kkg, sp);
         }
+    }
+
+    // the pivot of his real arm (the model's shoulder joint, 2 pixels under the arm's top), on his torso's yaw
+    private static Vec3 pivot(boolean left) {
+        double sx = (SKIN_SLIM ? 5.5 : 6) / 16.0 * MS * SX * (left ? 1 : -1);
+        // facing (-sin yaw, 0, cos yaw), his left is (cos yaw, 0, sin yaw)
+        Vec3 l = new Vec3(Math.cos(BYAW), 0, Math.sin(BYAW));
+        return FEET.add(l.scale(sx)).add(0, (0.75 + 0.625 * SY) * MS + BODYY, 0);
     }
 
     // The rubber in his own skin: the arm's place on it (right or left, the outer layer), and the Gear's color over it
@@ -787,6 +829,7 @@ public final class LuffyFx {
             }
             Vec3 feet = e.getPosition(partial);
             FEET = feet;
+            BYAW = (e instanceof LivingEntity le ? Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot) : e.getYRot()) * Mth.DEG_TO_RAD;
             GS = e instanceof LivingEntity giant && giant.getScale() > 1.5f ? giant.getScale() : 1;
             CAM = GS == 1 ? cam : feet.add(cam.subtract(feet).scale(1 / GS));
             LuffyMesh.worldScale = (float) GS;

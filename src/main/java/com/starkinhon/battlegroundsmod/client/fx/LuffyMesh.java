@@ -58,12 +58,15 @@ public final class LuffyMesh {
         public net.minecraft.resources.ResourceLocation skin;
         public float[] reg = {40, 16, 4, 4}, size = {64, 64}, tint = {1, 1, 1};
         public float over;
+        // the arm bent as his real arm (xyz = the direction it leaves the shoulder in its own axes, w = 1 on): a curve
+        // from the shoulder to the fist instead of a straight tube
+        public float[] bend = {0, 0, 1, 0};
 
         P copy() {
             P p = new P();
             p.kind = kind; p.t = t; p.alpha = alpha; p.seed = seed; p.near = near; p.col = col.clone(); p.col2 = col2.clone(); p.p0 = p0.clone(); p.p1 = p1.clone();
             p.p2 = p2.clone(); p.p3 = p3.clone(); p.glow = glow; p.solid = solid;
-            p.skin = skin; p.reg = reg.clone(); p.size = size.clone(); p.tint = tint.clone(); p.over = over;
+            p.skin = skin; p.reg = reg.clone(); p.size = size.clone(); p.tint = tint.clone(); p.over = over; p.bend = bend.clone();
             return p;
         }
     }
@@ -189,6 +192,7 @@ public final class LuffyMesh {
         s.safeGetUniform("SkinSize").set(p.size[0], p.size[1]);
         s.safeGetUniform("Tint").set(p.tint[0], p.tint[1], p.tint[2]);
         s.safeGetUniform("Over").set(p.over);
+        s.safeGetUniform("Bend").set(p.bend[0], p.bend[1], p.bend[2], p.bend[3]);
     }
 
     // ---------- the unit meshes, built once ----------
