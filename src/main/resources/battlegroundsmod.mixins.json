@@ -21,6 +21,7 @@
     "LivingEntityRendererMixin",
     "NightSightMixin",
     "NightSightScaleMixin",
+    "MinecraftAttackMixin",
     "PlayerModelMixin",
     "WorldCreationUiStateMixin"
   ],
