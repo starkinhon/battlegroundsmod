@@ -187,9 +187,12 @@ public final class Roxo {
         Fx.effects(level, SKILL, awakened, "lancar", from, dir);
         Set<Integer> hitIds = new HashSet<>();
         // Clash de poderes (Stark 2026-11-21): the clients fly it, so they also stop it and move it with the clash
-        // (client/fx/ClashFx); erased by the clash, it just ends (the clash made the blast).
-        Destructible.Attack ball = Destructible.trackClash(level, caster, from, radius, () -> {
-        }).clash(1.5f, 0xB040FF, 22f);
+        // (client/fx/ClashFx); erased by the clash, it just ends (the clash made the blast). Pulverized by a hakaizinho
+        // (Stark 2026-12-03), the clients near it drop it at once.
+        Destructible.Attack[] held = {null};
+        Destructible.Attack ball = Destructible.trackClash(level, caster, from, radius,
+                () -> Destructible.sendErase(level, SKILL, held[0].pos(), held[0].radius())).hakai().clash(1.5f, 0xB040FF, 22f);
+        held[0] = ball;
         Tasks.add(age -> {
             if (ball.gone()) {
                 return true;

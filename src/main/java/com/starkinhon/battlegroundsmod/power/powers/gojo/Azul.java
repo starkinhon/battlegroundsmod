@@ -12,6 +12,7 @@ import java.util.function.Function;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -274,6 +275,9 @@ public final class Azul {
         Control control = new Control();
         Live live = new Live(caster, level);
         LIVE.add(live);
+        // Out of his hands, a hakaizinho erases it (Stark 2026-12-03): consumed, it fades on its next tick like when the
+        // Unlimited Purple takes it, letting go of what it tore up.
+        Destructible.Attack[] erasable = {null};
         AzulSpec.Controle controle = spec.controle();
         AzulSpec.Orbita orbita = spec.orbita();
         AzulSpec.Tiro tiro = spec.tiro();
@@ -298,7 +302,8 @@ public final class Azul {
             boolean casterGone = !caster.isAlive() || caster.isRemoved() || !power.equals(now.power);
             boolean cut = now.interrupts != interrupts;
             if (live.consumed) {
-                // Swallowed by the Unlimited Purple: the Red hit it, both implode (drawn by RoxoRenderer).
+                // Swallowed by the Unlimited Purple (the Red hit it, both implode, drawn by RoxoRenderer), dispelled or
+                // pulverized by a hakaizinho.
                 send(level, id, GONE, orb[0], radius[0], (float) charge[0], style);
                 release(torn);
                 endControl(caster, control);
@@ -589,6 +594,13 @@ public final class Azul {
             live.charge = charge[0];
             live.parked = phase[0] == Phase.PARKED;
             live.seen = level.getGameTime();
+            if (erasable[0] == null && phase[0] != Phase.DECIDE && phase[0] != Phase.CHARGE) {
+                erasable[0] = Destructible.trackLoose(level, caster, orb[0], radius[0], live::consume).whileAlive(live::alive);
+            }
+            if (erasable[0] != null) {
+                erasable[0].move(orb[0]);
+                erasable[0].resize(radius[0]);
+            }
             send(level, id, ALIVE, orb[0], radius[0], (float) charge[0], style);
             return false;
         });

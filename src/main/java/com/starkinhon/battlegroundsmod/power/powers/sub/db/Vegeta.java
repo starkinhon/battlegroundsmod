@@ -327,9 +327,9 @@ public final class Vegeta {
                 prey[0] = target;
                 Vec3 goal = target != null ? Combat.center(target) : SubCommon.aimPoint(caster, BB_RANGE);
                 dir[0] = goal.subtract(from[0]).normalize();
-                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way.
+                // Clash de poderes: thrown, it can lock with a beam or a ball coming the other way; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], BB_BALL,
-                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).clash(1.1f, 0x6FA8FF, 14f)
+                        () -> SubNet.send(level, SubNet.BIG_BANG, id, ball[0].pos(), Vec3.ZERO, 0.7f, 1, 1)).hakai().clash(1.1f, 0x6FA8FF, 14f)
                         .clashDraw(p -> SubNet.send(level, SubNet.BIG_BANG, id, p, Vec3.ZERO, 0.7f, 1, 0));
                 SubCommon.sound(level, from[0], SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.4f);
             }

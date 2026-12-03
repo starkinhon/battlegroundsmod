@@ -141,6 +141,12 @@ public final class FugaRenderer {
                     }
                 }
             }
+            case Fuga.ERASED -> {
+                // Pulverized in flight (the hakaizinho): the arrow is gone and the darkness fades.
+                if (c != null && c.stopAt < 0) {
+                    c.stopAt = now;
+                }
+            }
             default -> {
                 if (c != null && c.shotAt < 0) {
                     c.stopAt = now;
