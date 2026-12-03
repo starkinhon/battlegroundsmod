@@ -2995,6 +2995,7 @@
   "intro.soulsbattlegrounds.card.entendi": "Entendi",
   "intro.soulsbattlegrounds.card.vira": "vira",
   "intro.soulsbattlegrounds.card.conflito": "%s está em conflito com outra tecla. Troque em Controles.",
+  "intro.soulsbattlegrounds.card.conflito_com": "%s também é %s (%s). Troque em Controles.",
   "intro.soulsbattlegrounds.title.vale": "VALE DO FIM",
   "intro.soulsbattlegrounds.title.vale.sub": "Você é Madara Uchiha",
   "intro.soulsbattlegrounds.title.vale.face": "madara",

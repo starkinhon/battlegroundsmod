@@ -34,6 +34,7 @@ public final class DespertarHud {
     private static int kind;
     private static String power = "";
     private static int level, slot, points;
+    private static java.util.List<Integer> slots = java.util.List.of();
     // when the moment started, already in the preview's time (the level starts at 1.55 s or 2.45 s)
     private static long startMs;
     private static float t0;
@@ -41,11 +42,12 @@ public final class DespertarHud {
     private DespertarHud() {
     }
 
-    public static void start(ModPayloads.SoulMoment m, float startAt) {
+    public static void start(ModPayloads.SoulMoment m, float startAt, java.util.List<Integer> awakened) {
         kind = m.kind();
         power = m.power();
         level = m.level();
         slot = m.slot();
+        slots = java.util.List.copyOf(awakened);
         points = m.points();
         t0 = startAt;
         startMs = Util.getMillis();
@@ -83,7 +85,7 @@ public final class DespertarHud {
     // For the skill column: {how lit the icon is (0 = still the padlock), the band of light 0..1 (0 or 1 = none)}, or
     // null when this slot has nothing going on.
     public static float[] slotWake(String powerId, int s) {
-        if (kind == 0 || s != slot || !power.equals(powerId)) {
+        if (kind == 0 || !(s == slot || slots.contains(s)) || !power.equals(powerId)) {
             return null;
         }
         float t = time();
@@ -124,6 +126,7 @@ public final class DespertarHud {
     // ---------------------------------------------------------------- the screen
 
     public static void render(GuiGraphics graphics, DeltaTracker delta) {
+        com.starkinhon.battlegroundsmod.client.fx.DespertarFx.flushHeld();
         Minecraft mc = Minecraft.getInstance();
         if (kind == 0 || mc.player == null || mc.options.hideGui) {
             return;

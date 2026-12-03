@@ -1572,9 +1572,9 @@ public class PowerSelectScreen extends Screen {
         } else if (best.awaken >= 0 && sel != null) {
             PacketDistributor.sendToServer(new ModPayloads.AwakenSkill(sel.id(), best.awaken));
             if (sel.id().equals(minecraft.player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power)) {
-                // the worn soul: the book closes by itself so the moment shows (DespertarFx, Stark 2026-12-03)
-                onClose();
-                return true;
+                // the worn soul: the book stays open so more can be awakened, and the moment shows once when it closes
+                // (DespertarFx.expect/bookClosed, Stark 2026-12-03)
+                com.starkinhon.battlegroundsmod.client.fx.DespertarFx.expect();
             }
             float x = best.x + 11, y = best.y + 11;
             for (int k = 0; k < 34; k++) {
@@ -1626,6 +1626,7 @@ public class PowerSelectScreen extends Screen {
 
     @Override
     public void removed() {
+        com.starkinhon.battlegroundsmod.client.fx.DespertarFx.bookClosed();
         if (neb != null) {
             minecraft.getTextureManager().release(NEB);
             neb = null;

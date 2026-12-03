@@ -3045,6 +3045,7 @@
   "intro.soulsbattlegrounds.card.entendi": "Got it",
   "intro.soulsbattlegrounds.card.vira": "becomes",
   "intro.soulsbattlegrounds.card.conflito": "%s conflicts with another key. Change it in Controls.",
+  "intro.soulsbattlegrounds.card.conflito_com": "%s is also %s (%s). Change it in Controls.",
   "intro.soulsbattlegrounds.title.vale": "VALLEY OF THE END",
   "intro.soulsbattlegrounds.title.vale.sub": "You are Madara Uchiha",
   "intro.soulsbattlegrounds.title.vale.face": "madara",
