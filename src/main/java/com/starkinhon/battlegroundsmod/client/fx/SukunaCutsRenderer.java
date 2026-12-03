@@ -87,6 +87,8 @@ public final class SukunaCutsRenderer {
     private static final int BAR_NP = 4, BAR_NC = 4, BAR_ND = 3;
     // The waffle: lines a side, how far past the grid the lines run (in grid units of 110), grow distance.
     private static final int WN = 9;
+    // How thin the World Cutting Slash's crescent and trail are (the shader's Thin; 1 = the Z's).
+    private static final float WORLD_THIN = 0.15f;
 
     private SukunaCutsRenderer() {
     }
@@ -387,7 +389,8 @@ public final class SukunaCutsRenderer {
         U u = U.of(0);
         u.seed = s.seed();
         if (s.world()) {
-            u.thin = 0.075f;
+            // twice the first look's 0.075 (Stark 2026-12-03: the slit went from one block through to two)
+            u.thin = WORLD_THIN;
             u.px = 1;
         }
         return u;
@@ -414,7 +417,7 @@ public final class SukunaCutsRenderer {
                     u.w = 0.55f;
                     u.blood = 0;
                     u.a = (float) (lt < life - 10 ? 1 : (life - lt) / 10);
-                    quad(u, base.add(flat.scale(from + L / 2)), flat.scale(L / 2), side.scale((world ? 1.2 : 0.7) / 2));
+                    quad(u, base.add(flat.scale(from + L / 2)), flat.scale(L / 2), side.scale((world ? 2.4 : 0.7) / 2));
                 }
             }
         }
@@ -432,7 +435,7 @@ public final class SukunaCutsRenderer {
             tu.t = (float) lt;
             tu.seed = s.seed() + 2;
             if (world) {
-                tu.thin = 0.075f;
+                tu.thin = WORLD_THIN;
                 tu.fine = 1;
             }
             quad(tu, front.subtract(s.dir().scale(Lb / 2)), s.across().scale(sc), s.dir().scale(Lb / 2));
