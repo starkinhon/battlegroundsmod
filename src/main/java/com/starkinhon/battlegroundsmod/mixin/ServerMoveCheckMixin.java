@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 
@@ -28,6 +29,21 @@ public abstract class ServerMoveCheckMixin {
             return true;
         }
         String power = player.getData(ModAttachments.POWER).power;
+        return power != null && !power.isEmpty();
+    }
+
+    // Vanilla's "floating too long" kick: on a dedicated server without allow-flight (the default), a player who stays
+    // off the ground for 4 s without mayfly is disconnected ("Flying is not enabled on this server"). The souls hang
+    // people in the air on purpose (Izanami, charges, launches, air combat), so the rule-of-thumb is the same as above:
+    // a player with a soul counts as if the server allowed flight. LAN and single player already allow it.
+    // Found in the pre-CurseForge test round (2026-12-03): Madara's Shift+X kicked the player off a dedicated server.
+    @Redirect(method = "handleMovePlayer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/MinecraftServer;isFlightAllowed()Z"))
+    private boolean soulsbattlegrounds$soulsMayFloat(MinecraftServer server) {
+        if (server.isFlightAllowed()) {
+            return true;
+        }
+        String power = ((ServerGamePacketListenerImpl) (Object) this).player.getData(ModAttachments.POWER).power;
         return power != null && !power.isEmpty();
     }
 }
