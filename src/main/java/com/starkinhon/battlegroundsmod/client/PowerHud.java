@@ -109,7 +109,9 @@ public final class PowerHud {
             }
             // a key holding another soul's skill (the Dungeon's Modo Caos, SkillSwap) shows that skill with Shift too
             boolean swapped = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(minecraft.player, slot) != null;
-            slots.add(shift && !swapped ? power.shiftSlot(power.slotKey(slot)) : slot);
+            // (Kokushibo's Shift + V with the normal sword is plain V: its own slot and cooldown show)
+            slots.add(shift && !swapped ? com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(minecraft.player, power,
+                    power.shiftSlot(power.slotKey(slot))) : slot);
         }
         for (int slot = 0; slot < PowerData.SLOT_COUNT; slot++) {
             int cooldown = data.cooldowns[slot];
