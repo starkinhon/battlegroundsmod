@@ -422,7 +422,8 @@ public final class CutscenePlayer {
             }
             int color = parse(legenda.cor(), 0xFFFFFF) | Math.max(4, (int) (alpha * 255)) << 24;
             float scale = (float) Math.max(0.5, legenda.tamanho() <= 0 ? 1 : legenda.tamanho());
-            Component text = Component.literal(legenda.texto());
+            // texto pode ser chave de tradução; sem chave, aparece como está
+            Component text = Component.translatable(legenda.texto());
             float y = graphics.guiHeight() - Math.max(bar, 8) - 10 - font.lineHeight * scale;
             graphics.pose().pushPose();
             graphics.pose().translate(graphics.guiWidth() / 2f, y, 0);

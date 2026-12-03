@@ -178,7 +178,8 @@ public final class HakaiCutscene {
         }
         int color = parse(legenda.cor(), 0xFFFFFF) | Math.max(4, (int) (alpha * 255)) << 24;
         float scale = (float) Math.max(0.5, legenda.tamanho());
-        Component text = Component.literal(legenda.texto());
+        // texto pode ser chave de tradução; sem chave, aparece como está
+        Component text = Component.translatable(legenda.texto());
         var font = Minecraft.getInstance().font;
         float y = graphics.guiHeight() - Math.max(bar, 8) - 10 - font.lineHeight * scale;
         graphics.pose().pushPose();
