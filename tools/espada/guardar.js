@@ -6,23 +6,12 @@
 //   cd tools/espada && npm i three@0.160.0 && node guardar.js
 const fs = require('fs');
 const path = require('path');
-// rig.js, with the held sword switched from Aizen's to Kokushibo's (KokushiboSwordRenderer.toSword, third person).
+// rig.js, with the held sword's anchor switched from Aizen's to Kokushibo's (KokushiboSwordRenderer.toSword, third
+// person: same grip and tilt, the guard further from the grip).
 let src = fs.readFileSync(path.join(__dirname, 'rig.js'), 'utf8');
-const from = src.indexOf('mul(new THREE.Matrix4().makeTranslation(3 / 16, 3 / 16, 0.5));');
-const to = src.indexOf('return m;', from);
-src = src.slice(0, from) + `mul(new THREE.Matrix4().makeTranslation(2.825 / 16, 3.084 / 16, 0.5));
-    mul(new THREE.Matrix4().makeRotationZ(-0.2));
-    mul(new THREE.Matrix4().makeRotationZ(-Math.PI / 4));
-    mul(new THREE.Matrix4().makeRotationY(Math.PI));
-    mul(new THREE.Matrix4().makeScale(1.15 / 16, 1.15 / 16, 1.15 / 16));
-    mul(new THREE.Matrix4().makeTranslation(0, 3.6, 0));
-    ` + src.slice(to);
-// The wrist turns about the grip (Stark, 2026-11-07: about the item's pivot the grip slid out of the fist), as in
-// KokushiboSwordRenderer.GRIP_PIVOT.
-src = src.replace('return handFromArm().multiply(wristMatrix(w || [0, 0, 0])).multiply(swordFromHand());',
-  `const g = new THREE.Vector3(0, -0.125, 0.0875);
-    return handFromArm().multiply(new THREE.Matrix4().makeTranslation(g.x, g.y, g.z)).multiply(wristMatrix(w || [0, 0, 0]))
-      .multiply(new THREE.Matrix4().makeTranslation(-g.x, -g.y, -g.z)).multiply(swordFromHand());`);
+const anchor = 'mul(new THREE.Matrix4().makeTranslation(0, 2.2, 0));';
+if (!src.includes(anchor)) throw new Error('rig.js changed: ' + anchor);
+src = src.replace(anchor, 'mul(new THREE.Matrix4().makeTranslation(0, 3.6, 0));');
 const mod = { exports: {} };
 new Function('module', 'require', 'globalThis', src)(mod, require, globalThis);
 const Rig = mod.exports;

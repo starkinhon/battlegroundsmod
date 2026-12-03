@@ -521,7 +521,11 @@ public final class SkillAnimations {
                 if (wrist == null) {
                     WRIST.remove(entity.getId());
                 } else {
-                    WRIST.put(entity.getId(), wrist);
+                    // The common sword moves (espada.*, tools/espada) are baked for the grip of Aizen's and Kokushibo's
+                    // swords; the 4th value (the move's weight) tells KokushiboSwordRenderer.turnWrist to lift
+                    // Minecraft's own swords the 11 degrees they sit lower in the hand.
+                    WRIST.put(entity.getId(), keyframed.skill() != null && keyframed.skill().startsWith("espada.")
+                            ? new float[] {wrist[0], wrist[1], wrist[2], weight} : wrist);
                 }
                 model.hat.copyFrom(model.head);
                 SHIFTED.add(model);
