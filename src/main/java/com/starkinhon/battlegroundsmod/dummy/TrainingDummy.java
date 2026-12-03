@@ -170,7 +170,7 @@ public class TrainingDummy extends PathfinderMob {
     private void refreshName() {
         Component name = getType().getDescription().copy().withStyle(ChatFormatting.GRAY);
         if (hits > 0) {
-            name = Component.translatable("entity.battlegroundsmod.dummy.damage",
+            name = Component.translatable("entity.soulsbattlegrounds.dummy.damage",
                     String.format("%.1f", lastHit), String.format("%.1f", comboTotal), hits).withStyle(ChatFormatting.GOLD);
         }
         setCustomName(name);

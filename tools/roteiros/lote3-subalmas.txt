@@ -17,8 +17,8 @@ espera 20
 
 # ================= NOBARA =================
 /soul escolher nobara
-/item replace entity @s hotbar.0 with battlegroundsmod:nobara_hammer
-/item replace entity @s weapon.mainhand with battlegroundsmod:nobara_hammer
+/item replace entity @s hotbar.0 with soulsbattlegrounds:nobara_hammer
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:nobara_hammer
 espera 20
 /dev invocar minecraft:zombie 9
 /item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.head with minecraft:chainmail_helmet
@@ -97,7 +97,7 @@ espera 30
 /tp @e[type=minecraft:zombie] ~ -200 ~
 /kill @e[type=item]
 /soul escolher miwa
-/item replace entity @s weapon.mainhand with battlegroundsmod:miwa_sword
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:miwa_sword
 espera 20
 /dev invocar minecraft:zombie 4
 /item replace entity @e[type=minecraft:zombie,limit=1,sort=nearest] armor.head with minecraft:chainmail_helmet

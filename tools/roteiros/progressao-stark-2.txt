@@ -9,14 +9,14 @@ gamemode creative
 effect give @s minecraft:resistance infinite 4 true
 devc hud on
 # ---- pterodáctilos: dois soltos no céu, posição agora e 5 s depois
-summon battlegroundsmod:pterodactilo ~10 ~25 ~
-summon battlegroundsmod:pterodactilo ~-10 ~28 ~5
+summon soulsbattlegrounds:pterodactilo ~10 ~25 ~
+summon soulsbattlegrounds:pterodactilo ~-10 ~28 ~5
 espera 20
-dev info @e[type=battlegroundsmod:pterodactilo]
+dev info @e[type=soulsbattlegrounds:pterodactilo]
 espera 100
-dev info @e[type=battlegroundsmod:pterodactilo]
+dev info @e[type=soulsbattlegrounds:pterodactilo]
 espera 100
-dev info @e[type=battlegroundsmod:pterodactilo]
+dev info @e[type=soulsbattlegrounds:pterodactilo]
 # ---- Kame House de noite com spawn ligado: 90 s parado na ilha
 soul estruturadb kame
 espera 600
@@ -26,7 +26,7 @@ say KAME_MOBS
 say @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:experience_orb,distance=..44]
 devc print prog2/01_kame_noite
 # ---- dentro da Kame House
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ~ ~1 ~
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ~ ~1 ~
 espera 20
 devc vista primeira
 devc olhar 0 35
@@ -49,7 +49,7 @@ espera 1800
 say GOKU_MOBS
 say @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:experience_orb,distance=..44]
 devc print prog2/06_goku_noite
-execute as @e[type=battlegroundsmod:npc_gohan,limit=1,sort=nearest] at @s run tp @p ~ ~1 ~
+execute as @e[type=soulsbattlegrounds:npc_gohan,limit=1,sort=nearest] at @s run tp @p ~ ~1 ~
 espera 20
 devc olhar 0 35
 espera 10

@@ -1,6 +1,6 @@
 # Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 # Converte uma animacao exportada do Blockbench (Animacao > Exportar animacoes, .animation.json) para o formato do mod
-# (assets/battlegroundsmod/animations/<skill>.json, lido por KeyframeAnimation).
+# (assets/soulsbattlegrounds/animations/<skill>.json, lido por KeyframeAnimation).
 #
 #   python3 tools/poses/blockbench/converter.py <arquivo.animation.json> <skill> [mapa de tempo] [rest] [segura_ate] [length]
 # Soco Serio do Saitama (2026-11-27, pose do Stark): golpe dele em 1.4167 cai no soco do jogo (OpmShape.T_P = 2.1 s):
@@ -75,7 +75,7 @@ if __name__ == '__main__':
     hold = float(sys.argv[5]) if len(sys.argv) > 5 else None
     length = float(sys.argv[6]) if len(sys.argv) > 6 else None
     data = convert(src, name, pairs, rest, hold, length)
-    path = 'src/main/resources/assets/battlegroundsmod/animations/' + skill + '.json'
+    path = 'src/main/resources/assets/soulsbattlegrounds/animations/' + skill + '.json'
     json.dump(data, open(path, 'w'), separators=(',', ':'))
     print(path, data['length'], sum(len(c['keyframes']) for c in data['animations']))
 

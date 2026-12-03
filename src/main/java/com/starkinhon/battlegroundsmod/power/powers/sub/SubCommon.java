@@ -50,7 +50,7 @@ public final class SubCommon {
     // Mobs just skip it.
     public static void warn(LivingEntity caster, String key, Object... args) {
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod." + key, args).withStyle(ChatFormatting.YELLOW), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds." + key, args).withStyle(ChatFormatting.YELLOW), true);
         }
     }
 

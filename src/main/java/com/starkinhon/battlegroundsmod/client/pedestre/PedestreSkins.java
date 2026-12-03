@@ -32,7 +32,7 @@ public final class PedestreSkins {
             return loc;
         }
         NativeImage img = paint(PedestreLook.of(look));
-        loc = Minecraft.getInstance().getTextureManager().register("battlegroundsmod_pedestre_" + next++, new DynamicTexture(img));
+        loc = Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_pedestre_" + next++, new DynamicTexture(img));
         SKINS.put(look, loc);
         if (SKINS.size() > KEEP) {
             var it = SKINS.entrySet().iterator();

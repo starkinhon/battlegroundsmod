@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 const { channels } = require('./rig');
-const dir = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const dir = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 const ease = { out: u => 1 - Math.pow(1 - u, 3), snap: u => 1 - Math.pow(1 - u, 5), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 };
 const cl = (x, a, b) => Math.max(a, Math.min(b, x));
 const SK = {

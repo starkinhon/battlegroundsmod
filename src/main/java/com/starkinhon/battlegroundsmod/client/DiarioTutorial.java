@@ -18,7 +18,7 @@ import org.lwjgl.glfw.GLFW;
 // line to the ring. Próximo (Enter / Space) goes on, Pular (Esc) ends it. Shown once per PC (FxConfig.markSeen).
 final class DiarioTutorial {
     static final String ID = "diario";
-    private static final String K = "screen.battlegroundsmod.tutorial.diario.";
+    private static final String K = "screen.soulsbattlegrounds.tutorial.diario.";
     private static final int STEPS = 5;
     // the light starts after the Caminho has dealt itself in
     private static final float DELAY = 1.2f;
@@ -151,7 +151,7 @@ final class DiarioTutorial {
         }
         // Próximo: a round seal like Ocultar missão's, with an arrow
         boolean last = i == STEPS - 1;
-        String lb = I18n.get(last ? "screen.battlegroundsmod.tutorial.entendi" : "screen.battlegroundsmod.tutorial.proximo");
+        String lb = I18n.get(last ? "screen.soulsbattlegrounds.tutorial.entendi" : "screen.soulsbattlegrounds.tutorial.proximo");
         int lw = Px.tw(lb, 8, true);
         float scx = bx + bw - lw - 14, scy = by + bh - 8;
         boolean hot = out < 0 && Px.over(scx - 8, scy - 8, lw + 24, 17);
@@ -183,7 +183,7 @@ final class DiarioTutorial {
         next = new float[] {scx - 8, scy - 8, lw + 24, 17};
         skip = null;
         if (!last) {
-            String sk = I18n.get("screen.battlegroundsmod.tutorial.pular");
+            String sk = I18n.get("screen.soulsbattlegrounds.tutorial.pular");
             int pw = Px.tw(sk, 7);
             float py = scy - 3;
             boolean ph = out < 0 && Px.over(bx - 3, py - 4, pw + 6, 14);

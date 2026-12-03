@@ -267,8 +267,8 @@ public final class SoulSync {
                 points, e.awake());
         put(player, power.id(), next);
         if (gained > 0) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.sync_level", power.name().copy()
-                    .withStyle(s -> s.withColor(power.color())), level, Component.keybind("key.battlegroundsmod.skills_menu")), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_level", power.name().copy()
+                    .withStyle(s -> s.withColor(power.color())), level, Component.keybind("key.soulsbattlegrounds.skills_menu")), false);
             com.starkinhon.battlegroundsmod.combat.Fx.sound(player.serverLevel(), player.position(), SoundEvents.PLAYER_LEVELUP, 0.8f, 1.4f);
         }
         sync(player);
@@ -285,7 +285,7 @@ public final class SoulSync {
         awake.add(slot);
         put(player, powerId, new Entry(e.level(), e.xp(), e.points() - 1, List.copyOf(awake)));
         com.starkinhon.battlegroundsmod.combat.Fx.sound(player.serverLevel(), player.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.2f);
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.sync_awake", power.abilityName(slot)), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_awake", power.abilityName(slot)), true);
         sync(player);
     }
 
@@ -347,7 +347,7 @@ public final class SoulSync {
         } else {
             Power power = Powers.get(which != null ? which : player.getData(ModAttachments.POWER).power);
             if (power == null) {
-                source.sendFailure(Component.translatable("message.battlegroundsmod.sync_no_soul"));
+                source.sendFailure(Component.translatable("message.soulsbattlegrounds.sync_no_soul"));
                 return 0;
             }
             targets.add(power);
@@ -355,7 +355,7 @@ public final class SoulSync {
         for (Power power : targets) {
             completeAll(player, power);
         }
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.sync_complete",
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.sync_complete",
                 targets.size() == 1 ? targets.get(0).name() : Component.literal(String.valueOf(targets.size())), player.getDisplayName()), true);
         return targets.size();
     }

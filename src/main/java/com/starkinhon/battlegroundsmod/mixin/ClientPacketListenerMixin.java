@@ -25,7 +25,7 @@ public class ClientPacketListenerMixin {
     @Inject(method = "handleParticleEvent", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
             target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V"),
             cancellable = true)
-    private void battlegroundsmod$cull(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
+    private void soulsbattlegrounds$cull(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         double range = FxConfig.effectRange();
         if (range < Double.MAX_VALUE) {
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -44,7 +44,7 @@ public class ClientPacketListenerMixin {
     // A burst: fewer of them (the same number every time the count is read, never 0).
     @ModifyExpressionValue(method = "handleParticleEvent", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket;getCount()I"))
-    private int battlegroundsmod$count(int count) {
+    private int soulsbattlegrounds$count(int count) {
         return FxConfig.particles(count);
     }
 }

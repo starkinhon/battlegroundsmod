@@ -81,16 +81,16 @@ public final class PowerLogic {
             slot = com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(player, power, slot);
         }
         if (power == null && !swapped && !(isBaseAttack(slot) && CombatMode.fighter(player))) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_power"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_power"), true);
             return;
         }
         if (power != null && !swapped && !SoulSync.awake(player, power, slot)) {
             // Not awakened yet: the Sincronia opens it in the Livro das Almas (or a master teaches it).
             player.displayClientMessage(power == Powers.INATA
-                    ? Component.translatable("message.battlegroundsmod.inata_falta." + slot)
+                    ? Component.translatable("message.soulsbattlegrounds.inata_falta." + slot)
                     : SoulSync.taught(power, slot)
-                    ? Component.translatable("message.battlegroundsmod.goku.kaioh_falta", power.abilityName(slot))
-                    : Component.translatable("message.battlegroundsmod.sync_locked", power.abilityName(slot), Component.keybind("key.battlegroundsmod.skills_menu")), true);
+                    ? Component.translatable("message.soulsbattlegrounds.goku.kaioh_falta", power.abilityName(slot))
+                    : Component.translatable("message.soulsbattlegrounds.sync_locked", power.abilityName(slot), Component.keybind("key.soulsbattlegrounds.skills_menu")), true);
             return;
         }
         if (slot >= 0 && slot < PowerData.SLOT_COUNT && player.isAlive() && !player.isSpectator()) {
@@ -175,7 +175,7 @@ public final class PowerLogic {
         boolean clash = slot == PowerData.SLOT_ULT && com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.canClash(player);
         if (skill && !clash && com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
             // Out of stamina: only the base fighting until it comes back.
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.stamina_exhausted"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.stamina_exhausted"), true);
             return;
         }
         Ability ability = ability(player, power, slot);
@@ -185,7 +185,7 @@ public final class PowerLogic {
         // (a stolen ult, Montar Kit, always spends the bar: the soul's own free ult is for its own V)
         if (!free && ultimate && data.ult < PowerData.MAX_ULT && (swapped || !com.starkinhon.battlegroundsmod.power.powers.opm.Opm.freeUlt(player)
                 && !com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.freeUlt(player))) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.ult_not_ready"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.ult_not_ready"), true);
             return;
         }
         if (!cast(player, slot)) {
@@ -352,7 +352,7 @@ public final class PowerLogic {
         // a soul already worn once can be put back on from the book, with its own Sincronia (SoulSync).
         boolean known = Powers.INATA.id().equals(id) ? SoulSync.innateAny(player) : SoulSync.known(player, id);
         if (Progression.on(player) && !player.isCreative() && !known) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.book_locked"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.book_locked"), true);
             return;
         }
         Power power = Powers.get(id);
@@ -471,7 +471,7 @@ public final class PowerLogic {
         Fx.burst(player.serverLevel(), Fx.dust(power.color(), 2f), pos, 60, 0.6, 0);
         Fx.burst(player.serverLevel(), ParticleTypes.TOTEM_OF_UNDYING, pos, 40, 0.5, 0.4);
         Fx.sound(player.serverLevel(), pos, SoundEvents.PLAYER_LEVELUP, 1f, 0.8f);
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.power_selected",
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.power_selected",
                 power.name().copy().withStyle(s -> s.withColor(power.color()))), false);
         sync(player);
     }

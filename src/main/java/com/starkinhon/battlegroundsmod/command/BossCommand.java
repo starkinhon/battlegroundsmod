@@ -20,7 +20,7 @@ public final class BossCommand {
                 .then(Commands.literal("debug").executes(context -> {
                     SoulBossAI.debug = !SoulBossAI.debug;
                     context.getSource().sendSuccess(() -> Component.translatable(SoulBossAI.debug
-                            ? "message.battlegroundsmod.boss_debug_on" : "message.battlegroundsmod.boss_debug_off"), false);
+                            ? "message.soulsbattlegrounds.boss_debug_on" : "message.soulsbattlegrounds.boss_debug_off"), false);
                     return 1;
                 }));
     }

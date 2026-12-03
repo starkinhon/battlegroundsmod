@@ -52,7 +52,7 @@ public class ShenlongWishScreen extends Screen {
     private boolean sent;
 
     public ShenlongWishScreen() {
-        super(Component.translatable("shenlong.battlegroundsmod.menu"));
+        super(Component.translatable("shenlong.soulsbattlegrounds.menu"));
     }
 
     @Override
@@ -151,11 +151,11 @@ public class ShenlongWishScreen extends Screen {
             int ix = c[0] + 8, iy = c[1] + 6;
             icon(g, WISHES[i], ix, iy, icon);
             int tx = ix + 16 * icon + 8, tw = c[0] + c[2] - 8 - tx;
-            Component name = Component.translatable("shenlong.battlegroundsmod.desejo." + WISHES[i]);
+            Component name = Component.translatable("shenlong.soulsbattlegrounds.desejo." + WISHES[i]);
             g.drawString(font, name, tx, iy, 0xE7F7E8, false);
             // The description a size smaller than the name (12.5 vs 16 px in the preview), so the whole line fits.
             float ds = 0.8f;
-            List<FormattedCharSequence> lines = font.split(Component.translatable("shenlong.battlegroundsmod.desejo." + WISHES[i] + ".desc"),
+            List<FormattedCharSequence> lines = font.split(Component.translatable("shenlong.soulsbattlegrounds.desejo." + WISHES[i] + ".desc"),
                     Math.max(20, (int) (tw / ds)));
             float ly = iy + 11, maxY = c[1] + c[3] - 3;
             g.pose().pushPose();
@@ -205,7 +205,7 @@ public class ShenlongWishScreen extends Screen {
             minecraft.player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.5f, 1.4f);
         }
         if ("dominar".equals(wish)) {
-            note = Component.translatable("shenlong.battlegroundsmod.desejo.dominar.resposta");
+            note = Component.translatable("shenlong.soulsbattlegrounds.desejo.dominar.resposta");
             return true;
         }
         sent = true;

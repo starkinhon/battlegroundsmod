@@ -21,7 +21,7 @@ import net.neoforged.fml.loading.FMLPaths;
 
 // A cutscene made in the Editor de Cutscenes (format "souls-cutscene/1"). Read fresh every time the skill's cutscene
 // starts, so a file dropped in config/souls_cutscenes/<skill>.json shows up in game on the next use, without a restart.
-// A file shipped in the jar (data/battlegroundsmod/souls_cutscenes/<skill>.json) is used when there is none in config.
+// A file shipped in the jar (data/soulsbattlegrounds/souls_cutscenes/<skill>.json) is used when there is none in config.
 // With no file, or "ativa": false, the skill keeps its hand-made cutscene.
 //
 // Space of the scene: x to the left, y up, z forward, in blocks, from the feet of "origem" (the caster, or the target)

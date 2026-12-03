@@ -25,7 +25,7 @@ public abstract class CubeMapMixin {
     private ResourceLocation[] images;
 
     @Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 0)
-    private void battlegroundsmod$soulsPanorama(Minecraft mc, float pitch, float yaw, float alpha, CallbackInfo ci) {
+    private void soulsbattlegrounds$soulsPanorama(Minecraft mc, float pitch, float yaw, float alpha, CallbackInfo ci) {
         if (SoulsPanorama.isVanilla(images[0])) {
             CubeMap ours = SoulsPanorama.chosen();
             if (ours != null) {

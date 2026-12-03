@@ -93,20 +93,20 @@ public final class Esfera {
         }
         if (target == null) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_target"), true);
             }
             return false;
         }
         if (!com.starkinhon.battlegroundsmod.combat.Capture.canGrab(caster, target)) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_target"), true);
             }
             return false;
         }
         if (!Stamina.stunnable(target)) {
             // Only a stunned (or exhausted) target can be taken to space: told on screen, nothing spent.
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.needs_stun")
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.needs_stun")
                         .withStyle(s -> s.withColor(0xFF5555)), true);
             }
             return false;

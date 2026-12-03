@@ -70,7 +70,7 @@ public class SoulsSettingsScreen extends Screen {
     }
 
     public SoulsSettingsScreen(Screen parent) {
-        super(Component.translatable("screen.battlegroundsmod.exp.title"));
+        super(Component.translatable("screen.soulsbattlegrounds.exp.title"));
         this.parent = parent;
     }
 
@@ -125,7 +125,7 @@ public class SoulsSettingsScreen extends Screen {
                 y = pause.height - h - 6;
             }
         }
-        event.addListener(Button.builder(Component.translatable("screen.battlegroundsmod.exp.button"),
+        event.addListener(Button.builder(Component.translatable("screen.soulsbattlegrounds.exp.button"),
                 b -> Minecraft.getInstance().setScreen(new SoulsSettingsScreen(pause))).bounds(x, y, w, h).build());
     }
 
@@ -167,7 +167,7 @@ public class SoulsSettingsScreen extends Screen {
     private static String[] labels(String... keys) {
         String[] out = new String[keys.length];
         for (int i = 0; i < keys.length; i++) {
-            out[i] = keys[i].matches("\\d+") ? keys[i] : Component.translatable("screen.battlegroundsmod.exp.v." + keys[i]).getString();
+            out[i] = keys[i].matches("\\d+") ? keys[i] : Component.translatable("screen.soulsbattlegrounds.exp.v." + keys[i]).getString();
         }
         return out;
     }
@@ -250,7 +250,7 @@ public class SoulsSettingsScreen extends Screen {
     }
 
     private static String tr(String key) {
-        return Component.translatable("screen.battlegroundsmod.exp." + key).getString();
+        return Component.translatable("screen.soulsbattlegrounds.exp." + key).getString();
     }
 
     private static void click() {

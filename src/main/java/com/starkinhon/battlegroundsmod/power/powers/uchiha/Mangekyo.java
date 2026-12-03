@@ -42,7 +42,7 @@ public final class Mangekyo {
 
     // Used when the file has no "sons" list: the Forja's starting sounds.
     private static final List<Som> DEFAULT_SOUNDS = List.of(
-            Som.of("Sharingan", "battlegroundsmod:sharingan", "uso", 0.7f, 1, "tela").delayed(10),
+            Som.of("Sharingan", "soulsbattlegrounds:sharingan", "uso", 0.7f, 1, "tela").delayed(10),
             Som.of("Maldição", "minecraft:entity.elder_guardian.curse", "particulas", 1.2f, 0.6f, "olhos"),
             Som.of("Brilho", "minecraft:block.beacon.power_select", "particulas", 1, 0.5f, "olhos"));
 

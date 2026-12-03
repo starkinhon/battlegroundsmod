@@ -14,7 +14,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 
-// A triangle mesh baked from a Blender file (assets/battlegroundsmod/models/mesh/*.bin): a big-endian int with the
+// A triangle mesh baked from a Blender file (assets/soulsbattlegrounds/models/mesh/*.bin): a big-endian int with the
 // vertex count, then per vertex x y z u v nx ny nz as floats, three vertices per triangle. Positions are already in
 // the model's own space (for the swords: 1 = one pixel of the player model, +y the tip, +x the edge, 0 = the guard).
 public final class MeshModel {

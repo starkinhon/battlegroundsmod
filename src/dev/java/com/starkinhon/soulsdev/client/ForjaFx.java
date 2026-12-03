@@ -17,7 +17,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec3;
 
-// /devc forja: toca a lista "vfx" do arquivo da skill (data/battlegroundsmod/souls_skills/<skill>.json, o que a Forja
+// /devc forja: toca a lista "vfx" do arquivo da skill (data/soulsbattlegrounds/souls_skills/<skill>.json, o que a Forja
 // exporta) num ponto PARADO na sua frente, sem seguir ninguém. Sem momento: toca todos os momentos da skill.
 // Só o que está na lista vfx: efeitos com renderer próprio (Genkidama, Getsuga...) são pelo /dev fx.
 public final class ForjaFx {

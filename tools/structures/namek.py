@@ -14,7 +14,7 @@ from furni import sofa, chair, rug, lamp_floor, bed, tv, wardrobe, bookshelf_wal
 
 PREV = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OUT, '..', '..', '..', '..', '..', '..', 'build', 'previews')
 vox.COLORS.update({'purple_stained_glass': (127, 63, 178), 'magenta_stained_glass': (178, 76, 216),
-                   'battlegroundsmod:namek_sand': (212, 186, 140), 'namek_sand': (212, 186, 140),
+                   'soulsbattlegrounds:namek_sand': (212, 186, 140), 'namek_sand': (212, 186, 140),
                    'orange_terracotta': (161, 83, 37), 'brown_terracotta': (77, 51, 35), 'iron_bars': (150, 150, 150)})
 
 
@@ -23,7 +23,7 @@ def pod(v, cx, cz, rnd, sunk=0.6):
     for x in range(-3, 4):
         for z in range(-3, 4):
             if x * x + z * z <= 9 + rnd.random() * 3:
-                v.set(cx + x, -1, cz + z, 'battlegroundsmod:namek_sand' if rnd.random() < 0.7 else 'coarse_dirt')
+                v.set(cx + x, -1, cz + z, 'soulsbattlegrounds:namek_sand' if rnd.random() < 0.7 else 'coarse_dirt')
     cy = 1.0 - sunk
     for x in range(-2, 3):
         for y in range(-1, 4):
@@ -264,7 +264,7 @@ def namek_village():
     for x in range(-24, 25):
         for z in range(-24, 25):
             if v.get(x, -1, z) is None and (abs(x) <= 1 or abs(z) <= 1) and math.hypot(x, z) < 22:
-                v.set(x, -1, z, 'battlegroundsmod:namek_sand')
+                v.set(x, -1, z, 'soulsbattlegrounds:namek_sand')
     return v
 
 

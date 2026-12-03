@@ -48,19 +48,19 @@ public class HiraishinKunaiItem extends SwordItem {
                 mark.putDouble("z", player.getZ());
                 mark.putString("dim", here.dimension().location().toString());
                 data.put(TAG, mark);
-                server.displayClientMessage(Component.translatable("message.battlegroundsmod.hiraishin_marked"), true);
+                server.displayClientMessage(Component.translatable("message.soulsbattlegrounds.hiraishin_marked"), true);
                 ring(here, player.position());
                 Fx.sound(here, player.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 1f, 1.6f);
                 return InteractionResultHolder.success(stack);
             }
             if (!data.contains(TAG)) {
-                server.displayClientMessage(Component.translatable("message.battlegroundsmod.hiraishin_none"), true);
+                server.displayClientMessage(Component.translatable("message.soulsbattlegrounds.hiraishin_none"), true);
                 return InteractionResultHolder.fail(stack);
             }
             CompoundTag mark = data.getCompound(TAG);
             Vec3 to = new Vec3(mark.getDouble("x"), mark.getDouble("y"), mark.getDouble("z"));
             if (!mark.getString("dim").equals(here.dimension().location().toString()) || to.distanceTo(player.position()) > RANGE) {
-                server.displayClientMessage(Component.translatable("message.battlegroundsmod.hiraishin_far"), true);
+                server.displayClientMessage(Component.translatable("message.soulsbattlegrounds.hiraishin_far"), true);
                 return InteractionResultHolder.fail(stack);
             }
             ring(here, player.position());
@@ -82,6 +82,6 @@ public class HiraishinKunaiItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.kunai_hiraishin.desc").withStyle(s -> s.withColor(0xFFD84A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.kunai_hiraishin.desc").withStyle(s -> s.withColor(0xFFD84A)));
     }
 }

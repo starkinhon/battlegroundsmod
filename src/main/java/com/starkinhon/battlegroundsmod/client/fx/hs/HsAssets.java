@@ -71,7 +71,7 @@ public final class HsAssets {
 
     private static List<Part> load(String name) {
         List<Part> out = new ArrayList<>();
-        String path = "/assets/battlegroundsmod/hashirama/" + name + ".bin.gz";
+        String path = "/assets/soulsbattlegrounds/hashirama/" + name + ".bin.gz";
         try (InputStream raw = HsAssets.class.getResourceAsStream(path)) {
             if (raw == null) {
                 BattlegroundsMod.LOGGER.error("Hashirama: missing {}", path);

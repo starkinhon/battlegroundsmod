@@ -55,6 +55,6 @@ public class InvertedSpearItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.lanca_invertida.desc").withStyle(s -> s.withColor(0xB0A0FF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.lanca_invertida.desc").withStyle(s -> s.withColor(0xB0A0FF)));
     }
 }

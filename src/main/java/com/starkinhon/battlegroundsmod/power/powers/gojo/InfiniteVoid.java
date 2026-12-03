@@ -70,7 +70,7 @@ public final class InfiniteVoid {
     // How fast someone paralyzed up in the air comes down onto the floor, blocks a tick.
     private static final double DROP_STEP = 0.9;
     // Saved on players taken inside, so a server stop never leaves them in the sky (see onLogin).
-    private static final String BACK_TAG = "battlegroundsmod_void_back";
+    private static final String BACK_TAG = "soulsbattlegrounds_void_back";
     // How far past the edge (or above or below the inside's floor) Gojo can be before he counts as gone from it.
     private static final double LEAVE_SLACK = 6;
     private static final double LEAVE_UP = 48;
@@ -266,7 +266,7 @@ public final class InfiniteVoid {
                     if (Stamina.resists(victim)) {
                         // A player with stamina left holds off the information for a while (drained below).
                         if (victim instanceof ServerPlayer resisting) {
-                            resisting.displayClientMessage(Component.translatable("message.battlegroundsmod.domain_resist")
+                            resisting.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_resist")
                                     .withStyle(st -> st.withColor(0x8FE6FF)), true);
                         }
                     } else if (acerto.paralisar()) {
@@ -767,7 +767,7 @@ public final class InfiniteVoid {
         if (out) {
             victim.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             if (victim instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.domain_escaped")
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_escaped")
                         .withStyle(st -> st.withColor(0x8FE6FF)), true);
             }
         }
@@ -899,7 +899,7 @@ public final class InfiniteVoid {
         }
         PowerLogic.seal(caster, ticks);
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.technique_burnout", ticks / 20)
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.technique_burnout", ticks / 20)
                     .withStyle(st -> st.withColor(0xFF5555)), true);
         }
     }

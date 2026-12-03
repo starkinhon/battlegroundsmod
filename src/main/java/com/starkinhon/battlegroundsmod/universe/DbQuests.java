@@ -44,7 +44,7 @@ public final class DbQuests {
     // The chain only starts when the player talks to Bulma (Stark 2026-11-12: no missions popping up when a game starts).
     private static final String STARTED = "souls_dbq_iniciada";
 
-    // id (lang quest.battlegroundsmod.<id>), how many, the kind of place it points to (WorldSites, null for none), Poder as
+    // id (lang quest.soulsbattlegrounds.<id>), how many, the kind of place it points to (WorldSites, null for none), Poder as
     // a part of the tier, items
     private record Step(String id, int goal, String kind, double poder, Supplier<List<ItemStack>> items) {
     }
@@ -187,12 +187,12 @@ public final class DbQuests {
             }
         }
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 50, 15));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.missao_feita")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.missao_feita")
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
         Step next = current(player);
         player.connection.send(new ClientboundSetSubtitleTextPacket(next == null
-                ? Component.translatable("message.battlegroundsmod.missao_fim")
-                : Component.translatable("quest.battlegroundsmod." + next.id(), 0, next.goal())));
+                ? Component.translatable("message.soulsbattlegrounds.missao_fim")
+                : Component.translatable("quest.soulsbattlegrounds." + next.id(), 0, next.goal())));
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.3f);
         sync(player);
     }
@@ -240,7 +240,7 @@ public final class DbQuests {
         if (!player.getInventory().add(ball)) {
             player.drop(ball, false);
         }
-        player.sendSystemMessage(Component.translatable("npc.battlegroundsmod.gohan.esfera").withStyle(s -> s.withColor(0xF2C94C)));
+        player.sendSystemMessage(Component.translatable("npc.soulsbattlegrounds.gohan.esfera").withStyle(s -> s.withColor(0xF2C94C)));
     }
 
     // What the HUD shows: an activity going on (Roshi's milk run, the gravity machine...) comes first, then the mission

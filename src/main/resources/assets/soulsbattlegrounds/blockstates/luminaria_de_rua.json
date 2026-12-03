@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "soulsbattlegrounds:block/luminaria_de_rua"
+  },
+  "facing=east": {
+   "model": "soulsbattlegrounds:block/luminaria_de_rua",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "soulsbattlegrounds:block/luminaria_de_rua",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "soulsbattlegrounds:block/luminaria_de_rua",
+   "y": 270
+  }
+ }
+}

@@ -17,7 +17,7 @@ Ferramentas só de desenvolvimento do mod Souls. Não distribuir.
 config="soulsdev.mixins.json"
 
 [[dependencies.soulsdev]]
-    modId="battlegroundsmod"
+    modId="soulsbattlegrounds"
     type="required"
     versionRange="[0,)"
     ordering="AFTER"

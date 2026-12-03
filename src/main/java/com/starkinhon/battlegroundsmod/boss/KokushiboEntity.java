@@ -201,7 +201,7 @@ public class KokushiboEntity extends SoulBoss {
             bigHit += Math.max(0, before - getHealth());
             if (bigHit >= getMaxHealth() * 0.08f) {
                 bigHit = 0;
-                BossFalas.say(this, "fala.battlegroundsmod.kokushibo.bebe", 1200);
+                BossFalas.say(this, "fala.soulsbattlegrounds.kokushibo.bebe", 1200);
             }
         }
         return hurt;

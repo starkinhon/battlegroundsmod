@@ -55,7 +55,7 @@ public class SukunaFingerItem extends Item {
             if (counted && eaten == ALL) {
                 awaken(player);
             } else {
-                player.displayClientMessage(Component.translatable("item.battlegroundsmod.dedo_sukuna.eaten", eaten, ALL)
+                player.displayClientMessage(Component.translatable("item.soulsbattlegrounds.dedo_sukuna.eaten", eaten, ALL)
                         .withStyle(s -> s.withColor(0xC8202A).withBold(true)), true);
             }
         }
@@ -71,7 +71,7 @@ public class SukunaFingerItem extends Item {
                 player.drop(crystal, false);
             }
         }
-        player.displayClientMessage(Component.translatable("item.battlegroundsmod.dedo_sukuna.awaken")
+        player.displayClientMessage(Component.translatable("item.soulsbattlegrounds.dedo_sukuna.awaken")
                 .withStyle(s -> s.withColor(0xC8202A).withBold(true)), false);
         Fx.burst(player.serverLevel(), ParticleTypes.CRIMSON_SPORE, player.position().add(0, 1, 0), 200, 1.2, 0.05);
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.WITHER_SPAWN, 0.8f, 0.6f);
@@ -79,6 +79,6 @@ public class SukunaFingerItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.dedo_sukuna.desc").withStyle(s -> s.withColor(0xC8202A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.dedo_sukuna.desc").withStyle(s -> s.withColor(0xC8202A)));
     }
 }

@@ -120,7 +120,7 @@ public final class FirstTips {
     // The server's "Teleporte liberado!" (movement/Movement.teleportProgress) is the only sign of it on the client.
     public static void chat(ClientChatReceivedEvent event) {
         if (event.getMessage().getContents() instanceof TranslatableContents tc
-                && tc.getKey().equals("message.battlegroundsmod.teleport_unlocked") && open(Minecraft.getInstance())) {
+                && tc.getKey().equals("message.soulsbattlegrounds.teleport_unlocked") && open(Minecraft.getInstance())) {
             want(TELEPORTE);
         }
     }
@@ -149,8 +149,8 @@ public final class FirstTips {
         if (a <= 0.01f) {
             return;
         }
-        String title = I18n.get("tip.battlegroundsmod." + tip.id + ".t");
-        String body = tip == ESFERA ? I18n.get("tip.battlegroundsmod.esfera.s", Math.max(1, balls)) : I18n.get("tip.battlegroundsmod." + tip.id + ".s");
+        String title = I18n.get("tip.soulsbattlegrounds." + tip.id + ".t");
+        String body = tip == ESFERA ? I18n.get("tip.soulsbattlegrounds.esfera.s", Math.max(1, balls)) : I18n.get("tip.soulsbattlegrounds." + tip.id + ".s");
         List<String> keys = keys(tip);
         int w = 190;
         List<String> lines = Px.wrap(body, keys.isEmpty() ? 150 : 120, 7);
@@ -203,7 +203,7 @@ public final class FirstTips {
             return List.of(Keybinds.ABILITIES.get(3).getTranslatedKeyMessage().getString());
         }
         if (tip == TELEPORTE) {
-            return List.of(Minecraft.getInstance().options.keySprint.getTranslatedKeyMessage().getString(), I18n.get("tip.battlegroundsmod.duas_vezes"));
+            return List.of(Minecraft.getInstance().options.keySprint.getTranslatedKeyMessage().getString(), I18n.get("tip.soulsbattlegrounds.duas_vezes"));
         }
         return List.of();
     }

@@ -123,7 +123,7 @@ public final class UniverseBiomes {
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.empty()));
         } else {
             // From one of its biomes to another: just the name over the hotbar.
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.entrou_bioma", Component.translatable(name))
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.entrou_bioma", Component.translatable(name))
                     .withStyle(s -> s.withColor(color)), true);
         }
     }

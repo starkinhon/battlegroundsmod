@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:alvos/devorador_de_deuses",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:hashirama_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer",
+      "with": [
+        {
+          "translate": "entity.soulsbattlegrounds.hashirama"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.hashirama.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

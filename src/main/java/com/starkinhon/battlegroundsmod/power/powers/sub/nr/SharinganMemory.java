@@ -89,7 +89,7 @@ public final class SharinganMemory {
                 if (k instanceof ServerPlayer player) {
                     Power p = Powers.get(cast.power());
                     Component name = p != null ? p.abilityName(cast.slot()) : Component.literal("?");
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.kakashi.copy_blocked", name)
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kakashi.copy_blocked", name)
                             .withStyle(ChatFormatting.YELLOW), true);
                 }
                 continue;
@@ -102,7 +102,7 @@ public final class SharinganMemory {
             if (k instanceof ServerPlayer player) {
                 Power p = Powers.get(cast.power());
                 Component name = p != null ? p.abilityName(cast.slot()) : Component.literal("?");
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.kakashi.seen", name)
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kakashi.seen", name)
                         .withStyle(ChatFormatting.RED), true);
                 player.playNotifySound(SoundEvents.ENDER_EYE_DEATH, SoundSource.PLAYERS, 0.5f, 1.8f);
                 PacketDistributor.sendToPlayer(player, new ModPayloads.SharinganSeen(cast.power(), cast.slot(), KEEP));

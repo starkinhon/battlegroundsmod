@@ -26,7 +26,7 @@ public abstract class LevelRendererMixin {
     @ModifyArg(method = "renderSky", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderTexture(ILnet/minecraft/resources/ResourceLocation;)V",
             ordinal = 0), index = 1, require = 0)
-    private ResourceLocation battlegroundsmod$noSunOnNamek(ResourceLocation texture) {
+    private ResourceLocation soulsbattlegrounds$noSunOnNamek(ResourceLocation texture) {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == NamekWorld.LEVEL ? BATTLEGROUNDSMOD$NO_SUN : texture;
     }
@@ -34,7 +34,7 @@ public abstract class LevelRendererMixin {
     // Shibuya's street light is read from the blocks once: a block changed reads its chunk again (no light left floating
     // over a destroyed street, sign or lamp).
     @Inject(method = "blockChanged", at = @At("HEAD"), require = 0)
-    private void battlegroundsmod$shibuyaBlockChanged(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+    private void soulsbattlegrounds$shibuyaBlockChanged(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
             net.minecraft.world.level.block.state.BlockState oldState, net.minecraft.world.level.block.state.BlockState newState, int flags,
             CallbackInfo ci) {
         com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx.blockChanged(pos);
@@ -42,7 +42,7 @@ public abstract class LevelRendererMixin {
 
     // Under Shenlong's storm the Mine's flat clouds would hang in front of the storm sky (it is drawn at the far plane).
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true, require = 0)
-    private void battlegroundsmod$noCloudsInStorm(CallbackInfo ci) {
+    private void soulsbattlegrounds$noCloudsInStorm(CallbackInfo ci) {
         // (and under the Colônia's barrier, which has its own smoky sky)
         if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()) {
             ci.cancel();
@@ -54,7 +54,7 @@ public abstract class LevelRendererMixin {
     // so the chunk light is not touched.
     @Inject(method = "getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I",
             at = @At("HEAD"), cancellable = true, require = 0)
-    private static void battlegroundsmod$itadoriDomainLight(net.minecraft.world.level.BlockAndTintGetter level,
+    private static void soulsbattlegrounds$itadoriDomainLight(net.minecraft.world.level.BlockAndTintGetter level,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos, CallbackInfoReturnable<Integer> cir) {
         if (com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.litAt(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)) {
             cir.setReturnValue(net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);

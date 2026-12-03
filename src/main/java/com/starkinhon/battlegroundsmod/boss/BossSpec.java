@@ -12,7 +12,7 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
-// How a boss fights, read from data/battlegroundsmod/souls_bosses/<boss>.json ("souls-boss/1"). The moves themselves
+// How a boss fights, read from data/soulsbattlegrounds/souls_bosses/<boss>.json ("souls-boss/1"). The moves themselves
 // are the power's skills (souls_skills/), so a boss and a player with the same soul hit exactly the same.
 public record BossSpec(String boss, String poder, Integer tier, boolean dropAlma, Atributos atributos, Intro intro, Percepcao percepcao,
         Distancias distancias, Movimento movimento, Ritmo ritmo, Investida investida, PassoSombra passoSombra, PuloDuplo puloDuplo,

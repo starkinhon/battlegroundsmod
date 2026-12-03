@@ -137,11 +137,11 @@ public class Bora extends DbCreature {
             if (when == null) {
                 warned.put(p.getUUID(), now);
                 getLookControl().setLookAt(p);
-                sp.displayClientMessage(Component.translatable("message.battlegroundsmod.bora_aviso"), true);
+                sp.displayClientMessage(Component.translatable("message.soulsbattlegrounds.bora_aviso"), true);
                 SubCommon.sound((ServerLevel) level(), position(), SoundEvents.VINDICATOR_AMBIENT, 1.2f, 0.6f);
             } else if (now - when >= WARN_TICKS && distanceTo(p) < WARN_RADIUS - 2) {
                 setTarget(p);
-                sp.displayClientMessage(Component.translatable("message.battlegroundsmod.bora_ataque"), true);
+                sp.displayClientMessage(Component.translatable("message.soulsbattlegrounds.bora_ataque"), true);
                 SubCommon.sound((ServerLevel) level(), position(), SoundEvents.VINDICATOR_CELEBRATE, 1.4f, 0.6f);
                 return;
             }

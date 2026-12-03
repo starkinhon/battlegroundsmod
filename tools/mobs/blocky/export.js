@@ -1,9 +1,9 @@
-// Exporta os modelos da prévia pro mod: assets/battlegroundsmod/blocky/<id>.json (partes, pivôs, caixas com UV) e
+// Exporta os modelos da prévia pro mod: assets/soulsbattlegrounds/blocky/<id>.json (partes, pivôs, caixas com UV) e
 // textures/entity/<id>.png, com a MESMA pintura da prévia. Namekianos: N variantes por semente + índice.
 // node tools/mobs/blocky/export.js   (precisa do playwright e do three só pra prévia; aqui não usa three)
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/battlegroundsmod');
+const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();

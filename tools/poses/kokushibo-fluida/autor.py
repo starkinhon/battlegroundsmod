@@ -2,11 +2,11 @@
 # As POSES vêm das animações atuais (Gemini, aprovadas 21/11): cada pose-chave é a pose inteira da atual num instante.
 # O que muda é o TEMPO: preparo já no tick 0, estalo de 1 tick no tick do corte (MoonForms), passa do ponto e assenta,
 # segura o impacto, volta em 6 ticks linear. Mais o canal Corpo (peso) e o smear de 1 tick no braço da espada.
-# Gera src/main/resources/assets/battlegroundsmod/animations/espada.lua_forma_N.json (lendo as fluidas desta pasta).
+# Gera src/main/resources/assets/soulsbattlegrounds/animations/espada.lua_forma_N.json (lendo as fluidas desta pasta).
 import json, math, os
 import fonte
 D = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.normpath(f'{D}/../../../src/main/resources/assets/battlegroundsmod/animations')
+OUT = os.path.normpath(f'{D}/../../../src/main/resources/assets/soulsbattlegrounds/animations')
 BONES = fonte.BONES  # Body Head Right Arm Left Arm Right Leg Left Leg Item
 
 def alt_file(r):   # outra solução ZYX da mesma rotação, nos eixos do arquivo (jogo aplica -x,-y,z)

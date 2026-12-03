@@ -61,14 +61,14 @@ espera 90
 /kill @e[type=!player]
 espera 10
 /devc hud on
-/dev invocar battlegroundsmod:naruto 10
-/dev imortal @e[type=battlegroundsmod:naruto]
+/dev invocar soulsbattlegrounds:naruto 10
+/dev imortal @e[type=soulsbattlegrounds:naruto]
 espera 10
 /devc camera jogador
 /devc vista primeira
 espera 5
 /devc gravar lote1/kakashi/c_sharingan 2
-/dev skill c @e[type=battlegroundsmod:naruto,limit=1]
+/dev skill c @e[type=soulsbattlegrounds:naruto,limit=1]
 espera 30
 /devc tecla c 2
 espera 60

@@ -48,8 +48,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // The universes as worlds (plan "Souls: Multiverso e Progressão", Stark 2026-11-10). Each universe of the Livros dos
-// Desafios (padrao.desafios.json) is its own dimension, battlegroundsmod:<id>, with its own biomes
-// (data/battlegroundsmod/dimension/<id>.json). There is no first universe: the first time a player joins a normal world
+// Desafios (padrao.desafios.json) is its own dimension, soulsbattlegrounds:<id>, with its own biomes
+// (data/soulsbattlegrounds/dimension/<id>.json). There is no first universe: the first time a player joins a normal world
 // a screen asked where to live (gone since the universes became biomes); the player is born there, human, Tier 10, with that universe's
 // Livro dos Desafios. The Cristal Multiversal (item/MultiversalCrystalItem) takes them to another one; each universe
 // remembers where the player was, so going back lands them there.
@@ -140,7 +140,7 @@ public final class Universes {
         ChallengeSpec.Universe spec = ChallengeSpec.get().universe(universe);
         ServerLevel level = spec == null ? null : player.server.getLevel(key(universe));
         if (level == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.universe_missing", universe), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.universe_missing", universe), false);
             return false;
         }
         Map<String, BlockPos> positions = new HashMap<>(player.getData(ModAttachments.UNIVERSE_POS));
@@ -168,7 +168,7 @@ public final class Universes {
         player.connection.send(new ClientboundSetTitleTextPacket(Component.literal(spec.nome())
                 .withStyle(s -> s.withColor(spec.color()).withBold(true))));
         player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(born
-                ? "message.battlegroundsmod.universe_born" : "message.battlegroundsmod.universe_arrived")));
+                ? "message.soulsbattlegrounds.universe_born" : "message.soulsbattlegrounds.universe_arrived")));
         Vec3 at = player.position().add(0, 1, 0);
         Fx.burst(level, ParticleTypes.REVERSE_PORTAL, at, 120, 0.8, 0.4);
         Fx.sound(level, at, SoundEvents.END_PORTAL_SPAWN, 0.5f, 1.6f);

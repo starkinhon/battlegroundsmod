@@ -1,6 +1,6 @@
 """Generates the soft smoke cloud and light streak particle textures (procedural, written from scratch).
 
-Usage: python3 tools/particle_textures.py src/main/resources/assets/battlegroundsmod/textures/particle
+Usage: python3 tools/particle_textures.py src/main/resources/assets/soulsbattlegrounds/textures/particle
 """
 import sys
 import numpy as np

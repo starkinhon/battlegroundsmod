@@ -55,6 +55,6 @@ public class PlayfulCloudItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.nuvem_brincalhona.desc").withStyle(s -> s.withColor(0xD8D0B0)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.nuvem_brincalhona.desc").withStyle(s -> s.withColor(0xD8D0B0)));
     }
 }

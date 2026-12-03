@@ -47,11 +47,11 @@ public class HoiPoiCapsuleItem extends Item {
         Direction facing = player.getDirection();
         BlockPos floor = context.getClickedPos().relative(facing, 5);
         if (!level.getBlockState(context.getClickedPos()).isSolid() || context.getClickedFace() != Direction.UP) {
-            player.displayClientMessage(Component.translatable("item.battlegroundsmod.capsula_hoipoi.chao"), true);
+            player.displayClientMessage(Component.translatable("item.soulsbattlegrounds.capsula_hoipoi.chao"), true);
             return InteractionResult.FAIL;
         }
         if (!room(level, floor)) {
-            player.displayClientMessage(Component.translatable("item.battlegroundsmod.capsula_hoipoi.sem_espaco"), true);
+            player.displayClientMessage(Component.translatable("item.soulsbattlegrounds.capsula_hoipoi.sem_espaco"), true);
             return InteractionResult.FAIL;
         }
         // the ground as it was, so the house can pack back (universe/CapsuleHouses)
@@ -169,6 +169,6 @@ public class HoiPoiCapsuleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.capsula_hoipoi.desc").withStyle(s -> s.withColor(0x8FD3FF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.capsula_hoipoi.desc").withStyle(s -> s.withColor(0x8FD3FF)));
     }
 }

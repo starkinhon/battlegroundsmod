@@ -1,4 +1,4 @@
-# Generates the Souls advancement tabs (data/battlegroundsmod/advancement/<tab>/*.json) and their lang keys.
+# Generates the Souls advancement tabs (data/soulsbattlegrounds/advancement/<tab>/*.json) and their lang keys.
 # Stark 2026-11-12 (thread "Refazer o sistema de conquistas", preview https://claude.ai/artifact/VjRj6PGgwMkdqUcu9iJyPJ):
 # only POWER and WHO YOU BEAT, nothing of "first time you did X", and each kind in its OWN tab:
 # - Almas: one branch per soul you have (hidden until you get it): the crystal, its skills as they awaken with
@@ -14,12 +14,12 @@
 import json, os, shutil
 
 ROOT = "src/main/resources"
-DATA = f"{ROOT}/data/battlegroundsmod"
+DATA = f"{ROOT}/data/soulsbattlegrounds"
 OUT = f"{DATA}/advancement"
-B = "battlegroundsmod:"
+B = "soulsbattlegrounds:"
 TABS = ["almas", "alvos", "tiers", "tecnicas", "exploracao"]
-LANG = {l: json.load(open(f"{ROOT}/assets/battlegroundsmod/lang/{l}.json", encoding="utf-8")) for l in ("pt_br", "en_us")}
-ITEM_MODELS = set(f[:-5] for f in os.listdir(f"{ROOT}/assets/battlegroundsmod/models/item"))
+LANG = {l: json.load(open(f"{ROOT}/assets/soulsbattlegrounds/lang/{l}.json", encoding="utf-8")) for l in ("pt_br", "en_us")}
+ITEM_MODELS = set(f[:-5] for f in os.listdir(f"{ROOT}/assets/soulsbattlegrounds/models/item"))
 
 A = []
 TEXT = {"pt_br": {}, "en_us": {}}
@@ -36,7 +36,7 @@ def text(key, pt, en):
 
 def adv(tab, id, parent, icon, frame, crit, title, desc, hidden=False, any_of=False, background=None):
     """title/desc: (pt, en) for a new lang key, or a ready text component (dict)."""
-    key = f"advancements.battlegroundsmod.{tab}.{id}"
+    key = f"advancements.soulsbattlegrounds.{tab}.{id}"
     t = title if isinstance(title, dict) else text(key + ".title", *title)
     d = desc if isinstance(desc, dict) else text(key + ".description", *desc)
     if icon.startswith(B):
@@ -62,7 +62,7 @@ def biome(b):
 
 
 def entity_name(id):
-    return tr(f"entity.battlegroundsmod.{id}")
+    return tr(f"entity.soulsbattlegrounds.{id}")
 
 
 def lang_has(key):
@@ -100,31 +100,31 @@ adv("almas", "root", None, B + "soul_kuririn", "task", {"tick": {"trigger": "min
 adv("almas", "colecionador", "root", B + "soul_destruction_god", "challenge", impossible(order),
     ("Colecionador de Almas", "Soul Collector"), ("Roube todas as almas do multiverso", "Steal every soul in the multiverse"))
 
-SKILL_TITLE = text("advancements.battlegroundsmod.almas.skill", "[%s] %s", "[%s] %s")
-SOUL_TITLE_SUB = "advancements.battlegroundsmod.almas.alma"
-SOUL_TITLE_DIV = "advancements.battlegroundsmod.almas.alma_divina"
+SKILL_TITLE = text("advancements.soulsbattlegrounds.almas.skill", "[%s] %s", "[%s] %s")
+SOUL_TITLE_SUB = "advancements.soulsbattlegrounds.almas.alma"
+SOUL_TITLE_DIV = "advancements.soulsbattlegrounds.almas.alma_divina"
 TEXT["pt_br"][SOUL_TITLE_SUB], TEXT["en_us"][SOUL_TITLE_SUB] = "Alma: %s", "Soul: %s"
 TEXT["pt_br"][SOUL_TITLE_DIV], TEXT["en_us"][SOUL_TITLE_DIV] = "Alma Divina: %s", "Divine Soul: %s"
-TOTAL_TITLE = "advancements.battlegroundsmod.almas.total"
+TOTAL_TITLE = "advancements.soulsbattlegrounds.almas.total"
 TEXT["pt_br"][TOTAL_TITLE], TEXT["en_us"][TOTAL_TITLE] = "Sincronia Total: %s", "Full Sync: %s"
-TOTAL_DESC = text("advancements.battlegroundsmod.almas.total.description",
+TOTAL_DESC = text("advancements.soulsbattlegrounds.almas.total.description",
                   "Desperte o kit inteiro dessa alma", "Awaken this soul's whole kit")
 SKILLS = {}
 for p in order:
-    name = tr(f"power.battlegroundsmod.{p}")
+    name = tr(f"power.soulsbattlegrounds.{p}")
     adv("almas", p, "root", B + "soul_" + p, "goal" if p in SUBS else "challenge", J,
         tr(SOUL_TITLE_SUB if p in SUBS else SOUL_TITLE_DIV, name),
-        tr(f"power.battlegroundsmod.{p}.desc") if lang_has(f"power.battlegroundsmod.{p}.desc") else name, hidden=True)
+        tr(f"power.soulsbattlegrounds.{p}.desc") if lang_has(f"power.soulsbattlegrounds.{p}.desc") else name, hidden=True)
     idx = []
     for i in range(10):
-        k = f"ability.battlegroundsmod.{p}.{i}"
+        k = f"ability.soulsbattlegrounds.{p}.{i}"
         v = LANG["pt_br"].get(k, "")
         if v and "(nenhuma)" not in v and "em breve" not in v.lower():
             idx.append(i)
     SKILLS[p] = idx
     prev = p
     for i in sorted(idx, key=lambda i: (i in ULT_INDEX, i)):
-        k = f"ability.battlegroundsmod.{p}.{i}"
+        k = f"ability.soulsbattlegrounds.{p}.{i}"
         adv("almas", f"{p}_{i}", prev, B + "soul_" + p, "goal" if i in ULT_INDEX else "task", J,
             tr(SKILL_TITLE["translate"], KEY[i], tr(k)), tr(k + ".desc") if lang_has(k + ".desc") else tr(k))
         prev = f"{p}_{i}"
@@ -136,11 +136,11 @@ adv("alvos", "root", None, "minecraft:target", "task", {"tick": {"trigger": "min
     ("Todo personagem que você derrotar fica guardado aqui. Feche a fileira e o universo é seu",
      "Every character you beat is kept here. Close a row and the universe is yours"),
     background="minecraft:textures/block/nether_bricks.png")
-BEAT_TITLE = "advancements.battlegroundsmod.alvos.vencer"
+BEAT_TITLE = "advancements.soulsbattlegrounds.alvos.vencer"
 TEXT["pt_br"][BEAT_TITLE], TEXT["en_us"][BEAT_TITLE] = "Derrote %s", "Defeat %s"
-BEAT_DESC = text("advancements.battlegroundsmod.alvos.vencer.description",
+BEAT_DESC = text("advancements.soulsbattlegrounds.alvos.vencer.description",
                  "Vença no mundo ou na arena do Livro dos Desafios", "Beat them in the world or in the Book of Challenges arena")
-BEST_DESC = text("advancements.battlegroundsmod.alvos.bestiario.description",
+BEST_DESC = text("advancements.soulsbattlegrounds.alvos.bestiario.description",
                  "Derrote cada tipo de inimigo comum desse universo pelo menos uma vez",
                  "Defeat every kind of this universe's common enemies at least once")
 UNI_NAMES = {"dragonball": ("Dragon Ball", "Dragon Ball"), "naruto": ("Naruto", "Naruto"),
@@ -170,7 +170,7 @@ for u in UNIS:
         cid = f"{c}_personagem" if c in UNI_NAMES or any(x["id"] == c for x in UNIS) else c
         adv("alvos", cid, prev, icon, "challenge" if div else "goal", J, tr(BEAT_TITLE, entity_name(c)), BEAT_DESC)
         prev = cid
-    mobs = [m for m in u.get("mobs", []) if lang_has(f"entity.battlegroundsmod.{m}")]
+    mobs = [m for m in u.get("mobs", []) if lang_has(f"entity.soulsbattlegrounds.{m}")]
     if mobs:
         adv("alvos", f"bestiario_{uid}", uid, "minecraft:skeleton_skull", "task", impossible(mobs),
             (f"Bestiário {pt}", f"{en} Bestiary"), BEST_DESC)
@@ -181,12 +181,12 @@ adv("alvos", "devorador_de_deuses", "multiverso", "minecraft:dragon_egg", "chall
     ("Devorador de Deuses", "Devourer of Gods"), ("Derrote todas as Almas Divinas. Você zerou o Souls", "Defeat every Divine Soul. You beat Souls"))
 # The end-game bosses of the open world (Stark 2026-11-19): Hashirama at the Valley of the End, Freeza's ship; Toji in
 # Shibuya (2026-11-22).
-END_BOSSES = [("hashirama", "battlegroundsmod:hashirama_spawn_egg",
+END_BOSSES = [("hashirama", "soulsbattlegrounds:hashirama_spawn_egg",
                ("Vença o Deus Shinobi no Vale do Fim", "Beat the God of Shinobi at the Valley of the End")),
-              ("freeza_total", "battlegroundsmod:freeza_total_spawn_egg",
+              ("freeza_total", "soulsbattlegrounds:freeza_total_spawn_egg",
                ("Vença o Imperador quando a nave dele pousar", "Beat the Emperor when his ship lands")),
               # Toji Fushiguro (Stark 2026-11-22), hunting in Shibuya.
-              ("toji", "battlegroundsmod:toji_spawn_egg",
+              ("toji", "soulsbattlegrounds:toji_spawn_egg",
                ("Vença o Assassino de Feiticeiros em Shibuya", "Beat the Sorcerer Killer in Shibuya"))]
 # One straight line after the Devourer: the three bosses, then "The Three Strongest" that closes them (Stark 2026-12-02).
 prev = "devorador_de_deuses"
@@ -291,8 +291,8 @@ def write():
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
     for lang in ("pt_br", "en_us"):
-        path = f"{ROOT}/assets/battlegroundsmod/lang/{lang}.json"
-        d = {k: v for k, v in LANG[lang].items() if not any(k.startswith(f"advancements.battlegroundsmod.{t}.") for t in TABS + ["souls"])}
+        path = f"{ROOT}/assets/soulsbattlegrounds/lang/{lang}.json"
+        d = {k: v for k, v in LANG[lang].items() if not any(k.startswith(f"advancements.soulsbattlegrounds.{t}.") for t in TABS + ["souls"])}
         d.update(TEXT[lang])
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(d, fh, indent=2, ensure_ascii=False)

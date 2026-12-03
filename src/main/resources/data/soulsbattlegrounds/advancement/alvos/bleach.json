@@ -1,0 +1,40 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_manipulator"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.bleach.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.bleach.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "White Snow Dancer": {
+      "trigger": "minecraft:impossible"
+    },
+    "Captain of the Sixth": {
+      "trigger": "minecraft:impossible"
+    },
+    "The Manipulator": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "White Snow Dancer"
+    ],
+    [
+      "Captain of the Sixth"
+    ],
+    [
+      "The Manipulator"
+    ]
+  ]
+}

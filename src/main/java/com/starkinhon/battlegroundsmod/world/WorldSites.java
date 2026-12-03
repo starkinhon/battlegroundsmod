@@ -212,7 +212,7 @@ public final class WorldSites {
             // Bulma's ship went to Namek: the pad by Capsule Corp takes you there
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/ir_namek", id(site),
                     new BlockPos(site.x(), site.y(), site.z() + NAMEK_PAD), NamekWorld.PAD_PLACE, NamekWorld.besidePad(),
-                    "message.battlegroundsmod.pad_namek", NamekWorld.MAP));
+                    "message.soulsbattlegrounds.pad_namek", NamekWorld.MAP));
         }
         if (KARIN.equals(site.kind())) {
             MapPlaces.addWorldPlace(lookoutPlace(site));
@@ -222,9 +222,9 @@ public final class WorldSites {
             BlockPos lookoutPad = new BlockPos(lx, LOOKOUT_Y - 1, lz + 40);
             BlockPos besideLookout = new BlockPos(lx, LOOKOUT_Y - 1, lz + 36);
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/ir_kami", id(site), korinPad, lookoutId(site), besideLookout,
-                    "message.battlegroundsmod.pad_kami"));
+                    "message.soulsbattlegrounds.pad_kami"));
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/voltar_karin", lookoutId(site), lookoutPad, id(site), besideKorin,
-                    "message.battlegroundsmod.pad_karin"));
+                    "message.soulsbattlegrounds.pad_karin"));
         }
     }
 
@@ -519,7 +519,7 @@ public final class WorldSites {
 
     private static Data data(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_sites");
+                "soulsbattlegrounds_sites");
     }
 
     public static final class Data extends SavedData {

@@ -138,7 +138,7 @@ public final class CreativeSubTabs {
         if (!(event.getScreen() instanceof CreativeModeInventoryScreen screen) || !ours(current)) {
             return;
         }
-        Component name = Component.translatable("creative.battlegroundsmod.page." + page(current));
+        Component name = Component.translatable("creative.soulsbattlegrounds.page." + page(current));
         var font = Minecraft.getInstance().font;
         int center = screen.getGuiLeft() + 148;
         int width = font.width(name);

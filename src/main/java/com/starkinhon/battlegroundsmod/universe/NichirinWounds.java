@@ -42,7 +42,7 @@ public final class NichirinWounds {
     private static final int NECK_STUN = 40;
     private static final int NECK_PLAYER_TICKS = 600;
 
-    private static final String TAG = "battlegroundsmod_nichirin";
+    private static final String TAG = "soulsbattlegrounds_nichirin";
     private static final String WOUNDS = "wounds", UNTIL = "until", NECK = "neck";
 
     private NichirinWounds() {
@@ -146,8 +146,8 @@ public final class NichirinWounds {
         if (attacker instanceof ServerPlayer player && target.isAlive()) {
             boolean ready = wounds >= MAX_WOUNDS && !neckDone && target.getHealth() <= target.getMaxHealth() * NECK_AT;
             Component text = ready
-                    ? Component.translatable("message.battlegroundsmod.nichirin.neck_ready").withStyle(s -> s.withColor(0xFF7A2E).withBold(true))
-                    : Component.translatable("message.battlegroundsmod.nichirin.wounds", bar(wounds)).withStyle(s -> s.withColor(0xFFB25A));
+                    ? Component.translatable("message.soulsbattlegrounds.nichirin.neck_ready").withStyle(s -> s.withColor(0xFF7A2E).withBold(true))
+                    : Component.translatable("message.soulsbattlegrounds.nichirin.wounds", bar(wounds)).withStyle(s -> s.withColor(0xFFB25A));
             player.displayClientMessage(text, true);
         }
     }
@@ -158,7 +158,7 @@ public final class NichirinWounds {
 
     private static void neck(LivingEntity attacker, LivingEntity target, CompoundTag tag, DamageSource source, long now) {
         if (attacker instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.nichirin.neck")
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.nichirin.neck")
                     .withStyle(s -> s.withColor(0xFF4A2A).withBold(true)), true);
         }
         if (target instanceof SoulBoss) {
@@ -169,7 +169,7 @@ public final class NichirinWounds {
             target.hurt(source, target.getMaxHealth() * NECK_BONUS);
             if (target.isAlive()) {
                 Stun.apply(target, NECK_STUN);
-                BossFalas.sayNow(target, "fala.battlegroundsmod.kokushibo.pouca_vida");
+                BossFalas.sayNow(target, "fala.soulsbattlegrounds.kokushibo.pouca_vida");
             }
         } else if (target instanceof Player) {
             tag.putLong(NECK, now + NECK_PLAYER_TICKS);

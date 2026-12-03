@@ -1,0 +1,34 @@
+{
+  "parent": "soulsbattlegrounds:almas/makima_6",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_makima"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.skill",
+      "with": [
+        "Shift+C",
+        {
+          "translate": "ability.soulsbattlegrounds.makima.7"
+        }
+      ]
+    },
+    "description": {
+      "translate": "ability.soulsbattlegrounds.makima.7.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

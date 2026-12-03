@@ -47,7 +47,7 @@ public class StrawDollItem extends Item {
         Entity target = data.hasUUID(LAST_HIT) && server.getGameTime() - data.getLong(LAST_HIT_AT) <= MEMORY
                 ? server.getEntity(data.getUUID(LAST_HIT)) : null;
         if (!(target instanceof LivingEntity living) || !living.isAlive() || living.distanceTo(player) > RANGE) {
-            owner.displayClientMessage(Component.translatable("item.battlegroundsmod.boneco_palha.none"), true);
+            owner.displayClientMessage(Component.translatable("item.soulsbattlegrounds.boneco_palha.none"), true);
             return InteractionResultHolder.fail(stack);
         }
         living.invulnerableTime = 0;
@@ -71,6 +71,6 @@ public class StrawDollItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.boneco_palha.desc").withStyle(s -> s.withColor(0xD8B860)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.boneco_palha.desc").withStyle(s -> s.withColor(0xD8B860)));
     }
 }

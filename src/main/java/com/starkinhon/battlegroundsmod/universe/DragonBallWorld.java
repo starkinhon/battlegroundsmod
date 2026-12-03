@@ -234,7 +234,7 @@ public final class DragonBallWorld {
         return Commands.literal("esferas").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("liberar").executes(context -> {
                     releaseAll(context.getSource().getServer());
-                    context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.esferas_liberadas"), true);
+                    context.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.esferas_liberadas"), true);
                     return 1;
                 }));
     }
@@ -290,7 +290,7 @@ public final class DragonBallWorld {
 
         static BallRegistry get(MinecraftServer server) {
             return server.overworld().getDataStorage().computeIfAbsent(
-                    new Factory<>(BallRegistry::new, BallRegistry::load, null), "battlegroundsmod_esferas_unicas");
+                    new Factory<>(BallRegistry::new, BallRegistry::load, null), "soulsbattlegrounds_esferas_unicas");
         }
 
         static BallRegistry load(CompoundTag tag, HolderLookup.Provider registries) {

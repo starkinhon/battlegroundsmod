@@ -1,7 +1,7 @@
 # Correções do playtest da progressão (Stark 2026-11-13): Kame justo e com um rastreador só, idioma em inglês,
 # sem mobs nas estruturas, casas sem alçapão solto, noite sem véu, Mar da Névoa sem chuva e com píer, pterodáctilos
 # voando, Livro dos Desafios em inglês, teste dos guizos.
-# gradlew runClient -Pmundo=ProgStark -PmundoTipo=battlegroundsmod:souls -Proteiro=progressao-stark
+# gradlew runClient -Pmundo=ProgStark -PmundoTipo=soulsbattlegrounds:souls -Proteiro=progressao-stark
 espera 200
 dev preparar
 gamemode survival
@@ -20,7 +20,7 @@ soul estruturadb kame centro
 espera 200
 devc print prog/01_kame_chegada
 item replace entity @s weapon.mainhand with minecraft:air
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 soul falar
 espera 30
@@ -30,7 +30,7 @@ espera 40
 devc print prog/03_kame_hud_leite
 soul missaoponto
 espera 60
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 soul falar
 espera 5
@@ -49,10 +49,10 @@ dev info @e[tag=souls_kame_treino,limit=1]
 espera 200
 dev info @s
 devc print prog/05_kame_luta_depois
-execute if entity @e[type=battlegroundsmod:pirata,distance=..40] run devc marca PIRATAS_PERTO
+execute if entity @e[type=soulsbattlegrounds:pirata,distance=..40] run devc marca PIRATAS_PERTO
 kill @e[tag=souls_kame_treino]
 # ---- interior da Kame House: a mesinha (laje) e a sala
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ~ ~ ~
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ~ ~ ~
 espera 40
 # ---- Casa do Goku: alçapão virou laje; sem dinossauros dentro
 devc marca goku
@@ -61,8 +61,8 @@ espera 600
 soul estruturadb goku centro
 espera 200
 devc print prog/06_goku_casa
-execute if entity @e[type=battlegroundsmod:raptor,distance=..30] run devc marca RAPTOR_PERTO
-execute if entity @e[type=battlegroundsmod:tiranossauro,distance=..30] run devc marca TREX_PERTO
+execute if entity @e[type=soulsbattlegrounds:raptor,distance=..30] run devc marca RAPTOR_PERTO
+execute if entity @e[type=soulsbattlegrounds:tiranossauro,distance=..30] run devc marca TREX_PERTO
 # ---- Montanhas Paozu de noite: sem véu
 time set 18000
 espera 100
@@ -77,12 +77,12 @@ tp @s ~ ~ ~ ~ 10
 espera 60
 devc print prog/09_paozu_dia
 # ---- pterodáctilos: devem andar pelo céu
-dev info @e[type=battlegroundsmod:pterodactilo,limit=3,sort=nearest]
+dev info @e[type=soulsbattlegrounds:pterodactilo,limit=3,sort=nearest]
 espera 200
-dev info @e[type=battlegroundsmod:pterodactilo,limit=3,sort=nearest]
+dev info @e[type=soulsbattlegrounds:pterodactilo,limit=3,sort=nearest]
 devc print prog/10_ceu
 # ---- Livro dos Desafios em inglês
-give @s battlegroundsmod:livro_desafios
+give @s soulsbattlegrounds:livro_desafios
 espera 10
 devc tecla usar 2
 espera 40

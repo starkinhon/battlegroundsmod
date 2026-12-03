@@ -1,0 +1,58 @@
+{
+  "parent": "soulsbattlegrounds:tecnicas/tecnica_reversao",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.tecnicas.todas_tecnicas.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.tecnicas.todas_tecnicas.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Flight": {
+      "trigger": "minecraft:impossible"
+    },
+    "King Kai's Training": {
+      "trigger": "minecraft:impossible"
+    },
+    "Majin Mark": {
+      "trigger": "minecraft:impossible"
+    },
+    "Sage Mode": {
+      "trigger": "minecraft:impossible"
+    },
+    "Energy Control": {
+      "trigger": "minecraft:impossible"
+    },
+    "Reverse Cursed Technique": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Flight"
+    ],
+    [
+      "King Kai's Training"
+    ],
+    [
+      "Majin Mark"
+    ],
+    [
+      "Sage Mode"
+    ],
+    [
+      "Energy Control"
+    ],
+    [
+      "Reverse Cursed Technique"
+    ]
+  ]
+}

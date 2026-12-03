@@ -34,28 +34,28 @@ import net.minecraft.server.level.ChunkMap;
 @Mixin(ChunkMap.class)
 public abstract class ChunkMapUnloadMixin {
     @Unique
-    private final List<Object[]> battlegroundsmod$deferredUnloads = new ArrayList<>();
+    private final List<Object[]> soulsbattlegrounds$deferredUnloads = new ArrayList<>();
 
     @Shadow
     private void scheduleUnload(long chunkPos, ChunkHolder chunkHolder) {
     }
 
     @Inject(method = "scheduleUnload(JLnet/minecraft/server/level/ChunkHolder;)V", at = @At("HEAD"), cancellable = true)
-    private void battlegroundsmod$deferBusyUnload(long chunkPos, ChunkHolder holder, CallbackInfo ci) {
+    private void soulsbattlegrounds$deferBusyUnload(long chunkPos, ChunkHolder holder, CallbackInfo ci) {
         // Only the case that spins: nothing left to wait for, but the chunk is still claimed by a generation task.
         if (holder.getGenerationRefCount() != 0 && holder.getSaveSyncFuture().isDone()) {
-            battlegroundsmod$deferredUnloads.add(new Object[] {chunkPos, holder});
+            soulsbattlegrounds$deferredUnloads.add(new Object[] {chunkPos, holder});
             ci.cancel();
         }
     }
 
     @Inject(method = "processUnloads(Ljava/util/function/BooleanSupplier;)V", at = @At("HEAD"))
-    private void battlegroundsmod$retryDeferredUnloads(BooleanSupplier hasMoreTime, CallbackInfo ci) {
-        if (battlegroundsmod$deferredUnloads.isEmpty()) {
+    private void soulsbattlegrounds$retryDeferredUnloads(BooleanSupplier hasMoreTime, CallbackInfo ci) {
+        if (soulsbattlegrounds$deferredUnloads.isEmpty()) {
             return;
         }
-        List<Object[]> retry = new ArrayList<>(battlegroundsmod$deferredUnloads);
-        battlegroundsmod$deferredUnloads.clear();
+        List<Object[]> retry = new ArrayList<>(soulsbattlegrounds$deferredUnloads);
+        soulsbattlegrounds$deferredUnloads.clear();
         for (Object[] entry : retry) {
             // still claimed: deferred again by the HEAD inject above, without spinning
             scheduleUnload((Long) entry[0], (ChunkHolder) entry[1]);

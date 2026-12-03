@@ -21,7 +21,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 // The bosses' lines: short phrases from the anime they say in certain moments of the fight, floating over their head
 // (client/FalaRender) for everyone near, instead of the chat. Only real bosses speak (not the player with the soul,
-// not the SubAlma mobs). The text is a lang key (fala.battlegroundsmod.*) or plain text (a souls_bosses "fala").
+// not the SubAlma mobs). The text is a lang key (fala.soulsbattlegrounds.*) or plain text (a souls_bosses "fala").
 // Lines come from the power the boss carries, so a future Aizen or Kokushibo boss speaks with no extra code.
 public final class BossFalas {
     // Who hears it.
@@ -145,24 +145,24 @@ public final class BossFalas {
                 state.fightStart = now;
                 // Kokushibo opens every fight with a line (Stark).
                 if ("moon_demon".equals(boss.powerData().power)) {
-                    sayNow(boss, "fala.battlegroundsmod.kokushibo.inicio");
+                    sayNow(boss, "fala.soulsbattlegrounds.kokushibo.inicio");
                 }
                 // Sukuna too: against a Gojo the line from the start of their fight, against anyone else "know your place".
                 if ("sukuna".equals(boss.powerData().power)) {
-                    sayNow(boss, "strongest".equals(powerOf(target)) ? "fala.battlegroundsmod.sukuna.inicio_gojo"
-                            : "fala.battlegroundsmod.sukuna.inicio");
+                    sayNow(boss, "strongest".equals(powerOf(target)) ? "fala.soulsbattlegrounds.sukuna.inicio_gojo"
+                            : "fala.soulsbattlegrounds.sukuna.inicio");
                 }
                 // The four of 2026-11-12: each opens the fight with its line.
                 String power = boss.powerData().power;
                 String opening = switch (power == null ? "" : power) {
-                    case "rubber_boy" -> "fala.battlegroundsmod.luffy.inicio";
-                    case "one_punch" -> "fala.battlegroundsmod.saitama.inicio";
-                    case "shigaraki" -> "fala.battlegroundsmod.shigaraki.inicio";
-                    case "makima" -> "fala.battlegroundsmod.makima.inicio";
-                    case "manipulator" -> "fala.battlegroundsmod.aizen.inicio";
-                    case "hashirama" -> "fala.battlegroundsmod.hashirama.inicio";
-                    case "freeza_total" -> "fala.battlegroundsmod.freeza_total.inicio";
-                    case "toji" -> "fala.battlegroundsmod.toji.inicio";
+                    case "rubber_boy" -> "fala.soulsbattlegrounds.luffy.inicio";
+                    case "one_punch" -> "fala.soulsbattlegrounds.saitama.inicio";
+                    case "shigaraki" -> "fala.soulsbattlegrounds.shigaraki.inicio";
+                    case "makima" -> "fala.soulsbattlegrounds.makima.inicio";
+                    case "manipulator" -> "fala.soulsbattlegrounds.aizen.inicio";
+                    case "hashirama" -> "fala.soulsbattlegrounds.hashirama.inicio";
+                    case "freeza_total" -> "fala.soulsbattlegrounds.freeza_total.inicio";
+                    case "toji" -> "fala.soulsbattlegrounds.toji.inicio";
                     default -> null;
                 };
                 if (opening != null) {
@@ -179,7 +179,7 @@ public final class BossFalas {
         }
         // Sukuna: low on life, once until he heals back up.
         if ("sukuna".equals(boss.powerData().power) && !state.lowSaid && life <= 0.3f
-                && say(boss, "fala.battlegroundsmod.sukuna.pouca_vida", 0)) {
+                && say(boss, "fala.soulsbattlegrounds.sukuna.pouca_vida", 0)) {
             state.lowSaid = true;
         }
         if (!"destruction_god".equals(boss.powerData().power) || target == null || !target.isAlive() || BillsInevitavel.running(boss)) {
@@ -189,14 +189,14 @@ public final class BossFalas {
         Vec3 to = target.position().subtract(boss.position());
         if (Stun.is(target) && to.length() < 6 && to.lengthSqr() > 1.0e-4
                 && Combat.flatLook(boss).dot(new Vec3(to.x, 0, to.z).normalize()) > 0.5) {
-            say(boss, "fala.battlegroundsmod.bills.atordoado", 600);
+            say(boss, "fala.soulsbattlegrounds.bills.atordoado", 600);
         }
         // Bills: the fight dragging on.
         if (state.fightStart >= 0 && now - state.fightStart >= HUNGRY) {
-            sayOncePerFight(boss, "fala.battlegroundsmod.bills.fome");
+            sayOncePerFight(boss, "fala.soulsbattlegrounds.bills.fome");
         }
         // Bills: low on life, once until he heals back up.
-        if (!state.lowSaid && life <= 0.3f && say(boss, "fala.battlegroundsmod.bills.pouca_vida", 0)) {
+        if (!state.lowSaid && life <= 0.3f && say(boss, "fala.soulsbattlegrounds.bills.pouca_vida", 0)) {
             state.lowSaid = true;
         }
     }
@@ -212,13 +212,13 @@ public final class BossFalas {
             AZUL.clear();
         }
         if (last != null && now - (long) last[1] <= 2 && distance - last[0] > 0.2) {
-            say(caster, "fala.battlegroundsmod.gojo.fugindo", 400);
+            say(caster, "fala.soulsbattlegrounds.gojo.fugindo", 400);
         }
     }
 
     // Kokushibo: the first Moon form of a fight.
     public static void firstForm(LivingEntity caster) {
-        sayOncePerFight(caster, "fala.battlegroundsmod.kokushibo.respiracao");
+        sayOncePerFight(caster, "fala.soulsbattlegrounds.kokushibo.respiracao");
     }
 
     // Kokushibo says the name of the form he is using now and then (Stark, 2026-11-08: every 2 minutes; the 16th always).
@@ -230,7 +230,7 @@ public final class BossFalas {
         }
         State state = STATES.computeIfAbsent(boss, b -> new State());
         long now = level.getGameTime();
-        String key = "fala.battlegroundsmod.kokushibo.forma." + form;
+        String key = "fala.soulsbattlegrounds.kokushibo.forma." + form;
         boolean said = form == 16 ? sayNow(boss, key) : now - state.formName >= FORM_NAME_GAP && say(boss, key, 0);
         if (said) {
             state.formName = now;
@@ -249,16 +249,16 @@ public final class BossFalas {
         }
         String key = switch (boss.powerData().power) {
             // Gojo only says his when someone else is still fighting him.
-            case "strongest" -> othersLeft(level, boss, victim) ? "fala.battlegroundsmod.gojo.menos_um" : null;
-            case "uchiha_ghost" -> "fala.battlegroundsmod.madara.matou";
-            case "destruction_god" -> "fala.battlegroundsmod.bills.matou";
-            case "manipulator" -> "fala.battlegroundsmod.aizen.matou";
-            case "moon_demon" -> "fala.battlegroundsmod.kokushibo.matou";
+            case "strongest" -> othersLeft(level, boss, victim) ? "fala.soulsbattlegrounds.gojo.menos_um" : null;
+            case "uchiha_ghost" -> "fala.soulsbattlegrounds.madara.matou";
+            case "destruction_god" -> "fala.soulsbattlegrounds.bills.matou";
+            case "manipulator" -> "fala.soulsbattlegrounds.aizen.matou";
+            case "moon_demon" -> "fala.soulsbattlegrounds.kokushibo.matou";
             // Sukuna: to Gojo his farewell; to anyone of his tier or above, "stand proud"; the weak get nothing.
-            case "sukuna" -> "strongest".equals(powerOf(victim)) ? "fala.battlegroundsmod.sukuna.matou_gojo"
-                    : tierOf(victim) <= boss.powerData().tier ? "fala.battlegroundsmod.sukuna.matou_forte" : null;
+            case "sukuna" -> "strongest".equals(powerOf(victim)) ? "fala.soulsbattlegrounds.sukuna.matou_gojo"
+                    : tierOf(victim) <= boss.powerData().tier ? "fala.soulsbattlegrounds.sukuna.matou_forte" : null;
             // Saitama: someone who was a fight (a player or another soul), over again in no time.
-            case "one_punch" -> victim instanceof Player || victim instanceof SoulBoss ? "fala.battlegroundsmod.saitama.matou" : null;
+            case "one_punch" -> victim instanceof Player || victim instanceof SoulBoss ? "fala.soulsbattlegrounds.saitama.matou" : null;
             default -> null;
         };
         if (key != null) {

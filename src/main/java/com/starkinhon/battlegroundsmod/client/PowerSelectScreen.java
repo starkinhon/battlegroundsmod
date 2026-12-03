@@ -121,7 +121,7 @@ public class PowerSelectScreen extends Screen {
     }
 
     private PowerSelectScreen(boolean once) {
-        super(Component.translatable("screen.battlegroundsmod.select_power"));
+        super(Component.translatable("screen.soulsbattlegrounds.select_power"));
         this.once = once;
     }
 
@@ -503,7 +503,7 @@ public class PowerSelectScreen extends Screen {
             int gw = com.starkinhon.battlegroundsmod.client.ui.Px.GW, gh = com.starkinhon.battlegroundsmod.client.ui.Px.GH;
             int w = 210;
             List<String> lines = com.starkinhon.battlegroundsmod.client.ui.Px.wrap(
-                    Component.translatable("screen.battlegroundsmod.soul_book.swap_hint.text").getString(), w - 24, 8);
+                    Component.translatable("screen.soulsbattlegrounds.soul_book.swap_hint.text").getString(), w - 24, 8);
             int h = 26 + lines.size() * 11 + 26;
             float x = Math.round(gw / 2f - w / 2f), y = Math.round(gh / 2f - h / 2f);
             com.starkinhon.battlegroundsmod.client.ui.Px.R(0, 0, gw, gh, com.starkinhon.battlegroundsmod.client.ui.Px.VEIL, 0.45f * t);
@@ -513,14 +513,14 @@ public class PowerSelectScreen extends Screen {
             SoulPlate.plate(x, y, w, h, 4, hr);
             g.setColor(1, 1, 1, 1);
             float yy = y + 8;
-            com.starkinhon.battlegroundsmod.client.ui.Px.T(Component.translatable("screen.battlegroundsmod.soul_book.swap_hint").getString(),
+            com.starkinhon.battlegroundsmod.client.ui.Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.swap_hint").getString(),
                     x + w / 2f, yy, 0xFFF0C8, 13, true, 0, true, t);
             yy += 18;
             for (String l : lines) {
                 com.starkinhon.battlegroundsmod.client.ui.Px.T(l, x + w / 2f, yy, 0xD6CEE8, 8, false, 0, true, t);
                 yy += 11;
             }
-            String label = Component.translatable("intro.battlegroundsmod.card.entendi").getString();
+            String label = Component.translatable("intro.soulsbattlegrounds.card.entendi").getString();
             swapBw = com.starkinhon.battlegroundsmod.client.ui.Px.tw(label, 8, true) + 30;
             swapBh = 16;
             swapBx = Math.round(x + w / 2f - swapBw / 2f);
@@ -743,7 +743,7 @@ public class PowerSelectScreen extends Screen {
                             .withStyle(s -> s.withColor(awake ? 0xFFFFFF : 0x6E6882)));
                 }
                 if (!owned(hover)) {
-                    ls.add(Component.translatable("screen.battlegroundsmod.soul_book.not_owned").withStyle(s -> s.withColor(0xFF6060)));
+                    ls.add(Component.translatable("screen.soulsbattlegrounds.soul_book.not_owned").withStyle(s -> s.withColor(0xFF6060)));
                 }
                 g.renderComponentTooltip(font, ls, mx, my);
             } else if (tip != null) {
@@ -756,7 +756,7 @@ public class PowerSelectScreen extends Screen {
                     for (Power p : c.subs) {
                         ls.add(p.name().copy().withStyle(s -> s.withColor(0xD7D0E4)));
                     }
-                    ls.add(Component.translatable("screen.battlegroundsmod.soul_book.travel").withStyle(s -> s.withColor(0x80FF20)));
+                    ls.add(Component.translatable("screen.soulsbattlegrounds.soul_book.travel").withStyle(s -> s.withColor(0x80FF20)));
                     g.renderComponentTooltip(font, ls, mx, my);
                 }
             }
@@ -766,14 +766,14 @@ public class PowerSelectScreen extends Screen {
     // The title, the two tabs, the way back to the constellations and the outfit toggle, in grid pixels.
     private void chrome(Power s, int glowC) {
         int[] R = s != null ? SoulPlate.ramp(s.id()) : SoulPlate.rampOf(glowC, 0.5f);
-        Px.T(Component.translatable("screen.battlegroundsmod.soul_book.title").getString().toUpperCase(), 8, 7,
+        Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.title").getString().toUpperCase(), 8, 7,
                 mix(R[5], WHITE, 0.55f), 12, true, -1, true, 1);
         if (once) {
-            Px.T(Component.translatable("screen.battlegroundsmod.soul_book.once").getString(), 8, 22, 0xFFD966, 6, false, -1, true, 1);
+            Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.once").getString(), 8, 22, 0xFFD966, 6, false, -1, true, 1);
         }
         float tx = 8;
         for (int i = 0; i < 2; i++) {
-            String nm = Component.translatable(i == 0 ? "screen.battlegroundsmod.select_power.divine" : "screen.battlegroundsmod.select_power.sub").getString();
+            String nm = Component.translatable(i == 0 ? "screen.soulsbattlegrounds.select_power.divine" : "screen.soulsbattlegrounds.select_power.sub").getString();
             int w = Px.tw(nm, 7, true) + 14;
             chip(tx, 31, w, 14, nm, R, tab == i, Px.over(tx, 31, w, 14), 7);
             if (phase == Phase.IN) {
@@ -783,7 +783,7 @@ public class PowerSelectScreen extends Screen {
         }
         if (once && !spent) {
             // "Aleatório" (Stark 2026-12-01): the book picks for you, a Divine Soul a bit rarer than a SubAlma (randomSoul)
-            String nm = Component.translatable("screen.battlegroundsmod.soul_book.random").getString();
+            String nm = Component.translatable("screen.soulsbattlegrounds.soul_book.random").getString();
             int w = Px.tw(nm, 7, true) + 14;
             float rx = tx + 6;
             chip(rx, 31, w, 14, nm, SoulPlate.rampOf(0xFFD966, 0.5f), false, Px.over(rx, 31, w, 14), 7);
@@ -794,14 +794,14 @@ public class PowerSelectScreen extends Screen {
         if (tab == 1 && uni != null) {
             Cons c = cons.stream().filter(q -> q.id.equals(uni)).findFirst().orElse(null);
             int[] UR = c != null ? uniRamp(c.color) : R;
-            String bt = Component.translatable("screen.battlegroundsmod.soul_book.back").getString();
+            String bt = Component.translatable("screen.soulsbattlegrounds.soul_book.back").getString();
             int w = Px.tw(bt, 6, true) + 14;
             chip(8, 49, w, 13, bt, UR, false, Px.over(8, 49, w, 13), 6);
             if (phase == Phase.IN && warpT < 0) {
                 hits.add(chipHit(8, 49, w, 13, -1, true));
             }
             if (c != null) {
-                Px.T(Component.translatable("screen.battlegroundsmod.soul_book.constellation", c.name).getString(), 12 + w, 52,
+                Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.constellation", c.name).getString(), 12 + w, 52,
                         mix(UR[5], WHITE, 0.3f), 7, false, -1, true, 1);
             }
         }
@@ -809,7 +809,7 @@ public class PowerSelectScreen extends Screen {
         float chipY = 8;
         if (wornP != null && com.starkinhon.battlegroundsmod.client.outfit.Outfits.exists(wornP.id())) {
             boolean on = com.starkinhon.battlegroundsmod.client.outfit.Outfits.selfOn();
-            String ol = Component.translatable(on ? "screen.battlegroundsmod.skills.outfit_on" : "screen.battlegroundsmod.skills.outfit_off").getString();
+            String ol = Component.translatable(on ? "screen.soulsbattlegrounds.skills.outfit_on" : "screen.soulsbattlegrounds.skills.outfit_off").getString();
             int ow = Px.tw(ol, 7, true) + 14;
             float ox = Px.GW - ow - 8;
             chip(ox, 8, ow, 14, ol, R, on, Px.over(ox, 8, ow, 14), 7);
@@ -821,7 +821,7 @@ public class PowerSelectScreen extends Screen {
         // Aparência da Alma (Stark 2026-11-29): under the outfit (Madara, Bills), in its place on the other souls
         if (wornP != null && SoulSkins.exists(wornP.id())) {
             boolean on = SoulSkins.selfOn();
-            String sl = Component.translatable(on ? "screen.battlegroundsmod.skills.soul_skin_on" : "screen.battlegroundsmod.skills.soul_skin_off").getString();
+            String sl = Component.translatable(on ? "screen.soulsbattlegrounds.skills.soul_skin_on" : "screen.soulsbattlegrounds.skills.soul_skin_off").getString();
             int sw = Px.tw(sl, 7, true) + 14;
             float sx = Px.GW - sw - 8;
             chip(sx, chipY, sw, 14, sl, R, on, Px.over(sx, chipY, sw, 14), 7);
@@ -1065,8 +1065,8 @@ public class PowerSelectScreen extends Screen {
         float yy = y + 8;
         Px.T(Px.fit(s.name().getString(), w - 12, 10), x + w / 2f, yy, tc, 10, true, 0, true, 1);
         yy += 13;
-        String kind = Component.translatable(Powers.isInnate(s.id()) ? "screen.battlegroundsmod.soul_book.inata"
-                : Powers.isSub(s.id()) ? "screen.battlegroundsmod.soul_book.sub" : "screen.battlegroundsmod.soul_book.divine").getString();
+        String kind = Component.translatable(Powers.isInnate(s.id()) ? "screen.soulsbattlegrounds.soul_book.inata"
+                : Powers.isSub(s.id()) ? "screen.soulsbattlegrounds.soul_book.sub" : "screen.soulsbattlegrounds.soul_book.divine").getString();
         String un = uniName(s);
         Px.T(kind + (un.isEmpty() ? "" : " · " + un.toUpperCase()), x + w / 2f, yy, dim, 6, false, 0, true, 1);
         yy += 10;
@@ -1078,11 +1078,11 @@ public class PowerSelectScreen extends Screen {
         float bx = x + 12;
         int bw = w - 24;
         if (s == Powers.INATA) {
-            Px.T(Component.translatable("screen.battlegroundsmod.soul_book.inata_info").getString(), x + w / 2f, yy + 3, dim, 6, false, 0, true, 1);
+            Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.inata_info").getString(), x + w / 2f, yy + 3, dim, 6, false, 0, true, 1);
             yy += 14;
         } else if (gated) {
-            Px.T(Component.translatable("screen.battlegroundsmod.soul_book.sync").getString(), bx, yy, R[5], 6, true, -1, true, 1);
-            Px.T(Component.translatable("screen.battlegroundsmod.soul_book.level", e.level()).getString(), bx + bw, yy, 0x80FF20, 6, false, 1, true, 1);
+            Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.sync").getString(), bx, yy, R[5], 6, true, -1, true, 1);
+            Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.level", e.level()).getString(), bx + bw, yy, 0x80FF20, 6, false, 1, true, 1);
             yy += 8;
             Px.R(bx, yy, bw, 6, R[0], 0.95f);
             Px.R(bx + 1, yy + 1, bw - 2, 4, Px.mix(R[1], R[0], 0.45f), 1);
@@ -1106,22 +1106,22 @@ public class PowerSelectScreen extends Screen {
             String line;
             int lc;
             if (!owned(s)) {
-                line = Component.translatable("screen.battlegroundsmod.soul_book.not_owned").getString();
+                line = Component.translatable("screen.soulsbattlegrounds.soul_book.not_owned").getString();
                 lc = 0xFF6060;
             } else if (e.points() > 0) {
-                line = Component.translatable(e.points() > 1 ? "screen.battlegroundsmod.soul_book.points" : "screen.battlegroundsmod.soul_book.point", e.points()).getString();
+                line = Component.translatable(e.points() > 1 ? "screen.soulsbattlegrounds.soul_book.points" : "screen.soulsbattlegrounds.soul_book.point", e.points()).getString();
                 lc = Mth.sin(time * 5) > 0 ? 0x80FF20 : 0x5ABE1E;
             } else if (!isCur) {
-                line = Component.translatable("screen.battlegroundsmod.soul_book.wear_to_sync").getString();
+                line = Component.translatable("screen.soulsbattlegrounds.soul_book.wear_to_sync").getString();
                 lc = 0x9690AA;
             } else {
-                line = Component.translatable("screen.battlegroundsmod.soul_book.fight_to_sync").getString();
+                line = Component.translatable("screen.soulsbattlegrounds.soul_book.fight_to_sync").getString();
                 lc = 0x9690AA;
             }
             Px.T(Px.fit(line, w - 12, 6), x + w / 2f, yy, lc, 6, false, 0, true, 1);
             yy += 9;
         } else {
-            Px.T(Px.fit(Component.translatable("screen.battlegroundsmod.soul_book.free").getString(), w - 12, 7), x + w / 2f, yy + 3, 0x80FF20, 7, false, 0, true, 1);
+            Px.T(Px.fit(Component.translatable("screen.soulsbattlegrounds.soul_book.free").getString(), w - 12, 7), x + w / 2f, yy + 3, 0x80FF20, 7, false, 0, true, 1);
             yy += 14;
         }
         // a groove, then the description
@@ -1197,7 +1197,7 @@ public class PowerSelectScreen extends Screen {
             }
         }
         yy += rows * 30 + 1;
-        Px.T(Component.translatable("screen.battlegroundsmod.soul_book.awake_count", awakeCount, s == Powers.INATA ? skills.size() : counted).getString(),
+        Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.awake_count", awakeCount, s == Powers.INATA ? skills.size() : counted).getString(),
                 x + w / 2f, yy, dim, 6, false, 0, true, 1);
 
         // the hold button: a lit plate with a soft glow, filling with a wave of light while held
@@ -1205,10 +1205,10 @@ public class PowerSelectScreen extends Screen {
         float bbx = x + 10, by = y + h - bh - 7;
         boolean can = once ? !spent && !isCur && s != Powers.INATA : isCur || owned(s);
         boolean hot = can && Px.over(bbx, by, bbw, bh);
-        String label = Component.translatable(once && isCur ? "screen.battlegroundsmod.soul_book.once_current"
-                : isCur ? (hold > 0 ? "screen.battlegroundsmod.soul_book.releasing" : "screen.battlegroundsmod.soul_book.release")
-                : !owned(s) ? "screen.battlegroundsmod.soul_book.not_owned_short"
-                : hold > 0 ? "screen.battlegroundsmod.soul_book.absorbing" : "screen.battlegroundsmod.soul_book.hold").getString();
+        String label = Component.translatable(once && isCur ? "screen.soulsbattlegrounds.soul_book.once_current"
+                : isCur ? (hold > 0 ? "screen.soulsbattlegrounds.soul_book.releasing" : "screen.soulsbattlegrounds.soul_book.release")
+                : !owned(s) ? "screen.soulsbattlegrounds.soul_book.not_owned_short"
+                : hold > 0 ? "screen.soulsbattlegrounds.soul_book.absorbing" : "screen.soulsbattlegrounds.soul_book.hold").getString();
         if (!can) {
             int[] gr = new int[7];
             for (int i = 0; i < 7; i++) {
@@ -1245,14 +1245,14 @@ public class PowerSelectScreen extends Screen {
         // tags and cooldown (they were on the old U screen)
         List<String> tags = new ArrayList<>();
         if (PowerData.isUlt(slot)) {
-            tags.add(Component.translatable("screen.battlegroundsmod.skills.tag.ult").getString());
+            tags.add(Component.translatable("screen.soulsbattlegrounds.skills.tag.ult").getString());
         }
         if (slot >= PowerData.SLOT_SHIFT) {
-            tags.add(Component.translatable("screen.battlegroundsmod.skills.tag.shift").getString());
+            tags.add(Component.translatable("screen.soulsbattlegrounds.skills.tag.shift").getString());
         }
         com.starkinhon.battlegroundsmod.power.Ability ab = com.starkinhon.battlegroundsmod.power.PowerLogic.ability(s, slot);
         if (ab != null && (ab.counter() || ab.beatenCounter())) {
-            tags.add(Component.translatable("screen.battlegroundsmod.skills.tag.counter").getString());
+            tags.add(Component.translatable("screen.soulsbattlegrounds.skills.tag.counter").getString());
         }
         String tk = SkillIcons.key(s, slot, "tags");
         if (net.minecraft.client.resources.language.I18n.exists(tk)) {
@@ -1268,10 +1268,10 @@ public class PowerSelectScreen extends Screen {
         if (ab != null) {
             Component cd;
             if (ab.cooldown() >= PowerData.SPENT / 2) {
-                cd = Component.translatable("screen.battlegroundsmod.skills.once");
+                cd = Component.translatable("screen.soulsbattlegrounds.skills.once");
             } else {
                 float secs = ab.cooldown() / 20f;
-                cd = Component.translatable("screen.battlegroundsmod.skills.cooldown",
+                cd = Component.translatable("screen.soulsbattlegrounds.skills.cooldown",
                         secs == Math.floor(secs) ? String.valueOf((int) secs) : String.format("%.1f", secs));
             }
             tip.add(cd.copy().withStyle(st -> st.withColor(0x9C93B4)));
@@ -1291,16 +1291,16 @@ public class PowerSelectScreen extends Screen {
             }
         }
         if (s == Powers.INATA) {
-            tip.add(Component.translatable((awake ? "screen.battlegroundsmod.soul_book.taught_inata." : "screen.battlegroundsmod.soul_book.locked_inata.") + slot)
+            tip.add(Component.translatable((awake ? "screen.soulsbattlegrounds.soul_book.taught_inata." : "screen.soulsbattlegrounds.soul_book.locked_inata.") + slot)
                     .withStyle(st -> st.withColor(awake ? 0xFFD84A : 0xFF6060)));
         } else if (master) {
-            tip.add(Component.translatable(awake ? "screen.battlegroundsmod.soul_book.taught_kaioh" : "screen.battlegroundsmod.soul_book.locked_kaioh")
+            tip.add(Component.translatable(awake ? "screen.soulsbattlegrounds.soul_book.taught_kaioh" : "screen.soulsbattlegrounds.soul_book.locked_kaioh")
                     .withStyle(st -> st.withColor(awake ? 0xFFD84A : 0xFF6060)));
         } else if (!awake) {
-            String key = next ? "screen.battlegroundsmod.soul_book.click_awaken"
-                    : !isCur ? "screen.battlegroundsmod.soul_book.locked_wear"
-                    : PowerData.isUlt(slot) ? "screen.battlegroundsmod.soul_book.locked_ult"
-                    : "screen.battlegroundsmod.soul_book.locked_sync";
+            String key = next ? "screen.soulsbattlegrounds.soul_book.click_awaken"
+                    : !isCur ? "screen.soulsbattlegrounds.soul_book.locked_wear"
+                    : PowerData.isUlt(slot) ? "screen.soulsbattlegrounds.soul_book.locked_ult"
+                    : "screen.soulsbattlegrounds.soul_book.locked_sync";
             tip.add(Component.translatable(key).withStyle(st -> st.withColor(next ? 0x80FF20 : 0xFF6060)));
         }
         return tip;
@@ -1310,7 +1310,7 @@ public class PowerSelectScreen extends Screen {
     private String constellations(GuiGraphics g, float alpha) {
         r(g, 0, 0, width, height, a(0x030208, 0.25f * alpha));
         int ax = 14, ay = 76, aw = (narrow() ? width : cardX()) - ax - 14, ah = height - ay - 30;
-        GuiDraw.text(g, font, Component.translatable("screen.battlegroundsmod.soul_book.pick_constellation"), ax, ay - 18, 0.75f, a(0xC8C2D6, alpha), true);
+        GuiDraw.text(g, font, Component.translatable("screen.soulsbattlegrounds.soul_book.pick_constellation"), ax, ay - 18, 0.75f, a(0xC8C2D6, alpha), true);
         float[][] spots = {{.18f, .22f}, {.55f, .16f}, {.86f, .3f}, {.34f, .6f}, {.72f, .66f}, {.12f, .82f}, {.5f, .92f}};
         for (int i = 0; i < cons.size(); i++) {
             Cons c = cons.get(i);
@@ -1365,8 +1365,8 @@ public class PowerSelectScreen extends Screen {
             int by = Math.round(cy + maxY + 8);
             GuiDraw.centeredText(g, font, Component.literal(c.name.toUpperCase()), cx, by, 0.75f,
                     on ? a(hv ? WHITE : mix(UR[6], WHITE, 0.2f), alpha) : a(0x787682, alpha), true);
-            GuiDraw.centeredText(g, font, on ? Component.translatable("screen.battlegroundsmod.soul_book.subs_count", c.subs.size())
-                    : Component.translatable("screen.battlegroundsmod.soul_book.soon"), cx, by + 8, 0.6f, on ? a(mix(UR[5], 0xC8C8C8, 0.3f), alpha) : a(0x646270, alpha), true);
+            GuiDraw.centeredText(g, font, on ? Component.translatable("screen.soulsbattlegrounds.soul_book.subs_count", c.subs.size())
+                    : Component.translatable("screen.soulsbattlegrounds.soul_book.soon"), cx, by + 8, 0.6f, on ? a(mix(UR[5], 0xC8C8C8, 0.3f), alpha) : a(0x646270, alpha), true);
             if (on && phase == Phase.IN && warpT < 0) {
                 hits.add(new Hit(Math.round(cx + minX - 8), Math.round(cy + minY - 8), Math.round(maxX - minX + 16), Math.round(maxY - minY + 34),
                         null, 0, -1, c.id, false, false, -1));
@@ -1481,7 +1481,7 @@ public class PowerSelectScreen extends Screen {
         g.pose().translate(0, 0, 350);
         float tx = narrow() ? width / 2f : cx();
         float ty = Math.max(74, gy() - 32 * unit - 70);
-        GuiDraw.centeredText(g, font, Component.translatable("screen.battlegroundsmod.soul_book.absorbed"), tx, ty, 2f,
+        GuiDraw.centeredText(g, font, Component.translatable("screen.soulsbattlegrounds.soul_book.absorbed"), tx, ty, 2f,
                 a(mix(c, WHITE, 0.6f), al), true);
         GuiDraw.centeredText(g, font, titled.name(), tx, ty + 20, 1.25f, a(c, al), true);
         g.pose().popPose();

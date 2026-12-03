@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 // is duplicated, and the Shenlong wish does not count them among the lost items): taken out of the drops, kept on the
 // dead player and put back in the new player's inventory.
 public final class KeptOnDeath {
-    private static final String KEY = "battlegroundsmod_kept_on_death";
+    private static final String KEY = "soulsbattlegrounds_kept_on_death";
 
     private KeptOnDeath() {
     }

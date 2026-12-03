@@ -80,10 +80,10 @@ public final class LuffyFx {
     private static final String[][] PT = {
             {"GOMU GOMU NO... PISTOL!", "GEAR SECOND · JET PISTOL!", "GEAR THIRD · GIGANT PISTOL!", "GEAR FOURTH · KONG GUN!", "GEAR FIFTH · BAJRANG GUN!"},
             {"GOMU GOMU NO... GATLING!", "GEAR SECOND · JET GATLING!", "GEAR THIRD · ELEPHANT GATLING!", "GEAR FOURTH · KONG ORGAN!",
-                    "caption.battlegroundsmod.luffy.nika_gatling"},
+                    "caption.soulsbattlegrounds.luffy.nika_gatling"},
             {"GOMU GOMU NO... BAZOOKA!", "GEAR SECOND · JET BAZOOKA!", "GEAR THIRD · GRIZZLY MAGNUM!", "GEAR FOURTH · LEO BAZOOKA!",
-                    "caption.battlegroundsmod.luffy.nika_bazooka"},
-            {"GOMU GOMU NO... RIFLE!", "caption.battlegroundsmod.luffy.jet_rifle", "GEAR THIRD · GOMU GOMU NO FUSEN!", "GEAR FOURTH · KING KONG GUN!",
+                    "caption.soulsbattlegrounds.luffy.nika_bazooka"},
+            {"GOMU GOMU NO... RIFLE!", "caption.soulsbattlegrounds.luffy.jet_rifle", "GEAR THIRD · GOMU GOMU NO FUSEN!", "GEAR FOURTH · KING KONG GUN!",
                     "GEAR FIFTH · GOMU GOMU NO KAMINARI!"}};
     // How long each move plays (seconds), per key and Gear.
     private static final double[][] END = {{1.0, 0.6, 1.5, 1.2, 1.7}, {1.6, 1.5, 1.9, 1.7, 2.1}, {1.0, 0.6, 1.4, 1.3, 1.6}, {1.0, 1.35, 1.55, 6.0, 2.1}};
@@ -2018,8 +2018,8 @@ public final class LuffyFx {
     // ---------- his body (drawn by the game) ----------
 
     // Luffy's own skin (the Joy Boy boss's): what Boundman and his rubber wear on a player with a CPM model
-    private static final ResourceLocation JOY_BOY_TEX = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "textures/entity/joy_boy.png");
-    private static final ResourceLocation WHITE_TEX = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "textures/outfit/white.png");
+    private static final ResourceLocation JOY_BOY_TEX = ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "textures/entity/joy_boy.png");
+    private static final ResourceLocation WHITE_TEX = ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "textures/outfit/white.png");
     private static final java.util.Set<Integer> PUSHED = new java.util.HashSet<>();
 
     private static ModelPart[] arms(PlayerModel<?> m, boolean right, boolean left) {
@@ -3097,27 +3097,27 @@ public final class LuffyFx {
             // Stark 2026-11-26: the Gear being reached while he holds, under the crosshair (in first person he can't see
             // his body change). Base until the first Gear.
             int lv = Math.max(0, Math.min(3, bd.lv));
-            Component text = lv == 0 ? Component.translatable("hud.battlegroundsmod.luffy.hold_base")
-                    : Component.translatable("hud.battlegroundsmod.luffy.hold", lv + 1);
+            Component text = lv == 0 ? Component.translatable("hud.soulsbattlegrounds.luffy.hold_base")
+                    : Component.translatable("hud.soulsbattlegrounds.luffy.hold", lv + 1);
             graphics.drawString(font, text, w / 2 - font.width(text) / 2, h / 2 + 18, color[lv], true);
         }
         if (bd.g5Until > now) {
             double left = (bd.g5Until - now) / 20;
-            Component text = Component.translatable("hud.battlegroundsmod.luffy.g5", (int) Math.ceil(left));
+            Component text = Component.translatable("hud.soulsbattlegrounds.luffy.g5", (int) Math.ceil(left));
             boolean blink = left < 5 && ((int) (left * 4)) % 2 == 0;
             graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, blink ? 0xFFFFFFFF : 0xFFF4F1EA, true);
         } else if (bd.onUntil > now && bd.onGear >= 1) {
             // the Gear that is on and its time (players and bots keep it 30 s, Stark 2026-11-25)
             double left = (bd.onUntil - now) / 20;
-            Component text = Component.translatable("hud.battlegroundsmod.luffy.gear", bd.onGear + 1, (int) Math.ceil(left));
+            Component text = Component.translatable("hud.soulsbattlegrounds.luffy.gear", bd.onGear + 1, (int) Math.ceil(left));
             graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, color[bd.onGear], true);
         } else if (bd.fomeUntil > now) {
             double left = (bd.fomeUntil - now) / 20;
-            Component text = Component.translatable("hud.battlegroundsmod.luffy.fome", (int) Math.ceil(left));
+            Component text = Component.translatable("hud.soulsbattlegrounds.luffy.fome", (int) Math.ceil(left));
             graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, 0xFFE0A050, true);
         } else if (bd.rechargeUntil > now) {
             double left = (bd.rechargeUntil - now) / 20;
-            Component text = Component.translatable("hud.battlegroundsmod.luffy.recharge", (int) Math.ceil(left));
+            Component text = Component.translatable("hud.soulsbattlegrounds.luffy.recharge", (int) Math.ceil(left));
             graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, 0xFF9AA4B0, true);
         }
     }
@@ -3134,9 +3134,9 @@ public final class LuffyFx {
         }
         int on = bd != null && bd.onUntil > now ? bd.onGear : 0;
         String key = com.starkinhon.battlegroundsmod.client.Keybinds.STRETCH_SWORD.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
-        Component text = on <= 0 ? Component.translatable("hud.battlegroundsmod.luffy.key_up", key)
-                : on >= 3 ? Component.translatable("hud.battlegroundsmod.luffy.key_down", key)
-                : Component.translatable("hud.battlegroundsmod.luffy.key_both", key);
+        Component text = on <= 0 ? Component.translatable("hud.soulsbattlegrounds.luffy.key_up", key)
+                : on >= 3 ? Component.translatable("hud.soulsbattlegrounds.luffy.key_down", key)
+                : Component.translatable("hud.soulsbattlegrounds.luffy.key_both", key);
         graphics.pose().pushPose();
         float k = 0.75f;
         int tw = Math.round(font.width(text) * k);

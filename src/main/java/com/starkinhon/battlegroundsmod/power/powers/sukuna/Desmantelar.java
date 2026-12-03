@@ -235,7 +235,7 @@ public final class Desmantelar {
 
     private static void word(LivingEntity caster, int k) {
         ServerLevel level = Combat.level(caster);
-        BossFalas.line(caster, "fala.battlegroundsmod.sukuna." + WORDS[k], BossFalas.colors(Sukuna.ID));
+        BossFalas.line(caster, "fala.soulsbattlegrounds.sukuna." + WORDS[k], BossFalas.colors(Sukuna.ID));
         SukunaCuts.star(caster, hand(caster, -0.25, 1.55 + 0.08 * k, 0.45), (float) (0.8 + 0.35 * k));
         Fx.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.6f + 0.15f * k);
         Fx.sound(level, caster.position(), SoundEvents.TRIDENT_RETURN, 0.8f, 0.6f + 0.1f * k);

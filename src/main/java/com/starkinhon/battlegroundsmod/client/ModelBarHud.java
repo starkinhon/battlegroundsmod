@@ -93,7 +93,7 @@ public final class ModelBarHud {
         }
         // Beside the bar on the right, not above it, where the selector is.
         if (full) {
-            Component label = Component.translatable("hud.battlegroundsmod.sukuna.model_full");
+            Component label = Component.translatable("hud.soulsbattlegrounds.sukuna.model_full");
             int color = GuiDraw.argb(Math.round(255 * alpha * (0.7f + 0.3f * pulse)), 0xFFE6DC);
             graphics.drawString(Minecraft.getInstance().font, label, Math.round(x + w + 6), Math.round(y + h / 2 - 4), color, true);
         }

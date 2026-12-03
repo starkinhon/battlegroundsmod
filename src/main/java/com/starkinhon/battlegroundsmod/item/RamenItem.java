@@ -24,6 +24,6 @@ public class RamenItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.ramen.desc").withStyle(s -> s.withColor(0xFFC27A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.ramen.desc").withStyle(s -> s.withColor(0xFFC27A)));
     }
 }

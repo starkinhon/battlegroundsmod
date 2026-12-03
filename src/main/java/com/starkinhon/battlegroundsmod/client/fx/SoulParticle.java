@@ -54,7 +54,7 @@ public class SoulParticle extends TextureSheetParticle {
 
         @Override
         public String toString() {
-            return "battlegroundsmod:soft";
+            return "soulsbattlegrounds:soft";
         }
     };
 

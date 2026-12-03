@@ -1,6 +1,6 @@
-# battlegroundsmod
+# soulsbattlegrounds
 
-Mod de Minecraft **1.21.1** para **NeoForge 21.1.264** (`net.neoforged.moddev` 2.0.148, `mod_id=battlegroundsmod`, versão `0.1.0`).
+Mod de Minecraft **1.21.1** para **NeoForge 21.1.264** (`net.neoforged.moddev` 2.0.148, `mod_id=soulsbattlegrounds`, versão `0.1.0`).
 
 ## Equipe
 

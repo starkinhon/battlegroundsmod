@@ -1,0 +1,64 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_destruction_god"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.dragonball.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.dragonball.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Strongest Earthling": {
+      "trigger": "minecraft:impossible"
+    },
+    "Demon King": {
+      "trigger": "minecraft:impossible"
+    },
+    "Turtle Hermit": {
+      "trigger": "minecraft:impossible"
+    },
+    "Earth's Saiyan": {
+      "trigger": "minecraft:impossible"
+    },
+    "Prince of Saiyans": {
+      "trigger": "minecraft:impossible"
+    },
+    "Emperor of the Universe": {
+      "trigger": "minecraft:impossible"
+    },
+    "God of Destruction": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Strongest Earthling"
+    ],
+    [
+      "Demon King"
+    ],
+    [
+      "Turtle Hermit"
+    ],
+    [
+      "Earth's Saiyan"
+    ],
+    [
+      "Prince of Saiyans"
+    ],
+    [
+      "Emperor of the Universe"
+    ],
+    [
+      "God of Destruction"
+    ]
+  ]
+}

@@ -67,7 +67,7 @@ public final class SoulCommand {
 
     private static int help(CommandDispatcher<CommandSourceStack> dispatcher, CommandSourceStack source) {
         CommandNode<CommandSourceStack> node = dispatcher.getRoot().getChild("soul");
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.soul_help"), false);
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.soul_help"), false);
         Map<CommandNode<CommandSourceStack>, String> usage = dispatcher.getSmartUsage(node, source);
         for (String line : usage.values()) {
             source.sendSuccess(() -> Component.literal("  /soul " + line), false);

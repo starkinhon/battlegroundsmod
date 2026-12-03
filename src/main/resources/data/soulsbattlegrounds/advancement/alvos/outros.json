@@ -1,0 +1,46 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_one_punch"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.outros.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.outros.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Symbol of Fear": {
+      "trigger": "minecraft:impossible"
+    },
+    "Control Devil": {
+      "trigger": "minecraft:impossible"
+    },
+    "Caped Baldy": {
+      "trigger": "minecraft:impossible"
+    },
+    "Joy Boy": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Symbol of Fear"
+    ],
+    [
+      "Control Devil"
+    ],
+    [
+      "Caped Baldy"
+    ],
+    [
+      "Joy Boy"
+    ]
+  ]
+}

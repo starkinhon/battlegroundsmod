@@ -13,8 +13,8 @@ public record InevitavelSpec(String skill, String nome, int tierMinimo, double a
         int hakaiTick, int fimAntesTicks) {
 
     public static final String SKILL = "bills.inevitavel";
-    public static final String FALA = "fala.battlegroundsmod.bills.inevitavel";
-    public static final String FALA_FIM = "fala.battlegroundsmod.bills.inevitavel_fim";
+    public static final String FALA = "fala.soulsbattlegrounds.bills.inevitavel";
+    public static final String FALA_FIM = "fala.soulsbattlegrounds.bills.inevitavel_fim";
 
     public static InevitavelSpec get(boolean awakened) {
         return SkillSpecs.get(SKILL, InevitavelSpec.class, awakened);

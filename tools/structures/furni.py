@@ -122,7 +122,7 @@ def bookshelf_wall(v, x0, z0, x1, z1, y0, y1, chiseled=True, facing='south'):
                     v.set(x, y, z, 'bookshelf')
 
 
-def table_row(v, cells, y, block='battlegroundsmod:mesa_de_carvalho'):
+def table_row(v, cells, y, block='soulsbattlegrounds:mesa_de_carvalho'):
     """The mod's table blocks on the cells (x, z), joined with each other (a template places them without neighbour
     updates, so the north/east/south/west joins are written here)."""
     cs = set(cells)
@@ -132,13 +132,13 @@ def table_row(v, cells, y, block='battlegroundsmod:mesa_de_carvalho'):
                        f"south={str(j['south']).lower()},west={str(j['west']).lower()}]")
 
 
-def tv(v, x, y, z, facing, w=2, table='battlegroundsmod:mesa_de_carvalho'):
+def tv(v, x, y, z, facing, w=2, table='soulsbattlegrounds:mesa_de_carvalho'):
     """Old tube TV (the mod's televisao block, screen towards 'facing') on a low table of w joined table blocks.
     (Stark 2026-11-22: the old black block on a trapdoor top floated.)"""
     cells = [(x + dx, z + dz) for dx, dz in along(facing, w)]
     table_row(v, cells, y, table)
     tx, tz = cells[(w - 1) // 2]
-    v.set(tx, y + 1, tz, f'battlegroundsmod:televisao[facing={facing}]')
+    v.set(tx, y + 1, tz, f'soulsbattlegrounds:televisao[facing={facing}]')
 
 
 def wardrobe(v, x, y, z, facing, w=2, wood='spruce'):

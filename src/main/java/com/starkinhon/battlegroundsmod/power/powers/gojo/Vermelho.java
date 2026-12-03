@@ -158,14 +158,14 @@ public final class Vermelho {
                 : Combat.raycastTarget(caster, shift.alcanceAlvo());
         if (target == null || target.distanceTo(caster) > shift.alcanceAlvo() + 2) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.vermelho_no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.vermelho_no_target"), true);
             }
             return false;
         }
         Vec3 spot = behind(caster, target, shift);
         if (spot == null) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.vermelho_no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.vermelho_no_target"), true);
             }
             return false;
         }

@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
-// Shigaraki's shaders (assets/battlegroundsmod/shaders/core/souls_shig_*), the preview's GLSL. Each on its own: a problem
+// Shigaraki's shaders (assets/soulsbattlegrounds/shaders/core/souls_shig_*), the preview's GLSL. Each on its own: a problem
 // in one only hides that effect, never the skill (the hits and the Decadência on the server stay the same).
 public final class ShigShaders {
     static ShaderInstance tent, decay, hand, shell, drain, scream, mark, end, fiber, wound;

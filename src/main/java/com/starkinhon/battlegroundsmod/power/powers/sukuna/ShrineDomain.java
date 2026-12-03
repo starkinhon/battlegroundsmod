@@ -102,7 +102,7 @@ public final class ShrineDomain {
     private static final int HOLD_STEP = 10;
     private static final double TARGET_GAP = 20;
     private static final double FLOOR_SLACK = 1.5;
-    private static final String BACK_TAG = "battlegroundsmod_shrine_back";
+    private static final String BACK_TAG = "soulsbattlegrounds_shrine_back";
     // Payload modes.
     public static final int M_WAVE = 0, M_CUTSCENE = 1, M_QUICK = 2, M_CLOSE = 3, M_GONE = 4;
     // The cutscene from the six eyes on (QUICK_FROM): the Santuário that took Gojo's tunnel over in the duel.
@@ -379,7 +379,7 @@ public final class ShrineDomain {
         // A boss or bot tries to get out like a player would, on a budget in place of stamina.
         com.starkinhon.battlegroundsmod.power.powers.DomainEscape.caught(victim, active, active.center, RADIUS, () -> ACTIVE.contains(active));
         if (Stamina.resists(victim) && victim instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.shrine_resist").withStyle(st -> st.withColor(0xFF6070)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shrine_resist").withStyle(st -> st.withColor(0xFF6070)), true);
         }
         if (paralyze && (active.decided || !Stamina.resists(victim))) {
             // Before it opens, those resisting with stamina are not held (as in Gojo's): they can run from the press.
@@ -450,7 +450,7 @@ public final class ShrineDomain {
             if (v.level() != active.level || Combat.center(v).distanceToSqr(active.center) > far) {
                 active.caught.remove(v);
                 if (v instanceof ServerPlayer player) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.domain_escaped")
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_escaped")
                             .withStyle(st -> st.withColor(0xFF6070)), true);
                 }
                 continue;
@@ -758,7 +758,7 @@ public final class ShrineDomain {
         }
         PowerLogic.seal(caster, BURNOUT_TICKS);
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.technique_burnout", BURNOUT_TICKS / 20)
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.technique_burnout", BURNOUT_TICKS / 20)
                     .withStyle(st -> st.withColor(0xFF5555)), true);
         }
     }

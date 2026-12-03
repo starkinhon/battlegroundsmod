@@ -5,7 +5,7 @@ import os
 import numpy as np
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/battlegroundsmod/textures/entity')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/soulsbattlegrounds/textures/entity')
 
 
 def parts(slim):

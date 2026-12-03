@@ -36,7 +36,7 @@ public abstract class CameraMixin {
     private boolean detached;
 
     @Inject(method = "setup", at = @At("TAIL"))
-    private void battlegroundsmod$cutscene(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
+    private void soulsbattlegrounds$cutscene(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
             float partialTick, CallbackInfo ci) {
         // A cutscene from the Editor de Cutscenes has the camera to itself (null between its stretches: the player's view).
         // Sukuna's Expansão de Domínio holds the camera of everyone caught in it while its cutscene plays.

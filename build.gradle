@@ -46,7 +46,8 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    // Nome do arquivo .jar: separado do mod id de propósito (a troca do nome do jar é feita à parte).
+    archivesName = 'battlegroundsmod'
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.

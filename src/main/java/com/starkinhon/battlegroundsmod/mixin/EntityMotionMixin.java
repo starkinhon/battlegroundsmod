@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 @Mixin(ClientPacketListener.class)
 public abstract class EntityMotionMixin {
     @Inject(method = "handleSetEntityMotion", at = @At("TAIL"))
-    private void battlegroundsmod$motion(ClientboundSetEntityMotionPacket packet, CallbackInfo ci) {
+    private void soulsbattlegrounds$motion(ClientboundSetEntityMotionPacket packet, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && packet.getId() == minecraft.player.getId()) {
             FlightClient.serverMotion(new Vec3(packet.getXa(), packet.getYa(), packet.getZa()));

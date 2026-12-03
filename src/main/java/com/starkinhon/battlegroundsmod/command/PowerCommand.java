@@ -35,7 +35,7 @@ public final class PowerCommand {
         Tiers.apply(player);
         player.setHealth(player.getMaxHealth());
         PowerLogic.sync(player);
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.tier_set", player.getDisplayName(), tier, Tiers.name(tier)), true);
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.tier_set", player.getDisplayName(), tier, Tiers.name(tier)), true);
         return 1;
     }
 
@@ -48,7 +48,7 @@ public final class PowerCommand {
                                     ServerPlayer player = context.getSource().getPlayerOrException();
                                     Power power = Powers.get(StringArgumentType.getString(context, "poder"));
                                     if (power == null) {
-                                        context.getSource().sendFailure(Component.translatable("message.battlegroundsmod.unknown_power"));
+                                        context.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.unknown_power"));
                                         return 0;
                                     }
                                     PowerLogic.select(player, power);
@@ -79,14 +79,14 @@ public final class PowerCommand {
                     PowerData data = player.getData(ModAttachments.POWER);
                     data.awakened = !data.awakened;
                     context.getSource().sendSuccess(() -> Component.translatable(data.awakened
-                            ? "message.battlegroundsmod.awakened_on" : "message.battlegroundsmod.awakened_off"), false);
+                            ? "message.soulsbattlegrounds.awakened_on" : "message.soulsbattlegrounds.awakened_off"), false);
                     return 1;
                 }),
                 // Shows the hitboxes of cone moves as white particles.
                 Commands.literal("hitbox").executes(context -> {
                     Cone.debug = !Cone.debug;
                     context.getSource().sendSuccess(() -> Component.translatable(Cone.debug
-                            ? "message.battlegroundsmod.hitbox_on" : "message.battlegroundsmod.hitbox_off"), false);
+                            ? "message.soulsbattlegrounds.hitbox_on" : "message.soulsbattlegrounds.hitbox_off"), false);
                     return 1;
                 }),
                 // Power tier: /soul tier shows it, /soul tier <0-10> [jogador] sets it (0 Deus ... 10 Humano).
@@ -94,7 +94,7 @@ public final class PowerCommand {
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayerOrException();
                             int tier = Tiers.of(player);
-                            context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.tier_is", tier, Tiers.name(tier)), false);
+                            context.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.tier_is", tier, Tiers.name(tier)), false);
                             return 1;
                         })
                         .then(Commands.argument("tier", IntegerArgumentType.integer(Tiers.DEUS, Tiers.HUMANO))
@@ -118,7 +118,7 @@ public final class PowerCommand {
         data.cooldowns = new int[PowerData.SLOT_COUNT];
         PowerLogic.sync(player);
         source.sendSuccess(() -> Component.translatable(data.noCooldown
-                ? "message.battlegroundsmod.no_cooldown_on" : "message.battlegroundsmod.no_cooldown_off"), false);
+                ? "message.soulsbattlegrounds.no_cooldown_on" : "message.soulsbattlegrounds.no_cooldown_off"), false);
         return 1;
     }
 }

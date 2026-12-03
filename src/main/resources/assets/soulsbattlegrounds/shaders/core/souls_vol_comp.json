@@ -1,0 +1,10 @@
+{
+    "vertex": "soulsbattlegrounds:fx_blit",
+    "fragment": "soulsbattlegrounds:souls_vol_comp",
+    "samplers": [
+        {
+            "name": "DiffuseSampler"
+        }
+    ],
+    "uniforms": []
+}

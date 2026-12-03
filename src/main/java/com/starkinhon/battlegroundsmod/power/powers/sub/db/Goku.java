@@ -630,7 +630,7 @@ public final class Goku {
             SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.7f);
         }
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.goku.kaioken_x", TIMES[lv])
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.goku.kaioken_x", TIMES[lv])
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
         }
         if (!running) {

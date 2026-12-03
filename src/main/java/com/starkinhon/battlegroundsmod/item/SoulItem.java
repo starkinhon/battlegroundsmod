@@ -38,7 +38,7 @@ public class SoulItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         if (player.getData(ModAttachments.POWER).power.equals(powerId)) {
             if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.same_soul"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.same_soul"), true);
             }
             return InteractionResultHolder.fail(stack);
         }
@@ -52,13 +52,13 @@ public class SoulItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable("item.battlegroundsmod.soul", power().name());
+        return Component.translatable("item.soulsbattlegrounds.soul", power().name());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(power().description().copy().withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.battlegroundsmod.soul.hint").withStyle(ChatFormatting.DARK_PURPLE));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.soul.hint").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     @Override

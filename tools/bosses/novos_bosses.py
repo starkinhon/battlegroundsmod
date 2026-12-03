@@ -4,7 +4,7 @@ Stark 2026-11-12: in the same tier the Madara made Joy Boy, Saitama and Shigarak
 movement): their movement, reactions, aggression and cooldowns are now on the Madara's level (madara.json)."""
 import json, os
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/data/battlegroundsmod/souls_bosses')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/data/soulsbattlegrounds/souls_bosses')
 
 
 def skill(slot, tipo, peso, cd, cdmax, aviso, dmin, dmax, cor, som='minecraft:entity.player.attack.sweep', giro=30, **extra):

@@ -53,7 +53,7 @@ public final class NamekWorld {
             }
             return b;
         }, null));
-        MapPlaces.add(MAP, new MapPlaces.Pad("voltar_terra", PAD_PLACE, p, null, null, "message.battlegroundsmod.pad_terra",
+        MapPlaces.add(MAP, new MapPlaces.Pad("voltar_terra", PAD_PLACE, p, null, null, "message.soulsbattlegrounds.pad_terra",
                 MapPlaces.EARTH));
         structure("nave_freeza", -80, -60, 36, 26, "dragonball/freeza_ship");
         structure("nave_capsula", 65, 85, 14, 20, "dragonball/namek_capsule");

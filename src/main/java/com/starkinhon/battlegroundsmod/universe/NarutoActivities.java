@@ -121,12 +121,12 @@ public final class NarutoActivities {
                     }
                     BlockPos at = NarutoSites.locate(player.serverLevel(), kind, player.blockPosition(), 14);
                     if (at == null) {
-                        c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.naruto.nenhuma", kind));
+                        c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.naruto.nenhuma", kind));
                         return 0;
                     }
                     int y = player.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ() + 40) + 30;
                     player.teleportTo(at.getX() + 0.5, Math.max(y, 140), at.getZ() + 40.5);
-                    c.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.naruto.indo", kind, at.getX(), at.getZ()), false);
+                    c.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.naruto.indo", kind, at.getX(), at.getZ()), false);
                     return 1;
                 }).then(Commands.argument("marca", StringArgumentType.word()).executes(c -> {
                     // /soul estrutura <tipo> <marca>: onto a mark of the built place nearby (center, bell, altar, nest...)
@@ -136,7 +136,7 @@ public final class NarutoActivities {
                     NarutoSites.Site site = NarutoSites.near(player.serverLevel(), kind, player.blockPosition(), 400);
                     BlockPos at = site == null ? null : site.first(mark);
                     if (at == null) {
-                        c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.naruto.nenhuma", kind + " " + mark));
+                        c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.naruto.nenhuma", kind + " " + mark));
                         return 0;
                     }
                     // the nearest spot with two free blocks over a floor, beside the mark first (a mark can be a block
@@ -164,7 +164,7 @@ public final class NarutoActivities {
                         feet = at.above();
                     }
                     player.teleportTo(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
-                    c.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.naruto.indo", kind + " " + mark, at.getX(), at.getZ()), false);
+                    c.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.naruto.indo", kind + " " + mark, at.getX(), at.getZ()), false);
                     return 1;
                 }))));
     }
@@ -176,7 +176,7 @@ public final class NarutoActivities {
     private static int locateValley(net.minecraft.commands.CommandSourceStack source, ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         BlockPos from = player.blockPosition();
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.naruto.procurando", NarutoSites.VALE), false);
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.naruto.procurando", NarutoSites.VALE), false);
         java.util.concurrent.CompletableFuture
                 .supplyAsync(() -> com.starkinhon.battlegroundsmod.world.EndValleyFeature.nearestValley(level, from, 12),
                         net.minecraft.Util.backgroundExecutor())
@@ -185,12 +185,12 @@ public final class NarutoActivities {
                         BattlegroundsMod.LOGGER.warn("Vale do Fim search failed", error);
                     }
                     if (at == null || player.isRemoved() || player.serverLevel() != level) {
-                        source.sendFailure(Component.translatable("message.battlegroundsmod.naruto.nenhuma", NarutoSites.VALE));
+                        source.sendFailure(Component.translatable("message.soulsbattlegrounds.naruto.nenhuma", NarutoSites.VALE));
                         return;
                     }
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 30;
                     player.teleportTo(at.getX() + 0.5, Math.max(y, at.getY() + 40), at.getZ() + 0.5);
-                    source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.naruto.indo", NarutoSites.VALE,
+                    source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.naruto.indo", NarutoSites.VALE,
                             at.getX(), at.getZ()), false);
                 }, level.getServer());
         return 1;
@@ -238,7 +238,7 @@ public final class NarutoActivities {
     }
 
     private static MutableComponent msg(String key, Object... args) {
-        return Component.translatable("message.battlegroundsmod.naruto." + key, args);
+        return Component.translatable("message.soulsbattlegrounds.naruto." + key, args);
     }
 
     private static void say(ServerPlayer player, String key, Object... args) {
@@ -427,7 +427,7 @@ public final class NarutoActivities {
 
     private static Data data(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_naruto_atividades");
+                "soulsbattlegrounds_naruto_atividades");
     }
 
     public static final class Data extends SavedData {
@@ -1420,7 +1420,7 @@ public final class NarutoActivities {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, d, 0));
             player.addEffect(new MobEffectInstance(MobEffects.JUMP, d, 1));
             player.connection.send(new ClientboundSetTitlesAnimationPacket(4, 50, 14));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.battlegroundsmod.modo_sabio.title")
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.soulsbattlegrounds.modo_sabio.title")
                     .withStyle(s -> s.withColor(0xFF9A2E).withBold(true))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(msg("sabio_3min")));
             level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(1), player.getZ(), 60, 0.6, 0.8, 0.6, 0.04);

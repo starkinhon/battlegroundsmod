@@ -162,7 +162,7 @@ def vale_do_fim():
     # ---- the statues: Hashirama (west) and Madara (east), facing each other across the falls ----
     def stone_mat(dark):
         def m(x, y, z, part, lp):
-            M = 'battlegroundsmod:pedra_da_estatua'
+            M = 'soulsbattlegrounds:pedra_da_estatua'
             if part == 'eye':
                 return M + '_sombra'
             if lp is not None and n.f3(x * 1.7, y, z * 1.7, 5, 2) > 0.5:
@@ -215,7 +215,7 @@ def vale_do_fim():
         placed.append((x, z))
         kind = 'dark_oak' if n.f2(x, z, 30) > 0.1 else 'oak'
         tree(v, x, h + 1, z, rng, kind, height=int(rng.integers(8, 15)), crown=rng.uniform(3.2, 5.0),
-             leaves_override='battlegroundsmod:folhas_da_folha' + ('_escura' if kind == 'dark_oak' else ''))
+             leaves_override='soulsbattlegrounds:folhas_da_folha' + ('_escura' if kind == 'dark_oak' else ''))
     # a few trees on the valley floor, away from the river
     for i in range(80):
         x = int(rng.uniform(-44, 44)); z = int(rng.uniform(-30, 60))
@@ -227,7 +227,7 @@ def vale_do_fim():
         if v.get(x, h, z) is None or 'water' in v.get(x, h, z):
             continue
         placed.append((x, z))
-        tree(v, x, h + 1, z, rng, 'oak', height=int(rng.integers(6, 10)), leaves_override='battlegroundsmod:folhas_da_folha_clara')
+        tree(v, x, h + 1, z, rng, 'oak', height=int(rng.integers(6, 10)), leaves_override='soulsbattlegrounds:folhas_da_folha_clara')
     # plants on the grass
     for (x, z), h in H.items():
         if h is None:
@@ -277,7 +277,7 @@ def floresta_dos_nara():
     trees = []
     # a few giants inside the fight: the shadows need things to cast them
     for (x, z) in ((-14, 8), (17, -10), (6, 22), (-20, -18)):
-        big_tree(v, x, (H.get((x, z)) or 0) + 1, z, rng, 'spruce_log', 'battlegroundsmod:folhas_de_pinheiro', height=int(rng.integers(26, 34)), trunk=1.6)
+        big_tree(v, x, (H.get((x, z)) or 0) + 1, z, rng, 'spruce_log', 'soulsbattlegrounds:folhas_de_pinheiro', height=int(rng.integers(26, 34)), trunk=1.6)
         trees.append((x, z))
     for i in range(700):
         x, z = (int(a) for a in rng.uniform(-92, 92, 2))
@@ -286,7 +286,7 @@ def floresta_dos_nara():
             continue
         trees.append((x, z))
         big_tree(v, x, (H.get((x, z)) or 0) + 1, z, rng, rng.choice(['spruce_log', 'dark_oak_log', 'spruce_log']),
-                 rng.choice(['battlegroundsmod:folhas_de_pinheiro', 'battlegroundsmod:folhas_de_pinheiro_escura', 'battlegroundsmod:folhas_da_folha_escura']),
+                 rng.choice(['soulsbattlegrounds:folhas_de_pinheiro', 'soulsbattlegrounds:folhas_de_pinheiro_escura', 'soulsbattlegrounds:folhas_da_folha_escura']),
                  trunk=rng.uniform(1.4, 2.8))
     # the Nara deer: antler racks hung on posts and the fence of the reserve
     for k in range(10):
@@ -364,7 +364,7 @@ def campo_de_treino_3():
             continue
         trees.append((x, z))
         tree(v, x, (H.get((x, z)) or 0) + 1, z, rng, rng.choice(['oak', 'oak', 'birch']), height=int(rng.integers(7, 13)),
-             crown=rng.uniform(3, 4.6), leaves_override='battlegroundsmod:folhas_da_folha' + rng.choice(['', '_clara', '_escura']))
+             crown=rng.uniform(3, 4.6), leaves_override='soulsbattlegrounds:folhas_da_folha' + rng.choice(['', '_clara', '_escura']))
     # the village beyond the trees, the Hokage mountain behind it (the carved faces went out: Stark 2026-11-13)
     for i in range(18):
         x = int(rng.uniform(-80, 80)); z = int(rng.uniform(-56, -46))
@@ -386,17 +386,17 @@ def face(v, cx, cy, cz, s, n):
                 p = (x + .5, y + .5, z + .5)
                 d = sd_ellipsoid(p, (0, 0, 0), (s, s * 1.15, s * 0.55))
                 if d <= 0:
-                    b = 'battlegroundsmod:pedra_do_pico' if z < 2 else 'battlegroundsmod:pedra_do_pico_clara'
+                    b = 'soulsbattlegrounds:pedra_do_pico' if z < 2 else 'soulsbattlegrounds:pedra_do_pico_clara'
                     if abs(y - s * 0.45) < 1 and z > 0:
-                        b = 'battlegroundsmod:pedra_do_pico_escura'      # headband
+                        b = 'soulsbattlegrounds:pedra_do_pico_escura'      # headband
                     if abs(y - s * 0.05) < 1 and 1 < abs(x) < s * 0.55 and z > 1:
-                        b = 'battlegroundsmod:pedra_do_pico_escura'      # eyes
+                        b = 'soulsbattlegrounds:pedra_do_pico_escura'      # eyes
                     if abs(y + s * 0.55) < 1 and abs(x) < s * 0.35 and z > 1:
-                        b = 'battlegroundsmod:pedra_do_pico_escura'      # mouth
+                        b = 'soulsbattlegrounds:pedra_do_pico_escura'      # mouth
                     v.set(cx + x, cy + y, cz + z, b)
         # nose
     for y in range(-3, 1):
-        v.set(cx, cy + y, cz + int(s * 0.55) + 1, 'battlegroundsmod:pedra_do_pico_clara')
+        v.set(cx, cy + y, cz + int(s * 0.55) + 1, 'soulsbattlegrounds:pedra_do_pico_clara')
 
 @arena('gaara')
 def deserto_de_suna():
@@ -404,7 +404,7 @@ def deserto_de_suna():
     the round sand houses and the Kazekage tower beyond."""
     v = Vox(); n = Noise(5301); rng = np.random.default_rng(5301)
     R = 42
-    SA = 'battlegroundsmod:deserto_areia'; RO = 'battlegroundsmod:deserto_rocha'; RC = 'battlegroundsmod:deserto_rocha_clara'
+    SA = 'soulsbattlegrounds:deserto_areia'; RO = 'soulsbattlegrounds:deserto_rocha'; RC = 'soulsbattlegrounds:deserto_rocha_clara'
     def hmap(x, z):
         r = math.hypot(x, z)
         if r > 112:
@@ -513,7 +513,7 @@ def salao_do_chunin():
             for w in range(2):
                 v.set(sx * (W - 1 - w), 1 + k, D - 10 + k, 'stone_brick_stairs[facing=south,half=bottom,shape=straight]')
     # the statue: two huge forearms rising from the back wall, hands pressed together in the Ram seal
-    ST = 'battlegroundsmod:pedra_da_estatua'
+    ST = 'soulsbattlegrounds:pedra_da_estatua'
     zc = -D + 4
     parts = []
     for sx in (-1, 1):
@@ -595,7 +595,7 @@ def estadio_do_chunin():
         if -0.6 < a - math.pi * 1.5 < 0.6:
             continue
         tree(v, x, 1, z, rng, 'oak', height=int(rng.integers(8, 12)), crown=rng.uniform(3.2, 4.4),
-             leaves_override='battlegroundsmod:folhas_da_folha' + rng.choice(['', '_clara']))
+             leaves_override='soulsbattlegrounds:folhas_da_folha' + rng.choice(['', '_clara']))
     # the Hokage's box, north side: a stone tower rising out of the stands, the open platform on top of it with a
     # railing and posts, a wide red hipped roof, a small white cabin over it and a second, smaller roof with its finial.
     # Everything rests on what is under it (Stark 2026-11-13: the old roofs were floating).

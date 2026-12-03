@@ -225,13 +225,13 @@ public final class Movement {
             return;
         }
         if (after >= TELEPORTE_DESAFIOS) {
-            player.sendSystemMessage(Component.translatable("message.battlegroundsmod.teleport_unlocked")
+            player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.teleport_unlocked")
                     .withStyle(s -> s.withColor(0xFFC83D).withBold(true)));
-            player.sendSystemMessage(Component.translatable("message.battlegroundsmod.teleport_unlocked_how")
+            player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.teleport_unlocked_how")
                     .withStyle(s -> s.withColor(0xE8E8E8)));
             player.playNotifySound(net.minecraft.sounds.SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
         } else {
-            player.sendSystemMessage(Component.translatable("message.battlegroundsmod.teleport_progress", after, TELEPORTE_DESAFIOS)
+            player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.teleport_progress", after, TELEPORTE_DESAFIOS)
                     .withStyle(s -> s.withColor(0xB8B8B8)));
         }
     }
@@ -252,28 +252,28 @@ public final class Movement {
                 return;
             }
             data.teleportLockedWarnAt = now + TELEPORTE_AVISO_TICKS;
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_locked",
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_locked",
                     TELEPORTE_DESAFIOS, Math.min(teleportWins(player), TELEPORTE_DESAFIOS), TELEPORTE_DESAFIOS), true);
             return;
         }
         // Says on the action bar why it didn't go, so a miss doesn't look like a broken key.
         if (now + COOLDOWN_SLACK < data.teleportReadyAt) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_cooldown"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_cooldown"), true);
             return;
         }
         LivingEntity target = teleportTarget(player, spec);
         if (target == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_no_target", (int) spec.alcance()), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_no_target", (int) spec.alcance()), true);
             return;
         }
         if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.apart(player, target) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.apart(player, target) || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.apart(player, target)) {
             // A Domain Expansion is a space of its own: no way in or out by teleport.
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_domain"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_domain"), true);
             return;
         }
         Vec3 spot = spotInFront(player, target, spec.distanciaFrente());
         if (spot == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.teleport_blocked"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_blocked"), true);
             return;
         }
         data.teleportReadyAt = now + spec.recargaTicks();

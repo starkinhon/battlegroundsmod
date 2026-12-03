@@ -48,28 +48,28 @@ espera 80
 espera 20
 
 # ---------- Z: Madara andando (passivo: anda, não ataca), vida antes/depois ----------
-/dev invocar battlegroundsmod:madara 9 solto
-/dev passivo @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev invocar soulsbattlegrounds:madara 9 solto
+/dev passivo @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 espera 100
 /devc camera duelo 9 1.5
 /devc marca Z1 antes
-/dev info @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 /devc gravar shig291/Z1 1
-/dev acertar z @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev acertar z @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 espera 80
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 espera 40
 /devc marca Z2 antes
-/dev info @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 /devc gravar shig291/Z2 1
-/dev acertar z @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev acertar z @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 espera 80
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:madara,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:madara,limit=1,sort=nearest]
 
 /dev soltar
-/kill @e[type=battlegroundsmod:madara]
+/kill @e[type=soulsbattlegrounds:madara]
 /devc camera jogador
 /devc hud on
 espera 20

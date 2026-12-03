@@ -311,23 +311,23 @@ espera 10
 /devc hud on
 /title @s clear
 /clear @s
-/give @s battlegroundsmod:guizo
-/give @s battlegroundsmod:pergaminho_ceu
-/give @s battlegroundsmod:pergaminho_terra
-/give @s battlegroundsmod:pele_cobra
-/give @s battlegroundsmod:pergaminho_marionete
-/give @s battlegroundsmod:kubikiribocho
-/give @s battlegroundsmod:bolsa_veneno
-/give @s battlegroundsmod:celula_hashirama
+/give @s soulsbattlegrounds:guizo
+/give @s soulsbattlegrounds:pergaminho_ceu
+/give @s soulsbattlegrounds:pergaminho_terra
+/give @s soulsbattlegrounds:pele_cobra
+/give @s soulsbattlegrounds:pergaminho_marionete
+/give @s soulsbattlegrounds:kubikiribocho
+/give @s soulsbattlegrounds:bolsa_veneno
+/give @s soulsbattlegrounds:celula_hashirama
 /tp @s ~ ~ ~ 0 60
 espera 20
 /devc print naruto-estruturas/itens_hotbar
 /clear @s
 /title @s clear
-/give @s battlegroundsmod:pergaminho_sapo
-/give @s battlegroundsmod:sharingan
-/give @s battlegroundsmod:selo_de_papel
-/give @s battlegroundsmod:fio_de_chakra
+/give @s soulsbattlegrounds:pergaminho_sapo
+/give @s soulsbattlegrounds:sharingan
+/give @s soulsbattlegrounds:selo_de_papel
+/give @s soulsbattlegrounds:fio_de_chakra
 espera 20
 /devc print naruto-estruturas/itens_hotbar2
 espera 20

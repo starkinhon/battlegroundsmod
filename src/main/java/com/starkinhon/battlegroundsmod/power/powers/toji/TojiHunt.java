@@ -57,7 +57,7 @@ public final class TojiHunt {
         SoulCommand.addSubcommand(() -> Commands.literal("toji").requires(s -> s.hasPermission(2)).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
             if (alive()) {
-                c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.toji.ja"));
+                c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.toji.ja"));
                 return 0;
             }
             return arrive(player) ? 1 : 0;
@@ -149,9 +149,9 @@ public final class TojiHunt {
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(foot) < 200 * 200) {
                 p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.toji.titulo")
+                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.toji.titulo")
                         .withStyle(s -> s.withColor(0xE8E6E2))));
-                p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.toji.sub")));
+                p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.toji.sub")));
                 p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.HOSTILE, 1f, 0.6f);
             }
         }

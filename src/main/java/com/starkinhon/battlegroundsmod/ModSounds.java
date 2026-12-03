@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-// The mod's own sounds (files in assets/battlegroundsmod/sounds, listed in sounds.json).
+// The mod's own sounds (files in assets/soulsbattlegrounds/sounds, listed in sounds.json).
 // Sounds played at a spot in the world must be mono, or Minecraft won't fade them with distance.
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(Registries.SOUND_EVENT, BattlegroundsMod.MODID);

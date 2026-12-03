@@ -137,7 +137,7 @@ public final class NarutoGear {
         level.playSound(null, target.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.6f, 0.6f);
         level.playSound(null, target.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1f, 1.4f);
         target.discard();
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.selo_selou", Component.translatable(name)), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.selo_selou", Component.translatable(name)), true);
         return true;
     }
 

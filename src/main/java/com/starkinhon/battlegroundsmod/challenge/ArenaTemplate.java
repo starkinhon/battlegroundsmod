@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 // One challenge arena as the generator made it (tools/arenas, Stark 2026-11-12: each arena is the canon place of that
-// fight). The same blocks the web preview draws (JOGO = PRÉVIA), in data/battlegroundsmod/souls_arenas/<id>.bin
+// fight). The same blocks the web preview draws (JOGO = PRÉVIA), in data/soulsbattlegrounds/souls_arenas/<id>.bin
 // (format in tools/arenas/modexport.py): columns of block runs, closest to the centre first, y = 0 the fight floor.
 // arenas.json holds each arena's fight radius, wall height, spawn points, fog and whether it happens at night.
 public final class ArenaTemplate {

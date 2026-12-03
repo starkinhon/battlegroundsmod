@@ -45,7 +45,7 @@ public final class StaminaCommand {
 
     private static int done(CommandSourceStack source, ServerPlayer player) {
         PowerLogic.sync(player);
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.stamina_set",
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.stamina_set",
                 Math.round(Stamina.get(player)), Math.round(Stamina.max(player))), false);
         return 1;
     }

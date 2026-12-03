@@ -12,8 +12,8 @@ import json
 import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets',
-                    'battlegroundsmod')
-M = 'battlegroundsmod:block/'
+                    'soulsbattlegrounds')
+M = 'soulsbattlegrounds:block/'
 FACES = ('north', 'south', 'east', 'west', 'up', 'down')
 
 

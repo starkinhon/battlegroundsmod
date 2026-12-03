@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 // - anything else (a map made in vanilla, Fabric, Forge... or an old save with nothing of the mod) is free.
 // /soul mundo shows it; /soul mundo souls | livre (ops) changes it for that world.
 public final class WorldOrigin {
-    private static final String FILE = "battlegroundsmod_origem";
+    private static final String FILE = "soulsbattlegrounds_origem";
     private static final String NEOFORGE = "neoforge";
 
     // The server the guess and the cache belong to (a single player game opens several worlds in a row).
@@ -146,7 +146,7 @@ public final class WorldOrigin {
     private static boolean playedWithMod(MinecraftServer server) {
         Path root = server.getWorldPath(LevelResource.ROOT);
         try (Stream<Path> files = Files.list(root.resolve("data"))) {
-            if (files.anyMatch(p -> p.getFileName().toString().startsWith("battlegroundsmod_")
+            if (files.anyMatch(p -> p.getFileName().toString().startsWith("soulsbattlegrounds_")
                     && !p.getFileName().toString().startsWith(FILE))) {
                 return true;
             }
@@ -165,7 +165,7 @@ public final class WorldOrigin {
             CompoundTag tag = NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
             CompoundTag attachments = tag.getCompound("neoforge:attachments");
             for (String key : attachments.getAllKeys()) {
-                if (key.startsWith("battlegroundsmod:")) {
+                if (key.startsWith("soulsbattlegrounds:")) {
                     return true;
                 }
             }
@@ -186,19 +186,19 @@ public final class WorldOrigin {
                 .executes(context -> {
                     boolean free = free(context.getSource().getServer());
                     context.getSource().sendSuccess(() -> Component.translatable(free
-                            ? "message.battlegroundsmod.mundo_livre" : "message.battlegroundsmod.mundo_souls"), false);
+                            ? "message.soulsbattlegrounds.mundo_livre" : "message.soulsbattlegrounds.mundo_souls"), false);
                     return 1;
                 })
                 .then(Commands.literal("souls").requires(source -> source.hasPermission(2))
                         .executes(context -> {
                             set(context.getSource().getServer(), false);
-                            context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.mundo_souls"), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.mundo_souls"), true);
                             return 1;
                         }))
                 .then(Commands.literal("livre").requires(source -> source.hasPermission(2))
                         .executes(context -> {
                             set(context.getSource().getServer(), true);
-                            context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.mundo_livre"), true);
+                            context.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.mundo_livre"), true);
                             return 1;
                         }));
     }

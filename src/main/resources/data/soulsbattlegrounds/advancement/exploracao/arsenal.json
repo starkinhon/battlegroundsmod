@@ -1,0 +1,113 @@
+{
+  "parent": "soulsbattlegrounds:exploracao/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:lanca_invertida"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.exploracao.arsenal.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.exploracao.arsenal.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Playful Cloud": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:nuvem_brincalhona"
+          }
+        ]
+      }
+    },
+    "Gunbai": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:gunbai"
+          }
+        ]
+      }
+    },
+    "Kusanagi Sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:kusanagi"
+          }
+        ]
+      }
+    },
+    "Sukuna's Finger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:dedo_sukuna"
+          }
+        ]
+      }
+    },
+    "Gojo's Blindfold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:venda_gojo"
+          }
+        ]
+      }
+    },
+    "Inverted Spear of Heaven": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:lanca_invertida"
+          }
+        ]
+      }
+    },
+    "Nichirin Sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "soulsbattlegrounds:espada_nichirin"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "Playful Cloud"
+    ],
+    [
+      "Gunbai"
+    ],
+    [
+      "Kusanagi Sword"
+    ],
+    [
+      "Sukuna's Finger"
+    ],
+    [
+      "Gojo's Blindfold"
+    ],
+    [
+      "Inverted Spear of Heaven"
+    ],
+    [
+      "Nichirin Sword"
+    ]
+  ]
+}

@@ -46,8 +46,8 @@ public class SoulBookOnceItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.soul_book_once.tip1").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("item.battlegroundsmod.soul_book_once.tip2").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.soul_book_once.tip1").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.soul_book_once.tip2").withStyle(ChatFormatting.GRAY));
     }
 
     // The soul picked in the screen opened by this book (ModPayloads.SoulBookPick). Only with a book in the inventory:
@@ -66,7 +66,7 @@ public class SoulBookOnceItem extends Item {
         }
         book.shrink(1);
         PowerLogic.select(player, power);
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.soul_book_once.used"), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.soul_book_once.used"), true);
     }
 
     // The book in the hand first, then anywhere in the inventory.
@@ -96,6 +96,6 @@ public class SoulBookOnceItem extends Item {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.soul_book_once.given").withStyle(ChatFormatting.GOLD), false);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.soul_book_once.given").withStyle(ChatFormatting.GOLD), false);
     }
 }

@@ -3,7 +3,7 @@
 // animação assada), então no jogo o mob vai exatamente aonde ia na prévia. Golpes que somem (hide) teleportam e não
 // entram aqui. Uso: node travel.js (depois do export.js)
 const fs = require('fs'), path = require('path');
-const M = path.join(__dirname, '..', '..', '..', 'src/main/resources/assets/battlegroundsmod/blocky/jj');
+const M = path.join(__dirname, '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds/blocky/jj');
 const OUT = path.join(__dirname, '..', '..', '..', 'src/main/java/com/starkinhon/battlegroundsmod/animal/jjmob/JjTravel.java');
 const SKIP = new Set([]);
 const rows = [];

@@ -56,13 +56,13 @@ public final class Tiers {
         return HUMANO - clamp(tier);
     }
 
-    // The tier's name in the game's language (tier.battlegroundsmod.<n> in the lang files); the name in
+    // The tier's name in the game's language (tier.soulsbattlegrounds.<n> in the lang files); the name in
     // padrao.tiers.json is only the fallback, so the HUD never shows Portuguese with the game in English.
     public static Component name(int tier) {
         var names = TierSpec.get().nomes();
         tier = clamp(tier);
         String fallback = names != null && tier < names.size() ? names.get(tier) : "Tier " + tier;
-        return Component.translatableWithFallback("tier.battlegroundsmod." + tier, fallback);
+        return Component.translatableWithFallback("tier.soulsbattlegrounds." + tier, fallback);
     }
 
     private static final double[] DEFAULT_HEALTH = {1800, 1300, 940, 680, 490, 355, 255, 185, 135, 95, 65};

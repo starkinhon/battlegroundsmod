@@ -35,7 +35,7 @@ public class DragonRadarItem extends Item {
             clientZoom = (clientZoom + 1) % ZOOMS.length;
             clientPressedAt = System.currentTimeMillis();
             player.playSound(SoundEvents.NOTE_BLOCK_BIT.value(), 0.5f, 1.6f + clientZoom * 0.2f);
-            player.displayClientMessage(Component.translatable("hud.battlegroundsmod.radar.zoom", clientZoom + 1, ZOOMS[clientZoom]), true);
+            player.displayClientMessage(Component.translatable("hud.soulsbattlegrounds.radar.zoom", clientZoom + 1, ZOOMS[clientZoom]), true);
         }
         // consume: no arm swing, the thumb just presses the button
         return InteractionResultHolder.consume(player.getItemInHand(hand));
@@ -43,6 +43,6 @@ public class DragonRadarItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.radar_dragao.desc").withStyle(s -> s.withColor(0x8EE07A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.radar_dragao.desc").withStyle(s -> s.withColor(0x8EE07A)));
     }
 }

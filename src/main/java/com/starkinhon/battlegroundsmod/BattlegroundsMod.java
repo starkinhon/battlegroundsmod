@@ -26,7 +26,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(BattlegroundsMod.MODID)
 public class BattlegroundsMod {
-    public static final String MODID = "battlegroundsmod";
+    public static final String MODID = "soulsbattlegrounds";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     // Registers for everything the mod adds. New items, blocks, etc. go here.

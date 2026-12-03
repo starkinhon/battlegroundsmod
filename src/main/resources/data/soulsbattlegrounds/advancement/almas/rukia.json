@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_rukia"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.alma",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.rukia"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.almas.alma.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "soulsbattlegrounds:item/sharingan_3d",
+    "render_type": "minecraft:translucent"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "soulsbattlegrounds:item/sharingan_icone"
+    }
+  }
+}

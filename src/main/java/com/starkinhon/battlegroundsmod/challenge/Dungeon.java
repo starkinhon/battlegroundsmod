@@ -101,7 +101,7 @@ public final class Dungeon {
     private static final java.util.Set<String> KIT_BLOCKED = java.util.Set.of("rubber_boy:7", "goku:7", "manipulator:11");
 
     // Tita: the player's size while the card lasts (transient, so it never outlives the session).
-    private static final ResourceLocation TITAN = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "dungeon_tita");
+    private static final ResourceLocation TITAN = ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "dungeon_tita");
     private static final double TITAN_SCALE = 0.75;
 
     // The real character, kept while a run is on. Saved with the player (attachment), also after a death.
@@ -266,7 +266,7 @@ public final class Dungeon {
     }
 
     // The last life gone, a quit, a run that could not go on: this player gets the real character back, the others go on.
-    // reason: the key of the line (message.battlegroundsmod.dungeon.<reason>).
+    // reason: the key of the line (message.soulsbattlegrounds.dungeon.<reason>).
     private static void leave(ServerPlayer player, String reason) {
         Run run = RUNS.get(player.getUUID());
         int total = DungeonSpec.get().etapas().size();
@@ -1223,7 +1223,7 @@ public final class Dungeon {
 
     // Every line in the game's language (Stark 2026-11-28: the dungeon spoke Portuguese with the game in English).
     private static net.minecraft.network.chat.MutableComponent t(String key, Object... args) {
-        return Component.translatable("message.battlegroundsmod.dungeon." + key, args);
+        return Component.translatable("message.soulsbattlegrounds.dungeon." + key, args);
     }
 
     private static void say(ServerPlayer player, String key, Object... args) {

@@ -104,7 +104,7 @@ public final class ShenlongServer {
     public static void summon(ServerPlayer player) {
         List<net.minecraft.world.item.Item> missing = DragonBallWorld.missing(player);
         if (!missing.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.esferas_faltam", 7 - missing.size()), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.esferas_faltam", 7 - missing.size()), true);
             return;
         }
         if (calling(player)) {
@@ -130,7 +130,7 @@ public final class ShenlongServer {
         if (call == null || !call.wish.isEmpty() || level.getGameTime() - call.start < MENU_TICKS - 10
                 || !WISHES.contains(wish) || "dominar".equals(wish)) {
             if (call == null) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.wish_none"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.wish_none"), true);
             }
             return;
         }
@@ -143,7 +143,7 @@ public final class ShenlongServer {
                     break;
                 }
             }
-            String key = hasOthers ? "message.battlegroundsmod.shenlong.amigo_ocupado" : "message.battlegroundsmod.shenlong.sem_amigo";
+            String key = hasOthers ? "message.soulsbattlegrounds.shenlong.amigo_ocupado" : "message.soulsbattlegrounds.shenlong.sem_amigo";
             player.displayClientMessage(Component.translatable(key), true);
             return;
         }
@@ -252,7 +252,7 @@ public final class ShenlongServer {
                 ServerPlayer friend = friend(player);
                 if (friend != null) {
                     friend.teleportTo(player.serverLevel(), player.getX() + 1.5, player.getY(), player.getZ(), friend.getYRot(), friend.getXRot());
-                    friend.displayClientMessage(Component.translatable("message.battlegroundsmod.shenlong.chamado", player.getDisplayName()), false);
+                    friend.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shenlong.chamado", player.getDisplayName()), false);
                 }
             }
             default -> {
@@ -572,7 +572,7 @@ public final class ShenlongServer {
 
     private static Data data(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_esferas");
+                "soulsbattlegrounds_esferas");
     }
 
     public static final class Data extends SavedData {

@@ -90,7 +90,7 @@ public class SmokeParticle extends Particle {
 
             @Override
             public String toString() {
-                return additive ? "battlegroundsmod:smoke_add" : "battlegroundsmod:smoke";
+                return additive ? "soulsbattlegrounds:smoke_add" : "soulsbattlegrounds:smoke";
             }
         };
     }

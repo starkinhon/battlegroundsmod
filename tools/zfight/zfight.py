@@ -5,11 +5,11 @@ Acha pares de faces de pecas diferentes que caem no MESMO plano, viradas pro MES
 (as que piscam no jogo), e com --corrigir afasta a menor um pouquinho ate nao sobrar nenhum par.
 
 Formatos:
-  blocky   assets/battlegroundsmod/blocky/**.json  caixas dos mobs (BlockyModel): [x,y,z,w,h,d,u,v,(g)]
+  blocky   assets/soulsbattlegrounds/blocky/**.json  caixas dos mobs (BlockyModel): [x,y,z,w,h,d,u,v,(g)]
            correcao: a caixa menor cresce G_BLOCKY px (indice 8 = CubeDeformation, o mesmo b.g das previas)
-  json     assets/battlegroundsmod/models/{item,block}/**.json  elementos do Blockbench (from/to/rotation)
+  json     assets/soulsbattlegrounds/models/{item,block}/**.json  elementos do Blockbench (from/to/rotation)
            correcao: o elemento menor cresce G_JSON px em cada lado
-  mesh     assets/battlegroundsmod/models/mesh/*.bin  malhas de triangulos (MeshModel)
+  mesh     assets/soulsbattlegrounds/models/mesh/*.bin  malhas de triangulos (MeshModel)
            correcao: o triangulo menor sai G_MESH pela propria normal
 
 Uso:
@@ -31,7 +31,7 @@ import sys
 import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'main', 'resources', 'assets',
-                    'battlegroundsmod')
+                    'soulsbattlegrounds')
 
 # Mobs sao vistos de longe: 0,03 px (0,002 bloco) ja e o que as previas usam e some do buffer de profundidade ate
 # ~30 blocos. Itens/blocos sao vistos de perto: 0,001 (regra do Stark). Malha: 0,001 px pela normal.

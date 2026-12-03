@@ -2,12 +2,12 @@
 espera 60
 difficulty normal
 gamerule doMobSpawning true
-locate biome battlegroundsmod:terra_sagrada_de_karin
+locate biome soulsbattlegrounds:terra_sagrada_de_karin
 espera 40
-locate biome battlegroundsmod:montanhas_paozu
+locate biome soulsbattlegrounds:montanhas_paozu
 espera 40
-locate biome battlegroundsmod:norte_gelado
+locate biome soulsbattlegrounds:norte_gelado
 espera 40
-locate biome battlegroundsmod:terras_do_dragao
+locate biome soulsbattlegrounds:terras_do_dragao
 espera 60
 sair

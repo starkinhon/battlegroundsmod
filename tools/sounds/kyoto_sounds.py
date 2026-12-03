@@ -14,7 +14,7 @@ import wave
 import numpy as np
 
 SR = 44100
-OUT = "src/main/resources/assets/battlegroundsmod/sounds/"
+OUT = "src/main/resources/assets/soulsbattlegrounds/sounds/"
 rng = np.random.default_rng(1119)
 
 

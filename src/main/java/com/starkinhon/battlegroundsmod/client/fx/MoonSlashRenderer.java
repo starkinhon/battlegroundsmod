@@ -308,7 +308,7 @@ public final class MoonSlashRenderer {
             }
         }, () -> {
         });
-        private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("battlegroundsmod_premultiplied", () -> {
+        private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("soulsbattlegrounds_premultiplied", () -> {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                     GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -316,7 +316,7 @@ public final class MoonSlashRenderer {
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
         });
-        static final RenderType BODY = create("battlegroundsmod_moon_body", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 4096, false, true,
+        static final RenderType BODY = create("soulsbattlegrounds_moon_body", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 4096, false, true,
                 CompositeState.builder()
                         .setShaderState(SHADER)
                         .setTextureState(DATA)
@@ -324,7 +324,7 @@ public final class MoonSlashRenderer {
                         .setWriteMaskState(COLOR_WRITE)
                         .setCullState(NO_CULL)
                         .createCompositeState(false));
-        static final RenderType GLOW = create("battlegroundsmod_moon_glow", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 4096, false, false,
+        static final RenderType GLOW = create("soulsbattlegrounds_moon_glow", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 4096, false, false,
                 CompositeState.builder()
                         .setShaderState(SHADER)
                         .setTextureState(DATA)

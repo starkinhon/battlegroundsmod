@@ -62,9 +62,9 @@ public final class MajinMark {
         techniques.add(TECHNIQUE);
         player.setData(ModAttachments.TECHNIQUES, List.copyOf(techniques));
         player.getPersistentData().putBoolean(OFF, false);
-        DbActivities.title(player, Component.translatable("message.battlegroundsmod.majin_titulo"),
-                Component.translatable("message.battlegroundsmod.majin_sub"), 0xB04AD0);
-        player.sendSystemMessage(Component.translatable("message.battlegroundsmod.majin_explica").withStyle(s -> s.withColor(0xC78BE0)));
+        DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.majin_titulo"),
+                Component.translatable("message.soulsbattlegrounds.majin_sub"), 0xB04AD0);
+        player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.majin_explica").withStyle(s -> s.withColor(0xC78BE0)));
         burst(player);
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.WITHER_SPAWN, 0.5f, 1.4f);
         sync(player);
@@ -74,8 +74,8 @@ public final class MajinMark {
     static void toggle(ServerPlayer player) {
         boolean on = !active(player);
         player.getPersistentData().putBoolean(OFF, !on);
-        DbActivities.title(player, Component.translatable("message.battlegroundsmod.majin_titulo"),
-                Component.translatable(on ? "message.battlegroundsmod.majin_volta" : "message.battlegroundsmod.majin_solta"), 0xB04AD0);
+        DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.majin_titulo"),
+                Component.translatable(on ? "message.soulsbattlegrounds.majin_volta" : "message.soulsbattlegrounds.majin_solta"), 0xB04AD0);
         if (on) {
             burst(player);
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.WITHER_AMBIENT, 0.6f, 1.2f);

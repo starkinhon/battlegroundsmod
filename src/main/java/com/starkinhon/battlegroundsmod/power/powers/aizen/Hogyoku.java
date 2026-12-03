@@ -135,9 +135,9 @@ public final class Hogyoku {
         buff(caster, MobEffects.MOVEMENT_SPEED, spec.velocidade(), lasts);
         buff(caster, MobEffects.DAMAGE_RESISTANCE, spec.resistencia(), lasts);
         caster.getData(ModAttachments.POWER).awakened = true;
-        com.starkinhon.battlegroundsmod.boss.BossFalas.say(caster, "fala.battlegroundsmod.aizen.hogyoku", 0);
+        com.starkinhon.battlegroundsmod.boss.BossFalas.say(caster, "fala.soulsbattlegrounds.aizen.hogyoku", 0);
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.hogyoku"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.hogyoku"), true);
         }
     }
 
@@ -171,7 +171,7 @@ public final class Hogyoku {
         ServerPlayer player = caster instanceof ServerPlayer p ? p : null;
         if (state == null) {
             if (shift && player != null && "manipulator".equals(data.power) && com.starkinhon.battlegroundsmod.power.SkillSwap.ref(player, slot) == null) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.aizen_hado99_forma"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.aizen_hado99_forma"), true);
                 return true;
             }
             return false;
@@ -183,7 +183,7 @@ public final class Hogyoku {
         if (shift) {
             if (state.hadoUsed) {
                 if (player != null) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.aizen_hado99_usado"), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.aizen_hado99_usado"), true);
                 }
                 return true;
             }
@@ -195,7 +195,7 @@ public final class Hogyoku {
         }
         if (level.getGameTime() < state.nextFragor) {
             if (player != null) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.aizen_fragor_espera",
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.aizen_fragor_espera",
                         String.format("%.1f", (state.nextFragor - level.getGameTime()) / 20.0)), true);
             }
             return true;

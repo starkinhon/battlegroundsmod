@@ -110,9 +110,9 @@ public final class Makima {
         }
     }
 
-    // A line over her head (a lang key under fala.battlegroundsmod.makima., or a name written as it is).
+    // A line over her head (a lang key under fala.soulsbattlegrounds.makima., or a name written as it is).
     public static void say(LivingEntity speaker, String key) {
-        BossFalas.line(speaker, "fala.battlegroundsmod.makima." + key, VOICE);
+        BossFalas.line(speaker, "fala.soulsbattlegrounds.makima." + key, VOICE);
     }
 
     public static void sayText(LivingEntity speaker, String text, int[] colors) {

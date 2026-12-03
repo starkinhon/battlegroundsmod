@@ -396,7 +396,7 @@ def floresta_do_intercambio():
         if h is None or r < R - 4 or any((x - a) ** 2 + (z - b) ** 2 < 90 for a, b in trees):
             continue
         trees.append((x, z))
-        big_tree(v, x, h + 1, z, rng, 'spruce_log', rng.choice(['spruce_leaves[persistent=true]', 'battlegroundsmod:folhas_de_pinheiro_escura']), trunk=rng.uniform(1.2, 2.2))
+        big_tree(v, x, h + 1, z, rng, 'spruce_log', rng.choice(['spruce_leaves[persistent=true]', 'soulsbattlegrounds:folhas_de_pinheiro_escura']), trunk=rng.uniform(1.2, 2.2))
     # small shrine with its torii
     sx, sz = 18, -30
     sh = H.get((sx, sz)) or 0

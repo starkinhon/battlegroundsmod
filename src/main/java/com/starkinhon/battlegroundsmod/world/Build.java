@@ -288,11 +288,11 @@ public final class Build {
         return this;
     }
 
-    // A building drawn in a structure file (data/battlegroundsmod/structure/<path>.nbt, written by
+    // A building drawn in a structure file (data/soulsbattlegrounds/structure/<path>.nbt, written by
     // tools/structures/*.py and editable in game with a structure block), its origin (0,0,0) put at (dx, dy, dz).
-    // The file's "battlegroundsmod.origin" says where that origin is inside it (else its corner is the origin).
+    // The file's "soulsbattlegrounds.origin" says where that origin is inside it (else its corner is the origin).
     public Build template(String path, int dx, int dy, int dz) {
-        String file = "/data/battlegroundsmod/structure/" + path + ".nbt";
+        String file = "/data/soulsbattlegrounds/structure/" + path + ".nbt";
         try (InputStream in = Build.class.getResourceAsStream(file)) {
             if (in == null) {
                 throw new IllegalStateException("Construção não encontrada: " + file);
@@ -304,7 +304,7 @@ public final class Build {
             for (int i = 0; i < states.length; i++) {
                 states[i] = NbtUtils.readBlockState(blocks, palette.getCompound(i));
             }
-            ListTag origin = tag.getCompound("battlegroundsmod").getList("origin", Tag.TAG_INT);
+            ListTag origin = tag.getCompound("soulsbattlegrounds").getList("origin", Tag.TAG_INT);
             int ox = origin.size() == 3 ? origin.getInt(0) : 0;
             int oy = origin.size() == 3 ? origin.getInt(1) : 0;
             int oz = origin.size() == 3 ? origin.getInt(2) : 0;

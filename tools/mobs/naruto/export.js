@@ -1,5 +1,5 @@
 // Exporta os mobs de Naruto da prévia aprovada pro mod (Stark 2026-11-12: "tá perfeito, só caprichar no spawn").
-//   assets/battlegroundsmod/blocky/naruto/<id>_<v>.json e <id>_<v>_low.json: partes, pivôs, caixas com UV (normal e low poly)
+//   assets/soulsbattlegrounds/blocky/naruto/<id>_<v>.json e <id>_<v>_low.json: partes, pivôs, caixas com UV (normal e low poly)
 //   textures/entity/naruto/<id>_<v>.png e <id>_<v>_low.png: a MESMA pintura da prévia
 //   blocky/naruto/<id>.anim.json e <id>_low.anim.json: a animação da prévia ASSADA, quadro a quadro (20 por segundo),
 //     cada canal que mexe (posição, rotação e escala de cada parte, e o corpo inteiro). O jogo toca isso em vez de
@@ -7,7 +7,7 @@
 // Uso: python3 build.py && S=<pasta com three/package> node export.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/battlegroundsmod');
+const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds');
 const OUT_M = path.join(ROOT, 'blocky/naruto'), OUT_T = path.join(ROOT, 'textures/entity/naruto');
 // sementes extras sorteadas pros mobs que variam (cada um que nasce pega uma)
 const EXTRA = { ninja_renegado: 6, ninja_chuva: 5, sapo_ninja: 7 };

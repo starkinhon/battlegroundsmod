@@ -173,7 +173,7 @@ public final class MoonFormsRenderer {
     // souls_moon3d, premultiplied see-through, sorted back to front (sortOnUpload), behind blocks (depth test, no write).
     static final class Types extends RenderType {
         private static final ShaderStateShard SHADER = new ShaderStateShard(() -> FxShaders.moon3d);
-        private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("battlegroundsmod_moon3d_premultiplied", () -> {
+        private static final TransparencyStateShard PREMULTIPLIED = new TransparencyStateShard("soulsbattlegrounds_moon3d_premultiplied", () -> {
             RenderSystem.enableBlend();
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                     GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -181,7 +181,7 @@ public final class MoonFormsRenderer {
             RenderSystem.disableBlend();
             RenderSystem.defaultBlendFunc();
         });
-        static final RenderType BODY = create("battlegroundsmod_moon3d", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1 << 18, false, true,
+        static final RenderType BODY = create("soulsbattlegrounds_moon3d", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 1 << 18, false, true,
                 CompositeState.builder()
                         .setShaderState(SHADER)
                         .setTransparencyState(PREMULTIPLIED)

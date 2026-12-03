@@ -20,7 +20,7 @@ public abstract class FogRendererMixin {
     @WrapOperation(method = "setupColor", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;"),
             require = 0)
-    private static Vec3 battlegroundsmod$easeFog(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
+    private static Vec3 soulsbattlegrounds$easeFog(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
         return BiomeColorEase.FOG.ease(at, original.call(at, fetcher));
     }
 }

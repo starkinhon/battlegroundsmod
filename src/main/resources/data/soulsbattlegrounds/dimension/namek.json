@@ -1,0 +1,11 @@
+{
+  "type": "soulsbattlegrounds:namek",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "soulsbattlegrounds:namek",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "soulsbattlegrounds:namek"
+    }
+  }
+}

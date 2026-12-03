@@ -5,7 +5,7 @@ python3 tools/mobs/dino.py  (writes textures/entity/tiranossauro.png and raptor.
 import os, numpy as np
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/battlegroundsmod/textures/entity')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/soulsbattlegrounds/textures/entity')
 # name: (u, v, w, h, d)  -- the same as DinoModel.create()
 BOXES = {'body': (0, 0, 6, 6, 12), 'neck': (0, 18, 4, 6, 4), 'head': (36, 0, 5, 4, 6), 'jaw': (36, 10, 4, 2, 5),
          'tail1': (16, 18, 4, 4, 8), 'tail2': (40, 18, 2, 3, 8), 'thigh': (0, 30, 3, 6, 4), 'shin': (14, 30, 2, 5, 2),

@@ -71,38 +71,38 @@ public final class ArenaParty {
         }
         List<UUID> group = GROUPS.get(from.getUUID());
         if (group != null && group.contains(to.getUUID())) {
-            from.displayClientMessage(Component.translatable("message.battlegroundsmod.party_already", to.getDisplayName()), true);
+            from.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_already", to.getDisplayName()), true);
             return;
         }
         if (group != null && group.size() >= MAX) {
-            from.displayClientMessage(Component.translatable("message.battlegroundsmod.party_full", MAX), true);
+            from.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_full", MAX), true);
             return;
         }
         INVITES.put(to.getUUID(), new Invite(from.getUUID(), from.server.getTickCount() + INVITE_TICKS));
         String name = from.getGameProfile().getName();
-        Component accept = Component.translatable("message.battlegroundsmod.party_accept_button").withStyle(s -> s.withColor(ChatFormatting.GREEN)
+        Component accept = Component.translatable("message.soulsbattlegrounds.party_accept_button").withStyle(s -> s.withColor(ChatFormatting.GREEN)
                 .withBold(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/soul desafios aceitar " + name))
-                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("message.battlegroundsmod.party_accept_hover"))));
-        Component decline = Component.translatable("message.battlegroundsmod.party_decline_button").withStyle(s -> s.withColor(ChatFormatting.RED)
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("message.soulsbattlegrounds.party_accept_hover"))));
+        Component decline = Component.translatable("message.soulsbattlegrounds.party_decline_button").withStyle(s -> s.withColor(ChatFormatting.RED)
                 .withBold(true).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/soul desafios recusar " + name)));
-        to.sendSystemMessage(Component.translatable("message.battlegroundsmod.party_invited", from.getDisplayName())
+        to.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.party_invited", from.getDisplayName())
                 .withStyle(ChatFormatting.GOLD).append(" ").append(accept).append(" ").append(decline));
-        to.displayClientMessage(Component.translatable("message.battlegroundsmod.party_invited_bar", from.getDisplayName()), true);
+        to.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_invited_bar", from.getDisplayName()), true);
         to.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1f, 1.2f);
-        from.displayClientMessage(Component.translatable("message.battlegroundsmod.party_sent", to.getDisplayName()), true);
+        from.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_sent", to.getDisplayName()), true);
         sync(to);
     }
 
     public static void accept(ServerPlayer to, ServerPlayer from) {
         Invite invite = INVITES.get(to.getUUID());
         if (from == null || invite == null || !invite.from().equals(from.getUUID())) {
-            to.displayClientMessage(Component.translatable("message.battlegroundsmod.party_no_invite"), true);
+            to.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_no_invite"), true);
             return;
         }
         INVITES.remove(to.getUUID());
         List<UUID> group = GROUPS.get(from.getUUID());
         if (group != null && group.size() >= MAX) {
-            to.displayClientMessage(Component.translatable("message.battlegroundsmod.party_full", MAX), true);
+            to.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_full", MAX), true);
             return;
         }
         leaveGroup(to, false);
@@ -114,7 +114,7 @@ public final class ArenaParty {
         group.add(to.getUUID());
         GROUPS.put(to.getUUID(), group);
         for (ServerPlayer member : members(to.server, group)) {
-            member.sendSystemMessage(Component.translatable("message.battlegroundsmod.party_joined", to.getDisplayName())
+            member.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.party_joined", to.getDisplayName())
                     .withStyle(ChatFormatting.GREEN));
             member.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.4f);
             sync(member);
@@ -125,7 +125,7 @@ public final class ArenaParty {
         Invite invite = INVITES.remove(to.getUUID());
         sync(to);
         if (invite != null && from != null && invite.from().equals(from.getUUID())) {
-            from.displayClientMessage(Component.translatable("message.battlegroundsmod.party_declined", to.getDisplayName()), false);
+            from.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_declined", to.getDisplayName()), false);
         }
     }
 
@@ -141,14 +141,14 @@ public final class ArenaParty {
             GROUPS.remove(group.get(0));
         }
         for (ServerPlayer member : members(player.server, group)) {
-            member.sendSystemMessage(Component.translatable("message.battlegroundsmod.party_left", player.getDisplayName()).withStyle(ChatFormatting.GRAY));
+            member.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.party_left", player.getDisplayName()).withStyle(ChatFormatting.GRAY));
             sync(member);
         }
         if (group.size() == 1) {
             group.clear();
         }
         if (tell) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.party_you_left"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.party_you_left"), true);
         }
         sync(player);
     }

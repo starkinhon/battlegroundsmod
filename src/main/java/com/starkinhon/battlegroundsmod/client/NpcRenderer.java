@@ -88,7 +88,7 @@ public class NpcRenderer extends HumanoidMobRenderer<UniverseNpc, PlayerModel<Un
             pose.translate(0, npc.getBbHeight() + 1.15f, 0);
             pose.mulPose(entityRenderDispatcher.cameraOrientation());
             pose.scale(0.016f, -0.016f, 0.016f);
-            String hint = net.minecraft.network.chat.Component.translatable("hud.battlegroundsmod.caminho.conversar").getString();
+            String hint = net.minecraft.network.chat.Component.translatable("hud.soulsbattlegrounds.caminho.conversar").getString();
             // SEE_THROUGH and full bright: the hint used to vanish in pieces behind a log or leaves between the camera
             // and the NPC. It's only drawn within 6 blocks, so always reading it is right.
             font.drawInBatch(hint, -font.width(hint) / 2f, 0, 0xFFE6E0EE, false, pose.last().pose(), buffers,

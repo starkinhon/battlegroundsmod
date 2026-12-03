@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //   espera <ticks>                - espera (20 ticks = 1 s de relógio, mesmo com /tick rate lento)
 //   espera arena <id> <max>       - espera o jogador entrar na arena de desafio <id> (ela fica pronta e ele é levado
 //                                   pra lá), no máximo <max> ticks
-//   espera bioma <id> <max>       - espera o jogador estar no bioma <id> (ex.: battlegroundsmod:vale_do_fim; o /dev irbioma
+//   espera bioma <id> <max>       - espera o jogador estar no bioma <id> (ex.: soulsbattlegrounds:vale_do_fim; o /dev irbioma
 //                                   leva vários segundos achando o lugar), no máximo <max> ticks
 //   sair                          - fecha o jogo (salva o mundo)
 //   qualquer outra coisa          - comando, com ou sem "/" (/dev..., /devc..., /soul..., /tp, /tick rate 5...)

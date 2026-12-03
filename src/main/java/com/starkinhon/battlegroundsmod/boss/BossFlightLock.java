@@ -46,7 +46,7 @@ public final class BossFlightLock {
     public static final net.minecraft.world.level.GameRules.Key<net.minecraft.world.level.GameRules.BooleanValue> FLIGHT_OFF =
             net.minecraft.world.level.GameRules.register("soulsDesativarVoo", net.minecraft.world.level.GameRules.Category.PLAYER,
                     net.minecraft.world.level.GameRules.BooleanValue.create(false));
-    private static final String FLIGHT_OFF_KEY = "message.battlegroundsmod.flight_disabled";
+    private static final String FLIGHT_OFF_KEY = "message.soulsbattlegrounds.flight_disabled";
 
     private BossFlightLock() {
     }

@@ -138,7 +138,7 @@ public final class PowerEvents {
             if (!data.receivedBook && !com.starkinhon.battlegroundsmod.power.Progression.on(player)) {
                 data.receivedBook = true;
                 player.getInventory().add(new ItemStack(ModItems.POWER_BOOK.get()));
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.welcome"), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.welcome"), false);
             }
             // a save from before the taught techniques lived together: the lone Kamehameha or Rasengan becomes the
             // player's own kit (Powers.INATA), with what was learned still open there
@@ -233,7 +233,7 @@ public final class PowerEvents {
 
     // The Meteoro used to make clouds out of block displays; any left in a world are thrown away when they load.
     private static void onEntityJoin(EntityJoinLevelEvent event) {
-        if (event.getEntity().getTags().contains("battlegroundsmod_meteor_cloud")) {
+        if (event.getEntity().getTags().contains("soulsbattlegrounds_meteor_cloud")) {
             event.setCanceled(true);
         }
     }

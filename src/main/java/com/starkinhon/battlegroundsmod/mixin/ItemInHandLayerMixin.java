@@ -27,7 +27,7 @@ public abstract class ItemInHandLayerMixin {
     // Kokushibo's sword in the right hand is not drawn while it rests in the sheath (out of combat mode), or while
     // KokushiboSheathLayer puts it away; and whatever was just switched to stays out of the hand until the sword is home.
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
-    private void battlegroundsmod$puttingAway(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm,
+    private void soulsbattlegrounds$puttingAway(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm,
             PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo ci) {
         if (arm == HumanoidArm.RIGHT && KokushiboSheathLayer.hidesHand(entity)) {
             ci.cancel();
@@ -44,7 +44,7 @@ public abstract class ItemInHandLayerMixin {
 
     @Inject(method = "renderArmWithItem", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;ZLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
-    private void battlegroundsmod$wrist(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm, PoseStack pose,
+    private void soulsbattlegrounds$wrist(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm, PoseStack pose,
             MultiBufferSource buffers, int light, CallbackInfo ci) {
         if (arm != HumanoidArm.RIGHT || stack != entity.getMainHandItem()) {
             return;

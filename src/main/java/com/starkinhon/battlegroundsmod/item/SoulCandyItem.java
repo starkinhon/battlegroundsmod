@@ -108,6 +108,6 @@ public class SoulCandyItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.pilula_alma.desc").withStyle(s -> s.withColor(0x9ADFFF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.pilula_alma.desc").withStyle(s -> s.withColor(0x9ADFFF)));
     }
 }

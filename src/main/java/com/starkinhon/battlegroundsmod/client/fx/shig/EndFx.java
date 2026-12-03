@@ -67,7 +67,7 @@ public final class EndFx {
             LIST.removeIf(e -> e.caster == id);
             LIST.add(new E(id, now));
             if (mc.player != null && mc.player.position().distanceTo(pos) < 48) {
-                mc.gui.setOverlayMessage(Component.translatable("message.battlegroundsmod.shigaraki.desapareca").withStyle(ChatFormatting.DARK_RED,
+                mc.gui.setOverlayMessage(Component.translatable("message.soulsbattlegrounds.shigaraki.desapareca").withStyle(ChatFormatting.DARK_RED,
                         ChatFormatting.ITALIC), false);
             }
             return;

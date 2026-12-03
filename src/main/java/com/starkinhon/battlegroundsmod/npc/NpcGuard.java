@@ -196,7 +196,7 @@ public final class NpcGuard {
     }
 
     private static Data data(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), "battlegroundsmod_npc_homes");
+        return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null), "soulsbattlegrounds_npc_homes");
     }
 
     // Per world: each home's NPC (its UUID).

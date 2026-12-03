@@ -115,7 +115,7 @@ public final class BoundmanSkin {
             }
             tattoo(img, s, sk);
             DynamicTexture dyn = new DynamicTexture(img);
-            ResourceLocation out = Minecraft.getInstance().getTextureManager().register("battlegroundsmod_boundman_" + next++, dyn);
+            ResourceLocation out = Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_boundman_" + next++, dyn);
             com.starkinhon.battlegroundsmod.BattlegroundsMod.LOGGER.info("Boundman skin made from {} ({}x{}, slim {}, legacy {}) as {}", loc, w, h, slim, legacy, out);
             if (Boolean.getBoolean("souls.boundmanDump")) {
                 // a failed dump must not fail the skin (it was made again, a new texture, every frame)

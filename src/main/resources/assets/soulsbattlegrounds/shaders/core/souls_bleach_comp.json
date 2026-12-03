@@ -1,0 +1,22 @@
+{
+    "vertex": "soulsbattlegrounds:fx_blit",
+    "fragment": "soulsbattlegrounds:souls_bleach_comp",
+    "samplers": [
+        {
+            "name": "DiffuseSampler"
+        },
+        {
+            "name": "BloomSampler"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "Intensity",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        }
+    ]
+}

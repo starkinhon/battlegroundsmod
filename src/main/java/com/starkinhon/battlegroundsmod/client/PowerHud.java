@@ -220,7 +220,7 @@ public final class PowerHud {
         } else {
             color = v > 0.3f ? 0xFF9FB06A : 0xFFFFB02E;
         }
-        Component label = Component.translatable(kind == SubHud.THROAT ? "hud.battlegroundsmod.throat" : "hud.battlegroundsmod.shadow");
+        Component label = Component.translatable(kind == SubHud.THROAT ? "hud.soulsbattlegrounds.throat" : "hud.soulsbattlegrounds.shadow");
         graphics.pose().pushPose();
         graphics.pose().translate(graphics.guiWidth() / 2f, y - 1, 0);
         graphics.pose().scale(0.75f, 0.75f, 1);

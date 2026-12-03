@@ -383,7 +383,7 @@ public final class StructureRegen {
 
     private static Data data(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_regen");
+                "soulsbattlegrounds_regen");
     }
 
     // Per world: the places a player came near since their last check, and when someone was last near each.

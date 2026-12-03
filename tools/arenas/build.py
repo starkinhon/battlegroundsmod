@@ -4,7 +4,7 @@
 
 Writes <out>/arenas/<id>.wasm (preview mesh), <out>/atlas.png/json, <out>/arenas.json (names, sky, fight radius,
 spawn points) and, with --mod <resources dir>, what the mod loads (modexport.py): the blocks of each arena
-(data/battlegroundsmod/souls_arenas/<id>.bin), their meta (souls_arenas/arenas.json) and one biome per arena for its
+(data/soulsbattlegrounds/souls_arenas/<id>.bin), their meta (souls_arenas/arenas.json) and one biome per arena for its
 sky, fog and grass colours (worldgen/biome/arena_<id>.json). The game places exactly these blocks: JOGO = PRÉVIA.
 """
 import json, os, sys, time

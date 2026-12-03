@@ -39,7 +39,7 @@ public final class KakashiTitle {
         Font font = Minecraft.getInstance().font;
         int a = Math.max(4, (int) (alpha * 255)) << 24;
         Component title = Component.literal("千年殺し").withStyle(st -> st.withFont(KANJI));
-        Component sub = Component.translatable("hud.battlegroundsmod.kakashi.sennen");
+        Component sub = Component.translatable("hud.soulsbattlegrounds.kakashi.sennen");
         float big = Math.max(3f, graphics.guiHeight() / 52f) * pop;
         graphics.pose().pushPose();
         graphics.pose().translate(graphics.guiWidth() / 2f, graphics.guiHeight() * 0.12f, 0);

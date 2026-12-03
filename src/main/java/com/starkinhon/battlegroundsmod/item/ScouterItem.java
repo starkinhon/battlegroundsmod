@@ -162,6 +162,6 @@ public class ScouterItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.scouter.desc").withStyle(s -> s.withColor(0x8EE07A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.scouter.desc").withStyle(s -> s.withColor(0x8EE07A)));
     }
 }

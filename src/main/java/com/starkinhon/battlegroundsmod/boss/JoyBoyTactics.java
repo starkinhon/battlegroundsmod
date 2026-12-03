@@ -49,7 +49,7 @@ final class JoyBoyTactics extends TacticsBase {
         lastFight = ai.now();
         if (Luffy.starving(boss)) {
             if (!fomeSaid) {
-                fomeSaid = BossFalas.sayNow(boss, "fala.battlegroundsmod.luffy.fome");
+                fomeSaid = BossFalas.sayNow(boss, "fala.soulsbattlegrounds.luffy.fome");
             }
         } else {
             fomeSaid = false;
@@ -125,13 +125,13 @@ final class JoyBoyTactics extends TacticsBase {
             case "pistol", "gatling", "bazooka", "especial" -> {
                 int gear = gear();
                 if (gear == 3 && !g4Said) {
-                    g4Said = BossFalas.say(boss, "fala.battlegroundsmod.luffy.gear4", 0);
+                    g4Said = BossFalas.say(boss, "fala.soulsbattlegrounds.luffy.gear4", 0);
                 }
                 yield gear == 0 ? BossOrder.Order.tap() : BossOrder.Order.charged(gear / 3.0);
             }
             case "gear5" -> {
                 g5Used = true;
-                BossFalas.sayNow(boss, "fala.battlegroundsmod.luffy.gear5");
+                BossFalas.sayNow(boss, "fala.soulsbattlegrounds.luffy.gear5");
                 yield null;
             }
             default -> null;

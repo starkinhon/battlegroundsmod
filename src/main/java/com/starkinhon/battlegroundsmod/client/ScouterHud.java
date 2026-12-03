@@ -150,7 +150,7 @@ public final class ScouterHud {
         Map<Integer, Long> levels = fresh ? ScouterItem.clientLevels : Map.of();
         Font font = mc.font;
         if (me > 0) {
-            Component you = Component.translatable("hud.battlegroundsmod.scouter.you", fmt(mc, me));
+            Component you = Component.translatable("hud.soulsbattlegrounds.scouter.you", fmt(mc, me));
             float s = 0.5f * px;
             text(graphics, font, you, lens.lw() * 0.9f - font.width(you) * s, lens.y0() + px * 9, s, 0xBFA0F096);
         }
@@ -175,7 +175,7 @@ public final class ScouterHud {
         }
         if (target == null) {
             String dots = ".".repeat(1 + (int) (t * 2) % 3);
-            text(graphics, font, Component.translatable("hud.battlegroundsmod.scouter.idle").append(dots), tx, ty, 0.6f * px, 0xF2AAFFA0);
+            text(graphics, font, Component.translatable("hud.soulsbattlegrounds.scouter.idle").append(dots), tx, ty, 0.6f * px, 0xF2AAFFA0);
             for (int i = 0; i < 6; i++) {
                 glyph(graphics, tx + i * px * 5, ty + px * 4, px, (int) (t * 3) + i, 0x8C96F08C);
             }
@@ -219,10 +219,10 @@ public final class ScouterHud {
         float big = 1.2f * px;
         text(graphics, font, Component.literal(fmt(mc, shown)), tx + jitter, yy + px * 6 + jitter, big, color);
         if (t - jumpAt < 1.2 && (int) (t * 8) % 2 == 1) {
-            text(graphics, font, Component.translatable("hud.battlegroundsmod.scouter.rising"), tx, yy + px * 13, 0.5f * px, 0xF2FF6E50);
+            text(graphics, font, Component.translatable("hud.soulsbattlegrounds.scouter.rising"), tx, yy + px * 13, 0.5f * px, 0xF2FF6E50);
         }
         if (over && (int) (t * 6) % 2 == 1) {
-            text(graphics, font, Component.translatable("hud.battlegroundsmod.scouter.alert"), tx, yy + px * 14, 0.6f * px, 0xF2FF4632);
+            text(graphics, font, Component.translatable("hud.soulsbattlegrounds.scouter.alert"), tx, yy + px * 14, 0.6f * px, 0xF2FF4632);
         }
         if (over && (shown > v || lockT > 3.4)) {
             breakLens(lens, px, t);
@@ -452,9 +452,9 @@ public final class ScouterHud {
             g.fill(0, 0, width, height, flash);
         }
         int alpha = Math.round(a * 255);
-        text(g, font, Component.translatable("hud.battlegroundsmod.scouter.broken"), px * 3.3f, lens.y1() - px * 10, 0.7f * px,
+        text(g, font, Component.translatable("hud.soulsbattlegrounds.scouter.broken"), px * 3.3f, lens.y1() - px * 10, 0.7f * px,
                 alpha << 24 | 0xFF785A);
-        text(g, font, Component.translatable("hud.battlegroundsmod.scouter.back", (int) Math.ceil(left)), px * 3.3f, lens.y1() - px * 2,
+        text(g, font, Component.translatable("hud.soulsbattlegrounds.scouter.back", (int) Math.ceil(left)), px * 3.3f, lens.y1() - px * 2,
                 0.5f * px, Math.round(a * 0.8f * 255) << 24 | 0xFFE6D2);
     }
 

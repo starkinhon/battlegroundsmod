@@ -397,7 +397,7 @@ public final class Intro {
             end(player, false, false);
         }
         if (!start(player)) {
-            source.sendFailure(Component.translatable("intro.battlegroundsmod.cmd.busy"));
+            source.sendFailure(Component.translatable("intro.soulsbattlegrounds.cmd.busy"));
             return 0;
         }
         return 1;
@@ -413,7 +413,7 @@ public final class Intro {
         } else {
             finish(player, true);
         }
-        source.sendSuccess(() -> Component.translatable("intro.battlegroundsmod.cmd.skipped", player.getDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("intro.soulsbattlegrounds.cmd.skipped", player.getDisplayName()), true);
         return 1;
     }
 }

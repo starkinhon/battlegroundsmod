@@ -569,7 +569,7 @@ public final class AirFight {
                         DbCommon.hit(level, end, 0.6f, Db.WHITE);
                         SubCommon.sound(level, end, SoundEvents.ANVIL_LAND, 0.6f, 1.9f);
                         if (e instanceof ServerPlayer p) {
-                            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.air_reflect"), true);
+                            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.air_reflect"), true);
                         }
                         kiBall(level, e, end, owner.position().add(0, 1, 0).subtract(end), owner, Melee.lighter(color), 54, 10, damage * 2.2f, true);
                         return true;
@@ -664,7 +664,7 @@ public final class AirFight {
         throwAway(attacker, away.scale(7), 8);
         throwAway(target, away.scale(-3), 3);
         if (target instanceof ServerPlayer p) {
-            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.air_guard_" + what), true);
+            p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.air_guard_" + what), true);
         }
         return true;
     }

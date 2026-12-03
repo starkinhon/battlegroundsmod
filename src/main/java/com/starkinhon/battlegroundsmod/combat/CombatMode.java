@@ -109,6 +109,6 @@ public final class CombatMode {
         PowerLogic.sync(player);
         PowerLogic.syncSheath(player);
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                on ? "message.battlegroundsmod.combat_on" : "message.battlegroundsmod.combat_off"), true);
+                on ? "message.soulsbattlegrounds.combat_on" : "message.soulsbattlegrounds.combat_off"), true);
     }
 }

@@ -1,13 +1,13 @@
 """What the mod loads for each arena (challenge/ArenaTemplate.java reads it back).
 
-<res>/data/battlegroundsmod/souls_arenas/<id>.bin, gzip, big endian (java.io.DataInputStream):
+<res>/data/soulsbattlegrounds/souls_arenas/<id>.bin, gzip, big endian (java.io.DataInputStream):
     int   magic 0x41524E31 ('ARN1')
     int   palette size, then each block state as writeUTF ("minecraft:stone_stairs[facing=north,...]")
     int   column count, then per column (closest to the centre first, so the fight floor comes in first):
           short x, short z, short runs, then per run: short y0, short length, short palette index
     Positions are relative to the arena centre, y = 0 is the fight floor. Air is not stored.
-<res>/data/battlegroundsmod/souls_arenas/arenas.json  per arena: R, altura, jogador, desafiante, neblina, noite, minY, maxY
-<res>/data/battlegroundsmod/worldgen/biome/arena_<id>.json  sky = ceu[0], fog = ceu[1], grass/foliage/water = the preview's tints
+<res>/data/soulsbattlegrounds/souls_arenas/arenas.json  per arena: R, altura, jogador, desafiante, neblina, noite, minY, maxY
+<res>/data/soulsbattlegrounds/worldgen/biome/arena_<id>.json  sky = ceu[0], fog = ceu[1], grass/foliage/water = the preview's tints
 """
 import gzip, io, json, math, os, struct
 
@@ -27,7 +27,7 @@ def _int(c):
     return (c[0] << 16) | (c[1] << 8) | c[2]
 
 def export(res, aid, v, m):
-    base = os.path.join(res, 'data', 'battlegroundsmod', 'souls_arenas')
+    base = os.path.join(res, 'data', 'soulsbattlegrounds', 'souls_arenas')
     os.makedirs(base, exist_ok=True)
     blocks = {k: s for k, s in v.b.items() if s and s != 'minecraft:air'}
     pal, pidx = [], {}
@@ -79,6 +79,6 @@ def export(res, aid, v, m):
                                      'water_ambient', 'water_creature')},
         'spawn_costs': {}, 'carvers': {}, 'features': [],
     }
-    bdir = os.path.join(res, 'data', 'battlegroundsmod', 'worldgen', 'biome')
+    bdir = os.path.join(res, 'data', 'soulsbattlegrounds', 'worldgen', 'biome')
     os.makedirs(bdir, exist_ok=True)
     json.dump(biome, open(os.path.join(bdir, 'arena_' + aid + '.json'), 'w'), indent=2)

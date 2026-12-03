@@ -49,7 +49,7 @@ public final class ReverseCurse {
             return;
         }
         if (!Stamina.pay(player, COST_PCT)) {
-            player.displayClientMessage(Component.translatable("technique.battlegroundsmod.reversao.tired"), true);
+            player.displayClientMessage(Component.translatable("technique.soulsbattlegrounds.reversao.tired"), true);
             return;
         }
         player.heal((float) (player.getMaxHealth() * HEAL_PCT / 100.0));

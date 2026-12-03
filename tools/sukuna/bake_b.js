@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { channels } = require('./rig');
-const anims = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const anims = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 const javaOut = path.join(__dirname, '../../src/main/java/com/starkinhon/battlegroundsmod/power/powers/sukuna/BTrack.java');
 class V {
   constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }

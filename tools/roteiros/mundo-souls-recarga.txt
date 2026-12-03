@@ -9,6 +9,6 @@ execute if biome ~ ~ ~ #minecraft:is_overworld run say TAG_IS_OVERWORLD_OK
 locate structure minecraft:stronghold
 locate structure minecraft:mineshaft
 locate structure minecraft:trial_chambers
-locate biome battlegroundsmod:terras_do_dragao
+locate biome soulsbattlegrounds:terras_do_dragao
 espera 600
 sair

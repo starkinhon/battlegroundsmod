@@ -337,7 +337,7 @@ public final class DbCommon {
             SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 2f);
             SubCommon.warn(target, "kame.suiken_dodge");
             if (attacker instanceof net.minecraft.server.level.ServerPlayer p) {
-                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.kame.suiken_dodged")
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.kame.suiken_dodged")
                         .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
             }
             Long last = LAST_COUNTER.get(target.getId());

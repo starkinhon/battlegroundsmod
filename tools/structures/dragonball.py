@@ -1,5 +1,5 @@
 """Dragon Ball buildings, drawn after the anime references Stark sent (2026-11-10).
-python3 tools/structures/dragonball.py [out_dir] -> <name>.nbt in src/main/resources/data/battlegroundsmod/structure/dragonball
+python3 tools/structures/dragonball.py [out_dir] -> <name>.nbt in src/main/resources/data/soulsbattlegrounds/structure/dragonball
 and a preview <name>.png beside the script output (out_dir/previews)."""
 import math, os, sys, random
 sys.path.insert(0, os.path.dirname(__file__))
@@ -10,7 +10,7 @@ def trapdoor_open(wood, facing, top=False):
     return f'{wood}_trapdoor[facing={facing},half={"top" if top else "bottom"},open=false,powered=false,waterlogged=false]'
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-OUT = os.path.join(ROOT, 'src/main/resources/data/battlegroundsmod/structure/dragonball')
+OUT = os.path.join(ROOT, 'src/main/resources/data/soulsbattlegrounds/structure/dragonball')
 PREV = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'build', 'previews')
 
 def stairs(block, facing, half='bottom', shape='straight'):
@@ -524,8 +524,8 @@ def capsule_interior(v, RX, RY, ez, rnd):
         cx = sx * 13
         sofa(v, cx - 1, 1, 16, 'north', n=3, block='warped_stairs', arm='warped_trapdoor')
         # low table: the mod's oak table (a trapdoor top floated with the pot on it, Stark 2026-11-22), no floor lamp
-        v.set(cx - 1, 1, 13, 'battlegroundsmod:mesa_de_carvalho[east=true,north=false,south=false,west=false]')
-        v.set(cx, 1, 13, 'battlegroundsmod:mesa_de_carvalho[east=false,north=false,south=false,west=true]')
+        v.set(cx - 1, 1, 13, 'soulsbattlegrounds:mesa_de_carvalho[east=true,north=false,south=false,west=false]')
+        v.set(cx, 1, 13, 'soulsbattlegrounds:mesa_de_carvalho[east=false,north=false,south=false,west=true]')
         v.set(cx, 2, 13, 'potted_white_tulip')
     for x, z in ((-6, 11), (6, 11), (-17, 10), (17, 10), (-5, 19), (5, 19)):
         if empty(x, 1, z):
@@ -661,8 +661,8 @@ def capsule_interior(v, RX, RY, ez, rnd):
     rug(v, -4, -3, 2, 3, F3 + 1, 'light_blue', border='blue')
     sofa(v, -4, F3 + 1, 2, 'east', n=5, block='red_nether_brick_stairs', arm=None)       # z 2..-2 facing the table
     sofa(v, -2, F3 + 1, -3, 'south', n=3, block='red_nether_brick_stairs', arm=None)
-    v.set(-1, F3 + 1, 0, 'battlegroundsmod:mesa_de_carvalho[east=false,north=true,south=false,west=false]')
-    v.set(-1, F3 + 1, -1, 'battlegroundsmod:mesa_de_carvalho[east=false,north=false,south=true,west=false]')
+    v.set(-1, F3 + 1, 0, 'soulsbattlegrounds:mesa_de_carvalho[east=false,north=true,south=false,west=false]')
+    v.set(-1, F3 + 1, -1, 'soulsbattlegrounds:mesa_de_carvalho[east=false,north=false,south=true,west=false]')
     tv(v, 3, F3 + 1, 1, 'west', w=3)
     v.set(4, F3 + 1, -8, 'brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=false]')
     for z in (-7, -8, -9):                                                   # little bar

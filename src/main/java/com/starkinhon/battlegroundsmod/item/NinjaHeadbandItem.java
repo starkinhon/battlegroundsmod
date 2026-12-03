@@ -43,6 +43,6 @@ public class NinjaHeadbandItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.bandana_ninja.desc").withStyle(s -> s.withColor(0xB8C4D0)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.bandana_ninja.desc").withStyle(s -> s.withColor(0xB8C4D0)));
     }
 }

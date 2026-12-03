@@ -13,7 +13,7 @@ import java.util.Optional;
 import com.google.gson.Gson;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
-// A power's aura (format souls-aura/1), in data/battlegroundsmod/souls_auras/<power>.json. Players show it while in
+// A power's aura (format souls-aura/1), in data/soulsbattlegrounds/souls_auras/<power>.json. Players show it while in
 // combat mode, bosses with that power all the time. A power without a file has no aura. Only the client draws it.
 //
 // contorno: the glowing outline hugging the body (espessura in blocks, chamas = how far the flame tongues reach up).

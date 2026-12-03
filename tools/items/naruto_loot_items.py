@@ -10,7 +10,7 @@ import random
 
 from PIL import Image
 
-ROOT = 'src/main/resources/assets/battlegroundsmod/textures'
+ROOT = 'src/main/resources/assets/soulsbattlegrounds/textures'
 
 
 def hexc(h, a=255):

@@ -18,7 +18,7 @@ import org.slf4j.Logger;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
 // The title screen background drawn from our own biomes (Stark, 2026-11-22): one panorama drawn by lot each time
-// the game opens, out of assets/battlegroundsmod/textures/gui/title/souls_panorama/<nome>/panorama_0..5.png
+// the game opens, out of assets/soulsbattlegrounds/textures/gui/title/souls_panorama/<nome>/panorama_0..5.png
 // (the folders /souls panorama saves, copied as they are). A folder missing any of the six faces is skipped.
 // None packed: the vanilla panorama stays.
 public final class SoulsPanorama {

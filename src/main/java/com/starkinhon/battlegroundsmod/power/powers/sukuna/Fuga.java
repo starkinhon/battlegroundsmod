@@ -77,13 +77,13 @@ public final class Fuga {
         }
         if (target == null || !com.starkinhon.battlegroundsmod.combat.Capture.canGrab(caster, target)) {
             if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.no_target"), true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.no_target"), true);
             }
             return false;
         }
         if (!com.starkinhon.battlegroundsmod.combat.Stamina.stunnable(target)) {
             if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.needs_stun")
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.needs_stun")
                         .withStyle(st -> st.withColor(0xFF5555)), true);
             }
             return false;
@@ -101,7 +101,7 @@ public final class Fuga {
         int[] cooldownsBefore = held.cooldowns.clone();
         Runnable unfreeze = com.starkinhon.battlegroundsmod.combat.Freeze.holdLookFree(victim, FIRE_TICK + 4);
         com.starkinhon.battlegroundsmod.power.PowerLogic.seal(victim, FIRE_TICK + 4);
-        com.starkinhon.battlegroundsmod.boss.BossFalas.line(caster, "fala.battlegroundsmod.sukuna.fuga", com.starkinhon.battlegroundsmod.boss.BossFalas.colors(com.starkinhon.battlegroundsmod.power.powers.Sukuna.ID));
+        com.starkinhon.battlegroundsmod.boss.BossFalas.line(caster, "fala.soulsbattlegrounds.sukuna.fuga", com.starkinhon.battlegroundsmod.boss.BossFalas.colors(com.starkinhon.battlegroundsmod.power.powers.Sukuna.ID));
         String power = data.power;
         int interrupts = data.interrupts;
         data.busyTicks = FIRE_TICK + 6;
@@ -120,7 +120,7 @@ public final class Fuga {
                 return true;
             }
             if (tick == ANSWER_TICK && victim.isAlive()) {
-                com.starkinhon.battlegroundsmod.boss.BossFalas.line(victim, "fala.battlegroundsmod.sukuna.fuga_resposta",
+                com.starkinhon.battlegroundsmod.boss.BossFalas.line(victim, "fala.soulsbattlegrounds.sukuna.fuga_resposta",
                         com.starkinhon.battlegroundsmod.boss.BossFalas.colors(victim.getData(ModAttachments.POWER).power));
             }
             sounds(level, caster, tick);

@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Entity;
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
     @Inject(method = "getPackedLightCoords", at = @At("HEAD"), cancellable = true, require = 0)
-    private void battlegroundsmod$itadoriDomainLight(Entity entity, float partialTick, CallbackInfoReturnable<Integer> cir) {
+    private void soulsbattlegrounds$itadoriDomainLight(Entity entity, float partialTick, CallbackInfoReturnable<Integer> cir) {
         if (ItadoriDomainScene.litAt(entity.getX(), entity.getY(), entity.getZ())) {
             cir.setReturnValue(LightTexture.FULL_BRIGHT);
         }
