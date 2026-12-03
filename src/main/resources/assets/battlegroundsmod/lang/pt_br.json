@@ -1562,6 +1562,7 @@
   "message.battlegroundsmod.makima.ordem_none": "Ninguém na frente dela pra obedecer.",
   "message.battlegroundsmod.makima.c_none": "Nenhum fantoche guardado: mate mobs pra guardar.",
   "message.battlegroundsmod.makima.c_full": "Já há três fantoches fora.",
+  "message.battlegroundsmod.makima.c_inicio": "%s fantoches esperam na sua sombra. Aperte C.",
   "message.battlegroundsmod.makima.ordem_sem_alvo": "Mire em alguém (ou lute com alguém) pros fantoches atacarem.",
   "message.battlegroundsmod.makima.c_cheio": "Sombra cheia (9 guardados): %s se desfez.",
   "message.battlegroundsmod.makima.ritual_unknown": "Ela não conhece ninguém chamado %s por perto. Nada foi gasto.",

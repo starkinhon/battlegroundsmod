@@ -101,6 +101,35 @@ public final class Fantoche {
         save(owner, list);
     }
 
+    // A player Makima comes with her puppets kept too, like the boss (Stark 2026-12-03: "só pra não nascer no pelo"):
+    // when she takes the soul and each time she comes back from death. Topped up to PLAYER_START counting the ones kept
+    // and the ones out, never added on top: once per life (the mark goes with the death or with another soul, see
+    // MakimaEvents), so leaving and joining the world gives nothing. Husks: zombies that don't burn in the sun.
+    static final String PLAYER_SEEDED = "makima_seeded_player";
+    static final int PLAYER_START = 3;
+    private static final String PLAYER_PUPPET = "minecraft:husk";
+
+    static void seedPlayer(ServerPlayer player) {
+        if (player.getPersistentData().getBoolean(PLAYER_SEEDED)) {
+            return;
+        }
+        player.getPersistentData().putBoolean(PLAYER_SEEDED, true);
+        List<Stored> list = stock(player);
+        int added = 0;
+        while (list.size() < MAX_STOCK && list.size() + Puppets.count(player, Puppets.MOB) < PLAYER_START) {
+            EntityType<?> t = EntityType.byString(PLAYER_PUPPET).orElse(null);
+            if (t == null) {
+                break;
+            }
+            list.add(new Stored(PLAYER_PUPPET, t.getDescription().getString()));
+            added++;
+        }
+        if (added > 0) {
+            save(player, list);
+            SubCommon.warn(player, "makima.c_inicio", list.size());
+        }
+    }
+
     // How many she keeps in her shadow.
     public static int kept(LivingEntity owner) {
         return stock(owner).size();
