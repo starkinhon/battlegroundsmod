@@ -23,6 +23,11 @@ uniform vec4 P0;
 uniform vec4 P1;
 uniform vec4 P2;
 uniform vec4 P3;
+// the arm in the player's own skin (LuffyMesh.P.skin): SkinReg.z = the arm's width in skin pixels (4, or 3 for a slim
+// skin) makes the tube as narrow as the arm; Over = 1 is the skin's outer layer (sleeve, glove), 0.25 px bigger
+uniform vec4 SkinReg;
+uniform float SkinOn;
+uniform float Over;
 
 out vec3 vN;
 out vec3 vV;
@@ -34,6 +39,8 @@ out float vBack;
 out float vD;
 out vec3 vO;
 out vec3 vL;
+out vec3 vLn;
+out vec2 vCs;
 
 vec3 h33(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx) * 2. - 1.; }
 float gn(vec3 p) {
@@ -53,6 +60,7 @@ void main() {
     vec3 Nl = Normal;
     vUv = vec2(0.); vU = 0.; vH = 0.; vBack = 0.; vD = 0.; vO = normalize(Position + vec3(1e-6));
     vL = mat3(ModelViewMat) * normalize(P1.xyz + vec3(0., 1e-4, 0.));
+    vLn = Normal; vCs = Position.xy;
     if (k == 0) {
         // ARM_V: P0 = (L, R, Infl, Amp), P1 = (Ph, N, Bx, Ba), P2 = (Toon, Tw, Hx, Blur)
         float uL = P0.x, uR = P0.y, uInfl = P0.z, uAmp = P0.w, uPh = P1.x, uN = P1.y, uBx = P1.z, uBa = P1.w, uToon = P2.x, uTw = P2.y, uHx = P2.z;
@@ -65,7 +73,10 @@ void main() {
         vec2 wob = vec2(sin(u * 3.14159 * uN - uPh), 0.6 * cos(u * 3.14159 * uN * 0.7 - uPh * 1.3)) * uAmp * env;
         float ang = uTw * u; mat2 rot = mat2(cos(ang), sin(ang), -sin(ang), cos(ang));
         vec2 hel = vec2(cos(ang), sin(ang)) * uHx * env;
-        P = vec3(wob + hel + rot * cs * r, u * uL);
+        // in the skin: as narrow as the arm (a slim skin's arm is 3 pixels wide), the outer layer a little bigger
+        vec2 sc = SkinOn > 0.5 ? vec2(SkinReg.z / 4., 1.) : vec2(1.);
+        vec2 ro = cs * sc * r + cs * Over * (0.25 / 16.);
+        P = vec3(wob + hel + rot * ro, u * uL);
         Nl = vec3(rot * Normal.xy, 0.);
         vU = u;
     } else if (k == 6) {

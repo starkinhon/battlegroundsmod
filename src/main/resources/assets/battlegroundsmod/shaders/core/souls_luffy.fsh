@@ -18,6 +18,15 @@ uniform vec4 P3;
 // his own pieces in first person (Stark 2026-11-26: the arms filled the screen): closer than Near blocks to the eye they
 // fade out in a 4x4 dither, gone under 55% of it (0 = off)
 uniform float Near;
+// the rubber arm and its fist in the player's own skin (Stark 2026-12-02, forja/luffy-braco-skin): Sampler0 = the skin,
+// SkinReg = where the arm is on it (u, v, width, depth in skin pixels, the vanilla layout), SkinSize = the texture's size
+// in skin pixels, Tint = the Gear's color over the skin (G2's pink), Over = 1 the skin's outer layer
+uniform sampler2D Sampler0;
+uniform vec4 SkinReg;
+uniform vec2 SkinSize;
+uniform float SkinOn;
+uniform float Over;
+uniform vec3 Tint;
 
 in vec3 vN;
 in vec3 vV;
@@ -29,6 +38,8 @@ in float vBack;
 in float vD;
 in vec3 vO;
 in vec3 vL;
+in vec3 vLn;
+in vec2 vCs;
 
 out vec4 fragColor;
 
@@ -46,6 +57,41 @@ float hemi(vec3 N) { return N.y * 0.5 + 0.5; }
 float h1(float x) { return fract(sin(x * 127.1 + Seed * 31.7) * 43758.5453); }
 // the page's HemisphereLight(0xffffff, 0x445566, 1) on a MeshLambertMaterial
 vec3 lambert(vec3 c, vec3 N) { return c * mix(vec3(0.267, 0.333, 0.4), vec3(1.), hemi(N)); }
+
+// one pixel of the skin at (x, y) skin pixels, inside the cell [x0, x0 + w) x [y0, y0 + h)
+vec4 skinPx(float x0, float y0, float w, float h, float a, float b) {
+    vec2 p = vec2(x0 + clamp(a * w, 0.01, w - 0.01), y0 + clamp(b * h, 0.01, h - 0.01));
+    return texture(Sampler0, p / SkinSize);
+}
+
+// The tube (kind 0): its four sides are the arm's (+y the front, +x the inside of a right arm, as the vanilla arm raised
+// ahead); along it the shoulder (the top 4 rows, with the sleeve) keeps its size and the forearm (rows 4 to 8) repeats
+// in whole tiles to the fist, which is the hand (kind 7). s = pixels from the shoulder, L = the tube's length in pixels.
+vec4 skinTube(vec2 c, vec3 n, float s, float L) {
+    float x = SkinReg.x, y = SkinReg.y, w = SkinReg.z, d = SkinReg.w;
+    float row = s;
+    if (s > 4.) { float mid = max(L - 4., 4.); float n4 = max(1., floor(mid / 4. + 0.5)); row = 4. + fract((s - 4.) / (mid / n4)) * 4.; }
+    float b = row / 12.;
+    if (abs(n.y) > abs(n.x)) {
+        return n.y > 0. ? skinPx(x + d, y + d, w, 12., c.x * 0.5 + 0.5, b) : skinPx(x + 2. * d + w, y + d, w, 12., 0.5 - c.x * 0.5, b);
+    }
+    return n.x > 0. ? skinPx(x + d + w, y + d, d, 12., 0.5 - c.y * 0.5, b) : skinPx(x, y + d, d, 12., c.y * 0.5 + 0.5, b);
+}
+
+// A fist box (kind 7, a unit box): the hand's rows (8 to 12) round it, the back of the hand towards the arm, the
+// knuckles (the skin's bottom) ahead.
+vec4 skinFist(vec3 p, vec3 n) {
+    float x = SkinReg.x, y = SkinReg.y, w = SkinReg.z, d = SkinReg.w;
+    vec3 q = clamp(p + 0.5, 0., 1.), an = abs(n);
+    float b = (8. + q.z * 4.) / 12.;
+    if (an.z > an.x && an.z > an.y) {
+        return n.z > 0. ? skinPx(x + d + w, y, w, d, q.x, q.y) : skinPx(x + d, y, w, d, q.x, q.y);
+    }
+    if (an.y > an.x) {
+        return n.y > 0. ? skinPx(x + d, y + d, w, 12., q.x, b) : skinPx(x + 2. * d + w, y + d, w, 12., 1. - q.x, b);
+    }
+    return n.x > 0. ? skinPx(x + d + w, y + d, d, 12., 1. - q.y, b) : skinPx(x, y + d, d, 12., q.y, b);
+}
 
 void main() {
     int k = int(Kind + 0.5);
@@ -67,7 +113,16 @@ void main() {
         // ARM_F: P2 = (Toon, Tw, Hx, Blur), P3.x = Haki; Col = uCol, Col2 = uRimC
         float lit = dot(Nw, normalize(vec3(0.4, 0.8, -0.45))) * 0.5 + 0.5; float band = lit > 0.55 ? 1. : lit > 0.3 ? 0.82 : 0.66;
         vec3 c = Col * band * (0.75 + 0.25 * hemi(Nw));
-        c += Col2 * pow(rim, 3.) * (0.35 + 0.9 * P3.x);
+        if (SkinOn > 0.5) {
+            // his own arm: the skin under the Gear's color; the haki covers it from the shoulder down (P3.x)
+            float s = vU * P0.x * 16.;
+            vec4 t = skinTube(vCs, vLn, s, P0.x * 16.);
+            if (Over > 0.5 && t.a < 0.1) discard;
+            vec3 base = mix(t.rgb * Tint, Col, P3.x * smoothstep(3., 5., s));
+            base = mix(base, mix(base, vec3(1.), 0.3), P2.x);
+            c = base * band * (0.75 + 0.25 * hemi(Nw));
+        }
+        c += Col2 * pow(rim, 3.) * (0.35 + 0.9 * P3.x) * (SkinOn > 0.5 ? 0.45 : 1.);
         if (P2.x > 0.5 && rim > 0.82) c = vec3(0.06, 0.05, 0.08);
         // the Kaminari's light on the rubber (the page's boltLight): P3.y = strength, P3.z = blocks from the hand it reaches fully
         if (P3.y > 0.) { float bl = P3.y * exp(-max(0., (1. - vU) * P0.x - P3.z) / 14.); c = mix(c, vec3(1., 0.97, 0.84), clamp(bl, 0., 1.)) + vec3(0.25, 0.2, 0.05) * clamp(bl - 1., 0., 1.); }
@@ -254,6 +309,13 @@ void main() {
     } else {
         // a solid piece (Lambert under the page's hemisphere light); P0.x = 1: the King Kong Gun's fist
         vec3 c = Col;
+        if (SkinOn > 0.5 && P0.x < 0.5) {
+            // the fist in his own skin (the hand); P0.z = the haki over it, P0.w = G5's cartoon
+            vec4 t = skinFist(vP, vLn);
+            if (Over > 0.5 && t.a < 0.1) discard;
+            c = mix(t.rgb * Tint, Col, P0.z);
+            c = mix(c, mix(c, vec3(1.), 0.3), P0.w);
+        }
         if (P0.x > 0.5) {
             vec3 cell = floor(vP * 16. + 0.5);
             float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719)) + Seed) * 43758.5453);

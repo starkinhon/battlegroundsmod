@@ -52,11 +52,18 @@ public final class LuffyMesh {
         public float near;
         public float[] col = {1, 1, 1}, col2 = {1, 1, 1}, p0 = new float[4], p1 = new float[4], p2 = new float[4], p3 = new float[4];
         public boolean glow = true, solid;
+        // the rubber arm and its fist in the player's own skin (null = the flat color): reg = where the arm is on it
+        // (u, v, width, depth in skin pixels), size = the texture's size in skin pixels, tint = the Gear's color over
+        // it, over = 1 for the skin's outer layer
+        public net.minecraft.resources.ResourceLocation skin;
+        public float[] reg = {40, 16, 4, 4}, size = {64, 64}, tint = {1, 1, 1};
+        public float over;
 
         P copy() {
             P p = new P();
             p.kind = kind; p.t = t; p.alpha = alpha; p.seed = seed; p.near = near; p.col = col.clone(); p.col2 = col2.clone(); p.p0 = p0.clone(); p.p1 = p1.clone();
             p.p2 = p2.clone(); p.p3 = p3.clone(); p.glow = glow; p.solid = solid;
+            p.skin = skin; p.reg = reg.clone(); p.size = size.clone(); p.tint = tint.clone(); p.over = over;
             return p;
         }
     }
@@ -137,6 +144,9 @@ public final class LuffyMesh {
 
     private static void draw(ShaderInstance shader, Cmd c, boolean glow, Matrix4f view, Matrix4f proj) {
         set(shader, c.model(), c.p(), glow);
+        if (c.p().skin != null) {
+            RenderSystem.setShaderTexture(0, c.p().skin);
+        }
         VertexBuffer vbo = c.mesh().vbo;
         vbo.bind();
         if (c.sides() == BOTH && c.p().solid) {
@@ -174,6 +184,11 @@ public final class LuffyMesh {
         s.safeGetUniform("P2").set(p.p2[0], p.p2[1], p.p2[2], p.p2[3]);
         s.safeGetUniform("P3").set(p.p3[0], p.p3[1], p.p3[2], p.p3[3]);
         s.safeGetUniform("Near").set(p.near);
+        s.safeGetUniform("SkinOn").set(p.skin != null ? 1f : 0f);
+        s.safeGetUniform("SkinReg").set(p.reg[0], p.reg[1], p.reg[2], p.reg[3]);
+        s.safeGetUniform("SkinSize").set(p.size[0], p.size[1]);
+        s.safeGetUniform("Tint").set(p.tint[0], p.tint[1], p.tint[2]);
+        s.safeGetUniform("Over").set(p.over);
     }
 
     // ---------- the unit meshes, built once ----------
