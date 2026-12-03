@@ -299,7 +299,7 @@ public final class MapPlaces {
             for (int y = put.pos().getY(); y < top; y++) {
                 p.setY(y);
                 if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    set(level, p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     any = true;
                 }
             }
@@ -314,8 +314,35 @@ public final class MapPlaces {
                 return false;
             }
         }
-        level.setBlock(put.pos(), put.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        set(level, put.pos(), put.state());
         return true;
+    }
+
+    // A place built over a chest or barrel of the world (the pirate ship's treasure in the Mar do Sul, 2026-12-03:
+    // its loot lay on the sand by the Kame House) empties it first, like /setblock, so nothing drops.
+    private static void set(ServerLevel level, BlockPos p, net.minecraft.world.level.block.state.BlockState state) {
+        net.minecraft.world.Clearable.tryClear(level.getBlockEntity(p));
+        level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    // What the build itself knocked loose (kelp and seagrass left without water, a flower under a wall) lies on the
+    // ground as items: gone once the place is done. Only fresh items nobody threw, so a player's drop stays.
+    private static void sweep(ServerLevel level, Build build) {
+        if (build.puts.isEmpty()) {
+            return;
+        }
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE;
+        int x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (Build.Put put : build.puts) {
+            BlockPos p = put.pos();
+            x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ());
+            x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ());
+        }
+        net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(x0 - 3, y0 - 3, z0 - 3, x1 + 4, y1 + 8, z1 + 4);
+        for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class, box, e -> e.getOwner() == null && e.getAge() < 20 * 120)) {
+            item.discard();
+        }
     }
 
     private static void finish(ServerLevel level, Job job) {
@@ -325,6 +352,7 @@ public final class MapPlaces {
             data.setDirty();
         }
         StructureRegen.built(level, job.place().id(), job.build());
+        sweep(level, job.build());
         if (job.place().done() != null) {
             job.place().done().accept(level, job.build());
         }
