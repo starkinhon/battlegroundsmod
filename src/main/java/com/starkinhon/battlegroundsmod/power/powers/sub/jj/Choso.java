@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.jj;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -601,7 +602,7 @@ public final class Choso {
                 // Clash de poderes (Stark 2026-11-21): a beam or a ball can stop it in the air; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], 0.7,
                         () -> SubNet.send(level, SubNet.METEOR, id, ball[0].pos(), Vec3.ZERO, 0.7f, 0, 1))
-                        .hakai().clash(1.0f, 0xC0141E, 10f)
+                        .hakai().clash(Clash.ESPECIAL, 0xC0141E, 10f)
                         .clashDraw(p -> SubNet.send(level, SubNet.METEOR, id, p, Vec3.ZERO, 0.7f, 0, 0));
                 SubCommon.sound(level, from[0], SoundEvents.TRIDENT_THROW.value(), 1.2f, 0.5f);
             }
