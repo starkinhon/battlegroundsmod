@@ -123,17 +123,6 @@ public final class SoulCeremonyFx {
         GLOWS.add(new Glow(itemId, ScreenFx.now(), rgb, power != null && divine(power)));
     }
 
-    // A soul laid in its arena for the photos (/soul desafios vitrine): its glow, and the beam for a divine one. The
-    // server sends it again every few seconds: an item already glowing keeps its glow (no fade-in again).
-    public static void showcase(int itemId, String power, int color) {
-        for (Glow g : GLOWS) {
-            if (g.itemId == itemId) {
-                return;
-            }
-        }
-        GLOWS.add(new Glow(itemId, ScreenFx.now(), FxDraw.rgb(color), divine(power)));
-    }
-
     private static boolean divine(String power) {
         for (Power p : Powers.divine()) {
             if (p.id().equals(power)) {
