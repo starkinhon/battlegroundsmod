@@ -62,8 +62,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // turns it into the world). Before the screen goes black that frame stands where he opened it; after it, in the space of
 // its own above the world (DominioSpec.arena), where everyone was taken.
 // - the press (everyone near): the shockwave, a dark red ring and a low wall of bent air running out to the raio.
-// - those in it (Sukuna, everyone caught, creative players with him) see the cutscene, with the camera of each shot:
-//   the hand sign up close while the floor turns to water block by block behind him; the one drop and its ring; the
+// - the hand sign is normal gameplay in the world, everyone where they are (Stark 2026-12-03: its close-up swapped the
+//   world for a flat field). Then those in it (Sukuna, everyone caught, creative players with him) see the cutscene
+//   from the drop (ShrineDomain.CUT_DROP), with the camera of each shot: the one drop and its ring; the
 //   dark, the black, the red sea rising from the bottom of the frame; drowning (the surface from below, the air
 //   bubbles, each its own); the black aura and the six eyes rushing in; the red sky, straight down the dark Santuário to
 //   his face, the close, the very fast pull back, the light coming on (the shrine lit, mirrored in the water with the cyan
@@ -118,6 +119,9 @@ public final class SukunaDomainScene {
         double closeAt = -1;
         double goneAt = -1;
         boolean camera;
+        // This player watches the cutscene (caught, the full version): its camera opens at the drop (CUT_DROP), the sign
+        // before it is normal gameplay in the world (Stark 2026-12-03).
+        boolean cine;
         // It came in at the six eyes (the fast version, or the duel's takeover): its sound starts there too.
         boolean fromEyes;
         final java.util.Set<Integer> played = new java.util.HashSet<>();
@@ -229,11 +233,8 @@ public final class SukunaDomainScene {
                 d.part = part;
                 d.yaw = a / 10f;
                 d.target = b;
-                if (!d.quick && part) {
-                    d.camera = true;
-                    CutsceneCamera.begin("sukuna_domain");
-                    mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                }
+                d.cine = !d.quick && part;
+                openCamera(d, cut(d, now));
             }
             case ShrineDomain.M_CLOSE -> {
                 if (d != null && d.closeAt < 0) {
@@ -241,8 +242,9 @@ public final class SukunaDomainScene {
                     // closed, broken or cut off: its sound fades out short (the glass breaking has its own)
                     d.silence();
                     endCamera(d);
-                    // the ball and its space only stand once it was decided: before that there is nothing to break
-                    if (d.decided) {
+                    // the ball and its space only stand once the cutscene took everyone in (the drop): before that, in the
+                    // sign, there is nothing to break
+                    if (d.decided && cut(d, now) >= ShrineDomain.CUT_DROP) {
                         GLASS.removeIf(g -> g.caster == casterId);
                         GLASS.add(new Glass(casterId, d.center, d.arena, now));
                     }
@@ -281,6 +283,15 @@ public final class SukunaDomainScene {
             }
         }
         return null;
+    }
+
+    // The cutscene's camera takes over at the drop, not at the sign (that one is played in the world).
+    private static void openCamera(Dom d, double c) {
+        if (d.cine && !d.camera && d.decided && d.closeAt < 0 && d.goneAt < 0 && c >= ShrineDomain.CUT_DROP && c < ShrineDomain.CUT_PLAY) {
+            d.camera = true;
+            CutsceneCamera.begin("sukuna_domain");
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        }
     }
 
     private static void endCamera(Dom d) {
@@ -339,7 +350,7 @@ public final class SukunaDomainScene {
 
     // The cutscene is this player's right now.
     private static boolean scene(Dom d, double c) {
-        return d.camera && d.decided && !d.quick && d.part && c >= 0 && c < ShrineDomain.CUT_PLAY && d.closeAt < 0;
+        return d.camera && d.decided && !d.quick && d.part && c >= ShrineDomain.CUT_DROP && c < ShrineDomain.CUT_PLAY && d.closeAt < 0;
     }
 
     private static Dom sceneDom(double now) {
@@ -392,6 +403,7 @@ public final class SukunaDomainScene {
                 continue;
             }
             double c = cut(d, now);
+            openCamera(d, c);
             if (d.camera && !scene(d, c) && (c >= ShrineDomain.CUT_PLAY || d.closeAt >= 0)) {
                 endCamera(d);
             }
@@ -520,8 +532,8 @@ public final class SukunaDomainScene {
     // ---------- the frame ----------
 
     private static Vec3 origin(Dom d, double c) {
-        // From the moment it is decided everyone is in the domain's own space (Stark 07:27: no more blocks in the way),
-        // the opening scenes included; only the wave happens where it opened.
+        // From the moment it is decided the cutscene's frame is the domain's own space (Stark 07:27: no more blocks in the
+        // way); everyone is taken there at the drop, when the cutscene starts (the sign before it is in the world).
         return c >= ShrineDomain.CUT_INSIDE || d.decided ? d.arena : d.center;
     }
 
@@ -1154,7 +1166,9 @@ public final class SukunaDomainScene {
                 if (inArena) {
                     domain(d, c, s, camL, partial, camera);
                 } else if (c < ShrineDomain.CUT_INSIDE || !nearArena(d, camera)) {
-                    if (s < T_BLACK) {
+                    // the stage (its grass, the water, the drop) is the cutscene's own, up in the domain's space: nobody
+                    // else sees it, and the sign before it is the real world (Stark 2026-12-03)
+                    if (sceneHere && s < T_BLACK) {
                         world(d, c, s, camL, camera, mc);
                     }
                     if (!d.part || d.quick) {
