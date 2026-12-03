@@ -46,8 +46,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   reaches is caught: their move is cut off and they are paralyzed; a player with stamina left is told they resist.
 // - if it caught someone ("se a expansão pegar mesmo"), the cutscene plays (the approved cut, CUT_LEN ticks, see the
 //   client's SukunaDomainScene): everyone caught stays truly paralyzed, nobody can touch Sukuna and nobody but him can
-//   touch those caught. At CUT_INSIDE (the screen black under the water) everyone is taken into a space of its own above
-//   the world (DominioSpec.arena, the same as Gojo's), the nearest one 20 blocks in front of him.
+//   touch those caught. The sign plays in the world as normal gameplay; at CUT_DROP (the drop, where the cutscene
+//   starts) everyone is taken into a space of its own above the world (DominioSpec.arena, the same as Gojo's), the nearest one 20 blocks in front of him.
 // - from CUT_PLAY (the camera back over his shoulder, second 13 of the cutscene) everyone moves freely until it closes,
 //   FREE_TICKS later. Inside: the Desmantelar cuts all over cut everyone but Sukuna a little and stun them a little
 //   (CUT_EVERY / CUT_STUN; a player still resisting with stamina is not stunned, and their stamina drains), and Clivar,
@@ -70,6 +70,10 @@ public final class ShrineDomain {
     public static final int DOUBLE_TAP = 8;
     // The cutscene's own clock (Stark's cut in the preview's editor), in ticks after the wave.
     public static final int CUT_INSIDE = 128;
+    // The sign (cut 0 to CUT_DROP) is played in the world as normal gameplay, everyone where they are (Stark 2026-12-03:
+    // the close on the hands swapped the world for a flat field that had nothing to do with it). The cutscene and the
+    // trip into the domain's own space start at the drop.
+    public static final int CUT_DROP = 60;
     public static final int CUT_PLAY = 282;
     public static final int CUT_LEN = 428;
     // The fast version shows the cut from here (the black aura and the six eyes) to CUT_RED, then jumps to CUT_PLAY.
@@ -485,9 +489,12 @@ public final class ShrineDomain {
         }
         int yaw10 = Math.round(active.forward * 10);
         send(active, active.quick ? M_QUICK : active.skip > WAVE ? M_TAKEOVER : M_CUTSCENE, yaw10, target != null ? target.getId() : -1);
-        // Everyone goes into the domain's own space right now, before the opening scenes (Stark 07:27): the ground turning
-        // to water, the drop and the drowning play on its clean flat stage, so no block of the world gets in the way.
-        goInside(active);
+        // Everyone goes into the domain's own space when the cutscene starts, at the drop (Stark 07:27: the drop and the
+        // drowning play on its clean flat stage, so no block of the world gets in the way). The sign before it stays in
+        // the world (CUT_DROP); the fast version and the takeover start past it, so they go in right now as before.
+        if (active.cut() >= CUT_DROP) {
+            goInside(active);
+        }
         if (active.quick) {
             freeCaster(active);
             release(active);
@@ -523,7 +530,7 @@ public final class ShrineDomain {
     private static void inside(Active active) {
         double c = active.cut();
         int age = active.age;
-        if (!active.inside && c >= CUT_INSIDE) {
+        if (!active.inside && c >= CUT_DROP) {
             goInside(active);
         }
         if (active.inside) {
