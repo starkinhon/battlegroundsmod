@@ -45,8 +45,10 @@ repositories {
     }
 }
 
+// Nome do ARQUIVO do jar (o que a pessoa baixa): souls-battlegrounds-<versao>.jar.
+// O mod id continua battlegroundsmod (gradle.properties); trocar o id quebraria mundos salvos.
 base {
-    archivesName = mod_id
+    archivesName = 'souls-battlegrounds'
 }
 
 // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
