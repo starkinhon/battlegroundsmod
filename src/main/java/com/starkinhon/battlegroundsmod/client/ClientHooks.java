@@ -90,6 +90,10 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.set(entityId, on);
     }
 
+    public static void majinScene(int entityId, int scene, float dx, float dz) {
+        com.starkinhon.battlegroundsmod.client.fx.MajinFx.scene(entityId, scene, dx, dz);
+    }
+
     public static void nichirinBurn(int entityId, int wounds, int ticks, int neckTicks, int flags) {
         com.starkinhon.battlegroundsmod.client.fx.NichirinBurn.set(entityId, wounds, ticks, neckTicks, flags);
     }

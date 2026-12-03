@@ -128,6 +128,7 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.outfit.GourdLayer.clear();
             com.starkinhon.battlegroundsmod.client.outfit.SwordStretch.clear();
             com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.clear();
+            com.starkinhon.battlegroundsmod.client.fx.MajinFx.clear();
             com.starkinhon.battlegroundsmod.client.fx.TeleRim.clear();
             com.starkinhon.battlegroundsmod.client.fx.InoRim.clear();
             com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins.clear();

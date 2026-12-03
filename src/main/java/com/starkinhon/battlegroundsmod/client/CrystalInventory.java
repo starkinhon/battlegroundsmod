@@ -109,7 +109,7 @@ public final class CrystalInventory {
             if (soul.isEmpty()) {
                 return false;
             }
-            String key = soul + "|" + style;
+            String key = soul + "|" + style + "|" + SoulColors.hud(soul);
             if (!key.equals(builtFor)) {
                 build(soul, style == 1, key);
             }
@@ -342,8 +342,8 @@ public final class CrystalInventory {
 
     private static void build(String soul, boolean lightStyle, String key) {
         Minecraft mc = Minecraft.getInstance();
-        hue = hueFor(soul);
-        ramp = rampFor(soul);
+        hue = hueFor(SoulColors.hud(soul));
+        ramp = rampFor(SoulColors.hud(soul));
         light = lightStyle;
         int[] R = ramp;
         int[] buf = new int[W * H];

@@ -111,6 +111,7 @@ public final class StatusBars {
 
     // The soul's seven shades (dark to light), cached for the current soul. Used by the ult bar and its title.
     static int[] soulRamp(String power) {
+        power = SoulColors.hud(power);
         if (!power.equals(ultSoul)) {
             ultSoul = power;
             ultRamp = CrystalInventory.rampFor(power);

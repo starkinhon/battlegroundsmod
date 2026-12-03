@@ -146,6 +146,10 @@ final class JjFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.NB_BURST && c == 2) {
+            // Babidi's mark (universe/MajinMark): the M of whoever wears it pulses with the hit
+            MajinFx.flick(id, now);
+        }
         // c 1: Itadori's V raking the ground: the mod's pixel blood, no glowing pool
         if (kind == SubNet.BLOOD_POOL && c == 1) {
             BloodFx.spill(pos, 6, com.starkinhon.battlegroundsmod.combat.Blood.RED);
@@ -1893,6 +1897,8 @@ final class JjFx {
     private static final float[] NB_RIM = FxDraw.rgb(0x3D8BFF);
     private static final float[] LK_INK = FxDraw.rgb(0x1C0409);
     private static final float[] LK_RIM = FxDraw.rgb(0xFF2D3F);
+    private static final float[] MJ_INK = FxDraw.rgb(0x0C0412);
+    private static final float[] MJ_RIM = FxDraw.rgb(0xA24CF0);
     private static final float[] NAIL_M = FxDraw.rgb(0xA3A9B2);
     private static final float[] NAIL_H = FxDraw.rgb(0x6D727C);
     private static final float NAIL_LEN = 0.42f;
@@ -1965,7 +1971,7 @@ final class JjFx {
     private static void nbBurst(Fx f, float age) {
         int seed = (int) (hash((int) (f.pos.x * 31 + f.pos.z * 17 + f.pos.y * 7), (int) f.born, 21) * 100000);
         Vector3f dir = f.dir.lengthSqr() > 1.0E-6 ? vec(f.dir) : null;
-        nbImpact(rel(f.pos), dir, f.a, Math.min(f.b, f.a >= 0.3f ? 0.55f : 0.32f), age / 20f, seed, f.c == 1);
+        nbImpact(rel(f.pos), dir, f.a, Math.min(f.b, f.a >= 0.3f ? 0.55f : 0.32f), age / 20f, seed, Math.round(f.c));
     }
 
     private static final float[] NB_WHITE = {1, 1, 1};
@@ -1974,11 +1980,17 @@ final class JjFx {
     // 3) a thin blue ring opening round the hole, 4) black ink chips flying and shrinking. A big one (r >= 0.3, the Hairpin's
     // pop) also gets a blue shell bursting and more sparks. t in seconds; dir = where the nail flew (null = at the camera).
     static void nbImpact(Vector3f at, Vector3f flew, float r, float life, float t, int seed, boolean red) {
+        nbImpact(at, flew, r, life, t, seed, red ? 1 : 0);
+    }
+
+    // palette: 0 Nobara's blue, 1 red, 2 the Marca Majin's purple (forja/majin-marca nailBurst: rim #a24cf0, ink #0c0412).
+    static void nbImpact(Vector3f at, Vector3f flew, float r, float life, float t, int seed, int palette) {
+        boolean red = palette == 1, majin = palette == 2;
         if (t < 0 || t > life) {
             return;
         }
         boolean big = r >= 0.3f;
-        float[] rim = red ? LK_RIM : NB_RIM, ink = red ? LK_INK : NB_INK;
+        float[] rim = majin ? MJ_RIM : red ? LK_RIM : NB_RIM, ink = majin ? MJ_INK : red ? LK_INK : NB_INK;
         float[] starCol = {rim[0] + (1 - rim[0]) * 0.6f, rim[1] + (1 - rim[1]) * 0.6f, rim[2] + (1 - rim[2]) * 0.6f};
         // The spray runs back where the nail came from.
         Vector3f dir = flew != null ? safe(new Vector3f(flew).negate()) : safe(new Vector3f(at).negate());
@@ -2016,7 +2028,7 @@ final class JjFx {
             Vector3f vel = new Vector3f(v).mul((float) Math.exp(-5 * t)).sub(0, 9 * drag, 0);
             Vector3f tail = new Vector3f(p).sub(vel.mul(0.035f));
             float w = fk * fk;
-            float[] col = {w, w * 0.95f + 0.05f * fk, fk};
+            float[] col = majin ? new float[] {w * 0.9f + 0.1f * fk, w * 0.7f, fk} : new float[] {w, w * 0.95f + 0.05f * fk, fk};
             rib(tail, p, 0.018f, FxDraw.STREAK, 0.9f, col, Math.min(1, fk * 1.2f), true);
         }
         // 3) the thin ring round the hole
@@ -2049,7 +2061,7 @@ final class JjFx {
 
     // A chip of ink: a tetrahedron of size s turned by (rx, ry), its faces a little lighter or darker (one catches the
     // rim's blue) so it reads as a solid shard.
-    private static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
+    static void inkShard(Vector3f at, float s, float rx, float ry, float[] ink, float[] rim) {
         if (s <= 0.002f) {
             return;
         }

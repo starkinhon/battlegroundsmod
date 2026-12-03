@@ -126,8 +126,8 @@ public final class PowerHud {
             LAST[slot] = cooldown;
         }
 
-        int[] R = CrystalInventory.rampFor(power.id());
-        float hue = CrystalInventory.hueFor(power.id());
+        int[] R = CrystalInventory.rampFor(SoulColors.hud(power.id()));
+        float hue = CrystalInventory.hueFor(SoulColors.hud(power.id()));
         boolean light = com.starkinhon.battlegroundsmod.client.fx.FxConfig.inventoryStyle() == 1;
         float t = (now % 3_600_000L) / 1000f;
 
