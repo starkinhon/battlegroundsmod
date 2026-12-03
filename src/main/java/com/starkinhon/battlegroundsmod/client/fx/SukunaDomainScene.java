@@ -190,7 +190,12 @@ public final class SukunaDomainScene {
                     DOMS.remove(d);
                     endCamera(d);
                 }
-                DOMS.add(new Dom(casterId, center, now, a / 10f));
+                Dom fresh = new Dom(casterId, center, now, a / 10f);
+                DOMS.add(fresh);
+                // Stark's opening starts right on the press, as he mixed it, for everyone the wave can catch
+                if (mc.player != null && mc.player.position().distanceTo(center) <= ShrineDomain.RADIUS + 8 && fresh.played.add(OPENING)) {
+                    SkillAudio.screen(fresh.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
+                }
                 // load the shrine's meshes now, while the wave plays: loading them when it first shows froze the game
                 // for 1.5 s on the first domain of the session (test 2026-11-09)
                 if (shrineReady()) {
@@ -475,23 +480,21 @@ public final class SukunaDomainScene {
         }
     }
 
-    // Stark's mix (2026-12-02), on this client's own clock of the cut (it already waited on those resisting): the opening
-    // OPENING_AT ticks into the cut, so its big hit (12.0 s into the file, after a short silence) lands when everyone
-    // plays and the shaking starts (CUT_PLAY - 4); or, for the fast version and the duel's takeover, from the six eyes
-    // (dominio_cutscene_retoma: the file from QUICK_FROM - OPENING_AT on). Started at the cut's start it ran 2 s ahead
-    // of the scenes (Stark's test, 2026-12-02). The inside's ambience and cuts loop from the end of the opening until it
-    // closes. Levels as the game's hits (opening -13 LUFS, the two loops together about the same).
+    // Stark's mix (2026-12-02). The opening is timed from the press of V, the way he mixed it (Stark 2026-12-03): it
+    // starts in event(M_WAVE) for everyone near, the wave and the wait before the cut included. Started with the cut
+    // (and then 2 s into it) it ran late. The fast version and the duel's takeover come in at the six eyes: from there
+    // dominio_cutscene_retoma, the opening from the press's 8.4 s on (the cut decided MIN_OPEN = 44 ticks after the press,
+    // plus QUICK_FROM). The inside's ambience and cuts loop from CUT_PLAY - 4 until it closes. Levels as the game's hits
+    // (opening -13 LUFS, the two loops together about the same).
     private static final int OPENING = 90001, OPENING_EYES = 90002, INSIDE = 90003;
-    private static final int OPENING_AT = 40;
 
     private static void mix(Dom d, double c) {
         if (d.played.contains(90009)) {
             return;
         }
-        if (!d.fromEyes && c >= OPENING_AT && c < OPENING_AT + 10 && d.played.add(OPENING)) {
-            SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene"), 1.0f, false);
-        }
         if (d.fromEyes && c >= ShrineDomain.QUICK_FROM && c < ShrineDomain.QUICK_FROM + 10 && d.played.add(OPENING_EYES)) {
+            // the opening started on the press (the fast version) gives way to the one from the six eyes
+            SkillAudio.stop(d.openingKey());
             SkillAudio.screen(d.openingKey(), sound("sukuna_dominio_cutscene_retoma"), 1.0f, false);
         }
         if (c >= ShrineDomain.CUT_PLAY - 4 && d.played.add(INSIDE)) {
