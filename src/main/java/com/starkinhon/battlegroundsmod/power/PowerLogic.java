@@ -76,6 +76,10 @@ public final class PowerLogic {
         // Shift on a key holding another soul's skill runs that skill too (SkillSwap)
         slot = SkillSwap.redirect(player, slot);
         boolean swapped = SkillSwap.ref(player, slot) != null;
+        if (!swapped) {
+            // Kokushibo's Shift + V with the normal sword is just V (same 6th, same cooldown)
+            slot = com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(player, power, slot);
+        }
         if (power == null && !swapped && !(isBaseAttack(slot) && CombatMode.fighter(player))) {
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_power"), true);
             return;

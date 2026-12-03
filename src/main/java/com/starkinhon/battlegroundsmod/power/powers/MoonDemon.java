@@ -32,7 +32,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // approved (forja/kokushibo-formas/).
 // The stretched sword (Stark, 2026-11-08): a key of its own (H) stretches the sword and puts the awakened forms on the same
 // keys, Z 7th, X 8th, C 9th, B 10th, V 14th, and Shift + V the 16th (the last and strongest, homing); pressed again, the
-// sword comes back and so does the normal kit. Shift + V does nothing new with the normal sword.
+// sword comes back and so does the normal kit. Shift + V does nothing new with the normal sword: it is just V, the same 6th
+// with the same cooldown (key), as Shift on any key without a variant (bug 2026-12-03: it ran the 6th on its own cooldown,
+// so the 6th went twice in a row).
 public final class MoonDemon {
     public static final String ID = "moon_demon";
     // Between two stretches of the sword, so the key can't be spammed.
@@ -96,7 +98,8 @@ public final class MoonDemon {
         }
         boolean stretched = stretched(caster);
         if (!stretched) {
-            return slot == PowerData.SLOT_SHIFT_ULT ? PowerLogic.ability(power, PowerData.SLOT_ULT) : normal;
+            // the 16th waits for the stretched sword: nothing on that slot (a player's Shift + V already went to V, key)
+            return slot == PowerData.SLOT_SHIFT_ULT ? null : normal;
         }
         return switch (slot) {
             case 0 -> SEVENTH;
@@ -107,6 +110,12 @@ public final class MoonDemon {
             case PowerData.SLOT_SHIFT_ULT -> SIXTEENTH;
             default -> normal;
         };
+    }
+
+    // The slot a key press of his really uses: Shift + V with the normal sword is plain V (its slot, its cooldown).
+    public static int key(LivingEntity who, Power power, int slot) {
+        return slot == PowerData.SLOT_SHIFT_ULT && power != null && ID.equals(power.id()) && !stretched(who)
+                ? PowerData.SLOT_ULT : slot;
     }
 
     // After a move of his: with the sword stretched, every other skill key waits AWAKENED_LOCK (the base fighting doesn't).
@@ -129,7 +138,7 @@ public final class MoonDemon {
         }
         boolean stretched = stretched(who);
         if (!stretched) {
-            return power.abilityName(slot == PowerData.SLOT_SHIFT_ULT ? PowerData.SLOT_ULT : slot);
+            return power.abilityName(key(who, power, slot));
         }
         int index = switch (slot) {
             case 0 -> 0;
