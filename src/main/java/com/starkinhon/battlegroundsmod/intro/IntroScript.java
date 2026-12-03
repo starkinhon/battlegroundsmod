@@ -63,6 +63,9 @@ final class IntroScript {
     private BlockPos center;
     private ServerLevel level;
     private int act = -1;
+    // Act 3 (Shibuya and the station): the Itadori follows Gojo and watches, with no skills at all (Stark 2026-12-03:
+    // "bloqueia o itadori de conseguir usar skills na parte 3 da intro, todas"). Read by PowerLogic.tryUse (Intro).
+    boolean noSkills;
 
     // Act 3 in this world's real Shibuya (Stark 2026-11-19 video: "faz no bioma de Shibuya, não nas arenas", the
     // pedestrians and the lights): the metro station found for it ({ox, c, cityY}: ShibuyaFeature.introStation),
@@ -899,6 +902,7 @@ final class IntroScript {
     // to the arenas: the steps of either come in here, once the search is over (behind the white of Act 2's end).
     private void actThree() {
         add((s, p, t) -> {
+            s.noSkills = true;
             if (!s.shibuya.isDone() && t < 400) {
                 return false;
             }
@@ -972,7 +976,7 @@ final class IntroScript {
             }
             BlockPos ground = sidewalk(overworld, ox + 96, c + 8, y);
             p.teleportTo(overworld, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 90, 0);
-            prepare(p, "itadori", all("itadori"), 0);
+            prepare(p, "itadori", List.of(), 0);
             s.act = 2;
             return true;
         };
@@ -1082,7 +1086,7 @@ final class IntroScript {
     // Act 3 on the arenas (a world with no Shibuya near): the crossing, then the station.
     private void arenaThree() {
         add(build(2));
-        add(enter(2, "itadori", all("itadori"), 0));
+        add(enter(2, "itadori", List.of(), 0));
         add(spawnGojo());
         add(ui("flash", "", 0, 0));
         add(ui("title", "shibuya", 80, 0));
@@ -1093,7 +1097,7 @@ final class IntroScript {
         add(wait(30));
         add(build(3));
         add(leaveCrossing());
-        add(enter(3, "itadori", all("itadori"), 0));
+        add(enter(3, "itadori", List.of(), 0));
         add(metroGojo());
         add(spawn(() -> ModEntities.SUKUNA.get(), 1f));
         add(wait(30));

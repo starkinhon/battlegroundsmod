@@ -84,6 +84,11 @@ public final class PowerLogic {
             player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_power"), true);
             return;
         }
+        if (!isBaseAttack(slot) && com.starkinhon.battlegroundsmod.intro.Intro.skillsLocked(player)) {
+            // Act 3 of the introduction: the Itadori has no skills there, none (Stark 2026-12-03).
+            player.displayClientMessage(Component.translatable("message.battlegroundsmod.intro_sem_skills"), true);
+            return;
+        }
         if (power != null && !swapped && !SoulSync.awake(player, power, slot)) {
             // Not awakened yet: the Sincronia opens it in the Livro das Almas (or a master teaches it).
             player.displayClientMessage(power == Powers.INATA
