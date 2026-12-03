@@ -3045,6 +3045,7 @@
   "intro.battlegroundsmod.card.entendi": "Got it",
   "intro.battlegroundsmod.card.vira": "becomes",
   "intro.battlegroundsmod.card.conflito": "%s conflicts with another key. Change it in Controls.",
+  "intro.battlegroundsmod.card.conflito_com": "%s is also %s (%s). Change it in Controls.",
   "intro.battlegroundsmod.title.vale": "VALLEY OF THE END",
   "intro.battlegroundsmod.title.vale.sub": "You are Madara Uchiha",
   "intro.battlegroundsmod.title.vale.face": "madara",

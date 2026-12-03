@@ -191,7 +191,81 @@ public final class DespertarFx {
 
     // ---------------------------------------------------------------- start
 
+    // Skills awakened with the book (U) open wait for it to close and then show as ONE moment (Stark 2026-12-03: the book
+    // closing after every awakening let only one skill be awakened per open). The book counts each awakening of the worn
+    // soul it sends (expect), the server's moments for them are held here, and the book closing (bookClosed) plays them as
+    // one: the whole kit if any of them completed it, else one skill moment lighting every awakened key.
+    private static int expected;
+    private static long closedAt = -1;
+    private static final List<ModPayloads.SoulMoment> HELD = new ArrayList<>();
+
+    // The book sent an awakening of the worn soul (PowerSelectScreen).
+    public static void expect() {
+        expected++;
+        closedAt = -1;
+    }
+
+    // The book closed (PowerSelectScreen.removed).
+    public static void bookClosed() {
+        if (expected > 0 || !HELD.isEmpty()) {
+            closedAt = net.minecraft.Util.getMillis();
+            flushHeld();
+        }
+    }
+
+    // Every frame (DespertarHud.render): plays what is held once the book is closed and the server answered every
+    // awakening, or 1.5 s after it closed when one was refused (no answer comes for it).
+    public static void flushHeld() {
+        if (closedAt < 0 || (expected > 0 && net.minecraft.Util.getMillis() - closedAt < 1500)) {
+            return;
+        }
+        closedAt = -1;
+        expected = 0;
+        if (HELD.isEmpty()) {
+            return;
+        }
+        ModPayloads.SoulMoment last = HELD.get(HELD.size() - 1);
+        int kind = SoulSync.MOMENT_SKILL;
+        List<Integer> slots = new ArrayList<>();
+        for (ModPayloads.SoulMoment h : HELD) {
+            if (h.kind() == SoulSync.MOMENT_KIT) {
+                kind = SoulSync.MOMENT_KIT;
+                last = h;
+            }
+            if (h.power().equals(last.power()) && !slots.contains(h.slot())) {
+                slots.add(h.slot());
+            }
+        }
+        HELD.clear();
+        begin(new ModPayloads.SoulMoment(last.entityId(), kind, last.power(), last.level(), last.slot(), last.points(), false, 0, 0, 0),
+                slots);
+    }
+
     public static void start(ModPayloads.SoulMoment m) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        boolean mine = mc.player != null && mc.player.getId() == m.entityId();
+        boolean awaken = m.kind() == SoulSync.MOMENT_SKILL || m.kind() == SoulSync.MOMENT_KIT;
+        if (mine && awaken && expected > 0) {
+            // an awakening from the book: held until it closes
+            HELD.add(m);
+            expected--;
+            return;
+        }
+        if (!mine && awaken) {
+            // someone else awakening several skills in a row: one crown, the kit still replaces it
+            Scene running = SCENES.get(m.entityId());
+            if (running != null && m.kind() == SoulSync.MOMENT_SKILL
+                    && (running.kind == SoulSync.MOMENT_SKILL || running.kind == SoulSync.MOMENT_KIT) && running.t < running.len()) {
+                return;
+            }
+        }
+        begin(m, List.of(m.slot()));
+    }
+
+    private static void begin(ModPayloads.SoulMoment m, List<Integer> slots) {
         var mc = Minecraft.getInstance();
         if (mc.level == null) {
             return;
@@ -209,7 +283,7 @@ public final class DespertarFx {
         }
         SCENES.put(m.entityId(), s);
         if (mine) {
-            DespertarHud.start(m, t0);
+            DespertarHud.start(m, t0, slots);
         }
     }
 
@@ -219,6 +293,9 @@ public final class DespertarFx {
 
     public static void clear() {
         SCENES.clear();
+        HELD.clear();
+        expected = 0;
+        closedAt = -1;
     }
 
     // ---------------------------------------------------------------- drawing (FxWorld.draw)
