@@ -299,7 +299,7 @@ public final class MapPlaces {
             for (int y = put.pos().getY(); y < top; y++) {
                 p.setY(y);
                 if (!level.getBlockState(p).isAir()) {
-                    level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    set(level, p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
                     any = true;
                 }
             }
@@ -314,8 +314,15 @@ public final class MapPlaces {
                 return false;
             }
         }
-        level.setBlock(put.pos(), put.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        set(level, put.pos(), put.state());
         return true;
+    }
+
+    // A place built over a chest or barrel of the world (the pirate ship's treasure in the Mar do Sul, 2026-12-03:
+    // its loot lay on the sand by the Kame House) empties it first, like /setblock, so nothing drops.
+    private static void set(ServerLevel level, BlockPos p, net.minecraft.world.level.block.state.BlockState state) {
+        net.minecraft.world.Clearable.tryClear(level.getBlockEntity(p));
+        level.setBlock(p, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     private static void finish(ServerLevel level, Job job) {
