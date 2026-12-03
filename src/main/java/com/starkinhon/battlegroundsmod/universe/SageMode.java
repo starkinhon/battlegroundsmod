@@ -80,7 +80,7 @@ public final class SageMode {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, DURATION, 0));
             player.addEffect(new MobEffectInstance(MobEffects.JUMP, DURATION, 1));
             player.connection.send(new ClientboundSetTitlesAnimationPacket(4, 40, 12));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.battlegroundsmod.modo_sabio.title")
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.soulsbattlegrounds.modo_sabio.title")
                     .withStyle(s -> s.withColor(0xFF9A2E).withBold(true))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.empty()));
             Fx.burst(player.serverLevel(), SAGE, at, 80, 0.8, 0.05);

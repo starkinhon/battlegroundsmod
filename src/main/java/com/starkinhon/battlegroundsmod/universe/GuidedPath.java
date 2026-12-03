@@ -351,9 +351,9 @@ public final class GuidedPath {
             player.getPersistentData().putInt(FINAL, 1);
             if (loud) {
                 player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.acordou")
+                player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.caminho.acordou")
                         .withStyle(s -> s.withColor(0xD8352A).withBold(true))));
-                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.acordou_sub")));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.caminho.acordou_sub")));
                 Fx.sound(player.serverLevel(), player.position(), SoundEvents.WITHER_SPAWN, 0.5f, 0.7f);
             }
             moved = true;
@@ -398,10 +398,10 @@ public final class GuidedPath {
             return;
         }
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.libera." + uni)
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.caminho.libera." + uni)
                 .withStyle(s -> s.withColor(0xD8352A).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.caminho.libera." + uni + ".sub")));
-        player.sendSystemMessage(Component.translatable("message.battlegroundsmod.caminho.libera." + uni + ".chat").withStyle(s -> s.withColor(0xFF8A7A)));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.caminho.libera." + uni + ".sub")));
+        player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.caminho.libera." + uni + ".chat").withStyle(s -> s.withColor(0xFF8A7A)));
     }
 
     // Makes sure the player is at least at this tier (Stark: "concluindo a missão anterior você ganha o tier 9").
@@ -484,7 +484,7 @@ public final class GuidedPath {
         } else {
             player.getPersistentData().putBoolean(HIDDEN, true);
         }
-        player.displayClientMessage(Component.translatable(show ? "message.battlegroundsmod.caminho.mostrar" : "message.battlegroundsmod.caminho.ocultar")
+        player.displayClientMessage(Component.translatable(show ? "message.soulsbattlegrounds.caminho.mostrar" : "message.soulsbattlegrounds.caminho.ocultar")
                 .withStyle(s -> s.withColor(0xF2C94C)), true);
         sync(player);
         DbQuests.sync(player);
@@ -495,13 +495,13 @@ public final class GuidedPath {
     // One line said by an NPC (the talk scene's style in the chat: gold name), for the ones said on their own when a step
     // ends next to them.
     private static void say(ServerPlayer player, String npc, Component line) {
-        Component name = Component.translatable("entity.battlegroundsmod.npc_" + npc);
+        Component name = Component.translatable("entity.soulsbattlegrounds.npc_" + npc);
         player.sendSystemMessage(Component.empty().append(name.copy().withStyle(s -> s.withColor(0xF2C94C).withBold(true)))
                 .append(Component.literal(": ").withStyle(s -> s.withColor(0xAAAAAA))).append(line.copy().withStyle(s -> s.withColor(0xE6E0EE))));
     }
 
     private static Component line(String key) {
-        return Component.translatable("caminho.battlegroundsmod." + key);
+        return Component.translatable("caminho.soulsbattlegrounds." + key);
     }
 
     private static boolean near(ServerPlayer player, String npc, double radius) {
@@ -599,9 +599,9 @@ public final class GuidedPath {
                     player.setData(ModAttachments.TECHNIQUES, List.copyOf(techniques));
                     EnergyControl.sync(player);
                     player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 20));
-                    player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.technique_learned")
+                    player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.technique_learned")
                             .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
-                    player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.battlegroundsmod.modo_sabio")));
+                    player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.soulsbattlegrounds.modo_sabio")));
                     Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.2f);
                     return new Talk(line("jiraiya.sabio"), List.of());
                 }

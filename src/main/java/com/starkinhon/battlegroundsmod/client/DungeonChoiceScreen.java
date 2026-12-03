@@ -58,14 +58,14 @@ public final class DungeonChoiceScreen extends Screen {
     // the two themes: seven shades, darkest first (the preview's rampS(44, .75) and rampS(276, .62))
     private static final int[] GOLD = SoulPlate.ramp(44, 0.75f), VIO = SoulPlate.ramp(276, 0.62f);
 
-    private static final String K = "screen.battlegroundsmod.dungeon.";
+    private static final String K = "screen.soulsbattlegrounds.dungeon.";
 
     // A line of this screen in the game's language (Stark 2026-11-28: it was all in Portuguese with the game in English).
     private static String tr(String key, Object... args) {
         return net.minecraft.client.resources.language.I18n.get(K + key, args);
     }
 
-    // name and text: keys under screen.battlegroundsmod.dungeon (the game's language).
+    // name and text: keys under screen.soulsbattlegrounds.dungeon (the game's language).
     private record Card(String name, String text, int color) {
     }
 

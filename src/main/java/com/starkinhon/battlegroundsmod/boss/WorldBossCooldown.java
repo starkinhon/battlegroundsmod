@@ -24,7 +24,7 @@ public final class WorldBossCooldown {
 
     private static Data data(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_world_bosses");
+                "soulsbattlegrounds_world_bosses");
     }
 
     private static long now(ServerLevel level) {

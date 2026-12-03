@@ -120,21 +120,21 @@ public final class Npcs {
 
     private static void gohan(ServerPlayer player, UniverseNpc npc) {
         if (Flight.knows(player)) {
-            say(player, npc, pick(player, "npc.battlegroundsmod.gohan.after", 3));
+            say(player, npc, pick(player, "npc.soulsbattlegrounds.gohan.after", 3));
             return;
         }
         if (Tiers.of(player) > Tiers.HUMANO - 1) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.gohan.weak"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.gohan.weak"));
             return;
         }
         List<String> techniques = new ArrayList<>(player.getData(ModAttachments.TECHNIQUES));
         techniques.add(Flight.TECHNIQUE);
         player.setData(ModAttachments.TECHNIQUES, List.copyOf(techniques));
-        say(player, npc, Component.translatable("npc.battlegroundsmod.gohan.teach"));
+        say(player, npc, Component.translatable("npc.soulsbattlegrounds.gohan.teach"));
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.technique_learned")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.technique_learned")
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.battlegroundsmod.voo")));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.soulsbattlegrounds.voo")));
         Fx.burst(player.serverLevel(), ParticleTypes.CLOUD, player.position(), 60, 0.8, 0.1);
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.2f);
     }
@@ -142,29 +142,29 @@ public final class Npcs {
     // Maki off the path (the path's own talk comes first, universe/GuidedPath): the Nuvem Brincalhona once, then tips.
     private static void maki(ServerPlayer player, UniverseNpc npc) {
         if (com.starkinhon.battlegroundsmod.universe.GuidedPath.makiGives(player)) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.maki.gift"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.maki.gift"));
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.ITEM_PICKUP, 0.8f, 1.2f);
             return;
         }
-        say(player, npc, pick(player, "npc.battlegroundsmod.maki.hint", 3));
+        say(player, npc, pick(player, "npc.soulsbattlegrounds.maki.hint", 3));
     }
 
     private static void shoko(ServerPlayer player, UniverseNpc npc) {
         if (com.starkinhon.battlegroundsmod.universe.ReverseCurse.knows(player)) {
-            say(player, npc, pick(player, "npc.battlegroundsmod.shoko.after", 3));
+            say(player, npc, pick(player, "npc.soulsbattlegrounds.shoko.after", 3));
             return;
         }
         if (Tiers.of(player) > Tiers.HUMANO - 2) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.shoko.weak"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.shoko.weak"));
             return;
         }
         learn(player, com.starkinhon.battlegroundsmod.universe.ReverseCurse.TECHNIQUE);
-        say(player, npc, Component.translatable("npc.battlegroundsmod.shoko.teach", Component.keybind("key.battlegroundsmod.reverse")));
+        say(player, npc, Component.translatable("npc.soulsbattlegrounds.shoko.teach", Component.keybind("key.soulsbattlegrounds.reverse")));
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.technique_learned")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.technique_learned")
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.battlegroundsmod.reversao",
-                Component.keybind("key.battlegroundsmod.reverse"))));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.soulsbattlegrounds.reversao",
+                Component.keybind("key.soulsbattlegrounds.reverse"))));
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.2f);
     }
 
@@ -184,11 +184,11 @@ public final class Npcs {
             if (!player.getInventory().add(gift)) {
                 player.drop(gift, false);
             }
-            say(player, npc, Component.translatable("npc.battlegroundsmod." + who + ".gift"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds." + who + ".gift"));
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.ITEM_PICKUP, 0.8f, 1.2f);
             return;
         }
-        say(player, npc, pick(player, "npc.battlegroundsmod." + who + ".hint", hints));
+        say(player, npc, pick(player, "npc.soulsbattlegrounds." + who + ".hint", hints));
     }
 
     private static final String SENZU_DAY = "souls_korin_dia";
@@ -201,10 +201,10 @@ public final class Npcs {
             if (!player.getInventory().add(senzu)) {
                 player.drop(senzu, false);
             }
-            say(player, npc, Component.translatable("npc.battlegroundsmod.korin.senzu"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.korin.senzu"));
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.ITEM_PICKUP, 0.8f, 1.2f);
             return;
         }
-        say(player, npc, pick(player, "npc.battlegroundsmod.korin.hint", 5));
+        say(player, npc, pick(player, "npc.soulsbattlegrounds.korin.hint", 5));
     }
 }

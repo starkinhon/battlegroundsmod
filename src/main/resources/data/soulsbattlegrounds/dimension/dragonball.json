@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "soulsbattlegrounds:map",
+    "map": "dragonball",
+    "biome_source": {
+      "type": "soulsbattlegrounds:map",
+      "map": "dragonball",
+      "biomes": {
+        "deep": "minecraft:lukewarm_ocean",
+        "shallow": "minecraft:warm_ocean",
+        "sand": "minecraft:beach",
+        "desert": "minecraft:desert",
+        "grass": "minecraft:plains",
+        "forest": "minecraft:forest",
+        "snow": "minecraft:snowy_slopes",
+        "rock": "minecraft:savanna",
+        "redrock": "minecraft:badlands",
+        "lava": "minecraft:badlands",
+        "dark": "minecraft:savanna",
+        "canyon": "minecraft:eroded_badlands",
+        "crater": "minecraft:badlands"
+      }
+    }
+  }
+}

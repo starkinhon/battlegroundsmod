@@ -11,7 +11,7 @@ gradlew runClient -Pmundo=SoulsDev -Proteiro=exemplo-boss-travado
 ```
 
 - `-Pmundo=<nome>`: abre esse mundo direto; se não existir, cria (Criativo, cheats, semente 1, plano).
-- `-PmundoTipo=plano|normal|<preset>` (ex. `battlegroundsmod:souls`): tipo do mundo novo.
+- `-PmundoTipo=plano|normal|<preset>` (ex. `soulsbattlegrounds:souls`): tipo do mundo novo.
 - `-Proteiro=<nome|caminho>`: roda ao entrar no mundo. Procura `run/soulsdev/roteiros/<nome>.txt`, `tools/roteiros/<nome>.txt` ou caminho completo.
 - `-Pshots=<pasta>`: onde salvar prints e quadros. Padrão: `S:/Souls/Claude/_claude_shots` se existir, senão `run/soulsdev_shots`.
 - Com mundo/roteiro, o jogo não pausa ao perder o foco.

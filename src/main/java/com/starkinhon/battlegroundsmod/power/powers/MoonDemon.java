@@ -177,7 +177,7 @@ public final class MoonDemon {
         } else {
             SubCommon.sound(player.serverLevel(), player.position(), SoundEvents.SLIME_BLOCK_PLACE, 1.4f, 0.7f);
         }
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.moon_sword." + (data.moonSword ? "on" : "off"))
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.moon_sword." + (data.moonSword ? "on" : "off"))
                 .withStyle(s -> s.withColor(data.moonSword ? 0xC9A2FF : 0xE8C26A)), true);
         PowerLogic.sync(player);
         // the sword out of the sheath, so everyone sees it stretch (or shrink back) in his hand

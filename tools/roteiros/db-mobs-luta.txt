@@ -19,15 +19,15 @@ espera 10
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:saibaman 7 solto
+/dev invocar soulsbattlegrounds:saibaman 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:saibaman,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:saibaman,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta saibaman
 /devc gravar db-mobs/luta/saibaman 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:saibaman,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:saibaman,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -39,15 +39,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:bandido_deserto 7 solto
+/dev invocar soulsbattlegrounds:bandido_deserto 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:bandido_deserto,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:bandido_deserto,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta bandido_deserto
 /devc gravar db-mobs/luta/bandido_deserto 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:bandido_deserto,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:bandido_deserto,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -59,15 +59,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:soldado_red_ribbon 7 solto
+/dev invocar soulsbattlegrounds:soldado_red_ribbon 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:soldado_red_ribbon,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:soldado_red_ribbon,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta soldado_red_ribbon
 /devc gravar db-mobs/luta/soldado_red_ribbon 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:soldado_red_ribbon,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:soldado_red_ribbon,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -79,15 +79,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:pirata 7 solto
+/dev invocar soulsbattlegrounds:pirata 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:pirata,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:pirata,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta pirata
 /devc gravar db-mobs/luta/pirata 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:pirata,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:pirata,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -99,15 +99,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:yeti 9 solto
+/dev invocar soulsbattlegrounds:yeti 9 solto
 espera 5
-/damage @e[type=battlegroundsmod:yeti,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:yeti,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 13 1.8
 /devc marca luta yeti
 /devc gravar db-mobs/luta/yeti 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:yeti,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:yeti,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -119,15 +119,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:raptor 7 solto
+/dev invocar soulsbattlegrounds:raptor 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:raptor,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:raptor,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta raptor
 /devc gravar db-mobs/luta/raptor 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:raptor,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:raptor,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -139,15 +139,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:dino_chifrudo 7 solto
+/dev invocar soulsbattlegrounds:dino_chifrudo 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:dino_chifrudo,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:dino_chifrudo,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta dino_chifrudo
 /devc gravar db-mobs/luta/dino_chifrudo 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:dino_chifrudo,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:dino_chifrudo,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -159,15 +159,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:tiranossauro 12 solto
+/dev invocar soulsbattlegrounds:tiranossauro 12 solto
 espera 5
-/damage @e[type=battlegroundsmod:tiranossauro,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:tiranossauro,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 16 1.8
 /devc marca luta tiranossauro
 /devc gravar db-mobs/luta/tiranossauro 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:tiranossauro,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:tiranossauro,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -179,15 +179,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:pterodactilo 7 solto
+/dev invocar soulsbattlegrounds:pterodactilo 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:pterodactilo,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:pterodactilo,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta pterodactilo
 /devc gravar db-mobs/luta/pterodactilo 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:pterodactilo,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:pterodactilo,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -199,15 +199,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:dragao 12 solto
+/dev invocar soulsbattlegrounds:dragao 12 solto
 espera 5
-/damage @e[type=battlegroundsmod:dragao,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:dragao,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 16 1.8
 /devc marca luta dragao
 /devc gravar db-mobs/luta/dragao 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:dragao,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:dragao,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -219,15 +219,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:soldado_freeza 7 solto
+/dev invocar soulsbattlegrounds:soldado_freeza 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:soldado_freeza,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:soldado_freeza,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta soldado_freeza
 /devc gravar db-mobs/luta/soldado_freeza 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:soldado_freeza,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:soldado_freeza,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -239,15 +239,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:cell_jr 7 solto
+/dev invocar soulsbattlegrounds:cell_jr 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:cell_jr,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:cell_jr,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta cell_jr
 /devc gravar db-mobs/luta/cell_jr 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:cell_jr,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:cell_jr,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -259,15 +259,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:yakon 9 solto
+/dev invocar soulsbattlegrounds:yakon 9 solto
 espera 5
-/damage @e[type=battlegroundsmod:yakon,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:yakon,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 13 1.8
 /devc marca luta yakon
 /devc gravar db-mobs/luta/yakon 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:yakon,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:yakon,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -279,15 +279,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:tigre_sabre 7 solto
+/dev invocar soulsbattlegrounds:tigre_sabre 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:tigre_sabre,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:tigre_sabre,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta tigre_sabre
 /devc gravar db-mobs/luta/tigre_sabre 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:tigre_sabre,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:tigre_sabre,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -301,15 +301,15 @@ espera 10
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:peixe_gigante 9 solto
+/dev invocar soulsbattlegrounds:peixe_gigante 9 solto
 espera 5
-/damage @e[type=battlegroundsmod:peixe_gigante,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:peixe_gigante,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 13 1.8
 /devc marca luta peixe_gigante
 /devc gravar db-mobs/luta/peixe_gigante 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:peixe_gigante,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:peixe_gigante,limit=1,sort=nearest]
 /kill @e[type=!player]
 /fill -8 -61 -14 8 -59 -2 minecraft:air
 /effect give @s minecraft:instant_health 1 5 true
@@ -322,15 +322,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:androide_gero 7 solto
+/dev invocar soulsbattlegrounds:androide_gero 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:androide_gero,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:androide_gero,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta androide_gero
 /devc gravar db-mobs/luta/androide_gero 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:androide_gero,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:androide_gero,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -342,15 +342,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:tao_pai_pai 7 solto
+/dev invocar soulsbattlegrounds:tao_pai_pai 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:tao_pai_pai,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:tao_pai_pai,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta tao_pai_pai
 /devc gravar db-mobs/luta/tao_pai_pai 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:tao_pai_pai,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:tao_pai_pai,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -362,15 +362,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:spopovich 7 solto
+/dev invocar soulsbattlegrounds:spopovich 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:spopovich,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:spopovich,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta spopovich
 /devc gravar db-mobs/luta/spopovich 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:spopovich,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:spopovich,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -382,15 +382,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:yamu 7 solto
+/dev invocar soulsbattlegrounds:yamu 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:yamu,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:yamu,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta yamu
 /devc gravar db-mobs/luta/yamu 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:yamu,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:yamu,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s
@@ -402,15 +402,15 @@ espera 20
 /fill -16 -61 -24 16 -61 8 minecraft:grass_block
 /fill -16 -60 -24 16 -50 8 minecraft:air
 /tp @s 0.5 -60 0.5 180 0
-/dev invocar battlegroundsmod:babidi 7 solto
+/dev invocar soulsbattlegrounds:babidi 7 solto
 espera 5
-/damage @e[type=battlegroundsmod:babidi,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+/damage @e[type=soulsbattlegrounds:babidi,limit=1,sort=nearest] 1 minecraft:player_attack by @s
 /devc camera duelo 11 1.8
 /devc marca luta babidi
 /devc gravar db-mobs/luta/babidi 6
 espera 300
 /devc gravar parar
-/dev info @e[type=battlegroundsmod:babidi,limit=1,sort=nearest]
+/dev info @e[type=soulsbattlegrounds:babidi,limit=1,sort=nearest]
 /kill @e[type=!player]
 /effect give @s minecraft:instant_health 1 5 true
 /effect clear @s

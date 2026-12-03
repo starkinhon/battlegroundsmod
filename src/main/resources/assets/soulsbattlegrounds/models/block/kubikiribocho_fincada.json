@@ -1,0 +1,13 @@
+{
+  "loader": "neoforge:obj",
+  "model": "soulsbattlegrounds:models/block/kubikiribocho_fincada.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "soulsbattlegrounds:block/kubikiribocho_fincada",
+    "particle": "soulsbattlegrounds:block/kubikiribocho_fincada"
+  }
+}

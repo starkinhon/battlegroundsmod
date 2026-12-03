@@ -20,7 +20,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // The power's skills (Z, X, C, V: index in ABILITIES = ability slot, with Shift held the Shift variant; B for a fifth skill) and the base fighting keys: R cycles the base
 // attack selector (Shift + R goes back), G uses the selected base attack, F holds the guard, Left Alt dashes U opens the skill constellation, K turns combat mode on or off and N (held) heals with the Reversão. All can be changed in Controls.
 public final class Keybinds {
-    private static final String CATEGORY = "key.categories.battlegroundsmod";
+    private static final String CATEGORY = "key.categories.soulsbattlegrounds";
 
     public static final List<KeyMapping> ABILITIES = List.of(
             key("ability_1", GLFW.GLFW_KEY_Z),
@@ -139,7 +139,7 @@ public final class Keybinds {
     }
 
     private static KeyMapping key(String name, int defaultKey) {
-        return new KeyMapping("key.battlegroundsmod." + name, InputConstants.Type.KEYSYM, defaultKey, CATEGORY);
+        return new KeyMapping("key.soulsbattlegrounds." + name, InputConstants.Type.KEYSYM, defaultKey, CATEGORY);
     }
 
     public static void tick() {

@@ -460,7 +460,7 @@ public final class MapPlaces {
     // Which places of this world are already built.
     private static Data data(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_places");
+                "soulsbattlegrounds_places");
     }
 
     public static final class Data extends SavedData {

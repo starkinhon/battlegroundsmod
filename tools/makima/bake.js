@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { channels } = require('../sukuna/rig');
-const dir = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const dir = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 const D = 180 / Math.PI;
 const ease = { out: u => 1 - Math.pow(1 - u, 3), snap: u => 1 - Math.pow(1 - u, 5), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2,
   step: u => Math.floor(u * 8) / 8 };

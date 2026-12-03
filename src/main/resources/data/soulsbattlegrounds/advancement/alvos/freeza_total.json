@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:alvos/hashirama",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:freeza_total_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer",
+      "with": [
+        {
+          "translate": "entity.soulsbattlegrounds.freeza_total"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.freeza_total.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

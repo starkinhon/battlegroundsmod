@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-# Generates the structures' loot tables (data/battlegroundsmod/loot_table/estruturas/*.json), Stark 2026-11-12:
+# Generates the structures' loot tables (data/soulsbattlegrounds/loot_table/estruturas/*.json), Stark 2026-11-12:
 # "loot em todas as estruturas, baseado nas estruturas", mod items plus useful Minecraft things (diamond, iron, ender
 # pearl, since no normal mobs spawn in the Souls world; gunpowder in the deserts). Run: python3 tools/loot/gen_loot.py
-# Entry: (item, weight, min, max). "M:" = battlegroundsmod item, otherwise minecraft.
+# Entry: (item, weight, min, max). "M:" = soulsbattlegrounds item, otherwise minecraft.
 import json, os
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'data', 'battlegroundsmod',
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'data', 'soulsbattlegrounds',
                    'loot_table', 'estruturas')
 
 
 def item(name):
-    return 'battlegroundsmod:' + name[2:] if name.startswith('M:') else 'minecraft:' + name
+    return 'soulsbattlegrounds:' + name[2:] if name.startswith('M:') else 'minecraft:' + name
 
 
 def entry(name, weight=1, lo=1, hi=1):

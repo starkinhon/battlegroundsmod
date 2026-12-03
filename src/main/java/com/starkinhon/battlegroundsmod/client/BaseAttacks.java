@@ -22,9 +22,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // hearts and food (and the held item's name), over the hotbar: the picked attack's name with a dot for each choice. The GUI scale setting scales it like the rest of the HUD.
 public final class BaseAttacks {
     private static final String[] NAMES = {
-            "hud.battlegroundsmod.dash_attack",
-            "hud.battlegroundsmod.strong_attack",
-            "hud.battlegroundsmod.barrage"
+            "hud.soulsbattlegrounds.dash_attack",
+            "hud.soulsbattlegrounds.strong_attack",
+            "hud.soulsbattlegrounds.barrage"
     };
     // The ability slot each one uses.
     private static final int[] SLOTS = {PowerData.SLOT_DASH_ATTACK, PowerData.SLOT_STRONG, PowerData.SLOT_BARRAGE};
@@ -140,7 +140,7 @@ public final class BaseAttacks {
     // Returns where the selector goes, above it.
     private static int ultTitle(GuiGraphics graphics, Font font, PowerData data, int tick, int center, int top) {
         Power power = Powers.get(data.power);
-        Component title = Component.translatable("hud.battlegroundsmod.ultimate");
+        Component title = Component.translatable("hud.soulsbattlegrounds.ultimate");
         if (power != null && ULT_TITLE_WITH_SOUL.equals(power.id())) {
             title = title.copy().append(" | ").append(power.name());
         }

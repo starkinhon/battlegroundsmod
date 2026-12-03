@@ -101,7 +101,7 @@ public final class QuestHud {
     }
 
     private static String tr(String key, Object... args) {
-        return Component.translatable("hud.battlegroundsmod.missao." + key, args).getString();
+        return Component.translatable("hud.soulsbattlegrounds.missao." + key, args).getString();
     }
 
     // The mission of a quest id (est_<place>[_state] = a structure's; the activities of universe/DbActivities run in a
@@ -208,9 +208,9 @@ public final class QuestHud {
         }
         float pin = Px.easeOut((System.currentTimeMillis() - shownAt) / 400f);
         Journal.Mission m = missionOf(id);
-        String own = "quest.battlegroundsmod." + id + ".titulo";
-        String head = m != null ? m.lugar() : I18n.exists(own) ? Component.translatable(own).getString() : Component.translatable("message.battlegroundsmod.missao").getString();
-        String text = Component.translatable("quest.battlegroundsmod." + id, count, goal).getString();
+        String own = "quest.soulsbattlegrounds." + id + ".titulo";
+        String head = m != null ? m.lugar() : I18n.exists(own) ? Component.translatable(own).getString() : Component.translatable("message.soulsbattlegrounds.missao").getString();
+        String text = Component.translatable("quest.soulsbattlegrounds." + id, count, goal).getString();
         String skin = m != null ? m.skin() : "npc_bulma";
         int uc = m != null && m.uni().equals("naruto") ? 0xF28C28 : 0xFF9A2E;
         String naruto = m == null ? narutoFace(id) : null;
@@ -220,7 +220,7 @@ public final class QuestHud {
         }
         if (m == null && id.startsWith("cam_")) {
             // the Caminho (universe/GuidedPath): who sends you there, in the path's color
-            String face = "quest.battlegroundsmod." + id + ".rosto";
+            String face = "quest.soulsbattlegrounds." + id + ".rosto";
             skin = I18n.exists(face) ? I18n.get(face) : skin;
             uc = pathColor(id);
         }
@@ -510,11 +510,11 @@ public final class QuestHud {
         float cy = GH * 0.26f;
         String top = tr("nova");
         T(top, GW / 2f, cy - 12 - (1 - a) * 6, mix(pathColor(arriveMission), WHITE, 0.3f), 7, true, 0, true, a);
-        String nm = Component.translatable("quest.battlegroundsmod." + arriveMission + ".titulo").getString().toUpperCase();
+        String nm = Component.translatable("quest.soulsbattlegrounds." + arriveMission + ".titulo").getString().toUpperCase();
         int nw = tw(nm, 16, true);
         T(nm, GW / 2f, cy - (1 - a) * 10, rgb(255, 246, 230), 16, true, 0, true, a);
         stroke(GW / 2f - nw / 2f - 8, cy + 20, nw + 16, pathColor(arriveMission), a);
-        String line = Component.translatable("quest.battlegroundsmod." + arriveMission).getString();
+        String line = Component.translatable("quest.soulsbattlegrounds." + arriveMission).getString();
         T(line, GW / 2f, cy + 26, WHITE, 8, false, 0, true, a);
     }
 
@@ -565,10 +565,10 @@ public final class QuestHud {
             good = rgb(40, 120, 40);
         }
         T(tr("concluida"), GW / 2f, by + 7, title, 12, true, 0, false, a);
-        String sub = m != null ? m.nome() + " · " + m.lugar() : Component.translatable("quest.battlegroundsmod." + doneQuest + ".titulo").getString();
+        String sub = m != null ? m.nome() + " · " + m.lugar() : Component.translatable("quest.soulsbattlegrounds." + doneQuest + ".titulo").getString();
         if (m == null && doneQuest.startsWith("cam_")) {
-            sub = Component.translatable("quest.battlegroundsmod." + doneQuest + ".titulo").getString() + " · "
-                    + Component.translatable("hud.battlegroundsmod.missao.caminho").getString();
+            sub = Component.translatable("quest.soulsbattlegrounds." + doneQuest + ".titulo").getString() + " · "
+                    + Component.translatable("hud.soulsbattlegrounds.missao.caminho").getString();
         }
         T(Px.fit(sub, bw - 20, 7), GW / 2f, by + 22, body, 7, false, 0, false, a);
         List<String> got = new ArrayList<>();

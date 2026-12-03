@@ -252,11 +252,11 @@ public final class Roxo {
         PowerData data = player.getData(ModAttachments.POWER);
         Power power = Powers.get(data.power);
         if (power == null || !"strongest".equals(power.id()) || !SoulSync.awake(player, power, ROXO_SLOT)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.roxo_irrestrito_trancado"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.roxo_irrestrito_trancado"), true);
             return;
         }
         long left = data.irrestritoUntil - player.level().getGameTime();
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.roxo_irrestrito_recarga", (left + 19) / 20), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.roxo_irrestrito_recarga", (left + 19) / 20), true);
     }
 
     // The Unlimited Purple at center: the Red and the Blue implode into it, it grows fast, then blows up in every

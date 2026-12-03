@@ -60,7 +60,7 @@ public final class DestructionBop {
         LivingEntity target = lock(caster, spec.alvo().alcance());
         if (target == null) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_target"), true);
             }
             return false;
         }

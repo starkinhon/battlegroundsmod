@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/rubber_boy_3",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_rubber_boy"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.total",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.rubber_boy"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.almas.total.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

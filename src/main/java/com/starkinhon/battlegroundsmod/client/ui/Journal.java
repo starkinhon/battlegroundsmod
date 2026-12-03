@@ -24,7 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-// The client side of the Diário de Missões: the missions of each universe (assets/battlegroundsmod/ui/missoes.json, the
+// The client side of the Diário de Missões: the missions of each universe (assets/soulsbattlegrounds/ui/missoes.json, the
 // approved preview's texts: the place, who is there, the kind, the name, the line, the steps, the rewards, what it asks for
 // and the hint for the undiscovered) and what the server says of each for this player (universe/MissionJournal).
 public final class Journal {

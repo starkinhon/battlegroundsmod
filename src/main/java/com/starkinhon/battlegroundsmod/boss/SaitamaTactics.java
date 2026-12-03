@@ -147,7 +147,7 @@ final class SaitamaTactics extends TacticsBase {
             lockedFor = name;
         }
         if ("soco_serio".equals(name)) {
-            BossFalas.sayNow(boss, "fala.battlegroundsmod.saitama.soco_serio");
+            BossFalas.sayNow(boss, "fala.soulsbattlegrounds.saitama.soco_serio");
         }
         return null;
     }

@@ -65,7 +65,7 @@ public final class MakimaSheet extends Screen {
     private boolean sent;
 
     MakimaSheet(int puppets, List<String> entries) {
-        super(Component.translatable("gui.battlegroundsmod.makima.folha"));
+        super(Component.translatable("gui.soulsbattlegrounds.makima.folha"));
         this.blood = puppets <= 0;
         this.lines = new String[Math.max(1, Math.min(3, puppets))];
         java.util.Arrays.fill(lines, "");
@@ -270,7 +270,7 @@ public final class MakimaSheet extends Screen {
             graphics.fill(0, y, w, y + 1, a | RULE);
         }
         graphics.fill(34, 0, 36, h, a | MARGIN);
-        Component head = Component.translatable(blood ? "gui.battlegroundsmod.makima.folha_sangue" : "gui.battlegroundsmod.makima.folha");
+        Component head = Component.translatable(blood ? "gui.soulsbattlegrounds.makima.folha_sangue" : "gui.soulsbattlegrounds.makima.folha");
         graphics.pose().pushPose();
         graphics.pose().translate(46, 18, 0);
         graphics.pose().scale(0.85f, 0.85f, 1);
@@ -322,10 +322,10 @@ public final class MakimaSheet extends Screen {
             int bw = 240;
             List<Component[]> rows = new ArrayList<>();
             for (Known k : s) {
-                rows.add(new Component[] {Component.literal(k.name()), Component.translatable("gui.battlegroundsmod.makima.origem." + k.origin())});
+                rows.add(new Component[] {Component.literal(k.name()), Component.translatable("gui.soulsbattlegrounds.makima.origem." + k.origin())});
             }
             if (rows.isEmpty()) {
-                rows.add(new Component[] {Component.empty(), Component.translatable("gui.battlegroundsmod.makima.ninguem")});
+                rows.add(new Component[] {Component.empty(), Component.translatable("gui.soulsbattlegrounds.makima.ninguem")});
             }
             for (int i = 0; i < rows.size(); i++) {
                 String title = i < s.size() ? s.get(i).title() : "";
@@ -361,7 +361,7 @@ public final class MakimaSheet extends Screen {
         }
         graphics.pose().popPose();
         // How it works, under the sheet.
-        Component tip = Component.translatable("gui.battlegroundsmod.makima.folha_dica");
+        Component tip = Component.translatable("gui.soulsbattlegrounds.makima.folha_dica");
         graphics.drawString(font, tip, (int) (cx - font.width(tip) / 2f), (int) (cy + h / 2f + 22), ((int) (alpha * 200) << 24) | 0xE8DCDC, true);
     }
 

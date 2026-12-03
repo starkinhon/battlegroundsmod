@@ -51,6 +51,6 @@ public class CursedDollItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.boneco_amaldicoado.desc").withStyle(s -> s.withColor(0xA88AD8)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.boneco_amaldicoado.desc").withStyle(s -> s.withColor(0xA88AD8)));
     }
 }

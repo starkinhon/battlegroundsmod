@@ -1,0 +1,34 @@
+{
+  "parent": "soulsbattlegrounds:almas/todo_1",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_todo"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.skill",
+      "with": [
+        "C",
+        {
+          "translate": "ability.soulsbattlegrounds.todo.2"
+        }
+      ]
+    },
+    "description": {
+      "translate": "ability.soulsbattlegrounds.todo.2.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

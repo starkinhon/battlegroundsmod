@@ -215,7 +215,7 @@ public final class CapsuleHouses {
         h.house = Shot.take(level, box);
         Data.get(level.getServer()).houses.add(h);
         Data.get(level.getServer()).setDirty();
-        owner.displayClientMessage(Component.translatable("item.battlegroundsmod.capsula_hoipoi.como_guardar"), true);
+        owner.displayClientMessage(Component.translatable("item.soulsbattlegrounds.capsula_hoipoi.como_guardar"), true);
     }
 
     private static void fill(ServerLevel level, BlockPos pos, CompoundTag tag) {
@@ -248,7 +248,7 @@ public final class CapsuleHouses {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             if (!h.owner.equals(player.getUUID()) && !player.hasPermissions(2)) {
-                player.displayClientMessage(Component.translatable("item.battlegroundsmod.capsula_hoipoi.nao_e_sua"), true);
+                player.displayClientMessage(Component.translatable("item.soulsbattlegrounds.capsula_hoipoi.nao_e_sua"), true);
                 return;
             }
             ItemStack capsule = pack(level, h);
@@ -355,7 +355,7 @@ public final class CapsuleHouses {
         final List<House> houses = new ArrayList<>();
 
         static Data get(MinecraftServer server) {
-            return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Data::new, Data::load, null), "battlegroundsmod_casas_capsula");
+            return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Data::new, Data::load, null), "soulsbattlegrounds_casas_capsula");
         }
 
         static Data load(CompoundTag tag, HolderLookup.Provider registries) {

@@ -109,11 +109,11 @@ public class MissionScreen extends Screen {
     private long last;
 
     public MissionScreen() {
-        super(Component.translatable("screen.battlegroundsmod.diario"));
+        super(Component.translatable("screen.soulsbattlegrounds.diario"));
     }
 
     private static String tr(String key, Object... args) {
-        return Component.translatable("screen.battlegroundsmod.diario." + key, args).getString();
+        return Component.translatable("screen.soulsbattlegrounds.diario." + key, args).getString();
     }
 
     private static int stIndex(String state) {

@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "battlegroundsmod:trepadeira",
-    "battlegroundsmod:cipo"
+    "soulsbattlegrounds:trepadeira",
+    "soulsbattlegrounds:cipo"
   ]
 }

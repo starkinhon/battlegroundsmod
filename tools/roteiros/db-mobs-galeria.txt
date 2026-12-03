@@ -11,7 +11,7 @@ espera 20
 /gamemode creative
 
 # saibaman
-/dev invocar battlegroundsmod:saibaman 6
+/dev invocar soulsbattlegrounds:saibaman 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -19,9 +19,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:saibaman,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:saibaman,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:saibaman 30
+/dev invocar soulsbattlegrounds:saibaman 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/saibaman_longe_lowpoly
@@ -31,7 +31,7 @@ espera 15
 espera 5
 
 # bandido_deserto
-/dev invocar battlegroundsmod:bandido_deserto 6
+/dev invocar soulsbattlegrounds:bandido_deserto 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -39,9 +39,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:bandido_deserto,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:bandido_deserto,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:bandido_deserto 30
+/dev invocar soulsbattlegrounds:bandido_deserto 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/bandido_deserto_longe_lowpoly
@@ -51,7 +51,7 @@ espera 15
 espera 5
 
 # soldado_red_ribbon
-/dev invocar battlegroundsmod:soldado_red_ribbon 6
+/dev invocar soulsbattlegrounds:soldado_red_ribbon 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -59,9 +59,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:soldado_red_ribbon,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:soldado_red_ribbon,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:soldado_red_ribbon 30
+/dev invocar soulsbattlegrounds:soldado_red_ribbon 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/soldado_red_ribbon_longe_lowpoly
@@ -71,7 +71,7 @@ espera 15
 espera 5
 
 # pirata
-/dev invocar battlegroundsmod:pirata 6
+/dev invocar soulsbattlegrounds:pirata 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -79,9 +79,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:pirata,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:pirata,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:pirata 30
+/dev invocar soulsbattlegrounds:pirata 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/pirata_longe_lowpoly
@@ -91,7 +91,7 @@ espera 15
 espera 5
 
 # yeti
-/dev invocar battlegroundsmod:yeti 9
+/dev invocar soulsbattlegrounds:yeti 9
 espera 15
 /devc camera duelo 10 1.2
 espera 10
@@ -99,9 +99,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:yeti,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:yeti,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:yeti 30
+/dev invocar soulsbattlegrounds:yeti 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/yeti_longe_lowpoly
@@ -111,7 +111,7 @@ espera 15
 espera 5
 
 # raptor
-/dev invocar battlegroundsmod:raptor 6
+/dev invocar soulsbattlegrounds:raptor 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -119,9 +119,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:raptor,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:raptor,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:raptor 30
+/dev invocar soulsbattlegrounds:raptor 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/raptor_longe_lowpoly
@@ -131,7 +131,7 @@ espera 15
 espera 5
 
 # dino_chifrudo
-/dev invocar battlegroundsmod:dino_chifrudo 6
+/dev invocar soulsbattlegrounds:dino_chifrudo 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -139,9 +139,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:dino_chifrudo,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:dino_chifrudo,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:dino_chifrudo 30
+/dev invocar soulsbattlegrounds:dino_chifrudo 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/dino_chifrudo_longe_lowpoly
@@ -151,7 +151,7 @@ espera 15
 espera 5
 
 # tiranossauro
-/dev invocar battlegroundsmod:tiranossauro 12
+/dev invocar soulsbattlegrounds:tiranossauro 12
 espera 15
 /devc camera duelo 13 1.2
 espera 10
@@ -159,9 +159,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:tiranossauro,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:tiranossauro,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:tiranossauro 30
+/dev invocar soulsbattlegrounds:tiranossauro 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/tiranossauro_longe_lowpoly
@@ -171,7 +171,7 @@ espera 15
 espera 5
 
 # pterodactilo
-/dev invocar battlegroundsmod:pterodactilo 6
+/dev invocar soulsbattlegrounds:pterodactilo 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -179,9 +179,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:pterodactilo,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:pterodactilo,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:pterodactilo 30
+/dev invocar soulsbattlegrounds:pterodactilo 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/pterodactilo_longe_lowpoly
@@ -191,7 +191,7 @@ espera 15
 espera 5
 
 # dragao
-/dev invocar battlegroundsmod:dragao 12
+/dev invocar soulsbattlegrounds:dragao 12
 espera 15
 /devc camera duelo 13 1.2
 espera 10
@@ -199,9 +199,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:dragao,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:dragao,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:dragao 30
+/dev invocar soulsbattlegrounds:dragao 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/dragao_longe_lowpoly
@@ -211,7 +211,7 @@ espera 15
 espera 5
 
 # soldado_freeza
-/dev invocar battlegroundsmod:soldado_freeza 6
+/dev invocar soulsbattlegrounds:soldado_freeza 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -219,9 +219,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:soldado_freeza,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:soldado_freeza,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:soldado_freeza 30
+/dev invocar soulsbattlegrounds:soldado_freeza 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/soldado_freeza_longe_lowpoly
@@ -231,7 +231,7 @@ espera 15
 espera 5
 
 # cell_jr
-/dev invocar battlegroundsmod:cell_jr 6
+/dev invocar soulsbattlegrounds:cell_jr 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -239,9 +239,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:cell_jr,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:cell_jr,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:cell_jr 30
+/dev invocar soulsbattlegrounds:cell_jr 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/cell_jr_longe_lowpoly
@@ -251,7 +251,7 @@ espera 15
 espera 5
 
 # yakon
-/dev invocar battlegroundsmod:yakon 9
+/dev invocar soulsbattlegrounds:yakon 9
 espera 15
 /devc camera duelo 10 1.2
 espera 10
@@ -259,9 +259,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:yakon,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:yakon,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:yakon 30
+/dev invocar soulsbattlegrounds:yakon 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/yakon_longe_lowpoly
@@ -271,7 +271,7 @@ espera 15
 espera 5
 
 # tigre_sabre
-/dev invocar battlegroundsmod:tigre_sabre 6
+/dev invocar soulsbattlegrounds:tigre_sabre 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -279,9 +279,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:tigre_sabre,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:tigre_sabre,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:tigre_sabre 30
+/dev invocar soulsbattlegrounds:tigre_sabre 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/tigre_sabre_longe_lowpoly
@@ -291,7 +291,7 @@ espera 15
 espera 5
 
 # peixe_gigante
-/dev invocar battlegroundsmod:peixe_gigante 9
+/dev invocar soulsbattlegrounds:peixe_gigante 9
 espera 15
 /devc camera duelo 10 1.2
 espera 10
@@ -299,9 +299,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:peixe_gigante,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:peixe_gigante,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:peixe_gigante 30
+/dev invocar soulsbattlegrounds:peixe_gigante 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/peixe_gigante_longe_lowpoly
@@ -311,7 +311,7 @@ espera 15
 espera 5
 
 # androide_gero
-/dev invocar battlegroundsmod:androide_gero 6
+/dev invocar soulsbattlegrounds:androide_gero 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -319,9 +319,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:androide_gero,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:androide_gero,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:androide_gero 30
+/dev invocar soulsbattlegrounds:androide_gero 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/androide_gero_longe_lowpoly
@@ -331,7 +331,7 @@ espera 15
 espera 5
 
 # tao_pai_pai
-/dev invocar battlegroundsmod:tao_pai_pai 6
+/dev invocar soulsbattlegrounds:tao_pai_pai 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -339,9 +339,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:tao_pai_pai,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:tao_pai_pai,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:tao_pai_pai 30
+/dev invocar soulsbattlegrounds:tao_pai_pai 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/tao_pai_pai_longe_lowpoly
@@ -351,7 +351,7 @@ espera 15
 espera 5
 
 # spopovich
-/dev invocar battlegroundsmod:spopovich 6
+/dev invocar soulsbattlegrounds:spopovich 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -359,9 +359,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:spopovich,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:spopovich,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:spopovich 30
+/dev invocar soulsbattlegrounds:spopovich 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/spopovich_longe_lowpoly
@@ -371,7 +371,7 @@ espera 15
 espera 5
 
 # yamu
-/dev invocar battlegroundsmod:yamu 6
+/dev invocar soulsbattlegrounds:yamu 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -379,9 +379,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:yamu,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:yamu,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:yamu 30
+/dev invocar soulsbattlegrounds:yamu 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/yamu_longe_lowpoly
@@ -391,7 +391,7 @@ espera 15
 espera 5
 
 # babidi
-/dev invocar battlegroundsmod:babidi 6
+/dev invocar soulsbattlegrounds:babidi 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -399,9 +399,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:babidi,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:babidi,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:babidi 30
+/dev invocar soulsbattlegrounds:babidi 30
 /devc fov 20
 espera 15
 /devc print db-mobs/galeria/babidi_longe_lowpoly
@@ -413,7 +413,7 @@ espera 5
 # dragao montado: domar com carne, montar e voar
 /gamemode survival
 /dev imortal @s
-/dev invocar battlegroundsmod:dragao 4
+/dev invocar soulsbattlegrounds:dragao 4
 /dev soltar
 espera 10
 /item replace entity @s weapon.mainhand with minecraft:cooked_beef 8

@@ -19,7 +19,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-// The world generator for drawn universes ("type": "battlegroundsmod:map" in a dimension's json).
+// The world generator for drawn universes ("type": "soulsbattlegrounds:map" in a dimension's json).
 public final class ModWorldgen {
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS =
             DeferredRegister.create(Registries.CHUNK_GENERATOR, BattlegroundsMod.MODID);

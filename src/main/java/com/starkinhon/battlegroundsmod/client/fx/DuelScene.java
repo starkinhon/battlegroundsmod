@@ -57,8 +57,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - the minigame's HUD (DuelRules: Sequência, Cabo de guerra or Refinamento) and the local fighter's keys, measured here
 //   and sent to the server (ModPayloads.ExpansionDuelInput).
 public final class DuelScene {
-    // Its texts (hud.battlegroundsmod.duelo.*), in the game's language.
-    private static final String D = "hud.battlegroundsmod.duelo.";
+    // Its texts (hud.soulsbattlegrounds.duelo.*), in the game's language.
+    private static final String D = "hud.soulsbattlegrounds.duelo.";
     private static final String[] MATERIALS = {"tile", "black", "dark", "wood", "gold", "post", "red", "void", "gum", "tooth",
             "bone", "horn", "hornB", "bark", "heap", "lamp"};
     private static final Map<String, MeshModel> SHRINE = new LinkedHashMap<>();

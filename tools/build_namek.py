@@ -1,7 +1,7 @@
 # Namek (Stark, 2026-11-10): its own small planet, 400x400, a sub-dimension of the Dragon Ball universe.
 # Green sea with many islands; the land in low terraces with short cliffs into the water; flat-topped mesas with sheer
 # pink-beige walls ("picos bem quadrados"), some tall square pillars; tan bare patches on the blue grass.
-# Output: data/battlegroundsmod/worldmaps/namek.bin (same format as build_worldmap.py) + a relief preview.
+# Output: data/soulsbattlegrounds/worldmaps/namek.bin (same format as build_worldmap.py) + a relief preview.
 import numpy as np, gzip, struct, sys
 from scipy import ndimage as nd
 from PIL import Image
@@ -99,7 +99,7 @@ for name, (sx, sz) in sites.items():
 h = np.clip(h, 30, 250).astype(int)
 kind[(h < SEA) & (kind != N['nsea'])] = N['nsea']
 ax, az = sites['arrival']
-out = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/data/battlegroundsmod/worldmaps/namek.bin'
+out = sys.argv[1] if len(sys.argv) > 1 else 'src/main/resources/data/soulsbattlegrounds/worldmaps/namek.bin'
 with gzip.open(out, 'wb') as f:
     f.write(b'SMAP'); f.write(struct.pack('>iiiii', 1, W, H, O, O)); f.write(struct.pack('>ii', ax + O, az + O))
     f.write(h.astype('>i2').tobytes()); f.write(kind.astype(np.uint8).tobytes())

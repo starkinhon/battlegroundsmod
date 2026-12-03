@@ -2587,7 +2587,7 @@ public final class ModPayloads {
                 if (payload.power().isEmpty()) {
                     // "Soltar a alma" in the Livro das Almas: no soul, only the base moves (dash, barrage...)
                     PowerLogic.clear(player);
-                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.soul_released"), false);
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.soul_released"), false);
                 } else {
                     PowerLogic.selectFromBook(player, payload.power());
                 }

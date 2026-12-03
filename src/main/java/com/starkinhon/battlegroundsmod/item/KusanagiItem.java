@@ -38,6 +38,6 @@ public class KusanagiItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.kusanagi.desc").withStyle(s -> s.withColor(0x9FD8FF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.kusanagi.desc").withStyle(s -> s.withColor(0x9FD8FF)));
     }
 }

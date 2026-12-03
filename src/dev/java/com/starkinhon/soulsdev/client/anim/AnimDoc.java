@@ -12,7 +12,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-// A animação que o editor está mexendo, no mesmo formato do arquivo do mod (assets/battlegroundsmod/animations):
+// A animação que o editor está mexendo, no mesmo formato do arquivo do mod (assets/soulsbattlegrounds/animations):
 // por parte, canais rot/pos/scale com chaves {tempo em segundos, x y z nos eixos do Blockbench, suave ou linear}.
 // Amostra igual ao KeyframeAnimation (linear ou Catmull-Rom; antes da 1a chave segura a 1a, depois da última a última).
 final class AnimDoc {

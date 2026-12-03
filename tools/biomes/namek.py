@@ -1,15 +1,15 @@
 # Namek redone with generated terrain (Stark 2026-11-11: the Dragon Ball's "gran finale"; "pilares mais suaves, com mais
-# variações de tamanho e de grossura"; "neblina leve verde, o céu de Namek"). Its own dimension (battlegroundsmod:namek)
+# variações de tamanho e de grossura"; "neblina leve verde, o céu de Namek"). Its own dimension (soulsbattlegrounds:namek)
 # with vanilla's overworld terrain shape (seas, islands, hills) under one biome: blue-green grass, pale and pink
 # Namekian rock, green seas over Namekian sand, the rock towers (world/NamekSpireFeature) and the Namekian trees
 # (world/NamekTreeFeature); the green haze and the three suns are client/fx/DragonWind's. The noise settings start from
 # vanilla 1.21.1's overworld (tools/biomes/overworld_noise_1.21.1.json). Run from the repo root.
 import json, os
 
-R = "src/main/resources/data/battlegroundsmod"
-ROCK = "battlegroundsmod:namek_rock"
-LAYER = "battlegroundsmod:namek_rock_layer"
-SAND = "battlegroundsmod:namek_sand"
+R = "src/main/resources/data/soulsbattlegrounds"
+ROCK = "soulsbattlegrounds:namek_rock"
+LAYER = "soulsbattlegrounds:namek_rock_layer"
+SAND = "soulsbattlegrounds:namek_sand"
 
 def block(name):
     return {"type": "minecraft:block", "result_state": {"Name": name}}
@@ -61,9 +61,9 @@ with open(f"{R}/worldgen/noise_settings/namek.json", "w") as f:
     f.write("\n")
 
 with open(f"{R}/dimension/namek.json", "w") as f:
-    json.dump({"type": "battlegroundsmod:namek", "generator": {
-        "type": "minecraft:noise", "settings": "battlegroundsmod:namek",
-        "biome_source": {"type": "minecraft:fixed", "biome": "battlegroundsmod:namek"}}}, f, indent=2)
+    json.dump({"type": "soulsbattlegrounds:namek", "generator": {
+        "type": "minecraft:noise", "settings": "soulsbattlegrounds:namek",
+        "biome_source": {"type": "minecraft:fixed", "biome": "soulsbattlegrounds:namek"}}}, f, indent=2)
     f.write("\n")
 
 # The biome: Namek's green sky going yellow-green at the horizon, green water, blue-green grass and leaves.
@@ -75,8 +75,8 @@ biome = {"has_precipitation": False, "temperature": 0.9, "downfall": 0.0,
                       "underground_water_creature": [], "water_ambient": [], "water_creature": []},
          "spawn_costs": {},
          "carvers": {"air": ["minecraft:cave", "minecraft:canyon"]},
-         "features": [[], [], [], [], ["battlegroundsmod:namek_spire"], [], [], [], [], 
-                      ["battlegroundsmod:namek_tree", "battlegroundsmod:namek_grass"], []]}
+         "features": [[], [], [], [], ["soulsbattlegrounds:namek_spire"], [], [], [], [], 
+                      ["soulsbattlegrounds:namek_tree", "soulsbattlegrounds:namek_grass"], []]}
 with open(f"{R}/worldgen/biome/namek.json", "w") as f:
     json.dump(biome, f, indent=2)
     f.write("\n")
@@ -87,15 +87,15 @@ def write(path, data):
         f.write("\n")
 
 for name in ("namek_spire", "namek_tree"):
-    write(f"configured_feature/{name}", {"type": f"battlegroundsmod:{name}", "config": {}})
+    write(f"configured_feature/{name}", {"type": f"soulsbattlegrounds:{name}", "config": {}})
 # Towers everywhere, on land and out of the sea: one or two a chunk, now and then a cluster.
-write("placed_feature/namek_spire", {"feature": "battlegroundsmod:namek_spire", "placement": [
+write("placed_feature/namek_spire", {"feature": "soulsbattlegrounds:namek_spire", "placement": [
     {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
         {"weight": 4, "data": 0}, {"weight": 4, "data": 1}, {"weight": 1, "data": 2}, {"weight": 1, "data": 3}]}},
     {"type": "minecraft:in_square"},
     {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG"},
     {"type": "minecraft:biome"}]})
-write("placed_feature/namek_tree", {"feature": "battlegroundsmod:namek_tree", "placement": [
+write("placed_feature/namek_tree", {"feature": "soulsbattlegrounds:namek_tree", "placement": [
     {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
         {"weight": 3, "data": 0}, {"weight": 4, "data": 1}, {"weight": 2, "data": 2}, {"weight": 1, "data": 4}]}},
     {"type": "minecraft:in_square"},
@@ -107,7 +107,7 @@ write("configured_feature/namek_grass", {"type": "minecraft:random_patch", "conf
     "tries": 32, "xz_spread": 7, "y_spread": 3, "feature": {"feature": {"type": "minecraft:simple_block", "config": {
         "to_place": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:short_grass"}}}},
         "placement": [{"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_blocks", "blocks": "minecraft:air"}}]}}})
-write("placed_feature/namek_grass", {"feature": "battlegroundsmod:namek_grass", "placement": [
+write("placed_feature/namek_grass", {"feature": "soulsbattlegrounds:namek_grass", "placement": [
     {"type": "minecraft:count", "count": 3},
     {"type": "minecraft:in_square"},
     {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},

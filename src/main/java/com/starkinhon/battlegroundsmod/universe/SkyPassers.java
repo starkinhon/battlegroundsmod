@@ -505,14 +505,14 @@ public final class SkyPassers {
                     case "piccolo" -> air.flags(Flight.CROSSED);
                     case "freeza" -> {
                         air.flags(Flight.CROSSED | Flight.UPRIGHT);
-                        BossFalas.line(b, "fala.battlegroundsmod.ceu.freeza_ameaca", BossFalas.colors("freeza"));
+                        BossFalas.line(b, "fala.soulsbattlegrounds.ceu.freeza_ameaca", BossFalas.colors("freeza"));
                     }
                     case "vegeta" -> {
                         if (Tiers.of(p) > Tiers.of(b)) {
                             air.flags(Flight.CROSSED);
-                            BossFalas.line(b, "fala.battlegroundsmod.ceu.vegeta_treinar", BossFalas.colors("vegeta"));
+                            BossFalas.line(b, "fala.soulsbattlegrounds.ceu.vegeta_treinar", BossFalas.colors("vegeta"));
                         } else {
-                            BossFalas.line(b, "fala.battlegroundsmod.ceu.vegeta_desafio", BossFalas.colors("vegeta"));
+                            BossFalas.line(b, "fala.soulsbattlegrounds.ceu.vegeta_desafio", BossFalas.colors("vegeta"));
                             SubCommon.pose(b, "db.apontar");
                             e.challenged = true;
                         }

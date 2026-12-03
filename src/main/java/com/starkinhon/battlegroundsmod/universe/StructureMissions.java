@@ -62,7 +62,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 // - Namek: Guru wakes the hidden power (once), and the village defended from Freeza's soldiers (daily);
 // - Naruto: each structure shows what its activity is (universe/NarutoActivities).
 public final class StructureMissions {
-    // A place the player is in: its key (one per built place), mission id (lang quest.battlegroundsmod.<id>), count, goal.
+    // A place the player is in: its key (one per built place), mission id (lang quest.soulsbattlegrounds.<id>), count, goal.
     record Here(String key, String id, int count, int goal, int color) {
     }
 
@@ -110,11 +110,11 @@ public final class StructureMissions {
                     ServerLevel level = player.server.overworld();
                     BlockPos at = WorldSites.locate(level, kind, player.blockPosition(), 24);
                     if (at == null) {
-                        c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.naruto.nenhuma", kind));
+                        c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.naruto.nenhuma", kind));
                         return 0;
                     }
                     player.teleportTo(level, at.getX() + 0.5, 200, at.getZ() + 30.5, 180, 30);
-                    c.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.naruto.indo", kind, at.getX(), at.getZ()), false);
+                    c.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.naruto.indo", kind, at.getX(), at.getZ()), false);
                     return 1;
                 }).then(net.minecraft.commands.Commands.literal("centro").executes(c -> {
                     // /soul estruturadb <tipo> centro: onto the ground in the middle of the built place nearby
@@ -123,7 +123,7 @@ public final class StructureMissions {
                     ServerLevel level = player.server.overworld();
                     WorldSites.Site site = WorldSites.near(level, kind, player.blockPosition(), 400);
                     if (site == null) {
-                        c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.naruto.nenhuma", kind));
+                        c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.naruto.nenhuma", kind));
                         return 0;
                     }
                     BlockPos ground = DbActivities.dryGround(level, site.x(), site.z(), 8);
@@ -235,11 +235,11 @@ public final class StructureMissions {
             return;
         }
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 16));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("quest.battlegroundsmod." + here.id() + ".titulo")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("quest.soulsbattlegrounds." + here.id() + ".titulo")
                 .withStyle(s -> s.withColor(here.color()).withBold(true))));
         // the mission itself goes in the corner panel (QuestHud); the title only says there is one (a long line here
         // ran off both sides of the screen in the test)
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.est_nova")
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.est_nova")
                 .withStyle(s -> s.withColor(0xE6E0EE))));
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_IN, 1f, 1f);
     }
@@ -415,8 +415,8 @@ public final class StructureMissions {
         Fx.burst(level, ParticleTypes.END_ROD, head, 80, 0.6, 0.12);
         Fx.burst(level, Fx.dust(0xF2C94C, 2f), player.position().add(0, 1, 0), 90, 0.8, 0.05);
         Fx.sound(level, player.position(), SoundEvents.BEACON_ACTIVATE, 1f, 0.8f);
-        DbActivities.title(player, Component.translatable("message.battlegroundsmod.guru_titulo"),
-                Component.translatable("message.battlegroundsmod.guru_sub"), 0x7FD67A);
+        DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.guru_titulo"),
+                Component.translatable("message.soulsbattlegrounds.guru_sub"), 0x7FD67A);
         DbActivities.reward(player, "guru", 0.8);
         DbQuests.sync(player);
     }
@@ -448,7 +448,7 @@ public final class StructureMissions {
             // only a real climb is scolded: taking off from the foot of the tower to fly up to the Sala do Tempo is not
             // cheating the climb (Stark 2026-11-20: after the senzu, Korin kept telling him to go back down)
             if (player.getBlockY() - from >= CLIMB_SCOLD) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.korin_sem_voar"), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.korin_sem_voar"), false);
                 Fx.sound(level, player.position(), SoundEvents.VILLAGER_NO, 1f, 0.8f);
             }
             return;
@@ -456,8 +456,8 @@ public final class StructureMissions {
         if (player.getBlockY() >= s.y() + KORIN_DONE_AT) {
             CLIMB.remove(player.getUUID());
             player.getPersistentData().putBoolean(KORIN_DONE, true);
-            DbActivities.title(player, Component.translatable("message.battlegroundsmod.korin_agua"),
-                    Component.translatable("message.battlegroundsmod.korin_agua_sub"), 0xE6D27A);
+            DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.korin_agua"),
+                    Component.translatable("message.soulsbattlegrounds.korin_agua_sub"), 0xE6D27A);
             Fx.burst(level, ParticleTypes.SPLASH, player.position().add(0, 1, 0), 60, 0.5, 0.2);
             DbActivities.reward(player, "karin", 0.5, new ItemStack(ModItems.SENZU.get(), 2));
             DbQuests.sync(player);
@@ -494,7 +494,7 @@ public final class StructureMissions {
                     }
                 }
                 PODS.remove(player.getUUID());
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.ondas_fugiu"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.ondas_fugiu"), true);
                 return;
             }
             for (UUID id : pod.saibamen()) {
@@ -506,8 +506,8 @@ public final class StructureMissions {
                 PODS.remove(player.getUUID());
                 String done = player.getPersistentData().getString(PODS_DONE);
                 player.getPersistentData().putString(PODS_DONE, done.isEmpty() ? pod.key() : done + ";" + pod.key());
-                DbActivities.title(player, Component.translatable("message.battlegroundsmod.raditz_livre"),
-                        Component.translatable("message.battlegroundsmod.raditz_livre_sub"), 0xD04A3A);
+                DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.raditz_livre"),
+                        Component.translatable("message.soulsbattlegrounds.raditz_livre_sub"), 0xD04A3A);
                 DbActivities.reward(player, "raditz", 0.3, new ItemStack(ModItems.SENZU.get()));
                 DbQuests.sync(player);
             }
@@ -544,8 +544,8 @@ public final class StructureMissions {
             return;
         }
         PODS.put(player.getUUID(), new Pod(key(s), s.pos(), ids));
-        DbActivities.title(player, Component.translatable("message.battlegroundsmod.raditz_sinal"),
-                Component.translatable("message.battlegroundsmod.raditz_sinal_sub"), 0xD04A3A);
+        DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.raditz_sinal"),
+                Component.translatable("message.soulsbattlegrounds.raditz_sinal_sub"), 0xD04A3A);
         Fx.sound(level, player.position(), SoundEvents.NOTE_BLOCK_BIT.value(), 1f, 1.8f);
         DbCommon.boom(level, Vec3.atBottomCenterOf(s.pos()), 1.2f, Db.GOLD, level.getRandom().nextInt(100));
     }
@@ -566,7 +566,7 @@ public final class StructureMissions {
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.FAIL);
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.raditz_trancado"), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.raditz_trancado"), true);
     }
 
     // ---------------------------------------------------------------- dying keeps what was done

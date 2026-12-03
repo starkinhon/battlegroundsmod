@@ -143,7 +143,7 @@ public class HashiramaEntity extends SoulBoss {
     // No flying in his fight (Stark 2026-11-20): the Mokuton fight is on the ground.
     @Override
     public String flightLock() {
-        return "message.battlegroundsmod.flight_lock.hashirama";
+        return "message.soulsbattlegrounds.flight_lock.hashirama";
     }
 
     @Override

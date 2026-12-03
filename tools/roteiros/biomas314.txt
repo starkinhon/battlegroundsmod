@@ -1,4 +1,4 @@
-# PR #314: tamanho dos biomas no tipo de mundo Souls (rodar num mundo NOVO: -PmundoTipo=battlegroundsmod:souls)
+# PR #314: tamanho dos biomas no tipo de mundo Souls (rodar num mundo NOVO: -PmundoTipo=soulsbattlegrounds:souls)
 # Distância do spawn até cada bioma (sai no log como [CHAT]), depois um voo em L: 6000 blocos pro leste e 6000 pro norte,
 # com um print a cada 400 blocos, de cima (260 de altura, olhando 45 graus pra frente). Os chunks do voo ficam no save
 # pra medir os biomas de verdade depois (região .mca).
@@ -10,33 +10,33 @@ effect give @s minecraft:night_vision infinite 0 true
 effect give @s minecraft:resistance infinite 4 true
 espera 40
 devc marca locate
-locate biome battlegroundsmod:terras_do_dragao
+locate biome soulsbattlegrounds:terras_do_dragao
 espera 20
-locate biome battlegroundsmod:deserto_vermelho
+locate biome soulsbattlegrounds:deserto_vermelho
 espera 20
-locate biome battlegroundsmod:terra_sagrada_de_karin
+locate biome soulsbattlegrounds:terra_sagrada_de_karin
 espera 20
-locate biome battlegroundsmod:montanhas_paozu
+locate biome soulsbattlegrounds:montanhas_paozu
 espera 20
-locate biome battlegroundsmod:picos_do_dragao
+locate biome soulsbattlegrounds:picos_do_dragao
 espera 20
-locate biome battlegroundsmod:norte_gelado
+locate biome soulsbattlegrounds:norte_gelado
 espera 20
-locate biome battlegroundsmod:mar_do_sul
+locate biome soulsbattlegrounds:mar_do_sul
 espera 20
-locate biome battlegroundsmod:floresta_da_folha
+locate biome soulsbattlegrounds:floresta_da_folha
 espera 20
-locate biome battlegroundsmod:floresta_da_morte
+locate biome soulsbattlegrounds:floresta_da_morte
 espera 20
-locate biome battlegroundsmod:deserto_do_vento
+locate biome soulsbattlegrounds:deserto_do_vento
 espera 20
-locate biome battlegroundsmod:mar_da_nevoa
+locate biome soulsbattlegrounds:mar_da_nevoa
 espera 20
-locate biome battlegroundsmod:vila_da_chuva
+locate biome soulsbattlegrounds:vila_da_chuva
 espera 20
-locate biome battlegroundsmod:vale_do_fim
+locate biome soulsbattlegrounds:vale_do_fim
 espera 20
-locate biome battlegroundsmod:monte_myoboku
+locate biome soulsbattlegrounds:monte_myoboku
 espera 20
 devc marca voo
 tp @s ~ 260 ~ -90 45

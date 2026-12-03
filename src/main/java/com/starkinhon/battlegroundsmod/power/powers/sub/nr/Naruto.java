@@ -541,7 +541,7 @@ public final class Naruto {
                 // The mode ran out (or the Rasenshuriken ended it).
                 SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 0, 0, 0);
                 if (caster instanceof ServerPlayer player && !thrown[0] && !SubCommon.hasState(caster, "nr_rasenshuriken")) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.naruto.sage_off").withStyle(ChatFormatting.GRAY), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.naruto.sage_off").withStyle(ChatFormatting.GRAY), true);
                 }
                 if (!thrown[0] && !SubCommon.hasState(caster, "nr_rasenshuriken")) {
                     DbCommon.cooldown(caster, 3, 600);
@@ -551,7 +551,7 @@ public final class Naruto {
             // How long is left and what V does now, on the action bar.
             if (caster instanceof ServerPlayer player && (age - burst) % 20 == 10 && !SubCommon.hasState(caster, "nr_rasenshuriken")) {
                 int left = (SubCommon.remaining(caster, NrCommon.SAGE) + 19) / 20;
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.naruto.sage_on", left)
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.naruto.sage_on", left)
                         .withStyle(s -> s.withColor(0xFF9A2E)), true);
             }
             // Mobs throw the Rasenshuriken on their own once in the mode.
@@ -567,7 +567,7 @@ public final class Naruto {
     private static void sageBar(LivingEntity caster, float k) {
         if (caster instanceof ServerPlayer player) {
             int bars = Math.max(0, Math.min(10, Math.round(k * 10)));
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.naruto.sage_gather")
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.naruto.sage_gather")
                     .append(Component.literal(" §6" + "▮".repeat(bars) + "§8" + "▮".repeat(10 - bars))).withStyle(ChatFormatting.GOLD), true);
         }
     }
@@ -576,9 +576,9 @@ public final class Naruto {
     private static void sageTitle(LivingEntity caster) {
         if (caster instanceof ServerPlayer player) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(3, 30, 10));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.battlegroundsmod.modo_sabio.title")
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("technique.soulsbattlegrounds.modo_sabio.title")
                     .withStyle(s -> s.withColor(0xFF9A2E).withBold(true))));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.naruto.sage_hint")
+            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.naruto.sage_hint")
                     .withStyle(ChatFormatting.GOLD)));
         }
     }

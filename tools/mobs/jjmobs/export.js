@@ -1,6 +1,6 @@
 // Exporta as maldições de Jujutsu da prévia aprovada pro mod (Stark 2026-11-14: "porta"). Mesmo formato dos mobs de
 // Naruto e DB (tools/mobs/dbmobs/export.js); o id no jogo é "jj_" + o id da prévia.
-//   assets/battlegroundsmod/blocky/jj/jj_<id>_<v>.json e _low.json: partes, pivôs, caixas com UV (normal e low poly)
+//   assets/soulsbattlegrounds/blocky/jj/jj_<id>_<v>.json e _low.json: partes, pivôs, caixas com UV (normal e low poly)
 //   textures/entity/jj/jj_<id>_<v>.png e _low.png: a MESMA pintura da prévia
 //   blocky/jj/jj_<id>.anim.json e _low.anim.json: a animação da prévia ASSADA, quadro a quadro (20 por segundo),
 //     cada canal que mexe (posição, rotação e escala de cada parte, e o corpo inteiro). O jogo toca isso em vez de
@@ -8,7 +8,7 @@
 // Uso: python3 build.py && S=<pasta com three/package> node export.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/battlegroundsmod');
+const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds');
 const OUT_M = path.join(ROOT, 'blocky/jj'), OUT_T = path.join(ROOT, 'textures/entity/jj');
 // sementes extras sorteadas pros mobs que variam (cada um que nasce pega uma)
 const EXTRA = { mosca: 3, cabecao: 3, transfigurado: 5, verme: 2, olhos: 2, kitsune: 2, espantalho: 2, poco: 1, kuchisake: 1,

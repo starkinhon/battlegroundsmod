@@ -30,7 +30,7 @@ from collections import OrderedDict
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-ANIMS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'battlegroundsmod', 'animations')
+ANIMS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'soulsbattlegrounds', 'animations')
 
 # Animacoes que o Stark posou ele mesmo (Blockbench / editor dele). Marcadas na sheet; nunca mexer nelas.
 STARK = {'madara.katon', 'gojo.dominio', 'opm.soco_serio'}

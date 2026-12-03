@@ -530,14 +530,14 @@ public final class DomainDuel {
         }
         PowerLogic.seal(e, ticks);
         if (e instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.technique_burnout", ticks / 20)
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.technique_burnout", ticks / 20)
                     .withStyle(st -> st.withColor(0xFF5555)), true);
         }
     }
 
     private static void tell(LivingEntity e, String key) {
         if (e instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod." + key).withStyle(st -> st.withColor(0xFFD9DE)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds." + key).withStyle(st -> st.withColor(0xFFD9DE)), true);
         }
     }
 

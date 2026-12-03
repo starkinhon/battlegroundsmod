@@ -36,7 +36,7 @@ displayName="${mod_name}" #mandatory
 #displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
 
 # A file name (in the root of the mod JAR) containing a logo for display
-#logoFile="battlegroundsmod.png" #optional
+#logoFile="soulsbattlegrounds.png" #optional
 
 # A text field displayed in the mod UI
 credits="Stark e Claude. Copyright (c) 2026 Stark (starkinhon), All Rights Reserved. Biomas, efeitos (VFX/shaders) e sistemas originais do mod: proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Mod feito por fãs, sem ligação oficial com Naruto, Dragon Ball, Jujutsu Kaisen ou seus donos."

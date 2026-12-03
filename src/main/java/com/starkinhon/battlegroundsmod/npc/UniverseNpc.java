@@ -21,7 +21,7 @@ import net.minecraft.world.level.Level;
 
 // A friendly character of a universe (Stark 2026-11-10, "like DragonMineZ: NPCs teach you along the way"): it walks
 // around its spot, looks at players, can't be hurt, and right click talks to it (Npcs.talk). Which NPC it is comes from
-// its entity id: battlegroundsmod:npc_gohan -> gohan. Placed by Npcs.ensure near each universe's arrival point.
+// its entity id: soulsbattlegrounds:npc_gohan -> gohan. Placed by Npcs.ensure near each universe's arrival point.
 public class UniverseNpc extends PathfinderMob {
     public UniverseNpc(EntityType<? extends UniverseNpc> type, Level level) {
         super(type, level);

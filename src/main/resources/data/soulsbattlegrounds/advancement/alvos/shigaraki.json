@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:alvos/outros",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:shigaraki_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer",
+      "with": [
+        {
+          "translate": "entity.soulsbattlegrounds.shigaraki"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

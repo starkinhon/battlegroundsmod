@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/chain", "render_type": "minecraft:cutout", "textures": {"particle": "soulsbattlegrounds:block/corda", "all": "soulsbattlegrounds:block/corda"}}

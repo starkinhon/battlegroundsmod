@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/manipulator_8",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_manipulator"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.total",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.manipulator"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.almas.total.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

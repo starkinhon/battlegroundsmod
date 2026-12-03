@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "soulsbattlegrounds:block/televisao"},
+    "facing=east": {"model": "soulsbattlegrounds:block/televisao", "y": 90},
+    "facing=south": {"model": "soulsbattlegrounds:block/televisao", "y": 180},
+    "facing=west": {"model": "soulsbattlegrounds:block/televisao", "y": 270}
+  }
+}

@@ -105,9 +105,9 @@ public final class MajinMark {
         // the scene (the M burning in, the burst, the aura) on everyone near; the title once it has burst
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.MajinScene(player.getId(), SCENE_GRANT, 0, 0));
         later(player, TITLE_DELAY, () -> {
-            DbActivities.title(player, Component.translatable("message.battlegroundsmod.majin_titulo"),
-                    Component.translatable("message.battlegroundsmod.majin_sub"), 0xB04AD0);
-            player.sendSystemMessage(Component.translatable("message.battlegroundsmod.majin_explica").withStyle(s -> s.withColor(0xC78BE0)));
+            DbActivities.title(player, Component.translatable("message.soulsbattlegrounds.majin_titulo"),
+                    Component.translatable("message.soulsbattlegrounds.majin_sub"), 0xB04AD0);
+            player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.majin_explica").withStyle(s -> s.withColor(0xC78BE0)));
         });
     }
 
@@ -226,10 +226,10 @@ public final class MajinMark {
             player.getPersistentData().remove(LOST);
             int before = code / 100, after = code % 100;
             Component sub = before != after
-                    ? Component.translatable("message.battlegroundsmod.majin_tier", before, after)
-                    : Component.translatable("message.battlegroundsmod.majin_so_marca");
+                    ? Component.translatable("message.soulsbattlegrounds.majin_tier", before, after)
+                    : Component.translatable("message.soulsbattlegrounds.majin_so_marca");
             player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 70, 20));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.majin_roubou")
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.majin_roubou")
                     .withStyle(s -> s.withColor(0xB04AD0).withBold(true))));
             player.connection.send(new ClientboundSetSubtitleTextPacket(sub.copy().withStyle(s -> s.withColor(0xE6E0EE))));
             if (before != after) {

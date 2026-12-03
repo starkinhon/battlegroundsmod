@@ -1,7 +1,7 @@
 // Exporta os mobs de Dragon Ball da prévia aprovada pro mod (Stark 2026-11-12: "agora sim, pode botar tudo no jogo").
 // Mesmo formato dos mobs de Naruto (tools/mobs/naruto/export.js), com uma coisa a mais: a escala do mob ("scale" no
 // modelo: Cell Jr. 0,68, Yakon 1,3, dragão 1,4, tamanho sorteado do Saibaman), que o jogo aplica em volta dos pés.
-//   assets/battlegroundsmod/blocky/db/<id>_<v>.json e <id>_<v>_low.json: partes, pivôs, caixas com UV (normal e low poly)
+//   assets/soulsbattlegrounds/blocky/db/<id>_<v>.json e <id>_<v>_low.json: partes, pivôs, caixas com UV (normal e low poly)
 //   textures/entity/db/<id>_<v>.png e <id>_<v>_low.png: a MESMA pintura da prévia
 //   blocky/db/<id>.anim.json e <id>_low.anim.json: a animação da prévia ASSADA, quadro a quadro (20 por segundo),
 //     cada canal que mexe (posição, rotação e escala de cada parte, e o corpo inteiro). O jogo toca isso em vez de
@@ -9,7 +9,7 @@
 // Uso: python3 build.py && S=<pasta com three/package> node export.js
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/battlegroundsmod');
+const DIR = __dirname, ROOT = path.join(DIR, '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds');
 const OUT_M = path.join(ROOT, 'blocky/db'), OUT_T = path.join(ROOT, 'textures/entity/db');
 // sementes extras sorteadas pros mobs que variam (cada um que nasce pega uma)
 const EXTRA = { saibaman: 5, bandido_deserto: 5, soldado_red_ribbon: 5, pirata: 5, yeti: 2, raptor: 3, dino_chifrudo: 2, tiranossauro: 2,

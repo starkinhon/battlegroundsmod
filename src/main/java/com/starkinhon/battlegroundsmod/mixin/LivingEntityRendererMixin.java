@@ -26,7 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 public abstract class LivingEntityRendererMixin {
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V"))
-    private void battlegroundsmod$limpReset(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
+    private void soulsbattlegrounds$limpReset(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             CallbackInfo ci) {
         if (((LivingEntityRenderer<?, ?>) (Object) this).getModel() instanceof HumanoidModel<?> model) {
             LimpBody.beforeSetup(model);
@@ -35,7 +35,7 @@ public abstract class LivingEntityRendererMixin {
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/EntityModel;setupAnim(Lnet/minecraft/world/entity/Entity;FFFFF)V", shift = At.Shift.AFTER))
-    private void battlegroundsmod$limpPose(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
+    private void soulsbattlegrounds$limpPose(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             CallbackInfo ci) {
         if (((LivingEntityRenderer<?, ?>) (Object) this).getModel() instanceof HumanoidModel<?> model) {
             LimpBody.pose(entity, model, partialTick);
@@ -43,28 +43,28 @@ public abstract class LivingEntityRendererMixin {
     }
 
     @Unique
-    private LivingEntity battlegroundsmod$drawn;
+    private LivingEntity soulsbattlegrounds$drawn;
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At("HEAD"), require = 0)
-    private void battlegroundsmod$tintStart(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
+    private void soulsbattlegrounds$tintStart(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             CallbackInfo ci) {
-        battlegroundsmod$drawn = entity;
+        soulsbattlegrounds$drawn = entity;
     }
 
     @Inject(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At("RETURN"), require = 0)
-    private void battlegroundsmod$tintEnd(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
+    private void soulsbattlegrounds$tintEnd(LivingEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             CallbackInfo ci) {
-        battlegroundsmod$drawn = null;
+        soulsbattlegrounds$drawn = null;
     }
 
     @ModifyArg(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/client/model/EntityModel;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"),
             index = 4, require = 0)
-    private int battlegroundsmod$kaiokenTint(int color) {
-        LivingEntity entity = battlegroundsmod$drawn;
+    private int soulsbattlegrounds$kaiokenTint(int color) {
+        LivingEntity entity = soulsbattlegrounds$drawn;
         if (entity == null) {
             return color;
         }

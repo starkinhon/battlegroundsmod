@@ -48,8 +48,8 @@ espera 40
 espera 20
 
 # 2) Vegeta (alma DB voadora): aqui TEM que travar
-/summon battlegroundsmod:vegeta 1800 -58 -1788
-/dev imortal @e[type=battlegroundsmod:vegeta]
+/summon soulsbattlegrounds:vegeta 1800 -58 -1788
+/dev imortal @e[type=soulsbattlegrounds:vegeta]
 espera 80
 /devc tecla k
 /devc gravar voo-325/02-vegeta 3
@@ -59,7 +59,7 @@ espera 100
 /devc tecla k
 # o /dev imortal segura o kill: solta antes
 /dev soltar
-/kill @e[type=battlegroundsmod:vegeta]
+/kill @e[type=soulsbattlegrounds:vegeta]
 espera 20
 
 # 3) Rasante na água: um lago raso e largo, voo baixo e rápido por cima (frente + impulso)

@@ -71,7 +71,7 @@ final class FreezaTotalTactics extends TacticsBase {
         if (tired > 0.3f && random.nextFloat() < 0.25f * tired) {
             if (!saidTired && tired > 0.6f) {
                 saidTired = true;
-                BossFalas.sayNow(boss, "fala.battlegroundsmod.freeza_total.cansado");
+                BossFalas.sayNow(boss, "fala.soulsbattlegrounds.freeza_total.cansado");
             }
             // panting: this turn goes by
             return true;
@@ -159,7 +159,7 @@ final class FreezaTotalTactics extends TacticsBase {
         novaDone = true;
         novaAgain = ai.now() + NOVA_GAP;
         lastBig = ai.now();
-        BossFalas.sayNow(boss, "fala.battlegroundsmod.freeza_total.supernova");
+        BossFalas.sayNow(boss, "fala.soulsbattlegrounds.freeza_total.supernova");
         return FreezaTotal.supernovaOrder();
     }
 

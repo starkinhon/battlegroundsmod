@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 
 // Shenlong's sculpted parts (head, jaw and the four legs), the very meshes of the approved preview: forja/shenlong
 // sculpts them (head.js, SDF -> surface nets), bakes them (bake.js) and export-game.js writes them to
-// assets/battlegroundsmod/shenlong/parts.bin.gz. Each goes once into its own static GPU buffer, one region per
+// assets/soulsbattlegrounds/shenlong/parts.bin.gz. Each goes once into its own static GPU buffer, one region per
 // triangle (as the preview draws them, so the colors never bleed across a border), drawn with souls_shen_body.
 final class ShenlongMesh {
     static final int HEAD = 0, JAW = 1, LEG0 = 2;

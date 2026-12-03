@@ -5,7 +5,7 @@ python3 tools/mobs/ptero.py  (writes textures/entity/pterodactilo.png)"""
 import os, numpy as np
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/battlegroundsmod/textures/entity')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/soulsbattlegrounds/textures/entity')
 BOXES = {'body': (0, 0, 4, 3, 8), 'neck': (0, 11, 2, 2, 4), 'head': (12, 11, 3, 3, 3), 'beak': (24, 11, 1, 2, 7),
          'crest': (24, 0, 1, 2, 6), 'tail': (40, 0, 1, 1, 5), 'legs': (40, 8, 3, 1, 4), 'wing': (0, 18, 9, 1, 6),
          'tip': (0, 26, 11, 1, 4)}

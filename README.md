@@ -1,6 +1,6 @@
-# battlegroundsmod
+# soulsbattlegrounds
 
-Mod de Minecraft **1.21.1** para **NeoForge 21.1.264** (`net.neoforged.moddev` 2.0.148, `mod_id=battlegroundsmod`, versão `0.1.0`).
+Mod de Minecraft **1.21.1** para **NeoForge 21.1.264** (`net.neoforged.moddev` 2.0.148, `mod_id=soulsbattlegrounds`, versão `0.1.0`).
 
 ## Equipe
 
@@ -30,7 +30,7 @@ Seguimos o protocolo definido em [`AGENTS.md`](AGENTS.md):
 gradlew.bat build      # Windows
 ```
 
-O `.jar` do mod é gerado em `build/libs/` (`souls-battlegrounds-0.1.0.jar`). O mod id continua `battlegroundsmod`.
+O `.jar` do mod é gerado em `build/libs/` (`souls-battlegrounds-0.1.0.jar`). O mod id é `soulsbattlegrounds`.
 
 ### Tarefas de desenvolvimento
 

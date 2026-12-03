@@ -1,0 +1,9 @@
+{
+  "type": "soulsbattlegrounds:armas_raras",
+  "conditions": [],
+  "entries": [
+    { "item": "soulsbattlegrounds:lanca_invertida", "chance": 0.010,  "chance_jujutsu": 0.040 },
+    { "item": "soulsbattlegrounds:miwa_sword",      "chance": 0.0075, "chance_jujutsu": 0.025 },
+    { "item": "soulsbattlegrounds:espada_nichirin", "chance": 0.0075, "chance_jujutsu": 0.0075 }
+  ]
+}

@@ -6,8 +6,8 @@
 import copy
 import json
 
-D = "src/main/resources/data/battlegroundsmod/"
-L = "src/main/resources/assets/battlegroundsmod/lang/"
+D = "src/main/resources/data/soulsbattlegrounds/"
+L = "src/main/resources/assets/soulsbattlegrounds/lang/"
 
 
 def c(h):
@@ -92,19 +92,19 @@ def main():
         j["spawners"]["water_ambient"] = b.get("water_ambient", [])
         j["spawners"]["water_creature"] = b.get("water_creature", [])
         veg = j["features"][9]
-        j["features"][9] = [f if f != "battlegroundsmod:templos_antigos" else "battlegroundsmod:" + name for f in veg
+        j["features"][9] = [f if f != "soulsbattlegrounds:templos_antigos" else "soulsbattlegrounds:" + name for f in veg
                             if f != "minecraft:patch_grass_forest" or b.get("grass_patches", False)]
         with open(D + "worldgen/biome/" + name + ".json", "w") as f:
             json.dump(j, f, indent=2)
             f.write("\n")
         with open(D + "worldgen/configured_feature/" + name + ".json", "w") as f:
-            f.write(json.dumps({"type": "battlegroundsmod:" + name, "config": {}}))
+            f.write(json.dumps({"type": "soulsbattlegrounds:" + name, "config": {}}))
         with open(D + "worldgen/placed_feature/" + name + ".json", "w") as f:
-            f.write(json.dumps({"feature": "battlegroundsmod:" + name, "placement": []}))
-        if "battlegroundsmod:" + name not in tag["values"]:
-            tag["values"].append("battlegroundsmod:" + name)
-        pt["biome.battlegroundsmod." + name] = b["pt"]
-        en["biome.battlegroundsmod." + name] = b["en"]
+            f.write(json.dumps({"feature": "soulsbattlegrounds:" + name, "placement": []}))
+        if "soulsbattlegrounds:" + name not in tag["values"]:
+            tag["values"].append("soulsbattlegrounds:" + name)
+        pt["biome.soulsbattlegrounds." + name] = b["pt"]
+        en["biome.soulsbattlegrounds." + name] = b["en"]
     with open(D + "tags/worldgen/biome/universe_jujutsu.json", "w") as f:
         json.dump(tag, f, indent=2)
         f.write("\n")

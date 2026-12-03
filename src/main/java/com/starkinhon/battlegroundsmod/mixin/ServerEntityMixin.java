@@ -22,7 +22,7 @@ public abstract class ServerEntityMixin {
     private Entity entity;
 
     @Inject(method = "sendChanges", at = @At("HEAD"))
-    private void battlegroundsmod$beforeMotion(CallbackInfo ci) {
+    private void soulsbattlegrounds$beforeMotion(CallbackInfo ci) {
         if (this.entity.hurtMarked && this.entity instanceof net.minecraft.server.level.ServerPlayer) {
             com.starkinhon.battlegroundsmod.combat.Hurl.onMotion(this.entity);
         }

@@ -38,7 +38,7 @@ public final class NarutoGearItems {
     }
 
     private static void desc(String id, List<Component> tooltip, int color) {
-        tooltip.add(Component.translatable("item.battlegroundsmod." + id + ".desc").withStyle(s -> s.withColor(color)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds." + id + ".desc").withStyle(s -> s.withColor(color)));
     }
 
     // Throws one (NinjaThrown) from the hand, a short wait between throws.
@@ -138,7 +138,7 @@ public final class NarutoGearItems {
         @Override
         public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
             desc("cabaca_gaara", tooltip, 0xD9B878);
-            tooltip.add(Component.translatable("item.battlegroundsmod.cabaca_gaara.gaara").withStyle(s -> s.withColor(0xC9A76B)));
+            tooltip.add(Component.translatable("item.soulsbattlegrounds.cabaca_gaara.gaara").withStyle(s -> s.withColor(0xC9A76B)));
         }
     }
 
@@ -226,7 +226,7 @@ public final class NarutoGearItems {
             desc("pergaminho_selamento", tooltip, 0xE0B070);
             Component inside = NarutoGear.sealedName(stack);
             if (inside != null) {
-                tooltip.add(Component.translatable("item.battlegroundsmod.pergaminho_selamento.dentro", inside).withStyle(s -> s.withColor(0xFF7A5A)));
+                tooltip.add(Component.translatable("item.soulsbattlegrounds.pergaminho_selamento.dentro", inside).withStyle(s -> s.withColor(0xFF7A5A)));
             }
         }
     }

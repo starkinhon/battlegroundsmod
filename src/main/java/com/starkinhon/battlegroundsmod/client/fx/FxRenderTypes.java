@@ -17,20 +17,20 @@ import net.minecraft.resources.ResourceLocation;
 // Extends RenderType only to reach its state pieces.
 public final class FxRenderTypes extends RenderType {
     // Solid, writes depth: bodies like the meteor rock.
-    public static final RenderType SOLID = create("battlegroundsmod_fx_solid", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType SOLID = create("soulsbattlegrounds_fx_solid", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
             false, false, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
     // The pixel blood (BloodFx): flat colored squares lit by the world's light, like a Minecraft particle. BLOOD_DECAL is
     // the same pushed toward the camera, for the stains lying on a block's face.
-    public static final RenderType BLOOD = create("battlegroundsmod_blood", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS, 65536,
+    public static final RenderType BLOOD = create("soulsbattlegrounds_blood", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS, 65536,
             false, false, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LEASH_SHADER)
                     .setLightmapState(LIGHTMAP)
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
-    public static final RenderType BLOOD_DECAL = create("battlegroundsmod_blood_decal", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS,
+    public static final RenderType BLOOD_DECAL = create("soulsbattlegrounds_blood_decal", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS,
             65536, false, false, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LEASH_SHADER)
                     .setLightmapState(LIGHTMAP)
@@ -38,7 +38,7 @@ public final class FxRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
     // Additive light that doesn't hide what is behind it: halos and glows.
-    public static final RenderType GLOW = create("battlegroundsmod_fx_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType GLOW = create("soulsbattlegrounds_fx_glow", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -47,7 +47,7 @@ public final class FxRenderTypes extends RenderType {
                     .createCompositeState(false));
     // GLOW drawn in the order written, without sorting every quad each frame (big additive batches, like the Outono de
     // Kyoto's gold glints and light-up: added light doesn't care about order).
-    public static final RenderType GLOW_FLAT = create("battlegroundsmod_fx_glow_flat", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
+    public static final RenderType GLOW_FLAT = create("soulsbattlegrounds_fx_glow_flat", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
             false, false, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -55,7 +55,7 @@ public final class FxRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
     // See-through color, like the Forja's floor markers.
-    public static final RenderType AREA = create("battlegroundsmod_fx_area", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType AREA = create("soulsbattlegrounds_fx_area", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -65,7 +65,7 @@ public final class FxRenderTypes extends RenderType {
 
     // AREA drawn in the order written, without sorting every quad each frame (for big batches that sort their own pieces,
     // like the Colônia's smoke clouds).
-    public static final RenderType AREA_FLAT = create("battlegroundsmod_fx_area_flat", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
+    public static final RenderType AREA_FLAT = create("soulsbattlegrounds_fx_area_flat", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
             false, false, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -74,7 +74,7 @@ public final class FxRenderTypes extends RenderType {
                     .createCompositeState(false));
 
     // Seen through everything: the red ghosts of Makima's rats' vision (MakimaFx), the bodies' own shape over the world.
-    public static final RenderType GHOST = create("battlegroundsmod_fx_ghost", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
+    public static final RenderType GHOST = create("soulsbattlegrounds_fx_ghost", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS, 262144,
             false, true, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -85,9 +85,9 @@ public final class FxRenderTypes extends RenderType {
 
     // The souls_vfx shapes (see FxDraw). The additive one is drawn into the glow layer, which gets the bloom.
     private static final ShaderStateShard VFX_SHADER = new ShaderStateShard(() -> FxShaders.vfx);
-    private static final TexturingStateShard VFX_INPUTS = new TexturingStateShard("battlegroundsmod_vfx_inputs", FxRenderTypes::vfxInputs, () -> {
+    private static final TexturingStateShard VFX_INPUTS = new TexturingStateShard("soulsbattlegrounds_vfx_inputs", FxRenderTypes::vfxInputs, () -> {
     });
-    public static final RenderType VFX_ADD = create("battlegroundsmod_vfx_add", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 262144,
+    public static final RenderType VFX_ADD = create("soulsbattlegrounds_vfx_add", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 262144,
             false, false, CompositeState.builder()
                     .setShaderState(VFX_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -95,7 +95,7 @@ public final class FxRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .setTexturingState(VFX_INPUTS)
                     .createCompositeState(false));
-    public static final RenderType VFX_ALPHA = create("battlegroundsmod_vfx_alpha", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 131072,
+    public static final RenderType VFX_ALPHA = create("soulsbattlegrounds_vfx_alpha", DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS, 131072,
             false, true, CompositeState.builder()
                     .setShaderState(VFX_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -108,14 +108,14 @@ public final class FxRenderTypes extends RenderType {
     // stacked glass), then the translucent color, then a copy into the glow layer for the bloom. All three use
     // souls_susanoo; the texturing shard hands it the time, the camera and which of the passes it is.
     private static final ShaderStateShard SUSANOO_SHADER = new ShaderStateShard(() -> FxShaders.susanoo);
-    public static final RenderType SUS_DEPTH = create("battlegroundsmod_susanoo_depth", DefaultVertexFormat.POSITION_COLOR_NORMAL,
+    public static final RenderType SUS_DEPTH = create("soulsbattlegrounds_susanoo_depth", DefaultVertexFormat.POSITION_COLOR_NORMAL,
             VertexFormat.Mode.TRIANGLES, 524288, false, false, CompositeState.builder()
                     .setShaderState(SUSANOO_SHADER)
                     .setWriteMaskState(DEPTH_WRITE)
                     .setCullState(NO_CULL)
                     .setTexturingState(susanooInputs(false))
                     .createCompositeState(false));
-    public static final RenderType SUS_COLOR = create("battlegroundsmod_susanoo_color", DefaultVertexFormat.POSITION_COLOR_NORMAL,
+    public static final RenderType SUS_COLOR = create("soulsbattlegrounds_susanoo_color", DefaultVertexFormat.POSITION_COLOR_NORMAL,
             VertexFormat.Mode.TRIANGLES, 524288, false, false, CompositeState.builder()
                     .setShaderState(SUSANOO_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -123,7 +123,7 @@ public final class FxRenderTypes extends RenderType {
                     .setCullState(NO_CULL)
                     .setTexturingState(susanooInputs(false))
                     .createCompositeState(false));
-    public static final RenderType SUS_GLOW = create("battlegroundsmod_susanoo_glow", DefaultVertexFormat.POSITION_COLOR_NORMAL,
+    public static final RenderType SUS_GLOW = create("soulsbattlegrounds_susanoo_glow", DefaultVertexFormat.POSITION_COLOR_NORMAL,
             VertexFormat.Mode.TRIANGLES, 524288, false, false, CompositeState.builder()
                     .setShaderState(SUSANOO_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -132,7 +132,7 @@ public final class FxRenderTypes extends RenderType {
                     .setTexturingState(susanooInputs(true))
                     .createCompositeState(false));
     // With a shader pack on: plain see-through color.
-    public static final RenderType SUS_FLAT = create("battlegroundsmod_susanoo_flat", DefaultVertexFormat.POSITION_COLOR,
+    public static final RenderType SUS_FLAT = create("soulsbattlegrounds_susanoo_flat", DefaultVertexFormat.POSITION_COLOR,
             VertexFormat.Mode.TRIANGLES, 262144, false, false, CompositeState.builder()
                     .setShaderState(POSITION_COLOR_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -141,7 +141,7 @@ public final class FxRenderTypes extends RenderType {
                     .createCompositeState(false));
 
     private static TexturingStateShard susanooInputs(boolean glow) {
-        return new TexturingStateShard("battlegroundsmod_susanoo_inputs_" + glow, () -> {
+        return new TexturingStateShard("soulsbattlegrounds_susanoo_inputs_" + glow, () -> {
             ShaderInstance shader = FxShaders.susanoo;
             if (shader == null) {
                 return;
@@ -157,7 +157,7 @@ public final class FxRenderTypes extends RenderType {
     // Fallback with a shader pack on: one soft dot texture with vanilla's shader, so packs that replace shaders still draw it.
     private static final ResourceLocation SOFT = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/fx/soft.png");
     private static final ShaderStateShard FLAT_SHADER = new ShaderStateShard(GameRenderer::getPositionTexColorShader);
-    public static final RenderType FLAT_ADD = create("battlegroundsmod_flat_add", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 262144,
+    public static final RenderType FLAT_ADD = create("soulsbattlegrounds_flat_add", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 262144,
             false, false, CompositeState.builder()
                     .setShaderState(FLAT_SHADER)
                     .setTextureState(new TextureStateShard(SOFT, true, false))
@@ -165,7 +165,7 @@ public final class FxRenderTypes extends RenderType {
                     .setWriteMaskState(COLOR_WRITE)
                     .setCullState(NO_CULL)
                     .createCompositeState(false));
-    public static final RenderType FLAT_ALPHA = create("battlegroundsmod_flat_alpha", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 131072,
+    public static final RenderType FLAT_ALPHA = create("soulsbattlegrounds_flat_alpha", DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 131072,
             false, true, CompositeState.builder()
                     .setShaderState(FLAT_SHADER)
                     .setTextureState(new TextureStateShard(SOFT, true, false))
@@ -178,7 +178,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> DECALS = new java.util.HashMap<>();
 
     public static RenderType decal(ResourceLocation texture) {
-        return DECALS.computeIfAbsent(texture, t -> create("battlegroundsmod_decal_" + t.getPath().replace('/', '_'), DefaultVertexFormat.POSITION_TEX_COLOR,
+        return DECALS.computeIfAbsent(texture, t -> create("soulsbattlegrounds_decal_" + t.getPath().replace('/', '_'), DefaultVertexFormat.POSITION_TEX_COLOR,
                 VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
                         .setShaderState(FLAT_SHADER)
                         .setTextureState(new TextureStateShard(t, true, false))
@@ -193,7 +193,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> DECAL_PIXELS = new java.util.HashMap<>();
 
     public static RenderType decalPixel(ResourceLocation texture) {
-        return DECAL_PIXELS.computeIfAbsent(texture, t -> create("battlegroundsmod_decal_pixel_" + t.getPath().replace('/', '_'), DefaultVertexFormat.POSITION_TEX_COLOR,
+        return DECAL_PIXELS.computeIfAbsent(texture, t -> create("soulsbattlegrounds_decal_pixel_" + t.getPath().replace('/', '_'), DefaultVertexFormat.POSITION_TEX_COLOR,
                 VertexFormat.Mode.QUADS, 4096, false, true, CompositeState.builder()
                         .setShaderState(FLAT_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -207,7 +207,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> DECAL_GLOWS = new java.util.HashMap<>();
 
     public static RenderType decalGlow(ResourceLocation texture) {
-        return DECAL_GLOWS.computeIfAbsent(texture, t -> create("battlegroundsmod_decal_glow_" + t.getPath().replace('/', '_'),
+        return DECAL_GLOWS.computeIfAbsent(texture, t -> create("soulsbattlegrounds_decal_glow_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS, 4096, false, false, CompositeState.builder()
                         .setShaderState(FLAT_SHADER)
                         .setTextureState(new TextureStateShard(t, true, false))
@@ -219,7 +219,7 @@ public final class FxRenderTypes extends RenderType {
 
     // Ino's lilac outline over a body (InoRim): additive, no depth write, front faces only (the page's ShaderMaterial).
     private static final ShaderStateShard INO_RIM_SHADER = new ShaderStateShard(() -> FxShaders.inoRim);
-    public static final RenderType INO_RIM = create("battlegroundsmod_ino_rim", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType INO_RIM = create("soulsbattlegrounds_ino_rim", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(INO_RIM_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -228,7 +228,7 @@ public final class FxRenderTypes extends RenderType {
 
     // Itadori's veins under the skin (ItadoriVeins): additive, no depth write (drawn and flushed one body at a time).
     private static final ShaderStateShard IT_VEINS_SHADER = new ShaderStateShard(() -> FxShaders.itVeins);
-    public static final RenderType IT_VEINS = create("battlegroundsmod_it_veins", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType IT_VEINS = create("soulsbattlegrounds_it_veins", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(IT_VEINS_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -237,7 +237,7 @@ public final class FxRenderTypes extends RenderType {
 
     // Itadori's soul over a body (ItadoriSoul): additive, no depth write, front faces only.
     private static final ShaderStateShard IT_SOUL_SHADER = new ShaderStateShard(() -> FxShaders.itSoul);
-    public static final RenderType IT_SOUL = create("battlegroundsmod_it_soul", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType IT_SOUL = create("soulsbattlegrounds_it_soul", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(IT_SOUL_SHADER)
                     .setTransparencyState(LIGHTNING_TRANSPARENCY)
@@ -246,7 +246,7 @@ public final class FxRenderTypes extends RenderType {
 
     // The body Todo swapped away (TodoAfter): see-through, front faces only, no depth write.
     private static final ShaderStateShard TODO_AFTER_SHADER = new ShaderStateShard(() -> FxShaders.todoAfter);
-    public static final RenderType TODO_AFTER = create("battlegroundsmod_todo_after", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
+    public static final RenderType TODO_AFTER = create("soulsbattlegrounds_todo_after", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536,
             false, true, CompositeState.builder()
                     .setShaderState(TODO_AFTER_SHADER)
                     .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
@@ -258,7 +258,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> ASH = new java.util.HashMap<>();
 
     public static RenderType ash(ResourceLocation texture) {
-        return ASH.computeIfAbsent(texture, t -> create("battlegroundsmod_ash_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+        return ASH.computeIfAbsent(texture, t -> create("soulsbattlegrounds_ash_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
                         .setShaderState(ASH_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -271,7 +271,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> ICE = new java.util.HashMap<>();
 
     public static RenderType iceShell(ResourceLocation texture) {
-        return ICE.computeIfAbsent(texture, t -> create("battlegroundsmod_ice_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+        return ICE.computeIfAbsent(texture, t -> create("soulsbattlegrounds_ice_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true, CompositeState.builder()
                         .setShaderState(ICE_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -286,7 +286,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> CLIVAR = new java.util.HashMap<>();
 
     public static RenderType clivarGrid(ResourceLocation texture) {
-        return CLIVAR.computeIfAbsent(texture, t -> create("battlegroundsmod_clivar_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+        return CLIVAR.computeIfAbsent(texture, t -> create("soulsbattlegrounds_clivar_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, true, CompositeState.builder()
                         .setShaderState(CLIVAR_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -301,7 +301,7 @@ public final class FxRenderTypes extends RenderType {
     private static final java.util.Map<ResourceLocation, RenderType> AURA = new java.util.HashMap<>();
 
     public static RenderType auraMask(ResourceLocation texture) {
-        return AURA.computeIfAbsent(texture, t -> create("battlegroundsmod_aura_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+        return AURA.computeIfAbsent(texture, t -> create("soulsbattlegrounds_aura_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
                         .setShaderState(AURA_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -321,7 +321,7 @@ public final class FxRenderTypes extends RenderType {
     }
 
     public static RenderType flesh(ResourceLocation texture) {
-        return FLESH.computeIfAbsent(texture, t -> create("battlegroundsmod_flesh_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+        return FLESH.computeIfAbsent(texture, t -> create("soulsbattlegrounds_flesh_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
                 DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, true, false, CompositeState.builder()
                         .setShaderState(FLESH_SHADER)
                         .setTextureState(new TextureStateShard(t, false, false))
@@ -333,7 +333,7 @@ public final class FxRenderTypes extends RenderType {
     // The Esferas do Dragão (DragonBallRenderer): souls_dball, solid, lit by the lightmap. The vertex color carries the
     // ball's own normal and the number of stars (see souls_dball.vsh).
     private static final ShaderStateShard DBALL_SHADER = new ShaderStateShard(() -> FxShaders.dball);
-    public static final RenderType DBALL = create("battlegroundsmod_dball", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 8192,
+    public static final RenderType DBALL = create("soulsbattlegrounds_dball", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 8192,
             true, false, CompositeState.builder()
                     .setShaderState(DBALL_SHADER)
                     .setLightmapState(LIGHTMAP)
@@ -397,9 +397,9 @@ public final class FxRenderTypes extends RenderType {
     // Scene depth for the soft edges, plus the numbers to read it.
     // Shibuya's Telão (client/TelaoRenderer): solid, writes depth, its own light; the time and the camera ride in uniforms.
     private static final ShaderStateShard TELAO_SHADER = new ShaderStateShard(() -> FxShaders.telao);
-    private static final TexturingStateShard TELAO_INPUTS = new TexturingStateShard("battlegroundsmod_telao_inputs", FxRenderTypes::telaoInputs, () -> {
+    private static final TexturingStateShard TELAO_INPUTS = new TexturingStateShard("soulsbattlegrounds_telao_inputs", FxRenderTypes::telaoInputs, () -> {
     });
-    public static final RenderType TELAO = create("battlegroundsmod_telao", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 65536,
+    public static final RenderType TELAO = create("soulsbattlegrounds_telao", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 65536,
             false, false, CompositeState.builder()
                     .setShaderState(TELAO_SHADER)
                     .setTexturingState(TELAO_INPUTS)
@@ -407,7 +407,7 @@ public final class FxRenderTypes extends RenderType {
                     .createCompositeState(false));
 
     // The power lines' cables (client/PowerLineRenderer): flat dark color lit by the world's light, like a lead.
-    public static final RenderType CABLE = create("battlegroundsmod_cable", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP,
+    public static final RenderType CABLE = create("soulsbattlegrounds_cable", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP,
             VertexFormat.Mode.QUADS, 4096, false, false, CompositeState.builder()
                     .setShaderState(RENDERTYPE_LEASH_SHADER)
                     .setTextureState(NO_TEXTURE)

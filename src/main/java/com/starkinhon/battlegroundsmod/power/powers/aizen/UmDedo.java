@@ -173,7 +173,7 @@ public final class UmDedo {
         Freeze.hold(attacker, REVEAL);
         Freeze.hold(caster, APPEAR);
         caster.getData(ModAttachments.POWER).busyTicks = total;
-        com.starkinhon.battlegroundsmod.boss.BossFalas.say(caster, "fala.battlegroundsmod.aizen.dedo", 400);
+        com.starkinhon.battlegroundsmod.boss.BossFalas.say(caster, "fala.soulsbattlegrounds.aizen.dedo", 400);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.Hitstop(caster.getId(), STOP));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(attacker, new ModPayloads.Hitstop(attacker.getId(), STOP));
         SkillSounds.play(level, spec.sons(), "bloqueio", 0, 0, onde -> finger, List.of());

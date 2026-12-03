@@ -74,7 +74,7 @@ public final class AzulFlash {
         LivingEntity target = aimed != null && Combat.isTarget(aimed, caster) && Capture.canGrab(caster, aimed) ? aimed : null;
         if (target == null || target.distanceTo(caster) > puxar.alcanceAlvo() + 2) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.azul_flash_no_target"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.azul_flash_no_target"), true);
             }
             return false;
         }

@@ -42,7 +42,7 @@ public class FightRodItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.fight_rod.tip1").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.battlegroundsmod.fight_rod.tip2").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.fight_rod.tip1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.fight_rod.tip2").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -75,7 +75,7 @@ public final class FzShip {
         SoulCommand.addSubcommand(() -> Commands.literal("navefreeza").requires(s -> s.hasPermission(2)).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
             if (current != null) {
-                c.getSource().sendFailure(Component.translatable("message.battlegroundsmod.nave_freeza.ja"));
+                c.getSource().sendFailure(Component.translatable("message.soulsbattlegrounds.nave_freeza.ja"));
                 return 0;
             }
             return arrive(player) ? 1 : 0;
@@ -164,9 +164,9 @@ public final class FzShip {
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(foot) < 260 * 260) {
                 p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.nave_freeza.titulo")
+                p.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.nave_freeza.titulo")
                         .withStyle(s -> s.withColor(FreezaTotal.COLOR))));
-                p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.nave_freeza.sub")));
+                p.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.nave_freeza.sub")));
                 p.playNotifySound(SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1f, 0.5f);
                 p.playNotifySound(SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 0.6f, 0.4f);
             }

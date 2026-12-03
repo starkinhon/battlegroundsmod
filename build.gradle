@@ -46,7 +46,7 @@ repositories {
 }
 
 // Nome do ARQUIVO do jar (o que a pessoa baixa): souls-battlegrounds-<versao>.jar.
-// O mod id continua battlegroundsmod (gradle.properties); trocar o id quebraria mundos salvos.
+// O mod id é outro: soulsbattlegrounds (gradle.properties).
 base {
     archivesName = 'souls-battlegrounds'
 }

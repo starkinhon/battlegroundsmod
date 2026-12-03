@@ -21,7 +21,7 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 public abstract class ServerMoveCheckMixin {
     @Redirect(method = "handleMovePlayer", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;isSingleplayerOwner()Z"))
-    private boolean battlegroundsmod$soulsMoveFast(ServerGamePacketListenerImpl self) {
+    private boolean soulsbattlegrounds$soulsMoveFast(ServerGamePacketListenerImpl self) {
         ServerPlayer player = self.player;
         // what vanilla's isSingleplayerOwner() answers
         if (player.server.isSingleplayerOwner(player.getGameProfile())) {

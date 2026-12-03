@@ -27,15 +27,15 @@ public final class SoulsCommand {
     private static int panorama(CommandContext<CommandSourceStack> c, int size) {
         Minecraft mc = Minecraft.getInstance();
         if (PanoramaCapture.busy()) {
-            c.getSource().sendSystemMessage(Component.translatable("message.battlegroundsmod.panorama.ocupado"));
+            c.getSource().sendSystemMessage(Component.translatable("message.soulsbattlegrounds.panorama.ocupado"));
             return 0;
         }
         if (mc.player == null || mc.getCameraEntity() != mc.player) {
-            c.getSource().sendSystemMessage(Component.translatable("message.battlegroundsmod.panorama.camera"));
+            c.getSource().sendSystemMessage(Component.translatable("message.soulsbattlegrounds.panorama.camera"));
             return 0;
         }
         PanoramaCapture.request(size);
-        c.getSource().sendSystemMessage(Component.translatable("message.battlegroundsmod.panorama.tirando"));
+        c.getSource().sendSystemMessage(Component.translatable("message.soulsbattlegrounds.panorama.tirando"));
         return 1;
     }
 

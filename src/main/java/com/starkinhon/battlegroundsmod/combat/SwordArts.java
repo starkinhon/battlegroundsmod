@@ -39,7 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   charged, a glint runs along the blade and the cut flies on as a crescent of light.
 // - Barragem: one-handed cuts from every side, four a round (down across, back up, flat, rising), for as long as it is
 //   held, ending in a two-handed rising cut over the head that throws them up.
-// The poses are keyframe animations (assets/battlegroundsmod/animations/espada.*.json, which also turn the sword
+// The poses are keyframe animations (assets/soulsbattlegrounds/animations/espada.*.json, which also turn the sword
 // about the wrist) and the light is drawn by client/fx/SwordFx: the blade's own trail, cuts on whoever is hit, the wave.
 // The hitboxes follow the blade: a slice in front, as wide as the swing, not a punch's narrow cone.
 public final class SwordArts {

@@ -98,7 +98,7 @@ final class HashiramaTactics extends TacticsBase {
             if (ai.use("buda")) {
                 ai.say("buda das mil maos");
                 if (!summoned) {
-                    BossFalas.sayNow(boss, "fala.battlegroundsmod.hashirama.buda");
+                    BossFalas.sayNow(boss, "fala.soulsbattlegrounds.hashirama.buda");
                 }
                 return true;
             }

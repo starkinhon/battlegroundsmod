@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-// The Room of Spirit and Time (Stark, 2026-11-10): its own dimension (battlegroundsmod:sala_tempo), an endless white
+// The Room of Spirit and Time (Stark, 2026-11-10): its own dimension (soulsbattlegrounds:sala_tempo), an endless white
 // floor under a white sky, and the house of the anime on its tiled platform (tools/structures/dragonball2.py,
 // time_chamber). The way in is the wooden door at the end of the corridor behind Kami's palace: standing on the pad in
 // front of it for two seconds. The pad inside the house goes back.
@@ -51,14 +51,14 @@ public final class TimeChamber {
     private static final int PAD_TICKS = 40;
     private static final int DAY_TICKS = 200;             // 10 s inside = one day
     public static final int YEAR = 365;
-    private static final String DAYS = "battlegroundsmod_sala_ticks";
-    private static final String DONE = "battlegroundsmod_sala_ano";
+    private static final String DAYS = "soulsbattlegrounds_sala_ticks";
+    private static final String DONE = "soulsbattlegrounds_sala_ano";
 
     // Whether the player already spent their whole year in the room (power/Achievements).
     public static boolean yearDone(ServerPlayer player) {
         return player.getPersistentData().getBoolean(DONE);
     }
-    private static final String KI = "battlegroundsmod_sala_ki";
+    private static final String KI = "soulsbattlegrounds_sala_ki";
     // Gravity zones: name, gravity multiplier, speed and jump changes, Poder per minute of training (in enemies of the
     // player's own tier).
     private static final String[] ZONE_NAME = {"10x", "50x", "100x"};
@@ -164,8 +164,8 @@ public final class TimeChamber {
         }
         if (ticks % 8 == 1) {
             Fx.burst(player.serverLevel(), ParticleTypes.END_ROD, player.position(), 8, 0.4, 0.8);
-            player.displayClientMessage(Component.translatable(goingIn ? "message.battlegroundsmod.sala_entrando"
-                    : "message.battlegroundsmod.sala_saindo", Math.max(0, (PAD_TICKS - ticks) / 20 + 1)), true);
+            player.displayClientMessage(Component.translatable(goingIn ? "message.soulsbattlegrounds.sala_entrando"
+                    : "message.soulsbattlegrounds.sala_saindo", Math.max(0, (PAD_TICKS - ticks) / 20 + 1)), true);
         }
         if (ticks < PAD_TICKS) {
             return;
@@ -180,7 +180,7 @@ public final class TimeChamber {
 
     private static void enter(ServerPlayer player) {
         if (player.getPersistentData().getBoolean(DONE)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.sala_fechada"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sala_fechada"), true);
             return;
         }
         ServerLevel room = player.server.getLevel(LEVEL);
@@ -196,9 +196,9 @@ public final class TimeChamber {
         player.fallDistance = 0;
         Fx.sound(room, player.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 1.2f);
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.sala_titulo")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.sala_titulo")
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.sala_sub",
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.sala_sub",
                 day(player), YEAR)));
     }
 
@@ -339,7 +339,7 @@ public final class TimeChamber {
         if (ticks / DAY_TICKS >= YEAR) {
             tag.putBoolean(DONE, true);
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.sala_ano")
+            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.sala_ano")
                     .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
             leave(player);
             return;
@@ -363,8 +363,8 @@ public final class TimeChamber {
             train(player, RATE[zone] / 60.0);
         }
         Component line = zone < 0
-                ? Component.translatable("message.battlegroundsmod.sala_hud_casa", day(player), YEAR)
-                : Component.translatable("message.battlegroundsmod.sala_hud", day(player), YEAR, ZONE_NAME[zone], bar,
+                ? Component.translatable("message.soulsbattlegrounds.sala_hud_casa", day(player), YEAR)
+                : Component.translatable("message.soulsbattlegrounds.sala_hud", day(player), YEAR, ZONE_NAME[zone], bar,
                         String.format("%.1f", data.poder), Math.round(Progression.cost(data.tier)));
         player.displayClientMessage(line, true);
         if (zone >= 0 && trained && player.getRandom().nextInt(3) == 0) {

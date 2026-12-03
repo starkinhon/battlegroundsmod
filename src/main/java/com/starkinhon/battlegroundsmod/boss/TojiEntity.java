@@ -95,7 +95,7 @@ public class TojiEntity extends SoulBoss {
     // No flying in his fight: he hunts on the ground.
     @Override
     public String flightLock() {
-        return "message.battlegroundsmod.flight_lock.toji";
+        return "message.soulsbattlegrounds.flight_lock.toji";
     }
 
     @Override

@@ -20,7 +20,7 @@ public abstract class ClientLevelSkyMixin {
     @WrapOperation(method = "getSkyColor", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/util/CubicSampler;gaussianSampleVec3(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/util/CubicSampler$Vec3Fetcher;)Lnet/minecraft/world/phys/Vec3;"),
             require = 0)
-    private Vec3 battlegroundsmod$easeSky(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
+    private Vec3 soulsbattlegrounds$easeSky(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
         return BiomeColorEase.SKY.ease(at, original.call(at, fetcher));
     }
 }

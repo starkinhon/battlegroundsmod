@@ -1,4 +1,4 @@
-// Bakes the approved Hashirama page (forja/hashirama-boss) into src/main/resources/assets/battlegroundsmod/hashirama/*.bin.gz.
+// Bakes the approved Hashirama page (forja/hashirama-boss) into src/main/resources/assets/soulsbattlegrounds/hashirama/*.bin.gz.
 // bake.html = hashirama-boss.html with window.__hs = {seed, rnd, V3, woodTube, ... } exported before its last "})();".
 // node bake.js out_dir; then gzip -9 each .bin into the assets folder.
 // bake out_dir: exports the static wood of the approved preview (bake.html = hashirama-boss.html + window.__hs) to binary files

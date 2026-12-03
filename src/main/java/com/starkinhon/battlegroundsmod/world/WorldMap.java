@@ -12,7 +12,7 @@ import java.util.zip.GZIPInputStream;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
 // A universe drawn by hand (Stark, 2026-11-10: the 600x600 Dragon Ball map). tools/build_worldmap.py turns the picture
-// into data/battlegroundsmod/worldmaps/<name>.bin: for every column the ground height and what the ground is (sea,
+// into data/soulsbattlegrounds/worldmaps/<name>.bin: for every column the ground height and what the ground is (sea,
 // beach, forest, snow...). MapChunkGenerator builds the world from it; outside the picture it is open sea.
 public final class WorldMap {
     // What each column is, in the order the tool writes them.

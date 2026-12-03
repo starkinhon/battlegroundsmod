@@ -424,16 +424,16 @@ public final class ShenlongScene {
 
     private static Component speech(double t) {
         if (t >= Shen.LINES[0][0] && t < Shen.LINES[0][1]) {
-            return Component.translatable("shenlong.battlegroundsmod.fala.1");
+            return Component.translatable("shenlong.soulsbattlegrounds.fala.1");
         }
         if (t >= Shen.LINES[1][0] && t < Shen.LINES[1][1]) {
-            return Component.translatable("shenlong.battlegroundsmod.fala.2");
+            return Component.translatable("shenlong.soulsbattlegrounds.fala.2");
         }
         if (t >= 22.3 && t < 25.0 && !wish.isEmpty()) {
-            return Component.translatable("shenlong.battlegroundsmod.desejo." + wish + ".resposta");
+            return Component.translatable("shenlong.soulsbattlegrounds.desejo." + wish + ".resposta");
         }
         if (t >= 25.0 && t < 26.6) {
-            return Component.translatable("shenlong.battlegroundsmod.adeus");
+            return Component.translatable("shenlong.soulsbattlegrounds.adeus");
         }
         return null;
     }

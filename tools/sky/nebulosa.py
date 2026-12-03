@@ -2,7 +2,7 @@
 
   python3 tools/sky/nebulosa.py [preview equirect png]
 
-Writes the 6 faces of the sky cube the game draws (assets/battlegroundsmod/textures/environment/torneio_<face>.png, see
+Writes the 6 faces of the sky cube the game draws (assets/soulsbattlegrounds/textures/environment/torneio_<face>.png, see
 client/TorneioSky.java) and, when asked, the same sky as one equirectangular picture for the web preview: both come
 from one function of the direction, so the preview and the game show the same sky (JOGO = PRÉVIA).
 """
@@ -10,7 +10,7 @@ import os, sys
 import numpy as np
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'assets', 'battlegroundsmod',
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'assets', 'soulsbattlegrounds',
                    'textures', 'environment')
 rng = np.random.default_rng(9501)
 G = rng.random((64, 64, 64))

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 public final class SoulsWorldTypeBadge {
     public static final ResourceKey<WorldPreset> SOULS = ResourceKey.create(Registries.WORLD_PRESET,
             ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls"));
-    private static final Component TEXT = Component.translatable("createWorld.battlegroundsmod.souls_badge");
+    private static final Component TEXT = Component.translatable("createWorld.soulsbattlegrounds.souls_badge");
 
     private static final long POP_MS = 160;
     private static final long HOLD_MS = 1600;

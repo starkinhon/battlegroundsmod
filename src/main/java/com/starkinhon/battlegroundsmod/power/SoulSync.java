@@ -299,7 +299,7 @@ public final class SoulSync {
             // no toast here: the level's one already said it (Stark 2026-12-03); the whole kit awake is the big moment
             moment(player, awake.size() >= skills(power).size() ? MOMENT_KIT : MOMENT_SKILL, powerId, e.level(), slot, 0);
         } else {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.sync_awake", power.abilityName(slot)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_awake", power.abilityName(slot)), true);
         }
     }
 
@@ -367,7 +367,7 @@ public final class SoulSync {
         } else {
             Power power = Powers.get(which != null ? which : player.getData(ModAttachments.POWER).power);
             if (power == null) {
-                source.sendFailure(Component.translatable("message.battlegroundsmod.sync_no_soul"));
+                source.sendFailure(Component.translatable("message.soulsbattlegrounds.sync_no_soul"));
                 return 0;
             }
             targets.add(power);
@@ -375,7 +375,7 @@ public final class SoulSync {
         for (Power power : targets) {
             completeAll(player, power);
         }
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.sync_complete",
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.sync_complete",
                 targets.size() == 1 ? targets.get(0).name() : Component.literal(String.valueOf(targets.size())), player.getDisplayName()), true);
         return targets.size();
     }

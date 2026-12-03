@@ -16,7 +16,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 
-// The server's read of the baked wood (assets/battlegroundsmod/hashirama/*.bin.gz, tools/hashirama/bake.js): only each
+// The server's read of the baked wood (assets/soulsbattlegrounds/hashirama/*.bin.gz, tools/hashirama/bake.js): only each
 // part's numbers (where a tree stands, when it grows), never the meshes, so the hits fall where the client draws.
 public final class HsMeta {
     // A tree of the Nascimento da Floresta, in the page frame (page units): base (bx, bz), thickness R, height H, born t0 s.
@@ -46,7 +46,7 @@ public final class HsMeta {
     // Every part's JSON header of a baked file, the arrays skipped.
     static List<JsonObject> headers(String name) {
         List<JsonObject> out = new ArrayList<>();
-        try (InputStream raw = HsMeta.class.getResourceAsStream("/assets/battlegroundsmod/hashirama/" + name + ".bin.gz")) {
+        try (InputStream raw = HsMeta.class.getResourceAsStream("/assets/soulsbattlegrounds/hashirama/" + name + ".bin.gz")) {
             if (raw == null) {
                 BattlegroundsMod.LOGGER.error("Hashirama: {} is missing", name);
                 return out;

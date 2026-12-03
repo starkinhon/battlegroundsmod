@@ -713,7 +713,7 @@ public final class NarutoSites {
 
     private static Data data(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(Data::new, Data::load, null),
-                "battlegroundsmod_naruto_sites");
+                "soulsbattlegrounds_naruto_sites");
     }
 
     public static final class Data extends SavedData {

@@ -78,7 +78,7 @@ public final class MakimaWheel extends Screen {
     private boolean sent;
 
     MakimaWheel(int out, List<String> entries) {
-        super(Component.translatable("gui.battlegroundsmod.makima.fantoches"));
+        super(Component.translatable("gui.soulsbattlegrounds.makima.fantoches"));
         for (String e : entries) {
             if (e.startsWith("@")) {
                 String[] p = e.substring(1).split("\\|", 5);
@@ -330,21 +330,21 @@ public final class MakimaWheel extends Screen {
             if (body != null) {
                 drawBody(graphics, body, x0 + 1, y0 + 1, x1 - 1, y1 - 1, ob - 6, mouseX, mouseY);
             }
-            Component st = Component.translatable("gui.battlegroundsmod.makima.estado." + Math.max(0, Math.min(3, o.order)));
+            Component st = Component.translatable("gui.soulsbattlegrounds.makima.estado." + Math.max(0, Math.min(3, o.order)));
             small(graphics, st, x, y1 + 1, ((int) (230 * k) << 24) | (o.order == 1 ? 0xFF8A8A : tone == GOLD ? 0xF2E2C6 : 0xD9B8BE));
         }
         // The middle.
         if (no > 0) {
             int c = ((int) (255 * k) << 24) | (hoverMid ? HOVER : 0xFFD6DC);
-            Component l1 = Component.translatable("gui.battlegroundsmod.makima.recolher");
-            Component l2 = Component.translatable("gui.battlegroundsmod.makima.todos");
+            Component l1 = Component.translatable("gui.soulsbattlegrounds.makima.recolher");
+            Component l2 = Component.translatable("gui.soulsbattlegrounds.makima.todos");
             graphics.drawString(font, l1, (int) (cx - font.width(l1) / 2f), (int) (cy - 9), c, true);
             graphics.drawString(font, l2, (int) (cx - font.width(l2) / 2f), (int) (cy + 1), c, true);
         } else {
-            Component m = n == 0 ? Component.translatable("gui.battlegroundsmod.makima.fantoches_vazio") : title;
+            Component m = n == 0 ? Component.translatable("gui.soulsbattlegrounds.makima.fantoches_vazio") : title;
             graphics.drawString(font, m, (int) (cx - font.width(m) / 2f), (int) (cy - 4), ((int) (255 * k) << 24) | 0xFFD6DC, true);
             if (room() > 1) {
-                Component tip = Component.translatable("gui.battlegroundsmod.makima.fantoches_dica", picked.size(), room());
+                Component tip = Component.translatable("gui.soulsbattlegrounds.makima.fantoches_dica", picked.size(), room());
                 graphics.drawString(font, tip, (int) (cx - font.width(tip) / 2f), (int) (cy + 7), ((int) (200 * k) << 24) | 0xC9A5AC, true);
             }
         }
@@ -355,17 +355,17 @@ public final class MakimaWheel extends Screen {
             if (hoverOut >= 0 && hoverOut < no) {
                 Out o = outs.get(hoverOut);
                 what = Component.literal(o.name);
-                tip = Component.translatable("gui.battlegroundsmod.makima.dica_fora");
+                tip = Component.translatable("gui.soulsbattlegrounds.makima.dica_fora");
             } else if (hoverMid) {
-                what = Component.translatable("gui.battlegroundsmod.makima.todos_fora", no);
-                tip = Component.translatable("gui.battlegroundsmod.makima.dica_meio");
+                what = Component.translatable("gui.soulsbattlegrounds.makima.todos_fora", no);
+                tip = Component.translatable("gui.soulsbattlegrounds.makima.dica_meio");
             } else if (hover >= 0) {
                 what = Component.literal(names.get(hover));
-                tip = room() > 0 ? Component.translatable("gui.battlegroundsmod.makima.fantoches_dica", picked.size(), room())
-                        : Component.translatable("gui.battlegroundsmod.makima.sem_espaco");
+                tip = room() > 0 ? Component.translatable("gui.soulsbattlegrounds.makima.fantoches_dica", picked.size(), room())
+                        : Component.translatable("gui.soulsbattlegrounds.makima.sem_espaco");
             } else {
-                what = n == 0 ? Component.translatable("gui.battlegroundsmod.makima.fantoches_vazio") : title;
-                tip = Component.translatable("gui.battlegroundsmod.makima.dica_geral");
+                what = n == 0 ? Component.translatable("gui.soulsbattlegrounds.makima.fantoches_vazio") : title;
+                tip = Component.translatable("gui.soulsbattlegrounds.makima.dica_geral");
             }
             int by = (int) (cy + r + 6);
             graphics.drawString(font, what, (int) (cx - font.width(what) / 2f), by, ((int) (255 * k) << 24) | 0xFFFFFF, true);
@@ -380,7 +380,7 @@ public final class MakimaWheel extends Screen {
                 int[] rows = menuRows(o);
                 int w = 0;
                 for (int action : rows) {
-                    w = Math.max(w, font.width(Component.translatable("gui.battlegroundsmod.makima.ordem." + action)));
+                    w = Math.max(w, font.width(Component.translatable("gui.soulsbattlegrounds.makima.ordem." + action)));
                 }
                 w += 12;
                 int h = rows.length * 12 + 4;
@@ -398,7 +398,7 @@ public final class MakimaWheel extends Screen {
                         graphics.fill(x0 + 1, ry, x0 + w - 1, ry + 12, 0x80000000 | RED);
                     }
                     int col = rows[i] == A_LET_GO ? 0xFF8A8A : on ? HOVER : 0xFFE8DCDE;
-                    graphics.drawString(font, Component.translatable("gui.battlegroundsmod.makima.ordem." + rows[i]), x0 + 6, ry + 2,
+                    graphics.drawString(font, Component.translatable("gui.soulsbattlegrounds.makima.ordem." + rows[i]), x0 + 6, ry + 2,
                             0xFF000000 | col, true);
                 }
                 graphics.pose().popPose();

@@ -4,7 +4,7 @@ python3 tools/mobs/skins_db.py"""
 import os, numpy as np
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/battlegroundsmod/textures/entity')
+OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src/main/resources/assets/soulsbattlegrounds/textures/entity')
 PARTS = {'head': (0, 0, 8, 8, 8), 'hat': (32, 0, 8, 8, 8), 'body': (16, 16, 8, 12, 4), 'jacket': (16, 32, 8, 12, 4),
          'rarm': (40, 16, 4, 12, 4), 'larm': (32, 48, 4, 12, 4), 'rsleeve': (40, 32, 4, 12, 4), 'lsleeve': (48, 48, 4, 12, 4),
          'rleg': (0, 16, 4, 12, 4), 'lleg': (16, 48, 4, 12, 4)}

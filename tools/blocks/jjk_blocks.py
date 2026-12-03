@@ -9,7 +9,7 @@ import os
 import numpy as np
 from PIL import Image
 
-A = "src/main/resources/assets/battlegroundsmod/"
+A = "src/main/resources/assets/soulsbattlegrounds/"
 D = "src/main/resources/data/"
 N = 16
 Y, X = np.mgrid[0:N, 0:N]
@@ -574,8 +574,8 @@ def merge_tag(path, names):
 
 
 def loot(name):
-    return {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "battlegroundsmod:" + name}],
-             "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "battlegroundsmod:blocks/" + name}
+    return {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "soulsbattlegrounds:" + name}],
+             "conditions": [{"condition": "minecraft:survives_explosion"}]}], "random_sequence": "soulsbattlegrounds:blocks/" + name}
 
 
 def emit():
@@ -585,8 +585,8 @@ def emit():
             img = STYLES[tex[0]](*tex[1:])
             os.makedirs(A + "textures/block", exist_ok=True)
             Image.fromarray(img.astype(np.uint8), "RGBA").save(A + "textures/block/" + name + ".png")
-            write(A + "blockstates/" + name + ".json", {"variants": {"": {"model": "battlegroundsmod:block/" + name}}})
-            tx = "battlegroundsmod:block/" + name
+            write(A + "blockstates/" + name + ".json", {"variants": {"": {"model": "soulsbattlegrounds:block/" + name}}})
+            tx = "soulsbattlegrounds:block/" + name
             if kind == "flat":
                 write(A + "models/block/" + name + ".json", {"parent": "minecraft:block/carpet", "render_type": "minecraft:cutout", "textures": {"wool": tx, "particle": tx}})
                 write(A + "models/item/" + name + ".json", {"parent": "minecraft:item/generated", "textures": {"layer0": tx}})
@@ -597,7 +597,7 @@ def emit():
                       for f in ("north", "south", "east", "west", "up", "down")}}
                 write(A + "models/block/" + name + ".json", {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
                       "textures": {"all": tx, "particle": tx}, "elements": [el]})
-                write(A + "models/item/" + name + ".json", {"parent": "battlegroundsmod:block/" + name})
+                write(A + "models/item/" + name + ".json", {"parent": "soulsbattlegrounds:block/" + name})
             elif kind == "cross":
                 write(A + "models/block/" + name + ".json", {"parent": "minecraft:block/cross", "render_type": "minecraft:cutout", "textures": {"cross": tx}})
                 write(A + "models/item/" + name + ".json", {"parent": "minecraft:item/generated", "textures": {"layer0": tx}})
@@ -607,21 +607,21 @@ def emit():
                 el = {"from": [0, 0, 0], "to": [16, 16, 16], "shade": False, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": False},
                       "faces": {f: {"texture": "#all", "cullface": f} for f in ("north", "south", "east", "west", "up", "down")}}
                 write(A + "models/block/" + name + ".json", {"parent": "minecraft:block/block", "textures": {"all": tx, "particle": tx}, "elements": [el]})
-                write(A + "models/item/" + name + ".json", {"parent": "battlegroundsmod:block/" + name})
+                write(A + "models/item/" + name + ".json", {"parent": "soulsbattlegrounds:block/" + name})
             else:
                 m = {"parent": "minecraft:block/cube_all", "textures": {"all": tx}}
                 if kind == "leaves":
                     m["render_type"] = "minecraft:cutout_mipped"
                 write(A + "models/block/" + name + ".json", m)
-                write(A + "models/item/" + name + ".json", {"parent": "battlegroundsmod:block/" + name})
+                write(A + "models/item/" + name + ".json", {"parent": "soulsbattlegrounds:block/" + name})
             if kind != "leaves":
-                write(D + "battlegroundsmod/loot_table/blocks/" + name + ".json", json.dumps(loot(name), indent=2) + "\n")
-            pt["block.battlegroundsmod." + name] = ptn
-            en["block.battlegroundsmod." + name] = enn
+                write(D + "soulsbattlegrounds/loot_table/blocks/" + name + ".json", json.dumps(loot(name), indent=2) + "\n")
+            pt["block.soulsbattlegrounds." + name] = ptn
+            en["block.soulsbattlegrounds." + name] = enn
             if kind == "leaves":
-                tags.setdefault("leaves", []).append("battlegroundsmod:" + name)
+                tags.setdefault("leaves", []).append("soulsbattlegrounds:" + name)
             if tool:
-                tags.setdefault("mineable/" + tool, []).append("battlegroundsmod:" + name)
+                tags.setdefault("mineable/" + tool, []).append("soulsbattlegrounds:" + name)
     merge_lang(A + "lang/pt_br.json", pt)
     merge_lang(A + "lang/en_us.json", en)
     for tag, names in tags.items():

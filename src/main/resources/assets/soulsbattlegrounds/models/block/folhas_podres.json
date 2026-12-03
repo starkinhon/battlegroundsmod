@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/carpet", "render_type": "minecraft:cutout", "textures": {"wool": "soulsbattlegrounds:block/folhas_podres", "particle": "soulsbattlegrounds:block/folhas_podres"}}

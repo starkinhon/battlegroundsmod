@@ -1,0 +1,64 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_uchiha_ghost"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.naruto.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.naruto.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Shadow Strategist": {
+      "trigger": "minecraft:impossible"
+    },
+    "Mind Thief": {
+      "trigger": "minecraft:impossible"
+    },
+    "Copy Ninja": {
+      "trigger": "minecraft:impossible"
+    },
+    "Fifth Kazekage": {
+      "trigger": "minecraft:impossible"
+    },
+    "Child of Prophecy": {
+      "trigger": "minecraft:impossible"
+    },
+    "The Avenger": {
+      "trigger": "minecraft:impossible"
+    },
+    "Uchiha Ghost": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Shadow Strategist"
+    ],
+    [
+      "Mind Thief"
+    ],
+    [
+      "Copy Ninja"
+    ],
+    [
+      "Fifth Kazekage"
+    ],
+    [
+      "Child of Prophecy"
+    ],
+    [
+      "The Avenger"
+    ],
+    [
+      "Uchiha Ghost"
+    ]
+  ]
+}

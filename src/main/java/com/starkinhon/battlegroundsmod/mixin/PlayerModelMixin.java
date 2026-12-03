@@ -22,14 +22,14 @@ public abstract class PlayerModelMixin {
     // flight letting go) left the body in pieces for good (Stark 2026-11-28: "o boneco fica com a animação toda
     // quebrada"). So every pose starts from the model's own resting place, whatever the last draw left.
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("HEAD"))
-    private void battlegroundsmod$restPose(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+    private void soulsbattlegrounds$restPose(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw, float headPitch, CallbackInfo ci) {
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
         com.starkinhon.battlegroundsmod.client.SkillAnimations.rest(model);
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void battlegroundsmod$skillPose(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+    private void soulsbattlegrounds$skillPose(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks,
             float netHeadYaw, float headPitch, CallbackInfo ci) {
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
         SkillAnimations.apply(entity, model, ageInTicks);
@@ -43,16 +43,16 @@ public abstract class PlayerModelMixin {
         model.leftPants.copyFrom(model.leftLeg);
         model.rightPants.copyFrom(model.rightLeg);
         // the smear frames of the anime-style poses stretch a part for a tick: the outer layer stretches with it
-        battlegroundsmod$scale(model.leftSleeve, model.leftArm);
-        battlegroundsmod$scale(model.rightSleeve, model.rightArm);
-        battlegroundsmod$scale(model.jacket, model.body);
-        battlegroundsmod$scale(model.leftPants, model.leftLeg);
-        battlegroundsmod$scale(model.rightPants, model.rightLeg);
+        soulsbattlegrounds$scale(model.leftSleeve, model.leftArm);
+        soulsbattlegrounds$scale(model.rightSleeve, model.rightArm);
+        soulsbattlegrounds$scale(model.jacket, model.body);
+        soulsbattlegrounds$scale(model.leftPants, model.leftLeg);
+        soulsbattlegrounds$scale(model.rightPants, model.rightLeg);
         // where the fists ended up, for effects that burn on them (client/fx/HandTrack)
         com.starkinhon.battlegroundsmod.client.fx.HandTrack.capture(entity, model);
     }
 
-    private static void battlegroundsmod$scale(ModelPart layer, ModelPart part) {
+    private static void soulsbattlegrounds$scale(ModelPart layer, ModelPart part) {
         layer.xScale = part.xScale;
         layer.yScale = part.yScale;
         layer.zScale = part.zScale;

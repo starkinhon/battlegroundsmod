@@ -407,7 +407,7 @@ public final class ModEntities {
     private ModEntities() {
     }
 
-    // Natural spawns (the biome modifiers in data/battlegroundsmod/neoforge/biome_modifier add them to the overworld):
+    // Natural spawns (the biome modifiers in data/soulsbattlegrounds/neoforge/biome_modifier add them to the overworld):
     // on the ground, by day or night, never in peaceful.
     public static void onSpawnPlacements(net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent event) {
         for (Supplier<EntityType<SoulMob>> type : SUB_MOBS) {

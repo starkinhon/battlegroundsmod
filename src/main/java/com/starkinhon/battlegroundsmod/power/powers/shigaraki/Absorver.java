@@ -107,7 +107,7 @@ public final class Absorver {
             // Only a stunned (or exhausted) target can be robbed, e.g. right after the Onda: told on screen, nothing
             // spent (rebalance 2026-11-20, the Bills Shift+C rule).
             if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
-                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.needs_stun")
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.needs_stun")
                         .withStyle(st -> st.withColor(0xFF5555)), true);
             }
             return false;

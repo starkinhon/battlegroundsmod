@@ -129,7 +129,7 @@ public class FreezaTotalEntity extends SoulBoss {
     // No flying in his fight (Stark 2026-11-20): his aura keeps everyone down.
     @Override
     public String flightLock() {
-        return "message.battlegroundsmod.flight_lock.freeza_total";
+        return "message.soulsbattlegrounds.flight_lock.freeza_total";
     }
 
     @Override

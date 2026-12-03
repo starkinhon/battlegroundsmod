@@ -352,7 +352,7 @@ public final class FreezaTotal {
         DbCommon.hit(level, at, 1.2f, Db.PINK);
         DbCommon.screen(level, at, 13);
         SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.8f);
-        BossFalas.sayNow(caster, "fala.battlegroundsmod.freeza_total.cortado");
+        BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.cortado");
     }
 
     // ================= X: Ilha Telecinética =================
@@ -700,7 +700,7 @@ public final class FreezaTotal {
                 // the tail cut the air: his back is open 1.5 s
                 Stun.apply(caster, 30, true);
                 DbCommon.screen(level, P[0], 4);
-                BossFalas.sayNow(caster, "fala.battlegroundsmod.freeza_total.exposto");
+                BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.exposto");
                 return true;
             }
             if (!struck[0]) {
@@ -933,7 +933,7 @@ public final class FreezaTotal {
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1.3, 0, 0), 240, Db.PURPLE, 1.35f);
         mark(level, c, 9, 44, 5);
         SubCommon.sound(level, c, SoundEvents.WARDEN_ROAR, 2f, 1.3f);
-        BossFalas.sayNow(caster, "fala.battlegroundsmod.freeza_total.poder_total");
+        BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.poder_total");
         List<double[]> cracks = new ArrayList<>();
         Set<Long> done = new HashSet<>();
         Tasks.add(age -> {
@@ -1081,7 +1081,7 @@ public final class FreezaTotal {
                 }
             }
             if (age == CLOCK) {
-                BossFalas.sayNow(caster, "fala.battlegroundsmod.freeza_total.esgotado");
+                BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.esgotado");
             }
             return false;
         });

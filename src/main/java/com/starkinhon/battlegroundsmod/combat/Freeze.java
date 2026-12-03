@@ -447,7 +447,7 @@ public final class Freeze {
         HELD.clear();
     }
 
-    private static final String FROZEN_TAG = "battlegroundsmod.frozen";
+    private static final String FROZEN_TAG = "soulsbattlegrounds.frozen";
 
     // For other code that switches a mob's AI off for a while (Ino piloting it): the same saved mark, so a mob written to
     // disk meanwhile comes back with its AI. untagNoAi when it is given back.

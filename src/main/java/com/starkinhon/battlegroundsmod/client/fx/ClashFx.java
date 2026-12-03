@@ -852,12 +852,12 @@ public final class ClashFx {
         int oe = Math.round(ew * Mth.clamp(hudOther, 0, 1));
         g.fill(x0 + w - oe, ey, x0 + w, ey + 3, colOther);
         if (hudMine >= 0.5f) {
-            Component shift = Component.translatable("clash.battlegroundsmod.shift");
+            Component shift = Component.translatable("clash.soulsbattlegrounds.shift");
             g.drawString(font, shift, x0, ey + 6, 0xFFFFFFFF, true);
         }
         // APERTE Z! pulsing (the key of the skill they threw; any skill key counts)
         float blink = 0.55f + 0.45f * Math.abs(Mth.sin((float) (now() + delta.getGameTimeDeltaPartialTick(true)) * 0.55f));
-        Component press = Component.translatable("clash.battlegroundsmod.press",
+        Component press = Component.translatable("clash.soulsbattlegrounds.press",
                 com.starkinhon.battlegroundsmod.client.Keybinds.lastAbility().getTranslatedKeyMessage());
         int alpha = Mth.clamp(Math.round(blink * 255), 0, 255);
         g.pose().pushPose();

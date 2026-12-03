@@ -1,0 +1,970 @@
+{
+  "katon": {
+    "subtitle": "subtitles.soulsbattlegrounds.katon",
+    "sounds": [
+      "soulsbattlegrounds:katon"
+    ]
+  },
+  "sharingan": {
+    "subtitle": "subtitles.soulsbattlegrounds.sharingan",
+    "sounds": [
+      "soulsbattlegrounds:sharingan"
+    ]
+  },
+  "hakai_voz": {
+    "subtitle": "subtitles.soulsbattlegrounds.hakai_voz",
+    "sounds": [
+      "soulsbattlegrounds:hakai_voz"
+    ]
+  },
+  "hakai_pulverizar": {
+    "subtitle": "subtitles.soulsbattlegrounds.hakai_pulverizar",
+    "sounds": [
+      "soulsbattlegrounds:hakai_pulverizar"
+    ]
+  },
+  "hakai_bola": {
+    "subtitle": "subtitles.soulsbattlegrounds.hakai_bola",
+    "sounds": [
+      "soulsbattlegrounds:hakai_bola"
+    ]
+  },
+  "hakaizinho": {
+    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho",
+    "sounds": [
+      "soulsbattlegrounds:hakaizinho"
+    ]
+  },
+  "hakaizinho_pulverizar": {
+    "subtitle": "subtitles.soulsbattlegrounds.hakaizinho_pulverizar",
+    "sounds": [
+      "soulsbattlegrounds:hakaizinho_pulverizar"
+    ]
+  },
+  "colonia_vento": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:colonia_vento",
+        "stream": true
+      }
+    ]
+  },
+  "colonia_fogo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:colonia_fogo",
+        "stream": true
+      }
+    ]
+  },
+  "colonia_desabamento": {
+    "subtitle": "subtitles.soulsbattlegrounds.colonia_desabamento",
+    "sounds": [
+      "soulsbattlegrounds:colonia_desabamento"
+    ]
+  },
+  "colonia_estrondo": {
+    "subtitle": "subtitles.soulsbattlegrounds.colonia_estrondo",
+    "sounds": [
+      "soulsbattlegrounds:colonia_estrondo"
+    ]
+  },
+  "shibuya_cidade": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_cidade",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_cidade"
+    ]
+  },
+  "shibuya_neon": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_neon",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_neon"
+    ]
+  },
+  "shibuya_estalo": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_estalo",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_estalo"
+    ]
+  },
+  "shibuya_vapor": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_vapor",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_vapor"
+    ]
+  },
+  "shibuya_carro": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_carro",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_carro"
+    ]
+  },
+  "shibuya_sirene": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_sirene",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_sirene"
+    ]
+  },
+  "shibuya_sirene_longe": {
+    "subtitle": "subtitles.soulsbattlegrounds.shibuya_sirene_longe",
+    "sounds": [
+      "soulsbattlegrounds:shibuya_sirene_longe"
+    ]
+  },
+  "metro_ronco": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_ronco",
+    "sounds": [
+      "soulsbattlegrounds:metro_ronco"
+    ]
+  },
+  "metro_motor": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_motor",
+    "sounds": [
+      "soulsbattlegrounds:metro_motor"
+    ]
+  },
+  "metro_freio": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_freio",
+    "sounds": [
+      "soulsbattlegrounds:metro_freio"
+    ]
+  },
+  "metro_trilho": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_trilho",
+    "sounds": [
+      "soulsbattlegrounds:metro_trilho"
+    ]
+  },
+  "metro_porta": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_porta",
+    "sounds": [
+      "soulsbattlegrounds:metro_porta"
+    ]
+  },
+  "metro_aviso": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_aviso",
+    "sounds": [
+      "soulsbattlegrounds:metro_aviso"
+    ]
+  },
+  "metro_chegada": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_chegada",
+    "sounds": [
+      "soulsbattlegrounds:metro_chegada"
+    ]
+  },
+  "metro_pinpon": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_pinpon",
+    "sounds": [
+      "soulsbattlegrounds:metro_pinpon"
+    ]
+  },
+  "metro_melodia": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_melodia",
+    "sounds": [
+      "soulsbattlegrounds:metro_melodia"
+    ]
+  },
+  "kyoto_folhas": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:kyoto_folhas",
+        "stream": true
+      }
+    ]
+  },
+  "kyoto_sino": {
+    "subtitle": "subtitles.soulsbattlegrounds.kyoto_sino",
+    "sounds": [
+      "soulsbattlegrounds:kyoto_sino"
+    ]
+  },
+  "kyoto_corvo": {
+    "subtitle": "subtitles.soulsbattlegrounds.kyoto_corvo",
+    "sounds": [
+      "soulsbattlegrounds:kyoto_corvo"
+    ]
+  },
+  "kyoto_suzumushi": {
+    "sounds": [
+      "soulsbattlegrounds:kyoto_suzumushi"
+    ]
+  },
+  "kyoto_bambu": {
+    "sounds": [
+      "soulsbattlegrounds:kyoto_bambu"
+    ]
+  },
+  "kyoto_shishi": {
+    "subtitle": "subtitles.soulsbattlegrounds.kyoto_shishi",
+    "sounds": [
+      "soulsbattlegrounds:kyoto_shishi"
+    ]
+  },
+  "templo_vento": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:templo_vento",
+        "stream": true
+      }
+    ]
+  },
+  "templo_sino": {
+    "subtitle": "subtitles.soulsbattlegrounds.templo_sino",
+    "sounds": [
+      "soulsbattlegrounds:templo_sino"
+    ]
+  },
+  "templo_asas": {
+    "subtitle": "subtitles.soulsbattlegrounds.templo_asas",
+    "sounds": [
+      "soulsbattlegrounds:templo_asas"
+    ]
+  },
+  "templo_tobi": {
+    "subtitle": "subtitles.soulsbattlegrounds.templo_tobi",
+    "sounds": [
+      "soulsbattlegrounds:templo_tobi"
+    ]
+  },
+  "templo_uguisu": {
+    "sounds": [
+      "soulsbattlegrounds:templo_uguisu"
+    ]
+  },
+  "templo_coruja": {
+    "sounds": [
+      "soulsbattlegrounds:templo_coruja"
+    ]
+  },
+  "hanami_folhas": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:hanami_folhas",
+        "stream": true
+      }
+    ]
+  },
+  "hanami_passaro": {
+    "sounds": [
+      "soulsbattlegrounds:hanami_passaro1",
+      "soulsbattlegrounds:hanami_passaro2",
+      "soulsbattlegrounds:hanami_passaro3"
+    ]
+  },
+  "hanami_grilo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:hanami_grilo",
+        "stream": true
+      }
+    ]
+  },
+  "hanami_coracao": {
+    "subtitle": "subtitles.soulsbattlegrounds.hanami_coracao",
+    "sounds": [
+      "soulsbattlegrounds:hanami_coracao"
+    ]
+  },
+  "aldeia_arroz": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:aldeia_arroz",
+        "stream": true
+      }
+    ]
+  },
+  "aldeia_sapo": {
+    "sounds": [
+      "soulsbattlegrounds:aldeia_sapo1",
+      "soulsbattlegrounds:aldeia_sapo2",
+      "soulsbattlegrounds:aldeia_sapo3"
+    ]
+  },
+  "aldeia_higurashi": {
+    "sounds": [
+      "soulsbattlegrounds:aldeia_higurashi"
+    ]
+  },
+  "aldeia_bolha": {
+    "sounds": [
+      "soulsbattlegrounds:aldeia_bolha"
+    ]
+  },
+  "dagon_vento": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:dagon_vento",
+        "stream": true
+      }
+    ]
+  },
+  "dagon_abismo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:dagon_abismo",
+        "stream": true
+      }
+    ]
+  },
+  "dagon_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.dagon_onda",
+    "sounds": [
+      "soulsbattlegrounds:dagon_onda"
+    ]
+  },
+  "jogo_ronco": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jogo_ronco",
+        "stream": true
+      }
+    ]
+  },
+  "jogo_chiado": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jogo_chiado",
+        "stream": true
+      }
+    ]
+  },
+  "jogo_borbulha": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jogo_borbulha",
+        "stream": true
+      }
+    ]
+  },
+  "jogo_plop": {
+    "sounds": [
+      "soulsbattlegrounds:jogo_plop"
+    ]
+  },
+  "jogo_baque": {
+    "sounds": [
+      "soulsbattlegrounds:jogo_baque"
+    ]
+  },
+  "jogo_explosao": {
+    "subtitle": "subtitles.soulsbattlegrounds.jogo_explosao",
+    "sounds": [
+      "soulsbattlegrounds:jogo_explosao"
+    ]
+  },
+  "jogo_trovao": {
+    "subtitle": "subtitles.soulsbattlegrounds.jogo_trovao",
+    "sounds": [
+      "soulsbattlegrounds:jogo_trovao"
+    ]
+  },
+  "floresta_drone": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:floresta_drone",
+        "stream": true
+      }
+    ]
+  },
+  "floresta_rangido": {
+    "sounds": [
+      "soulsbattlegrounds:floresta_rangido1",
+      "soulsbattlegrounds:floresta_rangido2",
+      "soulsbattlegrounds:floresta_rangido3"
+    ]
+  },
+  "floresta_gota": {
+    "sounds": [
+      "soulsbattlegrounds:floresta_gota1",
+      "soulsbattlegrounds:floresta_gota2",
+      "soulsbattlegrounds:floresta_gota3"
+    ]
+  },
+  "floresta_sopro": {
+    "subtitle": "subtitles.soulsbattlegrounds.floresta_sopro",
+    "sounds": [
+      "soulsbattlegrounds:floresta_sopro"
+    ]
+  },
+  "combate_avanco": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_avanco",
+    "sounds": [
+      "soulsbattlegrounds:combate/avanco_1"
+    ]
+  },
+  "combate_carregado": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_carregado",
+    "sounds": [
+      "soulsbattlegrounds:combate/carregado_1"
+    ]
+  },
+  "combate_dash_ataque": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_dash_ataque",
+    "sounds": [
+      "soulsbattlegrounds:combate/dash_ataque_1"
+    ]
+  },
+  "combate_desvio": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_desvio",
+    "sounds": [
+      "soulsbattlegrounds:combate/desvio_1"
+    ]
+  },
+  "combate_erro": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_erro",
+    "sounds": [
+      "soulsbattlegrounds:combate/erro_1",
+      "soulsbattlegrounds:combate/erro_2"
+    ]
+  },
+  "combate_espada_ar": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_espada_ar",
+    "sounds": [
+      "soulsbattlegrounds:combate/espada_ar_1",
+      "soulsbattlegrounds:combate/espada_ar_2",
+      "soulsbattlegrounds:combate/espada_ar_3",
+      "soulsbattlegrounds:combate/espada_ar_4",
+      "soulsbattlegrounds:combate/espada_ar_5"
+    ]
+  },
+  "combate_espada_hit": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_espada_hit",
+    "sounds": [
+      "soulsbattlegrounds:combate/espada_hit_1",
+      "soulsbattlegrounds:combate/espada_hit_2",
+      "soulsbattlegrounds:combate/espada_hit_3"
+    ]
+  },
+  "combate_esquiva": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_esquiva",
+    "sounds": [
+      "soulsbattlegrounds:combate/esquiva_1",
+      "soulsbattlegrounds:combate/esquiva_2"
+    ]
+  },
+  "combate_final": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_final",
+    "sounds": [
+      "soulsbattlegrounds:combate/final_1"
+    ]
+  },
+  "combate_golpe": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_golpe",
+    "sounds": [
+      "soulsbattlegrounds:combate/golpe_1",
+      "soulsbattlegrounds:combate/golpe_2",
+      "soulsbattlegrounds:combate/golpe_3",
+      "soulsbattlegrounds:combate/golpe_4",
+      "soulsbattlegrounds:combate/golpe_5",
+      "soulsbattlegrounds:combate/golpe_6"
+    ]
+  },
+  "combate_parry": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_parry",
+    "sounds": [
+      "soulsbattlegrounds:combate/parry_1"
+    ]
+  },
+  "combate_quebra": {
+    "subtitle": "subtitles.soulsbattlegrounds.combate_quebra",
+    "sounds": [
+      "soulsbattlegrounds:combate/quebra_1"
+    ]
+  },
+  "reversao": {
+    "subtitle": "subtitles.soulsbattlegrounds.reversao",
+    "sounds": [
+      "soulsbattlegrounds:combate/reversao_1"
+    ]
+  },
+  "voo_boom": {
+    "subtitle": "subtitles.soulsbattlegrounds.voo_boom",
+    "sounds": [
+      "soulsbattlegrounds:combate/voo_boom_1"
+    ]
+  },
+  "voo_esquiva": {
+    "subtitle": "subtitles.soulsbattlegrounds.voo_esquiva",
+    "sounds": [
+      "soulsbattlegrounds:combate/voo_esquiva_1"
+    ]
+  },
+  "nuvem_golpe": {
+    "subtitle": "subtitles.soulsbattlegrounds.nuvem_golpe",
+    "sounds": [
+      "soulsbattlegrounds:combate/nuvem_golpe_1"
+    ]
+  },
+  "nuvem_final": {
+    "subtitle": "subtitles.soulsbattlegrounds.nuvem_final",
+    "sounds": [
+      "soulsbattlegrounds:combate/nuvem_final_1"
+    ]
+  },
+  "tec_bills_hakai_bola_uso": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakai_bola_uso",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_hakai_bola_uso"
+    ]
+  },
+  "tec_bills_esfera_carga": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_carga",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_esfera_carga"
+    ]
+  },
+  "tec_bills_esfera_tp": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_esfera_tp",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_esfera_tp"
+    ]
+  },
+  "tec_bills_destruction_energy_chuva_criar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_energy_chuva_criar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_energy_chuva_criar"
+    ]
+  },
+  "tec_bills_destruction_energy_chuva_explosao": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_energy_chuva_explosao",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_energy_chuva_explosao"
+    ]
+  },
+  "tec_bills_destruction_energy_chuva_lancar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_energy_chuva_lancar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_energy_chuva_lancar"
+    ]
+  },
+  "tec_bills_hakaizinho_acerto": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakaizinho_acerto",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_hakaizinho_acerto"
+    ]
+  },
+  "tec_bills_hakaizinho_lancar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakaizinho_lancar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_hakaizinho_lancar"
+    ]
+  },
+  "tec_bills_destruction_touch_pilares": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_touch_pilares",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_touch_pilares"
+    ]
+  },
+  "tec_bills_destruction_touch_soltar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_touch_soltar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_touch_soltar"
+    ]
+  },
+  "tec_bills_destruction_touch_toque": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_touch_toque",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_touch_toque"
+    ]
+  },
+  "tec_bills_destruction_touch_uso": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_touch_uso",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_touch_uso"
+    ]
+  },
+  "tec_bills_hakai_mao": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakai_mao",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_hakai_mao"
+    ]
+  },
+  "tec_bills_hakai_uso": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_hakai_uso",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_hakai_uso"
+    ]
+  },
+  "tec_bills_destruction_bop_aparecer": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_aparecer",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_aparecer"
+    ]
+  },
+  "tec_bills_destruction_bop_aproximar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_aproximar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_aproximar"
+    ]
+  },
+  "tec_bills_destruction_bop_chao": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_chao",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_chao"
+    ]
+  },
+  "tec_bills_destruction_bop_parar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_parar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_parar"
+    ]
+  },
+  "tec_bills_destruction_bop_subir": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_subir",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_subir"
+    ]
+  },
+  "tec_bills_destruction_bop_sumir": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_sumir",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_sumir"
+    ]
+  },
+  "tec_bills_destruction_bop_tapa": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_bop_tapa",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_bop_tapa"
+    ]
+  },
+  "tec_bills_destruction_energy_explosao": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_energy_explosao",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_energy_explosao"
+    ]
+  },
+  "tec_bills_destruction_energy_uso": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_energy_uso",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_energy_uso"
+    ]
+  },
+  "tec_bills_destruction_sphere_soltar": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_sphere_soltar",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_sphere_soltar"
+    ]
+  },
+  "tec_bills_destruction_sphere_uso": {
+    "subtitle": "subtitles.soulsbattlegrounds.tec_bills_destruction_sphere_uso",
+    "sounds": [
+      "soulsbattlegrounds:tecnicas/bills_destruction_sphere_uso"
+    ]
+  },
+  "shigaraki_z_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_z_pega",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/z_pega"
+    ]
+  },
+  "shigaraki_z_erra": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_z_erra",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/z_erra"
+    ]
+  },
+  "shigaraki_decay_bloco": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_decay_bloco",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/decay_bloco"
+    ]
+  },
+  "shigaraki_x_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_x_onda",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/x_onda"
+    ]
+  },
+  "shigaraki_c_plantar": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_c_plantar",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/c_plantar"
+    ]
+  },
+  "shigaraki_c_pegar": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_c_pegar",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/c_pegar"
+    ]
+  },
+  "shigaraki_b_alvo": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_b_alvo",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/b_alvo"
+    ]
+  },
+  "shigaraki_b_sugar": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_b_sugar",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/b_sugar"
+    ]
+  },
+  "shigaraki_b_roubado": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_b_roubado",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/b_roubado"
+    ]
+  },
+  "shigaraki_v_tentaculos": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_v_tentaculos",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/v_tentaculos"
+    ]
+  },
+  "shigaraki_v_acerto": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_v_acerto",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/v_acerto"
+    ]
+  },
+  "shigaraki_decay_entidade": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_decay_entidade",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/decay_entidade"
+    ]
+  },
+  "shigaraki_shiftz_regen": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_shiftz_regen",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/shiftz_regen"
+    ]
+  },
+  "shigaraki_shiftv_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.shigaraki_shiftv_fim",
+    "sounds": [
+      "soulsbattlegrounds:shigaraki/shiftv_fim"
+    ]
+  },
+  "kokushibo_forma1": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma1",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma1"
+    ]
+  },
+  "kokushibo_forma2": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma2",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma2"
+    ]
+  },
+  "kokushibo_forma3": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma3",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma3"
+    ]
+  },
+  "kokushibo_forma5": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma5",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma5"
+    ]
+  },
+  "kokushibo_forma6": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma6",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma6"
+    ]
+  },
+  "kokushibo_alongar": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_alongar",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/alongar"
+    ]
+  },
+  "kokushibo_forma7": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma7",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma7"
+    ]
+  },
+  "kokushibo_forma8": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma8",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma8"
+    ]
+  },
+  "kokushibo_forma9": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma9",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma9"
+    ]
+  },
+  "kokushibo_forma10": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma10",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma10"
+    ]
+  },
+  "kokushibo_forma14": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma14",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma14"
+    ]
+  },
+  "kokushibo_forma16": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma16",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma16"
+    ]
+  },
+  "kokushibo_forma16_raio": {
+    "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma16_raio",
+    "sounds": [
+      "soulsbattlegrounds:kokushibo/forma16_raio"
+    ]
+  },
+  "bills_shiftc": {
+    "subtitle": "subtitles.soulsbattlegrounds.bills_shiftc",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bills/shiftc",
+        "stream": true
+      }
+    ]
+  },
+  "gojo_dominio_branco": {
+    "subtitle": "subtitles.soulsbattlegrounds.gojo_dominio_branco",
+    "sounds": [
+      "soulsbattlegrounds:gojo/dominio_branco"
+    ]
+  },
+  "gojo_dominio_tunel": {
+    "subtitle": "subtitles.soulsbattlegrounds.gojo_dominio_tunel",
+    "sounds": [
+      "soulsbattlegrounds:gojo/dominio_tunel"
+    ]
+  },
+  "gojo_dominio_tunel_retoma": {
+    "subtitle": "subtitles.soulsbattlegrounds.gojo_dominio_tunel",
+    "sounds": [
+      "soulsbattlegrounds:gojo/dominio_tunel_retoma"
+    ]
+  },
+  "sukuna_dominio_cutscene": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_cutscene",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_cutscene_retoma": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_cutscene_retoma",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_cutscene_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cutscene",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_cutscene_corte",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_ambience": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_ambience",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_ambience",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_dominio_cortes": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cortes",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/dominio_cortes",
+        "stream": true
+      }
+    ]
+  },
+  "saitama_z_socos": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_z_socos",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/z_socos",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_x_gancho": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_x_gancho",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/x_gancho",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_c_chute": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_c_chute",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/c_chute",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_b_counter": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_b_counter",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/b_counter",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_modo_serio": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_modo_serio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/modo_serio",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saitama_z_serio": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_z_serio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/z_serio",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "saitama_c_serio": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_c_serio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/c_serio",
+        "attenuation_distance": 72
+      }
+    ]
+  },
+  "saitama_x_serio": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_x_serio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/x_serio",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "saitama_v_serio": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_v_serio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/v_serio",
+        "attenuation_distance": 72
+      }
+    ]
+  }
+}

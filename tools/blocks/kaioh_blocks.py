@@ -6,7 +6,7 @@
 import numpy as np
 from PIL import Image
 
-OUT = "src/main/resources/assets/battlegroundsmod/textures/block/"
+OUT = "src/main/resources/assets/soulsbattlegrounds/textures/block/"
 
 def noise(seed, scale):
     rng = np.random.default_rng(seed)

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "soulsbattlegrounds:block/caixa_de_semaforo"
+  },
+  "facing=east": {
+   "model": "soulsbattlegrounds:block/caixa_de_semaforo",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "soulsbattlegrounds:block/caixa_de_semaforo",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "soulsbattlegrounds:block/caixa_de_semaforo",
+   "y": 270
+  }
+ }
+}

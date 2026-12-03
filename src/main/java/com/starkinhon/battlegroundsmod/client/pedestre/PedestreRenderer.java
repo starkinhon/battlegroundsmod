@@ -144,7 +144,7 @@ public class PedestreRenderer extends HumanoidMobRenderer<Pedestre, PlayerModel<
                 img.setPixelRGBA(x, y, 0xFF000000 | (v << 16) | (v << 8) | v);
             }
         }
-        return Minecraft.getInstance().getTextureManager().register("battlegroundsmod_pedestre_" + name, new DynamicTexture(img));
+        return Minecraft.getInstance().getTextureManager().register("soulsbattlegrounds_pedestre_" + name, new DynamicTexture(img));
     }
 
     static final class Pieces extends RenderLayer<Pedestre, PlayerModel<Pedestre>> {

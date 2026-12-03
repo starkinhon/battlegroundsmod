@@ -47,7 +47,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - the mission in the corner (a strip of the book: face, place, what to do, a brush stroke of progress), the place's
 //   name coming down big with a brush stroke under it,
 //   a line of speech at the bottom, the white flash of a soul swap with its text, the black between scenes.
-// Texts are in the lang files: intro.battlegroundsmod.card.<id>(.text/.keys/.cards/.button), .goal.<id>,
+// Texts are in the lang files: intro.soulsbattlegrounds.card.<id>(.text/.keys/.cards/.button), .goal.<id>,
 // .title.<id>(.sub), .say.<id>(.who), .flash.<id>.
 public final class IntroHud {
     private static final int CREAM = rgb(255, 240, 200), SOFT = rgb(214, 206, 232), DIM = rgb(150, 142, 170);
@@ -89,11 +89,11 @@ public final class IntroHud {
     }
 
     private static String tr(String key, Object... args) {
-        return Component.translatable("intro.battlegroundsmod." + key, args).getString();
+        return Component.translatable("intro.soulsbattlegrounds." + key, args).getString();
     }
 
     private static String opt(String key) {
-        String k = "intro.battlegroundsmod." + key;
+        String k = "intro.soulsbattlegrounds." + key;
         return I18n.exists(k) ? I18n.get(k) : "";
     }
 
@@ -621,7 +621,7 @@ public final class IntroHud {
         private float yx, nx, by, yw, nw, bh = 16;
 
         AskScreen() {
-            super(Component.translatable("intro.battlegroundsmod.ask.title"));
+            super(Component.translatable("intro.soulsbattlegrounds.ask.title"));
         }
 
         @Override
@@ -714,7 +714,7 @@ public final class IntroHud {
         private float bx, by, bw, bh;
 
         CardScreen(String id) {
-            super(Component.translatable("intro.battlegroundsmod.card." + id));
+            super(Component.translatable("intro.soulsbattlegrounds.card." + id));
             this.id = id;
         }
 

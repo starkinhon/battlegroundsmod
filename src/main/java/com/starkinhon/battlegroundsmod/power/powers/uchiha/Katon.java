@@ -42,7 +42,7 @@ public final class Katon {
     private static final int SLOW_TICKS = 30;
     // Used when the file has no "sons" list: the Forja's starting sounds.
     private static final List<Som> DEFAULT_SOUNDS = List.of(
-            Som.of("Katon", "battlegroundsmod:katon", "fogo", 3, 1, "boca"),
+            Som.of("Katon", "soulsbattlegrounds:katon", "fogo", 3, 1, "boca"),
             Som.of("Fogo crepitando", "minecraft:block.fire.ambient", "fogo", 2, 0.6f, "boca").repeating(8),
             Som.of("Blaze queimando", "minecraft:entity.blaze.burn", "fogo", 1.2f, 0.5f, "meio").repeating(8));
 

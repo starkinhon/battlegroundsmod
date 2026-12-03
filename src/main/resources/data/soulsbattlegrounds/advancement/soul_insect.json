@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_insect"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.soul_insect.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.soul_insect.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "ate_soul_insect": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "soulsbattlegrounds:soul_insect"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ate_soul_insect"
+    ]
+  ]
+}

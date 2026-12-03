@@ -220,13 +220,13 @@ public final class Flight {
                 }
                 if (!tired && pct(player) <= TIRED_PCT + 0.01) {
                     tired = true;
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.flight_tired_stamina"), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.flight_tired_stamina"), true);
                 }
             } else {
                 player.causeFoodExhaustion(boosting ? 0.06f : 0.025f);
                 if (!tired && player.getFoodData().getFoodLevel() <= MIN_FOOD) {
                     tired = true;
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.flight_tired"), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.flight_tired"), true);
                 }
             }
             if (tired) {

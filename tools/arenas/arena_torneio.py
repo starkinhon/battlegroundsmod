@@ -14,7 +14,7 @@ import numpy as np
 from arenas_all import arena
 from lib import Vox, Noise
 
-P = 'battlegroundsmod:torneio_'
+P = 'soulsbattlegrounds:torneio_'
 CREME, BEGE, AZUL, AZUL_E, LINHA = P + 'piso_creme', P + 'piso_bege', P + 'piso_azul', P + 'piso_azul_escuro', P + 'linha'
 ROCHA, ROCHA_E, LUZ = P + 'rocha', P + 'rocha_escura', P + 'luz'
 

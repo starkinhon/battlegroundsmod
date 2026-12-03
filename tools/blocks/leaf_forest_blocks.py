@@ -6,7 +6,7 @@ import math
 import numpy as np
 from PIL import Image
 
-OUT = "src/main/resources/assets/battlegroundsmod/textures/block/"
+OUT = "src/main/resources/assets/soulsbattlegrounds/textures/block/"
 N = 16
 
 def leaf_mask(cx, cy, length, width, angle):

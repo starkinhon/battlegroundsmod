@@ -16,7 +16,7 @@ import net.minecraft.client.resources.PlayerSkin;
 @Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerMixin {
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
-    private void battlegroundsmod$soulSkin(CallbackInfoReturnable<PlayerSkin> cir) {
+    private void soulsbattlegrounds$soulSkin(CallbackInfoReturnable<PlayerSkin> cir) {
         PlayerSkin own = cir.getReturnValue();
         PlayerSkin swapped = SoulSkins.swap((AbstractClientPlayer) (Object) this, own);
         if (swapped != own) {

@@ -1,5 +1,5 @@
 # Teste do tipo de mundo Souls (PR #297). Rodar com:
-# gradlew runClient -Pmundo=SoulsTipo3 -PmundoTipo=battlegroundsmod:souls -Proteiro=mundo-souls
+# gradlew runClient -Pmundo=SoulsTipo3 -PmundoTipo=soulsbattlegrounds:souls -Proteiro=mundo-souls
 espera 200
 dev preparar
 devc hud off
@@ -10,20 +10,20 @@ tp @s ~ ~60 ~ 0 30
 espera 100
 devc print souls/01_spawn_alto
 devc marca locate
-locate biome battlegroundsmod:terras_do_dragao
-locate biome battlegroundsmod:picos_do_dragao
-locate biome battlegroundsmod:deserto_vermelho
-locate biome battlegroundsmod:terra_sagrada_de_karin
-locate biome battlegroundsmod:mar_do_sul
-locate biome battlegroundsmod:norte_gelado
-locate biome battlegroundsmod:montanhas_paozu
-locate biome battlegroundsmod:floresta_da_folha
-locate biome battlegroundsmod:floresta_da_morte
-locate biome battlegroundsmod:deserto_do_vento
-locate biome battlegroundsmod:mar_da_nevoa
-locate biome battlegroundsmod:vila_da_chuva
-locate biome battlegroundsmod:vale_do_fim
-locate biome battlegroundsmod:monte_myoboku
+locate biome soulsbattlegrounds:terras_do_dragao
+locate biome soulsbattlegrounds:picos_do_dragao
+locate biome soulsbattlegrounds:deserto_vermelho
+locate biome soulsbattlegrounds:terra_sagrada_de_karin
+locate biome soulsbattlegrounds:mar_do_sul
+locate biome soulsbattlegrounds:norte_gelado
+locate biome soulsbattlegrounds:montanhas_paozu
+locate biome soulsbattlegrounds:floresta_da_folha
+locate biome soulsbattlegrounds:floresta_da_morte
+locate biome soulsbattlegrounds:deserto_do_vento
+locate biome soulsbattlegrounds:mar_da_nevoa
+locate biome soulsbattlegrounds:vila_da_chuva
+locate biome soulsbattlegrounds:vale_do_fim
+locate biome soulsbattlegrounds:monte_myoboku
 locate biome minecraft:plains
 locate biome minecraft:forest
 locate biome minecraft:ocean

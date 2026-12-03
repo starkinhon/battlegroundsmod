@@ -21,7 +21,7 @@ public abstract class PlayerAdvancementsMixin {
     @ModifyArg(method = "flushDirty", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/network/protocol/game/ClientboundUpdateAdvancementsPacket;<init>(ZLjava/util/Collection;Ljava/util/Set;Ljava/util/Map;)V"),
             index = 1)
-    private Collection<AdvancementHolder> battlegroundsmod$tabOrder(Collection<AdvancementHolder> added) {
+    private Collection<AdvancementHolder> soulsbattlegrounds$tabOrder(Collection<AdvancementHolder> added) {
         return AdvancementLayout.sorted(added);
     }
 }

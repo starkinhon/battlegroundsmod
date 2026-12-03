@@ -73,14 +73,14 @@ public final class VazioRelampago {
             // (Stark, 2026-11-09: the boss Gojo snapped it in the tie and inside his own Expansão, and breaking a
             // Santuário mid-way left everyone stuck in it).
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.vazio_relampago_dominio"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.vazio_relampago_dominio"), true);
             }
             return false;
         }
         List<LivingEntity> near = targets(level, caster);
         if (near.isEmpty()) {
             if (caster instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.vazio_relampago_ninguem"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.vazio_relampago_ninguem"), true);
             }
             return false;
         }
@@ -138,7 +138,7 @@ public final class VazioRelampago {
                 Stamina.exhaust(target);
             }
             if (target instanceof ServerPlayer player) {
-                player.displayClientMessage(Component.translatable(caught ? "message.battlegroundsmod.vazio_relampago_pego" : "message.battlegroundsmod.vazio_relampago_atingido")
+                player.displayClientMessage(Component.translatable(caught ? "message.soulsbattlegrounds.vazio_relampago_pego" : "message.soulsbattlegrounds.vazio_relampago_atingido")
                         .withStyle(s -> s.withColor(0x8FE6FF)), true);
             }
         }

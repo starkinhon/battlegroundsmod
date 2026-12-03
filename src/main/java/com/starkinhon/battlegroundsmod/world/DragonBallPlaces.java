@@ -120,7 +120,7 @@ public final class DragonBallPlaces {
         // sent them straight back, back and forth forever). The other end is on Namek, a dimension of its own.
         BlockPos besidePad = new BlockPos(px, map.ground(px, pz + 3), pz + 3);
         MapPlaces.add(MAP, new MapPlaces.Pad("ir_namek", "chegada", pad, NamekWorld.PAD_PLACE, NamekWorld.besidePad(),
-                "message.battlegroundsmod.pad_namek", NamekWorld.MAP));
+                "message.soulsbattlegrounds.pad_namek", NamekWorld.MAP));
         NamekWorld.linkBack(besidePad);
     }
 
@@ -258,9 +258,9 @@ public final class DragonBallPlaces {
         BlockPos lookoutPad = new BlockPos(LOOKOUT_X, LOOKOUT_Y - 1, LOOKOUT_Z + 40);
         BlockPos besideLookout = new BlockPos(LOOKOUT_X, LOOKOUT_Y - 1, LOOKOUT_Z + 36);
         MapPlaces.add(MAP, new MapPlaces.Pad("ir_kami", "karin", korinPad, "lookout", besideLookout,
-                "message.battlegroundsmod.pad_kami"));
+                "message.soulsbattlegrounds.pad_kami"));
         MapPlaces.add(MAP, new MapPlaces.Pad("voltar_karin", "lookout", lookoutPad, "karin", besideKorin,
-                "message.battlegroundsmod.pad_karin"));
+                "message.soulsbattlegrounds.pad_karin"));
     }
 
     private static void karinDone(ServerLevel level, Build b) {

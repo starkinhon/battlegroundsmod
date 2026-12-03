@@ -191,7 +191,7 @@ public final class NrCommon {
 
     // What the Sharingan sees at all: only the skill keys (Z X C V B and their Shift ones) of anyone but Kakashi. The strong
     // punch, the Barrage and the dash attack are not skills, they have no name in the language files (Stark 2026-11-26:
-    // "ability.battlegroundsmod.nobara.5" showed up on the C slot).
+    // "ability.soulsbattlegrounds.nobara.5" showed up on the C slot).
     static boolean skill(Cast c) {
         return c.ability != null && skillSlot(c.slot) && !"kakashi".equals(c.power);
     }

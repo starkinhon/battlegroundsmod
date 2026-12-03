@@ -35,7 +35,7 @@ public final class NarutoLootItems {
     }
 
     private static void desc(String id, List<Component> tooltip, int color) {
-        tooltip.add(Component.translatable("item.battlegroundsmod." + id + ".desc").withStyle(s -> s.withColor(color)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds." + id + ".desc").withStyle(s -> s.withColor(color)));
     }
 
     // Something to keep (the bell of the bell test, the Heaven and Earth scrolls): only its line in the tooltip.
@@ -141,7 +141,7 @@ public final class NarutoLootItems {
             CustomData.update(DataComponents.CUSTOM_DATA, weapon, tag -> tag.putInt(TAG, 8));
             player.serverLevel().sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY(0.7), player.getZ(), 20, 0.3, 0.2, 0.3, 0.05);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.HONEY_DRINK, SoundSource.PLAYERS, 1f, 0.6f);
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.veneno_na_arma"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.veneno_na_arma"), true);
             return true;
         }
     }

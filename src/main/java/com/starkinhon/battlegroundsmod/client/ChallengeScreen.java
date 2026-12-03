@@ -78,12 +78,12 @@ public class ChallengeScreen extends Screen {
     private boolean vsSent;
 
     public ChallengeScreen(String universe) {
-        super(Component.translatable("screen.battlegroundsmod.challenges"));
+        super(Component.translatable("screen.soulsbattlegrounds.challenges"));
         this.universeId = universe;
     }
 
     private static String tr(String key, Object... args) {
-        return Component.translatable("screen.battlegroundsmod.livro." + key, args).getString();
+        return Component.translatable("screen.soulsbattlegrounds.livro." + key, args).getString();
     }
 
     private boolean inArena() {
@@ -335,7 +335,7 @@ public class ChallengeScreen extends Screen {
     private boolean inviteOpen;
 
     private static String trc(String key, Object... args) {
-        return Component.translatable("screen.battlegroundsmod.challenges." + key, args).getString();
+        return Component.translatable("screen.soulsbattlegrounds.challenges." + key, args).getString();
     }
 
     private List<String> worldPlayers() {

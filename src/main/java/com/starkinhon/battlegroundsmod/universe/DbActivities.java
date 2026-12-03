@@ -383,7 +383,7 @@ public final class DbActivities {
     public static void bulma(ServerPlayer player, UniverseNpc npc) {
         DbQuests.start(player);
         if (DbQuests.at(player, "bulma")) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.bulma.radar"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.bulma.radar"));
             DbQuests.advance(player, "bulma", 1);
             // came with the capsule's parts too: she builds it right away (in the test the radar line ate the trade)
             if (!(count(player, Items.IRON_INGOT) >= CAPSULE_IRON && count(player, Items.REDSTONE) >= CAPSULE_REDSTONE)) {
@@ -396,18 +396,18 @@ public final class DbActivities {
                 take(player, Items.IRON_INGOT, CAPSULE_IRON);
                 take(player, Items.REDSTONE, CAPSULE_REDSTONE);
                 dailyUse(player, CAPSULE_DAY);
-                say(player, npc, Component.translatable("npc.battlegroundsmod.bulma.capsula"));
-                title(player, Component.translatable("message.battlegroundsmod.capsula_feita"), Component.empty(), 0x8FD3FF);
+                say(player, npc, Component.translatable("npc.soulsbattlegrounds.bulma.capsula"));
+                title(player, Component.translatable("message.soulsbattlegrounds.capsula_feita"), Component.empty(), 0x8FD3FF);
                 Fx.burst(player.serverLevel(), ParticleTypes.CLOUD, npc.position().add(0, 1, 0), 30, 0.4, 0.05);
                 reward(player, "capsula", 0.1, new ItemStack(ModItems.HOI_POI_CAPSULE.get()));
                 return;
             }
             if (player.getRandom().nextInt(2) == 0) {
-                say(player, npc, Component.translatable("npc.battlegroundsmod.bulma.pecas", CAPSULE_IRON, CAPSULE_REDSTONE));
+                say(player, npc, Component.translatable("npc.soulsbattlegrounds.bulma.pecas", CAPSULE_IRON, CAPSULE_REDSTONE));
                 return;
             }
         }
-        say(player, npc, Component.translatable("npc.battlegroundsmod.bulma.hint." + player.getRandom().nextInt(4)));
+        say(player, npc, Component.translatable("npc.soulsbattlegrounds.bulma.hint." + player.getRandom().nextInt(4)));
     }
 
     // The mission card the talk scene shows with this NPC (npc/Talks), or null when the NPC just talks (nothing to take
@@ -474,26 +474,26 @@ public final class DbActivities {
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             if (milk.training) {
                 // the second part of the Turtle Training: the old man fights you himself
-                say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.luta"));
+                say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.luta"));
                 sparStart(player, npc);
                 return;
             }
             boolean first = !player.getPersistentData().getBoolean("souls_kame_feito");
             player.getPersistentData().putBoolean("souls_kame_feito", true);
             dailyUse(player, "souls_kame_dia");
-            say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.feito"));
-            title(player, Component.translatable("message.battlegroundsmod.kame_feito"), Component.empty(), 0xE8A040);
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.feito"));
+            title(player, Component.translatable("message.soulsbattlegrounds.kame_feito"), Component.empty(), 0xE8A040);
             reward(player, "kame", first ? 0.35 : 0.15, new ItemStack(Items.MILK_BUCKET));
             DbQuests.advance(player, "kame", 1);
             return;
         }
         if (milk != null) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.vai"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.vai"));
             return;
         }
         boolean training = !knowsKamehameha(player);
         if (!training && !dailyFree(player, "souls_kame_dia")) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.amanha"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.amanha"));
             return;
         }
         // the milk goes to a spot on the island the old man points at
@@ -526,12 +526,12 @@ public final class DbActivities {
             // the turtle shell on the back: heavy (slow), and no flying
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 1, false, false, true));
             Fx.sound(level, player.position(), SoundEvents.TURTLE_EGG_CRACK, 1f, 0.6f);
-            say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.casco"));
-            title(player, Component.translatable("message.battlegroundsmod.kame_tartaruga"), Component.translatable("message.battlegroundsmod.kame_casco",
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.casco"));
+            title(player, Component.translatable("message.soulsbattlegrounds.kame_tartaruga"), Component.translatable("message.soulsbattlegrounds.kame_casco",
                     ticks / 20), 0xE8A040);
         } else {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.mestre_kame.leite"));
-            title(player, Component.translatable("message.battlegroundsmod.kame_treino"), Component.translatable("message.battlegroundsmod.kame_leve",
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.mestre_kame.leite"));
+            title(player, Component.translatable("message.soulsbattlegrounds.kame_treino"), Component.translatable("message.soulsbattlegrounds.kame_leve",
                     ticks / 20), 0xE8A040);
         }
         DbQuests.sync(player);
@@ -546,8 +546,8 @@ public final class DbActivities {
         if (now > milk.until) {
             MILK.remove(player.getUUID());
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            player.displayClientMessage(Component.translatable(milk.training ? "message.battlegroundsmod.kame_tempo_treino"
-                    : "message.battlegroundsmod.kame_tempo"), false);
+            player.displayClientMessage(Component.translatable(milk.training ? "message.soulsbattlegrounds.kame_tempo_treino"
+                    : "message.soulsbattlegrounds.kame_tempo"), false);
             DbQuests.sync(player);
             return;
         }
@@ -555,7 +555,7 @@ public final class DbActivities {
             // the training is with the legs
             MILK.remove(player.getUUID());
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.kame_sem_voar"), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_sem_voar"), false);
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.VILLAGER_NO, 1f, 0.7f);
             DbQuests.sync(player);
             return;
@@ -565,14 +565,14 @@ public final class DbActivities {
         if (!milk.delivered && sdx * sdx + sdz * sdz < 3.5 * 3.5 && Math.abs(player.getY() - milk.spot.getY()) < 6) {
             int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Items.MILK_BUCKET));
             if (slot < 0) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.kame_sem_leite"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_sem_leite"), true);
                 return;
             }
             player.getInventory().removeItem(slot, 1);
             milk.delivered = true;
             LOGGER.info("[missoes] Mestre Kame: leite entregue por {}", player.getScoreboardName());
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.BUCKET_EMPTY, 1f, 1f);
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.kame_volte"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_volte"), true);
         }
     }
 
@@ -594,20 +594,20 @@ public final class DbActivities {
         }
         boolean sweet = hand.is(Items.CAKE) || hand.is(Items.COOKIE) || hand.is(Items.PUMPKIN_PIE) || hand.is(Items.HONEY_BOTTLE);
         if (!sweet) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.boo.quer." + player.getRandom().nextInt(3)));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.boo.quer." + player.getRandom().nextInt(3)));
             return;
         }
         if (!dailyFree(player, "souls_boo_dia")) {
-            say(player, npc, Component.translatable("npc.battlegroundsmod.boo.cheio"));
+            say(player, npc, Component.translatable("npc.soulsbattlegrounds.boo.cheio"));
             return;
         }
         hand.shrink(1);
         dailyUse(player, "souls_boo_dia");
         ItemStack gift = rare(player);
-        say(player, npc, Component.translatable("npc.battlegroundsmod.boo.obrigado"));
+        say(player, npc, Component.translatable("npc.soulsbattlegrounds.boo.obrigado"));
         Fx.sound(player.serverLevel(), npc.position(), SoundEvents.GENERIC_EAT, 1f, 0.7f);
         // what he gave, on screen (in the test the gift went into the inventory without a word)
-        title(player, Component.translatable("message.battlegroundsmod.boo_presente"), gift.getHoverName().copy()
+        title(player, Component.translatable("message.soulsbattlegrounds.boo_presente"), gift.getHoverName().copy()
                 .append(gift.getCount() > 1 ? " x" + gift.getCount() : ""), 0xF5A3C7);
         reward(player, "buu", 0.1, gift);
         DbQuests.advance(player, "boo", 1);
@@ -657,7 +657,7 @@ public final class DbActivities {
             if (IN_GRAVITY.remove(player.getUUID()) != null) {
                 TimeChamber.clearGravity(player);
                 if (used >= GRAVITY_SECONDS && inside) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.gravidade_fim"), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.gravidade_fim"), true);
                     MissionJournal.done(player, "nave", List.of("__poder"), false);
                 }
                 DbQuests.sync(player);
@@ -665,7 +665,7 @@ public final class DbActivities {
             return;
         }
         if (IN_GRAVITY.put(player.getUUID(), true) == null) {
-            title(player, Component.translatable("message.battlegroundsmod.gravidade"), Component.translatable("message.battlegroundsmod.gravidade_sub"), 0x6AC8FF);
+            title(player, Component.translatable("message.soulsbattlegrounds.gravidade"), Component.translatable("message.soulsbattlegrounds.gravidade_sub"), 0x6AC8FF);
         }
         TimeChamber.setGravity(player, 1);
         tag.putInt("souls_gravidade_s", used + 1);
@@ -709,7 +709,7 @@ public final class DbActivities {
         if (!near(player, cx, cz, 48) || !player.isAlive()) {
             end(level, w);
             WAVES.remove(player.getUUID());
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.ondas_fugiu"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.ondas_fugiu"), true);
             DbQuests.sync(player);
             return;
         }
@@ -718,7 +718,7 @@ public final class DbActivities {
             end(level, w);
             WAVES.remove(player.getUUID());
             dailyUse(player, "souls_cell_dia");
-            title(player, Component.translatable("message.battlegroundsmod.cell_ringout"), Component.translatable("message.battlegroundsmod.cell_ringout_sub"),
+            title(player, Component.translatable("message.soulsbattlegrounds.cell_ringout"), Component.translatable("message.soulsbattlegrounds.cell_ringout_sub"),
                     0x82BEAA);
             Fx.sound(level, player.position(), SoundEvents.ANVIL_LAND, 0.7f, 0.6f);
             DbQuests.sync(player);
@@ -736,7 +736,7 @@ public final class DbActivities {
         if (w.stage >= w.waves.size()) {
             WAVES.remove(player.getUUID());
             dailyUse(player, "souls_" + w.kind + "_dia");
-            title(player, Component.translatable("message.battlegroundsmod." + w.kind + "_vitoria"), Component.empty(), color(w.kind));
+            title(player, Component.translatable("message.soulsbattlegrounds." + w.kind + "_vitoria"), Component.empty(), color(w.kind));
             switch (w.kind) {
                 case "cell" -> reward(player, "cell", 0.4, new ItemStack(ModItems.SENZU.get(), 2));
                 case "namek" -> reward(player, "vila", 0.5, new ItemStack(ModItems.SENZU.get(), 3));
@@ -753,7 +753,7 @@ public final class DbActivities {
         List<EntityType<?>> wave = w.waves.get(w.stage);
         w.stage++;
         Component name = wave.get(0).getDescription();
-        title(player, Component.translatable("message.battlegroundsmod." + w.kind + "_onda", w.stage, w.waves.size()), name.copy(),
+        title(player, Component.translatable("message.soulsbattlegrounds." + w.kind + "_onda", w.stage, w.waves.size()), name.copy(),
                 color(w.kind));
         Vec3 look = player.getLookAngle();
         double base = Math.atan2(look.z, look.x);
@@ -781,7 +781,7 @@ public final class DbActivities {
         w.waves.addAll(waves);
         w.nextAt = player.serverLevel().getGameTime() + 60;
         WAVES.put(player.getUUID(), w);
-        title(player, Component.translatable("message.battlegroundsmod." + kind + "_titulo"), Component.translatable("message.battlegroundsmod." + kind + "_sub"),
+        title(player, Component.translatable("message.soulsbattlegrounds." + kind + "_titulo"), Component.translatable("message.soulsbattlegrounds." + kind + "_sub"),
                 color(kind));
         Fx.sound(player.serverLevel(), player.position(), SoundEvents.RAID_HORN.value(), 0.6f, 1.3f);
         DbQuests.sync(player);
@@ -843,7 +843,7 @@ public final class DbActivities {
         LOGGER.info("[missoes] Mestre Kame: luta com {}", player.getScoreboardName());
         kame.addTag(SPAR_TAG);
         kame.setPersistenceRequired();
-        kame.setCustomName(Component.translatable("message.battlegroundsmod.kame_nome_treino"));
+        kame.setCustomName(Component.translatable("message.soulsbattlegrounds.kame_nome_treino"));
         kame.setCustomNameVisible(true);
         kame.setTarget(player);
         // A training for the player's tier (Stark 2026-11-13: tier 7 against a tier 9 took no damage even with Strength
@@ -858,7 +858,7 @@ public final class DbActivities {
         SPAR.put(player.getUUID(), spar);
         Fx.burst(level, ParticleTypes.CLOUD, at.add(0, 1, 0), 30, 0.5, 0.05);
         Fx.sound(level, at, SoundEvents.RAID_HORN.value(), 0.5f, 1.5f);
-        title(player, Component.translatable("message.battlegroundsmod.kame_luta"), Component.translatable("message.battlegroundsmod.kame_luta_sub"), 0xE8A040);
+        title(player, Component.translatable("message.soulsbattlegrounds.kame_luta"), Component.translatable("message.soulsbattlegrounds.kame_luta_sub"), 0xE8A040);
         DbQuests.sync(player);
     }
 
@@ -937,20 +937,20 @@ public final class DbActivities {
             kame.discard();
         }
         if (!won) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.kame_perdeu"), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_perdeu"), false);
             DbQuests.sync(player);
             return;
         }
         // he teaches the Kamehameha: it joins the player's own kit (Powers.INATA), worn now if no soul is
         if (!SoulSync.learnInnate(player, Powers.KAMEHAMEHA)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.kame_livro", Component.keybind("key.battlegroundsmod.skills_menu")), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_livro", Component.keybind("key.soulsbattlegrounds.skills_menu")), false);
         }
         player.getPersistentData().putBoolean("souls_kame_feito", true);
         dailyUse(player, "souls_kame_dia");
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 70, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.kame_aprendeu")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.kame_aprendeu")
                 .withStyle(s -> s.withColor(0x5AB8FF).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.battlegroundsmod.kame_ensinou")));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("message.soulsbattlegrounds.kame_ensinou")));
         Fx.burst(level, Fx.dust(0x5AB8FF, 1.8f), player.position().add(0, 1, 0), 70, 0.7, 0.08);
         Fx.sound(level, player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.2f);
         reward(player, 0.35);

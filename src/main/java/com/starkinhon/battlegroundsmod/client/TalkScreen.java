@@ -74,7 +74,7 @@ public class TalkScreen extends Screen {
     private long last = System.nanoTime();
 
     public TalkScreen(ModPayloads.OpenTalk talk) {
-        super(Component.translatable("screen.battlegroundsmod.conversa"));
+        super(Component.translatable("screen.soulsbattlegrounds.conversa"));
         this.talk = talk;
         this.m = talk.mission().isEmpty() ? null : Journal.mission(talk.mission());
         Component who = parse(talk.name());
@@ -155,7 +155,7 @@ public class TalkScreen extends Screen {
             case "espera" -> reply.isEmpty() ? "..." : reply;
             case "aceitou" -> reply.isEmpty() ? opening : reply;
             case "dito" -> (m != null || !questions.isEmpty()) && !reply.isEmpty() ? reply : opening;
-            case "tchau" -> Component.translatable("screen.battlegroundsmod.conversa.tchau").getString();
+            case "tchau" -> Component.translatable("screen.soulsbattlegrounds.conversa.tchau").getString();
             default -> opening;
         };
     }
@@ -369,7 +369,7 @@ public class TalkScreen extends Screen {
             }
         }
         if (Px.time - warnAt < 1.6f && m != null) {
-            String w = Component.translatable(m.escolha() ? "screen.battlegroundsmod.conversa.escolha" : "screen.battlegroundsmod.conversa.faltam").getString();
+            String w = Component.translatable(m.escolha() ? "screen.soulsbattlegrounds.conversa.escolha" : "screen.soulsbattlegrounds.conversa.faltam").getString();
             T(w, ox + ow / 2, oy + 2, rgb(255, 120, 110), 7, false, 0, true, 1);
         }
 
@@ -385,7 +385,7 @@ public class TalkScreen extends Screen {
             boolean delivered = !m.entrega().isEmpty();
             float a = clamp(t * 3, 0, 1) * clamp(3.2f - t, 0, 1);
             if (a > 0) {
-                T(Component.translatable(delivered ? "screen.battlegroundsmod.conversa.entregue" : "screen.battlegroundsmod.conversa.nova").getString(),
+                T(Component.translatable(delivered ? "screen.soulsbattlegrounds.conversa.entregue" : "screen.soulsbattlegrounds.conversa.nova").getString(),
                         GW / 2f, 30, mix(uc, WHITE, 0.3f), 7, true, 0, true, a);
                 T(m.nome(), GW / 2f, 40, WHITE, 12, true, 0, true, a);
                 int w2 = tw(m.nome(), 12, true) + 20;
@@ -437,15 +437,15 @@ public class TalkScreen extends Screen {
                     out.add(new Object[] {questions.get(i)[0], false, (Runnable) () -> ask(q)});
                 }
             }
-            out.add(new Object[] {Component.translatable("screen.battlegroundsmod.conversa.fechar").getString(), false, (Runnable) this::onClose});
+            out.add(new Object[] {Component.translatable("screen.soulsbattlegrounds.conversa.fechar").getString(), false, (Runnable) this::onClose});
             return out;
         }
         if (asking() && m != null) {
-            out.add(new Object[] {Component.translatable("screen.battlegroundsmod.conversa." + talk.accept()).getString(), true, (Runnable) this::accept});
-            out.add(new Object[] {Component.translatable("screen.battlegroundsmod.conversa.mais").getString(), false, (Runnable) () -> set("mais")});
-            out.add(new Object[] {Component.translatable("screen.battlegroundsmod.conversa.agora_nao").getString(), false, (Runnable) this::bye});
+            out.add(new Object[] {Component.translatable("screen.soulsbattlegrounds.conversa." + talk.accept()).getString(), true, (Runnable) this::accept});
+            out.add(new Object[] {Component.translatable("screen.soulsbattlegrounds.conversa.mais").getString(), false, (Runnable) () -> set("mais")});
+            out.add(new Object[] {Component.translatable("screen.soulsbattlegrounds.conversa.agora_nao").getString(), false, (Runnable) this::bye});
         } else if (!state.equals("espera") && !state.equals("tchau")) {
-            out.add(new Object[] {Component.translatable("screen.battlegroundsmod.conversa.fechar").getString(), false, (Runnable) this::onClose});
+            out.add(new Object[] {Component.translatable("screen.soulsbattlegrounds.conversa.fechar").getString(), false, (Runnable) this::onClose});
         }
         return out;
     }
@@ -496,7 +496,7 @@ public class TalkScreen extends Screen {
         T(Px.fit(m.nome(), cw - 14, 9), cx + 7, yy, body, 9, true, -1, false, a);
         yy += 13;
         if (delivery) {
-            T(Component.translatable(m.escolha() ? "screen.battlegroundsmod.conversa.escolha_doce" : "screen.battlegroundsmod.conversa.entrega").getString(),
+            T(Component.translatable(m.escolha() ? "screen.soulsbattlegrounds.conversa.escolha_doce" : "screen.soulsbattlegrounds.conversa.entrega").getString(),
                     cx + 7, yy, head, 6, true, -1, false, a);
             yy += 8;
             float sx = cx + 7;
@@ -506,8 +506,8 @@ public class TalkScreen extends Screen {
                 boolean ok = got >= r.n();
                 ItemStack stack = Journal.stack(r.id(), Math.max(1, r.n()));
                 slot(sx, yy, r.id(), stack, m.escolha() ? 0 : r.n(), m.escolha() && pick == i ? uc : -1, !ok, a);
-                List<String> tip = List.of(stack.getHoverName().getString(), Component.translatable(ok ? "screen.battlegroundsmod.conversa.voce_tem"
-                        : "screen.battlegroundsmod.conversa.falta", ok ? got : r.n() - got).getString());
+                List<String> tip = List.of(stack.getHoverName().getString(), Component.translatable(ok ? "screen.soulsbattlegrounds.conversa.voce_tem"
+                        : "screen.soulsbattlegrounds.conversa.falta", ok ? got : r.n() - got).getString());
                 List<Integer> colors = List.of(WHITE, ok ? rgb(120, 230, 120) : rgb(255, 120, 110));
                 final int idx = i;
                 Px.hit(sx, yy, 18, 18, m.escolha() && ok ? () -> pick = idx : null, tip, colors);
@@ -521,13 +521,13 @@ public class TalkScreen extends Screen {
             }
             yy += 4;
         }
-        T(Component.translatable("screen.battlegroundsmod.conversa.recompensa").getString(), cx + 7, yy + 5, head, 6, true, -1, false, a);
+        T(Component.translatable("screen.soulsbattlegrounds.conversa.recompensa").getString(), cx + 7, yy + 5, head, 6, true, -1, false, a);
         float sx = cx + cw - 7 - m.rec().size() * 20 + 2;
         for (Journal.Reward r : m.rec()) {
             ItemStack stack = r.stack();
             slot(sx, yy, r.id(), stack, r.n(), -1, false, a);
             String nm = !r.name().isEmpty() ? r.name() : r.id().equals(UiIcons.PODER)
-                    ? Component.translatable("hud.battlegroundsmod.missao.poder").getString() : stack.getHoverName().getString();
+                    ? Component.translatable("hud.soulsbattlegrounds.missao.poder").getString() : stack.getHoverName().getString();
             List<String> tip = r.desc().isEmpty() ? List.of(nm) : List.of(nm, r.desc());
             List<Integer> colors = r.desc().isEmpty() ? List.of(rgb(120, 200, 255)) : List.of(rgb(120, 200, 255), MUTED);
             Px.hit(sx, yy, 18, 18, null, tip, colors);

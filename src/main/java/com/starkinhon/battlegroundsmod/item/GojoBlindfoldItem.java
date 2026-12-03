@@ -57,6 +57,6 @@ public class GojoBlindfoldItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.venda_gojo.desc").withStyle(s -> s.withColor(0x7AD8FF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.venda_gojo.desc").withStyle(s -> s.withColor(0x7AD8FF)));
     }
 }

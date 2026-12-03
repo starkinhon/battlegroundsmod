@@ -163,7 +163,7 @@ public final class CreativeSubTabs {
         }
         drawFitted(graphics, font, title, 8, 6, titleMax, false, tab.getLabelColor());
         if (arrows) {
-            Component name = Component.translatable("creative.battlegroundsmod.page." + page(tab));
+            Component name = Component.translatable("creative.soulsbattlegrounds.page." + page(tab));
             drawFitted(graphics, font, name, 148, 6, 50, true, 0x404040);
         }
     }

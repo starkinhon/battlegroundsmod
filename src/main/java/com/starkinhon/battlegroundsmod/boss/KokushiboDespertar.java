@@ -116,7 +116,7 @@ final class KokushiboDespertar {
             if (!boss.isAlive()) {
                 return;
             }
-            BossFalas.sayNow(boss, "fala.battlegroundsmod.kokushibo.despertar");
+            BossFalas.sayNow(boss, "fala.soulsbattlegrounds.kokushibo.despertar");
         });
         return LENGTH;
     }

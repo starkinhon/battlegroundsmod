@@ -1,5 +1,5 @@
 # Livro das Almas (thread "Menu & Hud"): entrada na cabeça, órbita, cartão, Sincronia, constelações, absorver, travas.
-# gradlew runClient -Pmundo=LivroAlmas -PmundoTipo=battlegroundsmod:souls -Proteiro=livro-almas
+# gradlew runClient -Pmundo=LivroAlmas -PmundoTipo=soulsbattlegrounds:souls -Proteiro=livro-almas
 dev preparar
 devc janela 1600 900
 espera 20

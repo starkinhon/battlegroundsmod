@@ -217,7 +217,7 @@ def namek_explodindo():
     lava breaking through the cracked ground, a Namekian house in ruins and the blue ball trees still standing."""
     v = Vox(); n = Noise(3301); rng = np.random.default_rng(3301)
     R = 44
-    NR = 'battlegroundsmod:namek_rock'; NL = 'battlegroundsmod:namek_rock_layer'; NS = 'battlegroundsmod:namek_sand'
+    NR = 'soulsbattlegrounds:namek_rock'; NL = 'soulsbattlegrounds:namek_rock_layer'; NS = 'soulsbattlegrounds:namek_sand'
     LAND = 78
     def hmap(x, z):
         r = math.hypot(x, z)
@@ -726,8 +726,8 @@ def planeta_do_kaioh():
     R = 36
     PR = 58                                   # planet radius: the lawn curves away round the fight
     cy = -PR
-    GR = 'battlegroundsmod:kaioh_grama'; RD = 'battlegroundsmod:kaioh_lajota'
-    HO = 'battlegroundsmod:kaioh_casa'; HL = 'battlegroundsmod:kaioh_casa_clara'
+    GR = 'soulsbattlegrounds:kaioh_grama'; RD = 'soulsbattlegrounds:kaioh_lajota'
+    HO = 'soulsbattlegrounds:kaioh_casa'; HL = 'soulsbattlegrounds:kaioh_casa_clara'
     # the road: a great circle tilted so it crosses the top a little in front of the houses (z = -PR tan b), 9 wide
     b = math.radians(9); rn = (0.0, math.sin(b), math.cos(b)); RW = 4.6
     def road_d(x, y, z):
@@ -804,8 +804,8 @@ def planeta_do_kaioh():
     for dy in range(0, 3):                                         # the little antenna on the roof
         v.set(ux - 2, su + 7 + dy, uz, 'lightning_rod' if dy == 2 else 'iron_bars')
     # puffy cartoon trees: a dark trunk along the planet's normal, crowns of round lobes, light on top, dark under
-    LV = ('battlegroundsmod:folhas_da_folha_clara[persistent=true]', 'battlegroundsmod:folhas_da_folha[persistent=true]',
-          'battlegroundsmod:folhas_da_folha_escura[persistent=true]')
+    LV = ('soulsbattlegrounds:folhas_da_folha_clara[persistent=true]', 'soulsbattlegrounds:folhas_da_folha[persistent=true]',
+          'soulsbattlegrounds:folhas_da_folha_escura[persistent=true]')
     def cartoon_tree(px, py, pz, h, r):
         nrm = np.array([px, py - cy, pz], float); nrm /= np.linalg.norm(nrm)
         base = np.array([px, py, pz], float)

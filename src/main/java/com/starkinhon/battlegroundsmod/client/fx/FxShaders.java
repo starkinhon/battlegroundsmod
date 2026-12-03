@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
 
-// The mod's own shaders (assets/battlegroundsmod/shaders/core). Screen passes use fx_blit for the full-screen quad.
+// The mod's own shaders (assets/soulsbattlegrounds/shaders/core). Screen passes use fx_blit for the full-screen quad.
 public final class FxShaders {
     static ShaderInstance radial;
     // Colônia do Jogo do Abate: the dome and sky (ColoniaAirFx), and the Jujutsu screen grade.

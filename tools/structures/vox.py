@@ -86,7 +86,7 @@ class Vox:
         w.begin_list('entities', 10, 0)
         w.int('DataVersion', data_version)
         # where the building's origin (0,0,0 = center of its floor) is inside the file, so the mod can place it
-        w.begin_compound('battlegroundsmod')
+        w.begin_compound('soulsbattlegrounds')
         w.int_list('origin', (-ox, -oy, -oz))
         w.end()
         w.end()

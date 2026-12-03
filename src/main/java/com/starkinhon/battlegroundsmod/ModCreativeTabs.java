@@ -54,7 +54,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SOULS_AND_BOOKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("souls_books_tab",
             () -> CreativeModeTab.builder()
                     .hideTitle()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.souls_books"))
+                    .title(Component.translatable("itemGroup.soulsbattlegrounds.souls_books"))
                     .withTabsBefore(CreativeModeTabs.COMBAT)
                     // Bills' soul (Stark 2026-11-19).
                     .icon(() -> {
@@ -83,7 +83,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WEAPONS = BattlegroundsMod.CREATIVE_MODE_TABS.register("weapons_tab",
             () -> CreativeModeTab.builder()
                     .hideTitle()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.weapons"))
+                    .title(Component.translatable("itemGroup.soulsbattlegrounds.weapons"))
                     .withTabsBefore(key("souls_books_tab"))
                     .icon(() -> ModItems.KOKUSHIBO_SWORD.get().getDefaultInstance())
                     .displayItems((parameters, output) -> acceptAll(output,
@@ -93,7 +93,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ITEMS = BattlegroundsMod.CREATIVE_MODE_TABS.register("items_tab",
             () -> CreativeModeTab.builder()
                     .hideTitle()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.items"))
+                    .title(Component.translatable("itemGroup.soulsbattlegrounds.items"))
                     .withTabsBefore(key("weapons_tab"))
                     .icon(() -> ModItems.SENZU.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -107,7 +107,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BOSS_EGGS = BattlegroundsMod.CREATIVE_MODE_TABS.register("boss_eggs_tab",
             () -> CreativeModeTab.builder()
                     .hideTitle()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.boss_eggs"))
+                    .title(Component.translatable("itemGroup.soulsbattlegrounds.boss_eggs"))
                     .withTabsBefore(key("items_tab"))
                     .icon(() -> ModItems.GOJO_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> acceptAll(output, ModCreativeTabs::isBossEgg))
@@ -116,7 +116,7 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MOB_EGGS = BattlegroundsMod.CREATIVE_MODE_TABS.register("mob_eggs_tab",
             () -> CreativeModeTab.builder()
                     .hideTitle()
-                    .title(Component.translatable("itemGroup.battlegroundsmod.mob_eggs"))
+                    .title(Component.translatable("itemGroup.soulsbattlegrounds.mob_eggs"))
                     .withTabsBefore(key("boss_eggs_tab"))
                     .icon(() -> ModItems.SAIBAMAN_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> acceptAll(output,

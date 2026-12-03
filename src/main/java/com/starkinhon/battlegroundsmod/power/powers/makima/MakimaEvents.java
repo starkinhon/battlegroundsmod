@@ -239,7 +239,7 @@ public final class MakimaEvents {
     // What the contract just did, on her action bar (a player).
     private static void notice(LivingEntity makima, String key, Object... args) {
         if (makima instanceof ServerPlayer player) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.battlegroundsmod.makima." + key, args)
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.makima." + key, args)
                     .withStyle(st -> st.withColor(0xFFB020)), true);
         }
     }

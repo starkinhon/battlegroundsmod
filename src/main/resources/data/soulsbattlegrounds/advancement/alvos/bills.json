@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:alvos/freeza",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:bills_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer",
+      "with": [
+        {
+          "translate": "entity.soulsbattlegrounds.bills"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.vencer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

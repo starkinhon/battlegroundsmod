@@ -1,0 +1,34 @@
+{
+  "parent": "soulsbattlegrounds:almas/ino",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_ino"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.skill",
+      "with": [
+        "Z",
+        {
+          "translate": "ability.soulsbattlegrounds.ino.0"
+        }
+      ]
+    },
+    "description": {
+      "translate": "ability.soulsbattlegrounds.ino.0.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

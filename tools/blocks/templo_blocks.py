@@ -9,7 +9,7 @@ import math
 import numpy as np
 from PIL import Image
 
-OUT = "src/main/resources/assets/battlegroundsmod/textures/"
+OUT = "src/main/resources/assets/soulsbattlegrounds/textures/"
 N = 16
 Y, X = np.mgrid[0:N, 0:N]
 

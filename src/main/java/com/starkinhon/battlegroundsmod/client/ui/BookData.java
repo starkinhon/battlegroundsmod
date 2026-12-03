@@ -123,9 +123,9 @@ public final class BookData {
         // the arena's name and the challenger's line in the game's language (the data files are in Portuguese; Stark
         // 2026-11-13: the book mixed both languages with the game in English)
         if (!lugar.isEmpty()) {
-            lugar = Component.translatableWithFallback("arena.battlegroundsmod." + c.id(), lugar).getString();
+            lugar = Component.translatableWithFallback("arena.soulsbattlegrounds." + c.id(), lugar).getString();
         }
-        String foco = c.foco() == null ? "" : Component.translatableWithFallback("challenge.battlegroundsmod." + c.id() + ".foco", c.foco()).getString();
+        String foco = c.foco() == null ? "" : Component.translatableWithFallback("challenge.soulsbattlegrounds." + c.id() + ".foco", c.foco()).getString();
         ItemStack soul = ItemStack.EMPTY;
         if (powerId != null) {
             var holder = ModItems.SOULS.get(powerId);

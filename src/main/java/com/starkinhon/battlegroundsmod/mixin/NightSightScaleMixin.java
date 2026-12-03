@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 @Mixin(GameRenderer.class)
 public abstract class NightSightScaleMixin {
     @Inject(method = "getNightVisionScale", at = @At("HEAD"), cancellable = true)
-    private static void battlegroundsmod$ownScale(LivingEntity entity, float partialTick, CallbackInfoReturnable<Float> cir) {
+    private static void soulsbattlegrounds$ownScale(LivingEntity entity, float partialTick, CallbackInfoReturnable<Float> cir) {
         float ours = NightSight.scaleFor(entity, partialTick);
         if (ours >= 0f && !entity.hasEffect(MobEffects.NIGHT_VISION)) {
             cir.setReturnValue(ours);
@@ -26,7 +26,7 @@ public abstract class NightSightScaleMixin {
     }
 
     @Inject(method = "getNightVisionScale", at = @At("RETURN"), cancellable = true)
-    private static void battlegroundsmod$brighter(LivingEntity entity, float partialTick, CallbackInfoReturnable<Float> cir) {
+    private static void soulsbattlegrounds$brighter(LivingEntity entity, float partialTick, CallbackInfoReturnable<Float> cir) {
         float ours = NightSight.scaleFor(entity, partialTick);
         if (ours > cir.getReturnValueF()) {
             cir.setReturnValue(ours);

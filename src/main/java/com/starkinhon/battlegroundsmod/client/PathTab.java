@@ -40,7 +40,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Everything static (sky, medallions, faces) is painted once into textures and blitted.
 final class PathTab {
     private static final int WHITE = 0xFFFFFF, DIM = 0x8C88A0, SOFT = 0xD6D2E2, GREY = 0xAAA6BE;
-    private static final String K = "screen.battlegroundsmod.diario.";
+    private static final String K = "screen.soulsbattlegrounds.diario.";
     private static final String[] FACE = {"npc_mestre_kame", "npc_kakashi", "npc_yaga"};
     private static final String[] SHORT = {"db", "nr", "jj"};
     private static final String[] STRONGEST = {"hashirama", "freeza_total", "toji"};
@@ -72,7 +72,7 @@ final class PathTab {
     }
 
     private static String quest(String key) {
-        return I18n.get("quest.battlegroundsmod." + key);
+        return I18n.get("quest.soulsbattlegrounds." + key);
     }
 
     private static void click() {

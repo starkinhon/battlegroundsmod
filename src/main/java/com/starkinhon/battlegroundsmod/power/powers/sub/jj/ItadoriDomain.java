@@ -99,7 +99,7 @@ public final class ItadoriDomain {
     private static final int TRAIN_STUN = 30;
     private static final int TRAIN_BACK = 15;
     private static final int TRAIN_GAP = 40;
-    private static final String BACK_TAG = "battlegroundsmod_itadori_domain_back";
+    private static final String BACK_TAG = "soulsbattlegrounds_itadori_domain_back";
     public static final String SKILL = "jj.dominio";
     // Payload modes (Jj2Net.ITA_DOMAIN, dir.y).
     public static final int M_SIGN = 0, M_OPEN = 1, M_CLOSE = 2, M_GONE = 3, M_BREAK = 4, M_FAIL = 5;
@@ -304,7 +304,7 @@ public final class ItadoriDomain {
         }
         DomainEscape.caught(victim, active, active.center, RADIUS, () -> ACTIVE.contains(active) && !active.closing);
         if (Stamina.resists(victim) && victim instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.itadori.dominio_resiste").withStyle(st -> st.withColor(0x8FB8FF)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.itadori.dominio_resiste").withStyle(st -> st.withColor(0x8FB8FF)), true);
         }
         if (active.decided || !Stamina.resists(victim)) {
             hold(active, victim);
@@ -369,7 +369,7 @@ public final class ItadoriDomain {
                 active.caught.remove(v);
                 v.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 if (v instanceof ServerPlayer player) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.domain_escaped").withStyle(st -> st.withColor(0x8FB8FF)), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_escaped").withStyle(st -> st.withColor(0x8FB8FF)), true);
                 }
                 continue;
             }
@@ -723,7 +723,7 @@ public final class ItadoriDomain {
         }
         PowerLogic.seal(caster, BURNOUT_TICKS);
         if (caster instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.technique_burnout", BURNOUT_TICKS / 20)
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.technique_burnout", BURNOUT_TICKS / 20)
                     .withStyle(st -> st.withColor(0xFF5555)), true);
         }
     }

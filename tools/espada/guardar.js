@@ -29,7 +29,7 @@ const inSheath = (out) => {
   const f = FIT[out];
   return { twist: 0, lean: 0, drop: 1.8, arm: { yaw: f[0], pitch: f[1], roll: f[2] }, blade: { yaw: f[3], pitch: f[4], edge: f[5] } };
 };
-const dir = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const dir = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 
 // The left hand holding the sheath for the quick draw.
 const sheathHand = { yaw: -16, pitch: -78 };

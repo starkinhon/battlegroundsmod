@@ -78,7 +78,7 @@ public final class FightRod {
         if (picked != null) {
             picked.removeEffect(MobEffects.GLOWING);
         }
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.fight_rod.cleared")
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.fight_rod.cleared")
                 .withStyle(ChatFormatting.GRAY), true);
     }
 
@@ -91,7 +91,7 @@ public final class FightRod {
         if (first == mob) {
             SELECTED.remove(player.getUUID());
             mob.removeEffect(MobEffects.GLOWING);
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.fight_rod.deselected", mob.getDisplayName())
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.fight_rod.deselected", mob.getDisplayName())
                     .withStyle(ChatFormatting.GRAY), true);
             return;
         }
@@ -101,14 +101,14 @@ public final class FightRod {
             level.sendParticles(ParticleTypes.ENCHANTED_HIT, mob.getX(), mob.getY(0.5), mob.getZ(), 20,
                     mob.getBbWidth() * 0.5, mob.getBbHeight() * 0.4, mob.getBbWidth() * 0.5, 0.1);
             level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1f, 1.4f);
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.fight_rod.selected", mob.getDisplayName())
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.fight_rod.selected", mob.getDisplayName())
                     .withStyle(ChatFormatting.YELLOW), true);
             return;
         }
         SELECTED.remove(player.getUUID());
         first.removeEffect(MobEffects.GLOWING);
         startFight(level, first, mob);
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.fight_rod.fight", first.getDisplayName(), mob.getDisplayName())
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.fight_rod.fight", first.getDisplayName(), mob.getDisplayName())
                 .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
     }
 

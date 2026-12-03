@@ -19,7 +19,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-// A box model read from assets/battlegroundsmod/blocky/<id>.json (written by tools/mobs/blocky/export.js from the
+// A box model read from assets/soulsbattlegrounds/blocky/<id>.json (written by tools/mobs/blocky/export.js from the
 // approved preview): the same parts, pivots, rotations, boxes and texture offsets, so the game shows exactly the preview.
 // Space as vanilla's: y down, feet at 24, the face towards -Z, rotations Z then Y then X.
 public class BlockyModel<T extends DbCreature> extends HierarchicalModel<T> {

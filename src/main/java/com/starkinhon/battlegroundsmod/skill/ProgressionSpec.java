@@ -15,7 +15,7 @@ import java.util.Map;
 // perdaMorte: share of the Poder in the current bar lost on death (never a tier).
 // No tier ceiling (Stark 2026-11-10): every soul climbs to Tier 0.
 // universos: each power's universe; nomesBarra: what the Poder bar is called in each universe (Ki, Chakra...),
-// translation keys under progression.battlegroundsmod.bar.<universe>.
+// translation keys under progression.soulsbattlegrounds.bar.<universe>.
 // mobsVanilla: tier of an ordinary hostile mob by its max health (first entry whose vidaMax holds it).
 public record ProgressionSpec(List<Double> custo, List<Double> valor, int abaixoZera, double multSubAlma, double perdaMorte,
         Map<String, String> universos, List<MobTier> mobsVanilla) {

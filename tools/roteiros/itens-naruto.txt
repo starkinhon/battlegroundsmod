@@ -8,28 +8,28 @@
 /kill @e[type=!player]
 /clear @s
 /gamerule sendCommandFeedback false
-/item replace entity @s hotbar.0 with battlegroundsmod:kunai_hiraishin
-/item replace entity @s hotbar.1 with battlegroundsmod:kusanagi
-/item replace entity @s hotbar.2 with battlegroundsmod:gunbai
-/item replace entity @s hotbar.3 with battlegroundsmod:kubikiribocho
-/item replace entity @s hotbar.4 with battlegroundsmod:kunai 16
-/item replace entity @s hotbar.5 with battlegroundsmod:shuriken 16
-/item replace entity @s hotbar.6 with battlegroundsmod:leque_temari
-/item replace entity @s hotbar.7 with battlegroundsmod:papel_bomba 16
-/item replace entity @s hotbar.8 with battlegroundsmod:pergaminho_selamento
-/item replace entity @s inventory.0 with battlegroundsmod:pilula_soldado
-/item replace entity @s inventory.1 with battlegroundsmod:ramen
-/item replace entity @s inventory.2 with battlegroundsmod:bandana_ninja
-/item replace entity @s inventory.3 with battlegroundsmod:guizo
-/item replace entity @s inventory.4 with battlegroundsmod:pergaminho_ceu
-/item replace entity @s inventory.5 with battlegroundsmod:pergaminho_terra
-/item replace entity @s inventory.6 with battlegroundsmod:pele_cobra
-/item replace entity @s inventory.7 with battlegroundsmod:pergaminho_marionete
-/item replace entity @s inventory.9 with battlegroundsmod:bolsa_veneno
-/item replace entity @s inventory.10 with battlegroundsmod:celula_hashirama
-/item replace entity @s inventory.11 with battlegroundsmod:pergaminho_sapo
-/item replace entity @s inventory.12 with battlegroundsmod:sharingan
-/item replace entity @s inventory.13 with battlegroundsmod:cabaca_gaara
+/item replace entity @s hotbar.0 with soulsbattlegrounds:kunai_hiraishin
+/item replace entity @s hotbar.1 with soulsbattlegrounds:kusanagi
+/item replace entity @s hotbar.2 with soulsbattlegrounds:gunbai
+/item replace entity @s hotbar.3 with soulsbattlegrounds:kubikiribocho
+/item replace entity @s hotbar.4 with soulsbattlegrounds:kunai 16
+/item replace entity @s hotbar.5 with soulsbattlegrounds:shuriken 16
+/item replace entity @s hotbar.6 with soulsbattlegrounds:leque_temari
+/item replace entity @s hotbar.7 with soulsbattlegrounds:papel_bomba 16
+/item replace entity @s hotbar.8 with soulsbattlegrounds:pergaminho_selamento
+/item replace entity @s inventory.0 with soulsbattlegrounds:pilula_soldado
+/item replace entity @s inventory.1 with soulsbattlegrounds:ramen
+/item replace entity @s inventory.2 with soulsbattlegrounds:bandana_ninja
+/item replace entity @s inventory.3 with soulsbattlegrounds:guizo
+/item replace entity @s inventory.4 with soulsbattlegrounds:pergaminho_ceu
+/item replace entity @s inventory.5 with soulsbattlegrounds:pergaminho_terra
+/item replace entity @s inventory.6 with soulsbattlegrounds:pele_cobra
+/item replace entity @s inventory.7 with soulsbattlegrounds:pergaminho_marionete
+/item replace entity @s inventory.9 with soulsbattlegrounds:bolsa_veneno
+/item replace entity @s inventory.10 with soulsbattlegrounds:celula_hashirama
+/item replace entity @s inventory.11 with soulsbattlegrounds:pergaminho_sapo
+/item replace entity @s inventory.12 with soulsbattlegrounds:sharingan
+/item replace entity @s inventory.13 with soulsbattlegrounds:cabaca_gaara
 /item replace entity @s inventory.15 with minecraft:diamond_sword
 /item replace entity @s inventory.16 with minecraft:iron_helmet
 /gamemode survival
@@ -100,7 +100,7 @@ espera 10
 /devc print itensnaruto/17_3p_leque_lado
 
 # Vestidos: bandana na cabeça, cabaça nas costas (está no inventário)
-/item replace entity @s armor.head with battlegroundsmod:bandana_ninja
+/item replace entity @s armor.head with soulsbattlegrounds:bandana_ninja
 /devc tecla 5 2
 /devc camera frente 2.6 1.4
 espera 15
@@ -115,17 +115,17 @@ espera 15
 /item replace entity @s armor.chest with minecraft:air
 
 # No chão e no quadro
-/summon item ~-2 ~ ~-2 {Item:{id:"battlegroundsmod:kusanagi",count:1},PickupDelay:32767,Age:-32768}
-/summon item ~-1 ~ ~-2 {Item:{id:"battlegroundsmod:sharingan",count:1},PickupDelay:32767,Age:-32768}
-/summon item ~ ~ ~-2 {Item:{id:"battlegroundsmod:celula_hashirama",count:1},PickupDelay:32767,Age:-32768}
-/summon item ~1 ~ ~-2 {Item:{id:"battlegroundsmod:shuriken",count:1},PickupDelay:32767,Age:-32768}
-/summon item ~2 ~ ~-2 {Item:{id:"battlegroundsmod:ramen",count:1},PickupDelay:32767,Age:-32768}
+/summon item ~-2 ~ ~-2 {Item:{id:"soulsbattlegrounds:kusanagi",count:1},PickupDelay:32767,Age:-32768}
+/summon item ~-1 ~ ~-2 {Item:{id:"soulsbattlegrounds:sharingan",count:1},PickupDelay:32767,Age:-32768}
+/summon item ~ ~ ~-2 {Item:{id:"soulsbattlegrounds:celula_hashirama",count:1},PickupDelay:32767,Age:-32768}
+/summon item ~1 ~ ~-2 {Item:{id:"soulsbattlegrounds:shuriken",count:1},PickupDelay:32767,Age:-32768}
+/summon item ~2 ~ ~-2 {Item:{id:"soulsbattlegrounds:ramen",count:1},PickupDelay:32767,Age:-32768}
 /setblock ~-1 ~1 ~-5 minecraft:stone
 /setblock ~ ~1 ~-5 minecraft:stone
 /setblock ~1 ~1 ~-5 minecraft:stone
-/summon item_frame ~-1 ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"battlegroundsmod:gunbai",count:1}}
-/summon item_frame ~ ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"battlegroundsmod:pergaminho_selamento",count:1}}
-/summon item_frame ~1 ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"battlegroundsmod:leque_temari",count:1}}
+/summon item_frame ~-1 ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"soulsbattlegrounds:gunbai",count:1}}
+/summon item_frame ~ ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"soulsbattlegrounds:pergaminho_selamento",count:1}}
+/summon item_frame ~1 ~1 ~-4 {Facing:3b,Fixed:1b,Item:{id:"soulsbattlegrounds:leque_temari",count:1}}
 /item replace entity @s weapon.mainhand with minecraft:air
 /devc camera jogador
 /devc vista primeira
@@ -136,7 +136,7 @@ espera 30
 /kill @e[type=item_frame]
 
 # Mecânicas: alvo na frente; shuriken, kunai, papel-bomba grudado, leque (gravado)
-/item replace entity @s hotbar.4 with battlegroundsmod:kunai 16
+/item replace entity @s hotbar.4 with soulsbattlegrounds:kunai 16
 /dev invocar minecraft:zombie 6
 /dev imortal @e[type=zombie]
 espera 10

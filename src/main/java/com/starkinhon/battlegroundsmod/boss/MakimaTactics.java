@@ -130,7 +130,7 @@ final class MakimaTactics extends TacticsBase {
     public BossOrder.Order order(SoulBossAI ai, String name) {
         read(ai);
         if ("bang".equals(name)) {
-            BossFalas.say(boss, "fala.battlegroundsmod.makima.bang", 200);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.makima.bang", 200);
         }
         return null;
     }

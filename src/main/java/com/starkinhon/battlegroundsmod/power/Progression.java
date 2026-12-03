@@ -99,7 +99,7 @@ public final class Progression {
         if (universe == null && home != null && !home.isEmpty() && !"mundo".equals(home)) {
             universe = home;
         }
-        return Component.translatable("progression.battlegroundsmod.bar." + (universe != null ? universe : "poder"));
+        return Component.translatable("progression.soulsbattlegrounds.bar." + (universe != null ? universe : "poder"));
     }
 
     private static void onDeath(LivingDeathEvent event) {
@@ -207,7 +207,7 @@ public final class Progression {
         SoulSync.Entry after = SoulSync.get(player, power.id());
         // a level up already says so in the chat; otherwise a short line over the hotbar shows the bar moving
         if (after.level() == before.level() && after.xp() > before.xp()) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.sync_gain",
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.sync_gain",
                     power.name().copy().withStyle(st -> st.withColor(power.color())), Math.round(after.xp() * 100)), true);
         }
     }
@@ -266,7 +266,7 @@ public final class Progression {
         climb(player);
         Component bar = barName(data.power, player.getData(ModAttachments.UNIVERSE));
         double need = cost(data.tier);
-        Component line = Component.translatable("message.battlegroundsmod.poder_gain", Math.round(amount), bar,
+        Component line = Component.translatable("message.soulsbattlegrounds.poder_gain", Math.round(amount), bar,
                 Math.round(data.poder), Math.round(need));
         player.displayClientMessage(line, true);
         sync(player);
@@ -295,7 +295,7 @@ public final class Progression {
     // The new tier on screen. A first version: the full tier-up scene (aura, cutscene) comes later.
     private static void announce(ServerPlayer player, int tier) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(6, 50, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.tier_up", tier)
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.tier_up", tier)
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
         player.connection.send(new ClientboundSetSubtitleTextPacket(Tiers.name(tier).copy().withStyle(s -> s.withColor(0xE6E0EE))));
         Vec3 pos = player.position().add(0, 1, 0);
@@ -316,7 +316,7 @@ public final class Progression {
                 .executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     PowerData data = player.getData(ModAttachments.POWER);
-                    context.getSource().sendSuccess(() -> Component.translatable("message.battlegroundsmod.poder_is",
+                    context.getSource().sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.poder_is",
                             barName(data.power, player.getData(ModAttachments.UNIVERSE)), Math.round(data.poder), Math.round(cost(data.tier)), data.tier), false);
                     return 1;
                 })

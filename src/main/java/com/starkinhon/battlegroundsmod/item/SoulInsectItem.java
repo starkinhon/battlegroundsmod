@@ -26,7 +26,7 @@ import net.minecraft.world.level.Level;
 // (it healed in the middle of a fight too) and the insect heals by itself only OUT of combat mode, after REST_TICKS
 // without taking damage, HEAL_FRACTION of the max life every HEAL_INTERVAL. Proportional to max life, since life comes
 // from the tier (+50 per tier): a Tier 0 fills up in the same time as a human. Off with the naturalRegeneration rule.
-// Eating it gives the advancement data/battlegroundsmod/advancement/soul_insect.json.
+// Eating it gives the advancement data/soulsbattlegrounds/advancement/soul_insect.json.
 public class SoulInsectItem extends Item {
     // Full bar (10 drumsticks). The old 17 left half a drumstick missing and felt like still being hungry.
     public static final int FOOD_LEVEL = 20;
@@ -45,8 +45,8 @@ public class SoulInsectItem extends Item {
         if (!level.isClientSide && entity instanceof ServerPlayer player) {
             boolean first = !player.getData(ModAttachments.SOUL_FED);
             player.setData(ModAttachments.SOUL_FED, true);
-            player.displayClientMessage(Component.translatable(first ? "message.battlegroundsmod.soul_insect.eaten"
-                    : "message.battlegroundsmod.soul_insect.already").withStyle(ChatFormatting.LIGHT_PURPLE), true);
+            player.displayClientMessage(Component.translatable(first ? "message.soulsbattlegrounds.soul_insect.eaten"
+                    : "message.soulsbattlegrounds.soul_insect.already").withStyle(ChatFormatting.LIGHT_PURPLE), true);
             level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1, 0.6f);
         }
         ItemStack result = super.finishUsingItem(stack, level, entity);
@@ -86,7 +86,7 @@ public class SoulInsectItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.soul_insect.tip1").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("item.battlegroundsmod.soul_insect.tip2").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.soul_insect.tip1").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.soul_insect.tip2").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

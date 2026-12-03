@@ -65,7 +65,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - stamps the card DERROTADO in the book;
 // - lets that character spawn in its universe's world (before that, only rarely: chanceRara);
 // - brings the player back home after a few seconds (time to pick up the soul).
-// All arenas live in a void dimension (battlegroundsmod:arenas, or arenas_noite for the ones that happen at night), one
+// All arenas live in a void dimension (soulsbattlegrounds:arenas, or arenas_noite for the ones that happen at night), one
 // slot each. Each arena is the canon place of that fight (Stark 2026-11-12), made by tools/arenas and read from
 // souls_arenas/<id>.bin (ArenaTemplate): the same blocks the web preview shows. Before every fight it is put back the
 // way the generator made it over a few ticks (the fight circle cleaned of what the last fight left), with its own
@@ -95,7 +95,7 @@ public final class ChallengeArenas {
     // loaded first by a ticket (worker threads) and the placing stops after this much time.
     private static final long BUILD_NANOS = 12_000_000L;
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> ARENA_TICKET =
-            net.minecraft.server.level.TicketType.create("battlegroundsmod_arena", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
+            net.minecraft.server.level.TicketType.create("soulsbattlegrounds_arena", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final int COUNTDOWN = 80;
     private static final int RETURN_DELAY = 240;
@@ -277,7 +277,7 @@ public final class ChallengeArenas {
         if (session.regenAt < session.regen.size()) {
             if (arena.getGameTime() % 10 == 0) {
                 for (ServerPlayer player : players) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.refazendo"), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.refazendo"), true);
                 }
             }
             return true;
@@ -313,7 +313,7 @@ public final class ChallengeArenas {
             player.setDeltaMovement(Vec3.ZERO);
             player.hurtMarked = true;
             player.fallDistance = 0;
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.refez").withStyle(s -> s.withColor(0xF2C94C)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.refez").withStyle(s -> s.withColor(0xF2C94C)), true);
         }
         Entity boss = session.boss == null ? null : arena.getEntity(session.boss);
         if (boss != null && boss.isAlive() && !com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(boss) && !(boss instanceof net.minecraft.world.entity.LivingEntity living
@@ -541,24 +541,24 @@ public final class ChallengeArenas {
             return false;
         }
         if (arena == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_missing"), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_missing"), false);
             return false;
         }
         if (SESSIONS.containsKey(player.getUUID()) || com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_busy"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_busy"), true);
             return false;
         }
         if (locked(wins(player), id, !Progression.on(player))) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_locked", subsNeeded(universe), universe.nome()), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_locked", subsNeeded(universe), universe.nome()), true);
             return false;
         }
         if (entityType(id) == null) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_no_entity", id), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_no_entity", id), false);
             return false;
         }
         for (Session other : sessions()) {
             if (other.id.equals(id)) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_taken"), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_taken"), true);
                 return false;
             }
         }
@@ -567,7 +567,7 @@ public final class ChallengeArenas {
         for (ServerPlayer mate : ArenaParty.others(player)) {
             if (SESSIONS.containsKey(mate.getUUID()) || !mate.isAlive() || mate.isSpectator()
                     || com.starkinhon.battlegroundsmod.intro.Intro.active(mate)) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_mate_busy", mate.getDisplayName()), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_mate_busy", mate.getDisplayName()), false);
                 continue;
             }
             team.add(mate);
@@ -591,7 +591,7 @@ public final class ChallengeArenas {
             session.members.add(p.getUUID());
             SESSIONS.put(p.getUUID(), session);
             if (p != player) {
-                p.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_mate_took", player.getDisplayName(), name(id)), false);
+                p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_mate_took", player.getDisplayName(), name(id)), false);
             }
         }
         if (template == null) {
@@ -609,7 +609,7 @@ public final class ChallengeArenas {
         session.build = new Build(template, meta, session.center, arena);
         session.buildStart = arena.getGameTime();
         for (ServerPlayer p : team) {
-            p.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_building", name(id)), true);
+            p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_building", name(id)), true);
         }
         return true;
     }
@@ -685,7 +685,7 @@ public final class ChallengeArenas {
         session.build = new Build(template, meta, session.center, arena);
         session.buildStart = arena.getGameTime();
         for (ServerPlayer player : team) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.preparando"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.preparando"), true);
         }
         return true;
     }
@@ -784,8 +784,8 @@ public final class ChallengeArenas {
             player.fallDistance = 0;
             // the book's VS screen held on while the arena loaded: now it flashes and opens on the arena
             PacketDistributor.sendToPlayer(player, new ModPayloads.ChallengeStatus(true));
-            title(player, Component.translatable("message.battlegroundsmod.arena_title", name(session.dungeon ? session.bossId : session.id))
-                    .withStyle(s -> s.withColor(color).withBold(true)), Component.translatable("message.battlegroundsmod.arena_ready"));
+            title(player, Component.translatable("message.soulsbattlegrounds.arena_title", name(session.dungeon ? session.bossId : session.id))
+                    .withStyle(s -> s.withColor(color).withBold(true)), Component.translatable("message.soulsbattlegrounds.arena_ready"));
         }
         Fx.sound(arena, Vec3.atCenterOf(session.center), SoundEvents.END_PORTAL_SPAWN, 0.6f, 1.4f);
         if (session.dungeon) {
@@ -814,7 +814,7 @@ public final class ChallengeArenas {
             return;
         }
         if (session.state == State.FIGHT) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_no_escape"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_no_escape"), true);
             return;
         }
         SESSIONS.remove(player.getUUID());
@@ -936,7 +936,7 @@ public final class ChallengeArenas {
                     boolean ready = session.build.step(BUILD_NANOS);
                     if (!ready && (now - session.buildStart) % 20 == 19) {
                         for (ServerPlayer player : players) {
-                            player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_building_pct", name(session.id),
+                            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_building_pct", name(session.id),
                                     session.build.percent()), true);
                         }
                     }
@@ -958,7 +958,7 @@ public final class ChallengeArenas {
                         for (ServerPlayer player : players) {
                             catchFall(player, arena, session);
                             if (now % 20 == 0) {
-                                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.esperando_modo"), true);
+                                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.esperando_modo"), true);
                             }
                         }
                         break;
@@ -992,7 +992,7 @@ public final class ChallengeArenas {
                         } else {
                             // It keeps vanishing: the fight ends with no win instead of standing still forever.
                             for (ServerPlayer player : players) {
-                                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena.sumiu"), false);
+                                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.sumiu"), false);
                             }
                             abandon(server, session, players);
                         }
@@ -1144,9 +1144,9 @@ public final class ChallengeArenas {
         }
         session.boss = boss.getUUID();
         session.state = State.FIGHT;
-        Component sub = n > 1 ? Component.translatable("message.battlegroundsmod.arena_group_health", n, n) : Component.empty();
+        Component sub = n > 1 ? Component.translatable("message.soulsbattlegrounds.arena_group_health", n, n) : Component.empty();
         for (ServerPlayer player : players) {
-            title(player, Component.translatable("message.battlegroundsmod.arena_fight").withStyle(s -> s.withColor(0xFF4A3A).withBold(true)), sub);
+            title(player, Component.translatable("message.soulsbattlegrounds.arena_fight").withStyle(s -> s.withColor(0xFF4A3A).withBold(true)), sub);
             Fx.sound(arena, player.position(), SoundEvents.RAID_HORN.value(), 0.7f, 1.2f);
         }
     }
@@ -1284,8 +1284,8 @@ public final class ChallengeArenas {
                 com.starkinhon.battlegroundsmod.movement.Movement.teleportProgress(player, wins.size() - 1, wins.size());
             }
             arenaPoder(player, session, first);
-            title(player, Component.translatable("message.battlegroundsmod.arena_won").withStyle(s -> s.withColor(0xD8352A).withBold(true)), name(session.id).copy());
-            player.displayClientMessage(Component.translatable(first ? "message.battlegroundsmod.arena_unlocked" : "message.battlegroundsmod.arena_again",
+            title(player, Component.translatable("message.soulsbattlegrounds.arena_won").withStyle(s -> s.withColor(0xD8352A).withBold(true)), name(session.id).copy());
+            player.displayClientMessage(Component.translatable(first ? "message.soulsbattlegrounds.arena_unlocked" : "message.soulsbattlegrounds.arena_again",
                     name(session.id), RETURN_DELAY / 20), false);
             Fx.sound(player.serverLevel(), player.position(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
         }
@@ -1440,17 +1440,17 @@ public final class ChallengeArenas {
                 return;
             }
             if (anyoneIn(session) && session.state != State.DONE) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_down_self"), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_down_self"), false);
                 for (UUID id : session.members) {
                     ServerPlayer mate = SESSIONS.get(id) == session ? player.server.getPlayerList().getPlayer(id) : null;
                     if (mate != null) {
-                        mate.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_mate_down", player.getDisplayName()), true);
+                        mate.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_mate_down", player.getDisplayName()), true);
                     }
                 }
                 return;
             }
             if (session.state != State.DONE) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.arena_lost", name(session.id)), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_lost", name(session.id)), false);
             }
             closeIfEmpty(player.server, session);
         }
@@ -2065,14 +2065,14 @@ public final class ChallengeArenas {
         player.setData(ModAttachments.ARENA_WINS, List.copyOf(wins));
         syncWins(player);
         com.starkinhon.battlegroundsmod.movement.Movement.teleportProgress(player, before, wins.size());
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.arena_wins", player.getDisplayName(), wins.size()), true);
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.arena_wins", player.getDisplayName(), wins.size()), true);
         return 1;
     }
 
     private static int reset(CommandSourceStack source, ServerPlayer player) {
         player.setData(ModAttachments.ARENA_WINS, List.of());
         syncWins(player);
-        source.sendSuccess(() -> Component.translatable("message.battlegroundsmod.arena_wins", player.getDisplayName(), 0), true);
+        source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.arena_wins", player.getDisplayName(), 0), true);
         return 1;
     }
 }

@@ -35,7 +35,7 @@ import org.slf4j.Logger;
 // /souls panorama [tamanho]: the six faces of a menu panorama (panorama_0..5.png), the same cube the title screen spins.
 // Stark, 2026-11-22: he plays, finds a pretty place and shoots it; later the menu draws them (SoulsPanorama).
 // Saved to screenshots/souls_panorama/<bioma>_<data>/ so the folder can be copied as is into
-// assets/battlegroundsmod/textures/gui/title/souls_panorama/.
+// assets/soulsbattlegrounds/textures/gui/title/souls_panorama/.
 // Same faces and turns as vanilla's Minecraft#grabPanoramixScreenshot (FOV 90, no hand, no block outline),
 // with three fixes of ours: the camera goes first person with no bobbing for the shot, the world gets a
 // second of warm up turning all six ways first, so the chunks behind the player are built before the shot, and the
@@ -106,7 +106,7 @@ public final class PanoramaCapture {
         } catch (Exception e) {
             LOGGER.error("Panorama do Souls falhou", e);
             ticksLeft = -1;
-            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.falhou", String.valueOf(e.getMessage()))
+            mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.falhou", String.valueOf(e.getMessage()))
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -118,14 +118,14 @@ public final class PanoramaCapture {
                     return;
                 }
                 if (err != null) {
-                    mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.falhou", String.valueOf(err.getMessage()))
+                    mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.falhou", String.valueOf(err.getMessage()))
                             .withStyle(ChatFormatting.RED), false);
                     return;
                 }
                 Component link = Component.literal(name).withStyle(s -> s.withUnderlined(true)
                         .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(path))));
-                mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.salvo", link)
+                mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.salvo", link)
                         .append(Component.literal(" (screenshots/souls_panorama)").withStyle(ChatFormatting.GRAY)), false);
             }));
         }
@@ -156,7 +156,7 @@ public final class PanoramaCapture {
             LOGGER.error("Panorama do Souls falhou", e);
             loading = false;
             ticksLeft = -1;
-            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.falhou", String.valueOf(e.getMessage()))
+            mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.falhou", String.valueOf(e.getMessage()))
                     .withStyle(ChatFormatting.RED), false);
             return;
         }
@@ -169,13 +169,13 @@ public final class PanoramaCapture {
         }
         if (loadTicks >= LOAD_MAX_TICKS) {
             LOGGER.warn("Panorama do Souls: mundo nao carregou inteiro ({}/{} chunks), tirando assim mesmo", have, wanted);
-            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.incompleto", have, wanted)
+            mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.incompleto", have, wanted)
                     .withStyle(ChatFormatting.GOLD), false);
             loading = false;
             return;
         }
         if (loadTicks % 10 == 1) {
-            mc.player.displayClientMessage(Component.translatable("message.battlegroundsmod.panorama.carregando", have, wanted), true);
+            mc.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.panorama.carregando", have, wanted), true);
         }
     }
 

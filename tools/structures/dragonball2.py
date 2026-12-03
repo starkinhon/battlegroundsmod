@@ -2,7 +2,7 @@
 references in referencias/db-construcoes/1..6.
 
 python3 tools/structures/dragonball2.py [preview_dir] [names...]
--> <name>.nbt in src/main/resources/data/battlegroundsmod/structure/dragonball and previews in preview_dir.
+-> <name>.nbt in src/main/resources/data/soulsbattlegrounds/structure/dragonball and previews in preview_dir.
 
 Every building's origin (0,0,0) is the center of its floor: the first air block above the ground (the Lookout's is the
 middle of its tiled top). The curved shapes are drawn as implicit solids (numpy masks), so domes, eggs and bowls stay
@@ -19,7 +19,7 @@ PREV = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OUT, '..', '..', '..',
 
 vox.COLORS.update({
     'cut_red_sandstone': (186, 99, 29), 'chiseled_red_sandstone': (183, 96, 27), 'red_sandstone_stairs': (186, 99, 29), 'pearlescent_froglight': (245, 232, 228), 'azalea': (101, 124, 47), 'flowering_azalea': (150, 120, 160), 'gray_stained_glass': (76, 76, 76), 'light_gray_stained_glass': (153, 153, 153), 'white_stained_glass': (240, 240, 240), 'prismarine': (99, 156, 151), 'prismarine_bricks': (99, 171, 158), 'dark_prismarine': (51, 91, 75), 'stripped_dark_oak_log': (96, 76, 49), 'rooted_dirt': (144, 103, 76), 'tuff': (108, 109, 102),
-    'cherry_planks': (226, 178, 172), 'battlegroundsmod:mesa_de_carvalho': (162, 130, 78), 'mesa_de_carvalho': (162, 130, 78), 'stripped_spruce_wood': (115, 89, 52), 'bamboo_block': (127, 143, 55), 'smoker': (90, 86, 82), 'stripped_oak_wood': (177, 144, 86), 'purple_wall_banner': (122, 42, 173), 'quartz_block': (236, 230, 223),
+    'cherry_planks': (226, 178, 172), 'soulsbattlegrounds:mesa_de_carvalho': (162, 130, 78), 'mesa_de_carvalho': (162, 130, 78), 'stripped_spruce_wood': (115, 89, 52), 'bamboo_block': (127, 143, 55), 'smoker': (90, 86, 82), 'stripped_oak_wood': (177, 144, 86), 'purple_wall_banner': (122, 42, 173), 'quartz_block': (236, 230, 223),
     'oak_stairs': (162, 130, 78), 'oak_slab': (162, 130, 78), 'decorated_pot': (150, 85, 60), 'potted_dandelion': (230, 210, 40), 'potted_fern': (60, 130, 40), 'flower_pot': (120, 64, 46), 'cauldron': (60, 60, 60), 'water_cauldron': (60, 90, 200), 'lever': (100, 100, 100), 'birch_planks': (196, 179, 123),
     'acacia_door': (168, 90, 50), 'chest': (160, 110, 40), 'dandelion': (240, 220, 40), 'poppy': (200, 30, 30), 'lime_terracotta': (103, 117, 52), 'pink_bed': (240, 140, 170), 'purple_terracotta': (118, 70, 86), 'scaffolding': (200, 170, 100), 'short_grass': (100, 160, 60), 'smithing_table': (60, 40, 40), 'water': (60, 90, 220),
     'calcite': (223, 224, 220), 'orange_concrete': (224, 97, 0), 'gold_block': (246, 208, 61), 'yellow_terracotta': (186, 133, 35),
@@ -489,9 +489,9 @@ def buu_house():
             if ((x - 1) ** 2 + z * z) <= 9.5 and v.get(x, 1, z) in (None, 'minecraft:air'):
                 v.set(x, 1, z, 'magenta_carpet' if (x - 1) ** 2 + z * z > 6 else 'pink_carpet')
     sofa(v, -2, 1, -3, 'east', n=3, block='cherry_stairs', arm='cherry_trapdoor')            # z -3..-1, facing the TV
-    tv(v, 4, 1, -1, 'west', w=2, table='battlegroundsmod:mesa_de_cerejeira')
+    tv(v, 4, 1, -1, 'west', w=2, table='soulsbattlegrounds:mesa_de_cerejeira')
     # the cakes on a cherry table (Stark 2026-11-22: they stood on fences)
-    table_row(v, [(1, 2), (2, 2)], 1, 'battlegroundsmod:mesa_de_cerejeira')
+    table_row(v, [(1, 2), (2, 2)], 1, 'soulsbattlegrounds:mesa_de_cerejeira')
     v.set(1, 2, 2, 'cake[bites=0]'); v.set(2, 2, 2, 'cake[bites=2]')
     chair(v, 1, 1, 3, 'north', 'cherry_stairs'); chair(v, 2, 1, 3, 'north', 'cherry_stairs')
     v.set(-3, 1, 3, 'pink_shulker_box[facing=up]'); v.set(-3, 2, 3, 'potted_pink_tulip')
@@ -525,10 +525,10 @@ def buu_house():
     bed(v, 14, F + 1, -1, 'east', 'pink'); bed(v, 14, F + 1, 1, 'east', 'pink')
     v.set(14, F + 1, 0, 'barrel[facing=up,open=false]'); v.set(14, F + 2, 0, 'lantern[hanging=false,waterlogged=false]')
     rug(v, 8, -2, 11, 2, F + 1, 'pink', border='white')
-    table_row(v, [(2, -3)], F + 1, 'battlegroundsmod:mesa_de_cerejeira'); v.set(2, F + 2, -3, 'cake[bites=0]')
+    table_row(v, [(2, -3)], F + 1, 'soulsbattlegrounds:mesa_de_cerejeira'); v.set(2, F + 2, -3, 'cake[bites=0]')
     v.set(2, F + 1, 3, 'chest[facing=north,type=single,waterlogged=false]')
     v.set(7, F + 1, 3, 'potted_pink_tulip'); v.set(7, F + 1, -3, 'potted_allium')
-    tv(v, -1, F + 1, -1, 'east', w=3, table='battlegroundsmod:mesa_de_cerejeira')
+    tv(v, -1, F + 1, -1, 'east', w=3, table='soulsbattlegrounds:mesa_de_cerejeira')
     sofa(v, 3, F + 1, 1, 'west', n=3, block='cherry_stairs', arm='cherry_trapdoor')
     v.set(11, 15, 0, 'lantern[hanging=true,waterlogged=false]'); v.set(4, 15, 0, 'lantern[hanging=true,waterlogged=false]')
     return v
@@ -1126,7 +1126,7 @@ def goku_house():
     v.box(gx - 2, 0, gz - 2, gx + 2, 0, gz - 2, 'dark_oak_planks')
     v.set(gx - 1, 0, gz - 2, 'dark_oak_stairs[facing=north,half=top,shape=straight,waterlogged=false]')
     v.set(gx + 1, 0, gz - 2, 'dark_oak_stairs[facing=north,half=top,shape=straight,waterlogged=false]')
-    v.set(gx, 1, gz - 2, 'battlegroundsmod:esfera_quatro_estrelas')   # the ball on its cushion (a shroomlight floated over a carpet)
+    v.set(gx, 1, gz - 2, 'soulsbattlegrounds:esfera_quatro_estrelas')   # the ball on its cushion (a shroomlight floated over a carpet)
     v.set(gx - 2, 1, gz - 2, 'candle[candles=3,lit=true,waterlogged=false]'); v.set(gx + 2, 1, gz - 2, 'candle[candles=2,lit=true,waterlogged=false]')
     v.set(gx - 1, 1, gz - 2, 'flower_pot'); v.set(gx + 1, 1, gz - 2, 'potted_dead_bush')
     v.set(gx - 2, 0, gz + 1, 'white_carpet'); v.set(gx - 2, 0, gz, 'white_carpet'); v.set(gx - 2, 0, gz - 1, 'light_gray_carpet')
@@ -1191,7 +1191,7 @@ def goku_interior(v, dome):
                 v.set(x, 0, z, 'orange_carpet' if (x - 0.5) ** 2 + (z - 1.5) ** 2 > 2.6 ** 2 else 'yellow_carpet')
     for x in (0, 1):
         for z in (1, 2):
-            v.set(x, 0, z, f'battlegroundsmod:mesa_de_carvalho[east={str(x == 0).lower()},north={str(z == 2).lower()},'
+            v.set(x, 0, z, f'soulsbattlegrounds:mesa_de_carvalho[east={str(x == 0).lower()},north={str(z == 2).lower()},'
                            f'south={str(z == 1).lower()},west={str(x == 1).lower()}]')
     v.set(1, 1, 1, 'potted_red_tulip')
     chairs = ((0, 0, 'north'), (1, 3, 'south'), (-1, 2, 'west'), (2, 1, 'east'))

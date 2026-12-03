@@ -29,6 +29,6 @@ public class NichirinSwordItem extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.espada_nichirin.desc").withStyle(s -> s.withColor(0x6AA8FF)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.espada_nichirin.desc").withStyle(s -> s.withColor(0x6AA8FF)));
     }
 }

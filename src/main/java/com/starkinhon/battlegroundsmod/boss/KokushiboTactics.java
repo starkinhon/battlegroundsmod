@@ -194,20 +194,20 @@ final class KokushiboTactics extends TacticsBase {
             return;
         }
         if (myLife <= 0.25) {
-            BossFalas.say(boss, "fala.battlegroundsmod.kokushibo.pouca_vida", 100_000);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.kokushibo.pouca_vida", 100_000);
         }
         if (enemies >= 2) {
-            BossFalas.say(boss, "fala.battlegroundsmod.kokushibo.dois", 2400);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.kokushibo.dois", 2400);
         }
         // Stark's (2026-11-08): the night falls on the fight; they keep landing hits on him; they are holding their own.
         if (night) {
-            BossFalas.say(boss, "fala.battlegroundsmod.kokushibo.amanhecer", 6000);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.kokushibo.amanhecer", 6000);
         }
         if (ai.pressure() >= 3) {
-            BossFalas.say(boss, "fala.battlegroundsmod.kokushibo.dificil", 1800);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.kokushibo.dificil", 1800);
         }
         if (myLife <= 0.85 && theirLife >= 0.7) {
-            BossFalas.say(boss, "fala.battlegroundsmod.kokushibo.trezentos", 6000);
+            BossFalas.say(boss, "fala.soulsbattlegrounds.kokushibo.trezentos", 6000);
         }
     }
 

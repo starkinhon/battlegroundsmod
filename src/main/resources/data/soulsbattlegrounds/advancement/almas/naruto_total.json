@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/naruto_3",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_naruto"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.total",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.naruto"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.almas.total.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

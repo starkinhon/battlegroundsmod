@@ -37,6 +37,10 @@ jobs:
       - name: Verificador de texturas e modelos faltando
         run: python3 tools/assets/refs.py
 
+      # Mod id: falha se sobrar o id antigo e se algum som/textura/caminho citado não existir (tools/modid).
+      - name: Verificador do mod id e caminhos de assets
+        run: python3 tools/modid/check.py
+
       - name: Build with Gradle
         run: ./gradlew build
 

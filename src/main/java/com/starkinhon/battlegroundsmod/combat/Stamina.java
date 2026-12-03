@@ -183,7 +183,7 @@ public final class Stamina {
         entity.addEffect(new MobEffectInstance(ModEffects.EXAUSTO, ticks, 0, false, false, true));
         Fx.sound(Combat.level(entity), entity.position(), SoundEvents.SHIELD_BREAK, 1f, 0.6f);
         if (entity instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.stamina_out", spec.vulneravelSegundos())
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.stamina_out", spec.vulneravelSegundos())
                     .withStyle(s -> s.withColor(0xFF4444)), true);
         }
     }

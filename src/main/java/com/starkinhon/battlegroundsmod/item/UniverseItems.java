@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 // items (client/CreativeSubTabs) filter a tab by universe. Items of no universe (Souls Book, Fight Rod, Inseto de Alma,
 // the street fighters, the dummies, Makima) show up on the "Outros" page.
 public final class UniverseItems {
-    // Same ids as the universe dimensions (battlegroundsmod:<id>), in the tabs' order.
+    // Same ids as the universe dimensions (soulsbattlegrounds:<id>), in the tabs' order.
     public static final List<String> UNIVERSES = List.of("dragonball", "naruto", "jujutsu", "bleach", "demonslayer");
 
     // Characters, mobs and NPCs (souls by power id, spawn eggs by entity id).

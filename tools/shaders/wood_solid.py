@@ -8,7 +8,7 @@ import json
 import os
 import re
 
-CORE = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "assets", "battlegroundsmod", "shaders", "core")
+CORE = os.path.join(os.path.dirname(__file__), "..", "..", "src", "main", "resources", "assets", "soulsbattlegrounds", "shaders", "core")
 
 with open(os.path.join(CORE, "souls_wood.fsh"), encoding="utf-8") as fh:
     src = fh.read()
@@ -20,7 +20,7 @@ with open(os.path.join(CORE, "souls_wood_solid.fsh"), "w", encoding="utf-8") as 
     fh.write(lines[0] + "\n" + head + lines[1])
 with open(os.path.join(CORE, "souls_wood.json"), encoding="utf-8") as fh:
     js = json.load(fh)
-js["fragment"] = "battlegroundsmod:souls_wood_solid"
+js["fragment"] = "soulsbattlegrounds:souls_wood_solid"
 with open(os.path.join(CORE, "souls_wood_solid.json"), "w", encoding="utf-8") as fh:
     json.dump(js, fh, indent=4)
     fh.write("\n")

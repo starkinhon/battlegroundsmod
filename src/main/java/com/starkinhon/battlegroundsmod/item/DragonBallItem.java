@@ -79,7 +79,7 @@ public class DragonBallItem extends Item {
                 if (!player.getInventory().add(stone)) {
                     player.drop(stone, false);
                 }
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.esfera_virou_pedra", stars), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.esfera_virou_pedra", stars), false);
             }
         }
     }
@@ -91,6 +91,6 @@ public class DragonBallItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.esfera_dragao.desc").withStyle(s -> s.withColor(0xFFB347)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.esfera_dragao.desc").withStyle(s -> s.withColor(0xFFB347)));
     }
 }

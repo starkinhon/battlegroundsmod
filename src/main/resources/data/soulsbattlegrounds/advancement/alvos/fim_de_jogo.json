@@ -1,0 +1,40 @@
+{
+  "parent": "soulsbattlegrounds:alvos/toji",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.fim_de_jogo.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.fim_de_jogo.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "God of Shinobi": {
+      "trigger": "minecraft:impossible"
+    },
+    "Emperor at Full Power": {
+      "trigger": "minecraft:impossible"
+    },
+    "Sorcerer Killer": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "God of Shinobi"
+    ],
+    [
+      "Emperor at Full Power"
+    ],
+    [
+      "Sorcerer Killer"
+    ]
+  ]
+}

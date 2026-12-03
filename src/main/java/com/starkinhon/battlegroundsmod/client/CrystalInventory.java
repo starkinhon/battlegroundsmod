@@ -294,7 +294,7 @@ public final class CrystalInventory {
         final int style;
 
         StyleButton(int style) {
-            super(0, 0, BUTTON_W, BUTTON_H, net.minecraft.network.chat.Component.translatable("gui.battlegroundsmod.inventory_style." + style));
+            super(0, 0, BUTTON_W, BUTTON_H, net.minecraft.network.chat.Component.translatable("gui.soulsbattlegrounds.inventory_style." + style));
             this.style = style;
         }
 

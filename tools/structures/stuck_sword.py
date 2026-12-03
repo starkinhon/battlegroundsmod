@@ -16,7 +16,7 @@ python3 tools/structures/stuck_sword.py
 """
 import json, os, shutil, struct
 
-ASSETS = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'assets', 'battlegroundsmod')
+ASSETS = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources', 'assets', 'soulsbattlegrounds')
 MODELS = os.path.join(ASSETS, 'models')
 SCALE = 1.2         # same size in the grave as the sword it replaces (34.9 px tall, the hilt ends at the top half's top)
 TIP = -3.0 / 16     # the tip's height in the lower block (blocks); below 0 it is inside the ground
@@ -57,12 +57,12 @@ open(os.path.join(MODELS, 'block', 'kubikiribocho_fincada.mtl'), 'w', newline='\
 ys = [P(v[0], v[1], v[2])[1] for v in verts]
 assert -0.25 <= min(ys) and max(ys) <= 2.0 + 1e-4, (min(ys), max(ys))
 
-TEX = 'battlegroundsmod:block/kubikiribocho_fincada'
+TEX = 'soulsbattlegrounds:block/kubikiribocho_fincada'
 shutil.copyfile(os.path.join(ASSETS, 'textures', 'models', 'kubikiribocho.png'),
                 os.path.join(ASSETS, 'textures', 'block', 'kubikiribocho_fincada.png'))
 model = {
     'loader': 'neoforge:obj',
-    'model': 'battlegroundsmod:models/block/kubikiribocho_fincada.obj',
+    'model': 'soulsbattlegrounds:models/block/kubikiribocho_fincada.obj',
     'flip_v': False,
     'automatic_culling': False,
     'emissive_ambient': False,

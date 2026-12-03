@@ -10,7 +10,7 @@ espera 20
 /gamemode creative
 
 # ninja_renegado
-/dev invocar battlegroundsmod:ninja_renegado 6
+/dev invocar soulsbattlegrounds:ninja_renegado 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -18,9 +18,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:ninja_renegado,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:ninja_renegado,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:ninja_renegado 30
+/dev invocar soulsbattlegrounds:ninja_renegado 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/ninja_renegado_longe_lowpoly
@@ -30,7 +30,7 @@ espera 15
 espera 5
 
 # ninken
-/dev invocar battlegroundsmod:ninken 6
+/dev invocar soulsbattlegrounds:ninken 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -38,9 +38,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:ninken,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:ninken,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:ninken 30
+/dev invocar soulsbattlegrounds:ninken 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/ninken_longe_lowpoly
@@ -50,7 +50,7 @@ espera 15
 espera 5
 
 # cobra_gigante
-/dev invocar battlegroundsmod:cobra_gigante 6
+/dev invocar soulsbattlegrounds:cobra_gigante 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -58,9 +58,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:cobra_gigante,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:cobra_gigante,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:cobra_gigante 30
+/dev invocar soulsbattlegrounds:cobra_gigante 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/cobra_gigante_longe_lowpoly
@@ -70,7 +70,7 @@ espera 15
 espera 5
 
 # tigre
-/dev invocar battlegroundsmod:tigre 6
+/dev invocar soulsbattlegrounds:tigre 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -78,9 +78,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:tigre,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:tigre,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:tigre 30
+/dev invocar soulsbattlegrounds:tigre 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/tigre_longe_lowpoly
@@ -90,7 +90,7 @@ espera 15
 espera 5
 
 # ninja_som
-/dev invocar battlegroundsmod:ninja_som 6
+/dev invocar soulsbattlegrounds:ninja_som 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -98,9 +98,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:ninja_som,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:ninja_som,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:ninja_som 30
+/dev invocar soulsbattlegrounds:ninja_som 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/ninja_som_longe_lowpoly
@@ -110,7 +110,7 @@ espera 15
 espera 5
 
 # centopeia
-/dev invocar battlegroundsmod:centopeia 6
+/dev invocar soulsbattlegrounds:centopeia 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -118,9 +118,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:centopeia,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:centopeia,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:centopeia 30
+/dev invocar soulsbattlegrounds:centopeia 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/centopeia_longe_lowpoly
@@ -130,7 +130,7 @@ espera 15
 espera 5
 
 # ninja_leque
-/dev invocar battlegroundsmod:ninja_leque 6
+/dev invocar soulsbattlegrounds:ninja_leque 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -138,9 +138,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:ninja_leque,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:ninja_leque,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:ninja_leque 30
+/dev invocar soulsbattlegrounds:ninja_leque 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/ninja_leque_longe_lowpoly
@@ -150,7 +150,7 @@ espera 15
 espera 5
 
 # escorpiao_areia
-/dev invocar battlegroundsmod:escorpiao_areia 6
+/dev invocar soulsbattlegrounds:escorpiao_areia 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -158,9 +158,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:escorpiao_areia,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:escorpiao_areia,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:escorpiao_areia 30
+/dev invocar soulsbattlegrounds:escorpiao_areia 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/escorpiao_areia_longe_lowpoly
@@ -170,7 +170,7 @@ espera 15
 espera 5
 
 # marionete
-/dev invocar battlegroundsmod:marionete 6
+/dev invocar soulsbattlegrounds:marionete 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -178,9 +178,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:marionete,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:marionete,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:marionete 30
+/dev invocar soulsbattlegrounds:marionete 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/marionete_longe_lowpoly
@@ -190,7 +190,7 @@ espera 15
 espera 5
 
 # marionetista
-/dev invocar battlegroundsmod:marionetista 6
+/dev invocar soulsbattlegrounds:marionetista 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -198,9 +198,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:marionetista,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:marionetista,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:marionetista 30
+/dev invocar soulsbattlegrounds:marionetista 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/marionetista_longe_lowpoly
@@ -210,7 +210,7 @@ espera 15
 espera 5
 
 # espadachim_nevoa
-/dev invocar battlegroundsmod:espadachim_nevoa 6
+/dev invocar soulsbattlegrounds:espadachim_nevoa 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -218,9 +218,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:espadachim_nevoa,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:espadachim_nevoa,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:espadachim_nevoa 30
+/dev invocar soulsbattlegrounds:espadachim_nevoa 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/espadachim_nevoa_longe_lowpoly
@@ -230,7 +230,7 @@ espera 15
 espera 5
 
 # caranguejo_gigante
-/dev invocar battlegroundsmod:caranguejo_gigante 6
+/dev invocar soulsbattlegrounds:caranguejo_gigante 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -238,9 +238,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:caranguejo_gigante,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:caranguejo_gigante,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:caranguejo_gigante 30
+/dev invocar soulsbattlegrounds:caranguejo_gigante 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/caranguejo_gigante_longe_lowpoly
@@ -250,7 +250,7 @@ espera 15
 espera 5
 
 # tubarao_agua
-/dev invocar battlegroundsmod:tubarao_agua 6
+/dev invocar soulsbattlegrounds:tubarao_agua 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -258,9 +258,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:tubarao_agua,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:tubarao_agua,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:tubarao_agua 30
+/dev invocar soulsbattlegrounds:tubarao_agua 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/tubarao_agua_longe_lowpoly
@@ -270,7 +270,7 @@ espera 15
 espera 5
 
 # cacador_nevoa
-/dev invocar battlegroundsmod:cacador_nevoa 6
+/dev invocar soulsbattlegrounds:cacador_nevoa 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -278,9 +278,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:cacador_nevoa,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:cacador_nevoa,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:cacador_nevoa 30
+/dev invocar soulsbattlegrounds:cacador_nevoa 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/cacador_nevoa_longe_lowpoly
@@ -290,7 +290,7 @@ espera 15
 espera 5
 
 # ninja_chuva
-/dev invocar battlegroundsmod:ninja_chuva 6
+/dev invocar soulsbattlegrounds:ninja_chuva 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -298,9 +298,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:ninja_chuva,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:ninja_chuva,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:ninja_chuva 30
+/dev invocar soulsbattlegrounds:ninja_chuva 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/ninja_chuva_longe_lowpoly
@@ -310,7 +310,7 @@ espera 15
 espera 5
 
 # garca_papel
-/dev invocar battlegroundsmod:garca_papel 6
+/dev invocar soulsbattlegrounds:garca_papel 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -318,9 +318,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:garca_papel,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:garca_papel,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:garca_papel 30
+/dev invocar soulsbattlegrounds:garca_papel 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/garca_papel_longe_lowpoly
@@ -330,7 +330,7 @@ espera 15
 espera 5
 
 # salamandra_venenosa
-/dev invocar battlegroundsmod:salamandra_venenosa 6
+/dev invocar soulsbattlegrounds:salamandra_venenosa 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -338,9 +338,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:salamandra_venenosa,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:salamandra_venenosa,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:salamandra_venenosa 30
+/dev invocar soulsbattlegrounds:salamandra_venenosa 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/salamandra_venenosa_longe_lowpoly
@@ -350,7 +350,7 @@ espera 15
 espera 5
 
 # zetsu_branco
-/dev invocar battlegroundsmod:zetsu_branco 6
+/dev invocar soulsbattlegrounds:zetsu_branco 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -358,9 +358,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:zetsu_branco,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:zetsu_branco,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:zetsu_branco 30
+/dev invocar soulsbattlegrounds:zetsu_branco 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/zetsu_branco_longe_lowpoly
@@ -370,7 +370,7 @@ espera 15
 espera 5
 
 # corvo_uchiha
-/dev invocar battlegroundsmod:corvo_uchiha 6
+/dev invocar soulsbattlegrounds:corvo_uchiha 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -378,9 +378,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:corvo_uchiha,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:corvo_uchiha,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:corvo_uchiha 30
+/dev invocar soulsbattlegrounds:corvo_uchiha 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/corvo_uchiha_longe_lowpoly
@@ -390,7 +390,7 @@ espera 15
 espera 5
 
 # clone_madeira
-/dev invocar battlegroundsmod:clone_madeira 6
+/dev invocar soulsbattlegrounds:clone_madeira 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -398,9 +398,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:clone_madeira,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:clone_madeira,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:clone_madeira 30
+/dev invocar soulsbattlegrounds:clone_madeira 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/clone_madeira_longe_lowpoly
@@ -410,7 +410,7 @@ espera 15
 espera 5
 
 # sapo_ninja
-/dev invocar battlegroundsmod:sapo_ninja 6
+/dev invocar soulsbattlegrounds:sapo_ninja 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -418,9 +418,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:sapo_ninja,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:sapo_ninja,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:sapo_ninja 30
+/dev invocar soulsbattlegrounds:sapo_ninja 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/sapo_ninja_longe_lowpoly
@@ -430,7 +430,7 @@ espera 15
 espera 5
 
 # sapo_gigante
-/dev invocar battlegroundsmod:sapo_gigante 6
+/dev invocar soulsbattlegrounds:sapo_gigante 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -438,9 +438,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:sapo_gigante,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:sapo_gigante,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:sapo_gigante 30
+/dev invocar soulsbattlegrounds:sapo_gigante 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/sapo_gigante_longe_lowpoly
@@ -450,7 +450,7 @@ espera 15
 espera 5
 
 # inseto_gigante
-/dev invocar battlegroundsmod:inseto_gigante 6
+/dev invocar soulsbattlegrounds:inseto_gigante 6
 espera 15
 /devc camera duelo 7 1.2
 espera 10
@@ -458,9 +458,9 @@ espera 10
 /devc camera jogador
 /devc vista primeira
 /dev soltar
-/tp @e[type=battlegroundsmod:inseto_gigante,limit=1,sort=nearest] 0 -200 0
+/tp @e[type=soulsbattlegrounds:inseto_gigante,limit=1,sort=nearest] 0 -200 0
 espera 25
-/dev invocar battlegroundsmod:inseto_gigante 30
+/dev invocar soulsbattlegrounds:inseto_gigante 30
 /devc fov 20
 espera 15
 /devc print naruto-mobs/galeria/inseto_gigante_longe_lowpoly

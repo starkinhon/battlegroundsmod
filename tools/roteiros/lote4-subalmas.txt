@@ -13,7 +13,7 @@ espera 20
 # ---------- Byakuya: Z vivo (alvo andando solto) ----------
 /soul escolher byakuya
 espera 10
-/item replace entity @s weapon.mainhand with battlegroundsmod:senbonzakura
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:senbonzakura
 espera 5
 /dev invocar minecraft:husk 12 solto
 /dev passivo @e[type=minecraft:husk]

@@ -149,7 +149,7 @@ public final class Ordem {
                         new Vec3(0, 0.3, 0), 10, 0.4f, 0));
                 Tasks.later(11, () -> {
                     if (target.isAlive()) {
-                        Makima.sayText(target, "fala.battlegroundsmod.makima.au", Makima.PUPPET_VOICE);
+                        Makima.sayText(target, "fala.soulsbattlegrounds.makima.au", Makima.PUPPET_VOICE);
                         SubCommon.sound(level, target.position(), SoundEvents.WOLF_AMBIENT, 1f, 0.9f);
                     }
                 });

@@ -73,7 +73,7 @@ public final class CutscenePlayer {
         } catch (Exception e) {
             CutsceneData.warn(skillId, e);
             if (minecraft.player != null) {
-                minecraft.player.displayClientMessage(Component.translatable("message.battlegroundsmod.cutscene_erro", skillId, String.valueOf(e.getMessage()))
+                minecraft.player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.cutscene_erro", skillId, String.valueOf(e.getMessage()))
                         .withStyle(net.minecraft.ChatFormatting.RED), false);
             }
             return false;

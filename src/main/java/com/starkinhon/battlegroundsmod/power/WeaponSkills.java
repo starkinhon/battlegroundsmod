@@ -60,6 +60,6 @@ public final class WeaponSkills {
     }
 
     public static Component message(Item weapon) {
-        return Component.translatable("message.battlegroundsmod.precisa_arma", weapon.getDescription());
+        return Component.translatable("message.soulsbattlegrounds.precisa_arma", weapon.getDescription());
     }
 }

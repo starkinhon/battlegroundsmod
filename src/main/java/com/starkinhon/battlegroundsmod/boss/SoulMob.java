@@ -46,7 +46,7 @@ public class SoulMob extends SoulBoss {
 
     @Override
     public String bossId() {
-        // Its entity id (battlegroundsmod:byakuya -> byakuya). Read from the type, not a field: the constructors of
+        // Its entity id (soulsbattlegrounds:byakuya -> byakuya). Read from the type, not a field: the constructors of
         // Mob and LivingEntity already ask for it (setHealth), before a field of this class would be set.
         return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
     }

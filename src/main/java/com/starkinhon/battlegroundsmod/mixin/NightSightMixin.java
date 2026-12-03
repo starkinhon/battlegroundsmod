@@ -22,7 +22,7 @@ public abstract class NightSightMixin {
     // Two calls in 1.21.1 (Night Vision, then Conduit Power), both on LocalPlayer.
     @WrapOperation(method = "updateLightTexture", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;hasEffect(Lnet/minecraft/core/Holder;)Z"))
-    private boolean battlegroundsmod$nightSight(LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original) {
+    private boolean soulsbattlegrounds$nightSight(LocalPlayer player, Holder<MobEffect> effect, Operation<Boolean> original) {
         return original.call(player, effect) || effect == MobEffects.NIGHT_VISION && NightSight.active();
     }
 }

@@ -111,17 +111,17 @@ public final class KaiohTraining {
     // Right click on Senhor Kaioh (Npcs.talk).
     public static void talk(ServerPlayer player, UniverseNpc npc, MasterTraining.Talker say) {
         if (SoulSync.knowsTaught(player)) {
-            say.line(Component.translatable("npc.battlegroundsmod.kaioh.after." + player.getRandom().nextInt(3)));
-            say.line(Component.translatable("npc.battlegroundsmod.kaioh.volta"));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kaioh.after." + player.getRandom().nextInt(3)));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kaioh.volta"));
             HOME_AT.put(player.getUUID(), player.serverLevel().getGameTime() + 60);
             return;
         }
         if (!wearsGoku(player)) {
-            say.line(Component.translatable("npc.battlegroundsmod.kaioh.so_goku"));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kaioh.so_goku"));
             return;
         }
         if (CHASES.containsKey(player.getUUID())) {
-            say.line(Component.translatable("npc.battlegroundsmod.kaioh.vai"));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kaioh.vai"));
             return;
         }
         ServerLevel level = player.serverLevel();
@@ -134,8 +134,8 @@ public final class KaiohTraining {
         bubbles.setCustomNameVisible(true);
         CHASES.put(player.getUUID(), new Chase(player.getUUID(), bubbles, level.getGameTime() + CHASE_TICKS));
         gravity(player, true);
-        say.line(Component.translatable("npc.battlegroundsmod.kaioh.teste"));
-        MasterTraining.title(player, "message.battlegroundsmod.kaioh.pegue", "message.battlegroundsmod.kaioh.gravidade");
+        say.line(Component.translatable("npc.soulsbattlegrounds.kaioh.teste"));
+        MasterTraining.title(player, "message.soulsbattlegrounds.kaioh.pegue", "message.soulsbattlegrounds.kaioh.gravidade");
         Fx.sound(level, bubbles.position(), SoundEvents.FOX_SCREECH, 1f, 1.6f);
     }
 
@@ -155,8 +155,8 @@ public final class KaiohTraining {
         ServerLevel level = player.serverLevel();
         Fx.burst(level, ParticleTypes.CLOUD, target.position().add(0, 0.6, 0), 12, 0.4, 0.04);
         Fx.sound(level, player.position(), SoundEvents.PLAYER_LEVELUP, 1f, 1.2f);
-        MasterTraining.title(player, "message.battlegroundsmod.kaioh.aprendeu", "message.battlegroundsmod.kaioh.ensinou");
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.kaioh.teclas").withStyle(s -> s.withColor(0xFFD84A)), false);
+        MasterTraining.title(player, "message.soulsbattlegrounds.kaioh.aprendeu", "message.soulsbattlegrounds.kaioh.ensinou");
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kaioh.teclas").withStyle(s -> s.withColor(0xFFD84A)), false);
         HOME_AT.put(player.getUUID(), level.getGameTime() + 200);
         return true;
     }
@@ -192,12 +192,12 @@ public final class KaiohTraining {
                 it.remove();
                 b.discard();
                 gravity(player, false);
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.kaioh.falhou").withStyle(s -> s.withColor(0xFF8A6A)), false);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kaioh.falhou").withStyle(s -> s.withColor(0xFF8A6A)), false);
                 continue;
             }
             int left = (int) ((chase.until - now) / 20);
             if (now % 10 == 0) {
-                player.displayClientMessage(Component.translatable("message.battlegroundsmod.kaioh.tempo", left), true);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kaioh.tempo", left), true);
             }
             // Bubbles runs from whoever chases him, zigzagging, with a hop now and then; close, he dashes off to a side.
             double d = b.distanceTo(player);
@@ -244,7 +244,7 @@ public final class KaiohTraining {
             GOING.add(id);
             if (!ChallengeArenas.buildKaiohPlanet(server)) {
                 if (now % 10 == 0) {
-                    player.displayClientMessage(Component.translatable("message.battlegroundsmod.kaioh.subindo", ChallengeArenas.kaiohPlanetPercent()), true);
+                    player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kaioh.subindo", ChallengeArenas.kaiohPlanetPercent()), true);
                 }
                 continue;
             }
@@ -258,7 +258,7 @@ public final class KaiohTraining {
             player.teleportTo(arena, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 180, 0);
             player.fallDistance = 0;
             ensureKaioh(arena);
-            MasterTraining.title(player, "message.battlegroundsmod.kaioh.planeta", "message.battlegroundsmod.kaioh.planeta_sub");
+            MasterTraining.title(player, "message.soulsbattlegrounds.kaioh.planeta", "message.soulsbattlegrounds.kaioh.planeta_sub");
         }
     }
 

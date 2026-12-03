@@ -1,0 +1,76 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_sukuna"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.jujutsu.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.jujutsu.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Straw Doll": {
+      "trigger": "minecraft:impossible"
+    },
+    "Kyoto Swordswoman": {
+      "trigger": "minecraft:impossible"
+    },
+    "The Salaryman": {
+      "trigger": "minecraft:impossible"
+    },
+    "Cursed Speech": {
+      "trigger": "minecraft:impossible"
+    },
+    "The Vessel": {
+      "trigger": "minecraft:impossible"
+    },
+    "Big Brother": {
+      "trigger": "minecraft:impossible"
+    },
+    "Best Friend": {
+      "trigger": "minecraft:impossible"
+    },
+    "The Strongest": {
+      "trigger": "minecraft:impossible"
+    },
+    "King of Curses": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Straw Doll"
+    ],
+    [
+      "Kyoto Swordswoman"
+    ],
+    [
+      "The Salaryman"
+    ],
+    [
+      "Cursed Speech"
+    ],
+    [
+      "The Vessel"
+    ],
+    [
+      "Big Brother"
+    ],
+    [
+      "Best Friend"
+    ],
+    [
+      "The Strongest"
+    ],
+    [
+      "King of Curses"
+    ]
+  ]
+}

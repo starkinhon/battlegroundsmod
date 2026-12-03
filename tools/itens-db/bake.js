@@ -1,6 +1,6 @@
 // Gera os arquivos do jogo a partir da própria prévia (mesmo motor, mesma pintura): modelo 3D Alta, textura do modelo,
 // ícone 32x32 e o JSON separate_transforms (inventário = ícone, resto = 3D).
-// uso: node bake.js <itens-db.html> <assets/battlegroundsmod> <three.min.js>
+// uso: node bake.js <itens-db.html> <assets/soulsbattlegrounds> <three.min.js>
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [html, assets, three] = process.argv.slice(2);
@@ -18,7 +18,7 @@ const [html, assets, three] = process.argv.slice(2);
       const m = D.build(it, 'hi');
       const tex = png(D.stackFrames(m.atlas, m.size, m.size), m.size, m.size * m.frames);
       const ic = D.iconRayFrames(it, 'hi', 32);
-      res.push({ id: it.id, frames: m.frames, model: D.modelJson(m, 'battlegroundsmod:item/' + it.id + '_modelo'), tex, icon: png(D.stackFrames(ic, 32, 32), 32, 32 * ic.length), translucent: !!it.translucent });
+      res.push({ id: it.id, frames: m.frames, model: D.modelJson(m, 'soulsbattlegrounds:item/' + it.id + '_modelo'), tex, icon: png(D.stackFrames(ic, 32, 32), 32, 32 * ic.length), translucent: !!it.translucent });
     }
     return res;
   });
@@ -26,12 +26,12 @@ const [html, assets, three] = process.argv.slice(2);
   const anim = JSON.stringify({ animation: { frametime: 5 } }, null, 2) + '\n';
   for (const r of out) {
     w(`${assets}/models/item/${r.id}_3d.json`, JSON.stringify(r.model) + '\n');
-    w(`${assets}/models/item/${r.id}_icone.json`, JSON.stringify({ parent: 'minecraft:item/generated', textures: { layer0: 'battlegroundsmod:item/' + r.id } }, null, 2) + '\n');
-    const base = { parent: 'battlegroundsmod:item/' + r.id + '_3d' };
+    w(`${assets}/models/item/${r.id}_icone.json`, JSON.stringify({ parent: 'minecraft:item/generated', textures: { layer0: 'soulsbattlegrounds:item/' + r.id } }, null, 2) + '\n');
+    const base = { parent: 'soulsbattlegrounds:item/' + r.id + '_3d' };
     if (r.translucent) base.render_type = 'minecraft:translucent';
     w(`${assets}/models/item/${r.id}.json`, JSON.stringify({
       loader: 'neoforge:separate_transforms', base,
-      perspectives: { gui: { parent: 'battlegroundsmod:item/' + r.id + '_icone' } },
+      perspectives: { gui: { parent: 'soulsbattlegrounds:item/' + r.id + '_icone' } },
     }, null, 2) + '\n');
     w(`${assets}/textures/item/${r.id}_modelo.png`, Buffer.from(r.tex, 'base64'));
     w(`${assets}/textures/item/${r.id}.png`, Buffer.from(r.icon, 'base64'));

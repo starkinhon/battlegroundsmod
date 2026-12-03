@@ -22,7 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 // 2026-11-21 (Stark: "pega elas e refaz, aplicando a nova regra não só nos braços, mas pernas tmb"): every key is now the
 // whole body in absolute numbers, baked from the approved preview (forja/livro-idles), worked out fist first and foot
 // first (estudo-animacao section 11, issue #480): the hand lands where it should and the shoulder follows, the foot stays
-// planted on the ground and the hips drop when the knees bend. Read from assets/battlegroundsmod/ui/idle_poses.json:
+// planted on the ground and the hips drop when the knees bend. Read from assets/soulsbattlegrounds/ui/idle_poses.json:
 // base is the still pose, each clip a list of [time 0..1, pose] keys eased with smootherstep. A pose is 38 numbers:
 // body, head, right arm, left arm, right leg, left leg as [x, y, z pivot in skin pixels, xRot, yRot, zRot in degrees],
 // then lift (skin pixels up) and yaw (radians).

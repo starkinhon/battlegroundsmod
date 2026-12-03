@@ -55,7 +55,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 //
 // Só no Souls Dev: nada disso vai no jar do mod. A animação editada vale na hora pra este cliente
 // (KeyframeAnimation.override) e "Salvar" grava em <pasta do jogo>/souls-anim/<skill>.json, que volta sozinho na próxima
-// vez que o jogo abrir. Pra ir pro mod de verdade, o arquivo vai pra src/main/resources/assets/battlegroundsmod/animations.
+// vez que o jogo abrir. Pra ir pro mod de verdade, o arquivo vai pra src/main/resources/assets/soulsbattlegrounds/animations.
 public final class AnimEditor {
     public static final KeyMapping ABRIR = new KeyMapping("key.soulsdev.editor_animacao", InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_F7, "key.categories.soulsdev");
@@ -163,7 +163,7 @@ public final class AnimEditor {
     }
 
     static AnimDoc lerOriginal(String nome) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("battlegroundsmod", "animations/" + nome + ".json");
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("soulsbattlegrounds", "animations/" + nome + ".json");
         var res = Minecraft.getInstance().getResourceManager().getResource(id);
         if (res.isEmpty()) {
             return null;

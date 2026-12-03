@@ -1,13 +1,13 @@
 // Bakes the standing / walking / running poses (locomocao.js) into keyframe animations the mod reads:
 //   cd tools/poses && npm i three@0.160.0 && node bake_locomocao.js
-// writes src/main/resources/assets/battlegroundsmod/animations/pose.<character>.<parado|andar|correr>.json.
+// writes src/main/resources/assets/soulsbattlegrounds/animations/pose.<character>.<parado|andar|correr>.json.
 // client/StancePoses plays them as loops: parado on the clock, andar and correr on the distance walked.
 // Characters marked vanilla (Gojo) are not baked: they keep Minecraft's own walk.
 const fs = require('fs');
 const path = require('path');
 const Rig = require('../espada/rig.js');
 const L = require('./locomocao.js');
-const out = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const out = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 for (const key of Object.keys(L)) {
   if (L[key].vanilla) continue;
   for (const state of ['parado', 'andar', 'correr']) {

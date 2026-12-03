@@ -14,8 +14,8 @@
 espera 20
 
 # Boss travado na frente, imortal (toma o golpe e volta com vida cheia)
-/dev invocar battlegroundsmod:sukuna 8
-/dev imortal @e[type=battlegroundsmod:sukuna,limit=1,sort=nearest]
+/dev invocar soulsbattlegrounds:sukuna 8
+/dev imortal @e[type=soulsbattlegrounds:sukuna,limit=1,sort=nearest]
 espera 20
 
 # Câmera de lado e gravação
@@ -23,14 +23,14 @@ espera 20
 espera 10
 /devc gravar exemplo/gojo-azul 2
 /devc marca antes do Z
-/dev acertar z @e[type=battlegroundsmod:sukuna,limit=1,sort=nearest]
+/dev acertar z @e[type=soulsbattlegrounds:sukuna,limit=1,sort=nearest]
 espera 80
 /devc gravar parar
 /devc print exemplo/depois
 
 # Limpa e fecha
 /dev soltar
-/kill @e[type=battlegroundsmod:sukuna]
+/kill @e[type=soulsbattlegrounds:sukuna]
 /devc camera jogador
 /devc hud on
 espera 20

@@ -16,12 +16,12 @@ import net.minecraft.client.Minecraft;
 @Mixin(Minecraft.class)
 public abstract class MinecraftAttackMixin {
     @Inject(method = "continueAttack", at = @At("HEAD"))
-    private void battlegroundsmod$continueStart(boolean leftClick, CallbackInfo ci) {
+    private void soulsbattlegrounds$continueStart(boolean leftClick, CallbackInfo ci) {
         PunchInput.continuing = true;
     }
 
     @Inject(method = "continueAttack", at = @At("RETURN"))
-    private void battlegroundsmod$continueEnd(boolean leftClick, CallbackInfo ci) {
+    private void soulsbattlegrounds$continueEnd(boolean leftClick, CallbackInfo ci) {
         PunchInput.continuing = false;
     }
 }

@@ -1,7 +1,7 @@
 # Missões nas estruturas (PR #313): entrar em cada estrutura (título + missão no canto), treino do Mestre Kame até o
 # Kamehameha, Marca Majin no Babidi, Boo, Cápsula Hoi-Poi da Bulma, ring out do Cell, Saibamen do Raditz, Korin,
 # Guru e vila de Namek, e uma estrutura de Naruto.
-# gradlew runClient -Pmundo=Missoes313 -PmundoTipo=battlegroundsmod:souls -Proteiro=missoes-estruturas
+# gradlew runClient -Pmundo=Missoes313 -PmundoTipo=soulsbattlegrounds:souls -Proteiro=missoes-estruturas
 espera 200
 dev preparar
 gamemode survival
@@ -29,7 +29,7 @@ espera 50
 devc print missoes/02_raditz_sinal
 espera 60
 devc print missoes/02_raditz_luta
-kill @e[type=battlegroundsmod:saibaman]
+kill @e[type=soulsbattlegrounds:saibaman]
 espera 50
 devc print missoes/02_raditz_livre
 # ---- Ringue do Cell: ondas e ring out
@@ -53,11 +53,11 @@ espera 30
 devc print missoes/04_babidi_titulo
 espera 80
 devc print missoes/04_babidi_onda1
-kill @e[type=battlegroundsmod:pui_pui]
+kill @e[type=soulsbattlegrounds:pui_pui]
 espera 90
-kill @e[type=battlegroundsmod:yakon]
+kill @e[type=soulsbattlegrounds:yakon]
 espera 90
-kill @e[type=battlegroundsmod:dabura]
+kill @e[type=soulsbattlegrounds:dabura]
 espera 50
 devc print missoes/04_babidi_marca
 devc hud off
@@ -85,7 +85,7 @@ soul estruturadb buu centro
 espera 200
 devc print missoes/05_buu_titulo
 item replace entity @s weapon.mainhand with minecraft:cake
-execute as @e[type=battlegroundsmod:npc_boo,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_boo,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 soul falar
 espera 20
@@ -100,12 +100,12 @@ devc print missoes/06_capsula_titulo
 give @s minecraft:iron_ingot 6
 give @s minecraft:redstone 3
 item replace entity @s weapon.mainhand with minecraft:air
-execute as @e[type=battlegroundsmod:npc_bulma,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_bulma,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 soul falar
 espera 20
 devc print missoes/06_capsula_bulma
-item replace entity @s weapon.mainhand with battlegroundsmod:capsula_hoipoi
+item replace entity @s weapon.mainhand with soulsbattlegrounds:capsula_hoipoi
 spreadplayers ~70 ~ 0 24 false @s
 espera 40
 # chão livre e plano na frente (sul) pra cápsula: a casa precisa de espaço
@@ -146,7 +146,7 @@ soul estruturadb kame centro
 espera 200
 devc print missoes/09_kame_titulo
 item replace entity @s weapon.mainhand with minecraft:air
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 soul falar
 espera 30
@@ -154,7 +154,7 @@ devc print missoes/09_kame_casco
 soul missaoponto
 espera 60
 devc print missoes/09_kame_entregue
-execute as @e[type=battlegroundsmod:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
+execute as @e[type=soulsbattlegrounds:npc_mestre_kame,limit=1,sort=nearest] at @s run tp @p ^ ^ ^2 facing entity @s eyes
 espera 10
 devc gravar missoes/09_kame_video 6
 soul falar
@@ -174,17 +174,17 @@ espera 60
 devc gravar parar
 # ---- Namek: Guru e a vila
 devc marca namek
-execute in battlegroundsmod:namek run tp @s -105 140 104 180 30
+execute in soulsbattlegrounds:namek run tp @s -105 140 104 180 30
 espera 600
-execute in battlegroundsmod:namek run tp @s -105 140 104 180 30
+execute in soulsbattlegrounds:namek run tp @s -105 140 104 180 30
 espera 40
 devc print missoes/10_guru_fora
-execute in battlegroundsmod:namek run spreadplayers -105 90 0 1 false @s
+execute in soulsbattlegrounds:namek run spreadplayers -105 90 0 1 false @s
 espera 40
 devc print missoes/10_guru_despertou
-execute in battlegroundsmod:namek run tp @s 85 140 -20 180 30
+execute in soulsbattlegrounds:namek run tp @s 85 140 -20 180 30
 espera 400
-execute in battlegroundsmod:namek run spreadplayers 85 -50 0 1 false @s
+execute in soulsbattlegrounds:namek run spreadplayers 85 -50 0 1 false @s
 espera 30
 devc print missoes/11_vila_titulo
 espera 80

@@ -47,6 +47,6 @@ public class SoldierPillItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.battlegroundsmod.pilula_soldado.desc").withStyle(s -> s.withColor(0xFF9A4A)));
+        tooltip.add(Component.translatable("item.soulsbattlegrounds.pilula_soldado.desc").withStyle(s -> s.withColor(0xFF9A4A)));
     }
 }

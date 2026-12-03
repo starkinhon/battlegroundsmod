@@ -70,6 +70,6 @@ public final class MapBorder {
             player.setDeltaMovement(back.x, Math.max(player.getDeltaMovement().y, 0.1), back.z);
             player.connection.send(new ClientboundSetEntityMotionPacket(player));
         }
-        player.displayClientMessage(Component.translatable("message.battlegroundsmod.map_edge"), true);
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.map_edge"), true);
     }
 }

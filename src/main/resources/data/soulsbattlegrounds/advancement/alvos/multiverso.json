@@ -1,0 +1,58 @@
+{
+  "parent": "soulsbattlegrounds:alvos/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.alvos.multiverso.title"
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.alvos.multiverso.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "Dragon Ball": {
+      "trigger": "minecraft:impossible"
+    },
+    "Naruto": {
+      "trigger": "minecraft:impossible"
+    },
+    "Jujutsu Kaisen": {
+      "trigger": "minecraft:impossible"
+    },
+    "Bleach": {
+      "trigger": "minecraft:impossible"
+    },
+    "Demon Slayer": {
+      "trigger": "minecraft:impossible"
+    },
+    "Other Worlds": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "Dragon Ball"
+    ],
+    [
+      "Naruto"
+    ],
+    [
+      "Jujutsu Kaisen"
+    ],
+    [
+      "Bleach"
+    ],
+    [
+      "Demon Slayer"
+    ],
+    [
+      "Other Worlds"
+    ]
+  ]
+}

@@ -21,13 +21,13 @@ import net.minecraft.world.item.ItemStack;
 @Mixin(ItemInHandRenderer.class)
 public abstract class ItemInHandRendererMixin {
     @Inject(method = "renderItem", at = @At("HEAD"))
-    private void battlegroundsmod$holder(LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack pose,
+    private void soulsbattlegrounds$holder(LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack pose,
             MultiBufferSource buffers, int light, CallbackInfo ci) {
         SwordStretch.holder(entity);
     }
 
     @Inject(method = "renderItem", at = @At("RETURN"))
-    private void battlegroundsmod$noHolder(LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack pose,
+    private void soulsbattlegrounds$noHolder(LivingEntity entity, ItemStack stack, ItemDisplayContext context, boolean leftHand, PoseStack pose,
             MultiBufferSource buffers, int light, CallbackInfo ci) {
         SwordStretch.holder(null);
     }

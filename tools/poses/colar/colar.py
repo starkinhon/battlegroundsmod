@@ -12,7 +12,7 @@ uso: python3 tools/poses/colar/colar.py nuvem.dash nuvem.combo3 ... [--bracos] [
 """
 import argparse, json, math, os
 
-ANIMS = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src/main/resources/assets/battlegroundsmod/animations')
+ANIMS = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'src/main/resources/assets/soulsbattlegrounds/animations')
 PIVO = {'Right Arm': (-5, 2, 0), 'Left Arm': (5, 2, 0), 'Right Leg': (-1.9, 12, 0), 'Left Leg': (1.9, 12, 0)}
 
 

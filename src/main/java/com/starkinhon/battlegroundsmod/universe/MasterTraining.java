@@ -108,13 +108,13 @@ public final class MasterTraining {
     public static void jiraiya(ServerPlayer player, UniverseNpc npc, Talker say) {
         var data = player.getPersistentData();
         if (data.getBoolean(RASENGAN_DONE)) {
-            say.line(Component.translatable("npc.battlegroundsmod.jiraiya.after." + player.getRandom().nextInt(3)));
+            say.line(Component.translatable("npc.soulsbattlegrounds.jiraiya.after." + player.getRandom().nextInt(3)));
             return;
         }
         int step = data.getInt(JIRAIYA_STEP);
         if (step >= 4) {
             teachRasengan(player);
-            say.line(Component.translatable("npc.battlegroundsmod.jiraiya.teach"));
+            say.line(Component.translatable("npc.soulsbattlegrounds.jiraiya.teach"));
             return;
         }
         if (step == 0) {
@@ -122,7 +122,7 @@ public final class MasterTraining {
             data.putInt(JIRAIYA_STEP, step);
         }
         giveBalloon(player);
-        say.line(Component.translatable("npc.battlegroundsmod.jiraiya.step" + step));
+        say.line(Component.translatable("npc.soulsbattlegrounds.jiraiya.step" + step));
     }
 
     private static void giveBalloon(ServerPlayer player) {
@@ -152,7 +152,7 @@ public final class MasterTraining {
     public static boolean balloonHeld(ServerPlayer player, int ticks) {
         int step = player.getPersistentData().getInt(JIRAIYA_STEP);
         if (step < 1 || step > 3) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.balao.jiraiya"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.balao.jiraiya"), true);
             return true;
         }
         int goal = step == 1 ? WATER_TICKS : step == 2 ? RUBBER_TICKS : AIR_TICKS;
@@ -165,10 +165,10 @@ public final class MasterTraining {
         if (step == 3) {
             int pct = (int) Math.round(k * 100);
             boolean green = k >= AIR_LOW && k <= AIR_HIGH;
-            player.displayClientMessage(Component.translatable(green ? "message.battlegroundsmod.balao.solte" : "message.battlegroundsmod.balao.ar", pct)
+            player.displayClientMessage(Component.translatable(green ? "message.soulsbattlegrounds.balao.solte" : "message.soulsbattlegrounds.balao.ar", pct)
                     .withStyle(s -> s.withColor(green ? 0x6FE38A : 0xE6E0EE)), true);
         } else {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.balao.enche" + step, (int) Math.round(k * 100)), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.balao.enche" + step, (int) Math.round(k * 100)), true);
         }
         if (ticks < goal) {
             return false;
@@ -176,11 +176,11 @@ public final class MasterTraining {
         burst(player, step == 1 ? 0x5AB8FF : step == 2 ? 0xE04848 : 0xDDEEFF);
         if (step == 3) {
             // the air balloon was meant to hold: burst = start the step again
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.balao.estourou_ar"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.balao.estourou_ar"), true);
             return true;
         }
         player.getPersistentData().putInt(JIRAIYA_STEP, step + 1);
-        title(player, "message.battlegroundsmod.balao.passou" + step, "message.battlegroundsmod.balao.proxima" + step);
+        title(player, "message.soulsbattlegrounds.balao.passou" + step, "message.soulsbattlegrounds.balao.proxima" + step);
         return true;
     }
 
@@ -192,11 +192,11 @@ public final class MasterTraining {
         int goal = step == 1 ? WATER_TICKS : step == 2 ? RUBBER_TICKS : AIR_TICKS;
         double k = ticks / (double) goal;
         if (step < 3) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.balao.fraco"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.balao.fraco"), true);
             return;
         }
         if (k < AIR_LOW) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.balao.cedo"), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.balao.cedo"), true);
             return;
         }
         // let go in the green: the energy held in a ball, without bursting
@@ -205,7 +205,7 @@ public final class MasterTraining {
         ServerLevel level = player.serverLevel();
         Fx.burst(level, Fx.dust(0x9FD8FF, 1.4f), player.position().add(0, 1.2, 0), 40, 0.3, 0.04);
         level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.5f);
-        title(player, "message.battlegroundsmod.balao.passou3", "message.battlegroundsmod.balao.proxima3");
+        title(player, "message.soulsbattlegrounds.balao.passou3", "message.soulsbattlegrounds.balao.proxima3");
     }
 
     private static void burst(ServerPlayer player, int color) {
@@ -216,11 +216,11 @@ public final class MasterTraining {
 
     private static void teachRasengan(ServerPlayer player) {
         if (!SoulSync.learnInnate(player, Powers.RASENGAN)) {
-            player.displayClientMessage(Component.translatable("message.battlegroundsmod.rasengan_livro", Component.keybind("key.battlegroundsmod.skills_menu")), false);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.rasengan_livro", Component.keybind("key.soulsbattlegrounds.skills_menu")), false);
         }
         player.getPersistentData().putBoolean(RASENGAN_DONE, true);
         removeBalloons(player);
-        title(player, "message.battlegroundsmod.rasengan_aprendeu", "message.battlegroundsmod.rasengan_ensinou");
+        title(player, "message.soulsbattlegrounds.rasengan_aprendeu", "message.soulsbattlegrounds.rasengan_ensinou");
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1.2f);
     }
 
@@ -228,22 +228,22 @@ public final class MasterTraining {
 
     public static void kakashi(ServerPlayer player, UniverseNpc npc, Talker say) {
         if (EnergyControl.knows(player)) {
-            say.line(Component.translatable("npc.battlegroundsmod.kakashi.after." + player.getRandom().nextInt(3)));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kakashi.after." + player.getRandom().nextInt(3)));
             return;
         }
         if (!player.getPersistentData().getBoolean(BELLS_DONE)) {
-            say.line(Component.translatable("npc.battlegroundsmod.kakashi.weak"));
+            say.line(Component.translatable("npc.soulsbattlegrounds.kakashi.weak"));
             return;
         }
         List<String> techniques = new ArrayList<>(player.getData(ModAttachments.TECHNIQUES));
         techniques.add(EnergyControl.TECHNIQUE);
         player.setData(ModAttachments.TECHNIQUES, List.copyOf(techniques));
         EnergyControl.sync(player);
-        say.line(Component.translatable("npc.battlegroundsmod.kakashi.teach"));
+        say.line(Component.translatable("npc.soulsbattlegrounds.kakashi.teach"));
         player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 60, 20));
-        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.battlegroundsmod.technique_learned")
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("message.soulsbattlegrounds.technique_learned")
                 .withStyle(s -> s.withColor(0xF2C94C).withBold(true))));
-        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.battlegroundsmod.controle_energia")));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("technique.soulsbattlegrounds.controle_energia")));
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1.2f);
     }
 

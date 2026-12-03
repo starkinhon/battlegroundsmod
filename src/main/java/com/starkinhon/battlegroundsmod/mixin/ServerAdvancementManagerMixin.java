@@ -21,7 +21,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 @Mixin(ServerAdvancementManager.class)
 public abstract class ServerAdvancementManagerMixin {
     @Inject(method = "apply(Ljava/util/Map;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V", at = @At("TAIL"))
-    private void battlegroundsmod$layout(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler,
+    private void soulsbattlegrounds$layout(Map<ResourceLocation, JsonElement> object, ResourceManager resourceManager, ProfilerFiller profiler,
             CallbackInfo ci) {
         AdvancementLayout.apply(((ServerAdvancementManager) (Object) this).tree());
     }

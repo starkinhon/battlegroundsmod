@@ -172,7 +172,7 @@ public final class DespertarHud {
         }
         int color = SoulColors.of(p);
         String name = p.name().getString().toUpperCase(Locale.ROOT);
-        String sub = Component.translatable("despertar.battlegroundsmod.alma_nova").getString().toUpperCase(Locale.ROOT);
+        String sub = Component.translatable("despertar.soulsbattlegrounds.alma_nova").getString().toUpperCase(Locale.ROOT);
         float size = 37;
         float cx = Px.GW / 2f, top = Math.round(Px.GH * 0.30f);
         float scale = 1.35f - 0.35f * easeOut(bk);
@@ -218,8 +218,8 @@ public final class DespertarHud {
         int[] R = SoulPlate.ramp(p.id());
         float e = t - t0, out = sat((t - t1) / 0.35f);
         int pad = 16, h = 30, cut = 3, tx = 31;
-        String line1 = Component.translatable("despertar.battlegroundsmod.nivel", p.name().getString(), level).getString();
-        String line2 = Component.translatable(points > 1 ? "despertar.battlegroundsmod.pontos" : "despertar.battlegroundsmod.ponto", points)
+        String line1 = Component.translatable("despertar.soulsbattlegrounds.nivel", p.name().getString(), level).getString();
+        String line2 = Component.translatable(points > 1 ? "despertar.soulsbattlegrounds.pontos" : "despertar.soulsbattlegrounds.ponto", points)
                 .getString();
         String key = PowerHud.shortKey(Keybinds.SKILLS_MENU.getTranslatedKeyMessage().getString());
         int w1 = Px.tw(line1, 10), kw = Math.max(11, Px.tw(key, 10) + 4), w2 = kw + 3 + Px.tw(line2, 10);

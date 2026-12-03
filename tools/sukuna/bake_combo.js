@@ -10,7 +10,7 @@ const path = require('path');
 const THREE = require('three');
 global.THREE = THREE;
 const Rig = require('../espada/rig.js');
-const dir = path.join(__dirname, '../../src/main/resources/assets/battlegroundsmod/animations');
+const dir = path.join(__dirname, '../../src/main/resources/assets/soulsbattlegrounds/animations');
 const D = Math.PI / 180;
 const load = n => JSON.parse(fs.readFileSync(path.join(dir, n + '.json'), 'utf8'));
 const ease = { out: u => 1 - Math.pow(1 - u, 3), snap: u => 1 - Math.pow(1 - u, 5), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2 };
