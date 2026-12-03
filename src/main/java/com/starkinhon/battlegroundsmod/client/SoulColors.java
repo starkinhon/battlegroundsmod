@@ -16,6 +16,9 @@ public final class SoulColors {
     }
 
     private static final Map<String, Spec> TABLE = new HashMap<>();
+    // Not a soul: the color the interface takes while the player wears Babidi's mark (Stark 2026-12-03, "fica esse roxo
+    // sombrio, independente do poder").
+    public static final String MAJIN = "majin";
 
     static {
         put("strongest", 195, .85f); // Gojo: Azul dos Seis Olhos
@@ -49,6 +52,7 @@ public final class SoulColors {
         put("shikamaru", 80, .30f); // Shikamaru: Oliva das sombras
         put("piccolo", 98, .60f); // Piccolo: Verde namekuseijin
         put("kame", 168, .50f); // Mestre Kame: Verde-mar do casco
+        put(MAJIN, 282, .62f); // Marca Majin: roxo sombrio, qualquer alma (universe/MajinMark)
     }
 
     private SoulColors() {
@@ -56,6 +60,11 @@ public final class SoulColors {
 
     private static void put(String id, float hue, float sat) {
         TABLE.put(id, new Spec(hue, sat));
+    }
+
+    // The soul whose colors the player's own interface uses: the dark purple of the Marca Majin while they wear it.
+    public static String hud(String power) {
+        return com.starkinhon.battlegroundsmod.client.fx.MajinMarkLayer.localMarked() ? MAJIN : power;
     }
 
     public static boolean has(String id) {

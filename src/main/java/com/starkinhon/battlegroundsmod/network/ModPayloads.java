@@ -919,6 +919,23 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: a moment of Babidi's mark on a player (universe/MajinMark, drawn by client/fx/MajinFx): 1 it burns
+    // in (the guardians fell), 2 it leaves at death and flies back to the ship (dx, dz: which way the ship is).
+    public record MajinScene(int entityId, int scene, float dx, float dz) implements CustomPacketPayload {
+        public static final Type<MajinScene> TYPE = payloadType("majin_scene");
+        public static final StreamCodec<ByteBuf, MajinScene> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MajinScene::entityId,
+                ByteBufCodecs.VAR_INT, MajinScene::scene,
+                ByteBufCodecs.FLOAT, MajinScene::dx,
+                ByteBufCodecs.FLOAT, MajinScene::dz,
+                MajinScene::new);
+
+        @Override
+        public Type<MajinScene> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: the Nichirin's Feridas do Sol on a demon (universe/NichirinWounds), for the burns drawn on its
     // body (client/fx/NichirinBurn). wounds: open now; ticks: until they close; neckTicks: the neck cut's burn
     // (-1 for the rest of the fight, 0 none); flags: 1 a new cut just landed, 2 the neck was just cut.
@@ -2700,6 +2717,8 @@ public final class ModPayloads {
                 () -> ClientHooks.flightState(payload.entityId(), payload.state())));
         registrar.playToClient(MajinState.TYPE, MajinState.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.majin(payload.entityId(), payload.on())));
+        registrar.playToClient(MajinScene.TYPE, MajinScene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.majinScene(payload.entityId(), payload.scene(), payload.dx(), payload.dz())));
         registrar.playToClient(NichirinBurn.TYPE, NichirinBurn.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.nichirinBurn(payload.entityId(), payload.wounds(), payload.ticks(), payload.neckTicks(), payload.flags())));
         registrar.playToServer(AirLock.TYPE, AirLock.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

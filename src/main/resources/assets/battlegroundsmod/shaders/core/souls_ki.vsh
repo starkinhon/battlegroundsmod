@@ -21,7 +21,8 @@
 // 25-29 and 36-38 the Mini Genki Dama Senhor Kaioh teaches Goku (mestres/mini-genki.html v3): 25 the spiral of the ground's
 // energy rising to the hand (tube), 26 the floor of light waves under it (flat), 27 the guided throw's trail (tube), 28 a ring
 // on the ground (flat: the dust closing in, the shock), 29 the column of light (tube), 36 the ball, 37 its halo, 38 the cel smoke;
-// 72-74 the Clash de poderes (forja/clash-poderes): 72 the point's bicolor sphere, 73 its halo of rays, 74 its flattened crown.
+// 72-74 the Clash de poderes (forja/clash-poderes): 72 the point's bicolor sphere, 73 its halo of rays, 74 its flattened crown;
+// 86-88 Babidi's mark (forja/majin-marca): 86 the ink aura, 87 the ink pool under the feet, 88 the ink wave on the ground (flat).
 in vec3 Position;
 
 uniform mat4 ModelViewMat;
@@ -131,6 +132,20 @@ vec3 shape(vec3 p, out float disp) {
     disp *= grow; return pos;
 }
 
+// ---- Babidi's mark: the ink aura of the moment it burns in (forja/majin-marca AURA_V, line by line; Growth = uGrow,
+// Bend = uTear). A single shell, alpha, never added.
+vec3 shapeMajin(vec3 p, out float disp) {
+    float h = clamp(p.y * 0.5 + 0.5, 0., 1.); float tq = floor(Time * 12.) / 12.;
+    float k = 0.9 + 0.3 * pow(1. - h, 1.5); vec3 base = vec3(p.x * 0.66 * k, p.y * 1.25, p.z * 0.56 * k);
+    vec3 q = vec3(p.x * 1.6, p.y * 1.15 - tq * 1.05, p.z * 1.6) + Seed;
+    float tong = smoothstep(0.3, 0.9, fbm3(q) * 0.5 + 0.5); float env = smoothstep(0.08, 0.5, h);
+    disp = tong * env;
+    vec3 dir = normalize(mix(normalize(vec3(p.x, 0., p.z) + 1e-4), vec3(0., 1., 0.), 0.5 + 0.4 * h));
+    vec3 pos = base + dir * tong * 1.0 * env;
+    float crown = smoothstep(0.7, 1., h); pos.y += crown * (0.12 + 0.75 * tong) + Bend * h * 0.6; pos.xz *= 1. - 0.32 * crown;
+    return pos * Growth;
+}
+
 void main() {
     vec3 P = Position;
     vec3 n = vec3(0., 1., 0.);
@@ -158,7 +173,7 @@ void main() {
         vU = along; vD = tg; vQ = vec2(tw, along);
     } else if (kind == 31) {                                           // Rasengan: the shell of wind round the core, swelling a little
         n = normalize(Position); P = n * (1. + gn(n * 3. + vec3(Time * 2., 0., -Time * 1.6)) * 0.08); vO = n;
-    } else if (kind == 4 || kind == 20 || kind == 24 || kind == 9 || kind == 10 || kind == 15 || kind == 16 || kind == 18 || kind == 32 || kind == 34 || kind == 35 || kind == 46 || kind == 47 || kind == 48 || kind == 50 || kind == 70 || kind == 26 || kind == 28) {   // (70: the aura's light on the ground)   // flat square: dust ring, discs, shadows, Rasenshuriken, Miwa's cuts
+    } else if (kind == 4 || kind == 20 || kind == 24 || kind == 9 || kind == 10 || kind == 15 || kind == 16 || kind == 18 || kind == 32 || kind == 34 || kind == 35 || kind == 46 || kind == 47 || kind == 48 || kind == 50 || kind == 70 || kind == 26 || kind == 28 || kind == 87 || kind == 88) {   // (70: the aura's light on the ground)   // flat square: dust ring, discs, shadows, Rasenshuriken, Miwa's cuts
         P = Position; n = vec3(0., 1., 0.); vUv = Position.xz * 0.5 + 0.5;
         vQ = Position.xz * vec2(length(Model[0].xyz), length(Model[2].xyz));   // in blocks, across and along the square
     } else if (kind == 5 || kind == 85) {                              // aura shell (85: Itadori's cursed energy, same shell)
@@ -168,6 +183,13 @@ void main() {
         n = normalize(cross(Pa - P, Pb - P));
         if (dot(n, P - vec3(0., P.y, 0.) + vec3(0., 0.001, 0.)) < 0. && hgt(p) > 0.05 && hgt(p) < 0.95) n = -n;
         vO = p; vH = hgt(p); vD = d0;
+    } else if (kind == 86) {                                           // Babidi's mark: the ink aura (shapeMajin; normal from two neighbors)
+        vec3 p = normalize(Position); float d0, d1, d2; P = shapeMajin(p, d0);
+        vec3 t1 = normalize(cross(p, abs(p.y) > 0.99 ? vec3(1, 0, 0) : vec3(0, 1, 0))), t2 = cross(p, t1);
+        vec3 Pa = shapeMajin(normalize(p + t1 * 0.012), d1), Pb = shapeMajin(normalize(p + t2 * 0.012), d2);
+        n = normalize(cross(Pa - P, Pb - P));
+        if (dot(n, vec3(P.x, 0., P.z)) < 0.) n = -n;
+        vO = p; vH = p.y * 0.5 + 0.5; vD = d0;
     } else if (kind == 71) {                                           // the aura's birth: one bent shockwave (taller than wide)
         vec3 p = normalize(Position); float k = gn(p * 2.6 + Seed + Time * 3.) * 0.5 + gn(p * 6.1 - Seed) * 0.2;
         P = p * vec3(1., 1.25, 1.) * (1. + 0.22 * k); n = p; vO = p; vD = k;

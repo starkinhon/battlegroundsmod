@@ -66,7 +66,7 @@ public final class CrystalHotbar {
                 // No soul (Humano): Minecraft's own hotbar.
                 return;
             }
-            String key = soul + "|" + style;
+            String key = soul + "|" + style + "|" + SoulColors.hud(soul);
             if (!key.equals(builtFor)) {
                 build(soul, style == 1, key);
             }
@@ -151,8 +151,8 @@ public final class CrystalHotbar {
 
     // The plate and the glow, built once per soul and style.
     private static void build(String soul, boolean lightStyle, String key) {
-        hue = CrystalInventory.hueFor(soul);
-        ramp = CrystalInventory.rampFor(soul);
+        hue = CrystalInventory.hueFor(SoulColors.hud(soul));
+        ramp = CrystalInventory.rampFor(SoulColors.hud(soul));
         light = lightStyle;
         int[] R = ramp;
         int[] buf = new int[PLATE_W * PLATE_H];
