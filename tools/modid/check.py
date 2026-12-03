@@ -2,7 +2,7 @@
 
 1) Nenhum arquivo do repo (texto, e todo arquivo gzip descompactado: .nbt, .gz, arenas .bin) pode ter o id antigo. Exceções de propósito:
    o pacote Java com.starkinhon.<antigo> (nome interno do código, o jogador nunca vê), o endereço do repositório no
-   GitHub e o nome do arquivo .jar.
+   GitHub e os avisos sobre o .jar antigo (battlegroundsmod-*.jar).
 2) O id novo tem que bater em todo lugar: gradle.properties, BattlegroundsMod.MODID, pasta assets/<id>, data/<id>
    e o arquivo <id>.mixins.json.
 3) Todo caminho de asset nosso escrito no código Java ("textures/...png", "sounds/...ogg", "ui/...json" etc.) tem que
@@ -21,8 +21,7 @@ OLD = 'battlegrounds' + 'mod'  # montado em pedaços pra este arquivo não se ac
 ALLOWED = [
     re.compile(r'com[./\\]starkinhon[./\\]' + OLD),           # pacote Java
     re.compile(r'starkinhon/' + OLD + r'(?![A-Za-z0-9_])'),  # repositório no GitHub
-    re.compile(OLD + r'-[0-9]'),                              # nome do .jar (battlegroundsmod-0.1.0.jar)
-    re.compile(r"archivesName = '" + OLD + "'"),            # nome do .jar no build.gradle
+    re.compile(OLD + r'-(?:[0-9]|\*)'),                       # nome do .jar ANTIGO (avisos pra apagar battlegroundsmod-*.jar)
 ]
 bad = []
 

@@ -30,7 +30,7 @@ Seguimos o protocolo definido em [`AGENTS.md`](AGENTS.md):
 gradlew.bat build      # Windows
 ```
 
-O `.jar` do mod é gerado em `build/libs/` (`battlegroundsmod-0.1.0.jar`).
+O `.jar` do mod é gerado em `build/libs/` (`souls-battlegrounds-0.1.0.jar`). O mod id é `soulsbattlegrounds`.
 
 ### Tarefas de desenvolvimento
 
@@ -44,7 +44,9 @@ O `.jar` do mod é gerado em `build/libs/` (`battlegroundsmod-0.1.0.jar`).
 ### Download da build mais recente (`latest`)
 
 O jar gerado automaticamente a partir da `main` pode ser baixado em:
-[`battlegroundsmod-0.1.0.jar`](https://github.com/starkinhon/battlegroundsmod/releases/download/latest/battlegroundsmod-0.1.0.jar)
+[`souls-battlegrounds-0.1.0.jar`](https://github.com/starkinhon/battlegroundsmod/releases/download/latest/souls-battlegrounds-0.1.0.jar)
+
+Se ainda tiver o antigo `battlegroundsmod-*.jar` na pasta `mods`, apague ele: os dois juntos dão erro de mod duplicado.
 
 ### CI
 

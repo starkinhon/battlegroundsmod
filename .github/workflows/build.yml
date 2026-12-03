@@ -43,6 +43,13 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
+
+      # O arquivo que vai pra release tem que se chamar souls-battlegrounds-<versao>.jar (e ser o único em build/libs).
+      - name: Check jar name
+        run: |
+          ls -l build/libs
+          test "$(ls build/libs/*.jar | wc -l)" -eq 1
+          ls build/libs/souls-battlegrounds-*.jar
       - name: Check dev-only mods resolve
         run: |
           ./gradlew dependencies --configuration runtimeClasspath > deps.txt
@@ -100,4 +107,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "Souls - versão de teste mais recente" \
-            --notes "Jar gerado automaticamente a partir da main (commit $GITHUB_SHA). Coloque na pasta mods de um Minecraft 1.21.1 com NeoForge."
+            --notes "Jar gerado automaticamente a partir da main (commit $GITHUB_SHA). Coloque na pasta mods de um Minecraft 1.21.1 com NeoForge. Se tiver o antigo battlegroundsmod-*.jar na pasta mods, apague ele (os dois juntos dão erro de mod duplicado)."
