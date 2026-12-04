@@ -47,11 +47,15 @@ public final class WorldSlash {
     // sampled at these offsets across it, two blocks through instead of one. The hit reaches the same half a block further.
     private static final double[] THICK = {-0.5, 0, 0.5};
     private static final double HIT_SIDE = 1.3;
+    // The groove on the ground is drawn only for a standing cut near level (the old aim's limits, about -15 to +29 degrees):
+    // aimed steeper, the cut dives into the ground or leaves it, and the slit itself is the mark.
+    private static final double GROOVE_MIN_Y = Math.sin(-0.26), GROOVE_MAX_Y = Math.sin(0.5);
 
     private WorldSlash() {
     }
 
-    // origin: the hand when it leaves; dir: the way it flies.
+    // origin: the hand when it leaves; dir: the way it flies, any way in 3D (Stark 2026-12-04: "mirável pra todas as
+    // direções, tipo cima, baixo, lados"): the crescent, its slit and its hits all turn with it.
     public static void standing(LivingEntity caster, Vec3 origin, Vec3 dir) {
         normal(caster, origin, dir, false);
     }
@@ -66,14 +70,15 @@ public final class WorldSlash {
     private static void normal(LivingEntity caster, Vec3 origin, Vec3 dir, boolean flat) {
         ServerLevel level = Combat.level(caster);
         Vec3 way = dir.normalize();
-        Vec3 upright = new Vec3(0, 1, 0).subtract(way.scale(way.y)).normalize();
+        Vec3 upright = upright(caster, way);
         Vec3 up = flat ? upright.cross(way).normalize() : upright;
         Vec3 face = up.cross(way).normalize();
+        boolean groove = !flat && way.y >= GROOVE_MIN_Y && way.y <= GROOVE_MAX_Y;
         double unit = SPAN / 2 / SukunaCuts.TIP;
         int seed = caster.getRandom().nextInt(0xFFFF);
         double feet = caster.getY();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaSlash(origin, way, up, (float) unit, (float) SPEED,
-                (float) REACH, seed, SukunaCuts.WORLD | (flat ? 0 : SukunaCuts.GROOVE), (float) feet));
+                (float) REACH, seed, SukunaCuts.WORLD | (groove ? SukunaCuts.GROOVE : 0), (float) feet));
         sounds(level, origin);
         boolean cut = BlockRules.canBreak(level);
         Set<Integer> hit = new HashSet<>();
@@ -90,10 +95,9 @@ public final class WorldSlash {
             double top = height(upTo, grow, unit);
             // standing it goes a few blocks into the ground under him; flat it spans the same both ways
             double below = flat ? top : Math.min(top, (origin.y - feet) + DEPTH);
-            // whoever is in its plane
+            // whoever is in its plane (the box holds the crescent however it is turned; the exact test is below)
             Vec3 a = origin.add(way.scale(from)), b = origin.add(way.scale(upTo));
-            AABB box = flat ? new AABB(a, b).inflate(top + 2, 2, top + 2)
-                    : new AABB(a, b).inflate(2, 0, 2).expandTowards(0, top, 0).expandTowards(0, -below, 0);
+            AABB box = new AABB(a, b).inflate(Math.max(top, below) + 2);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != caster && e.isAlive() && !e.isSpectator())) {
                 if (hit.contains(e.getId()) || e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
                     continue;
@@ -134,16 +138,29 @@ public final class WorldSlash {
         });
     }
 
+    // "Up" across the way it flies, in the plane of world up: for a level cut, straight up; tilted with the aim. Aimed
+    // straight up or down, world up gives nothing, so it is his facing (ahead of him when it goes down, behind when it
+    // goes up, the way the tilt leans just short of vertical).
+    static Vec3 upright(LivingEntity caster, Vec3 way) {
+        Vec3 u = new Vec3(0, 1, 0).subtract(way.scale(way.y));
+        if (u.lengthSqr() < 1.0E-4) {
+            u = Combat.flatLook(caster).scale(way.y < 0 ? 1 : -1);
+        }
+        u = u.subtract(way.scale(u.dot(way)));
+        return u.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : u.normalize();
+    }
+
     // How tall the standing crescent is at distance s from the hand (it grows out of it over its first blocks).
     private static double height(double s, double grow, double unit) {
         return SukunaCuts.TIP * unit * Math.min(1, Math.pow(Math.max(s, 0.05) / grow, 0.75));
     }
 
-    // The waffle: origin is the hand, above: its height over the ground.
+    // The waffle: origin is the hand, above: its height over his feet. It flies the way he aims too (Stark 2026-12-04):
+    // the grid stands across the way it goes, its bottom line at his feet, tilted up or down with it.
     public static void waffle(LivingEntity caster, Vec3 origin, Vec3 dir) {
         ServerLevel level = Combat.level(caster);
-        Vec3 way = new Vec3(dir.x, 0, dir.z).lengthSqr() < 1.0E-4 ? Combat.flatLook(caster) : new Vec3(dir.x, 0, dir.z).normalize();
-        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 way = dir.lengthSqr() < 1.0E-6 ? Combat.flatLook(caster) : dir.normalize();
+        Vec3 up = upright(caster, way);
         Vec3 right = way.cross(up).normalize();
         double above = origin.y - caster.getY();
         int seed = caster.getRandom().nextInt(0xFFFF);
@@ -162,8 +179,8 @@ public final class WorldSlash {
             ha[k] = (hash(k * 6.1 + 2 + fs) - 0.5) * 0.05;
         }
         hy[0] = Math.max(hy[0], 1.2 * sc);
-        double feet = caster.getY();
-        Vec3 base = new Vec3(origin.x, feet, origin.z);
+        // the grid's foot: down from the hand along its own up (straight down to his feet for a level waffle)
+        Vec3 base = origin.subtract(up.scale(above));
         double half = W_SIZE / 2 + 12 * sc, height = W_SIZE + 12 * sc;
         double grow = 34 * sc;
         boolean cut = BlockRules.canBreak(level);
@@ -175,13 +192,13 @@ public final class WorldSlash {
             }
             double from = age == 0 ? -1.5 : W_SPEED * age, upTo = Math.min(W_REACH, W_SPEED * (age + 1));
             Vec3 a = base.add(way.scale(from)), b = base.add(way.scale(upTo));
-            AABB box = new AABB(a, b).inflate(half, 0, half).expandTowards(0, height, 0);
+            AABB box = new AABB(a, b).inflate(Math.max(half, height) + 2);
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> e != caster && e.isAlive() && !e.isSpectator())) {
                 if (hit.contains(e.getId()) || e instanceof net.minecraft.world.entity.decoration.ArmorStand) {
                     continue;
                 }
                 Vec3 rel = Combat.center(e).subtract(base);
-                double along = rel.dot(way), x = rel.dot(right), y = rel.y;
+                double along = rel.dot(way), x = rel.dot(right), y = rel.dot(up);
                 double w = e.getBbWidth() / 2 + 1, hh = e.getBbHeight() / 2 + 1;
                 if (along < from - w || along > upTo + w || Math.abs(x) > half + w || y < -hh || y > height + hh) {
                     continue;
@@ -203,10 +220,10 @@ public final class WorldSlash {
                     for (int k = 0; k < 9 && budget[0] > 0; k++) {
                         // an upright line: its plane from the ground up; a lying one: across the whole width
                         for (double y = -2; y <= height && budget[0] > 0; y += STEP) {
-                            carve(level, p.add(right.scale(vx[k] + va[k] * (y - 56 * sc))).add(0, y, 0), done, budget, caster);
+                            carve(level, p.add(right.scale(vx[k] + va[k] * (y - 56 * sc))).add(up.scale(y)), done, budget, caster);
                         }
                         for (double x = -half; x <= half && budget[0] > 0; x += STEP) {
-                            carve(level, p.add(right.scale(x)).add(0, hy[k] + ha[k] * x, 0), done, budget, caster);
+                            carve(level, p.add(right.scale(x)).add(up.scale(hy[k] + ha[k] * x)), done, budget, caster);
                         }
                     }
                 }
