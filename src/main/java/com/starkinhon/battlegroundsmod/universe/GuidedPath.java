@@ -176,6 +176,7 @@ public final class GuidedPath {
 
     private static BlockPos biome(ServerLevel level, ResourceKey<Biome> key, BlockPos from, int radius) {
         searchedBiome = true;
+        lastBiome = key;
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(h -> h.is(key), from, radius, 32, 64);
         return found == null ? null : found.getFirst();
     }
@@ -882,12 +883,17 @@ public final class GuidedPath {
 
     // ---------------------------------------------------------------- where the arrow points
 
-    // slow: the arrow came from the biome search (or found nothing), the costly one
-    private record Way(String id, BlockPos pos, long at, BlockPos from, boolean slow) {
+    // slow: the arrow came from the biome search (or found nothing), the costly one; npc: it is the master himself;
+    // biome: the biome the arrow fell back to (null: a place or an NPC); inside: looked for again from inside that biome
+    private record Way(String id, BlockPos pos, long at, BlockPos from, boolean slow, boolean npc, ResourceKey<Biome> biome,
+            boolean inside) {
     }
 
     // Set by biome() while target() runs: whether the arrow had to come from the biome search.
     private static boolean searchedBiome;
+    // Set by biome() and npcNear() while target() runs: the biome the arrow fell back to, whether it is the master himself.
+    private static ResourceKey<Biome> lastBiome;
+    private static boolean fromNpc;
 
     private static final Map<UUID, Way> WAYS = new HashMap<>();
 
@@ -906,16 +912,16 @@ public final class GuidedPath {
             // never just vanishes (Stark 2026-12-04: Bulma's and Jiraiya's steps showed no arrow when the place was
             // farther than that). The place itself comes in as the player walks there (way: again after 150 blocks).
             case "cam_db1", "cam_db2" -> orElse(npcNear(player, ModEntities.NPC_MESTRE_KAME.get()),
-                    () -> WorldSites.locate(level, WorldSites.KAME, from, 6),
+                    () -> place(c -> WorldSites.locate(level, WorldSites.KAME, from, c), 6),
                     () -> biome(level, ModWorldgen.MAR_DO_SUL, from, 2400));
             case "cam_db3", "cam_nr3", "cam_jj3" -> orElse(npcNear(player, ModEntities.NPC_GOHAN.get()),
-                    () -> WorldSites.locate(level, WorldSites.GOKU, from, 6),
+                    () -> place(c -> WorldSites.locate(level, WorldSites.GOKU, from, c), 6),
                     () -> biome(level, ModWorldgen.MONTANHAS_PAOZU, from, 2400));
             case "cam_db4" -> flag(player, RADAR) ? null : orElse(npcNear(player, ModEntities.NPC_BULMA.get()),
-                    () -> WorldSites.locate(level, WorldSites.CAPSULE, from, 6),
+                    () -> place(c -> WorldSites.locate(level, WorldSites.CAPSULE, from, c), 6),
                     () -> biome(level, ModWorldgen.TERRAS_DO_DRAGAO, from, 2400));
             case "cam_db6" -> orElse(npcNear(player, ModEntities.NPC_KORIN.get()),
-                    () -> WorldSites.locate(level, WorldSites.KARIN, from, 6),
+                    () -> place(c -> WorldSites.locate(level, WorldSites.KARIN, from, c), 6),
                     () -> biome(level, ModWorldgen.TERRA_SAGRADA, from, 2400));
             case "cam_db6b" -> {
                 // the tower climbed: the arrow goes on to the Sala do Tempo's door, behind Kami's palace (Stark
@@ -924,11 +930,11 @@ public final class GuidedPath {
                 yield tower == null ? null : WorldSites.timeChamberDoor(tower);
             }
             case "cam_nr1", "cam_nr2" -> orElse(npcNear(player, ModEntities.NPC_KAKASHI.get()),
-                    () -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, 5),
+                    () -> place(c -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, c), 5),
                     () -> biome(level, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
             case "cam_nr4", "cam_nr6" -> orElse(npcNear(player, ModEntities.NPC_JIRAIYA.get()),
-                    () -> nearest(from, NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5),
-                            NarutoSites.locate(level, NarutoStructGen.PICO, from, 5)),
+                    () -> place(c -> nearest(from, NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, c),
+                            NarutoSites.locate(level, NarutoStructGen.PICO, from, c)), 5),
                     () -> biome(level, ModWorldgen.MONTE_MYOBOKU, from, 2400));
             case "cam_jj1", "cam_jj2", "cam_jj5" -> {
                 BlockPos npc = npcNear(player, sid.equals("cam_jj5") ? ModEntities.NPC_SHOKO.get() : ModEntities.NPC_YAGA.get());
@@ -995,7 +1001,38 @@ public final class GuidedPath {
                 best = n;
             }
         }
+        if (best != null) {
+            fromNpc = true;
+        }
         return best == null ? null : best.blockPosition();
+    }
+
+    // A place out to the usual reach (cells), else out to about twice it, before the arrow falls back to a biome (Stark
+    // 2026-12-04: the arrow led ~3,000 blocks to a patch of the Floresta da Folha with no village in it, and ~10 s after he
+    // got there jumped to the real village, another ~3,000 blocks off). The wide look is the costly one: marked slow.
+    private static BlockPos place(java.util.function.IntFunction<BlockPos> locate, int cells) {
+        BlockPos p = locate.apply(cells);
+        if (p == null) {
+            searchedBiome = true;
+            p = locate.apply(cells * 2 - 1);
+        }
+        return p;
+    }
+
+    // The master a step sends the player to, when the arrow can snap to him as soon as he is around (null: none).
+    private static EntityType<UniverseNpc> master(String sid) {
+        return switch (sid) {
+            case "cam_db1", "cam_db2" -> ModEntities.NPC_MESTRE_KAME.get();
+            case "cam_db3", "cam_nr3", "cam_jj3" -> ModEntities.NPC_GOHAN.get();
+            case "cam_db4" -> ModEntities.NPC_BULMA.get();
+            case "cam_db6" -> ModEntities.NPC_KORIN.get();
+            case "cam_nr1", "cam_nr2" -> ModEntities.NPC_KAKASHI.get();
+            case "cam_nr4", "cam_nr6" -> ModEntities.NPC_JIRAIYA.get();
+            case "cam_jj1", "cam_jj2" -> ModEntities.NPC_YAGA.get();
+            case "cam_jj5" -> ModEntities.NPC_SHOKO.get();
+            case "cam_jj6" -> ModEntities.NPC_MAKI.get();
+            default -> null;
+        };
     }
 
     private static BlockPos way(ServerPlayer player, String sid) {
@@ -1010,12 +1047,49 @@ public final class GuidedPath {
         int reach = none ? 600 : slow ? 300 : 150;
         boolean far = cached != null && cached.from().distSqr(player.blockPosition()) > (long) reach * reach;
         int every = none ? 1200 : slow ? 600 : sid.startsWith("cam_jj") ? 600 : 300;
-        if (cached != null && cached.id().equals(sid) && now - cached.at() < every && !far) {
+        BlockPos here = player.blockPosition();
+        boolean same = cached != null && cached.id().equals(sid);
+        // the master around (the one at the place, or the one who comes to the player in the Templos Antigos and the
+        // Outono de Kyoto): the arrow goes to him at once, not at the next look (Stark 2026-12-04: "when I get to the
+        // biome, point at the master"). Only while the step points somewhere (a done flag leaves it null).
+        if (same && cached.pos() != null && !cached.npc()) {
+            EntityType<UniverseNpc> type = master(sid);
+            BlockPos npc = type == null ? null : npcNear(player, type);
+            if (npc != null) {
+                WAYS.put(player.getUUID(), new Way(sid, npc, now, here, false, true, null, false));
+                return npc;
+            }
+        }
+        // just got into the biome the arrow fell back to: look again from inside it right away (the master's place or
+        // the master himself may be close now), once
+        boolean arrived = same && cached.biome() != null && !cached.inside()
+                && player.serverLevel().getBiome(here).is(cached.biome());
+        if (same && !arrived && now - cached.at() < every && !far) {
             return cached.pos();
         }
         searchedBiome = false;
+        lastBiome = null;
+        fromNpc = false;
         BlockPos pos = target(player, sid);
-        WAYS.put(player.getUUID(), new Way(sid, pos, now, player.blockPosition(), pos == null || searchedBiome));
+        boolean slowNow = pos == null || searchedBiome;
+        ResourceKey<Biome> fell = searchedBiome && !fromNpc ? lastBiome : null;
+        boolean inside = arrived || cached != null && same && cached.inside() && fell != null && fell.equals(cached.biome());
+        if (same && cached.pos() != null && pos != null && !fromNpc) {
+            // the arrow never jumps to somewhere farther while the player has not reached where it pointed (the place
+            // windows move as he flies; a biome patch is still there): it keeps the old target
+            double was = Math.sqrt(dist(here, cached.pos())), now2 = Math.sqrt(dist(here, pos));
+            if (now2 > was + 200) {
+                boolean reached = was < 96 || cached.biome() != null && player.serverLevel().getBiome(here).is(cached.biome());
+                if (!reached) {
+                    WAYS.put(player.getUUID(), new Way(sid, cached.pos(), now, here, cached.slow(), false, cached.biome(), cached.inside()));
+                    return cached.pos();
+                }
+                // reached it and the master is not there (a patch of the biome without his place): say why it moves on
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.caminho.mestre_longe")
+                        .withStyle(st -> st.withColor(0xFFD27A)), true);
+            }
+        }
+        WAYS.put(player.getUUID(), new Way(sid, pos, now, here, slowNow, fromNpc, fell, inside));
         return pos;
     }
 
