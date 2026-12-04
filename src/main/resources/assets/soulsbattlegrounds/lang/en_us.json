@@ -1755,6 +1755,7 @@
   "message.soulsbattlegrounds.naruto.indo": "Going to %s at %s, %s",
   "message.soulsbattlegrounds.naruto.invocacao_falhou": "No room for the summon here",
   "message.soulsbattlegrounds.naruto.ja_em_desafio": "You are already in a challenge",
+  "message.soulsbattlegrounds.naruto.desafio_saiu": "You left the challenge: failed",
   "message.soulsbattlegrounds.naruto.guizo_titulo": "BELL TEST",
   "message.soulsbattlegrounds.naruto.guizo_sub": "Keep the bell in your inventory for 60 s. Stay inside the field!",
   "message.soulsbattlegrounds.naruto.guizo_tempo": "Bell kept! %s s to go",

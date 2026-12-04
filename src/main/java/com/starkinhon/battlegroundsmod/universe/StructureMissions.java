@@ -585,7 +585,7 @@ public final class StructureMissions {
             // them again the same day; the Toad Scroll is once only and the spring's bar keeps its progress
             "souls_korin_dia", "souls_yaga_dia", "souls_teuchi_dia", "souls_guizo_dia", "souls_flor_dia", "souls_fonte_dia",
             "souls_fonte_barra", "souls_hashirama_dia", "souls_vale_dia", "souls_toji_dia", "souls_nave_freeza_dia",
-            "souls_pergaminho_sapo",
+            "souls_pergaminho_sapo", NarutoActivities.EXAME_PENDING,
             // Babidi's mark taken at death (universe/MajinMark): read on the respawn, to say what he took
             com.starkinhon.battlegroundsmod.universe.MajinMark.LOST,
             // the Experiência do jogador menu's auto tracking (world/SoulsRules)
