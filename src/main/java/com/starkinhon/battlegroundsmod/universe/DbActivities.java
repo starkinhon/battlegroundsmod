@@ -187,6 +187,13 @@ public final class DbActivities {
         NeoForge.EVENT_BUS.addListener(DbActivities::onTick);
         NeoForge.EVENT_BUS.addListener(DbActivities::onIncoming);
         NeoForge.EVENT_BUS.addListener(DbActivities::onDeath);
+        // leaving the server mid sparring ends it (Stark 2026-12-04, auditoria: the old man stayed gone for everyone, since
+        // his house waits while a sparring is on, until that player came back or the server restarted)
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer player) {
+                sparQuit(player);
+            }
+        });
         StructureMissions.register();
         MissionJournal.register();
     }
@@ -951,6 +958,14 @@ public final class DbActivities {
             return;
         }
         DbQuests.sync(player);
+    }
+
+    // The sparring dropped without a word (the player left): his fighting body goes and the old man comes back home.
+    private static void sparQuit(ServerPlayer player) {
+        Spar spar = SPAR.remove(player.getUUID());
+        if (spar != null && player.serverLevel().getEntity(spar.kame) instanceof Entity kame) {
+            kame.discard();
+        }
     }
 
     private static void sparEnd(ServerPlayer player, boolean won) {

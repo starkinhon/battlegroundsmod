@@ -532,6 +532,10 @@ public final class DragonBallWorld {
 
     // Whether the player carries at least one Dragon Ball (DbQuests' first ball).
     public static boolean hasAnyBall(ServerPlayer player) {
+        // one held in the off hand counts too (Stark 2026-12-04, auditoria)
+        if (player.getOffhandItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.DragonBallItem) {
+            return true;
+        }
         for (var ball : ModItems.DRAGON_BALLS) {
             if (slotOf(player, ball.get()) >= 0) {
                 return true;

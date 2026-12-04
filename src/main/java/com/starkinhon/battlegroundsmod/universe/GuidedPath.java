@@ -248,7 +248,9 @@ public final class GuidedPath {
                 case 0 -> met(player, "mestre_kame") || DbActivities.knowsKamehameha(player);
                 case 1 -> DbActivities.knowsKamehameha(player);
                 case 2 -> Flight.knows(player);
-                case 3 -> DragonBallWorld.hasAnyBall(player);
+                // the radar from Bulma first (Stark 2026-12-04, auditoria: Gohan's four-star ball closed this step the
+                // second the flight was learned, so Bulma and her radar were skipped while he sent you to her)
+                case 3 -> flag(player, RADAR) && DragonBallWorld.hasAnyBall(player);
                 case 4 -> winsIn(player, uni) >= 2;
                 case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
@@ -945,6 +947,13 @@ public final class GuidedPath {
         return null;
     }
 
+    // Up at Korin's floor or above without the climb (flown up): the arrow goes on to the Sala do Tempo's door, since
+    // entering it closes the step anyway (Stark 2026-12-04, auditoria: it kept pointing back down at the tower's foot).
+    private static boolean upTheTower(ServerPlayer player) {
+        BlockPos korin = npcNear(player, ModEntities.NPC_KORIN.get());
+        return korin != null && player.getY() >= korin.getY() - 40 || player.getY() > 250;
+    }
+
     private static BlockPos npcNear(ServerPlayer player, EntityType<UniverseNpc> type) {
         List<UniverseNpc> list = player.serverLevel().getEntities(type, player.getBoundingBox().inflate(200), Entity::isAlive);
         UniverseNpc best = null;
@@ -1115,7 +1124,7 @@ public final class GuidedPath {
         if (!finished(player, uni)) {
             b = bar(player, uni, step(player, uni));
         }
-        String base = sid.equals("cam_db6b") ? sid : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_fim_tier", "cam_fim");
+        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_fim_tier", "cam_fim");
         BlockPos to = way(player, base);
         return new Hud(sid, b[0], b[1], to == null ? 0 : to.getX(), to == null ? 0 : to.getZ(), to != null);
     }
