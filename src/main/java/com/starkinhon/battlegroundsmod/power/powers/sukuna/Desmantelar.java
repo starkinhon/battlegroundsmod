@@ -317,22 +317,19 @@ public final class Desmantelar {
                 return false;
             }
             st.busy = false;
-            Vec3 dir = aim(caster);
+            // where it goes (Stark 2026-12-04: "mirável pra todas as direções, tipo cima, baixo, lados, e ele sair na mira
+            // do jogador"): a player's crosshair, any way in 3D (it used to be level, its pitch held to -15..+29 degrees
+            // standing and fixed at 2.5 lying); a boss or a bot, straight at whom it fights. The ground under his own feet
+            // is never cut (SukunaCarve.underFeet).
+            Vec3 dir = caster instanceof ServerPlayer ? caster.getLookAngle() : aim(caster);
             if (crouched) {
                 WorldSlash.waffle(caster, hand(caster, -0.3, 1.0, 0.8), dir);
             } else if (onTarget(caster)) {
-                // standing, straight at whom he fights (Stark 2026-11-09): level, a little up or down with the aim
-                // (never into the ground under him)
-                double pitch = Math.max(-0.26, Math.min(0.5, Math.asin(Math.max(-1, Math.min(1, dir.y)))));
-                Vec3 flat = Combat.flatLook(caster);
-                Vec3 way = flat.scale(Math.cos(pitch)).add(0, Math.sin(pitch), 0);
-                WorldSlash.standing(caster, hand(caster, -0.3, 1.4, 1.2), way);
+                // standing, at whom he fights (Stark 2026-11-09)
+                WorldSlash.standing(caster, hand(caster, -0.3, 1.4, 1.2), dir);
             } else {
-                // aimed away from anyone he fights: lying, a hair up from level (the preview's 2.5 degrees), the way
-                // he looks, across everything at his height
-                double pitch = Math.toRadians(2.5);
-                Vec3 flat = Combat.flatLook(caster);
-                WorldSlash.lying(caster, hand(caster, -0.3, 1.4, 1.2), flat.scale(Math.cos(pitch)).add(0, Math.sin(pitch), 0));
+                // aimed away from anyone he fights: lying, across everything in its plane
+                WorldSlash.lying(caster, hand(caster, -0.3, 1.4, 1.2), dir);
             }
             ModelBar.set(caster, 0);
             cooldown(caster, st.bossWorld && !(caster instanceof ServerPlayer) ? BOSS_WORLD_COOLDOWN : WORLD_COOLDOWN);
