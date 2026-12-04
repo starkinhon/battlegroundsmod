@@ -881,7 +881,8 @@ public final class GuidedPath {
                     () -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, 5),
                     () -> biome(level, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
             case "cam_nr4", "cam_nr6" -> orElse(npcNear(player, ModEntities.NPC_JIRAIYA.get()),
-                    () -> NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5),
+                    () -> nearest(from, NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5),
+                            NarutoSites.locate(level, NarutoStructGen.PICO, from, 5)),
                     () -> biome(level, ModWorldgen.MONTE_MYOBOKU, from, 2400));
             case "cam_jj1", "cam_jj2", "cam_jj5" -> {
                 BlockPos npc = npcNear(player, sid.equals("cam_jj5") ? ModEntities.NPC_SHOKO.get() : ModEntities.NPC_YAGA.get());
@@ -907,6 +908,16 @@ public final class GuidedPath {
                     () -> biome(level, ModWorldgen.VALE_DO_FIM, from, 2400)) : null;
             default -> null;
         };
+    }
+
+    // The nearer of two places (either may be null): Jiraiya stands at the Sanctuary and at the peak.
+    private static BlockPos nearest(BlockPos from, BlockPos a, BlockPos b) {
+        if (a == null || b == null) {
+            return a != null ? a : b;
+        }
+        double da = Math.pow(a.getX() - from.getX(), 2) + Math.pow(a.getZ() - from.getZ(), 2);
+        double db = Math.pow(b.getX() - from.getX(), 2) + Math.pow(b.getZ() - from.getZ(), 2);
+        return da <= db ? a : b;
     }
 
     @SafeVarargs
