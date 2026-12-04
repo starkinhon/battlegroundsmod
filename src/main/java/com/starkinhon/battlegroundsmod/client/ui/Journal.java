@@ -200,6 +200,11 @@ public final class Journal {
 
     public static void track(String id) {
         tracked = id == null ? "" : id;
+        // tracking one asks to see it: the corner comes back if the missions key had hidden it (Stark 2026-12-04:
+        // "Tracking" in the Diário and nothing in the corner, which held J had hidden)
+        if (!tracked.isEmpty() && com.starkinhon.battlegroundsmod.client.fx.FxConfig.questHudHidden()) {
+            com.starkinhon.battlegroundsmod.client.fx.FxConfig.set(com.starkinhon.battlegroundsmod.client.fx.FxConfig.QUEST_HUD_HIDDEN, false);
+        }
         PacketDistributor.sendToServer(new ModPayloads.TrackMission(tracked, false));
     }
 
