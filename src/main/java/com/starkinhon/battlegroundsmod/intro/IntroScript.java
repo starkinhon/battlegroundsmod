@@ -336,6 +336,10 @@ final class IntroScript {
         }
     }
 
+    boolean owns(UUID id) {
+        return id.equals(enemy) || id.equals(ally);
+    }
+
     private SoulBoss ally() {
         if (ally == null || level == null) {
             return null;
@@ -523,6 +527,7 @@ final class IntroScript {
                 }
             }
             boss.setPersistenceRequired();
+            boss.addTag(SoulBoss.INTRO_TAG);
             // held at first either way: a moment to take the scene in before he comes (Stark 2026-11-19: "já começa
             // apanhando"); the first free step lets him go
             boss.introHold = true;
@@ -1069,6 +1074,7 @@ final class IntroScript {
             Entity e = ModEntities.SUKUNA.get().spawn(s.level, BlockPos.containing(ox - 16.5, py, c - 1.5), MobSpawnType.EVENT);
             if (e instanceof SoulBoss boss) {
                 boss.setPersistenceRequired();
+                boss.addTag(SoulBoss.INTRO_TAG);
                 boss.introHold = true;
                 boss.introMoves = Set.of();
                 boss.introFloor = 1f;
@@ -1149,6 +1155,7 @@ final class IntroScript {
         Entity e = ModEntities.GOJO.get().spawn(s.level, at, MobSpawnType.EVENT);
         if (e instanceof SoulBoss gojo) {
             gojo.setPersistenceRequired();
+            gojo.addTag(SoulBoss.INTRO_TAG);
             gojo.introHold = true;
             gojo.introMoves = Set.of();
             gojo.introFloor = 1f;

@@ -273,6 +273,9 @@ public abstract class SoulBoss extends Monster {
     // what the script casts), introMoves limits the AI to these moves (empty = punches and dashes only) and introFloor is
     // the life fraction it can't drop under (the script moves the bar step by step).
     public boolean introHold;
+    // On every character the introduction spawns (saved with it): one that no running scene drives anymore (the game
+    // closed mid-scene, in the real Shibuya) goes away instead of staying as a free boss at the station.
+    public static final String INTRO_TAG = "souls_intro";
     public java.util.Set<String> introMoves;
     public float introFloor = -1;
     // Who it faces, standing still, while the script keeps it so (Gojo on the platform looking at Sukuna through the talk
@@ -420,6 +423,11 @@ public abstract class SoulBoss extends Monster {
     }
 
     private void tickAsOwner() {
+        if (!level().isClientSide && tickCount % 20 == 5 && getTags().contains(INTRO_TAG)
+                && !com.starkinhon.battlegroundsmod.intro.Intro.owns(getUUID())) {
+            discard();
+            return;
+        }
         if (!level().isClientSide) {
             // Before it moves this tick: in the air it is moved by its own speed (AirCombat), not by Minecraft's AI.
             AirCombat.tick(this);
@@ -635,10 +643,12 @@ public abstract class SoulBoss extends Monster {
         return false;
     }
 
-    // Gone in peaceful, like any monster.
+    // Gone in peaceful, like any monster; not the introduction's (Peaceful left the tutorial's combo step with no one to
+    // hit) nor a challenge's boss (it kept vanishing until the fight was given up).
     @Override
     protected boolean shouldDespawnInPeaceful() {
-        return true;
+        return introMoves == null && !getTags().contains(INTRO_TAG)
+                && !com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level().dimension());
     }
 
     @Override

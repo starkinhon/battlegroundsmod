@@ -693,6 +693,10 @@ public final class IntroHud {
 
         @Override
         public boolean keyPressed(int key, int scan, int mods) {
+            // Esc answers "Não (pular)" (the screen could not be left at all: quitting meant closing the game)
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && System.currentTimeMillis() - at > 300) {
+                pick("nao");
+            }
             return true;
         }
 

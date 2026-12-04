@@ -444,7 +444,7 @@ public class PowerSelectScreen extends Screen {
                     }
                 }
             }
-            if (holding && sel != null && absorbing == null && !(once && (spent || sel.id().equals(current()) || sel == Powers.INATA))
+            if (holding && sel != null && absorbing == null && !(once && (spent || alreadyHad(sel) || sel == Powers.INATA))
                     && (sel.id().equals(current()) || owned(sel))) {
                 hold = Math.min(1, hold + dt / 0.8f);
                 if (hold >= 1) {
@@ -848,21 +848,27 @@ public class PowerSelectScreen extends Screen {
     // vir divina"). With 10 divine and 21 SubAlmas that is 5 / 26, about 19% for a Divine Soul (31% if all weighed the same).
     private static final double RANDOM_DIVINE_WEIGHT = 0.5;
 
-    // A soul for the "Aleatório" button: any divine or SubAlma but the one worn now.
+    // The one-use book is for a soul not yet had (Stark 2026-12-04): one already won (or worn) stays in the normal book,
+    // so the book is never spent on nothing new.
+    private boolean alreadyHad(Power p) {
+        return p.id().equals(current()) || minecraft != null && minecraft.player != null && SoulSync.known(minecraft.player, p.id());
+    }
+
+    // A soul for the "Aleatório" button: any divine or SubAlma not had yet.
     private Power randomSoul() {
         String worn = current();
         List<Power> pool = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
         double total = 0;
         for (Power p : Powers.divine()) {
-            if (!p.id().equals(worn)) {
+            if (!p.id().equals(worn) && !alreadyHad(p)) {
                 pool.add(p);
                 weights.add(RANDOM_DIVINE_WEIGHT);
                 total += RANDOM_DIVINE_WEIGHT;
             }
         }
         for (Power p : Powers.sub()) {
-            if (!p.id().equals(worn)) {
+            if (!p.id().equals(worn) && !alreadyHad(p)) {
                 pool.add(p);
                 weights.add(1.0);
                 total += 1.0;
@@ -1215,9 +1221,10 @@ public class PowerSelectScreen extends Screen {
         // the hold button: a lit plate with a soft glow, filling with a wave of light while held
         int bbw = w - 20, bh = 17;
         float bbx = x + 10, by = y + h - bh - 7;
-        boolean can = once ? !spent && !isCur && s != Powers.INATA : isCur || owned(s);
+        boolean had = once && alreadyHad(s);
+        boolean can = once ? !spent && !had && s != Powers.INATA : isCur || owned(s);
         boolean hot = can && Px.over(bbx, by, bbw, bh);
-        String label = Component.translatable(once && isCur ? "screen.soulsbattlegrounds.soul_book.once_current"
+        String label = Component.translatable(had ? "screen.soulsbattlegrounds.soul_book.once_current"
                 : isCur ? (hold > 0 ? "screen.soulsbattlegrounds.soul_book.releasing" : "screen.soulsbattlegrounds.soul_book.release")
                 : !owned(s) ? "screen.soulsbattlegrounds.soul_book.not_owned_short"
                 : hold > 0 ? "screen.soulsbattlegrounds.soul_book.absorbing" : "screen.soulsbattlegrounds.soul_book.hold").getString();

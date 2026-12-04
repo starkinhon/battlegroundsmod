@@ -578,6 +578,16 @@ public final class StructureMissions {
             "souls_gravidade_dia", "souls_gravidade_s",
             // the masters (universe/MasterTraining, KaiohTraining): what they taught stays taught
             "souls_jiraiya_etapa", "souls_rasengan_feito", "souls_guizo_feito",
+            // the Sala do Tempo (world/TimeChamber): the days spent, the year done, the Ki trained, the first time in
+            com.starkinhon.battlegroundsmod.world.TimeChamber.DAYS, com.starkinhon.battlegroundsmod.world.TimeChamber.DONE,
+            com.starkinhon.battlegroundsmod.world.TimeChamber.KI, com.starkinhon.battlegroundsmod.world.TimeChamber.ENTERED,
+            // the other daily gifts and tests (npc/Npcs, universe/NarutoActivities, TojiHunt, FzShip): dying never gives
+            // them again the same day; the Toad Scroll is once only and the spring's bar keeps its progress
+            "souls_korin_dia", "souls_yaga_dia", "souls_teuchi_dia", "souls_guizo_dia", "souls_flor_dia", "souls_fonte_dia",
+            "souls_fonte_barra", "souls_hashirama_dia", "souls_vale_dia", "souls_toji_dia", "souls_nave_freeza_dia",
+            "souls_pergaminho_sapo",
+            // Babidi's mark taken at death (universe/MajinMark): read on the respawn, to say what he took
+            com.starkinhon.battlegroundsmod.universe.MajinMark.LOST,
             // the Experiência do jogador menu's auto tracking (world/SoulsRules)
             com.starkinhon.battlegroundsmod.world.SoulsRules.AUTO_TRACK_OFF,
             // and its Técnicas tab (flight, teleport, Reverse Cursed Technique turned off)

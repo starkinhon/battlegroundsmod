@@ -78,6 +78,22 @@ public final class Intro {
         return run != null && run.noSkills;
     }
 
+    // In the introduction, or a moment from it (answered "Sim", the scenes are about to start).
+    public static boolean busy(ServerPlayer player) {
+        return active(player) || pendingStart.containsKey(player.getUUID());
+    }
+
+    // Whether a running scene drives this character (its enemy or Gojo). One tagged as the introduction's that no scene
+    // drives was left behind by a closed game (SoulBoss.INTRO_TAG) and goes away.
+    public static boolean owns(UUID id) {
+        for (IntroScript run : RUNS.values()) {
+            if (run.owns(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Nobody teleports to someone in the introduction, and nobody in it teleports to someone outside it (Stark 2026-11-25:
     // "não deve dar pra dar tp no player que tá no tutorial"). For the mod's own teleports to a target (Ctrl 2x).
     public static boolean teleportBlocked(net.minecraft.world.entity.Entity who, net.minecraft.world.entity.Entity target) {

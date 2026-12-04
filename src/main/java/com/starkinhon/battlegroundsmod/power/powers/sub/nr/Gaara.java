@@ -122,6 +122,25 @@ public final class Gaara {
         SubCommon.clearState(e, PLATFORM);
     }
 
+    // Marks a player whose flight is the platform's (it lends mayfly). Minecraft saves mayfly with the player, and the task
+    // that takes it back dies with a logout: on the next login the lent flight is taken back here (PowerEvents.onLogin).
+    private static final String LENT_FLY = "soulsbattlegrounds.gaara_fly";
+
+    public static void onLogin(ServerPlayer player) {
+        SubCommon.clearState(player, PLATFORM);
+        if (!player.getTags().contains(LENT_FLY)) {
+            return;
+        }
+        player.removeTag(LENT_FLY);
+        Abilities ab = player.getAbilities();
+        ab.setFlyingSpeed(0.05f);
+        if (!player.isCreative() && !player.isSpectator() && !Flight.knows(player)) {
+            ab.mayfly = false;
+            ab.flying = false;
+        }
+        player.onUpdateAbilities();
+    }
+
     private static float yawOf(Vec3 dir) {
         return (float) Math.atan2(dir.x, dir.z);
     }
@@ -490,6 +509,9 @@ public final class Gaara {
         SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.4f, 0.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.SAND_PLACE, 1.2f, 0.5f);
         boolean wasMayfly = player != null && player.getAbilities().mayfly;
+        if (player != null && !wasMayfly) {
+            player.addTag(LENT_FLY);
+        }
         int[] landAt = {-1};
         float[] yaw = {-caster.getYRot() * Mth.DEG_TO_RAD};
         float[] bank = {0};
@@ -534,6 +556,7 @@ public final class Gaara {
                                 || player instanceof ServerPlayer sp && Flight.knows(sp);
                         ab.setFlyingSpeed(0.05f);
                         player.onUpdateAbilities();
+                        player.removeTag(LENT_FLY);
                     }
                     caster.setNoGravity(false);
                     if (!caster.onGround()) {

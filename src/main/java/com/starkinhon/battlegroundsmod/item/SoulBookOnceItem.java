@@ -56,6 +56,7 @@ public class SoulBookOnceItem extends Item {
     public static void pick(ServerPlayer player, String id) {
         Power power = Powers.get(id);
         if (power == null || !(Powers.divine().contains(power) || Powers.sub().contains(power))
+                || com.starkinhon.battlegroundsmod.power.SoulSync.known(player, id) || id.equals(player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power)
                 || com.starkinhon.battlegroundsmod.intro.Intro.active(player)
                 || com.starkinhon.battlegroundsmod.challenge.Dungeon.inRun(player)) {
             return;
