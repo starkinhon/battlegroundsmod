@@ -28,6 +28,8 @@ public final class EsferaRenderer {
     }
 
     private static final List<Fall> FALLS = new ArrayList<>();
+    // The world the falls belong to.
+    private static net.minecraft.client.multiplayer.ClientLevel world;
     private static final float[] CORE = FxDraw.rgb(0xFFFBEA);
     private static final float[] HOT = FxDraw.rgb(0xFFE65A);
     private static final float[] BODY = FxDraw.rgb(0xFF9A1E);
@@ -47,6 +49,16 @@ public final class EsferaRenderer {
     // A sun on top of the target, pushing it down for ticks (gone when it lands).
     public static void ride(int targetId, Vec3 lastHead, int ticks, float radius) {
         FALLS.add(new Fall(targetId, lastHead, lastHead, Math.max(1, ticks), radius, ScreenFx.now(), true));
+    }
+
+    // The server says the target landed (or is gone): its sun is done, right now.
+    public static void landed(int targetId) {
+        FALLS.removeIf(f -> f.ride() && f.target() == targetId);
+    }
+
+    public static void clear() {
+        FALLS.clear();
+        LAID.clear();
     }
 
     private static Vec3 center(Fall f, Vec3 head, double k) {
@@ -121,11 +133,16 @@ public final class EsferaRenderer {
 
     static void render(Vec3 camera, double now, float partial) {
         var level = Minecraft.getInstance().level;
-        if (level == null) {
+        // Another world (a dimension change, a new save) or none: nothing from the old one stays on screen.
+        if (level == null || level != world) {
             FALLS.clear();
-            return;
+            world = level;
+            if (level == null) {
+                return;
+            }
         }
-        FALLS.removeIf(f -> now - f.born() > f.ticks() + 1);
+        // A riding sun goes with its target: dead, removed or out of sight, it is not left hanging where it was.
+        FALLS.removeIf(f -> now - f.born() > f.ticks() + 1 || f.ride() && !(level.getEntity(f.target()) instanceof Entity e && e.isAlive()));
         for (Fall f : FALLS) {
             Entity target = level.getEntity(f.target());
             Vec3 head = target != null && target.isAlive() ? target.getPosition(partial).add(0, target.getBbHeight(), 0) : f.lastHead();
