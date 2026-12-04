@@ -51,8 +51,8 @@ public final class TimeChamber {
     private static final int PAD_TICKS = 40;
     private static final int DAY_TICKS = 200;             // 10 s inside = one day
     public static final int YEAR = 365;
-    private static final String DAYS = "soulsbattlegrounds_sala_ticks";
-    private static final String DONE = "soulsbattlegrounds_sala_ano";
+    public static final String DAYS = "soulsbattlegrounds_sala_ticks";
+    public static final String DONE = "soulsbattlegrounds_sala_ano";
 
     // Whether the player already spent their whole year in the room (power/Achievements).
     public static boolean yearDone(ServerPlayer player) {
@@ -66,8 +66,8 @@ public final class TimeChamber {
         var tag = player.getPersistentData();
         return tag.getBoolean(ENTERED) || tag.getInt(DAYS) > 0 || tag.getBoolean(DONE);
     }
-    private static final String ENTERED = "soulsbattlegrounds_sala_entrou";
-    private static final String KI = "soulsbattlegrounds_sala_ki";
+    public static final String ENTERED = "soulsbattlegrounds_sala_entrou";
+    public static final String KI = "soulsbattlegrounds_sala_ki";
     // Gravity zones: name, gravity multiplier, speed and jump changes, Poder per minute of training (in enemies of the
     // player's own tier).
     private static final String[] ZONE_NAME = {"10x", "50x", "100x"};

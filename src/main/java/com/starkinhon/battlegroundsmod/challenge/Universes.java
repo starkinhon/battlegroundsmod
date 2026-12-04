@@ -116,7 +116,10 @@ public final class Universes {
             return;
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
-            if (home(player).isEmpty() && player.tickCount > 40 && player.isAlive()) {
+            // not while the introduction plays or is about to (it lends a soul and keeps its own inventory: the reset and
+            // the book would land on the lent ones and be lost when it gives them back); right after it, as usual
+            if (home(player).isEmpty() && player.tickCount > 40 && player.isAlive()
+                    && !com.starkinhon.battlegroundsmod.intro.Intro.busy(player)) {
                 bornInWorld(player);
             }
         }
@@ -129,7 +132,10 @@ public final class Universes {
     // the universes are the biomes around (universe/UniverseBiomes).
     private static void bornInWorld(ServerPlayer player) {
         player.setData(ModAttachments.UNIVERSE, WORLD);
-        bornHuman(player);
+        // a soul already picked with the tutorial's one-use Livro das Almas (this can run a moment after it) stays theirs
+        if (!com.starkinhon.battlegroundsmod.intro.Intro.done(player) || player.getData(ModAttachments.POWER).power.isEmpty()) {
+            bornHuman(player);
+        }
         giveBook(player, "dragonball");
         Progression.sync(player);
     }

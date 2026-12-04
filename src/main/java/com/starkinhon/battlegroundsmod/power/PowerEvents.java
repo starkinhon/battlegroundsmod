@@ -134,6 +134,13 @@ public final class PowerEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             // told again whether real blocks fly (combat/BlocosVoando), within a second
             com.starkinhon.battlegroundsmod.combat.BlocosVoando.forget(player.getUUID());
+            // A move that held the player in the air (Vermelho, Hakai, Freeza, Toji, Gaara's platform...) gives gravity
+            // back with a task, and a logout drops that task: Minecraft saved NoGravity with the player, who came back
+            // floating. Nothing keeps a player weightless across a login (Hover puts its own back on join, by its tag).
+            if (player.isNoGravity() && !player.getTags().contains("soulsbattlegrounds.hover")) {
+                player.setNoGravity(false);
+            }
+            com.starkinhon.battlegroundsmod.power.powers.sub.nr.Gaara.onLogin(player);
             PowerData data = player.getData(ModAttachments.POWER);
             if (!data.receivedBook && !com.starkinhon.battlegroundsmod.power.Progression.on(player)) {
                 data.receivedBook = true;
