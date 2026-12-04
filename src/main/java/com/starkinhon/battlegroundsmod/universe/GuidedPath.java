@@ -253,7 +253,7 @@ public final class GuidedPath {
                 case 2 -> Flight.knows(player);
                 // the radar from Bulma first (Stark 2026-12-04, auditoria: Gohan's four-star ball closed this step the
                 // second the flight was learned, so Bulma and her radar were skipped while he sent you to her)
-                case 3 -> flag(player, RADAR) && DragonBallWorld.hasAnyBall(player);
+                case 3 -> flag(player, RADAR) && (DragonBallWorld.hasAnyBall(player) || DragonBallWorld.noneFree(player));
                 case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
@@ -592,13 +592,19 @@ public final class GuidedPath {
                 if (db == 3 && !flag(player, RADAR)) {
                     player.getPersistentData().putBoolean(RADAR, true);
                     give(player, new ItemStack(ModItems.DRAGON_RADAR.get()));
-                    // one star comes near, so the first hunt with it is a walk (universe/DragonBallWorld.firstRadar)
-                    DragonBallWorld.firstRadar(player);
+                    // one star comes near, so the first hunt with it is a walk (universe/DragonBallWorld.firstRadar); not
+                    // for one who already carries a ball (Gohan's): the step closes at once and the star sat there for
+                    // nothing (Stark 2026-12-04, 2ª revisão)
+                    boolean has = DragonBallWorld.hasAnyBall(player);
+                    if (!has) {
+                        DragonBallWorld.firstRadar(player);
+                    }
                     give(player, new ItemStack(ModItems.SCOUTER.get()));
                     WAYS.remove(player.getUUID());
                     sync(player);
                     DbQuests.sync(player);
-                    return new Talk(line("bulma.radar"), List.of());
+                    // every ball has an owner: the radar alone closes the step, and she says so
+                    return new Talk(line(!has && DragonBallWorld.noneFree(player) ? "bulma.radar_dono" : "bulma.radar"), List.of());
                 }
             }
             case "jiraiya" -> {

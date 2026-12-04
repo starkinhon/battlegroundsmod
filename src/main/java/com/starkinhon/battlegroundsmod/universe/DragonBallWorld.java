@@ -530,6 +530,20 @@ public final class DragonBallWorld {
         return out;
     }
 
+    // Whether no ball is there for this player to find (Stark 2026-12-04, 2ª revisão): every star has an owner (a player
+    // holding it, even offline since #828, or a chest) and none lies on the ground. Then the Caminho's ball step closes
+    // with Bulma's radar alone, else a new player on a server where friends keep all seven waited for good.
+    public static boolean noneFree(ServerPlayer player) {
+        BallRegistry reg = BallRegistry.get(player.server);
+        for (boolean claimed : reg.claimed) {
+            if (!claimed) {
+                return false;
+            }
+        }
+        return player.serverLevel().getEntities(net.minecraft.world.entity.EntityType.ITEM,
+                e -> e.isAlive() && e.getItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.DragonBallItem).isEmpty();
+    }
+
     // Whether the player carries at least one Dragon Ball (DbQuests' first ball).
     public static boolean hasAnyBall(ServerPlayer player) {
         // one held in the off hand counts too (Stark 2026-12-04, auditoria)
