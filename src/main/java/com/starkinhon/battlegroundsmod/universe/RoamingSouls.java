@@ -39,8 +39,14 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // two of different universes turn up already fighting each other (Shikamaru against Goku): walk in, finish both, take
 // both souls. Nobody strong in the first minutes of a new player (the "Raditz in the face" of the first test).
 public final class RoamingSouls {
-    private static final int INTERVAL = 20 * 75;
-    private static final double CHANCE = 0.4;
+    // More of them (Stark 2026-12-04: "quero que aumente o spawn delas", the world was mostly the old common enemies and
+    // the well made SubAlmas were rare): a draw every 30 s (was 75), 60% (was 40%), up to two around the player (was
+    // one). The ones left behind go away (ROAM_TAG), so walking the world does not fill it with them.
+    private static final int INTERVAL = 20 * 30;
+    private static final double CHANCE = 0.6;
+    private static final int MAX_AROUND = 2;
+    private static final double FAR = 128;
+    private static final String ROAM_TAG = "souls_roaming";
     private static final double PAIR_CHANCE = 0.3;
     private static final int GRACE_TICKS = 20 * 60 * 5;
     private static final double NEARBY = 96;
@@ -52,8 +58,9 @@ public final class RoamingSouls {
     // Deserto do Vento came back a minute or two after the kill, and it looked like the same one respawning. Now the
     // players who were there get a rest (QUIET, no roaming SubAlma for them) and that same one keeps away from them for
     // longer (SAME_AWAY). In memory, by the server's tick count: a restart or another world starts clean.
-    private static final int QUIET = 20 * 60 * 5;
-    private static final int SAME_AWAY = 20 * 60 * 20;
+    // Shorter since 2026-12-04 (was 5 and 20 min), with the faster draws above.
+    private static final int QUIET = 20 * 60 * 2;
+    private static final int SAME_AWAY = 20 * 60 * 10;
     private static final Map<UUID, Integer> QUIET_UNTIL = new HashMap<>();
     private static final Map<UUID, Map<String, Integer>> AWAY_UNTIL = new HashMap<>();
 
@@ -141,6 +148,7 @@ public final class RoamingSouls {
             return;
         }
         int now = event.getServer().getTickCount();
+        cleanup(event.getServer().overworld());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             // not in the introduction (Stark 2026-12-04, second audit: its last act is in the real Shibuya, past the five
@@ -159,9 +167,9 @@ public final class RoamingSouls {
             if (random.nextDouble() >= CHANCE) {
                 continue;
             }
-            boolean someone = !level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
-                    boss -> all.contains(boss.bossId())).isEmpty();
-            if (pool.isEmpty() || someone) {
+            boolean full = level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
+                    boss -> all.contains(boss.bossId())).size() >= MAX_AROUND;
+            if (pool.isEmpty() || full) {
                 continue;
             }
             BlockPos at = spot(level, player, random);
@@ -264,7 +272,26 @@ public final class RoamingSouls {
         if (type == EntityType.PIG) {
             return null;
         }
-        return type.spawn(level, at, MobSpawnType.EVENT);
+        Entity e = type.spawn(level, at, MobSpawnType.EVENT);
+        if (e != null) {
+            e.addTag(ROAM_TAG);
+        }
+        return e;
+    }
+
+    // A roaming SubAlma with no player within FAR goes away (SoulBoss never despawns by itself): with more of them
+    // turning up, the ones left behind on a long walk would pile up in the world. A Makima puppet is hers and stays.
+    private static void cleanup(ServerLevel level) {
+        List<SoulBoss> gone = new ArrayList<>();
+        for (SoulBoss boss : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(SoulBoss.class),
+                b -> b.getTags().contains(ROAM_TAG) && b.puppetOwner() == null)) {
+            if (level.getNearestPlayer(boss, FAR) == null) {
+                gone.add(boss);
+            }
+        }
+        for (SoulBoss boss : gone) {
+            boss.discard();
+        }
     }
 
     private static BlockPos spot(ServerLevel level, ServerPlayer player, RandomSource random) {
