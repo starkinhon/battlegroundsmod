@@ -525,12 +525,9 @@ public final class GuidedPath {
             // the flight: Gohan sends you on, by the path the corner shows
             npc = "gohan";
             key = "gohan." + active(player);
-        } else if (step == 1) {
-            npc = switch (uni) {
-                case "dragonball" -> "mestre_kame";
-                case "naruto" -> "kakashi";
-                default -> "yaga";
-            };
+        } else if (step == 1 && !uni.equals("naruto")) {
+            // Kakashi's step ends while talking to him: his "passou" comes in the same talk (after), not again in the chat
+            npc = uni.equals("dragonball") ? "mestre_kame" : "yaga";
             key = npc + ".passou";
         }
         if (key != null && near(player, npc, 32)) {
@@ -682,6 +679,7 @@ public final class GuidedPath {
         if (!started(player) || !here(player)) {
             return null;
         }
+        int nrBefore = step(player, "naruto");
         for (String uni : UNIS) {
             check(player, uni, true);
         }
@@ -691,7 +689,7 @@ public final class GuidedPath {
             case "gohan" -> db == 3 ? "gohan.dragonball" : null;
             case "bulma" -> db == 3 && flag(player, RADAR) ? "bulma.esfera" : db == 4 ? "bulma.livro" : db == 5 ? "bulma.karin" : null;
             case "korin" -> db == 5 ? "korin.sala" : db == 6 ? "korin.freeza" : null;
-            case "kakashi" -> nr == 2 ? "kakashi.voo" : nr == 3 ? "kakashi.jiraiya" : null;
+            case "kakashi" -> nr == 2 ? (nrBefore == 1 ? "kakashi.passou" : "kakashi.voo") : nr == 3 ? "kakashi.jiraiya" : null;
             case "jiraiya" -> nr == 4 ? "jiraiya.livro" : nr == 6 ? "jiraiya.madara" : null;
             case "yaga" -> jj == 2 ? "yaga.voo" : jj == 3 ? "yaga.aldeia" : jj == 4 ? "yaga.shoko" : jj == 6 ? "yaga.sukuna" : null;
             case "shoko" -> jj == 5 ? "shoko.maki" : null;
@@ -1114,6 +1112,9 @@ public final class GuidedPath {
             sid = "cam_db4b";
         } else if (sid.equals("cam_db6") && StructureMissions.korinDone(player)) {
             sid = "cam_db6b";
+        } else if (sid.equals("cam_nr2") && flag(player, MasterTraining.BELLS_DONE)) {
+            // passed the bell test: now back to Kakashi, who teaches (Stark 2026-12-04: the corner still said "grab a bell")
+            sid = "cam_nr2b";
         } else if (sid.equals("cam_jj6") && flag(player, MAKI)) {
             sid = "cam_jj6b";
         } else if (sid.equals("cam_fim") && Tiers.of(player) > 2) {
@@ -1124,7 +1125,7 @@ public final class GuidedPath {
         if (!finished(player, uni)) {
             b = bar(player, uni, step(player, uni));
         }
-        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_fim_tier", "cam_fim");
+        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_nr2b", "cam_nr2").replace("cam_fim_tier", "cam_fim");
         BlockPos to = way(player, base);
         return new Hud(sid, b[0], b[1], to == null ? 0 : to.getX(), to == null ? 0 : to.getZ(), to != null);
     }
