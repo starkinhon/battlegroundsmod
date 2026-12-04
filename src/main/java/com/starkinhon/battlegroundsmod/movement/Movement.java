@@ -214,6 +214,8 @@ public final class Movement {
     // Dungeon desbloqueia o teleporte automaticamente"); out of the run it is locked again until the book's wins open it.
     public static boolean teleportUnlocked(ServerPlayer player) {
         return teleportWins(player) >= TELEPORTE_DESAFIOS
+                // taught by Shenlong ("Ensinar as técnicas", universe/shenlong/Wishes)
+                || player.getData(com.starkinhon.battlegroundsmod.ModAttachments.TECHNIQUES).contains(com.starkinhon.battlegroundsmod.universe.shenlong.Wishes.TELEPORT)
                 || !com.starkinhon.battlegroundsmod.power.Progression.on(player)
                 || com.starkinhon.battlegroundsmod.intro.Intro.active(player)
                 || com.starkinhon.battlegroundsmod.challenge.Dungeon.inRun(player);

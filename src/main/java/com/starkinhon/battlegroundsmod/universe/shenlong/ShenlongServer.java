@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModItems;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.item.DragonBallItem;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
-import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.universe.DragonBallWorld;
 
@@ -33,7 +31,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -53,8 +50,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // (client/ShenlongWishScreen); the wish comes back here, Shenlong answers, turns to light and the seven balls fly off,
 // each its own way, and land far out in the world (Stark: "espalham pelo mundo"), to be hunted again with the radar.
 public final class ShenlongServer {
-    // The wishes of the menu (the preview's ui.js). "dominar" is the joke: the client answers it and nothing is spent.
-    public static final List<String> WISHES = List.of("poder", "reviver", "alma", "imortal", "rival", "tesouro", "senzu", "amigo", "dominar");
+    // The wishes of the menu, in its order (remake, Stark 2026-12-04: universe/shenlong/Wishes). "dominar" is the joke:
+    // the client answers it and nothing is spent.
+    public static final List<String> WISHES = List.of("poder", "despertar", "alma", "deus", "dragao", "imortal", "tecnicas", "reviver",
+            "tesouro", "senzu", "amigo", "dominar");
+    // How far back "Reviver" reaches for the friends' deaths (the wisher's own last death, any time).
+    private static final long REVIVE_FRIENDS_TICKS = 20 * 60 * 10;
     private static final double VIEW = 160;
     private static final int MENU_TICKS = (int) Math.round(Shen.T_MENU * 20);
     private static final int SCATTER_TICKS = (int) Math.round((29.2 - Shen.T_PICKED) * 20);
@@ -94,6 +95,7 @@ public final class ShenlongServer {
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onDrops);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onPickup);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onClone);
+        Wishes.register();
     }
 
     public static boolean calling(ServerPlayer player) {
@@ -229,25 +231,17 @@ public final class ShenlongServer {
 
     private static void grant(ServerPlayer player, String wish) {
         switch (wish) {
-            case "poder" -> {
-                PowerData data = player.getData(ModAttachments.POWER);
-                double rest = Progression.cost(data.tier) - data.poder;
-                if (rest <= 0 || !Progression.on(player)) {
-                    give(player, new ItemStack(ModItems.SENZU.get(), 5));
-                } else {
-                    Progression.add(player, rest);
-                }
-            }
-            case "reviver" -> revive(player);
-            case "alma" -> give(player, DragonBallWorld.wishedSoul(player));
-            case "imortal" -> DragonBallWorld.eternalLife(player);
-            case "rival" -> {
-                if (!DragonBallWorld.rival(player)) {
-                    give(player, new ItemStack(ModItems.SENZU.get(), 5));
-                }
-            }
-            case "tesouro" -> treasure(player);
-            case "senzu" -> give(player, new ItemStack(ModItems.SENZU.get(), 5));
+            case "poder" -> Wishes.powerOrSenzu(player);
+            case "despertar" -> Wishes.awaken(player);
+            // any soul, the divine ones too: the book of one use (item/SoulBookOnceItem)
+            case "alma" -> give(player, new ItemStack(ModItems.SOUL_BOOK_ONCE.get()));
+            case "deus" -> Wishes.god(player);
+            case "dragao" -> Wishes.dragonPower(player);
+            case "imortal" -> Wishes.eternalLife(player);
+            case "tecnicas" -> Wishes.teach(player);
+            case "reviver" -> reviveAll(player);
+            case "tesouro" -> Wishes.kingTreasure(player);
+            case "senzu" -> give(player, new ItemStack(ModItems.SENZU.get(), Wishes.SENZUS));
             case "amigo" -> {
                 ServerPlayer friend = friend(player);
                 if (friend != null) {
@@ -264,26 +258,6 @@ public final class ShenlongServer {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
-    }
-
-    // "Tesouro": gold, emeralds and diamonds at his feet, each landing on its own.
-    private static void treasure(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
-        Object[][] loot = {{Items.GOLD_INGOT, 24}, {Items.EMERALD, 12}, {Items.DIAMOND, 5}};
-        for (Object[] l : loot) {
-            int left = (int) l[1];
-            while (left > 0) {
-                int n = Math.min(left, 1 + level.getRandom().nextInt(4));
-                left -= n;
-                double a = level.getRandom().nextDouble() * Math.PI * 2, r = 0.6 + level.getRandom().nextDouble() * 1.6;
-                ItemEntity e = new ItemEntity(level, player.getX() + Math.cos(a) * r, player.getY() + 0.4, player.getZ() + Math.sin(a) * r,
-                        new ItemStack((net.minecraft.world.item.Item) l[0], n));
-                e.setDeltaMovement(Math.cos(a) * 0.08, 0.25 + level.getRandom().nextDouble() * 0.15, Math.sin(a) * 0.08);
-                e.setDefaultPickUpDelay();
-                level.addFreshEntity(e);
-            }
-        }
-        Fx.sound(level, player.position(), SoundEvents.AMETHYST_CLUSTER_BREAK, 1f, 1.2f);
     }
 
     // "Chamar um amigo": the nearest other player in the same world (any dimension of it).
@@ -348,6 +322,7 @@ public final class ShenlongServer {
         }
         lost.put("itens", items);
         lost.putString("id", death);
+        lost.putLong("quando", player.serverLevel().getGameTime());
         lost.putDouble("x", player.getX());
         lost.putDouble("y", player.getY());
         lost.putDouble("z", player.getZ());
@@ -388,11 +363,35 @@ public final class ShenlongServer {
         }
     }
 
-    private static void revive(ServerPlayer player) {
+    // "Reviver" (remake): the wisher's last death, and every friend's that came in the last 10 minutes, like the wish on
+    // Namek that brought back everyone at once. Nobody to bring back: the Senzus.
+    private static void reviveAll(ServerPlayer player) {
+        boolean any = revive(player);
+        long now = player.serverLevel().getGameTime();
+        for (ServerPlayer p : player.server.getPlayerList().getPlayers()) {
+            if (p == player || !p.isAlive() || p.isSpectator()) {
+                continue;
+            }
+            CompoundTag lost = p.getPersistentData().getCompound(LOST);
+            if (lost.isEmpty() || !lost.contains("quando") || now - lost.getLong("quando") > REVIVE_FRIENDS_TICKS) {
+                continue;
+            }
+            if (revive(p)) {
+                any = true;
+                p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shenlong.revivido", player.getDisplayName())
+                        .withStyle(s -> s.withColor(0xFFD23A)), false);
+            }
+        }
+        if (!any) {
+            give(player, new ItemStack(ModItems.SENZU.get(), Wishes.SENZUS));
+        }
+    }
+
+    // Gives back what the last death took; false when there was nothing to give.
+    private static boolean revive(ServerPlayer player) {
         CompoundTag lost = player.getPersistentData().getCompound(LOST);
         if (lost.isEmpty()) {
-            give(player, new ItemStack(ModItems.SENZU.get(), 5));
-            return;
+            return false;
         }
         if (lost.getDouble("poder") > 0 && Progression.on(player)) {
             Progression.add(player, lost.getDouble("poder"));
@@ -414,6 +413,7 @@ public final class ShenlongServer {
         }
         player.getPersistentData().remove(LOST);
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, false, true));
+        return true;
     }
 
     // ---------------- the balls scattered over the world ----------------

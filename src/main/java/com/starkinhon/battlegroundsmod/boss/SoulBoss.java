@@ -86,6 +86,13 @@ public abstract class SoulBoss extends Monster {
         return dungeonFight;
     }
 
+    // Brought by Shenlong ("Desafiar um deus", universe/shenlong/Wishes): beaten by a player, its soul always drops.
+    private boolean wishFight;
+
+    public void wishFight() {
+        wishFight = true;
+    }
+
     public boolean isChallengeFight() {
         return challengeFight;
     }
@@ -671,7 +678,7 @@ public abstract class SoulBoss extends Monster {
         if (SoulCeremony.killer(source) == null) {
             return false;
         }
-        if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension())) {
+        if (wishFight || com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension())) {
             return true;
         }
         return random.nextFloat() < WORLD_SOUL_CHANCE;
@@ -729,6 +736,7 @@ public abstract class SoulBoss extends Monster {
         tag.putBoolean("DungeonFight", dungeonFight);
         tag.putBoolean("ChallengeFight", challengeFight);
         tag.putBoolean("PlayerSpawned", playerSpawned);
+        tag.putBoolean("WishFight", wishFight);
     }
 
     @Override
@@ -741,6 +749,7 @@ public abstract class SoulBoss extends Monster {
         dungeonFight = tag.getBoolean("DungeonFight");
         challengeFight = tag.getBoolean("ChallengeFight");
         playerSpawned = tag.getBoolean("PlayerSpawned");
+        wishFight = tag.getBoolean("WishFight");
     }
 
     // Vanilla resets the pitch to level every tick when nothing is being looked at; the AI aims skills with it,

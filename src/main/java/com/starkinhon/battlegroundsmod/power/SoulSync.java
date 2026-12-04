@@ -319,6 +319,11 @@ public final class SoulSync {
         sync(player);
     }
 
+    // The whole kit just woke at once (Shenlong's "Despertar o potencial oculto"): the kit's big moment.
+    public static void kitMoment(ServerPlayer player, Power power) {
+        moment(player, MOMENT_KIT, power.id(), get(player, power.id()).level(), 0, 0);
+    }
+
     // The masters' training done (universe/KaiohTraining, or /soul skillcompleta for testing).
     public static void learnTaught(ServerPlayer player) {
         List<String> known = player.getData(ModAttachments.TECHNIQUES);
