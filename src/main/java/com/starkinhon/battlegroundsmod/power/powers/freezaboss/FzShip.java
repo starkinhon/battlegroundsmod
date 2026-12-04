@@ -64,6 +64,8 @@ public final class FzShip {
         final List<BlockState> states = new ArrayList<>();
         UUID freeza;
         boolean leaving;
+        // How long nobody has been near the ship or near Freeza, in ticks (counted every 20).
+        int emptyFor;
     }
 
     private FzShip() {
@@ -228,8 +230,15 @@ public final class FzShip {
         }
         Entity freeza = ship.freeza == null ? null : level.getEntity(ship.freeza);
         boolean gone = !(freeza instanceof LivingEntity f) || !f.isAlive();
-        boolean empty = level.getNearestPlayer(foot.x, foot.y, foot.z, 160, false) == null;
-        if (gone || (empty && age > DESCENT + STAY_EMPTY)) {
+        // Nobody near the ship AND nobody near Freeza himself, for STAY_EMPTY in a row. Freeza is wherever the fight
+        // took him: up in the space of an expansion (DominioSpec.arena, 300+ blocks over the ground, so nobody was ever
+        // "near" the ship from there) or chasing someone far off. Before, after the first 3 minutes the first check with
+        // nobody near the ship took him away at once (Stark 2026-12-04: caught in Gojo's expansion, he vanished from it
+        // and, when it closed, from the world).
+        boolean empty = level.getNearestPlayer(foot.x, foot.y, foot.z, 160, false) == null
+                && (gone || level.getNearestPlayer(freeza.getX(), freeza.getY(), freeza.getZ(), 160, false) == null);
+        ship.emptyFor = empty ? ship.emptyFor + 20 : 0;
+        if (gone || ship.emptyFor > STAY_EMPTY) {
             if (!gone) {
                 freeza.discard();
             }
