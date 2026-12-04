@@ -64,6 +64,7 @@ public final class DragonBallWorld {
                     int star = currentStar(reg, stack);
                     if (star > 0) {
                         reg.holder[star - 1] = player.getStringUUID();
+                        reg.heldSince[star - 1] = now(player.server);
                         reg.setDirty();
                     }
                 }
@@ -202,6 +203,8 @@ public final class DragonBallWorld {
     // to stone where it is found, so there are never two of the same star.
     public static final String GEN_TAG = "souls_esfera_copia";
     private static final long LOST_TICKS = 3 * 24000L;
+    // How long a ball a player left the game with waits for them: 30 Minecraft days of the server running (about 10 h).
+    private static final long HOLD_TICKS = 30 * 24000L;
     private static final int CHECK_EVERY = 20;
 
     // Claims the star and makes its ball (empty when the star is taken).
@@ -277,6 +280,17 @@ public final class DragonBallWorld {
             }
         }
         for (int i = 0; i < 7; i++) {
+            if (!reg.holder[i].isEmpty() && (reg.heldSince[i] <= 0 || reg.heldSince[i] > now)) {
+                reg.heldSince[i] = now;     // a reservation saved before the deadline existed: it starts now
+                reg.setDirty();
+            }
+            if (reg.claimed[i] && !reg.holder[i].isEmpty() && now - reg.heldSince[i] > HOLD_TICKS) {
+                // a friend who left with it and never came back: the reservation ends, and the usual 3 days start (Stark
+                // 2026-12-04, the second audit: one ball kept for good stopped Shenlong for the whole server)
+                reg.holder[i] = "";
+                reg.seen[i] = now;
+                reg.setDirty();
+            }
             if (!reg.claimed[i] || !reg.holder[i].isEmpty()) {
                 // (a star a player took with them out of the game waits for them)
                 continue;
@@ -334,6 +348,8 @@ public final class DragonBallWorld {
         final long[] seen = new long[7];
         // the player (UUID) who left the game carrying the star's newest ball, "" for none
         final String[] holder = {"", "", "", "", "", "", ""};
+        // the game time that player left with it
+        final long[] heldSince = new long[7];
 
         void claim(int star, long now) {
             claimed[star - 1] = true;
@@ -368,6 +384,7 @@ public final class DragonBallWorld {
                 reg.gen[i] = tag.getLong("gen" + i);
                 reg.seen[i] = tag.getLong("seen" + i);
                 reg.holder[i] = tag.getString("holder" + i);
+                reg.heldSince[i] = tag.getLong("heldSince" + i);
             }
             return reg;
         }
@@ -385,6 +402,7 @@ public final class DragonBallWorld {
                 tag.putLong("gen" + i, gen[i]);
                 tag.putLong("seen" + i, seen[i]);
                 tag.putString("holder" + i, holder[i]);
+                tag.putLong("heldSince" + i, heldSince[i]);
             }
             return tag;
         }

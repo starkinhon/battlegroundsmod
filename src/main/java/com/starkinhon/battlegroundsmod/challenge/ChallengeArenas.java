@@ -891,6 +891,16 @@ public final class ChallengeArenas {
     // How long after the win the soul's ceremony may still be running (SoulCeremony.Timing.FULL ends at 120).
     private static final int SOUL_WAIT = 125;
 
+    // The soul this challenge's boss gives, or empty.
+    private static ItemStack winSoul(String id) {
+        try {
+            var soul = ModItems.SOULS.get(BossSpec.get(id).poder());
+            return soul == null ? ItemStack.EMPTY : new ItemStack(soul.get());
+        } catch (RuntimeException e) {
+            return ItemStack.EMPTY;
+        }
+    }
+
     // A player picked up a soul crystal in the arena of their fight: that is their copy.
     public static void pickedSoul(ServerPlayer player) {
         Session session = SESSIONS.get(player.getUUID());
@@ -1553,7 +1563,18 @@ public final class ChallengeArenas {
             ArenaParty.leaveGroup(player, false);
             Session session = SESSIONS.remove(player.getUUID());
             if (session != null) {
+                // left the game in the seconds between the win and the soul coming out of the body (Stark 2026-12-04, the
+                // second audit: the Voltar button waits for it, leaving the game lost it): the soul straight to the inventory
+                boolean soulOwed = !session.dungeon && session.state == State.DONE
+                        && player.serverLevel().getGameTime() < session.wonAt + SOUL_WAIT
+                        && !session.paid.contains(player.getUUID()) && souls(player.server, session, false).isEmpty();
                 sendBack(player, session);
+                if (soulOwed) {
+                    ItemStack soul = winSoul(session.id);
+                    if (!soul.isEmpty() && session.paid.add(player.getUUID()) && !player.getInventory().add(soul)) {
+                        player.drop(soul, false);
+                    }
+                }
                 closeIfEmpty(player.server, session);
             }
         }

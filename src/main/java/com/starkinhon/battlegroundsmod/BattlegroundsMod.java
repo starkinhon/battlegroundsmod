@@ -72,6 +72,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.register();
         com.starkinhon.battlegroundsmod.challenge.Universes.register();
         com.starkinhon.battlegroundsmod.universe.DragonBallWorld.register();
+        com.starkinhon.battlegroundsmod.boss.WorldBossLeash.register();
         com.starkinhon.battlegroundsmod.item.ScouterItem.register();
         com.starkinhon.battlegroundsmod.universe.CapsuleHouses.register();
         com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.register();
