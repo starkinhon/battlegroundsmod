@@ -192,7 +192,8 @@ public final class Movement {
         }
         spend(player, kind);
         effects(player.serverLevel(), player, kind, velocity(player, kind, Mth.clamp(forward, -1, 1), Mth.clamp(strafe, -1, 1)));
-        if (kind == Kind.DASH || kind == Kind.DESVIO) {
+        // (none while the Reversão heals: it would pay for the heal forever, universe/ReverseCurse)
+        if ((kind == Kind.DASH || kind == Kind.DESVIO) && !com.starkinhon.battlegroundsmod.universe.ReverseCurse.healing(player)) {
             com.starkinhon.battlegroundsmod.combat.Stamina.gain(player,
                     com.starkinhon.battlegroundsmod.skill.StaminaSpec.get().ganhoDashPct());
         }
