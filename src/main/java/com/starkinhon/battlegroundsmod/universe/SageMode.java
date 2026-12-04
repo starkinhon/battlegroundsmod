@@ -19,10 +19,11 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.joml.Vector3f;
 
-// Modo Sábio (Senjutsu), the Naruto technique (Stark 2026-11-10), learned from Jiraiya. Crouch still on the ground for
-// 3 s to gather natural energy (green motes come in, the bar fills in the action bar); then 30 s of Sage power:
+// Modo Sábio (Senjutsu), the Naruto technique (Stark 2026-11-10), learned from Jiraiya. Hold the meditation key
+// (Keybinds.MEDITATE, M; it was crouching until Stark 2026-12-04, Shift held still now charges the super jump) still on
+// the ground for 3 s to gather natural energy (green motes come in, the bar fills in the action bar); then 30 s of Sage power:
 // strength, speed, resistance, regeneration and higher jumps. 2 min before gathering again. Moving or standing up
-// breaks the gathering. Works in every universe.
+// breaks the gathering. On a stone of the Fonte dos Sábios the stone's own meditation (NarutoActivities.sage) takes M. Works in every universe.
 public final class SageMode {
     public static final String TECHNIQUE = "modo_sabio";
     private static final int GATHER = 60;
@@ -55,8 +56,9 @@ public final class SageMode {
             Vec3 eye = player.getEyePosition();
             player.serverLevel().sendParticles(SAGE, eye.x, eye.y, eye.z, 2, 0.25, 0.1, 0.25, 0);
         }
-        boolean still = player.isShiftKeyDown() && player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
-        if (!still || now < data.getLong(READY_TAG)) {
+        boolean still = player.getData(ModAttachments.POWER).meditateHeld && player.onGround()
+                && player.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
+        if (!still || now < data.getLong(READY_TAG) || data.getInt("souls_fonte_barra") > 0) {
             if (data.getInt(GATHER_TAG) > 0) {
                 data.putInt(GATHER_TAG, 0);
             }

@@ -47,7 +47,8 @@ public final class Keybinds {
     public static final KeyMapping SCOUTER_SCAN = key("scouter_scan", GLFW.GLFW_KEY_Y);
     // Opens the Experiência do jogador (SoulsSettingsScreen). O is free in vanilla, in the mod and in Shoulder Surfing.
     public static final KeyMapping SETTINGS = key("player_settings", GLFW.GLFW_KEY_O);
-    // Hold to meditate on a stone of the Fonte dos Sábios (Myoboku), let go on the green for the Modo Sábio. Shift was the
+    // Hold to meditate: the Modo Sábio technique (universe/SageMode, 3 s still), and on a stone of the Fonte dos Sábios
+    // (Myoboku) the stone's bar, let go on the green. Shift was the
     // key before; Stark 2026-12-04 moved it to M, since Shift held still now charges the super jump. M is free in vanilla
     // and in the mod.
     public static final KeyMapping MEDITATE = key("meditate", GLFW.GLFW_KEY_M);
