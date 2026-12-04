@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.ModItems;
+import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.command.SoulCommand;
 import com.starkinhon.battlegroundsmod.item.NarutoLootItems;
 import com.starkinhon.battlegroundsmod.power.Tiers;
@@ -27,6 +28,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -658,6 +660,34 @@ public final class NarutoActivities {
                 }
             }
             level.setBlock(p, bell, 3);
+        }
+    }
+
+    // A soft golden glint on the stump's bells, so a new player finds them (Stark 2026-12-04). Only for the player who
+    // took Kakashi's mission and has not passed it yet, or who is in the middle of a bell test (then on the bell still
+    // left). Sent to that player alone, two small specks every half second while within 64 blocks: no FPS cost.
+    private static final DustParticleOptions BELL_GLINT = Fx.dust(0xFFD86A, 0.7f);
+
+    private static void bellGlint(ServerPlayer player, ServerLevel level, Run run, long now) {
+        boolean testing = run != null && "guizo".equals(run.type);
+        CompoundTag pd = player.getPersistentData();
+        if (!testing && (!pd.getBoolean("souls_cam_viu_kakashi") || pd.getBoolean(MasterTraining.BELLS_DONE))) {
+            return;
+        }
+        NarutoSites.Site site = testing ? site(level, run.site) : NarutoSites.near(level, NarutoStructGen.FOLHA, player.blockPosition(), 64);
+        if (site == null) {
+            return;
+        }
+        for (BlockPos p : site.mark("bell")) {
+            if (!level.getBlockState(p).is(Blocks.BELL) || p.distSqr(player.blockPosition()) > 64 * 64) {
+                continue;
+            }
+            double x = p.getX() + 0.5, y = p.getY() + 0.35, z = p.getZ() + 0.5;
+            level.sendParticles(player, BELL_GLINT, true, x, y, z, 2, 0.28, 0.25, 0.28, 0);
+            if (now % 40 == 0) {
+                // now and then a little spark drifting up, the glint that catches the eye from afar
+                level.sendParticles(player, ParticleTypes.END_ROD, true, x, y + 0.1, z, 1, 0.2, 0.15, 0.2, 0.01);
+            }
         }
     }
 
@@ -1303,6 +1333,7 @@ public final class NarutoActivities {
             return;
         }
         Run run = RUNS.get(player.getUUID());
+        bellGlint(player, level, run, now);
         if (run == null && now % 20 == 0) {
             swordHint(player, level);
         }
