@@ -104,6 +104,10 @@ public final class PowerLogic {
             // and a press that fails (cooldown, no target), since pressing a skill means fighting (Stark, 2026-11-07).
             enterCombat(player);
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.press(player, slot)) {
+            // The same key again while Sukuna's Fuga is forming: the arrow goes (as soon as the bow is drawn).
+            return;
+        }
         if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.aizen.Hogyoku.press(player, slot)) {
             // V or Shift+V while evolved: Aizen's Fragor or Hado 99 (Shift+V outside the form only says so).
             return;
@@ -196,6 +200,8 @@ public final class PowerLogic {
         if (!cast(player, slot)) {
             return;
         }
+        // the key that started the Fuga is the one that lets it go
+        com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.bind(player, slot);
         // (Luffy's V is each Gear's own move: his bar is the Tambores da Libertacao, spent by B)
         if (!free && ultimate && (swapped || !com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.is(player))) {
             data.ult = 0;
