@@ -18,7 +18,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // (Space) to charge; let go to jump. Minecraft's own jump is held back while charging (and until Space is let go after
 // a dropped charge, so it never hops by itself); a tap shorter than SuperJump.MIN_CHARGE gives the normal jump on
 // release. The charge shows on the charge bar beside the stamina (ChargeBar). Runs from MovementInput before the
-// dodges; with back (or left/right in combat mode) held, Shift + Space is still the dodge (Stark 2026-12-04).
+// dodges. Only standing still (no move key): walking, Shift + Space is still the dodge or the normal jump; a move key
+// pressed while charging drops the charge.
 public final class SuperJumpClient {
     // Ticks charged so far, or -1 when not charging.
     private static int charge = -1;
@@ -58,20 +59,14 @@ public final class SuperJumpClient {
         }
         rise(player);
         if (charge < 0) {
-            // Shift + back (or left/right in combat) + Space stays the dodge, as before: only Shift + Space alone (or
-            // forward) charges
-            float forward = (options.keyUp.isDown() ? 1 : 0) - (options.keyDown.isDown() ? 1 : 0);
-            float strafe = (options.keyLeft.isDown() ? 1 : 0) - (options.keyRight.isDown() ? 1 : 0);
-            boolean combat = player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).combat;
-            boolean dodge = forward < 0 || forward == 0 && strafe != 0 && combat;
-            if (pressed && shift && !dodge && minecraft.screen == null && ready(player)) {
+            if (pressed && shift && !moving(options) && minecraft.screen == null && ready(player)) {
                 charge = 0;
                 PacketDistributor.sendToServer(new ModPayloads.SuperJumpCharge(true));
                 return true;
             }
             return swallow;
         }
-        boolean keep = minecraft.screen == null && shift && SuperJump.canCharge(player) && !player.getAbilities().flying;
+        boolean keep = minecraft.screen == null && shift && !moving(options) && SuperJump.canCharge(player) && !player.getAbilities().flying;
         if (!keep) {
             drop();
             return true;
@@ -127,6 +122,12 @@ public final class SuperJumpClient {
             // the top of the jump
             top = Double.NaN;
         }
+    }
+
+    // Standing still: the super jump only charges with no move key held (Stark 2026-12-04: "super pulo só vai se vc
+    // tiver parado"), so walking + Space is always the dodge or the normal jump, crouched or not.
+    private static boolean moving(Options options) {
+        return options.keyUp.isDown() || options.keyDown.isDown() || options.keyLeft.isDown() || options.keyRight.isDown();
     }
 
     private static boolean ready(LocalPlayer player) {
