@@ -526,7 +526,7 @@ public final class StructureMissions {
         double base = Math.atan2(look.z, look.x);
         for (int i = 0; i < 3; i++) {
             double a = base + (i - 1) * 2.1;
-            BlockPos spot = DbActivities.dryGround(level, (int) Math.floor(player.getX() + Math.cos(a) * 7),
+            BlockPos spot = DbActivities.groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 7), player.getBlockY(),
                     (int) Math.floor(player.getZ() + Math.sin(a) * 7), 4);
             if (spot == null) {
                 spot = player.blockPosition();

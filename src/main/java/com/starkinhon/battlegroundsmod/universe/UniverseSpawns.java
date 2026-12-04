@@ -417,6 +417,33 @@ public final class UniverseSpawns {
         return pos;
     }
 
+    // Like ground, but on the land itself under anything built over it (Stark 2026-12-04: the Tower Guardians around
+    // Korin's tower spawned up on Kami's lookout, the heightmap's top there): the first standing spot near the terrain's
+    // own height (from the noise), so a platform, roof or bridge above never counts.
+    static BlockPos landGround(ServerLevel level, int x, int z) {
+        if (!level.hasChunkAt(new BlockPos(x, 0, z)) || inStructure(level, x, z)) {
+            return null;
+        }
+        var source = level.getChunkSource();
+        long seed = level.getSeed();
+        int land = com.starkinhon.battlegroundsmod.world.TerrainHeight.at(source.getGenerator(), level, source.randomState(),
+                (int) (seed ^ (seed >>> 32)), x, z);
+        for (int d = 0; d <= 8; d++) {
+            for (int y : d == 0 ? new int[] {land} : new int[] {land + d, land - d}) {
+                BlockPos pos = new BlockPos(x, y, z);
+                BlockPos below = pos.below();
+                net.minecraft.world.level.block.state.BlockState under = level.getBlockState(below);
+                boolean snow = under.getBlock() instanceof net.minecraft.world.level.block.SnowLayerBlock;
+                if (y > level.getMinBuildHeight() && under.getFluidState().isEmpty()
+                        && (snow || under.isFaceSturdy(level, below, net.minecraft.core.Direction.UP))
+                        && walkable(level, pos) && walkable(level, pos.above()) && level.getFluidState(pos).isEmpty()) {
+                    return pos;
+                }
+            }
+        }
+        return null;
+    }
+
     // Inside a mission's or a special place (Stark 2026-11-13: pirates in the Kame House, dinosaurs in Goku's house, a
     // crowd in the bell test): no creature of the world comes in there. The missions bring their own enemies.
     public static boolean inStructure(ServerLevel level, int x, int z) {
