@@ -37,6 +37,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,6 +46,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -865,7 +869,14 @@ public final class GuidedPath {
             case "cam_nr4", "cam_nr6" -> NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5);
             case "cam_jj1", "cam_jj2", "cam_jj5" -> {
                 BlockPos npc = npcNear(player, sid.equals("cam_jj5") ? ModEntities.NPC_SHOKO.get() : ModEntities.NPC_YAGA.get());
-                yield npc != null ? npc : biome(level, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
+                if (npc != null) {
+                    yield npc;
+                }
+                // in the Templos Antigos: the temple where they will be waiting (standBy), not just the biome
+                BlockPos yard = level.getBiome(from).is(ModWorldgen.TEMPLOS_ANTIGOS)
+                        ? com.starkinhon.battlegroundsmod.world.TemploFeature.courtyard(level, from.getX(), from.getZ(), TEMPLE_REACH, 0)
+                        : null;
+                yield yard != null ? yard : biome(level, ModWorldgen.TEMPLOS_ANTIGOS, from, 2400);
             }
             case "cam_jj4" -> biome(level, ModWorldgen.ALDEIA_AMALDICOADA, from, 2400);
             case "cam_jj6" -> {
@@ -914,17 +925,23 @@ public final class GuidedPath {
         ServerLevel level = player.serverLevel();
         Holder<Biome> biome = level.getBiome(player.blockPosition());
         if (jj <= 4 && biome.is(ModWorldgen.TEMPLOS_ANTIGOS)) {
-            standBy(player, ModEntities.NPC_YAGA.get(), 0);
+            standBy(player, ModEntities.NPC_YAGA.get(), 0, -1);
             if (jj >= 3) {
-                standBy(player, ModEntities.NPC_SHOKO.get(), 5);
+                standBy(player, ModEntities.NPC_SHOKO.get(), 5, 1);
             }
         }
         if (jj == 5 && !flag(player, MAKI) && biome.is(ModWorldgen.OUTONO_DE_KYOTO)) {
-            standBy(player, ModEntities.NPC_MAKI.get(), 0);
+            standBy(player, ModEntities.NPC_MAKI.get(), 0, 0);
         }
     }
 
-    private static void standBy(ServerPlayer player, EntityType<UniverseNpc> type, int side) {
+    // How far from the player a temple's courtyard is looked for (a cell of the temples is 150).
+    private static final int TEMPLE_REACH = 200;
+
+    // temple: 0 = by the player (Maki in the woods); -1 / 1 = Yaga / Shoko, in the nearest temple's courtyard, one each
+    // side of the stone path (Stark 2026-12-04: by the player's heightmap they spawned on a hall's roof and on the
+    // stairway outside, "bota eles no meio aq"); by the player only when no temple is in reach.
+    private static void standBy(ServerPlayer player, EntityType<UniverseNpc> type, int side, int temple) {
         ServerLevel level = player.serverLevel();
         if (!com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, player.getX(), player.getZ(), 32)) {
             // just arrived: the entities around are not in yet
@@ -933,13 +950,32 @@ public final class GuidedPath {
         if (!level.getEntities(type, player.getBoundingBox().inflate(220), Entity::isAlive).isEmpty()) {
             return;
         }
-        var look = player.getLookAngle();
-        double len = Math.max(0.01, Math.sqrt(look.x * look.x + look.z * look.z));
-        double fx = look.x / len, fz = look.z / len;
-        int x = (int) (player.getX() + fx * 18 - fz * side), z = (int) (player.getZ() + fz * 18 + fx * side);
-        BlockPos at = DbActivities.dryGround(level, x, z, 10);
+        BlockPos at = null;
+        if (temple != 0) {
+            BlockPos yard = com.starkinhon.battlegroundsmod.world.TemploFeature.courtyard(level, player.getBlockX(), player.getBlockZ(),
+                    TEMPLE_REACH, temple);
+            if (yard != null) {
+                if (!level.hasChunkAt(yard) || !com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, yard.getX(), yard.getZ(), 8)) {
+                    return; // the temple is there but not loaded yet: they wait for the player to come closer
+                }
+                at = clearSpot(level, yard);
+                if (at == null) {
+                    return;
+                }
+            }
+        }
         if (at == null) {
-            return;
+            var look = player.getLookAngle();
+            double len = Math.max(0.01, Math.sqrt(look.x * look.x + look.z * look.z));
+            double fx = look.x / len, fz = look.z / len;
+            int x = (int) (player.getX() + fx * 18 - fz * side), z = (int) (player.getZ() + fz * 18 + fx * side);
+            at = naturalGround(level, x, z, 10);
+            if (at == null) {
+                at = DbActivities.dryGround(level, x, z, 10);
+            }
+            if (at == null) {
+                return;
+            }
         }
         // one per world for each of these masters: the one left far behind is dropped when it comes back (NpcGuard)
         UniverseNpc npc = com.starkinhon.battlegroundsmod.npc.NpcGuard.spawn(level, type, at, "perto/" + EntityType.getKey(type).getPath());
@@ -949,6 +985,51 @@ public final class GuidedPath {
             npc.setCustomNameVisible(true);
             WAYS.remove(player.getUUID());
         }
+    }
+
+    // The courtyard spot itself, or the first one along the same row that has room for a person (feet and head free,
+    // something solid underfoot): a lantern or a fallen tree never puts them on top of it.
+    private static BlockPos clearSpot(ServerLevel level, BlockPos spot) {
+        for (int r = 0; r <= 3; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+                        continue;
+                    }
+                    BlockPos p = spot.offset(dx, 0, dz);
+                    if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                            && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                            && level.getFluidState(p).isEmpty()) {
+                        return p;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    // The top of the ground itself near x, z (dirt, grass, sand, stone, gravel or snow underfoot): never a roof, a
+    // stairway, a wall or a lantern of a building nearby. Null when there is none within the radius.
+    private static BlockPos naturalGround(ServerLevel level, int x, int z, int radius) {
+        for (int r = 0; r <= radius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                        continue;
+                    }
+                    BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x + dx, 0, z + dz));
+                    if (top.getY() <= level.getMinBuildHeight() + 1 || !level.getFluidState(top).isEmpty()) {
+                        continue;
+                    }
+                    BlockState under = level.getBlockState(top.below());
+                    if (under.is(BlockTags.DIRT) || under.is(BlockTags.SAND) || under.is(BlockTags.BASE_STONE_OVERWORLD)
+                            || under.is(Blocks.GRAVEL) || under.is(Blocks.SNOW_BLOCK)) {
+                        return top;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- to the client

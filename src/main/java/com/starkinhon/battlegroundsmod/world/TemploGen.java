@@ -542,9 +542,10 @@ public final class TemploGen {
     public static Temple temple(Vox w, Site site, IntBinaryOperator ground, int seed, int sea) {
         Rng rng = new Rng(site.seed());
         int cx = site.cx(), cz = site.cz(), y = site.y();
-        int hw = rng.nextInt(15, 19), hd = rng.nextInt(13, 16); // the courtyard's half width
+        Layout lay = layout(rng);
+        int hw = lay.hw(), hd = lay.hd(); // the courtyard's half width
         char front = site.front(); // the side looking down the slope
-        boolean shinto = rng.next() < 0.5;
+        boolean shinto = lay.shinto();
         int px0 = cx - hw, px1 = cx + hw, pz0 = cz - hd, pz1 = cz + hd;
         // courtyard and wall
         for (int x = px0 - 1; x <= px1 + 1; x++) {
@@ -567,7 +568,7 @@ public final class TemploGen {
         int[] F = dir(front);
         int depth = F[0] != 0 ? hw : hd, width = F[0] != 0 ? hd : hw;
         // the hall at the back
-        int sw = rng.nextInt(5, 7), sd = rng.nextInt(4, 5);
+        int sw = lay.sw(), sd = lay.sd();
         int[] hxz = along(cx, cz, F, -(depth - sd - 3), 0);
         int hx = hxz[0], hz = hxz[1];
         int[] H = F[0] != 0 ? new int[] {hx - sd, hz - sw, hx + sd, hz + sw} : new int[] {hx - sw, hz - sd, hx + sw, hz + sd};
@@ -681,6 +682,34 @@ public final class TemploGen {
             torii(w, b[0], last[1] + 1, b[1], axis, 3, 8);
         }
         return new Temple(cx, cz, y, tallest, front, stairs.size(), tunnel);
+    }
+
+    // A temple's first draws, in the order temple() takes them (nothing else draws in between): the courtyard's half
+    // width and depth, shinto or buddhist, the hall's half width and depth.
+    private record Layout(int hw, int hd, boolean shinto, int sw, int sd) {
+    }
+
+    private static Layout layout(Rng rng) {
+        int hw = rng.nextInt(15, 19), hd = rng.nextInt(13, 16);
+        boolean shinto = rng.next() < 0.5;
+        int sw = rng.nextInt(5, 7), sd = rng.nextInt(4, 5);
+        return new Layout(hw, hd, shinto, sw, sd);
+    }
+
+    // Where a master stands in a temple's courtyard (Stark 2026-12-04, "bota eles no meio aq"): on the stone path, in a
+    // gap between two pairs of lanterns about halfway from the hall to the torii, past the pagoda's plinth (which can
+    // reach the path's edge up to k = 4). side -1 or 1 puts two of them one each side of the path's middle, two blocks
+    // apart. Returns x, y (the feet, on the path) and z.
+    public static int[] courtyardSpot(Site site, int side) {
+        Layout lay = layout(new Rng(site.seed()));
+        int[] F = dir(site.front());
+        int depth = F[0] != 0 ? lay.hw() : lay.hd(), sd = lay.sd();
+        int k0 = -(depth - sd * 2 - 6); // the first pair of lanterns; the next ones every 4
+        int want = Math.max(sd + 3, 7);
+        int k = k0 + 4 * (int) Math.round((want - k0 - 2) / 4.0) + 2;
+        k = Math.max(7, Math.min(k, depth - 6));
+        int[] p = along(site.cx(), site.cz(), F, k, Integer.signum(side));
+        return new int[] {p[0], site.y() + 1, p[1]};
     }
 
     private static int[] along(int cx, int cz, int[] F, int k, int side) {
