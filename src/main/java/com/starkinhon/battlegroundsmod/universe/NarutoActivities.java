@@ -1294,10 +1294,13 @@ public final class NarutoActivities {
             }
             return;
         }
-        // the sage training runs every tick (the bar needs it); the rest every half second
-        NarutoSites.Site spring = now % 2 == 0 ? NarutoSites.near(level, NarutoStructGen.MYOBOKU, player.blockPosition(), 40) : null;
-        if (spring != null || pd.getInt("souls_fonte_barra") > 0) {
-            sage(player, level, spring);
+        // the sage training runs every other tick, always with the spring looked up. Stark 2026-12-04: "como medita nisso
+        // aq" - it ran on the odd ticks too with no spring, so "not on the stone" reset the bar one tick after it started.
+        if (now % 2 == 0) {
+            NarutoSites.Site spring = NarutoSites.near(level, NarutoStructGen.MYOBOKU, player.blockPosition(), 40);
+            if (spring != null || pd.getInt("souls_fonte_barra") > 0) {
+                sage(player, level, spring);
+            }
         }
         if (now % 10 != 0) {
             return;
@@ -1484,26 +1487,25 @@ public final class NarutoActivities {
     // ---------------------------------------------------------------- the Sages' Spring: the natural energy bar
 
     private static final int BAR = 220;
+    // the green: from 6.5 s to 9.8 s of meditation (+2 every other tick, 11 s to the top)
+    private static final int GREEN_LO = 130, GREEN_HI = 196;
 
     private static void sage(ServerPlayer player, ServerLevel level, NarutoSites.Site spring) {
         CompoundTag pd = player.getPersistentData();
         int bar = pd.getInt("souls_fonte_barra");
         boolean onStone = false;
+        double nearest = Double.MAX_VALUE;
         if (spring != null) {
             for (BlockPos m : spring.mark("stone")) {
-                if (Math.abs(player.getX() - (m.getX() + 0.5)) < 1.9 && Math.abs(player.getZ() - (m.getZ() + 0.5)) < 1.9
-                        && Math.abs(player.getY() - (m.getY() - 0.5)) < 1.0) {
+                double dx = player.getX() - (m.getX() + 0.5), dz = player.getZ() - (m.getZ() + 0.5);
+                nearest = Math.min(nearest, dx * dx + dz * dz);
+                if (Math.abs(dx) < 1.9 && Math.abs(dz) < 1.9 && Math.abs(player.getY() - (m.getY() - 0.5)) < 1.0) {
                     onStone = true;
                 }
             }
         }
         boolean still = player.isShiftKeyDown() && player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
-        boolean oil = false;
-        Item oleo = item("oleo_sapo");
-        if (oleo != null) {
-            oil = player.getInventory().contains(new ItemStack(oleo));
-        }
-        int lo = oil ? 130 : 150, hi = oil ? 196 : 184;
+        int lo = GREEN_LO, hi = GREEN_HI;
         if (onStone && still) {
             if (bar == 0 && !dailyFree(player, "souls_fonte_dia")) {
                 if (level.getGameTime() % 40 == 0) {
@@ -1513,17 +1515,24 @@ public final class NarutoActivities {
             }
             bar += 2;
             pd.putInt("souls_fonte_barra", bar);
-            if (bar % 6 == 0) {
+            if (bar % 8 == 0) {
                 Vec3 at = player.position().add(0, 1, 0);
                 double a = bar * 0.37;
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x + Math.cos(a) * 1.6, at.y - 0.4 + (bar % 40) / 40.0, at.z + Math.sin(a) * 1.6, 1, 0, 0, 0, 0);
+            }
+            if (bar % 4 == 0 || bar == 2) {
+                // the bar on the action bar, and what to do now under it
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < 22; i++) {
                     int v = i * 10;
                     String color = v < bar ? (v >= lo && v < hi ? "§a" : v >= hi ? "§c" : "§e") : (v >= lo && v < hi ? "§2" : "§8");
                     sb.append(color).append("▮");
                 }
-                player.displayClientMessage(Component.literal(sb.toString()), true);
+                String hint = bar < lo ? "fonte_segure" : bar < hi ? "fonte_solte" : "fonte_demais";
+                int hintColor = bar < lo ? 0xE8D27A : bar < hi ? 0x6CE06C : 0xE05A4A;
+                boolean green = bar >= lo && bar < hi;
+                player.displayClientMessage(Component.literal(sb.toString() + "  ").append(msg(hint)
+                        .withStyle(st -> st.withColor(hintColor).withBold(green))), true);
             }
             if (bar >= BAR) {
                 // past the point: a stone toad for 10 s, like the pupils around
@@ -1539,11 +1548,19 @@ public final class NarutoActivities {
             return;
         }
         if (bar <= 0) {
+            // crouched still near the stones but not on one: say where
+            if (still && nearest < 14 * 14 && level.getGameTime() % 60 == 0 && dailyFree(player, "souls_fonte_dia")) {
+                say(player, "fonte_pedra");
+            }
             return;
         }
         pd.putInt("souls_fonte_barra", 0);
-        if (player.isShiftKeyDown() || bar < lo || !onStone) {
+        if (player.isShiftKeyDown() || !onStone) {
             say(player, "fonte_perdeu");
+            return;
+        }
+        if (bar < lo) {
+            say(player, "fonte_cedo");
             return;
         }
         if (bar < hi) {
