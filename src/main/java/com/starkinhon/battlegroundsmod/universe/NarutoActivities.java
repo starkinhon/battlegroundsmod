@@ -248,7 +248,8 @@ public final class NarutoActivities {
     // The titles that close a mission of the Diário de Missões: MISSÃO CONCLUÍDA comes on screen instead (client/QuestHud),
     // with the items given in the same tick.
     private static final Map<String, String> DONE_TITLES = Map.of("guizo_passou", "folha", "espada_tua", "nevoa", "flor_passou", "chuva",
-            "senju_venceu", "vale", "uchiha_sharingan", "vale", "uchiha_venceu", "vale", "sapo_reconhece", "myoboku");
+            "senju_venceu", "vale", "uchiha_sharingan", "vale", "uchiha_venceu", "vale", "sapo_reconhece", "myoboku",
+            "ceu_terra_venceu", "morte");
     private static final Map<UUID, List<String>> GIVEN = new HashMap<>();
     private static final Map<UUID, Long> GIVEN_AT = new HashMap<>();
 
@@ -731,6 +732,51 @@ public final class NarutoActivities {
         return true;
     }
 
+    // The robbers of the exam are gone: MISSÃO CONCLUÍDA, and the chests of the chamber shine so he knows where the prize is.
+    private static void altarWon(ServerPlayer player, ServerLevel level, NarutoSites.Site site) {
+        title(player, "ceu_terra_venceu", null, 0xD6463A);
+        say(player, "ceu_terra_baus");
+        for (BlockPos c : site.mark("chest")) {
+            if (level.getBlockState(c).is(Blocks.CHEST)) {
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.getX() + 0.5, c.getY() + 1.1, c.getZ() + 0.5, 20, 0.4, 0.3, 0.4, 0.02);
+            }
+        }
+        level.playSound(null, player.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
+    }
+
+    // Stark 2026-12-04: the techniques blow the hall apart (the skills set blocks directly, so breaking is never asked);
+    // with the altar's papers gone there was nothing to click and the exam was stuck for good. While sealed, the altar
+    // comes back at once, and the wall and its glyph when nobody is around (nobody gets shut in the chamber).
+    private static void restoreSealed(ServerLevel level, NarutoSites.Site site) {
+        if (!com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
+            return;
+        }
+        for (BlockPos p : site.mark("altar")) {
+            if (!level.isLoaded(p) || !level.isLoaded(p.below())) {
+                continue;
+            }
+            if (!level.getBlockState(p.below()).is(Blocks.POLISHED_BLACKSTONE)) {
+                level.setBlock(p.below(), Blocks.POLISHED_BLACKSTONE.defaultBlockState(), 3);
+            }
+            if (!level.getBlockState(p).is(ModBlocks.PAPER_SEAL.get())) {
+                putSeal(level, p);
+            }
+        }
+        if (anyPlayerNear(level, site.pos(), 56)) {
+            return;
+        }
+        restore(level, site.mark("wall"), Blocks.RED_CONCRETE.defaultBlockState());
+        restore(level, site.mark("glyph"), Blocks.GOLD_BLOCK.defaultBlockState());
+    }
+
+    private static void restore(ServerLevel level, List<BlockPos> list, BlockState state) {
+        for (BlockPos p : list) {
+            if (level.isLoaded(p) && level.getBlockState(p) != state) {
+                level.setBlock(p, state, 3);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- Mist: the sword in the grave
 
     private static boolean sword(ServerPlayer player, ServerLevel level, NarutoSites.Site site, BlockPos pos) {
@@ -1200,10 +1246,16 @@ public final class NarutoActivities {
                     default -> {
                         // the altar's and the seals' waves: they leave on their own when done or far
                         if (!player.isAlive() || now > run.end || run.cleared(level) || !nearFlat(player, run.center, 96)) {
-                            if (!run.cleared(level) && (now > run.end || !nearFlat(player, run.center, 96))) {
+                            boolean cleared = run.cleared(level);
+                            if (!cleared && (now > run.end || !nearFlat(player, run.center, 96))) {
                                 run.despawn(level);
                             }
                             RUNS.remove(player.getUUID());
+                            // Stark 2026-12-04: the last wave of the exam went down (or gave up robbing him, stuck in a
+                            // hole of the hall) and nothing happened; the mission closes here like the others
+                            if ("altar".equals(run.type) && player.isAlive() && nearFlat(player, run.center, 96)) {
+                                altarWon(player, level, site);
+                            }
                         }
                     }
                 }
@@ -1440,6 +1492,9 @@ public final class NarutoActivities {
         for (NarutoSites.Site site : NarutoSites.known(level)) {
             CompoundTag st = data.sites.get(site.id());
             if (st == null) {
+                if (NarutoStructGen.MORTE.equals(site.kind())) {
+                    restoreSealed(level, site);
+                }
                 continue;
             }
             switch (site.kind()) {
@@ -1449,6 +1504,8 @@ public final class NarutoActivities {
                         setAll(level, site.mark("glyph"), Blocks.GOLD_BLOCK.defaultBlockState(), false);
                         st.putBoolean("aberta", false);
                         data.setDirty();
+                    } else if (!st.getBoolean("aberta")) {
+                        restoreSealed(level, site);
                     }
                 }
                 case NarutoStructGen.DESERTO -> {
