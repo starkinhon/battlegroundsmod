@@ -114,7 +114,8 @@ final class DbCreatureSpawns {
             if (player.distanceToSqr(x, player.getY(), z) < 8 * 8) {
                 continue;
             }
-            BlockPos pos = UniverseSpawns.ground(level, x, z);
+            // at the tower's foot, never up on Kami's lookout over it (the heightmap's top there)
+            BlockPos pos = UniverseSpawns.landGround(level, x, z);
             if (pos != null && com.starkinhon.battlegroundsmod.npc.NpcGuard.spawn(level, ModEntities.BORA.get(), pos,
                     "bora@" + tower.getX() + "," + tower.getZ()) != null) {
                 return;
