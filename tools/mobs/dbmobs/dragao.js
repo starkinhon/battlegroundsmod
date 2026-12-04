@@ -10,66 +10,65 @@
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[150, 120, 176], [80, 150, 130], [200, 110, 70], [110, 140, 200], [170, 160, 90]];
-  const WINGS = [[214, 170, 200], [170, 214, 180], [240, 190, 140], [190, 210, 240], [230, 214, 160]];
+  // Cara de Dragon Ball (Stark 2026-12-04): o dragão gordo e bonachão do desenho, barrigão amarelo-creme em gomos,
+  // cabeça redonda e grande, olhão de amigo, chifres grossos, asa de morcego chapada e calombos nas costas.
+  const SKINS = [[86, 150, 66], [150, 116, 186], [214, 118, 56], [84, 128, 200], [176, 168, 80]];
+  const WINGS = [[226, 200, 110], [214, 176, 226], [244, 194, 130], [186, 210, 244], [232, 216, 150]];
+  const BELLY = [250, 226, 128];
   function variant(seed) {
     const R = FX.rnd(seed);
     const i = Math.floor(R() * SKINS.length);
     const skin = SKINS[i].map(c => c * (0.94 + R() * 0.1));
-    return { seed, skin, belly: mix(skin, [248, 232, 190], 0.74), wing: WINGS[i], horn: R() < 0.5 ? [236, 222, 190] : [120, 96, 80], spikes: 6 + Math.floor(R() * 3), young: R() < 0.3 };
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), wing: WINGS[i], horn: R() < 0.5 ? [240, 226, 192] : [130, 100, 80], spikes: 6 + Math.floor(R() * 3), young: R() < 0.3 };
   }
 
   function painters(v) {
-    const S = v.seed;
-    const shade = (base, q, s, lo = 0.85, hi = 1.1) => cel(base, 0.62 - 0.38 * q.ny + 0.1 * (n3(q.ax * 0.12, q.ay * 0.12, q.az * 0.12, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0), lo, hi);
-    const hide = (q, s = 1) => {
-      const under = q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.62);
-      let c = shade(under ? v.belly : v.skin, q, s);
-      if (under && fr(q.az * 0.22) < 0.12) c = mul(c, 0.86);
-      return c;
-    };
-    const limb = (q, s = 6) => { let c = shade(v.skin, q, s); if (q.ny > 0.8 && q.f !== 'top') c = mix(c, v.belly, 0.25); return c; };
-    const P = { hide, limb };
+    const S = v.seed, K = TOON.kit(v, S), { flat, ink } = TOON;
+    const P = {};
+    P.hide = q => (q.f === 'bottom' || ((q.f === 'west' || q.f === 'east') && q.ny > 0.74) || (q.f === 'north' && q.b.belly)) ? K.belly(q, 2.6) : K.skin(q);
+    P.under = q => q.f === 'top' ? K.skin(q) : K.belly(q, 2.6);
+    P.limb = K.skin;
     P.head = q => {
-      let c = hide(q, 2);
+      let c = K.skin(q);
       if (q.f === 'west' || q.f === 'east') {
-        // olho grande e redondo, brilho em cima: cara de amigo
-        const x = q.pz, y = q.py, ex = 4.8, ey = 3.2;
-        const d = Math.hypot((x - ex) / 1.6, (y - ey) / 1.5);
-        if (d < 1) {
-          c = [248, 246, 236];
-          if (Math.hypot(x - (ex - 0.6), y - ey - 0.1) < 1.0) c = [30, 24, 40];
-          if (Math.hypot(x - (ex - 0.9), y - ey + 0.5) < 0.35) c = [255, 255, 255];
+        // olhão redondo de amigo, brilho em cima, sobrancelha grossa
+        const z = q.pz, y = q.py, ez = 5.4, ey = 3.6;
+        const d = Math.hypot((z - ez) / 1.1, y - ey);
+        if (d < 2.4) {
+          c = [252, 250, 236];
+          if (Math.hypot(z - (ez - 0.8), y - (ey + 0.2)) < 1.3) c = [26, 20, 34];
+          if (Math.hypot(z - (ez - 1.2), y - (ey - 0.4)) < 0.45) c = [255, 255, 255];
         }
-        if (Math.abs(d - 1.15) < 0.15 && y < ey) c = mul(v.skin, 0.6);
+        if (y < ey - 2.4 && y > ey - 3.4 && Math.abs(z - ez) < 2.6) c = [40, 30, 26];
       }
       return c;
     };
     P.snout = q => {
-      let c = hide(q, 3);
-      if (q.f === 'north' && q.py < 2 && (Math.floor(q.px) === 1 || Math.floor(q.px) === 5)) c = [40, 30, 40];
-      if ((q.f === 'west' || q.f === 'east') && q.py > 4.2) { const k = fr(q.pz / 1.6); if (k < 0.4 && q.py - 4.2 < 0.8 * (1 - Math.abs(k - 0.2) * 5)) c = [248, 244, 232]; }
+      let c = K.skin(q);
+      if (q.f === 'north' && q.py < 2.4 && (Math.hypot(q.px - 2, q.py - 1.4) < 0.8 || Math.hypot(q.px - q.b.w + 2, q.py - 1.4) < 0.8)) c = [40, 30, 40];
+      if ((q.f === 'west' || q.f === 'east') && q.py > q.b.h - 0.8) c = mul(v.skin, 0.6);
       return c;
     };
-    P.jaw = q => (q.f === 'top' ? [170, 80, 96] : hide(q, 4));
-    P.horn = q => { let c = cel(v.horn, 0.4 + 0.6 * (1 - q.ny) + (q.f === 'top' ? 0.15 : 0), 0.82, 1.12); if (fr(q.ay * 0.7) < 0.15) c = mul(c, 0.86); return c; };
-    P.spike = q => shade(mix(v.skin, v.wing, 0.5), q, 8);
-    P.claw = q => cel([60, 52, 50], 0.5 + 0.4 * (1 - q.ny), 0.8, 1.4);
+    P.jaw = q => (q.f === 'top' ? [176, 70, 90] : (q.f === 'bottom' || q.f === 'north') ? K.belly(q, 1.8) : K.skin(q));
+    P.tooth = q => flat([250, 246, 230], q);
+    P.horn = q => { let c = ink(flat(v.horn, q), q); if (((q.ay + 40) % 1.6) < 0.25) c = mul(c, 0.86); return c; };
+    P.spike = K.bump;
+    P.claw = q => flat([60, 50, 46], q);
     P.wing = (len, depth, inner, D) => q => {
       if (q.f !== 'top' && q.f !== 'bottom') return null;
       const x = D ? 1 - q.px / len : q.px / len;
       const edge = depth * (inner ? 1 - 0.1 * x : (1 - x) * 0.9 + 0.1) - 1.6 * Math.abs(Math.sin(x * Math.PI * (inner ? 2 : 2.5)));
       if (q.pz > edge) return null;
-      let c = cel(v.wing, 0.64 + (q.f === 'top' ? 0.16 : -0.14) + 0.06 * (n3(q.ax * 0.3, 0, q.az * 0.3, 7 + S) - 0.5), 0.86, 1.08);
-      if (Math.abs(fr(q.pz / Math.max(1, edge) * 3 + x * 0.8) - 0.5) < 0.035) c = mul(c, 0.82);
-      if (q.pz < 0.9) c = shade(v.skin, q, 5);
+      let c = mul(v.wing, q.f === 'top' ? 1.04 : 0.86);
+      if (Math.abs(((q.pz / Math.max(1, edge) * 3 + x * 0.8) % 1) - 0.5) < 0.035) c = mul(c, 0.8);
+      if (q.pz > edge - 0.8) c = mul(c, 0.74);
+      if (q.pz < 0.9) c = flat(v.skin, q);
       return c;
     };
     P.fin = q => {
-      // ponta da cauda em folha
       const k = q.pz / 7, half = 3.6 * Math.sin(Math.PI * Math.min(1, k)) * (1 - 0.3 * k);
       if (Math.abs(q.px - 3.6) > half || q.f === 'top' || q.f === 'bottom') return null;
-      let c = shade(mix(v.skin, v.wing, 0.5), q, 9);
+      let c = flat(mix(v.skin, v.wing, 0.4), q);
       if (Math.abs(q.px - 3.6) < 0.3) c = mul(c, 0.8);
       return c;
     };
@@ -100,21 +99,22 @@
     const spikes = low ? [] : Array.from({ length: v.spikes }, (_, i) => { const h = 2 + R() * 1.6; return { x: -0.9, y: -9 - h, z: -12 + i * (24 / v.spikes), w: 1.8, h: h + 0.2, d: 2.6, p: P.spike }; });
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [{
-        name: 'corpo', pivot: [0, 0.5, 2], boxes: [{ x: -9, y: -9, z: -14, w: 18, h: 18, d: 28, p: P.hide }, { x: -8, y: -7.5, z: -16, w: 16, h: 15, d: 3, p: P.hide }, ...spikes],
+        name: 'corpo', pivot: [0, 0.5, 2], boxes: [{ x: -9.5, y: -9, z: -14, w: 19, h: 18, d: 28, p: P.hide }, { x: -8.5, y: -7.5, z: -16.4, w: 17, h: 15.5, d: 3, p: P.hide, belly: true }, ...(low ? [] : [{ x: -8, y: 8.6, z: -11, w: 16, h: 3, d: 21, p: P.under }]), ...spikes],
         kids: [
           {
-            name: 'pescoco1', pivot: [0, -4, -14], rot: [0.55, 0, 0], boxes: [{ x: -4.2, y: -11, z: -4.2, w: 8.4, h: 12, d: 8.4, p: P.hide }],
+            name: 'pescoco1', pivot: [0, -4, -14], rot: [0.55, 0, 0], boxes: [{ x: -5, y: -11, z: -5, w: 10, h: 12, d: 10, p: P.hide, belly: true }],
             kids: [{
-              name: 'pescoco2', pivot: [0, -10.5, 0], rot: [-0.2, 0, 0], boxes: [{ x: -3.6, y: -10, z: -3.6, w: 7.2, h: 10.6, d: 7.2, p: P.hide }],
+              name: 'pescoco2', pivot: [0, -10.5, 0], rot: [-0.2, 0, 0], boxes: [{ x: -4.3, y: -10, z: -4.3, w: 8.6, h: 10.6, d: 8.6, p: P.hide, belly: true }],
               kids: [{
                 name: 'cabeca', pivot: [0, -9.5, 0], rot: [-0.35, 0, 0], boxes: [
-                  { x: -5, y: -7.4, z: -9, w: 10, h: 8.4, d: 12, p: P.head },
-                  { x: -3.6, y: -4.6, z: -15.4, w: 7.2, h: 5.6, d: 6.6, p: P.snout },
+                  { x: -6, y: -8.8, z: -9.6, w: 12, h: 9.8, d: 13, p: P.head },
+                  { x: -4.4, y: -5.6, z: -16.4, w: 8.8, h: 6.6, d: 7.2, p: P.snout },
+                  ...(low ? [] : [-3.4, 2.4].map(x => ({ x, y: 1, z: -15.6, w: 1, h: 1.6, d: 1, p: P.tooth }))),
                 ],
                 kids: [
-                  { name: 'chifreD', pivot: [-3, -6.4, 0.5], rot: [-1.0, 0, -0.15], boxes: [{ x: -0.9, y: -6, z: -0.9, w: 1.8, h: 6.4, d: 1.8, p: P.horn }, { x: -0.6, y: -9, z: 0.2, w: 1.2, h: 3.4, d: 1.2, p: P.horn }] },
-                  { name: 'chifreE', pivot: [3, -6.4, 0.5], rot: [-1.0, 0, 0.15], boxes: [{ x: -0.9, y: -6, z: -0.9, w: 1.8, h: 6.4, d: 1.8, p: P.horn }, { x: -0.6, y: -9, z: 0.2, w: 1.2, h: 3.4, d: 1.2, p: P.horn }] },
-                  { name: 'mandibula', pivot: [0, 1, -2], boxes: [{ x: -3.4, y: 0, z: -13.2, w: 6.8, h: 2.6, d: 14, p: P.jaw }] },
+                  { name: 'chifreD', pivot: [-3.4, -7.8, 0.5], rot: [-1.0, 0, -0.15], boxes: [{ x: -1.3, y: -5.6, z: -1.3, w: 2.6, h: 6, d: 2.6, p: P.horn }, { x: -0.8, y: -8.8, z: 0, w: 1.6, h: 3.6, d: 1.6, p: P.horn }] },
+                  { name: 'chifreE', pivot: [3.4, -7.8, 0.5], rot: [-1.0, 0, 0.15], boxes: [{ x: -1.3, y: -5.6, z: -1.3, w: 2.6, h: 6, d: 2.6, p: P.horn }, { x: -0.8, y: -8.8, z: 0, w: 1.6, h: 3.6, d: 1.6, p: P.horn }] },
+                  { name: 'mandibula', pivot: [0, 1, -2], rot: [0.1, 0, 0], boxes: [{ x: -4.2, y: 0, z: -14.2, w: 8.4, h: 3, d: 15, p: P.jaw }] },
                 ],
               }],
             }],
@@ -303,11 +303,11 @@
   window.MOBS = window.MOBS || [];
   const fixed = [variant(9), variant(35), variant(70)];
   fixed[0].skin = SKINS[0]; fixed[0].wing = WINGS[0]; fixed[1].skin = SKINS[1]; fixed[1].wing = WINGS[1]; fixed[1].horn = [120, 96, 80]; fixed[2].skin = SKINS[2]; fixed[2].wing = WINGS[2]; fixed[2].young = true;
-  for (const v of fixed) v.belly = mix(v.skin, [248, 232, 190], 0.74);
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
   const def = v => ({ def: rigDef(painters(v), v, false), low: rigDef(painters(v), v, true) });
   window.MOBS.push({
     id: 'dragao', nome: 'Dragão', bioma: 'Dinossauros', tier: 'Montaria · tier 5', refX: 6,
-    variants: fixed.map((v, i) => ({ nome: ['Lilás', 'Verde', 'Filhote laranja'][i], v, ...def(v) })),
+    variants: fixed.map((v, i) => ({ nome: ['Verde', 'Lilás', 'Filhote laranja'][i], v, ...def(v) })),
     randomVariant: () => { const v = variant(Math.floor(Math.random() * 1e5)); return { nome: 'Sorteado', v, ...def(v) }; },
     anim, modes: [['parado', 'Parado'], ['andar', 'Andar'], ['decolar', 'Decolar com você'], ['voar', 'Voando com você'], ['fogo', 'Bafo de Fogo']],
     cam: 14, lookY: 2.4, lookZ: { fogo: -4, decolar: -1.5 }, camFar: { fogo: 18, decolar: 17, voar: 13 }, camYaw: { fogo: -1.3, decolar: -0.7, voar: -0.6 },
