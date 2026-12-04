@@ -3,14 +3,16 @@
 package com.starkinhon.battlegroundsmod.universe;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
+import com.starkinhon.battlegroundsmod.boss.WorldBossLeash;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
+import com.starkinhon.battlegroundsmod.boss.SoulCeremony;
+import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenIllusion;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
@@ -18,20 +20,27 @@ import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // The SubAlmas out in the normal world (Stark 2026-11-11): any of them can turn up anywhere, in any biome, rare, and
@@ -39,8 +48,20 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // two of different universes turn up already fighting each other (Shikamaru against Goku): walk in, finish both, take
 // both souls. Nobody strong in the first minutes of a new player (the "Raditz in the face" of the first test).
 public final class RoamingSouls {
-    private static final int INTERVAL = 20 * 75;
-    private static final double CHANCE = 0.4;
+    // More of them (Stark 2026-12-04: "quero que aumente o spawn delas", the world was mostly the old common enemies and
+    // the well made SubAlmas were rare): a draw every 30 s (was 75), 60% (was 40%), up to two around the player (was
+    // one). The ones left behind go away (ROAM_TAG), so walking the world does not fill it with them.
+    private static final int INTERVAL = 20 * 30;
+    private static final double CHANCE = 0.6;
+    private static final int MAX_AROUND = 2;
+    private static final double FAR = 128;
+    private static final String ROAM_TAG = "souls_roaming";
+    // A divine soul the player already beat in its challenge, now and then out in the world too (Stark 2026-12-04:
+    // "uma chance baixa de spawnar alma divina depois q vc derrota ela"): DIVINE_CHANCE of the draws that pass CHANCE,
+    // about one every half hour of play; alone, one at a time, kept away DIVINE_AWAY after being beaten again.
+    private static final double DIVINE_CHANCE = 0.03;
+    private static final double DIVINE_NEARBY = 160;
+    private static final int DIVINE_AWAY = 20 * 60 * 30;
     private static final double PAIR_CHANCE = 0.3;
     private static final int GRACE_TICKS = 20 * 60 * 5;
     private static final double NEARBY = 96;
@@ -51,11 +72,14 @@ public final class RoamingSouls {
     // a draw every 75 s and the home biome picking its own 75% of the time, Goku in the Montanhas Paozu or Gaara in the
     // Deserto do Vento came back a minute or two after the kill, and it looked like the same one respawning. Now the
     // players who were there get a rest (QUIET, no roaming SubAlma for them) and that same one keeps away from them for
-    // longer (SAME_AWAY). In memory, by the server's tick count: a restart or another world starts clean.
-    private static final int QUIET = 20 * 60 * 5;
-    private static final int SAME_AWAY = 20 * 60 * 20;
-    private static final Map<UUID, Integer> QUIET_UNTIL = new HashMap<>();
-    private static final Map<UUID, Map<String, Integer>> AWAY_UNTIL = new HashMap<>();
+    // longer (SAME_AWAY). Kept on the player (persistent data, copied on death) and counted in the player's own play
+    // time (2026-12-04): in singleplayer saving and quitting stopped the server and cleared the rest, so the same one
+    // could come back right after loading the world.
+    // Shorter since 2026-12-04 (was 5 and 20 min), with the faster draws above.
+    private static final int QUIET = 20 * 60 * 2;
+    private static final int SAME_AWAY = 20 * 60 * 10;
+    private static final String QUIET_KEY = "souls_roam_quiet";
+    private static final String AWAY_KEY = "souls_roam_away";
 
     private RoamingSouls() {
     }
@@ -64,32 +88,65 @@ public final class RoamingSouls {
         NeoForge.EVENT_BUS.addListener(RoamingSouls::onServerTick);
         // LOWEST and not when cancelled: a death another listener takes back (a revive) is no kill
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, RoamingSouls::onDeath);
-        // Not forgotten on logout (2026-11-27): leaving and coming back cleared the rest, and the same SubAlma could turn
-        // up again right after. The entries end by themselves (by tick count) and the server's stop clears them all.
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
-            QUIET_UNTIL.clear();
-            AWAY_UNTIL.clear();
+        // Not forgotten on logout (2026-11-27) nor on save and quit (2026-12-04); persistent data is not copied on death
+        // by itself.
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> {
+            CompoundTag from = event.getOriginal().getPersistentData(), to = event.getEntity().getPersistentData();
+            for (String key : new String[] {QUIET_KEY, AWAY_KEY}) {
+                if (from.contains(key) && !to.contains(key)) {
+                    to.put(key, from.get(key).copy());
+                }
+            }
         });
     }
 
-    // A SubAlma of the world killed by a player: the rest for every player near it (the party that fought it too).
+    // A SubAlma of the world killed by a player: the rest for every player near it (the party that fought it too). A
+    // divine soul counts only when it came here as a roaming one (ROAM_TAG), not Shenlong's or a final boss.
     private static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide || boss.isBoss()
+        if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide
+                || (boss.isBoss() && !boss.getTags().contains(ROAM_TAG))
                 || boss.puppetOwner() != null || boss.dungeonFight() || boss.level().dimension() != Level.OVERWORLD
-                || !(event.getSource().getEntity() instanceof ServerPlayer)) {
+                || killer(event.getSource(), boss) == null) {
             return;
         }
         ChallengeSpec spec = ChallengeSpec.get();
         String id = boss.bossId();
-        if (spec == null || spec.universeOf(id) == null || ChallengeArenas.isBoss(id)) {
+        boolean divine = ChallengeArenas.isBoss(id);
+        if (spec == null || spec.universeOf(id) == null || (divine && !boss.getTags().contains(ROAM_TAG))) {
             return;
         }
         ServerLevel level = (ServerLevel) boss.level();
-        int now = level.getServer().getTickCount();
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, boss.getBoundingBox().inflate(NEARBY))) {
-            QUIET_UNTIL.put(player.getUUID(), now + QUIET);
-            AWAY_UNTIL.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(id, now + SAME_AWAY);
+            int now = playTime(player);
+            CompoundTag data = player.getPersistentData();
+            data.putInt(QUIET_KEY, now + QUIET);
+            CompoundTag away = data.getCompound(AWAY_KEY);
+            away.putInt(id, now + (divine ? DIVINE_AWAY : SAME_AWAY));
+            data.put(AWAY_KEY, away);
         }
+    }
+
+    // The player behind the kill: the one of the blow or the one the game credits, or else the owner of what landed it
+    // (2026-12-04: a Kage Bunshin, an Aizen illusion, a Makima puppet or a pet finishing it gave no rest). Null if none.
+    private static ServerPlayer killer(DamageSource source, SoulBoss boss) {
+        ServerPlayer player = SoulCeremony.credited(source, boss);
+        if (player != null) {
+            return player;
+        }
+        Entity by = source.getEntity() != null ? source.getEntity() : boss.getKillCredit();
+        Entity owner = null;
+        if (by instanceof NarutoClone clone) {
+            owner = clone.ownerEntity();
+        } else if (by instanceof AizenIllusion illusion) {
+            owner = illusion.owner().map(((ServerLevel) boss.level())::getEntity).orElse(null);
+        } else if (by instanceof SoulBoss puppet && puppet.puppetOwner() != null) {
+            owner = puppet.puppetOwner();
+        } else if (by instanceof LivingEntity living && Puppets.ownerOf(living) != null) {
+            owner = Puppets.ownerOf(living);
+        } else if (by instanceof OwnableEntity pet) {
+            owner = pet.getOwner();
+        }
+        return owner instanceof ServerPlayer p && !p.isSpectator() ? p : null;
     }
 
     // The grace counts the player's whole time in this world (Stark 2026-11-27: "mundo ta vazio de subalma"): it used
@@ -101,35 +158,37 @@ public final class RoamingSouls {
 
     // True while that player rests after a kill.
     public static boolean resting(ServerPlayer player) {
-        return resting(player, player.getServer().getTickCount());
-    }
-
-    private static boolean resting(ServerPlayer player, int now) {
-        Integer until = QUIET_UNTIL.get(player.getUUID());
-        if (until == null) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(QUIET_KEY)) {
             return false;
         }
-        if (now >= until) {
-            QUIET_UNTIL.remove(player.getUUID());
+        if (playTime(player) >= data.getInt(QUIET_KEY)) {
+            data.remove(QUIET_KEY);
             return false;
         }
         return true;
     }
 
     // The pool without the ones that player beat out in the world a short while ago.
-    private static List<String> withoutRecent(ServerPlayer player, List<String> pool, int now) {
-        Map<String, Integer> away = AWAY_UNTIL.get(player.getUUID());
-        if (away == null) {
+    private static List<String> withoutRecent(ServerPlayer player, List<String> pool) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(AWAY_KEY)) {
             return pool;
         }
-        away.values().removeIf(until -> now >= until);
+        CompoundTag away = data.getCompound(AWAY_KEY);
+        int now = playTime(player);
+        for (String id : new ArrayList<>(away.getAllKeys())) {
+            if (now >= away.getInt(id)) {
+                away.remove(id);
+            }
+        }
         if (away.isEmpty()) {
-            AWAY_UNTIL.remove(player.getUUID());
+            data.remove(AWAY_KEY);
             return pool;
         }
         List<String> out = new ArrayList<>();
         for (String id : pool) {
-            if (!away.containsKey(id)) {
+            if (!away.contains(id)) {
                 out.add(id);
             }
         }
@@ -140,7 +199,7 @@ public final class RoamingSouls {
         if (event.getServer().getTickCount() % INTERVAL != 37 || !Progression.on(event.getServer())) {
             return;
         }
-        int now = event.getServer().getTickCount();
+        cleanup(event.getServer().overworld());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
             // not in the introduction (Stark 2026-12-04, second audit: its last act is in the real Shibuya, past the five
@@ -148,20 +207,23 @@ public final class RoamingSouls {
             if (player.isSpectator() || !player.isAlive() || level.dimension() != Level.OVERWORLD
                     || com.starkinhon.battlegroundsmod.intro.Intro.busy(player)
                     || playTime(player) < GRACE_TICKS || level.getDifficulty() == Difficulty.PEACEFUL
-                    || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player, now)) {
+                    || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player)) {
                 continue;
             }
             RandomSource random = level.getRandom();
             List<String> all = pool(Tiers.of(player));
-            List<String> pool = withoutRecent(player, all, now);
+            List<String> pool = withoutRecent(player, all);
             // the same everywhere (Stark 2026-11-27): the home biomes (more of them, and their own ones) left the other
             // biomes emptier and some SubAlmas turned up much less than others
             if (random.nextDouble() >= CHANCE) {
                 continue;
             }
-            boolean someone = !level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
-                    boss -> all.contains(boss.bossId())).isEmpty();
-            if (pool.isEmpty() || someone) {
+            if (random.nextDouble() < DIVINE_CHANCE && divine(level, player, random)) {
+                continue;
+            }
+            boolean full = level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
+                    boss -> all.contains(boss.bossId())).size() >= MAX_AROUND;
+            if (pool.isEmpty() || full) {
                 continue;
             }
             BlockPos at = spot(level, player, random);
@@ -264,7 +326,70 @@ public final class RoamingSouls {
         if (type == EntityType.PIG) {
             return null;
         }
-        return type.spawn(level, at, MobSpawnType.EVENT);
+        Entity e = type.spawn(level, at, MobSpawnType.EVENT);
+        if (e != null) {
+            e.addTag(ROAM_TAG);
+        }
+        return e;
+    }
+
+    // A divine soul the player beat in its challenge, at 40-72 blocks, not when one is already around; false when none
+    // came (then the SubAlma draw goes on as usual). Neutral like most roaming ones: the player goes after it.
+    private static boolean divine(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (!level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(DIVINE_NEARBY), SoulBoss::isBoss)
+                .isEmpty()) {
+            return false;
+        }
+        List<String> wins = ChallengeArenas.wins(player);
+        List<String> gods = new ArrayList<>();
+        ChallengeSpec spec = ChallengeSpec.get();
+        if (spec == null || spec.universos() == null) {
+            return false;
+        }
+        for (ChallengeSpec.Universe universe : spec.universos()) {
+            if (universe.desafios() == null) {
+                continue;
+            }
+            for (ChallengeSpec.Challenge challenge : universe.desafios()) {
+                if (ChallengeArenas.isBoss(challenge.id()) && wins.contains(challenge.id())) {
+                    gods.add(challenge.id());
+                }
+            }
+        }
+        gods = withoutRecent(player, gods);
+        if (gods.isEmpty()) {
+            return false;
+        }
+        BlockPos at = spot(level, player, random);
+        Entity god = spawn(level, gods.get(random.nextInt(gods.size())), at);
+        if (god == null) {
+            return false;
+        }
+        WorldBossLeash.watch(god);
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(Vec3.atBottomCenterOf(at));
+            bolt.setVisualOnly(true);
+            level.addFreshEntity(bolt);
+        }
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.roaming.divina", god.getDisplayName())
+                .withStyle(s -> s.withColor(0xFFD24A).withBold(true)), false);
+        return true;
+    }
+
+    // A roaming SubAlma with no player within FAR goes away (SoulBoss never despawns by itself): with more of them
+    // turning up, the ones left behind on a long walk would pile up in the world. A Makima puppet is hers and stays.
+    private static void cleanup(ServerLevel level) {
+        List<SoulBoss> gone = new ArrayList<>();
+        for (SoulBoss boss : level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(SoulBoss.class),
+                b -> b.getTags().contains(ROAM_TAG) && b.puppetOwner() == null)) {
+            if (level.getNearestPlayer(boss, FAR) == null) {
+                gone.add(boss);
+            }
+        }
+        for (SoulBoss boss : gone) {
+            boss.discard();
+        }
     }
 
     private static BlockPos spot(ServerLevel level, ServerPlayer player, RandomSource random) {

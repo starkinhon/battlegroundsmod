@@ -35,8 +35,9 @@ import net.minecraft.world.phys.AABB;
 // at most one near.
 final class JjMobSpawns {
     private static final double NEARBY = 64;
-    private static final int CAP_DAY = 5;
-    private static final int CAP_NIGHT = 7;
+    // One fewer since 2026-12-04 (Stark: "4-7", was 5-8), so the SubAlmas stand out more (RoamingSouls).
+    private static final int CAP_DAY = 4;
+    private static final int CAP_NIGHT = 6;
     private static final int MIN_DIST = 24;
     private static final int MAX_DIST = 48;
 
