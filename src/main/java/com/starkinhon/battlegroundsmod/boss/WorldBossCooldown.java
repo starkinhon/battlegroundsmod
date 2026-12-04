@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 // The end-game bosses that show up in the world by themselves (Freeza's ship, the Hashirama in the Valley, Toji in Shibuya): once one
-// appears, that boss doesn't come back for 10 Minecraft days, for the whole world (Stark 2026-11-22: "o freeza spawnou
+// is beaten (since 2026-12-04; before, once one appeared, so a lost fight locked him away), that boss doesn't come back for 10 Minecraft days, for the whole world (Stark 2026-11-22: "o freeza spawnou
 // bastante qnd eu e meu amigo chegamos no tier 0... isso serviria pra todos"). The first time is free. Kept in the
 // overworld's saved data on the game clock (/time set doesn't move it), so it survives a restart and counts for every
 // player of a server.
@@ -46,7 +46,7 @@ public final class WorldBossCooldown {
         return (int) ((left(level, boss) + 23999) / 24000);
     }
 
-    // It appeared now: the wait starts.
+    // It was beaten now (GuidedPath.onDeath): the wait starts.
     public static void used(ServerLevel level, String boss) {
         Data d = data(level);
         d.last.put(boss, now(level));

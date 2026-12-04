@@ -73,6 +73,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -111,6 +112,7 @@ public final class NarutoActivities {
         NeoForge.EVENT_BUS.addListener(NarutoActivities::onDeath);
         NeoForge.EVENT_BUS.addListener(NarutoActivities::onIncoming);
         NeoForge.EVENT_BUS.addListener(NarutoActivities::onDamage);
+        NeoForge.EVENT_BUS.addListener(NarutoActivities::onLogout);
         // /soul estrutura <tipo>: to the nearest place of a kind (testing; ops only)
         SoulCommand.addSubcommand(() -> Commands.literal("estrutura").requires(s -> s.hasPermission(2))
                 .then(Commands.argument("tipo", StringArgumentType.word()).executes(c -> {
@@ -585,9 +587,38 @@ public final class NarutoActivities {
     private static void takeBell(ServerPlayer player, ServerLevel level, BlockPos pos) {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         ItemStack bell = new ItemStack(ModItems.GUIZO.get());
-        CustomData.update(DataComponents.CUSTOM_DATA, bell, tag -> tag.putBoolean("souls_teste", true));
+        CustomData.update(DataComponents.CUSTOM_DATA, bell, tag -> {
+            tag.putBoolean("souls_teste", true);
+            // whose test it is: a player failing only takes back their own bells from the ground (Stark 2026-12-04)
+            tag.putUUID(BELL_OWNER, player.getUUID());
+        });
         give(player, bell);
         level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 1f, 1.6f);
+    }
+
+    private static final String BELL_OWNER = "souls_teste_dono";
+
+    // A test bell of this player (or an old one, made before the bells kept their owner).
+    private static boolean ownBell(ItemStack s, ServerPlayer player) {
+        if (!testBell(s)) {
+            return false;
+        }
+        CompoundTag tag = s.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        return !tag.hasUUID(BELL_OWNER) || tag.getUUID(BELL_OWNER).equals(player.getUUID());
+    }
+
+    // The test bells left in a player's hands with no test going on (the world closed in the middle of one, or a bell
+    // picked up from someone else's test) become plain bells, like the trophies of a passed test.
+    private static void plainBells(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack s = player.getInventory().getItem(i);
+            if (testBell(s)) {
+                CustomData.update(DataComponents.CUSTOM_DATA, s, tag -> {
+                    tag.remove("souls_teste");
+                    tag.remove(BELL_OWNER);
+                });
+            }
+        }
     }
 
     private static boolean testBell(ItemStack s) {
@@ -647,7 +678,10 @@ public final class NarutoActivities {
         // held to the end: the bells stay as trophies
         for (ItemStack s : player.getInventory().items) {
             if (testBell(s)) {
-                CustomData.update(DataComponents.CUSTOM_DATA, s, tag -> tag.remove("souls_teste"));
+                CustomData.update(DataComponents.CUSTOM_DATA, s, tag -> {
+                    tag.remove("souls_teste");
+                    tag.remove(BELL_OWNER);
+                });
             }
         }
         boolean both = run.bells >= 2 && held >= 2;
@@ -675,7 +709,8 @@ public final class NarutoActivities {
                 player.getInventory().setItem(i, ItemStack.EMPTY);
             }
         }
-        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(48), e -> testBell(e.getItem()))) {
+        // only this player's: another player's bell knocked to the ground stays theirs (Stark 2026-12-04)
+        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(48), e -> ownBell(e.getItem(), player))) {
             e.discard();
         }
     }
@@ -968,12 +1003,14 @@ public final class NarutoActivities {
             return false;
         }
         if ("senju".equals(side) && Tiers.of(player) <= HASHIRAMA_TIER) {
-            // he only wakes for who finished the Naruto path (Stark 2026-12-02)
+            // he only wakes for who finished the Naruto path (Stark 2026-12-02). When he can't come (the path, today's
+            // fight already, the world's 10 days) the crest gives the usual Senju trial instead of nothing (Stark
+            // 2026-12-04, the audit: a high tier had lost the trial and its Célula for good).
             if (!GuidedPath.bossOpen(player, "naruto")) {
                 say(player, "hashirama_caminho");
+            } else if (valeHashirama(player, level, site)) {
                 return true;
             }
-            return valeHashirama(player, level, site);
         }
         long t = level.getDayTime() % 24000L;
         if (t < 11000 || t > 14000) {
@@ -1025,6 +1062,7 @@ public final class NarutoActivities {
     // there he drops the rare loot (boss/EndBossLoot) and the Alvos advancement.
     private static final int HASHIRAMA_TIER = 2;
 
+    // False when he can't come now (today's fight already, the world's 10 days): the crest gives the usual trial then.
     private static boolean valeHashirama(ServerPlayer player, ServerLevel level, NarutoSites.Site site) {
         CompoundTag st = state(level, site);
         if (st.hasUUID("hashirama") && level.getEntity(st.getUUID("hashirama")) instanceof LivingEntity alive && alive.isAlive()) {
@@ -1033,12 +1071,12 @@ public final class NarutoActivities {
         }
         if (!dailyFree(player, "souls_hashirama_dia")) {
             say(player, "hashirama_amanha");
-            return true;
+            return false;
         }
         if (!com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.free(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA)) {
             // after he came once: 10 Minecraft days for the whole world (boss/WorldBossCooldown)
             say(player, "hashirama_dias", com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.daysLeft(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA));
-            return true;
+            return false;
         }
         BlockPos lake = new BlockPos(site.x(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, site.x(), site.z()), site.z());
         BlockPos at = shoreNear(level, lake);
@@ -1047,7 +1085,7 @@ public final class NarutoActivities {
             return true;
         }
         dailyUse(player, "souls_hashirama_dia");
-        com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA);
+        // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here (Stark 2026-12-04)
         st.putUUID("hashirama", e.getUUID());
         e.getPersistentData().putBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG, true);
         if (e instanceof Mob mob) {
@@ -1224,13 +1262,11 @@ public final class NarutoActivities {
         if (run == null && now % 20 == 0) {
             swordHint(player, level);
         }
+        if (now % 100 == 0 && (run == null || !"guizo".equals(run.type))) {
+            plainBells(player);
+        }
         if (run != null) {
-            NarutoSites.Site site = null;
-            for (NarutoSites.Site s : NarutoSites.known(level)) {
-                if (s.id().equals(run.site)) {
-                    site = s;
-                }
-            }
+            NarutoSites.Site site = site(level, run.site);
             if (site == null) {
                 RUNS.remove(player.getUUID());
             } else if (now % 20 == 0 || "guizo".equals(run.type)) {
@@ -1482,6 +1518,112 @@ public final class NarutoActivities {
 
     // ================================================================ the places that close again
 
+    private static NarutoSites.Site site(ServerLevel level, String id) {
+        for (NarutoSites.Site s : NarutoSites.known(level)) {
+            if (s.id().equals(id)) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    // Someone doing this kind of challenge at this place now.
+    private static boolean busy(String siteId, String type) {
+        for (Run run : RUNS.values()) {
+            if (run.site.equals(siteId) && run.type.equals(type)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean loaded(ServerLevel level, List<BlockPos> list) {
+        for (BlockPos p : list) {
+            if (!level.isLoaded(p)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void restoreTaken(ServerLevel level, NarutoSites.Site site, CompoundTag st) {
+        switch (site.kind()) {
+            case NarutoStructGen.FOLHA -> {
+                List<BlockPos> bells = site.mark("bell");
+                if (bells.isEmpty() || busy(site.id(), "guizo") || !loaded(level, bells)
+                        || !com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
+                    return;
+                }
+                for (BlockPos p : bells) {
+                    if (level.getBlockState(p).isAir()) {
+                        restoreBells(level, site);
+                        return;
+                    }
+                }
+            }
+            case NarutoStructGen.CHUVA -> {
+                BlockPos fl = site.first("flower");
+                if (fl != null && level.isLoaded(fl) && !busy(site.id(), "flor") && level.getBlockState(fl).isAir()
+                        && com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
+                    putSeal(level, fl);
+                }
+            }
+            case NarutoStructGen.NEVOA -> {
+                if (st == null || !st.getBoolean("puxando") || busy(site.id(), "espada")) {
+                    return;
+                }
+                List<BlockPos> sword = new ArrayList<>(site.mark("blade"));
+                sword.addAll(site.mark("spine"));
+                sword.addAll(site.mark("wrap"));
+                if (loaded(level, sword)) {
+                    restoreSword(level, site);
+                    st.remove("puxando");
+                    data(level).setDirty();
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    // Leaving the game in the middle of a challenge fails it (Stark 2026-12-04: logging out and back in after the 60 s
+    // passed the bell test without a fight): what it took goes back now and its mobs go away.
+    private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.getServer() == null) {
+            return;
+        }
+        Run run = RUNS.remove(player.getUUID());
+        if (run == null) {
+            return;
+        }
+        ServerLevel level = player.getServer().overworld();
+        run.despawn(level);
+        NarutoSites.Site site = site(level, run.site);
+        switch (run.type) {
+            case "guizo" -> {
+                removeTestBells(player, level, run.center);
+                if (site != null) {
+                    restoreBells(level, site);
+                }
+            }
+            case "espada" -> {
+                player.removeEffect(MobEffects.BLINDNESS);
+                if (site != null) {
+                    restoreSword(level, site);
+                    state(level, site).remove("puxando");
+                }
+            }
+            case "flor" -> {
+                BlockPos fl = site == null ? null : site.first("flower");
+                if (fl != null && level.getBlockState(fl).isAir()) {
+                    putSeal(level, fl);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
     private static void onServerTick(ServerTickEvent.Post event) {
         if (event.getServer().getTickCount() % 100 != 61) {
             return;
@@ -1491,6 +1633,9 @@ public final class NarutoActivities {
         Data data = data(level);
         for (NarutoSites.Site site : NarutoSites.known(level)) {
             CompoundTag st = data.sites.get(site.id());
+            // what a challenge takes away (the bells, the flower, the sword) comes back when no one is doing it there:
+            // a world closed, a crash or a player gone in the middle left them gone for good (Stark 2026-12-04)
+            restoreTaken(level, site, st);
             if (st == null) {
                 if (NarutoStructGen.MORTE.equals(site.kind())) {
                     restoreSealed(level, site);

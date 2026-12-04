@@ -71,6 +71,19 @@ public final class FzShip {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(FzShip::onPlayerTick);
+        // The ship lives in memory only: closing the server mid-fight left its blocks in the world for good (Stark 2026-12-04,
+        // the audit). It takes off as the server stops, Freeza with it (he is free to land again another day).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
+            Ship ship = current;
+            if (ship == null) {
+                return;
+            }
+            Entity freeza = ship.freeza == null ? null : ship.level.getEntity(ship.freeza);
+            if (freeza != null) {
+                freeza.discard();
+            }
+            leave(ship, new Vec3(ship.at.getX() + 0.5, ship.at.getY(), ship.at.getZ() + 0.5));
+        });
         // /soul navefreeza: the ship now, over the player (testing; ops only)
         SoulCommand.addSubcommand(() -> Commands.literal("navefreeza").requires(s -> s.hasPermission(2)).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -100,8 +113,8 @@ public final class FzShip {
         }
         if (arrive(player)) {
             player.getPersistentData().putLong(DAY_TAG, day(player.level()) + 1);
-            // then 10 days for the whole world before the next ship (boss/WorldBossCooldown)
-            com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(player.serverLevel(), com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.FREEZA);
+            // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here: a lost fight, or
+            // a ship that left with nobody near, no longer locks him away for everyone (Stark 2026-12-04, the audit)
         }
     }
 

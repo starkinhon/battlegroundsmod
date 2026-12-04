@@ -49,7 +49,7 @@ public final class MajinMark {
     // Where the ship that marked you is (the M flies back there when you die).
     private static final String SHIP = "souls_majin_nave";
     // Set at death, read at respawn: the tier before and after (-1 when no tier was lost).
-    private static final String LOST = "souls_majin_perdeu";
+    public static final String LOST = "souls_majin_perdeu";
     // Old switch (crouching in the ship let it go): the mark can't be let go anymore.
     private static final String OLD_OFF = "souls_majin_solta";
     private static final float DEALT = 1.2f;

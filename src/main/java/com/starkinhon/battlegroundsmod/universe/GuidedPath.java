@@ -99,7 +99,8 @@ public final class GuidedPath {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDeathEvent.class, GuidedPath::onDeath);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             WAYS.remove(e.getEntity().getUUID());
-            stopInterview(e.getEntity().getUUID(), null);
+            // the Yaga's corpses go with the player (they were left in the world, and two more came at the next try)
+            stopInterview(e.getEntity().getUUID(), e.getEntity().level() instanceof ServerLevel level ? level : null);
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone e) -> {
             // the path survives death like the other missions (persistent data is not copied by itself)
@@ -230,15 +231,17 @@ public final class GuidedPath {
         return player.getPersistentData().getBoolean(key);
     }
 
+    // The universe's SubAlmas beaten in the Livro dos Desafios (Stark 2026-12-04, the audit: the step asked for 2 wins and
+    // the book's boss opens with 3 SubAlmas, so the step ended with the boss still locked; now the step is the boss's lock).
     private static int winsIn(ServerPlayer player, String uni) {
-        int n = 0;
-        for (String win : ChallengeArenas.wins(player)) {
-            ChallengeSpec.Universe u = ChallengeSpec.get().universeOf(win);
-            if (u != null && u.id().equals(uni)) {
-                n++;
-            }
-        }
-        return n;
+        ChallengeSpec.Universe u = ChallengeSpec.get().universe(uni);
+        return u == null ? 0 : ChallengeArenas.subsBeaten(ChallengeArenas.wins(player), u);
+    }
+
+    // How many SubAlmas open the universe's bosses (ChallengeArenas.subsNeeded, 3).
+    private static int winsGoal(String uni) {
+        ChallengeSpec.Universe u = ChallengeSpec.get().universe(uni);
+        return u == null ? 3 : Math.max(1, ChallengeArenas.subsNeeded(u));
     }
 
     // Whether the step is done, from what the game keeps.
@@ -248,8 +251,10 @@ public final class GuidedPath {
                 case 0 -> met(player, "mestre_kame") || DbActivities.knowsKamehameha(player);
                 case 1 -> DbActivities.knowsKamehameha(player);
                 case 2 -> Flight.knows(player);
-                case 3 -> DragonBallWorld.hasAnyBall(player);
-                case 4 -> winsIn(player, uni) >= 2;
+                // the radar from Bulma first (Stark 2026-12-04, auditoria: Gohan's four-star ball closed this step the
+                // second the flight was learned, so Bulma and her radar were skipped while he sent you to her)
+                case 3 -> flag(player, RADAR) && DragonBallWorld.hasAnyBall(player);
+                case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
             };
@@ -258,7 +263,7 @@ public final class GuidedPath {
                 case 1 -> EnergyControl.knows(player);
                 case 2 -> Flight.knows(player);
                 case 3 -> flag(player, MasterTraining.RASENGAN_DONE);
-                case 4 -> winsIn(player, uni) >= 2;
+                case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> SageMode.knows(player);
                 default -> ChallengeArenas.wins(player).contains("madara");
             };
@@ -268,7 +273,7 @@ public final class GuidedPath {
                 case 2 -> Flight.knows(player);
                 case 3 -> count(player, uni) >= 10;
                 case 4 -> ReverseCurse.knows(player);
-                case 5 -> flag(player, MAKI) && winsIn(player, uni) >= 2;
+                case 5 -> flag(player, MAKI) && winsIn(player, uni) >= winsGoal(uni);
                 default -> ChallengeArenas.wins(player).contains("sukuna");
             };
         };
@@ -277,7 +282,7 @@ public final class GuidedPath {
     // The bar of the step (count, goal), goal 0 = no bar.
     private static int[] bar(ServerPlayer player, String uni, int step) {
         if (step == 4 && !uni.equals("jujutsu")) {
-            return new int[] {Math.min(2, winsIn(player, uni)), 2};
+            return new int[] {Math.min(winsGoal(uni), winsIn(player, uni)), winsGoal(uni)};
         }
         if (uni.equals("jujutsu")) {
             if (step == 1) {
@@ -288,7 +293,7 @@ public final class GuidedPath {
                 return new int[] {Math.min(10, count(player, uni)), 10};
             }
             if (step == 5 && flag(player, MAKI)) {
-                return new int[] {Math.min(2, winsIn(player, uni)), 2};
+                return new int[] {Math.min(winsGoal(uni), winsIn(player, uni)), winsGoal(uni)};
             }
         }
         return new int[] {0, 0};
@@ -523,12 +528,9 @@ public final class GuidedPath {
             // the flight: Gohan sends you on, by the path the corner shows
             npc = "gohan";
             key = "gohan." + active(player);
-        } else if (step == 1) {
-            npc = switch (uni) {
-                case "dragonball" -> "mestre_kame";
-                case "naruto" -> "kakashi";
-                default -> "yaga";
-            };
+        } else if (step == 1 && !uni.equals("naruto")) {
+            // Kakashi's step ends while talking to him: his "passou" comes in the same talk (after), not again in the chat
+            npc = uni.equals("dragonball") ? "mestre_kame" : "yaga";
             key = npc + ".passou";
         }
         if (key != null && near(player, npc, 32)) {
@@ -680,6 +682,7 @@ public final class GuidedPath {
         if (!started(player) || !here(player)) {
             return null;
         }
+        int nrBefore = step(player, "naruto");
         for (String uni : UNIS) {
             check(player, uni, true);
         }
@@ -689,7 +692,7 @@ public final class GuidedPath {
             case "gohan" -> db == 3 ? "gohan.dragonball" : null;
             case "bulma" -> db == 3 && flag(player, RADAR) ? "bulma.esfera" : db == 4 ? "bulma.livro" : db == 5 ? "bulma.karin" : null;
             case "korin" -> db == 5 ? "korin.sala" : db == 6 ? "korin.freeza" : null;
-            case "kakashi" -> nr == 2 ? "kakashi.voo" : nr == 3 ? "kakashi.jiraiya" : null;
+            case "kakashi" -> nr == 2 ? (nrBefore == 1 ? "kakashi.passou" : "kakashi.voo") : nr == 3 ? "kakashi.jiraiya" : null;
             case "jiraiya" -> nr == 4 ? "jiraiya.livro" : nr == 6 ? "jiraiya.madara" : null;
             case "yaga" -> jj == 2 ? "yaga.voo" : jj == 3 ? "yaga.aldeia" : jj == 4 ? "yaga.shoko" : jj == 6 ? "yaga.sukuna" : null;
             case "shoko" -> jj == 5 ? "shoko.maki" : null;
@@ -772,7 +775,9 @@ public final class GuidedPath {
         var type = ModEntities.JJ_MOBS.get("jj_boneco");
         while (type != null && f.dolls.size() < 2) {
             double a = player.getRandom().nextDouble() * Math.PI * 2;
-            BlockPos at = DbActivities.dryGround(level, (int) (player.getX() + Math.cos(a) * 6), (int) (player.getZ() + Math.sin(a) * 6), 4);
+            // on the player's floor (the courtyard), not the heightmap's top: that was the hall's roof or a lantern
+            BlockPos at = DbActivities.groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 6), player.getBlockY(),
+                    (int) Math.floor(player.getZ() + Math.sin(a) * 6), 4);
             if (at == null) {
                 break;
             }
@@ -814,13 +819,35 @@ public final class GuidedPath {
             return;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).getPath();
-        if (event.getSource().getEntity() instanceof ServerPlayer player && started(player) && step(player, "jujutsu") == 3 && curse(id)) {
-            CompoundTag tag = player.getPersistentData();
-            tag.putInt(COUNT + "jujutsu", tag.getInt(COUNT + "jujutsu") + 1);
-            DbQuests.sync(player);
+        if (event.getSource().getEntity() instanceof ServerPlayer killer && curse(id)) {
+            // the killer and the friends of their group nearby (Progression.PARTY_RANGE, the same as the shared Poder):
+            // playing together, each one used to need ten kills of their own (Stark 2026-12-04, the audit)
+            List<ServerPlayer> who = new ArrayList<>();
+            who.add(killer);
+            for (ServerPlayer mate : com.starkinhon.battlegroundsmod.challenge.ArenaParty.others(killer)) {
+                if (mate.isAlive() && mate.level() == killer.level()
+                        && mate.distanceToSqr(killer) <= com.starkinhon.battlegroundsmod.power.Progression.PARTY_RANGE * com.starkinhon.battlegroundsmod.power.Progression.PARTY_RANGE) {
+                    who.add(mate);
+                }
+            }
+            for (ServerPlayer player : who) {
+                if (started(player) && step(player, "jujutsu") == 3) {
+                    CompoundTag tag = player.getPersistentData();
+                    tag.putInt(COUNT + "jujutsu", tag.getInt(COUNT + "jujutsu") + 1);
+                    DbQuests.sync(player);
+                }
+            }
         }
         if (dead.getType() == ModEntities.HASHIRAMA.get() || dead.getType() == ModEntities.FREEZA_TOTAL.get() || dead.getType() == ModEntities.TOJI.get()) {
+            // only the ones that came by themselves out in the world count (not a spawn egg, an arena or a run)
+            if (!dead.getPersistentData().getBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG)) {
+                return;
+            }
             if (dead.level() instanceof ServerLevel level) {
+                // beaten: now the 10 Minecraft days for the whole world (boss/WorldBossCooldown)
+                com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(level, dead.getType() == ModEntities.HASHIRAMA.get()
+                        ? com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA : dead.getType() == ModEntities.TOJI.get()
+                        ? com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.TOJI : com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.FREEZA);
                 for (ServerPlayer p : level.getPlayers(p -> p.distanceToSqr(dead) < 96 * 96)) {
                     if (fin(p) == 1) {
                         p.getPersistentData().putInt(FINAL, 2);
@@ -935,6 +962,13 @@ public final class GuidedPath {
             }
         }
         return null;
+    }
+
+    // Up at Korin's floor or above without the climb (flown up): the arrow goes on to the Sala do Tempo's door, since
+    // entering it closes the step anyway (Stark 2026-12-04, auditoria: it kept pointing back down at the tower's foot).
+    private static boolean upTheTower(ServerPlayer player) {
+        BlockPos korin = npcNear(player, ModEntities.NPC_KORIN.get());
+        return korin != null && player.getY() >= korin.getY() - 40 || player.getY() > 250;
     }
 
     private static BlockPos npcNear(ServerPlayer player, EntityType<UniverseNpc> type) {
@@ -1097,6 +1131,9 @@ public final class GuidedPath {
             sid = "cam_db4b";
         } else if (sid.equals("cam_db6") && StructureMissions.korinDone(player)) {
             sid = "cam_db6b";
+        } else if (sid.equals("cam_nr2") && flag(player, MasterTraining.BELLS_DONE)) {
+            // passed the bell test: now back to Kakashi, who teaches (Stark 2026-12-04: the corner still said "grab a bell")
+            sid = "cam_nr2b";
         } else if (sid.equals("cam_jj6") && flag(player, MAKI)) {
             sid = "cam_jj6b";
         } else if (sid.equals("cam_fim") && Tiers.of(player) > 2) {
@@ -1107,7 +1144,7 @@ public final class GuidedPath {
         if (!finished(player, uni)) {
             b = bar(player, uni, step(player, uni));
         }
-        String base = sid.equals("cam_db6b") ? sid : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_fim_tier", "cam_fim");
+        String base = sid.equals("cam_db6b") || sid.equals("cam_db6") && upTheTower(player) ? "cam_db6b" : sid.replace("cam_db4b", "cam_db4").replace("cam_jj6b", "cam_jj6").replace("cam_nr2b", "cam_nr2").replace("cam_fim_tier", "cam_fim");
         BlockPos to = way(player, base);
         return new Hud(sid, b[0], b[1], to == null ? 0 : to.getX(), to == null ? 0 : to.getZ(), to != null);
     }

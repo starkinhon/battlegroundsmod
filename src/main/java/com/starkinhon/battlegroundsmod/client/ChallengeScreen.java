@@ -810,7 +810,8 @@ public class ChallengeScreen extends Screen {
         boolean has = rec != null && rec[0] > 0 && rec[1] > 0;
         float bottom = y + h - 26;
         if (lk) {
-            T(tr("trancado_falta", BookData.subsNeeded(u), u.nome, BookData.subsBeaten(u), BookData.subsNeeded(u)), x + 8, yy, rgb(255, 130, 120), 7);
+            T(BookData.opensByAll(u) ? tr("trancado_falta_geral", BookData.subsNeeded(u), BookData.subsBeaten(u), BookData.subsNeeded(u))
+                    : tr("trancado_falta", BookData.subsNeeded(u), u.nome, BookData.subsBeaten(u), BookData.subsNeeded(u)), x + 8, yy, rgb(255, 130, 120), 7);
         } else if (lay[0].equals("line")) {
             float ry = rowsFit ? Math.max(yy, bottom - 12) : yy - 17;
             T(has ? tr("melhor") : tr("ainda_nao"), x + w - 8, ry, MUTED, 6, false, 1, true, 1);

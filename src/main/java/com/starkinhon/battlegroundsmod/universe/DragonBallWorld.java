@@ -55,6 +55,62 @@ public final class DragonBallWorld {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(DragonBallWorld::onDeath);
         NeoForge.EVENT_BUS.addListener(DragonBallWorld::onServerTick);
+        // A ball carried by a player who left the game is not lost (Stark 2026-12-04, the audit: on a dedicated server the
+        // 3 days ran out overnight and the balls turned to stone): its star waits for them while they are away.
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer player) {
+                BallRegistry reg = BallRegistry.get(player.server);
+                for (ItemStack stack : carried(player)) {
+                    int star = currentStar(reg, stack);
+                    if (star > 0) {
+                        reg.holder[star - 1] = player.getStringUUID();
+                        reg.setDirty();
+                    }
+                }
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer player) {
+                BallRegistry reg = BallRegistry.get(player.server);
+                long now = now(player.server);
+                for (int i = 0; i < 7; i++) {
+                    if (player.getStringUUID().equals(reg.holder[i])) {
+                        reg.holder[i] = "";
+                        reg.seen[i] = now;
+                        reg.setDirty();
+                    }
+                }
+            }
+        });
+    }
+
+    // Every ball the player keeps somewhere of their own: the inventory, the ender chest and the real character saved while a
+    // Dungeon run or the introduction lends another one (those were never "seen", so a long run turned them to stone).
+    private static List<ItemStack> carried(ServerPlayer player) {
+        List<ItemStack> out = new ArrayList<>();
+        java.util.function.Consumer<ItemStack> add = stack -> {
+            if (stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.DragonBallItem) {
+                out.add(stack);
+            }
+        };
+        player.getInventory().items.forEach(add);
+        player.getInventory().offhand.forEach(add);
+        for (int i = 0; i < player.getEnderChestInventory().getContainerSize(); i++) {
+            add.accept(player.getEnderChestInventory().getItem(i));
+        }
+        player.getData(com.starkinhon.battlegroundsmod.ModAttachments.DUNGEON_BACKUP).items().forEach(add);
+        player.getData(com.starkinhon.battlegroundsmod.ModAttachments.INTRO_BACKUP).items().forEach(add);
+        return out;
+    }
+
+    // The star of a ball that is its star's newest copy, else 0.
+    private static int currentStar(BallRegistry reg, ItemStack stack) {
+        if (!(stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.DragonBallItem ball) || ball.stars() < 1 || ball.stars() > 7) {
+            return 0;
+        }
+        var data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        long gen = data != null && data.contains(GEN_TAG) ? data.copyTag().getLong(GEN_TAG) : 0;
+        return gen == reg.gen[ball.stars() - 1] ? ball.stars() : 0;
     }
 
     private static boolean here(Entity entity) {
@@ -211,8 +267,18 @@ public final class DragonBallWorld {
         hideFree(server);
         BallRegistry reg = BallRegistry.get(server);
         long now = now(server);
+        // the balls in the online players' ender chests and saved characters count as seen too
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            for (ItemStack stack : carried(player)) {
+                int star = currentStar(reg, stack);
+                if (star > 0) {
+                    reg.seen(star, now);
+                }
+            }
+        }
         for (int i = 0; i < 7; i++) {
-            if (!reg.claimed[i]) {
+            if (!reg.claimed[i] || !reg.holder[i].isEmpty()) {
+                // (a star a player took with them out of the game waits for them)
                 continue;
             }
             if (reg.seen[i] <= 0 || reg.seen[i] > now) {
@@ -256,6 +322,7 @@ public final class DragonBallWorld {
     public static void releaseAll(MinecraftServer server) {
         BallRegistry reg = BallRegistry.get(server);
         java.util.Arrays.fill(reg.claimed, false);
+        java.util.Arrays.fill(reg.holder, "");
         reg.setDirty();
     }
 
@@ -265,6 +332,8 @@ public final class DragonBallWorld {
         // the copy number of each star's newest ball, and the game time it was last seen
         final long[] gen = new long[7];
         final long[] seen = new long[7];
+        // the player (UUID) who left the game carrying the star's newest ball, "" for none
+        final String[] holder = {"", "", "", "", "", "", ""};
 
         void claim(int star, long now) {
             claimed[star - 1] = true;
@@ -298,6 +367,7 @@ public final class DragonBallWorld {
                 reg.claimed[i] = (mask & (1 << i)) != 0;
                 reg.gen[i] = tag.getLong("gen" + i);
                 reg.seen[i] = tag.getLong("seen" + i);
+                reg.holder[i] = tag.getString("holder" + i);
             }
             return reg;
         }
@@ -314,6 +384,7 @@ public final class DragonBallWorld {
             for (int i = 0; i < 7; i++) {
                 tag.putLong("gen" + i, gen[i]);
                 tag.putLong("seen" + i, seen[i]);
+                tag.putString("holder" + i, holder[i]);
             }
             return tag;
         }
@@ -461,6 +532,10 @@ public final class DragonBallWorld {
 
     // Whether the player carries at least one Dragon Ball (DbQuests' first ball).
     public static boolean hasAnyBall(ServerPlayer player) {
+        // one held in the off hand counts too (Stark 2026-12-04, auditoria)
+        if (player.getOffhandItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.DragonBallItem) {
+            return true;
+        }
         for (var ball : ModItems.DRAGON_BALLS) {
             if (slotOf(player, ball.get()) >= 0) {
                 return true;

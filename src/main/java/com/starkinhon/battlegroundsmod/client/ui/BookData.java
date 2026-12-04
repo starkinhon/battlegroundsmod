@@ -149,7 +149,22 @@ public final class BookData {
         return ChallengeArenas.clientWins.contains(id);
     }
 
+    // The SubAlmas beaten that count for this universe's bosses: its own, or every universe's for one with none of its own
+    // (ChallengeArenas.SUBS_ANY, Stark 2026-12-04).
     public static int subsBeaten(Uni u) {
+        if (opensByAll(u)) {
+            int n = 0;
+            for (Uni other : unis()) {
+                if (other != u) {
+                    n += subsBeatenOwn(other);
+                }
+            }
+            return n;
+        }
+        return subsBeatenOwn(u);
+    }
+
+    private static int subsBeatenOwn(Uni u) {
         int n = 0;
         for (Ch c : u.desafios) {
             if (!c.boss() && won(c.id())) {
@@ -159,14 +174,24 @@ public final class BookData {
         return n;
     }
 
-    public static int subsNeeded(Uni u) {
+    private static int ownSubs(Uni u) {
         int subs = 0;
         for (Ch c : u.desafios) {
             if (!c.boss()) {
                 subs++;
             }
         }
-        return Math.min(ChallengeSpec.get().subAlmasParaChefes(), subs);
+        return subs;
+    }
+
+    // A universe with no SubAlma of its own: its bosses open with SUBS_ANY SubAlmas of any universe.
+    public static boolean opensByAll(Uni u) {
+        return ownSubs(u) == 0;
+    }
+
+    public static int subsNeeded(Uni u) {
+        int subs = ownSubs(u);
+        return subs == 0 ? ChallengeArenas.SUBS_ANY : Math.min(ChallengeSpec.get().subAlmasParaChefes(), subs);
     }
 
     // Locked: a boss whose universe has not enough SubAlmas beaten (free with progression off).

@@ -145,6 +145,11 @@ public final class ChallengeArenas {
         // block the fight changed.
         long breachAt = -1;
         long lastChange;
+        // The soul crystals this fight's win gave (each one seen lying in the arena, by entity), so every player of the group
+        // gets a copy even after someone picked the crystal up (Stark 2026-12-04, the audit: the first to grab it left the
+        // friends with none), and when the win came.
+        final Map<UUID, ItemStack> prize = new java.util.LinkedHashMap<>();
+        long wonAt;
     }
 
     private record Saved(BlockState state, net.minecraft.nbt.CompoundTag tag) {
@@ -490,18 +495,47 @@ public final class ChallengeArenas {
         }
     }
 
-    // How many SubAlmas of this universe open its bosses.
-    public static int subsNeeded(ChallengeSpec.Universe universe) {
+    // The universes with no SubAlma of their own (Kokushibo, Shigaraki, Joy Boy, Makima, Saitama) were open from the first
+    // day: their bosses wait for SUBS_ANY SubAlmas beaten in any universe instead (Stark 2026-12-04: "Derrote 10 Subalmas
+    // (Geral) ai desbloquear todos eles").
+    public static final int SUBS_ANY = 10;
+
+    private static int ownSubs(ChallengeSpec.Universe universe) {
         int subs = 0;
         for (ChallengeSpec.Challenge challenge : universe.desafios()) {
             if (!isBoss(challenge.id())) {
                 subs++;
             }
         }
-        return Math.min(ChallengeSpec.get().subAlmasParaChefes(), subs);
+        return subs;
     }
 
+    // Whether this universe's bosses open by the SubAlmas of every universe (it has none of its own).
+    public static boolean opensByAll(ChallengeSpec.Universe universe) {
+        return ownSubs(universe) == 0;
+    }
+
+    // How many SubAlmas open this universe's bosses.
+    public static int subsNeeded(ChallengeSpec.Universe universe) {
+        int subs = ownSubs(universe);
+        return subs == 0 ? SUBS_ANY : Math.min(ChallengeSpec.get().subAlmasParaChefes(), subs);
+    }
+
+    // The SubAlmas beaten that count for this universe's bosses: its own, or every universe's for one with none.
     public static int subsBeaten(List<String> wins, ChallengeSpec.Universe universe) {
+        if (opensByAll(universe)) {
+            int beaten = 0;
+            for (ChallengeSpec.Universe u : ChallengeSpec.get().universos()) {
+                if (u != universe) {
+                    beaten += subsBeatenOwn(wins, u);
+                }
+            }
+            return beaten;
+        }
+        return subsBeatenOwn(wins, universe);
+    }
+
+    private static int subsBeatenOwn(List<String> wins, ChallengeSpec.Universe universe) {
         int beaten = 0;
         for (ChallengeSpec.Challenge challenge : universe.desafios()) {
             if (!isBoss(challenge.id()) && wins.contains(challenge.id())) {
@@ -549,7 +583,9 @@ public final class ChallengeArenas {
             return false;
         }
         if (locked(wins(player), id, !Progression.on(player))) {
-            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_locked", subsNeeded(universe), universe.nome()), true);
+            player.displayClientMessage(opensByAll(universe)
+                    ? Component.translatable("message.soulsbattlegrounds.arena_locked_all", subsNeeded(universe), subsBeaten(wins(player), universe))
+                    : Component.translatable("message.soulsbattlegrounds.arena_locked", subsNeeded(universe), universe.nome()), true);
             return false;
         }
         if (entityType(id) == null) {
@@ -565,8 +601,13 @@ public final class ChallengeArenas {
         List<ServerPlayer> team = new ArrayList<>();
         team.add(player);
         for (ServerPlayer mate : ArenaParty.others(player)) {
+            // nor someone busy with something a teleport would break (Stark 2026-12-04, the audit): a Dungeon run (between its
+            // fights they are in no fight here), Shenlong's scene (the wish would be lost), the Sala do Tempo's year, or
+            // anything else in the arena dimensions with no fight of theirs (the Senhor Kaioh's planet)
             if (SESSIONS.containsKey(mate.getUUID()) || !mate.isAlive() || mate.isSpectator()
-                    || com.starkinhon.battlegroundsmod.intro.Intro.active(mate)) {
+                    || com.starkinhon.battlegroundsmod.intro.Intro.active(mate)
+                    || Dungeon.inRun(mate) || com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.calling(mate)
+                    || com.starkinhon.battlegroundsmod.world.TimeChamber.in(mate) || isArena(mate.level().dimension())) {
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_mate_busy", mate.getDisplayName()), false);
                 continue;
             }
@@ -817,6 +858,14 @@ public final class ChallengeArenas {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_no_escape"), true);
             return;
         }
+        // the soul is still coming out of the body (SoulCeremony, about 6 s): leaving now lost it
+        if (session.state == State.DONE && player.serverLevel().getGameTime() < session.wonAt + SOUL_WAIT) {
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_wait_soul"), true);
+            return;
+        }
+        if (session.dungeon) {
+            return;     // a run's arena is left only through the run (Dungeon.quit, the last life, the end)
+        }
         SESSIONS.remove(player.getUUID());
         sendBack(player, session);
         closeIfEmpty(player.server, session);
@@ -839,6 +888,17 @@ public final class ChallengeArenas {
         paySouls(player, session, souls);
     }
 
+    // How long after the win the soul's ceremony may still be running (SoulCeremony.Timing.FULL ends at 120).
+    private static final int SOUL_WAIT = 125;
+
+    // A player picked up a soul crystal in the arena of their fight: that is their copy.
+    public static void pickedSoul(ServerPlayer player) {
+        Session session = SESSIONS.get(player.getUUID());
+        if (session != null && session.state == State.DONE) {
+            session.paid.add(player.getUUID());
+        }
+    }
+
     private static void paySouls(ServerPlayer player, Session session, List<ItemStack> souls) {
         if (souls.isEmpty() || !session.paid.add(player.getUUID())) {
             return;
@@ -851,21 +911,36 @@ public final class ChallengeArenas {
         }
     }
 
-    // The soul crystals lying in the arena (copies); take = also remove them from the arena.
+    // The soul crystals of this win (copies): every one seen lying in the arena since the win, also the ones picked up
+    // since; take = also remove the ones still lying there.
     private static List<ItemStack> souls(MinecraftServer server, Session session, boolean take) {
+        collectPrize(server, session, take);
         List<ItemStack> souls = new ArrayList<>();
-        ServerLevel arena = session.arena == null ? null : server.getLevel(session.arena);
-        if (arena != null && session.center != null) {
-            AABB box = new AABB(session.center).inflate(80, 64, 80);
-            for (net.minecraft.world.entity.item.ItemEntity item : arena.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
-                    e -> e.getItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.SoulItem)) {
-                souls.add(item.getItem().copy());
-                if (take) {
-                    item.discard();
-                }
-            }
+        for (ItemStack soul : session.prize.values()) {
+            souls.add(soul.copy());
         }
         return souls;
+    }
+
+    // Notes the soul crystals lying in the fight's space (the whole ring: the Gojo's is 88 blocks, the old 80-block box
+    // missed a soul by the wall).
+    private static void collectPrize(MinecraftServer server, Session session, boolean take) {
+        ServerLevel arena = session.arena == null ? null : server.getLevel(session.arena);
+        if (arena == null || session.center == null || session.meta == null) {
+            return;
+        }
+        int r = session.meta.raio() + 8;
+        AABB box = new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -64, 0);
+        for (net.minecraft.world.entity.item.ItemEntity item : arena.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, box,
+                e -> e.getItem().getItem() instanceof com.starkinhon.battlegroundsmod.item.SoulItem)) {
+            // only the boss's soul: a crystal a player threw down is not a prize to copy for the group
+            if (session.state == State.DONE && item.getOwner() == null) {
+                session.prize.putIfAbsent(item.getUUID(), item.getItem().copy());
+            }
+            if (take) {
+                item.discard();
+            }
+        }
     }
 
     // The last player of the fight is gone: a partner who fell before the win gets the soul at home, then the arena
@@ -1006,6 +1081,9 @@ public final class ChallengeArenas {
                     }
                 }
                 case DONE -> {
+                    if (now % 5 == 0) {
+                        collectPrize(server, session, false);
+                    }
                     if (now >= session.doneAt) {
                         for (ServerPlayer player : players) {
                             SESSIONS.remove(player.getUUID());
@@ -1268,6 +1346,7 @@ public final class ChallengeArenas {
         }
         session.state = State.DONE;
         session.doneAt = now + RETURN_DELAY;
+        session.wonAt = now;
         for (UUID id : session.members) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
             if (player == null) {
