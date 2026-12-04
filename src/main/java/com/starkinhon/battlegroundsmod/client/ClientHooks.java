@@ -264,6 +264,7 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.HakaiRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.EnergyRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.SphereRenderer.clear();
+        com.starkinhon.battlegroundsmod.client.fx.EsferaRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.BlackBoxRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.AzulRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer.clear();
@@ -336,10 +337,14 @@ public final class ClientHooks {
         EsferaCutscene.start(casterId, targetId, awakened);
     }
 
-    public static void esferaFall(int targetId, Vec3 start, Vec3 lastHead, boolean awakened) {
-        // The Esfera da Destruição Planetária: the sun comes down from the sky on top of the target, until it lands.
+    public static void esferaFall(int targetId, Vec3 start, Vec3 lastHead, boolean awakened, int ticks) {
+        // The Esfera da Destruição Planetária: the sun comes down from the sky on top of the target, until the server
+        // says it landed (ticks 0); ticks is only the longest it can last, in case that word never comes.
+        if (ticks <= 0) {
+            com.starkinhon.battlegroundsmod.client.fx.EsferaRenderer.landed(targetId);
+            return;
+        }
         var spec = com.starkinhon.battlegroundsmod.skill.EsferaSpec.get(awakened);
-        int ticks = (int) Math.ceil(spec.queda().altura() / Math.max(0.2, spec.queda().velocidade())) + 1;
         com.starkinhon.battlegroundsmod.client.fx.EsferaRenderer.ride(targetId, lastHead, ticks, (float) spec.esfera().fallRadius());
     }
 

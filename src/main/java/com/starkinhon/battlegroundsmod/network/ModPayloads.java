@@ -1728,13 +1728,17 @@ public final class ModPayloads {
 
     // Server -> client: the sphere of destruction comes down from the sky on top of the target (Esfera da Destruição
     // Planetária, client/fx/EsferaRenderer.ride).
-    public record EsferaFall(int targetId, Vec3 start, Vec3 lastHead, boolean awakened) implements CustomPacketPayload {
+    // ticks: the longest the fall can last (the server's own limit); 0 = it landed (or the target is gone): the sun goes
+    // away right now. Stark 2026-12-04: the client used to time it from queda.altura alone, so a shorter fall (in a
+    // challenge arena, under its ceiling) left the sun riding the target for seconds after the blast.
+    public record EsferaFall(int targetId, Vec3 start, Vec3 lastHead, boolean awakened, int ticks) implements CustomPacketPayload {
         public static final Type<EsferaFall> TYPE = payloadType("esfera_fall");
         public static final StreamCodec<ByteBuf, EsferaFall> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, EsferaFall::targetId,
                 VEC3, EsferaFall::start,
                 VEC3, EsferaFall::lastHead,
                 ByteBufCodecs.BOOL, EsferaFall::awakened,
+                ByteBufCodecs.VAR_INT, EsferaFall::ticks,
                 EsferaFall::new);
 
         @Override
@@ -2850,7 +2854,7 @@ public final class ModPayloads {
         registrar.playToClient(EsferaCutscene.TYPE, EsferaCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.esferaCutscene(payload.casterId(), payload.targetId(), payload.awakened())));
         registrar.playToClient(EsferaFall.TYPE, EsferaFall.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.esferaFall(payload.targetId(), payload.start(), payload.lastHead(), payload.awakened())));
+                () -> ClientHooks.esferaFall(payload.targetId(), payload.start(), payload.lastHead(), payload.awakened(), payload.ticks())));
         registrar.playToClient(GojoDomain.TYPE, GojoDomain.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.gojoDomain(payload.casterId(), payload.center(), payload.awakened(), payload.mode(), payload.other())));
         registrar.playToClient(SukunaDomain.TYPE, SukunaDomain.STREAM_CODEC, (payload, context) -> context.enqueueWork(
