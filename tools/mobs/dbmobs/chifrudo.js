@@ -34,7 +34,7 @@
         c = TOON.eye(c, q.pz, q.py, 4.2, 3.0, 1.9, v.skin, 0.6);
         if (v.scar && q.f === 'east' && Math.abs(q.py - (5.6 - (q.pz - 5) * 0.5)) < 0.35 && q.pz > 4.5 && q.pz < 8) c = mul(v.skin, 0.55);
       }
-      if (q.f === 'bottom') c = [150, 52, 60];
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);
       return c;
     };
     P.frill = q => {

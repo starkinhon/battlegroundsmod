@@ -2949,7 +2949,7 @@ const TOON = (() => {
       let c = K.skin(q);
       if (q.f === 'north' && q.py < 1.6 && (Math.hypot(q.px - 1.8, q.py - 1) < 0.6 || Math.hypot(q.px - 4.6, q.py - 1) < 0.6)) c = [34, 22, 18];
       if ((q.f === 'west' || q.f === 'east') && q.py > q.b.h - 0.7) c = mul(v.skin, 0.6);
-      if (q.f === 'bottom') c = [150, 52, 60];
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);
       return c;
     };
     P.jaw = q => { if (q.f === 'top') return [168, 58, 68]; if (q.f === 'bottom' || q.f === 'north') return K.belly(q, 1.6); return K.skin(q); };
@@ -3262,7 +3262,7 @@ const TOON = (() => {
         c = TOON.eye(c, q.pz, q.py, 4.2, 3.0, 1.9, v.skin, 0.6);
         if (v.scar && q.f === 'east' && Math.abs(q.py - (5.6 - (q.pz - 5) * 0.5)) < 0.35 && q.pz > 4.5 && q.pz < 8) c = mul(v.skin, 0.55);
       }
-      if (q.f === 'bottom') c = [150, 52, 60];
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);
       return c;
     };
     P.frill = q => {
@@ -3559,7 +3559,7 @@ const TOON = (() => {
         if (y > 10.2) c = mul(v.skin, 0.6);
       }
       if (q.f === 'top' && q.pz < 4 && (Math.hypot(q.px - 5, q.pz - 2) < 1.1 || Math.hypot(q.px - 11, q.pz - 2) < 1.1)) c = [34, 22, 18];   // narinas
-      if (q.f === 'bottom') c = [150, 52, 60];   // céu da boca
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);   // céu da boca escuro (vermelho vazava na borda de cima da cabeça)
       return c;
     };
     P.jaw = q => {

@@ -42,7 +42,7 @@
       let c = K.skin(q);
       if (q.f === 'north' && q.py < 1.6 && (Math.hypot(q.px - 1.8, q.py - 1) < 0.6 || Math.hypot(q.px - 4.6, q.py - 1) < 0.6)) c = [34, 22, 18];
       if ((q.f === 'west' || q.f === 'east') && q.py > q.b.h - 0.7) c = mul(v.skin, 0.6);
-      if (q.f === 'bottom') c = [150, 52, 60];
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);
       return c;
     };
     P.jaw = q => { if (q.f === 'top') return [168, 58, 68]; if (q.f === 'bottom' || q.f === 'north') return K.belly(q, 1.6); return K.skin(q); };

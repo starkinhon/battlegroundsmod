@@ -63,7 +63,7 @@
         if (y > 10.2) c = mul(v.skin, 0.6);
       }
       if (q.f === 'top' && q.pz < 4 && (Math.hypot(q.px - 5, q.pz - 2) < 1.1 || Math.hypot(q.px - 11, q.pz - 2) < 1.1)) c = [34, 22, 18];   // narinas
-      if (q.f === 'bottom') c = [150, 52, 60];   // céu da boca
+      if (q.f === 'bottom') c = mul(v.skin, 0.5);   // céu da boca escuro (vermelho vazava na borda de cima da cabeça)
       return c;
     };
     P.jaw = q => {
