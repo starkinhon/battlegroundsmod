@@ -30,15 +30,23 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Build {
     // column: clear from pos up through everything above it in that column (MapPlaces), so no hill is left floating.
     // fill: only where the world has air, water or plants (a skirt of ground under a place, never cutting the hills).
-    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill) {
+    // down: a foot poured from pos straight down through air, water and plants until the first solid block (at most
+    // DOWN_DEPTH), so a piece meant to stand on the ground never hangs over a dip or a hole the build didn't know of.
+    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down) {
         public Put(BlockPos pos, BlockState state) {
-            this(pos, state, false, false);
+            this(pos, state, false, false, false);
+        }
+
+        public Put(BlockPos pos, BlockState state, boolean column, boolean fill) {
+            this(pos, state, column, fill, false);
         }
 
         public Put(BlockPos pos, BlockState state, boolean column) {
             this(pos, state, column, false);
         }
     }
+
+    public static final int DOWN_DEPTH = 48;
 
     public final int x, y, z;
     public final RandomSource random;

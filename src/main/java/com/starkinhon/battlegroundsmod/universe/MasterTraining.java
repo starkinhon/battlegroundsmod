@@ -56,6 +56,9 @@ public final class MasterTraining {
 
     private static final List<Home> HOMES = List.of(
             new Home(ModEntities.NPC_JIRAIYA, NarutoStructGen.MYOBOKU, 5, 7),
+            // and at the giant toad's peak, the Monte Myoboku's other place (Stark 2026-12-04: the Sanctuary alone, 2 of 3
+            // of the biome's places, left his essential steps too rare): on the grass at the needle's foot, past its stair
+            new Home(ModEntities.NPC_JIRAIYA, NarutoStructGen.PICO, 12, 5),
             new Home(ModEntities.NPC_KAKASHI, NarutoStructGen.FOLHA, 7, 9));
 
     private MasterTraining() {

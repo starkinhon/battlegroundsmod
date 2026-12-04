@@ -980,6 +980,18 @@ public class PowerSelectScreen extends Screen {
     private void item(GuiGraphics g, Power p, float x, float y, float scale) {
         var holder = ModItems.SOULS.get(p.id());
         if (holder == null) {
+            // Técnicas Inatas has no soul item: draw its crystal straight from textures/item/soul_inata.png (the base
+            // red crystal, Stark 2026-12-04), same 16px box as an item.
+            if (p == Powers.INATA) {
+                ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(
+                        BattlegroundsMod.MODID, "textures/item/soul_inata.png");
+                g.pose().pushPose();
+                g.pose().translate(x, y, 100);
+                g.pose().scale(scale, scale, 1);
+                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+                g.blit(tex, -8, -8, 0, 0, 16, 16, 16, 16);
+                g.pose().popPose();
+            }
             return;
         }
         g.pose().pushPose();

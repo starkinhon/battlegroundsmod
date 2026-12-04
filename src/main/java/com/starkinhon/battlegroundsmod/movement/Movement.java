@@ -192,7 +192,8 @@ public final class Movement {
         }
         spend(player, kind);
         effects(player.serverLevel(), player, kind, velocity(player, kind, Mth.clamp(forward, -1, 1), Mth.clamp(strafe, -1, 1)));
-        if (kind == Kind.DASH || kind == Kind.DESVIO) {
+        // (none while the Reversão heals: it would pay for the heal forever, universe/ReverseCurse)
+        if ((kind == Kind.DASH || kind == Kind.DESVIO) && !com.starkinhon.battlegroundsmod.universe.ReverseCurse.healing(player)) {
             com.starkinhon.battlegroundsmod.combat.Stamina.gain(player,
                     com.starkinhon.battlegroundsmod.skill.StaminaSpec.get().ganhoDashPct());
         }
@@ -214,6 +215,8 @@ public final class Movement {
     // Dungeon desbloqueia o teleporte automaticamente"); out of the run it is locked again until the book's wins open it.
     public static boolean teleportUnlocked(ServerPlayer player) {
         return teleportWins(player) >= TELEPORTE_DESAFIOS
+                // taught by Shenlong ("Ensinar as técnicas", universe/shenlong/Wishes)
+                || player.getData(com.starkinhon.battlegroundsmod.ModAttachments.TECHNIQUES).contains(com.starkinhon.battlegroundsmod.universe.shenlong.Wishes.TELEPORT)
                 || !com.starkinhon.battlegroundsmod.power.Progression.on(player)
                 || com.starkinhon.battlegroundsmod.intro.Intro.active(player)
                 || com.starkinhon.battlegroundsmod.challenge.Dungeon.inRun(player);

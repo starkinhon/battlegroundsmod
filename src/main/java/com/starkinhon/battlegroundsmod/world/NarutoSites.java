@@ -330,7 +330,44 @@ public final class NarutoSites {
             }
             b.puts.add(new Build.Put(new BlockPos(wx(s, lx, lz), ly, wz(s, lx, lz)), state.rotate(rot)));
         }
+        if (NarutoStructGen.DESERTO.equals(s.kind())) {
+            feet(b, s, res.w, world);
+        }
         return b;
+    }
+
+    // The Hideout's rock on the real ground (Stark 2026-12-04: sandstone hanging over holes in the Deserto do Vento). The
+    // place is drawn on the generator's noise ground, which knows nothing of the canyons and caves the carvers open nor of
+    // the dunes' hollows, so every column whose lowest solid block is meant to be on the ground (the cliff, the seal
+    // rocks, the path at the mouth) gets a foot of its own block poured down through air, water and plants to the first
+    // solid block. A column starting higher (the boulder's round side, the room's things) is left as it is.
+    private static void feet(Build b, Site s, NarutoStructGen.Vox w, NarutoStructGen.World world) {
+        Map<Long, int[]> low = new HashMap<>();
+        for (Map.Entry<Long, Integer> e : w.m.entrySet()) {
+            int t = e.getValue();
+            if (!solid(t)) {
+                continue;
+            }
+            long k = e.getKey();
+            int lx = NarutoStructGen.Vox.kx(k), ly = NarutoStructGen.Vox.ky(k), lz = NarutoStructGen.Vox.kz(k);
+            long c = ((long) lx << 32) ^ (lz & 0xFFFFFFFFL);
+            int[] l = low.get(c);
+            if (l == null || ly < l[1]) {
+                low.put(c, new int[] {lx, ly, lz, t});
+            }
+        }
+        Rotation rot = rotation(s);
+        int floor = world.floor();
+        for (int[] l : low.values()) {
+            if (l[1] > Math.max(world.ground(l[0], l[2]), floor) + 1) {
+                continue;
+            }
+            BlockState state = state(s.kind(), l[3], w, l[0], l[1], l[2]);
+            if (state == null || !state.isSolid()) {
+                state = Blocks.SANDSTONE.defaultBlockState();
+            }
+            b.puts.add(new Build.Put(new BlockPos(wx(s, l[0], l[2]), l[1] - 1, wz(s, l[0], l[2])), state.rotate(rot), false, false, true));
+        }
     }
 
     // Rooms lit without lamps on show (the PC test of 2026-11-12: the Rain tower was pitch dark inside): an invisible

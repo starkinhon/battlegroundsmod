@@ -14,39 +14,52 @@ import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // Shenlong's wish menu, the approved preview's (forja/shenlong page.html #menu + ui.js): a dark green panel, the title,
-// nine cards in three columns with their own 16x16 pixel icon, name and description, and the reply line under them.
+// the cards with their own 16x16 pixel icon, name and description, and the reply line under them. Twelve wishes since the
+// remake (Stark 2026-12-04, universe/shenlong/Wishes): four columns, three rows; the name sits by the icon (two lines when
+// long) and the description runs under it the whole card wide, so it still fits at the large GUI scales.
 // "Dominar o mundo" is the Pilaf's wish: Shenlong refuses it here and the menu stays open (nothing is spent).
 // The scene does not pause and Esc does not close it: the dragon waits for an answer.
 public class ShenlongWishScreen extends Screen {
-    private static final String[] WISHES = {"poder", "reviver", "alma", "imortal", "rival", "tesouro", "senzu", "amigo", "dominar"};
+    private static final String[] WISHES = {"poder", "despertar", "alma", "deus", "dragao", "imortal", "tecnicas", "reviver", "tesouro", "senzu",
+        "amigo", "dominar"};
+    private static final int COLS = 4;
 
     private static final Map<Character, Integer> PAL = Map.ofEntries(Map.entry('k', 0x1a1410), Map.entry('y', 0xffd23a), Map.entry('o', 0xf08a1c),
             Map.entry('w', 0xfff6d8), Map.entry('r', 0xe0362c), Map.entry('R', 0x8e1a14), Map.entry('b', 0x5ec8ff), Map.entry('B', 0x2a6fd0),
             Map.entry('g', 0x7ad24a), Map.entry('G', 0x2f7a2a), Map.entry('s', 0xcfd6de), Map.entry('S', 0x7b8794), Map.entry('c', 0x7ff3ff),
             Map.entry('C', 0x2aa7c4), Map.entry('p', 0xf2c2a0), Map.entry('n', 0x6b4a2a), Map.entry('e', 0x2fc06a), Map.entry('d', 0x9a6a20));
 
-    private static final Map<String, String[]> ART = Map.of(
+    private static final Map<String, String[]> ART = Map.ofEntries(Map.entry(
             "poder", new String[] {"......kk........", ".....kyyk.......", "....kyyyyk......", "...kyyyyyyk.....", "..kkkyyyykkk....", "....kyyyyk......",
-                "....kyoyyk......", "....kyoyyk......", "....kyoyyk......", "..kkkkkkkkkk....", "..kooooooook....", "..kyyyyyyyyk....", "..kkkkkkkkkk...."},
-            "reviver", new String[] {"................", "..kkk....kkk....", ".krrrk..krrrk...", "krwrrrkkrrrrrk..", "krwrrrrrrrrrrk..", "krrrrrrrrrrrrk..",
-                "krrrrrrrrrrrRk..", ".krrrrrrrrrRk...", "..krrrrrrrRk....", "...krrrrrRk.....", "....krrrRk......", ".....krRk.......", "......kk........"},
-            "alma", new String[] {".......k........", "......kbk.......", ".....kbbk.......", "....kbbbbk......", "...kbbcbbbk.....", "...kbccbbBk.....",
-                "..kbbcwcbBBk....", "..kbccwccbBk....", "..kbcwwwcbBk....", "..kbcwwwcbBk....", "...kbcwcbBk.....", "....kbbbBk......", ".....kkkk......."},
-            "imortal", new String[] {"..kkkkkkkkkk....", "..kdddddddk.....", "...kyyyyyk......", "...kyyyyyk......", "....kyyyk.......", ".....kyk........",
+                "....kyoyyk......", "....kyoyyk......", "....kyoyyk......", "..kkkkkkkkkk....", "..kooooooook....", "..kyyyyyyyyk....", "..kkkkkkkkkk...."}),
+            Map.entry("reviver", new String[] {"................", "..kkk....kkk....", ".krrrk..krrrk...", "krwrrrkkrrrrrk..", "krwrrrrrrrrrrk..", "krrrrrrrrrrrrk..",
+                "krrrrrrrrrrrRk..", ".krrrrrrrrrRk...", "..krrrrrrrRk....", "...krrrrrRk.....", "....krrrRk......", ".....krRk.......", "......kk........"}),
+            Map.entry("alma", new String[] {".......k........", "......kbk.......", ".....kbbk.......", "....kbbbbk......", "...kbbcbbbk.....", "...kbccbbBk.....",
+                "..kbbcwcbBBk....", "..kbccwccbBk....", "..kbcwwwcbBk....", "..kbcwwwcbBk....", "...kbcwcbBk.....", "....kbbbBk......", ".....kkkk......."}),
+            Map.entry("imortal", new String[] {"..kkkkkkkkkk....", "..kdddddddk.....", "...kyyyyyk......", "...kyyyyyk......", "....kyyyk.......", ".....kyk........",
                 "......k.........", ".....k.k........", "....k.y.k.......", "...k..y..k......", "...k.yyy.k......", "..kyyyyyyyk.....", "..kdddddddk.....",
-                "..kkkkkkkkkk...."},
-            "rival", new String[] {"k............k..", "ksk..........ksk", ".ksk........ksk.", "..ksk......ksk..", "...ksk....ksk...", "....ksk..ksk....",
-                ".....ksskssk....", "......kssk......", ".....ksskssk....", "....knk..knk....", "...knk....knk...", "..kyk......kyk..", ".kyk........kyk.",
-                ".kk..........kk."},
-            "tesouro", new String[] {"................", "....kkkkkkk.....", "...kcwcccCCk....", "..kcwccccCCCk...", ".kkkkkkkkkkkkk..", ".kcwcccccccCCk..",
+                "..kkkkkkkkkk...."}),
+            Map.entry("tesouro", new String[] {"................", "....kkkkkkk.....", "...kcwcccCCk....", "..kcwccccCCCk...", ".kkkkkkkkkkkkk..", ".kcwcccccccCCk..",
                 "..kcwccccccCk...", "...kcwccccCk....", "....kcwcccCk....", ".....kcccCk.....", "......kcCk......", ".......kk.......", "................",
-                "..kyyk.kyyk.kyk.", "..kook.kook.kok."},
-            "senzu", new String[] {"................", "................", ".....kkkk.......", "....kgggGk......", "...kgwggggk.....", "..kgwgggggGk....",
-                "..kgggggggGk....", "..kgggggggGk....", "...kgggggGk.....", "....kGGGGk......", ".....kkkk......."},
-            "amigo", new String[] {"................", "...kkk....kkk...", "..knnnk..kkkkk..", "..kpppk..knnnk..", "..kpkpk..kpkpk..", "..kpppk..kpppk..",
-                "...kkk....kkk...", "..kooook.kbbbbk.", ".kooooook.bbbbk.", ".kooooook.bbbbk.", ".kook.ook.bbbbk."},
-            "dominar", new String[] {"................", "................", ".k....k....k....", ".kk..kyk..kk....", ".kyk.kyk.kyk....", ".kyykyyykyyk....",
-                ".kyyyyryyyyk....", ".kyyyyyyyyyk....", ".kyryyyyyryk....", ".kyyyyyyyyyk....", ".kkkkkkkkkkk...."});
+                "..kyyk.kyyk.kyk.", "..kook.kook.kok."}),
+            Map.entry("senzu", new String[] {"................", "................", ".....kkkk.......", "....kgggGk......", "...kgwggggk.....", "..kgwgggggGk....",
+                "..kgggggggGk....", "..kgggggggGk....", "...kgggggGk.....", "....kGGGGk......", ".....kkkk......."}),
+            Map.entry("amigo", new String[] {"................", "...kkk....kkk...", "..knnnk..kkkkk..", "..kpppk..knnnk..", "..kpkpk..kpkpk..", "..kpppk..kpppk..",
+                "...kkk....kkk...", "..kooook.kbbbbk.", ".kooooook.bbbbk.", ".kooooook.bbbbk.", ".kook.ook.bbbbk."}),
+            Map.entry("dominar", new String[] {"................", "................", ".k....k....k....", ".kk..kyk..kk....", ".kyk.kyk.kyk....", ".kyykyyykyyk....",
+                ".kyyyyryyyyk....", ".kyyyyyyyyyk....", ".kyryyyyyryk....", ".kyyyyyyyyyk....", ".kkkkkkkkkkk...."}),
+            Map.entry("despertar", new String[] {".......k........", "......kyk.......", ".....kyoyk..k...", "....kyoooyk.kyk.", "....kyowoyk.kyk.",
+                "...kyowwwoykyok.", "..kyoowwwooyook.", "..kyowwwwwoyook.", ".kyowwwwwwwooyk.", ".kyowwwwwwwwoyk.", ".kyoowwwwwwooyk.", "..kyoowwwwooyk..",
+                "...kyyoooooyk...", "....kkkkkkkk...."}),
+            Map.entry("dragao", new String[] {"................", "....kkkkkkkk....", "...kkooooookk...", "..kwwwoooooook..", ".kkwwwoooooookk.",
+                ".kowwwooooooook.", ".kooooooroooook.", ".kooooorrrooook.", ".koooorrrrroodk.", ".kooooorrrooddk.", ".kooooororodddk.", ".kkooooooodddkk.",
+                "..kooooooddddk..", "...kkooodddkk...", "....kkkkkkkk...."}),
+            Map.entry("tecnicas", new String[] {"................", "..kkkkkkkkkkk...", ".knwwwwwwwwwnk..", ".knkkkkkkkkknk..", "..kwwwwwwwwwk...",
+                "..kwbbwwwbbwk...", "..kwwbbbbbwwk...", "..kwwwbbbwwwk...", "..kwwbbbbbwwk...", "..kwbbwwwbbwk...", "..kwwwwwwwwwk...", ".knkkkkkkkkknk..",
+                ".knwwwwwwwwwnk..", "..kkkkkkkkkkk..."}),
+            Map.entry("deus", new String[] {"........kkkk....", ".......kwyyk....", "......kwyyk.....", ".....kwyyk......", "....kwyyykkkk...",
+                "...kwyyyyyyyk...", "...kkkkkyyyk....", ".......kyyk.....", "......kyyk......", ".....kyyk.......", "....kyyk........", "...kyk..........",
+                "...kk..........."}));
 
     private Component note = Component.empty();
     private boolean sent;
@@ -66,12 +79,13 @@ public class ShenlongWishScreen extends Screen {
     }
 
     // The panel (inset 8% / 7% like the preview's #menu) and its cards.
+    // (tighter at the large GUI scales, so four columns still have room)
     private int px0() {
-        return Math.round(width * 0.07f);
+        return Math.round(width * (width < 560 ? 0.03f : 0.07f));
     }
 
     private int py0() {
-        return Math.round(height * 0.08f);
+        return Math.round(height * (height < 320 ? 0.05f : 0.08f));
     }
 
     private int pw() {
@@ -91,7 +105,7 @@ public class ShenlongWishScreen extends Screen {
     }
 
     private int titleScale() {
-        return width >= 420 ? 2 : 1;
+        return width >= 560 ? 2 : 1;
     }
 
     private int gap() {
@@ -102,8 +116,9 @@ public class ShenlongWishScreen extends Screen {
         int pad = pad(), gap = gap();
         int gx = px0() + pad, gy = py0() + pad + titleH();
         int gw = pw() - 2 * pad, gh = ph() - 2 * pad - titleH() - 16;
-        int cw = (gw - 2 * gap) / 3, ch = (gh - 2 * gap) / 3;
-        int col = i % 3, row = i / 3;
+        int rows = (WISHES.length + COLS - 1) / COLS;
+        int cw = (gw - (COLS - 1) * gap) / COLS, ch = (gh - (rows - 1) * gap) / rows;
+        int col = i % COLS, row = i / COLS;
         return new int[] {gx + col * (cw + gap), gy + row * (ch + gap), cw, ch};
     }
 
@@ -147,19 +162,24 @@ public class ShenlongWishScreen extends Screen {
             boolean on = i == hover;
             g.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], on ? 0xFFFFB03A : 0xFF2A5A38);
             g.fill(c[0] + 2, c[1] + 2, c[0] + c[2] - 2, c[1] + c[3] - 2, on ? 0xFF18301F : 0xFF0F2216);
-            int icon = c[3] >= 44 && c[2] >= 120 ? 2 : 1;
-            int ix = c[0] + 8, iy = c[1] + 6;
+            int icon = c[3] >= 80 && c[2] >= 150 ? 2 : 1;
+            int ix = c[0] + 6, iy = c[1] + 5;
             icon(g, WISHES[i], ix, iy, icon);
-            int tx = ix + 16 * icon + 8, tw = c[0] + c[2] - 8 - tx;
+            int tx = ix + 16 * icon + 5, tw = c[0] + c[2] - 5 - tx;
             Component name = Component.translatable("shenlong.soulsbattlegrounds.desejo." + WISHES[i]);
-            g.drawString(font, name, tx, iy, 0xE7F7E8, false);
-            // The description a size smaller than the name (12.5 vs 16 px in the preview), so the whole line fits.
-            float ds = 0.8f;
+            List<FormattedCharSequence> nameLines = font.split(name, Math.max(20, tw));
+            int ny = nameLines.size() > 1 ? iy : iy + (16 * icon - 8) / 2;
+            for (int n = 0; n < Math.min(2, nameLines.size()); n++) {
+                g.drawString(font, nameLines.get(n), tx, ny + n * 9, 0xE7F7E8, false);
+            }
+            // The description a size smaller than the name (12.5 vs 16 px in the preview), under the icon, the card wide.
+            float ds = c[2] >= 150 ? 0.8f : 0.75f;
+            int dx = c[0] + 6, dw = c[2] - 12;
             List<FormattedCharSequence> lines = font.split(Component.translatable("shenlong.soulsbattlegrounds.desejo." + WISHES[i] + ".desc"),
-                    Math.max(20, (int) (tw / ds)));
-            float ly = iy + 11, maxY = c[1] + c[3] - 3;
+                    Math.max(20, (int) (dw / ds)));
+            float ly = iy + Math.max(16 * icon, Math.min(2, nameLines.size()) * 9) + 3, maxY = c[1] + c[3] - 3;
             g.pose().pushPose();
-            g.pose().translate(tx, 0, 0);
+            g.pose().translate(dx, 0, 0);
             g.pose().scale(ds, ds, 1);
             for (FormattedCharSequence line : lines) {
                 if (ly + 8 * ds > maxY) {

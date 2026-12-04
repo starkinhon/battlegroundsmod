@@ -92,6 +92,9 @@ public class PowerData {
     public boolean abilityHeld = false;
     // Players: the Reversão key is held down (universe/ReverseCurse heals while it is). Only the client changes it.
     public boolean reverseHeld = false;
+    // Players: the Reversão heal is paused until this game time (taking a hit breaks the focus, universe/ReverseCurse).
+    // Not saved.
+    public long reversePausedUntil = 0;
     // Players: attack stamina (combat/Stamina). -1 = not set yet (starts full). Not saved: a relog starts full.
     public float stamina = -1;
     // Players: exhausted (stamina ran out) until this game time: no skills, open to stun-only skills.

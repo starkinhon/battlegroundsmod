@@ -214,8 +214,8 @@ public final class StructureRegen {
         QUEUED.add(key);
     }
 
-    // The building's final blocks (the last put on a spot wins, as when it was built), without the ground skirt, the
-    // column clears and the spots in keep. Returns the farthest horizontal reach from (cx, cz).
+    // The building's final blocks (the last put on a spot wins, as when it was built), without the ground skirt (and the
+    // feet poured down to the ground), the column clears and the spots in keep. Returns the farthest horizontal reach from (cx, cz).
     private static int plan(Build build, int dy, int cx, int cz, LongSet keep, LongArrayList pos, List<BlockState> state) {
         LongOpenHashSet seen = new LongOpenHashSet(build.puts.size());
         double far = 0;
@@ -225,7 +225,7 @@ public final class StructureRegen {
                 continue;
             }
             long at = dy == 0 ? put.pos().asLong() : BlockPos.asLong(put.pos().getX(), put.pos().getY() + dy, put.pos().getZ());
-            if (!seen.add(at) || put.fill() || keep.contains(at)) {
+            if (!seen.add(at) || put.fill() || put.down() || keep.contains(at)) {
                 continue;
             }
             pos.add(at);

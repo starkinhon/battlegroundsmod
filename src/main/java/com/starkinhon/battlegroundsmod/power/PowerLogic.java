@@ -518,9 +518,14 @@ public final class PowerLogic {
         // In a clash de poderes the cooldowns stand still (Stark 2026-11-21): the attack that clashed (or any other)
         // can't be ready again the moment the clash is over.
         boolean clash = com.starkinhon.battlegroundsmod.combat.clash.Clash.inClash(player);
+        // Shenlong's "Poder do Dragão Eterno": cooldowns run twice as fast (half as long); a move spent until death stays spent
+        boolean dragon = com.starkinhon.battlegroundsmod.universe.shenlong.Wishes.dragon(player);
         for (int i = 0; i < data.cooldowns.length && !clash; i++) {
             if (data.cooldowns[i] > 0) {
                 data.cooldowns[i]--;
+                if (dragon && data.cooldowns[i] > 0 && data.cooldowns[i] < PowerData.SPENT / 2) {
+                    data.cooldowns[i]--;
+                }
             }
         }
         if (data.noFallTicks > 0) {

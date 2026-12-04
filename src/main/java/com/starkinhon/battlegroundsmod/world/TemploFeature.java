@@ -291,16 +291,10 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
     // courtyard and room above it for the pagoda.
     private static Built temple(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
             IntBinaryOperator ground, int maxY) {
-        long key = ((long) ci << 36) ^ ((long) (cj & 0xFFFFFFFL) << 8) ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
+        long key = cellKey(ci, cj, worldKey);
         try {
-            TemploGen.Site site = SITES.get(key, () -> {
-                if (!biomeInCell(ci, cj, sea, generator, random)) {
-                    return NONE; // a temple needs the biome under its whole courtyard; without it no spot is looked for
-                }
-                TemploGen.Site s = TemploGen.siteIn(ci, cj, seed, ground, sea);
-                return s != null && siteGood(s, TemploGen.isEscolaSite(s, seed) ? 60 : 24, generator, random, maxY) ? s : NONE;
-            });
-            if (site == NONE) {
+            TemploGen.Site site = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+            if (site == null) {
                 return null;
             }
             return TEMPLES.get(key, () -> {
@@ -324,6 +318,63 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         } catch (ExecutionException e) {
             return null;
         }
+    }
+
+    private static long cellKey(int ci, int cj, int worldKey) {
+        return ((long) ci << 36) ^ ((long) (cj & 0xFFFFFFFL) << 8) ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
+    }
+
+    // A cell's temple spot (the temple's or the school's), looked for once; null when the cell has none.
+    private static TemploGen.Site site(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
+            IntBinaryOperator ground, int maxY) throws ExecutionException {
+        TemploGen.Site site = SITES.get(cellKey(ci, cj, worldKey), () -> {
+            if (!biomeInCell(ci, cj, sea, generator, random)) {
+                return NONE; // a temple needs the biome under its whole courtyard; without it no spot is looked for
+            }
+            TemploGen.Site s = TemploGen.siteIn(ci, cj, seed, ground, sea);
+            return s != null && siteGood(s, TemploGen.isEscolaSite(s, seed) ? 60 : 24, generator, random, maxY) ? s : NONE;
+        });
+        return site == NONE ? null : site;
+    }
+
+    // Where the path's Yaga (side -1) or Shoko (side 1) stands in the Templos Antigos (Stark 2026-12-04: they spawned
+    // ahead of the player on the heightmap's top, one on a hall's roof and one on the stairway outside): the courtyard of
+    // the nearest temple whose center is within reach, on the stone path between the lanterns (TemploGen.courtyardSpot).
+    // The school is skipped: its own Yaga and Shoko are made with it. Null when no temple is in reach. The same spots the
+    // generation finds (same seed, cache and terrain), so it costs nothing for cells already generated.
+    public static BlockPos courtyard(ServerLevel level, int x, int z, int reach, int side) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        RandomState random = level.getChunkSource().randomState();
+        long worldSeed = level.getSeed();
+        int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
+        int seed = worldKey ^ SALT;
+        int sea = generator.getSeaLevel() - 1;
+        int maxY = level.getMaxBuildHeight() - 1;
+        IntBinaryOperator ground = (gx, gz) -> LeafForestFeature.height(generator, level, random, worldKey, gx, gz) - 1;
+        TemploGen.Site best = null;
+        long bestD = (long) reach * reach;
+        try {
+            for (int ci = Math.floorDiv(x - reach, TemploGen.SITE_CELL); ci <= Math.floorDiv(x + reach, TemploGen.SITE_CELL); ci++) {
+                for (int cj = Math.floorDiv(z - reach, TemploGen.SITE_CELL); cj <= Math.floorDiv(z + reach, TemploGen.SITE_CELL); cj++) {
+                    TemploGen.Site s = site(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+                    if (s == null || TemploGen.isEscolaSite(s, seed)) {
+                        continue;
+                    }
+                    long dx = s.cx() - x, dz = s.cz() - z, d = dx * dx + dz * dz;
+                    if (d <= bestD) {
+                        best = s;
+                        bestD = d;
+                    }
+                }
+            }
+        } catch (ExecutionException e) {
+            return null;
+        }
+        if (best == null) {
+            return null;
+        }
+        int[] p = TemploGen.courtyardSpot(best, side);
+        return new BlockPos(p[0], p[1], p[2]);
     }
 
     // The biome under the whole courtyard (radius 24; the school's terraces, 60) and room above it for the pagoda.

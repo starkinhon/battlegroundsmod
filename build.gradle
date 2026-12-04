@@ -228,6 +228,16 @@ sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
 
+// Portugues de Portugal (pt_pt) usa os textos do pt_br. Sem isso o Minecraft caia no en_us so nas
+// chaves de lang (itens, "COMPLETED") enquanto missoes/mapa ja vinham em portugues (Journal ve "pt*"),
+// e a tela ficava misturada (Stark 2026-12-04). Gerado no build pra nunca ficar fora de sincronia.
+tasks.named('processResources', ProcessResources) {
+    from("src/main/resources/assets/${mod_id}/lang/pt_br.json") {
+        into "assets/${mod_id}/lang"
+        rename { 'pt_pt.json' }
+    }
+}
+
 // Licenca e avisos dentro do jar (META-INF), pra autoria ir junto com o arquivo que os amigos recebem.
 // So adiciona arquivos de texto e linhas no MANIFEST; nao mexe em classe nem asset.
 tasks.named('jar', Jar) {

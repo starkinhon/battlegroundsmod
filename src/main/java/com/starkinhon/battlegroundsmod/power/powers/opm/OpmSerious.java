@@ -720,8 +720,6 @@ public final class OpmSerious {
         boolean breaks = BlockRules.canBreak(level);
         Runnable release = Freeze.hold(caster, MESA_DOWN + 4);
         SubNet.send(level, SubNet.OPM_MESA, caster.getId(), feet, fwd, seed, 0, breaks ? 1 : 0);
-        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow
-        SubCommon.sound(level, feet, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_SERIO.get(), 4.5f, 1.0f);
         // The slab as it was (null: left where it is: air, water, a chest, bedrock).
         BlockState[] slab = new BlockState[SI * SJ * SK];
         Set<LivingEntity> done = new HashSet<>();
@@ -746,6 +744,10 @@ public final class OpmSerious {
                         }
                     }
                 }
+            }
+            if (age == MESA_GRAB) {
+                // Stark 2026-12-04: his mix plays HERE (when the table flips), never on the key press (moving it to the press broke it).
+                SubCommon.sound(level, feet, com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_C_SERIO.get(), 4.5f, 1.0f);
             }
             if (age == MESA_UP + 1) {
                 // Whoever stood on it is thrown up by it (higher nearer the far edge, which rises fastest).
@@ -836,8 +838,6 @@ public final class OpmSerious {
         boolean breaks = BlockRules.canBreak(level);
         Runnable release = Freeze.holdLookFree(caster, SN_SHELL + 4);
         SubNet.send(level, SubNet.OPM_ESPIRRO, caster.getId(), caster.position(), SubCommon.flat(aim(caster)), seed, 0, breaks ? 1 : 0);
-        // Stark's mix starts on the key press, as he mixed it (Stark 2026-12-03), not at the blow (its sneeze lands at 2.1 s, the burst at SN_OUT)
-        SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
         Frame[] frame = {null};
         Dig dig = new Dig(level);
         dig.water = true;
@@ -854,6 +854,10 @@ public final class OpmSerious {
             }
             if (age == SN_SAY1 || age == SN_SAY2) {
                 SubCommon.sound(level, caster.getEyePosition(), SoundEvents.HORSE_BREATHE, 1.5f, age == SN_SAY1 ? 0.8f : 1.1f);
+            }
+            if (age == SN_OUT + 2) {
+                // Stark 2026-12-04 (his reference video): his mix starts 0.1 s after the sneeze burst, never on the key press.
+                SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
             }
             if (age < SN_OUT) {
                 return false;

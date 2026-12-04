@@ -112,7 +112,7 @@ public final class WallRun {
         if (kick > 0) {
             kick--;
         }
-        Direction d = can ? touching(player, wall) : null;
+        Direction d = can ? touching(player, wall, wall == null) : null;
         if (d != null && wall == null) {
             // starts only when running into it, facing it
             Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
@@ -153,10 +153,11 @@ public final class WallRun {
     }
 
     // The wall side the player's body touches (a sliver past it, floor and ceiling left out), the one it already runs on
-    // first, else the one most in front.
-    private static Direction touching(Player player, Direction prefer) {
+    // first, else the one most in front. Starting a run (tall) needs a trunk at least TALL blocks high: a lone log on the
+    // ground is jumped over, not run on (Stark 2026-12-04: it stuck to a single log and walked up it).
+    private static Direction touching(Player player, Direction prefer, boolean tall) {
         AABB box = player.getBoundingBox().deflate(0, 0.1, 0);
-        if (prefer != null && hits(player, box, prefer)) {
+        if (prefer != null && hits(player, box, prefer, false)) {
             return prefer;
         }
         Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
@@ -164,7 +165,7 @@ public final class WallRun {
         double bestDot = -2;
         for (Direction d : Direction.Plane.HORIZONTAL) {
             double dot = look.x * d.getStepX() + look.z * d.getStepZ();
-            if (dot > bestDot && hits(player, box, d)) {
+            if (dot > bestDot && hits(player, box, d, tall)) {
                 best = d;
                 bestDot = dot;
             }
@@ -174,7 +175,9 @@ public final class WallRun {
 
     // Only a tree: a trunk (any log) on that side, at the feet or at the head (Stark 2026-11-19: it climbed anything,
     // "não só em árvore").
-    private static boolean hits(Player player, AABB box, Direction d) {
+    private static final int TALL = 2;
+
+    private static boolean hits(Player player, AABB box, Direction d, boolean tall) {
         AABB moved = box.move(d.getStepX() * 0.07, 0, d.getStepZ() * 0.07);
         if (player.level().noCollision(player, moved)) {
             return false;
@@ -186,13 +189,33 @@ public final class WallRun {
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y <= y1; y++) {
-                    if (player.level().getBlockState(at.set(x, y, z)).is(net.minecraft.tags.BlockTags.LOGS)) {
+                    if (player.level().getBlockState(at.set(x, y, z)).is(net.minecraft.tags.BlockTags.LOGS)
+                            && (!tall || logColumn(player, x, y, z) >= TALL)) {
                         return true;
                     }
                 }
             }
         }
         return false;
+    }
+
+    // How many logs stand stacked in the column through (x, y, z), up and down (capped: only "at least TALL" matters).
+    private static int logColumn(Player player, int x, int y, int z) {
+        net.minecraft.core.BlockPos.MutableBlockPos at = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int n = 1;
+        for (int dy = 1; dy < TALL && n < TALL; dy++) {
+            if (!player.level().getBlockState(at.set(x, y + dy, z)).is(net.minecraft.tags.BlockTags.LOGS)) {
+                break;
+            }
+            n++;
+        }
+        for (int dy = 1; dy < TALL && n < TALL; dy++) {
+            if (!player.level().getBlockState(at.set(x, y - dy, z)).is(net.minecraft.tags.BlockTags.LOGS)) {
+                break;
+            }
+            n++;
+        }
+        return n;
     }
 
     private static void set(LocalPlayer player, Direction d) {

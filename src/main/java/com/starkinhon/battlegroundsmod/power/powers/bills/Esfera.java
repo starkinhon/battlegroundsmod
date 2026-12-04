@@ -277,7 +277,7 @@ public final class Esfera {
         Fx.effects(level, SKILL, awakened, "queda", victim, max);
         // The sun comes down with it, on top of it.
         Vec3 head = victim.position().add(0, victim.getBbHeight(), 0);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new ModPayloads.EsferaFall(victim.getId(), head, head, awakened));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new ModPayloads.EsferaFall(victim.getId(), head, head, awakened, max));
         SkillSounds.play(level, spec.sons(), "queda", 0, (int) Math.ceil(drop / speed), onde -> victim.position(), screen);
         // Still "away" while it comes down from the sky: a challenge arena would otherwise pull it straight back into the
         // ring (it starts far over the ceiling) and the sun would land on the spawn instead of where it falls.
@@ -285,6 +285,7 @@ public final class Esfera {
         Tasks.add(age -> {
             if (!victim.isAlive() || victim.isRemoved()) {
                 AWAY.remove(victim.getUUID());
+                sunGone(victim, head, awakened);
                 return true;
             }
             victim.fallDistance = 0;
@@ -300,9 +301,17 @@ public final class Esfera {
             victim.setDeltaMovement(0, 0, 0);
             victim.hurtMarked = true;
             AWAY.remove(victim.getUUID());
+            // Stark 2026-12-04: the sun stayed on screen after the blast, riding the target (the clients timed it by
+            // queda.altura, longer than a fall under an arena ceiling). It is gone the moment it lands.
+            sunGone(victim, head, awakened);
             land(caster, level, spec, victim, at, awakened, screen);
             return true;
         });
+    }
+
+    // Tells the clients the falling sun is over (ticks 0).
+    private static void sunGone(LivingEntity victim, Vec3 head, boolean awakened) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(victim, new ModPayloads.EsferaFall(victim.getId(), head, head, awakened, 0));
     }
 
     private static void land(LivingEntity caster, ServerLevel level, EsferaSpec spec, LivingEntity victim, Vec3 at, boolean awakened,
