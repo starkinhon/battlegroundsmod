@@ -578,6 +578,8 @@ public final class StructureMissions {
             "souls_gravidade_dia", "souls_gravidade_s",
             // the masters (universe/MasterTraining, KaiohTraining): what they taught stays taught
             "souls_jiraiya_etapa", "souls_rasengan_feito", "souls_guizo_feito",
+            // the Naruto places' once a day and the toad's scroll, once (universe/NarutoActivities: dying gave them again)
+            "souls_guizo_dia", "souls_flor_dia", "souls_vale_dia", "souls_fonte_dia", "souls_hashirama_dia", "souls_pergaminho_sapo",
             // the Experiência do jogador menu's auto tracking (world/SoulsRules)
             com.starkinhon.battlegroundsmod.world.SoulsRules.AUTO_TRACK_OFF,
             // and its Técnicas tab (flight, teleport, Reverse Cursed Technique turned off)
