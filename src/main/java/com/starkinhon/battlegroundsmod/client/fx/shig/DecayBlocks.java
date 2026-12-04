@@ -24,7 +24,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 // The Decadência in the blocks, as the preview's voxels do it (VOX_VS/VOX_FS/DUST_VS): each block the seed reaches dries
 // grey and cracks from 0.4 s before it gets there, shakes, and at 0.5 s (when the server takes it away) its copy turns
@@ -41,19 +43,32 @@ public final class DecayBlocks {
         double at; // seconds (ShigFx.clock) when the Decadência gets here
         final float rn, lum;
         final boolean breaks;
+        // The grey shell's box around the block centre (half sizes and centre offset). Grass, flowers and other
+        // blocks you walk through get no shell (shell == false): a cube around a plant looked like a glass box. Slabs,
+        // fences and other partial solid blocks get a shell the size of their own shape.
+        final boolean shell;
+        final float hx, hy, hz, ox, oy, oz;
         boolean dusted;
 
-        B(BlockPos pos, BlockState st, double at, float rn, float lum, boolean breaks) {
+        B(BlockPos pos, BlockState st, double at, float rn, float lum, boolean breaks, boolean shell, AABB box) {
             this.pos = pos;
             this.st = st;
             this.at = at;
             this.rn = rn;
             this.lum = lum;
             this.breaks = breaks;
+            this.shell = shell;
+            this.hx = (float) (box.maxX - box.minX) / 2;
+            this.hy = (float) (box.maxY - box.minY) / 2;
+            this.hz = (float) (box.maxZ - box.minZ) / 2;
+            this.ox = (float) (box.minX + box.maxX) / 2 - 0.5f;
+            this.oy = (float) (box.minY + box.maxY) / 2 - 0.5f;
+            this.oz = (float) (box.minZ + box.maxZ) / 2 - 0.5f;
         }
     }
 
     private static final Map<Long, B> BLOCKS = new HashMap<>();
+    private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
     private DecayBlocks() {
     }
@@ -94,7 +109,16 @@ public final class DecayBlocks {
         }
         int col = st.getMapColor(level, pos).col;
         float lum = (((col >> 16) & 255) * 0.3f + ((col >> 8) & 255) * 0.55f + (col & 255) * 0.15f) / 255f;
-        BLOCKS.put(key, new B(pos, st, at, hash(pos), lum, breaks));
+        // plants and other blocks with nothing to stand on get no shell; the rest a shell fitted to their shape
+        boolean shell = !st.getCollisionShape(level, pos).isEmpty();
+        AABB box = FULL;
+        if (shell) {
+            VoxelShape shape = st.getShape(level, pos);
+            if (!shape.isEmpty()) {
+                box = shape.bounds();
+            }
+        }
+        BLOCKS.put(key, new B(pos, st, at, hash(pos), lum, breaks, shell, box));
     }
 
     static boolean has(BlockPos pos) {
@@ -167,6 +191,9 @@ public final class DecayBlocks {
             double d2 = cx * cx + cy * cy + cz * cz;
             float light = light(level, b.pos);
             if (!b.breaks || age < 0.5) {
+                if (!b.shell) {
+                    continue;
+                }
                 if (overlays >= MAX_OVERLAY || d2 > OVERLAY_DIST * OVERLAY_DIST) {
                     continue;
                 }
@@ -203,7 +230,9 @@ public final class DecayBlocks {
                 com.starkinhon.battlegroundsmod.client.fx.WorldBlocks.single(mc.getBlockRenderer(), b.st, pose, source, LevelRenderer.getLightColor(level, b.pos));
                 pose.popPose();
             }
-            cube(over, (float) cx, (float) (cy - drop), (float) cz, s * 1.006f, q, (float) age, b, light, 1);
+            if (b.shell) {
+                cube(over, (float) cx, (float) (cy - drop), (float) cz, s * 1.006f, q, (float) age, b, light, 1);
+            }
             copies++;
         }
         source.endBatch();
@@ -219,9 +248,11 @@ public final class DecayBlocks {
         return 0.18f + 0.82f * l * l;
     }
 
-    // A cube of side size around (cx, cy, cz), turned by q, carrying the block's numbers for souls_shig_decay.
+    // The block's shell box scaled by size around the block centre (cx, cy, cz), turned by q, carrying the block's
+    // numbers for souls_shig_decay. A full block is the old cube of side size.
     private static void cube(BufferBuilder b, float cx, float cy, float cz, float size, Quaternionf q, float age, B blk, float light, float fade) {
-        float h = size / 2;
+        float[] h = {blk.hx * size, blk.hy * size, blk.hz * size};
+        float[] off = {blk.ox * size, blk.oy * size, blk.oz * size};
         float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
         Vector3f p = new Vector3f(), nn = new Vector3f();
         for (float[] f : n) {
@@ -232,7 +263,7 @@ public final class DecayBlocks {
             int[][] s = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
             for (int i = 0; i < 4; i++) {
                 for (int k = 0; k < 3; k++) {
-                    c[i][k] = (f[k] + u[k] * s[i][0] + w[k] * s[i][1]) * h;
+                    c[i][k] = (f[k] + u[k] * s[i][0] + w[k] * s[i][1]) * h[k] + off[k];
                 }
             }
             nn.set(f[0], f[1], f[2]);
