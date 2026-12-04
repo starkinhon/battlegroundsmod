@@ -34,9 +34,11 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 // The mod's own combat camera (Stark 2026-12-03, before the CurseForge launch): whoever downloads only the mod gets an
 // over-the-shoulder third person right away, without Shoulder Surfing. It takes the place of the F5 back view.
 //
-// Aim: the player keeps aiming exactly where they always did (their eyes along their look, which is what the server and every
-// power use). Only the camera turns a little so the centre of the screen falls on the same point the player's look hits,
-// so the shot never leaves half a block beside the crosshair. Nothing changes for the server.
+// Aim: the camera looks exactly where the mouse points, parallel to the player's look, so it never turns on its own.
+// The player keeps aiming from their own eyes (what the server and every power use), so the crosshair is drawn on the
+// point that look really hits, a little beside the centre of the screen when the target is close. (Turning the camera
+// toward that point instead swung it sideways whenever someone stepped into the aim and flipped it looking straight
+// up or down: Stark 2026-12-03.)
 //
 // Placed in mixin/CameraMixin after vanilla and under every cutscene, the combat flight camera, the clash and the
 // expansions (those keep the camera to themselves, as before). With Shoulder Surfing installed it stays off: that one runs.
@@ -45,10 +47,9 @@ public final class ShoulderCam {
     private static final double[] BACK = {2.3, 3.0, 4.0};
     private static final double SIDE = 0.75;
     private static final double UP = 0.25;
-    // How far the look is followed to find the aimed point, and the nearest it is taken (so a wall in the face does not
-    // swing the camera round). Bodies only up to ENTITY_RANGE (a 64 block box every frame is too much with a crowd of bots).
+    // How far the look is followed to find the aimed point. Bodies only up to ENTITY_RANGE (a 64 block box every frame is
+    // too much with a crowd of bots).
     private static final double AIM_RANGE = 64;
-    private static final double AIM_MIN = 2.0;
     private static final double ENTITY_RANGE = 40;
     // Below this distance from the eyes the camera would be inside the head: the player's own body is not drawn.
     private static final double HIDE_BODY = 0.8;
@@ -64,7 +65,13 @@ public final class ShoulderCam {
     private static double side = 1;
     private static double reachShoulder = 1;
     private static double reachBehind = 1;
-    private static double aimDistance = 16;
+    // The last frame's camera and aimed point (the crosshair is drawn from them), and the field of view it used.
+    private static Vec3 aimPoint = Vec3.ZERO;
+    private static Vec3 camPosition = Vec3.ZERO;
+    private static Vec3 camLook = new Vec3(0, 0, 1);
+    private static Vec3 camLeft = new Vec3(1, 0, 0);
+    private static Vec3 camUp = new Vec3(0, 1, 0);
+    private static double fov = 70;
     private static long lastNanos;
     private static Boolean shoulderSurfing;
 
@@ -99,8 +106,9 @@ public final class ShoulderCam {
     }
 
     // The camera for the local player in the F5 back view, or null to leave vanilla's. camera still holds the player's own
-    // view rotation (vanilla set it just before).
-    public static Pose apply(Camera camera, Entity entity, float partialTick, boolean reverse) {
+    // view rotation (vanilla set it just before). eye is the eyes with vanilla's smoothed eye height (Stark 2026-12-03:
+    // the raw eye height jumped when crouching and the camera jumped with it).
+    public static Pose apply(Camera camera, Entity entity, float partialTick, boolean reverse, Vec3 eye) {
         Minecraft mc = Minecraft.getInstance();
         if (reverse || !enabled() || entity != mc.player || mc.level == null
                 || mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK
@@ -112,7 +120,6 @@ public final class ShoulderCam {
         double dt = wasActive ? Mth.clamp((now - lastNanos) / 1.0E9, 0.0, 0.1) : 0.0;
         lastNanos = now;
 
-        Vec3 eye = player.getEyePosition(partialTick);
         Vec3 look = Vec3.directionFromRotation(player.getViewXRot(partialTick), player.getViewYRot(partialTick));
         Vector3f l = camera.getLeftVector();
         Vector3f u = camera.getUpVector();
@@ -134,19 +141,17 @@ public final class ShoulderCam {
         Vec3 position = pivot.add(behind.scale(reachBehind));
         hideBody = position.distanceTo(eye) < HIDE_BODY;
 
-        // the point the player's own look hits; only how far it is eases, the direction follows the mouse exactly
-        double hit = Math.max(AIM_MIN, aimed(mc, player, eye, look));
-        aimDistance = wasActive ? aimDistance + (hit - aimDistance) * (1 - Math.exp(-dt * 12)) : hit;
-        Vec3 target = eye.add(look.scale(aimDistance));
-
-        Vec3 d = target.subtract(position);
-        if (d.lengthSqr() < 1.0E-6) {
-            return null;
-        }
-        double h = Math.sqrt(d.x * d.x + d.z * d.z);
+        // the point the player's own look hits (from the real eyes, the ones the game aims from, not the smoothed ones
+        // the camera rides on): the crosshair is drawn there
+        Vec3 aimEye = player.getEyePosition(partialTick);
+        aimPoint = aimEye.add(look.scale(aimed(mc, player, aimEye, look)));
+        camPosition = position;
+        camLook = look;
+        camLeft = left;
+        camUp = up;
         active = true;
-        float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
-        float pitch = (float) (-Mth.atan2(d.y, h) * Mth.RAD_TO_DEG);
+        float yaw = player.getViewYRot(partialTick);
+        float pitch = player.getViewXRot(partialTick);
         return new Pose(position, yaw, pitch);
     }
 
@@ -197,6 +202,11 @@ public final class ShoulderCam {
         }
     }
 
+    // The field of view the world is drawn with this frame (after every other mod's change), for the crosshair.
+    public static void onFov(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov event) {
+        fov = event.getFOV();
+    }
+
     // With the camera right against the head (a wall behind), the player's own body would cover the screen.
     public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
         if (active && hideBody && event.getEntity() == Minecraft.getInstance().player) {
@@ -204,7 +214,7 @@ public final class ShoulderCam {
         }
     }
 
-    // Vanilla only draws the crosshair in first person: in the combat camera it is drawn here, the same way.
+    // Vanilla only draws the crosshair in first person: in the combat camera it is drawn here, the same way, on the aimed point.
     public static void renderCrosshair(GuiGraphics graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (!active || mc.options.hideGui || mc.player == null || mc.screen != null
@@ -214,7 +224,19 @@ public final class ShoulderCam {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        graphics.blitSprite(CROSSHAIR, (graphics.guiWidth() - 15) / 2, (graphics.guiHeight() - 15) / 2, 15, 15);
+        // the aimed point on the screen (the same projection as the world: the camera's frame and field of view)
+        Vec3 d = aimPoint.subtract(camPosition);
+        double ahead = d.dot(camLook);
+        int w = graphics.guiWidth(), h = graphics.guiHeight();
+        double x = w / 2.0, y = h / 2.0;
+        if (ahead > 0.05) {
+            double scale = (h / 2.0) / Math.tan(Math.toRadians(fov) / 2.0);
+            x -= d.dot(camLeft) / ahead * scale;
+            y -= d.dot(camUp) / ahead * scale;
+        }
+        int cx = Mth.clamp((int) Math.round(x), 8, w - 8);
+        int cy = Mth.clamp((int) Math.round(y), 8, h - 8);
+        graphics.blitSprite(CROSSHAIR, cx - 7, cy - 7, 15, 15);
         RenderSystem.defaultBlendFunc();
     }
 

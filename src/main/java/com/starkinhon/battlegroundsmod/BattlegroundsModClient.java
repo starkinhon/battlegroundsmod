@@ -117,6 +117,8 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderCam::onLogin);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::tick);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::onRenderLiving);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov.class,
+                com.starkinhon.battlegroundsmod.client.ShoulderCam::onFov);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.clear();
             com.starkinhon.battlegroundsmod.client.TalkScreen.clear();
