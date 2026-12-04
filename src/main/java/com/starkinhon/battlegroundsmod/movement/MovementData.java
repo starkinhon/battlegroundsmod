@@ -26,4 +26,8 @@ public class MovementData {
     // The shaft the super jump tears through the ceiling (server): the Y it is aimed at and the next layer to carve.
     public double superJumpTop = 0;
     public int superJumpCarved = Integer.MAX_VALUE;
+    // Where the jump left from and its launch speed: the server follows the body's flight from these, a little ahead of
+    // the positions the client sends, so the shaft is open before the body gets there.
+    public double superJumpBase = 0;
+    public double superJumpV0 = 0;
 }
