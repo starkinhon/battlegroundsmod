@@ -157,6 +157,8 @@ public final class DbActivities {
     // The sparring with Mestre Kame: his fighting body (the SubAlma mob), where the old man stands and the time limit.
     private static final class Spar {
         UUID kame;
+        // where the fight is (the player may be taken to another dimension before it ends: the body is looked up here)
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim;
         BlockPos home;
         long until;
     }
@@ -576,6 +578,18 @@ public final class DbActivities {
             return;
         }
         long now = player.serverLevel().getGameTime();
+        if (!SPAR.containsKey(player.getUUID()) && sparringNear(milk.home.getX(), milk.home.getZ())) {
+            // the old man is sparring another student (Stark 2026-12-04, 2ª revisão: playing together, one friend's
+            // sparring ran the other's shell out of time): the clock waits for him, and the shell stays on
+            milk.until += 20;
+            MobEffectInstance slow = player.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (milk.training && slow != null && slow.getDuration() < milk.until - now) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (milk.until - now), 1, false, false, true));
+            }
+            if (milk.delivered) {
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_ocupado"), true);
+            }
+        }
         if (now > milk.until) {
             MILK.remove(player.getUUID());
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
@@ -888,6 +902,7 @@ public final class DbActivities {
         com.starkinhon.battlegroundsmod.combat.Stun.cooldown(kame, SPAR_WAIT);
         Spar spar = new Spar();
         spar.kame = kame.getUUID();
+        spar.dim = level.dimension();
         spar.home = home;
         spar.until = level.getGameTime() + SPAR_TICKS;
         SPAR.put(player.getUUID(), spar);
@@ -963,9 +978,16 @@ public final class DbActivities {
     // The sparring dropped without a word (the player left): his fighting body goes and the old man comes back home.
     private static void sparQuit(ServerPlayer player) {
         Spar spar = SPAR.remove(player.getUUID());
-        if (spar != null && player.serverLevel().getEntity(spar.kame) instanceof Entity kame) {
+        if (spar != null && sparLevel(player, spar).getEntity(spar.kame) instanceof Entity kame) {
             kame.discard();
         }
+    }
+
+    // The level of the fight (Stark 2026-12-04, 2ª revisão: taken to Namek mid sparring, the fighting body stayed on the
+    // island, since it was looked up in the dimension the player was in).
+    private static ServerLevel sparLevel(ServerPlayer player, Spar spar) {
+        ServerLevel level = spar.dim == null ? null : player.server.getLevel(spar.dim);
+        return level != null ? level : player.serverLevel();
     }
 
     private static void sparEnd(ServerPlayer player, boolean won) {
@@ -974,7 +996,7 @@ public final class DbActivities {
             return;
         }
         ServerLevel level = player.serverLevel();
-        Entity kame = level.getEntity(spar.kame);
+        Entity kame = sparLevel(player, spar).getEntity(spar.kame);
         if (kame != null) {
             Fx.burst(level, ParticleTypes.CLOUD, kame.position().add(0, 1, 0), 30, 0.5, 0.05);
             kame.discard();
