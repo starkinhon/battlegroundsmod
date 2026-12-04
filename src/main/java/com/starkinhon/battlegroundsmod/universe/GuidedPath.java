@@ -99,7 +99,8 @@ public final class GuidedPath {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, false, LivingDeathEvent.class, GuidedPath::onDeath);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             WAYS.remove(e.getEntity().getUUID());
-            stopInterview(e.getEntity().getUUID(), null);
+            // the Yaga's corpses go with the player (they were left in the world, and two more came at the next try)
+            stopInterview(e.getEntity().getUUID(), e.getEntity().level() instanceof ServerLevel level ? level : null);
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone e) -> {
             // the path survives death like the other missions (persistent data is not copied by itself)
@@ -230,15 +231,17 @@ public final class GuidedPath {
         return player.getPersistentData().getBoolean(key);
     }
 
+    // The universe's SubAlmas beaten in the Livro dos Desafios (Stark 2026-12-04, the audit: the step asked for 2 wins and
+    // the book's boss opens with 3 SubAlmas, so the step ended with the boss still locked; now the step is the boss's lock).
     private static int winsIn(ServerPlayer player, String uni) {
-        int n = 0;
-        for (String win : ChallengeArenas.wins(player)) {
-            ChallengeSpec.Universe u = ChallengeSpec.get().universeOf(win);
-            if (u != null && u.id().equals(uni)) {
-                n++;
-            }
-        }
-        return n;
+        ChallengeSpec.Universe u = ChallengeSpec.get().universe(uni);
+        return u == null ? 0 : ChallengeArenas.subsBeaten(ChallengeArenas.wins(player), u);
+    }
+
+    // How many SubAlmas open the universe's bosses (ChallengeArenas.subsNeeded, 3).
+    private static int winsGoal(String uni) {
+        ChallengeSpec.Universe u = ChallengeSpec.get().universe(uni);
+        return u == null ? 3 : Math.max(1, ChallengeArenas.subsNeeded(u));
     }
 
     // Whether the step is done, from what the game keeps.
@@ -251,7 +254,7 @@ public final class GuidedPath {
                 // the radar from Bulma first (Stark 2026-12-04, auditoria: Gohan's four-star ball closed this step the
                 // second the flight was learned, so Bulma and her radar were skipped while he sent you to her)
                 case 3 -> flag(player, RADAR) && DragonBallWorld.hasAnyBall(player);
-                case 4 -> winsIn(player, uni) >= 2;
+                case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
             };
@@ -260,7 +263,7 @@ public final class GuidedPath {
                 case 1 -> EnergyControl.knows(player);
                 case 2 -> Flight.knows(player);
                 case 3 -> flag(player, MasterTraining.RASENGAN_DONE);
-                case 4 -> winsIn(player, uni) >= 2;
+                case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> SageMode.knows(player);
                 default -> ChallengeArenas.wins(player).contains("madara");
             };
@@ -270,7 +273,7 @@ public final class GuidedPath {
                 case 2 -> Flight.knows(player);
                 case 3 -> count(player, uni) >= 10;
                 case 4 -> ReverseCurse.knows(player);
-                case 5 -> flag(player, MAKI) && winsIn(player, uni) >= 2;
+                case 5 -> flag(player, MAKI) && winsIn(player, uni) >= winsGoal(uni);
                 default -> ChallengeArenas.wins(player).contains("sukuna");
             };
         };
@@ -279,7 +282,7 @@ public final class GuidedPath {
     // The bar of the step (count, goal), goal 0 = no bar.
     private static int[] bar(ServerPlayer player, String uni, int step) {
         if (step == 4 && !uni.equals("jujutsu")) {
-            return new int[] {Math.min(2, winsIn(player, uni)), 2};
+            return new int[] {Math.min(winsGoal(uni), winsIn(player, uni)), winsGoal(uni)};
         }
         if (uni.equals("jujutsu")) {
             if (step == 1) {
@@ -290,7 +293,7 @@ public final class GuidedPath {
                 return new int[] {Math.min(10, count(player, uni)), 10};
             }
             if (step == 5 && flag(player, MAKI)) {
-                return new int[] {Math.min(2, winsIn(player, uni)), 2};
+                return new int[] {Math.min(winsGoal(uni), winsIn(player, uni)), winsGoal(uni)};
             }
         }
         return new int[] {0, 0};
@@ -772,7 +775,9 @@ public final class GuidedPath {
         var type = ModEntities.JJ_MOBS.get("jj_boneco");
         while (type != null && f.dolls.size() < 2) {
             double a = player.getRandom().nextDouble() * Math.PI * 2;
-            BlockPos at = DbActivities.dryGround(level, (int) (player.getX() + Math.cos(a) * 6), (int) (player.getZ() + Math.sin(a) * 6), 4);
+            // on the player's floor (the courtyard), not the heightmap's top: that was the hall's roof or a lantern
+            BlockPos at = DbActivities.groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 6), player.getBlockY(),
+                    (int) Math.floor(player.getZ() + Math.sin(a) * 6), 4);
             if (at == null) {
                 break;
             }
@@ -814,10 +819,24 @@ public final class GuidedPath {
             return;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).getPath();
-        if (event.getSource().getEntity() instanceof ServerPlayer player && started(player) && step(player, "jujutsu") == 3 && curse(id)) {
-            CompoundTag tag = player.getPersistentData();
-            tag.putInt(COUNT + "jujutsu", tag.getInt(COUNT + "jujutsu") + 1);
-            DbQuests.sync(player);
+        if (event.getSource().getEntity() instanceof ServerPlayer killer && curse(id)) {
+            // the killer and the friends of their group nearby (Progression.PARTY_RANGE, the same as the shared Poder):
+            // playing together, each one used to need ten kills of their own (Stark 2026-12-04, the audit)
+            List<ServerPlayer> who = new ArrayList<>();
+            who.add(killer);
+            for (ServerPlayer mate : com.starkinhon.battlegroundsmod.challenge.ArenaParty.others(killer)) {
+                if (mate.isAlive() && mate.level() == killer.level()
+                        && mate.distanceToSqr(killer) <= com.starkinhon.battlegroundsmod.power.Progression.PARTY_RANGE * com.starkinhon.battlegroundsmod.power.Progression.PARTY_RANGE) {
+                    who.add(mate);
+                }
+            }
+            for (ServerPlayer player : who) {
+                if (started(player) && step(player, "jujutsu") == 3) {
+                    CompoundTag tag = player.getPersistentData();
+                    tag.putInt(COUNT + "jujutsu", tag.getInt(COUNT + "jujutsu") + 1);
+                    DbQuests.sync(player);
+                }
+            }
         }
         if (dead.getType() == ModEntities.HASHIRAMA.get() || dead.getType() == ModEntities.FREEZA_TOTAL.get() || dead.getType() == ModEntities.TOJI.get()) {
             // only the ones that came by themselves out in the world count (not a spawn egg, an arena or a run)

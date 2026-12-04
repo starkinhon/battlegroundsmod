@@ -45,19 +45,32 @@ public final class TojiHunt {
     private static final int STAY_EMPTY = 20 * 60 * 3;
     private static final String DAY_TAG = "souls_toji_dia";
 
+    private static final String HINT_TAG = "souls_toji_aviso";
+
     private static UUID current;
     private static ServerLevel currentLevel;
+    // where he was last seen: while that chunk is unloaded he is still out there, saved with it (Stark 2026-12-04, the
+    // audit: the player died, came back far away, the watch ended with the chunk and a second Toji could come)
+    private static BlockPos lastPos;
 
     private TojiHunt() {
     }
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(TojiHunt::onPlayerTick);
+        // a hunting Toji that comes back from the disk and is not the one being watched (a crash, an older save): he goes
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (e.loadedFromDisk() && !e.getLevel().isClientSide() && e.getEntity().getType() == ModEntities.TOJI.get()
+                    && e.getEntity().getPersistentData().getBoolean(EndBossLoot.WORLD_TAG) && !e.getEntity().getUUID().equals(current)) {
+                e.setCanceled(true);
+            }
+        });
         // He is watched from memory only: after a restart he was left in Shibuya for good and a second one could come
         // (Stark 2026-12-04, the audit). He leaves as the server stops (free to hunt again another day).
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
-            if (alive()) {
-                currentLevel.getEntity(current).discard();
+            // (in an unloaded chunk he is saved there and dropped when it loads again: the join check below)
+            if (alive() && currentLevel.getEntity(current) instanceof Entity toji) {
+                toji.discard();
             }
         });
         // /soul toji: Toji now, near the player (testing; ops only)
@@ -74,6 +87,7 @@ public final class TojiHunt {
     public static void resetStatics() {
         current = null;
         currentLevel = null;
+        lastPos = null;
     }
 
     private static boolean alive() {
@@ -81,13 +95,34 @@ public final class TojiHunt {
             return false;
         }
         Entity e = currentLevel.getEntity(current);
-        return e != null && e.isAlive();
+        if (e != null) {
+            return e.isAlive();
+        }
+        if (lastPos != null && !currentLevel.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(lastPos.getX() >> 4, lastPos.getZ() >> 4))) {
+            // his chunk is not in memory: he waits there, saved
+            return true;
+        }
+        current = null;
+        currentLevel = null;
+        lastPos = null;
+        return false;
     }
 
     private static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK != CHECK / 3 || alive()
-                || !Progression.on(player) || player.isSpectator() || player.isCreative() || Tiers.of(player) > TIER
+                || !Progression.on(player) || player.isSpectator() || player.isCreative()
                 || !com.starkinhon.battlegroundsmod.universe.GuidedPath.bossOpen(player, "jujutsu")) {
+            return;
+        }
+        if (Tiers.of(player) > TIER) {
+            // the path is done but the player is not strong enough yet: Shibuya says so, once a day (Stark 2026-12-04, the
+            // audit: "o Toji pode te caçar" and nothing ever came)
+            if (player.level().dimension() == Level.OVERWORLD && player.serverLevel().getBiome(player.blockPosition()).is(ModWorldgen.SHIBUYA)
+                    && player.getPersistentData().getLong(HINT_TAG) != day(player.level()) + 1) {
+                player.getPersistentData().putLong(HINT_TAG, day(player.level()) + 1);
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.toji.fraco", Tiers.of(player))
+                        .withStyle(s -> s.withColor(0xB8B4AE)), true);
+            }
             return;
         }
         if (player.level().dimension() != Level.OVERWORLD || !player.serverLevel().getBiome(player.blockPosition()).is(ModWorldgen.SHIBUYA)
@@ -146,6 +181,7 @@ public final class TojiHunt {
         }
         current = e.getUUID();
         currentLevel = level;
+        lastPos = at;
         // he lands out of nowhere: the crater, the dust, the hit
         Ruin.bowl(level, foot.x, foot.z, 6, 3, 5, 0, Ruin.opts().rim(0.2));
         RuinNet.ring(level, foot, 36, 3, false, 24, Toji.DUST_LIGHT);
@@ -162,17 +198,29 @@ public final class TojiHunt {
             }
         }
         UUID id = e.getUUID();
+        int[] empty = {0};
         Tasks.addSystem(age -> {
             if (age % 20 != 0) {
                 return false;
             }
-            Entity toji = level.getEntity(id);
-            if (toji == null || !toji.isAlive()) {
+            if (!id.equals(current)) {
                 return true;
             }
-            boolean empty = level.getNearestPlayer(toji.getX(), toji.getY(), toji.getZ(), 160, false) == null;
-            if (empty && age > STAY_EMPTY) {
+            Entity toji = level.getEntity(id);
+            if (toji == null) {
+                // not in memory: dead (alive() lets him go) or waiting in an unloaded chunk (the watch goes on)
+                return !alive();
+            }
+            if (!toji.isAlive()) {
+                return true;
+            }
+            lastPos = toji.blockPosition();
+            // 3 minutes in a row with nobody within 160 blocks (counted only while he is loaded): he leaves
+            empty[0] = level.getNearestPlayer(toji.getX(), toji.getY(), toji.getZ(), 160, false) == null ? empty[0] + 20 : 0;
+            if (empty[0] > STAY_EMPTY) {
                 toji.discard();
+                current = null;
+                lastPos = null;
                 return true;
             }
             return false;
