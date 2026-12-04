@@ -30,7 +30,7 @@ public final class SuperJumpClient {
     // On the way up: the Y the jump is aimed at (NaN when not rising) and how long the body has waited under a ceiling
     // the server is tearing through.
     private static double top = Double.NaN;
-    private static int held = 0;
+    private static int holdTicks = 0;
     // A ceiling that doesn't break in this long (a tough block, destruction off, a slow connection): the jump ends there.
     private static final int HOLD_MAX = 20;
 
@@ -78,14 +78,14 @@ public final class SuperJumpClient {
             return true;
         }
         // let go
-        int held = charge;
+        int ticks = charge;
         charge = -1;
-        if (held < SuperJump.MIN_CHARGE) {
+        if (ticks < SuperJump.MIN_CHARGE) {
             PacketDistributor.sendToServer(new ModPayloads.SuperJumpCharge(false));
             tapJump = true;
             return true;
         }
-        launch(player, held);
+        launch(player, ticks);
         return true;
     }
 
@@ -97,16 +97,16 @@ public final class SuperJumpClient {
         }
         Vec3 v = player.getDeltaMovement();
         double left = top - player.getY();
-        if (!player.isAlive() || player.onGround() && held == 0 && v.y <= 0 || player.isInWater() || player.getAbilities().flying || left < 1) {
+        if (!player.isAlive() || player.onGround() && holdTicks == 0 && v.y <= 0 || player.isInWater() || player.getAbilities().flying || left < 1) {
             top = Double.NaN;
-            held = 0;
+            holdTicks = 0;
             return;
         }
         boolean blocked = !player.level().noCollision(player, player.getBoundingBox().move(0, 0.35, 0));
         if (blocked) {
-            if (++held > HOLD_MAX) {
+            if (++holdTicks > HOLD_MAX) {
                 top = Double.NaN;
-                held = 0;
+                holdTicks = 0;
                 return;
             }
             // pressed against the ceiling, not falling
@@ -114,9 +114,9 @@ public final class SuperJumpClient {
             player.resetFallDistance();
             return;
         }
-        if (held > 0) {
+        if (holdTicks > 0) {
             // the way is open again: on to the same height
-            held = 0;
+            holdTicks = 0;
             player.setDeltaMovement(v.x, SuperJump.velocityFor(left), v.z);
             return;
         }
@@ -137,17 +137,17 @@ public final class SuperJumpClient {
                 && player.level().getGameTime() >= Movement.data(player).superJumpReadyAt;
     }
 
-    private static void launch(LocalPlayer player, int held) {
-        double height = SuperJump.height(SuperJump.tier(player), held);
+    private static void launch(LocalPlayer player, int ticks) {
+        double height = SuperJump.height(SuperJump.tier(player), ticks);
         Vec3 v = player.getDeltaMovement();
         player.setDeltaMovement(v.x, SuperJump.velocityFor(height), v.z);
         top = player.getY() + height;
-        held = 0;
+        holdTicks = 0;
         player.setOnGround(false);
         player.resetFallDistance();
         Movement.data(player).superJumpReadyAt = player.level().getGameTime() + SuperJump.COOLDOWN;
         // the air jump stays for the way up (to steer); landing gives it back as always
-        PacketDistributor.sendToServer(new ModPayloads.SuperJumpLaunch(held));
+        PacketDistributor.sendToServer(new ModPayloads.SuperJumpLaunch(ticks));
     }
 
     // The charge broke (stood up, left the ground, got stunned, a menu opened): nothing happens and Space stays held
@@ -173,7 +173,7 @@ public final class SuperJumpClient {
 
     public static void reset() {
         top = Double.NaN;
-        held = 0;
+        holdTicks = 0;
         charge = -1;
         swallow = false;
         tapJump = false;
