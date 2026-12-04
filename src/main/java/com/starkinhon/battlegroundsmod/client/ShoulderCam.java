@@ -99,8 +99,9 @@ public final class ShoulderCam {
     }
 
     // The camera for the local player in the F5 back view, or null to leave vanilla's. camera still holds the player's own
-    // view rotation (vanilla set it just before).
-    public static Pose apply(Camera camera, Entity entity, float partialTick, boolean reverse) {
+    // view rotation (vanilla set it just before). eye is the eyes with vanilla's smoothed eye height (Stark 2026-12-03:
+    // the raw eye height jumped when crouching and the camera jumped with it).
+    public static Pose apply(Camera camera, Entity entity, float partialTick, boolean reverse, Vec3 eye) {
         Minecraft mc = Minecraft.getInstance();
         if (reverse || !enabled() || entity != mc.player || mc.level == null
                 || mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK
@@ -112,7 +113,6 @@ public final class ShoulderCam {
         double dt = wasActive ? Mth.clamp((now - lastNanos) / 1.0E9, 0.0, 0.1) : 0.0;
         lastNanos = now;
 
-        Vec3 eye = player.getEyePosition(partialTick);
         Vec3 look = Vec3.directionFromRotation(player.getViewXRot(partialTick), player.getViewYRot(partialTick));
         Vector3f l = camera.getLeftVector();
         Vector3f u = camera.getUpVector();
@@ -135,9 +135,11 @@ public final class ShoulderCam {
         hideBody = position.distanceTo(eye) < HIDE_BODY;
 
         // the point the player's own look hits; only how far it is eases, the direction follows the mouse exactly
-        double hit = Math.max(AIM_MIN, aimed(mc, player, eye, look));
+        // (from the real eyes, the ones the game aims from, not the smoothed ones the camera rides on)
+        Vec3 aimEye = player.getEyePosition(partialTick);
+        double hit = Math.max(AIM_MIN, aimed(mc, player, aimEye, look));
         aimDistance = wasActive ? aimDistance + (hit - aimDistance) * (1 - Math.exp(-dt * 12)) : hit;
-        Vec3 target = eye.add(look.scale(aimDistance));
+        Vec3 target = aimEye.add(look.scale(aimDistance));
 
         Vec3 d = target.subtract(position);
         if (d.lengthSqr() < 1.0E-6) {

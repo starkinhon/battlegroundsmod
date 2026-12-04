@@ -35,6 +35,13 @@ public abstract class CameraMixin {
     @Shadow
     private boolean detached;
 
+    // Vanilla's smoothed eye height (it glides down when crouching instead of jumping): the combat camera follows it.
+    @Shadow
+    private float eyeHeight;
+
+    @Shadow
+    private float eyeHeightOld;
+
     @Inject(method = "setup", at = @At("TAIL"))
     private void soulsbattlegrounds$cutscene(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
             float partialTick, CallbackInfo ci) {
@@ -79,7 +86,7 @@ public abstract class CameraMixin {
             } else {
                 // The mod's own combat camera, over the shoulder (client/ShoulderCam), in the F5 back view.
                 com.starkinhon.battlegroundsmod.client.ShoulderCam.Pose pose = com.starkinhon.battlegroundsmod.client.ShoulderCam.apply(camera, entity,
-                        partialTick, thirdPersonReverse);
+                        partialTick, thirdPersonReverse, entity.getPosition(partialTick).add(0, net.minecraft.util.Mth.lerp(partialTick, eyeHeightOld, eyeHeight), 0));
                 if (pose != null) {
                     setRotation(pose.yaw(), pose.pitch());
                     setPosition(pose.position());
