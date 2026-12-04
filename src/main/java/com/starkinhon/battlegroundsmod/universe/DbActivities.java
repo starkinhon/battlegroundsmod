@@ -288,6 +288,32 @@ public final class DbActivities {
         return null;
     }
 
+    // A standing spot near x, z at about the height y (a few blocks up or down), nearest rings first: for enemies that
+    // come at a player inside a building (Babidi's ship), where dryGround's heightmap top is the roof over them. Falls
+    // back to dryGround when no floor is near that height.
+    public static BlockPos groundNear(ServerLevel level, int x, int y, int z, int radius) {
+        for (int r = 0; r <= radius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                        continue;
+                    }
+                    for (int d = 0; d <= 6; d++) {
+                        for (int yy : d == 0 ? new int[] {y} : new int[] {y + d, y - d}) {
+                            BlockPos p = new BlockPos(x + dx, yy, z + dz);
+                            if (level.getBlockState(p.below()).isSolid() && level.getFluidState(p.below()).isEmpty()
+                                    && level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty()
+                                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
+                                return p;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return dryGround(level, x, z, radius);
+    }
+
     private static boolean near(ServerPlayer player, int x, int z, double r) {
         double dx = player.getX() - x, dz = player.getZ() - z;
         return dx * dx + dz * dz < r * r;
@@ -760,7 +786,9 @@ public final class DbActivities {
         for (int i = 0; i < wave.size(); i++) {
             // a big wave all round the player (the seven Cell Jr.), a small one in front
             double a = wave.size() >= 5 ? base + i * Math.PI * 2 / wave.size() : base + (i - (wave.size() - 1) / 2.0) * 0.6;
-            BlockPos at = dryGround(level, (int) Math.floor(player.getX() + Math.cos(a) * 8), (int) Math.floor(player.getZ() + Math.sin(a) * 8), 5);
+            // at the player's own floor (inside Babidi's ship the heightmap's top is its roof)
+            BlockPos at = groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 8), player.getBlockY(),
+                    (int) Math.floor(player.getZ() + Math.sin(a) * 8), 5);
             if (at == null) {
                 at = player.blockPosition();
             }
