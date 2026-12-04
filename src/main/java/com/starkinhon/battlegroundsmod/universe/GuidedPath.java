@@ -855,19 +855,28 @@ public final class GuidedPath {
         ServerLevel level = player.serverLevel();
         BlockPos from = player.blockPosition();
         return switch (sid) {
-            case "cam_db1", "cam_db2" -> WorldSites.locate(level, WorldSites.KAME, from, 6);
-            case "cam_db3", "cam_nr3", "cam_jj3" -> WorldSites.locate(level, WorldSites.GOKU, from, 6);
-            case "cam_db4" -> flag(player, RADAR) ? null : WorldSites.locate(level, WorldSites.CAPSULE, from, 6);
-            case "cam_db6" -> WorldSites.locate(level, WorldSites.KARIN, from, 6);
+            // Every step that sends the player to someone or somewhere: the NPC if he is around, else the nearest place
+            // (the ones already made, then the noise out to about 2,700 blocks), else the place's biome, so the arrow
+            // never just vanishes (Stark 2026-12-04: Bulma's and Jiraiya's steps showed no arrow when the place was
+            // farther than that). The place itself comes in as the player walks there (way: again after 150 blocks).
+            case "cam_db1", "cam_db2" -> orElse(npcNear(player, ModEntities.NPC_MESTRE_KAME.get()),
+                    () -> WorldSites.locate(level, WorldSites.KAME, from, 6),
+                    () -> biome(level, ModWorldgen.MAR_DO_SUL, from, 2400));
+            case "cam_db3", "cam_nr3", "cam_jj3" -> orElse(npcNear(player, ModEntities.NPC_GOHAN.get()),
+                    () -> WorldSites.locate(level, WorldSites.GOKU, from, 6),
+                    () -> biome(level, ModWorldgen.MONTANHAS_PAOZU, from, 2400));
+            case "cam_db4" -> flag(player, RADAR) ? null : orElse(npcNear(player, ModEntities.NPC_BULMA.get()),
+                    () -> WorldSites.locate(level, WorldSites.CAPSULE, from, 6),
+                    () -> biome(level, ModWorldgen.TERRAS_DO_DRAGAO, from, 2400));
+            case "cam_db6" -> orElse(npcNear(player, ModEntities.NPC_KORIN.get()),
+                    () -> WorldSites.locate(level, WorldSites.KARIN, from, 6),
+                    () -> biome(level, ModWorldgen.TERRA_SAGRADA, from, 2400));
             case "cam_db6b" -> {
                 // the tower climbed: the arrow goes on to the Sala do Tempo's door, behind Kami's palace (Stark
                 // 2026-11-20: up at the palace the arrow still pointed back down at Korin)
                 BlockPos tower = WorldSites.locate(level, WorldSites.KARIN, from, 6);
                 yield tower == null ? null : WorldSites.timeChamberDoor(tower);
             }
-            // the master if he is around, else his place; with none of his places in the search (about 2,800 blocks;
-            // Stark 2026-12-04: Jiraiya's step showed no arrow at all) the arrow leads to the place's biome, and the
-            // place itself comes in as the player walks there (way: again after 150 blocks)
             case "cam_nr1", "cam_nr2" -> orElse(npcNear(player, ModEntities.NPC_KAKASHI.get()),
                     () -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, 5),
                     () -> biome(level, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
@@ -893,7 +902,9 @@ public final class GuidedPath {
                 BlockPos npc = npcNear(player, ModEntities.NPC_MAKI.get());
                 yield npc != null ? npc : biome(level, ModWorldgen.OUTONO_DE_KYOTO, from, 2400);
             }
-            case "cam_fim" -> Tiers.of(player) <= 2 ? NarutoSites.locate(level, NarutoSites.VALE, from, 5) : null;
+            // the Vale is not one of the noise's places (NarutoSites.locate never finds it): its biome
+            case "cam_fim" -> Tiers.of(player) <= 2 ? orElse(NarutoSites.locate(level, NarutoSites.VALE, from, 5),
+                    () -> biome(level, ModWorldgen.VALE_DO_FIM, from, 2400)) : null;
             default -> null;
         };
     }
