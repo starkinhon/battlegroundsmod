@@ -672,6 +672,50 @@ const DBFX = (() => {
 
 </script>
 <script>
+// Pintura "desenho do Toriyama" dos dinos de Dragon Ball (Stark 2026-12-04): cor chapada por face, uma faixa mais
+// escura embaixo dos lados, borda de cada face um tico mais escura (o traço), barriga creme em gomos e olho de desenho.
+'use strict';
+const TOON = (() => {
+  const { n3, mix, mul } = ENG;
+  const FACE = { top: 1.12, north: 1.0, west: 1.0, east: 0.86, south: 0.84, bottom: 0.7 };
+  const flat = (c, q) => { let k = FACE[q.f]; if (q.f !== 'top' && q.f !== 'bottom' && q.ny > 0.78) k *= 0.9; return mul(c, k); };
+  // coordenadas 2D dentro da face (a ao longo da largura, c ao longo da altura) e o tamanho dela
+  const faceUV = q => {
+    const b = q.b;
+    if (q.f === 'top' || q.f === 'bottom') return [q.px, b.w, q.pz, b.d];
+    if (q.f === 'north' || q.f === 'south') return [q.px, b.w, q.py, b.h];
+    return [q.pz, b.d, q.py, b.h];
+  };
+  const edge = (q, min = 4) => { const [a, A, c, C] = faceUV(q); if (A < min || C < min) return false; const e = 0.55; return a < e || a > A - e || c < e || c > C - e; };
+  const ink = (c, q) => edge(q) ? mul(c, 0.78) : c;
+  // olho de desenho na lateral da cabeça: branco redondo, pupila grande pra frente, pálpebra brava em diagonal
+  // z,y = posição na face (q.pz, q.py); ez,ey = centro; r = raio; angry = 0 (redondo) a 1 (bravo)
+  function eye(c, z, y, ez, ey, r, skin, angry = 1, pupil = [20, 14, 12], iris = null) {
+    const d = Math.hypot((z - ez) / 1.12, y - ey);
+    let out = c;
+    if (d < r) {
+      out = [252, 250, 236];
+      const pd = Math.hypot(z - (ez - r * 0.3), y - (ey + r * 0.08));
+      if (iris && pd < r * 0.62) out = iris;
+      if (pd < r * 0.38) out = pupil;
+    }
+    if (angry > 0) {
+      const lid = ey - r * (0.55 - 0.25 * angry) + (ez - z) * 0.35 * angry;
+      if (y < lid && y > lid - r * 0.3 && Math.abs(z - ez) < r * 1.2) out = [34, 22, 18];
+      else if (y < lid - r * 0.3 && d < r * 1.05) out = mul(skin, 0.8);
+    }
+    return out;
+  }
+  function kit(v, S) {
+    const skin = q => { let c = flat(v.skin, q); if (v.spots && q.f !== 'bottom' && n3(q.ax * 0.22, q.ay * 0.22, q.az * 0.22, 70 + S) > 0.7) c = mul(c, 0.84); return ink(c, q); };
+    const belly = (q, step = 2.4) => { let c = flat(v.belly, q); if (((q.ay + 80) % step) < 0.45) c = mul(c, 0.82); return ink(c, q); };
+    return { skin, belly, flat: c => q => flat(c, q), inkFlat: c => q => ink(flat(c, q), q), bump: q => ink(flat(mix(v.skin, [40, 30, 20], 0.22), q), q) };
+  }
+  return { FACE, flat, edge, ink, eye, kit, faceUV };
+})();
+
+</script>
+<script>
 // Saibaman (Terras do Dragão e Deserto do Diabo). Fraco, tier 9. Brota do chão, anda curvado, ri com a boca toda.
 // Golpes: Agarrão Explosivo (pula nas costas, brilha cada vez mais rápido e explode junto) e Ácido (cuspe que
 // vira poça borbulhando).
@@ -2874,123 +2918,111 @@ const DBFX = (() => {
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[96, 150, 70], [176, 112, 64], [128, 104, 156], [190, 150, 70], [90, 130, 140], [150, 90, 70]];
-  const CRESTS = [[200, 60, 40], [230, 150, 40], [60, 110, 190], [40, 40, 44], [220, 210, 190]];
+  // Cara de Dragon Ball (Stark 2026-12-04): o dino pequeno do desenho, gordinho e cabeçudo. Barriga redonda creme em
+  // gomos, cabeção com olho grande e bravo, bocão com dentinhos, perninha grossa, rabo curto e grosso, fileira de
+  // calombos na cabeça e nas costas. Continua o caçador rápido de bando (as "foices" são a garra do dedo de dentro).
+  const SKINS = [[110, 168, 70], [226, 132, 52], [146, 104, 178], [222, 186, 64], [84, 150, 160], [196, 84, 70]];
+  const CRESTS = [[214, 70, 50], [240, 168, 48], [70, 120, 200], [60, 46, 40], [236, 222, 196]];
+  const BELLY = [252, 230, 156];
   function variant(seed) {
     const R = FX.rnd(seed);
     const pick = a => a[Math.floor(R() * a.length)];
-    const skin = pick(SKINS).map(c => c * (0.92 + R() * 0.12));
-    return {
-      seed, skin, belly: mix(skin, [244, 226, 176], 0.72), stripe: mul(skin, 0.55 + R() * 0.12), crest: pick(CRESTS),
-      stripes: 0.8 + R() * 0.6, quills: R() < 0.55, scar: R() < 0.3, eye: R() < 0.5 ? [236, 200, 60] : [230, 120, 40],
-    };
+    const skin = pick(SKINS).map(c => c * (0.94 + R() * 0.1));
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), crest: pick(CRESTS), quills: R() < 0.6, spots: R() < 0.35, scar: R() < 0.3, eye: R() < 0.5 ? [236, 200, 60] : [230, 120, 40] };
   }
 
   function painters(v) {
-    const S = v.seed;
-    const shade = (base, q, s, lo = 0.8, hi = 1.14) => {
-      const f = 0.62 - 0.38 * q.ny + 0.14 * (n3(q.ax * 0.3, q.ay * 0.3, q.az * 0.3, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0);
-      return cel(base, f, lo, hi);
-    };
-    // couro: barriga clara, faixas escuras que atravessam as costas e a cauda, escamas pequenas
-    // couro liso como no desenho: duas cores (costas e barriga creme com gomos), sombra em faixas, quase sem ruído
-    const hide = (q, s = 1) => {
-      const under = q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.6);
-      let c = shade(under ? v.belly : v.skin, q, s, 0.84, 1.1);
-      if (under && fr(q.az * 0.5) < 0.16) c = mul(c, 0.82);                                        // gomos da barriga
-      if (!under && q.f !== 'bottom') {
-        const band = fr(q.az * 0.09 * v.stripes + 0.3);
-        if (band < 0.12 && q.f === 'top') c = shade(v.stripe, q, s + 1, 0.84, 1.1);
-      }
-      return c;
-    };
-    const limb = (q, s = 6) => { let c = shade(v.skin, q, s, 0.84, 1.1); if (q.ny > 0.75 && q.f !== 'top') c = mix(c, v.belly, 0.35); return c; };
-    const P = { hide, limb };
+    const S = v.seed, K = TOON.kit(v, S), { flat, ink } = TOON;
+    const P = {};
+    P.hide = q => (q.f === 'bottom' || q.f === 'north' && q.b.belly || ((q.f === 'west' || q.f === 'east') && q.b.belly && q.ny > 0.62)) ? K.belly(q, 2.2) : K.skin(q);
+    P.limb = K.skin;
+    P.tail = q => q.f === 'bottom' ? K.belly(q, 2.2) : K.skin(q);
     P.head = q => {
-      let c = hide(q, 2);
-      const x = q.pz, y = q.py;
+      let c = K.skin(q);
       if (q.f === 'west' || q.f === 'east') {
-        // olho redondo de desenho: branco, pupila preta olhando pra frente, sobrancelha brava por cima
-        const ex = 2.6, ey = 1.5, d = Math.hypot((x - ex) / 1.15, (y - ey) / 1.0);
-        if (d < 1) { c = [246, 244, 232]; if (Math.hypot(x - (ex - 0.45), y - ey) < 0.55) c = [18, 16, 14]; }
-        if (y < ey - 0.75 && y > ey - 1.4 && Math.abs(x - ex) < 1.5 && (y - (ey - 1.1)) < (ex - x) * 0.25 + 0.3) c = mul(v.skin, 0.55);
-        if (v.scar && q.f === 'west' && Math.abs(y - (2.9 - (x - 4.5) * 0.6)) < 0.3 && x > 4 && x < 6.5) c = mul(v.skin, 0.62);
+        c = TOON.eye(c, q.pz, q.py, 4.6, 3.0, 2.0, v.skin, 0.45);
+        if (v.scar && q.f === 'west' && Math.abs(q.py - (1.2 + (q.pz - 2) * 0.7)) < 0.35 && q.pz > 1.5 && q.pz < 4) c = mul(v.skin, 0.55);
       }
       return c;
     };
     P.snout = q => {
-      let c = hide(q, 3);
-      if ((q.f === 'west' || q.f === 'east') && q.py > 2.0) { const k = fr(q.pz / 1.4); if (k < 0.5 && (q.py - 2.0) < 0.9 * (1 - Math.abs(k - 0.25) * 4)) c = [244, 240, 226]; }   // dentes de cima, poucos e grandes
-      if (q.f === 'north' && q.py < 0.8 && (Math.floor(q.px) === 0 || Math.floor(q.px) === 2)) c = [30, 24, 20];                       // narinas
+      let c = K.skin(q);
+      if (q.f === 'north' && q.py < 1.6 && (Math.hypot(q.px - 1.8, q.py - 1) < 0.6 || Math.hypot(q.px - 4.6, q.py - 1) < 0.6)) c = [34, 22, 18];
+      if ((q.f === 'west' || q.f === 'east') && q.py > q.b.h - 0.7) c = mul(v.skin, 0.6);
+      if (q.f === 'bottom') c = [150, 52, 60];
       return c;
     };
-    P.jaw = q => {
-      let c = hide(q, 4);
-      if ((q.f === 'west' || q.f === 'east') && q.py < 0.6 && q.pz < 7) { const k = fr(q.pz / 1.6 + 0.5); if (k < 0.45 && q.py < 0.6 * (1 - Math.abs(k - 0.22) * 4)) c = [244, 240, 226]; }
-      if (q.f === 'top') c = [150, 60, 70];
-      return c;
-    };
-    P.mouth = () => [120, 40, 50];
-    P.claw = q => cel([40, 34, 30], 0.4 + 0.6 * (1 - q.ny), 0.8, 1.6);
-    P.quill = q => { const k = Math.floor(q.az); const cut = 3 * (0.4 + 0.6 * n3(k * 1.3, 0, 0, 40 + S)); if (q.f === 'top' || q.f === 'bottom') return null; if ((3 - q.py) > cut) return null; return shade(v.crest, q, 5); };
+    P.jaw = q => { if (q.f === 'top') return [168, 58, 68]; if (q.f === 'bottom' || q.f === 'north') return K.belly(q, 1.6); return K.skin(q); };
+    P.tongue = q => flat([214, 92, 104], q);
+    P.tooth = q => flat([250, 246, 230], q);
+    P.claw = q => flat([58, 44, 40], q);
+    P.bump = q => ink(flat(v.quills ? v.crest : mix(v.skin, [40, 30, 20], 0.22), q), q);
     return P;
   }
 
-  function rigDef(P, v) {
+  function rigDef(P, v, low) {
+    const R = FX.rnd(v.seed + 3);
     const leg = s => {
       const D = s < 0;
+      const foot = [{ x: -2.3, y: 0, z: -4.6, w: 4.6, h: 1.8, d: 6.2, p: P.limb }];
+      if (!low) foot.push({ x: -2.2, y: 0.5, z: -5.6, w: 1.2, h: 1.2, d: 1.3, p: P.claw }, { x: 1.0, y: 0.5, z: -5.6, w: 1.2, h: 1.2, d: 1.3, p: P.claw });
+      const pe = { name: D ? 'peD' : 'peE', pivot: [0, 1.4, 0], boxes: foot };
+      if (!low) pe.kids = [{ name: D ? 'foiceD' : 'foiceE', pivot: [-s * 1.5, 0.3, -2.4], rot: [-0.9, 0, 0], boxes: [{ x: -0.5, y: -2.2, z: -0.55, w: 1, h: 2.4, d: 1.1, p: P.claw }] }];
       return {
-        name: D ? 'pernaD' : 'pernaE', pivot: [s * 2.8, 8.6, 0.6], rot: [-0.55, 0, 0], boxes: [{ x: -1.9, y: -1.5, z: -2.4, w: 3.8, h: 8, d: 4.8, p: P.limb }],
+        name: D ? 'pernaD' : 'pernaE', pivot: [s * 3.4, 14, 1.6], rot: [-0.25, 0, s * 0.04], boxes: [{ x: -2.6, y: -2.4, z: -3, w: 5.2, h: 8, d: 6, p: P.limb }],
         kids: [{
-          name: D ? 'canelaD' : 'canelaE', pivot: [0, 6, 0], rot: [1.1, 0, 0], boxes: [{ x: -1.25, y: 0, z: -1.3, w: 2.5, h: 6.2, d: 2.6, p: P.limb }],
-          kids: [{
-            name: D ? 'metaD' : 'metaE', pivot: [0, 6, 0], rot: [-0.75, 0, 0], boxes: [{ x: -0.95, y: 0, z: -1, w: 1.9, h: 4.6, d: 2, p: P.limb }],
-            kids: [{
-              name: D ? 'peD' : 'peE', pivot: [0, 4.5, 0], rot: [0.2, 0, 0], boxes: [
-                { x: -1.5, y: -0.4, z: -3.2, w: 3, h: 1.4, d: 4, p: P.limb },
-                { x: -1.4, y: 0.1, z: -4.2, w: 0.9, h: 0.9, d: 1.2, p: P.claw },
-                { x: 0.4, y: 0.1, z: -4.3, w: 0.9, h: 0.9, d: 1.3, p: P.claw },
-              ],
-              kids: [{ name: D ? 'foiceD' : 'foiceE', pivot: [-s * 1.1, 0.2, -1.4], rot: [-1.0, 0, 0], boxes: [{ x: -0.4, y: -2.4, z: -0.45, w: 0.8, h: 2.6, d: 0.9, p: P.claw }, { x: -0.3, y: -2.9, z: -1.1, w: 0.6, h: 0.8, d: 0.9, p: P.claw }] }],
-            }],
-          }],
+          name: D ? 'canelaD' : 'canelaE', pivot: [0, 5, 0], rot: [0.42, 0, 0], boxes: [{ x: -1.8, y: 0, z: -1.9, w: 3.6, h: 3.6, d: 3.8, p: P.limb }],
+          kids: [{ name: D ? 'metaD' : 'metaE', pivot: [0, 3.3, 0], rot: [-0.17, 0, 0], boxes: [{ x: -1.5, y: 0, z: -1.5, w: 3, h: 1.6, d: 3, p: P.limb }], kids: [pe] }],
         }],
       };
     };
     const arm = s => ({
-      name: s < 0 ? 'bracoD' : 'bracoE', pivot: [s * 2.5, 2.4, -6.3], rot: [0.7, 0, s * -0.2], boxes: [{ x: -0.7, y: 0, z: -0.8, w: 1.4, h: 3.6, d: 1.6, p: P.limb }],
+      name: s < 0 ? 'bracoD' : 'bracoE', pivot: [s * 4.4, -1.6, -7.6], rot: [0.6, 0, s * -0.3], boxes: [{ x: -1, y: -0.5, z: -1.1, w: 2, h: 3.4, d: 2.2, p: P.limb }],
       kids: [{
-        name: s < 0 ? 'anteD' : 'anteE', pivot: [0, 3.4, 0], rot: [-1.3, 0, 0], boxes: [{ x: -0.6, y: 0, z: -0.6, w: 1.2, h: 3, d: 1.2, p: P.limb }],
-        kids: [{ name: s < 0 ? 'maoD' : 'maoE', pivot: [0, 2.8, 0], rot: [0.5, 0, 0], boxes: [{ x: -0.7, y: 0, z: -0.4, w: 0.5, h: 1.6, d: 0.6, p: P.claw }, { x: 0.2, y: 0, z: -0.4, w: 0.5, h: 1.8, d: 0.6, p: P.claw }] }],
+        name: s < 0 ? 'anteD' : 'anteE', pivot: [0, 2.8, 0], rot: [-1.2, 0, 0], boxes: [{ x: -0.85, y: 0, z: -0.9, w: 1.7, h: 2.6, d: 1.8, p: P.limb }],
+        kids: [{ name: s < 0 ? 'maoD' : 'maoE', pivot: [0, 2.4, 0], rot: [0.4, 0, 0], boxes: low ? [] : [{ x: -0.8, y: 0, z: -0.5, w: 0.6, h: 1.3, d: 0.6, p: P.claw }, { x: 0.2, y: 0, z: -0.5, w: 0.6, h: 1.4, d: 0.6, p: P.claw }] }],
       }],
     });
+    const crest = [];
+    if (!low) for (let i = 0; i < 3; i++) crest.push({ x: -0.9, y: -7.2 + i * 0.4, z: -3.6 + i * 2.4, w: 1.8, h: 1.6 - i * 0.2, d: 2, p: P.bump });
+    const back = [];
+    if (!low) for (let i = 0; i < 4; i++) { const h = 1.1 + R() * 0.6; back.push({ x: -0.8, y: -6 - h + i * 0.3, z: -6 + i * 2.8, w: 1.6, h: h + 0.2, d: 1.8, p: P.bump }); }
+    const teeth = [], teethB = [];
+    if (!low) {
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) teeth.push({ x: s < 0 ? -3.3 : 2.5, y: 0, z: -10.3 + i * 1.5, w: 0.8, h: 1.4 - i * 0.12, d: 0.8, p: P.tooth });
+      for (let i = 0; i < 3; i++) for (const s of [-1, 1]) teethB.push({ x: s < 0 ? -3.0 : 2.2, y: -1.1, z: -10.2 + 0.7 + i * 1.6, w: 0.8, h: 1.2, d: 0.8, p: P.tooth });
+    }
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [
         {
-          name: 'quadril', pivot: [0, 8.6, 1], boxes: [
-            { x: -3.4, y: -3.2, z: -8, w: 6.8, h: 6.8, d: 11, p: P.hide },
-            { x: -3.1, y: -2.8, z: -8.8, w: 6.2, h: 7.4, d: 5.2, p: P.hide },                         // peito
+          name: 'quadril', pivot: [0, 13.5, 1.5], rot: [-0.42, 0, 0], boxes: [
+            { x: -4.6, y: -5.2, z: -7.4, w: 9.2, h: 9.4, d: 11.6, p: P.hide, belly: true },   // barriga redonda
+            { x: -3.9, y: -6.2, z: -10, w: 7.8, h: 8, d: 5, p: P.hide, belly: true },         // peito
+            ...back,
           ], kids: [
             {
-              name: 'pescoco', pivot: [0, -1, -7.6], rot: [0.62, 0, 0], boxes: [
-                { x: -1.7, y: -6.6, z: -1.9, w: 3.4, h: 7.2, d: 3.8, p: P.hide },
-                ...(v.quills ? [{ x: -0.15, y: -9.2, z: 1.2, w: 0.3, h: 3, d: 3.2, p: P.quill }] : []),
-              ],
+              name: 'pescoco', pivot: [0, -3.4, -8], rot: [0.5, 0, 0], boxes: [{ x: -2.8, y: -4.2, z: -2.8, w: 5.6, h: 5.2, d: 5.4, p: P.hide, belly: true }],
               kids: [{
-                name: 'cabeca', pivot: [0, -6.2, 0], rot: [-0.62, 0, 0], boxes: [
-                  { x: -2.9, y: -3.6, z: -5.2, w: 5.8, h: 4.0, d: 7.2, p: P.head },
-                  { x: -2.3, y: -2.6, z: -9.0, w: 4.6, h: 2.9, d: 4.2, p: P.snout },
-                  ...(v.quills ? [{ x: -0.15, y: -5.6, z: -1.5, w: 0.3, h: 3, d: 3.4, p: P.quill }] : []),
+                name: 'cabeca', pivot: [0, -3.6, -0.6], rot: [-0.08, 0, 0], boxes: [
+                  { x: -4.2, y: -6.4, z: -6.4, w: 8.4, h: 6.4, d: 8.6, p: P.head },
+                  { x: -3.4, y: -4.6, z: -10.6, w: 6.8, h: 4.6, d: 4.6, p: P.snout },
+                  ...(low ? [] : [{ x: -4.6, y: -7.2, z: -3.6, w: 2.4, h: 1.4, d: 3, p: P.limb }, { x: 2.2, y: -7.2, z: -3.6, w: 2.4, h: 1.4, d: 3, p: P.limb }]),   // sobrancelhas
+                  ...crest, ...teeth,
                 ],
-                kids: [{ name: 'mandibula', pivot: [0, 0.3, 0.8], boxes: [{ x: -2.4, y: 0, z: -9.2, w: 4.8, h: 1.6, d: 9.6, p: P.jaw }, { x: -1.9, y: -0.25, z: -8.6, w: 3.8, h: 0.3, d: 8, p: P.mouth }] }],
+                kids: [{
+                  name: 'mandibula', pivot: [0, 0, 0.6], rot: [0.3, 0, 0], boxes: [
+                    { x: -3.6, y: 0, z: -11.2, w: 7.2, h: 2.4, d: 11.4, p: P.jaw },
+                    ...(low ? [] : [{ x: -2.2, y: -0.4, z: -9, w: 4.4, h: 0.5, d: 6, p: P.tongue }, ...teethB]),
+                  ],
+                }],
               }],
             },
             arm(-1), arm(1),
             {
-              name: 'cauda1', pivot: [0, -1, 3], rot: [-0.12, 0, 0], boxes: [{ x: -2.4, y: -2, z: 0, w: 4.8, h: 4, d: 7, p: P.hide }],
+              name: 'cauda1', pivot: [0, -1, 3.6], rot: [0.05, 0, 0], boxes: [{ x: -3.4, y: -3.2, z: 0, w: 6.8, h: 6.4, d: 6, p: P.tail }],
               kids: [{
-                name: 'cauda2', pivot: [0, 0, 6.8], rot: [0.05, 0, 0], boxes: [{ x: -1.6, y: -1.4, z: 0, w: 3.2, h: 2.8, d: 7.2, p: P.hide }],
-                kids: [{ name: 'cauda3', pivot: [0, 0, 7], rot: [0.05, 0, 0], boxes: [{ x: -0.9, y: -0.8, z: 0, w: 1.8, h: 1.6, d: 7, p: P.hide }] }],
+                name: 'cauda2', pivot: [0, 0.3, 5.6], rot: [0.12, 0, 0], boxes: [{ x: -2.3, y: -2.2, z: 0, w: 4.6, h: 4.4, d: 5.6, p: P.tail }],
+                kids: [{ name: 'cauda3', pivot: [0, 0.3, 5.3], rot: [0.12, 0, 0], boxes: [{ x: -1.3, y: -1.2, z: 0, w: 2.6, h: 2.4, d: 4.6, p: P.tail }] }],
               }],
             },
           ],
@@ -2999,29 +3031,7 @@ const DBFX = (() => {
       ],
     };
   }
-  function rigLow(P, v) {
-    const leg = s => ({
-      name: s < 0 ? 'pernaD' : 'pernaE', pivot: [s * 2.8, 8.6, 0.6], rot: [-0.55, 0, 0], boxes: [{ x: -1.8, y: -1.5, z: -2.3, w: 3.6, h: 8, d: 4.6, p: P.limb }],
-      kids: [{
-        name: s < 0 ? 'canelaD' : 'canelaE', pivot: [0, 6, 0], rot: [1.1, 0, 0], boxes: [{ x: -1.2, y: 0, z: -1.2, w: 2.4, h: 6.2, d: 2.4, p: P.limb }],
-        kids: [{ name: s < 0 ? 'metaD' : 'metaE', pivot: [0, 6, 0], rot: [-0.55, 0, 0], boxes: [{ x: -1, y: 0, z: -1, w: 2, h: 4.8, d: 2, p: P.limb }, { x: -1.5, y: 4.2, z: -3.2, w: 3, h: 1.4, d: 4, p: P.limb }] }],
-      }],
-    });
-    return {
-      name: 'raiz', pivot: [0, 0, 0], kids: [
-        {
-          name: 'quadril', pivot: [0, 8.6, 1], boxes: [{ x: -3, y: -3, z: -8.6, w: 6, h: 6.6, d: 11.6, p: P.hide }], kids: [
-            {
-              name: 'pescoco', pivot: [0, -1, -7.6], rot: [0.62, 0, 0], boxes: [{ x: -1.7, y: -6.6, z: -1.9, w: 3.4, h: 7.2, d: 3.8, p: P.hide }],
-              kids: [{ name: 'cabeca', pivot: [0, -6.2, 0], rot: [-0.62, 0, 0], boxes: [{ x: -2.3, y: -2.8, z: -5, w: 4.6, h: 3.1, d: 6.6, p: P.head }, { x: -1.7, y: -2.1, z: -8.6, w: 3.4, h: 2.4, d: 3.8, p: P.snout }], kids: [{ name: 'mandibula', pivot: [0, 0.3, 0.8], boxes: [{ x: -1.9, y: 0, z: -9.0, w: 3.8, h: 1.3, d: 9, p: P.jaw }] }] }],
-            },
-            { name: 'cauda1', pivot: [0, -1, 3], rot: [-0.12, 0, 0], boxes: [{ x: -2.2, y: -2, z: 0, w: 4.4, h: 3.8, d: 9, p: P.hide }], kids: [{ name: 'cauda2', pivot: [0, 0, 8.8], rot: [0.1, 0, 0], boxes: [{ x: -1.2, y: -1.1, z: 0, w: 2.4, h: 2.2, d: 11, p: P.hide }] }] },
-          ],
-        },
-        leg(-1), leg(1),
-      ],
-    };
-  }
+  const rigLow = (P, v) => rigDef(P, v, true);
 
   // Marcas de garra: 2 cortes que se cruzam em X, cada corte com 3 riscos (a foice no meio, mais grossa e comprida,
   // os dois dedos do lado mais finos e curtos). Brilham quando passam e ficam vermelhos no alvo até sumir.
@@ -3194,8 +3204,8 @@ const DBFX = (() => {
   fixed[0].skin = SKINS[0]; fixed[0].quills = true; fixed[0].crest = CRESTS[0];
   fixed[1].skin = SKINS[1]; fixed[1].quills = false; fixed[1].scar = true;
   fixed[2].skin = SKINS[2]; fixed[2].quills = true; fixed[2].crest = CRESTS[1];
-  for (const v of fixed) { v.belly = mix(v.skin, [244, 226, 176], 0.72); v.stripe = mul(v.skin, 0.6); }
-  const def = v => ({ def: rigDef(painters(v), v), low: rigLow(painters(v), v) });
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
+  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
   window.MOBS.push({
     id: 'raptor', nome: 'Raptor', bioma: 'Dinossauros', tier: 'Pequeno · fraco · tier 8', refX: 2.4,
     variants: fixed.map((v, i) => ({ nome: ['Verde', 'Laranja', 'Roxo'][i], v, ...def(v) })),
@@ -3228,118 +3238,110 @@ const DBFX = (() => {
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[186, 120, 70], [80, 140, 140], [140, 100, 160], [130, 140, 70], [170, 80, 64], [96, 120, 170]];
-  const FRILLS = [[230, 190, 70], [220, 90, 60], [70, 170, 150], [240, 220, 190], [200, 120, 200]];
+  // Cara de Dragon Ball (Stark 2026-12-04): atarracado e barrigudo como os do desenho, cabeção redondo, chifres grossos
+  // em gomos, gola pequena de borda ondulada, bico com dentinhos, olho grande e bravo, perna curta e grossa.
+  const SKINS = [[214, 128, 60], [92, 150, 80], [150, 100, 176], [122, 150, 64], [196, 82, 62], [92, 132, 184]];
+  const FRILLS = [[240, 200, 70], [226, 92, 60], [80, 180, 160], [246, 228, 196], [214, 120, 210]];
+  const BELLY = [250, 228, 160];
   function variant(seed) {
     const R = FX.rnd(seed);
     const pick = a => a[Math.floor(R() * a.length)];
-    const skin = pick(SKINS).map(c => c * (0.92 + R() * 0.12));
-    return { seed, skin, belly: mix(skin, [244, 226, 176], 0.7), frill: pick(FRILLS), rings: 2 + Math.floor(R() * 2), broken: R() < 0.3, plates: R() < 0.6, scar: R() < 0.3 };
+    const skin = pick(SKINS).map(c => c * (0.94 + R() * 0.1));
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), frill: pick(FRILLS), rings: 2 + Math.floor(R() * 2), broken: R() < 0.3, plates: R() < 0.6, scar: R() < 0.3, spots: R() < 0.4 };
   }
 
   function painters(v) {
-    const S = v.seed;
-    const shade = (base, q, s, lo = 0.84, hi = 1.1) => {
-      const f = 0.62 - 0.38 * q.ny + 0.12 * (n3(q.ax * 0.25, q.ay * 0.25, q.az * 0.25, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0);
-      return cel(base, f, lo, hi);
-    };
-    const hide = (q, s = 1) => {
-      const under = q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.66);
-      let c = shade(under ? v.belly : v.skin, q, s);
-      if (under && fr(q.az * 0.42) < 0.14) c = mul(c, 0.84);
-      // manchas grandes nas costas, poucas, como pintadas à mão
-      if (!under && n3(q.ax * 0.16, q.ay * 0.16, q.az * 0.16, 50 + S) > 0.66) c = mul(c, 0.82);
-      return c;
-    };
-    const limb = (q, s = 6) => { let c = shade(v.skin, q, s); if (q.ny > 0.8 && q.f !== 'top') c = mix(c, v.belly, 0.3); return c; };
-    const bone = q => cel([236, 226, 196], 0.35 + 0.65 * (1 - q.ny) + (q.f === 'top' ? 0.2 : 0), 0.8, 1.1);
-    const P = { hide, limb, bone };
+    const S = v.seed, K = TOON.kit(v, S), { flat, ink } = TOON;
+    const bone = q => ink(flat([242, 230, 198], q), q);
+    const P = { bone, limb: K.skin };
+    P.hide = q => (q.f === 'bottom' || ((q.f === 'west' || q.f === 'east') && q.ny > 0.74)) ? K.belly(q, 2.2) : K.skin(q);
+    P.under = q => (q.f === 'top') ? K.skin(q) : K.belly(q, 2.2);
     P.head = q => {
-      let c = hide(q, 2);
+      let c = K.skin(q);
       if (q.f === 'west' || q.f === 'east') {
-        const x = q.pz, y = q.py, ex = 3.4, ey = 2.3;
-        if (Math.hypot((x - ex) / 1.2, y - ey) < 1) { c = [246, 244, 232]; if (Math.hypot(x - (ex - 0.5), y - ey - 0.1) < 0.55) c = [18, 16, 14]; }
-        if (y < ey - 0.8 && y > ey - 1.5 && Math.abs(x - ex) < 1.6) c = mul(v.skin, 0.55);
-        if (v.scar && q.f === 'east' && Math.abs(y - (4.6 - (x - 5) * 0.5)) < 0.3 && x > 4.5 && x < 8) c = mul(v.skin, 0.6);
+        c = TOON.eye(c, q.pz, q.py, 4.2, 3.0, 1.9, v.skin, 0.6);
+        if (v.scar && q.f === 'east' && Math.abs(q.py - (5.6 - (q.pz - 5) * 0.5)) < 0.35 && q.pz > 4.5 && q.pz < 8) c = mul(v.skin, 0.55);
       }
+      if (q.f === 'bottom') c = [150, 52, 60];
       return c;
     };
-    // gola: borda de cima em ondas, anéis coloridos e pontinhas de osso na beirada
     P.frill = q => {
-      // escudo: elipse que nasce atrás da cabeça e abre pra cima, beirada em ondas
-      const cx = (q.px - 7.5) / 7.5, cy = (8.2 - q.py) / 8.2;
-      const ang = Math.atan2(cx, cy);
-      const r = Math.hypot(cx, cy) * 7.0;
-      const edge = 6.4 + 0.55 * Math.cos(ang * 9);
+      const cx = (q.px - 9) / 9, cy = (q.py - 7.2) / 6.6;
+      const ang = Math.atan2(cx, cy), r = Math.hypot(cx, cy) * 7.6, edge = 7.1 + 0.5 * Math.cos(ang * 9);
       if (r > edge || q.f === 'top') return null;
-      let c = shade(v.skin, q, 8);
+      let c = flat(v.skin, q);
       if (q.f === 'north' || q.f === 'south') {
-        const ring = fr(r / 7.0 * v.rings);
-        if (ring > 0.6 && ring < 0.82) c = shade(v.frill, q, 9);
-        if (r > edge - 0.9) c = bone(q);
-        if (q.f === 'north') c = mul(c, 0.92);
+        const ring = (r / 7.6 * v.rings) % 1;
+        if (ring > 0.55 && ring < 0.85) c = flat(v.frill, q);
+        if (r > edge - 0.9) c = mul(flat(v.skin, q), 0.72);
       }
       return c;
     };
-    P.beak = q => cel([150, 132, 112], 0.45 + 0.5 * (1 - q.ny) + (q.f === 'top' ? 0.2 : 0), 0.8, 1.3);
-    P.jaw = q => (q.f === 'top' ? [140, 70, 76] : hide(q, 4));
-    P.nail = q => cel([70, 60, 56], 0.5 + 0.4 * (1 - q.ny), 0.8, 1.3);
-    P.club = q => { let c = shade(mul(v.skin, 0.85), q, 10); if (n3(q.ax * 0.5, q.ay * 0.5, q.az * 0.5, 60 + S) > 0.62) c = mul(c, 0.8); return c; };
-    P.plate = q => shade(mix(v.skin, v.frill, 0.4), q, 11);
+    P.beak = q => ink(flat([206, 184, 150], q), q);
+    P.jaw = q => (q.f === 'top' ? [168, 58, 68] : (q.f === 'bottom' || q.f === 'north') ? K.belly(q, 1.8) : K.skin(q));
+    P.tooth = q => flat([250, 246, 230], q);
+    P.nail = q => flat([70, 56, 50], q);
+    P.club = q => ink(flat(mix(v.skin, [40, 30, 20], 0.2), q), q);
+    P.plate = q => ink(flat(mix(v.skin, v.frill, 0.45), q), q);
     return P;
   }
 
-  function rigDef(P, v) {
+  function rigDef(P, v, low) {
     const leg = (side, front) => {
       const s = side, k = (front ? 'F' : 'T') + (s < 0 ? 'D' : 'E');
-      const w = front ? 4.4 : 5.4;
+      const w = front ? 5.6 : 6.6;
+      const foot = [{ x: -w / 2 - 0.3, y: 0, z: -w / 2 - 0.8, w: w + 0.6, h: 2.5, d: w + 0.9, p: P.limb }];
+      if (!low) foot.push({ x: -w / 2, y: 1.1, z: -w / 2 - 1.5, w: 1.4, h: 1.4, d: 0.9, p: P.nail }, { x: -0.7, y: 1.1, z: -w / 2 - 1.6, w: 1.4, h: 1.4, d: 1, p: P.nail }, { x: w / 2 - 1.4, y: 1.1, z: -w / 2 - 1.5, w: 1.4, h: 1.4, d: 0.9, p: P.nail });
       return {
-        name: 'perna' + k, pivot: [s * 4.6, front ? 2.4 : 1.8, front ? -6 : 6], boxes: [{ x: -w / 2, y: -1.5, z: -w / 2, w, h: 8, d: w, p: P.limb }],
+        name: 'perna' + k, pivot: [s * 5.2, front ? 3 : 2.5, front ? -6.2 : 6], boxes: [{ x: -w / 2, y: -1.5, z: -w / 2, w, h: 7, d: w, p: P.limb }],
         kids: [{
-          name: 'canela' + k, pivot: [0, 6.5, 0], boxes: [{ x: -w / 2 + 0.3, y: 0, z: -w / 2 + 0.3, w: w - 0.6, h: 6, d: w - 0.6, p: P.limb }],
-          kids: [{
-            name: 'pe' + k, pivot: [0, 6, 0], boxes: [
-              { x: -w / 2 - 0.2, y: 0, z: -w / 2 - 0.6, w: w + 0.4, h: 2, d: w + 0.6, p: P.limb },
-              { x: -w / 2, y: 0.7, z: -w / 2 - 1.2, w: 1.2, h: 1.3, d: 0.8, p: P.nail },
-              { x: -0.6, y: 0.7, z: -w / 2 - 1.3, w: 1.2, h: 1.3, d: 0.9, p: P.nail },
-              { x: w / 2 - 1.2, y: 0.7, z: -w / 2 - 1.2, w: 1.2, h: 1.3, d: 0.8, p: P.nail },
-            ],
-          }],
+          name: 'canela' + k, pivot: [0, front ? 5 : 5.5, 0], boxes: [{ x: -w / 2 + 0.4, y: 0, z: -w / 2 + 0.4, w: w - 0.8, h: 4.8, d: w - 0.8, p: P.limb }],
+          kids: [{ name: 'pe' + k, pivot: [0, 4.5, 0], boxes: foot }],
         }],
       };
     };
-    const plates = v.plates ? [[-6, 1.6], [-1.5, 2.2], [3, 1.8], [7, 1.4]].map(([z, h]) => ({ x: -0.6, y: -5 - h, z: z - 1, w: 1.2, h, d: 2.2, p: P.plate })) : [];
+    const plates = (v.plates && !low) ? [[-6, 1.8], [-1.5, 2.4], [3, 2.0], [7, 1.5]].map(([z, h]) => ({ x: -1, y: -6 - h, z: z - 1.2, w: 2, h: h + 0.3, d: 2.6, p: P.plate })) : [];
+    const horn = (name, x, rot, len, broken) => ({
+      name, pivot: [x, -4.6, -5], rot, boxes: [
+        { x: -1.25, y: -4.2, z: -1.25, w: 2.5, h: 4.4, d: 2.5, p: P.bone },
+        { x: -0.9, y: -4.2 - len * 0.45, z: -0.9, w: 1.8, h: len * 0.45 + 0.2, d: 1.8, p: P.bone },
+        ...(broken ? [] : [{ x: -0.55, y: -4.2 - len * 0.45 - 2.2, z: -0.55, w: 1.1, h: 2.4, d: 1.1, p: P.bone }]),
+      ],
+    });
+    const teeth = [];
+    if (!low) for (let i = 0; i < 3; i++) for (const s of [-1, 1]) teeth.push({ x: s < 0 ? -3.2 : 2.4, y: 2.4, z: -9.6 + i * 1.8, w: 0.8, h: 1.3, d: 0.8, p: P.tooth });
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [
         {
-          name: 'quadril', pivot: [0, 7.1, 0], boxes: [
-            { x: -6, y: -5, z: -9, w: 12, h: 9.5, d: 18, p: P.hide },
-            { x: -5.4, y: -4.2, z: -10.2, w: 10.8, h: 8, d: 2, p: P.hide },
+          name: 'quadril', pivot: [0, 9, 0], boxes: [
+            { x: -7, y: -6, z: -9.5, w: 14, h: 11, d: 19, p: P.hide },
+            { x: -6, y: 4.5, z: -7.5, w: 12, h: 2.5, d: 15, p: P.under },          // barrigão
+            { x: -6.2, y: -5, z: -11, w: 12.4, h: 9, d: 1.6, p: P.hide },
             ...plates,
           ], kids: [
             {
-              name: 'cabeca', pivot: [0, -3.2, -9.6], rot: [0.05, 0, 0], boxes: [
-                { x: -4.2, y: -4.2, z: -9, w: 8.4, h: 6.6, d: 9.4, p: P.head },
-                { x: -2.5, y: -2.6, z: -12.2, w: 5, h: 4.4, d: 3.4, p: P.beak },
+              name: 'cabeca', pivot: [0, -2.6, -10.6], rot: [0.08, 0, 0], boxes: [
+                { x: -5, y: -5, z: -10, w: 10, h: 7.6, d: 10.6, p: P.head },
+                { x: -3.1, y: -3.2, z: -13.4, w: 6.2, h: 5.6, d: 3.6, p: P.beak },
+                ...teeth,
               ],
               kids: [
-                { name: 'gola', pivot: [0, -3.0, -0.6], rot: [-0.22, 0, 0], boxes: [{ x: -7.5, y: -11.5, z: -0.6, w: 15, h: 12.5, d: 1.2, p: P.frill }] },
-                { name: 'chifreD', pivot: [-2.4, -4, -5.5], rot: [0.75, 0.15, 0], boxes: [{ x: -0.7, y: -5.6, z: -0.7, w: 1.4, h: 5.8, d: 1.4, p: P.bone }, { x: -0.4, y: -7.4, z: -0.4, w: 0.8, h: 2, d: 0.8, p: P.bone }] },
-                { name: 'chifreE', pivot: [2.4, -4, -5.5], rot: [0.75, -0.15, 0], boxes: [{ x: -0.7, y: -5.6, z: -0.7, w: 1.4, h: 5.8, d: 1.4, p: P.bone }, ...(v.broken ? [] : [{ x: -0.4, y: -7.4, z: -0.4, w: 0.8, h: 2, d: 0.8, p: P.bone }])] },
-                { name: 'chifreN', pivot: [0, -2.6, -11], rot: [0.35, 0, 0], boxes: [{ x: -0.6, y: -2.6, z: -0.6, w: 1.2, h: 2.8, d: 1.2, p: P.bone }] },
-                { name: 'mandibula', pivot: [0, 2.4, -2], boxes: [{ x: -3.4, y: 0, z: -9, w: 6.8, h: 2.2, d: 9, p: P.jaw }, { x: -2, y: -0.5, z: -10.4, w: 4, h: 2.4, d: 1.8, p: P.beak }] },
+                { name: 'gola', pivot: [0, -4, -0.4], rot: [-0.3, 0, 0], boxes: [{ x: -9, y: -12.6, z: -0.6, w: 18, h: 13.8, d: 1.2, p: P.frill }] },
+                horn('chifreD', -3, [0.85, 0.15, 0], 5.6, false),
+                horn('chifreE', 3, [0.85, -0.15, 0], 5.6, v.broken),
+                { name: 'chifreN', pivot: [0, -2.8, -11.8], rot: [0.32, 0, 0], boxes: [{ x: -1, y: -3, z: -1, w: 2, h: 3.2, d: 2, p: P.bone }, { x: -0.55, y: -4.6, z: -0.55, w: 1.1, h: 1.8, d: 1.1, p: P.bone }] },
+                { name: 'mandibula', pivot: [0, 2.6, -2], rot: [0.16, 0, 0], boxes: [{ x: -4.2, y: 0, z: -9, w: 8.4, h: 2.6, d: 9.6, p: P.jaw }, { x: -2.6, y: -0.4, z: -11.2, w: 5.2, h: 2.8, d: 2.4, p: P.beak }] },
               ],
             },
             leg(-1, true), leg(1, true), leg(-1, false), leg(1, false),
             {
-              name: 'cauda1', pivot: [0, -1, 8.6], rot: [0.08, 0, 0], boxes: [{ x: -3.2, y: -3, z: 0, w: 6.4, h: 5.6, d: 7.4, p: P.hide }],
+              name: 'cauda1', pivot: [0, -1, 9], rot: [0.12, 0, 0], boxes: [{ x: -4, y: -3.6, z: 0, w: 8, h: 7, d: 7.4, p: P.hide }],
               kids: [{
-                name: 'cauda2', pivot: [0, 0, 7], boxes: [{ x: -2, y: -1.8, z: 0, w: 4, h: 3.6, d: 7.4, p: P.hide }],
+                name: 'cauda2', pivot: [0, 0.3, 7], rot: [0.06, 0, 0], boxes: [{ x: -2.5, y: -2.3, z: 0, w: 5, h: 4.6, d: 7.4, p: P.hide }],
                 kids: [{
                   name: 'clava', pivot: [0, 0, 7.2], boxes: [
-                    { x: -3.6, y: -2.4, z: 0, w: 7.2, h: 4.6, d: 5, p: P.club },
-                    { x: -4.6, y: -1, z: 1.4, w: 1.2, h: 1.6, d: 1.6, p: P.bone }, { x: 3.4, y: -1, z: 1.8, w: 1.2, h: 1.6, d: 1.6, p: P.bone },
-                    { x: -0.7, y: -3.4, z: 2.2, w: 1.4, h: 1.2, d: 1.5, p: P.bone },
+                    { x: -4, y: -2.7, z: 0, w: 8, h: 5.4, d: 5.5, p: P.club },
+                    ...(low ? [] : [{ x: -5.2, y: -1, z: 1.6, w: 1.4, h: 1.8, d: 1.8, p: P.bone }, { x: 3.8, y: -1, z: 2, w: 1.4, h: 1.8, d: 1.8, p: P.bone }, { x: -0.8, y: -3.9, z: 2.2, w: 1.6, h: 1.4, d: 1.7, p: P.bone }]),
                   ],
                 }],
               }],
@@ -3349,21 +3351,7 @@ const DBFX = (() => {
       ],
     };
   }
-  function rigLow(P, v) {
-    const leg = (s, front) => {
-      const k = (front ? 'F' : 'T') + (s < 0 ? 'D' : 'E'), w = front ? 4.4 : 5.4;
-      return { name: 'perna' + k, pivot: [s * 4.6, front ? 2.4 : 1.8, front ? -6 : 6], boxes: [{ x: -w / 2, y: -1.5, z: -w / 2, w, h: 15.5, d: w, p: P.limb }] };
-    };
-    return {
-      name: 'raiz', pivot: [0, 0, 0], kids: [{
-        name: 'quadril', pivot: [0, 7.1, 0], boxes: [{ x: -6, y: -5, z: -10, w: 12, h: 9.5, d: 19, p: P.hide }], kids: [
-          { name: 'cabeca', pivot: [0, -3.2, -9.6], rot: [0.05, 0, 0], boxes: [{ x: -4.2, y: -4.2, z: -12, w: 8.4, h: 8.6, d: 12.2, p: P.head }], kids: [{ name: 'gola', pivot: [0, -3.0, -0.6], rot: [-0.22, 0, 0], boxes: [{ x: -7.5, y: -11.5, z: -0.6, w: 15, h: 12.5, d: 1.2, p: P.frill }] }, { name: 'chifreD', pivot: [-2.4, -4, -5.5], rot: [0.75, 0.15, 0], boxes: [{ x: -0.7, y: -7, z: -0.7, w: 1.4, h: 7, d: 1.4, p: P.bone }] }, { name: 'chifreE', pivot: [2.4, -4, -5.5], rot: [0.75, -0.15, 0], boxes: [{ x: -0.7, y: -7, z: -0.7, w: 1.4, h: 7, d: 1.4, p: P.bone }] }] },
-          leg(-1, true), leg(1, true), leg(-1, false), leg(1, false),
-          { name: 'cauda1', pivot: [0, -1, 8.6], boxes: [{ x: -2.8, y: -2.6, z: 0, w: 5.6, h: 4.8, d: 14, p: P.hide }], kids: [{ name: 'clava', pivot: [0, 0, 14], boxes: [{ x: -3.6, y: -2.4, z: 0, w: 7.2, h: 4.6, d: 5, p: P.club }] }] },
-        ],
-      }],
-    };
-  }
+  const rigLow = (P, v) => rigDef(P, v, true);
 
   // rastro da clava: faixa larga de poeira que acompanha o arco da cauda
   function sweep() {
@@ -3484,8 +3472,8 @@ const DBFX = (() => {
   window.MOBS = window.MOBS || [];
   const fixed = [variant(8), variant(31), variant(77)];
   fixed[0].skin = SKINS[0]; fixed[0].frill = FRILLS[0]; fixed[1].skin = SKINS[1]; fixed[1].frill = FRILLS[1]; fixed[1].broken = true; fixed[2].skin = SKINS[2]; fixed[2].frill = FRILLS[2];
-  for (const v of fixed) v.belly = mix(v.skin, [244, 226, 176], 0.7);
-  const def = v => ({ def: rigDef(painters(v), v), low: rigLow(painters(v), v) });
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
+  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
   window.MOBS.push({
     id: 'dino_chifrudo', nome: 'Chifrudo', bioma: 'Dinossauros', tier: 'Médio · tier 7', refX: 3.2,
     variants: fixed.map((v, i) => ({ nome: ['Laranja', 'Verde-água', 'Roxo'][i], v, ...def(v) })),
@@ -3518,109 +3506,145 @@ const DBFX = (() => {
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[150, 104, 66], [100, 130, 70], [160, 80, 60], [110, 100, 130], [140, 130, 80]];
+  // Cara de Dragon Ball (Stark 2026-12-04: "não Jurassic Park"): quase em pé tipo os do desenho do Toriyama, barrigão
+  // creme em gomos, cabeçorra quadrada com bocarra e dentão, olhinho bravo debaixo da sobrancelha, coxa grossa, pé
+  // grande de 3 garras, rabo grosso que arrasta no chão e fileira de calombos nas costas. Cor chapada, sombra em degrau.
+  const SKINS = [[188, 112, 58], [104, 132, 60], [214, 118, 44], [128, 86, 150], [160, 74, 56]];
+  const BELLY = [252, 226, 148];
   function variant(seed) {
     const R = FX.rnd(seed);
     const pick = a => a[Math.floor(R() * a.length)];
-    const skin = pick(SKINS).map(c => c * (0.92 + R() * 0.12));
-    return { seed, skin, belly: mix(skin, [244, 226, 176], 0.72), spots: R() < 0.6, bumps: 5 + Math.floor(R() * 3), scar: R() < 0.4, chipped: R() < 0.35 };
+    const skin = pick(SKINS).map(c => c * (0.94 + R() * 0.1));
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), spots: R() < 0.4, bumps: 5 + Math.floor(R() * 2), scar: R() < 0.4, chipped: R() < 0.35 };
   }
 
   function painters(v) {
     const S = v.seed;
-    const shade = (base, q, s, lo = 0.84, hi = 1.1) => {
-      const f = 0.62 - 0.38 * q.ny + 0.12 * (n3(q.ax * 0.15, q.ay * 0.15, q.az * 0.15, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0);
-      return cel(base, f, lo, hi);
+    // luz chapada por face (desenho), com uma faixa mais escura embaixo de cada lado
+    const FACE = { top: 1.12, north: 1.0, west: 1.0, east: 0.86, south: 0.84, bottom: 0.7 };
+    const flat = (c, q) => { let k = FACE[q.f]; if (q.f !== 'top' && q.f !== 'bottom' && q.ny > 0.78) k *= 0.9; return mul(c, k); };
+    // contorno: borda de cada face um tico mais escura, como o traço do desenho
+    const edge = q => {
+      const b = q.b, X = q.px, Y = q.py, Z = q.pz, e = 0.55;
+      let a, c, A, C;
+      if (q.f === 'top' || q.f === 'bottom') { a = X; A = b.w; c = Z; C = b.d; }
+      else if (q.f === 'north' || q.f === 'south') { a = X; A = b.w; c = Y; C = b.h; }
+      else { a = Z; A = b.d; c = Y; C = b.h; }
+      if (A < 4 || C < 4) return false;
+      return a < e || a > A - e || c < e || c > C - e;
     };
-    const hide = (q, s = 1) => {
-      const under = q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.64);
-      let c = shade(under ? v.belly : v.skin, q, s);
-      if (under && fr(q.az * 0.26) < 0.12) c = mul(c, 0.84);
-      if (!under && v.spots && n3(q.ax * 0.11, q.ay * 0.11, q.az * 0.11, 70 + S) > 0.68) c = mul(c, 0.8);
-      return c;
-    };
-    const limb = (q, s = 6) => { let c = shade(v.skin, q, s); if (q.ny > 0.8 && q.f !== 'top') c = mix(c, v.belly, 0.25); if (q.f === 'north' && fr(q.ay * 0.3) < 0.08) c = mul(c, 0.88); return c; };
-    const P = { hide, limb };
+    const ink = (c, q) => edge(q) ? mul(c, 0.78) : c;
+    const skin = q => { let c = flat(v.skin, q); if (v.spots && q.f !== 'bottom' && n3(q.ax * 0.16, q.ay * 0.16, q.az * 0.16, 70 + S) > 0.7) c = mul(c, 0.84); return ink(c, q); };
+    // barriga: frente do tronco em gomos horizontais
+    const belly = q => { let c = flat(v.belly, q); if (((q.ay + 40) % 3.4) < 0.55) c = mul(c, 0.82); return ink(c, q); };
+    const P = {};
+    P.torso = q => (q.f === 'north' || q.f === 'bottom' || ((q.f === 'west' || q.f === 'east') && q.nz < 0.22)) ? belly(q) : skin(q);
+    P.hide = skin;
+    P.limb = q => (q.f === 'north' && q.ny < 0.6 && q.b.belly) ? belly(q) : skin(q);
+    P.tail = q => q.f === 'bottom' ? belly(q) : skin(q);
+    P.neck = q => (q.f === 'north' || q.f === 'bottom') ? belly(q) : skin(q);
     P.head = q => {
-      let c = hide(q, 2);
+      let c = skin(q);
       if (q.f === 'west' || q.f === 'east') {
-        const x = q.pz, y = q.py, ex = 8.2, ey = 3.0;
-        // olho pequeno, bravo, embaixo de uma sobrancelha grossa
-        if (Math.hypot((x - ex) / 1.2, y - ey) < 1) { c = [246, 238, 200]; if (Math.hypot(x - (ex - 0.4), y - ey) < 0.6) c = [18, 14, 12]; }
-        if (y > ey - 2.1 && y < ey - 0.9 && Math.abs(x - ex) < 2.2 && (y - (ey - 2.1)) < 1.2 - (ex - x) * 0.25) c = mul(v.skin, 0.55);
-        if (v.scar && q.f === 'east' && Math.abs(y - (1.5 + (x - 12) * 0.5)) < 0.4 && x > 11 && x < 16) c = mul(v.skin, 0.6);
-        // dentes de cima: poucos, grandes, triangulares
-        if (y > 7.2) { const k = fr((x - 2) / 2.6); if (x > 2 && x < 21 && k < 0.6 && (y - 7.2) < 1.8 * (1 - Math.abs(k - 0.3) / 0.3) && !(v.chipped && x > 9 && x < 11.6)) c = [246, 240, 222]; }
+        const z = q.pz, y = q.py, ez = 18.6, ey = 3.8;
+        // olho: redondinho, pupila grande pra frente, metade de cima coberta pela sobrancelha (cara de bravo)
+        const d = Math.hypot((z - ez) / 1.15, y - ey);
+        if (d < 2.4) { c = [252, 250, 236]; if (Math.hypot(z - (ez - 0.7), y - (ey + 0.2)) < 1.05) c = [20, 14, 12]; }
+        // pálpebra brava: corta o olho em diagonal (mais baixa na frente)
+        const lid = ey - 1.0 + (ez - z) * 0.35;
+        if (y < lid && y > lid - 1.3 && Math.abs(z - ez) < 3.0) c = [34, 22, 18];
+        else if (y < lid - 1.3 && d < 2.6) c = mul(v.skin, 0.8);
+        if (v.scar && q.f === 'east' && Math.abs(y - (2 + (z - 10) * 0.55)) < 0.45 && z > 8 && z < 14) c = mul(v.skin, 0.55);
+        // beiço escuro na borda da boca
+        if (y > 10.2) c = mul(v.skin, 0.6);
       }
-      if (q.f === 'north' && q.py < 2 && (Math.floor(q.px) === 4 || Math.floor(q.px) === 9)) c = [30, 22, 18];        // narinas
+      if (q.f === 'top' && q.pz < 4 && (Math.hypot(q.px - 5, q.pz - 2) < 1.1 || Math.hypot(q.px - 11, q.pz - 2) < 1.1)) c = [34, 22, 18];   // narinas
+      if (q.f === 'bottom') c = [150, 52, 60];   // céu da boca
       return c;
     };
     P.jaw = q => {
-      let c = hide(q, 3);
-      if (q.f === 'top') return [150, 64, 70];
-      if ((q.f === 'west' || q.f === 'east') && q.py < 1.6) { const k = fr((q.pz - 1) / 2.4 + 0.4); if (q.pz > 1 && q.pz < 17 && k < 0.55 && q.py < 1.5 * (1 - Math.abs(k - 0.27) / 0.27)) c = [246, 240, 222]; }
-      return c;
+      if (q.f === 'top') return mul([168, 58, 68], 0.95 + 0.1 * Math.sin(q.pz));
+      if (q.f === 'bottom' || q.f === 'north') return belly(q);
+      return skin(q);
     };
-    P.mouth = () => [120, 36, 46];
-    P.claw = q => cel([60, 50, 44], 0.45 + 0.5 * (1 - q.ny), 0.8, 1.4);
-    P.bump = q => shade(mul(v.skin, 0.82), q, 9);
+    P.tongue = q => flat([214, 92, 104], q);
+    P.tooth = q => flat([250, 246, 230], q);
+    P.claw = q => flat([58, 44, 40], q);
+    P.bump = q => ink(flat(mix(v.skin, [40, 30, 20], 0.22), q), q);
     return P;
   }
 
-  function rigDef(P, v) {
+  function rigDef(P, v, low) {
+    const R = FX.rnd(v.seed + 3);
     const leg = s => {
       const D = s < 0;
+      const foot = [{ x: -5, y: 0, z: -11, w: 10, h: 3.6, d: 15, p: P.limb }];
+      if (!low) foot.push({ x: -5.2, y: 0.6, z: -13.4, w: 2.6, h: 2.8, d: 2.8, p: P.claw }, { x: -1.3, y: 0.6, z: -14, w: 2.6, h: 2.8, d: 3.2, p: P.claw }, { x: 2.6, y: 0.6, z: -13.4, w: 2.6, h: 2.8, d: 2.8, p: P.claw });
       return {
-        name: D ? 'pernaD' : 'pernaE', pivot: [s * 7.5, -9, 3], rot: [-0.3, 0, s * 0.04], boxes: [{ x: -4.6, y: -4, z: -5.6, w: 9.2, h: 17, d: 11.2, p: P.limb }],
+        name: D ? 'pernaD' : 'pernaE', pivot: [s * 9, 3, 3], rot: [-0.18, 0, s * 0.05], boxes: [{ x: -6, y: -6, z: -7.5, w: 12, h: 14, d: 15, p: P.limb, belly: true }],
         kids: [{
-          name: D ? 'canelaD' : 'canelaE', pivot: [0, 12.5, 0], rot: [0.62, 0, 0], boxes: [{ x: -3.2, y: 0, z: -3.4, w: 6.4, h: 12, d: 6.8, p: P.limb }],
+          name: D ? 'canelaD' : 'canelaE', pivot: [0, 7.5, 0], rot: [0.32, 0, 0], boxes: [{ x: -4, y: 0, z: -4.2, w: 8, h: 8, d: 8.4, p: P.limb }],
           kids: [{
-            name: D ? 'metaD' : 'metaE', pivot: [0, 11.4, 0], rot: [-0.55, 0, 0], boxes: [{ x: -2.6, y: 0, z: -2.6, w: 5.2, h: 8, d: 5.2, p: P.limb }],
-            kids: [{
-              name: D ? 'peD' : 'peE', pivot: [0, 7.6, 0], rot: [0.23, 0, 0], boxes: [
-                { x: -4, y: -0.5, z: -9, w: 8, h: 3.2, d: 12, p: P.limb },
-                { x: -4.2, y: 0.8, z: -11, w: 2, h: 1.8, d: 2.2, p: P.claw }, { x: -1, y: 0.8, z: -11.4, w: 2, h: 1.8, d: 2.6, p: P.claw }, { x: 2.2, y: 0.8, z: -11, w: 2, h: 1.8, d: 2.2, p: P.claw },
-              ],
-            }],
+            name: D ? 'metaD' : 'metaE', pivot: [0, 7.2, 0], rot: [-0.12, 0, 0], boxes: [{ x: -3.2, y: 0, z: -3.2, w: 6.4, h: 3.4, d: 6.4, p: P.limb }],
+            kids: [{ name: D ? 'peD' : 'peE', pivot: [0, 3, 0], rot: [-0.02, 0, 0], boxes: foot }],
           }],
         }],
       };
     };
     const arm = s => ({
-      name: s < 0 ? 'bracoD' : 'bracoE', pivot: [s * 7.6, 2.5, -11], rot: [0.5, 0, s * -0.15], boxes: [{ x: -1.4, y: 0, z: -1.5, w: 2.8, h: 6.4, d: 3, p: P.limb }],
-      kids: [{ name: s < 0 ? 'anteD' : 'anteE', pivot: [0, 6, 0], rot: [-1.2, 0, 0], boxes: [{ x: -1.1, y: 0, z: -1.2, w: 2.2, h: 4.4, d: 2.4, p: P.limb }, { x: -1.1, y: 4.2, z: -1.2, w: 0.9, h: 1.8, d: 0.9, p: P.claw }, { x: 0.3, y: 4.2, z: -1.2, w: 0.9, h: 2, d: 0.9, p: P.claw }] }],
+      name: s < 0 ? 'bracoD' : 'bracoE', pivot: [s * 10.4, -20, -5.5], rot: [0.55, 0, s * -0.32], boxes: [{ x: -2, y: -1, z: -2.2, w: 4, h: 7.5, d: 4.4, p: P.limb }],
+      kids: [{
+        name: s < 0 ? 'anteD' : 'anteE', pivot: [0, 6, 0], rot: [-1.15, 0, 0], boxes: [{ x: -1.7, y: 0, z: -1.8, w: 3.4, h: 5.2, d: 3.6, p: P.limb },
+          ...(low ? [] : [{ x: -1.6, y: 4.8, z: -2.2, w: 1.2, h: 2.2, d: 1.2, p: P.claw }, { x: 0.4, y: 4.8, z: -2.2, w: 1.2, h: 2.4, d: 1.2, p: P.claw }])],
+      }],
     });
-    // calombos: fileira nas costas e na cauda, cada um de um tamanho
-    const R = FX.rnd(v.seed + 3);
-    const bumps = []; for (let i = 0; i < v.bumps; i++) { const h = 1.6 + R() * 1.8, z = -11 + i * (22 / v.bumps); bumps.push({ x: -1.2, y: -9 - h, z, w: 2.4, h: h + 0.2, d: 3 + R(), p: P.bump }); }
-    const tb = (n, len) => { const out = []; for (let i = 0; i < n; i++) { const h = 1 + R() * 1.2; out.push({ x: -0.9, y: -len - h, z: 2 + i * 5, w: 1.8, h: h + 0.2, d: 2.4, p: P.bump }); } return out; };
+    // calombos: fileira pela coluna (costas quase em pé) e pela cauda
+    const back = [];
+    if (!low) for (let i = 0; i < v.bumps; i++) { const y = -27 + i * (22 / v.bumps), h = 2.2 + R() * 1.4; back.push({ x: -1.5, y, z: y > -15 ? 9.6 : 7.2, w: 3, h: 3.2, d: h, p: P.bump }); }
+    const tb = (n, r, len) => { const out = []; if (low) return out; for (let i = 0; i < n; i++) { const h = 1.4 + R() * 1.2; out.push({ x: -1.2, y: -r - h, z: 2 + i * (len / n), w: 2.4, h: h + 0.3, d: 2.8, p: P.bump }); } return out; };
+    // dentões: em cima pendurados na borda da cabeça, embaixo saindo da mandíbula, desencontrados
+    const teethTop = [], teethBot = [];
+    if (!low) {
+      for (let i = 0; i < 6; i++) { const z = -21 + i * 2.8; if (v.chipped && i === 2) continue; const h = i < 2 ? 3.2 : 2.6 - i * 0.12; for (const s of [-1, 1]) teethTop.push({ x: s < 0 ? -8.6 : 7.0, y: 0, z, w: 1.4, h, d: 1.5, p: P.tooth }); }
+      teethTop.push({ x: -3.4, y: 0, z: -22.4, w: 1.5, h: 2.8, d: 1.3, p: P.tooth }, { x: 1.9, y: 0, z: -22.4, w: 1.4, h: 2.6, d: 1.3, p: P.tooth });
+      for (let i = 0; i < 5; i++) { const z = -22 + i * 2.9 + 1.4; for (const s of [-1, 1]) teethBot.push({ x: s < 0 ? -7.8 : 6.4, y: -2, z, w: 1.4, h: 2.2, d: 1.4, p: P.tooth }); }
+    }
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [
         {
-          name: 'quadril', pivot: [0, -9, 0], rot: [-0.22, 0, 0], boxes: [
-            { x: -8, y: -9, z: -14, w: 16, h: 18, d: 26, p: P.hide },
-            { x: -7, y: -7.6, z: -16, w: 14, h: 15, d: 3, p: P.hide },
-            ...bumps,
+          name: 'quadril', pivot: [0, 3, 3], rot: [0.14, 0, 0], boxes: [
+            { x: -11.5, y: -16, z: -12, w: 23, h: 18, d: 22, p: P.torso },        // barrigão
+            { x: -10.5, y: 2, z: -10, w: 21, h: 3, d: 19, p: P.torso },             // fundo redondo
+            { x: -9, y: -27.5, z: -9.4, w: 18, h: 12, d: 17, p: P.torso },      // peito
+            ...back,
           ], kids: [
             {
-              name: 'pescoco', pivot: [0, -3, -14], rot: [0.55, 0, 0], boxes: [{ x: -5.6, y: -11, z: -6.4, w: 11.2, h: 14, d: 11.6, p: P.hide }],
+              name: 'pescoco', pivot: [0, -26, -2], rot: [0.32, 0, 0], boxes: [{ x: -6.5, y: -9, z: -6.5, w: 13, h: 11, d: 12.5, p: P.neck }],
               kids: [{
-                name: 'cabeca', pivot: [0, -9.5, -1], rot: [-0.35, 0, 0], boxes: [
-                  { x: -7, y: -9.4, z: -18, w: 14, h: 9.8, d: 22.4, p: P.head },
-                  { x: -7.4, y: -10.6, z: -11, w: 3.4, h: 2.4, d: 5, p: P.bump }, { x: 4, y: -10.6, z: -11, w: 3.4, h: 2.4, d: 5, p: P.bump },     // sobrancelhas de calombo
-                  { x: -1.6, y: -11.4, z: -4, w: 3.2, h: 2.4, d: 6, p: P.bump },
+                name: 'cabeca', pivot: [0, -8, -2], rot: [-0.34, 0, 0], boxes: [
+                  { x: -9, y: -11, z: -22.5, w: 18, h: 11, d: 26.5, p: P.head },
+                  ...(low ? [] : [
+                    { x: -9.6, y: -13.2, z: -7.4, w: 4.8, h: 2.6, d: 6, p: P.bump }, { x: 4.8, y: -13.2, z: -7.4, w: 4.4, h: 2.4, d: 5.6, p: P.bump },   // sobrancelhas
+                    { x: -2, y: -12.6, z: -1, w: 4, h: 1.8, d: 4.4, p: P.bump },                                                             // calombo da testa
+                    { x: -5.5, y: -11.9, z: -21.6, w: 11, h: 1.2, d: 4.4, p: P.hide },                                                            // focinho
+                    ...teethTop]),
                 ],
-                kids: [{ name: 'mandibula', pivot: [0, 0.4, 2.6], boxes: [{ x: -6.6, y: 0, z: -19.6, w: 13.2, h: 5.4, d: 21, p: P.jaw }, { x: -5.6, y: -0.3, z: -18.6, w: 11.2, h: 0.4, d: 19, p: P.mouth }] }],
+                kids: [{
+                  name: 'mandibula', pivot: [0, 0, 2.4], rot: [0.34, 0, 0], boxes: [
+                    { x: -8.5, y: 0, z: -23.6, w: 17, h: 7, d: 25, p: P.jaw },
+                    ...(low ? [] : [{ x: -5, y: -0.6, z: -18, w: 10, h: 0.7, d: 13, p: P.tongue }, ...teethBot]),
+                  ],
+                }],
               }],
             },
             arm(-1), arm(1),
             {
-              name: 'cauda1', pivot: [0, -3, 11.5], rot: [-0.05, 0, 0], boxes: [{ x: -6, y: -6, z: 0, w: 12, h: 12, d: 14, p: P.hide }, ...tb(2, 6)],
+              name: 'cauda1', pivot: [0, -1, 8], rot: [-1.0, 0, 0], boxes: [{ x: -7.5, y: -7.5, z: 0, w: 15, h: 15, d: 14, p: P.tail }, ...tb(2, 7.5, 12)],
               kids: [{
-                name: 'cauda2', pivot: [0, 0, 13.5], rot: [0.05, 0, 0], boxes: [{ x: -4.2, y: -4.2, z: 0, w: 8.4, h: 8.4, d: 14, p: P.hide }, ...tb(2, 4.2)],
+                name: 'cauda2', pivot: [0, 0.6, 13], rot: [0.42, 0, 0], boxes: [{ x: -5.5, y: -5.5, z: 0, w: 11, h: 11, d: 14, p: P.tail }, ...tb(2, 5.5, 12)],
                 kids: [{
-                  name: 'cauda3', pivot: [0, 0, 13.5], rot: [0.06, 0, 0], boxes: [{ x: -2.7, y: -2.7, z: 0, w: 5.4, h: 5.4, d: 14, p: P.hide }],
-                  kids: [{ name: 'cauda4', pivot: [0, 0, 13.5], rot: [0.06, 0, 0], boxes: [{ x: -1.5, y: -1.5, z: 0, w: 3, h: 3, d: 10, p: P.hide }] }],
+                  name: 'cauda3', pivot: [0, 0.8, 13], rot: [0.3, 0, 0], boxes: [{ x: -3.8, y: -3.8, z: 0, w: 7.6, h: 7.6, d: 13, p: P.tail }, ...tb(2, 3.8, 11)],
+                  kids: [{ name: 'cauda4', pivot: [0, 0.6, 12.4], rot: [0.12, 0, 0], boxes: [{ x: -2.2, y: -2.2, z: 0, w: 4.4, h: 4.4, d: 10, p: P.tail }] }],
                 }],
               }],
             },
@@ -3630,23 +3654,7 @@ const DBFX = (() => {
       ],
     };
   }
-  function rigLow(P, v) {
-    const leg = s => ({
-      name: s < 0 ? 'pernaD' : 'pernaE', pivot: [s * 7.5, -9, 3], rot: [-0.3, 0, 0], boxes: [{ x: -4.6, y: -4, z: -5.6, w: 9.2, h: 17, d: 11.2, p: P.limb }],
-      kids: [{ name: s < 0 ? 'canelaD' : 'canelaE', pivot: [0, 12.5, 0], rot: [0.3, 0, 0], boxes: [{ x: -3, y: 0, z: -3, w: 6, h: 20, d: 6, p: P.limb }, { x: -4, y: 17.5, z: -9, w: 8, h: 3.2, d: 12, p: P.limb }] }],
-    });
-    return {
-      name: 'raiz', pivot: [0, 0, 0], kids: [
-        {
-          name: 'quadril', pivot: [0, -9, 0], rot: [-0.22, 0, 0], boxes: [{ x: -8, y: -9, z: -16, w: 16, h: 18, d: 28, p: P.hide }], kids: [
-            { name: 'pescoco', pivot: [0, -3, -14], rot: [0.55, 0, 0], boxes: [{ x: -5.6, y: -11, z: -6.4, w: 11.2, h: 14, d: 11.6, p: P.hide }], kids: [{ name: 'cabeca', pivot: [0, -9.5, -1], rot: [-0.35, 0, 0], boxes: [{ x: -7, y: -9.4, z: -18, w: 14, h: 9.8, d: 22.4, p: P.head }], kids: [{ name: 'mandibula', pivot: [0, 0.4, 2.6], boxes: [{ x: -6.6, y: 0, z: -19.6, w: 13.2, h: 5.4, d: 21, p: P.jaw }] }] }] },
-            { name: 'cauda1', pivot: [0, -3, 11.5], boxes: [{ x: -5.4, y: -5.4, z: 0, w: 10.8, h: 10.8, d: 22, p: P.hide }], kids: [{ name: 'cauda2', pivot: [0, 0, 22], rot: [0.1, 0, 0], boxes: [{ x: -2.6, y: -2.6, z: 0, w: 5.2, h: 5.2, d: 24, p: P.hide }] }] },
-          ],
-        },
-        leg(-1), leg(1),
-      ],
-    };
-  }
+  const rigLow = (P, v) => rigDef(P, v, true);
 
   // Rachaduras no chão: riscos que saem do pé em raios tortos e se ligam em células perto do centro.
   function cracks() {
@@ -3814,15 +3822,15 @@ const DBFX = (() => {
 
   window.MOBS = window.MOBS || [];
   const fixed = [variant(4), variant(22), variant(57)];
-  fixed[0].skin = SKINS[0]; fixed[1].skin = SKINS[1]; fixed[1].scar = true; fixed[2].skin = SKINS[2]; fixed[2].chipped = true;
-  for (const v of fixed) v.belly = mix(v.skin, [244, 226, 176], 0.72);
-  const def = v => ({ def: rigDef(painters(v), v), low: rigLow(painters(v), v) });
+  fixed[0].skin = SKINS[0]; fixed[1].skin = SKINS[1]; fixed[1].scar = true; fixed[2].skin = SKINS[3]; fixed[2].chipped = true;
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
+  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
   window.MOBS.push({
     id: 'tiranossauro', nome: 'Tiranossauro', bioma: 'Dinossauros', tier: 'Grandão · forte · tier 5', refX: 5,
-    variants: fixed.map((v, i) => ({ nome: ['Marrom', 'Verde', 'Vermelho'][i], v, ...def(v) })),
+    variants: fixed.map((v, i) => ({ nome: ['Marrom', 'Verde', 'Roxo'][i], v, ...def(v) })),
     randomVariant: () => { const v = variant(Math.floor(Math.random() * 1e5)); return { nome: 'Sorteado', v, ...def(v) }; },
     anim, modes: [['parado', 'Parado'], ['andar', 'Andar'], ['investida', 'Investida'], ['pisao', 'Pisão Sísmico']],
-    cam: 13, lookY: 2.0, lookZ: { investida: -5, pisao: -4 }, camFar: { investida: 19, pisao: 16 }, camYaw: { investida: -1.35, pisao: -0.9 },
+    cam: 10, lookY: 1.9, lookZ: { investida: -5, pisao: -4 }, camFar: { investida: 19, pisao: 16 }, camYaw: { investida: -1.35, pisao: -0.9 },
     info: {
       'Tamanho': '3,6 blocos de altura, 7 de comprimento',
       'Vida': '220 (tier 5)',
@@ -3849,54 +3857,51 @@ const DBFX = (() => {
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[140, 96, 150], [160, 110, 70], [96, 120, 150], [170, 80, 70], [120, 130, 90]];
-  const WINGS = [[200, 150, 170], [214, 170, 120], [170, 190, 210], [220, 140, 110], [190, 196, 150]];
+  // Cara de Dragon Ball (Stark 2026-12-04): o pterodáctilo do desenho, corpo gordinho azul ou vermelho com barriga
+  // creme, cabeção com olho bravo, bicão comprido com dentinhos, crista grande pra trás e asa enorme de pele bege.
+  const SKINS = [[70, 120, 196], [206, 70, 64], [130, 92, 170], [76, 150, 110], [214, 130, 52]];
+  const WINGS = [[232, 190, 120], [238, 164, 134], [206, 172, 222], [210, 206, 122], [238, 196, 126]];
+  const BELLY = [250, 230, 170];
   function variant(seed) {
     const R = FX.rnd(seed);
     const i = Math.floor(R() * SKINS.length);
-    return { seed, skin: SKINS[i].map(c => c * (0.92 + R() * 0.12)), wing: WINGS[i], crest: R() < 0.5 ? [220, 70, 50] : [240, 190, 60], torn: R() < 0.3, big: R() < 0.3 };
+    const skin = SKINS[i].map(c => c * (0.94 + R() * 0.1));
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), wing: WINGS[i], crest: R() < 0.5 ? [226, 70, 50] : [244, 196, 60], torn: R() < 0.3, big: R() < 0.3 };
   }
 
   function painters(v) {
-    const S = v.seed;
-    const shade = (base, q, s, lo = 0.84, hi = 1.1) => cel(base, 0.62 - 0.38 * q.ny + 0.12 * (n3(q.ax * 0.3, q.ay * 0.3, q.az * 0.3, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0), lo, hi);
-    const belly = mix(v.skin, [240, 222, 190], 0.6);
-    const hide = (q, s = 1) => shade(q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.65) ? belly : v.skin, q, s);
-    const P = { hide };
+    const S = v.seed, K = TOON.kit(v, S), { flat, ink } = TOON;
+    const P = {};
+    P.hide = q => (q.f === 'bottom' || ((q.f === 'west' || q.f === 'east') && q.ny > 0.7) || (q.f === 'north' && q.b.belly)) ? K.belly(q, 1.8) : K.skin(q);
+    P.limb = K.skin;
     P.head = q => {
-      let c = hide(q, 2);
-      if (q.f === 'west' || q.f === 'east') {
-        const x = q.pz, y = q.py, ex = 2.4, ey = 1.3;
-        if (Math.hypot((x - ex) / 1.1, y - ey) < 0.9) { c = [246, 240, 210]; if (Math.hypot(x - (ex - 0.35), y - ey) < 0.45) c = [16, 14, 12]; }
-        if (y < ey - 0.6 && y > ey - 1.2 && Math.abs(x - ex) < 1.4) c = mul(v.skin, 0.55);
-      }
+      let c = K.skin(q);
+      if (q.f === 'west' || q.f === 'east') c = TOON.eye(c, q.pz, q.py, 4.2, 2.0, 1.6, v.skin, 0.7);
       return c;
     };
-    P.beak = q => { let c = cel([228, 196, 110], 0.5 + 0.4 * (1 - q.ny) + (q.f === 'top' ? 0.2 : 0), 0.82, 1.12); if (q.nz < 0.12) c = mul(c, 0.8); return c; };
+    P.beak = q => { let c = ink(flat([240, 196, 92], q), q); if (q.f === 'top' && q.b.mouth) c = [168, 58, 68]; return c; };
+    P.tooth = q => flat([250, 246, 230], q);
     P.crest = q => {
-      // crista em lâmina: a borda de trás é curva e afina na ponta
-      const k = q.pz / 7, top = 5.5 * (1 - k * k) + 0.4;
-      if ((5.6 - q.py) > top) return null;
+      const k = q.pz / q.b.d, top = q.b.h * (1 - k * k) + 0.4;
+      if ((q.b.h - q.py) > top) return null;
       if (q.f === 'top' || q.f === 'bottom') return null;
-      let c = shade(v.crest, q, 3);
-      if (fr(q.pz * 0.5) < 0.18) c = mul(c, 0.85);
-      return c;
+      return ink(flat(v.crest, q), q);
     };
-    // pele da asa: borda de trás em arcos entre os dedos, nervuras que saem do braço, rasgo em algumas
+    // pele da asa: bege chapado, borda de trás em arcos entre os dedos, dedos marcados, borda escura (o traço)
     P.wing = (len, depth, inner, D) => q => {
       if (q.f !== 'top' && q.f !== 'bottom') return null;
       const x = D ? 1 - q.px / len : q.px / len;
-            const edge = depth * (inner ? 1 - 0.15 * x : (1 - x) * 0.95 + 0.05) - 0.9 * Math.abs(Math.sin(x * Math.PI * (inner ? 2 : 1.5)));
+      const edge = depth * (inner ? 1 - 0.15 * x : (1 - x) * 0.95 + 0.05) - 1.0 * Math.abs(Math.sin(x * Math.PI * (inner ? 2 : 1.5)));
       if (q.pz > edge) return null;
       if (v.torn && !inner && x > 0.45 && x < 0.55 && q.pz > edge * 0.5) return null;
-      let c = cel(v.wing, 0.62 + (q.f === 'top' ? 0.2 : -0.15) + 0.08 * (n3(q.ax * 0.4, 0, q.az * 0.4, 5 + S) - 0.5), 0.84, 1.08);
-      const vein = Math.abs(fr(q.pz / Math.max(1, edge) * 3 + x * 0.6) - 0.5);
-      if (vein < 0.04) c = mul(c, 0.82);
-      if (q.pz > edge - 0.6) c = mul(c, 0.88);
-      if (q.pz < 0.6) c = shade(v.skin, q, 4);
+      let c = mul(v.wing, q.f === 'top' ? 1.04 : 0.86);
+      const vein = Math.abs(((q.pz / Math.max(1, edge) * 2 + x * 0.8) % 1) - 0.5);
+      if (vein < 0.035) c = mul(c, 0.8);
+      if (q.pz > edge - 0.7) c = mul(c, 0.74);
+      if (q.pz < 0.7) c = flat(v.skin, q);
       return c;
     };
-    P.claw = q => cel([50, 44, 40], 0.5 + 0.4 * (1 - q.ny), 0.8, 1.4);
+    P.claw = q => flat([58, 44, 40], q);
     return P;
   }
 
@@ -3904,39 +3909,45 @@ const DBFX = (() => {
     const k = v.big ? 1.15 : 1;
     const wing = s => {
       const D = s < 0;
-      const L1 = 11 * k, L2 = 14 * k;
+      const L1 = 12 * k, L2 = 16 * k;
       return {
-        name: D ? 'asaD' : 'asaE', pivot: [s * 2.4, -1.6, -2.4], boxes: [
-          { x: D ? -L1 : 0, y: -0.7, z: -0.9, w: L1, h: 1.4, d: 1.8, p: P.hide },
-          ...(low ? [] : [{ x: D ? -L1 : 0, y: -0.15, z: 0.4, w: L1, h: 0.3, d: 9 * k, p: P.wing(L1, 9 * k, true, D) }]),
+        name: D ? 'asaD' : 'asaE', pivot: [s * 3.2, -1.8, -2.4], boxes: [
+          { x: D ? -L1 : 0, y: -1, z: -1.2, w: L1, h: 2, d: 2.4, p: P.limb },
+          ...(low ? [] : [{ x: D ? -L1 : 0, y: -0.15, z: 0.6, w: L1, h: 0.3, d: 10 * k, p: P.wing(L1, 10 * k, true, D) }]),
         ],
         kids: [{
           name: D ? 'pontaD' : 'pontaE', pivot: [s * L1, 0, 0], boxes: [
-            { x: D ? -L2 : 0, y: -0.5, z: -0.7, w: L2, h: 1, d: 1.4, p: P.hide },
-            { x: D ? -L2 : 0, y: -0.15, z: 0.4, w: L2, h: 0.3, d: 8.6 * k, p: P.wing(L2, 8.6 * k, false, D) },
-            { x: D ? -0.6 : -0.6, y: -0.4, z: -2.4, w: 1.2, h: 1, d: 1.8, p: P.claw },
+            { x: D ? -L2 : 0, y: -0.7, z: -0.9, w: L2, h: 1.4, d: 1.8, p: P.limb },
+            { x: D ? -L2 : 0, y: -0.15, z: 0.4, w: L2, h: 0.3, d: 9.6 * k, p: P.wing(L2, 9.6 * k, false, D) },
+            { x: -0.7, y: -0.5, z: -2.8, w: 1.4, h: 1.2, d: 2, p: P.claw },
           ],
         }],
       };
     };
+    const teeth = [];
+    if (!low) for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) teeth.push({ x: sd < 0 ? -1.5 : 0.7, y: 0.4, z: -14 + i * 2.2, w: 0.8, h: 1, d: 0.8, p: P.tooth });
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [{
-        name: 'corpo', pivot: [0, 8, 0], boxes: [{ x: -2.6, y: -2.6, z: -5.2, w: 5.2, h: 5.4, d: 9.6, p: P.hide }], kids: [
+        name: 'corpo', pivot: [0, 8, 0], boxes: [
+          { x: -3.6, y: -3.4, z: -5.8, w: 7.2, h: 7.2, d: 11, p: P.hide },
+          { x: -3, y: 3.4, z: -4.6, w: 6, h: 1.4, d: 8, p: P.hide },            // barriguinha
+        ], kids: [
           {
-            name: 'pescoco', pivot: [0, -1, -5], rot: [0.9, 0, 0], boxes: [{ x: -1.2, y: -5.4, z: -1.2, w: 2.4, h: 5.8, d: 2.4, p: P.hide }],
+            name: 'pescoco', pivot: [0, -1.4, -5.4], rot: [0.9, 0, 0], boxes: [{ x: -1.8, y: -5.6, z: -1.8, w: 3.6, h: 6, d: 3.6, p: P.hide, belly: true }],
             kids: [{
-              name: 'cabeca', pivot: [0, -5, 0], rot: [-0.9, 0, 0], boxes: [
-                { x: -2, y: -2.4, z: -4, w: 4, h: 3.6, d: 6, p: P.head },
-                { x: -1.3, y: -1.6, z: -13.5, w: 2.6, h: 2, d: 9.6, p: P.beak },
-                { x: -0.3, y: -6.2, z: 0.4, w: 0.6, h: 5.6, d: 7, p: P.crest },
+              name: 'cabeca', pivot: [0, -5.2, 0], rot: [-0.9, 0, 0], boxes: [
+                { x: -2.6, y: -3.2, z: -4.6, w: 5.2, h: 4.6, d: 7, p: P.head },
+                { x: -1.7, y: -2.2, z: -15.4, w: 3.4, h: 2.6, d: 11, p: P.beak },
+                { x: -0.4, y: -8.6, z: 0.2, w: 0.8, h: 6.4, d: 8.4, p: P.crest },
+                ...teeth,
               ],
-              kids: [{ name: 'mandibula', pivot: [0, 0.4, -3], boxes: [{ x: -1.1, y: 0, z: -9.8, w: 2.2, h: 1, d: 10, p: P.beak }] }],
+              kids: [{ name: 'mandibula', pivot: [0, 0.4, -3.4], rot: [0.12, 0, 0], boxes: [{ x: -1.5, y: 0, z: -11.4, w: 3, h: 1.4, d: 11.6, p: P.beak, mouth: true }] }],
             }],
           },
           wing(-1), wing(1),
-          { name: 'pernaD', pivot: [-1.5, 2.2, 3], rot: [1.2, 0, 0], boxes: [{ x: -0.6, y: 0, z: -0.6, w: 1.2, h: 4.4, d: 1.2, p: P.hide }], kids: [{ name: 'peD', pivot: [0, 4.2, 0], boxes: [{ x: -1, y: 0, z: -1.6, w: 2, h: 0.8, d: 2.2, p: P.claw }] }] },
-          { name: 'pernaE', pivot: [1.5, 2.2, 3], rot: [1.2, 0, 0], boxes: [{ x: -0.6, y: 0, z: -0.6, w: 1.2, h: 4.4, d: 1.2, p: P.hide }], kids: [{ name: 'peE', pivot: [0, 4.2, 0], boxes: [{ x: -1, y: 0, z: -1.6, w: 2, h: 0.8, d: 2.2, p: P.claw }] }] },
-          { name: 'cauda', pivot: [0, -0.5, 4.2], rot: [-0.1, 0, 0], boxes: [{ x: -0.5, y: -0.5, z: 0, w: 1, h: 1, d: 5, p: P.hide }] },
+          { name: 'pernaD', pivot: [-1.8, 2.6, 3], rot: [1.2, 0, 0], boxes: [{ x: -0.9, y: 0, z: -0.9, w: 1.8, h: 4.6, d: 1.8, p: P.limb }], kids: [{ name: 'peD', pivot: [0, 4.4, 0], boxes: [{ x: -1.2, y: 0, z: -2, w: 2.4, h: 1, d: 2.6, p: P.claw }] }] },
+          { name: 'pernaE', pivot: [1.8, 2.6, 3], rot: [1.2, 0, 0], boxes: [{ x: -0.9, y: 0, z: -0.9, w: 1.8, h: 4.6, d: 1.8, p: P.limb }], kids: [{ name: 'peE', pivot: [0, 4.4, 0], boxes: [{ x: -1.2, y: 0, z: -2, w: 2.4, h: 1, d: 2.6, p: P.claw }] }] },
+          { name: 'cauda', pivot: [0, -0.5, 5], rot: [-0.1, 0, 0], boxes: [{ x: -0.9, y: -0.9, z: 0, w: 1.8, h: 1.8, d: 5, p: P.hide }] },
         ],
       }],
     };
@@ -4069,10 +4080,11 @@ const DBFX = (() => {
   window.MOBS = window.MOBS || [];
   const fixed = [variant(3), variant(17), variant(44)];
   fixed[0].skin = SKINS[0]; fixed[0].wing = WINGS[0]; fixed[1].skin = SKINS[1]; fixed[1].wing = WINGS[1]; fixed[1].torn = true; fixed[2].skin = SKINS[2]; fixed[2].wing = WINGS[2]; fixed[2].big = true;
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
   const def = v => ({ def: rigDef(painters(v), v, false), low: rigDef(painters(v), v, true) });
   window.MOBS.push({
     id: 'pterodactilo', nome: 'Pterodáctilo', bioma: 'Dinossauros', tier: 'Voador · tier 8', refX: 3,
-    variants: fixed.map((v, i) => ({ nome: ['Roxo', 'Pardo (asa rasgada)', 'Azul (grande)'][i], v, ...def(v) })),
+    variants: fixed.map((v, i) => ({ nome: ['Azul', 'Vermelho (asa rasgada)', 'Roxo (grande)'][i], v, ...def(v) })),
     randomVariant: () => { const v = variant(Math.floor(Math.random() * 1e5)); return { nome: 'Sorteado', v, ...def(v) }; },
     anim, modes: [['parado', 'Planando'], ['andar', 'Voando'], ['mergulho', 'Mergulho'], ['ventania', 'Ventania']],
     cam: 8, lookY: 2.6, lookZ: { mergulho: -4, ventania: -2.6 }, camFar: { mergulho: 14, ventania: 10 }, camYaw: { mergulho: -1.4, ventania: -1.1 },
@@ -4102,66 +4114,65 @@ const DBFX = (() => {
   const cel = ENG.cel;
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  const SKINS = [[150, 120, 176], [80, 150, 130], [200, 110, 70], [110, 140, 200], [170, 160, 90]];
-  const WINGS = [[214, 170, 200], [170, 214, 180], [240, 190, 140], [190, 210, 240], [230, 214, 160]];
+  // Cara de Dragon Ball (Stark 2026-12-04): o dragão gordo e bonachão do desenho, barrigão amarelo-creme em gomos,
+  // cabeça redonda e grande, olhão de amigo, chifres grossos, asa de morcego chapada e calombos nas costas.
+  const SKINS = [[86, 150, 66], [150, 116, 186], [214, 118, 56], [84, 128, 200], [176, 168, 80]];
+  const WINGS = [[226, 200, 110], [214, 176, 226], [244, 194, 130], [186, 210, 244], [232, 216, 150]];
+  const BELLY = [250, 226, 128];
   function variant(seed) {
     const R = FX.rnd(seed);
     const i = Math.floor(R() * SKINS.length);
     const skin = SKINS[i].map(c => c * (0.94 + R() * 0.1));
-    return { seed, skin, belly: mix(skin, [248, 232, 190], 0.74), wing: WINGS[i], horn: R() < 0.5 ? [236, 222, 190] : [120, 96, 80], spikes: 6 + Math.floor(R() * 3), young: R() < 0.3 };
+    return { seed, skin, belly: mix(BELLY, skin, 0.08), wing: WINGS[i], horn: R() < 0.5 ? [240, 226, 192] : [130, 100, 80], spikes: 6 + Math.floor(R() * 3), young: R() < 0.3 };
   }
 
   function painters(v) {
-    const S = v.seed;
-    const shade = (base, q, s, lo = 0.85, hi = 1.1) => cel(base, 0.62 - 0.38 * q.ny + 0.1 * (n3(q.ax * 0.12, q.ay * 0.12, q.az * 0.12, s + S) - 0.5) + (q.f === 'top' ? 0.25 : 0) - (q.f === 'bottom' ? 0.3 : 0), lo, hi);
-    const hide = (q, s = 1) => {
-      const under = q.f === 'bottom' || (q.f !== 'top' && q.ny > 0.62);
-      let c = shade(under ? v.belly : v.skin, q, s);
-      if (under && fr(q.az * 0.22) < 0.12) c = mul(c, 0.86);
-      return c;
-    };
-    const limb = (q, s = 6) => { let c = shade(v.skin, q, s); if (q.ny > 0.8 && q.f !== 'top') c = mix(c, v.belly, 0.25); return c; };
-    const P = { hide, limb };
+    const S = v.seed, K = TOON.kit(v, S), { flat, ink } = TOON;
+    const P = {};
+    P.hide = q => (q.f === 'bottom' || ((q.f === 'west' || q.f === 'east') && q.ny > 0.74) || (q.f === 'north' && q.b.belly)) ? K.belly(q, 2.6) : K.skin(q);
+    P.under = q => q.f === 'top' ? K.skin(q) : K.belly(q, 2.6);
+    P.limb = K.skin;
     P.head = q => {
-      let c = hide(q, 2);
+      let c = K.skin(q);
       if (q.f === 'west' || q.f === 'east') {
-        // olho grande e redondo, brilho em cima: cara de amigo
-        const x = q.pz, y = q.py, ex = 4.8, ey = 3.2;
-        const d = Math.hypot((x - ex) / 1.6, (y - ey) / 1.5);
-        if (d < 1) {
-          c = [248, 246, 236];
-          if (Math.hypot(x - (ex - 0.6), y - ey - 0.1) < 1.0) c = [30, 24, 40];
-          if (Math.hypot(x - (ex - 0.9), y - ey + 0.5) < 0.35) c = [255, 255, 255];
+        // olhão redondo de amigo, brilho em cima, sobrancelha grossa
+        const z = q.pz, y = q.py, ez = 5.4, ey = 3.6;
+        const d = Math.hypot((z - ez) / 1.1, y - ey);
+        if (d < 2.4) {
+          c = [252, 250, 236];
+          if (Math.hypot(z - (ez - 0.8), y - (ey + 0.2)) < 1.3) c = [26, 20, 34];
+          if (Math.hypot(z - (ez - 1.2), y - (ey - 0.4)) < 0.45) c = [255, 255, 255];
         }
-        if (Math.abs(d - 1.15) < 0.15 && y < ey) c = mul(v.skin, 0.6);
+        if (y < ey - 2.4 && y > ey - 3.4 && Math.abs(z - ez) < 2.6) c = [40, 30, 26];
       }
       return c;
     };
     P.snout = q => {
-      let c = hide(q, 3);
-      if (q.f === 'north' && q.py < 2 && (Math.floor(q.px) === 1 || Math.floor(q.px) === 5)) c = [40, 30, 40];
-      if ((q.f === 'west' || q.f === 'east') && q.py > 4.2) { const k = fr(q.pz / 1.6); if (k < 0.4 && q.py - 4.2 < 0.8 * (1 - Math.abs(k - 0.2) * 5)) c = [248, 244, 232]; }
+      let c = K.skin(q);
+      if (q.f === 'north' && q.py < 2.4 && (Math.hypot(q.px - 2, q.py - 1.4) < 0.8 || Math.hypot(q.px - q.b.w + 2, q.py - 1.4) < 0.8)) c = [40, 30, 40];
+      if ((q.f === 'west' || q.f === 'east') && q.py > q.b.h - 0.8) c = mul(v.skin, 0.6);
       return c;
     };
-    P.jaw = q => (q.f === 'top' ? [170, 80, 96] : hide(q, 4));
-    P.horn = q => { let c = cel(v.horn, 0.4 + 0.6 * (1 - q.ny) + (q.f === 'top' ? 0.15 : 0), 0.82, 1.12); if (fr(q.ay * 0.7) < 0.15) c = mul(c, 0.86); return c; };
-    P.spike = q => shade(mix(v.skin, v.wing, 0.5), q, 8);
-    P.claw = q => cel([60, 52, 50], 0.5 + 0.4 * (1 - q.ny), 0.8, 1.4);
+    P.jaw = q => (q.f === 'top' ? [176, 70, 90] : (q.f === 'bottom' || q.f === 'north') ? K.belly(q, 1.8) : K.skin(q));
+    P.tooth = q => flat([250, 246, 230], q);
+    P.horn = q => { let c = ink(flat(v.horn, q), q); if (((q.ay + 40) % 1.6) < 0.25) c = mul(c, 0.86); return c; };
+    P.spike = K.bump;
+    P.claw = q => flat([60, 50, 46], q);
     P.wing = (len, depth, inner, D) => q => {
       if (q.f !== 'top' && q.f !== 'bottom') return null;
       const x = D ? 1 - q.px / len : q.px / len;
       const edge = depth * (inner ? 1 - 0.1 * x : (1 - x) * 0.9 + 0.1) - 1.6 * Math.abs(Math.sin(x * Math.PI * (inner ? 2 : 2.5)));
       if (q.pz > edge) return null;
-      let c = cel(v.wing, 0.64 + (q.f === 'top' ? 0.16 : -0.14) + 0.06 * (n3(q.ax * 0.3, 0, q.az * 0.3, 7 + S) - 0.5), 0.86, 1.08);
-      if (Math.abs(fr(q.pz / Math.max(1, edge) * 3 + x * 0.8) - 0.5) < 0.035) c = mul(c, 0.82);
-      if (q.pz < 0.9) c = shade(v.skin, q, 5);
+      let c = mul(v.wing, q.f === 'top' ? 1.04 : 0.86);
+      if (Math.abs(((q.pz / Math.max(1, edge) * 3 + x * 0.8) % 1) - 0.5) < 0.035) c = mul(c, 0.8);
+      if (q.pz > edge - 0.8) c = mul(c, 0.74);
+      if (q.pz < 0.9) c = flat(v.skin, q);
       return c;
     };
     P.fin = q => {
-      // ponta da cauda em folha
       const k = q.pz / 7, half = 3.6 * Math.sin(Math.PI * Math.min(1, k)) * (1 - 0.3 * k);
       if (Math.abs(q.px - 3.6) > half || q.f === 'top' || q.f === 'bottom') return null;
-      let c = shade(mix(v.skin, v.wing, 0.5), q, 9);
+      let c = flat(mix(v.skin, v.wing, 0.4), q);
       if (Math.abs(q.px - 3.6) < 0.3) c = mul(c, 0.8);
       return c;
     };
@@ -4192,21 +4203,22 @@ const DBFX = (() => {
     const spikes = low ? [] : Array.from({ length: v.spikes }, (_, i) => { const h = 2 + R() * 1.6; return { x: -0.9, y: -9 - h, z: -12 + i * (24 / v.spikes), w: 1.8, h: h + 0.2, d: 2.6, p: P.spike }; });
     return {
       name: 'raiz', pivot: [0, 0, 0], kids: [{
-        name: 'corpo', pivot: [0, 0.5, 2], boxes: [{ x: -9, y: -9, z: -14, w: 18, h: 18, d: 28, p: P.hide }, { x: -8, y: -7.5, z: -16, w: 16, h: 15, d: 3, p: P.hide }, ...spikes],
+        name: 'corpo', pivot: [0, 0.5, 2], boxes: [{ x: -9.5, y: -9, z: -14, w: 19, h: 18, d: 28, p: P.hide }, { x: -8.5, y: -7.5, z: -16.4, w: 17, h: 15.5, d: 3, p: P.hide, belly: true }, ...(low ? [] : [{ x: -8, y: 8.6, z: -11, w: 16, h: 3, d: 21, p: P.under }]), ...spikes],
         kids: [
           {
-            name: 'pescoco1', pivot: [0, -4, -14], rot: [0.55, 0, 0], boxes: [{ x: -4.2, y: -11, z: -4.2, w: 8.4, h: 12, d: 8.4, p: P.hide }],
+            name: 'pescoco1', pivot: [0, -4, -14], rot: [0.55, 0, 0], boxes: [{ x: -5, y: -11, z: -5, w: 10, h: 12, d: 10, p: P.hide, belly: true }],
             kids: [{
-              name: 'pescoco2', pivot: [0, -10.5, 0], rot: [-0.2, 0, 0], boxes: [{ x: -3.6, y: -10, z: -3.6, w: 7.2, h: 10.6, d: 7.2, p: P.hide }],
+              name: 'pescoco2', pivot: [0, -10.5, 0], rot: [-0.2, 0, 0], boxes: [{ x: -4.3, y: -10, z: -4.3, w: 8.6, h: 10.6, d: 8.6, p: P.hide, belly: true }],
               kids: [{
                 name: 'cabeca', pivot: [0, -9.5, 0], rot: [-0.35, 0, 0], boxes: [
-                  { x: -5, y: -7.4, z: -9, w: 10, h: 8.4, d: 12, p: P.head },
-                  { x: -3.6, y: -4.6, z: -15.4, w: 7.2, h: 5.6, d: 6.6, p: P.snout },
+                  { x: -6, y: -8.8, z: -9.6, w: 12, h: 9.8, d: 13, p: P.head },
+                  { x: -4.4, y: -5.6, z: -16.4, w: 8.8, h: 6.6, d: 7.2, p: P.snout },
+                  ...(low ? [] : [-3.4, 2.4].map(x => ({ x, y: 1, z: -15.6, w: 1, h: 1.6, d: 1, p: P.tooth }))),
                 ],
                 kids: [
-                  { name: 'chifreD', pivot: [-3, -6.4, 0.5], rot: [-1.0, 0, -0.15], boxes: [{ x: -0.9, y: -6, z: -0.9, w: 1.8, h: 6.4, d: 1.8, p: P.horn }, { x: -0.6, y: -9, z: 0.2, w: 1.2, h: 3.4, d: 1.2, p: P.horn }] },
-                  { name: 'chifreE', pivot: [3, -6.4, 0.5], rot: [-1.0, 0, 0.15], boxes: [{ x: -0.9, y: -6, z: -0.9, w: 1.8, h: 6.4, d: 1.8, p: P.horn }, { x: -0.6, y: -9, z: 0.2, w: 1.2, h: 3.4, d: 1.2, p: P.horn }] },
-                  { name: 'mandibula', pivot: [0, 1, -2], boxes: [{ x: -3.4, y: 0, z: -13.2, w: 6.8, h: 2.6, d: 14, p: P.jaw }] },
+                  { name: 'chifreD', pivot: [-3.4, -7.8, 0.5], rot: [-1.0, 0, -0.15], boxes: [{ x: -1.3, y: -5.6, z: -1.3, w: 2.6, h: 6, d: 2.6, p: P.horn }, { x: -0.8, y: -8.8, z: 0, w: 1.6, h: 3.6, d: 1.6, p: P.horn }] },
+                  { name: 'chifreE', pivot: [3.4, -7.8, 0.5], rot: [-1.0, 0, 0.15], boxes: [{ x: -1.3, y: -5.6, z: -1.3, w: 2.6, h: 6, d: 2.6, p: P.horn }, { x: -0.8, y: -8.8, z: 0, w: 1.6, h: 3.6, d: 1.6, p: P.horn }] },
+                  { name: 'mandibula', pivot: [0, 1, -2], rot: [0.1, 0, 0], boxes: [{ x: -4.2, y: 0, z: -14.2, w: 8.4, h: 3, d: 15, p: P.jaw }] },
                 ],
               }],
             }],
@@ -4395,11 +4407,11 @@ const DBFX = (() => {
   window.MOBS = window.MOBS || [];
   const fixed = [variant(9), variant(35), variant(70)];
   fixed[0].skin = SKINS[0]; fixed[0].wing = WINGS[0]; fixed[1].skin = SKINS[1]; fixed[1].wing = WINGS[1]; fixed[1].horn = [120, 96, 80]; fixed[2].skin = SKINS[2]; fixed[2].wing = WINGS[2]; fixed[2].young = true;
-  for (const v of fixed) v.belly = mix(v.skin, [248, 232, 190], 0.74);
+  for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
   const def = v => ({ def: rigDef(painters(v), v, false), low: rigDef(painters(v), v, true) });
   window.MOBS.push({
     id: 'dragao', nome: 'Dragão', bioma: 'Dinossauros', tier: 'Montaria · tier 5', refX: 6,
-    variants: fixed.map((v, i) => ({ nome: ['Lilás', 'Verde', 'Filhote laranja'][i], v, ...def(v) })),
+    variants: fixed.map((v, i) => ({ nome: ['Verde', 'Lilás', 'Filhote laranja'][i], v, ...def(v) })),
     randomVariant: () => { const v = variant(Math.floor(Math.random() * 1e5)); return { nome: 'Sorteado', v, ...def(v) }; },
     anim, modes: [['parado', 'Parado'], ['andar', 'Andar'], ['decolar', 'Decolar com você'], ['voar', 'Voando com você'], ['fogo', 'Bafo de Fogo']],
     cam: 14, lookY: 2.4, lookZ: { fogo: -4, decolar: -1.5 }, camFar: { fogo: 18, decolar: 17, voar: 13 }, camYaw: { fogo: -1.3, decolar: -0.7, voar: -0.6 },
