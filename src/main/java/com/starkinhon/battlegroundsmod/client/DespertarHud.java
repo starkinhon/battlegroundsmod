@@ -182,8 +182,13 @@ public final class DespertarHud {
         pose.scale(scale, scale, 1);
         pose.translate(-cx, -(top + size * 0.4f), 0);
         int w = Px.tw(name, size, true);
-        // the glow behind (text-shadow 0 0 18px in its color)
-        com.starkinhon.battlegroundsmod.client.SoulPlate.glow(cx - w / 2f, top, w, Math.round(size * 0.75f), 12, color, 0.55f * op);
+        // the glow behind (text-shadow 0 0 18px in its color), fitted to the letters' real ink: Px.T puts the capitals'
+        // top at round(top + size * 0.12) and centers the whole advance, whose last column (the bold's gap) has no ink;
+        // capitals are 7 font rows tall; plus the 1 px edge all around
+        float fs = Px.fontScale(size);
+        float gx = Math.round(cx - w / 2f) - 1, gy = Math.round(top + size * 0.12f) - 1;
+        int gw = Math.round(w - fs) + 2, gh = Math.round(7 * fs) + 2;
+        com.starkinhon.battlegroundsmod.client.SoulPlate.glow(gx, gy, gw, gh, 12, color, 0.55f * op);
         // the dark drop (0 3px #0b0b10), the edge in its color, the white letters
         Px.T(name, cx, top + 2, 0x0B0B10, size, true, 0, false, op);
         for (int dx = -1; dx <= 1; dx++) {
