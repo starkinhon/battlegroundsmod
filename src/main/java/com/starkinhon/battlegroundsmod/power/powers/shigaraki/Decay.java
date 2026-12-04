@@ -277,6 +277,10 @@ public final class Decay {
         float[] owed = {0};
         Tasks.addSystem(age -> {
             if (!target.isAlive() || target.isRemoved()) {
+                // It died of something else while drying (another hit, a fall, the void) or left the world: the
+                // clients let the body go (mode 3), so its normal death plays and it is removed like any other. Without
+                // this they kept drawing it grey and standing until the Decadência's time ran out (Stark 2026-12-04).
+                SubNet.send(level, Shigaraki.BODY, id, touch, new Vec3(speed, ticks, age), 3, 0, 0);
                 DECAYING.remove(id);
                 return true;
             }
