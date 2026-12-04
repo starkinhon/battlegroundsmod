@@ -37,5 +37,17 @@ const TOON = (() => {
     const belly = (q, step = 2.4) => { let c = flat(v.belly, q); if (((q.ay + 80) % step) < 0.45) c = mul(c, 0.82); return ink(c, q); };
     return { skin, belly, flat: c => q => flat(c, q), inkFlat: c => q => ink(flat(c, q), q), bump: q => ink(flat(mix(v.skin, [40, 30, 20], 0.22), q), q) };
   }
-  return { FACE, flat, edge, ink, eye, kit, faceUV };
+  // Medidas das caixas em pixel inteiro (Stark 2026-12-04: "linha de pixels errado"): com largura/altura/fundo
+  // quebrados, a borda de uma face cai no meio de um texel e puxa a cor da face vizinha (céu da boca vermelho e
+  // barriga creme apareciam em fiozinho na quina). Arredonda mantendo o centro; lâminas finas (< 0,5) ficam.
+  function snap(def) {
+    for (const b of def.boxes || []) for (const [k, pos] of [['w', 'x'], ['h', 'y'], ['d', 'z']]) {
+      if (b[k] < 0.5) continue;
+      const n = Math.max(1, Math.round(b[k]));
+      b[pos] += (b[k] - n) / 2; b[k] = n;
+    }
+    for (const k of def.kids || []) if (k) snap(k);
+    return def;
+  }
+  return { FACE, flat, edge, ink, eye, kit, faceUV, snap };
 })();

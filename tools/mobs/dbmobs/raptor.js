@@ -298,7 +298,7 @@
   fixed[1].skin = SKINS[1]; fixed[1].quills = false; fixed[1].scar = true;
   fixed[2].skin = SKINS[2]; fixed[2].quills = true; fixed[2].crest = CRESTS[1];
   for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
-  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
+  const def = v => ({ def: TOON.snap(rigDef(painters(v), v, false)), low: TOON.snap(rigLow(painters(v), v)) });
   window.MOBS.push({
     id: 'raptor', nome: 'Raptor', bioma: 'Dinossauros', tier: 'Pequeno · fraco · tier 8', refX: 2.4,
     variants: fixed.map((v, i) => ({ nome: ['Verde', 'Laranja', 'Roxo'][i], v, ...def(v) })),

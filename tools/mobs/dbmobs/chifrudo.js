@@ -245,7 +245,7 @@
   const fixed = [variant(8), variant(31), variant(77)];
   fixed[0].skin = SKINS[0]; fixed[0].frill = FRILLS[0]; fixed[1].skin = SKINS[1]; fixed[1].frill = FRILLS[1]; fixed[1].broken = true; fixed[2].skin = SKINS[2]; fixed[2].frill = FRILLS[2];
   for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
-  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
+  const def = v => ({ def: TOON.snap(rigDef(painters(v), v, false)), low: TOON.snap(rigLow(painters(v), v)) });
   window.MOBS.push({
     id: 'dino_chifrudo', nome: 'Chifrudo', bioma: 'Dinossauros', tier: 'Médio · tier 7', refX: 3.2,
     variants: fixed.map((v, i) => ({ nome: ['Laranja', 'Verde-água', 'Roxo'][i], v, ...def(v) })),

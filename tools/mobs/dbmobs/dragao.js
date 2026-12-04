@@ -304,7 +304,7 @@
   const fixed = [variant(9), variant(35), variant(70)];
   fixed[0].skin = SKINS[0]; fixed[0].wing = WINGS[0]; fixed[1].skin = SKINS[1]; fixed[1].wing = WINGS[1]; fixed[1].horn = [120, 96, 80]; fixed[2].skin = SKINS[2]; fixed[2].wing = WINGS[2]; fixed[2].young = true;
   for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
-  const def = v => ({ def: rigDef(painters(v), v, false), low: rigDef(painters(v), v, true) });
+  const def = v => ({ def: TOON.snap(rigDef(painters(v), v, false)), low: TOON.snap(rigDef(painters(v), v, true)) });
   window.MOBS.push({
     id: 'dragao', nome: 'Dragão', bioma: 'Dinossauros', tier: 'Montaria · tier 5', refX: 6,
     variants: fixed.map((v, i) => ({ nome: ['Verde', 'Lilás', 'Filhote laranja'][i], v, ...def(v) })),

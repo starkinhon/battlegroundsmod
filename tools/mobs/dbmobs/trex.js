@@ -328,7 +328,7 @@
   const fixed = [variant(4), variant(22), variant(57)];
   fixed[0].skin = SKINS[0]; fixed[1].skin = SKINS[1]; fixed[1].scar = true; fixed[2].skin = SKINS[3]; fixed[2].chipped = true;
   for (const v of fixed) v.belly = mix(BELLY, v.skin, 0.08);
-  const def = v => ({ def: rigDef(painters(v), v, false), low: rigLow(painters(v), v) });
+  const def = v => ({ def: TOON.snap(rigDef(painters(v), v, false)), low: TOON.snap(rigLow(painters(v), v)) });
   window.MOBS.push({
     id: 'tiranossauro', nome: 'Tiranossauro', bioma: 'Dinossauros', tier: 'Grandão · forte · tier 5', refX: 5,
     variants: fixed.map((v, i) => ({ nome: ['Marrom', 'Verde', 'Roxo'][i], v, ...def(v) })),
