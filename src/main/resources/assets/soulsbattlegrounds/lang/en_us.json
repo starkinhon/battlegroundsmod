@@ -1137,6 +1137,7 @@
   "message.soulsbattlegrounds.wish_none": "There is no wish to make.",
   "message.soulsbattlegrounds.shenlong_done": "Eternal Dragon: Your wish has been granted. Farewell!",
   "message.soulsbattlegrounds.flight_disabled": "Flying is turned off in this world.",
+  "message.soulsbattlegrounds.super_jump_tip": "Tip: crouch (%s) and hold %s to charge a super jump. Let go to jump.",
   "message.soulsbattlegrounds.flight_tired": "No energy to fly: eat something.",
   "message.soulsbattlegrounds.flight_tired_stamina": "Out of breath: gliding down to land. Standing still in the air or on the ground brings it back.",
   "message.soulsbattlegrounds.flight_lock.freeza_total": "Freeza's aura won't let you fly.",

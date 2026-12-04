@@ -58,6 +58,7 @@ public final class MovementInput {
         dashWasDown = Keybinds.DASH.isDown();
         if (player == null) {
             FlightClient.tick(false);
+            SuperJumpClient.reset();
             return;
         }
         flyingBefore = player.getAbilities().flying;
@@ -66,6 +67,8 @@ public final class MovementInput {
         if (FlightClient.tick(sprintTap)) {
             sprintTap = false;
         }
+        // Shift + Space on the ground: the charged super jump takes the jump key (no dodge from it)
+        boolean superJump = SuperJumpClient.tick(player, pressed);
         if (minecraft.screen != null) {
             return;
         }
@@ -78,6 +81,9 @@ public final class MovementInput {
             } else {
                 lastSprintTap = player.tickCount;
             }
+        }
+        if (superJump) {
+            return;
         }
         float forward = (options.keyUp.isDown() ? 1 : 0) - (options.keyDown.isDown() ? 1 : 0);
         float strafe = (options.keyLeft.isDown() ? 1 : 0) - (options.keyRight.isDown() ? 1 : 0);

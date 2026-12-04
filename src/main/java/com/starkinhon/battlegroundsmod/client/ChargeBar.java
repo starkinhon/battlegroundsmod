@@ -35,7 +35,8 @@ public final class ChargeBar {
         long nanos = System.nanoTime();
         float dt = lastNanos == 0 ? 0 : Math.min(0.1f, (nanos - lastNanos) / 1e9f);
         lastNanos = nanos;
-        float target = data.chargeSent;
+        // the super jump's charge (crouch + hold Space) shows on the same bar
+        float target = Math.max(data.chargeSent, SuperJumpClient.progress());
         if (target >= 0) {
             if (!charging) {
                 // A new charge starts from where it is, not from the last one.

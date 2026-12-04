@@ -121,6 +121,7 @@ public final class PowerEvents {
             Tasks.as(player, () -> {
                 PowerLogic.tick(player);
                 Movement.tick(player);
+                com.starkinhon.battlegroundsmod.movement.SuperJump.tick(player);
                 Defense.tick(player);
                 com.starkinhon.battlegroundsmod.combat.Charge.tick(player);
                 com.starkinhon.battlegroundsmod.item.SoulInsectItem.tick(player);
@@ -247,6 +248,10 @@ public final class PowerEvents {
 
     private static void onFall(LivingFallEvent event) {
         if (Movement.ignoresFall(event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer jumper && com.starkinhon.battlegroundsmod.movement.SuperJump.ignoresFall(jumper)) {
             event.setCanceled(true);
             return;
         }
