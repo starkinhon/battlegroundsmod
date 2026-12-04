@@ -36,6 +36,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // the charge (dust and sound for everyone), lets the landing do no fall damage and makes the impact. Only players with a
 // soul: the same ones the server already lets move fast (mixin/ServerMoveCheckMixin), so the launch is never pulled
 // back. Never in the challenge arenas (like the flight): the arena is a closed fight.
+//
+// A ceiling in the way breaks (Stark 2026-12-04: "é pra ele quebrar tudo até eu chegar"): from the launch the server
+// tears a shaft above the head up to the height the jump will reach, a few layers ahead of the body each tick (a budget a
+// player and a budget for the whole server, like the beams' BeamBore), with soulsBlockDestruction on. Tough blocks
+// (obsidian, bedrock, the arenas' walls) hold and stop the jump there. The client holds the body under a ceiling for a
+// moment until the blocks are gone and then goes on to the same height (SuperJumpClient), so ping never cuts the jump.
 public final class SuperJump {
     // Held less than this (ticks): the normal jump on release.
     public static final int MIN_CHARGE = 6;
@@ -54,6 +60,19 @@ public final class SuperJump {
     private static final int CHARGE_TIMEOUT = 400;
     // A launch tick still reads as "on the ground", so the landing only counts after this.
     private static final int LANDING_DELAY = 4;
+    // The shaft: how many layers above the head are carved ahead of the body each tick, its radius (Tier 10 1.4 blocks,
+    // +0.12 a tier: Tier 0 2.6, a hole 5 wide), the blocks one player and all of them together may break a tick, and one
+    // block in FLY_EVERY flies as a real block (soulsBlocosVoando).
+    private static final int BORE_AHEAD = 16;
+    private static final double BORE_RADIUS_T10 = 1.4;
+    private static final double BORE_RADIUS_PER_TIER = 0.12;
+    private static final int BORE_PER_TICK = 420;
+    private static final int BORE_WORLD_PER_TICK = 900;
+    private static final int FLY_EVERY = 7;
+    private static final int BORE_FLAGS = net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+            | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+    private static long boreTick = -1;
+    private static int boreWorldLeft = BORE_WORLD_PER_TICK;
     // Vanilla player physics: gravity per tick and the air drag on the vertical speed.
     private static final double GRAVITY = 0.08;
     private static final double DRAG = 0.98;
@@ -165,6 +184,8 @@ public final class SuperJump {
         data.superJumpAt = now;
         data.superJumpAirborne = true;
         data.superJumpPeak = player.getY();
+        data.superJumpTop = player.getY() + height;
+        data.superJumpCarved = (int) Math.floor(player.getEyeY());
         player.resetFallDistance();
         ServerLevel level = level(player);
         Vec3 feet = player.position();
@@ -196,6 +217,7 @@ public final class SuperJump {
             return;
         }
         data.superJumpPeak = Math.max(data.superJumpPeak, player.getY());
+        bore(player, data, now);
         long since = now - data.superJumpAt;
         if (since < 0 || player.isInWater() || player.isInLava() || player.onClimbable() || player.isSpectator() || !player.isAlive()
                 || player.getAbilities().flying) {
@@ -207,6 +229,85 @@ public final class SuperJump {
             data.superJumpAirborne = false;
             land(player, data.superJumpPeak - player.getY());
         }
+    }
+
+    // Tears the shaft above the head a few layers ahead of the body (see the class comment).
+    private static void bore(ServerPlayer player, MovementData data, long now) {
+        ServerLevel level = level(player);
+        int top = (int) Math.floor(data.superJumpTop + player.getBbHeight());
+        if (data.superJumpCarved > top || !com.starkinhon.battlegroundsmod.combat.BlockRules.canBreak(level)) {
+            return;
+        }
+        if (now != boreTick) {
+            boreTick = now;
+            boreWorldLeft = BORE_WORLD_PER_TICK;
+        }
+        int left = Math.min(BORE_PER_TICK, boreWorldLeft);
+        if (left <= 0) {
+            return;
+        }
+        int head = (int) Math.floor(player.getY() + player.getBbHeight());
+        int from = Math.max(data.superJumpCarved, head);
+        int to = Math.min(top, head + BORE_AHEAD);
+        double r = BORE_RADIUS_T10 + (Tiers.HUMANO - tier(player)) * BORE_RADIUS_PER_TIER;
+        int r1 = (int) Math.ceil(r);
+        double cx = player.getX();
+        double cz = player.getZ();
+        boolean fly = com.starkinhon.battlegroundsmod.combat.BlocosVoando.on(level);
+        int broken = 0;
+        int y = from;
+        for (; y <= to && broken < left; y++) {
+            // a tough block right above the body: the shaft (and the jump) ends under it
+            net.minecraft.core.BlockPos axis = net.minecraft.core.BlockPos.containing(cx, y, cz);
+            net.minecraft.world.level.block.state.BlockState onAxis = level.getBlockState(axis);
+            if (!onAxis.isAir() && com.starkinhon.battlegroundsmod.combat.BeamBore.tough(level, axis, onAxis)) {
+                data.superJumpCarved = Integer.MAX_VALUE;
+                break;
+            }
+            for (int x = -r1; x <= r1 && broken < left; x++) {
+                for (int z = -r1; z <= r1 && broken < left; z++) {
+                    net.minecraft.core.BlockPos bp = net.minecraft.core.BlockPos.containing(cx + x, y, cz + z);
+                    double dx = bp.getX() + 0.5 - cx;
+                    double dz = bp.getZ() + 0.5 - cz;
+                    // a rough edge, each block a little in or out of the circle
+                    double rr = r * (0.85 + 0.25 * com.starkinhon.battlegroundsmod.combat.Ruin.noise(bp.getX() * 0.7, y * 0.7, bp.getZ() * 0.7, 23));
+                    if (dx * dx + dz * dz > rr * rr || !level.isLoaded(bp)) {
+                        continue;
+                    }
+                    net.minecraft.world.level.block.state.BlockState state = level.getBlockState(bp);
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, bp, state)) {
+                        broken++;
+                        continue;
+                    }
+                    if (!state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BeamBore.tough(level, bp, state)) {
+                        continue;
+                    }
+                    boolean flown = false;
+                    if (fly && Math.floorMod(bp.hashCode() + now, FLY_EVERY) == 0) {
+                        // thrown up and out of the shaft
+                        Vec3 out = new Vec3(dx, 0, dz);
+                        out = out.lengthSqr() < 1.0E-4 ? Vec3.ZERO : out.normalize();
+                        Vec3 v = out.scale(0.3 + 0.3 * com.starkinhon.battlegroundsmod.combat.BlocosVoando.random())
+                                .add(0, 0.6 + 0.5 * com.starkinhon.battlegroundsmod.combat.BlocosVoando.random(), 0);
+                        flown = com.starkinhon.battlegroundsmod.combat.BlocosVoando.tear(level, bp, state, v);
+                    }
+                    if (!flown) {
+                        com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, bp, state, BORE_FLAGS);
+                    }
+                    if (level.getBlockState(bp).isAir()) {
+                        broken++;
+                    }
+                }
+            }
+        }
+        if (data.superJumpCarved != Integer.MAX_VALUE) {
+            // a layer the budget cut short is done again next tick
+            data.superJumpCarved = broken >= left ? Math.max(from, y - 1) : y;
+        }
+        boreWorldLeft -= broken;
     }
 
     private static void chargeFx(ServerPlayer player, Charging charging, long now) {

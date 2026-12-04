@@ -26,6 +26,12 @@ public final class SuperJumpClient {
     private static boolean swallow = false;
     // Release of a tap: Minecraft's normal jump on this tick.
     private static boolean tapJump = false;
+    // On the way up: the Y the jump is aimed at (NaN when not rising) and how long the body has waited under a ceiling
+    // the server is tearing through.
+    private static double top = Double.NaN;
+    private static int held = 0;
+    // A ceiling that doesn't break in this long (a tough block, destruction off, a slow connection): the jump ends there.
+    private static final int HOLD_MAX = 20;
 
     private SuperJumpClient() {
     }
@@ -50,6 +56,7 @@ public final class SuperJumpClient {
         if (!jump) {
             swallow = false;
         }
+        rise(player);
         if (charge < 0) {
             if (pressed && shift && minecraft.screen == null && ready(player)) {
                 charge = 0;
@@ -79,6 +86,43 @@ public final class SuperJumpClient {
         return true;
     }
 
+    // On the way up: a ceiling in the way holds the body under it (no fall) while the server breaks it, then the jump goes
+    // on to the same height (SuperJump tears the shaft).
+    private static void rise(LocalPlayer player) {
+        if (Double.isNaN(top)) {
+            return;
+        }
+        Vec3 v = player.getDeltaMovement();
+        double left = top - player.getY();
+        if (!player.isAlive() || player.onGround() && held == 0 && v.y <= 0 || player.isInWater() || player.getAbilities().flying || left < 1) {
+            top = Double.NaN;
+            held = 0;
+            return;
+        }
+        boolean blocked = !player.level().noCollision(player, player.getBoundingBox().move(0, 0.35, 0));
+        if (blocked) {
+            if (++held > HOLD_MAX) {
+                top = Double.NaN;
+                held = 0;
+                return;
+            }
+            // pressed against the ceiling, not falling
+            player.setDeltaMovement(v.x, 0, v.z);
+            player.resetFallDistance();
+            return;
+        }
+        if (held > 0) {
+            // the way is open again: on to the same height
+            held = 0;
+            player.setDeltaMovement(v.x, SuperJump.velocityFor(left), v.z);
+            return;
+        }
+        if (v.y <= 0) {
+            // the top of the jump
+            top = Double.NaN;
+        }
+    }
+
     private static boolean ready(LocalPlayer player) {
         return SuperJump.canCharge(player) && !player.getAbilities().flying
                 && player.level().getGameTime() >= Movement.data(player).superJumpReadyAt;
@@ -88,6 +132,8 @@ public final class SuperJumpClient {
         double height = SuperJump.height(SuperJump.tier(player), held);
         Vec3 v = player.getDeltaMovement();
         player.setDeltaMovement(v.x, SuperJump.velocityFor(height), v.z);
+        top = player.getY() + height;
+        held = 0;
         player.setOnGround(false);
         player.resetFallDistance();
         Movement.data(player).superJumpReadyAt = player.level().getGameTime() + SuperJump.COOLDOWN;
@@ -117,6 +163,8 @@ public final class SuperJumpClient {
     }
 
     public static void reset() {
+        top = Double.NaN;
+        held = 0;
         charge = -1;
         swallow = false;
         tapJump = false;
