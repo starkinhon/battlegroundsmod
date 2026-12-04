@@ -305,6 +305,19 @@ public final class MapPlaces {
             }
             return any;
         }
+        if (put.down()) {
+            boolean any = false;
+            BlockPos.MutableBlockPos p = put.pos().mutable();
+            for (int k = 0; k < Build.DOWN_DEPTH && p.getY() > level.getMinBuildHeight(); k++, p.move(0, -1, 0)) {
+                net.minecraft.world.level.block.state.BlockState there = level.getBlockState(p);
+                if (!there.isAir() && there.getFluidState().isEmpty() && !there.canBeReplaced()) {
+                    break;
+                }
+                set(level, p, put.state());
+                any = true;
+            }
+            return any;
+        }
         if (put.state().isAir() && level.getBlockState(put.pos()).isAir()) {
             return false;
         }
