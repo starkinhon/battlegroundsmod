@@ -865,8 +865,15 @@ public final class GuidedPath {
                 BlockPos tower = WorldSites.locate(level, WorldSites.KARIN, from, 6);
                 yield tower == null ? null : WorldSites.timeChamberDoor(tower);
             }
-            case "cam_nr1", "cam_nr2" -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, 5);
-            case "cam_nr4", "cam_nr6" -> NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5);
+            // the master if he is around, else his place; with none of his places in the search (about 2,800 blocks;
+            // Stark 2026-12-04: Jiraiya's step showed no arrow at all) the arrow leads to the place's biome, and the
+            // place itself comes in as the player walks there (way: again after 150 blocks)
+            case "cam_nr1", "cam_nr2" -> orElse(npcNear(player, ModEntities.NPC_KAKASHI.get()),
+                    () -> NarutoSites.locate(level, NarutoStructGen.FOLHA, from, 5),
+                    () -> biome(level, ModWorldgen.FLORESTA_DA_FOLHA, from, 2400));
+            case "cam_nr4", "cam_nr6" -> orElse(npcNear(player, ModEntities.NPC_JIRAIYA.get()),
+                    () -> NarutoSites.locate(level, NarutoStructGen.MYOBOKU, from, 5),
+                    () -> biome(level, ModWorldgen.MONTE_MYOBOKU, from, 2400));
             case "cam_jj1", "cam_jj2", "cam_jj5" -> {
                 BlockPos npc = npcNear(player, sid.equals("cam_jj5") ? ModEntities.NPC_SHOKO.get() : ModEntities.NPC_YAGA.get());
                 if (npc != null) {
@@ -889,6 +896,20 @@ public final class GuidedPath {
             case "cam_fim" -> Tiers.of(player) <= 2 ? NarutoSites.locate(level, NarutoSites.VALE, from, 5) : null;
             default -> null;
         };
+    }
+
+    @SafeVarargs
+    private static BlockPos orElse(BlockPos first, java.util.function.Supplier<BlockPos>... rest) {
+        if (first != null) {
+            return first;
+        }
+        for (java.util.function.Supplier<BlockPos> next : rest) {
+            BlockPos p = next.get();
+            if (p != null) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private static BlockPos npcNear(ServerPlayer player, EntityType<UniverseNpc> type) {
