@@ -106,6 +106,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Two merges close together run side by side, and the older one can finish last and put its older jar back
+          # (2026-12-04: #843's run finished after #844's and the release lost #844). Only the run of main's newest
+          # commit publishes.
+          git fetch --quiet origin main
+          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+            echo "main moved on to $(git rev-parse origin/main): its own run publishes the release."
+            exit 0
+          fi
           gh release delete latest --cleanup-tag -y || true
           gh release create latest build/libs/*.jar \
             --target "$GITHUB_SHA" \
