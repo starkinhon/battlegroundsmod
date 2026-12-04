@@ -379,6 +379,9 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, StatusBars::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.CrystalHotbar::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Post.class, StatusBars::onRenderLayerPost);
+        // Another mod's HUD drawn after every layer (ToroHealth's target box, at RenderGuiEvent.Post) goes cleanly over ours.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
+                BattlegroundsModClient::clearHudDepth);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, FaceCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, GrabCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, BopCutscene::onMovementInput);
@@ -614,6 +617,15 @@ public class BattlegroundsModClient {
                 render.accept(event);
             }
         };
+    }
+
+    // Stark 2026-12-04: ToroHealth's box (the looked-at mob, its name and life bar, top left) showed in pieces over and
+    // under the mission panel. Our layers sit high in the GUI's depth (each layer is pushed forward) and ToroHealth draws
+    // after all of them at the bottom of it, so the depth test kept some of its pieces and hid others. Clearing the depth
+    // once every layer is done lets whatever is drawn after them land on top whole.
+    private static void clearHudDepth(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        event.getGuiGraphics().flush();
+        com.mojang.blaze3d.systems.RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
