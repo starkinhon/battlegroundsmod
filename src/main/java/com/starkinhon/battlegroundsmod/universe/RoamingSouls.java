@@ -7,6 +7,7 @@ import java.util.List;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
+import com.starkinhon.battlegroundsmod.boss.WorldBossLeash;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.boss.SoulCeremony;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenIllusion;
@@ -20,6 +21,7 @@ import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,12 +29,14 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -52,6 +56,12 @@ public final class RoamingSouls {
     private static final int MAX_AROUND = 2;
     private static final double FAR = 128;
     private static final String ROAM_TAG = "souls_roaming";
+    // A divine soul the player already beat in its challenge, now and then out in the world too (Stark 2026-12-04:
+    // "uma chance baixa de spawnar alma divina depois q vc derrota ela"): DIVINE_CHANCE of the draws that pass CHANCE,
+    // about one every half hour of play; alone, one at a time, kept away DIVINE_AWAY after being beaten again.
+    private static final double DIVINE_CHANCE = 0.03;
+    private static final double DIVINE_NEARBY = 160;
+    private static final int DIVINE_AWAY = 20 * 60 * 30;
     private static final double PAIR_CHANCE = 0.3;
     private static final int GRACE_TICKS = 20 * 60 * 5;
     private static final double NEARBY = 96;
@@ -90,16 +100,19 @@ public final class RoamingSouls {
         });
     }
 
-    // A SubAlma of the world killed by a player: the rest for every player near it (the party that fought it too).
+    // A SubAlma of the world killed by a player: the rest for every player near it (the party that fought it too). A
+    // divine soul counts only when it came here as a roaming one (ROAM_TAG), not Shenlong's or a final boss.
     private static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide || boss.isBoss()
+        if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide
+                || (boss.isBoss() && !boss.getTags().contains(ROAM_TAG))
                 || boss.puppetOwner() != null || boss.dungeonFight() || boss.level().dimension() != Level.OVERWORLD
                 || killer(event.getSource(), boss) == null) {
             return;
         }
         ChallengeSpec spec = ChallengeSpec.get();
         String id = boss.bossId();
-        if (spec == null || spec.universeOf(id) == null || ChallengeArenas.isBoss(id)) {
+        boolean divine = ChallengeArenas.isBoss(id);
+        if (spec == null || spec.universeOf(id) == null || (divine && !boss.getTags().contains(ROAM_TAG))) {
             return;
         }
         ServerLevel level = (ServerLevel) boss.level();
@@ -108,7 +121,7 @@ public final class RoamingSouls {
             CompoundTag data = player.getPersistentData();
             data.putInt(QUIET_KEY, now + QUIET);
             CompoundTag away = data.getCompound(AWAY_KEY);
-            away.putInt(id, now + SAME_AWAY);
+            away.putInt(id, now + (divine ? DIVINE_AWAY : SAME_AWAY));
             data.put(AWAY_KEY, away);
         }
     }
@@ -203,6 +216,9 @@ public final class RoamingSouls {
             // the same everywhere (Stark 2026-11-27): the home biomes (more of them, and their own ones) left the other
             // biomes emptier and some SubAlmas turned up much less than others
             if (random.nextDouble() >= CHANCE) {
+                continue;
+            }
+            if (random.nextDouble() < DIVINE_CHANCE && divine(level, player, random)) {
                 continue;
             }
             boolean full = level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
@@ -315,6 +331,50 @@ public final class RoamingSouls {
             e.addTag(ROAM_TAG);
         }
         return e;
+    }
+
+    // A divine soul the player beat in its challenge, at 40-72 blocks, not when one is already around; false when none
+    // came (then the SubAlma draw goes on as usual). Neutral like most roaming ones: the player goes after it.
+    private static boolean divine(ServerLevel level, ServerPlayer player, RandomSource random) {
+        if (!level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(DIVINE_NEARBY), SoulBoss::isBoss)
+                .isEmpty()) {
+            return false;
+        }
+        List<String> wins = ChallengeArenas.wins(player);
+        List<String> gods = new ArrayList<>();
+        ChallengeSpec spec = ChallengeSpec.get();
+        if (spec == null || spec.universos() == null) {
+            return false;
+        }
+        for (ChallengeSpec.Universe universe : spec.universos()) {
+            if (universe.desafios() == null) {
+                continue;
+            }
+            for (ChallengeSpec.Challenge challenge : universe.desafios()) {
+                if (ChallengeArenas.isBoss(challenge.id()) && wins.contains(challenge.id())) {
+                    gods.add(challenge.id());
+                }
+            }
+        }
+        gods = withoutRecent(player, gods);
+        if (gods.isEmpty()) {
+            return false;
+        }
+        BlockPos at = spot(level, player, random);
+        Entity god = spawn(level, gods.get(random.nextInt(gods.size())), at);
+        if (god == null) {
+            return false;
+        }
+        WorldBossLeash.watch(god);
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
+        if (bolt != null) {
+            bolt.moveTo(Vec3.atBottomCenterOf(at));
+            bolt.setVisualOnly(true);
+            level.addFreshEntity(bolt);
+        }
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.roaming.divina", god.getDisplayName())
+                .withStyle(s -> s.withColor(0xFFD24A).withBold(true)), false);
+        return true;
     }
 
     // A roaming SubAlma with no player within FAR goes away (SoulBoss never despawns by itself): with more of them
