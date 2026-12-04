@@ -592,7 +592,10 @@ public final class StructureMissions {
             com.starkinhon.battlegroundsmod.world.SoulsRules.AUTO_TRACK_OFF,
             // and its Técnicas tab (flight, teleport, Reverse Cursed Technique turned off)
             com.starkinhon.battlegroundsmod.world.SoulsRules.FLIGHT_OFF, com.starkinhon.battlegroundsmod.world.SoulsRules.TELEPORT_OFF,
-            com.starkinhon.battlegroundsmod.world.SoulsRules.REVERSE_OFF);
+            com.starkinhon.battlegroundsmod.world.SoulsRules.REVERSE_OFF,
+            // the Sala do Tempo (world/TimeChamber): entered (the Caminho DB's step), the days spent and the year done, so
+            // dying in there neither undoes the step nor gives a new year (Stark 2026-12-04, auditoria)
+            "soulsbattlegrounds_sala_entrou", "soulsbattlegrounds_sala_ticks", "soulsbattlegrounds_sala_ano");
 
     private static void onClone(net.neoforged.neoforge.event.entity.player.PlayerEvent.Clone event) {
         var from = event.getOriginal().getPersistentData();
