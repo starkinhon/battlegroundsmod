@@ -38,8 +38,9 @@ public final class UniverseSpawns {
     private static final int MIN_DIST = 24;
     private static final int MAX_DIST = 48;
     private static final float VANILLA_KEPT = 0.5f;
-    private static final int EARTH_CAP_DAY = 6;
-    private static final int EARTH_CAP_NIGHT = 8;
+    // One fewer since 2026-12-04 (Stark: "4-7", was 5-8), so the SubAlmas stand out more (RoamingSouls).
+    private static final int EARTH_CAP_DAY = 5;
+    private static final int EARTH_CAP_NIGHT = 7;
     private static final int EARTH_MIN_DIST = 24;
     private static final int EARTH_MAX_DIST = 52;
 
