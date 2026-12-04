@@ -1111,6 +1111,8 @@ public final class NarutoActivities {
         // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here (Stark 2026-12-04)
         st.putUUID("hashirama", e.getUUID());
         e.getPersistentData().putBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG, true);
+        // left behind (nobody near for 3 min, or the server closed) he goes, and the Valley can call him again
+        com.starkinhon.battlegroundsmod.boss.WorldBossLeash.watch(e);
         if (e instanceof Mob mob) {
             mob.setPersistenceRequired();
             mob.setTarget(player);

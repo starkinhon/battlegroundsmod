@@ -95,7 +95,9 @@ public final class ShenlongServer {
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onDrops);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onPickup);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onClone);
-        NeoForge.EVENT_BUS.addListener(ShenlongServer::onLogout);
+        // HIGH: the seven go back into the inventory before DragonBallWorld notes the balls the player leaves with (the
+        // reservation), or they turned to stone after 3 days away (Stark 2026-12-04, the second audit)
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, ShenlongServer::onLogout);
         Wishes.register();
     }
 
