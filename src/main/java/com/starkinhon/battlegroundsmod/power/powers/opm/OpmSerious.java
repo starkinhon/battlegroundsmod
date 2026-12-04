@@ -855,6 +855,10 @@ public final class OpmSerious {
             if (age == SN_SAY1 || age == SN_SAY2) {
                 SubCommon.sound(level, caster.getEyePosition(), SoundEvents.HORSE_BREATHE, 1.5f, age == SN_SAY1 ? 0.8f : 1.1f);
             }
+            if (age == SN_OUT + 2) {
+                // Stark 2026-12-04 (his reference video): his mix starts 0.1 s after the sneeze burst, never on the key press.
+                SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
+            }
             if (age < SN_OUT) {
                 return false;
             }
@@ -876,8 +880,6 @@ public final class OpmSerious {
                     trees[0] = new Scan(level, flat(cols));
                 }
                 SubCommon.sound(level, caster.getEyePosition(), SoundEvents.PANDA_SNEEZE, 3f, 0.5f);
-                // Stark 2026-12-04: his mix plays HERE (at the sneeze burst), never on the key press (moving it to the press broke it).
-                SubCommon.sound(level, caster.getEyePosition(), com.starkinhon.battlegroundsmod.ModSounds.SAITAMA_V_SERIO.get(), 4.5f, 1.0f);
                 return false;
             }
             Frame f = frame[0];
