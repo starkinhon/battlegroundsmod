@@ -77,6 +77,31 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: the charged super jump (movement/SuperJump). on: the charge started (true) or was dropped
+    // without a jump (false).
+    public record SuperJumpCharge(boolean on) implements CustomPacketPayload {
+        public static final Type<SuperJumpCharge> TYPE = payloadType("super_jump_charge");
+        public static final StreamCodec<ByteBuf, SuperJumpCharge> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, SuperJumpCharge::on, SuperJumpCharge::new);
+
+        @Override
+        public Type<SuperJumpCharge> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: the super jump went after this many ticks of charge (the client already launched itself).
+    public record SuperJumpLaunch(int ticks) implements CustomPacketPayload {
+        public static final Type<SuperJumpLaunch> TYPE = payloadType("super_jump_launch");
+        public static final StreamCodec<ByteBuf, SuperJumpLaunch> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SuperJumpLaunch::ticks, SuperJumpLaunch::new);
+
+        @Override
+        public Type<SuperJumpLaunch> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the next punch of the combo, even into the air. key: the "Ataque rápido" of the base attack
     // selector (works with anything in hand and starts combat mode); otherwise a left click with an empty hand in combat.
     public record Punch(boolean key) implements CustomPacketPayload {
@@ -2523,6 +2548,16 @@ public final class ModPayloads {
         registrar.playToServer(UseMovement.TYPE, UseMovement.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 Tasks.as(player, () -> Movement.onPlayerMove(player, payload.kind(), payload.forward(), payload.strafe()));
+            }
+        }));
+        registrar.playToServer(SuperJumpCharge.TYPE, SuperJumpCharge.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.movement.SuperJump.onCharge(player, payload.on());
+            }
+        }));
+        registrar.playToServer(SuperJumpLaunch.TYPE, SuperJumpLaunch.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.movement.SuperJump.onLaunch(player, payload.ticks());
             }
         }));
         registrar.playToServer(Punch.TYPE, Punch.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

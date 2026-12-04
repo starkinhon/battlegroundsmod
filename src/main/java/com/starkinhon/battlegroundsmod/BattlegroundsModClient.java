@@ -7,6 +7,7 @@ import java.util.List;
 import com.starkinhon.battlegroundsmod.client.InoClient;
 import com.starkinhon.battlegroundsmod.client.EsferaCutscene;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
+import com.starkinhon.battlegroundsmod.client.SuperJumpClient;
 import com.starkinhon.battlegroundsmod.client.BopCutscene;
 import com.starkinhon.battlegroundsmod.client.GrabCutscene;
 import com.starkinhon.battlegroundsmod.client.HakaiCutscene;
@@ -382,6 +383,7 @@ public class BattlegroundsModClient {
         // Another mod's HUD drawn after every layer (ToroHealth's target box, at RenderGuiEvent.Post) goes cleanly over ours.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
                 BattlegroundsModClient::clearHudDepth);
+        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, SuperJumpClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, FaceCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, GrabCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, BopCutscene::onMovementInput);

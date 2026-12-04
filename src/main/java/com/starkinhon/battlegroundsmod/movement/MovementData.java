@@ -16,4 +16,11 @@ public class MovementData {
     public long teleportLockedWarnAt = 0;
     // Flat direction of the last dash on the ground while its dust trail runs (server), else null.
     public net.minecraft.world.phys.Vec3 trailDir;
+    // The charged super jump (SuperJump): when a new charge may start, when the last one went, whether it is still in
+    // the air (no fall damage until it lands) and the highest Y it reached (the landing's impact). Server, and the
+    // cooldown on the client too.
+    public long superJumpReadyAt = 0;
+    public long superJumpAt = Long.MIN_VALUE / 2;
+    public boolean superJumpAirborne = false;
+    public double superJumpPeak = 0;
 }

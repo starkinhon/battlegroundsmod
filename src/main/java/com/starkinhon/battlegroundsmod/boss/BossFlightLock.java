@@ -38,6 +38,8 @@ public final class BossFlightLock {
     private static final Set<UUID> DESCENDING = new HashSet<>();
     // held on the ground last tick
     private static final Set<UUID> WAS = new HashSet<>();
+    // already told about the super jump since they logged in (movement/SuperJump: the way out of a boss's hole)
+    private static final Set<UUID> TIPPED = new HashSet<>();
 
     // /gamerule soulsDesativarVoo (default false): no flying for any survival player in the whole world (Stark
     // 2026-11-26), the same lock as a boss fight's: the Voo, Gaara's sand platform and any other flight a player was
@@ -102,7 +104,13 @@ public final class BossFlightLock {
             DESCENDING.remove(player.getUUID());
             return false;
         }
-        return WAS.add(player.getUUID());
+        boolean began = WAS.add(player.getUUID());
+        if (began && com.starkinhon.battlegroundsmod.movement.SuperJump.hasSoul(player) && TIPPED.add(player.getUUID())) {
+            // no flying here: once per login, how to get out of a hole without it (Stark 2026-12-04)
+            player.sendSystemMessage(Component.translatable("message.soulsbattlegrounds.super_jump_tip",
+                    Component.keybind("key.sneak"), Component.keybind("key.jump")).withStyle(s -> s.withColor(0xB8B8B8)));
+        }
+        return began;
     }
 
     // Called by Flight every tick while the player is in the air with the flight. True: let them glide down (they were
@@ -159,6 +167,7 @@ public final class BossFlightLock {
         BARRED.remove(id);
         DESCENDING.remove(id);
         WAS.remove(id);
+        TIPPED.remove(id);
     }
 
     public static void resetStatics() {
@@ -167,5 +176,6 @@ public final class BossFlightLock {
         BARRED.clear();
         DESCENDING.clear();
         WAS.clear();
+        TIPPED.clear();
     }
 }

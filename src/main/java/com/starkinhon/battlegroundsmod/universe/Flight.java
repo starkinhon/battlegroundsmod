@@ -305,6 +305,7 @@ public final class Flight {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         BossFlightLock.forget(id);
+        com.starkinhon.battlegroundsmod.movement.SuperJump.forget(id);
         SENT.remove(id);
         BOOSTING.remove(id);
         TIRED_NOW.remove(id);

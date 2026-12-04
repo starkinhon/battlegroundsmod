@@ -376,6 +376,71 @@ public final class Smoke {
         }
     }
 
+    // The super jump being charged (movement/SuperJump), every tick: the ground under the feet gives way to the
+    // pressure: dust rolling in towards the feet, wind streaks pulled down into them, grains hopping off the ground and
+    // a ring in the soul colour beating out of the feet, faster and stronger as the charge fills (progress 0 -> 1).
+    public static void superJumpCharge(ServerLevel level, Vec3 feet, int ground, int soul, double progress, int age) {
+        Vec3 at = feet.add(0, 0.05, 0);
+        double p = Math.max(0, Math.min(1, progress));
+        int dust = (int) Math.round(1 + p * 2);
+        for (int i = 0; i < dust; i++) {
+            double a = r() * TAU;
+            double rr = 1.4 + r() * (0.8 + p);
+            Vec3 in = new Vec3(-Math.cos(a), 0, -Math.sin(a));
+            put(level, SmokeOptions.DUST, ground, 0.55 + p * 0.3, 0.3 + r() * 0.2 + p * 0.15, 0.6, 12 + ri(5), 0.9, 0, 0.5, 0,
+                    at.add(Math.cos(a) * rr, 0.12, Math.sin(a) * rr), in.scale(0.07 + p * 0.06));
+        }
+        if (r() < 0.5 + p * 0.5) {
+            double a = r() * TAU;
+            double rr = 0.4 + r() * 0.5;
+            Vec3 from = at.add(Math.cos(a) * rr, 1.2 + r() * 1.2, Math.sin(a) * rr);
+            put(level, SmokeOptions.WISP, 0xFFFFFF, 0.55 + p * 0.3, 0.07, 0, 6 + ri(3), 0.85, 0, 1, 7, from,
+                    at.add(0, 0.2, 0).subtract(from).scale(0.18));
+        }
+        if (p > 0.3 && r() < p * 0.6) {
+            int grain = mix(ground, 0x000000, 0.3);
+            Vec3 v = new Vec3(g() * 0.3, 1, g() * 0.3).normalize();
+            put(level, SmokeOptions.SPECK, grain, 1, 0.06, 0, 10 + ri(5), 0.97, 1, 1, 0,
+                    at.add(g() * 0.7, 0.1, g() * 0.7), v.scale(0.12 + r() * 0.1 * p));
+        }
+        int beat = p >= 1 ? 4 : (int) Math.round(10 - p * 5);
+        if (age % beat == 0) {
+            decal(level, SmokeOptions.RING, soul, 0.35 + p * 0.5, 0.35, 3 + p * 4, 9, 0, at);
+        }
+        if (p >= 1) {
+            decal(level, SmokeOptions.GLOW, soul, 0.22, 1.8, 1, 2, 1, at);
+        }
+    }
+
+    // The super jump goes (height: how high it will climb): the ground blown out round the feet, grains thrown up, a
+    // wave of light in the soul colour and wind streaks shooting up along the way, all as big as the jump.
+    public static void superJumpLaunch(ServerLevel level, Vec3 feet, int ground, int soul, double height) {
+        double s = Math.max(0.5, Math.min(2.5, height / 50.0));
+        Vec3 at = feet.add(0, 0.05, 0);
+        int ring = (int) Math.round(14 + 10 * s);
+        for (int i = 0; i < ring; i++) {
+            double a = i / (double) ring * TAU + r() * 0.2;
+            double sp = (0.22 + r() * 0.1) * (0.7 + s * 0.4);
+            put(level, SmokeOptions.DUST, ground, 0.9, (0.45 + r() * 0.3) * (0.7 + s * 0.3), 1.4, 16 + ri(8), 0.87, 0, 0.5, 0,
+                    at.add(Math.cos(a) * 0.4, 0.15, Math.sin(a) * 0.4), new Vec3(Math.cos(a) * sp, 0.02 + r() * 0.03, Math.sin(a) * sp));
+        }
+        int grain = mix(ground, 0x000000, 0.3);
+        for (int i = 0; i < (int) Math.round(8 + 6 * s); i++) {
+            Vec3 v = new Vec3(g() * 0.4, 1.4 + r(), g() * 0.4).normalize();
+            put(level, SmokeOptions.SPECK, grain, 1, 0.07, 0, 14 + ri(6), 0.97, 1, 1, 0, at.add(g() * 0.4, 0.1, g() * 0.4),
+                    v.scale(0.3 + r() * 0.2 * s));
+        }
+        for (int i = 0; i < (int) Math.round(6 + 6 * s); i++) {
+            double a = r() * TAU;
+            double rr = 0.3 + r() * 0.5;
+            put(level, SmokeOptions.WISP, 0xFFFFFF, 0.8, 0.09, 0, 7 + ri(4), 0.9, 0, 1, (10 + r() * 8) * s,
+                    at.add(Math.cos(a) * rr, 0.3 + r() * 1.5, Math.sin(a) * rr), new Vec3(0, 0.6 + r() * 0.5 * s, 0));
+        }
+        decal(level, SmokeOptions.RING, soul, 1.0, 0.4, 4 + s * 3, 12, 0, at);
+        decal(level, SmokeOptions.RING, 0xFFFFFF, 0.6, 0.3, 3 + s * 2, 9, 0, at);
+        decal(level, SmokeOptions.SHADOW, 0, 0.4, 1.2, 1.3, 30, 0, at);
+    }
+
     // A small puff of ground dust at the feet (running trails).
     public static void feetDust(ServerLevel level, Vec3 feet, Vec3 velocity) {
         put(level, SmokeOptions.DUST, groundColor(level, feet), 0.8, 0.28 + r() * 0.15, 1.1, 9 + ri(4), 0.85, 0, 0.5, 0, feet.add(0, 0.12, 0), velocity);
