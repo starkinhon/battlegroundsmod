@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModBlocks;
 import com.starkinhon.battlegroundsmod.ModEntities;
@@ -1518,6 +1519,11 @@ public final class NarutoActivities {
     // ---------------------------------------------------------------- the Sages' Spring: the natural energy bar
 
     private static final int BAR = 220;
+
+    // The meditation key as the player mapped it (M unless changed), for the texts.
+    private static Component meditateKey() {
+        return Component.keybind("key.soulsbattlegrounds.meditate");
+    }
     // the green: from 6.5 s to 9.8 s of meditation (+2 every other tick, 11 s to the top)
     private static final int GREEN_LO = 130, GREEN_HI = 196;
 
@@ -1535,7 +1541,10 @@ public final class NarutoActivities {
                 }
             }
         }
-        boolean still = player.isShiftKeyDown() && player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
+        // held M (Keybinds.MEDITATE), on the ground, not walking. Shift before; Stark 2026-12-04: Shift held still now charges
+        // the super jump.
+        boolean held = player.getData(ModAttachments.POWER).meditateHeld;
+        boolean still = held && player.onGround() && player.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
         int lo = GREEN_LO, hi = GREEN_HI;
         if (onStone && still) {
             if (bar == 0 && !dailyFree(player, "souls_fonte_dia")) {
@@ -1562,7 +1571,7 @@ public final class NarutoActivities {
                 String hint = bar < lo ? "fonte_segure" : bar < hi ? "fonte_solte" : "fonte_demais";
                 int hintColor = bar < lo ? 0xE8D27A : bar < hi ? 0x6CE06C : 0xE05A4A;
                 boolean green = bar >= lo && bar < hi;
-                player.displayClientMessage(Component.literal(sb.toString() + "  ").append(msg(hint)
+                player.displayClientMessage(Component.literal(sb.toString() + "  ").append(msg(hint, meditateKey())
                         .withStyle(st -> st.withColor(hintColor).withBold(green))), true);
             }
             if (bar >= BAR) {
@@ -1581,17 +1590,17 @@ public final class NarutoActivities {
         if (bar <= 0) {
             // crouched still near the stones but not on one: say where
             if (still && nearest < 14 * 14 && level.getGameTime() % 60 == 0 && dailyFree(player, "souls_fonte_dia")) {
-                say(player, "fonte_pedra");
+                say(player, "fonte_pedra", meditateKey());
             }
             return;
         }
         pd.putInt("souls_fonte_barra", 0);
-        if (player.isShiftKeyDown() || !onStone) {
-            say(player, "fonte_perdeu");
+        if (held || !onStone) {
+            say(player, "fonte_perdeu", meditateKey());
             return;
         }
         if (bar < lo) {
-            say(player, "fonte_cedo");
+            say(player, "fonte_cedo", meditateKey());
             return;
         }
         if (bar < hi) {

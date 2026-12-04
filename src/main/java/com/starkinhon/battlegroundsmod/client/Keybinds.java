@@ -47,9 +47,13 @@ public final class Keybinds {
     public static final KeyMapping SCOUTER_SCAN = key("scouter_scan", GLFW.GLFW_KEY_Y);
     // Opens the Experiência do jogador (SoulsSettingsScreen). O is free in vanilla, in the mod and in Shoulder Surfing.
     public static final KeyMapping SETTINGS = key("player_settings", GLFW.GLFW_KEY_O);
+    // Hold to meditate on a stone of the Fonte dos Sábios (Myoboku), let go on the green for the Modo Sábio. Shift was the
+    // key before; Stark 2026-12-04 moved it to M, since Shift held still now charges the super jump. M is free in vanilla
+    // and in the mod.
+    public static final KeyMapping MEDITATE = key("meditate", GLFW.GLFW_KEY_M);
 
     public static final List<KeyMapping> ALL = List.of(ABILITIES.get(0), ABILITIES.get(1), ABILITIES.get(2), ABILITIES.get(3),
-            EXTRA_ABILITY, CYCLE_ATTACK, USE_ATTACK, GUARD, DASH, SKILLS_MENU, TOGGLE_COMBAT, STRETCH_SWORD, MISSIONS, REVERSE, SCOUTER_SCAN, SETTINGS);
+            EXTRA_ABILITY, CYCLE_ATTACK, USE_ATTACK, GUARD, DASH, SKILLS_MENU, TOGGLE_COMBAT, STRETCH_SWORD, MISSIONS, REVERSE, SCOUTER_SCAN, SETTINGS, MEDITATE);
 
     private Keybinds() {
     }
@@ -58,6 +62,8 @@ public final class Keybinds {
     private static boolean abilityHeld;
     // Whether the server was last told the Reversão key is down.
     private static boolean reverseHeld;
+    // Whether the server was last told the meditation key is down.
+    private static boolean meditateHeld;
     // Whether each skill key (the 4 slots, then the extra one) was down last tick. Holding a key makes the system repeat
     // its press (like holding Q drops item after item); only a press of a key that was up counts as a new use, so
     // holding a key is one use, never many.
@@ -159,6 +165,14 @@ public final class Keybinds {
         if (reverse != reverseHeld && minecraft.getConnection() != null) {
             reverseHeld = reverse;
             PacketDistributor.sendToServer(new ModPayloads.ReverseHold(reverse));
+        }
+        boolean meditate = ready && MEDITATE.isDown();
+        if (meditate != meditateHeld && minecraft.getConnection() != null) {
+            meditateHeld = meditate;
+            PacketDistributor.sendToServer(new ModPayloads.MeditateHold(meditate));
+        }
+        while (MEDITATE.consumeClick()) {
+            // held, never pressed: only isDown counts
         }
         while (REVERSE.consumeClick()) {
             // held, never pressed: only isDown counts

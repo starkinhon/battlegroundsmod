@@ -92,6 +92,9 @@ public class PowerData {
     public boolean abilityHeld = false;
     // Players: the Reversão key is held down (universe/ReverseCurse heals while it is). Only the client changes it.
     public boolean reverseHeld = false;
+    // Players: the meditation key (M) is held down (the Fonte dos Sábios in Myoboku, universe/NarutoActivities.sage). Only
+    // the client changes it. Not saved.
+    public boolean meditateHeld = false;
     // Players: the Reversão heal is paused until this game time (taking a hit breaks the focus, universe/ReverseCurse).
     // Not saved.
     public long reversePausedUntil = 0;

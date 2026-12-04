@@ -164,6 +164,18 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: the meditation key went down or up (the Fonte dos Sábios, universe/NarutoActivities.sage).
+    public record MeditateHold(boolean down) implements CustomPacketPayload {
+        public static final Type<MeditateHold> TYPE = payloadType("meditate_hold");
+        public static final StreamCodec<ByteBuf, MeditateHold> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, MeditateHold::down, MeditateHold::new);
+
+        @Override
+        public Type<MeditateHold> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: the giant fireball. mode 0: growing over the caster's head, from radius to maxRadius over
     // ticks; 1: flying from pos at velocity per tick for ticks; 2: gone (it blew up).
     public record KatonBall(int id, int casterId, int mode, Vec3 pos, Vec3 velocity, float radius, float maxRadius, int ticks)
@@ -2614,6 +2626,11 @@ public final class ModPayloads {
         registrar.playToServer(ReverseHold.TYPE, ReverseHold.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 player.getData(ModAttachments.POWER).reverseHeld = payload.down();
+            }
+        }));
+        registrar.playToServer(MeditateHold.TYPE, MeditateHold.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                player.getData(ModAttachments.POWER).meditateHeld = payload.down();
             }
         }));
         registrar.playToServer(Teleport.TYPE, Teleport.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
