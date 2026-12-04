@@ -1751,6 +1751,8 @@
   "message.soulsbattlegrounds.naruto.falta_terra": "The Earth Scroll is missing",
   "message.soulsbattlegrounds.naruto.ceu_terra": "HEAVEN AND EARTH",
   "message.soulsbattlegrounds.naruto.ceu_terra_sub": "The chamber opens... and it isn't empty",
+  "message.soulsbattlegrounds.naruto.ceu_terra_venceu": "Exam passed",
+  "message.soulsbattlegrounds.naruto.ceu_terra_baus": "The prize is in the chamber's chests",
   "message.soulsbattlegrounds.naruto.espada_titulo": "BLOODY MIST",
   "message.soulsbattlegrounds.naruto.espada_sub": "Survive the three waves",
   "message.soulsbattlegrounds.naruto.espada_onda": "Wave %s",
