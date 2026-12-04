@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.world;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 //    sand, cut sandstone plates or red sand (DesertGen.groundTop);
 // 2. the part of every mesa, arch, hoodoo group, mushroom rock, boulder, skeleton and dead tree that reaches the chunk
 //    (DesertGen's cells, the same seed in every chunk so the pieces meet): rock takes the place of the sand, bones and
-//    wood only go into the air (the dunes bury them as in the preview); a rock's foot is filled down to the ground where
-//    the land falls away under it;
+//    wood only go into the air (the dunes bury them as in the preview); whatever stands on the ground is poured down to
+//    the real ground where the land falls away under it (a slope, a canyon);
 // 3. dead bushes and dry grass on the hard ground.
 // The terrain's own shape stays vanilla's (the heights come from the generator's noise, so every chunk agrees). Writes
 // only inside its own chunk.
@@ -44,6 +45,8 @@ public final class WindDesertFeature extends Feature<NoneFeatureConfiguration> {
     private static final Cache<Long, int[]> PIECES = CacheBuilder.newBuilder().maximumSize(300).build();
     // the fade grid: one point every FADE blocks, the dunes' height scaled between them
     private static final int FADE = 8;
+    // how far a piece's foot is poured down to the ground at most (a canyon is deep)
+    private static final int FOOT_DEPTH = 64;
 
     public WindDesertFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -105,24 +108,50 @@ public final class WindDesertFeature extends Feature<NoneFeatureConfiguration> {
             int foot = height.applyAsInt(o.x(), o.z());
             int[] vox = voxels(o, foot);
             boolean rock = o.kind().rock();
+            // the lowest voxel of each of this chunk's columns, and what it is
+            int[] low = new int[256];
+            int[] lowType = new int[256];
+            Arrays.fill(low, Integer.MAX_VALUE);
             for (int i = 0; i < vox.length; i += 4) {
                 int x = vox[i], y = vox[i + 1], z = vox[i + 2];
                 if (x < x0 || x > x1 || z < z0 || z > z1 || y <= level.getMinBuildHeight() || y >= level.getMaxBuildHeight()) {
                     continue;
                 }
-                pos.set(x, y, z);
-                if (!put(level, pos, vox[i + 3], rock)) {
+                int c = ((x - x0) << 4) | (z - z0);
+                if (y < low[c]) {
+                    low[c] = y;
+                    lowType[c] = vox[i + 3];
+                }
+                put(level, pos.set(x, y, z), vox[i + 3], rock);
+            }
+            // Every piece the thing stands on reaches the real ground (Stark 2026-12-04: sand and sandstone hanging in the
+            // air all over the biome). The thing is built at the height of its middle, from the generator's noise, so where
+            // the land falls away under it (a slope, or a canyon or cave the carvers opened, which the noise doesn't see)
+            // the talus heaps, a rock's foot, an arch's leg or a skeleton's ribs were left over the void. A column whose
+            // lowest block is meant to be on the ground (at the foot or under it) is poured down to whatever is solid;
+            // the overhangs (a mushroom rock's head, an arch's span) start higher and stay as they are.
+            for (int c = 0; c < 256; c++) {
+                if (low[c] > foot) {
                     continue;
                 }
-                // a rock's lowest blocks go down to the ground where the land falls away
-                if (rock && y == foot - 1 && !DesertGen.isLayer(vox[i + 3]) && vox[i + 3] != DesertGen.SAND) {
-                    for (int k = 1; k <= 12; k++) {
-                        BlockState below = level.getBlockState(pos.set(x, y - k, z));
-                        if (!below.canBeReplaced() || !below.getFluidState().isEmpty()) {
-                            break;
-                        }
-                        level.setBlock(pos, Blocks.SANDSTONE.defaultBlockState(), 2);
+                int x = x0 + (c >> 4), z = z0 + (c & 15);
+                BlockState there = level.getBlockState(pos.set(x, low[c], z));
+                if (there.canBeReplaced() && !there.is(ModBlocks.SAND_LAYER.get())) {
+                    continue;
+                }
+                boolean sand = !rock || lowType[c] == DesertGen.SAND || DesertGen.isLayer(lowType[c]);
+                for (int k = 1; k <= FOOT_DEPTH; k++) {
+                    int y = low[c] - k;
+                    if (y <= level.getMinBuildHeight()) {
+                        break;
                     }
+                    BlockState below = level.getBlockState(pos.set(x, y, z));
+                    if (!below.canBeReplaced()) {
+                        break;
+                    }
+                    BlockState state = sand ? (k <= 2 ? Blocks.SAND.defaultBlockState() : Blocks.SANDSTONE.defaultBlockState())
+                            : ground(DesertGen.stratum(x, y, z, o.seed()));
+                    level.setBlock(pos, state, 2);
                 }
             }
         }
