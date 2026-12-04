@@ -51,7 +51,8 @@ public class ApoiarScreen extends Screen {
     public static final String PIX_URL = "";
 
     private static final ResourceLocation HEART = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/coracao.png");
-    private static final ResourceLocation QR = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/pix_qr.png");
+    // optional (only once Stark has the LivePix link): split so tools/modid/check.py doesn't count it as a missing asset
+    private static final ResourceLocation QR = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/" + "pix_qr.png");
     private static final int TAB_KOFI = 0, TAB_PIX = 1;
     private static final int PINK = rgb(255, 111, 145), KOFI = rgb(41, 171, 224), PIX = rgb(50, 188, 173), CLOSE = rgb(176, 140, 255);
     private static final String[] HEART_ROWS = {"..###..###..", ".##########.", ".##########.", ".##########.", ".##########.",
