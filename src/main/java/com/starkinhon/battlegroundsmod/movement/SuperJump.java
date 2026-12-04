@@ -140,10 +140,12 @@ public final class SuperJump {
         return power != null && !power.isEmpty();
     }
 
-    // May this player charge (or keep charging) right now? Crouched, on the ground, free to move, with a soul, out of
-    // the arenas. Both sides (the server is told the crouch a moment late, so it doesn't check that one).
+    // May this player charge (or keep charging) right now? Crouched, on the ground, free to move, with a soul, in combat
+    // mode, out of the arenas. Both sides (the server is told the crouch a moment late, so it doesn't check that one).
     public static boolean canCharge(Player player) {
         return hasSoul(player) && player.onGround() && Movement.free(player)
+                // only in combat mode (Stark 2026-12-04): out of it, Shift + Space is just Minecraft's jump
+                && com.starkinhon.battlegroundsmod.combat.CombatMode.in(player)
                 && !com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(player.level().dimension());
     }
 
