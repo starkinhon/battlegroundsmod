@@ -95,6 +95,17 @@ public final class SoulCeremony {
         return entity instanceof ServerPlayer player && !player.isSpectator() ? player : null;
     }
 
+    // Who beat it: the player of the blow, or else the one the game credits (a burn, a bleed or any blow with no attacker
+    // that ended a fight a player was winning; Stark 2026-12-04, the audit: the soul, the loot and the advancement were
+    // lost then). Null when no player had a hand in it.
+    public static ServerPlayer credited(DamageSource source, net.minecraft.world.entity.LivingEntity dead) {
+        ServerPlayer killer = killer(source);
+        if (killer == null && dead.getKillCredit() instanceof ServerPlayer player && !player.isSpectator()) {
+            killer = player;
+        }
+        return killer;
+    }
+
     public static int color(String power) {
         Integer color = COLORS.get(power);
         if (color != null) {
@@ -226,6 +237,11 @@ public final class SoulCeremony {
     // Picking up a ceremony's soul: its name on screen for whoever took it, a line in chat for everyone, and the soul
     // counts as stolen (the next one of it plays the short ceremony).
     public static void onPickup(ItemEntityPickupEvent.Post event) {
+        if (event.getPlayer() instanceof ServerPlayer picker && event.getItemEntity().getOwner() == null
+                && event.getOriginalStack().getItem() instanceof com.starkinhon.battlegroundsmod.item.SoulItem) {
+            // the challenge's prize: the one who took the crystal already has their copy (ChallengeArenas.paySouls)
+            com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.pickedSoul(picker);
+        }
         if (!(event.getPlayer() instanceof ServerPlayer player) || !event.getItemEntity().getPersistentData().contains(ITEM_TAG)) {
             return;
         }

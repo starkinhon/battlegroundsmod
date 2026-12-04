@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 // dead player and put back in the new player's inventory.
 public final class KeptOnDeath {
     private static final String KEY = "soulsbattlegrounds_kept_on_death";
+    private static final String XP_KEY = "soulsbattlegrounds_kept_xp";
 
     private KeptOnDeath() {
     }
@@ -26,6 +27,12 @@ public final class KeptOnDeath {
         // before ShenlongServer.onDrops, which records what the death dropped
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, KeptOnDeath::onDrops);
         NeoForge.EVENT_BUS.addListener(KeptOnDeath::onClone);
+        // the levels come back with the player (onClone): no orbs left in the arena for a partner to pick up as well
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p && com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(p.level().dimension())) {
+                e.setCanceled(true);
+            }
+        });
     }
 
     public static boolean kept(ItemStack stack) {
@@ -45,12 +52,19 @@ public final class KeptOnDeath {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        // Dying in a challenge arena (Stark 2026-12-04, the audit): the drops fell in the arena dimension, where nobody goes
+        // back, and the next fight there wiped them. There everything comes back with the player, the levels too.
+        boolean arena = com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(player.level().dimension());
+        if (arena) {
+            player.getPersistentData().putInt(XP_KEY, player.experienceLevel);
+            player.getPersistentData().putFloat(XP_KEY + "_p", player.experienceProgress);
+        }
         ListTag list = new ListTag();
         var it = event.getDrops().iterator();
         while (it.hasNext()) {
             ItemEntity drop = it.next();
             ItemStack stack = drop.getItem();
-            if (!stack.isEmpty() && kept(stack)) {
+            if (!stack.isEmpty() && (arena || kept(stack))) {
                 list.add(stack.save(player.registryAccess()));
                 drop.discard();
                 it.remove();
@@ -67,6 +81,13 @@ public final class KeptOnDeath {
     private static void onClone(PlayerEvent.Clone event) {
         if (!event.isWasDeath() || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
+        }
+        var old = event.getOriginal().getPersistentData();
+        if (old.contains(XP_KEY)) {
+            player.setExperienceLevels(old.getInt(XP_KEY));
+            player.experienceProgress = old.getFloat(XP_KEY + "_p");
+            old.remove(XP_KEY);
+            old.remove(XP_KEY + "_p");
         }
         ListTag list = event.getOriginal().getPersistentData().getList(KEY, Tag.TAG_COMPOUND);
         event.getOriginal().getPersistentData().remove(KEY);

@@ -7,7 +7,6 @@ import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 // The rare loot of the two end-game bosses (Stark 2026-11-19): only when a player beats them out in the open world, the
@@ -18,7 +17,7 @@ public final class EndBossLoot {
     }
 
     public static void drop(SoulBoss boss, ServerLevel level, DamageSource source, int xp, ItemStack... loot) {
-        if (!(source.getEntity() instanceof Player player) || player.isSpectator() || boss.puppetOwner() != null
+        if (SoulCeremony.credited(source, boss) == null || boss.puppetOwner() != null
                 || boss.dungeonFight() || ChallengeArenas.isArena(level.dimension())
                 || !boss.getPersistentData().getBoolean(WORLD_TAG)) {
             return;

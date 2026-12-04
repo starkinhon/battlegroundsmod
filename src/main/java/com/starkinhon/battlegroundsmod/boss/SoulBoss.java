@@ -675,7 +675,7 @@ public abstract class SoulBoss extends Monster {
         if (spec().dropAlma()) {
             return true;
         }
-        if (SoulCeremony.killer(source) == null) {
+        if (SoulCeremony.credited(source, this) == null) {
             return false;
         }
         if (wishFight || com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension())) {

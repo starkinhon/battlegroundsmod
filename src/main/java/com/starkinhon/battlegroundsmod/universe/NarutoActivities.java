@@ -968,12 +968,14 @@ public final class NarutoActivities {
             return false;
         }
         if ("senju".equals(side) && Tiers.of(player) <= HASHIRAMA_TIER) {
-            // he only wakes for who finished the Naruto path (Stark 2026-12-02)
+            // he only wakes for who finished the Naruto path (Stark 2026-12-02). When he can't come (the path, today's
+            // fight already, the world's 10 days) the crest gives the usual Senju trial instead of nothing (Stark
+            // 2026-12-04, the audit: a high tier had lost the trial and its Célula for good).
             if (!GuidedPath.bossOpen(player, "naruto")) {
                 say(player, "hashirama_caminho");
+            } else if (valeHashirama(player, level, site)) {
                 return true;
             }
-            return valeHashirama(player, level, site);
         }
         long t = level.getDayTime() % 24000L;
         if (t < 11000 || t > 14000) {
@@ -1025,6 +1027,7 @@ public final class NarutoActivities {
     // there he drops the rare loot (boss/EndBossLoot) and the Alvos advancement.
     private static final int HASHIRAMA_TIER = 2;
 
+    // False when he can't come now (today's fight already, the world's 10 days): the crest gives the usual trial then.
     private static boolean valeHashirama(ServerPlayer player, ServerLevel level, NarutoSites.Site site) {
         CompoundTag st = state(level, site);
         if (st.hasUUID("hashirama") && level.getEntity(st.getUUID("hashirama")) instanceof LivingEntity alive && alive.isAlive()) {
@@ -1033,12 +1036,12 @@ public final class NarutoActivities {
         }
         if (!dailyFree(player, "souls_hashirama_dia")) {
             say(player, "hashirama_amanha");
-            return true;
+            return false;
         }
         if (!com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.free(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA)) {
             // after he came once: 10 Minecraft days for the whole world (boss/WorldBossCooldown)
             say(player, "hashirama_dias", com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.daysLeft(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA));
-            return true;
+            return false;
         }
         BlockPos lake = new BlockPos(site.x(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, site.x(), site.z()), site.z());
         BlockPos at = shoreNear(level, lake);
@@ -1047,7 +1050,7 @@ public final class NarutoActivities {
             return true;
         }
         dailyUse(player, "souls_hashirama_dia");
-        com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(level, com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA);
+        // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here (Stark 2026-12-04)
         st.putUUID("hashirama", e.getUUID());
         e.getPersistentData().putBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG, true);
         if (e instanceof Mob mob) {
