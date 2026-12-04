@@ -171,13 +171,16 @@ public final class SuperJump {
     // The client let go after `ticks` of charge and already jumped.
     public static void onLaunch(ServerPlayer player, int ticks) {
         Charging charging = CHARGING.remove(player.getUUID());
-        if (charging == null || ticks < MIN_CHARGE || Freeze.isFrozen(player) || !hasSoul(player)
+        if (ticks < MIN_CHARGE || Freeze.isFrozen(player) || !hasSoul(player)
                 || com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(player.level().dimension())) {
             return;
         }
         long now = player.level().getGameTime();
-        // never more charge than the server saw go by
-        int held = (int) Math.min(ticks, now - charging.since() + SLACK);
+        // never more charge than the server saw go by. A charge the server lost track of (its start came in late, or its
+        // dust stopped on a hiccup of the ground under the feet) still jumps, at most a full charge: the client already
+        // launched itself, and without this the jump would break no ceiling and land with fall damage.
+        int full = fullCharge(tier(player));
+        int held = charging != null ? (int) Math.min(ticks, now - charging.since() + SLACK) : Math.min(ticks, full);
         int tier = tier(player);
         float progress = progress(tier, held);
         double height = height(tier, held);

@@ -66,7 +66,9 @@ public final class SuperJumpClient {
             }
             return swallow;
         }
-        boolean keep = minecraft.screen == null && shift && !moving(options) && SuperJump.canCharge(player) && !player.getAbilities().flying;
+        // letting go of Shift once the charge started doesn't drop it (Stark 2026-12-04: Shift let go before or together
+        // with Space cancelled the jump): the jump goes when Space is let go
+        boolean keep = minecraft.screen == null && !moving(options) && SuperJump.canCharge(player) && !player.getAbilities().flying;
         if (!keep) {
             drop();
             return true;
