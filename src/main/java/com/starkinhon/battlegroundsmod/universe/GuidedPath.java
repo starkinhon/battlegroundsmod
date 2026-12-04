@@ -820,7 +820,15 @@ public final class GuidedPath {
             DbQuests.sync(player);
         }
         if (dead.getType() == ModEntities.HASHIRAMA.get() || dead.getType() == ModEntities.FREEZA_TOTAL.get() || dead.getType() == ModEntities.TOJI.get()) {
+            // only the ones that came by themselves out in the world count (not a spawn egg, an arena or a run)
+            if (!dead.getPersistentData().getBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG)) {
+                return;
+            }
             if (dead.level() instanceof ServerLevel level) {
+                // beaten: now the 10 Minecraft days for the whole world (boss/WorldBossCooldown)
+                com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(level, dead.getType() == ModEntities.HASHIRAMA.get()
+                        ? com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.HASHIRAMA : dead.getType() == ModEntities.TOJI.get()
+                        ? com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.TOJI : com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.FREEZA);
                 for (ServerPlayer p : level.getPlayers(p -> p.distanceToSqr(dead) < 96 * 96)) {
                     if (fin(p) == 1) {
                         p.getPersistentData().putInt(FINAL, 2);

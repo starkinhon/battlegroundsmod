@@ -53,6 +53,13 @@ public final class TojiHunt {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(TojiHunt::onPlayerTick);
+        // He is watched from memory only: after a restart he was left in Shibuya for good and a second one could come
+        // (Stark 2026-12-04, the audit). He leaves as the server stops (free to hunt again another day).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
+            if (alive()) {
+                currentLevel.getEntity(current).discard();
+            }
+        });
         // /soul toji: Toji now, near the player (testing; ops only)
         SoulCommand.addSubcommand(() -> Commands.literal("toji").requires(s -> s.hasPermission(2)).executes(c -> {
             ServerPlayer player = c.getSource().getPlayerOrException();
@@ -91,8 +98,7 @@ public final class TojiHunt {
         }
         if (arrive(player)) {
             player.getPersistentData().putLong(DAY_TAG, day(player.level()) + 1);
-            // then 10 days for the whole world before he hunts again (boss/WorldBossCooldown)
-            com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.used(player.serverLevel(), com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.TOJI);
+            // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here (Stark 2026-12-04)
         }
     }
 

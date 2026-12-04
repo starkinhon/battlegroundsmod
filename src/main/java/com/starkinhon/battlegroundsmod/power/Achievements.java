@@ -158,10 +158,12 @@ public final class Achievements {
 
     // A character or a common mob beaten by a player (or by its projectile, summon...).
     private static void onDeath(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof ServerPlayer player) || !counts(player)) {
+        LivingEntity dead = event.getEntity();
+        // the blow's player, or the one credited for a burn or bleed that ended it
+        ServerPlayer player = com.starkinhon.battlegroundsmod.boss.SoulCeremony.credited(event.getSource(), dead);
+        if (player == null || !counts(player)) {
             return;
         }
-        LivingEntity dead = event.getEntity();
         String id = dead instanceof SoulBoss boss ? boss.bossId() : BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).getPath();
         beat(player, id);
     }

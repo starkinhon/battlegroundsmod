@@ -95,6 +95,7 @@ public final class ShenlongServer {
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onDrops);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onPickup);
         NeoForge.EVENT_BUS.addListener(ShenlongServer::onClone);
+        NeoForge.EVENT_BUS.addListener(ShenlongServer::onLogout);
         Wishes.register();
     }
 
@@ -110,6 +111,12 @@ public final class ShenlongServer {
             return;
         }
         if (calling(player)) {
+            return;
+        }
+        // Only out in the normal world (Stark 2026-12-04, the audit): called in an arena, the Sala do Tempo or the Senhor
+        // Kaioh's planet the balls scattered in that dimension, where nobody ever walked near enough for them to land.
+        if (player.level().dimension() != Level.OVERWORLD || com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shenlong.lugar"), true);
             return;
         }
         for (var ball : ModItems.DRAGON_BALLS) {
@@ -190,6 +197,13 @@ public final class ShenlongServer {
                 }
                 long now = level.getGameTime();
                 boolean gone = player == null || player.isRemoved() || player.level() != level;
+                if (gone && call.wish.isEmpty() && player != null) {
+                    // taken somewhere else before the wish: the seven balls back in hand, nothing spent
+                    giveBack(player);
+                    end(server, call);
+                    it.remove();
+                    continue;
+                }
                 if (gone) {
                     // he left: the dragon goes, the balls still scatter (no wish)
                     scatter(level, call);
@@ -218,6 +232,32 @@ public final class ShenlongServer {
         }
         if (server.getTickCount() % 40 == 0) {
             land(server);
+        }
+    }
+
+    // The call ended before the wish (the summoner left the game or was taken away): the seven balls come back to them.
+    private static void giveBack(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        for (int star = 1; star <= 7; star++) {
+            ItemStack ball = DragonBallWorld.claimBall(level, star);
+            if (!ball.isEmpty()) {
+                forget(player.server, star);
+                give(player, ball);
+            }
+        }
+        player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shenlong.devolvidas"), false);
+    }
+
+    // Leaving the game during the scene, before the wish (Stark 2026-12-04, the audit: the seven balls were spent for
+    // nothing): they go back into the inventory before it is saved.
+    private static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Call call = CALLS.get(player.getUUID());
+            if (call != null && call.wish.isEmpty()) {
+                CALLS.remove(player.getUUID());
+                giveBack(player);
+                end(player.server, call);
+            }
         }
     }
 
@@ -402,7 +442,7 @@ public final class ShenlongServer {
         String death = lost.getString("id");
         if (at != null && !death.isEmpty()) {
             Vec3 p = new Vec3(lost.getDouble("x"), lost.getDouble("y"), lost.getDouble("z"));
-            for (ItemEntity e : at.getEntitiesOfClass(ItemEntity.class, new AABB(p, p).inflate(48),
+            for (ItemEntity e : at.getEntitiesOfClass(ItemEntity.class, new AABB(p, p).inflate(128),
                     e -> e.getPersistentData().getString(LOST).startsWith(death + ":"))) {
                 e.discard();
             }
