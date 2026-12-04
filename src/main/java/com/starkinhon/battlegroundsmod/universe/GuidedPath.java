@@ -292,6 +292,9 @@ public final class GuidedPath {
 
     // Poder each step pays (a part of the tier, like the old Bulma chain) and the tier it makes sure of.
     private static final double[] PODER = {0.15, 0.3, 0.3, 0.3, 0.5, 0.5, 1.0};
+    // Stark 2026-12-04 ("concluir as missões dos paths tá dando MT POWER... um pouco menos da metade na vdd"): every step
+    // pays 45% of the table above (a whole path went from 3.05 tiers' worth of Poder to ~1.37). The tier floors (reach) stay.
+    private static final double PODER_MULT = 0.45;
 
     private static int tierAfter(String uni, int step) {
         if (step == 1) {
@@ -367,7 +370,7 @@ public final class GuidedPath {
         CompoundTag tag = player.getPersistentData();
         tag.putInt(STEP + uni, step + 1);
         tag.putInt(COUNT + uni, 0);
-        double poder = PODER[Math.min(step, PODER.length - 1)];
+        double poder = PODER[Math.min(step, PODER.length - 1)] * PODER_MULT;
         Progression.add(player, Progression.cost(Tiers.of(player)) * poder);
         int tier = tierAfter(uni, step);
         if (tier >= 0) {
