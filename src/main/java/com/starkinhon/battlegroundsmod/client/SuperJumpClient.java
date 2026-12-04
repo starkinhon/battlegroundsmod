@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // (Space) to charge; let go to jump. Minecraft's own jump is held back while charging (and until Space is let go after
 // a dropped charge, so it never hops by itself); a tap shorter than SuperJump.MIN_CHARGE gives the normal jump on
 // release. The charge shows on the charge bar beside the stamina (ChargeBar). Runs from MovementInput before the
-// dodges: Shift + Space on the ground is the super jump, not a dodge.
+// dodges; with back (or left/right in combat mode) held, Shift + Space is still the dodge (Stark 2026-12-04).
 public final class SuperJumpClient {
     // Ticks charged so far, or -1 when not charging.
     private static int charge = -1;
@@ -58,7 +58,13 @@ public final class SuperJumpClient {
         }
         rise(player);
         if (charge < 0) {
-            if (pressed && shift && minecraft.screen == null && ready(player)) {
+            // Shift + back (or left/right in combat) + Space stays the dodge, as before: only Shift + Space alone (or
+            // forward) charges
+            float forward = (options.keyUp.isDown() ? 1 : 0) - (options.keyDown.isDown() ? 1 : 0);
+            float strafe = (options.keyLeft.isDown() ? 1 : 0) - (options.keyRight.isDown() ? 1 : 0);
+            boolean combat = player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).combat;
+            boolean dodge = forward < 0 || forward == 0 && strafe != 0 && combat;
+            if (pressed && shift && !dodge && minecraft.screen == null && ready(player)) {
                 charge = 0;
                 PacketDistributor.sendToServer(new ModPayloads.SuperJumpCharge(true));
                 return true;
