@@ -103,6 +103,15 @@ public final class SuperJumpClient {
             return;
         }
         boolean blocked = !player.level().noCollision(player, player.getBoundingBox().move(0, 0.35, 0));
+        // the head hit a layer the server hadn't broken yet: the collision took all the speed away, which isn't the top
+        // of the jump (Stark 2026-12-04: it hit the ceiling in the first blocks and fell back while the shaft went on)
+        boolean bumped = player.verticalCollision && !player.verticalCollisionBelow;
+        if (bumped && !blocked) {
+            holdTicks = 0;
+            player.setDeltaMovement(v.x, SuperJump.velocityFor(left), v.z);
+            player.resetFallDistance();
+            return;
+        }
         if (blocked) {
             if (++holdTicks > HOLD_MAX) {
                 top = Double.NaN;

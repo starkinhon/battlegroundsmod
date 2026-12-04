@@ -64,10 +64,14 @@ public final class SuperJump {
     // +0.12 a tier: Tier 0 2.6, a hole 5 wide), the blocks one player and all of them together may break a tick, and one
     // block in FLY_EVERY flies as a real block (soulsBlocosVoando).
     private static final int BORE_AHEAD = 16;
+    // The client launches itself before the server hears of it and sends its position a tick or more late: the shaft
+    // follows the flight it expects (launch Y and speed) this many ticks ahead, so a fast jump never meets the rock
+    // before it breaks (Stark 2026-12-04: the head hit the ceiling in the first blocks and fell back).
+    private static final int BORE_LEAD_TICKS = 3;
     private static final double BORE_RADIUS_T10 = 1.4;
     private static final double BORE_RADIUS_PER_TIER = 0.12;
-    private static final int BORE_PER_TICK = 420;
-    private static final int BORE_WORLD_PER_TICK = 900;
+    private static final int BORE_PER_TICK = 700;
+    private static final int BORE_WORLD_PER_TICK = 1400;
     private static final int FLY_EVERY = 7;
     private static final int BORE_FLAGS = net.minecraft.world.level.block.Block.UPDATE_CLIENTS
             | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
@@ -123,6 +127,16 @@ public final class SuperJump {
             }
         }
         return hi;
+    }
+
+    // How high a jump launched at speed v has climbed after this many ticks (it stays at its top once there).
+    private static double rise(double v, long ticks) {
+        double y = 0;
+        for (long i = 0; i < ticks && i < 400 && v > 0; i++) {
+            y += v;
+            v = (v - GRAVITY) * DRAG;
+        }
+        return y;
     }
 
     private static double apex(double v) {
@@ -191,6 +205,8 @@ public final class SuperJump {
         data.superJumpPeak = player.getY();
         data.superJumpTop = player.getY() + height;
         data.superJumpCarved = (int) Math.floor(player.getEyeY());
+        data.superJumpBase = player.getY();
+        data.superJumpV0 = velocityFor(height);
         player.resetFallDistance();
         ServerLevel level = level(player);
         Vec3 feet = player.position();
@@ -252,8 +268,10 @@ public final class SuperJump {
             return;
         }
         int head = (int) Math.floor(player.getY() + player.getBbHeight());
+        // where the body is expected a few ticks from now (it may already be there on the client)
+        int expected = (int) Math.floor(data.superJumpBase + rise(data.superJumpV0, now - data.superJumpAt + BORE_LEAD_TICKS) + player.getBbHeight());
         int from = Math.max(data.superJumpCarved, head);
-        int to = Math.min(top, head + BORE_AHEAD);
+        int to = Math.min(top, Math.max(head, expected) + BORE_AHEAD);
         double r = BORE_RADIUS_T10 + (Tiers.HUMANO - tier(player)) * BORE_RADIUS_PER_TIER;
         int r1 = (int) Math.ceil(r);
         double cx = player.getX();
