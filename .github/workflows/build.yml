@@ -41,6 +41,10 @@ jobs:
       - name: Verificador do mod id e caminhos de assets
         run: python3 tools/modid/check.py
 
+      # "%" solto num texto vira "Format error" no jogo (tools/lang).
+      - name: Verificador de formato dos textos
+        run: python3 tools/lang/format_check.py
+
       - name: Build with Gradle
         run: ./gradlew build
 
