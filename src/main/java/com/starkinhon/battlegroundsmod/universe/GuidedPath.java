@@ -819,7 +819,11 @@ public final class GuidedPath {
             return;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).getPath();
-        if (event.getSource().getEntity() instanceof ServerPlayer killer && curse(id)) {
+        // who gets the kill like the Poder does (Progression.killer): the one who hit, else whoever the game credits, so a
+        // curse burned, bled or finished by a summon counts too (Stark 2026-12-04, second review)
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer hit ? hit
+                : dead.getKillCredit() instanceof ServerPlayer credit ? credit : null;
+        if (killer != null && !killer.isSpectator() && curse(id)) {
             // the killer and the friends of their group nearby (Progression.PARTY_RANGE, the same as the shared Poder):
             // playing together, each one used to need ten kills of their own (Stark 2026-12-04, the audit)
             List<ServerPlayer> who = new ArrayList<>();
@@ -1038,10 +1042,9 @@ public final class GuidedPath {
                 if (!level.hasChunkAt(yard) || !com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, yard.getX(), yard.getZ(), 8)) {
                     return; // the temple is there but not loaded yet: they wait for the player to come closer
                 }
+                // null (the courtyard's floor blown up in a fight, something built on it): by the player below, never
+                // nobody (Stark 2026-12-04, second review: the step waited forever with the arrow on that courtyard)
                 at = clearSpot(level, yard);
-                if (at == null) {
-                    return;
-                }
             }
         }
         if (at == null) {
@@ -1070,17 +1073,20 @@ public final class GuidedPath {
     // The courtyard spot itself, or the first one along the same row that has room for a person (feet and head free,
     // something solid underfoot): a lantern or a fallen tree never puts them on top of it.
     private static BlockPos clearSpot(ServerLevel level, BlockPos spot) {
-        for (int r = 0; r <= 3; r++) {
+        // the courtyard's own height first, then up to 3 above or below (a crater, a raised floor), out to 6 blocks
+        for (int r = 0; r <= 6; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                         continue;
                     }
-                    BlockPos p = spot.offset(dx, 0, dz);
-                    if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
-                            && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
-                            && level.getFluidState(p).isEmpty()) {
-                        return p;
+                    for (int dy : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+                        BlockPos p = spot.offset(dx, dy, dz);
+                        if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                                && level.getFluidState(p).isEmpty() && level.getFluidState(p.below()).isEmpty()) {
+                            return p;
+                        }
                     }
                 }
             }
