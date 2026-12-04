@@ -58,6 +58,15 @@ public final class TimeChamber {
     public static boolean yearDone(ServerPlayer player) {
         return player.getPersistentData().getBoolean(DONE);
     }
+
+    // Whether the player has ever been inside the room (the Path's "enter the Time Chamber" step). Kept on the player
+    // because the Path only checks its steps in the overworld, so "is in the room right now" never counted (Stark
+    // 2026-12-04). Old saves: any day already spent in there counts too.
+    public static boolean entered(ServerPlayer player) {
+        var tag = player.getPersistentData();
+        return tag.getBoolean(ENTERED) || tag.getInt(DAYS) > 0 || tag.getBoolean(DONE);
+    }
+    private static final String ENTERED = "soulsbattlegrounds_sala_entrou";
     private static final String KI = "soulsbattlegrounds_sala_ki";
     // Gravity zones: name, gravity multiplier, speed and jump changes, Poder per minute of training (in enemies of the
     // player's own tier).
@@ -192,6 +201,7 @@ public final class TimeChamber {
         player.getPersistentData().putString(BACK_LEVEL, player.level().dimension().location().toString());
         player.getPersistentData().putLong(BACK_POS, player.blockPosition().offset(0, 0, 19).asLong());
         Fx.burst(player.serverLevel(), ParticleTypes.REVERSE_PORTAL, player.position().add(0, 1, 0), 60, 0.6, 0.6);
+        player.getPersistentData().putBoolean(ENTERED, true);
         player.teleportTo(room, 0.5, FLOOR_Y + 3, -1.5, 0f, 0f);
         player.fallDistance = 0;
         Fx.sound(room, player.position(), SoundEvents.BEACON_ACTIVATE, 0.8f, 1.2f);

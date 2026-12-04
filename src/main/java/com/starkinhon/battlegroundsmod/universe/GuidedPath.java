@@ -246,7 +246,7 @@ public final class GuidedPath {
                 case 2 -> Flight.knows(player);
                 case 3 -> DragonBallWorld.hasAnyBall(player);
                 case 4 -> winsIn(player, uni) >= 2;
-                case 5 -> player.level().dimension() == TimeChamber.LEVEL || TimeChamber.yearDone(player);
+                case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
             };
             case "naruto" -> switch (step) {
