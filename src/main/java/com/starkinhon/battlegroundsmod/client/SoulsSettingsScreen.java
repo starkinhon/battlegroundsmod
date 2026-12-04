@@ -226,7 +226,6 @@ public class SoulsSettingsScreen extends Screen {
                 }
             }, false));
             list.add(new Opt("kanji", offOn, () -> b(FxConfig.formKanji()), v -> FxConfig.setFormKanji(v == 1), false));
-            list.add(new Opt("saitama", offOn, () -> b(FxConfig.saitamaCuts()), v -> FxConfig.set(FxConfig.SAITAMA_CUTS, v == 1), false));
         } else if (which == TAB_SKILLS) {
             list.add(new Opt("flight", offOn, () -> b(FxConfig.flight()), v -> {
                 FxConfig.set(FxConfig.FLIGHT_ON, v == 1);

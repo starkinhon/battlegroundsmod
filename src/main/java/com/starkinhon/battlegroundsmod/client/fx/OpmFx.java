@@ -2007,64 +2007,6 @@ public final class OpmFx {
         }
     }
 
-    // ---------- the camera cuts (Stark 2026-11-20, approved on the preview: "cinema") ----------
-
-    // A cut: from the move's second t0 to t1, the camera at local eye looking at local at (frame m.f; hit: about m.hitAt).
-    private record Cut(int kind, double t0, double t1, double[] eye, double[] at, boolean hit) {
-    }
-
-    private static final Cut[] CUTS = {
-            new Cut(SubNet.OPM_SOCO, OpmShape.T_FACE, OpmShape.T_P - 0.04, new double[] {0.95, 1.5, 1.9}, new double[] {0, 1.55, 0}, false),
-            new Cut(SubNet.OPM_SOCO, OpmShape.T_P + OpmShape.HSTOP, OpmShape.T_P + OpmShape.HSTOP + 1.3, new double[] {-6, 3.5, -4}, new double[] {0, 1, 40}, false),
-            new Cut(SubNet.OPM_SALTOS, OpmShape.SL0, OpmShape.SL0 + 1.1, new double[] {11, 5, 15}, new double[] {0, 1, 0}, false),
-            new Cut(SubNet.OPM_SALTOS, OpmShape.SLF + OpmShape.SL_STOP, OpmShape.SLF + OpmShape.SL_STOP + 1.1, new double[] {-9, 3.5, -7}, new double[] {0, 1, 4}, true),
-            new Cut(SubNet.OPM_OMNI, OpmOmni.OS - 0.1, OpmOmni.OS + 1.0, new double[] {-12, 3, -14}, new double[] {0, 9, 2}, false),
-            new Cut(SubNet.OPM_OMNI, OpmOmni.OH0, OpmOmni.OH0 + 1.3, new double[] {-38, 8, -46}, new double[] {0, 0, 0}, true),
-            new Cut(SubNet.OPM_MESA, OpmShape.MG, OpmShape.MC + 0.6, new double[] {-13, 4, -6}, new double[] {0, 4, OpmShape.HINGE}, false),
-            new Cut(SubNet.OPM_ESPIRRO, OpmShape.E1, OpmShape.EX - 0.04, new double[] {0.85, 1.65, 1.8}, new double[] {0, 1.7, 0}, false),
-            new Cut(SubNet.OPM_ESPIRRO, OpmShape.EX + 0.2, OpmShape.EX + 1.7, new double[] {-7, 4, -5}, new double[] {0, 2, 60}, false)};
-
-    // Where the camera goes this frame for the local player's own serious move, or null.
-    public static com.starkinhon.battlegroundsmod.client.FaceCutscene.Shot shot(float partial) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || MOVES.isEmpty() || !FxConfig.saitamaCuts()) {
-            return null;
-        }
-        double now = ScreenFx.now() + partial;
-        for (Move m : MOVES) {
-            if (m.id != mc.player.getId()) {
-                continue;
-            }
-            double t = (now - m.start) / 20;
-            for (Cut c : CUTS) {
-                if (c.kind() != m.kind || t < c.t0() || t >= c.t1()) {
-                    continue;
-                }
-                Frame f = c.hit() && m.hitAt != null ? Frame.of(m.hitAt, m.hitDir) : m.f;
-                if (c.hit() && m.hitAt == null) {
-                    continue;
-                }
-                // a slow push in over the cut
-                double k = (t - c.t0()) / (c.t1() - c.t0()), push = 1 - 0.12 * smooth(k);
-                Vec3 at = f.world(c.at()[0], c.at()[1], c.at()[2]);
-                Vec3 want = f.world(c.eye()[0] * push, c.eye()[1], c.eye()[2] * push);
-                // never inside a wall: pulled in to just before what is in the way
-                net.minecraft.world.phys.BlockHitResult hit = mc.level.clip(new net.minecraft.world.level.ClipContext(at, want,
-                        net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, mc.player));
-                Vec3 eye = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? want
-                        : hit.getLocation().add(at.subtract(hit.getLocation()).normalize().scale(0.4));
-                if (eye.distanceTo(at) < 1.2) {
-                    return null;
-                }
-                Vec3 d = at.subtract(eye);
-                float yaw = (float) (Mth.atan2(-d.x, d.z) * Mth.RAD_TO_DEG);
-                float pitch = (float) (-Mth.atan2(d.y, Math.sqrt(d.x * d.x + d.z * d.z)) * Mth.RAD_TO_DEG);
-                return new com.starkinhon.battlegroundsmod.client.FaceCutscene.Shot(eye, yaw, pitch);
-            }
-        }
-        return null;
-    }
-
     public static boolean isSerious(LivingEntity entity) {
         if (entity == null) {
             return false;
