@@ -36,8 +36,10 @@ public final class ShigFx {
                     AshDeath.startDecay(id, pos, (float) dir.x, (int) dir.y);
                 } else if (mode == 1) {
                     AshDeath.decayDied(id);
-                } else {
+                } else if (mode == 2) {
                     AshDeath.decayOver(id);
+                } else {
+                    AshDeath.decayRelease(id);
                 }
             }
             case Shigaraki.TOUCH -> {

@@ -143,6 +143,28 @@ public final class AshDeath {
         ASHES.put(entityId, new Ash(a.entity(), a.start(), a.windYaw(), a.burn(), a.crumbleStart(), a.crumbleEnd(), age + 20, null, false, a.decay()));
     }
 
+    // Died of something else while drying, or left the world: the Decadência lets go of the body at once, so the normal
+    // death (or the removal) shows instead of a grey body held standing until the effect's time runs out.
+    public static void decayRelease(int entityId) {
+        Ash a = ASHES.get(entityId);
+        if (a != null && decayHolding(a)) {
+            ASHES.remove(entityId);
+        }
+    }
+
+    // A Decadência still on a living body (not crumbling from it: decayDied moves crumbleStart in).
+    private static boolean decayHolding(Ash a) {
+        return a.decay() != null && a.crumbleStart() >= (1 << 20);
+    }
+
+    // The body under a Decadência that is dead or gone without the server's word (a lost packet, an entity removed on
+    // this side only): let it go too. A few ticks of grace, so a kill by the Decadência itself still gets its dust
+    // (decayDied arrives right after the death).
+    private static boolean decayLost(Ash a) {
+        LivingEntity e = a.entity();
+        return decayHolding(a) && (e.isRemoved() || e.isDeadOrDying() && e.deathTime > 5);
+    }
+
     // A curse exorcised (animal/jjmob): its body, already fallen (the 'morte' keeps playing through its renderer),
     // darkens to the curse's indigo black and evaporates from the top down along a ragged edge over ticks, vapour
     // rising off the edge (CurseVapor), as the approved preview's JJFX.patch / JJFX.vapor.
@@ -177,7 +199,7 @@ public final class AshDeath {
         }
         long now = ScreenFx.now();
         ASHES.values().removeIf(a -> {
-            boolean gone = now - a.start() > a.end() || a.entity().level() != level;
+            boolean gone = now - a.start() > a.end() || a.entity().level() != level || decayLost(a);
             if (gone) {
                 EXORCISED.remove(a.entity().getId());
             }
