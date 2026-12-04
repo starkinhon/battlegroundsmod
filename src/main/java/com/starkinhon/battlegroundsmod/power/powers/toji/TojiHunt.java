@@ -12,7 +12,8 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.command.SoulCommand;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
-import com.starkinhon.battlegroundsmod.world.ModWorldgen;
+import com.starkinhon.battlegroundsmod.universe.JujutsuWorld;
+import com.starkinhon.battlegroundsmod.universe.UniverseBiomes;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -34,7 +35,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // Toji hunting in Shibuya (Stark 2026-11-22), the way Freeza's ship lands on the Dragon Ball land (FzShip): a player of
-// tier Universal or above who finished the Jujutsu path (GuidedPath.bossOpen) and walks Shibuya is found now and then, at most once a day, and after he came once
+// tier Universal or above who finished the Jujutsu path (GuidedPath.bossOpen) and walks any Jujutsu land (Shibuya at first) is found now and then, at most once a day, and after he came once
 // only every 10 Minecraft days for the whole world (boss/WorldBossCooldown; /soul toji skips it). The title warns, and he comes
 // down 40-60 blocks away out of nowhere (no cursed energy: nothing saw him coming), a crater where he lands. Beaten
 // there he drops the rare loot (EndBossLoot) and the Alvos advancement. With no player near for 3 minutes he leaves.
@@ -130,9 +131,9 @@ public final class TojiHunt {
             return;
         }
         if (Tiers.of(player) > TIER) {
-            // the path is done but the player is not strong enough yet: Shibuya says so, once a day (Stark 2026-12-04, the
+            // the path is done but the player is not strong enough yet: the Jujutsu land says so, once a day (Stark 2026-12-04, the
             // audit: "o Toji pode te caçar" and nothing ever came)
-            if (player.level().dimension() == Level.OVERWORLD && player.serverLevel().getBiome(player.blockPosition()).is(ModWorldgen.SHIBUYA)
+            if (onJujutsuLand(player.level(), player.blockPosition())
                     && player.getPersistentData().getLong(HINT_TAG) != day(player.level()) + 1) {
                 player.getPersistentData().putLong(HINT_TAG, day(player.level()) + 1);
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.toji.fraco", Tiers.of(player))
@@ -140,7 +141,7 @@ public final class TojiHunt {
             }
             return;
         }
-        if (player.level().dimension() != Level.OVERWORLD || !player.serverLevel().getBiome(player.blockPosition()).is(ModWorldgen.SHIBUYA)
+        if (!onJujutsuLand(player.level(), player.blockPosition())
                 || player.getPersistentData().getLong(DAY_TAG) == day(player.level()) + 1
                 || player.getRandom().nextInt(CHANCE) != 0
                 || !com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.free(player.serverLevel(), com.starkinhon.battlegroundsmod.boss.WorldBossCooldown.TOJI)) {
@@ -152,13 +153,21 @@ public final class TojiHunt {
         }
     }
 
+    // Any Jujutsu land, like Freeza's ship on any Dragon Ball land (Stark 2026-12-04: "estender o toji pra poder te caçar
+    // em qlqr bioma d jujutsu? tal como o freeza em db"). Before, only Shibuya.
+    private static boolean onJujutsuLand(Level level, BlockPos pos) {
+        return JujutsuWorld.UNIVERSE.equals(UniverseBiomes.universeAt(level, pos));
+    }
+
     private static long day(Level level) {
         return level.getDayTime() / 24000L;
     }
 
-    // A dry spot on the street 40-60 blocks from the player (lowest of a few tries: the street, not a roof).
+    // A dry spot on Jujutsu land 40-60 blocks from the player (lowest of a few tries: the street, not a roof).
     private static BlockPos spot(ServerLevel level, ServerPlayer player) {
         BlockPos best = null;
+        // the hunt keeps him on the Jujutsu land; /soul toji away from it just lands him near the player
+        boolean keep = onJujutsuLand(level, player.blockPosition());
         for (int i = 0; i < 16; i++) {
             double a = level.random.nextDouble() * Mth.TWO_PI, d = 40 + level.random.nextDouble() * 20;
             int x = Mth.floor(player.getX() + Math.cos(a) * d), z = Mth.floor(player.getZ() + Math.sin(a) * d);
@@ -167,7 +176,8 @@ public final class TojiHunt {
             }
             int g = Ruin.ground(level, x, z);
             BlockPos top = new BlockPos(x, g + 1, z);
-            if (!level.getFluidState(top).isEmpty() || !level.getFluidState(top.below()).isEmpty() || Math.abs(g - player.getY()) > 20) {
+            if (!level.getFluidState(top).isEmpty() || !level.getFluidState(top.below()).isEmpty() || Math.abs(g - player.getY()) > 20
+                    || keep && !onJujutsuLand(level, top)) {
                 continue;
             }
             if (best == null || top.getY() < best.getY()) {
