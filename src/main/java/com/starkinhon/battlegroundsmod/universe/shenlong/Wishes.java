@@ -286,6 +286,7 @@ public final class Wishes {
         if (entity instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            com.starkinhon.battlegroundsmod.universe.MissionMobs.mark(mob);
         }
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt != null) {

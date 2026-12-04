@@ -295,10 +295,14 @@ public final class DbActivities {
         return null;
     }
 
-    // A standing spot near x, z at about the height y (a few blocks up or down), nearest rings first: for enemies that
-    // come at a player inside a building (Babidi's ship), where dryGround's heightmap top is the roof over them. Falls
-    // back to dryGround when no floor is near that height.
-    public static BlockPos groundNear(ServerLevel level, int x, int y, int z, int radius) {
+    // A standing spot near x, z at about the player's height (a few blocks up or down), nearest rings first, from where the
+    // player can be seen: for enemies that come at a player inside a building (Babidi's ship), where dryGround's heightmap
+    // top is the roof over them. Seen from there (Stark 2026-12-04, second audit): on a slope the first gap found could be
+    // a sealed cave under it, or outside the ship's hull, and the enemy stayed stuck there with the wave never ending.
+    // Then dryGround's spot, if the player can be seen from it; else null (the callers use the player's own spot).
+    public static BlockPos groundNear(ServerLevel level, ServerPlayer player, int x, int z, int radius) {
+        int y = player.getBlockY();
+        Vec3 eye = player.getEyePosition();
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -310,7 +314,8 @@ public final class DbActivities {
                             BlockPos p = new BlockPos(x + dx, yy, z + dz);
                             if (level.getBlockState(p.below()).isSolid() && level.getFluidState(p.below()).isEmpty()
                                     && level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty()
-                                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
+                                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                                    && sees(level, p, eye, player)) {
                                 return p;
                             }
                         }
@@ -318,7 +323,15 @@ public final class DbActivities {
                 }
             }
         }
-        return dryGround(level, x, z, radius);
+        BlockPos top = dryGround(level, x, z, radius);
+        return top != null && sees(level, top, eye, player) ? top : null;
+    }
+
+    // Whether the player's eyes can be seen from a head standing at p (nothing solid in between).
+    private static boolean sees(ServerLevel level, BlockPos p, Vec3 eye, ServerPlayer player) {
+        Vec3 from = new Vec3(p.getX() + 0.5, p.getY() + 1.5, p.getZ() + 0.5);
+        return level.clip(new net.minecraft.world.level.ClipContext(from, eye, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     private static boolean near(ServerPlayer player, int x, int z, double r) {
@@ -794,7 +807,7 @@ public final class DbActivities {
             // a big wave all round the player (the seven Cell Jr.), a small one in front
             double a = wave.size() >= 5 ? base + i * Math.PI * 2 / wave.size() : base + (i - (wave.size() - 1) / 2.0) * 0.6;
             // at the player's own floor (inside Babidi's ship the heightmap's top is its roof)
-            BlockPos at = groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 8), player.getBlockY(),
+            BlockPos at = groundNear(level, player, (int) Math.floor(player.getX() + Math.cos(a) * 8),
                     (int) Math.floor(player.getZ() + Math.sin(a) * 8), 5);
             if (at == null) {
                 at = player.blockPosition();
@@ -803,6 +816,7 @@ public final class DbActivities {
             if (e instanceof Mob mob) {
                 mob.setTarget(player);
                 mob.setPersistenceRequired();
+                MissionMobs.mark(mob);
                 w.alive.add(e.getUUID());
                 DbCommon.boom(level, Vec3.atBottomCenterOf(at), 1.4f, "babidi".equals(w.kind) ? Db.RED : Db.GOLD, level.getRandom().nextInt(100));
             }
