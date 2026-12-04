@@ -526,7 +526,7 @@ public final class StructureMissions {
         double base = Math.atan2(look.z, look.x);
         for (int i = 0; i < 3; i++) {
             double a = base + (i - 1) * 2.1;
-            BlockPos spot = DbActivities.groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 7), player.getBlockY(),
+            BlockPos spot = DbActivities.groundNear(level, player, (int) Math.floor(player.getX() + Math.cos(a) * 7),
                     (int) Math.floor(player.getZ() + Math.sin(a) * 7), 4);
             if (spot == null) {
                 spot = player.blockPosition();
@@ -535,6 +535,7 @@ public final class StructureMissions {
             if (e instanceof Mob mob) {
                 mob.setTarget(player);
                 mob.setPersistenceRequired();
+                MissionMobs.mark(mob);
                 ids.add(e.getUUID());
                 Fx.burst(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, Vec3.atBottomCenterOf(spot), 14, 0.5, 0.03);
                 Fx.burst(level, Fx.dust(0x3A6A2A, 1.6f), Vec3.atBottomCenterOf(spot), 30, 0.6, 0.08);
@@ -585,7 +586,7 @@ public final class StructureMissions {
             // them again the same day; the Toad Scroll is once only and the spring's bar keeps its progress
             "souls_korin_dia", "souls_yaga_dia", "souls_teuchi_dia", "souls_guizo_dia", "souls_flor_dia", "souls_fonte_dia",
             "souls_fonte_barra", "souls_hashirama_dia", "souls_vale_dia", "souls_toji_dia", "souls_nave_freeza_dia",
-            "souls_pergaminho_sapo",
+            "souls_pergaminho_sapo", NarutoActivities.EXAME_PENDING,
             // Babidi's mark taken at death (universe/MajinMark): read on the respawn, to say what he took
             com.starkinhon.battlegroundsmod.universe.MajinMark.LOST,
             // the Experiência do jogador menu's auto tracking (world/SoulsRules)

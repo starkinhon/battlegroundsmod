@@ -32,6 +32,8 @@
     "ChunkMapUnloadMixin",
     "ClimbMixin",
     "LiquidBlockMixin",
+    "MobPeacefulAccessor",
+    "MobPeacefulMixin",
     "LevelMixin",
     "PlayerAdvancementsMixin",
     "RangedAttributeAccessor",

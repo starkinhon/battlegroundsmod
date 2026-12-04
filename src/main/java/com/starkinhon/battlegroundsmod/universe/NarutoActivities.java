@@ -530,7 +530,7 @@ public final class NarutoActivities {
         }
         boolean handled = switch (site.kind()) {
             case NarutoStructGen.FOLHA -> bell(player, level, site, pos);
-            case NarutoStructGen.MORTE -> altar(player, level, site, pos);
+            case NarutoStructGen.MORTE -> altar(player, level, site, pos) || exameChest(player, level, site, pos);
             case NarutoStructGen.NEVOA -> sword(player, level, site, pos);
             case NarutoStructGen.CHUVA -> flower(player, level, site, pos);
             case NarutoSites.VALE -> valeSeal(player, level, site, pos);
@@ -638,9 +638,16 @@ public final class NarutoActivities {
         return n;
     }
 
+    // A spot of a bell or of the paper flower that should be put back: empty, or taken by water, lava, fire or plants (a
+    // technique's water kept the bell gone for good, Stark 2026-12-04, second audit). A block holding things is left alone.
+    private static boolean emptySpot(ServerLevel level, BlockPos p, net.minecraft.world.level.block.Block own) {
+        BlockState st = level.getBlockState(p);
+        return !st.is(own) && level.getBlockEntity(p) == null && (st.isAir() || st.canBeReplaced() || !st.getFluidState().isEmpty());
+    }
+
     private static void restoreBells(ServerLevel level, NarutoSites.Site site) {
         for (BlockPos p : site.mark("bell")) {
-            if (!level.getBlockState(p).isAir()) {
+            if (!emptySpot(level, p, Blocks.BELL)) {
                 continue;
             }
             BlockState bell = Blocks.BELL.defaultBlockState();
@@ -762,13 +769,29 @@ public final class NarutoActivities {
         }
         st.putBoolean("aberta", true);
         st.putLong("aberta_dia", day(level));
+        // the mission closes when the last wave goes down; dying or leaving in it, a chest of the chamber closes it
+        player.getPersistentData().putString(EXAME_PENDING, site.id());
         title(player, "ceu_terra", "ceu_terra_sub", 0xD6463A);
         level.playSound(null, pos, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.BLOCKS, 1.2f, 0.8f);
         return true;
     }
 
+    // The Exame Chunin opened by this player whose last wave they didn't see go down (kept on death: StructureMissions.KEEP).
+    public static final String EXAME_PENDING = "souls_exame_pendente";
+
+    // A chest of the opened chamber (Stark 2026-12-04, second audit: dying or leaving in the last wave left the mission open
+    // with the prize already in the chests): opening one closes the mission. Never takes the click: the chest still opens.
+    private static boolean exameChest(ServerPlayer player, ServerLevel level, NarutoSites.Site site, BlockPos pos) {
+        if (site.mark("chest").contains(pos) && site.id().equals(player.getPersistentData().getString(EXAME_PENDING))
+                && !RUNS.containsKey(player.getUUID())) {
+            altarWon(player, level, site);
+        }
+        return false;
+    }
+
     // The robbers of the exam are gone: MISSÃO CONCLUÍDA, and the chests of the chamber shine so he knows where the prize is.
     private static void altarWon(ServerPlayer player, ServerLevel level, NarutoSites.Site site) {
+        player.getPersistentData().remove(EXAME_PENDING);
         title(player, "ceu_terra_venceu", null, 0xD6463A);
         say(player, "ceu_terra_baus");
         for (BlockPos c : site.mark("chest")) {
@@ -1088,6 +1111,8 @@ public final class NarutoActivities {
         // the 10 days for the whole world start when he is beaten (GuidedPath.onDeath), not here (Stark 2026-12-04)
         st.putUUID("hashirama", e.getUUID());
         e.getPersistentData().putBoolean(com.starkinhon.battlegroundsmod.boss.EndBossLoot.WORLD_TAG, true);
+        // left behind (nobody near for 3 min, or the server closed) he goes, and the Valley can call him again
+        com.starkinhon.battlegroundsmod.boss.WorldBossLeash.watch(e);
         if (e instanceof Mob mob) {
             mob.setPersistenceRequired();
             mob.setTarget(player);
@@ -1175,6 +1200,18 @@ public final class NarutoActivities {
                     say(player, "parede_selada");
                 }
             }
+            // the bells of the stump and the paper flower come back on their own (restoreTaken): broken by hand they
+            // dropped a bell / a paper seal every 5 s (Stark 2026-12-04, second audit)
+            case NarutoStructGen.FOLHA -> {
+                if (!creative && site.mark("bell").contains(pos)) {
+                    event.setCanceled(true);
+                }
+            }
+            case NarutoStructGen.CHUVA -> {
+                if (!creative && pos.equals(site.first("flower"))) {
+                    event.setCanceled(true);
+                }
+            }
             default -> {
             }
         }
@@ -1248,6 +1285,13 @@ public final class NarutoActivities {
             }
         }
         if (level.dimension() != Level.OVERWORLD) {
+            // Stark 2026-12-04, second audit: a challenge froze while the player was in another dimension (the Livro dos
+            // Desafios' arena, the Sala do Tempo): back after the 60 s with the bell, the bell test passed without a fight.
+            // Leaving the world fails it, like logging out.
+            if (now % 10 == 0 && RUNS.containsKey(player.getUUID())) {
+                fail(player, RUNS.remove(player.getUUID()));
+                say(player, "desafio_saiu");
+            }
             return;
         }
         // the sage training runs every tick (the bar needs it); the rest every half second
@@ -1343,6 +1387,7 @@ public final class NarutoActivities {
         if (snake instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         st.putLong("cobra_dia", day(level));
         title(player, "cobra_acordou", null, 0x9AA45A);
@@ -1376,6 +1421,7 @@ public final class NarutoActivities {
         if (sal instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         st.putLong("sal_dia", day(level));
         title(player, "salamandra", null, 0x8FE04A);
@@ -1408,6 +1454,7 @@ public final class NarutoActivities {
             mob.addTag("souls_naruto_pico");
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         title(player, "sapo_desafio", null, 0xE6A14A);
     }
@@ -1555,7 +1602,7 @@ public final class NarutoActivities {
                     return;
                 }
                 for (BlockPos p : bells) {
-                    if (level.getBlockState(p).isAir()) {
+                    if (emptySpot(level, p, Blocks.BELL)) {
                         restoreBells(level, site);
                         return;
                     }
@@ -1563,7 +1610,7 @@ public final class NarutoActivities {
             }
             case NarutoStructGen.CHUVA -> {
                 BlockPos fl = site.first("flower");
-                if (fl != null && level.isLoaded(fl) && !busy(site.id(), "flor") && level.getBlockState(fl).isAir()
+                if (fl != null && level.isLoaded(fl) && !busy(site.id(), "flor") && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())
                         && com.starkinhon.battlegroundsmod.world.MapPlaces.built(level, site.id())) {
                     putSeal(level, fl);
                 }
@@ -1593,9 +1640,13 @@ public final class NarutoActivities {
             return;
         }
         Run run = RUNS.remove(player.getUUID());
-        if (run == null) {
-            return;
+        if (run != null) {
+            fail(player, run);
         }
+    }
+
+    // A challenge given up (logged out, gone to another dimension): what it took goes back and its mobs go away.
+    private static void fail(ServerPlayer player, Run run) {
         ServerLevel level = player.getServer().overworld();
         run.despawn(level);
         NarutoSites.Site site = site(level, run.site);
@@ -1615,7 +1666,7 @@ public final class NarutoActivities {
             }
             case "flor" -> {
                 BlockPos fl = site == null ? null : site.first("flower");
-                if (fl != null && level.getBlockState(fl).isAir()) {
+                if (fl != null && emptySpot(level, fl, ModBlocks.PAPER_SEAL.get())) {
                     putSeal(level, fl);
                 }
             }

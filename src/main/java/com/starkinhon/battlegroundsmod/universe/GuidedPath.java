@@ -175,6 +175,7 @@ public final class GuidedPath {
     }
 
     private static BlockPos biome(ServerLevel level, ResourceKey<Biome> key, BlockPos from, int radius) {
+        searchedBiome = true;
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(h -> h.is(key), from, radius, 32, 64);
         return found == null ? null : found.getFirst();
     }
@@ -253,7 +254,7 @@ public final class GuidedPath {
                 case 2 -> Flight.knows(player);
                 // the radar from Bulma first (Stark 2026-12-04, auditoria: Gohan's four-star ball closed this step the
                 // second the flight was learned, so Bulma and her radar were skipped while he sent you to her)
-                case 3 -> flag(player, RADAR) && DragonBallWorld.hasAnyBall(player);
+                case 3 -> flag(player, RADAR) && (DragonBallWorld.hasAnyBall(player) || DragonBallWorld.noneFree(player));
                 case 4 -> winsIn(player, uni) >= winsGoal(uni);
                 case 5 -> TimeChamber.entered(player);
                 default -> ChallengeArenas.wins(player).contains("freeza");
@@ -592,13 +593,19 @@ public final class GuidedPath {
                 if (db == 3 && !flag(player, RADAR)) {
                     player.getPersistentData().putBoolean(RADAR, true);
                     give(player, new ItemStack(ModItems.DRAGON_RADAR.get()));
-                    // one star comes near, so the first hunt with it is a walk (universe/DragonBallWorld.firstRadar)
-                    DragonBallWorld.firstRadar(player);
+                    // one star comes near, so the first hunt with it is a walk (universe/DragonBallWorld.firstRadar); not
+                    // for one who already carries a ball (Gohan's): the step closes at once and the star sat there for
+                    // nothing (Stark 2026-12-04, 2ª revisão)
+                    boolean has = DragonBallWorld.hasAnyBall(player);
+                    if (!has) {
+                        DragonBallWorld.firstRadar(player);
+                    }
                     give(player, new ItemStack(ModItems.SCOUTER.get()));
                     WAYS.remove(player.getUUID());
                     sync(player);
                     DbQuests.sync(player);
-                    return new Talk(line("bulma.radar"), List.of());
+                    // every ball has an owner: the radar alone closes the step, and she says so
+                    return new Talk(line(!has && DragonBallWorld.noneFree(player) ? "bulma.radar_dono" : "bulma.radar"), List.of());
                 }
             }
             case "jiraiya" -> {
@@ -776,7 +783,7 @@ public final class GuidedPath {
         while (type != null && f.dolls.size() < 2) {
             double a = player.getRandom().nextDouble() * Math.PI * 2;
             // on the player's floor (the courtyard), not the heightmap's top: that was the hall's roof or a lantern
-            BlockPos at = DbActivities.groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 6), player.getBlockY(),
+            BlockPos at = DbActivities.groundNear(level, player, (int) Math.floor(player.getX() + Math.cos(a) * 6),
                     (int) Math.floor(player.getZ() + Math.sin(a) * 6), 4);
             if (at == null) {
                 break;
@@ -787,6 +794,7 @@ public final class GuidedPath {
             }
             mob.setTarget(player);
             mob.setLastHurtByMob(player);
+            MissionMobs.mark(mob);
             Fx.burst(level, net.minecraft.core.particles.ParticleTypes.CLOUD, mob.position().add(0, 0.6, 0), 10, 0.3, 0.02);
             f.dolls.add(mob.getUUID());
         }
@@ -819,7 +827,11 @@ public final class GuidedPath {
             return;
         }
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).getPath();
-        if (event.getSource().getEntity() instanceof ServerPlayer killer && curse(id)) {
+        // who gets the kill like the Poder does (Progression.killer): the one who hit, else whoever the game credits, so a
+        // curse burned, bled or finished by a summon counts too (Stark 2026-12-04, second review)
+        ServerPlayer killer = event.getSource().getEntity() instanceof ServerPlayer hit ? hit
+                : dead.getKillCredit() instanceof ServerPlayer credit ? credit : null;
+        if (killer != null && !killer.isSpectator() && curse(id)) {
             // the killer and the friends of their group nearby (Progression.PARTY_RANGE, the same as the shared Poder):
             // playing together, each one used to need ten kills of their own (Stark 2026-12-04, the audit)
             List<ServerPlayer> who = new ArrayList<>();
@@ -870,8 +882,12 @@ public final class GuidedPath {
 
     // ---------------------------------------------------------------- where the arrow points
 
-    private record Way(String id, BlockPos pos, long at, BlockPos from) {
+    // slow: the arrow came from the biome search (or found nothing), the costly one
+    private record Way(String id, BlockPos pos, long at, BlockPos from, boolean slow) {
     }
+
+    // Set by biome() while target() runs: whether the arrow had to come from the biome search.
+    private static boolean searchedBiome;
 
     private static final Map<UUID, Way> WAYS = new HashMap<>();
 
@@ -985,14 +1001,21 @@ public final class GuidedPath {
     private static BlockPos way(ServerPlayer player, String sid) {
         long now = player.serverLevel().getGameTime();
         Way cached = WAYS.get(player.getUUID());
-        boolean far = cached != null && cached.from().distSqr(player.blockPosition()) > 150 * 150;
-        // the biome search is the slow one: again only every 30 s, or after walking away
-        int every = sid.startsWith("cam_jj") ? 600 : 300;
+        // the biome search is the slow one (Stark 2026-12-04, second audit: out to 2,400 blocks, redone every 150 blocks
+        // of flight it could hitch the server far from the biomes): an arrow that came from it, or found nothing, is
+        // looked for again only every 30 s or after 300 blocks (nothing found: every minute or 600 blocks); a place or an NPC
+        // as before
+        boolean slow = cached != null && cached.slow();
+        boolean none = slow && cached.pos() == null;
+        int reach = none ? 600 : slow ? 300 : 150;
+        boolean far = cached != null && cached.from().distSqr(player.blockPosition()) > (long) reach * reach;
+        int every = none ? 1200 : slow ? 600 : sid.startsWith("cam_jj") ? 600 : 300;
         if (cached != null && cached.id().equals(sid) && now - cached.at() < every && !far) {
             return cached.pos();
         }
+        searchedBiome = false;
         BlockPos pos = target(player, sid);
-        WAYS.put(player.getUUID(), new Way(sid, pos, now, player.blockPosition()));
+        WAYS.put(player.getUUID(), new Way(sid, pos, now, player.blockPosition(), pos == null || searchedBiome));
         return pos;
     }
 
@@ -1012,6 +1035,42 @@ public final class GuidedPath {
         }
         if (jj == 5 && !flag(player, MAKI) && biome.is(ModWorldgen.OUTONO_DE_KYOTO)) {
             standBy(player, ModEntities.NPC_MAKI.get(), 0, 0);
+        }
+        if (jj == 3) {
+            pathCurses(player);
+        }
+    }
+
+    // Peaceful, or mob spawning off (Stark 2026-12-04, second audit): the world brings no curses at all and "kill 10 curses"
+    // could never end. Then the path brings them itself, in the Jujutsu biomes: two at a time around the player, marked
+    // so Peaceful keeps them (MissionMobs). In a normal world nothing changes: the curses of the world count as always.
+    private static void pathCurses(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL
+                && level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
+            return;
+        }
+        if (!player.isAlive() || player.isSpectator() || com.starkinhon.battlegroundsmod.intro.Intro.busy(player)
+                || !JujutsuWorld.UNIVERSE.equals(UniverseBiomes.universeAt(level, player.blockPosition()))) {
+            return;
+        }
+        EntityType<?> type = ModEntities.MALDICAO_MENOR.get();
+        int around = level.getEntities(type, player.getBoundingBox().inflate(128),
+                e -> e.isAlive() && e.getTags().contains(MissionMobs.TAG)).size();
+        for (int i = around; i < 2; i++) {
+            double a = player.getRandom().nextDouble() * Math.PI * 2;
+            BlockPos at = DbActivities.groundNear(level, player, (int) Math.floor(player.getX() + Math.cos(a) * 14),
+                    (int) Math.floor(player.getZ() + Math.sin(a) * 14), 4);
+            if (at == null) {
+                return;
+            }
+            Entity e = type.spawn(level, at, MobSpawnType.EVENT);
+            if (!(e instanceof Mob mob)) {
+                return;
+            }
+            MissionMobs.mark(mob);
+            mob.setTarget(player);
+            Fx.burst(level, net.minecraft.core.particles.ParticleTypes.SMOKE, mob.position().add(0, 0.6, 0), 14, 0.4, 0.03);
         }
     }
 
@@ -1038,10 +1097,9 @@ public final class GuidedPath {
                 if (!level.hasChunkAt(yard) || !com.starkinhon.battlegroundsmod.npc.NpcGuard.settled(level, yard.getX(), yard.getZ(), 8)) {
                     return; // the temple is there but not loaded yet: they wait for the player to come closer
                 }
+                // null (the courtyard's floor blown up in a fight, something built on it): by the player below, never
+                // nobody (Stark 2026-12-04, second review: the step waited forever with the arrow on that courtyard)
                 at = clearSpot(level, yard);
-                if (at == null) {
-                    return;
-                }
             }
         }
         if (at == null) {
@@ -1070,17 +1128,20 @@ public final class GuidedPath {
     // The courtyard spot itself, or the first one along the same row that has room for a person (feet and head free,
     // something solid underfoot): a lantern or a fallen tree never puts them on top of it.
     private static BlockPos clearSpot(ServerLevel level, BlockPos spot) {
-        for (int r = 0; r <= 3; r++) {
+        // the courtyard's own height first, then up to 3 above or below (a crater, a raised floor), out to 6 blocks
+        for (int r = 0; r <= 6; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                         continue;
                     }
-                    BlockPos p = spot.offset(dx, 0, dz);
-                    if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
-                            && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
-                            && level.getFluidState(p).isEmpty()) {
-                        return p;
+                    for (int dy : new int[] {0, 1, -1, 2, -2, 3, -3}) {
+                        BlockPos p = spot.offset(dx, dy, dz);
+                        if (level.getBlockState(p.below()).isSolid() && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                                && level.getFluidState(p).isEmpty() && level.getFluidState(p.below()).isEmpty()) {
+                            return p;
+                        }
                     }
                 }
             }

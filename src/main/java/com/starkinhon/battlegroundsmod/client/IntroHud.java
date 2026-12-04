@@ -693,9 +693,13 @@ public final class IntroHud {
 
         @Override
         public boolean keyPressed(int key, int scan, int mods) {
-            // Esc answers "Não (pular)" (the screen could not be left at all: quitting meant closing the game)
-            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && System.currentTimeMillis() - at > 300) {
-                pick("nao");
+            // Esc opens the game menu (the screen could not be left at all: quitting meant closing the game) and answers
+            // nothing: back in the game the question comes again, and a Save and Quit asks it at the next login. It used
+            // to answer "Não (pular)", and a reflex Esc lost the tutorial for good (Stark 2026-12-04, second audit).
+            if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE && System.currentTimeMillis() - at > 300 && !sent) {
+                sent = true;
+                askPending = true;
+                Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.PauseScreen(true));
             }
             return true;
         }

@@ -157,6 +157,8 @@ public final class DbActivities {
     // The sparring with Mestre Kame: his fighting body (the SubAlma mob), where the old man stands and the time limit.
     private static final class Spar {
         UUID kame;
+        // where the fight is (the player may be taken to another dimension before it ends: the body is looked up here)
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim;
         BlockPos home;
         long until;
     }
@@ -295,10 +297,14 @@ public final class DbActivities {
         return null;
     }
 
-    // A standing spot near x, z at about the height y (a few blocks up or down), nearest rings first: for enemies that
-    // come at a player inside a building (Babidi's ship), where dryGround's heightmap top is the roof over them. Falls
-    // back to dryGround when no floor is near that height.
-    public static BlockPos groundNear(ServerLevel level, int x, int y, int z, int radius) {
+    // A standing spot near x, z at about the player's height (a few blocks up or down), nearest rings first, from where the
+    // player can be seen: for enemies that come at a player inside a building (Babidi's ship), where dryGround's heightmap
+    // top is the roof over them. Seen from there (Stark 2026-12-04, second audit): on a slope the first gap found could be
+    // a sealed cave under it, or outside the ship's hull, and the enemy stayed stuck there with the wave never ending.
+    // Then dryGround's spot, if the player can be seen from it; else null (the callers use the player's own spot).
+    public static BlockPos groundNear(ServerLevel level, ServerPlayer player, int x, int z, int radius) {
+        int y = player.getBlockY();
+        Vec3 eye = player.getEyePosition();
         for (int r = 0; r <= radius; r++) {
             for (int dx = -r; dx <= r; dx++) {
                 for (int dz = -r; dz <= r; dz++) {
@@ -310,7 +316,8 @@ public final class DbActivities {
                             BlockPos p = new BlockPos(x + dx, yy, z + dz);
                             if (level.getBlockState(p.below()).isSolid() && level.getFluidState(p.below()).isEmpty()
                                     && level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getFluidState(p).isEmpty()
-                                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) {
+                                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                                    && sees(level, p, eye, player)) {
                                 return p;
                             }
                         }
@@ -318,7 +325,15 @@ public final class DbActivities {
                 }
             }
         }
-        return dryGround(level, x, z, radius);
+        BlockPos top = dryGround(level, x, z, radius);
+        return top != null && sees(level, top, eye, player) ? top : null;
+    }
+
+    // Whether the player's eyes can be seen from a head standing at p (nothing solid in between).
+    private static boolean sees(ServerLevel level, BlockPos p, Vec3 eye, ServerPlayer player) {
+        Vec3 from = new Vec3(p.getX() + 0.5, p.getY() + 1.5, p.getZ() + 0.5);
+        return level.clip(new net.minecraft.world.level.ClipContext(from, eye, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     private static boolean near(ServerPlayer player, int x, int z, double r) {
@@ -576,6 +591,18 @@ public final class DbActivities {
             return;
         }
         long now = player.serverLevel().getGameTime();
+        if (!SPAR.containsKey(player.getUUID()) && sparringNear(milk.home.getX(), milk.home.getZ())) {
+            // the old man is sparring another student (Stark 2026-12-04, 2ª revisão: playing together, one friend's
+            // sparring ran the other's shell out of time): the clock waits for him, and the shell stays on
+            milk.until += 20;
+            MobEffectInstance slow = player.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            if (milk.training && slow != null && slow.getDuration() < milk.until - now) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (milk.until - now), 1, false, false, true));
+            }
+            if (milk.delivered) {
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kame_ocupado"), true);
+            }
+        }
         if (now > milk.until) {
             MILK.remove(player.getUUID());
             player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
@@ -794,7 +821,7 @@ public final class DbActivities {
             // a big wave all round the player (the seven Cell Jr.), a small one in front
             double a = wave.size() >= 5 ? base + i * Math.PI * 2 / wave.size() : base + (i - (wave.size() - 1) / 2.0) * 0.6;
             // at the player's own floor (inside Babidi's ship the heightmap's top is its roof)
-            BlockPos at = groundNear(level, (int) Math.floor(player.getX() + Math.cos(a) * 8), player.getBlockY(),
+            BlockPos at = groundNear(level, player, (int) Math.floor(player.getX() + Math.cos(a) * 8),
                     (int) Math.floor(player.getZ() + Math.sin(a) * 8), 5);
             if (at == null) {
                 at = player.blockPosition();
@@ -803,6 +830,7 @@ public final class DbActivities {
             if (e instanceof Mob mob) {
                 mob.setTarget(player);
                 mob.setPersistenceRequired();
+                MissionMobs.mark(mob);
                 w.alive.add(e.getUUID());
                 DbCommon.boom(level, Vec3.atBottomCenterOf(at), 1.4f, "babidi".equals(w.kind) ? Db.RED : Db.GOLD, level.getRandom().nextInt(100));
             }
@@ -888,6 +916,7 @@ public final class DbActivities {
         com.starkinhon.battlegroundsmod.combat.Stun.cooldown(kame, SPAR_WAIT);
         Spar spar = new Spar();
         spar.kame = kame.getUUID();
+        spar.dim = level.dimension();
         spar.home = home;
         spar.until = level.getGameTime() + SPAR_TICKS;
         SPAR.put(player.getUUID(), spar);
@@ -963,9 +992,16 @@ public final class DbActivities {
     // The sparring dropped without a word (the player left): his fighting body goes and the old man comes back home.
     private static void sparQuit(ServerPlayer player) {
         Spar spar = SPAR.remove(player.getUUID());
-        if (spar != null && player.serverLevel().getEntity(spar.kame) instanceof Entity kame) {
+        if (spar != null && sparLevel(player, spar).getEntity(spar.kame) instanceof Entity kame) {
             kame.discard();
         }
+    }
+
+    // The level of the fight (Stark 2026-12-04, 2ª revisão: taken to Namek mid sparring, the fighting body stayed on the
+    // island, since it was looked up in the dimension the player was in).
+    private static ServerLevel sparLevel(ServerPlayer player, Spar spar) {
+        ServerLevel level = spar.dim == null ? null : player.server.getLevel(spar.dim);
+        return level != null ? level : player.serverLevel();
     }
 
     private static void sparEnd(ServerPlayer player, boolean won) {
@@ -974,7 +1010,7 @@ public final class DbActivities {
             return;
         }
         ServerLevel level = player.serverLevel();
-        Entity kame = level.getEntity(spar.kame);
+        Entity kame = sparLevel(player, spar).getEntity(spar.kame);
         if (kame != null) {
             Fx.burst(level, ParticleTypes.CLOUD, kame.position().add(0, 1, 0), 30, 0.5, 0.05);
             kame.discard();

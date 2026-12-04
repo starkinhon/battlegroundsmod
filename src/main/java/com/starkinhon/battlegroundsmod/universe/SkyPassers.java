@@ -158,7 +158,9 @@ public final class SkyPassers {
 
     private static void maybeSpawn(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        if (player.isSpectator() || !player.isAlive() || level.getDifficulty() == Difficulty.PEACEFUL
+        // nobody flies over the introduction's scenes (its last act is in the real Shibuya)
+        if (player.isSpectator() || !player.isAlive() || com.starkinhon.battlegroundsmod.intro.Intro.busy(player)
+                || level.getDifficulty() == Difficulty.PEACEFUL
                 || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || level.dimension().equals(ChallengeArenas.ARENAS)) {
             return;
         }

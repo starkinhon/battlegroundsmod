@@ -52,6 +52,12 @@ public final class TojiHunt {
     // where he was last seen: while that chunk is unloaded he is still out there, saved with it (Stark 2026-12-04, the
     // audit: the player died, came back far away, the watch ended with the chunk and a second Toji could come)
     private static BlockPos lastPos;
+    // since when (game time) his chunk is out of memory, -1 while he is loaded
+    private static long unloadedSince = -1;
+    // Stark 2026-12-04, second review: he killed the player, they came back far away and his chunk stayed unloaded, so
+    // no Toji came again for anyone until the world restarted. After 2 minutes out of memory he is forgotten; when his
+    // chunk loads again he is dropped by the join check (his UUID is no longer the current one).
+    private static final long FORGET_UNLOADED = 20 * 60 * 2;
 
     private TojiHunt() {
     }
@@ -88,6 +94,7 @@ public final class TojiHunt {
         current = null;
         currentLevel = null;
         lastPos = null;
+        unloadedSince = -1;
     }
 
     private static boolean alive() {
@@ -96,15 +103,23 @@ public final class TojiHunt {
         }
         Entity e = currentLevel.getEntity(current);
         if (e != null) {
+            unloadedSince = -1;
             return e.isAlive();
         }
         if (lastPos != null && !currentLevel.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(lastPos.getX() >> 4, lastPos.getZ() >> 4))) {
-            // his chunk is not in memory: he waits there, saved
-            return true;
+            // his chunk is not in memory: he waits there, saved (for a while)
+            long now = currentLevel.getGameTime();
+            if (unloadedSince < 0) {
+                unloadedSince = now;
+            }
+            if (now - unloadedSince < FORGET_UNLOADED) {
+                return true;
+            }
         }
         current = null;
         currentLevel = null;
         lastPos = null;
+        unloadedSince = -1;
         return false;
     }
 
@@ -182,6 +197,7 @@ public final class TojiHunt {
         current = e.getUUID();
         currentLevel = level;
         lastPos = at;
+        unloadedSince = -1;
         // he lands out of nowhere: the crater, the dust, the hit
         Ruin.bowl(level, foot.x, foot.z, 6, 3, 5, 0, Ruin.opts().rim(0.2));
         RuinNet.ring(level, foot, 36, 3, false, 24, Toji.DUST_LIGHT);

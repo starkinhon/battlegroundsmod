@@ -286,7 +286,10 @@ public final class Wishes {
         if (entity instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            com.starkinhon.battlegroundsmod.universe.MissionMobs.mark(mob);
         }
+        // lost or run away from, it does not stay by the base for good (Stark 2026-12-04, the second audit)
+        com.starkinhon.battlegroundsmod.boss.WorldBossLeash.watch(entity);
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt != null) {
             bolt.moveTo(Vec3.atBottomCenterOf(at));

@@ -71,6 +71,16 @@ public final class FzShip {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(FzShip::onPlayerTick);
+        // A Freeza of the world saved in a chunk nobody was near (he chased someone far, the ship left without him, or the
+        // server closed with him there) and not the current ship's: he goes as the chunk loads, so a second one never
+        // piles up now that a lost fight lets him land again the next day (Stark 2026-12-04, the second audit).
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (e.loadedFromDisk() && !e.getLevel().isClientSide() && e.getEntity().getType() == com.starkinhon.battlegroundsmod.ModEntities.FREEZA_TOTAL.get()
+                    && e.getEntity().getPersistentData().getBoolean(EndBossLoot.WORLD_TAG)
+                    && (current == null || !e.getEntity().getUUID().equals(current.freeza))) {
+                e.setCanceled(true);
+            }
+        });
         // The ship lives in memory only: closing the server mid-fight left its blocks in the world for good (Stark 2026-12-04,
         // the audit). It takes off as the server stops, Freeza with it (he is free to land again another day).
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> {
