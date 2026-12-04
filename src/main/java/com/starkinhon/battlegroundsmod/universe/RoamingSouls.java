@@ -3,14 +3,15 @@
 package com.starkinhon.battlegroundsmod.universe;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
+import com.starkinhon.battlegroundsmod.boss.SoulCeremony;
+import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenIllusion;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 import com.starkinhon.battlegroundsmod.power.Progression;
 import com.starkinhon.battlegroundsmod.power.Tiers;
@@ -18,12 +19,16 @@ import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.GameRules;
@@ -31,7 +36,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // The SubAlmas out in the normal world (Stark 2026-11-11): any of them can turn up anywhere, in any biome, rare, and
@@ -57,12 +62,14 @@ public final class RoamingSouls {
     // a draw every 75 s and the home biome picking its own 75% of the time, Goku in the Montanhas Paozu or Gaara in the
     // Deserto do Vento came back a minute or two after the kill, and it looked like the same one respawning. Now the
     // players who were there get a rest (QUIET, no roaming SubAlma for them) and that same one keeps away from them for
-    // longer (SAME_AWAY). In memory, by the server's tick count: a restart or another world starts clean.
+    // longer (SAME_AWAY). Kept on the player (persistent data, copied on death) and counted in the player's own play
+    // time (2026-12-04): in singleplayer saving and quitting stopped the server and cleared the rest, so the same one
+    // could come back right after loading the world.
     // Shorter since 2026-12-04 (was 5 and 20 min), with the faster draws above.
     private static final int QUIET = 20 * 60 * 2;
     private static final int SAME_AWAY = 20 * 60 * 10;
-    private static final Map<UUID, Integer> QUIET_UNTIL = new HashMap<>();
-    private static final Map<UUID, Map<String, Integer>> AWAY_UNTIL = new HashMap<>();
+    private static final String QUIET_KEY = "souls_roam_quiet";
+    private static final String AWAY_KEY = "souls_roam_away";
 
     private RoamingSouls() {
     }
@@ -71,11 +78,15 @@ public final class RoamingSouls {
         NeoForge.EVENT_BUS.addListener(RoamingSouls::onServerTick);
         // LOWEST and not when cancelled: a death another listener takes back (a revive) is no kill
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDeathEvent.class, RoamingSouls::onDeath);
-        // Not forgotten on logout (2026-11-27): leaving and coming back cleared the rest, and the same SubAlma could turn
-        // up again right after. The entries end by themselves (by tick count) and the server's stop clears them all.
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
-            QUIET_UNTIL.clear();
-            AWAY_UNTIL.clear();
+        // Not forgotten on logout (2026-11-27) nor on save and quit (2026-12-04); persistent data is not copied on death
+        // by itself.
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> {
+            CompoundTag from = event.getOriginal().getPersistentData(), to = event.getEntity().getPersistentData();
+            for (String key : new String[] {QUIET_KEY, AWAY_KEY}) {
+                if (from.contains(key) && !to.contains(key)) {
+                    to.put(key, from.get(key).copy());
+                }
+            }
         });
     }
 
@@ -83,7 +94,7 @@ public final class RoamingSouls {
     private static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide || boss.isBoss()
                 || boss.puppetOwner() != null || boss.dungeonFight() || boss.level().dimension() != Level.OVERWORLD
-                || !(event.getSource().getEntity() instanceof ServerPlayer)) {
+                || killer(event.getSource(), boss) == null) {
             return;
         }
         ChallengeSpec spec = ChallengeSpec.get();
@@ -92,11 +103,37 @@ public final class RoamingSouls {
             return;
         }
         ServerLevel level = (ServerLevel) boss.level();
-        int now = level.getServer().getTickCount();
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, boss.getBoundingBox().inflate(NEARBY))) {
-            QUIET_UNTIL.put(player.getUUID(), now + QUIET);
-            AWAY_UNTIL.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(id, now + SAME_AWAY);
+            int now = playTime(player);
+            CompoundTag data = player.getPersistentData();
+            data.putInt(QUIET_KEY, now + QUIET);
+            CompoundTag away = data.getCompound(AWAY_KEY);
+            away.putInt(id, now + SAME_AWAY);
+            data.put(AWAY_KEY, away);
         }
+    }
+
+    // The player behind the kill: the one of the blow or the one the game credits, or else the owner of what landed it
+    // (2026-12-04: a Kage Bunshin, an Aizen illusion, a Makima puppet or a pet finishing it gave no rest). Null if none.
+    private static ServerPlayer killer(DamageSource source, SoulBoss boss) {
+        ServerPlayer player = SoulCeremony.credited(source, boss);
+        if (player != null) {
+            return player;
+        }
+        Entity by = source.getEntity() != null ? source.getEntity() : boss.getKillCredit();
+        Entity owner = null;
+        if (by instanceof NarutoClone clone) {
+            owner = clone.ownerEntity();
+        } else if (by instanceof AizenIllusion illusion) {
+            owner = illusion.owner().map(((ServerLevel) boss.level())::getEntity).orElse(null);
+        } else if (by instanceof SoulBoss puppet && puppet.puppetOwner() != null) {
+            owner = puppet.puppetOwner();
+        } else if (by instanceof LivingEntity living && Puppets.ownerOf(living) != null) {
+            owner = Puppets.ownerOf(living);
+        } else if (by instanceof OwnableEntity pet) {
+            owner = pet.getOwner();
+        }
+        return owner instanceof ServerPlayer p && !p.isSpectator() ? p : null;
     }
 
     // The grace counts the player's whole time in this world (Stark 2026-11-27: "mundo ta vazio de subalma"): it used
@@ -108,35 +145,37 @@ public final class RoamingSouls {
 
     // True while that player rests after a kill.
     public static boolean resting(ServerPlayer player) {
-        return resting(player, player.getServer().getTickCount());
-    }
-
-    private static boolean resting(ServerPlayer player, int now) {
-        Integer until = QUIET_UNTIL.get(player.getUUID());
-        if (until == null) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(QUIET_KEY)) {
             return false;
         }
-        if (now >= until) {
-            QUIET_UNTIL.remove(player.getUUID());
+        if (playTime(player) >= data.getInt(QUIET_KEY)) {
+            data.remove(QUIET_KEY);
             return false;
         }
         return true;
     }
 
     // The pool without the ones that player beat out in the world a short while ago.
-    private static List<String> withoutRecent(ServerPlayer player, List<String> pool, int now) {
-        Map<String, Integer> away = AWAY_UNTIL.get(player.getUUID());
-        if (away == null) {
+    private static List<String> withoutRecent(ServerPlayer player, List<String> pool) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(AWAY_KEY)) {
             return pool;
         }
-        away.values().removeIf(until -> now >= until);
+        CompoundTag away = data.getCompound(AWAY_KEY);
+        int now = playTime(player);
+        for (String id : new ArrayList<>(away.getAllKeys())) {
+            if (now >= away.getInt(id)) {
+                away.remove(id);
+            }
+        }
         if (away.isEmpty()) {
-            AWAY_UNTIL.remove(player.getUUID());
+            data.remove(AWAY_KEY);
             return pool;
         }
         List<String> out = new ArrayList<>();
         for (String id : pool) {
-            if (!away.containsKey(id)) {
+            if (!away.contains(id)) {
                 out.add(id);
             }
         }
@@ -147,7 +186,6 @@ public final class RoamingSouls {
         if (event.getServer().getTickCount() % INTERVAL != 37 || !Progression.on(event.getServer())) {
             return;
         }
-        int now = event.getServer().getTickCount();
         cleanup(event.getServer().overworld());
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
@@ -156,12 +194,12 @@ public final class RoamingSouls {
             if (player.isSpectator() || !player.isAlive() || level.dimension() != Level.OVERWORLD
                     || com.starkinhon.battlegroundsmod.intro.Intro.busy(player)
                     || playTime(player) < GRACE_TICKS || level.getDifficulty() == Difficulty.PEACEFUL
-                    || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player, now)) {
+                    || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player)) {
                 continue;
             }
             RandomSource random = level.getRandom();
             List<String> all = pool(Tiers.of(player));
-            List<String> pool = withoutRecent(player, all, now);
+            List<String> pool = withoutRecent(player, all);
             // the same everywhere (Stark 2026-11-27): the home biomes (more of them, and their own ones) left the other
             // biomes emptier and some SubAlmas turned up much less than others
             if (random.nextDouble() >= CHANCE) {
