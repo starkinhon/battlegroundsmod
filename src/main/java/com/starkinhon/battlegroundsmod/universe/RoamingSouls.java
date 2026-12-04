@@ -143,7 +143,10 @@ public final class RoamingSouls {
         int now = event.getServer().getTickCount();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             ServerLevel level = player.serverLevel();
+            // not in the introduction (Stark 2026-12-04, second audit: its last act is in the real Shibuya, past the five
+            // minutes, and a SubAlma came down a roof at the Itadori with no skills)
             if (player.isSpectator() || !player.isAlive() || level.dimension() != Level.OVERWORLD
+                    || com.starkinhon.battlegroundsmod.intro.Intro.busy(player)
                     || playTime(player) < GRACE_TICKS || level.getDifficulty() == Difficulty.PEACEFUL
                     || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || resting(player, now)) {
                 continue;

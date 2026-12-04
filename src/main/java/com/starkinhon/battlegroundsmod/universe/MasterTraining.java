@@ -92,7 +92,11 @@ public final class MasterTraining {
             if (!level.getEntities(type, area, Entity::isAlive).isEmpty()) {
                 continue;
             }
-            BlockPos at = DbActivities.dryGround(level, hx, hz, 12);
+            // on the natural ground by his place first (never up on its stair or roof); the old way only without any
+            BlockPos at = UniverseSpawns.naturalNear(level, hx, hz, 12);
+            if (at == null) {
+                at = DbActivities.dryGround(level, hx, hz, 12);
+            }
             if (at == null) {
                 continue;
             }

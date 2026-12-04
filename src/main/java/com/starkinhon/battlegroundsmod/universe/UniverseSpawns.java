@@ -444,6 +444,40 @@ public final class UniverseSpawns {
         return null;
     }
 
+    // For a master by his place (MasterTraining): the nearest column around x, z whose ground at the terrain's own height
+    // is natural (grass, dirt, sand, stone, snow), never a stairway, roof or wall of the place (Stark 2026-12-04, second
+    // audit: the heightmap's top put the Pico's Jiraiya up on its stair). Null when none within the radius.
+    static BlockPos naturalNear(ServerLevel level, int x, int z, int radius) {
+        var source = level.getChunkSource();
+        long seed = level.getSeed();
+        for (int r = 0; r <= radius; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r || !level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))) {
+                        continue;
+                    }
+                    int cx = x + dx, cz = z + dz;
+                    int land = com.starkinhon.battlegroundsmod.world.TerrainHeight.at(source.getGenerator(), level, source.randomState(),
+                            (int) (seed ^ (seed >>> 32)), cx, cz);
+                    for (int d = 0; d <= 4; d++) {
+                        for (int y : d == 0 ? new int[] {land} : new int[] {land + d, land - d}) {
+                            BlockPos pos = new BlockPos(cx, y, cz);
+                            net.minecraft.world.level.block.state.BlockState under = level.getBlockState(pos.below());
+                            if (y > level.getMinBuildHeight() + 1 && level.getFluidState(pos).isEmpty()
+                                    && (under.is(net.minecraft.tags.BlockTags.DIRT) || under.is(net.minecraft.tags.BlockTags.SAND)
+                                            || under.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                                            || under.is(net.minecraft.world.level.block.Blocks.SNOW_BLOCK))
+                                    && walkable(level, pos) && walkable(level, pos.above())) {
+                                return pos;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     // Inside a mission's or a special place (Stark 2026-11-13: pirates in the Kame House, dinosaurs in Goku's house, a
     // crowd in the bell test): no creature of the world comes in there. The missions bring their own enemies.
     public static boolean inStructure(ServerLevel level, int x, int z) {

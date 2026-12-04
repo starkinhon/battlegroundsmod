@@ -1387,6 +1387,7 @@ public final class NarutoActivities {
         if (snake instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         st.putLong("cobra_dia", day(level));
         title(player, "cobra_acordou", null, 0x9AA45A);
@@ -1420,6 +1421,7 @@ public final class NarutoActivities {
         if (sal instanceof Mob mob) {
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         st.putLong("sal_dia", day(level));
         title(player, "salamandra", null, 0x8FE04A);
@@ -1452,6 +1454,7 @@ public final class NarutoActivities {
             mob.addTag("souls_naruto_pico");
             mob.setTarget(player);
             mob.setPersistenceRequired();
+            MissionMobs.mark(mob);
         }
         title(player, "sapo_desafio", null, 0xE6A14A);
     }
