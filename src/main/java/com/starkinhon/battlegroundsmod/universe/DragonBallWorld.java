@@ -24,8 +24,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -476,76 +474,12 @@ public final class DragonBallWorld {
         com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.summon(player);
     }
 
-    // The more wishes (Stark 2026-11-10: "mais pedido pro Shenlong"): a soul, a rival, eternal life for a while.
+    // The old "Vida eterna" (before the remake of 2026-12-04, universe/shenlong/Wishes): dying took no Poder until this
+    // game time. Still read, so a wish made before the update keeps its last minutes.
     public static final String IMMORTAL_TAG = "souls_imortal_ate";
-    private static final int IMMORTAL_TICKS = 20 * 60 * 10;
 
-    // "Vida eterna": 10 minutes of regeneration and resistance, and dying takes no Poder.
-    public static void eternalLife(ServerPlayer player) {
-        player.getPersistentData().putLong(IMMORTAL_TAG, player.serverLevel().getGameTime() + IMMORTAL_TICKS);
-        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, IMMORTAL_TICKS, 1, false, true));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, IMMORTAL_TICKS, 0, false, true));
-    }
-
-    // Whether the "imortal" wish still holds: dying then loses no Poder (Progression).
     public static boolean immortal(ServerPlayer player) {
         return player.getPersistentData().getLong(IMMORTAL_TAG) > player.serverLevel().getGameTime();
-    }
-
-    // "Alma": the soul of a Dragon Ball character the player already beat in its arena (Kuririn's if none yet).
-    public static ItemStack wishedSoul(ServerPlayer player) {
-        var spec = com.starkinhon.battlegroundsmod.skill.ChallengeSpec.get();
-        var universe = spec.universe("dragonball");
-        List<String> beaten = new java.util.ArrayList<>();
-        if (universe != null) {
-            for (var c : universe.desafios()) {
-                if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.wins(player).contains(c.id())) {
-                    beaten.add(c.id());
-                }
-            }
-        }
-        String id = beaten.isEmpty() ? "kuririn" : beaten.get(player.getRandom().nextInt(beaten.size()));
-        try {
-            var soul = ModItems.SOULS.get(com.starkinhon.battlegroundsmod.boss.BossSpec.get(id).poder());
-            if (soul != null) {
-                return new ItemStack(soul.get());
-            }
-        } catch (RuntimeException ignored) {
-        }
-        return new ItemStack(ModItems.SENZU.get(), 5);
-    }
-
-    // "Rival": a Dragon Ball character comes down to fight, out in the world (the next one the player has not beaten
-    // in the book, else any of them).
-    public static boolean rival(ServerPlayer player) {
-        var spec = com.starkinhon.battlegroundsmod.skill.ChallengeSpec.get();
-        var universe = spec.universe("dragonball");
-        if (universe == null || universe.desafios().isEmpty()) {
-            return false;
-        }
-        String pick = null;
-        for (var c : universe.desafios()) {
-            if (!com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.wins(player).contains(c.id())) {
-                pick = c.id();
-                break;
-            }
-        }
-        if (pick == null) {
-            pick = universe.desafios().get(player.getRandom().nextInt(universe.desafios().size())).id();
-        }
-        var key = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.starkinhon.battlegroundsmod.BattlegroundsMod.MODID, pick);
-        if (!net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(key)) {
-            return false;
-        }
-        var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(key);
-        var at = player.blockPosition().relative(player.getDirection(), 8);
-        at = player.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
-        var entity = type.spawn(player.serverLevel(), at, net.minecraft.world.entity.MobSpawnType.EVENT);
-        if (entity instanceof net.minecraft.world.entity.Mob mob) {
-            mob.setTarget(player);
-            mob.setPersistenceRequired();
-        }
-        return entity != null;
     }
 
     // /soul desejo <id>: the wish without the menu, only while Shenlong's menu is up.

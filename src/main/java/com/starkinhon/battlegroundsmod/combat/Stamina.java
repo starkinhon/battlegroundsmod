@@ -52,7 +52,9 @@ public final class Stamina {
 
     private static boolean free(LivingEntity entity) {
         PowerData data = entity.getData(ModAttachments.POWER);
-        return data.noCooldown || entity instanceof ServerPlayer player && player.isCreative() && !StaminaSpec.get().gastaNoCriativo();
+        return data.noCooldown || entity instanceof ServerPlayer player && player.isCreative() && !StaminaSpec.get().gastaNoCriativo()
+                // Shenlong's "Poder do Dragão Eterno": the bar is not spent while it lasts
+                || com.starkinhon.battlegroundsmod.universe.shenlong.Wishes.dragon(entity);
     }
 
     // A skill of slot was just used: pays its cost and opens the budget a held charge may still drain.
