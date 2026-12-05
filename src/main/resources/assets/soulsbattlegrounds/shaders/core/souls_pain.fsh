@@ -3,9 +3,8 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 
 // The preview's materials, one Mode each:
-//   0 SHELL_F  the Shinra Tensei shell: a rim glow and concentric rings round its axis (UV0.x = latitude)
-//   1 RING_F   the Rinnegan's ring on a disk (UV0 0..1), bands running in (Rings > 0) or out (Rings < 0)
-//   0 and 1 blend over (not additive like the preview): additive over the day sky only went white, never lilac
+//   0 SHELL_F  the Shinra Tensei shell: a rim glow and concentric rings round its axis (UV0.x = latitude), additive
+//   1 RING_F   the Rinnegan's ring on a disk (UV0 0..1), bands running in (Rings > 0) or out (Rings < 0), additive
 //   2 CORE_F   the Chibaku's black core: dark with a bright rim and fine rings at the edge, opaque
 //   3          a lit solid (rods, missiles, mechanical arms), its colour in Color, opaque
 //   4          the soul pulled out (Humano): pale blue, see-through at the middle
@@ -31,7 +30,7 @@ void main() {
         float rings = pow(.5 + .5 * cos(vUv.x * Rings - T * 6.), 6.);
         // the rings a little stronger than the preview's .3: without its bloom they were lost in the game
         float a = (pow(f, 2.6) * .75 + rings * .45 * (.3 + f)) * A;
-        fragColor = vec4(Col, clamp(a, 0., 1.));
+        fragColor = vec4(Col * a, a);
     } else if (Mode < 1.5) {
         float r = length(vUv - .5) * 2.;
         if (r > 1.) discard;
@@ -39,7 +38,7 @@ void main() {
         float bands = pow(.5 + .5 * cos(r * 34. + T * 10. * dir), 8.);
         float edge = smoothstep(1., .9, r) * smoothstep(.15, .5, r);
         float a = bands * edge * A;
-        fragColor = vec4(Col, clamp(a, 0., 1.));
+        fragColor = vec4(Col * a, a);
     } else if (Mode < 2.5) {
         float rings = pow(.5 + .5 * cos(f * 40. - T * 8.), 10.) * f;
         vec3 c = vec3(.78, .7, 1.) * (pow(f, 4.) * 2.6 + rings * .8);
