@@ -419,6 +419,8 @@ public final class FxWorld {
             CravadaRenderer.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
+            // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
+            PnFx.render(camera, partial);
         }
         if (!space) {
             // Sukuna's Fuga, over everything else: its fire is its own light in the dark.

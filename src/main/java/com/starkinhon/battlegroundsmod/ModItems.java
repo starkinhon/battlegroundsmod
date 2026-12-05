@@ -77,6 +77,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.FREEZA_DIVINO, 0xF4F0F6, 0xC050FF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> TOJI_SPAWN_EGG = BattlegroundsMod.ITEMS.register("toji_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.TOJI, 0x1A1A1E, 0xE8E6E2, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> PAIN_SPAWN_EGG = BattlegroundsMod.ITEMS.register("pain_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.PAIN, 0x141318, 0xE46D1B, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SHIGARAKI_SPAWN_EGG = BattlegroundsMod.ITEMS.register("shigaraki_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SHIGARAKI, 0x23232B, 0xB9BEC8, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> MAKIMA_SPAWN_EGG = BattlegroundsMod.ITEMS.register("makima_spawn_egg",

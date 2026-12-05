@@ -192,6 +192,8 @@ public final class Ruin {
         int seed = 3;
         boolean lava, left;
         double base = Double.NaN;
+        // Columns already dug by an earlier job of the same cut (a furrow opened piece by piece, the Fuga's): never twice.
+        Set<Long> done;
 
         public Opts rim(double v) {
             rim = v;
@@ -238,6 +240,11 @@ public final class Ruin {
 
         public Opts left(boolean v) {
             left = v;
+            return this;
+        }
+
+        public Opts done(Set<Long> v) {
+            done = v;
             return this;
         }
     }
@@ -391,7 +398,7 @@ public final class Ruin {
         for (double s = -2; s <= L + 2; s += 0.5) {
             for (double w = -W; w <= W; w += 0.5) {
                 int x = Mth.floor(A.x + dx * s + nx * w), z = Mth.floor(A.z + dz * s + nz * w);
-                if (seen.add(BlockPos.asLong(x, 0, z))) {
+                if (seen.add(BlockPos.asLong(x, 0, z)) && (o.done == null || o.done.add(BlockPos.asLong(x, 0, z)))) {
                     list.add(new double[] {x, z, s, w});
                 }
             }

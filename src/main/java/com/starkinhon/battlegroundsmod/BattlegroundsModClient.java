@@ -390,6 +390,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, HakaiCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, EsferaCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(EsferaCutscene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaCinema::onComputeFov);
         NeoForge.EVENT_BUS.addListener(EsferaCutscene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, CutscenePlayer::onMovementInput);
         NeoForge.EVENT_BUS.addListener(CutscenePlayer::onCameraAngles);
@@ -754,6 +755,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.JOY_BOY.get(), com.starkinhon.battlegroundsmod.client.JoyBoyRenderer::new);
         event.registerEntityRenderer(ModEntities.SAITAMA.get(), com.starkinhon.battlegroundsmod.client.SaitamaRenderer::new);
         event.registerEntityRenderer(ModEntities.SHIGARAKI.get(), context -> new SoulBossRenderer<>(context, "shigaraki", false));
+        event.registerEntityRenderer(ModEntities.PAIN.get(), context -> new SoulBossRenderer<>(context, "pain", true));
         event.registerEntityRenderer(ModEntities.HASHIRAMA.get(), com.starkinhon.battlegroundsmod.client.HashiramaRenderer::new);
         event.registerEntityRenderer(ModEntities.FREEZA_TOTAL.get(), com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer::new);
         // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
@@ -888,6 +890,7 @@ public class BattlegroundsModClient {
         FaceCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.tick();
         ShoulderCutscene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.FugaCinema.tick();
         GrabCutscene.tick();
         BopCutscene.tick();
         HakaiCutscene.tick();
@@ -899,6 +902,7 @@ public class BattlegroundsModClient {
         FxWorld.tick();
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
         SkillEffects.tick();

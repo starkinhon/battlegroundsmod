@@ -112,6 +112,9 @@ public final class Powers {
     public static final Power FREEZA_DIVINO = registerHidden(com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzDivino.create());
     // Toji Fushiguro, end-game boss only (Jujutsu, 2026-11-22): never a soul.
     public static final Power TOJI = registerHidden(com.starkinhon.battlegroundsmod.power.powers.toji.Toji.create());
+    // Pain (Naruto), the villains' tournament (Stark 2026-12-05): only his entity uses it for now (boss/PainEntity), not a
+    // soul a player wears; the playable one comes in a later update.
+    public static final Power PAIN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());
     // The Dragon World's enemies, two moves each (DbMobs).
     public static final Power DB_SAIBAMAN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.sub.db.DbMobs.saibaman());
     public static final Power DB_BANDIT = registerHidden(com.starkinhon.battlegroundsmod.power.powers.sub.db.DbMobs.bandit());
