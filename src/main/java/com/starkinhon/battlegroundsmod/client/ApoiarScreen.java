@@ -42,14 +42,18 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 // Models takes the top left). It opens this screen with two tabs: Ko-fi for players abroad (card or PayPal, opens the
 // browser through vanilla's "open this link?" screen) and Pix for Brazilians (the LivePix QR code to point the bank app
 // at, plus open and copy buttons). A game in Portuguese opens on the Pix tab.
-// The links live in the two constants below. A blank link drops its tab; with both blank, no button shows anywhere.
+// The links live in the constants below. A blank link drops its tab; with both blank, no Apoiar button shows anywhere.
+// Stark's YouTube channel (2026-12-05) gets its own button beside Apoiar (red play icon), opening the channel through the
+// same "open this link?" screen; blank = no button.
 // The Pix QR code is the picture textures/gui/apoiar/pix_qr.png (black on white, any square size); without it the Pix
 // tab shows only the buttons. tools/apoiar/gerar_qr.py makes it from the link.
 public class ApoiarScreen extends Screen {
     // ---- Stark's links (blank = that tab is hidden) ----
     public static final String KOFI_URL = "";
     public static final String PIX_URL = "";
+    public static final String YOUTUBE_URL = "";
 
+    private static final ResourceLocation YOUTUBE = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/youtube.png");
     private static final ResourceLocation HEART = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/coracao.png");
     // optional (only once Stark has the LivePix link): split so tools/modid/check.py doesn't count it as a missing asset
     private static final ResourceLocation QR = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/apoiar/" + "pix_qr.png");
@@ -80,8 +84,11 @@ public class ApoiarScreen extends Screen {
 
     // ---------------------------------------------------------------- the corner buttons
 
+    // Title screen: top right corner, Apoiar outermost and YouTube to its left. Pause menu: bottom left corner, Apoiar
+    // first and YouTube to its right.
     public static void onScreenInit(ScreenEvent.Init.Post event) {
-        if (!enabled()) {
+        boolean youtube = !YOUTUBE_URL.isBlank();
+        if (!enabled() && !youtube) {
             return;
         }
         Screen screen = event.getScreen();
@@ -89,21 +96,44 @@ public class ApoiarScreen extends Screen {
         if (!title && !(screen instanceof PauseScreen pause && pause.showsPauseMenu())) {
             return;
         }
-        Component label = Component.translatable("screen.soulsbattlegrounds.apoiar.button");
-        Font font = Minecraft.getInstance().font;
-        int w = font.width(label) + HeartButton.ICON + HeartButton.GAP + 12, h = 20;
-        int x = title ? screen.width - w - 6 : 6, y = title ? 6 : screen.height - h - 6;
-        HeartButton b = new HeartButton(x, y, w, h, label, press -> Minecraft.getInstance().setScreen(new ApoiarScreen(screen)));
-        b.setTooltip(Tooltip.create(Component.translatable("screen.soulsbattlegrounds.apoiar.button.tip")));
-        event.addListener(b);
+        List<IconButton> buttons = new java.util.ArrayList<>();
+        if (enabled()) {
+            buttons.add(button("button", HEART, press -> Minecraft.getInstance().setScreen(new ApoiarScreen(screen))));
+        }
+        if (youtube) {
+            buttons.add(button("youtube", YOUTUBE, press -> ConfirmLinkScreen.confirmLinkNow(screen, YOUTUBE_URL)));
+        }
+        int h = 20, gap = 4, y = title ? 6 : screen.height - h - 6;
+        int x = title ? screen.width - 6 : 6;
+        for (IconButton b : buttons) {
+            if (title) {
+                x -= b.getWidth();
+                b.setPosition(x, y);
+                x -= gap;
+            } else {
+                b.setPosition(x, y);
+                x += b.getWidth() + gap;
+            }
+            event.addListener(b);
+        }
     }
 
-    // A vanilla button with the 12x12 heart just left of its text, the pair centered.
-    private static final class HeartButton extends Button {
-        static final int ICON = 12, GAP = 4;
+    private static IconButton button(String key, ResourceLocation icon, Button.OnPress press) {
+        Component label = Component.translatable("screen.soulsbattlegrounds.apoiar." + key);
+        int w = Minecraft.getInstance().font.width(label) + IconButton.ICON + IconButton.GAP + 12;
+        IconButton b = new IconButton(0, 0, w, 20, label, icon, press);
+        b.setTooltip(Tooltip.create(Component.translatable("screen.soulsbattlegrounds.apoiar." + key + ".tip")));
+        return b;
+    }
 
-        HeartButton(int x, int y, int w, int h, Component message, OnPress press) {
+    // A vanilla button with a 12x12 icon just left of its text, the pair centered.
+    private static final class IconButton extends Button {
+        static final int ICON = 12, GAP = 4;
+        private final ResourceLocation icon;
+
+        IconButton(int x, int y, int w, int h, Component message, ResourceLocation icon, OnPress press) {
             super(x, y, w, h, message, press, DEFAULT_NARRATION);
+            this.icon = icon;
         }
 
         @Override
@@ -111,7 +141,7 @@ public class ApoiarScreen extends Screen {
             int total = ICON + GAP + font.width(getMessage());
             int left = getX() + (getWidth() - total) / 2;
             g.setColor(1, 1, 1, alpha);
-            g.blit(HEART, left, getY() + (getHeight() - ICON) / 2, 0, 0, ICON, ICON, ICON, ICON);
+            g.blit(icon, left, getY() + (getHeight() - ICON) / 2, 0, 0, ICON, ICON, ICON, ICON);
             g.setColor(1, 1, 1, 1);
             g.drawString(font, getMessage(), left + ICON + GAP, getY() + (getHeight() - 8) / 2, color);
         }
