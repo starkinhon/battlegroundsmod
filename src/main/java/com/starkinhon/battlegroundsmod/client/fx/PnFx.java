@@ -212,15 +212,108 @@ public final class PnFx {
     // Colours of the preview's DUSTC.
     private static final int EARTH = 0x8F7A62, LIGHT = 0xC9BBA5, DARK = 0x5E544C, LILAC_D = 0xD9CCFF;
 
-    // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size.
+    // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size. Pain's own dust,
+    // drawn like the preview's dustPts (a soft round disc, lit from above, Mode 5), not the mod's jump/dash smoke sprite.
+    private static final int DUST_MAX = 4000;
+    private static final List<Dust> DUSTS = new ArrayList<>();
+
+    private static final class Dust {
+        double x, y, z, px, py, pz, vx, vy, vz;
+        final double s0, life, a;
+        final float r, g, b;
+        double t;
+
+        Dust(Vec3 p, Vec3 v, double s0, double life, int color, double a) {
+            x = px = p.x;
+            y = py = p.y;
+            z = pz = p.z;
+            vx = v.x;
+            vy = v.y;
+            vz = v.z;
+            this.s0 = s0;
+            this.life = life;
+            this.a = a;
+            r = (color >> 16 & 255) / 255f;
+            g = (color >> 8 & 255) / 255f;
+            b = (color & 255) / 255f;
+        }
+    }
+
     private static void dust(Vec3 p, Vec3 v, double size, double life, int color, double alpha) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.cameraEntity == null || mc.cameraEntity.distanceToSqr(p) > 160 * 160) {
             return;
         }
-        mc.level.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.DUST, color,
-                (float) Math.min(1, alpha * 1.5), (float) (size * 0.55), 1.8f, Math.max(2, (int) Math.round(life * 20)), 0.92f, -0.001f, 1, 0),
-                p.x, p.y, p.z, v.x / 20, v.y / 20, v.z / 20);
+        if (DUSTS.size() >= DUST_MAX) {
+            DUSTS.remove(0);
+        }
+        DUSTS.add(new Dust(p, v, size, Math.max(0.1, life), color, alpha));
+    }
+
+    // The preview's updateDust, one tick at a time.
+    private static void tickDust() {
+        double dt = 0.05;
+        DUSTS.removeIf(d -> {
+            d.t += dt;
+            if (d.t > d.life) {
+                return true;
+            }
+            d.px = d.x;
+            d.py = d.y;
+            d.pz = d.z;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.z += d.vz * dt;
+            double f = 1 - 1.6 * dt;
+            d.vx *= f;
+            d.vy *= f;
+            d.vz *= f;
+            d.vy += 0.4 * dt;
+            return false;
+        });
+    }
+
+    private static void renderDust(Vec3 camera, float partialTick, float t) {
+        if (DUSTS.isEmpty()) {
+            return;
+        }
+        net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = cam.getLeftVector(), up = cam.getUpVector();
+        Vector3f look = cam.getLookVector();
+        BufferBuilder b = ShigDraw.begin();
+        for (Dust d : DUSTS) {
+            double k = Mth.clamp((d.t + partialTick * 0.05) / d.life, 0, 1);
+            float a = (float) (d.a * Math.min(1, k * 10) * (1 - k) * (1 - k));
+            if (a <= 0.004f) {
+                continue;
+            }
+            // gl_PointSize = aSize * 450 / depth on the preview's canvas: about a quarter of the size as world radius
+            float h = (float) (0.25 * d.s0 * (1 + 1.8 * easeOut(k, 2)));
+            float x = (float) (Mth.lerp(partialTick, d.px, d.x) - camera.x);
+            float y = (float) (Mth.lerp(partialTick, d.py, d.y) - camera.y);
+            float z = (float) (Mth.lerp(partialTick, d.pz, d.z) - camera.z);
+            float lx = left.x() * h, ly = left.y() * h, lz = left.z() * h;
+            float ux = up.x() * h, uy = up.y() * h, uz = up.z() * h;
+            // corners: (u, v) = (0,0) top-left .. (1,1) bottom-right, as gl_PointCoord
+            float[][] c = {{x + lx + ux, y + ly + uy, z + lz + uz, 0, 0}, {x - lx + ux, y - ly + uy, z - lz + uz, 1, 0},
+                    {x - lx - ux, y - ly - uy, z - lz - uz, 1, 1}, {x + lx - ux, y + ly - uy, z + lz - uz, 0, 1}};
+            int[] idx = {0, 1, 2, 0, 2, 3};
+            for (int i : idx) {
+                ShigDraw.v(b, c[i][0], c[i][1], c[i][2], d.r, d.g, d.b, a, c[i][3], c[i][4], 0, 0, 0, 0, -look.x(), -look.y(), -look.z());
+            }
+        }
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        // the preview has no night: at night the dust darkens with the sky (getSkyDarken 0.2 .. 1)
+        float day = level == null ? 1 : Mth.clamp(0.35f + 0.65f * (level.getSkyDarken(partialTick) - 0.2f) / 0.8f, 0.35f, 1f);
+        set(5, 1, 0, new float[] {day, day, day}, t);
+        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+    }
+
+    private static int mixC(int a, int b, float k) {
+        int r = Math.round(Mth.lerp(k, a >> 16 & 255, b >> 16 & 255));
+        int g = Math.round(Mth.lerp(k, a >> 8 & 255, b >> 8 & 255));
+        int bl = Math.round(Mth.lerp(k, a & 255, b & 255));
+        return r << 16 | g << 8 | bl;
     }
 
     private static double rr(double a, double b) {
@@ -299,7 +392,7 @@ public final class PnFx {
         shake(big ? 0.7f : 0.35f, p);
         for (int i = 0; i < (big ? 40 : 22); i++) {
             Vec3 d = new Vec3(rr(-1, 1), rr(0, 1.2), rr(-1, 1)).normalize();
-            dust(p, d.scale(rr(4, 10) * (big ? 1.4 : 1)), rr(1, 2) * (big ? 1.4 : 1), rr(0.6, 1.3), RND.nextFloat() > 0.5f ? LIGHT : LILAC_D, 0.45);
+            dust(p, d.scale(rr(4, 10) * (big ? 1.4 : 1)), rr(1, 2) * (big ? 1.4 : 1), rr(0.6, 1.3), mixC(LIGHT, LILAC_D, RND.nextFloat() * 0.4f), 0.45);
         }
         ScreenFx.flash(0xFFFFFF, (big ? 0.35f : 0.15f) * n, 5);
         ripple(p, big ? 7 : 4, 0.45f, 0.9f);
@@ -653,11 +746,12 @@ public final class PnFx {
 
     public static boolean active() {
         return !SHELLS.isEmpty() || !DISKS.isEmpty() || !CORES.isEmpty() || !GATHERS.isEmpty() || !DEBS.isEmpty() || !RODS.isEmpty()
-                || !MISSILES.isEmpty() || !MARKS.isEmpty() || !ARMS.isEmpty() || !SOULS.isEmpty() || !OUTLINES.isEmpty() || !DRAINS.isEmpty() || !EYES.isEmpty()
+                || !MISSILES.isEmpty() || !MARKS.isEmpty() || !ARMS.isEmpty() || !SOULS.isEmpty() || !OUTLINES.isEmpty() || !DRAINS.isEmpty() || !EYES.isEmpty() || !DUSTS.isEmpty()
                 || greyUntil > now();
     }
 
     public static void clear() {
+        DUSTS.clear();
         SHELLS.clear();
         DISKS.clear();
         CORES.clear();
@@ -699,6 +793,7 @@ public final class PnFx {
             }
             return false;
         });
+        tickDust();
         shellDust(Minecraft.getInstance().level, t);
         trails(t);
         double c = t / 20.0;
@@ -776,6 +871,7 @@ public final class PnFx {
         // the souls and the drain motes
         souls(camera, tt, (float) t, level);
         eyes(camera, tt, (float) t, level);
+        renderDust(camera, partialTick, (float) t);
     }
 
     private static final float[] EYE_C = {0.66f, 0.46f, 1.00f};

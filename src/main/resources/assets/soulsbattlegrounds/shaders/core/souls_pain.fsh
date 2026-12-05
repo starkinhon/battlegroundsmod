@@ -8,6 +8,7 @@
 //   2 CORE_F   the Chibaku's black core: dark with a bright rim and fine rings at the edge, opaque
 //   3          a lit solid (rods, missiles, mechanical arms), its colour in Color, opaque
 //   4          the soul pulled out (Humano): pale blue, see-through at the middle
+//   5          the dust (the preview's dustMat): a soft round disc on a camera quad (UV0 0..1), lit from above, Col.r = daylight
 in vec2 vUv;
 in vec3 vW;
 in vec3 vN;
@@ -47,8 +48,15 @@ void main() {
         float spec = pow(max(dot(reflect(-L, n), v), 0.), 24.) * 0.5;
         vec3 c = vC.rgb * (0.4 + 0.7 * max(dot(n, L), 0.)) + spec;
         fragColor = vec4(c, 1.);
-    } else {
+    } else if (Mode < 4.5) {
         float a = (0.18 + pow(f, 1.8) * 0.9) * A;
         fragColor = vec4(Col * (0.6 + f * 0.8), a);
+    } else {
+        vec2 q = vUv - .5;
+        float d = length(q) * 2.;
+        if (d > 1.) discard;
+        float a = (1. - d * d) * vC.a;
+        float lit = (.82 + .25 * (-q.y)) * Col.r;
+        fragColor = vec4(vC.rgb * lit, a);
     }
 }
