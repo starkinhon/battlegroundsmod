@@ -82,6 +82,12 @@ public final class BarbaNegra {
     // chance to be half swallowed by the darkness opening on his chest, inner cooldown 8 s. A physical blow never is.
     public static void onIncomingDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         LivingEntity self = event.getEntity();
+        // sunk in the Black Hole up to the chest: the ground round them is darkness, not a wall (no suffocation)
+        if (!event.isCanceled() && SubCommon.hasState(self, "bn_sunk")
+                && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.isCanceled() || !is(self) || !(self.level() instanceof ServerLevel level)) {
             return;
         }

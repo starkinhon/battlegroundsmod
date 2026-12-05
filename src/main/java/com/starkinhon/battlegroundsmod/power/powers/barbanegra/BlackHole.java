@@ -88,8 +88,11 @@ public final class BlackHole {
                     double y0 = t.getY(), x0 = t.getX(), z0 = t.getZ();
                     int born = age;
                     sunkAt.put(t.getId(), age);
-                    sunk.put(t.getId(), Freeze.hold(t, 50, a -> new Vec3(x0, y0 - 1.15 * (1 - Math.pow(1 - Math.min(1, a / 28.0), 2)), z0)));
-                    PowerLogic.seal(t, 50);
+                    // held down until the swallow lets go (never freed while still under the ground)
+                    int hold = Math.max(50, swallow - age + 2);
+                    sunk.put(t.getId(), Freeze.hold(t, hold, a -> new Vec3(x0, y0 - 1.15 * (1 - Math.pow(1 - Math.min(1, a / 28.0), 2)), z0)));
+                    PowerLogic.seal(t, hold);
+                    SubCommon.setState(t, "bn_sunk", hold + 20);
                     SubCommon.sound(level, t.position(), SoundEvents.MUD_STEP, 1.5f, 0.5f);
                 }
                 sunkAt.forEach((id, born) -> {
@@ -105,6 +108,15 @@ public final class BlackHole {
                 sunkAt.keySet().forEach(id -> {
                     if (level.getEntity(id) instanceof LivingEntity t) {
                         Stun.apply(t, 20);
+                        // the darkness lets go: back up on the ground (they were held down to the chest; left there they
+                        // stayed inside the blocks and died buried, Stark 5/12)
+                        BlockPos fp = t.blockPosition();
+                        if (level.getBlockState(fp).isSuffocating(level, fp)) {
+                            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fp.getX(), fp.getZ());
+                            if (y - t.getY() < 4) {
+                                t.teleportTo(t.getX(), y, t.getZ());
+                            }
+                        }
                     }
                 });
                 sunk.clear();
