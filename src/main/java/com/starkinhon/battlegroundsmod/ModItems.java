@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.item.AizenSwordItem;
 import com.starkinhon.battlegroundsmod.item.KokushiboSwordItem;
+import com.starkinhon.battlegroundsmod.item.CreatorRodItem;
 import com.starkinhon.battlegroundsmod.item.FightRodItem;
 import com.starkinhon.battlegroundsmod.item.PowerBookItem;
 import com.starkinhon.battlegroundsmod.item.SoulInsectItem;
@@ -33,6 +34,18 @@ public final class ModItems {
     // Pick two mobs and make them fight (fight/FightRod).
     public static final DeferredItem<FightRodItem> FIGHT_ROD = BattlegroundsMod.ITEMS.registerItem("fight_rod",
             FightRodItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    // The creator rods for staging the videos' fights (item/CreatorRodItem, fight/CreatorRods). Creative or op only.
+    public static final DeferredItem<CreatorRodItem> KILL_ROD = creatorRod(CreatorRodItem.Kind.KILL);
+    public static final DeferredItem<CreatorRodItem> HEAL_ROD = creatorRod(CreatorRodItem.Kind.HEAL);
+    public static final DeferredItem<CreatorRodItem> CLEAR_ROD = creatorRod(CreatorRodItem.Kind.CLEAR);
+    public static final DeferredItem<CreatorRodItem> PACIFIC_ROD = creatorRod(CreatorRodItem.Kind.PACIFIC);
+    public static final DeferredItem<CreatorRodItem> FIGHT_TEAM_ROD = creatorRod(CreatorRodItem.Kind.TEAM);
+
+    private static DeferredItem<CreatorRodItem> creatorRod(CreatorRodItem.Kind kind) {
+        return BattlegroundsMod.ITEMS.registerItem(kind.id, properties -> new CreatorRodItem(properties, kind),
+                new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    }
 
     // Aizen's sword: the model from the Armario Souls viewer, as a normal (unbreakable) sword.
     public static final DeferredItem<AizenSwordItem> AIZEN_SWORD = BattlegroundsMod.ITEMS.registerItem("aizen_sword",

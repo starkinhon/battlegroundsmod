@@ -106,6 +106,8 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.universe.NichirinWounds.register();
         com.starkinhon.battlegroundsmod.item.SoulCandyItem.register();
         FightRod.register();
+        com.starkinhon.battlegroundsmod.fight.Pacific.register();
+        com.starkinhon.battlegroundsmod.fight.TeamFight.register();
         com.starkinhon.battlegroundsmod.combat.Freeze.register();
         com.starkinhon.battlegroundsmod.combat.Hover.register();
         com.starkinhon.battlegroundsmod.combat.Hurl.register();

@@ -53,10 +53,15 @@ public final class FightRod {
         NeoForge.EVENT_BUS.addListener(FightRod::onServerStopped);
     }
 
-    // The forced enemy of this mob, or null when it is not in a Fight Rod duel.
+    // The forced enemy of this mob, or null when it is not in a Fight Rod duel nor a Fight Team Rod fight (TeamFight).
     public static Mob enemyOf(Mob mob) {
         Mob enemy = ENEMY.get(mob);
-        return enemy != null && fighting(enemy) ? enemy : null;
+        return enemy != null && fighting(enemy) ? enemy : TeamFight.enemyOf(mob);
+    }
+
+    // Out of its duel (the Fight Team Rod or the Pacific Rod took it).
+    static void release(Mob mob) {
+        endFight(mob);
     }
 
     // Runs before the mob's own interaction, so villagers, horses etc. don't open menus or get mounted.
@@ -115,6 +120,11 @@ public final class FightRod {
     private static void startFight(ServerLevel level, Mob a, Mob b) {
         endFight(a);
         endFight(b);
+        // A calm mob (Pacific Rod) or a team fighter (Fight Team Rod) put in a duel leaves those.
+        for (Mob mob : new Mob[] { a, b }) {
+            Pacific.release(mob);
+            TeamFight.remove(mob);
+        }
         ENEMY.put(a, b);
         ENEMY.put(b, a);
         for (Mob mob : new Mob[] { a, b }) {
@@ -129,7 +139,7 @@ public final class FightRod {
     }
 
     // Monsters, neutral mobs (wolves, golems...) and the bosses already know how to attack whatever they target.
-    private static boolean canFightOnItsOwn(Mob mob) {
+    static boolean canFightOnItsOwn(Mob mob) {
         return mob instanceof Enemy || mob instanceof NeutralMob;
     }
 
@@ -141,7 +151,7 @@ public final class FightRod {
     }
 
     // Both the classic target and the brain's attack memory (piglins, hoglins, wardens use the brain).
-    private static void aim(Mob mob, Mob enemy) {
+    static void aim(Mob mob, Mob enemy) {
         if (mob.getTarget() != enemy) {
             mob.setTarget(enemy);
         }

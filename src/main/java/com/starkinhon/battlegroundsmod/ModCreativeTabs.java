@@ -49,7 +49,7 @@ public final class ModCreativeTabs {
 
     // Testing and sandbox tools: shown first in the Itens tab.
     private static final Set<String> DEV_IDS = Set.of(
-            "fight_rod", "dummy_spawn_egg", "dummy_attacker_spawn_egg");
+            "fight_rod", "fight_team_rod", "pacific_rod", "kill_rod", "heal_rod", "clear_rod", "dummy_spawn_egg", "dummy_attacker_spawn_egg");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SOULS_AND_BOOKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("souls_books_tab",
             () -> CreativeModeTab.builder()
