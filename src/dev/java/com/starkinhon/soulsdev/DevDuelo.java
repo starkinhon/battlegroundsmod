@@ -1,0 +1,295 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+package com.starkinhon.soulsdev;
+
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.starkinhon.battlegroundsmod.boss.SoulBoss;
+import com.starkinhon.battlegroundsmod.fight.FightRod;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+// Torneio automático entre almas divinas (só teste, servidor dedicado): -Dsoulsdev.duelos=pain,barbanegra|madara,bills
+// (antes da barra: os que estão sendo equilibrados, lutam entre si e contra os de depois), -Dsoulsdev.rodadas=4,
+// -Dsoulsdev.maxSeg=240. Liga allbossestier0, roda tudo em /tick sprint, cada luta num lugar novo do mapa, e escreve
+// soulsdev_duelos.csv (vencedor, tempo, vida, dano por técnica, maior golpe). Depois fecha o servidor.
+public final class DevDuelo {
+    private static final String NS = "soulsbattlegrounds:";
+
+    private record Par(String a, String b) {
+    }
+
+    private static final List<Par> FILA = new ArrayList<>();
+    private static int indice = -1;
+    private static int rodadas = 4;
+    private static int maxTicks = 240 * 20;
+    private static int idade;
+    private static Mob ladoA;
+    private static Mob ladoB;
+    private static String nomeA;
+    private static String nomeB;
+    private static BlockPos centro;
+    private static final Map<String, Double> DANO_A = new LinkedHashMap<>();
+    private static final Map<String, Double> DANO_B = new LinkedHashMap<>();
+    private static double maiorA;
+    private static double maiorB;
+    private static String maiorGolpeA = "";
+    private static String maiorGolpeB = "";
+    private static Path saida;
+    private static boolean ativo;
+
+    private DevDuelo() {
+    }
+
+    @SubscribeEvent
+    public static void onStarted(ServerStartedEvent event) {
+        String duelos = System.getProperty("soulsdev.duelos");
+        if (duelos == null || duelos.isBlank()) {
+            return;
+        }
+        rodadas = Integer.parseInt(System.getProperty("soulsdev.rodadas", "4"));
+        maxTicks = Integer.parseInt(System.getProperty("soulsdev.maxSeg", "240")) * 20;
+        String[] partes = duelos.split("\\|");
+        String[] foco = partes[0].split(",");
+        String[] rivais = partes.length > 1 ? partes[1].split(",") : new String[0];
+        List<Par> pares = new ArrayList<>();
+        for (int i = 0; i < foco.length; i++) {
+            for (int j = i + 1; j < foco.length; j++) {
+                pares.add(new Par(foco[i].trim(), foco[j].trim()));
+            }
+            for (String r : rivais) {
+                if (!r.isBlank()) {
+                    pares.add(new Par(foco[i].trim(), r.trim()));
+                }
+            }
+        }
+        for (int r = 0; r < rodadas; r++) {
+            for (Par p : pares) {
+                // alterna quem nasce de que lado
+                FILA.add(r % 2 == 0 ? p : new Par(p.b(), p.a()));
+            }
+        }
+        MinecraftServer server = event.getServer();
+        ServerLevel level = server.overworld();
+        GameRules rules = level.getGameRules();
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+        rules.getRule(GameRules.RULE_DOMOBLOOT).set(false, server);
+        rules.getRule(com.starkinhon.battlegroundsmod.boss.BossRules.ALL_BOSSES_TIER0).set(true, server);
+        saida = server.getServerDirectory().resolve("soulsdev_duelos.csv");
+        try {
+            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB\n");
+        } catch (IOException e) {
+            SoulsDev.log("duelo: não escreveu csv " + e);
+        }
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "tick sprint 99999999");
+        ativo = true;
+        SoulsDev.log("duelo: " + FILA.size() + " lutas na fila");
+    }
+
+    @SubscribeEvent
+    public static void onTick(ServerTickEvent.Post event) {
+        if (!ativo) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        ServerLevel level = server.overworld();
+        if (ladoA == null) {
+            if (++indice >= FILA.size()) {
+                ativo = false;
+                SoulsDev.log("duelo: FIM");
+                server.halt(false);
+                return;
+            }
+            comecar(level, FILA.get(indice));
+            return;
+        }
+        idade++;
+        if (idade == 40) {
+            try {
+                Method m = FightRod.class.getDeclaredMethod("startFight", ServerLevel.class, Mob.class, Mob.class);
+                m.setAccessible(true);
+                m.invoke(null, level, ladoA, ladoB);
+            } catch (ReflectiveOperationException e) {
+                SoulsDev.log("duelo: startFight falhou " + e);
+            }
+        }
+        boolean vivoA = ladoA.isAlive() && !ladoA.isRemoved();
+        boolean vivoB = ladoB.isAlive() && !ladoB.isRemoved();
+        if (!vivoA || !vivoB || idade >= maxTicks + 40) {
+            terminar(level, vivoA, vivoB);
+        }
+    }
+
+    private static void comecar(ServerLevel level, Par par) {
+        nomeA = par.a();
+        nomeB = par.b();
+        centro = new BlockPos(3000 + indice * 700, 0, 3000);
+        for (int cx = -6; cx <= 6; cx++) {
+            for (int cz = -6; cz <= 6; cz++) {
+                level.setChunkForced((centro.getX() >> 4) + cx, (centro.getZ() >> 4) + cz, true);
+            }
+        }
+        ladoA = criar(level, nomeA, centro.offset(-12, 0, 0));
+        ladoB = criar(level, nomeB, centro.offset(12, 0, 0));
+        DANO_A.clear();
+        DANO_B.clear();
+        maiorA = maiorB = 0;
+        maiorGolpeA = maiorGolpeB = "";
+        idade = 0;
+        if (ladoA == null || ladoB == null) {
+            SoulsDev.log("duelo: não criou " + nomeA + " ou " + nomeB);
+            if (ladoA != null) ladoA.discard();
+            if (ladoB != null) ladoB.discard();
+            ladoA = ladoB = null;
+        }
+    }
+
+    private static Mob criar(ServerLevel level, String nome, BlockPos onde) {
+        EntityType<?> type = EntityType.byString(NS + nome).orElse(null);
+        if (type == null) {
+            return null;
+        }
+        Entity e = type.create(level);
+        if (!(e instanceof Mob mob)) {
+            return null;
+        }
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, onde.getX(), onde.getZ());
+        mob.moveTo(onde.getX() + 0.5, y, onde.getZ() + 0.5, nome.equals(nomeA) ? -90 : 90, 0);
+        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(onde), MobSpawnType.COMMAND, null);
+        level.addFreshEntity(mob);
+        return mob;
+    }
+
+    private static void terminar(ServerLevel level, boolean vivoA, boolean vivoB) {
+        double vidaA = vivoA ? ladoA.getHealth() / ladoA.getMaxHealth() : 0;
+        double vidaB = vivoB ? ladoB.getHealth() / ladoB.getMaxHealth() : 0;
+        String vencedor;
+        if (vivoA && !vivoB) {
+            vencedor = nomeA;
+        } else if (vivoB && !vivoA) {
+            vencedor = nomeB;
+        } else if (!vivoA) {
+            vencedor = "empate";
+        } else {
+            vencedor = "tempo:" + (vidaA >= vidaB ? nomeA : nomeB);
+        }
+        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s\n", indice, nomeA, nomeB,
+                vencedor, Math.max(0, idade - 40) / 20.0, vidaA * 100, vidaB * 100, maiorA * 100, maiorGolpeA, maiorB * 100,
+                maiorGolpeB, mapa(DANO_A), mapa(DANO_B));
+        try {
+            Files.writeString(saida, linha, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            SoulsDev.log("duelo: csv " + e);
+        }
+        SoulsDev.log("duelo: " + linha.trim());
+        for (Mob m : new Mob[] { ladoA, ladoB }) {
+            if (!m.isRemoved()) {
+                m.discard();
+            }
+        }
+        // tudo que sobrou da luta (projéteis, clones, ilusões)
+        for (Entity e : level.getEntities((Entity) null, new net.minecraft.world.phys.AABB(centro).inflate(200, 400, 200),
+                e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
+            e.discard();
+        }
+        for (int cx = -6; cx <= 6; cx++) {
+            for (int cz = -6; cz <= 6; cz++) {
+                level.setChunkForced((centro.getX() >> 4) + cx, (centro.getZ() >> 4) + cz, false);
+            }
+        }
+        ladoA = ladoB = null;
+    }
+
+    private static String mapa(Map<String, Double> m) {
+        StringBuilder sb = new StringBuilder();
+        m.entrySet().stream().sorted((x, y) -> Double.compare(y.getValue(), x.getValue()))
+                .forEach(en -> sb.append(en.getKey()).append('=').append(String.format(java.util.Locale.ROOT, "%.0f", en.getValue() * 100)).append(' '));
+        return sb.toString().trim();
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent.Post event) {
+        if (!ativo || ladoA == null) {
+            return;
+        }
+        LivingEntity vitima = event.getEntity();
+        boolean emA = vitima == ladoA;
+        boolean emB = vitima == ladoB;
+        if (!emA && !emB) {
+            return;
+        }
+        Entity fonte = event.getSource().getEntity();
+        Mob atacante = emA ? ladoB : ladoA;
+        String golpe;
+        if (fonte == atacante) {
+            golpe = golpeAtual(atacante);
+        } else if (fonte == null) {
+            golpe = "amb:" + event.getSource().getMsgId();
+        } else {
+            golpe = "outro:" + event.getSource().getMsgId();
+        }
+        double frac = event.getNewDamage() / vitima.getMaxHealth();
+        // o dano conta pra quem bateu
+        Map<String, Double> m = emB ? DANO_A : DANO_B;
+        m.merge(golpe, frac, Double::sum);
+        if (emB && frac > maiorA) {
+            maiorA = frac;
+            maiorGolpeA = golpe;
+        } else if (emA && frac > maiorB) {
+            maiorB = frac;
+            maiorGolpeB = golpe;
+        }
+    }
+
+    private static Field campoAi;
+    private static Field campoMove;
+
+    private static String golpeAtual(Mob mob) {
+        if (!(mob instanceof SoulBoss boss)) {
+            return "?";
+        }
+        try {
+            if (campoAi == null) {
+                campoAi = SoulBoss.class.getDeclaredField("ai");
+                campoAi.setAccessible(true);
+            }
+            Object ai = campoAi.get(boss);
+            if (ai == null) {
+                return "?";
+            }
+            if (campoMove == null) {
+                campoMove = ai.getClass().getDeclaredField("move");
+                campoMove.setAccessible(true);
+            }
+            Object move = campoMove.get(ai);
+            return move == null ? "soco" : move.toString();
+        } catch (ReflectiveOperationException e) {
+            return "?";
+        }
+    }
+}

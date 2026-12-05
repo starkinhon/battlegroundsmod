@@ -112,7 +112,7 @@ public final class Kaishin {
         SubCommon.sound(level, h, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.5f + 0.1f * L);
         double len = new double[] {0, 38, 52, 70}[L], w0 = new double[] {0, 2.2, 3, 4}[L], spread = new double[] {0, 0.32, 0.38, 0.45}[L];
         double pow = new double[] {0, 30, 38, 48}[L];
-        float near = BarbaNegra.frac(new double[] {0, 0.09, 0.12, 0.16}[L]), far = BarbaNegra.frac(new double[] {0, 0.05, 0.07, 0.09}[L]);
+        float near = BarbaNegra.frac(new double[] {0, 0.14, 0.19, 0.25}[L]), far = BarbaNegra.frac(new double[] {0, 0.08, 0.11, 0.15}[L]);
         shockFan(caster, level, caster.position(), fw, len, w0, spread, pow, (int) Math.round((0.65 + 0.1 * L) * 20), near, far);
         if (L == 3) {
             BarbaNegra.screen(level, h, 3, 1.8, 0.4);
@@ -255,7 +255,7 @@ public final class Kaishin {
                 double L = Math.sqrt(d.x * d.x + d.z * d.z);
                 Tasks.later((int) Math.round(L / 50 * 20), () -> {
                     if (t.isAlive()) {
-                        Combat.hurt(caster, t, BarbaNegra.frac(0.07 * (1 - L / 40)));
+                        Combat.hurt(caster, t, BarbaNegra.frac(0.10 * (1 - L / 40)));
                         Combat.push(t, BarbaNegra.flat(d), 0.5, (16 + 10 * (1 - L / 28)) * 0.05);
                         Stun.apply(t, 25);
                     }

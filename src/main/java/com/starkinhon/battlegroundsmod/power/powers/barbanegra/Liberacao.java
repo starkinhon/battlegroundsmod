@@ -60,7 +60,7 @@ public final class Liberacao {
             }
         }
         int total = bag.size();
-        float damage = BarbaNegra.frac(0.04 + 0.10 * Math.min(1, total / 1500.0));
+        float damage = BarbaNegra.frac(0.06 + 0.14 * Math.min(1, total / 1500.0));
         SubCommon.busy(caster, SPIT_END + 8);
         SubCommon.pose(caster, "barbanegra.liberacao");
         SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 1.6f, 0.4f);

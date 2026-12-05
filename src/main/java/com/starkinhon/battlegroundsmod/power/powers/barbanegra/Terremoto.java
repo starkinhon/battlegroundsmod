@@ -271,7 +271,7 @@ public final class Terremoto {
                 if (L > rf || !hit.add(t.getId())) {
                     continue;
                 }
-                Combat.hurt(caster, t, Mth.lerp((float) Math.min(1, L / 120), BarbaNegra.frac(0.16), BarbaNegra.frac(0.06)));
+                Combat.hurt(caster, t, Mth.lerp((float) Math.min(1, L / 120), BarbaNegra.frac(0.36), BarbaNegra.frac(0.12)));
                 Combat.push(t, BarbaNegra.flat(d), 0.9, (20 * (1 - L / 160) + 8) * 0.05);
                 Stun.apply(t, 30);
             }

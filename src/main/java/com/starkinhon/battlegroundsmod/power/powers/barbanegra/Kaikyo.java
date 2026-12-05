@@ -166,7 +166,7 @@ public final class Kaikyo {
                     }
                     double sp = BarbaNegra.rr(14, 20);
                     Vec3 v = rt.scale(-sp).add(BarbaNegra.rr(-2, 2), 0, BarbaNegra.rr(-2, 2));
-                    Combat.hurt(caster, t, BarbaNegra.frac(0.06));
+                    Combat.hurt(caster, t, BarbaNegra.frac(0.09));
                     Combat.push(t, BarbaNegra.flat(v), sp * 0.05, BarbaNegra.rr(4, 7) * 0.05);
                     Stun.apply(t, 30);
                 }

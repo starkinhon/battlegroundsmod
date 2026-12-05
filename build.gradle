@@ -90,11 +90,23 @@ neoForge {
                     systemProperty "soulsdev.${name}", project.property(name).toString()
                 }
             }
+            if (project.hasProperty('servidorLocal')) {
+                programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565'
+                systemProperty 'soulsdev.servidor', 'sim'
+            }
         }
 
         server {
             server()
+            if (project.hasProperty('servidorDir')) {
+                gameDirectory = project.file(project.property('servidorDir'))
+            }
             programArgument '--nogui'
+            ['duelos', 'rodadas', 'maxSeg'].each { name ->
+                if (project.hasProperty(name)) {
+                    systemProperty "soulsdev.${name}", project.property(name).toString()
+                }
+            }
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
@@ -139,7 +151,7 @@ neoForge {
             sourceSet(sourceSets.main)
         }
         // Mod de teste (src/dev), fora do jar de lançamento.
-        if (!project.hasProperty('noDevMods')) {
+        if (!project.hasProperty('noDevMods') || project.hasProperty('soDev')) {
             soulsdev {
                 sourceSet(sourceSets.dev)
             }
@@ -176,6 +188,8 @@ dependencies {
         // Shoulder Surfing Reloaded (over-the-shoulder camera), version 1.21.1-5.2.0+neoforge (Modrinth id woekHsje).
         localRuntime "maven.modrinth:shoulder-surfing-reloaded:woekHsje"
         // Souls Dev (src/dev): ferramentas de teste, só no runClient.
+        localRuntime sourceSets.dev.output
+    } else if (project.hasProperty('soDev')) {
         localRuntime sourceSets.dev.output
     }
     // Souls Dev usa as classes do mod (PowerLogic, Tasks...).
