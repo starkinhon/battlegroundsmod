@@ -775,7 +775,7 @@ public final class PnFx {
             return;
         }
         double t = now();
-        SHELLS.removeIf(s -> t - s.born > s.dur * 1.6 + 2);
+        SHELLS.removeIf(s -> t - s.born > s.dur + shellHold(s) + 2);
         DISKS.removeIf(d -> t - d.born > d.dur + 2);
         CORES.values().removeIf(c -> t - c.updated > 8);
         MISSILES.values().removeIf(m -> t - m.updated > 6);
@@ -908,14 +908,23 @@ public final class PnFx {
         shader.safeGetUniform("T").set(t);
     }
 
+    // How long (ticks) a shell stays at full size, fading, after it stops growing.
+    private static double shellHold(Shell sh) {
+        return Math.max(12, sh.dur * 1.2);
+    }
+
     private static void shell(Shell sh, Vec3 camera, double tt, float t) {
         double age = tt - sh.born;
         double k = Mth.clamp(age / sh.dur, 0, 1);
         double ease = sh.style == 1 ? 2.2 : 3;
         float R = (float) (0.4 + sh.R * easeOut(k, ease));
-        // a third brighter than the preview's (no bloom here to carry the rim)
-        float alpha = (float) (1 - Math.pow(k, 1.6)) * (sh.style == 2 ? 0.9f : 1f) * 1.35f;
-        if (k >= 1 || alpha <= 0.01f) {
+        // Stark 2026-12-05: "mal da pra ver elas, sao rapidas dmais". It still grows in dur (in step with the hits and the
+        // flying houses), but stays bright while growing and lingers at full size a while, fading, instead of fading from
+        // the first tick and vanishing the moment it is full. A third brighter than the preview's (no bloom here).
+        double hold = shellHold(sh);
+        double fade = age < sh.dur ? 1 - 0.25 * Math.pow(k, 1.6) : 0.75 * Math.pow(Math.max(0, 1 - (age - sh.dur) / hold), 1.5);
+        float alpha = (float) fade * (sh.style == 2 ? 0.9f : 1f) * 1.35f;
+        if (age >= sh.dur + hold || alpha <= 0.01f) {
             return;
         }
         Vec3 o = sh.o.subtract(camera);
