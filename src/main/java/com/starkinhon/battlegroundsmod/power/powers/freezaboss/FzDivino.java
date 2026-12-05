@@ -500,6 +500,9 @@ public final class FzDivino {
         Vec3[] v = new Vec3[2];
         boolean[] dead = new boolean[2];
         int[] life = new int[2];
+        int[][] slid = {{0}, {0}};
+        boolean[] back = new boolean[2];
+        double[] near = {1.0E9, 1.0E9};
         boolean[] cutBoss = {false};
         Set<Integer> cut = new HashSet<>();
         Tasks.add(age -> {
@@ -537,15 +540,27 @@ public final class FzDivino {
                 }
                 any = true;
                 life[i]++;
-                // homing in the flat (a saw turns flat), at most 2.4 rad/s
-                Vec3 aim = target != null && target.isAlive() ? target.position().add(0, 1.1, 0) : p[i].add(v[i].scale(10));
+                // The page's answer: a target that jumps at the last moment lets the saw go under; it turns round and
+                // comes back at Freeza himself (it used to keep circling the target and only cut him by chance).
+                boolean alive = target != null && target.isAlive();
+                if (alive && !back[i]) {
+                    double d = Math.hypot(target.getX() - p[i].x, target.getZ() - p[i].z);
+                    if (d < near[i]) {
+                        near[i] = d;
+                    } else if (near[i] < 2.2 && d > near[i] + 0.8) {
+                        back[i] = true;
+                    }
+                }
+                // homing in the flat (a saw turns flat), at most 2.4 rad/s (coming back: a bit tighter, 3.2)
+                Vec3 aim = back[i] ? bc : alive ? target.position().add(0, 1.1, 0) : p[i].add(v[i].scale(10));
+                double turn = back[i] ? 0.16 : 0.12;
                 double a0 = Math.atan2(v[i].x, v[i].z), a1 = Math.atan2(aim.x - p[i].x, aim.z - p[i].z);
-                double da = Mth.clamp(Mth.wrapDegrees((a1 - a0) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD, -0.12, 0.12);
+                double da = Mth.clamp(Mth.wrapDegrees((a1 - a0) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD, -turn, turn);
                 double a = a0 + da;
                 v[i] = new Vec3(Math.sin(a) * 0.7, 0, Math.cos(a) * 0.7);
                 double gy = DbCommon.groundY(level, p[i]);
-                double want = (target != null && target.isAlive() ? target.getY() : gy) + 1.15;
-                double dy = Mth.clamp(want - p[i].y, -0.25, 0.075);
+                double want = back[i] ? bc.y : (alive ? target.getY() : gy) + 1.15;
+                double dy = Mth.clamp(want - p[i].y, -0.25, back[i] ? 0.25 : 0.075);
                 Vec3 next = p[i].add(v[i].x, dy, v[i].z);
                 if (next.y < gy + 0.5) {
                     next = new Vec3(next.x, gy + 0.5, next.z);
@@ -578,11 +593,20 @@ public final class FzDivino {
                     SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 1.1f);
                     dead[i] = true;
                 }
-                boolean wall = SubCommon.solid(level, next);
-                if (wall) {
-                    JjCommon.crater(level, next, 0.9, 0.8, 2);
-                    DbCommon.boom(level, next, 0.9f, Db.PINK, FreezaTotal.RNG.nextInt(50));
-                    dead[i] = true;
+                // The page: it cuts whole houses on its way, the part over the cut slides off (it went pop on the
+                // first wall it met, tested 2026-12-05). It stops only on what nothing breaks (or with destruction off).
+                if (SubCommon.solid(level, next)) {
+                    BlockPos bp = BlockPos.containing(next);
+                    if (!BlockRules.canBreak(level) || com.starkinhon.battlegroundsmod.combat.BeamBore.tough(level, bp, level.getBlockState(bp))) {
+                        JjCommon.crater(level, next, 0.9, 0.8, 2);
+                        DbCommon.boom(level, next, 0.9f, Db.PINK, FreezaTotal.RNG.nextInt(50));
+                        dead[i] = true;
+                    }
+                }
+                if (!dead[i]) {
+                    if (cutBlocks(level, prev, next, 0.9f, v[i], slid[i], 48) && life[i] % 3 == 0) {
+                        SubCommon.sound(level, next, SoundEvents.WOOD_BREAK, 1.2f, 0.8f);
+                    }
                 }
                 if (life[i] > 90) {
                     dead[i] = true;
@@ -595,6 +619,53 @@ public final class FzDivino {
             return !any;
         });
         return true;
+    }
+
+    // The blocks a saw's edge passed through from a to b, in its own flat plane (the SubAlma Kuririn's Kienzan cut):
+    // whatever stood on the cut slides off along the throw and falls (at most max blocks per saw). True if any broke.
+    private static boolean cutBlocks(ServerLevel level, Vec3 a, Vec3 b, float radius, Vec3 dir, int[] slid, int max) {
+        if (!BlockRules.canBreak(level)) {
+            return false;
+        }
+        boolean any = false;
+        int steps = Math.max(1, (int) Math.ceil(a.distanceTo(b) / 0.5));
+        int r = (int) Math.ceil(radius);
+        Vec3 push = SubCommon.flat(dir);
+        push = push.lengthSqr() < 1.0E-4 ? Vec3.ZERO : push.normalize();
+        for (int s = 1; s <= steps; s++) {
+            Vec3 p = a.lerp(b, s / (double) steps);
+            BlockPos center = BlockPos.containing(p);
+            for (int x = -r; x <= r; x++) {
+                for (int z = -r; z <= r; z++) {
+                    BlockPos pos = center.offset(x, 0, z);
+                    if (Vec3.atCenterOf(pos).subtract(p).multiply(1, 0, 1).length() > radius + 0.3) {
+                        continue;
+                    }
+                    BlockState state = level.getBlockState(pos);
+                    if (BlockRules.dissolve(level, pos, state)) {
+                        continue;
+                    }
+                    if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BeamBore.tough(level, pos, state)) {
+                        continue;
+                    }
+                    level.destroyBlock(pos, false);
+                    any = true;
+                    for (int h = 1; h <= 10 && slid[0] < max; h++) {
+                        BlockPos up = pos.above(h);
+                        BlockState above = level.getBlockState(up);
+                        if (above.isAir() || BlockRules.keeps(above) || !above.getFluidState().isEmpty() || above.getDestroySpeed(level, up) < 0) {
+                            break;
+                        }
+                        slid[0]++;
+                        FallingBlockEntity block = FallingBlockEntity.fall(level, up, above);
+                        block.dropItem = false;
+                        block.setDeltaMovement(push.scale(0.12 + 0.05 * h).add(0, 0.05, 0));
+                        block.hurtMarked = true;
+                    }
+                }
+            }
+        }
+        return any;
     }
 
     private static void cutSelf(LivingEntity caster, ServerLevel level, Vec3 at, Vec3 dir) {
@@ -636,8 +707,15 @@ public final class FzDivino {
         double[] yaw = {0};
         Tasks.add(age -> {
             if (age < 12) {
+                if (age == 0) {
+                    // the page: the ground cracks round the piece (0.6 s), earth puffing up along the crack
+                    Ruin.fissures(level, S.x, S.z, R - 1.5, R + 1.5, 3, 0, 1, Ruin.opts().width(0.5).seed(13));
+                }
                 if (age % 3 == 0) {
                     shake(level, S, 0.3);
+                    double a = FreezaTotal.RNG.nextDouble() * Mth.TWO_PI;
+                    Vec3 rim = SubCommon.ground(level, S.add(Math.cos(a) * R, 0, Math.sin(a) * R));
+                    RuinNet.dust(level, rim, 2.2, 2.5, 30, 4, 0x86745F);
                 }
                 return false;
             }
@@ -787,7 +865,8 @@ public final class FzDivino {
         LivingEntity target = NrCommon.target(caster, 30);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 f = FreezaTotal.aimDir(caster, target);
-        double base = Math.atan2(f.x, f.z), span = 0.42, L = 22;
+        // the page's fan: 44 blocks long
+        double base = Math.atan2(f.x, f.z), span = 0.42, L = 44;
         Vec3 feet = SubCommon.ground(level, caster.position());
         Vec3[] dirs = new Vec3[6];
         for (int i = 0; i < 6; i++) {
@@ -825,7 +904,7 @@ public final class FzDivino {
         Vec3 tip = DbCommon.hand(caster).add(dir.scale(0.3));
         Vec3 E = SubCommon.ground(level, feet.add(dir.scale(L)));
         Vec3 to = E.subtract(tip);
-        Vec3 end = DbCommon.beamEnd(caster, level, tip, to.normalize(), to.length(), 0.4, true);
+        Vec3 end = boreEnd(caster, level, tip, to.normalize(), to.length(), 0.4);
         DbScar.along(caster, level, tip, end, 0.4);
         SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0);
         SubCommon.sound(level, tip, SoundEvents.TRIDENT_THROW.value(), 1.3f, 2f);
@@ -839,8 +918,21 @@ public final class FzDivino {
             DbCommon.hit(level, Combat.center(t), 0.7f, Db.PINK);
             shake(level, Combat.center(t), 0.6);
         }
-        JjCommon.crater(level, end, 0.9, 1.4, 3);
-        DbCommon.boom(level, end.add(0, 0.3, 0), 1.3f, Db.PINK, FreezaTotal.RNG.nextInt(50));
+        // the page: a pink blast of 4 at the end and a crater of 4 (2 deep), a dust ring every other beam. The blast's
+        // seed from 1000 up: a KI_BOOM this big draws the manga impact frame on the screen otherwise (DbFx), and the
+        // page has nothing on the screen.
+        JjCommon.crater(level, end, 4, 2.2, 8);
+        DbCommon.boom(level, end.add(0, 0.3, 0), 3f, Db.PINK, 1000 + FreezaTotal.RNG.nextInt(50));
+        if (FreezaTotal.RNG.nextBoolean()) {
+            RuinNet.ring(level, end, 12, 1.2, false, 20, 0xB8A890);
+        }
+        shake(level, end, 0.35);
+    }
+
+    // Gone: the afterimage, purple (the page's lilac burst where he was; the afterimage alone is white-blue).
+    private static void vanish(ServerLevel level, Vec3 at) {
+        SubNet.send(level, SubNet.VANISH, 0, at, Vec3.ZERO, 0, 0, 0);
+        DbCommon.hit(level, at, 0.8f, Db.PURPLE);
     }
 
     private static boolean blitz(LivingEntity caster, ServerLevel level) {
@@ -866,7 +958,7 @@ public final class FzDivino {
             }
             if (age == 4) {
                 // gone: a purple afterimage; he is already where he will come out, unseen
-                SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, caster.position().add(0, 1, 0));
                 SubCommon.sound(level, caster.position(), SoundEvents.ENDERMAN_TELEPORT, 1.2f, 1.6f);
                 Vec3 away = SubCommon.flat(target.position().subtract(caster.position()));
                 away = away.lengthSqr() < 1.0E-6 ? FreezaTotal.aimDir(caster, target) : away.normalize();
@@ -915,7 +1007,7 @@ public final class FzDivino {
                 return age > 14;
             }
             if (age == 17) {
-                SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, caster.position().add(0, 1, 0));
                 caster.setInvisible(true);
                 return false;
             }
@@ -928,7 +1020,7 @@ public final class FzDivino {
                 caster.setNoGravity(true);
                 caster.setInvisible(false);
                 SubCommon.pose(caster, "db.joelhada");
-                SubNet.send(level, SubNet.VANISH, 0, apex[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, apex[0].add(0, 1, 0));
             }
             if (age < 26) {
                 caster.setPos(apex[0].x, apex[0].y, apex[0].z);
@@ -936,20 +1028,36 @@ public final class FzDivino {
                 return false;
             }
             // the axe kick: 24, buried in the ground
-            caster.setNoGravity(false);
-            FreezaTotal.hurt(caster, target, 24);
-            target.setDeltaMovement(0, -2.2, 0);
-            target.hurtMarked = true;
-            FreezaTotal.stun(caster, target, 30);
+            if (age == 26) {
+                caster.setNoGravity(false);
+                FreezaTotal.hurt(caster, target, 24);
+                target.setDeltaMovement(0, -2.2, 0);
+                target.hurtMarked = true;
+                FreezaTotal.stun(caster, target, 30);
+                DbCommon.hit(level, Combat.center(target), 1.0f, Db.PURPLE);
+                SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.5f);
+            }
+            // The crater when the body hits the ground (it was dug the moment the kick landed, with the body still high in
+            // the air, tested 2026-12-05); the page has it 0.1 s after the kick.
+            double fall = target.getY() - SubCommon.ground(level, target.position()).y;
+            if (age < 26 + 14 && !(target.onGround() && age > 26) && fall > 0.6) {
+                if (age > 26) {
+                    target.setDeltaMovement(0, Math.min(target.getDeltaMovement().y, -2.2), 0);
+                    target.hurtMarked = true;
+                }
+                return false;
+            }
             Vec3 g = SubCommon.ground(level, target.position());
-            // a divine soul's axe kick (Stark 2026-12-05: "a destruição tá muito fraca"): a crater of 6 with its rim up,
+            // a divine soul's axe kick (Stark 2026-12-05, twice: "a destruição tá muito fraca"): a crater of 8 with its rim up,
             // the ground thrown out, a dust cloud and its ring
-            Ruin.bowl(level, g.x, g.z, 6, 3.5, 5, 0, Ruin.opts().rim(0.35).base(g.y));
-            RuinNet.debris(level, g, 6, 20, 0, 70, 1.3);
-            RuinNet.dust(level, g, 9, 4, 70, 8, 0x86745F);
-            RuinNet.ring(level, g, 24, 2, false, 26, 0xB8A890);
+            Ruin.bowl(level, g.x, g.z, 8, 4.5, 6, 0, Ruin.opts().rim(0.4).scorch(0.6).base(g.y));
+            Ruin.fissures(level, g.x, g.z, 7, 16, 5, 4, 2, Ruin.opts().width(0.6).seed(31));
+            RuinNet.debris(level, g, 8, 34, 0, 110, 1.6);
+            RuinNet.dust(level, g, 12, 5, 90, 10, 0x86745F);
+            RuinNet.ring(level, g, 32, 2.4, false, 28, 0xB8A890);
             RuinNet.tremor(level, g, 0.8, 26, 22);
-            DbCommon.boom(level, g.add(0, 0.4, 0), 3f, Db.PURPLE, FreezaTotal.RNG.nextInt(50));
+            // (seed from 1000: the ground-slam blast, which draws no impact frame on the screen)
+            DbCommon.boom(level, g.add(0, 0.4, 0), 3f, Db.PURPLE, 1000 + FreezaTotal.RNG.nextInt(50));
             for (LivingEntity e : FreezaTotal.near(level, g, 6, 2, 6, caster)) {
                 if (e != target) {
                     FreezaTotal.hurt(caster, e, 14);
@@ -1004,7 +1112,7 @@ public final class FzDivino {
             dir = dir.add((SubCommon.RANDOM.nextDouble() - 0.5) * spread, (SubCommon.RANDOM.nextDouble() - 0.5) * spread - (miss ? 0.15 : 0),
                     (SubCommon.RANDOM.nextDouble() - 0.5) * spread).normalize();
         }
-        Vec3 end = DbCommon.beamEnd(caster, level, tip, dir, 40, 0.4, true);
+        Vec3 end = boreEnd(caster, level, tip, dir, 40, 0.4);
         DbScar.along(caster, level, tip, end, 0.4);
         SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0);
         SubCommon.sound(level, tip, SoundEvents.TRIDENT_THROW.value(), 1.2f, 2f);
@@ -1025,6 +1133,21 @@ public final class FzDivino {
         if (!hitSomeone && end.distanceTo(tip) < 39.5 && SubCommon.solid(level, end.add(dir.scale(0.3)))) {
             JjCommon.crater(level, end, 0.6, 1.5, 3);
         }
+    }
+
+    // A Death Beam is one tick long, and the beam bore (BeamBore) eats only the first wall it meets each call: a single
+    // shot stopped on the near wall of a house (tested 2026-12-05, the page's beam goes through the house to the target).
+    // Asked again while it keeps getting longer, each call bores the next wall.
+    private static Vec3 boreEnd(LivingEntity caster, ServerLevel level, Vec3 tip, Vec3 dir, double range, double radius) {
+        Vec3 end = DbCommon.beamEnd(caster, level, tip, dir, range, radius, true);
+        for (int i = 0; i < 4; i++) {
+            Vec3 next = DbCommon.beamEnd(caster, level, tip, dir, range, radius, true);
+            if (next.distanceToSqr(tip) <= end.distanceToSqr(tip) + 0.01) {
+                break;
+            }
+            end = next;
+        }
+        return end;
     }
 
     private static final int TELE_HOLD = 60;
@@ -1206,8 +1329,9 @@ public final class FzDivino {
     }
 
     private static void slam(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 at, double sp, float[] dealt) {
-        double r = Mth.clamp(sp * 0.11, 1.8, 4);
-        double deep = Mth.clamp(sp * 0.055, 0.6, 1.8);
+        // the page's divine slam: a crater of up to 6 (3 deep); the hold's top speed (32 blocks/s) reaches it
+        double r = Mth.clamp(sp * 0.19, 2, 6);
+        double deep = Mth.clamp(sp * 0.095, 0.8, 3);
         float d = Math.min(TELE_DAMAGE_MAX - dealt[0], (float) Mth.clamp(sp * 1.0, 10, 34));
         if (d > 0) {
             Combat.hurt(caster, target, d);
@@ -1220,7 +1344,11 @@ public final class FzDivino {
         SubNet.send(level, SubNet.KI_BOOM, 0, at.add(0, 0.5, 0), new Vec3(at.y, 0, 0), (float) (r * 0.6), Db.PURPLE, 1000);
         SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
         SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.2f);
-        JjCommon.crater(level, at, r, deep, (int) (6 + sp * 0.3));
+        JjCommon.crater(level, at, r, deep, (int) (6 + sp * 0.5));
+        if (r >= 4) {
+            RuinNet.dust(level, at, r * 1.5, 3, 50, 8, 0x86745F);
+            RuinNet.ring(level, at, r * 4, 1.6, false, 24, 0xB8A890);
+        }
     }
 
     private static void fallWatch(LivingEntity caster, ServerLevel level, LivingEntity target, float[] dealt) {
@@ -1324,14 +1452,16 @@ public final class FzDivino {
             Vec3 c = at[0].add(0, half, 0);
             SubNet.send(level, SubNet.TELEKINESIS, target.getId(), c, DbCommon.hand(caster), 0, 3, 1);
             SubNet.send(level, SubNet.KI_BALL, ballId, c, Vec3.ZERO, 0, Db.PINK, 1);
-            DbCommon.boom(level, c, finish ? 14 : 5, Db.PINK, 11);
+            pinkBlast(level, c, finish ? 14 : 5, Db.PINK);
+            RuinNet.ring(level, c, finish ? 60 : 22, finish ? 3 : 1.5, true, finish ? 32 : 22, 0xFFD6F6);
             shake(level, c, finish ? 2.0 : 0.8);
             SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), finish ? 5f : 3f, finish ? 0.6f : 0.9f);
             SubCommon.sound(level, c, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 2f, 0.7f);
             if (finish) {
                 // the second shockwave a moment later
                 Tasks.later(5, () -> {
-                    DbCommon.boom(level, c, 10, Db.PINK_W, 12);
+                    RuinNet.ring(level, c, 90, 4, true, 32, 0xFFD6F6);
+                    shake(level, c, 1.4);
                     SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
                 });
             }
@@ -1353,6 +1483,28 @@ public final class FzDivino {
             return true;
         });
         return true;
+    }
+
+    // A pink blast of radius R in the air with nothing on the screen: one KI_BOOM of 2.5 or more draws the manga impact
+    // frame (DbFx), seen in the test of 2026-12-05 on the finishing Psycho Bomb, so the blast is built from smaller ones,
+    // a ball of them growing out from the middle over a few ticks.
+    private static void pinkBlast(ServerLevel level, Vec3 c, double R, int color) {
+        DbCommon.boom(level, c, 2.4f, color, FreezaTotal.RNG.nextInt(50));
+        int rings = (int) Math.ceil((R - 2.2) / 3.2);
+        for (int k = 1; k <= rings; k++) {
+            double r = Math.min(R - 2.2, k * 3.2);
+            int n = (int) Math.round(Math.max(5, r * 1.6));
+            int delay = k;
+            Tasks.later(delay, () -> {
+                for (int i = 0; i < n; i++) {
+                    // spread over a sphere (golden angle), slightly flattened
+                    double y = 1 - 2 * (i + 0.5) / n, s = Math.sqrt(1 - y * y), a = i * 2.39996;
+                    Vec3 p = c.add(Math.cos(a) * s * r, y * r * 0.8, Math.sin(a) * s * r);
+                    // (no sound for each piece: the blast's own sounds play once)
+                    SubNet.send(level, SubNet.KI_BOOM, 0, p, new Vec3(DbCommon.groundY(level, p), 0, 0), 2.4f, color, FreezaTotal.RNG.nextInt(50));
+                }
+            });
+        }
     }
 
     private static boolean supernova(LivingEntity caster, ServerLevel level) {
