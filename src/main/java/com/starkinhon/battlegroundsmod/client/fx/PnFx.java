@@ -52,8 +52,8 @@ public final class PnFx {
 
     // The preview's colours pushed towards lilac: in the game there is no bloom and the additive light on a bright sky
     // washed them out to white (Stark's test 5/12).
-    private static final float[] LILAC = {0.80f, 0.70f, 1f}, LILAC_B = {0.68f, 0.56f, 1f}, RING_C = {0.74f, 0.62f, 1f}, RING_H = {0.80f, 0.70f, 1f},
-            RING_S = {0.66f, 0.52f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
+    private static final float[] LILAC = {0.64f, 0.46f, 1f}, LILAC_B = {0.54f, 0.36f, 1f}, RING_C = {0.60f, 0.42f, 1f}, RING_H = {0.66f, 0.48f, 1f},
+            RING_S = {0.52f, 0.34f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
 
     private record Shell(Vec3 o, float R, int dur, int style, double born, Vec3 axis) {
     }
@@ -552,7 +552,8 @@ public final class PnFx {
                     }
                     p.set(x, y, z);
                     BlockState s = level.getBlockState(p);
-                    if (s.isAir() || !s.getFluidState().isEmpty()) {
+                    // bedrock and the like never leave the ground on the server: never copy them up
+                    if (s.isAir() || !s.getFluidState().isEmpty() || s.getDestroySpeed(level, p) < 0) {
                         continue;
                     }
                     float keep = (y > ground ? 0.6f : y >= ground - 1 ? 0.55f : 0.3f) * share;
@@ -777,7 +778,7 @@ public final class PnFx {
         eyes(camera, tt, (float) t, level);
     }
 
-    private static final float[] EYE_C = {0.80f, 0.70f, 1.00f};
+    private static final float[] EYE_C = {0.66f, 0.46f, 1.00f};
 
     private static void eyes(Vec3 camera, double tt, float t, Level level) {
         EYES.removeIf(e -> tt - e.born() > e.life() + 4 || level.getEntity(e.entity()) == null);
@@ -1109,10 +1110,10 @@ public final class PnFx {
             } else {
                 float amt = Mth.clamp(o.amt * pulse * left, 0, 1);
                 sh.safeGetUniform("Amt").set(amt);
-                sh.safeGetUniform("ColEdge").set(0.55f, 0.42f, 1f);
-                sh.safeGetUniform("ColMid").set(0.78f, 0.70f, 1f);
-                sh.safeGetUniform("ColCore").set(0.97f, 0.95f, 1f);
-                sh.safeGetUniform("FillCol").set(0.85f, 0.80f, 1f);
+                sh.safeGetUniform("ColEdge").set(0.48f, 0.30f, 1f);
+                sh.safeGetUniform("ColMid").set(0.66f, 0.48f, 1f);
+                sh.safeGetUniform("ColCore").set(0.86f, 0.78f, 1f);
+                sh.safeGetUniform("FillCol").set(0.70f, 0.56f, 1f);
                 sh.safeGetUniform("FillAmt").set(o.style == 1 ? 0.12f * left : 0.06f * amt);
             }
             FxPost.kaioOutline(sh);

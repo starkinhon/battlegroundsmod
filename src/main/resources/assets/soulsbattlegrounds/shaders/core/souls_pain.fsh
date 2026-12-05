@@ -27,7 +27,8 @@ void main() {
     float f = 1. - abs(dot(n, v));
     if (Mode < 0.5) {
         float rings = pow(.5 + .5 * cos(vUv.x * Rings - T * 6.), 6.);
-        float a = (pow(f, 2.6) * .75 + rings * .3 * (.25 + f)) * A;
+        // the rings a little stronger than the preview's .3: without its bloom they were lost in the game
+        float a = (pow(f, 2.6) * .75 + rings * .45 * (.3 + f)) * A;
         fragColor = vec4(Col * a, a);
     } else if (Mode < 1.5) {
         float r = length(vUv - .5) * 2.;
