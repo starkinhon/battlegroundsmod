@@ -228,7 +228,18 @@ public final class PnFx {
     }
 
     private static int groundY(Level level, double x, double z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        return topY(level, Mth.floor(x), Mth.floor(z));
+    }
+
+    // Top of the ground (the air above it). The client has no MOTION_BLOCKING_NO_LEAVES heightmap (it answers the world's
+    // bottom: the moon was built from bedrock), so MOTION_BLOCKING, stepping down through leaves.
+    private static int topY(Level level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
+        while (p.getY() > level.getMinBuildHeight() && level.getBlockState(p).is(net.minecraft.tags.BlockTags.LEAVES)) {
+            p.move(0, -1, 0);
+        }
+        return p.getY() + 1;
     }
 
     // The preview's burst(): a puff out of one point.
@@ -533,7 +544,7 @@ public final class PnFx {
                     continue;
                 }
                 double u = d / Math.max(1, mode == 1 ? r1 : 30);
-                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                int top = topY(level, x, z) - 1;
                 int floor = (int) Math.round(Math.min(top, ground) - b * Math.sqrt(Math.max(0, 1 - Math.min(1, u * u))));
                 for (int y = top; y > floor; y--) {
                     if (g.next >= g.slots.size() || g.flying.size() + g.settled.size() >= g.max) {
