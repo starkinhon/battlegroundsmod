@@ -328,6 +328,8 @@ public final class PowerEvents {
             return;
         }
         Susanoo.onIncomingDamage(event.getEntity(), event);
+        // Barba Negra's body of darkness: +15% taken, a share of an energy technique swallowed.
+        com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.onIncomingDamage(event);
         // A body under Shigaraki's piled-up Decadência takes more from everything.
         if (!event.isCanceled()) {
             event.setAmount(event.getAmount() * com.starkinhon.battlegroundsmod.power.powers.shigaraki.Esfarelar.vulnerability(event.getEntity()));

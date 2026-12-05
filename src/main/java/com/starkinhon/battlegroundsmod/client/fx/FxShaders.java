@@ -331,6 +331,7 @@ public final class FxShaders {
         }
         // Shigaraki's (each on its own inside).
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigShaders.register(event);
+        BnFx.register(event);
         // On its own: without it the duel still plays, just without its sky.
         try {
             register(event, "souls_duel_sky", DefaultVertexFormat.POSITION, s -> duelSky = s);

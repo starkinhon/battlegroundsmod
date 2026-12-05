@@ -1,0 +1,281 @@
+{
+  "formato": "souls-boss/1",
+  "boss": "barbanegra",
+  "poder": "barbanegra",
+  "tier": 3,
+  "dropAlma": false,
+  "atributos": {
+    "vida": 380,
+    "armadura": 0,
+    "velocidade": 0.38,
+    "resistenciaEmpurrao": 0.8,
+    "alcanceVisao": 64,
+    "multDano": 1.0
+  },
+  "intro": {
+    "cor": "#c8a46a"
+  },
+  "percepcao": {
+    "intervaloDecisaoTicks": 5,
+    "aleatoriedade": 0.2,
+    "trocarHumorTicks": 60,
+    "intervaloTecnicasTicks": 70
+  },
+  "distancias": {
+    "soco": 3.0,
+    "ideal": 5,
+    "intervaloSocoTicks": 9
+  },
+  "movimento": {
+    "velocidadeAndar": 0.9,
+    "velocidadeCorrer": 1.5,
+    "trocarLadoTicks": 40
+  },
+  "ritmo": {
+    "calmoMinTicks": 60,
+    "calmoMaxTicks": 110,
+    "rapidoMinTicks": 60,
+    "rapidoMaxTicks": 110,
+    "velocidadeCalmo": 0.85,
+    "velocidadeRapido": 1.5,
+    "recargaInvestidaRapido": 35
+  },
+  "investida": {
+    "recargaTicks": 60,
+    "distanciaMin": 7,
+    "forca": 1.8,
+    "altura": 0.2
+  },
+  "passoSombra": {
+    "recargaTicks": 70,
+    "distanciaMin": 3,
+    "distanciaMax": 20,
+    "atras": 1.8,
+    "chance": 0.2,
+    "chanceCalmo": 0.08,
+    "chanceNaEsquiva": 0.45
+  },
+  "puloDuplo": {
+    "alturaMin": 2.5,
+    "distanciaMax": 6
+  },
+  "teleporte": {
+    "ativo": false,
+    "presoTicks": 60,
+    "distancia": 2
+  },
+  "reacoes": {
+    "chanceEsquivarSkill": 0.45,
+    "chanceEsquivarProjetil": 0.45,
+    "chanceContraAtaque": 0.5,
+    "chanceEsquivarUlt": 0.85,
+    "golpesParaContra": 3,
+    "janelaPressaoTicks": 30,
+    "punirTicks": 100,
+    "multPunir": 3,
+    "golpesParaFugir": 2,
+    "chanceFugirAoApanhar": 0.35
+  },
+  "skills": {
+    "kurouzu": {
+      "slot": 0,
+      "tipo": "controle",
+      "peso": 1.5,
+      "recargaTicks": 280,
+      "recargaMaxTicks": 350,
+      "avisoTicks": 4,
+      "distanciaMin": 3,
+      "distanciaMax": 17,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#1c1418",
+      "avisoSom": "minecraft:entity.warden.heartbeat"
+    },
+    "kaishin": {
+      "slot": 1,
+      "tipo": "alcance",
+      "peso": 1.4,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 300,
+      "avisoTicks": 4,
+      "distanciaMin": 0,
+      "distanciaMax": 40,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#e8f2ff",
+      "avisoSom": "minecraft:entity.warden.heartbeat"
+    },
+    "black_hole": {
+      "slot": 2,
+      "tipo": "controle",
+      "peso": 1.2,
+      "recargaTicks": 440,
+      "recargaMaxTicks": 550,
+      "avisoTicks": 6,
+      "distanciaMin": 0,
+      "distanciaMax": 26,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#1c1418",
+      "avisoSom": "minecraft:entity.warden.emerge"
+    },
+    "liberacao": {
+      "slot": 3,
+      "tipo": "alcance",
+      "peso": 1.1,
+      "recargaTicks": 320,
+      "recargaMaxTicks": 400,
+      "avisoTicks": 4,
+      "distanciaMin": 4,
+      "distanciaMax": 40,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#1c1418",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
+    "terremoto": {
+      "slot": 7,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 2400,
+      "recargaMaxTicks": 3000,
+      "avisoTicks": 14,
+      "distanciaMin": 0,
+      "distanciaMax": 60,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
+    "kaishin_chao": {
+      "slot": 9,
+      "tipo": "alcance",
+      "peso": 1.1,
+      "recargaTicks": 280,
+      "recargaMaxTicks": 350,
+      "avisoTicks": 4,
+      "distanciaMin": 0,
+      "distanciaMax": 24,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#e8f2ff",
+      "avisoSom": "minecraft:entity.warden.heartbeat"
+    },
+    "kaikyo": {
+      "slot": 10,
+      "tipo": "controle",
+      "peso": 1.0,
+      "recargaTicks": 800,
+      "recargaMaxTicks": 1000,
+      "avisoTicks": 6,
+      "distanciaMin": 0,
+      "distanciaMax": 40,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#e8f2ff",
+      "avisoSom": "minecraft:entity.warden.emerge"
+    },
+    "forte": {
+      "slot": 4,
+      "tipo": "golpe",
+      "peso": 1.0,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 360,
+      "avisoTicks": 4,
+      "distanciaMin": 0,
+      "distanciaMax": 4,
+      "giroGrausPorTick": 20,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    },
+    "barragem": {
+      "slot": 5,
+      "tipo": "barragem",
+      "peso": 1.0,
+      "recargaTicks": 280,
+      "recargaMaxTicks": 400,
+      "avisoTicks": 5,
+      "distanciaMin": 0,
+      "distanciaMax": 3.5,
+      "giroGrausPorTick": 10,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    }
+  },
+  "combos": {
+    "kurouzu_e_kaishin": {
+      "peso": 1.4,
+      "encadeado": true,
+      "passos": [
+        "kurouzu",
+        "kaishin"
+      ]
+    },
+    "buraco_e_liberacao": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "black_hole",
+        "liberacao"
+      ]
+    },
+    "terremoto_de_perto": {
+      "peso": 1.0,
+      "passos": [
+        "soco",
+        "soco",
+        "kaishin_chao"
+      ]
+    }
+  },
+  "fases": [
+    {
+      "comecaEm": 1.0,
+      "skills": [
+        "kurouzu",
+        "kaishin",
+        "black_hole",
+        "liberacao",
+        "kaishin_chao",
+        "kaikyo",
+        "forte",
+        "barragem"
+      ],
+      "combos": [
+        "kurouzu_e_kaishin",
+        "buraco_e_liberacao",
+        "terremoto_de_perto"
+      ],
+      "agressividade": 0.75,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 0,
+      "multVelocidade": 1.0,
+      "multAviso": 1.0,
+      "reacaoTicks": 6,
+      "chanceReacao": 0.8,
+      "pausaTicks": 8,
+      "despertado": false
+    },
+    {
+      "comecaEm": 0.5,
+      "skills": [
+        "kurouzu",
+        "kaishin",
+        "black_hole",
+        "liberacao",
+        "kaishin_chao",
+        "kaikyo",
+        "forte",
+        "barragem",
+        "terremoto"
+      ],
+      "combos": [
+        "kurouzu_e_kaishin",
+        "buraco_e_liberacao",
+        "terremoto_de_perto"
+      ],
+      "agressividade": 0.9,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 80,
+      "multVelocidade": 1.15,
+      "multAviso": 0.85,
+      "reacaoTicks": 5,
+      "chanceReacao": 0.95,
+      "pausaTicks": 5,
+      "despertado": false
+    }
+  ]
+}
