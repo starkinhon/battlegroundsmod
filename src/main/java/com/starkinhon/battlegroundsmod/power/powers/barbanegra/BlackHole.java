@@ -97,7 +97,7 @@ public final class BlackHole {
                 }
                 sunkAt.forEach((id, born) -> {
                     if ((age - born) % 20 == 19 && level.getEntity(id) instanceof LivingEntity t && t.isAlive()) {
-                        Combat.hurt(caster, t, BarbaNegra.frac(0.03));
+                        Combat.hurt(caster, t, BarbaNegra.frac(0.04));
                     }
                 });
                 return false;

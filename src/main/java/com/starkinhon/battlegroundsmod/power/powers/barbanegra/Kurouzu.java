@@ -253,7 +253,7 @@ public final class Kurouzu {
         SubNet.send(level, BnNet.INK, 0, c, Vec3.ZERO, 26, 0.6f, 1.2f);
         SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.6f);
         SubCommon.sound(level, c, SoundEvents.GLASS_BREAK, 2f, 0.5f);
-        Combat.hurt(caster, t, BarbaNegra.frac(0.08));
+        Combat.hurt(caster, t, BarbaNegra.frac(0.12));
         Combat.push(t, fw, 2.0, 0.3);
         Stun.apply(t, 30);
         int id = t.getId();

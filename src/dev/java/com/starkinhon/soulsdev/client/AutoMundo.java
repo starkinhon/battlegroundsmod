@@ -41,6 +41,14 @@ public final class AutoMundo {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        if (prop("soulsdev.servidor") != null) {
+            feito = true;
+            mc.options.pauseOnLostFocus = false;
+            if (prop("soulsdev.roteiro") != null) {
+                Roteiro.agendarAuto();
+            }
+            return;
+        }
         if (!(mc.screen instanceof TitleScreen) && !(mc.screen instanceof AccessibilityOnboardingScreen)) {
             return;
         }
