@@ -112,6 +112,9 @@ public final class Powers {
     public static final Power FREEZA_DIVINO = registerHidden(com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzDivino.create());
     // Toji Fushiguro, end-game boss only (Jujutsu, 2026-11-22): never a soul.
     public static final Power TOJI = registerHidden(com.starkinhon.battlegroundsmod.power.powers.toji.Toji.create());
+    // Barba Negra (One Piece), the villains' tournament (Stark 2026-12-05): only his entity uses it for now
+    // (boss/BarbaNegraEntity), not a soul a player wears; the playable one comes in a later update.
+    public static final Power BARBA_NEGRA = registerHidden(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.create());
     // Pain (Naruto), the villains' tournament (Stark 2026-12-05): only his entity uses it for now (boss/PainEntity), not a
     // soul a player wears; the playable one comes in a later update.
     public static final Power PAIN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());

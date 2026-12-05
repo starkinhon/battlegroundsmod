@@ -761,6 +761,7 @@ public class BattlegroundsModClient {
         // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
         event.registerEntityRenderer(ModEntities.FREEZA_DIVINO.get(), BattlegroundsModClient::freezaDivinoRenderer);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
+        event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
         event.registerEntityRenderer(ModEntities.DUMMY.get(), context -> new DummyRenderer<>(context, "steve"));
@@ -902,6 +903,7 @@ public class BattlegroundsModClient {
         FxWorld.tick();
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();

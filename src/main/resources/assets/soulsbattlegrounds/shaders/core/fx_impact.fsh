@@ -284,6 +284,16 @@ vec3 mkGrade(vec3 c, float k, float rats) {
 void main() {
     vec3 c = texture(DiffuseSampler, uv).rgb;
     float l = lum(c);
+    // Mode 30: Barba Negra's grade (client/fx/BnFx, the preview's post pass): Tint.x the world losing its color to a warm
+    // grey, Tint.y the night of the darkness (Black Hole, the ult): everything sinks to a near black, the edges more.
+    if (Mode > 29.5 && Mode < 30.5) {
+        vec3 g = mix(c, vec3(l) * vec3(0.62, 0.54, 0.47), Tint.x);
+        g = mix(g, g * vec3(0.2, 0.19, 0.24), Tint.y);
+        vec2 v = uv - 0.5;
+        g *= 1.0 - Tint.y * 0.9 * dot(v, v) * 1.6;
+        fragColor = vec4(g, 1.0);
+        return;
+    }
     // Modes 19-22: the port's second batch (client/fx/Jj2Fx), each a grade over the real frame.
     // 19: Nanami's Overtime, the warm end of the afternoon (preview: sepia 0.35, saturate 1.25, contrast 1.12).
     // 20: Itadori's Marca na Alma blink (forja/itadori-kit/shinjuku.js lids): Tint.x how open the black eyelids are (soft

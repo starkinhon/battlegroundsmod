@@ -419,6 +419,8 @@ public final class FxWorld {
             CravadaRenderer.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
+            // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).
+            BnFx.render(camera, partial);
             // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
             PnFx.render(camera, partial);
         }
