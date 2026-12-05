@@ -96,9 +96,26 @@ public final class FzDivino {
 
     private static void hold(LivingEntity caster, Vec3 p) {
         caster.setNoGravity(true);
+        caster.fallDistance = 0;
+        SubCommon.busy(caster, 3);
+        if (caster instanceof Player) {
+            // A player's own client moves him (setPos on the server never reached his screen: he stayed on the ground,
+            // Stark 2026-12-05): flown there with the speed sent each tick, the Supernova's way.
+            Vec3 to = p.subtract(caster.position());
+            caster.setDeltaMovement(to.x * 0.5, to.y * 0.5, to.z * 0.5);
+            caster.hurtMarked = true;
+            return;
+        }
         caster.setDeltaMovement(Vec3.ZERO);
         caster.setPos(p.x, p.y, p.z);
-        SubCommon.busy(caster, 3);
+    }
+
+    // Down from the hover: gravity back, and a player drifts down with slow falling (no fall damage).
+    private static void drop(LivingEntity caster) {
+        caster.setNoGravity(false);
+        if (caster instanceof Player) {
+            land(caster);
+        }
     }
 
     private static double ease(double x) {
@@ -141,11 +158,11 @@ public final class FzDivino {
         Destructible.Attack[] clash = {null};
         Tasks.add(age -> {
             if (clash[0] != null && clash[0].gone()) {
-                caster.setNoGravity(false);
+                drop(caster);
                 return true;
             }
             if (guard.broken() || !caster.isAlive()) {
-                caster.setNoGravity(false);
+                drop(caster);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0] != null ? bp[0] : caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -222,10 +239,10 @@ public final class FzDivino {
                 return false;
             }
             SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) RB, 0, 1);
-            caster.setNoGravity(false);
+            drop(caster);
             bolaBlast(caster, level, g);
             return true;
-        }, () -> caster.setNoGravity(false));
+        }, () -> drop(caster));
         return true;
     }
 
@@ -925,10 +942,21 @@ public final class FzDivino {
             target.hurtMarked = true;
             FreezaTotal.stun(caster, target, 30);
             Vec3 g = SubCommon.ground(level, target.position());
-            JjCommon.crater(level, g, 2.2, 1.6, 8);
-            DbCommon.boom(level, g.add(0, 0.4, 0), 1.8f, Db.PURPLE, FreezaTotal.RNG.nextInt(50));
-            FreezaTotal.dust(level, g, 7);
-            shake(level, g, 1.0);
+            // a divine soul's axe kick (Stark 2026-12-05: "a destruição tá muito fraca"): a crater of 6 with its rim up,
+            // the ground thrown out, a dust cloud and its ring
+            Ruin.bowl(level, g.x, g.z, 6, 3.5, 5, 0, Ruin.opts().rim(0.35).base(g.y));
+            RuinNet.debris(level, g, 6, 20, 0, 70, 1.3);
+            RuinNet.dust(level, g, 9, 4, 70, 8, 0x86745F);
+            RuinNet.ring(level, g, 24, 2, false, 26, 0xB8A890);
+            RuinNet.tremor(level, g, 0.8, 26, 22);
+            DbCommon.boom(level, g.add(0, 0.4, 0), 3f, Db.PURPLE, FreezaTotal.RNG.nextInt(50));
+            for (LivingEntity e : FreezaTotal.near(level, g, 6, 2, 6, caster)) {
+                if (e != target) {
+                    FreezaTotal.hurt(caster, e, 14);
+                    Combat.pushFrom(e, g, 0.8, 0.7);
+                }
+            }
+            shake(level, g, 1.6);
             SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.8f);
             return true;
         });
