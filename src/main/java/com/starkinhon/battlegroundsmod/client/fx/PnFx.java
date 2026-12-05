@@ -52,8 +52,8 @@ public final class PnFx {
 
     // The preview's colours pushed towards lilac: in the game there is no bloom and the additive light on a bright sky
     // washed them out to white (Stark's test 5/12).
-    private static final float[] LILAC = {0.80f, 0.70f, 1f}, LILAC_B = {0.68f, 0.56f, 1f}, RING_C = {0.74f, 0.62f, 1f}, RING_H = {0.80f, 0.70f, 1f},
-            RING_S = {0.66f, 0.52f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
+    private static final float[] LILAC = {0.64f, 0.46f, 1f}, LILAC_B = {0.54f, 0.36f, 1f}, RING_C = {0.60f, 0.42f, 1f}, RING_H = {0.66f, 0.48f, 1f},
+            RING_S = {0.52f, 0.34f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
 
     private record Shell(Vec3 o, float R, int dur, int style, double born, Vec3 axis) {
     }
@@ -212,15 +212,108 @@ public final class PnFx {
     // Colours of the preview's DUSTC.
     private static final int EARTH = 0x8F7A62, LIGHT = 0xC9BBA5, DARK = 0x5E544C, LILAC_D = 0xD9CCFF;
 
-    // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size.
+    // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size. Pain's own dust,
+    // drawn like the preview's dustPts (a soft round disc, lit from above, Mode 5), not the mod's jump/dash smoke sprite.
+    private static final int DUST_MAX = 4000;
+    private static final List<Dust> DUSTS = new ArrayList<>();
+
+    private static final class Dust {
+        double x, y, z, px, py, pz, vx, vy, vz;
+        final double s0, life, a;
+        final float r, g, b;
+        double t;
+
+        Dust(Vec3 p, Vec3 v, double s0, double life, int color, double a) {
+            x = px = p.x;
+            y = py = p.y;
+            z = pz = p.z;
+            vx = v.x;
+            vy = v.y;
+            vz = v.z;
+            this.s0 = s0;
+            this.life = life;
+            this.a = a;
+            r = (color >> 16 & 255) / 255f;
+            g = (color >> 8 & 255) / 255f;
+            b = (color & 255) / 255f;
+        }
+    }
+
     private static void dust(Vec3 p, Vec3 v, double size, double life, int color, double alpha) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.cameraEntity == null || mc.cameraEntity.distanceToSqr(p) > 160 * 160) {
             return;
         }
-        mc.level.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.DUST, color,
-                (float) Math.min(1, alpha * 1.5), (float) (size * 0.55), 1.8f, Math.max(2, (int) Math.round(life * 20)), 0.92f, -0.001f, 0, 0),
-                p.x, p.y, p.z, v.x / 20, v.y / 20, v.z / 20);
+        if (DUSTS.size() >= DUST_MAX) {
+            DUSTS.remove(0);
+        }
+        DUSTS.add(new Dust(p, v, size, Math.max(0.1, life), color, alpha));
+    }
+
+    // The preview's updateDust, one tick at a time.
+    private static void tickDust() {
+        double dt = 0.05;
+        DUSTS.removeIf(d -> {
+            d.t += dt;
+            if (d.t > d.life) {
+                return true;
+            }
+            d.px = d.x;
+            d.py = d.y;
+            d.pz = d.z;
+            d.x += d.vx * dt;
+            d.y += d.vy * dt;
+            d.z += d.vz * dt;
+            double f = 1 - 1.6 * dt;
+            d.vx *= f;
+            d.vy *= f;
+            d.vz *= f;
+            d.vy += 0.4 * dt;
+            return false;
+        });
+    }
+
+    private static void renderDust(Vec3 camera, float partialTick, float t) {
+        if (DUSTS.isEmpty()) {
+            return;
+        }
+        net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = cam.getLeftVector(), up = cam.getUpVector();
+        Vector3f look = cam.getLookVector();
+        BufferBuilder b = ShigDraw.begin();
+        for (Dust d : DUSTS) {
+            double k = Mth.clamp((d.t + partialTick * 0.05) / d.life, 0, 1);
+            float a = (float) (d.a * Math.min(1, k * 10) * (1 - k) * (1 - k));
+            if (a <= 0.004f) {
+                continue;
+            }
+            // gl_PointSize = aSize * 450 / depth on the preview's canvas: about a quarter of the size as world radius
+            float h = (float) (0.25 * d.s0 * (1 + 1.8 * easeOut(k, 2)));
+            float x = (float) (Mth.lerp(partialTick, d.px, d.x) - camera.x);
+            float y = (float) (Mth.lerp(partialTick, d.py, d.y) - camera.y);
+            float z = (float) (Mth.lerp(partialTick, d.pz, d.z) - camera.z);
+            float lx = left.x() * h, ly = left.y() * h, lz = left.z() * h;
+            float ux = up.x() * h, uy = up.y() * h, uz = up.z() * h;
+            // corners: (u, v) = (0,0) top-left .. (1,1) bottom-right, as gl_PointCoord
+            float[][] c = {{x + lx + ux, y + ly + uy, z + lz + uz, 0, 0}, {x - lx + ux, y - ly + uy, z - lz + uz, 1, 0},
+                    {x - lx - ux, y - ly - uy, z - lz - uz, 1, 1}, {x + lx - ux, y + ly - uy, z + lz - uz, 0, 1}};
+            int[] idx = {0, 1, 2, 0, 2, 3};
+            for (int i : idx) {
+                ShigDraw.v(b, c[i][0], c[i][1], c[i][2], d.r, d.g, d.b, a, c[i][3], c[i][4], 0, 0, 0, 0, -look.x(), -look.y(), -look.z());
+            }
+        }
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        // the preview has no night: at night the dust darkens with the sky (getSkyDarken 0.2 .. 1)
+        float day = level == null ? 1 : Mth.clamp(0.35f + 0.65f * (level.getSkyDarken(partialTick) - 0.2f) / 0.8f, 0.35f, 1f);
+        set(5, 1, 0, new float[] {day, day, day}, t);
+        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+    }
+
+    private static int mixC(int a, int b, float k) {
+        int r = Math.round(Mth.lerp(k, a >> 16 & 255, b >> 16 & 255));
+        int g = Math.round(Mth.lerp(k, a >> 8 & 255, b >> 8 & 255));
+        int bl = Math.round(Mth.lerp(k, a & 255, b & 255));
+        return r << 16 | g << 8 | bl;
     }
 
     private static double rr(double a, double b) {
@@ -228,7 +321,18 @@ public final class PnFx {
     }
 
     private static int groundY(Level level, double x, double z) {
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        return topY(level, Mth.floor(x), Mth.floor(z));
+    }
+
+    // Top of the ground (the air above it). The client has no MOTION_BLOCKING_NO_LEAVES heightmap (it answers the world's
+    // bottom: the moon was built from bedrock), so MOTION_BLOCKING, stepping down through leaves.
+    private static int topY(Level level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
+        while (p.getY() > level.getMinBuildHeight() && level.getBlockState(p).is(net.minecraft.tags.BlockTags.LEAVES)) {
+            p.move(0, -1, 0);
+        }
+        return p.getY() + 1;
     }
 
     // The preview's burst(): a puff out of one point.
@@ -288,7 +392,7 @@ public final class PnFx {
         shake(big ? 0.7f : 0.35f, p);
         for (int i = 0; i < (big ? 40 : 22); i++) {
             Vec3 d = new Vec3(rr(-1, 1), rr(0, 1.2), rr(-1, 1)).normalize();
-            dust(p, d.scale(rr(4, 10) * (big ? 1.4 : 1)), rr(1, 2) * (big ? 1.4 : 1), rr(0.6, 1.3), RND.nextFloat() > 0.5f ? LIGHT : LILAC_D, 0.45);
+            dust(p, d.scale(rr(4, 10) * (big ? 1.4 : 1)), rr(1, 2) * (big ? 1.4 : 1), rr(0.6, 1.3), mixC(LIGHT, LILAC_D, RND.nextFloat() * 0.4f), 0.45);
         }
         ScreenFx.flash(0xFFFFFF, (big ? 0.35f : 0.15f) * n, 5);
         ripple(p, big ? 7 : 4, 0.45f, 0.9f);
@@ -533,7 +637,7 @@ public final class PnFx {
                     continue;
                 }
                 double u = d / Math.max(1, mode == 1 ? r1 : 30);
-                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                int top = topY(level, x, z) - 1;
                 int floor = (int) Math.round(Math.min(top, ground) - b * Math.sqrt(Math.max(0, 1 - Math.min(1, u * u))));
                 for (int y = top; y > floor; y--) {
                     if (g.next >= g.slots.size() || g.flying.size() + g.settled.size() >= g.max) {
@@ -541,7 +645,8 @@ public final class PnFx {
                     }
                     p.set(x, y, z);
                     BlockState s = level.getBlockState(p);
-                    if (s.isAir() || !s.getFluidState().isEmpty()) {
+                    // bedrock and the like never leave the ground on the server: never copy them up
+                    if (s.isAir() || !s.getFluidState().isEmpty() || s.getDestroySpeed(level, p) < 0) {
                         continue;
                     }
                     float keep = (y > ground ? 0.6f : y >= ground - 1 ? 0.55f : 0.3f) * share;
@@ -641,11 +746,12 @@ public final class PnFx {
 
     public static boolean active() {
         return !SHELLS.isEmpty() || !DISKS.isEmpty() || !CORES.isEmpty() || !GATHERS.isEmpty() || !DEBS.isEmpty() || !RODS.isEmpty()
-                || !MISSILES.isEmpty() || !MARKS.isEmpty() || !ARMS.isEmpty() || !SOULS.isEmpty() || !OUTLINES.isEmpty() || !DRAINS.isEmpty() || !EYES.isEmpty()
+                || !MISSILES.isEmpty() || !MARKS.isEmpty() || !ARMS.isEmpty() || !SOULS.isEmpty() || !OUTLINES.isEmpty() || !DRAINS.isEmpty() || !EYES.isEmpty() || !DUSTS.isEmpty()
                 || greyUntil > now();
     }
 
     public static void clear() {
+        DUSTS.clear();
         SHELLS.clear();
         DISKS.clear();
         CORES.clear();
@@ -687,6 +793,7 @@ public final class PnFx {
             }
             return false;
         });
+        tickDust();
         shellDust(Minecraft.getInstance().level, t);
         trails(t);
         double c = t / 20.0;
@@ -764,9 +871,10 @@ public final class PnFx {
         // the souls and the drain motes
         souls(camera, tt, (float) t, level);
         eyes(camera, tt, (float) t, level);
+        renderDust(camera, partialTick, (float) t);
     }
 
-    private static final float[] EYE_C = {0.80f, 0.70f, 1.00f};
+    private static final float[] EYE_C = {0.66f, 0.46f, 1.00f};
 
     private static void eyes(Vec3 camera, double tt, float t, Level level) {
         EYES.removeIf(e -> tt - e.born() > e.life() + 4 || level.getEntity(e.entity()) == null);
@@ -818,7 +926,7 @@ public final class PnFx {
             ShigDraw.v(bb, x, y, z, 1, 1, 1, 1, lat, v, 0, 0, 0, 0, nx, ny, nz);
         });
         set(0, alpha, sh.style == 1 ? 22 : 22, LILAC, sh.style == 1 ? t * 0.5f : t);
-        ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
+        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
         // the inner burst (shellB) of the first quarter second
         double kb = Mth.clamp(age / 5.0, 0, 1);
         if (kb < 1 && sh.style != 2) {
@@ -829,7 +937,7 @@ public final class PnFx {
                 ShigDraw.v(bb, x, y, z, 1, 1, 1, 1, lat, v, 0, 0, 0, 0, nx, ny, nz);
             });
             set(0, (float) (1 - kb) * 1.4f, 10, LILAC_B, t);
-            ShigDraw.draw(b2, shader, ShigDraw.ADD, false, false);
+            ShigDraw.draw(b2, shader, ShigDraw.ALPHA, false, false);
         }
     }
 
@@ -852,7 +960,7 @@ public final class PnFx {
             ShigDraw.v(b, x + u.x * a + v.x * bq, y + u.y * a + v.y * bq, z + u.z * a + v.z * bq, 1, 1, 1, 1, c[i][2], c[i][3], 0, 0, 0, 0, n.x, n.y, n.z);
         }
         set(1, alpha, dir, col, t);
-        ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
+        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
     }
 
     private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f};
@@ -925,6 +1033,44 @@ public final class PnFx {
         return n;
     }
 
+    private static final int SOUL_D = 0xCFE4FF;
+
+    // A body of boxes (head, torso, arms, legs) standing at feet, facing yaw, leaning back by lean (radians), arms up.
+    private static void ghost(BufferBuilder b, Vec3 feet, float yaw, float scale, float lean) {
+        Quaternionf q = new Quaternionf().rotateY(-yaw).rotateX(lean);
+        float px = scale / 16f;
+        // {centre x, y, z, half sizes x, y, z} in pixels, y up from the feet; arms raised
+        float[][] parts = {{0, 28, 0, 4, 4, 4}, {0, 18, 0, 4, 6, 2}, {-6, 27, 0, 1.5f, 6, 1.5f}, {6, 27, 0, 1.5f, 6, 1.5f}, {-2, 6, 0, 2, 6, 2},
+                {2, 6, 0, 2, 6, 2}};
+        for (float[] pt : parts) {
+            box(b, feet, q, pt[0] * px, pt[1] * px, pt[2] * px, pt[3] * px, pt[4] * px, pt[5] * px);
+        }
+    }
+
+    private static void box(BufferBuilder b, Vec3 o, Quaternionf q, float cx, float cy, float cz, float hx, float hy, float hz) {
+        float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (float[] f : n) {
+            Vector3f nn = new Vector3f(f[0], f[1], f[2]);
+            Vector3f u = Math.abs(f[1]) > 0.5f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            Vector3f v = new Vector3f(nn).cross(u);
+            Vector3f[] c = new Vector3f[4];
+            float[][] sg = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (int i = 0; i < 4; i++) {
+                Vector3f pt = new Vector3f(nn).mul(hx * Math.abs(nn.x) + hy * Math.abs(nn.y) + hz * Math.abs(nn.z));
+                pt.add(new Vector3f(u).mul(sg[i][0] * (hx * Math.abs(u.x) + hy * Math.abs(u.y) + hz * Math.abs(u.z))));
+                pt.add(new Vector3f(v).mul(sg[i][1] * (hx * Math.abs(v.x) + hy * Math.abs(v.y) + hz * Math.abs(v.z))));
+                pt.add(cx, cy, cz);
+                q.transform(pt);
+                c[i] = pt.add((float) o.x, (float) o.y, (float) o.z);
+            }
+            Vector3f wn = q.transform(new Vector3f(nn));
+            int[] idx = {0, 1, 2, 0, 2, 3};
+            for (int i : idx) {
+                ShigDraw.v(b, c[i].x, c[i].y, c[i].z, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, wn.x, wn.y, wn.z);
+            }
+        }
+    }
+
     private static void souls(Vec3 camera, double tt, float t, Level level) {
         if (SOULS.isEmpty() && DRAINS.isEmpty()) {
             return;
@@ -950,9 +1096,25 @@ public final class PnFx {
                 double k = Mth.clamp((tt - s.born) / 8.0, 0, 1);
                 p = hand.lerp(body, k);
             }
-            Vec3 c = p.subtract(camera);
-            ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, 0.35f, 0.85f, 0.35f, 16, 10, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z, 1, 1,
-                    1, 1, u, v, 0, 0, 0, 0, nx, ny, nz));
+            if (s.phase == 0) {
+                // pulled out: a see-through copy of the target's body, arms up, leaning back towards Pain (the preview's ghostOf)
+                double k = Mth.clamp((tt - s.born) / Math.max(1, s.until - s.born), 0, 1);
+                Vec3 feet = target.getPosition(partial).lerp(caster.getPosition(partial), Math.pow(k, 1.5) * 0.6).add(0, 0.7 * k, 0);
+                float face = (target instanceof LivingEntity le ? Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot) : target.getYRot()) * Mth.DEG_TO_RAD;
+                ghost(b, feet.subtract(camera), face, (float) (1 + 0.2 * k), (float) (-0.45 * k));
+                if (RND.nextFloat() < 0.8f) {
+                    dust(feet.add(rr(-0.4, 0.4), rr(0.4, 1.8), rr(-0.4, 0.4)), new Vec3(0, rr(0.2, 1), 0), 0.35, 0.5, SOUL_D, 0.6);
+                }
+            } else {
+                // held: a small blue flame in Pain's hand for the 10 s, then back into the target
+                Vec3 c = p.subtract(camera);
+                float r = 0.16f * (1 + 0.15f * Mth.sin(t * 9));
+                ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, r, r, r, 12, 8, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z, 1, 1,
+                        1, 1, u, v, 0, 0, 0, 0, nx, ny, nz));
+                if (s.phase == 1 && RND.nextFloat() < 0.7f) {
+                    dust(p, new Vec3(rr(-0.2, 0.2), 0.9, rr(-0.2, 0.2)), 0.3, 0.45, SOUL_D, 0.75);
+                }
+            }
             n++;
         }
         for (Drain d : DRAINS) {
@@ -971,7 +1133,7 @@ public final class PnFx {
         }
         if (n > 0) {
             set(4, 1, 0, new float[] {0.72f, 0.82f, 1f}, t);
-            ShigDraw.draw(b, shader, ShigDraw.ALPHA, true, false);
+            ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
         } else {
             b.build();
         }
@@ -1098,10 +1260,10 @@ public final class PnFx {
             } else {
                 float amt = Mth.clamp(o.amt * pulse * left, 0, 1);
                 sh.safeGetUniform("Amt").set(amt);
-                sh.safeGetUniform("ColEdge").set(0.55f, 0.42f, 1f);
-                sh.safeGetUniform("ColMid").set(0.78f, 0.70f, 1f);
-                sh.safeGetUniform("ColCore").set(0.97f, 0.95f, 1f);
-                sh.safeGetUniform("FillCol").set(0.85f, 0.80f, 1f);
+                sh.safeGetUniform("ColEdge").set(0.48f, 0.30f, 1f);
+                sh.safeGetUniform("ColMid").set(0.66f, 0.48f, 1f);
+                sh.safeGetUniform("ColCore").set(0.86f, 0.78f, 1f);
+                sh.safeGetUniform("FillCol").set(0.70f, 0.56f, 1f);
                 sh.safeGetUniform("FillAmt").set(o.style == 1 ? 0.12f * left : 0.06f * amt);
             }
             FxPost.kaioOutline(sh);
