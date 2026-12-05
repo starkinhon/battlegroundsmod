@@ -248,6 +248,8 @@ public final class Kaikyo {
         for (int i = 0; i < n && spent < BUDGET; i++) {
             Col c = cols.get((cursor[0] + i) % n);
             int want = (int) Math.round(c.s * tan * c.fall);
+            // never below the world's floor (a flat world is 4 blocks deep): the column stops one above the bottom row
+            want = Math.max(want, level.getMinBuildHeight() + 1 - (c.g - c.applied));
             int d = want - c.applied;
             if (d == 0) {
                 continue;
