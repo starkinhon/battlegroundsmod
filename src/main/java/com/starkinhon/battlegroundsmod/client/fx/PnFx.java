@@ -50,8 +50,10 @@ public final class PnFx {
     private static final Random RND = new Random();
     private static float partial;
 
-    private static final float[] LILAC = {0.91f, 0.88f, 1f}, LILAC_B = {0.80f, 0.74f, 1f}, RING_C = {0.85f, 0.80f, 1f}, RING_H = {0.90f, 0.86f, 1f},
-            RING_S = {0.75f, 0.66f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
+    // The preview's colours pushed towards lilac: in the game there is no bloom and the additive light on a bright sky
+    // washed them out to white (Stark's test 5/12).
+    private static final float[] LILAC = {0.80f, 0.70f, 1f}, LILAC_B = {0.68f, 0.56f, 1f}, RING_C = {0.74f, 0.62f, 1f}, RING_H = {0.80f, 0.70f, 1f},
+            RING_S = {0.66f, 0.52f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
 
     private record Shell(Vec3 o, float R, int dur, int style, double born, Vec3 axis) {
     }
@@ -206,6 +208,73 @@ public final class PnFx {
     }
 
     // the preview's hitFx: manga frame, shake, flash, ripple
+    // ---------- the dust (the preview's spawnDust: soft clouds, the mod's procedural smoke) ----------
+    // Colours of the preview's DUSTC.
+    private static final int EARTH = 0x8F7A62, LIGHT = 0xC9BBA5, DARK = 0x5E544C, LILAC_D = 0xD9CCFF;
+
+    // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size.
+    private static void dust(Vec3 p, Vec3 v, double size, double life, int color, double alpha) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.cameraEntity == null || mc.cameraEntity.distanceToSqr(p) > 160 * 160) {
+            return;
+        }
+        mc.level.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.DUST, color,
+                (float) Math.min(1, alpha * 1.5), (float) (size * 0.55), 1.8f, Math.max(2, (int) Math.round(life * 20)), 0.92f, -0.001f, 0, 0),
+                p.x, p.y, p.z, v.x / 20, v.y / 20, v.z / 20);
+    }
+
+    private static double rr(double a, double b) {
+        return a + RND.nextDouble() * (b - a);
+    }
+
+    private static int groundY(Level level, double x, double z) {
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+    }
+
+    // The preview's burst(): a puff out of one point.
+    private static void puffs(Vec3 at, int n, int color, double spd, double size, double life) {
+        for (int i = 0; i < n; i++) {
+            Vec3 d = new Vec3(rr(-1, 1), rr(-0.2, 1), rr(-1, 1)).normalize().scale(rr(0.4, 1) * spd);
+            dust(at, d, size * rr(0.7, 1.2), life * rr(0.7, 1.2), color, 0.5);
+        }
+    }
+
+    // In front of each shell where it meets the ground, every tick (the preview's shinra(): dust rolling out with the wave).
+    private static void shellDust(Level level, double t) {
+        for (Shell sh : SHELLS) {
+            double k = Mth.clamp((t - sh.born) / sh.dur, 0, 1);
+            if (k >= 0.9 || near(sh.o) <= 0) {
+                continue;
+            }
+            float R = (float) (0.4 + sh.R * easeOut(k, sh.style == 1 ? 2.2 : 3));
+            double h = sh.o.y - groundY(level, sh.o.x, sh.o.z);
+            if (R <= h) {
+                continue;
+            }
+            double rg = Math.sqrt(R * R - h * h);
+            int n = (int) Math.min(sh.style == 1 ? 40 : 26, rg * 1.2);
+            for (int i = 0; i < n; i++) {
+                double a = RND.nextDouble() * Math.PI * 2, x = sh.o.x + Math.cos(a) * rg, z = sh.o.z + Math.sin(a) * rg;
+                dust(new Vec3(x, groundY(level, x, z) + rr(0.2, 1.5), z), new Vec3(Math.cos(a) * rr(6, 14), rr(0.5, 3), Math.sin(a) * rr(6, 14)),
+                        rr(1.6, 3.2), rr(1.4, 2.6), RND.nextFloat() > 0.6f ? LIGHT : EARTH, 0.5);
+            }
+        }
+    }
+
+    // Rods and missiles in flight: a thin trail (the preview's dark and light puffs). The Chibaku ball has none (Stark 5/12).
+    private static void trails(double t) {
+        for (Rod r : RODS.values()) {
+            if (r.state == 0 && r.pos != null && RND.nextFloat() < 0.9f) {
+                dust(r.pos, new Vec3(rr(-0.3, 0.3), rr(0, 0.3), rr(-0.3, 0.3)), 0.35, 0.35, DARK, 0.5);
+            }
+        }
+        for (Missile m : MISSILES.values()) {
+            if (m.pos != null && t - m.updated < 2) {
+                dust(m.pos, new Vec3(rr(-0.3, 0.3), rr(0, 0.4), rr(-0.3, 0.3)), 0.45, 0.9, LIGHT, 0.45);
+            }
+        }
+    }
+
     private static void hitFx(Vec3 p, boolean big) {
         float n = near(p);
         if (n <= 0) {
@@ -217,6 +286,10 @@ public final class PnFx {
             ScreenFx.impactFrame(new int[] {3}, 1, 0xD9CCFF, p, 0);
         }
         shake(big ? 0.7f : 0.35f, p);
+        for (int i = 0; i < (big ? 40 : 22); i++) {
+            Vec3 d = new Vec3(rr(-1, 1), rr(0, 1.2), rr(-1, 1)).normalize();
+            dust(p, d.scale(rr(4, 10) * (big ? 1.4 : 1)), rr(1, 2) * (big ? 1.4 : 1), rr(0.6, 1.3), RND.nextFloat() > 0.5f ? LIGHT : LILAC_D, 0.45);
+        }
         ScreenFx.flash(0xFFFFFF, (big ? 0.35f : 0.15f) * n, 5);
         ripple(p, big ? 7 : 4, 0.45f, 0.9f);
     }
@@ -440,6 +513,11 @@ public final class PnFx {
             return;
         }
         g.lastR = r1;
+        for (int i = 0; i < (mode == 1 ? 3 : 6); i++) {
+            double ang = RND.nextDouble() * Math.PI * 2, rr0 = r1 * rr(0.85, 1.05), x = pos.x + Math.cos(ang) * rr0, z = pos.z + Math.sin(ang) * rr0;
+            dust(new Vec3(x, groundY(level, x, z) + 0.5, z), new Vec3(-Math.cos(ang) * 2, rr(1, 4), -Math.sin(ang) * 2), rr(1.4, 2.6), rr(1.2, 2.2),
+                    RND.nextFloat() > 0.5f ? EARTH : LIGHT, 0.45);
+        }
         int R = Mth.ceil(r1);
         int cx = Mth.floor(pos.x), cz = Mth.floor(pos.z);
         float share = mode == 0 ? 1f : 0.7f;
@@ -484,6 +562,8 @@ public final class PnFx {
     }
 
     private static void burst(int id, Vec3 o, float pow) {
+        puffs(o, (int) (60 * Math.min(1.5f, pow)), LIGHT, 16 * pow, 2.4, 1.6);
+        puffs(o, (int) (30 * Math.min(1.5f, pow)), EARTH, 9 * pow, 3, 2.2);
         Gather g = GATHERS.remove(id);
         if (g == null) {
             return;
@@ -607,6 +687,8 @@ public final class PnFx {
             }
             return false;
         });
+        shellDust(Minecraft.getInstance().level, t);
+        trails(t);
         double c = t / 20.0;
         DEBS.removeIf(d -> c - d.born > d.life);
         if (greyUntil > t) {
@@ -723,7 +805,8 @@ public final class PnFx {
         double k = Mth.clamp(age / sh.dur, 0, 1);
         double ease = sh.style == 1 ? 2.2 : 3;
         float R = (float) (0.4 + sh.R * easeOut(k, ease));
-        float alpha = (float) (1 - Math.pow(k, 1.6)) * (sh.style == 2 ? 0.9f : 1f);
+        // a third brighter than the preview's (no bloom here to carry the rim)
+        float alpha = (float) (1 - Math.pow(k, 1.6)) * (sh.style == 2 ? 0.9f : 1f) * 1.35f;
         if (k >= 1 || alpha <= 0.01f) {
             return;
         }
