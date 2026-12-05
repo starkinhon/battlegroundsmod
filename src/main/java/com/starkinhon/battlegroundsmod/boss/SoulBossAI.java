@@ -1276,7 +1276,10 @@ public class SoulBossAI extends Goal {
         if (chaos) {
             dashCooldown /= 2;
         }
-        BossFx.dash(level(), boss, BossFx.color(boss.spec().intro().cor()));
+        // Pain (villains' tournament) dashes all the time: the generic afterimage (white streaks, ring) covered him (Stark 5/12)
+        if (!"pain".equals(boss.bossId())) {
+            BossFx.dash(level(), boss, BossFx.color(boss.spec().intro().cor()));
+        }
         thinking = "investida";
         return true;
     }
