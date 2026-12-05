@@ -49,6 +49,10 @@ public final class Bansho {
         return h.target;
     }
 
+    public static boolean holding(LivingEntity caster) {
+        return held(caster) != null;
+    }
+
     static void release(LivingEntity caster) {
         Held h = HELD.remove(caster.getId());
         if (h != null) {
