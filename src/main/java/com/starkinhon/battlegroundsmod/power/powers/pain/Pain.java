@@ -64,7 +64,8 @@ public final class Pain {
                 new Ability(4000, 0, ShinraVila::use),
                 new Ability(0, 0, Chibaku::use)),
                 Arrays.asList(new Ability(500, 0, Preta::use), new Ability(800, 0, Humano::use), new Ability(360, 0, Asura::use),
-                        new Ability(1400, 0, Tempestade::use), null));
+                        // Shift+B: the held moon, for testing the kit with /soul escolher pain (the boss plans it on B)
+                        new Ability(1400, 0, Tempestade::use), new Ability(0, 0, Chibaku::useMoon)));
     }
 
     // ---------- the gravity lock ----------

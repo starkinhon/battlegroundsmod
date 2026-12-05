@@ -69,6 +69,12 @@ public final class Chibaku {
         return m != null && !m.dropping;
     }
 
+    // Shift+B: the moon straight away (B again, or Shift+B again, drops it).
+    public static boolean useMoon(LivingEntity caster, ServerLevel level) {
+        plan(caster, MOON);
+        return use(caster, level);
+    }
+
     public static boolean use(LivingEntity caster, ServerLevel level) {
         Moon m = MOONS.get(caster.getId());
         if (m != null) {
