@@ -52,8 +52,8 @@ public final class PnFx {
 
     // The preview's colours pushed towards lilac: in the game there is no bloom and the additive light on a bright sky
     // washed them out to white (Stark's test 5/12).
-    private static final float[] LILAC = {0.64f, 0.46f, 1f}, LILAC_B = {0.54f, 0.36f, 1f}, RING_C = {0.60f, 0.42f, 1f}, RING_H = {0.66f, 0.48f, 1f},
-            RING_S = {0.52f, 0.34f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
+    private static final float[] LILAC = {0.80f, 0.70f, 1f}, LILAC_B = {0.68f, 0.56f, 1f}, RING_C = {0.74f, 0.62f, 1f}, RING_H = {0.80f, 0.70f, 1f},
+            RING_S = {0.66f, 0.52f, 1f}, MARK_C = {1f, 0.48f, 0.29f};
 
     private record Shell(Vec3 o, float R, int dur, int style, double born, Vec3 axis) {
     }
@@ -775,7 +775,7 @@ public final class PnFx {
             return;
         }
         double t = now();
-        SHELLS.removeIf(s -> t - s.born > s.dur * 1.6 + 2);
+        SHELLS.removeIf(s -> t - s.born > s.dur * FADE + 2);
         DISKS.removeIf(d -> t - d.born > d.dur + 2);
         CORES.values().removeIf(c -> t - c.updated > 8);
         MISSILES.values().removeIf(m -> t - m.updated > 6);
@@ -908,14 +908,19 @@ public final class PnFx {
         shader.safeGetUniform("T").set(t);
     }
 
+    private static final double FADE = 2.5;
+
     private static void shell(Shell sh, Vec3 camera, double tt, float t) {
         double age = tt - sh.born;
         double k = Mth.clamp(age / sh.dur, 0, 1);
         double ease = sh.style == 1 ? 2.2 : 3;
         float R = (float) (0.4 + sh.R * easeOut(k, ease));
-        // a third brighter than the preview's (no bloom here to carry the rim)
-        float alpha = (float) (1 - Math.pow(k, 1.6)) * (sh.style == 2 ? 0.9f : 1f) * 1.35f;
-        if (k >= 1 || alpha <= 0.01f) {
+        // a third brighter than the preview's (no bloom here to carry the rim). Stark: at the preview's pace it was gone
+        // before you saw it, so it grows at the same pace (in step with the blocks it throws) but fades over 2.5x as long,
+        // resting at its full size
+        double kf = Mth.clamp(age / (sh.dur * FADE), 0, 1);
+        float alpha = (float) (1 - Math.pow(kf, 1.6)) * (sh.style == 2 ? 0.9f : 1f) * 1.35f;
+        if (kf >= 1 || alpha <= 0.01f) {
             return;
         }
         Vec3 o = sh.o.subtract(camera);
@@ -927,8 +932,8 @@ public final class PnFx {
         });
         set(0, alpha, sh.style == 1 ? 22 : 22, LILAC, sh.style == 1 ? t * 0.5f : t);
         ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
-        // the inner burst (shellB) of the first quarter second
-        double kb = Mth.clamp(age / 5.0, 0, 1);
+        // the inner burst (shellB) of the first half second
+        double kb = Mth.clamp(age / 9.0, 0, 1);
         if (kb < 1 && sh.style != 2) {
             float rb = (float) (1 + Math.min(14, sh.R * 0.25) * easeOut(kb, 3));
             BufferBuilder b2 = ShigDraw.begin();
