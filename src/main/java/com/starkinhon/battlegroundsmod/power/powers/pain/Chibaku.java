@@ -108,7 +108,9 @@ public final class Chibaku {
         Vec3[] from = new Vec3[1];
         int id = caster.getId();
         Tasks.add(age -> {
-            boolean dropped = MOONS.get(id) != m;
+            // m.dropping: drop() runs its own fall; this loop kept sending the core at the sky spot (CORE phase 2 moves the
+            // client's moon) every tick, so the moon jumped back up and burst in the air (test 2026-12-05)
+            boolean dropped = MOONS.get(id) != m || m.dropping;
             if (age < FORM + RISE && (!caster.isAlive() || data.interrupts != interrupts)) {
                 SubNet.send(level, PnNet.CORE, id, Combat.handPos(caster), Vec3.ZERO, 0, 0, 1);
                 return true;

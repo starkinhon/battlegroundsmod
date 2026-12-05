@@ -27,6 +27,9 @@ public final class Hastes {
     static final double RANGE = 30, SPEED = 3.0;
     static final int[] THROWS = {8, 12, 17};
     static final int PIN = 30, STUCK = 200, FLIGHT_MAX = 14;
+    // Where on the body each rod goes (side, up), so three rods in one target stay three (test 2026-12-05: they all hit
+    // the chest from the same angle and drew as one).
+    static final double[][] SPOTS = {{0, 0.25}, {0.28, 0.6}, {-0.26, -0.15}};
 
     private Hastes() {
     }
@@ -58,8 +61,12 @@ public final class Hastes {
                         t = targets.get(0);
                     }
                     Vec3 from = Combat.handPos(caster);
-                    Vec3 to = t != null && t.isAlive() ? Combat.center(t).add(0, 0.25, 0) : from.add(caster.getLookAngle().scale(RANGE));
-                    throwRod(caster, level, from, to, i);
+                    Vec3 look = caster.getLookAngle();
+                    Vec3 side = new Vec3(-look.z, 0, look.x);
+                    side = side.lengthSqr() < 1.0E-6 ? new Vec3(1, 0, 0) : side.normalize();
+                    Vec3 off = side.scale(SPOTS[i][0]).add(0, SPOTS[i][1], 0);
+                    Vec3 to = t != null && t.isAlive() ? Combat.center(t).add(off) : from.add(look.scale(RANGE)).add(side.scale(SPOTS[i][0] * 4));
+                    throwRod(caster, level, from, to, i, off);
                 }
             }
             return age >= THROWS[THROWS.length - 1];
@@ -67,7 +74,7 @@ public final class Hastes {
         return true;
     }
 
-    private static void throwRod(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 to, int n) {
+    private static void throwRod(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 to, int n, Vec3 off) {
         Vec3 dir = to.subtract(from).normalize();
         int id = caster.getId() * 4 + n + 1_000_000;
         SubCommon.sound(level, from, SoundEvents.TRIDENT_THROW.value(), 1.4f, 0.8f + n * 0.1f);
@@ -77,7 +84,7 @@ public final class Hastes {
             Vec3 a = at[0], b = a.add(dir.scale(SPEED));
             // a foe on the way
             for (LivingEntity t : Combat.alongLine(level, a, b, 0.7, caster)) {
-                Vec3 hitAt = Combat.center(t).add(0, 0.25, 0);
+                Vec3 hitAt = Combat.center(t).add(off);
                 if (Defense.check(t, caster) != Defense.Result.NONE) {
                     SubCommon.sound(level, hitAt, SoundEvents.SHIELD_BLOCK, 1.4f, 0.8f);
                     SubNet.send(level, PnNet.ROD, id, hitAt, dir.scale(-1).add(0, 0.6, 0), 3, 0, 0);
