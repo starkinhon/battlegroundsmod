@@ -76,8 +76,9 @@ public final class FxShaders {
     static ShaderInstance fugaFlame;
     static ShaderInstance fugaArrow;
     static ShaderInstance fugaVol;
-    static ShaderInstance fugaExp;
     static ShaderInstance fugaRing;
+    // Sukuna's Fuga v27: the big fire volumes (ring at the feet, furrow, dome, tornado, the crater's fire)
+    static ShaderInstance fugaField;
     static ShaderInstance fugaGlow;
     static ShaderInstance fugaOrb;
     // Freeza's Supernova fire dome (NovaRenderer); without it the landing keeps its rings, flash and shake.
@@ -215,8 +216,8 @@ public final class FxShaders {
             register(event, "souls_fuga_flame", DefaultVertexFormat.POSITION_TEX, s -> fugaFlame = s);
             register(event, "souls_fuga_arrow", DefaultVertexFormat.POSITION_TEX, s -> fugaArrow = s);
             register(event, "souls_fuga_vol", DefaultVertexFormat.POSITION, s -> fugaVol = s);
-            register(event, "souls_fuga_exp", DefaultVertexFormat.POSITION, s -> fugaExp = s);
             register(event, "souls_fuga_ring", DefaultVertexFormat.POSITION_TEX, s -> fugaRing = s);
+            register(event, "souls_fuga_field", DefaultVertexFormat.POSITION, s -> fugaField = s);
             register(event, "souls_fuga_glow", DefaultVertexFormat.POSITION_TEX_COLOR, s -> fugaGlow = s);
             register(event, "souls_fuga_orb", DefaultVertexFormat.POSITION, s -> fugaOrb = s);
         } catch (Exception e) {

@@ -47,7 +47,11 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   - the ball between the palms that stretches into the arrow: one raymarched volume of fire (souls_fuga_vol);
 //   - the painted arrow on two crossed planes over it, the glow at the fist, embers rising and swirling into the ball,
 //     a glow on the ground under him;
-//   - the flight, the explosion volume (dome -> column -> burning out) and the shock ring on the ground.
+//   - the flight; v27 "nível cinema" (forja/sukuna-fuga/big.js, Stark 2026-12-04): a ring of fire round his feet while
+//     he draws, the furrow burning behind the arrow, the giant dome that opens the crater and turns into a fire tornado
+//     (which comes apart over seconds), the crater's rim burning and leaning in, two shock rings, embers swirling up the
+//     tornado, the four eyes lit in the close, and on the screen the inverted impact frame, the white flash and the
+//     orange tint (the big volumes: one shader, souls_fuga_field, all with the arrow's skin and writing their depth).
 // Everything is worked out in the caster's own frame (the preview's: feet at 0, facing +z), from the hands' path baked
 // out of the preview with the pose (fx/sukuna_fuga_track.json), and turned into the world with where he faces.
 // The darkness (Stark: "a atmosfera e ambiente ao redor fica exatamente escura", 70 blocks): the sky and the fog go to
@@ -55,15 +59,21 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // Fuga.DARK_RADIUS blocks (fading out over the last 10).
 public final class FugaRenderer {
     // ---------- the preview's timeline (pose ticks) ----------
-    private static final double T_AURA = 12, T_GATHER = 34, T_BALL = 44, T_DRAW = 54, T_SET = 66, T_FIRE = 96, T_HIT = 100, T_LEN = 168;
+    private static final double T_AURA = 12, T_GATHER = 34, T_BALL = 44, T_DRAW = 54, T_SET = 66, T_FIRE = 96, T_HIT = 110;
+    // v27: preview ticks from the hit to the end (the tornado has come apart, the crater stopped burning)
+    private static final double POST = 190;
     private static final double SLOW = 2, DRAW_X = 2.5;
     private static final int NE = 320;
     // Darkness: what the picture is multiplied by at full strength (the preview's night: hemisphere 0.28 of day, floor
     // 0x2a1512 against 0x6f7f60), and the sky / fog color before that, so after it the sky is the preview's 0x140605.
     private static final float[] MULT = {0.34f, 0.2f, 0.19f};
-    // The burst's size against the preview's (Fuga.RADIUS 20 against the preview's 7).
-    private static final double EXP_SCALE = 20.0 / 7.0;
     private static final float[] SKY = {0x14 / 255f / 0.34f, 0x06 / 255f / 0.2f, 0x05 / 255f / 0.19f};
+    // v27, after the hit: the night turns orange (the preview's sky 0x7a2a12 and its light 0xff8a50, stronger).
+    private static final float[] MULT_HIT = {0.85f, 0.5f, 0.32f};
+    private static final float[] SKY_HIT = {0x7a / 255f / 0.85f, 0x2a / 255f / 0.5f, 0x12 / 255f / 0.32f};
+    // v27 sizes (blocks): the dome, the crater (Fuga.CRATER_R / CRATER_DEPTH), the tornado
+    private static final double DOME_R = 26, TORN_H = 72, TORN_R = 15;
+    private static final int NB = 500;
     private static final double DARK_FADE = 10;
 
     private static final class Cast {
@@ -81,7 +91,11 @@ public final class FugaRenderer {
         double flowRt = -1, flowX, flowY;
         int flowQ = -1;
         float fx, fy;
-        boolean shook;
+        boolean shook, shook2;
+        // the furrow under the flight (worked out at the release): from tS (s0 blocks along it) to tE (s1)
+        boolean trench;
+        Vec3 tS, tE;
+        double s0, s1;
         // the arrow's flight: stopped while a clash de poderes holds it (then it moves with the point of contact)
         final AttackClock clock = new AttackClock();
         double fly;
@@ -99,7 +113,7 @@ public final class FugaRenderer {
             if (clock.clashing()) {
                 return Double.MAX_VALUE / 4;
             }
-            return hitAt >= 0 ? hitAt + (T_LEN - T_HIT) * SLOW : start + Fuga.LENGTH + 60;
+            return hitAt >= 0 ? hitAt + POST * SLOW : shotAt >= 0 ? shotAt + 200 : start + Fuga.FIRE_TICK + Fuga.HOLD_MAX + 60;
         }
     }
 
@@ -107,7 +121,7 @@ public final class FugaRenderer {
     private static float[][] track;
     private static double[] hold;
     private static double frameNow = -1;
-    private static float frameDark;
+    private static float frameDark, frameOrange;
 
     private FugaRenderer() {
     }
@@ -118,7 +132,14 @@ public final class FugaRenderer {
         double now = now();
         Cast c = CASTS.get(casterId);
         switch (phase) {
-            case Fuga.START -> CASTS.put(casterId, new Cast(casterId, now, pos));
+            case Fuga.START -> {
+                CASTS.put(casterId, new Cast(casterId, now, pos));
+                var player = Minecraft.getInstance().player;
+                if (player != null && player.getId() == casterId) {
+                    // the one casting it watches the formation in the cinema camera (FugaCinema)
+                    FugaCinema.start(casterId, now, pos, player.getYHeadRot(), player.getXRot());
+                }
+            }
             case Fuga.SHOT -> {
                 if (c != null) {
                     c.shotAt = now;
@@ -126,6 +147,9 @@ public final class FugaRenderer {
                     c.shotDir = dir.normalize();
                     c.shotFeet = c.feet;
                     c.shotYaw = c.yaw;
+                    findTrench(c);
+                    FugaCinema.stop();
+                    shakeNear(pos, 20, 0.15f, 6);
                 }
             }
             case Fuga.HIT -> {
@@ -150,9 +174,71 @@ public final class FugaRenderer {
             default -> {
                 if (c != null && c.shotAt < 0) {
                     c.stopAt = now;
+                    var player = Minecraft.getInstance().player;
+                    if (player != null && player.getId() == casterId) {
+                        FugaCinema.stop();
+                    }
                 }
             }
         }
+    }
+
+    // The furrow the arrow tears (Fuga.furrow does the blocks on the server): the first stretch of the flight that runs
+    // within Fuga.TRENCH_ABOVE blocks of the ground, found here once with the client's own blocks.
+    private static void findTrench(Cast c) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) {
+            return;
+        }
+        Vec3 o = c.shotPos, d = c.shotDir;
+        var ahead = level.clip(new net.minecraft.world.level.ClipContext(o, o.add(d.scale(96)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+        double max = ahead.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? 96 : ahead.getLocation().distanceTo(o);
+        double s0 = -1, s1 = -1, y0 = 0, y1 = 0;
+        int miss = 0;
+        for (double s = Fuga.TRENCH_FROM; s <= max; s += 1) {
+            Vec3 p = o.add(d.scale(s));
+            var down = level.clip(new net.minecraft.world.level.ClipContext(p, p.add(0, -(Fuga.TRENCH_ABOVE + 2), 0),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            boolean low = down.getType() != net.minecraft.world.phys.HitResult.Type.MISS && p.y - down.getLocation().y <= Fuga.TRENCH_ABOVE;
+            if (low) {
+                if (s0 < 0) {
+                    s0 = s;
+                    y0 = down.getLocation().y;
+                }
+                s1 = s;
+                y1 = down.getLocation().y;
+                miss = 0;
+            } else if (s0 >= 0 && ++miss > 1) {
+                break;
+            }
+        }
+        if (s0 < 0 || s1 - s0 < 2) {
+            return;
+        }
+        c.trench = true;
+        c.s0 = s0;
+        c.s1 = s1;
+        Vec3 a = o.add(d.scale(s0)), b = o.add(d.scale(s1));
+        c.tS = new Vec3(a.x, y0, a.z);
+        c.tE = new Vec3(b.x, y1, b.z);
+    }
+
+    private static void shakeNear(Vec3 at, double range, float strength, int ticks) {
+        Vec3 eye = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        if (at.distanceTo(eye) < range) {
+            com.starkinhon.battlegroundsmod.client.ScreenShake.start(strength, ticks);
+        }
+    }
+
+    // For FugaCinema: the clock the casts run on, and the preview's (warped) tick at game ticks into the move.
+    static double clock() {
+        return now();
+    }
+
+    static double poseTime(double gameTicks) {
+        return warp(gameTicks / SLOW);
     }
 
     public static boolean active() {
@@ -161,6 +247,7 @@ public final class FugaRenderer {
 
     public static void clear() {
         CASTS.clear();
+        FugaCinema.stop();
     }
 
     private static double now() {
@@ -176,7 +263,7 @@ public final class FugaRenderer {
             return frameDark;
         }
         frameNow = now;
-        float best = 0;
+        float best = 0, orange = 0;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         Iterator<Cast> it = CASTS.values().iterator();
@@ -197,8 +284,13 @@ public final class FugaRenderer {
             }
             double near = 1 - smooth(Fuga.DARK_RADIUS - DARK_FADE, Fuga.DARK_RADIUS, d);
             best = (float) Math.max(best, in * out * near);
+            if (c.hitAt >= 0 && c.stopAt < 0) {
+                double eh = (now - c.hitAt) / SLOW;
+                orange = (float) Math.max(orange, smooth(0, 10, eh) * (1 - smooth(150, 185, eh)) * near);
+            }
         }
         frameDark = best;
+        frameOrange = Math.min(orange, best);
         return best;
     }
 
@@ -207,9 +299,10 @@ public final class FugaRenderer {
         if (a <= 0) {
             return;
         }
-        event.setRed(Mth.lerp(a, event.getRed(), SKY[0]));
-        event.setGreen(Mth.lerp(a, event.getGreen(), SKY[1]));
-        event.setBlue(Mth.lerp(a, event.getBlue(), SKY[2]));
+        float[] sky = sky();
+        event.setRed(Mth.lerp(a, event.getRed(), sky[0]));
+        event.setGreen(Mth.lerp(a, event.getGreen(), sky[1]));
+        event.setBlue(Mth.lerp(a, event.getBlue(), sky[2]));
     }
 
     public static void onFog(ViewportEvent.RenderFog event) {
@@ -238,7 +331,19 @@ public final class FugaRenderer {
         if (a <= 0.001f) {
             return;
         }
-        fullScreen(SKY[0], SKY[1], SKY[2], a, false);
+        float[] sky = sky();
+        fullScreen(sky[0], sky[1], sky[2], a, false);
+    }
+
+    // The sky / fog color and the darkening, turned orange after the hit (call after darkness()).
+    private static float[] sky() {
+        float o = frameOrange;
+        return new float[] {Mth.lerp(o, SKY[0], SKY_HIT[0]), Mth.lerp(o, SKY[1], SKY_HIT[1]), Mth.lerp(o, SKY[2], SKY_HIT[2])};
+    }
+
+    private static float[] mult() {
+        float o = frameOrange;
+        return new float[] {Mth.lerp(o, MULT[0], MULT_HIT[0]), Mth.lerp(o, MULT[1], MULT_HIT[1]), Mth.lerp(o, MULT[2], MULT_HIT[2])};
     }
 
     // At the end of the level, before the effects: the whole picture darkened (FxWorld calls it).
@@ -247,10 +352,16 @@ public final class FugaRenderer {
         if (a <= 0.001f) {
             return;
         }
-        fullScreen(1 + (MULT[0] - 1) * a, 1 + (MULT[1] - 1) * a, 1 + (MULT[2] - 1) * a, 1, true);
+        float[] m = mult();
+        fullScreen(1 + (m[0] - 1) * a, 1 + (m[1] - 1) * a, 1 + (m[2] - 1) * a, 1, true);
     }
 
     private static void fullScreen(float r, float g, float b, float a, boolean multiply) {
+        fullScreen(r, g, b, a, multiply ? 1 : 0);
+    }
+
+    // mode 0: blended over, 1: multiplied, 2: inverted by a (the impact frame: a * (1 - dst) + dst * (1 - a)).
+    private static void fullScreen(float r, float g, float b, float a, int mode) {
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
         modelView.identity();
@@ -261,8 +372,10 @@ public final class FugaRenderer {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
-        if (multiply) {
+        if (mode == 1) {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.ZERO);
+        } else if (mode == 2) {
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
         } else {
             RenderSystem.defaultBlendFunc();
         }
@@ -398,9 +511,6 @@ public final class FugaRenderer {
         Vector3d planeTail, planeAx, planeYv, planeZv;
         final List<Sprite> sprites = new ArrayList<>();
         final List<double[]> embers = new ArrayList<>();
-        // the burst (world)
-        boolean exp;
-        double expR, expRise, expBurn, expHot, ringR, ringA, expLight;
     }
 
     private static Frame compute(Cast c, double e, double tPose, Vector3d aim) {
@@ -580,19 +690,6 @@ public final class FugaRenderer {
             f.embers.add(new double[] {P0.x, P0.y, P0.z, size, (1 - a) * fl});
         }
 
-        // --- the burst
-        if (c.hitAt >= 0) {
-            double eh = (now() - c.hitAt) / SLOW;
-            f.exp = eh < T_LEN - T_HIT;
-            // Stark (2026-11-09): a bigger burst, in step with Fuga.RADIUS (7 -> 20), so everything here is EXP_SCALE times the preview's.
-            f.expR = EXP_SCALE * (4.2 * easeOut(cl(eh / 6, 0, 1)) + 0.6 * smooth(6, 40, eh));
-            f.expRise = EXP_SCALE * 5.5 * smooth(1, 34, eh) * easeOut(cl(eh / 30, 0, 1));
-            f.expBurn = smooth(12, 48, eh);
-            f.expHot = 1 - smooth(0, 10, eh);
-            f.ringR = eh < 22 ? EXP_SCALE * (2 + 16 * easeOut(cl(eh / 16, 0, 1))) : 0;
-            f.ringA = 1 - smooth(8, 22, eh);
-            f.expLight = (5 * (1 - smooth(0, 6, eh)) + 2.2) * (1 - f.expBurn);
-        }
         return f;
     }
 
@@ -626,10 +723,12 @@ public final class FugaRenderer {
 
     static void render(Vec3 camera, float partial) {
         if (CASTS.isEmpty() || !loadTrack() || track.length == 0 || FxShaders.fugaFlame == null || FxShaders.fugaVol == null
-                || FxShaders.fugaArrow == null || FxShaders.fugaExp == null || FxShaders.fugaRing == null || FxShaders.fugaGlow == null || FxShaders.fugaOrb == null) {
+                || FxShaders.fugaArrow == null || FxShaders.fugaField == null || FxShaders.fugaRing == null || FxShaders.fugaGlow == null || FxShaders.fugaOrb == null) {
             return;
         }
         double now = now();
+        // the screen's share of the impact (the strongest burst close enough): inverted frame, white flash, orange tint
+        double inv = 0, flash = 0, tint = 0;
         for (Cast c : CASTS.values()) {
             double e = now - c.start;
             if (c.stopAt >= 0 || now > c.end() + 10) {
@@ -655,8 +754,11 @@ public final class FugaRenderer {
             }
             double tGame = e;
             if (c.shotAt < 0 && tGame > Fuga.FIRE_TICK) {
-                // waiting for the server's release: hold the drawn bow
+                // waiting for the second press (the server's release): hold the drawn bow
                 tGame = Fuga.FIRE_TICK;
+            } else if (c.shotAt >= 0) {
+                // after the release the move goes on from the bow, however long it was held
+                tGame = Fuga.FIRE_TICK + (now - c.shotAt);
             }
             double t = warp(tGame / SLOW);
             if (c.shotAt >= 0) {
@@ -669,13 +771,256 @@ public final class FugaRenderer {
             float time = (float) (e / 20.0);
             flow(c, f.m, e);
             drawFrame(c, f, toRel, camera, time);
-            if (c.hitAt >= 0 && !c.shook) {
-                c.shook = true;
-                if (c.hitPos.distanceTo(camera) < 64) {
-                    com.starkinhon.battlegroundsmod.client.ScreenShake.start(0.9f, 16);
+            double eh = c.hitAt >= 0 ? (now - c.hitAt) / SLOW : -1;
+            eyes(c, t, eh, toRel);
+            big(c, t, eh, camera, time);
+            if (c.hitAt >= 0) {
+                if (!c.shook) {
+                    c.shook = true;
+                    shakeNear(c.hitPos, 64, 1.2f, 20);
+                }
+                if (!c.shook2 && eh >= 36) {
+                    // the second blow: the dome turning into the tornado
+                    c.shook2 = true;
+                    shakeNear(c.hitPos, 80, 0.5f, 32);
+                }
+                if (c.hitPos.distanceTo(camera) < Fuga.DARK_RADIUS + 30) {
+                    inv = Math.max(inv, eh < 1.1 ? 1 : eh < 2.2 ? 0.6 : 0);
+                    flash = Math.max(flash, 0.85 * smooth(30, 37, eh) * (1 - smooth(38, 48, eh)) + (eh < 4 ? 0.5 * (1 - eh / 4) : 0));
+                    tint = Math.max(tint, 0.5 * smooth(38, 46, eh) * (1 - smooth(128, 165, eh)));
                 }
             }
         }
+        // the screen (the preview's overlays, in its order: orange multiplied, white over, then the inverted frame)
+        if (tint > 0.002) {
+            fullScreen((float) Mth.lerp(tint, 1, 1), (float) Mth.lerp(tint, 1, 0x6a / 255.0), (float) Mth.lerp(tint, 1, 0x1a / 255.0), 1, 1);
+        }
+        if (flash > 0.002) {
+            fullScreen(1, 1, 1, (float) Math.min(1, flash), 0);
+        }
+        if (inv > 0.002) {
+            fullScreen((float) inv, (float) inv, (float) inv, 1, 2);
+        }
+    }
+
+    // ---------- v27: the four eyes (the close on his face) ----------
+
+    // The preview's EYES: two big and two small on the face, lit red in the close (preview ticks 1-26), faint again as the
+    // arrow goes. Drawn on the front of the head in his frame (the pose barely turns the head there).
+    private static void eyes(Cast c, double t, double eh, Matrix4f toRel) {
+        if (c.shotAt >= 0 && eh < 0 && t > T_FIRE + 30) {
+            return;
+        }
+        double on = smooth(1, 5, t) * (1 - 0.6 * smooth(16, 26, t)) + 0.5 * smooth(T_FIRE - 6, T_FIRE, t) * (1 - (eh < 0 ? 0 : smooth(0, 10, eh)));
+        if (on < 0.03 || t > T_FIRE + 40) {
+            return;
+        }
+        double f = 0.85 + 0.15 * Math.sin(now() / 20 * 9);
+        float r = (float) (0.35 + 0.65 * on * f), g = (float) (0.04 + 0.25 * on * on * f), b = (float) (0.04 + 0.1 * on * on);
+        // x, y (from the head's middle), half width, half height; the head's middle 1.75 over the feet, its face 0.25 out
+        double[][] eyes = {{-0.1, 0.03, 0.0325, 0.0175}, {0.1, 0.03, 0.0325, 0.0175}, {-0.1, -0.04, 0.025, 0.0125}, {0.1, -0.04, 0.025, 0.0125}};
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        for (double[] e : eyes) {
+            double z = 0.258, y = 1.75 + e[1];
+            buf.addVertex(toRel, (float) (e[0] - e[2]), (float) (y - e[3]), (float) z).setColor(r, g, b, 1f);
+            buf.addVertex(toRel, (float) (e[0] + e[2]), (float) (y - e[3]), (float) z).setColor(r, g, b, 1f);
+            buf.addVertex(toRel, (float) (e[0] + e[2]), (float) (y + e[3]), (float) z).setColor(r, g, b, 1f);
+            buf.addVertex(toRel, (float) (e[0] - e[2]), (float) (y + e[3]), (float) z).setColor(r, g, b, 1f);
+        }
+        BufferUploader.drawWithShader(buf.buildOrThrow());
+        // their glow in the air in front of the face
+        if (on > 0.3) {
+            additive();
+            orb(toRel.transformPosition(new org.joml.Vector3f(0, 1.76f, 0.32f)), 0.22f * (float) on, 0.6f * (float) on, 0.05f, 0.05f);
+        }
+        RenderSystem.enableCull();
+    }
+
+    // ---------- v27: the big fire (souls_fuga_field) ----------
+
+    private static ShaderInstance field(int mode, Vec3 ref, Vec3 camera, float time) {
+        ShaderInstance sh = FxShaders.fugaField;
+        Vec3 cam = camera.subtract(ref);
+        sh.safeGetUniform("Cam").set((float) cam.x, (float) cam.y, (float) cam.z);
+        sh.safeGetUniform("FTime").set(time);
+        sh.safeGetUniform("Mode").set((float) mode);
+        sh.safeGetUniform("R").set(1f);
+        sh.safeGetUniform("H").set(1f);
+        sh.safeGetUniform("P").set(0f);
+        sh.safeGetUniform("A").set(0f);
+        sh.safeGetUniform("Hot").set(0f);
+        sh.safeGetUniform("CrR").set(0f);
+        sh.safeGetUniform("CrD").set(0f);
+        sh.safeGetUniform("C").set(0f, 0f, 0f);
+        sh.safeGetUniform("S").set(0f, 0f, 0f);
+        sh.safeGetUniform("E").set(0f, 0f, 0f);
+        return sh;
+    }
+
+    private static void fieldBox(ShaderInstance sh, Vec3 ref, Vec3 camera, float[] mn, float[] mx) {
+        sh.safeGetUniform("Bmin").set(mn[0], mn[1], mn[2]);
+        sh.safeGetUniform("Bmax").set(mx[0], mx[1], mx[2]);
+        Vec3 o = ref.subtract(camera);
+        box(sh, new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z), mn, mx);
+    }
+
+    // Everything v27 adds round the arrow, timed like big.js fugaBig(t): t the preview tick of the move, eh preview ticks
+    // since the hit (-1 before it).
+    private static void big(Cast c, double t, double eh, Vec3 camera, float time) {
+        boolean hit = eh >= 0;
+        // the volumes are solid and write their depth: each one hides what is behind it, none is drawn over another
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(515);
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
+        // the ring of fire round his feet: from the bow until the arrow is out, then it dies down slowly
+        double fa = smooth(T_DRAW, T_SET + 4, t) * (hit ? 1 - smooth(6, 30, eh) : 1);
+        if (fa > 0.01) {
+            double R = 1.6 + 1.6 * smooth(T_DRAW, T_SET + 8, t) + 1.2 * smooth(T_FIRE, T_FIRE + 6, t);
+            Vec3 ref = frameFeet(c).add(new Vec3(0, 0, 0.3).yRot(-frameYaw(c) * Mth.DEG_TO_RAD));
+            ShaderInstance sh = field(0, ref, camera, time);
+            sh.safeGetUniform("R").set((float) R);
+            sh.safeGetUniform("A").set((float) (fa * (1 + 0.5 * smooth(T_FIRE, T_FIRE + 3, t) * (1 - smooth(T_FIRE + 3, T_FIRE + 14, t)))));
+            float h = (float) R + 2.2f;
+            fieldBox(sh, ref, camera, new float[] {-h, 0, -h}, new float[] {h, 4, h});
+        }
+        // the furrow burning behind the arrow
+        if (c.trench && c.shotAt >= 0) {
+            double ta = hit ? 1 - smooth(2, 16, eh) : 1;
+            double tip = Fuga.flown(c.fly);
+            if (c.hitPos != null) {
+                tip = Math.min(tip, c.hitPos.subtract(c.shotPos).dot(c.shotDir));
+            }
+            double P = Mth.clamp(tip, c.s0, c.s1) - c.s0;
+            if (ta > 0.01 && P > 0.2) {
+                Vec3 ref = c.tS;
+                ShaderInstance sh = field(1, ref, camera, time);
+                Vec3 e = c.tE.subtract(ref);
+                sh.safeGetUniform("E").set((float) e.x, (float) e.y, (float) e.z);
+                sh.safeGetUniform("P").set((float) P);
+                sh.safeGetUniform("A").set((float) ((26 + 20 * (hit ? smooth(0, 20, eh) : 0)) * ta));
+                Vec3 end = new Vec3(e.x, e.y, e.z).scale(P / Math.max(0.01, c.s1 - c.s0));
+                float[] mn = {(float) Math.min(0, end.x) - 3.5f, (float) Math.min(0, e.y) - 1.7f, (float) Math.min(0, end.z) - 3.5f};
+                float[] mx = {(float) Math.max(0, end.x) + 3.5f, (float) Math.max(0, e.y) + 7.5f, (float) Math.max(0, end.z) + 3.5f};
+                fieldBox(sh, ref, camera, mn, mx);
+            }
+        }
+        if (!hit || c.hitPos == null) {
+            RenderSystem.enableCull();
+            return;
+        }
+        Vec3 ref = c.hitPos;
+        float crR = (float) Fuga.CRATER_R, crD = (float) Fuga.CRATER_DEPTH;
+        // the dome: it fills the screen, then shrinks as the tornado climbs out of it
+        double dR = DOME_R * easeOut(cl(eh / 14, 0, 1)) * (1 + 0.04 * Math.sin(time * 3)) * (1 - 0.55 * smooth(34, 52, eh));
+        double da = 1 - smooth(46, 64, eh);
+        if (da > 0.01 && dR > 0.2) {
+            ShaderInstance sh = field(2, ref, camera, time);
+            sh.safeGetUniform("C").set(0f, -0.2f, 0f);
+            sh.safeGetUniform("R").set((float) dR);
+            sh.safeGetUniform("A").set((float) da);
+            sh.safeGetUniform("Hot").set((float) (0.5 * (1 - smooth(0, 10, eh))));
+            sh.safeGetUniform("CrR").set((float) (crR * easeOut(cl(eh / 12, 0, 1))));
+            sh.safeGetUniform("CrD").set(crD);
+            float w = (float) dR * 1.25f;
+            fieldBox(sh, ref, camera, new float[] {-w, -crD - 0.7f, -w}, new float[] {w, (float) dR * 1.3f, w});
+        }
+        // the tornado: climbs out of the dome, turns, then comes apart over seconds (its foot leaves the ground, holes
+        // burn through, it thins out), never gone from one frame to the next
+        double ta = smooth(34, 50, eh), die = smooth(118, 178, eh);
+        if (ta > 0.01 && die < 0.999) {
+            double H = TORN_H * easeOut(cl((eh - 36) / 24, 0, 1)), Rt = TORN_R * (0.8 + 0.25 * smooth(60, 120, eh));
+            ShaderInstance sh = field(3, ref, camera, time);
+            sh.safeGetUniform("C").set(0f, -0.2f, 0f);
+            sh.safeGetUniform("R").set((float) Rt);
+            sh.safeGetUniform("H").set((float) Math.max(H, 0.5));
+            sh.safeGetUniform("A").set((float) ta);
+            sh.safeGetUniform("P").set((float) die);
+            sh.safeGetUniform("Hot").set((float) (0.15 * (1 - smooth(40, 70, eh))));
+            sh.safeGetUniform("CrR").set(crR);
+            sh.safeGetUniform("CrD").set(crD);
+            float w = (float) (Rt * 2.5 + 4);
+            fieldBox(sh, ref, camera, new float[] {-w, -crD - 0.7f, -w}, new float[] {w, (float) (H * 1.1 + 3), w});
+        }
+        // what the dome leaves: the crater's rim on fire, leaning in, patches on its floor, arms sucked into the tornado
+        double aa = smooth(30, 48, eh) * (1 - smooth(150, 185, eh));
+        if (aa > 0.01) {
+            ShaderInstance sh = field(4, ref, camera, time);
+            sh.safeGetUniform("C").set(0f, -0.2f, 0f);
+            sh.safeGetUniform("R").set(crR);
+            sh.safeGetUniform("A").set((float) aa);
+            sh.safeGetUniform("CrR").set(crR);
+            sh.safeGetUniform("CrD").set(crD);
+            float w = crR + 6;
+            fieldBox(sh, ref, camera, new float[] {-w, -crD - 0.7f, -w}, new float[] {w, 14, w});
+        }
+        // the floor's light, the two shock rings, the embers swirling up the tornado
+        additive();
+        double light = (9 * (1 - smooth(0, 8, eh)) + 4) * (1 - smooth(140, 170, eh));
+        if (light > 0.01) {
+            float k = (float) Math.min(1, light / 13) * 0.35f;
+            BufferBuilder g = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            Vec3 o = ref.subtract(camera).add(0, -0.17, 0);
+            quad(g, new org.joml.Vector3f((float) o.x, (float) o.y, (float) o.z), new org.joml.Vector3f(30, 0, 0), new org.joml.Vector3f(0, 0, 30), k,
+                    k * 0x8a / 255f, k * 0x30 / 255f, 0);
+            draw(FxShaders.fugaGlow, g);
+        }
+        for (int k = 0; k < 2; k++) {
+            double s = eh - k * 7;
+            if (s < 0 || s >= 30) {
+                continue;
+            }
+            float R = (float) (3.2 * (2 + (18 - k * 3) * easeOut(cl(s / 22, 0, 1))));
+            float A = (float) ((1 - smooth(12, 30, s)) * (k == 1 ? 0.7 : 1));
+            ShaderInstance rs = FxShaders.fugaRing;
+            rs.safeGetUniform("R").set(R);
+            rs.safeGetUniform("A").set(A);
+            rs.safeGetUniform("FTime").set(time);
+            float h = R + 1;
+            Vec3 o = ref.subtract(camera).add(0, -0.14, 0);
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            b.addVertex((float) o.x - h, (float) o.y, (float) o.z - h).setUv(-h, -h);
+            b.addVertex((float) o.x + h, (float) o.y, (float) o.z - h).setUv(h, -h);
+            b.addVertex((float) o.x + h, (float) o.y, (float) o.z + h).setUv(h, h);
+            b.addVertex((float) o.x - h, (float) o.y, (float) o.z + h).setUv(-h, h);
+            draw(rs, b);
+        }
+        if (eh > 10 && eh < 190) {
+            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            Vec3 o = ref.subtract(camera);
+            org.joml.Vector3f[] ax = billboard(null);
+            int count = 0;
+            for (int i = 0; i < NB; i++) {
+                double h1 = hash(i * 1.31 + 7), h2 = hash(i * 2.17 + 1), h3 = hash(i * 3.71 + 5);
+                double life = 30 + 30 * h2, age = eh - 10 - h1 * 40;
+                if (age < 0) {
+                    continue;
+                }
+                double a2 = (age % life) / life;
+                double y = a2 * (TORN_H * 0.9) * (0.4 + 0.6 * h3);
+                double r = (3 + TORN_R * (0.6 + 1.4 * a2)) * (0.6 + 0.6 * h2);
+                double an = h1 * 6.28 + age * 0.18 * (1 + h3);
+                org.joml.Vector3f p = new org.joml.Vector3f((float) (o.x + Math.cos(an) * r), (float) (o.y + y), (float) (o.z + Math.sin(an) * r));
+                float hs = (float) ((0.22 + 0.3 * h3) * 0.655 / 2);
+                quad(b, p, new org.joml.Vector3f(ax[0]).mul(hs), new org.joml.Vector3f(ax[1]).mul(hs), (float) (1 - a2), 0, 0, 1);
+                count++;
+            }
+            if (count == 0) {
+                b.build();
+            } else {
+                draw(FxShaders.fugaGlow, b);
+            }
+        }
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        RenderSystem.enableCull();
     }
 
     // The preview's FLOW: the volume's noise phases integrated over real time, stepped at 12 fps.
@@ -733,10 +1078,6 @@ public final class FugaRenderer {
         additive();
         embers(f, toRel, camera);
         sprites(f, toRel, camera, true);
-        // 7. the burst
-        if (f.exp && c.hitPos != null) {
-            explosion(c, f, camera, time);
-        }
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
@@ -981,50 +1322,5 @@ public final class FugaRenderer {
         b.addVertex(c.x + r.x - u.x, c.y + r.y - u.y, c.z + r.z - u.z).setUv(1, 0).setColor(cr, cg, cb, ca);
         b.addVertex(c.x + r.x + u.x, c.y + r.y + u.y, c.z + r.z + u.z).setUv(1, 1).setColor(cr, cg, cb, ca);
         b.addVertex(c.x - r.x + u.x, c.y - r.y + u.y, c.z - r.z + u.z).setUv(0, 1).setColor(cr, cg, cb, ca);
-    }
-
-    private static void explosion(Cast c, Frame f, Vec3 camera, float time) {
-        Vec3 ctr = c.hitPos;
-        float R = (float) Math.max(0.05, f.expR), rise = (float) f.expRise;
-        // the floor's light under the fire (the preview's point light on the ground), then the fire itself
-        additive();
-        if (f.expLight > 0.01) {
-            float k = (float) Math.min(1, f.expLight / 7.2) * 0.35f;
-            BufferBuilder g = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            Vec3 o = ctr.subtract(camera).add(0, -0.17, 0);
-            quad(g, new org.joml.Vector3f((float) o.x, (float) o.y, (float) o.z), new org.joml.Vector3f(14 * (float) EXP_SCALE, 0, 0), new org.joml.Vector3f(0, 0, 14 * (float) EXP_SCALE), k,
-                    k * 0x8a / 255f, k * 0x30 / 255f, 0);
-            draw(FxShaders.fugaGlow, g);
-        }
-        if (f.ringR > 0 && f.ringA > 0) {
-            ShaderInstance rs = FxShaders.fugaRing;
-            rs.safeGetUniform("R").set((float) f.ringR);
-            rs.safeGetUniform("A").set((float) f.ringA);
-            rs.safeGetUniform("FTime").set(time);
-            float h = (float) f.ringR + 1;
-            Vec3 o = ctr.subtract(camera).add(0, -0.17, 0);
-            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            b.addVertex((float) o.x - h, (float) o.y, (float) o.z - h).setUv(-h, -h);
-            b.addVertex((float) o.x + h, (float) o.y, (float) o.z - h).setUv(h, -h);
-            b.addVertex((float) o.x + h, (float) o.y, (float) o.z + h).setUv(h, h);
-            b.addVertex((float) o.x - h, (float) o.y, (float) o.z + h).setUv(-h, h);
-            draw(rs, b);
-        }
-        RenderSystem.disableBlend();
-        RenderSystem.depthMask(false);
-        ShaderInstance sh = FxShaders.fugaExp;
-        Vec3 cam = camera.subtract(ctr);
-        float[] mn = {-R * 1.9f, -0.2f, -R * 1.9f}, mx = {R * 1.9f, rise + R * 1.8f, R * 1.9f};
-        sh.safeGetUniform("Cam").set((float) cam.x, (float) cam.y, (float) cam.z);
-        sh.safeGetUniform("R").set(R);
-        sh.safeGetUniform("Rise").set(rise);
-        sh.safeGetUniform("Burn").set((float) f.expBurn);
-        sh.safeGetUniform("Hot").set((float) f.expHot);
-        sh.safeGetUniform("Fy").set(time * 4 * 0.35f);
-        sh.safeGetUniform("Ground").set(-0.2f);
-        sh.safeGetUniform("Bmin").set(mn[0], mn[1], mn[2]);
-        sh.safeGetUniform("Bmax").set(mx[0], mx[1], mx[2]);
-        Vec3 o = ctr.subtract(camera);
-        box(sh, new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z), mn, mx);
     }
 }
