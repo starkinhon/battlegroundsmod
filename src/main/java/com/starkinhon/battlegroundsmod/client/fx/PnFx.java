@@ -219,7 +219,7 @@ public final class PnFx {
             return;
         }
         mc.level.addParticle(com.starkinhon.battlegroundsmod.fx.ModParticles.fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.DUST, color,
-                (float) Math.min(1, alpha * 1.5), (float) (size * 0.55), 1.8f, Math.max(2, (int) Math.round(life * 20)), 0.92f, -0.001f, 0, 0),
+                (float) Math.min(1, alpha * 1.5), (float) (size * 0.55), 1.8f, Math.max(2, (int) Math.round(life * 20)), 0.92f, -0.001f, 1, 0),
                 p.x, p.y, p.z, v.x / 20, v.y / 20, v.z / 20);
     }
 
@@ -937,6 +937,44 @@ public final class PnFx {
         return n;
     }
 
+    private static final int SOUL_D = 0xCFE4FF;
+
+    // A body of boxes (head, torso, arms, legs) standing at feet, facing yaw, leaning back by lean (radians), arms up.
+    private static void ghost(BufferBuilder b, Vec3 feet, float yaw, float scale, float lean) {
+        Quaternionf q = new Quaternionf().rotateY(-yaw).rotateX(lean);
+        float px = scale / 16f;
+        // {centre x, y, z, half sizes x, y, z} in pixels, y up from the feet; arms raised
+        float[][] parts = {{0, 28, 0, 4, 4, 4}, {0, 18, 0, 4, 6, 2}, {-6, 27, 0, 1.5f, 6, 1.5f}, {6, 27, 0, 1.5f, 6, 1.5f}, {-2, 6, 0, 2, 6, 2},
+                {2, 6, 0, 2, 6, 2}};
+        for (float[] pt : parts) {
+            box(b, feet, q, pt[0] * px, pt[1] * px, pt[2] * px, pt[3] * px, pt[4] * px, pt[5] * px);
+        }
+    }
+
+    private static void box(BufferBuilder b, Vec3 o, Quaternionf q, float cx, float cy, float cz, float hx, float hy, float hz) {
+        float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        for (float[] f : n) {
+            Vector3f nn = new Vector3f(f[0], f[1], f[2]);
+            Vector3f u = Math.abs(f[1]) > 0.5f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
+            Vector3f v = new Vector3f(nn).cross(u);
+            Vector3f[] c = new Vector3f[4];
+            float[][] sg = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (int i = 0; i < 4; i++) {
+                Vector3f pt = new Vector3f(nn).mul(hx * Math.abs(nn.x) + hy * Math.abs(nn.y) + hz * Math.abs(nn.z));
+                pt.add(new Vector3f(u).mul(sg[i][0] * (hx * Math.abs(u.x) + hy * Math.abs(u.y) + hz * Math.abs(u.z))));
+                pt.add(new Vector3f(v).mul(sg[i][1] * (hx * Math.abs(v.x) + hy * Math.abs(v.y) + hz * Math.abs(v.z))));
+                pt.add(cx, cy, cz);
+                q.transform(pt);
+                c[i] = pt.add((float) o.x, (float) o.y, (float) o.z);
+            }
+            Vector3f wn = q.transform(new Vector3f(nn));
+            int[] idx = {0, 1, 2, 0, 2, 3};
+            for (int i : idx) {
+                ShigDraw.v(b, c[i].x, c[i].y, c[i].z, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, wn.x, wn.y, wn.z);
+            }
+        }
+    }
+
     private static void souls(Vec3 camera, double tt, float t, Level level) {
         if (SOULS.isEmpty() && DRAINS.isEmpty()) {
             return;
@@ -962,9 +1000,25 @@ public final class PnFx {
                 double k = Mth.clamp((tt - s.born) / 8.0, 0, 1);
                 p = hand.lerp(body, k);
             }
-            Vec3 c = p.subtract(camera);
-            ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, 0.35f, 0.85f, 0.35f, 16, 10, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z, 1, 1,
-                    1, 1, u, v, 0, 0, 0, 0, nx, ny, nz));
+            if (s.phase == 0) {
+                // pulled out: a see-through copy of the target's body, arms up, leaning back towards Pain (the preview's ghostOf)
+                double k = Mth.clamp((tt - s.born) / Math.max(1, s.until - s.born), 0, 1);
+                Vec3 feet = target.getPosition(partial).lerp(caster.getPosition(partial), Math.pow(k, 1.5) * 0.6).add(0, 0.7 * k, 0);
+                float face = (target instanceof LivingEntity le ? Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot) : target.getYRot()) * Mth.DEG_TO_RAD;
+                ghost(b, feet.subtract(camera), face, (float) (1 + 0.2 * k), (float) (-0.45 * k));
+                if (RND.nextFloat() < 0.8f) {
+                    dust(feet.add(rr(-0.4, 0.4), rr(0.4, 1.8), rr(-0.4, 0.4)), new Vec3(0, rr(0.2, 1), 0), 0.35, 0.5, SOUL_D, 0.6);
+                }
+            } else {
+                // held: a small blue flame in Pain's hand for the 10 s, then back into the target
+                Vec3 c = p.subtract(camera);
+                float r = 0.16f * (1 + 0.15f * Mth.sin(t * 9));
+                ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, r, r, r, 12, 8, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z, 1, 1,
+                        1, 1, u, v, 0, 0, 0, 0, nx, ny, nz));
+                if (s.phase == 1 && RND.nextFloat() < 0.7f) {
+                    dust(p, new Vec3(rr(-0.2, 0.2), 0.9, rr(-0.2, 0.2)), 0.3, 0.45, SOUL_D, 0.75);
+                }
+            }
             n++;
         }
         for (Drain d : DRAINS) {
@@ -983,7 +1037,7 @@ public final class PnFx {
         }
         if (n > 0) {
             set(4, 1, 0, new float[] {0.72f, 0.82f, 1f}, t);
-            ShigDraw.draw(b, shader, ShigDraw.ALPHA, true, false);
+            ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
         } else {
             b.build();
         }
