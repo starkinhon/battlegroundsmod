@@ -926,7 +926,7 @@ public final class PnFx {
             ShigDraw.v(bb, x, y, z, 1, 1, 1, 1, lat, v, 0, 0, 0, 0, nx, ny, nz);
         });
         set(0, alpha, sh.style == 1 ? 22 : 22, LILAC, sh.style == 1 ? t * 0.5f : t);
-        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
         // the inner burst (shellB) of the first quarter second
         double kb = Mth.clamp(age / 5.0, 0, 1);
         if (kb < 1 && sh.style != 2) {
@@ -937,7 +937,7 @@ public final class PnFx {
                 ShigDraw.v(bb, x, y, z, 1, 1, 1, 1, lat, v, 0, 0, 0, 0, nx, ny, nz);
             });
             set(0, (float) (1 - kb) * 1.4f, 10, LILAC_B, t);
-            ShigDraw.draw(b2, shader, ShigDraw.ALPHA, false, false);
+            ShigDraw.draw(b2, shader, ShigDraw.ADD, false, false);
         }
     }
 
@@ -960,7 +960,7 @@ public final class PnFx {
             ShigDraw.v(b, x + u.x * a + v.x * bq, y + u.y * a + v.y * bq, z + u.z * a + v.z * bq, 1, 1, 1, 1, c[i][2], c[i][3], 0, 0, 0, 0, n.x, n.y, n.z);
         }
         set(1, alpha, dir, col, t);
-        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
     }
 
     private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f};
