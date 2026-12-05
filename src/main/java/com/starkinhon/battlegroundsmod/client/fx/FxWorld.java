@@ -421,6 +421,8 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
             // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).
             BnFx.render(camera, partial);
+            // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
+            PnFx.render(camera, partial);
         }
         if (!space) {
             // Sukuna's Fuga, over everything else: its fire is its own light in the dark.

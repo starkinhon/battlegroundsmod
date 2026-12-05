@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 // - Playing (phase 1, life above half): he walks in calmly and lets the target hit him first. Until something lands on
 //   him (or he gets bored of waiting, 6 s) he only circles and stares. Then the punches, Desmantelar (taps and the tap
 //   combo), the cuts on the opponent (Shift+Z) and the Clivar. No Fuga, no domain, no chant.
-// - Serious (phase 2, half life, or as a plain mob): everything. The chant (Desmantelar held to a stage), the Fuga only
-//   on a stunned target (the combos build the stun first: punches + strong, Clivar, the slam), the B slam on whoever
+// - Serious (phase 2, half life, or as a plain mob): everything. The chant (Desmantelar held to a stage), the Fuga from
+//   far away (v27: no stun needed; he charges it rooted and lets it go at where the target will be), the B slam on whoever
 //   jumps or flees, the Clivar on whoever stands with a wall at their back (the wall breaks with them), the Domain
 //   Expansion once per fight when the target is between 40% and 70% (or he is low), and the World Cutting Slash only
 //   with the Modelo bar full, sooner when the target keeps defending (that is what fills it).
@@ -165,6 +165,10 @@ final class SukunaTactics extends TacticsBase {
                 if (!serious) {
                     return 0;
                 }
+                // v27 (carrega e solta): no stun needed, but he stands rooted 11 s charging it, so he starts it from far
+                // away, where nobody can cut it off in time (the blast is 22 blocks: running out of it is the answer),
+                // almost never up close.
+                m *= distance >= 18 ? 1.8 : distance >= 10 ? 1 : 0.25;
                 m *= theirLife < 0.15 && !strongFoe ? 0.4 : 1;
             }
             default -> {

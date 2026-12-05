@@ -167,8 +167,7 @@
       "distanciaMax": 64,
       "giroGrausPorTick": 25,
       "avisoCor": "#ff7a2a",
-      "avisoSom": "minecraft:item.firecharge.use",
-      "precisaStun": true
+      "avisoSom": "minecraft:item.firecharge.use"
     },
     "dominio": {
       "slot": 3,
@@ -327,9 +326,6 @@
         "corte_e_porrada",
         "porrada",
         "desmonte",
-        "porrada_e_fuga",
-        "clivar_e_fuga",
-        "cravada_e_fuga",
         "mundo",
         "recua_e_corta"
       ],

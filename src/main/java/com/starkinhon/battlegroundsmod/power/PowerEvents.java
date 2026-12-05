@@ -322,6 +322,12 @@ public final class PowerEvents {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("defesa de SubAlma (SubDefense)");
             return;
         }
+        // Pain's Preta barrier drinks the energy techniques (or bursts with too much).
+        com.starkinhon.battlegroundsmod.power.powers.pain.Preta.onIncomingDamage(event);
+        if (event.isCanceled()) {
+            com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("barreira Preta do Pain");
+            return;
+        }
         Defense.onIncomingDamage(event.getEntity(), event);
         if (event.isCanceled()) {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("defesa/parry (Defense)");
