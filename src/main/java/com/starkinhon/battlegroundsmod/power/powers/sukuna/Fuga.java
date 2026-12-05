@@ -129,6 +129,7 @@ public final class Fuga {
         Fx.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.2f, 0.6f);
         Hold hold = new Hold();
         HOLDS.put(caster, hold);
+        java.util.ArrayDeque<Vec3> track = new java.util.ArrayDeque<>();
         Tasks.add(tick -> {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
@@ -145,6 +146,15 @@ public final class Fuga {
                         com.starkinhon.battlegroundsmod.boss.BossFalas.colors(answer.getData(ModAttachments.POWER).power));
             }
             sounds(level, caster, tick);
+            if (bot && answer != null && answer.isAlive() && !answer.isRemoved()) {
+                // a bot keeps turned to its target while it charges (the arrow is drawn the way it faces) and keeps
+                // track of how it moves, to shoot where it will be
+                face(caster, answer);
+                track.addLast(answer.position());
+                if (track.size() > 6) {
+                    track.removeFirst();
+                }
+            }
             if (tick < FIRE_TICK) {
                 return false;
             }
@@ -164,11 +174,33 @@ public final class Fuga {
             // the bow pose waiting at its "soltar" mark plays the loose
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
                     new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, false));
-            LivingEntity aimAt = bot && answer != null && answer.isAlive() && !answer.isRemoved() ? answer : null;
+            Vec3 aimAt = bot && answer != null && answer.isAlive() && !answer.isRemoved() ? lead(caster, answer, track) : null;
             shoot(caster, level, aimAt);
             return true;
         });
         return true;
+    }
+
+    // Turns a bot to its target, a few degrees a tick (it does not snap round).
+    private static void face(LivingEntity caster, LivingEntity target) {
+        Vec3 to = target.position().subtract(caster.position());
+        float want = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        float yaw = caster.getYHeadRot() + Mth.clamp(Mth.wrapDegrees(want - caster.getYHeadRot()), -12, 12);
+        caster.setYRot(yaw);
+        caster.setYHeadRot(yaw);
+        caster.setYBodyRot(yaw);
+    }
+
+    // Where a bot shoots: the target's middle plus how it has been moving (the last ticks) times the arrow's time to get there.
+    private static Vec3 lead(LivingEntity caster, LivingEntity target, java.util.ArrayDeque<Vec3> track) {
+        Vec3 at = Combat.center(target);
+        if (track.size() < 2) {
+            return at;
+        }
+        Vec3 v = track.peekLast().subtract(track.peekFirst()).scale(1.0 / (track.size() - 1));
+        double d = at.distanceTo(caster.getEyePosition());
+        double ticks = FLY_TICKS * Math.pow(Math.min(d, RANGE) / FLY_BLOCKS, 1 / FLY_POW);
+        return at.add(v.x * ticks, 0, v.z * ticks);
     }
 
     // "Aperte C pra soltar" with what is left of the hold as a bar (the preview's prompt).
@@ -223,13 +255,13 @@ public final class Fuga {
 
     // The release: the arrow flies where he aims (a bot: at its target), stopped by the first body or block on its way.
     // Where it flies close to the ground it tears a furrow under it (real blocks, opened with its tip).
-    private static void shoot(LivingEntity caster, ServerLevel level, LivingEntity victim) {
+    private static void shoot(LivingEntity caster, ServerLevel level, Vec3 botAim) {
         float yaw = caster.getYHeadRot();
         Vec3 tip = caster.position().add(TIP_LOCAL.yRot(-yaw * Mth.DEG_TO_RAD));
         Vec3 eye = caster.getEyePosition();
         Vec3 aimEnd = eye.add(caster.getLookAngle().scale(RANGE));
         var sight = level.clip(new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-        Vec3 aim = victim != null ? Combat.center(victim) : sight.getType() == HitResult.Type.MISS ? aimEnd : sight.getLocation();
+        Vec3 aim = botAim != null ? botAim : sight.getType() == HitResult.Type.MISS ? aimEnd : sight.getLocation();
         Vec3 dir = aim.subtract(tip);
         dir = dir.lengthSqr() < 1.0E-4 ? caster.getLookAngle() : dir.normalize();
         Vec3 way = dir;
