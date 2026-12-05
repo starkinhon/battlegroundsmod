@@ -118,6 +118,15 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .build("toji"));
 
+    // Pain, the villains' tournament (2026-12-05): an entity of a divine soul, player sized.
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.PainEntity>> PAIN = ENTITY_TYPES.register("pain",
+            () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.PainEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f)
+                    .eyeHeight(1.62f)
+                    .fireImmune()
+                    .clientTrackingRange(16)
+                    .build("pain"));
+
     // Shigaraki boss (2026-11-12): player sized.
     public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.ShigarakiEntity>> SHIGARAKI = ENTITY_TYPES.register("shigaraki",
             () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.ShigarakiEntity::new, MobCategory.MONSTER)
@@ -434,6 +443,7 @@ public final class ModEntities {
         event.put(JOY_BOY.get(), SoulBoss.createAttributes().build());
         event.put(SAITAMA.get(), SoulBoss.createAttributes().build());
         event.put(SHIGARAKI.get(), SoulBoss.createAttributes().build());
+        event.put(PAIN.get(), SoulBoss.createAttributes().build());
         event.put(HASHIRAMA.get(), SoulBoss.createAttributes().build());
         event.put(FREEZA_TOTAL.get(), SoulBoss.createAttributes().build());
         event.put(TOJI.get(), SoulBoss.createAttributes().build());

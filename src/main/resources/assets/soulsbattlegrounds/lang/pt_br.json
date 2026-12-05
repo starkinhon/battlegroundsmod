@@ -3476,5 +3476,21 @@
   "screen.soulsbattlegrounds.exp.hints_again.desc": "O tutorial do Diário e as dicas aparecem uma vez só. Clique pra mostrar de novo.",
   "screen.soulsbattlegrounds.exp.v.seen": "Já vistas",
   "screen.soulsbattlegrounds.exp.v.again": "Vão aparecer",
-  "legenda.soulsbattlegrounds.bills.tolo": "Tolo... "
+  "legenda.soulsbattlegrounds.bills.tolo": "Tolo... ",
+  "entity.soulsbattlegrounds.pain": "Deus da Dor",
+  "item.soulsbattlegrounds.pain_spawn_egg": "Ovo Gerador do Deus da Dor",
+  "power.soulsbattlegrounds.pain": "Deus da Dor",
+  "power.soulsbattlegrounds.pain.short": "Dor",
+  "power.soulsbattlegrounds.pain.desc": "O Caminho Deva do Rinnegan: empurra, puxa, prende e ergue a terra.",
+  "ability.soulsbattlegrounds.pain.0": "Shinra Tensei",
+  "ability.soulsbattlegrounds.pain.1": "Bansho Ten'in",
+  "ability.soulsbattlegrounds.pain.2": "Hastes de Chakra",
+  "ability.soulsbattlegrounds.pain.3": "Shinra Tensei: a Vila",
+  "ability.soulsbattlegrounds.pain.4": "Chibaku Tensei",
+  "ability.soulsbattlegrounds.pain.5": "Caminho Preta",
+  "ability.soulsbattlegrounds.pain.6": "Caminho Humano",
+  "ability.soulsbattlegrounds.pain.7": "Caminho Asura",
+  "ability.soulsbattlegrounds.pain.8": "Tempestade do Bansho Ten'in",
+  "ability.soulsbattlegrounds.pain.9": "Chibaku Tensei: a Lua",
+  "fala.soulsbattlegrounds.pain.inicio": "Sintam a dor."
 }

@@ -3476,5 +3476,21 @@
   "screen.soulsbattlegrounds.exp.hints_again.desc": "The Journal tutorial and the tips show only once. Click to show them again.",
   "screen.soulsbattlegrounds.exp.v.seen": "Already seen",
   "screen.soulsbattlegrounds.exp.v.again": "Will show",
-  "legenda.soulsbattlegrounds.bills.tolo": "Fool... "
+  "legenda.soulsbattlegrounds.bills.tolo": "Fool... ",
+  "entity.soulsbattlegrounds.pain": "God of Pain",
+  "item.soulsbattlegrounds.pain_spawn_egg": "God of Pain Spawn Egg",
+  "power.soulsbattlegrounds.pain": "God of Pain",
+  "power.soulsbattlegrounds.pain.short": "Pain",
+  "power.soulsbattlegrounds.pain.desc": "The Rinnegan's Deva Path: pushes, pulls, pins and lifts the earth.",
+  "ability.soulsbattlegrounds.pain.0": "Shinra Tensei",
+  "ability.soulsbattlegrounds.pain.1": "Bansho Ten'in",
+  "ability.soulsbattlegrounds.pain.2": "Chakra Rods",
+  "ability.soulsbattlegrounds.pain.3": "Shinra Tensei: the Village",
+  "ability.soulsbattlegrounds.pain.4": "Chibaku Tensei",
+  "ability.soulsbattlegrounds.pain.5": "Preta Path",
+  "ability.soulsbattlegrounds.pain.6": "Human Path",
+  "ability.soulsbattlegrounds.pain.7": "Asura Path",
+  "ability.soulsbattlegrounds.pain.8": "Bansho Ten'in Storm",
+  "ability.soulsbattlegrounds.pain.9": "Chibaku Tensei: the Moon",
+  "fala.soulsbattlegrounds.pain.inicio": "Feel pain."
 }

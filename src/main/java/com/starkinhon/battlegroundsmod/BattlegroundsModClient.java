@@ -755,6 +755,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.JOY_BOY.get(), com.starkinhon.battlegroundsmod.client.JoyBoyRenderer::new);
         event.registerEntityRenderer(ModEntities.SAITAMA.get(), com.starkinhon.battlegroundsmod.client.SaitamaRenderer::new);
         event.registerEntityRenderer(ModEntities.SHIGARAKI.get(), context -> new SoulBossRenderer<>(context, "shigaraki", false));
+        event.registerEntityRenderer(ModEntities.PAIN.get(), context -> new SoulBossRenderer<>(context, "pain", true));
         event.registerEntityRenderer(ModEntities.HASHIRAMA.get(), com.starkinhon.battlegroundsmod.client.HashiramaRenderer::new);
         event.registerEntityRenderer(ModEntities.FREEZA_TOTAL.get(), com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer::new);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
@@ -899,6 +900,7 @@ public class BattlegroundsModClient {
         FxWorld.tick();
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
         SkillEffects.tick();
