@@ -898,6 +898,7 @@ public class BattlegroundsModClient {
         FxWorld.tick();
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
         SkillEffects.tick();

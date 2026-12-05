@@ -627,6 +627,8 @@ public final class GokuFx {
         kaiokenPass(event, camera, partial);
         // the other Dragon Ball charges' outline and body tint (Vegeta's yellow, the Galick's purple, the Saibaman's fuse)
         CargaFx.outlinePass(event, camera, partial);
+        // Pain's Human Path warning and the Preta barrier's glow
+        PnFx.outlinePass(event, camera, partial);
     }
 
     private static void kaiokenPass(RenderLevelStageEvent event, Vec3 camera, float partial) {
