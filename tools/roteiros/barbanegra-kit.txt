@@ -1,0 +1,77 @@
+# Barba Negra: todas as técnicas gravadas (PR #860). Jogador criativo, imortal, respawn imediato.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/effect give @s minecraft:resistance infinite 255 true
+/effect give @s minecraft:regeneration infinite 255 true
+/devc hud off
+/devc fov 70
+/soul escolher barbanegra
+/soul semcooldown true
+# C Black Hole
+/tp @s 0 -60 0 180 20
+/summon husk 0 -60 -10 {PersistenceRequired:1b,NoAI:1b}
+espera 40
+/devc camera fixa 14 -50 12 135 30
+/devc gravar barbanegra/c 2
+/devc tecla c
+espera 130
+/devc gravar parar
+/kill @e[type=husk]
+# Z Kurouzu
+/tp @s 50 -60 0 180 0
+/summon husk 50 -60 -9 {PersistenceRequired:1b,NoAI:1b}
+espera 40
+/devc camera fixa 55 -57 4 150 10
+/devc mirar
+/devc gravar barbanegra/z 2
+/devc tecla z
+espera 70
+/devc gravar parar
+/kill @e[type=husk]
+# X Kaishin
+/tp @s 100 -60 0 180 0
+/summon husk 100 -60 -12 {PersistenceRequired:1b,NoAI:1b}
+espera 40
+/devc camera fixa 104 -58 5 150 5
+/devc gravar barbanegra/x 2
+/devc tecla x
+espera 50
+/devc gravar parar
+/kill @e[type=husk]
+# Shift+C Kaikyo
+/tp @s 200 -60 0 180 0
+/summon husk 196 -60 -12 {PersistenceRequired:1b,NoAI:1b}
+espera 40
+/devc camera fixa 240 -40 30 130 22
+/devc gravar barbanegra/shiftc 3
+/dev skill c shift
+espera 160
+/devc gravar parar
+/kill @e[type=husk]
+# V Liberacao (depois do C, com blocos guardados)
+/tp @s 300 -60 0 180 0
+/summon husk 300 -60 -14 {PersistenceRequired:1b,NoAI:1b}
+espera 20
+/devc tecla c
+espera 130
+/devc camera fixa 308 -56 8 140 10
+/devc gravar barbanegra/v 2
+/devc tecla v
+espera 80
+/devc gravar parar
+/kill @e[type=husk]
+# B Terremoto
+/tp @s 0 -60 200 180 0
+/summon husk 0 -60 188 {PersistenceRequired:1b,NoAI:1b}
+espera 40
+/devc camera fixa 18 -50 214 135 20
+/devc gravar barbanegra/b 2
+/devc tecla b
+espera 200
+/devc gravar parar
+/devc camera jogador
+/devc hud on
+sair

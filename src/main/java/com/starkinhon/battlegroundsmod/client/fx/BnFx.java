@@ -434,12 +434,24 @@ public final class BnFx {
         };
     }
 
+    // The first free y above the ground at x z. The client keeps only the WORLD_SURFACE and MOTION_BLOCKING heightmaps
+    // (MOTION_BLOCKING_NO_LEAVES reads the world's bottom there), so MOTION_BLOCKING and down through leaves.
+    static int topY(Level level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
+        int min = level.getMinBuildHeight();
+        while (p.getY() > min && level.getBlockState(p).is(net.minecraft.tags.BlockTags.LEAVES)) {
+            p.move(0, -1, 0);
+        }
+        return p.getY() + 1;
+    }
+
     private static double groundY(double x, double z) {
         Level level = Minecraft.getInstance().level;
         if (level == null) {
             return 0;
         }
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        return topY(level, Mth.floor(x), Mth.floor(z));
     }
 
     // ---------- the Reticula and the dust ----------
@@ -621,7 +633,7 @@ public final class BnFx {
         for (int i = 0; i < n; i++) {
             double an = RND.nextDouble() * Math.PI * 2, r = rr(1.5, Math.max(2, radius));
             int x = Mth.floor(o.x + Math.cos(an) * r), z = Mth.floor(o.z + Math.sin(an) * r);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            int y = topY(level, x, z) - 1;
             BlockState s = level.getBlockState(new BlockPos(x, y, z));
             if (s.isAir() || PIECES.size() >= PIECE_MAX) {
                 continue;
@@ -1160,7 +1172,7 @@ public final class BnFx {
                     continue;
                 }
                 int x = cx + dx, z = cz + dz;
-                double y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) + 0.03;
+                double y = topY(level, x, z) + 0.03;
                 if (Math.abs(y - c.y) > 14) {
                     y = c.y + 0.03;
                 }
@@ -1190,17 +1202,26 @@ public final class BnFx {
             return;
         }
         float h = sc * 0.5f;
-        Vector3f ux = rot.transform(new Vector3f(h, 0, 0)), uy = rot.transform(new Vector3f(0, h, 0)), n = rot.transform(new Vector3f(0, 0, 1));
+        Vector3f ux = rot.transform(new Vector3f(h, 0, 0)), uy = rot.transform(new Vector3f(0, h, 0));
         float x = (float) p.x, y = (float) p.y, z = (float) p.z;
-        BufferBuilder b = ShigDraw.begin();
-        vtx(b, x - ux.x - uy.x, y - ux.y - uy.y, z - ux.z - uy.z, 1, 1, 1, 1, 0, 0, n.x, n.y, n.z);
-        vtx(b, x + ux.x - uy.x, y + ux.y - uy.y, z + ux.z - uy.z, 1, 1, 1, 1, 1, 0, n.x, n.y, n.z);
-        vtx(b, x + ux.x + uy.x, y + ux.y + uy.y, z + ux.z + uy.z, 1, 1, 1, 1, 1, 1, n.x, n.y, n.z);
-        vtx(b, x - ux.x - uy.x, y - ux.y - uy.y, z - ux.z - uy.z, 1, 1, 1, 1, 0, 0, n.x, n.y, n.z);
-        vtx(b, x + ux.x + uy.x, y + ux.y + uy.y, z + ux.z + uy.z, 1, 1, 1, 1, 1, 1, n.x, n.y, n.z);
-        vtx(b, x - ux.x + uy.x, y - ux.y + uy.y, z - ux.z + uy.z, 1, 1, 1, 1, 0, 1, n.x, n.y, n.z);
-        set(5, a, time, 0, seed);
-        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        // the preview's crack texture (BnCrackTex), alpha blended, both faces, no depth write
+        com.mojang.blaze3d.vertex.BufferBuilder b = com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(
+                com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
+        b.addVertex(x - ux.x - uy.x, y - ux.y - uy.y, z - ux.z - uy.z).setUv(0, 0).setColor(1f, 1f, 1f, a);
+        b.addVertex(x + ux.x - uy.x, y + ux.y - uy.y, z + ux.z - uy.z).setUv(1, 0).setColor(1f, 1f, 1f, a);
+        b.addVertex(x + ux.x + uy.x, y + ux.y + uy.y, z + ux.z + uy.z).setUv(1, 1).setColor(1f, 1f, 1f, a);
+        b.addVertex(x - ux.x + uy.x, y - ux.y + uy.y, z - ux.z + uy.z).setUv(0, 1).setColor(1f, 1f, 1f, a);
+        com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        com.mojang.blaze3d.systems.RenderSystem.disableCull();
+        com.mojang.blaze3d.systems.RenderSystem.setShaderTexture(0, BnCrackTex.get((int) seed));
+        com.mojang.blaze3d.systems.RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(b.buildOrThrow());
+        com.mojang.blaze3d.systems.RenderSystem.enableCull();
+        com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
     }
 
     // a glass shard: the preview's 3-sided cone (radius 0.22, height 0.5) scaled (sc, 1.6 sc, 0.25 sc)
@@ -1317,15 +1338,27 @@ public final class BnFx {
                 if ((x - camera.x) * (x - camera.x) + (z - camera.z) * (z - camera.z) > 96 * 96 || !level.hasChunk(x >> 4, z >> 4)) {
                     continue;
                 }
-                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+                int top = topY(level, x, z) - 1;
                 BlockState s = level.getBlockState(m.set(x, top, z));
                 if (s.isAir() || !s.getFluidState().isEmpty()) {
                     continue;
                 }
                 int light = LevelRenderer.getLightColor(level, m.set(x, top + 1, z));
+                // the raised column: what is under the top (dirt under grass) stretched h - 1, the top block over it
+                // (stretching the grass itself made tall green stripes)
+                if (h > 1) {
+                    BlockState under = level.getBlockState(m.set(x, top - 1, z));
+                    if (under.isAir() || !under.getFluidState().isEmpty() || under.hasBlockEntity()) {
+                        under = s;
+                    }
+                    pose.pushPose();
+                    pose.translate(x - camera.x, top + 1 - camera.y, z - camera.z);
+                    pose.scale(1, h - 1, 1);
+                    WorldBlocks.single(blocks, under, pose, source, light);
+                    pose.popPose();
+                }
                 pose.pushPose();
-                pose.translate(x - camera.x, top + 1 - camera.y, z - camera.z);
-                pose.scale(1, h, 1);
+                pose.translate(x - camera.x, top + h - camera.y, z - camera.z);
                 WorldBlocks.single(blocks, s, pose, source, light);
                 pose.popPose();
                 drawn++;
