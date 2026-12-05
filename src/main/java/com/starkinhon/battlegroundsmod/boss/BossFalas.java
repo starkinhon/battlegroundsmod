@@ -120,6 +120,7 @@ public final class BossFalas {
             case "shigaraki" -> new int[] {0x5A0E0E, 0xDADCE4};
             case "hashirama" -> new int[] {0x3E5A2C, 0xF2D49A};
             case "freeza_total" -> new int[] {0x4A1A78, 0xE2B8FF};
+            case "freeza_divino" -> new int[] {0x5A1E8A, 0xF0D0FF};
             case "toji" -> new int[] {0x1E1E24, 0xE8E6E2};
             case "strongest" -> new int[] {0x1E5FD0, 0x8FE0FF};
             case "uchiha_ghost" -> new int[] {0x8A1A14, 0xFF5A3C};
@@ -162,6 +163,7 @@ public final class BossFalas {
                     case "manipulator" -> "fala.soulsbattlegrounds.aizen.inicio";
                     case "hashirama" -> "fala.soulsbattlegrounds.hashirama.inicio";
                     case "freeza_total" -> "fala.soulsbattlegrounds.freeza_total.inicio";
+                    case "freeza_divino" -> "fala.soulsbattlegrounds.freeza_divino.inicio";
                     case "toji" -> "fala.soulsbattlegrounds.toji.inicio";
                     default -> null;
                 };

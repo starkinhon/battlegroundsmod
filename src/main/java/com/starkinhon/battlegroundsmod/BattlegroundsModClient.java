@@ -756,6 +756,8 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.SHIGARAKI.get(), context -> new SoulBossRenderer<>(context, "shigaraki", false));
         event.registerEntityRenderer(ModEntities.HASHIRAMA.get(), com.starkinhon.battlegroundsmod.client.HashiramaRenderer::new);
         event.registerEntityRenderer(ModEntities.FREEZA_TOTAL.get(), com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer::new);
+        // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
+        event.registerEntityRenderer(ModEntities.FREEZA_DIVINO.get(), BattlegroundsModClient::freezaDivinoRenderer);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
@@ -910,5 +912,11 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();
         com.starkinhon.battlegroundsmod.client.fx.FlightFx.tick();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static net.minecraft.client.renderer.entity.EntityRenderer<com.starkinhon.battlegroundsmod.boss.FreezaDivinoEntity> freezaDivinoRenderer(
+            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
+        return (net.minecraft.client.renderer.entity.EntityRenderer) new com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer(context);
     }
 }
