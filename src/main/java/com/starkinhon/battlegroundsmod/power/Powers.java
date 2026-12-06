@@ -118,6 +118,8 @@ public final class Powers {
     // Pain (Naruto), the villains' tournament (Stark 2026-12-05): only his entity uses it for now (boss/PainEntity), not a
     // soul a player wears; the playable one comes in a later update.
     public static final Power PAIN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());
+    // Toji, entity of a divine soul (the villains' tournament, Stark 2026-12-06): only boss/TojiDivinoEntity uses it.
+    public static final Power TOJI_DIVINO = registerHidden(com.starkinhon.battlegroundsmod.power.powers.toji.TjDivino.create());
     // The Dragon World's enemies, two moves each (DbMobs).
     public static final Power DB_SAIBAMAN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.sub.db.DbMobs.saibaman());
     public static final Power DB_BANDIT = registerHidden(com.starkinhon.battlegroundsmod.power.powers.sub.db.DbMobs.bandit());

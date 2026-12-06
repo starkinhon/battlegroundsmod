@@ -1,0 +1,264 @@
+{
+  "formato": "souls-boss/1",
+  "boss": "toji_divino",
+  "poder": "toji_divino",
+  "tier": 3,
+  "dropAlma": false,
+  "atributos": {
+    "vida": 380,
+    "armadura": 0,
+    "velocidade": 0.42,
+    "resistenciaEmpurrao": 0.8,
+    "alcanceVisao": 64,
+    "multDano": 1.0
+  },
+  "intro": {
+    "cor": "#b8b4be"
+  },
+  "percepcao": {
+    "intervaloDecisaoTicks": 5,
+    "aleatoriedade": 0.2,
+    "trocarHumorTicks": 60,
+    "intervaloTecnicasTicks": 70
+  },
+  "distancias": {
+    "soco": 3.2,
+    "ideal": 4,
+    "intervaloSocoTicks": 8
+  },
+  "movimento": {
+    "velocidadeAndar": 1.05,
+    "velocidadeCorrer": 1.5,
+    "trocarLadoTicks": 30
+  },
+  "ritmo": {
+    "calmoMinTicks": 50,
+    "calmoMaxTicks": 100,
+    "rapidoMinTicks": 80,
+    "rapidoMaxTicks": 160,
+    "velocidadeCalmo": 1.0,
+    "velocidadeRapido": 1.45,
+    "recargaInvestidaRapido": 40
+  },
+  "investida": {
+    "recargaTicks": 60,
+    "distanciaMin": 6,
+    "forca": 1.8,
+    "altura": 0.2
+  },
+  "passoSombra": {
+    "recargaTicks": 70,
+    "distanciaMin": 3,
+    "distanciaMax": 20,
+    "atras": 1.8,
+    "chance": 0.32,
+    "chanceCalmo": 0.14,
+    "chanceNaEsquiva": 0.45
+  },
+  "puloDuplo": {
+    "alturaMin": 2.5,
+    "distanciaMax": 6
+  },
+  "teleporte": {
+    "ativo": true,
+    "presoTicks": 60,
+    "distancia": 2
+  },
+  "reacoes": {
+    "chanceEsquivarSkill": 0.45,
+    "chanceEsquivarProjetil": 0.45,
+    "chanceContraAtaque": 0.5,
+    "chanceEsquivarUlt": 0.85,
+    "golpesParaContra": 3,
+    "janelaPressaoTicks": 30,
+    "punirTicks": 100,
+    "multPunir": 3,
+    "golpesParaFugir": 2,
+    "chanceFugirAoApanhar": 0.35
+  },
+  "skills": {
+    "sumico": {
+      "slot": 0,
+      "tipo": "alcance",
+      "peso": 1.4,
+      "recargaTicks": 420,
+      "recargaMaxTicks": 520,
+      "avisoTicks": 0,
+      "distanciaMin": 4,
+      "distanciaMax": 36,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#b8b4be",
+      "avisoSom": "minecraft:entity.enderman.teleport"
+    },
+    "nuvem": {
+      "slot": 1,
+      "tipo": "alcance",
+      "peso": 1.5,
+      "recargaTicks": 680,
+      "recargaMaxTicks": 800,
+      "avisoTicks": 0,
+      "distanciaMin": 0,
+      "distanciaMax": 22,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#d8d4dc",
+      "avisoSom": "minecraft:block.chain.place"
+    },
+    "corrente": {
+      "slot": 2,
+      "tipo": "alcance",
+      "peso": 1.5,
+      "recargaTicks": 800,
+      "recargaMaxTicks": 960,
+      "avisoTicks": 0,
+      "distanciaMin": 4,
+      "distanciaMax": 26,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#cfcbd6",
+      "avisoSom": "minecraft:block.chain.hit"
+    },
+    "cacador": {
+      "slot": 3,
+      "tipo": "ult",
+      "peso": 2.0,
+      "recargaTicks": 1000,
+      "recargaMaxTicks": 1200,
+      "avisoTicks": 0,
+      "distanciaMin": 6,
+      "distanciaMax": 50,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#eceaf0",
+      "avisoSom": "minecraft:entity.warden.heartbeat"
+    },
+    "lanca": {
+      "slot": 7,
+      "tipo": "alcance",
+      "peso": 1.3,
+      "recargaTicks": 520,
+      "recargaMaxTicks": 640,
+      "avisoTicks": 0,
+      "distanciaMin": 3,
+      "distanciaMax": 28,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#c9d2f0",
+      "avisoSom": "minecraft:item.trident.riptide_1"
+    },
+    "forte": {
+      "slot": 4,
+      "tipo": "golpe",
+      "peso": 1.1,
+      "recargaTicks": 180,
+      "recargaMaxTicks": 260,
+      "avisoTicks": 0,
+      "distanciaMin": 0,
+      "distanciaMax": 4,
+      "giroGrausPorTick": 20,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    },
+    "barragem": {
+      "slot": 5,
+      "tipo": "barragem",
+      "peso": 1.1,
+      "recargaTicks": 220,
+      "recargaMaxTicks": 320,
+      "avisoTicks": 0,
+      "distanciaMin": 0,
+      "distanciaMax": 3.5,
+      "giroGrausPorTick": 10,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    }
+  },
+  "combos": {
+    "cacada": {
+      "peso": 1.2,
+      "passos": [
+        "soco",
+        "soco",
+        "forte"
+      ]
+    },
+    "lanca_e_sumico": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "lanca",
+        "sumico"
+      ]
+    }
+  },
+  "fases": [
+    {
+      "comecaEm": 1.0,
+      "skills": [
+        "sumico",
+        "nuvem",
+        "lanca",
+        "forte",
+        "barragem"
+      ],
+      "combos": [
+        "cacada",
+        "lanca_e_sumico"
+      ],
+      "agressividade": 0.75,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 0,
+      "multVelocidade": 1.0,
+      "multAviso": 1.0,
+      "reacaoTicks": 5,
+      "chanceReacao": 0.8,
+      "pausaTicks": 8,
+      "despertado": false
+    },
+    {
+      "comecaEm": 0.6,
+      "skills": [
+        "sumico",
+        "nuvem",
+        "lanca",
+        "corrente",
+        "forte",
+        "barragem"
+      ],
+      "combos": [
+        "cacada",
+        "lanca_e_sumico"
+      ],
+      "agressividade": 0.85,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 40,
+      "multVelocidade": 1.08,
+      "multAviso": 0.85,
+      "reacaoTicks": 4,
+      "chanceReacao": 0.9,
+      "pausaTicks": 8,
+      "despertado": false
+    },
+    {
+      "comecaEm": 0.25,
+      "skills": [
+        "sumico",
+        "nuvem",
+        "lanca",
+        "corrente",
+        "cacador",
+        "forte",
+        "barragem"
+      ],
+      "combos": [
+        "cacada",
+        "lanca_e_sumico"
+      ],
+      "agressividade": 0.95,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 80,
+      "multVelocidade": 1.15,
+      "multAviso": 0.85,
+      "reacaoTicks": 3,
+      "chanceReacao": 0.95,
+      "pausaTicks": 8,
+      "despertado": false
+    }
+  ]
+}

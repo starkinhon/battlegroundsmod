@@ -86,10 +86,18 @@ public class TojiEntity extends SoulBoss {
     @Override
     protected void dropCustomDeathLoot(net.minecraft.server.level.ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (!endBossLoot()) {
+            return;
+        }
         EndBossLoot.drop(this, level, source, 1500,
                 new ItemStack(ModItems.INVERTED_SPEAR.get()),
                 new ItemStack(net.minecraft.world.item.Items.TOTEM_OF_UNDYING),
                 new ItemStack(net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE, 2));
+    }
+
+    // The divine Toji of the villains' tournament (TojiDivinoEntity) drops none.
+    protected boolean endBossLoot() {
+        return true;
     }
 
     // No flying in his fight: he hunts on the ground.

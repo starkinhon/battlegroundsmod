@@ -122,6 +122,7 @@ public final class BossFalas {
             case "freeza_total" -> new int[] {0x4A1A78, 0xE2B8FF};
             case "freeza_divino" -> new int[] {0x5A1E8A, 0xF0D0FF};
             case "toji" -> new int[] {0x1E1E24, 0xE8E6E2};
+            case "toji_divino" -> new int[] {0x1E1E24, 0xC9D2F0};
             case "barbanegra" -> new int[] {0x1C1418, 0xE8C27A};
             case "pain" -> new int[] {0x3A2E5A, 0xC7B8E6};
             case "strongest" -> new int[] {0x1E5FD0, 0x8FE0FF};
@@ -167,6 +168,7 @@ public final class BossFalas {
                     case "freeza_total" -> "fala.soulsbattlegrounds.freeza_total.inicio";
                     case "freeza_divino" -> "fala.soulsbattlegrounds.freeza_divino.inicio";
                     case "toji" -> "fala.soulsbattlegrounds.toji.inicio";
+                    case "toji_divino" -> "fala.soulsbattlegrounds.toji_divino.inicio";
                     case "barbanegra" -> "fala.soulsbattlegrounds.barbanegra.inicio";
                     case "pain" -> "fala.soulsbattlegrounds.pain.inicio";
                     default -> null;
