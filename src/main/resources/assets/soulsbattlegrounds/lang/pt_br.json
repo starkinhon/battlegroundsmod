@@ -467,6 +467,7 @@
   "item.soulsbattlegrounds.soul_insect.tip1": "Coma uma vez: você nunca mais passa fome",
   "item.soulsbattlegrounds.soul_insect.tip2": "Fome sempre cheia; fora do modo de combate cura a vida devagar (passiva permanente)",
   "message.soulsbattlegrounds.teleport_domain": "Não dá pra teleportar pra dentro ou pra fora da Expansão de Domínio",
+  "message.soulsbattlegrounds.teleport_fuga": "Não dá pra teleportar até quem está carregando o Fuga",
   "message.soulsbattlegrounds.teleport_locked": "Teleporte trancado: vença %s desafios do Livro dos Desafios (%s/%s)",
   "message.soulsbattlegrounds.teleport_progress": "Teleporte: %s/%s desafios do Livro dos Desafios",
   "message.soulsbattlegrounds.teleport_unlocked": "Teleporte liberado!",
