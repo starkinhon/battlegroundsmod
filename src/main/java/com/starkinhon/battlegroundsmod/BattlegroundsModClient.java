@@ -110,6 +110,8 @@ public class BattlegroundsModClient {
         });
         // Experiência do jogador (key O): the button on the pause menu, and the auto tracking choice told to the server.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsSettingsScreen::onScreenInit);
+        // "Apoiar o mod": the heart button in a corner of the title screen and of the pause menu (only with a link set)
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ApoiarScreen::onScreenInit);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsSettingsScreen::onLogin);
         // Shoulder Surfing (optional): its camera starts coupled to the player, once per install.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderSurfingSetup::onLogin);
