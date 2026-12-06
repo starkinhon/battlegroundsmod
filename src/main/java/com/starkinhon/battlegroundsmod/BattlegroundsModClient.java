@@ -765,6 +765,8 @@ public class BattlegroundsModClient {
         // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
         event.registerEntityRenderer(ModEntities.FREEZA_DIVINO.get(), BattlegroundsModClient::freezaDivinoRenderer);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
+        // the divine Toji: the same body and skin (TojiDivinoEntity is a TojiEntity)
+        event.registerEntityRenderer(ModEntities.TOJI_DIVINO.get(), BattlegroundsModClient::tojiDivinoRenderer);
         event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
@@ -922,6 +924,12 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();
         com.starkinhon.battlegroundsmod.client.fx.FlightFx.tick();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static net.minecraft.client.renderer.entity.EntityRenderer<com.starkinhon.battlegroundsmod.boss.TojiDivinoEntity> tojiDivinoRenderer(
+            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
+        return (net.minecraft.client.renderer.entity.EntityRenderer) new com.starkinhon.battlegroundsmod.client.TojiRenderer(context);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
