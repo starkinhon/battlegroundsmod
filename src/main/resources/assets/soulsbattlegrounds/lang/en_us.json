@@ -459,6 +459,7 @@
   "item.soulsbattlegrounds.soul_insect.tip1": "Eat it once: you never go hungry again",
   "item.soulsbattlegrounds.soul_insect.tip2": "Hunger always full; out of combat mode it slowly heals your life (permanent passive)",
   "message.soulsbattlegrounds.teleport_domain": "Can't teleport into or out of a Domain Expansion",
+  "message.soulsbattlegrounds.teleport_fuga": "You can't teleport to someone charging the Fuga",
   "message.soulsbattlegrounds.teleport_locked": "Teleport locked: beat %s challenges from the Challenge Book (%s/%s)",
   "message.soulsbattlegrounds.teleport_progress": "Teleport: %s/%s challenges from the Challenge Book",
   "message.soulsbattlegrounds.teleport_unlocked": "Teleport unlocked!",

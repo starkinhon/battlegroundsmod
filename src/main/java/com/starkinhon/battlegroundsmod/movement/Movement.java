@@ -274,6 +274,11 @@ public final class Movement {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_domain"), true);
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.charging(target)) {
+            // Stark (2026-12-06): no popping up at Sukuna's back while he charges the Fuga (cut it off from range instead).
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_fuga"), true);
+            return;
+        }
         Vec3 spot = spotInFront(player, target, spec.distanciaFrente());
         if (spot == null) {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_blocked"), true);
