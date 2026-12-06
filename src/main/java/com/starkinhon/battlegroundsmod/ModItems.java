@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.item.AizenSwordItem;
 import com.starkinhon.battlegroundsmod.item.KokushiboSwordItem;
+import com.starkinhon.battlegroundsmod.item.CreatorRodItem;
 import com.starkinhon.battlegroundsmod.item.FightRodItem;
 import com.starkinhon.battlegroundsmod.item.PowerBookItem;
 import com.starkinhon.battlegroundsmod.item.SoulInsectItem;
@@ -33,6 +34,18 @@ public final class ModItems {
     // Pick two mobs and make them fight (fight/FightRod).
     public static final DeferredItem<FightRodItem> FIGHT_ROD = BattlegroundsMod.ITEMS.registerItem("fight_rod",
             FightRodItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+
+    // The creator rods for staging the videos' fights (item/CreatorRodItem, fight/CreatorRods). Creative or op only.
+    public static final DeferredItem<CreatorRodItem> KILL_ROD = creatorRod(CreatorRodItem.Kind.KILL);
+    public static final DeferredItem<CreatorRodItem> HEAL_ROD = creatorRod(CreatorRodItem.Kind.HEAL);
+    public static final DeferredItem<CreatorRodItem> CLEAR_ROD = creatorRod(CreatorRodItem.Kind.CLEAR);
+    public static final DeferredItem<CreatorRodItem> PACIFIC_ROD = creatorRod(CreatorRodItem.Kind.PACIFIC);
+    public static final DeferredItem<CreatorRodItem> FIGHT_TEAM_ROD = creatorRod(CreatorRodItem.Kind.TEAM);
+
+    private static DeferredItem<CreatorRodItem> creatorRod(CreatorRodItem.Kind kind) {
+        return BattlegroundsMod.ITEMS.registerItem(kind.id, properties -> new CreatorRodItem(properties, kind),
+                new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    }
 
     // Aizen's sword: the model from the Armario Souls viewer, as a normal (unbreakable) sword.
     public static final DeferredItem<AizenSwordItem> AIZEN_SWORD = BattlegroundsMod.ITEMS.registerItem("aizen_sword",
@@ -73,8 +86,14 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.HASHIRAMA, 0x2A1E16, 0xB4302A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> FREEZA_TOTAL_SPAWN_EGG = BattlegroundsMod.ITEMS.register("freeza_total_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FREEZA_TOTAL, 0xF0ECF2, 0x7A3AB0, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> FREEZA_DIVINO_SPAWN_EGG = BattlegroundsMod.ITEMS.register("freeza_divino_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.FREEZA_DIVINO, 0xF4F0F6, 0xC050FF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> TOJI_SPAWN_EGG = BattlegroundsMod.ITEMS.register("toji_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.TOJI, 0x1A1A1E, 0xE8E6E2, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BARBA_NEGRA_SPAWN_EGG = BattlegroundsMod.ITEMS.register("barbanegra_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.BARBA_NEGRA, 0x1C1418, 0xB8262C, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> PAIN_SPAWN_EGG = BattlegroundsMod.ITEMS.register("pain_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.PAIN, 0x141318, 0xE46D1B, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SHIGARAKI_SPAWN_EGG = BattlegroundsMod.ITEMS.register("shigaraki_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SHIGARAKI, 0x23232B, 0xB9BEC8, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> MAKIMA_SPAWN_EGG = BattlegroundsMod.ITEMS.register("makima_spawn_egg",

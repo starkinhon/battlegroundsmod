@@ -49,7 +49,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 // tab shows only the buttons. tools/apoiar/gerar_qr.py makes it from the link.
 public class ApoiarScreen extends Screen {
     // ---- Stark's links (blank = that tab is hidden) ----
-    public static final String KOFI_URL = "";
+    public static final String KOFI_URL = "https://ko-fi.com/soulsbattlegrounds";
     public static final String PIX_URL = "";
     public static final String YOUTUBE_URL = "";
 

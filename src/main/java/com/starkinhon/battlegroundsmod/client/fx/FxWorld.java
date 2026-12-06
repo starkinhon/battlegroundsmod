@@ -151,7 +151,9 @@ public final class FxWorld {
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
-                || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active();
+                || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
+                // the villains' tournament entities: without them here the pass is skipped when nothing else is on screen
+                || PnFx.active() || BnFx.active();
         if (!world && !ScreenFx.needsScene()) {
             return;
         }
@@ -419,6 +421,10 @@ public final class FxWorld {
             CravadaRenderer.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
+            // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).
+            BnFx.render(camera, partial);
+            // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
+            PnFx.render(camera, partial);
         }
         if (!space) {
             // Sukuna's Fuga, over everything else: its fire is its own light in the dark.

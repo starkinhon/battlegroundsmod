@@ -322,12 +322,20 @@ public final class PowerEvents {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("defesa de SubAlma (SubDefense)");
             return;
         }
+        // Pain's Preta barrier drinks the energy techniques (or bursts with too much).
+        com.starkinhon.battlegroundsmod.power.powers.pain.Preta.onIncomingDamage(event);
+        if (event.isCanceled()) {
+            com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("barreira Preta do Pain");
+            return;
+        }
         Defense.onIncomingDamage(event.getEntity(), event);
         if (event.isCanceled()) {
             com.starkinhon.battlegroundsmod.combat.DamageDebug.blocked("defesa/parry (Defense)");
             return;
         }
         Susanoo.onIncomingDamage(event.getEntity(), event);
+        // Barba Negra's body of darkness: +15% taken, a share of an energy technique swallowed.
+        com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.onIncomingDamage(event);
         // A body under Shigaraki's piled-up Decadência takes more from everything.
         if (!event.isCanceled()) {
             event.setAmount(event.getAmount() * com.starkinhon.battlegroundsmod.power.powers.shigaraki.Esfarelar.vulnerability(event.getEntity()));

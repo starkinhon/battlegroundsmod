@@ -164,6 +164,16 @@ public final class DbFx {
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        // Barba Negra (the divine-soul entity of the villains' tournament): its own kinds, 800-839
+        if (BnFx.handles(kind)) {
+            BnFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
+        // Pain (the divine-soul entity of the villains' tournament): its own kinds, 760-779
+        if (PnFx.handles(kind)) {
+            PnFx.receive(kind, id, pos, dir, a, b, c);
+            return;
+        }
         if (CargaFx.handles(kind)) {
             CargaFx.receive(kind, id, pos, dir, a, b, c);
             return;

@@ -44,12 +44,12 @@ public final class ModCreativeTabs {
     // Boss spawn eggs (SoulBoss entities in ModEntities), separated from regular mobs.
     private static final Set<String> BOSS_EGG_IDS = Set.of(
             "madara_spawn_egg", "bills_spawn_egg", "gojo_spawn_egg", "sukuna_spawn_egg",
-            "joy_boy_spawn_egg", "saitama_spawn_egg", "hashirama_spawn_egg", "freeza_total_spawn_egg", "toji_spawn_egg",
-            "shigaraki_spawn_egg", "makima_spawn_egg", "kokushibo_spawn_egg", "aizen_spawn_egg");
+            "joy_boy_spawn_egg", "saitama_spawn_egg", "hashirama_spawn_egg", "freeza_total_spawn_egg", "freeza_divino_spawn_egg", "toji_spawn_egg",
+            "shigaraki_spawn_egg", "pain_spawn_egg", "barbanegra_spawn_egg", "makima_spawn_egg", "kokushibo_spawn_egg", "aizen_spawn_egg");
 
     // Testing and sandbox tools: shown first in the Itens tab.
     private static final Set<String> DEV_IDS = Set.of(
-            "fight_rod", "dummy_spawn_egg", "dummy_attacker_spawn_egg");
+            "fight_rod", "fight_team_rod", "pacific_rod", "kill_rod", "heal_rod", "clear_rod", "dummy_spawn_egg", "dummy_attacker_spawn_egg");
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SOULS_AND_BOOKS = BattlegroundsMod.CREATIVE_MODE_TABS.register("souls_books_tab",
             () -> CreativeModeTab.builder()

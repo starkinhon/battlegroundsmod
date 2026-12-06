@@ -115,6 +115,18 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: a creator rod's click (client/CreatorRodInput): button 0 left, 1 right, 2 middle; the mob aimed at or -1.
+    public record CreatorRodClick(int button, int entityId) implements CustomPacketPayload {
+        public static final Type<CreatorRodClick> TYPE = payloadType("creator_rod_click");
+        public static final StreamCodec<ByteBuf, CreatorRodClick> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, CreatorRodClick::button, ByteBufCodecs.VAR_INT, CreatorRodClick::entityId, CreatorRodClick::new);
+
+        @Override
+        public Type<CreatorRodClick> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: the defense key went down or up.
     public record Guard(boolean down) implements CustomPacketPayload {
         public static final Type<Guard> TYPE = payloadType("guard");
@@ -2539,6 +2551,11 @@ public final class ModPayloads {
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToServer(CreatorRodClick.TYPE, CreatorRodClick.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.fight.CreatorRods.click(player, Math.floorMod(payload.button(), 3), payload.entityId());
+            }
+        }));
         registrar.playToServer(ZShortcut.TYPE, ZShortcut.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 if (com.starkinhon.battlegroundsmod.combat.clash.Clash.mash(player)

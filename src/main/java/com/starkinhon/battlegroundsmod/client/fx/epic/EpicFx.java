@@ -606,9 +606,16 @@ public final class EpicFx {
         RenderSystem.depthFunc(515);
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
-        // far ones first, so the near ones blend over them
+        // far ones first, so the near ones blend over them; the fire after the smoke and dust (Stark 2026-12-05: the smoke
+        // column has to rise out of the fire, not be drawn over it, until the fire fades and shows it whole)
         List<Vol> order = new ArrayList<>(VOLS);
-        order.sort((p, q) -> Double.compare(q.at.distanceToSqr(camera), p.at.distanceToSqr(camera)));
+        order.sort((p, q) -> {
+            boolean pf = !p.ring && p.mode == RuinNet.MODE_FIRE, qf = !q.ring && q.mode == RuinNet.MODE_FIRE;
+            if (pf != qf) {
+                return pf ? 1 : -1;
+            }
+            return Double.compare(q.at.distanceToSqr(camera), p.at.distanceToSqr(camera));
+        });
         for (Vol v : order) {
             float age = (float) (now - v.born), k = age / v.life;
             if (k >= 1 || age < 0) {

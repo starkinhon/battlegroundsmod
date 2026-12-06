@@ -25,6 +25,7 @@ public final class SoulsDev {
         NeoForge.EVENT_BUS.register(DevTravas.class);
         NeoForge.EVENT_BUS.register(DevComandos.class);
         NeoForge.EVENT_BUS.register(DevFx.class);
+        NeoForge.EVENT_BUS.register(DevDuelo.class);
         LOGGER.info("[soulsdev] ferramentas de teste carregadas (/dev e /devc). Não é para ir no lançamento.");
     }
 

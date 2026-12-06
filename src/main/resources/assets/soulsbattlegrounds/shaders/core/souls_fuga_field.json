@@ -1,6 +1,6 @@
 {
-    "vertex": "soulsbattlegrounds:souls_fuga_exp",
-    "fragment": "soulsbattlegrounds:souls_fuga_exp",
+    "vertex": "soulsbattlegrounds:souls_fuga_field",
+    "fragment": "soulsbattlegrounds:souls_fuga_field",
     "uniforms": [
         {
             "name": "ModelViewMat",
@@ -59,6 +59,22 @@
             ]
         },
         {
+            "name": "FTime",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Mode",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
             "name": "R",
             "type": "float",
             "count": 1,
@@ -67,7 +83,7 @@
             ]
         },
         {
-            "name": "Rise",
+            "name": "H",
             "type": "float",
             "count": 1,
             "values": [
@@ -75,7 +91,15 @@
             ]
         },
         {
-            "name": "Burn",
+            "name": "P",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "A",
             "type": "float",
             "count": 1,
             "values": [
@@ -91,7 +115,7 @@
             ]
         },
         {
-            "name": "Fy",
+            "name": "CrR",
             "type": "float",
             "count": 1,
             "values": [
@@ -99,10 +123,40 @@
             ]
         },
         {
-            "name": "Ground",
+            "name": "CrD",
             "type": "float",
             "count": 1,
             "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "C",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "S",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "E",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
                 0.0
             ]
         },

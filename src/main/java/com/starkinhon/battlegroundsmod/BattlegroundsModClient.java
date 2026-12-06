@@ -356,6 +356,10 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsCommand::register);
         // /souls panorama: the six faces of a menu panorama, shot over the next ticks (PanoramaCapture)
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, com.starkinhon.battlegroundsmod.client.PanoramaCapture::tick);
+        // Holding a creator rod (Kill, Heal, Clear, Pacific, Fight Team): the clicks are the rod's, before everything else.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, InputEvent.InteractionKeyMappingTriggered.class,
+                com.starkinhon.battlegroundsmod.client.CreatorRodInput::onInteraction);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, com.starkinhon.battlegroundsmod.client.CreatorRodInput::tick);
         // The Ino's Shintenshin (driving a body) and Shinranshin (inverted controls): before the punch, so a click drives the body.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, InputEvent.InteractionKeyMappingTriggered.class, InoClient::onInteraction);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, InoClient::onMovementInput);
@@ -392,6 +396,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, HakaiCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, EsferaCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(EsferaCutscene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaCinema::onComputeFov);
         NeoForge.EVENT_BUS.addListener(EsferaCutscene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, CutscenePlayer::onMovementInput);
         NeoForge.EVENT_BUS.addListener(CutscenePlayer::onCameraAngles);
@@ -756,9 +761,13 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.JOY_BOY.get(), com.starkinhon.battlegroundsmod.client.JoyBoyRenderer::new);
         event.registerEntityRenderer(ModEntities.SAITAMA.get(), com.starkinhon.battlegroundsmod.client.SaitamaRenderer::new);
         event.registerEntityRenderer(ModEntities.SHIGARAKI.get(), context -> new SoulBossRenderer<>(context, "shigaraki", false));
+        event.registerEntityRenderer(ModEntities.PAIN.get(), context -> new SoulBossRenderer<>(context, "pain", true));
         event.registerEntityRenderer(ModEntities.HASHIRAMA.get(), com.starkinhon.battlegroundsmod.client.HashiramaRenderer::new);
         event.registerEntityRenderer(ModEntities.FREEZA_TOTAL.get(), com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer::new);
+        // the divine Freeza: the same body and tail (FreezaDivinoEntity is a FreezaTotalEntity)
+        event.registerEntityRenderer(ModEntities.FREEZA_DIVINO.get(), BattlegroundsModClient::freezaDivinoRenderer);
         event.registerEntityRenderer(ModEntities.TOJI.get(), com.starkinhon.battlegroundsmod.client.TojiRenderer::new);
+        event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
         event.registerEntityRenderer(ModEntities.DUMMY.get(), context -> new DummyRenderer<>(context, "steve"));
@@ -888,6 +897,7 @@ public class BattlegroundsModClient {
         FaceCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.tick();
         ShoulderCutscene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.FugaCinema.tick();
         GrabCutscene.tick();
         BopCutscene.tick();
         HakaiCutscene.tick();
@@ -899,6 +909,8 @@ public class BattlegroundsModClient {
         FxWorld.tick();
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
         SkillEffects.tick();
@@ -912,5 +924,11 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.CargaFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SkillAudio.tick();
         com.starkinhon.battlegroundsmod.client.fx.FlightFx.tick();
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static net.minecraft.client.renderer.entity.EntityRenderer<com.starkinhon.battlegroundsmod.boss.FreezaDivinoEntity> freezaDivinoRenderer(
+            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context) {
+        return (net.minecraft.client.renderer.entity.EntityRenderer) new com.starkinhon.battlegroundsmod.client.FreezaTotalRenderer(context);
     }
 }
