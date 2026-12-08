@@ -11,6 +11,18 @@ import net.minecraft.world.item.Item;
 public final class Props {
     private static final Set<Item.Properties> PENDING = Collections.newSetFromMap(new IdentityHashMap<>());
     private static final Set<Item> UNBREAKABLE = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final java.util.Map<Item.Properties, ItemAttributeModifiers> PENDING_ATTRS = new IdentityHashMap<>();
+    private static final java.util.Map<Item, ItemAttributeModifiers> ATTRS = new IdentityHashMap<>();
+
+    // Item.Properties.attributes(...) da 1.21.
+    public static Item.Properties attributes(Item.Properties props, ItemAttributeModifiers attrs) {
+        PENDING_ATTRS.put(props, attrs);
+        return props;
+    }
+
+    public static ItemAttributeModifiers attributes(Item item) {
+        return ATTRS.get(item);
+    }
 
     private Props() {
     }
@@ -24,6 +36,10 @@ public final class Props {
     public static void created(Item item, Item.Properties props) {
         if (PENDING.remove(props)) {
             UNBREAKABLE.add(item);
+        }
+        ItemAttributeModifiers attrs = PENDING_ATTRS.remove(props);
+        if (attrs != null) {
+            ATTRS.put(item, attrs);
         }
     }
 

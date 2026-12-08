@@ -77,6 +77,10 @@ public class DeferredRegister<T> {
         }
     }
 
+    // Port 1.20.1: apelido de id antigo (só a 1.21 precisa: o port começa sem mundos antigos).
+    public void addAlias(net.minecraft.resources.ResourceLocation from, net.minecraft.resources.ResourceLocation to) {
+    }
+
     public Collection<DeferredHolder<T, ? extends T>> getEntries() {
         return Collections.unmodifiableList(entries);
     }

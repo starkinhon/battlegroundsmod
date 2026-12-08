@@ -129,6 +129,7 @@ CLASS_MOVES = {
     'net.minecraft.core.component.DataComponents': P + '.DataComponents',
     'net.minecraft.core.component.DataComponentType': P + '.DataComponentType',
     'org.joml.Matrix4fStack': P + '.Matrix4fStack',
+    'net.minecraft.world.entity.EquipmentSlotGroup': P + '.EquipmentSlotGroup',
     'net.minecraft.client.resources.PlayerSkin': P + '.PlayerSkin',
     'net.minecraft.world.level.chunk.status.ChunkStatus': 'net.minecraft.world.level.chunk.ChunkStatus',
     'net.minecraft.world.level.pathfinder.PathType': 'net.minecraft.world.level.pathfinder.BlockPathTypes',
@@ -337,7 +338,12 @@ def _render(text):
     text = re.sub(r'\bMeshData\b', 'com.mojang.blaze3d.vertex.BufferBuilder.RenderedBuffer', text)
     for nm in set(re.findall(r'\bBufferBuilder(?:\[\])?\s+(\w+)\s*[;,)=]', text)):
         text = re.sub(r'(?<![\w.])((?:[\w]+\.)*' + nm + r'(?:\[[^\]]*\])?)\s*\.\s*build\(\)', VX + r'.build(\1)', text)
-    text = re.sub(r'(?m)^import com\.mojang\.blaze3d\.vertex\.ByteBufferBuilder;\n', '', text)
+    text = re.sub(r'\bcom\.mojang\.blaze3d\.vertex\.ByteBufferBuilder\b', P + '.ByteBufferBuilder', text)
+    text = re.sub(r'new\s+(?:com\.mojang\.blaze3d\.vertex\.)?BufferBuilder\(\s*([^,()]+(?:\[[^\]]*\])?)\s*,\s*(?=(?:[\w.]*VertexFormat\.)?Mode\.)', VX + r'.begin(\1, ', text)
+    if 'immediateWithBuffers' in text:
+        text = re.sub(r'<RenderType,\s*ByteBufferBuilder>', '<RenderType, com.mojang.blaze3d.vertex.BufferBuilder>', text)
+    for nm in set(re.findall(r'\b(?:RenderedBuffer|MeshData)\s+(\w+)\s*[;=)]', text)):
+        text = re.sub(r'(?<![\w.])' + nm + r'\.close\(\)', VX + '.close(' + nm + ')', text)
     text = re.sub(r'MultiBufferSource\.immediate\(new ByteBufferBuilder\(', 'MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.BufferBuilder(', text)
     text = re.sub(r'(class \w+(?:<[^>{]*>)?) implements VertexConsumer\s*\{', r'\1 extends ' + P + r'.VertexConsumer121 {', text)
     text = re.sub(r'new VertexConsumer\(\)\s*\{', 'new ' + P + '.VertexConsumer121() {', text)
@@ -618,6 +624,29 @@ def _components(text):
 
 # Campos/métodos da 1.21 que no 1.20.1 têm outro nome (ou não existem: o mais parecido).
 RENAMES = [
+    (r'(?m)^import net\.minecraft\.world\.RandomizableContainer;\n', ''),
+    (r'new\s+(?:net\.minecraft\.world\.level\.block\.)?ColoredFallingBlock\(\s*new\s+(?:net\.minecraft\.util\.)?ColorRGBA\(([^()]*)\)\s*,', r'new net.minecraft.world.level.block.SandBlock(\1,'),
+    (r'\b(?:net\.minecraft\.world\.level\.block\.)?ColoredFallingBlock\b', 'net.minecraft.world.level.block.SandBlock'),
+    (r'\.getLatestStatus\(\)', '.getLastAvailableStatus()'),
+    (r'\b\w+\.getGenerationRefCount\(\)', '0'),
+    (r'(?<![\w.])BASE_ATTACK_(DAMAGE|SPEED)_ID\b', P + r'.ItemAttributeModifiers.BASE_ATTACK_\1_ID'),
+    (r'\b(?:SwordItem|Item)\.createAttributes\(', P + '.ItemAttributeModifiers.sword('),
+    (r'protected\s+double\s+getDefaultGravity\(\)\s*\{\s*return\s+([^;]+);\s*\}', r'protected float getGravity() {\n        return (float) (\1);\n    }'),
+    (r'\.withEyeHeight\([^()]*\)', ''),
+    (r'getExplosion\(\)\.center\(\)', 'getExplosion().getPosition()'),
+    (r'\b(\w+)\.getDebugOverlay\(\)\.showDebugScreen\(\)', r'\1.options.renderDebug'),
+    (r'\.isSectionCompiled\(', '.isChunkCompiled('),
+    (r'\.hasRenderedAllSections\(\)', '.hasRenderedAllChunks()'),
+    (r'\.showsPauseMenu\(\)', '.showPauseMenu'),
+    (r'\bInventoryScreen\.renderEntityInInventoryFollowsMouse\(', P + '.Inv.followsMouse('),
+    (r'(?m)^\s*\w+\.options\.narratorHotkey\(\)\.set\([^;]*\);\n', ''),
+    (r'\.defineListAllowEmpty\(\s*("[^"]*")\s*,\s*([^,]+?)\s*,\s*\(\)\s*->\s*""\s*,', r'.defineListAllowEmpty(java.util.List.of(\1), () -> \2,'),
+    (r'\.renderLevel\(\s*(?:[\w.]*\.)?DeltaTracker\.ONE\s*\)', '.renderLevel(1.0f, net.minecraft.Util.getNanos(), new com.mojang.blaze3d.vertex.PoseStack())'),
+    (r'\.getScrollDeltaY\(\)', '.getScrollDelta()'),
+    (r'\b(\w+)\.gui\.(left|right)Height\b', r'((net.minecraftforge.client.gui.overlay.ForgeGui) \1.gui).\2Height'),
+    (r'\.mulPose\(earthAt\(', '.mulPoseMatrix(earthAt('),
+    (r'for \((?:[\w.]*\.)?PlayerSkin\.Model (\w+) : (\w+)\.getSkins\(\)\)', r'for (String \1 : \2.getSkins())'),
+    (r'\b(\w+)\.getEntityTypes\(\)', 'net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE'),
     (r'\.setRuleCategory\(\s*SurfaceRuleManager\.RuleCategory\.(\w+)\s*\)', r'.setRegionType(terrablender.api.RegionType.\1)'),
     (r'\bNbtIo\.readCompressed\(([^,;]+?),\s*NbtAccounter\.unlimitedHeap\(\)\)', r'NbtIo.readCompressed(\1)'),
     (r'\bNbtAccounter\.unlimitedHeap\(\)', 'NbtAccounter.UNLIMITED'),
@@ -695,6 +724,21 @@ def _renames(text):
     text = re.sub(r'\.add\(\s*Attributes\.STEP_HEIGHT\s*,\s*([^;]+?)\)(?=\s*(?:\.|;))',
                   r'.add(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get(), (\1) - 0.6)', text)
     text = _recv_static(text, 'getSkin', P + '.PlayerSkin.of', nargs=0) if 'getSkin()' in text else text
+    text = _recv_static(text, 'blitSprite', P + '.Sprites.blit', nargs=5) if 'blitSprite(' in text else text
+    text = _recv_static(text, 'renderToBuffer', P + '.Models.renderToBuffer', nargs=5) if 'renderToBuffer(' in text else text
+    if re.search(r'\.render\(', text) and 'ModelPart' in text or 'part.render(' in text or 'p.render(' in text:
+        text = _recv_static(text, 'render', P + '.Models.render', guard=r'(?:pose|poseStack|ps|matrices|stack)\b', nargs=5)
+    text = _recv_static(text, 'withColor', P + '.Texts.withColor', nargs=1) if 'withColor(' in text else text
+    text = _recv_static(text, 'setDefaultUniforms', P + '.Shaders.setDefaultUniforms', nargs=4) if 'setDefaultUniforms(' in text else text
+    text = _recv_static(text, 'attributes', P + '.Props.attributes', guard=r'.*(?:ItemAttributeModifiers|createAttributes|\.sword\()', nargs=1)
+    if 'EntityDimensions' in text:
+        for nm in set(re.findall(r'\bEntityDimensions\s+(\w+)\s*[;,)=]', text)):
+            text = re.sub(r'(?<![\w.])' + nm + r'\.(width|height)\(\)', nm + r'.\1', text)
+    if 'AttributeModifier' in text:
+        text = re.sub(r'\.amount\(\)', '.getAmount()', text)
+        text = re.sub(r'\.operation\(\)', '.getOperation()', text)
+    # protected na 1.21 / public no 1.20.1 (também em blocos anônimos)
+    text = re.sub(r'\bprotected(\s+(?:[\w.]+\.)?(?:VoxelShape|BlockState|RenderShape)\s+(?:' + '|'.join(BLOCK_PUBLIC) + r')\s*\()', r'public\1', text)
     return text
 
 

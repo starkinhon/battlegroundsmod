@@ -25,6 +25,16 @@ public final class EventBridge {
 
     public static void init(IEventBus modBus) {
         BUS.addListener(EventPriority.HIGHEST, false, net.minecraftforge.event.entity.EntityEvent.Size.class, Eyes::onSize);
+        BUS.addListener(EventPriority.NORMAL, false, net.minecraftforge.event.ItemAttributeModifierEvent.class, e -> {
+            ItemAttributeModifiers attrs = Props.attributes(e.getItemStack().getItem());
+            if (attrs != null) {
+                for (ItemAttributeModifiers.Entry entry : attrs.entries) {
+                    if (entry.slot().test(e.getSlotType())) {
+                        e.addModifier(entry.attribute(), entry.modifier());
+                    }
+                }
+            }
+        });
         BUS.addListener(EventPriority.NORMAL, false, net.minecraftforge.event.entity.player.PlayerEvent.ItemPickupEvent.class,
                 e -> BUS.post(new net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Post(e.getEntity(), e.getOriginalEntity(), e.getStack())));
         BUS.addListener(EventPriority.NORMAL, false, TickEvent.ServerTickEvent.class, e -> {

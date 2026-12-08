@@ -95,6 +95,28 @@ public final class VX {
         return builder;
     }
 
+    // 1.21 new BufferBuilder(bytes, modo, formato): abre o buffer do ByteBufferBuilder.
+    public static BufferBuilder begin(BufferBuilder bytes, VertexFormat.Mode mode, VertexFormat format) {
+        flush();
+        if (bytes.building()) {
+            bytes.end().release();
+        }
+        bytes.begin(mode, format);
+        return bytes;
+    }
+
+    // 1.21 MeshData.close(): no 1.20.1 o RenderedBuffer reclama se já foi liberado (desenhar/subir já libera).
+    public static void close(BufferBuilder.RenderedBuffer mesh) {
+        if (mesh == null) {
+            return;
+        }
+        try {
+            mesh.release();
+        } catch (IllegalStateException e) {
+            // já liberado
+        }
+    }
+
     // 1.21 BufferBuilder.build(): null quando nada foi desenhado.
     public static BufferBuilder.RenderedBuffer build(BufferBuilder builder) {
         flush();

@@ -1,6 +1,7 @@
 {
  "net.minecraft.client.gui.Gui lastToolHighlight": "f_92994_",
  "net.minecraft.client.gui.Gui toolHighlightTimer": "f_92993_",
+ "net.minecraft.client.gui.screens.PauseScreen showPauseMenu": "f_96306_",
  "net.minecraft.world.damagesource.CombatTracker lastDamageTime": "f_19278_",
  "net.minecraft.world.entity.LivingEntity jumping": "f_20899_",
  "net.minecraft.world.food.FoodData tickTimer": "f_38699_",

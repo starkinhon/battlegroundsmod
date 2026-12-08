@@ -13,7 +13,17 @@ public final class Mods {
     private Mods() {
     }
 
+    private static final UUID BASE_DAMAGE = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    private static final UUID BASE_SPEED = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
+
     public static UUID uuid(ResourceLocation id) {
+        // os do item na mão: os UUIDs vanilla (o tooltip verde de dano/velocidade depende deles)
+        if (id.equals(ItemAttributeModifiers.BASE_ATTACK_DAMAGE_ID)) {
+            return BASE_DAMAGE;
+        }
+        if (id.equals(ItemAttributeModifiers.BASE_ATTACK_SPEED_ID)) {
+            return BASE_SPEED;
+        }
         return UUID.nameUUIDFromBytes(("souls:" + id).getBytes(StandardCharsets.UTF_8));
     }
 
