@@ -84,7 +84,56 @@ def _item_stack_json(obj):
     return obj
 
 
+def _predicates_1201(obj):
+    """Predicados 1.21 -> 1.20.1: items string/tag, biomes/structures singulares."""
+    if isinstance(obj, list):
+        return [_predicates_1201(v) for v in obj]
+    if not isinstance(obj, dict):
+        return obj
+    out = {}
+    for k, v in obj.items():
+        v = _predicates_1201(v)
+        if k == 'items' and isinstance(v, str):
+            if v.startswith('#'):
+                out['tag'] = v[1:]
+            else:
+                out['items'] = [v]
+        elif k == 'biomes' and isinstance(v, str) and not v.startswith('#'):
+            out['biome'] = v
+        elif k == 'structures' and isinstance(v, str) and not v.startswith('#'):
+            out['structure'] = v
+        else:
+            out[k] = v
+    return out
+
+
+# Ids que mudaram de nome depois da 1.20.1 (1.21 -> 1.20.1).
+ID_BACK = {
+    'minecraft:short_grass': 'minecraft:grass',
+    'minecraft:turtle_scute': 'minecraft:scute',
+}
+DATA_VERSION_1201 = 3465
+
+
+def _nbt_1201(data):
+    """Estrutura .nbt: ids renomeados (string NBT = u16 + bytes) e DataVersion da 1.20.1."""
+    import gzip
+    import struct
+    raw = gzip.decompress(data)
+    for new, old in ID_BACK.items():
+        a, b = new.encode(), old.encode()
+        raw = raw.replace(struct.pack('>H', len(a)) + a, struct.pack('>H', len(b)) + b)
+    key = b'\x03' + struct.pack('>H', 11) + b'DataVersion'
+    i = raw.find(key)
+    if i >= 0:
+        j = i + len(key)
+        raw = raw[:j] + struct.pack('>i', DATA_VERSION_1201) + raw[j + 4:]
+    return gzip.compress(raw, mtime=0)
+
+
 def resource(rel, data):
+    if rel.endswith('.nbt'):
+        return _nbt_1201(data)
     if rel == 'soulsbattlegrounds.mixins.json':
         cfg = json.loads(data.decode('utf-8'))
         cfg['compatibilityLevel'] = 'JAVA_17'
@@ -93,18 +142,27 @@ def resource(rel, data):
             if side in cfg:
                 cfg[side] = [m for m in cfg[side] if m not in MIXINS_OFF]
         return json.dumps(cfg, indent=2).encode('utf-8')
+    if rel.endswith(('.vsh', '.fsh', '.glsl')):
+        # fog.glsl da 1.20.1: fog_distance(mat4 modelViewMat, vec3 pos, int shape)
+        text = data.decode('utf-8')
+        text = re.sub(r'\bfog_distance\((?!\s*ModelViewMat)', 'fog_distance(ModelViewMat, ', text)
+        return text.encode('utf-8')
     if not rel.endswith('.json'):
         return data
     text = data.decode('utf-8')
     if rel.startswith('data/'):
         text = text.replace('"neoforge:', '"forge:')
-        if '/recipes/' in rel or '/advancements/' in rel:
+        for new, old in ID_BACK.items():
+            text = text.replace('"%s"' % new, '"%s"' % old)
+        if '/recipes/' in rel or '/advancements/' in rel or '/loot_tables/' in rel:
             try:
                 obj = json.loads(text)
             except ValueError:
                 return text.encode('utf-8')
             if '/recipes/' in rel and isinstance(obj.get('result'), dict):
                 obj['result'] = _item_stack_json(obj['result'])
+            if '/advancements/' in rel or '/loot_tables/' in rel:
+                obj = _predicates_1201(obj)
             if '/advancements/' in rel:
                 disp = obj.get('display')
                 if isinstance(disp, dict) and isinstance(disp.get('icon'), dict):
