@@ -278,15 +278,33 @@ def _vertices(text):
                 break
             j = _close_paren(text, c.end() - 1)
         out.append(text[pos:start])
-        out.append(VX + '.v(' + recv + ', ' + args + ')' + text[end:j] + '.endVertex()')
+        tail = text[end:j]
+        out.append(VX + '.v(' + recv + ', ' + args + ')' + tail + ('.endVertex()' if tail.strip() else '.pending()'))
         pos = j
     out.append(text[pos:])
     return ''.join(out)
 
 
+_SETTERS = r'(setColor|setUv|setUv1|setUv2|setOverlay|setLight|setNormal|setWhiteAlpha)'
+
+
+def _loose_setters(text):
+    """x.setColor(...); solto (x é VertexConsumer/BufferBuilder) -> VX.last(x).setColor(...);"""
+    names = set(re.findall(r'\b(?:VertexConsumer|BufferBuilder)\s+(\w+)\s*[;,)=]', text)) - {'this', 'super'}
+    if not names:
+        return text
+    alt = '|'.join(sorted(names))
+    text = re.sub(r'\breturn\s+(' + alt + r')\s*\.\s*' + _SETTERS + r'\(([^;]*)\);',
+                  lambda m: VX + '.last(' + m.group(1) + ').' + m.group(2) + '(' + m.group(3) + '); return this;', text)
+    text = re.sub(r'(?<![\w.)\]])(' + alt + r')\s*\.\s*' + _SETTERS + r'\(', VX + r'.last(\1).\2(', text)
+    return text
+
+
 def _render(text):
     if 'addVertex' in text:
         text = _vertices(text)
+    if re.search(r'\.\s*' + _SETTERS + r'\(', text):
+        text = _loose_setters(text)
     text = re.sub(r'(?:com\.mojang\.blaze3d\.vertex\.)?Tesselator\.getInstance\(\)\s*\.begin\(', VX + '.begin(', text)
     text = re.sub(r'\.buildOrThrow\(\)', '.end()', text)
     text = re.sub(r'(?m)^import com\.mojang\.blaze3d\.vertex\.MeshData;\n', '', text)

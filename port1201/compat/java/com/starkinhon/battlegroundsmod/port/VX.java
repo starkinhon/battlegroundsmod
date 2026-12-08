@@ -61,8 +61,32 @@ public final class VX {
         return w;
     }
 
+    private static final ThreadLocal<W> LOOSE = ThreadLocal.withInitial(W::new);
+
+    // Setters soltos ("x.setColor(...);") do vértice aberto de x.
+    public static W last(VertexConsumer target) {
+        W w = POOL.get();
+        if (w.target == target && (w.direct != null || (w.pending && !w.done))) {
+            return w;
+        }
+        W l = LOOSE.get();
+        l.target = target;
+        l.direct = target instanceof VertexConsumer121 c ? c : null;
+        l.loose = l.direct == null ? target : null;
+        return l;
+    }
+
+    // Fecha o vértice aberto (antes de terminar o buffer).
+    public static void flush() {
+        W w = POOL.get();
+        if (w.pending && !w.done) {
+            w.endVertex();
+        }
+    }
+
     // 1.21 Tesselator.getInstance().begin(mode, format).
     public static BufferBuilder begin(VertexFormat.Mode mode, VertexFormat format) {
+        flush();
         BufferBuilder builder = Tesselator.getInstance().getBuilder();
         if (builder.building()) {
             builder.end().release();
@@ -73,6 +97,7 @@ public final class VX {
 
     // 1.21 BufferBuilder.build(): null quando nada foi desenhado.
     public static BufferBuilder.RenderedBuffer build(BufferBuilder builder) {
+        flush();
         BufferBuilder.RenderedBuffer rendered = builder.end();
         if (rendered.isEmpty()) {
             rendered.release();
@@ -87,8 +112,26 @@ public final class VX {
         if (target instanceof VertexConsumer121) {
             return null;
         }
+        return formatOf(target, 0);
+    }
+
+    private static VertexFormat formatOf(VertexConsumer target, int depth) {
+        if (target == null || target instanceof VertexConsumer121 || depth > 3) {
+            return null;
+        }
         Field f = FORMAT_FIELDS.computeIfAbsent(target.getClass(), VX::findFormatField).orElse(null);
         if (f == null) {
+            // embrulhos (VertexMultiConsumer, contorno, decal): o formato do primeiro destino de dentro
+            for (Field d : DELEGATES.computeIfAbsent(target.getClass(), VX::findDelegates)) {
+                try {
+                    VertexFormat inner = formatOf((VertexConsumer) d.get(target), depth + 1);
+                    if (inner != null) {
+                        return inner;
+                    }
+                } catch (ReflectiveOperationException | RuntimeException e) {
+                    // segue
+                }
+            }
             return null;
         }
         try {
@@ -96,6 +139,25 @@ public final class VX {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return null;
         }
+    }
+
+    private static final java.util.Map<Class<?>, java.util.List<Field>> DELEGATES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static java.util.List<Field> findDelegates(Class<?> type) {
+        java.util.List<Field> out = new java.util.ArrayList<>();
+        for (Class<?> c = type; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (VertexConsumer.class.isAssignableFrom(f.getType()) && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                    try {
+                        f.setAccessible(true);
+                        out.add(f);
+                    } catch (RuntimeException e) {
+                        // sem acesso
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     private static Optional<Field> findFormatField(Class<?> type) {
@@ -123,7 +185,22 @@ public final class VX {
         int ou, ov, lu, lv;
         float nx, ny, nz;
 
+        // pending: "x.addVertex(...);" sozinho, com os setters em comandos seguidos (o vértice é escrito quando o
+        // formato do destino fica completo). direct: o destino é um VertexConsumer121 e recebe os setters da 1.21 na hora.
+        // loose: setter sem vértice nosso aberto: vai direto pras chamadas do 1.20.1.
+        boolean pending;
+        VertexFormat fmt;
+        VertexConsumer121 direct;
+        VertexConsumer loose;
+
         W start(VertexConsumer target, float x, float y, float z) {
+            if (pending && !done) {
+                endVertex();
+            }
+            pending = false;
+            fmt = null;
+            direct = null;
+            loose = null;
             this.target = target;
             this.x = x;
             this.y = y;
@@ -134,12 +211,20 @@ public final class VX {
         }
 
         public W setColor(int r, int g, int b, int a) {
+            if (direct != null) {
+                direct.setColor(r, g, b, a);
+                return this;
+            }
+            if (loose != null) {
+                loose.color(r, g, b, a);
+                return this;
+            }
             this.r = r;
             this.g = g;
             this.b = b;
             this.a = a;
             hasColor = true;
-            return this;
+            return check();
         }
 
         public W setColor(float r, float g, float b, float a) {
@@ -155,17 +240,33 @@ public final class VX {
         }
 
         public W setUv(float u, float v) {
+            if (direct != null) {
+                direct.setUv(u, v);
+                return this;
+            }
+            if (loose != null) {
+                loose.uv(u, v);
+                return this;
+            }
             this.u = u;
             this.v = v;
             hasUv = true;
-            return this;
+            return check();
         }
 
         public W setUv1(int u, int v) {
+            if (direct != null) {
+                direct.setUv1(u, v);
+                return this;
+            }
+            if (loose != null) {
+                loose.overlayCoords(u, v);
+                return this;
+            }
             ou = u;
             ov = v;
             hasOverlay = true;
-            return this;
+            return check();
         }
 
         public W setOverlay(int overlay) {
@@ -173,10 +274,18 @@ public final class VX {
         }
 
         public W setUv2(int u, int v) {
+            if (direct != null) {
+                direct.setUv2(u, v);
+                return this;
+            }
+            if (loose != null) {
+                loose.uv2(u, v);
+                return this;
+            }
             lu = u;
             lv = v;
             hasLight = true;
-            return this;
+            return check();
         }
 
         public W setLight(int light) {
@@ -184,11 +293,19 @@ public final class VX {
         }
 
         public W setNormal(float x, float y, float z) {
+            if (direct != null) {
+                direct.setNormal(x, y, z);
+                return this;
+            }
+            if (loose != null) {
+                loose.normal(x, y, z);
+                return this;
+            }
             nx = x;
             ny = y;
             nz = z;
             hasNormal = true;
-            return this;
+            return check();
         }
 
         public W setNormal(PoseStack.Pose pose, float x, float y, float z) {
@@ -200,11 +317,50 @@ public final class VX {
             return setNormal(pose, n.x, n.y, n.z);
         }
 
-        public void endVertex() {
+        W check() {
+            if (pending && !done && fmt != null && complete()) {
+                endVertex();
+            }
+            return this;
+        }
+
+        private boolean complete() {
+            for (VertexFormatElement e : fmt.getElements()) {
+                boolean ok = switch (e.getUsage()) {
+                    case COLOR -> hasColor;
+                    case UV -> e.getIndex() == 0 ? hasUv : e.getIndex() == 1 ? hasOverlay : hasLight;
+                    case NORMAL -> hasNormal;
+                    default -> true;
+                };
+                if (!ok) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // "x.addVertex(...);" sem cadeia: o vértice fica aberto pros setters dos próximos comandos.
+        public VertexConsumer pending() {
             if (done) {
+                return target;
+            }
+            if (target instanceof VertexConsumer121 c) {
+                direct = c;
+                done = true;
+                c.addVertex(x, y, z);
+                return target;
+            }
+            pending = true;
+            fmt = formatOf(target);
+            return target;
+        }
+
+        public void endVertex() {
+            if (done || direct != null || loose != null) {
                 return;
             }
             done = true;
+            pending = false;
             VertexConsumer t = target;
             if (t instanceof VertexConsumer121 c) {
                 c.addVertex(x, y, z, hasColor ? (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | b & 255 : -1, u, v,
