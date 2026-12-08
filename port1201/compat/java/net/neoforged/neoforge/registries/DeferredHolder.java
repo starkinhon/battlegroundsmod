@@ -16,7 +16,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 // Port 1.20.1: o DeferredHolder da NeoForge em cima do RegistryObject do Forge. Também é um Holder (como na NeoForge),
 // lido do registro na primeira vez.
-public class DeferredHolder<R, T extends R> implements Supplier<T>, Holder<R> {
+public class DeferredHolder<R, T extends R> implements Supplier<T> {
     protected final RegistryObject<T> object;
     private final ResourceLocation id;
     private final Supplier<T> direct;
@@ -43,7 +43,6 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, Holder<R> {
         return object != null ? object.get() : direct.get();
     }
 
-    @Override
     @SuppressWarnings("unchecked")
     public R value() {
         return (R) get();
@@ -59,56 +58,51 @@ public class DeferredHolder<R, T extends R> implements Supplier<T>, Holder<R> {
     }
 
     @SuppressWarnings("unchecked")
+    // No 1.20.1 o Holder estende Supplier<R>, que bate com o Supplier<T> daqui: o Holder de verdade sai por aqui.
+    public Holder<R> asHolder() {
+        return holder();
+    }
+
     private Holder<R> holder() {
         return (Holder<R>) object.getHolder().orElseThrow(() -> new IllegalStateException("Souls port: sem holder " + object.getId()));
     }
 
-    @Override
     public boolean isBound() {
         return object == null || object.isPresent();
     }
 
-    @Override
     public boolean is(ResourceLocation id) {
         return id.equals(this.id);
     }
 
-    @Override
     public boolean is(ResourceKey<R> key) {
         return key.location().equals(id);
     }
 
-    @Override
     public boolean is(Predicate<ResourceKey<R>> predicate) {
         return predicate.test(getKey());
     }
 
-    @Override
     public boolean is(TagKey<R> tag) {
         return holder().is(tag);
     }
 
-    @Override
     public Stream<TagKey<R>> tags() {
         return holder().tags();
     }
 
-    @Override
     public Either<ResourceKey<R>, R> unwrap() {
         return Either.left(getKey());
     }
 
-    @Override
     public Optional<ResourceKey<R>> unwrapKey() {
         return Optional.of(getKey());
     }
 
-    @Override
     public Holder.Kind kind() {
         return Holder.Kind.REFERENCE;
     }
 
-    @Override
     public boolean canSerializeIn(HolderOwner<R> owner) {
         return holder().canSerializeIn(owner);
     }

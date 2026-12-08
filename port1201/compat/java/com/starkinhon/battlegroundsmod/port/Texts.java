@@ -12,6 +12,14 @@ public final class Texts {
         return c.withStyle(s -> s.withColor(rgb));
     }
 
+    public static Style withColor(Style s, net.minecraft.ChatFormatting f) {
+        return s.withColor(f);
+    }
+
+    public static Style withColor(Style s, net.minecraft.network.chat.TextColor c) {
+        return s.withColor(c);
+    }
+
     public static Style withColor(Style s, int rgb) {
         return s.withColor(rgb);
     }

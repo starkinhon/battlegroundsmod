@@ -520,7 +520,7 @@ def _signatures(text):
     text = re.sub(r'\bsuper\.(saveAdditional|getUpdateTag)\(((?:\w+\s*)?),?\s*\w+\)',
                   lambda m: 'super.' + m.group(1) + '(' + m.group(2).strip() + ')', text)
     # SavedData.Factory(ctor, load, tipo) + computeIfAbsent(factory, nome) -> computeIfAbsent(load, ctor, nome)
-    text = re.sub(r'computeIfAbsent\(\s*new\s+SavedData\.Factory<[^>]*>\(\s*([\w:.]+)\s*,\s*([\w:.]+)\s*,\s*[\w.]+\s*\)\s*,',
+    text = re.sub(r'computeIfAbsent\(\s*new\s+(?:SavedData\.)?Factory<[^>]*>\(\s*([\w:.]+)\s*,\s*([\w:.]+)\s*,\s*[\w.]+\s*\)\s*,',
                   r'computeIfAbsent(\2, \1,', text)
 
     # Telas: renderBackground(g, mx, my, pt) e mouseScrolled(x, y, sx, sy) do 1.20.1 têm menos argumentos.
@@ -624,6 +624,15 @@ def _components(text):
 
 # Campos/métodos da 1.21 que no 1.20.1 têm outro nome (ou não existem: o mais parecido).
 RENAMES = [
+    (r'\b\w+\.getSaveSyncFuture\(\)\.isDone\(\)', 'true'),
+    (r'getRarity\(\)\.color\(\)', 'getRarity().color'),
+    (r'\b(\w+)\.registerConfig\(', 'net.minecraftforge.fml.ModLoadingContext.get().registerConfig('),
+    (r'(?m)^\s*\w+\.registerExtensionPoint\(IConfigScreenFactory\.class[^;]*;\n', ''),
+    (r'(?m)^import net\.(?:minecraftforge|neoforged\.neoforge)\.client\.gui\.(?:ConfigurationScreen|IConfigScreenFactory);\n', ''),
+    (r'addListener\(\s*((?:[\w.]*\.)?EventPriority\.\w+)\s*,\s*([\w.]+\.class)', r'addListener(\1, false, \2'),
+    (r'\bevent\.getRenderer\(\s*type\s*\)', 'event.getRenderer((net.minecraft.world.entity.EntityType) type)'),
+    (r'new\s+(?:com\.mojang\.blaze3d\.vertex\.)?BufferBuilder\(\s*(\w+)\s*,\s*([^,;]+?)\s*,\s*([^,;]+?\(\))\s*\)', VX + r'.begin(\1, \2, \3)'),
+    (r'\b(\w+)::addVertex\b', r'(x$, y$, z$) -> ' + VX + r'.v(\1, x$, y$, z$).pending()'),
     (r'(?m)^import net\.minecraft\.world\.RandomizableContainer;\n', ''),
     (r'new\s+(?:net\.minecraft\.world\.level\.block\.)?ColoredFallingBlock\(\s*new\s+(?:net\.minecraft\.util\.)?ColorRGBA\(([^()]*)\)\s*,', r'new net.minecraft.world.level.block.SandBlock(\1,'),
     (r'\b(?:net\.minecraft\.world\.level\.block\.)?ColoredFallingBlock\b', 'net.minecraft.world.level.block.SandBlock'),
@@ -729,6 +738,30 @@ def _renames(text):
     if re.search(r'\.render\(', text) and 'ModelPart' in text or 'part.render(' in text or 'p.render(' in text:
         text = _recv_static(text, 'render', P + '.Models.render', guard=r'(?:pose|poseStack|ps|matrices|stack)\b', nargs=5)
     text = _recv_static(text, 'withColor', P + '.Texts.withColor', nargs=1) if 'withColor(' in text else text
+    if 'BufferBuilder>' in text:
+        text = re.sub(r'\b(\w+)\.getValue\(\)\.build\(\)', VX + r'.build(\1.getValue())', text)
+    m = re.search(r'NbtIo\.(?:read|write)Compressed\(', text)
+    if m:
+        for nm in set(re.findall(r'\bPath\s+(\w+)\s*[;,)=]', text)):
+            text = re.sub(r'(NbtIo\.readCompressed\(\s*)' + nm + r'\s*\)', r'\1' + nm + '.toFile())', text)
+            text = re.sub(r'(NbtIo\.writeCompressed\([^;]*?,\s*)' + nm + r'\s*\)', r'\1' + nm + '.toFile())', text)
+    # fillFromNoise da 1.21 não tem o Executor
+    text = _edit_methods(text, 'fillFromNoise', decl=lambda p: (['java.util.concurrent.Executor executor$'] + p, '') if len(p) == 4 and 'Blender' in p[0] else None)
+    # VertexFormat.builder().add("Nome", VertexFormatElement.X)...build()
+    def vf(m):
+        els = re.findall(r'\.add\(\s*("[^"]*")\s*,\s*VertexFormatElement\.(\w+)\s*\)', m.group(0))
+        put = ''.join('.put(%s, com.mojang.blaze3d.vertex.DefaultVertexFormat.ELEMENT_%s)' % (n, e) for n, e in els)
+        return 'new VertexFormat(com.google.common.collect.ImmutableMap.<String, com.mojang.blaze3d.vertex.VertexFormatElement>builder()' + put + '.build())'
+    text = re.sub(r'VertexFormat\.builder\(\)(?:\s*\.add\([^()]*\))+\s*\.build\(\)', vf, text)
+    # record que era VertexConsumer -> classe (record não estende)
+    def rec(m):
+        name, params = m.group(1), _split_args(m.group(2))
+        fields = ''.join('\n        final %s;' % p.strip() for p in params)
+        args = ', '.join(p.strip() for p in params)
+        assign = ''.join('\n            this.%s = %s;' % (p.split()[-1], p.split()[-1]) for p in params)
+        acc = ''.join('\n\n        %s %s() {\n            return %s;\n        }' % (' '.join(p.split()[:-1]), p.split()[-1], p.split()[-1]) for p in params)
+        return 'static final class %s extends %s.VertexConsumer121 {%s\n\n        %s(%s) {%s\n        }%s\n' % (name, P, fields, name, args, assign, acc)
+    text = re.sub(r'\brecord\s+(\w+)\(([^)]*)\)\s+implements\s+VertexConsumer\s*\{', rec, text)
     text = _recv_static(text, 'setDefaultUniforms', P + '.Shaders.setDefaultUniforms', nargs=4) if 'setDefaultUniforms(' in text else text
     text = _recv_static(text, 'attributes', P + '.Props.attributes', guard=r'.*(?:ItemAttributeModifiers|createAttributes|\.sword\()', nargs=1)
     if 'EntityDimensions' in text:
@@ -760,13 +793,12 @@ def _java17(text):
     text = ''.join(out)
     text = re.sub(r'\bjava\.util\.SequencedMap\b', 'java.util.LinkedHashMap', text)
     text = re.sub(r'\bSequencedMap\b', 'LinkedHashMap', text)
-    text = re.sub(r'(?<!pair)\.getFirst\(\)', '.get(0)', text) if 'getFirst()' in text and 'Deque' not in text else text
     return text
 
 
 def _items(text):
     # SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, dano, vel))) -> SwordItem(tier, dano, vel, props)
-    text = re.sub(r'super\(\s*([\w.]+)\s*,\s*(\w+)\.attributes\(\s*\w+\.createAttributes\(\s*[\w.]+\s*,\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*\)\s*\)',
+    text = re.sub(r'super\(\s*([\w.]+)\s*,\s*(\w+)\.attributes\(\s*(?:[\w]+\.)*(?:createAttributes|sword)\(\s*[\w.]+\s*,\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*\)\s*\)',
                   r'super(\1, \3, \4, \2)', text)
     # ClipContext(..., Fluid, CollisionContext.empty()) -> entidade nula (o 1.20.1 usa o contexto vazio)
     text = re.sub(r'(Fluid\.\w+\s*,\s*)(?:[\w.]*\.)?CollisionContext\.empty\(\)', r'\1(net.minecraft.world.entity.Entity) null', text)
@@ -856,6 +888,53 @@ def _registries(text):
     return text
 
 
+# Blocos-entidade cujo renderer (1.21) dá a caixa de desenho: achados uma vez lendo os renderers da main.
+_SRC_JAVA = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'src/main/java')
+BE_BOXED = set()
+for _d, _, _fs in _os.walk(_SRC_JAVA):
+    for _f in _fs:
+        if _f.endswith('Renderer.java'):
+            with open(_os.path.join(_d, _f), encoding='utf-8') as _h:
+                BE_BOXED.update(re.findall(r'public\s+AABB\s+getRenderBoundingBox\(\s*(\w+)\s+\w+\s*\)', _h.read()))
+
+
+def _block_entities(text):
+    # renderer: o método fica (o BeBoxes chama), mas não sobrescreve nada no 1.20.1
+    text = re.sub(r'@Override\s*\n(\s*public\s+AABB\s+getRenderBoundingBox\(\s*\w+\s+\w+\s*\))', r'\1', text)
+    m = re.search(r'public\s+class\s+(\w+)\s+extends\s+BlockEntity\b', text)
+    if m and m.group(1) in BE_BOXED and 'getRenderBoundingBox()' not in text:
+        i = text.rstrip().rfind('}')
+        text = text[:i] + """
+    // Port 1.20.1: a caixa de desenho vem do renderer (como na 1.21).
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
+        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient()
+                ? """ + P + """.BeBoxes.box(this, super.getRenderBoundingBox()) : super.getRenderBoundingBox();
+    }
+""" + text[i:]
+    # getPassengerAttachmentPoint (1.21) -> positionRider (1.20.1)
+    m = re.search(r'@Override\s*\n(\s*)protected\s+Vec3\s+getPassengerAttachmentPoint\(\s*Entity\s+(\w+)\s*,\s*(?:[\w.]+\.)?EntityDimensions\s+(\w+)\s*,\s*float\s+(\w+)\s*\)', text)
+    if m:
+        ind = m.group(1)
+        text = text[:m.start()] + ind.lstrip('\n') + 'protected Vec3 attachPoint121(Entity %s, net.minecraft.world.entity.EntityDimensions %s, float %s)' % (m.group(2), m.group(3), m.group(4)) + text[m.end():]
+        text = re.sub(r'super\.getPassengerAttachmentPoint\(\s*\w+\s*,\s*(\w+)\s*,\s*\w+\s*\)', r'new Vec3(0, \1.height * 0.75, 0)', text)
+        own = re.search(r'void\s+positionRider\(', text) is not None
+        if own:
+            text = re.sub(r'\bsuper\.positionRider\(', 'positionRider121(', text)
+        i = text.rstrip().rfind('}')
+        text = text[:i] + """
+    // Port 1.20.1: onde o passageiro senta (a 1.21 usa getPassengerAttachmentPoint, girado pelo corpo).
+""" + ('    private void positionRider121(' if own else '    @Override\n    protected void positionRider(') + """Entity passenger, Entity.MoveFunction move) {
+        if (!hasPassenger(passenger)) {
+            return;
+        }
+        Vec3 at = attachPoint121(passenger, getDimensions(getPose()), 1.0f).yRot(-yBodyRot * ((float) Math.PI / 180f));
+        move.accept(passenger, getX() + at.x, getY() + at.y + passenger.getMyRidingOffset(), getZ() + at.z);
+    }
+""" + text[i:]
+    return text
+
+
 def java(rel, text):
     text = _moves(text)
     text = _neo(text)
@@ -868,9 +947,10 @@ def java(rel, text):
     text = _holders(text)
     text = _misc(text)
     text = _signatures(text)
-    text = _renames(text)
     text = _items(text)
+    text = _renames(text)
     text = _entities(text)
+    text = _block_entities(text)
     text = _registries(text)
     if 'new ParticleRenderType()' in text:
         text = re.sub(r'new\s+ParticleRenderType\(\)\s*\{', 'new ' + P + '.ParticleRenderType121() {', text)

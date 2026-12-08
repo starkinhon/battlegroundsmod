@@ -374,6 +374,7 @@ public final class VX {
             }
             pending = true;
             fmt = formatOf(target);
+            check();
             return target;
         }
 

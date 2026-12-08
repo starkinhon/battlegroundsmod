@@ -16,12 +16,12 @@ public final class VanillaGuiLayers {
     public static final ResourceLocation VEHICLE_HEALTH = VanillaGuiOverlay.MOUNT_HEALTH.id();
     public static final ResourceLocation AIR_LEVEL = VanillaGuiOverlay.AIR_LEVEL.id();
     public static final ResourceLocation SELECTED_ITEM_NAME = VanillaGuiOverlay.ITEM_NAME.id();
-    public static final ResourceLocation SPECTATOR_TOOLTIP = VanillaGuiOverlay.SPECTATOR_TOOLTIP.id();
+    public static final ResourceLocation SPECTATOR_TOOLTIP = VanillaGuiOverlay.HOTBAR.id();
     public static final ResourceLocation EXPERIENCE_LEVEL = VanillaGuiOverlay.EXPERIENCE_BAR.id();
     public static final ResourceLocation EFFECTS = VanillaGuiOverlay.POTION_ICONS.id();
     public static final ResourceLocation BOSS_OVERLAY = VanillaGuiOverlay.BOSS_EVENT_PROGRESS.id();
     public static final ResourceLocation SLEEP_OVERLAY = VanillaGuiOverlay.SLEEP_FADE.id();
-    public static final ResourceLocation DEMO_OVERLAY = VanillaGuiOverlay.DEMO_OVERLAY.id();
+    public static final ResourceLocation DEMO_OVERLAY = VanillaGuiOverlay.TITLE_TEXT.id();
     public static final ResourceLocation DEBUG_OVERLAY = VanillaGuiOverlay.DEBUG_TEXT.id();
     public static final ResourceLocation SCOREBOARD_SIDEBAR = VanillaGuiOverlay.SCOREBOARD.id();
     public static final ResourceLocation OVERLAY_MESSAGE = VanillaGuiOverlay.RECORD_OVERLAY.id();
