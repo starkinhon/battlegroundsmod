@@ -133,6 +133,31 @@ def _nbt_1201(data):
     return gzip.compress(raw, mtime=0)
 
 
+_PROVIDERS_WRAPPED = {'minecraft:uniform', 'uniform', 'minecraft:biased_to_bottom', 'biased_to_bottom',
+                      'minecraft:clamped', 'clamped', 'minecraft:clamped_normal', 'clamped_normal',
+                      'minecraft:trapezoid', 'trapezoid'}
+_GONE_FEATURES = {'minecraft:ore_diamond_medium'}  # placed features que só existem depois da 1.20.1
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _worldgen_1201(obj):
+    """IntProvider/FloatProvider da 1.20.1 têm os campos dentro de "value" ({"type": "uniform", "value": {...}})."""
+    if isinstance(obj, list):
+        return [_worldgen_1201(v) for v in obj if not (isinstance(v, str) and v in _GONE_FEATURES)]
+    if not isinstance(obj, dict):
+        return obj
+    obj = {k: _worldgen_1201(v) for k, v in obj.items()}
+    if obj.get('type') in _PROVIDERS_WRAPPED and 'value' not in obj:
+        rest = {k: v for k, v in obj.items() if k != 'type'}
+        numeric = [k for k in ('min_inclusive', 'max_inclusive', 'max_exclusive', 'mean', 'min', 'max') if k in rest]
+        if numeric and all(_num(rest[k]) for k in numeric):
+            return {'type': obj['type'], 'value': rest}
+    return obj
+
+
 def resource(rel, data):
     if rel.endswith('.nbt'):
         return _nbt_1201(data)
@@ -156,6 +181,14 @@ def resource(rel, data):
         text = text.replace('"neoforge:', '"forge:')
         for new, old in ID_BACK.items():
             text = text.replace('"%s"' % new, '"%s"' % old)
+        if '/worldgen/' in rel or '/dimension_type/' in rel or '/dimension/' in rel:
+            try:
+                obj = json.loads(text)
+            except ValueError:
+                return text.encode('utf-8')
+            new = _worldgen_1201(obj)
+            if new != obj:
+                text = json.dumps(new, indent=2, ensure_ascii=False)
         if '/recipes/' in rel or '/advancements/' in rel or '/loot_tables/' in rel:
             try:
                 obj = json.loads(text)

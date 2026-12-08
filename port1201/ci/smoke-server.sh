@@ -45,6 +45,7 @@ if [ $ok = 1 ]; then
 fi
 echo "--- erros encontrados no log ---"
 grep -nE 'Mixin apply|MixinApplyError|InvalidInjectionException|InvalidMixinException|InjectionError|NoClassDefFoundError|ClassNotFoundException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|IllegalAccessError|Exception in server tick|Encountered an unexpected exception|Unknown entity|Failed to|ERROR\]' server.log | head -80
+grep -nE -A4 "Errors in element|Caused by" server.log | grep -v "^\S*-\s*at " | head -80
 for c in crash-reports/*; do [ -f "$c" ] && head -100 "$c"; done
 grep -c 'Summoned new' server.log | sed 's/^/invocados: /'
 if [ $ok != 1 ]; then echo "SERVIDOR NAO SUBIU OU TRAVOU"; tail -150 server.log; exit 1; fi
