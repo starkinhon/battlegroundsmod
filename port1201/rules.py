@@ -111,9 +111,7 @@ CLASS_MOVES = {
 
 SIMPLE = [
     # ResourceLocation 1.21 -> construtores do 1.20.1
-    (r'ResourceLocation\.fromNamespaceAndPath\(', 'new ResourceLocation('),
-    (r'ResourceLocation\.withDefaultNamespace\(', 'new ResourceLocation('),
-    (r'ResourceLocation\.parse\(', 'new ResourceLocation('),
+    (r'\b((?:net\.minecraft\.resources\.)?)ResourceLocation\.(?:fromNamespaceAndPath|withDefaultNamespace|parse)\(', r'new \1ResourceLocation('),
     (r'ResourceLocation\.tryParse\(', 'ResourceLocation.tryParse('),
 ]
 
@@ -309,7 +307,8 @@ def _render(text):
     text = re.sub(r'\.buildOrThrow\(\)', '.end()', text)
     text = re.sub(r'(?m)^import com\.mojang\.blaze3d\.vertex\.MeshData;\n', '', text)
     text = re.sub(r'\bMeshData\b', 'com.mojang.blaze3d.vertex.BufferBuilder.RenderedBuffer', text)
-    text = re.sub(r'\b(b|buf|builder|buffer|bb)\.build\(\)', VX + r'.build(\1)', text)
+    for nm in set(re.findall(r'\bBufferBuilder(?:\[\])?\s+(\w+)\s*[;,)=]', text)):
+        text = re.sub(r'(?<![\w.])((?:[\w]+\.)*' + nm + r'(?:\[[^\]]*\])?)\s*\.\s*build\(\)', VX + r'.build(\1)', text)
     text = re.sub(r'(?m)^import com\.mojang\.blaze3d\.vertex\.ByteBufferBuilder;\n', '', text)
     text = re.sub(r'MultiBufferSource\.immediate\(new ByteBufferBuilder\(', 'MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.BufferBuilder(', text)
     text = re.sub(r'(class \w+(?:<[^>{]*>)?) implements VertexConsumer\s*\{', r'\1 extends ' + P + r'.VertexConsumer121 {', text)
@@ -634,6 +633,101 @@ def _renames(text):
     return text
 
 
+def _java17(text):
+    """Java 21 -> 17: padrão de instanceof do mesmo tipo da expressão é erro no 17 (cast pra Object resolve);
+    SequencedMap; List.getFirst/getLast."""
+    out, last = [], 0
+    for m in re.finditer(r'\s+instanceof\s+(?:final\s+)?[\w.]+(?:<[^>]*>)?\s+\w+\b', text):
+        start = _receiver_start(text, m.start())
+        if start < last or start >= m.start():
+            continue
+        expr = text[start:m.start()].strip()
+        if not expr or expr.startswith('(Object)'):
+            continue
+        out.append(text[last:start])
+        out.append('((Object) ' + expr + ')')
+        last = m.start()
+    out.append(text[last:])
+    text = ''.join(out)
+    text = re.sub(r'\bjava\.util\.SequencedMap\b', 'java.util.LinkedHashMap', text)
+    text = re.sub(r'\bSequencedMap\b', 'LinkedHashMap', text)
+    text = re.sub(r'\.getFirst\(\)', '.get(0)', text) if 'getFirst()' in text and 'Deque' not in text else text
+    return text
+
+
+def _items(text):
+    # SwordItem(tier, props.attributes(SwordItem.createAttributes(tier, dano, vel))) -> SwordItem(tier, dano, vel, props)
+    text = re.sub(r'super\(\s*([\w.]+)\s*,\s*(\w+)\.attributes\(\s*\w+\.createAttributes\(\s*[\w.]+\s*,\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)\s*\)\s*\)',
+                  r'super(\1, \3, \4, \2)', text)
+    # ClipContext(..., Fluid, CollisionContext.empty()) -> entidade nula (o 1.20.1 usa o contexto vazio)
+    text = re.sub(r'(Fluid\.\w+\s*,\s*)(?:[\w.]*\.)?CollisionContext\.empty\(\)', r'\1(net.minecraft.world.entity.Entity) null', text)
+    return text
+
+
+def _remove_method(text, name, cond=None):
+    """Apaga a declaração NAME(...) {...} (com anotações e modificadores) se cond(params) ou sem cond."""
+    pat = re.compile(r'(?m)^([ \t]*(?:@\w+(?:\([^)]*\))?\s*)*(?:(?:public|protected|private|static|final|synchronized)\s+)*[\w<>\[\]?,. ]+\s+)' + name + r'\s*\(')
+    pos = 0
+    while True:
+        m = pat.search(text, pos)
+        if not m:
+            return text
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        k = end
+        while k < len(text) and text[k] in ' \t\r\n':
+            k += 1
+        if not text.startswith('{', k) or (cond and not cond([a.strip() for a in _split_args(text[open_ + 1:end - 1])])):
+            pos = m.end()
+            continue
+        depth, i = 0, k
+        while i < len(text):
+            if text[i] == '{':
+                depth += 1
+            elif text[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        j = i + 1
+        if text.startswith('\n', j):
+            j += 1
+        text = text[:m.start()] + text[j:]
+        pos = m.start()
+
+
+def _entities(text):
+    # Bloco não tem codec() no 1.20.1; BiomeSource/ChunkGenerator/LootModifier usam Codec (não MapCodec).
+    if re.search(r'extends\s+\w*(BiomeSource|ChunkGenerator|LootModifier)\b', text):
+        text = re.sub(r'\bMapCodec<', 'Codec<', text)
+        text = re.sub(r'\bRecordCodecBuilder\.mapCodec\(', 'RecordCodecBuilder.create(', text)
+        if 'import com.mojang.serialization.Codec;' not in text:
+            text = re.sub(r'(?m)^(package [\w.]+;\n)', r'\1\nimport com.mojang.serialization.Codec;\n', text, 1)
+    elif re.search(r'extends\s+\w*Block\b', text):
+        text = _remove_method(text, 'codec', lambda p: not p)
+    # MobEffect.fillEffectCures vazio (nada cura) -> getCurativeItems vazio
+    text = re.sub(r'public\s+void\s+fillEffectCures\([^)]*\)\s*\{\s*\}',
+                  'public java.util.List<net.minecraft.world.item.ItemStack> getCurativeItems() {\n            return new java.util.ArrayList<>();\n        }', text)
+    text = _edit_methods(text, 'getUseDuration', decl=lambda p: (p[:1], 'net.minecraft.world.entity.LivingEntity ' + p[1].split()[-1] + ' = null;') if len(p) == 2 else None,
+                         call=lambda a: a[:1] if len(a) == 2 else None)
+    text = _edit_methods(text, 'finalizeSpawn', decl=lambda p: (p + ['@javax.annotation.Nullable net.minecraft.nbt.CompoundTag dataTag'], '') if len(p) == 4 else None,
+                         call=lambda a: a + ['null'] if len(a) == 4 else None)
+    text = re.sub(r'super\.finalizeSpawn\(([^;]*?),\s*null\)', r'super.finalizeSpawn(\1, dataTag)', text)
+
+    def loot_decl(p):
+        if len(p) == 3 and 'ServerLevel' in p[0]:
+            return [p[1], 'int looting', p[2]], 'ServerLevel ' + p[0].split()[-1] + ' = (ServerLevel) this.level();'
+        return None
+    text = _edit_methods(text, 'dropCustomDeathLoot', decl=loot_decl,
+                         call=lambda a: [a[1], 'looting', a[2]] if len(a) == 3 else None)
+    text = re.sub(r'\bgetDefaultDimensions\(', 'getDimensions(', text)
+    text = _edit_methods(text, 'setupRotations', decl=lambda p: (p[:5], 'float ' + p[5].split()[-1] + ' = 1.0f;') if len(p) == 6 else None,
+                         call=lambda a: a[:5] if len(a) == 6 else None)
+    # Particle.getRenderBoundingBox(float) é da NeoForge: fica, mas sem @Override
+    text = re.sub(r'@Override\s*\n(\s*public AABB getRenderBoundingBox\(float)', r'\1', text)
+    return text
+
+
 def java(rel, text):
     text = _moves(text)
     text = _neo(text)
@@ -646,6 +740,9 @@ def java(rel, text):
     text = _misc(text)
     text = _signatures(text)
     text = _renames(text)
+    text = _items(text)
+    text = _entities(text)
+    text = _java17(text)
     if 'Modifier' in text or 'Operation.' in text:
         text = _modifiers(text)
     if 'DataComponents' in text or 'CustomData' in text:
