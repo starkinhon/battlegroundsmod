@@ -102,6 +102,18 @@ def main():
             write(os.path.join(out_res, new_rel), data)
             rcount += 1
 
+    # Access transformer: o da main + o do port, com os membros em nomes SRG (at-srg.json, gerado por tools/at_map.py).
+    at_lines, missing = rules.access_transformer(
+        open(os.path.join(SRC_RES, 'META-INF/accesstransformer.cfg'), encoding='utf-8').read(),
+        open(os.path.join(PORT, 'accesstransformer-port.cfg'), encoding='utf-8').read())
+    write(os.path.join(PORT, 'resources/META-INF/accesstransformer.cfg'), at_lines)
+    if missing:
+        print('ATENCAO: linhas de access transformer sem nome SRG (rodar port1201/tools/at_map.py):')
+        for m in missing:
+            print('  ' + m)
+        if os.environ.get('PORT_STRICT') == '1':
+            sys.exit(1)
+
     print(f'convert.py: {count} arquivos Java, {rcount} recursos em {OUT}')
     if stale:
         print('ATENCAO: a main mudou arquivos que tem override (refazer o override com a mudanca):')

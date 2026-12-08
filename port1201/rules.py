@@ -28,6 +28,29 @@ TAG_PLURAL = {
 }
 
 
+def access_transformer(*texts):
+    """Junta os ATs (nomes oficiais) e troca campos/métodos pelos nomes SRG do 1.20.1."""
+    import json
+    srg = json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'at-srg.json')))
+    out = ['# GERADO pelo port1201/convert.py (nao editar): accesstransformer.cfg da main + accesstransformer-port.cfg, em SRG.']
+    missing = []
+    for text in texts:
+        for raw in text.splitlines():
+            line = raw.split('#')[0].strip()
+            if not line:
+                continue
+            p = line.split()
+            if len(p) >= 3 and not p[2].startswith('<init>'):
+                key = p[1] + ' ' + p[2]
+                if key not in srg:
+                    missing.append(line)
+                    continue
+                out.append(p[0] + ' ' + p[1] + ' ' + srg[key] + ' # ' + p[2])
+            else:
+                out.append(line)
+    return '\n'.join(out) + '\n', missing
+
+
 def resource_path(rel):
     """Novo caminho do recurso no 1.20.1, ou None pra deixar de fora."""
     if rel in ('META-INF/accesstransformer.cfg',):
@@ -107,6 +130,11 @@ CLASS_MOVES = {
     'net.minecraft.core.component.DataComponentType': P + '.DataComponentType',
     'org.joml.Matrix4fStack': P + '.Matrix4fStack',
     'net.minecraft.client.resources.PlayerSkin': P + '.PlayerSkin',
+    'net.minecraft.world.level.chunk.status.ChunkStatus': 'net.minecraft.world.level.chunk.ChunkStatus',
+    'net.minecraft.world.level.pathfinder.PathType': 'net.minecraft.world.level.pathfinder.BlockPathTypes',
+    'net.minecraft.world.item.MaceItem': P + '.MaceItem',
+    'net.minecraft.world.item.component.Unbreakable': P + '.DataComponents.Unbreakable',
+    'net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent': 'net.minecraftforge.event.entity.living.MobSpawnEvent',
 }
 
 SIMPLE = [
@@ -331,7 +359,7 @@ _VALUE = re.compile(r'\b(SoundEvents|MobEffects|Attributes)\.([A-Z0-9_]+)\s*\.\s
 def _holders(text):
     text = _VALUE.sub(lambda m: m.group(0) if m.group(1) == 'SoundEvents' and m.group(2) in SOUND_HOLDERS
                       else m.group(1) + '.' + m.group(2), text)
-    text = re.sub(r'\bHolder<(MobEffect|Attribute|SoundEvent)>', r'\1', text)
+    text = re.sub(r'\b(?:net\.minecraft\.core\.)?Holder<((?:[\w]+\.)*(?:MobEffect|Attribute|SoundEvent))>', r'\1', text)
     text = re.sub(r'\bModEffects\.(?!MOB_EFFECTS\b)([A-Z0-9_]+)\b(?!\s*\.\s*(?:get|value)\(\))', r'ModEffects.\1.get()', text)
     text = re.sub(r'\bModEffects\.([A-Z0-9_]+)\.value\(\)', r'ModEffects.\1.get()', text)
     text = re.sub(r'\.getEffect\(\)\s*\.\s*value\(\)', '.getEffect()', text)
@@ -576,7 +604,7 @@ def _modifiers(text):
 
 def _components(text):
     D = P + '.DataComponents'
-    g = r'(?:net\.minecraft\.core\.component\.)?DataComponents\.'
+    g = r'(?:[\w]+\.)*DataComponents\.'
     for meth in ('get', 'has', 'remove', 'set', 'getOrDefault'):
         text = _recv_static(text, meth, D + '.' + meth, guard=g)
     text = re.sub(r'\bnet\.minecraft\.core\.component\.DataComponents\b', D, text)
@@ -590,6 +618,29 @@ def _components(text):
 
 # Campos/métodos da 1.21 que no 1.20.1 têm outro nome (ou não existem: o mais parecido).
 RENAMES = [
+    (r'\.setRuleCategory\(\s*SurfaceRuleManager\.RuleCategory\.(\w+)\s*\)', r'.setRegionType(terrablender.api.RegionType.\1)'),
+    (r'\bNbtIo\.readCompressed\(([^,;]+?),\s*NbtAccounter\.unlimitedHeap\(\)\)', r'NbtIo.readCompressed(\1)'),
+    (r'\bNbtAccounter\.unlimitedHeap\(\)', 'NbtAccounter.UNLIMITED'),
+    (r'\b(\w+)\.isInLiquid\(\)', r'(\1.isInWater() || \1.isInLava())'),
+    (r'\.getSpawnAABB\(', '.getAABB('),
+    (r'\.usingConvertsTo\([^()]*\)', ''),
+    (r'\bResourceKey<LootTable>', 'ResourceLocation'),
+    (r'\bResourceKey\.create\(\s*Registries\.LOOT_TABLE\s*,\s*', 'java.util.Objects.requireNonNull('),
+    (r'(?m)^\s*(?:public\s+)?(?:static\s+)?final\s+MapCodec<\w+>\s+CODEC\s*=\s*simpleCodec\(\w+::new\);\n', ''),
+    (r'\b(?:[a-z][\w]*\.)*RegisterSpawnPlacementsEvent\b', 'net.minecraftforge.event.entity.SpawnPlacementRegisterEvent'),
+    (r'\b(?:net\.minecraft\.world\.entity\.)?SpawnPlacementTypes\.', 'net.minecraft.world.entity.SpawnPlacements.Type.'),
+    (r'\bFinalizeSpawnEvent\b(?!;)', 'MobSpawnEvent.FinalizeSpawn'),
+    (r'\bPathType\b', 'BlockPathTypes'),
+    (r'\.\s*alwaysEdible\(\)', '.alwaysEat()'),
+    (r'\.\s*setNewAboutToBeSetTarget\(', '.setNewTarget('),
+    (r'\bResourceLocation\.STREAM_CODEC\b', 'net.minecraft.network.codec.ByteBufCodecs.RESOURCE_LOCATION'),
+    (r'\bItemStack\.OPTIONAL_CODEC\b', 'ItemStack.CODEC'),
+    (r'\bisSameItemSameComponents\(', 'isSameItemSameTags('),
+    (r'\.connection\.latency\(\)', '.latency'),
+    (r'\.\s*consume\(\s*(\w+)\s*,\s*(\w+)\s*\)', r'.shrink(\2 != null && \2.getAbilities().instabuild ? 0 : \1)'),
+    (r'\bsaveCustomOnly\(\s*\w+\s*\)', 'saveWithoutMetadata()'),
+    (r'\bprotected void load\(CompoundTag', 'public void load(CompoundTag'),
+    (r'\bRandomizableContainer\.setBlockEntityLootTable\(', 'net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity.setLootTable('),
     # sons novos da 1.21 -> parecidos do 1.20.1
     (r'\bSoundEvents\.BREEZE_CHARGE\b', 'SoundEvents.PHANTOM_FLAP'),
     (r'\bSoundEvents\.BREEZE_INHALE\b', 'SoundEvents.PHANTOM_SWOOP'),
@@ -623,9 +674,23 @@ RENAMES = [
 ]
 
 
+# Métodos do BlockBehaviour que são protected na 1.21 e public no 1.20.1.
+BLOCK_PUBLIC = ('getShape', 'getCollisionShape', 'getVisualShape', 'getInteractionShape', 'getOcclusionShape', 'getBlockSupportShape',
+                'rotate', 'mirror', 'updateShape', 'onPlace', 'onRemove', 'tick', 'randomTick', 'neighborChanged', 'getRenderShape',
+                'canSurvive', 'isPathfindable', 'entityInside', 'attack', 'getDestroyProgress', 'skipRendering', 'propagatesSkylightDown',
+                'getLightBlock', 'getShadeBrightness', 'triggerEvent', 'getMenuProvider', 'getDrops', 'spawnAfterBreak', 'getFluidState',
+                'useShapeForLightOcclusion', 'isSignalSource', 'getSignal', 'getDirectSignal', 'hasAnalogOutputSignal',
+                'getAnalogOutputSignal', 'getSeed', 'onProjectileHit', 'isRandomlyTicking', 'canBeReplaced', 'getCloneItemStack')
+
+
 def _renames(text):
     for a, b in RENAMES:
         text = re.sub(a, b, text)
+    if 'RandomizableContainerBlockEntity' in text:
+        text = re.sub(r'\.getLootTable\(\)\.location\(\)', '.lootTable', text)
+        text = re.sub(r'\.getLootTable\(\)', '.lootTable', text)
+    if re.search(r'extends\s+[\w.]*Block\b', text):
+        text = re.sub(r'\bprotected(\s+[\w.<>?,\s]+\s+(?:' + '|'.join(BLOCK_PUBLIC) + r')\s*\()', r'public\1', text)
     # .add(Attributes.STEP_HEIGHT, v): no Forge é um acréscimo sobre os 0,6 do Mob.
     text = re.sub(r'\.add\(\s*Attributes\.STEP_HEIGHT\s*,\s*([^;]+?)\)(?=\s*(?:\.|;))',
                   r'.add(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get(), (\1) - 0.6)', text)
@@ -651,7 +716,7 @@ def _java17(text):
     text = ''.join(out)
     text = re.sub(r'\bjava\.util\.SequencedMap\b', 'java.util.LinkedHashMap', text)
     text = re.sub(r'\bSequencedMap\b', 'LinkedHashMap', text)
-    text = re.sub(r'\.getFirst\(\)', '.get(0)', text) if 'getFirst()' in text and 'Deque' not in text else text
+    text = re.sub(r'(?<!pair)\.getFirst\(\)', '.get(0)', text) if 'getFirst()' in text and 'Deque' not in text else text
     return text
 
 
@@ -716,7 +781,7 @@ def _entities(text):
 
     def loot_decl(p):
         if len(p) == 3 and 'ServerLevel' in p[0]:
-            return [p[1], 'int looting', p[2]], 'ServerLevel ' + p[0].split()[-1] + ' = (ServerLevel) this.level();'
+            return [p[1], 'int looting', p[2]], 'net.minecraft.server.level.ServerLevel ' + p[0].split()[-1] + ' = (net.minecraft.server.level.ServerLevel) this.level();'
         return None
     text = _edit_methods(text, 'dropCustomDeathLoot', decl=loot_decl,
                          call=lambda a: [a[1], 'looting', a[2]] if len(a) == 3 else None)
@@ -751,6 +816,7 @@ def java(rel, text):
     text = _moves(text)
     text = _neo(text)
     if 'Data(' in text:
+        text = re.sub(r'(?<![\w.])(getData|setData|hasData|removeData)\(\s*(?=(?:com\.starkinhon\.battlegroundsmod\.)?ModAttachments\.)', r'this.\1(', text)
         text = _attachments(text)
     text = _render(text)
     if re.search(r'\bAdvancement(Holder|Node|Tree)\b', text):

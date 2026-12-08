@@ -1,0 +1,19 @@
+{
+ "net.minecraft.client.gui.Gui lastToolHighlight": "f_92994_",
+ "net.minecraft.client.gui.Gui toolHighlightTimer": "f_92993_",
+ "net.minecraft.world.damagesource.CombatTracker lastDamageTime": "f_19278_",
+ "net.minecraft.world.entity.LivingEntity jumping": "f_20899_",
+ "net.minecraft.world.food.FoodData tickTimer": "f_38699_",
+ "net.minecraft.world.level.biome.OverworldBiomeBuilder addBiomes(Ljava/util/function/Consumer;)V": "m_187175_(Ljava/util/function/Consumer;)V",
+ "net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity lootTable": "f_59605_",
+ "net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator globalFluidPicker": "f_188607_",
+ "net.minecraft.world.level.levelgen.NoiseChunk advanceCellX(I)V": "m_188749_(I)V",
+ "net.minecraft.world.level.levelgen.NoiseChunk getInterpolatedState()Lnet/minecraft/world/level/block/state/BlockState;": "m_209247_()Lnet/minecraft/world/level/block/state/BlockState;",
+ "net.minecraft.world.level.levelgen.NoiseChunk initializeForFirstCellX()V": "m_188791_()V",
+ "net.minecraft.world.level.levelgen.NoiseChunk selectCellYZ(II)V": "m_188810_(II)V",
+ "net.minecraft.world.level.levelgen.NoiseChunk stopInterpolation()V": "m_209248_()V",
+ "net.minecraft.world.level.levelgen.NoiseChunk swapSlices()V": "m_188804_()V",
+ "net.minecraft.world.level.levelgen.NoiseChunk updateForX(ID)V": "m_209230_(ID)V",
+ "net.minecraft.world.level.levelgen.NoiseChunk updateForY(ID)V": "m_209191_(ID)V",
+ "net.minecraft.world.level.levelgen.NoiseChunk updateForZ(ID)V": "m_209241_(ID)V"
+}
