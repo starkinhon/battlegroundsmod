@@ -106,6 +106,7 @@ CLASS_MOVES = {
     'net.minecraft.core.component.DataComponents': P + '.DataComponents',
     'net.minecraft.core.component.DataComponentType': P + '.DataComponentType',
     'org.joml.Matrix4fStack': P + '.Matrix4fStack',
+    'net.minecraft.client.resources.PlayerSkin': P + '.PlayerSkin',
 }
 
 SIMPLE = [
@@ -163,7 +164,7 @@ def _back_ws(text, i):
     return i
 
 
-def _receiver_start(text, end):
+def _receiver_start_raw(text, end):
     """Início da expressão que termina em text[end-1] (o que vem antes de '.getData(')."""
     i = end - 1
     while True:
@@ -205,6 +206,12 @@ def _receiver_start(text, end):
                 continue
             return j + 1
         return i + 1
+
+
+def _receiver_start(text, end):
+    i = _receiver_start_raw(text, end)
+    m = re.search(r'\bnew\s+$', text[max(0, i - 20):i])
+    return i - len(m.group(0)) if m else i
 
 
 def _attachments(text):
@@ -489,6 +496,126 @@ def _signatures(text):
     return text
 
 
+def _recv_static(text, method, target, guard=None, nargs=None):
+    """RECV.method(args) -> target(RECV, args), se o 1º argumento casa com guard (regex) e/ou nargs bate."""
+    pat = re.compile(r'\.\s*' + method + r'\s*\(')
+    pos = 0
+    while True:
+        m = pat.search(text, pos)
+        if not m:
+            return text
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        args = _split_args(text[open_ + 1:end - 1])
+        ok = (guard is None or (args and re.match(guard, args[0].strip()))) and (nargs is None or len(args) == nargs)
+        if not ok:
+            pos = m.end()
+            continue
+        start = _receiver_start(text, m.start())
+        recv = text[start:m.start()]
+        inner = text[open_ + 1:end - 1]
+        rep = target + '(' + recv + (', ' + inner if inner.strip() else '') + ')'
+        text = text[:start] + rep + text[end:]
+        pos = start + len(rep) - (end - open_ - 1)
+
+
+def _modifiers(text):
+    M = P + '.Mods'
+    text = re.sub(r'\bOperation\.ADD_VALUE\b', 'Operation.ADDITION', text)
+    text = re.sub(r'\bOperation\.ADD_MULTIPLIED_BASE\b', 'Operation.MULTIPLY_BASE', text)
+    text = re.sub(r'\bOperation\.ADD_MULTIPLIED_TOTAL\b', 'Operation.MULTIPLY_TOTAL', text)
+    # new AttributeModifier(id, valor, op) -> Mods.of(...)
+    pat = re.compile(r'\bnew\s+(?:net\.minecraft\.world\.entity\.ai\.attributes\.)?AttributeModifier\s*\(')
+    pos = 0
+    while True:
+        m = pat.search(text, pos)
+        if not m:
+            break
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        if len(_split_args(text[open_ + 1:end - 1])) == 3:
+            text = text[:m.start()] + M + '.of' + text[open_:]
+        pos = m.start() + 1
+    for meth, tgt in (('removeModifier', 'remove'), ('hasModifier', 'has'), ('getModifier', 'get'),
+                      ('addOrUpdateTransientModifier', 'putTransient'), ('addOrReplacePermanentModifier', 'putPermanent')):
+        text = _recv_static(text, meth, M + '.' + tgt, nargs=1)
+
+    # MobEffect.addAttributeModifier(attr, id, valor, op): o 1.20.1 quer o UUID em texto.
+    pat = re.compile(r'\.\s*addAttributeModifier\s*\(')
+    pos = 0
+    while True:
+        m = pat.search(text, pos)
+        if not m:
+            break
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        a = _split_args(text[open_ + 1:end - 1])
+        if len(a) == 4 and 'uuid(' not in a[1]:
+            a[1] = ' ' + M + '.uuid(' + a[1].strip() + ').toString()'
+            text = text[:open_ + 1] + ','.join(a) + text[end - 1:]
+        pos = m.end()
+    return text
+
+
+def _components(text):
+    D = P + '.DataComponents'
+    g = r'(?:net\.minecraft\.core\.component\.)?DataComponents\.'
+    for meth in ('get', 'has', 'remove', 'set', 'getOrDefault'):
+        text = _recv_static(text, meth, D + '.' + meth, guard=g)
+    text = re.sub(r'\bnet\.minecraft\.core\.component\.DataComponents\b', D, text)
+    text = re.sub(r'\bnet\.minecraft\.world\.item\.component\.CustomData\b', P + '.CustomData', text)
+    # Item.Properties.component(UNBREAKABLE, ...) -> Props.unbreakable(props)
+    text = _recv_static(text, 'component', P + '.Props.unbreakable', guard=g + 'UNBREAKABLE')
+    text = re.sub(r'(' + re.escape(P) + r'\.Props\.unbreakable\([^;]*?),\s*' + g + r'UNBREAKABLE\s*,\s*new\s+(?:[\w.]+\.)?Unbreakable\(\s*\w+\s*\)\)',
+                  r'\1)', text)
+    return text
+
+
+# Campos/métodos da 1.21 que no 1.20.1 têm outro nome (ou não existem: o mais parecido).
+RENAMES = [
+    # sons novos da 1.21 -> parecidos do 1.20.1
+    (r'\bSoundEvents\.BREEZE_CHARGE\b', 'SoundEvents.PHANTOM_FLAP'),
+    (r'\bSoundEvents\.BREEZE_INHALE\b', 'SoundEvents.PHANTOM_SWOOP'),
+    (r'\bSoundEvents\.BREEZE_SHOOT\b', 'SoundEvents.BLAZE_SHOOT'),
+    (r'\bSoundEvents\.(?:BREEZE_)?WIND_CHARGE_BURST\b', 'SoundEvents.ENDER_DRAGON_FLAP'),
+    (r'\bSoundEvents\.ARMADILLO_HURT\b', 'SoundEvents.TURTLE_HURT'),
+    (r'\bSoundEvents\.ARMADILLO_DEATH\b', 'SoundEvents.TURTLE_DEATH'),
+    (r'\bSoundEvents\.ARMADILLO_SCUTE_DROP\b', 'SoundEvents.TURTLE_EGG_CRACK'),
+    (r'\bSoundEvents\.MACE_SMASH_GROUND(?:_HEAVY)?\b', 'SoundEvents.ANVIL_LAND'),
+    (r'\bSoundEvents\.MACE_SMASH_AIR\b', 'SoundEvents.PLAYER_ATTACK_STRONG'),
+    (r'\bSoundEvents\.COBWEB_PLACE\b', 'SoundEvents.WOOL_PLACE'),
+    (r'\bSoundEvents\.DECORATED_POT_INSERT\b', 'SoundEvents.DECORATED_POT_HIT'),
+    (r'\bBlocks\.SHORT_GRASS\b', 'Blocks.GRASS'),
+    (r'\bItems\.SHORT_GRASS\b', 'Items.GRASS'),
+    (r'\bBlocks\.POLISHED_TUFF\b', 'Blocks.TUFF'),
+    (r'\bItems\.(?:ARMADILLO|TURTLE)_SCUTE\b', 'Items.SCUTE'),
+    (r'\bParticleTypes\.(?:SMALL_)?GUST\b', 'ParticleTypes.CLOUD'),
+    (r'\bTags\.Blocks\.GLASS_BLOCKS\b', 'Tags.Blocks.GLASS'),
+    (r'\bAttributes\.GRAVITY\b', 'net.minecraftforge.common.ForgeMod.ENTITY_GRAVITY.get()'),
+    (r'\bAttributes\.ENTITY_INTERACTION_RANGE\b', 'net.minecraftforge.common.ForgeMod.ENTITY_REACH.get()'),
+    (r'\bAttributes\.BLOCK_INTERACTION_RANGE\b', 'net.minecraftforge.common.ForgeMod.BLOCK_REACH.get()'),
+    (r'\bAttributes\.SCALE\b', P + '.Attrs.SCALE'),
+    (r'\.\s*igniteForSeconds\(', '.setSecondsOnFire('),
+    (r'\bProperties\.ofFullCopy\(', 'Properties.copy('),
+    (r'\bProperties\.ofLegacyCopy\(', 'Properties.copy('),
+    (r'\.\s*saturationModifier\(', '.saturationMod('),
+    (r'\.\s*getNewAboutToBeSetTarget\(\)', '.getNewTarget()'),
+    (r'\bDefaultPlayerSkin::get\b', P + '.PlayerSkin::byDefault'),
+    (r'\bDefaultPlayerSkin\.get\(', P + '.PlayerSkin.byDefault('),
+    (r'\b(?:Item\.)?TooltipContext\s+(\w+)', r'net.minecraft.world.level.Level \1'),
+]
+
+
+def _renames(text):
+    for a, b in RENAMES:
+        text = re.sub(a, b, text)
+    # .add(Attributes.STEP_HEIGHT, v): no Forge é um acréscimo sobre os 0,6 do Mob.
+    text = re.sub(r'\.add\(\s*Attributes\.STEP_HEIGHT\s*,\s*([^;]+?)\)(?=\s*(?:\.|;))',
+                  r'.add(net.minecraftforge.common.ForgeMod.STEP_HEIGHT_ADDITION.get(), (\1) - 0.6)', text)
+    text = _recv_static(text, 'getSkin', P + '.PlayerSkin.of', nargs=0) if 'getSkin()' in text else text
+    return text
+
+
 def java(rel, text):
     text = _moves(text)
     text = _neo(text)
@@ -500,6 +627,11 @@ def java(rel, text):
     text = _holders(text)
     text = _misc(text)
     text = _signatures(text)
+    text = _renames(text)
+    if 'Modifier' in text or 'Operation.' in text:
+        text = _modifiers(text)
+    if 'DataComponents' in text or 'CustomData' in text:
+        text = _components(text)
     # Forge não tem addListener(Class, Consumer).
     text = re.sub(r'\baddListener\(\s*((?:[\w.]+)\.class)\s*,', r'addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, \1,', text)
     # A entrada do mod no Forge é port.SoulsForge.

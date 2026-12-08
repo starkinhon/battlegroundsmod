@@ -14,6 +14,8 @@ public final class DeltaTracker {
         return new DeltaTracker(partial);
     }
 
+    public static final DeltaTracker ONE = new DeltaTracker(1.0f);
+
     public static DeltaTracker now() {
         return new DeltaTracker(Minecraft.getInstance().getFrameTime());
     }
