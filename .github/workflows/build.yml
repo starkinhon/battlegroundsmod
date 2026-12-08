@@ -42,7 +42,7 @@ jobs:
       - name: Conferir jar
         run: |
           ls -l build/libs
-          test -f build/libs/souls-battlegrounds-forge-1.20.1-*.jar
+          ls build/libs/souls-battlegrounds-forge-1.20.1-*.jar
           J=$(ls build/libs/souls-battlegrounds-forge-1.20.1-*.jar | grep -v -- '-slim' | grep -v -- '-sources' | head -1)
           echo "JAR=$J" >> "$GITHUB_ENV"
           unzip -l "$J" | grep -E 'META-INF/mods.toml|soulsbattlegrounds.refmap.json|soulsbattlegrounds.port.mixins.json|META-INF/jarjar/'
