@@ -177,6 +177,8 @@ def resource(rel, data):
     if not rel.endswith('.json'):
         return data
     text = data.decode('utf-8')
+    if rel.startswith('assets/') and '/models/' in rel:
+        text = text.replace('"neoforge:', '"forge:')  # loaders de modelo (obj, separate_transforms)
     if rel.startswith('data/'):
         text = text.replace('"neoforge:', '"forge:')
         for new, old in ID_BACK.items():
