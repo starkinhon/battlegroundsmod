@@ -53,6 +53,22 @@ jobs:
           name: souls-forge-1.20.1-jar
           path: ${{ env.JAR }}
 
+      # Servidor dedicado Forge 1.20.1 real com o jar final: pega mixin que não aplica, AT/refmap errado,
+      # classe de cliente carregada no servidor e exceção no tick dos mobs.
+      - name: Teste no servidor dedicado
+        run: bash port1201/ci/smoke-server.sh "$JAR"
+
+      - name: Log do servidor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-servidor-1.20.1
+          path: |
+            run-smoke/server.log
+            run-smoke/logs/
+            run-smoke/crash-reports/
+          if-no-files-found: ignore
+
       - name: Publicar release forge-1.20.1
         env:
           GH_TOKEN: ${{ github.token }}
