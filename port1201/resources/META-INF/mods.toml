@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="soulsbattlegrounds"
+version="${file.jarVersion}"
+displayName="Souls: Battlegrounds"
+authors="Stark (starkinhon), Claude"
+credits="Stark e Claude. Copyright (c) 2026 Stark (starkinhon), All Rights Reserved."
+description='''
+Souls: Battlegrounds for Minecraft 1.20.1 Forge: the anime bosses and villains of the mod, with their powers.
+Fan-made. Not affiliated with the original works or their owners.
+© 2026 Stark and Claude. All Rights Reserved: do not redistribute, decompile, extract assets or use to train AI.
+
+Os chefes e vilões de anime do Souls: Battlegrounds no Minecraft 1.20.1 Forge, com os poderes deles.
+Mod feito por fãs, sem ligação oficial com as obras. © 2026 Stark e Claude. Todos os direitos reservados.
+'''
+
+[[dependencies.soulsbattlegrounds]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.soulsbattlegrounds]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.soulsbattlegrounds]]
+    modId="terrablender"
+    mandatory=true
+    versionRange="[3.0.1,4)"
+    ordering="NONE"
+    side="BOTH"
