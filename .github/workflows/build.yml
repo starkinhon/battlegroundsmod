@@ -1,122 +1,65 @@
-name: Build
+# Branch do port Forge 1.20.1: este workflow só existe aqui (a main tem o dela, NeoForge 1.21.1).
+# Converte src/main pra 1.20.1 (port1201/convert.py), compila com ForgeGradle 6 e publica a release "forge-1.20.1".
+name: Build Forge 1.20.1
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [claude/project-thread-e3vd0k]
+  workflow_dispatch:
+
+concurrency:
+  group: forge-1201
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      PORT_STRICT: '1'
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
-      - name: Setup JDK 21
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      # Faces sobrepostas piscando (z-fighting) nos modelos: falha se algum modelo tiver par (tools/zfight).
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Verificador de z-fighting
-        run: |
-          pip install --quiet numpy
-          python3 tools/zfight/zfight.py
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Verificador de texturas e modelos faltando
-        run: python3 tools/assets/refs.py
+      - name: Build (conversao + compilacao + reobf)
+        run: ./gradlew build --stacktrace
 
-      # Mod id: falha se sobrar o id antigo e se algum som/textura/caminho citado não existir (tools/modid).
-      - name: Verificador do mod id e caminhos de assets
-        run: python3 tools/modid/check.py
-
-      # "%" solto num texto vira "Format error" no jogo (tools/lang).
-      - name: Verificador de formato dos textos
-        run: python3 tools/lang/format_check.py
-
-      - name: Build with Gradle
-        run: ./gradlew build
-
-      # O arquivo que vai pra release tem que se chamar souls-battlegrounds-<versao>.jar (e ser o único em build/libs).
-      - name: Check jar name
+      - name: Conferir jar
         run: |
           ls -l build/libs
-          test "$(ls build/libs/*.jar | wc -l)" -eq 1
-          ls build/libs/souls-battlegrounds-*.jar
-      - name: Check dev-only mods resolve
-        run: |
-          ./gradlew dependencies --configuration runtimeClasspath > deps.txt
-          ! grep -n 'FAILED' deps.txt
-          grep -n 'freecam' deps.txt
-          grep -n 'maven.modrinth:neat' deps.txt
-          grep -n 'maven.modrinth:shoulder-surfing-reloaded' deps.txt
+          test -f build/libs/souls-battlegrounds-forge-1.20.1-*.jar
+          J=$(ls build/libs/souls-battlegrounds-forge-1.20.1-*.jar | grep -v -- '-slim' | grep -v -- '-sources' | head -1)
+          echo "JAR=$J" >> "$GITHUB_ENV"
+          unzip -l "$J" | grep -E 'META-INF/mods.toml|soulsbattlegrounds.refmap.json|soulsbattlegrounds.port.mixins.json|META-INF/jarjar/'
 
-      # The mod jar, downloadable from the run page (Actions tab > run > Artifacts).
-      - name: Upload mod jar
+      - name: Upload jar
         uses: actions/upload-artifact@v4
         with:
-          name: souls-mod-jar
-          path: build/libs/*.jar
+          name: souls-forge-1.20.1-jar
+          path: ${{ env.JAR }}
 
-      # Souls Dev (ferramentas de teste, src/dev): jar separado, nunca entra na release.
-      - name: Upload Souls Dev jar (so testes)
-        uses: actions/upload-artifact@v4
-        with:
-          name: soulsdev-jar-so-testes
-          path: build/devlibs/*.jar
-
-      # Boots a real dedicated server with the mod to catch client-only code loaded on the server.
-      - name: Dedicated server smoke test
-        run: |
-          mkdir -p run
-          echo "eula=true" > run/eula.txt
-          ./gradlew runServer -PnoDevMods > server.log 2>&1 &
-          PID=$!
-          for i in $(seq 1 120); do
-            if grep -q 'Done (' server.log; then
-              echo "Dedicated server started fine."
-              kill $PID || true
-              exit 0
-            fi
-            if ! kill -0 $PID 2>/dev/null; then
-              echo "Server stopped before finishing startup:"
-              tail -200 server.log
-              exit 1
-            fi
-            sleep 5
-          done
-          echo "Server did not start in time:"
-          tail -200 server.log
-          exit 1
-
-      # Every push to main refreshes the "latest" release with the new jar.
-      - name: Publish latest release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Publicar release forge-1.20.1
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Two merges close together run side by side, and the older one can finish last and put its older jar back
-          # (2026-12-04: #843's run finished after #844's and the release lost #844). Only the run of main's newest
-          # commit publishes.
-          git fetch --quiet origin main
-          if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
-            echo "main moved on to $(git rev-parse origin/main): its own run publishes the release."
-            exit 0
-          fi
-          gh release delete latest --cleanup-tag -y || true
-          gh release create latest build/libs/*.jar \
-            --target "$GITHUB_SHA" \
+          gh release delete forge-1.20.1 --cleanup-tag -y || true
+          gh release create forge-1.20.1 "$JAR" \
+            --target "${{ github.sha }}" \
             --prerelease \
-            --title "Souls - versão de teste mais recente" \
-            --notes "Jar gerado automaticamente a partir da main (commit $GITHUB_SHA). Coloque na pasta mods de um Minecraft 1.21.1 com NeoForge. Se tiver o antigo battlegroundsmod-*.jar na pasta mods, apague ele (os dois juntos dão erro de mod duplicado)."
+            --title "Souls: Battlegrounds - Forge 1.20.1 (teste, so mobs)" \
+            --notes "Port Forge 1.20.1 em andamento (branch ${{ github.ref_name }}, commit ${{ github.sha }}). Fase 1: so os mobs com poderes; mundo Souls, progressao e intro desligados."

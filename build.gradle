@@ -75,6 +75,7 @@ mixin {
 }
 
 repositories {
+    mavenCentral()
     maven {
         url = "https://api.modrinth.com/maven"
         content { includeGroup "maven.modrinth" }

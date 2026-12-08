@@ -54,7 +54,9 @@ def access_transformer(*texts):
 def resource_path(rel):
     """Novo caminho do recurso no 1.20.1, ou None pra deixar de fora."""
     if rel in ('META-INF/accesstransformer.cfg',):
-        return None  # o do port (nomes SRG) fica em port1201/resources
+        return None
+    if rel.startswith('data/minecraft/tags/worldgen/world_preset/'):
+        return None  # fase só mobs (PortFlags): tipo de mundo Souls fora da lista  # o do port (nomes SRG) fica em port1201/resources
     parts = rel.split('/')
     if parts[0] == 'data' and len(parts) > 3:
         ns = parts[1]
@@ -993,7 +995,39 @@ def _block_entities(text):
     return text
 
 
+# Edições pontuais por arquivo (fase "só mobs", PortFlags). Padrão que não casa = erro: a main mudou e a regra precisa
+# ser revista.
+PF = 'com.starkinhon.battlegroundsmod.port.PortFlags.MOBS_ONLY'
+PORT_EDITS = {
+    'com/starkinhon/battlegroundsmod/BattlegroundsMod.java': [
+        (r'(\n(\s*)event\.enqueueWork\(com\.starkinhon\.battlegroundsmod\.world\.DragonRegion::register\);)',
+         r'\n\2if (!' + PF + r') {\1'),
+        (r'(event\.enqueueWork\(com\.starkinhon\.battlegroundsmod\.world\.JujutsuRegion::register\);)',
+         r'\1\n        }'),
+    ],
+    'com/starkinhon/battlegroundsmod/power/WorldOrigin.java': [
+        (r'(public static boolean free\(MinecraftServer server\) \{)', r'\1\n        if (' + PF + r') {\n            return true;\n        }'),
+    ],
+    'com/starkinhon/battlegroundsmod/intro/Intro.java': [
+        (r'if \(!done\(player\) && !com\.starkinhon\.battlegroundsmod\.power\.Progression\.flatWorld\(player\.server\)\)',
+         'if (!' + PF + ' && !done(player) && !com.starkinhon.battlegroundsmod.power.Progression.flatWorld(player.server))'),
+    ],
+}
+
+
+def _port_edits(rel, text):
+    key = rel.replace('\\', '/')
+    for k, edits in PORT_EDITS.items():
+        if key.endswith(k):
+            for pat, rep in edits:
+                text, n = re.subn(pat, rep, text, count=1)
+                if n != 1:
+                    raise SystemExit('PORT_EDITS: padrão não achado em %s: %s' % (k, pat))
+    return text
+
+
 def java(rel, text):
+    text = _port_edits(rel, text)
     text = _moves(text)
     text = _neo(text)
     if 'Data(' in text:
