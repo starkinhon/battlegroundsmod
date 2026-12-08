@@ -299,12 +299,207 @@ def _moves(text):
     return text
 
 
+# 1.20.1: MobEffects/Attributes são objetos simples; SoundEvents só tem estes Holder.
+SOUND_HOLDERS = set("""AMBIENT_CAVE AMBIENT_BASALT_DELTAS_ADDITIONS AMBIENT_BASALT_DELTAS_LOOP AMBIENT_BASALT_DELTAS_MOOD AMBIENT_CRIMSON_FOREST_ADDITIONS AMBIENT_CRIMSON_FOREST_LOOP AMBIENT_CRIMSON_FOREST_MOOD AMBIENT_NETHER_WASTES_ADDITIONS AMBIENT_NETHER_WASTES_LOOP AMBIENT_NETHER_WASTES_MOOD AMBIENT_SOUL_SAND_VALLEY_ADDITIONS AMBIENT_SOUL_SAND_VALLEY_LOOP AMBIENT_SOUL_SAND_VALLEY_MOOD AMBIENT_WARPED_FOREST_ADDITIONS AMBIENT_WARPED_FOREST_LOOP AMBIENT_WARPED_FOREST_MOOD GOAT_HORN_SOUND_VARIANTS MUSIC_CREATIVE MUSIC_CREDITS MUSIC_DRAGON MUSIC_END MUSIC_GAME MUSIC_MENU MUSIC_BIOME_BASALT_DELTAS MUSIC_BIOME_CRIMSON_FOREST MUSIC_BIOME_DEEP_DARK MUSIC_BIOME_DRIPSTONE_CAVES MUSIC_BIOME_GROVE MUSIC_BIOME_JAGGED_PEAKS MUSIC_BIOME_LUSH_CAVES MUSIC_BIOME_SWAMP MUSIC_BIOME_FOREST MUSIC_BIOME_OLD_GROWTH_TAIGA MUSIC_BIOME_MEADOW MUSIC_BIOME_CHERRY_GROVE MUSIC_BIOME_NETHER_WASTES MUSIC_BIOME_FROZEN_PEAKS MUSIC_BIOME_SNOWY_SLOPES MUSIC_BIOME_SOUL_SAND_VALLEY MUSIC_BIOME_STONY_PEAKS MUSIC_BIOME_WARPED_FOREST MUSIC_BIOME_FLOWER_FOREST MUSIC_BIOME_DESERT MUSIC_BIOME_BADLANDS MUSIC_BIOME_JUNGLE MUSIC_BIOME_SPARSE_JUNGLE MUSIC_BIOME_BAMBOO_JUNGLE MUSIC_UNDER_WATER NOTE_BLOCK_BASEDRUM NOTE_BLOCK_BASS NOTE_BLOCK_BELL NOTE_BLOCK_CHIME NOTE_BLOCK_FLUTE NOTE_BLOCK_GUITAR NOTE_BLOCK_HARP NOTE_BLOCK_HAT NOTE_BLOCK_PLING NOTE_BLOCK_SNARE NOTE_BLOCK_XYLOPHONE NOTE_BLOCK_IRON_XYLOPHONE NOTE_BLOCK_COW_BELL NOTE_BLOCK_DIDGERIDOO NOTE_BLOCK_BIT NOTE_BLOCK_BANJO NOTE_BLOCK_IMITATE_ZOMBIE NOTE_BLOCK_IMITATE_SKELETON NOTE_BLOCK_IMITATE_CREEPER NOTE_BLOCK_IMITATE_ENDER_DRAGON NOTE_BLOCK_IMITATE_WITHER_SKELETON NOTE_BLOCK_IMITATE_PIGLIN RAID_HORN RESPAWN_ANCHOR_DEPLETE UI_BUTTON_CLICK""".split())
+_VALUE = re.compile(r'\b(SoundEvents|MobEffects|Attributes)\.([A-Z0-9_]+)\s*\.\s*value\(\)')
+
+
+def _holders(text):
+    text = _VALUE.sub(lambda m: m.group(0) if m.group(1) == 'SoundEvents' and m.group(2) in SOUND_HOLDERS
+                      else m.group(1) + '.' + m.group(2), text)
+    text = re.sub(r'\bHolder<(MobEffect|Attribute|SoundEvent)>', r'\1', text)
+    text = re.sub(r'\bModEffects\.(?!MOB_EFFECTS\b)([A-Z0-9_]+)\b(?!\s*\.\s*(?:get|value)\(\))', r'ModEffects.\1.get()', text)
+    text = re.sub(r'\bModEffects\.([A-Z0-9_]+)\.value\(\)', r'ModEffects.\1.get()', text)
+    text = re.sub(r'\.getEffect\(\)\s*\.\s*value\(\)', '.getEffect()', text)
+    return text
+
+
+_EYE_CHAIN = re.compile(r'(EntityType\.Builder\.(?:<[^>]*>)?of\((?:(?!EntityType\.Builder).)*?)\.\s*eyeHeight\(\s*([^()]+?)\s*\)((?:(?!EntityType\.Builder).)*?\.\s*build\([^()]*\))', re.S)
+
+
+def _misc(text):
+    # eyeHeight(h * 0.85f) já é o padrão do 1.20.1.
+    text = re.sub(r'\.\s*eyeHeight\(\s*\w+\s*\*\s*0\.85f\s*\)', '', text)
+    # Builder.eyeHeight -> Eyes.put(tipo, altura) (aplicado no EntityEvent.Size).
+    while True:
+        n = _EYE_CHAIN.sub(lambda m: P + '.Eyes.put(' + m.group(1) + m.group(3) + ', ' + m.group(2) + ')', text)
+        if n == text:
+            break
+        text = n
+    # Minecraft.getTimer() devolve o DeltaTracker na 1.21.
+    text = re.sub(r'\b[\w.]+(?:\(\))?\s*\.\s*getTimer\(\)', P + '.DeltaTracker.now()', text)
+    text = re.sub(r'\b(?:[\w.]+\.)?RenderSystem\.getModelViewStack\(\)', P + '.Matrix4fStack.modelView()', text)
+    return text
+
+
+_ADV_DISPLAY = re.compile(r'\.\s*display\(\)')
+
+
+def _nullable_or(text, method):
+    """X.method().orElse(Y) -> Objects.requireNonNullElse(X.method(), Y) (Optional da 1.21 que é nulável no 1.20.1)."""
+    pat = re.compile(r'\.\s*' + method + r'\(\)\s*\.\s*orElse\(')
+    while True:
+        m = pat.search(text)
+        if not m:
+            return text
+        start = _receiver_start(text, m.start())
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        recv = text[start:m.start()]
+        arg = text[open_ + 1:end - 1]
+        text = text[:start] + 'java.util.Objects.requireNonNullElse(' + recv + '.' + method + '(), ' + arg + ')' + text[end:]
+
+
+def _advancements(text):
+    """1.21 AdvancementHolder/AdvancementNode/AdvancementTree -> Advancement/AdvancementList do 1.20.1."""
+    text = re.sub(r'import net\.minecraft\.advancements\.(AdvancementHolder|AdvancementNode);',
+                  'import net.minecraft.advancements.Advancement;', text)
+    text = re.sub(r'\bAdvancementHolder\b|\bAdvancementNode\b', 'Advancement', text)
+    text = re.sub(r'\bAdvancementTree\b', 'AdvancementList', text)
+    text = re.sub(r'\bAdvancementType\b', 'FrameType', text)
+    text = re.sub(r'(?m)^(import net\.minecraft\.advancements\.Advancement;\n)(?:import net\.minecraft\.advancements\.Advancement;\n)+', r'\1', text)
+    text = re.sub(r'\.\s*holder\(\)\s*\.\s*value\(\)', '', text)
+    text = re.sub(r'\.\s*holder\(\)', '', text)
+    text = re.sub(r'\.\s*value\(\)(?=\s*\.\s*(?:display|criteria|requirements|rewards|parent|name)\(\))', '', text)
+    out, last = [], 0
+    for m in _ADV_DISPLAY.finditer(text):
+        start = _receiver_start(text, m.start())
+        if start < last:
+            continue
+        out.append(text[last:start])
+        out.append('java.util.Optional.ofNullable(' + text[start:m.start()] + '.getDisplay())')
+        last = m.end()
+    out.append(text[last:])
+    text = ''.join(out)
+    for a, b in (('id', 'getId'), ('children', 'getChildren'), ('parent', 'getParent'), ('root', 'getRoot'),
+                 ('getTree', 'getAdvancements'), ('roots', 'getRoots'), ('criteria', 'getCriteria'),
+                 ('requirements', 'getRequirements'), ('rewards', 'getRewards')):
+        text = re.sub(r'\.\s*' + a + r'\(\)', '.' + b + '()', text)
+    text = re.sub(r'\b(server|getServer\(\))\s*\.\s*getAdvancements\(\)\s*\.\s*get\(', r'\1.getAdvancements().getAdvancement(', text)
+    text = _nullable_or(text, 'getBackground')
+    text = re.sub(r'\.\s*getType\(\)', '.getFrame()', text) if 'DisplayInfo' in text else text
+    return text
+
+
+def _split_args(inner):
+    """Separa argumentos/parâmetros no nível 0 (respeita (), <>, [], {} e strings)."""
+    out, depth, cur, i = [], 0, [], 0
+    while i < len(inner):
+        c = inner[i]
+        if c in '"\'':
+            j = i + 1
+            while j < len(inner) and inner[j] != c:
+                j += 2 if inner[j] == '\\' else 1
+            cur.append(inner[i:j + 1])
+            i = j + 1
+            continue
+        if c in '([{<':
+            depth += 1
+        elif c in ')]}>':
+            depth -= 1
+        if c == ',' and depth == 0:
+            out.append(''.join(cur))
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    if ''.join(cur).strip():
+        out.append(''.join(cur))
+    return out
+
+
+def _edit_methods(text, name, decl=None, call=None, rename=None):
+    """Para cada NAME(...): decl(params) -> (params, código no início do corpo) | None em declarações;
+    call(args) -> args | None em chamadas. rename troca o nome nas declarações mexidas."""
+    pat = re.compile(r'\b' + name + r'\s*\(')
+    pos = 0
+    while True:
+        m = pat.search(text, pos)
+        if not m:
+            return text
+        open_ = m.end() - 1
+        end = _close_paren(text, open_)
+        args = _split_args(text[open_ + 1:end - 1])
+        k = end
+        while k < len(text) and text[k] in ' \t\r\n':
+            k += 1
+        before = text[:m.start()].rstrip()
+        is_decl = (text.startswith('{', k) or text.startswith('throws', k)) and not before.endswith('.') \
+            and not before.endswith('new')
+        new = None
+        if is_decl and decl:
+            r = decl([a.strip() for a in args])
+            if r is not None:
+                params, inject = r
+                brace = text.index('{', k)
+                nm = rename or name
+                text = text[:m.start()] + nm + '(' + ', '.join(params) + ')' + text[end:brace + 1] + \
+                    (('\n        ' + inject) if inject else '') + text[brace + 1:]
+                pos = m.start() + 1
+                continue
+        elif not is_decl and call:
+            new = call([a.strip() for a in args])
+            if new is not None:
+                text = text[:open_ + 1] + ', '.join(new) + text[end - 1:]
+        pos = m.start() + 1
+
+
+REGS = P + '.Regs.get()'
+
+
+def _drop_provider(params):
+    if params and re.match(r'(?:final\s+)?(?:net\.minecraft\.core\.)?HolderLookup\.Provider\s+\w+$', params[-1]):
+        var = params[-1].split()[-1]
+        return params[:-1], 'net.minecraft.core.HolderLookup.Provider ' + var + ' = ' + REGS + ';'
+    return None
+
+
+def _signatures(text):
+    for nm in ('saveAdditional', 'getUpdateTag', 'save', 'load', 'saveCustomOnly', 'saveWithoutMetadata'):
+        text = _edit_methods(text, nm, decl=_drop_provider)
+    text = _edit_methods(text, 'loadAdditional', decl=_drop_provider, rename='load')
+    text = re.sub(r'\bsuper\.loadAdditional\((\w+)\s*,\s*\w+\)', r'super.load(\1)', text)
+    text = re.sub(r'\bsuper\.(saveAdditional|getUpdateTag)\(((?:\w+\s*)?),?\s*\w+\)',
+                  lambda m: 'super.' + m.group(1) + '(' + m.group(2).strip() + ')', text)
+    # SavedData.Factory(ctor, load, tipo) + computeIfAbsent(factory, nome) -> computeIfAbsent(load, ctor, nome)
+    text = re.sub(r'computeIfAbsent\(\s*new\s+SavedData\.Factory<[^>]*>\(\s*([\w:.]+)\s*,\s*([\w:.]+)\s*,\s*[\w.]+\s*\)\s*,',
+                  r'computeIfAbsent(\2, \1,', text)
+
+    # Telas: renderBackground(g, mx, my, pt) e mouseScrolled(x, y, sx, sy) do 1.20.1 têm menos argumentos.
+    def bg_decl(p):
+        if len(p) == 4:
+            names = [x.split()[-1] for x in p[1:]]
+            return [p[0]], 'int %s = 0; int %s = 0; float %s = 0f;' % tuple(names)
+        return None
+    text = _edit_methods(text, 'renderBackground', decl=bg_decl, call=lambda a: a[:1] if len(a) == 4 else None)
+
+    def scroll_decl(p):
+        if len(p) == 4:
+            return [p[0], p[1], p[3]], 'double %s = 0;' % p[2].split()[-1]
+        return None
+    text = _edit_methods(text, 'mouseScrolled', decl=scroll_decl, call=lambda a: [a[0], a[1], a[3]] if len(a) == 4 else None)
+
+    # defineSynchedData(SynchedEntityData.Builder b) -> defineSynchedData() + this.entityData.define
+    m = re.search(r'defineSynchedData\(\s*(?:net\.minecraft\.network\.syncher\.)?SynchedEntityData\.Builder\s+(\w+)\s*\)', text)
+    if m:
+        var = m.group(1)
+        text = text[:m.start()] + 'defineSynchedData()' + text[m.end():]
+        text = re.sub(r'\bsuper\.defineSynchedData\(\s*' + var + r'\s*\)', 'super.defineSynchedData()', text)
+        text = re.sub(r'\b' + var + r'\s*\.\s*define\(', 'this.entityData.define(', text)
+    return text
+
+
 def java(rel, text):
     text = _moves(text)
     text = _neo(text)
     if 'Data(' in text:
         text = _attachments(text)
     text = _render(text)
+    if re.search(r'\bAdvancement(Holder|Node|Tree)\b', text):
+        text = _advancements(text)
+    text = _holders(text)
+    text = _misc(text)
+    text = _signatures(text)
     # Forge não tem addListener(Class, Consumer).
     text = re.sub(r'\baddListener\(\s*((?:[\w.]+)\.class)\s*,', r'addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, \1,', text)
     # A entrada do mod no Forge é port.SoulsForge.

@@ -24,6 +24,7 @@ public final class EventBridge {
     private static final IEventBus BUS = MinecraftForge.EVENT_BUS;
 
     public static void init(IEventBus modBus) {
+        BUS.addListener(EventPriority.HIGHEST, false, net.minecraftforge.event.entity.EntityEvent.Size.class, Eyes::onSize);
         BUS.addListener(EventPriority.NORMAL, false, TickEvent.ServerTickEvent.class, e -> {
             BUS.post(e.phase == TickEvent.Phase.START ? new ServerTickEvent.Pre(e.getServer()) : new ServerTickEvent.Post(e.getServer()));
         });
