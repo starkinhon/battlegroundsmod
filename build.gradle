@@ -61,6 +61,10 @@ minecraft {
             }
         }
         client {
+            // CI (port1201/ci/smoke-client.sh): entra direto num mundo salvo.
+            if (project.hasProperty('quickPlay')) {
+                args '--quickPlaySingleplayer', project.property('quickPlay')
+            }
         }
         server {
             args '--nogui'

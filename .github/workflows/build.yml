@@ -58,16 +58,30 @@ jobs:
       - name: Teste no servidor dedicado
         run: bash port1201/ci/smoke-server.sh "$JAR"
 
-      - name: Log do servidor
+      # Cliente real (runClient com Xvfb + Mesa): entra no mundo do teste acima cercado pelos mobs. Pega erro de
+      # render/shader/efeito, que o servidor não carrega.
+      - name: Teste no cliente
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils imagemagick > /dev/null
+          bash port1201/ci/smoke-client.sh
+
+      # Logs e prints na release "forge-1.20.1-ci" (artefato do Actions não abre de fora).
+      - name: Publicar logs e prints
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: log-servidor-1.20.1
-          path: |
-            run-smoke/server.log
-            run-smoke/logs/
-            run-smoke/crash-reports/
-          if-no-files-found: ignore
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p ci-out
+          cp -f run-smoke/server.log ci-out/server.log 2>/dev/null || true
+          cd ci-out
+          for f in prints/*.png; do [ -f "$f" ] && mv "$f" "$(basename "$f")"; done
+          ls -la
+          gh release delete forge-1.20.1-ci --cleanup-tag -y || true
+          gh release create forge-1.20.1-ci $(ls *.log *.png *.txt 2>/dev/null) \
+            --target "${{ github.sha }}" --prerelease \
+            --title "Forge 1.20.1 - logs da CI (nao e pra baixar)" \
+            --notes "Logs e prints do teste automatico do commit ${{ github.sha }}."
 
       - name: Publicar release forge-1.20.1
         env:
