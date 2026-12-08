@@ -63,7 +63,7 @@ jobs:
       - name: Teste no cliente
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils imagemagick > /dev/null
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri mesa-utils imagemagick xdotool > /dev/null
           bash port1201/ci/smoke-client.sh
 
       # Logs e prints na release "forge-1.20.1-ci" (artefato do Actions não abre de fora).

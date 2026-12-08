@@ -60,9 +60,18 @@ timeout 1500 ./gradlew runClient -PquickPlay=smoke --no-daemon > "$OUT/gradle-cl
 GPID=$!
 LOG=run/logs/latest.log
 joined=0
+stuck=0
 for i in $(seq 1 1200); do
   if [ -f "$LOG" ] && grep -q 'smoke: mobs invocados' "$LOG"; then joined=1; break; fi
   if ! kill -0 $GPID 2>/dev/null; then break; fi
+  # parado numa tela de confirmação antes do servidor integrado (ex.: aviso de configurações experimentais)
+  if [ -f "$LOG" ] && grep -q 'Loaded [0-9]* advancements' "$LOG" && ! grep -q 'Starting integrated minecraft server' "$LOG"; then
+    stuck=$((stuck + 1))
+    if [ $stuck = 30 ] || [ $stuck = 60 ] || [ $stuck = 90 ]; then
+      import -display :99 -window root "$OUT/prints/tela-parada-$stuck.png" 2>/dev/null || true
+      xdotool key Tab key Return 2>/dev/null || true
+    fi
+  fi
   sleep 1
 done
 if [ $joined = 1 ]; then
