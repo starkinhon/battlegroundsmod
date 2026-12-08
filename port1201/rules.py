@@ -114,7 +114,7 @@ def resource(rel, data):
 
 
 # Mixins que não entram no port (alvo não existe no 1.20.1 ou são refeitos em port1201/overrides).
-MIXINS_OFF = set()
+MIXINS_OFF = {'ChunkMapUnloadMixin'}
 
 # ---------------------------------------------------------------- Java
 

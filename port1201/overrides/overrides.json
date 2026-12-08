@@ -1,3 +1,6 @@
 {
+ "java/com/starkinhon/battlegroundsmod/mixin/AbstractClientPlayerMixin.java": "adf2d3f9640fdd38233739ae72180999e087739f",
+ "java/com/starkinhon/battlegroundsmod/mixin/LivingEntityRendererMixin.java": "7de2aed8c0130eeb8c3e916a94ca63c110b0efd3",
+ "java/com/starkinhon/battlegroundsmod/mixin/NightSightMixin.java": "b3a06331e6a546dd47049840768389174347c1e5",
  "java/com/starkinhon/battlegroundsmod/mixin/ServerAdvancementManagerMixin.java": "533a2da3e45386283414ec2d9a92df88a02d14f4"
 }

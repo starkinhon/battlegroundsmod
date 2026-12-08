@@ -47,12 +47,6 @@ public final class EventBridge {
             BUS.post(e.phase == TickEvent.Phase.START ? new LevelTickEvent.Pre(e.level, e::haveTime)
                     : new LevelTickEvent.Post(e.level, e::haveTime));
         });
-        BUS.addListener(EventPriority.NORMAL, false, LivingEvent.LivingTickEvent.class, e -> {
-            EntityTickEvent.Pre pre = new EntityTickEvent.Pre(e.getEntity());
-            if (BUS.post(pre)) {
-                e.setCanceled(true);
-            }
-        });
         // LivingIncomingDamageEvent (NeoForge) <- LivingHurtEvent (Forge): antes da armadura, valor e cancelamento voltam.
         BUS.addListener(EventPriority.NORMAL, false, LivingHurtEvent.class, e -> {
             LivingIncomingDamageEvent n = new LivingIncomingDamageEvent(e.getEntity(), e.getSource(), e.getAmount());
@@ -76,6 +70,11 @@ public final class EventBridge {
     }
 
     // EntityTickEvent.Post: chamado pelo mixin de tick (port.mixin) depois do tick de qualquer entidade.
+    // EntityTickEvent da NeoForge: o mixin PortLevelMixin chama em volta do tick de cada entidade (Level.guardEntityTick).
+    public static boolean entityTickPre(net.minecraft.world.entity.Entity entity) {
+        return BUS.post(new EntityTickEvent.Pre(entity));
+    }
+
     public static void entityTickPost(net.minecraft.world.entity.Entity entity) {
         BUS.post(new EntityTickEvent.Post(entity));
     }

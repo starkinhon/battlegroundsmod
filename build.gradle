@@ -70,6 +70,7 @@ minecraft {
 
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.port.mixins.json"
     config "${mod_id}.mixins.json"
 }
 
@@ -115,7 +116,7 @@ tasks.named('jar', Jar).configure {
                 'Implementation-Title'  : project.mod_name,
                 'Implementation-Version': project.mod_version,
                 'Implementation-Vendor' : 'Stark (starkinhon)',
-                'MixinConfigs'          : "${mod_id}.mixins.json",
+                'MixinConfigs'          : "${mod_id}.mixins.json,${mod_id}.port.mixins.json",
                 'Copyright'             : 'Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.',
                 'TDM-Reservation'       : '1'
         ])
