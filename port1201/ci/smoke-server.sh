@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sobe um servidor dedicado Forge 1.20.1 de verdade com o jar final (reobf, AT em SRG, refmap) + TerraBlender,
+# Sobe um servidor dedicado Forge 1.20.1 de verdade com o jar final (reobf, AT em SRG, refmap) (sem TerraBlender),
 # invoca uma entidade de cada tipo do mod perto do spawn, deixa rodar e para. Falha se o servidor não chegar no
 # "Done", se travar, ou se aparecer erro de mixin / exceção no tick.
 set -uo pipefail
@@ -9,7 +9,7 @@ DIR=run-smoke
 rm -rf "$DIR" && mkdir -p "$DIR/mods" && cd "$DIR"
 curl -sSfL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$FORGE/forge-$FORGE-installer.jar"
 java -jar installer.jar --installServer > install.log 2>&1 || { tail -50 install.log; exit 1; }
-curl -sSfL -o mods/terrablender.jar "https://api.modrinth.com/maven/maven/modrinth/terrablender/IfcgopfA/terrablender-IfcgopfA.jar"
+# sem TerraBlender de propósito: na fase só mobs ele é opcional
 cp "$JAR" mods/
 echo "eula=true" > eula.txt
 printf 'online-mode=false\nspawn-protection=0\nmax-tick-time=-1\n' > server.properties

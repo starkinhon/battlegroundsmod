@@ -33,7 +33,7 @@ Mod feito por fãs, sem ligação oficial com as obras. © 2026 Stark e Claude. 
 
 [[dependencies.soulsbattlegrounds]]
     modId="terrablender"
-    mandatory=true
+    mandatory=false
     versionRange="[3.0.1,4)"
     ordering="NONE"
     side="BOTH"

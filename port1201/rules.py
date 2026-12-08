@@ -1043,6 +1043,11 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/power/WorldOrigin.java': [
         (r'(public static boolean free\(MinecraftServer server\) \{)', r'\1\n        if (' + PF + r') {\n            return true;\n        }'),
     ],
+    # TerraBlender opcional na fase só mobs: o único código que toca nele fora das regiões (já desligadas).
+    'com/starkinhon/battlegroundsmod/world/SoulsWorld.java': [
+        (r'(private static void onServerAboutToStart\(ServerAboutToStartEvent event\) \{)',
+         r'\1\n        if (!net.minecraftforge.fml.ModList.get().isLoaded("terrablender")) {\n            return;\n        }'),
+    ],
     'com/starkinhon/battlegroundsmod/intro/Intro.java': [
         (r'if \(!done\(player\) && !com\.starkinhon\.battlegroundsmod\.power\.Progression\.flatWorld\(player\.server\)\)',
          'if (!' + PF + ' && !done(player) && !com.starkinhon.battlegroundsmod.power.Progression.flatWorld(player.server))'),
