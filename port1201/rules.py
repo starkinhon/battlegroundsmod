@@ -98,7 +98,7 @@ MIXINS_OFF = set()
 # Classes vanilla 1.21 que não existem no 1.20.1 e moram num pacote que JÁ existe no 1.20.1: vão pro pacote do port.
 CLASS_MOVES = {
     'net.minecraft.client.DeltaTracker': P + '.DeltaTracker',
-    'net.minecraft.network.RegistryFriendlyByteBuf': P + '.RegistryFriendlyByteBuf',
+    'net.minecraft.network.RegistryFriendlyByteBuf': 'net.minecraft.network.FriendlyByteBuf',
     'net.minecraft.core.particles.ColorParticleOption': P + '.ColorParticleOption',
     'net.minecraft.client.gui.LayeredDraw': P + '.LayeredDraw',
     'net.minecraft.world.item.component.ItemAttributeModifiers': P + '.ItemAttributeModifiers',
@@ -728,6 +728,25 @@ def _entities(text):
     return text
 
 
+_REG = r'[\w.()]*?(?:registryAccess\(\)|registries\(\)|\bregistries|\bprovider|\blookup)'
+
+
+def _registries(text):
+    """Chamadas que na 1.21 levam o HolderLookup.Provider e no 1.20.1 não."""
+    text = re.sub(r'\bRegistryFriendlyByteBuf\b', 'FriendlyByteBuf', text)
+    text = re.sub(r'\.save\(\s*' + _REG + r'\s*\)', '.save(new net.minecraft.nbt.CompoundTag())', text)
+    text = re.sub(r'\.(saveWithFullMetadata|saveWithoutMetadata|saveWithId|saveCustomOnly)\(\s*' + _REG + r'\s*\)', r'.\1()', text)
+    text = re.sub(r'\.(getUpdateTag)\(\s*' + _REG + r'\s*\)', r'.\1()', text)
+    text = re.sub(r'\.loadWithComponents\(([^;]*?),\s*' + _REG + r'\s*\)', r'.load(\1)', text)
+    text = re.sub(r'\bItemStack\.parseOptional\(\s*' + _REG + r'\s*,', 'ItemStack.of(', text)
+    text = re.sub(r'\bItemStack\.parse\(\s*' + _REG + r'\s*,([^;]*?)\)\.ifPresent\(', r'java.util.Optional.of(net.minecraft.world.item.ItemStack.of(\1)).filter(st -> !st.isEmpty()).ifPresent(', text)
+    text = re.sub(r'\bSerializer\.(toJson|fromJson)\(([^;]*?),\s*' + _REG + r'\s*\)', r'Serializer.\1(\2)', text)
+    # Entity.registryAccess() não existe no 1.20.1
+    text = re.sub(r'\b(player|entity|mob|target|caster|owner|living|self|p|e)\.registryAccess\(\)', r'\1.level().registryAccess()', text)
+    text = re.sub(r'(?<![\w.])registryAccess\(\)', 'level().registryAccess()', text) if re.search(r'extends\s+\w*(Entity|Mob|Monster|Animal|PathfinderMob)\b', text) else text
+    return text
+
+
 def java(rel, text):
     text = _moves(text)
     text = _neo(text)
@@ -742,6 +761,15 @@ def java(rel, text):
     text = _renames(text)
     text = _items(text)
     text = _entities(text)
+    text = _registries(text)
+    if 'new ParticleRenderType()' in text:
+        text = re.sub(r'new\s+ParticleRenderType\(\)\s*\{', 'new ' + P + '.ParticleRenderType121() {', text)
+        text = re.sub(r'public\s+BufferBuilder\s+begin\(\s*Tesselator\s+(\w+)\s*,', r'public BufferBuilder begin121(BufferBuilder \1,', text)
+        text = re.sub(r'return\s+(tesselator|tess|t)\.begin\(([^;]*)\);', r'\1.begin(\2);\n                return \1;', text)
+    if 'ParticleType<>(' in text:
+        text = re.sub(r'new\s+ParticleType<>\((\w+)\)\s*\{', 'new ' + P + r'.ParticleType121<>(\1) {', text)
+        text = re.sub(r'public\s+MapCodec<(\w+)>\s+codec\(\)', r'public MapCodec<\1> mapCodec()', text)
+    text = re.sub(r'(record \w+\([^)]*\)\s+implements\s+)ParticleOptions\b', r'\1' + P + '.ParticleOptions121', text)
     text = _java17(text)
     if 'Modifier' in text or 'Operation.' in text:
         text = _modifiers(text)
