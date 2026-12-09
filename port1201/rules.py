@@ -1057,6 +1057,17 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/client/KeyframeAnimation.java': [
         (r'"animations/" \+ skill \+ ".json"', '"souls_animations/" + skill + ".json"'),
     ],
+    # Expansão do Gojo, parte branca: as pessoas redesenhadas por cima da luz batiam na profundidade do próprio desenho
+    # anterior (a 1.20.1 transforma o corpo na CPU com a rotação da câmera, o redesenho na GPU) e saíam pontilhadas.
+    # Um polygon offset faz o redesenho ganhar do próprio corpo, ainda atrás das paredes.
+    'com/starkinhon/battlegroundsmod/client/fx/DomainScene.java': [
+        (r'(buffers, 0xF000F0\);\n            \}\n)(            buffers\.endBatch\(\);\n)',
+         r'\1            com.mojang.blaze3d.systems.RenderSystem.enablePolygonOffset();\n'
+         r'            com.mojang.blaze3d.systems.RenderSystem.polygonOffset(-1.0F, -10.0F);\n'
+         r'\2'
+         r'            com.mojang.blaze3d.systems.RenderSystem.polygonOffset(0.0F, 0.0F);\n'
+         r'            com.mojang.blaze3d.systems.RenderSystem.disablePolygonOffset();\n'),
+    ],
     'com/starkinhon/battlegroundsmod/intro/Intro.java': [
         (r'if \(!done\(player\) && !com\.starkinhon\.battlegroundsmod\.power\.Progression\.flatWorld\(player\.server\)\)',
          'if (!' + PF + ' && !done(player) && !com.starkinhon.battlegroundsmod.power.Progression.flatWorld(player.server))'),
