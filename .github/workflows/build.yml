@@ -4,11 +4,11 @@ name: Build Forge 1.20.1
 
 on:
   push:
-    branches: [claude/project-thread-e3vd0k]
+    branches: [claude/project-thread-e3vd0k, claude/project-thread-57ospr]
   workflow_dispatch:
 
 concurrency:
-  group: forge-1201
+  group: forge-1201-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
@@ -18,6 +18,8 @@ jobs:
       contents: write
     env:
       PORT_STRICT: '1'
+      # Branch de outra thread publica numa release própria, sem sobrescrever a forge-1.20.1 do port.
+      REL: ${{ github.ref_name == 'claude/project-thread-e3vd0k' && 'forge-1.20.1' || 'forge-1.20.1-outros-mods' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -77,8 +79,8 @@ jobs:
           cd ci-out
           for f in prints/*.png; do [ -f "$f" ] && mv "$f" "$(basename "$f")"; done
           ls -la
-          gh release delete forge-1.20.1-ci --cleanup-tag -y || true
-          gh release create forge-1.20.1-ci $(ls *.log *.png *.txt 2>/dev/null) \
+          gh release delete "$REL-ci" --cleanup-tag -y || true
+          gh release create "$REL-ci" $(ls *.log *.png *.txt 2>/dev/null) \
             --target "${{ github.sha }}" --prerelease \
             --title "Forge 1.20.1 - logs da CI (nao e pra baixar)" \
             --notes "Logs e prints do teste automatico do commit ${{ github.sha }}."
@@ -87,8 +89,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete forge-1.20.1 --cleanup-tag -y || true
-          gh release create forge-1.20.1 "$JAR" \
+          gh release delete "$REL" --cleanup-tag -y || true
+          gh release create "$REL" "$JAR" \
             --target "${{ github.sha }}" \
             --prerelease \
             --title "Souls: Battlegrounds - Forge 1.20.1 (teste, so mobs)" \

@@ -1057,6 +1057,11 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/client/KeyframeAnimation.java': [
         (r'"animations/" \+ skill \+ ".json"', '"souls_animations/" + skill + ".json"'),
     ],
+    # Nossos personagens caçam os mobs fortes de outros mods (port/ForeignFight, /gamerule soulsLutarOutrosMods).
+    'com/starkinhon/battlegroundsmod/boss/SoulBoss.java': [
+        (r'(\n(\s*)targetSelector\.addGoal\(3, new NearestAttackableTargetGoal<>\(this, Player\.class, 10, true, false, player -> !neutral\(\)\)\);)',
+         r'\1\n\2targetSelector.addGoal(3, com.starkinhon.battlegroundsmod.port.ForeignFight.huntGoal(this, this::neutral));'),
+    ],
     # Expansão do Gojo, parte branca: as pessoas redesenhadas por cima da luz batiam na profundidade do próprio desenho
     # anterior (a 1.20.1 transforma o corpo na CPU com a rotação da câmera, o redesenho na GPU) e saíam pontilhadas.
     # Um polygon offset faz o redesenho ganhar do próprio corpo, ainda atrás das paredes.
