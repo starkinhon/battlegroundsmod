@@ -55,6 +55,8 @@ def resource_path(rel):
     """Novo caminho do recurso no 1.20.1, ou None pra deixar de fora."""
     if rel in ('META-INF/accesstransformer.cfg',):
         return None
+    if rel.startswith('data/soulsbattlegrounds/neoforge/biome_modifier/'):
+        return None  # fase só mobs (Stark 9/12): sem maldições nascendo sozinhas no mundo normal
     if rel.startswith('data/minecraft/tags/worldgen/world_preset/'):
         return None  # fase só mobs (PortFlags): tipo de mundo Souls fora da lista  # o do port (nomes SRG) fica em port1201/resources
     parts = rel.split('/')
