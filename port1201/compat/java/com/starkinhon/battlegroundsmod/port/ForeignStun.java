@@ -29,6 +29,10 @@ public final class ForeignStun {
     private static final ResourceLocation JJC_COOLDOWN = new ResourceLocation("jujutsucraft", "cooldown_time");
     private static MobEffect jjcCooldown;
     private static boolean looked;
+    // Andar de mob fica bem abaixo disso; empurrão de golpe fica acima. Arremessado, o stun não segura a velocidade.
+    private static final double THROWN_SPEED = 0.18, THROWN_UP = 0.2;
+    private static final int THROWN_TICKS = 40;
+    private static final java.util.Map<Mob, Long> THROWN = new java.util.WeakHashMap<>();
 
     private ForeignStun() {
     }
@@ -49,6 +53,9 @@ public final class ForeignStun {
     private static void onTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide() || !foreign(entity) || !Stun.is(entity)) {
+            if (!entity.level().isClientSide() && entity instanceof Mob m) {
+                THROWN.remove(m);
+            }
             return;
         }
         Mob mob = (Mob) entity;
@@ -59,7 +66,22 @@ public final class ForeignStun {
         mob.zza = 0;
         mob.setJumping(false);
         Vec3 v = mob.getDeltaMovement();
-        if (!mob.onGround() || Stun.real(mob)) {
+        long tick = mob.level().getGameTime();
+        if (v.horizontalDistanceSqr() > THROWN_SPEED * THROWN_SPEED || v.y > THROWN_UP) {
+            // golpe que joga longe (finalizador do combo, soco do Clivar, investidas): o arremesso segue até o fim
+            THROWN.put(mob, tick + THROWN_TICKS);
+        }
+        Long until = THROWN.get(mob);
+        boolean thrown = false;
+        if (until != null) {
+            thrown = tick < until && !(mob.onGround() && v.horizontalDistanceSqr() < THROWN_SPEED * THROWN_SPEED && tick > until - THROWN_TICKS + 2);
+            if (!thrown) {
+                THROWN.remove(mob);
+            }
+        }
+        if (thrown) {
+            // segue o arremesso
+        } else if (!mob.onGround() || Stun.real(mob)) {
             // no ar fica no lugar (sem ganhar altura); no chão para de andar
             mob.setDeltaMovement(0, Math.min(v.y, 0), 0);
         } else {
