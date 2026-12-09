@@ -1292,6 +1292,12 @@ PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/boss/SoulBossAI.java', []
          '        ' + PCH + '.started(boss, name);\n'),
 ])
 
+# Port 1.20.1: todos os chefes nascem Tier 0 por padrão (Stark 2026-12-09, vídeos contra mobs de outros mods).
+# /gamerule allbossestier0 false volta ao tier de cada um.
+PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/boss/BossRules.java', []).append(
+    _lit('GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(false))',
+         'GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(true))'))
+
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
     for k, edits in PORT_EDITS.items():
