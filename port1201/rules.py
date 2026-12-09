@@ -1242,6 +1242,11 @@ PORT_EDITS['com/starkinhon/battlegroundsmod/client/fx/LuffyFx.java'].append(
 # Luz do boneco desenhado na GUI (livro dos desafios): a 1.21 mudou a luz de inventário de (0.2, -1, -1) pra
 # (0.2, -1, 1). Com a do 1.20.1 o nosso boneco (pose do jeito da 1.21) ficava com metade do corpo escura (Stark 2026-12-09).
 PORT_EDITS['com/starkinhon/battlegroundsmod/client/ui/SkinDraw.java'] = [
+    # Normal como na 1.21 (escala (s, s, -s) só inverte o z da normal): a do 1.20.1 passa por fastInvCubeRoot de um
+    # número negativo e, conforme o mod de render instalado, o boneco ainda saía meio escuro (Stark 2026-12-09).
+    _lit('        ps.scale(s, s, -s);\n',
+         '        org.joml.Matrix3f soulsNormal = new org.joml.Matrix3f(ps.last().normal());\n'
+         '        ps.scale(s, s, -s);\n        ps.last().normal().set(soulsNormal).scale(1f, 1f, -1f);\n'),
     _lit('        Lighting.setupForEntityInInventory();\n',
          '        RenderSystem.setShaderLights(new org.joml.Vector3f(0.2f, -1.0f, 1.0f).normalize(), new org.joml.Vector3f(-0.2f, -1.0f, 0.0f).normalize());\n'),
 ]
