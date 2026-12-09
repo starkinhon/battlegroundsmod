@@ -1071,7 +1071,7 @@ PORT_EDITS = {
     # Nossos personagens caçam os mobs fortes de outros mods (port/ForeignFight, /gamerule soulsLutarOutrosMods).
     'com/starkinhon/battlegroundsmod/boss/SoulBoss.java': [
         (r'(\n(\s*)targetSelector\.addGoal\(3, new NearestAttackableTargetGoal<>\(this, Player\.class, 10, true, false, player -> !neutral\(\)\)\);)',
-         r'\1\n\2targetSelector.addGoal(3, com.starkinhon.battlegroundsmod.port.ForeignFight.huntGoal(this, this::neutral));'),
+         r'\1\n\2targetSelector.addGoal(3, com.starkinhon.battlegroundsmod.port.ForeignFight.huntGoal(this, () -> false));'),
         # Mob nasce canhoto 5% das vezes (Mob.finalizeSpawn): o Kokushibo lutava com a espada na mão esquerda (Stark
         # 2026-12-09). Nossos personagens são sempre destros.
         (r'\n(\s*)return super\.finalizeSpawn\(level, difficulty, type, data\);',
@@ -1187,6 +1187,35 @@ PORT_EDITS['com/starkinhon/battlegroundsmod/client/ui/SkinDraw.java'] = [
     _lit('        Lighting.setupForEntityInInventory();\n',
          '        RenderSystem.setShaderLights(new org.joml.Vector3f(0.2f, -1.0f, 1.0f).normalize(), new org.joml.Vector3f(-0.2f, -1.0f, 0.0f).normalize());\n'),
 ]
+
+# Progressão ligada no port (Stark 2026-12-09, port/PortProgress): matar mob não pacífico de qualquer mod dá Poder e
+# Sincronia. Progression.on ignora o "mundo livre"; o que depende dos lugares do mundo Souls usa PortProgress.world
+# (desligado na fase só mobs). Mob de outro mod conta pela vida (PortProgress.foreignTier).
+PP = 'com.starkinhon.battlegroundsmod.port.PortProgress'
+PORT_EDITS['com/starkinhon/battlegroundsmod/power/Progression.java'] = [
+    _lit('&& !flatWorld(server) && !WorldOrigin.free(server);', '&& !flatWorld(server) && (' + PF + ' || !WorldOrigin.free(server));'),
+    _lit('        if (!(victim instanceof Enemy)) {\n            return null;\n        }',
+         '        if (' + PF + ' && ' + 'com.starkinhon.battlegroundsmod.port.ForeignFight.foreign(victim)) {\n'
+         '            if (!' + PP + '.hostile(victim)) {\n                return null;\n            }\n'
+         '            Integer big = ' + PP + '.foreignTier(victim);\n'
+         '            if (big != null) {\n                return big;\n            }\n'
+         '        } else if (!(victim instanceof Enemy)) {\n            return null;\n        }'),
+]
+_WORLD = {
+    'challenge/Universes.java': 2, 'world/TimeChamber.java': 1, 'universe/DbActivities.java': 1,
+    'world/NarutoSites.java': 1, 'universe/GuidedPath.java': 1, 'world/WorldSites.java': 1,
+    'universe/MasterTraining.java': 1, 'universe/shenlong/ShenlongServer.java': 1, 'universe/StructureMissions.java': 2,
+    'universe/UniverseSpawns.java': 3, 'universe/shenlong/Wishes.java': 1, 'universe/MajinMark.java': 1,
+    'universe/DbQuests.java': 2, 'power/powers/toji/TojiHunt.java': 1, 'power/powers/freezaboss/FzShip.java': 1,
+    'power/SoulSwapHint.java': 1, 'power/PowerEvents.java': 1, 'item/SoulBookOnceItem.java': 1, 'power/PowerLogic.java': 1,
+}
+for _f, _n in _WORLD.items():
+    PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/' + _f, []).extend(
+        [(r'(?:com\.starkinhon\.battlegroundsmod\.power\.)?Progression\.on\(', PP + '.world(')] * _n)
+# o livro das almas fica livre no cliente também (o servidor não trava: PowerLogic acima)
+PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/client/PowerSelectScreen.java', []).append(
+    _lit('return once || !Progression.clientOn ||', 'return once || ' + PF + ' || !Progression.clientOn ||'))
+
 
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
