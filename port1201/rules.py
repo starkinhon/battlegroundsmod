@@ -182,6 +182,17 @@ def resource(rel, data):
     if not rel.endswith('.json'):
         return data
     text = data.decode('utf-8')
+    if rel.startswith('assets/') and '/shaders/core/' in rel:
+        # ShaderInstance 1.20.1 só liga os atributos do formato aos nomes do shader (glBindAttribLocation) quando o
+        # JSON tem "attributes"; sem isso o driver numera sozinho e, num shader que não usa todos (UV1/UV2 sem uso),
+        # Normal/Color caíam no lugar errado (decay do Shigaraki preto). A 1.21 sempre liga. A lista pode ser vazia.
+        try:
+            obj = json.loads(text)
+        except ValueError:
+            obj = None
+        if isinstance(obj, dict) and 'vertex' in obj and 'attributes' not in obj:
+            obj['attributes'] = []
+            text = json.dumps(obj, indent=4, ensure_ascii=False)
     if rel.startswith('assets/') and '/models/' in rel:
         text = text.replace('"neoforge:', '"forge:')  # loaders de modelo (obj, separate_transforms)
     if rel.startswith('data/'):
