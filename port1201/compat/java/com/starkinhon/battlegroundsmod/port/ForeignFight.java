@@ -93,6 +93,18 @@ public final class ForeignFight {
         return source != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && foreign(target) && ours(source.getEntity());
     }
 
+    // Golpe nosso que não passa pelo LivingAttackEvent (o mixin pula o evento). Além do mob de outro mod, vale pra mob
+    // vanilla, mob nosso (boneco de treino, chefes) e jogador com alma: o JujutsuCraft cancela e troca TODO golpe que não
+    // é dele, então com ele instalado o golpe nosso "falhava" (som de erro, finalizador do combo sem arremesso, Stark
+    // 2026-12-09 no modpack dele). Nosso próprio código não usa esse evento (o dano entra pelo LivingHurtEvent). Jogador
+    // sem alma (de outro mod) continua com o evento: as defesas do mod dele (Infinito do JJC) valem pra ele.
+    public static boolean skipAttackEvent(LivingEntity target, DamageSource source) {
+        if (source == null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !ours(source.getEntity())) {
+            return false;
+        }
+        return !(target instanceof Player) || ours(target);
+    }
+
     // Golpe de mob de outro mod num personagem nosso.
     public static boolean foreignOnOurs(LivingEntity target, DamageSource source) {
         return source != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && ours(target) && foreign(source.getEntity());

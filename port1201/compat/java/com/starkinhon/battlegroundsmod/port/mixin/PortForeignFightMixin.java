@@ -39,7 +39,7 @@ public abstract class PortForeignFightMixin {
             target = "Lnet/minecraftforge/common/ForgeHooks;onLivingAttack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
             remap = false), require = 0)
     private boolean soulsbattlegrounds$foreignAttackEvent(LivingEntity entity, DamageSource source, float amount) {
-        if (ForeignFight.oursOnForeign(entity, source)) {
+        if (ForeignFight.skipAttackEvent(entity, source)) {
             return true;
         }
         return ForgeHooks.onLivingAttack(entity, source, amount);
