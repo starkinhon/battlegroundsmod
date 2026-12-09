@@ -1075,6 +1075,75 @@ PORT_EDITS = {
 }
 
 
+# Port 1.20.1: a pose dos corpos vem com a rotação da câmera (ver port/PortView). Onde o código lê a pose de um corpo pra
+# pôr algo no mundo ou numa fila desenhada depois (olhos, rastro da espada, regeneração, malhas), tira a rotação.
+PV = 'com.starkinhon.battlegroundsmod.port.PortView'
+
+
+def _lit(a, b):
+    return (re.escape(a), b.replace('\\', '\\\\'))
+
+
+def _queue_strip(sig):
+    return [_lit(sig, sig + '\n        model = ' + PV + '.unrotated(model);')]
+
+
+PORT_EDITS.update({
+    'com/starkinhon/battlegroundsmod/client/fx/SwordFx.java': [
+        _lit('Vector3f offset = event.getPoseStack().last().pose().getTranslation(new Vector3f());',
+             'Vector3f offset = ' + PV + '.unrotate(event.getPoseStack().last().pose().getTranslation(new Vector3f()));'),
+        _lit('m.transformPosition(base);\n            m.transformPosition(tip);',
+             PV + '.unrotate(m.transformPosition(base));\n            ' + PV + '.unrotate(m.transformPosition(tip));'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/Aura.java': [
+        _lit('Vector3f right = m.transformPosition(new Vector3f((float) eyes.x() / 16, (float) eyes.y() / 16, (float) eyes.z() / 16));',
+             'Vector3f right = m.transformPosition(new Vector3f((float) eyes.x() / 16, (float) eyes.y() / 16, (float) eyes.z() / 16));\n'
+             '        ' + PV + '.unrotate(left);\n        ' + PV + '.unrotate(right);'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/NrFx.java': [
+        _lit('Vector3f r = m.transformPosition(new Vector3f(-EYE_X / 16, EYE_Y / 16, EYE_Z / 16));',
+             'Vector3f r = m.transformPosition(new Vector3f(-EYE_X / 16, EYE_Y / 16, EYE_Z / 16));\n'
+             '        ' + PV + '.unrotate(l);\n        ' + PV + '.unrotate(r);'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/shig/RegenFx.java': [
+        _lit('r.arm = new Matrix4f(ps.last().pose());', 'r.arm = ' + PV + '.unrotate(new Matrix4f(ps.last().pose()));'),
+        _lit('r.body = new Matrix4f(ps.last().pose());', 'r.body = ' + PV + '.unrotate(new Matrix4f(ps.last().pose()));'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/NichirinBurn.java': [
+        _lit('        m.transformPosition(p);\n        Matrix3f nm = pose.normal();\n        NRM.set(f.nx, f.ny, f.nz);\n        nm.transform(NRM);\n',
+             '        ' + PV + '.unrotate(m.transformPosition(p));\n        Matrix3f nm = pose.normal();\n        NRM.set(f.nx, f.ny, f.nz);\n'
+             '        ' + PV + '.unrotateNormal(nm.transform(NRM));\n'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/LuffyFx.java': [
+        _lit('Vector3f L = pose.last().pose().transformDirection(new Vector3f(PAGE_LIGHT)).normalize();',
+             'Vector3f L = ' + PV + '.unrotate(pose.last().pose().transformDirection(new Vector3f(PAGE_LIGHT))).normalize();'),
+        _lit('Vector3f v = pose.last().pose().transformPosition(x, y, z, new Vector3f());',
+             'Vector3f v = ' + PV + '.unrotate(pose.last().pose().transformPosition(x, y, z, new Vector3f()));'),
+        _lit('Vector3f v = pose.last().pose().transformPosition(x, y, z, new Vector3f());',
+             'Vector3f v = ' + PV + '.unrotate(pose.last().pose().transformPosition(x, y, z, new Vector3f()));'),
+        _lit('Vector3f v = pose.last().pose().transformDirection(x, y, z, new Vector3f()).normalize();',
+             'Vector3f v = ' + PV + '.unrotate(pose.last().pose().transformDirection(x, y, z, new Vector3f())).normalize();'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/HakiFx.java': [
+        _lit('Vector3f v = m.transformPosition(x, y, z, new Vector3f());\n        return camera.add(',
+             'Vector3f v = ' + PV + '.unrotate(m.transformPosition(x, y, z, new Vector3f()));\n        return camera.add('),
+    ],
+    'com/starkinhon/battlegroundsmod/client/outfit/FleshSheathe.java': [
+        _lit('Matrix4f toCamera = pose.pose();', 'Matrix4f toCamera = ' + PV + '.unrotate(new Matrix4f(pose.pose()));'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/WorldBlocks.java': [
+        _lit('new Noted(state, new Matrix4f(last.pose()), new Matrix3f(last.normal()),',
+             'new Noted(state, ' + PV + '.unrotate(new Matrix4f(last.pose())), ' + PV + '.unrotate(new Matrix3f(last.normal())),'),
+    ],
+    'com/starkinhon/battlegroundsmod/client/fx/KiMesh.java': _queue_strip('public static void queue(Mesh mesh, Matrix4f model, P p, int sides, int order) {'),
+    'com/starkinhon/battlegroundsmod/client/fx/LuffyMesh.java': _queue_strip('public static void queue(Mesh mesh, Matrix4f model, P p, int sides, int order) {'),
+    'com/starkinhon/battlegroundsmod/client/fx/OpmMesh.java': _queue_strip('public static void queue(Mesh mesh, Matrix4f model, P p, int sides, int order) {'),
+    'com/starkinhon/battlegroundsmod/client/fx/AizenMesh.java': _queue_strip('public static void queue(Geo geo, Matrix4f model, Piece p) {'),
+    'com/starkinhon/battlegroundsmod/client/fx/BleachMesh.java': _queue_strip('public static void queue(Mesh mesh, Matrix4f model, Piece p) {'),
+    'com/starkinhon/battlegroundsmod/client/fx/hs/HsWood.java': _queue_strip('public static void draw(WoodGeo.Geo g, Mat m, Matrix4f model, float grow, float dis, float bright) {'),
+})
+
+
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
     for k, edits in PORT_EDITS.items():

@@ -1,5 +1,9 @@
 package com.starkinhon.battlegroundsmod.port;
 
+import org.joml.Matrix3f;
+import net.minecraft.client.renderer.MultiBufferSource;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
@@ -34,7 +38,7 @@ public final class ClientEventBridge {
         BUS.addListener(EventPriority.NORMAL, false, net.minecraftforge.client.event.RenderLevelStageEvent.class, e -> {
             RenderLevelStageEvent.Stage stage = RenderLevelStageEvent.Stage.of(e.getStage());
             if (stage != null) {
-                BUS.post(new RenderLevelStageEvent(e, stage));
+                postStage(new RenderLevelStageEvent(e, stage));
             }
         });
         BUS.addListener(EventPriority.NORMAL, false, RenderGuiOverlayEvent.Pre.class, e -> {
@@ -47,6 +51,28 @@ public final class ClientEventBridge {
         });
         modBus.addListener(EventPriority.NORMAL, false, RegisterGuiOverlaysEvent.class, e -> modBus.post(new RegisterGuiLayersEvent(e)));
         modBus.addListener(EventPriority.LOWEST, false, FMLClientSetupEvent.class, e -> e.enqueueWork(() -> modBus.post(new RegisterClientExtensionsEvent())));
+    }
+
+    // Na 1.21 a rotação da câmera fica no modelView global (RenderSystem) durante todo o desenho do mundo, e o código do
+    // mod desenha com PoseStack vazia contando com isso (e deixa coisa no bufferSource pro jogo desenhar depois). No
+    // 1.20.1 o modelView global é identidade e a rotação vai na PoseStack: sem isto, o que o mod desenha ficava grudado
+    // na tela (meteoro do Madara, aviso vermelho). Durante os nossos ouvintes o modelView global vira a rotação, como na
+    // 1.21; o que já estava no bufferSource (do jogo) é desenhado antes, e o que o mod deixou lá, antes de voltar.
+    private static void postStage(RenderLevelStageEvent event) {
+        MultiBufferSource.BufferSource buffers = mc().renderBuffers().bufferSource();
+        buffers.endBatch();
+        PoseStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushPose();
+        modelView.last().pose().set(event.getModelViewMatrix());
+        modelView.last().normal().set(new Matrix3f(event.getModelViewMatrix()));
+        RenderSystem.applyModelViewMatrix();
+        try {
+            BUS.post(event);
+            buffers.endBatch();
+        } finally {
+            modelView.popPose();
+            RenderSystem.applyModelViewMatrix();
+        }
     }
 
     static Minecraft mc() {
