@@ -1072,6 +1072,11 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/boss/SoulBoss.java': [
         (r'(\n(\s*)targetSelector\.addGoal\(3, new NearestAttackableTargetGoal<>\(this, Player\.class, 10, true, false, player -> !neutral\(\)\)\);)',
          r'\1\n\2targetSelector.addGoal(3, com.starkinhon.battlegroundsmod.port.ForeignFight.huntGoal(this, this::neutral));'),
+        # Mob nasce canhoto 5% das vezes (Mob.finalizeSpawn): o Kokushibo lutava com a espada na mão esquerda (Stark
+        # 2026-12-09). Nossos personagens são sempre destros.
+        (r'\n(\s*)return super\.finalizeSpawn\(level, difficulty, type, data\);',
+         r'\n\1net.minecraft.world.entity.SpawnGroupData spawned = super.finalizeSpawn(level, difficulty, type, data);'
+         r'\n\1setLeftHanded(false);\n\1return spawned;'),
     ],
     # Expansão do Gojo, parte branca: as pessoas redesenhadas por cima da luz batiam na profundidade do próprio desenho
     # anterior (a 1.20.1 transforma o corpo na CPU com a rotação da câmera, o redesenho na GPU) e saíam pontilhadas.
