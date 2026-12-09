@@ -24,6 +24,7 @@ public final class EventBridge {
     private static final IEventBus BUS = MinecraftForge.EVENT_BUS;
 
     public static void init(IEventBus modBus) {
+        ForeignStun.init();
         BUS.addListener(EventPriority.HIGHEST, false, net.minecraftforge.event.entity.EntityEvent.Size.class, Eyes::onSize);
         BUS.addListener(EventPriority.NORMAL, false, net.minecraftforge.event.ItemAttributeModifierEvent.class, e -> {
             ItemAttributeModifiers attrs = Props.attributes(e.getItemStack().getItem());
