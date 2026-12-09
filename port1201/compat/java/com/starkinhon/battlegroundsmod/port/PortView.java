@@ -20,10 +20,11 @@ public final class PortView {
     private static final Matrix3f INV3 = new Matrix3f();
 
     public static void enter(PoseStack base) {
-        if (depth++ == 0) {
-            INV.set(base.last().pose()).setTranslation(0, 0, 0).invert();
-            INV3.set(base.last().normal()).invert();
-        }
+        // Sempre da pose de agora: se um renderEntity anterior deste quadro foi cancelado sem RETURN, o depth sobra, mas a
+        // rotação (que muda entre o passe de sombra do Oculus e o principal) tem que ser a deste.
+        depth++;
+        INV.set(base.last().pose()).setTranslation(0, 0, 0).invert();
+        INV3.set(base.last().normal()).invert();
     }
 
     public static void exit() {
