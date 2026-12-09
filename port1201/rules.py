@@ -58,6 +58,9 @@ def resource_path(rel):
     if rel.startswith('data/minecraft/tags/worldgen/world_preset/'):
         return None  # fase só mobs (PortFlags): tipo de mundo Souls fora da lista  # o do port (nomes SRG) fica em port1201/resources
     parts = rel.split('/')
+    if parts[0] == 'assets' and len(parts) > 3 and parts[1] == 'soulsbattlegrounds' and parts[2] == 'animations':
+        parts[2] = 'souls_animations'  # fora da pasta que o GeckoLib varre (KeyframeAnimation em PORT_EDITS)
+        return '/'.join(parts)
     if parts[0] == 'data' and len(parts) > 3:
         ns = parts[1]
         if ns == 'neoforge':
@@ -1047,6 +1050,10 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/world/SoulsWorld.java': [
         (r'(private static void onServerAboutToStart\(ServerAboutToStartEvent event\) \{)',
          r'\1\n        if (!net.minecraftforge.fml.ModList.get().isLoaded("terrablender")) {\n            return;\n        }'),
+    ],
+    # GeckoLib (vem com outros mods) lê toda pasta assets/*/animations/ como animação dele e crasha no nosso formato.
+    'com/starkinhon/battlegroundsmod/client/KeyframeAnimation.java': [
+        (r'"animations/" \+ skill \+ ".json"', '"souls_animations/" + skill + ".json"'),
     ],
     'com/starkinhon/battlegroundsmod/intro/Intro.java': [
         (r'if \(!done\(player\) && !com\.starkinhon\.battlegroundsmod\.power\.Progression\.flatWorld\(player\.server\)\)',
