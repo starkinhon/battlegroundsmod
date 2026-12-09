@@ -163,6 +163,61 @@ def _worldgen_1201(obj):
     return obj
 
 
+# Port 1.20.1: nossos personagens mais rápidos e combativos, proporcional a cada um (Stark 2026-12-09: o nosso Sukuna
+# vinha andando devagarinho enquanto o do JujutsuCraft dava TP, dash e corria). Só sobe velocidade e só baixa recarga,
+# nunca o contrário. Sukuna e Gojo deixam o estilo "deus" (andar calmo, sem investida nem esquiva): viram lutadores.
+# Bills continua deus. Quem não está aqui (Kame, Nanami, Piccolo, Gaara, Shikamaru...) fica como é.
+_AG_FAST = dict(v=0.46, andar=1.1, correr=1.8, calmo=1.05, rapido=1.85, inv=40, inv_rapido=30, ps=45, ps_chance=0.4,
+                dec=4, tec=0.8, aggr=0.15, fugir=0.15)
+_AG_QUICK = dict(v=0.41, andar=1.0, correr=1.55, calmo=0.95, rapido=1.6, inv=55, inv_rapido=45, ps=65, ps_chance=0.32,
+                 dec=5, tec=0.9, aggr=0.08)
+BOSS_AGILITY = {
+    'sukuna': dict(_AG_FAST, ninja=True), 'gojo': dict(_AG_FAST, ninja=True), 'saitama': _AG_FAST, 'joy_boy': _AG_FAST,
+    'toji': _AG_FAST,
+    'kokushibo': _AG_QUICK, 'madara': _AG_QUICK, 'shigaraki': _AG_QUICK, 'aizen': _AG_QUICK, 'hashirama': _AG_QUICK,
+    'freeza_total': _AG_QUICK, 'freeza_divino': _AG_QUICK, 'pain': _AG_QUICK, 'barbanegra': _AG_QUICK,
+    'toji_divino': _AG_QUICK, 'goku': _AG_QUICK, 'vegeta': _AG_QUICK, 'sasuke': _AG_QUICK, 'naruto': _AG_QUICK,
+    'itadori': _AG_QUICK, 'todo': _AG_QUICK, 'byakuya': _AG_QUICK, 'kakashi': _AG_QUICK,
+    # Makima anda calma (é dela), mas decide mais rápido e parte mais pra cima
+    'makima': dict(v=0.33, correr=1.15, rapido=1.15, dec=5, tec=0.85, aggr=0.15),
+}
+
+
+def _agility(obj, a):
+    def up(sec, key, val):
+        if val is not None and isinstance(obj.get(sec), dict) and key in obj[sec]:
+            obj[sec][key] = max(obj[sec][key], val)
+
+    def down(sec, key, val):
+        if val is not None and isinstance(obj.get(sec), dict) and key in obj[sec]:
+            obj[sec][key] = min(obj[sec][key], val)
+
+    if a.get('ninja') and obj.get('estilo') == 'deus':
+        del obj['estilo']
+        inv = obj.setdefault('investida', {})
+        inv.update(recargaTicks=a['inv'], distanciaMin=6, forca=max(inv.get('forca', 0), 1.6), altura=0.2)
+        obj['puloDuplo'] = {'alturaMin': 2.5, 'distanciaMax': 6}
+    up('atributos', 'velocidade', a.get('v'))
+    up('movimento', 'velocidadeAndar', a.get('andar'))
+    up('movimento', 'velocidadeCorrer', a.get('correr'))
+    up('ritmo', 'velocidadeCalmo', a.get('calmo'))
+    up('ritmo', 'velocidadeRapido', a.get('rapido'))
+    down('ritmo', 'recargaInvestidaRapido', a.get('inv_rapido'))
+    down('investida', 'recargaTicks', a.get('inv'))
+    down('passoSombra', 'recargaTicks', a.get('ps'))
+    up('passoSombra', 'chance', a.get('ps_chance'))
+    down('percepcao', 'intervaloDecisaoTicks', a.get('dec'))
+    down('reacoes', 'chanceFugirAoApanhar', a.get('fugir'))
+    per = obj.get('percepcao')
+    if a.get('tec') and isinstance(per, dict) and per.get('intervaloTecnicasTicks'):
+        per['intervaloTecnicasTicks'] = max(20, int(per['intervaloTecnicasTicks'] * a['tec']))
+    for fase in obj.get('fases', []):
+        if a.get('aggr') and 'agressividade' in fase:
+            fase['agressividade'] = round(min(0.95, fase['agressividade'] + a['aggr']), 3)
+    return obj
+
+
+
 def resource(rel, data):
     if rel.endswith('.nbt'):
         return _nbt_1201(data)
@@ -195,6 +250,9 @@ def resource(rel, data):
             text = json.dumps(obj, indent=4, ensure_ascii=False)
     if rel.startswith('assets/') and '/models/' in rel:
         text = text.replace('"neoforge:', '"forge:')  # loaders de modelo (obj, separate_transforms)
+    _m = re.match(r'data/soulsbattlegrounds/souls_bosses/(\w+)\.json$', rel)
+    if _m and _m.group(1) in BOSS_AGILITY:
+        text = json.dumps(_agility(json.loads(text), BOSS_AGILITY[_m.group(1)]), indent=2, ensure_ascii=False)
     if rel.startswith('data/'):
         text = text.replace('"neoforge:', '"forge:')
         for new, old in ID_BACK.items():

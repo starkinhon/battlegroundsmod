@@ -22,6 +22,7 @@ public final class SoulsForge {
         Net.init(modBus);
         ForeignFight.init();
         PortProgress.init();
+        BossReverse.init();
         new BattlegroundsMod(modBus, container);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             Client.init(modBus, container);
