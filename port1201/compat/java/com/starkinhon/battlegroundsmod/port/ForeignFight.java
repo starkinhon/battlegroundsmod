@@ -152,7 +152,7 @@ public final class ForeignFight {
     }
 
     // NPC de luta do JujutsuCraft (feiticeiro, maldição, usuário de maldição): marcado no NBT persistente.
-    private static boolean jujutsuFighter(CompoundTag data) {
+    static boolean jujutsuFighter(CompoundTag data) {
         return data.getBoolean("jjkChara") || data.getBoolean("CursedSpirit") || data.getBoolean("JujutsuSorcerer")
                 || data.getBoolean("CurseUser");
     }
