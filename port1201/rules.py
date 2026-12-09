@@ -1275,6 +1275,29 @@ PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/client/PowerSelectScreen.
     _lit('return once || !Progression.clientOn ||', 'return once || ' + PF + ' || !Progression.clientOn ||'))
 
 
+# Técnicas de carga longa (Fuga, Roxo) não abrem a luta e quebram se ele apanhar carregando (port/PortCharge,
+# Stark 2026-12-09).
+PCH = 'com.starkinhon.battlegroundsmod.port.PortCharge'
+PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/boss/SoulBossAI.java', []).extend([
+    _lit('        boolean stunned = targetStunned();\n',
+         '        boolean stunned = targetStunned();\n'
+         '        if (!' + PCH + '.allowed(boss, name, target, distance, stunned)) {\n            return 0;\n        }\n'),
+    _lit('                if (combo == null || combo.passos().isEmpty()) {\n                    continue;\n                }\n',
+         '                if (combo == null || combo.passos().isEmpty()\n'
+         '                        || ' + PCH + '.comboBlocked(boss, combo.passos(), target, distance, targetStunned())) {\n'
+         '                    continue;\n                }\n'),
+    _lit('        if (skill == null || !off(spec, name)) {\n            return false;\n        }\n        move = name;\n',
+         '        if (skill == null || !off(spec, name) || target != null && !' + PCH + '.allowed(boss, name, target,'
+         ' boss.distanceTo(target), targetStunned())) {\n            return false;\n        }\n        move = name;\n'
+         '        ' + PCH + '.started(boss, name);\n'),
+])
+
+# Port 1.20.1: todos os chefes nascem Tier 0 por padrão (Stark 2026-12-09, vídeos contra mobs de outros mods).
+# /gamerule allbossestier0 false volta ao tier de cada um.
+PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/boss/BossRules.java', []).append(
+    _lit('GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(false))',
+         'GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(true))'))
+
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
     for k, edits in PORT_EDITS.items():
