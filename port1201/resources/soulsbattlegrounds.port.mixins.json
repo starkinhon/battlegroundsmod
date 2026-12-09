@@ -9,6 +9,7 @@
   },
   "mixins": [
     "PortEntityMixin",
+    "PortForeignFightMixin",
     "PortItemMixin",
     "PortItemStackMixin",
     "PortLevelMixin"

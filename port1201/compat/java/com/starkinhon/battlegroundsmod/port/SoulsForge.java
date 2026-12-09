@@ -20,6 +20,7 @@ public final class SoulsForge {
         EventBridge.init(modBus);
         Att.init();
         Net.init(modBus);
+        ForeignFight.init();
         new BattlegroundsMod(modBus, container);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             Client.init(modBus, container);
