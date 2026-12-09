@@ -1303,6 +1303,13 @@ PORT_EDITS.setdefault('com/starkinhon/battlegroundsmod/boss/BossRules.java', [])
     _lit('GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(false))',
          'GameRules.register("allbossestier0", GameRules.Category.MOBS, GameRules.BooleanValue.create(true))'))
 
+# /soul ajuda no port só mostra o que funciona na fase só mobs: sem tipo de mundo Souls nem introdução (Stark 2026-12-09).
+PORT_EDITS['com/starkinhon/battlegroundsmod/command/SoulCommand.java'] = [
+    (r'(private static boolean allowed\(LiteralArgumentBuilder<CommandSourceStack> sub\) \{\n)',
+     r'\1        if (' + PF + r' && ("mundo".equals(sub.getLiteral()) || "intro".equals(sub.getLiteral()))) {\n'
+     r'            return false;\n        }\n'),
+]
+
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
     for k, edits in PORT_EDITS.items():
