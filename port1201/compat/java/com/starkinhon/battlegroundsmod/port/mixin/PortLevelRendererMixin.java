@@ -15,6 +15,11 @@ import net.minecraft.world.entity.Entity;
 // Port 1.20.1: marca o desenho de entidades no mundo (PortView: a pose ali vem com a rotação da câmera).
 @Mixin(LevelRenderer.class)
 public abstract class PortLevelRendererMixin {
+    @Inject(method = "renderLevel", at = @At("HEAD"))
+    private void soulsbattlegrounds$frame(CallbackInfo ci) {
+        PortView.reset();
+    }
+
     @Inject(method = "renderEntity", at = @At("HEAD"))
     private void soulsbattlegrounds$enter(Entity entity, double x, double y, double z, float partial, PoseStack pose, MultiBufferSource buffers,
             CallbackInfo ci) {

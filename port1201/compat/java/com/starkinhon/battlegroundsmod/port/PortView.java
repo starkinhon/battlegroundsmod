@@ -32,6 +32,14 @@ public final class PortView {
         }
     }
 
+    // Começo de cada quadro e de cada estágio nosso: nunca estamos dentro de um renderEntity. Sem isto, um renderEntity
+    // que não chega no RETURN (outro mod cancela no HEAD, ou uma exceção pega mais acima) deixava depth preso em 1 pra
+    // sempre, com a rotação daquele quadro: asas e efeitos do Aizen grudados na tela até fechar o jogo (Stark 2026-12-09,
+    // depois do Fragor/Shift+V, modpack com Oculus/Embeddium/entityculling).
+    public static void reset() {
+        depth = 0;
+    }
+
     public static boolean active() {
         return depth > 0;
     }

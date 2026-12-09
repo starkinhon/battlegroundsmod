@@ -59,6 +59,7 @@ public final class ClientEventBridge {
     // na tela (meteoro do Madara, aviso vermelho). Durante os nossos ouvintes o modelView global vira a rotação, como na
     // 1.21; o que já estava no bufferSource (do jogo) é desenhado antes, e o que o mod deixou lá, antes de voltar.
     private static void postStage(RenderLevelStageEvent event) {
+        PortView.reset();
         MultiBufferSource.BufferSource buffers = mc().renderBuffers().bufferSource();
         buffers.endBatch();
         PoseStack modelView = RenderSystem.getModelViewStack();
