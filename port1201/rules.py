@@ -55,6 +55,8 @@ def resource_path(rel):
     """Novo caminho do recurso no 1.20.1, ou None pra deixar de fora."""
     if rel in ('META-INF/accesstransformer.cfg',):
         return None
+    if rel.startswith('data/soulsbattlegrounds/neoforge/biome_modifier/'):
+        return None  # fase só mobs (Stark 9/12): sem maldições nascendo sozinhas no mundo normal
     if rel.startswith('data/minecraft/tags/worldgen/world_preset/'):
         return None  # fase só mobs (PortFlags): tipo de mundo Souls fora da lista  # o do port (nomes SRG) fica em port1201/resources
     parts = rel.split('/')
@@ -1059,6 +1061,17 @@ PORT_EDITS = {
     'com/starkinhon/battlegroundsmod/boss/SoulBoss.java': [
         (r'(\n(\s*)targetSelector\.addGoal\(3, new NearestAttackableTargetGoal<>\(this, Player\.class, 10, true, false, player -> !neutral\(\)\)\);)',
          r'\1\n\2targetSelector.addGoal(3, com.starkinhon.battlegroundsmod.port.ForeignFight.huntGoal(this, this::neutral));'),
+    ],
+    # Expansão do Gojo, parte branca: as pessoas redesenhadas por cima da luz batiam na profundidade do próprio desenho
+    # anterior (a 1.20.1 transforma o corpo na CPU com a rotação da câmera, o redesenho na GPU) e saíam pontilhadas.
+    # Um polygon offset faz o redesenho ganhar do próprio corpo, ainda atrás das paredes.
+    'com/starkinhon/battlegroundsmod/client/fx/DomainScene.java': [
+        (r'(buffers, 0xF000F0\);\n            \}\n)(            buffers\.endBatch\(\);\n)',
+         r'\1            com.mojang.blaze3d.systems.RenderSystem.enablePolygonOffset();\n'
+         r'            com.mojang.blaze3d.systems.RenderSystem.polygonOffset(-1.0F, -10.0F);\n'
+         r'\2'
+         r'            com.mojang.blaze3d.systems.RenderSystem.polygonOffset(0.0F, 0.0F);\n'
+         r'            com.mojang.blaze3d.systems.RenderSystem.disablePolygonOffset();\n'),
     ],
     'com/starkinhon/battlegroundsmod/intro/Intro.java': [
         (r'if \(!done\(player\) && !com\.starkinhon\.battlegroundsmod\.power\.Progression\.flatWorld\(player\.server\)\)',
