@@ -155,6 +155,17 @@ public final class PortCharge {
         }
     }
 
+    // Só técnica de longe ou ult aprende (soco forte, barragem, agarrão e controles ficam de fora: prender o alvo é o
+    // objetivo deles).
+    private static boolean learnable(SoulBoss boss, String skill) {
+        try {
+            var sk = boss.spec().skills().get(skill);
+            return sk != null && ("alcance".equals(sk.tipo()) || "ult".equals(sk.tipo()) || "livre".equals(sk.tipo()));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     // Aprende: a técnica que deixou o personagem preso LEARN ticks seguidos vira carga longa.
     private static void onTick(LivingEvent.LivingTickEvent event) {
         if (!(event.getEntity() instanceof SoulBoss boss) || boss.level().isClientSide) {
@@ -173,7 +184,7 @@ public final class PortCharge {
             }
             return;
         }
-        if (++s.busyRun >= LEARN && !isLong(boss, s.move)) {
+        if (++s.busyRun >= LEARN && !isLong(boss, s.move) && learnable(boss, s.move)) {
             LEARNED.add(boss.bossId() + ":" + s.move);
             s.chargingUntil = now + CHARGE_WINDOW;
             s.hits = 0;
