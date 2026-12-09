@@ -1160,6 +1160,22 @@ PORT_EDITS.update({
 })
 
 
+# Reflexão por nome em membro do Minecraft: nome SRG no jogo de verdade (port/Srg).
+SRG = 'com.starkinhon.battlegroundsmod.port.Srg.n'
+PORT_EDITS.update({
+    'com/starkinhon/battlegroundsmod/client/fx/FxRenderTypes.java': [
+        _lit('field(type, "state")', 'field(type, ' + SRG + '("state", "f_110511_"))'),
+        _lit('field(state, "textureState")', 'field(state, ' + SRG + '("textureState", "f_110576_"))'),
+        _lit('method(texture.getClass(), "cutoutTexture")', 'method(texture.getClass(), ' + SRG + '("cutoutTexture", "m_142706_"))'),
+    ],
+    'com/starkinhon/battlegroundsmod/challenge/ChallengeArenas.java': [
+        _lit('getDeclaredMethod("getUpdatingChunkIfPresent", long.class)',
+             'getDeclaredMethod(' + SRG + '("getUpdatingChunkIfPresent", "m_140174_"), long.class)'),
+    ],
+})
+PORT_EDITS['com/starkinhon/battlegroundsmod/client/fx/LuffyFx.java'].append(
+    _lit('getDeclaredField("layers")', 'getDeclaredField(' + SRG + '("layers", "f_115291_"))'))
+
 def _port_edits(rel, text):
     key = rel.replace('\\', '/')
     for k, edits in PORT_EDITS.items():

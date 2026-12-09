@@ -32,6 +32,7 @@ public final class SoulsForge {
         static void init(IEventBus modBus, ModContainer container) {
             ClientEventBridge.init(modBus);
             new com.starkinhon.battlegroundsmod.BattlegroundsModClient(modBus, container);
+            modBus.addListener((net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent e) -> e.enqueueWork(Srg::check));
         }
     }
 }

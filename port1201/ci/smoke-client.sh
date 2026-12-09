@@ -93,5 +93,5 @@ grep -nE 'Mixin apply|InvalidInjectionException|InvalidMixinException|NoClassDef
 for c in "$OUT"/crash/*; do [ -f "$c" ] && head -120 "$c"; done
 if [ $joined != 1 ]; then echo "CLIENTE NAO ENTROU NO MUNDO"; tail -150 "$OUT/client.log" 2>/dev/null; tail -60 "$OUT/gradle-client.log"; exit 1; fi
 if ls "$OUT"/crash/* >/dev/null 2>&1; then exit 1; fi
-if grep -qE 'Mixin apply failed|InvalidInjectionException|InvalidMixinException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Unreported exception' "$OUT/client.log"; then exit 1; fi
+if grep -qE 'reflexao SRG FALHOU|Mixin apply failed|InvalidInjectionException|InvalidMixinException|NoSuchMethodError|NoSuchFieldError|AbstractMethodError|Unreported exception' "$OUT/client.log"; then exit 1; fi
 echo "CLIENTE ENTROU, RODOU OS MOBS E NAO QUEBROU"
