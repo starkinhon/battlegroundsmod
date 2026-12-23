@@ -1,0 +1,483 @@
+# Pain e Barba Negra JOGÁVEIS (PR #870): todas as teclas de verdade, com recarga ligada, 2º toque, avisos e danos no log.
+/devc fechar
+/dev preparar
+/gamemode survival
+/gamerule doImmediateRespawn true
+/gamerule keepInventory true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/effect give @s minecraft:resistance infinite 255 true
+/effect give @s minecraft:regeneration infinite 255 true
+/effect give @s minecraft:saturation infinite 1 true
+/dev soltar
+/kill @e[type=!player]
+/devc hud on
+/devc fov 80
+/soul semcooldown false
+/soul escolher pain
+espera 20
+/devc tecla x
+espera 5
+/devc print pain870/aviso_sem_alvo
+espera 20
+# Z Shinra Tensei
+/tp @s 20000 -60 0 180 0
+espera 60
+/summon husk 20000 -60 -7 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca z
+/devc gravar pain870/z 6
+/devc tecla z 2
+espera 60
+/devc print pain870/z_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# X puxa, X empurra
+/tp @s 20150 -60 0 180 0
+espera 60
+/summon husk 20150 -60 -14 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca x_x
+/devc gravar pain870/x_x 6
+/devc tecla x 2
+espera 24
+/devc print pain870/x_segurando
+/devc tecla x 2
+espera 60
+/devc print pain870/x_x_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+espera 420
+# X puxa, Z atravessa
+/tp @s 20300 -60 0 180 0
+espera 60
+/summon husk 20300 -60 -14 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca x_z
+/devc gravar pain870/x_z 6
+/devc tecla x 2
+espera 24
+/devc tecla z 2
+espera 60
+/devc print pain870/x_z_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# C Hastes
+/tp @s 20450 -60 0 180 0
+espera 60
+/summon husk 20450 -60 -14 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca c
+/devc gravar pain870/c 6
+/devc tecla c 2
+espera 60
+/devc print pain870/c_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# B toque: redoma
+/tp @s 20600 -60 0 180 0
+espera 60
+/summon husk 20600 -60 -18 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca b_toque
+/devc gravar pain870/b_toque 6
+/devc tecla b 2
+espera 120
+/devc print pain870/b_toque_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# B segurar: lua, B de novo: cai
+/tp @s 20750 -60 0 180 0
+espera 60
+/summon husk 20750 -60 -25 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 20 8
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca b_lua
+/devc gravar pain870/b_lua 12
+/devc tecla b 14
+espera 160
+/devc camera tras 30 12
+espera 60
+/devc print pain870/b_lua
+/devc tecla b 2
+espera 5
+/devc print pain870/b_lua_caindo
+espera 120
+/devc print pain870/b_lua_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+Z Preta
+/tp @s 21050 -60 0 180 0
+espera 60
+/summon husk 21050 -60 -4 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sz
+/devc gravar pain870/sz 6
+/devc tecla shift 9
+espera 2
+/devc tecla z 3
+espera 60
+/devc print pain870/sz_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+X Humano
+/tp @s 21200 -60 0 180 0
+espera 60
+/summon husk 21200 -60 -5 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sx
+/devc gravar pain870/sx 6
+/devc tecla shift 9
+espera 2
+/devc tecla x 3
+espera 60
+/devc print pain870/sx_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+C Asura
+/tp @s 21350 -60 0 180 0
+espera 60
+/summon husk 21350 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sc
+/devc gravar pain870/sc 6
+/devc tecla shift 9
+espera 2
+/devc tecla c 3
+espera 100
+/devc print pain870/sc_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+V Tempestade
+/tp @s 21500 -60 0 180 0
+espera 60
+/summon husk 21500 -60 -8 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 20 8
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sv
+/devc gravar pain870/sv 8
+/devc tecla shift 9
+espera 2
+/devc tecla v 3
+espera 100
+/devc print pain870/sv_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# V Vila
+/tp @s 21700 -60 0 180 0
+espera 60
+/summon husk 21700 -60 -20 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 60 30
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca v
+/devc gravar pain870/v 10
+/devc tecla v 2
+espera 220
+/devc print pain870/v_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Trava de gravidade: Z e logo X tem que avisar
+/tp @s 22500 -60 0 180 0
+espera 60
+/summon husk 22500 -60 -10 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera jogador
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/devc tecla z 2
+espera 40
+/devc tecla x 2
+espera 5
+/devc print pain870/aviso_gravidade
+/dev soltar
+/kill @e[type=husk]
+/soul escolher barbanegra
+espera 40
+# Z Kurouzu, Z soco
+/tp @s 22650 -60 0 180 0
+espera 60
+/summon husk 22650 -60 -10 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca z_z
+/devc gravar bn870/z_z 6
+/devc tecla z 2
+espera 32
+/devc print bn870/z_segurando
+/devc tecla z 2
+espera 60
+/devc print bn870/z_z_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# X toque
+/tp @s 22800 -60 0 180 0
+espera 60
+/summon husk 22800 -60 -12 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca x1
+/devc gravar bn870/x1 6
+/devc tecla x 2
+espera 60
+/devc print bn870/x1_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+espera 160
+# X nível 3
+/tp @s 22950 -60 0 180 0
+espera 60
+/summon husk 22950 -60 -12 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 14 5
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca x3
+/devc gravar bn870/x3 8
+/devc tecla x 45
+espera 120
+/devc print bn870/x3_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# C Black Hole e B Liberação
+/tp @s 23150 -60 0 180 0
+espera 60
+/summon husk 23150 -60 -10 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 20 9
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca c_b
+/devc gravar bn870/c_b 8
+/devc tecla c 2
+espera 110
+/devc tecla b 2
+espera 120
+/devc print bn870/c_b_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+X chão
+/tp @s 23350 -60 0 180 0
+espera 60
+/summon husk 23350 -60 -6 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 9 3
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sx
+/devc gravar bn870/sx 6
+/devc tecla shift 9
+espera 2
+/devc tecla x 3
+espera 60
+/devc print bn870/sx_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# Shift+C Kaikyo
+/tp @s 23500 -60 0 180 0
+espera 60
+/summon husk 23500 -60 -12 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 35 16
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca sc
+/devc gravar bn870/sc 8
+/devc tecla shift 9
+espera 2
+/devc tecla c 3
+espera 170
+/devc print bn870/sc_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+# V Terremoto
+/tp @s 23800 -60 0 180 0
+espera 60
+/summon husk 23800 -60 -12 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 10
+/devc camera tras 45 20
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/dev info @e[type=husk]
+/devc marca v
+/devc gravar bn870/v 8
+/devc tecla v 2
+espera 220
+/devc print bn870/v_fim
+/devc gravar parar
+/dev info @e[type=husk]
+/dev info @s
+/dev soltar
+/kill @e[type=husk]
+espera 100
+/devc camera jogador
+# Livro / escolha
+/devc tecla u
+espera 20
+/devc print bn870/tela_kit
+/devc fechar
+/soul escolher pain
+espera 20
+/devc tecla u
+espera 20
+/devc print pain870/tela_kit
+/devc fechar
+espera 20
+/devc marca FIM
+sair

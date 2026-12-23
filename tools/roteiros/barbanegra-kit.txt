@@ -51,25 +51,26 @@ espera 40
 espera 160
 /devc gravar parar
 /kill @e[type=husk]
-# V Liberacao (depois do C, com blocos guardados)
+# B Liberacao (depois do C, com blocos guardados)
 /tp @s 300 -60 0 180 0
 /summon husk 300 -60 -14 {PersistenceRequired:1b,NoAI:1b}
 espera 20
 /devc tecla c
 espera 130
 /devc camera fixa 308 -56 8 140 10
-/devc gravar barbanegra/v 2
-/devc tecla v
+/devc gravar barbanegra/b 2
+/devc tecla b
 espera 80
 /devc gravar parar
 /kill @e[type=husk]
-# B Terremoto
+# V Terremoto (ult)
 /tp @s 0 -60 200 180 0
 /summon husk 0 -60 188 {PersistenceRequired:1b,NoAI:1b}
 espera 40
 /devc camera fixa 18 -50 214 135 20
-/devc gravar barbanegra/b 2
-/devc tecla b
+/devc gravar barbanegra/v 2
+/soul carregar
+/devc tecla v
 espera 200
 /devc gravar parar
 /devc camera jogador
