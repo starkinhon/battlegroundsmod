@@ -1,5 +1,5 @@
 import re,os,json
-OUT='/home/user/battlegroundsmod/src/main/resources/assets/soulsbattlegrounds/shaders/core/'
+OUT=__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/../../../src/main/resources/assets/soulsbattlegrounds/shaders/core/'
 LIC='// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.\n// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.\n'
 rd=lambda n:open('sh/'+n).read()
 g=rd('gate.f'); NZ=g[:g.index('varying vec2 vUv')].strip()+'\n'
