@@ -190,6 +190,8 @@ public class PowerSelectScreen extends Screen {
             case "one_punch" -> "One Punch Man";
             case "makima" -> "Chainsaw Man";
             case "shigaraki" -> "My Hero Academia";
+            case "pain" -> "Naruto";
+            case "barbanegra" -> "One Piece";
             default -> "";
         };
     }

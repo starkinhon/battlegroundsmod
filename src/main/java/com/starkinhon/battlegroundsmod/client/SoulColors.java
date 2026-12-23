@@ -45,6 +45,8 @@ public final class SoulColors {
         put("gaara", 34, .42f); // Gaara: Areia
         put("naruto", 38, .90f); // Naruto: Chakra da Kurama
         put("makima", 341, .52f); // Makima: Rosa avermelhado do cabelo
+        put("pain", 252, .42f); // Pain: Lilás do Rinnegan
+        put("barbanegra", 8, .14f); // Barba Negra: Breu da Yami Yami
         put("rubber_boy", 42, .20f); // Luffy: Branco do Nika
         put("one_punch", 50, .06f); // Saitama: Careca (branco)
         put("kuririn", 52, .78f); // Kuririn: Amarelo do Kienzan

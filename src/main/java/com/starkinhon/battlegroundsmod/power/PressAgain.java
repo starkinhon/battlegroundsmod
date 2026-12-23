@@ -113,7 +113,17 @@ public final class PressAgain {
             new Skill("nanami", Z, (p, l) -> Nanami.shortcutIdle(p)),
             new Skill("nobara", Z, (p, l) -> Nobara.hairpinReady(p)),
             new Skill("nobara", B, Nobara::recallReady),
-            new Skill("miwa", X, (p, l) -> Miwa.domainUp(p)));
+            new Skill("miwa", X, (p, l) -> Miwa.domainUp(p)),
+            // Pain: with someone in the Bansho's hand, X pushes them away and Z is the combo; B drops the moon
+            new Skill(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.ID, X,
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.pain.Bansho.holding(p)),
+            new Skill(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.ID, Z,
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.pain.Bansho.holding(p)),
+            new Skill(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.ID, B,
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.pain.Chibaku.moonUp(p)),
+            // Barba Negra: Z again with someone in the Kurouzu's hand, the seismic punch
+            new Skill(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID, Z,
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.barbanegra.Kurouzu.holding(p)));
 
     // Server: the mask each player was last sent.
     private static final Map<UUID, Integer> SENT = new HashMap<>();

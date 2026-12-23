@@ -43,6 +43,8 @@ public final class Kaikyo {
     static final int BUDGET = 5000;
     // a column taller than this (a tree, a tower) moves only its lower part
     static final int STACK = 24;
+    // The most a column ever moves: the far edge at the steepest angle (46 x tan 0.4 = 19.5), plus one.
+    static final int MAX_SHIFT = (int) Math.ceil(R * Math.tan(ANGLE)) + 1;
 
     private Kaikyo() {
     }
@@ -210,7 +212,11 @@ public final class Kaikyo {
                     continue;
                 }
                 int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, g + STACK);
-                if (!movable(level, x, z, g - 1, top)) {
+                // the column moves up to MAX_SHIFT blocks up or down: what it would be written over (a chest just above the
+                // top or a basement under the ground) counts too, so a block with contents is never overwritten (Stark
+                // 2026-12-23, playable: Kaikyo in someone's base)
+                if (!movable(level, x, z, g - 1, top) || holdsContents(level, x, z, g - 1 - MAX_SHIFT, g - 2)
+                        || holdsContents(level, x, z, top + 1, top + MAX_SHIFT)) {
                     continue;
                 }
                 double u = Mth.clamp((d - R * 0.72) / (R * 0.28), 0, 1);
@@ -219,6 +225,18 @@ public final class Kaikyo {
             }
         }
         return out;
+    }
+
+    // A block with contents (a chest, a furnace, a spawner) between y0 and y1. Only those: the ground under a column may
+    // be bedrock or an aquifer, which the shift may write over (a flat world's 4 blocks would refuse every column).
+    private static boolean holdsContents(ServerLevel level, int x, int z, int y0, int y1) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = Math.max(y0, level.getMinBuildHeight()); y <= Math.min(y1, level.getMaxBuildHeight() - 1); y++) {
+            if (level.getBlockState(p.set(x, y, z)).hasBlockEntity()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean movable(ServerLevel level, int x, int z, int y0, int y1) {

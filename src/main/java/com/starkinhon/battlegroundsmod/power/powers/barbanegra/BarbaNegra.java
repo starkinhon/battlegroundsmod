@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-// Barba Negra (One Piece, Marshall D. Teach) for the villains' tournament video (Stark 2026-12-05): for now only an entity
-// of a divine soul (boss/BarbaNegraEntity), not a soul a player can wear; the playable one comes in a later update.
+// Barba Negra (One Piece, Marshall D. Teach), made for the villains' tournament video (Stark 2026-12-05) as an entity of a
+// divine soul (boss/BarbaNegraEntity); a divine soul a player wears since Stark 2026-12-23.
 // Ported from the approved preview (forja/barba-negra-kit, https://claude.ai/artifact/JST2CNPcFcW45GD38pJDHk, v4.1):
 // the game repeats its timeline (seconds x 20), its numbers and its look (client/fx/BnFx). Two fruits:
 // the Yami Yami (darkness: pulls, swallows, cancels powers by touch) and the Gura Gura (tremors: cracks the air).
@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
 //   Shift+X (Kaishin.ground): a jump and a punch to the ground, a flat cracked plate, a crater and nine fissures.
 //   C Black Hole (BlackHole): a smoky pool of 28 round him, the houses and foes sink, the world darkens; the blocks are kept.
 //   Shift+C Kaikyo (Kaikyo): he grabs the air and pulls it aside: the ground of 46 round tilts, everything slides off.
-//   V Liberacao (Liberacao): spits all the kept blocks in a fan, real hits that break houses.
-//   B Terremoto das Trevas (Terremoto): a black hole high over his head, a dark punch and a light punch, a seismic dome
+//   B Liberacao (Liberacao): spits all the kept blocks in a fan, real hits that break houses.
+//   V Terremoto das Trevas (Terremoto), the ult: a black hole high over his head, a dark punch and a light punch, a seismic dome
 //     that cracks and bursts, an earth wave of 120 blocks, black fissures.
 //   Passive: the body of darkness takes 15% more damage (manga) and has 35% chance to swallow half of an energy technique.
 public final class BarbaNegra {
@@ -59,9 +59,26 @@ public final class BarbaNegra {
                 new Ability(0, 0, Kurouzu::use),
                 new Ability(240, 0, Kaishin::use),
                 new Ability(440, 0, BlackHole::use),
-                new Ability(320, 0, Liberacao::use),
-                new Ability(2400, 0, Terremoto::use)),
+                // V the Terremoto das Trevas (the ult: a player spends the bar), B the Liberacao (Stark 2026-12-23: the mob
+                // had them the other way; on V the Liberacao would have needed a full bar just to spit the blocks)
+                new Ability(2400, 0, Terremoto::use),
+                new Ability(320, 0, Liberacao::use)),
                 Arrays.asList(null, new Ability(280, 0, Kaishin::ground), new Ability(800, 0, Kaikyo::use), null, null));
+    }
+
+    // The bag goes with its owner (Stark 2026-12-23, playable: a player who leaves, dies or a mob gone would keep up to
+    // 1500 block states in memory for nothing, under an entity id the next entity may get).
+    public static void register() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
+            if (!e.getLevel().isClientSide()) {
+                BAG.remove(e.getEntity().getId());
+            }
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> {
+            if (!e.getEntity().level().isClientSide()) {
+                BAG.remove(e.getEntity().getId());
+            }
+        });
     }
 
     public static void resetStatics() {
@@ -107,6 +124,24 @@ public final class BarbaNegra {
 
     static float frac(double share) {
         return (float) (LIFE * share);
+    }
+
+    // A move that can't go off says why on the action bar (a player; never fail in silence). Always false.
+    static boolean no(LivingEntity caster, String key, Object... args) {
+        SubCommon.warn(caster, "barbanegra." + key, args);
+        return false;
+    }
+
+    static int secs(int ticks) {
+        return Math.max(1, (ticks + 19) / 20);
+    }
+
+    // A player's key cooldown on the HUD for a move that keeps its own clock (the Kurouzu), on the key that runs it.
+    static void showCooldown(LivingEntity caster, int slot, int ticks) {
+        if (ticks > 0 && caster instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.starkinhon.battlegroundsmod.power.SkillSwap.raiseCooldown(caster, ID, slot, ticks);
+            com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);
+        }
     }
 
     // ---------- the bag ----------

@@ -55,6 +55,7 @@ public final class Bansho {
 
     static void release(LivingEntity caster) {
         Held h = HELD.remove(caster.getId());
+        showCooldown(caster);
         if (h != null) {
             h.release.run();
             SubNet.send(Combat.level(caster), PnNet.PULL_ONE, caster.getId(), Combat.handPos(caster), Combat.center(h.target), 2, 0, 0);
@@ -67,12 +68,16 @@ public final class Bansho {
         if (inHand != null) {
             return repel(caster, level, inHand);
         }
-        if (Pain.gravityLocked(caster) || SubCommon.hasState(caster, "pain_bansho_cd")) {
-            return false;
+        if (Pain.gravityLocked(caster)) {
+            return Pain.gravityNo(caster);
+        }
+        if (SubCommon.hasState(caster, "pain_bansho_cd")) {
+            showCooldown(caster);
+            return Pain.no(caster, "bansho_recarga", Pain.secs(SubCommon.remaining(caster, "pain_bansho_cd")));
         }
         LivingEntity target = SubCommon.aimed(caster, RANGE);
         if (target == null) {
-            return false;
+            return Pain.no(caster, "bansho_sem_alvo", (int) RANGE);
         }
         PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
         int interrupts = data.interrupts;
@@ -107,6 +112,7 @@ public final class Bansho {
                 SubNet.send(level, PnNet.PULL_ONE, caster.getId(), Combat.handPos(caster), Combat.center(target), 1, HOLD, 0);
             }
             if (held(caster) == null) {
+                showCooldown(caster);
                 return true;
             }
             if (age >= AIM + PULL + HOLD) {
@@ -116,6 +122,11 @@ public final class Bansho {
             return false;
         });
         return true;
+    }
+
+    // A player's X shows what is left of the 20 s once the hand is empty again (while holding, X is the push).
+    private static void showCooldown(LivingEntity caster) {
+        Pain.showCooldown(caster, 1, SubCommon.remaining(caster, "pain_bansho_cd"));
     }
 
     // The second press: a small Shinra out of the hand pushes the one held away (no house-breaking throw: that is Z's combo).

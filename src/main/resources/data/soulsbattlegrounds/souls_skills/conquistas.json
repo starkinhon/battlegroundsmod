@@ -30,7 +30,9 @@
     "makima",
     "one_punch",
     "rubber_boy",
-    "shigaraki"
+    "shigaraki",
+    "pain",
+    "barbanegra"
   ],
   "skills": {
     "kuririn": [
@@ -271,6 +273,26 @@
       4,
       5,
       8
+    ],
+    "pain": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "barbanegra": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6,
+      7
     ]
   },
   "alvos": {
@@ -375,7 +397,9 @@
       "manipulator": "The Manipulator",
       "one_punch": "Caped Baldy",
       "rubber_boy": "Joy Boy",
-      "shigaraki": "Symbol of Fear"
+      "shigaraki": "Symbol of Fear",
+      "pain": "God of Pain",
+      "barbanegra": "Two Devil Fruits"
     },
     "alvos/bleach": {
       "rukia": "White Snow Dancer",
