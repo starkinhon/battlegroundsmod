@@ -38,7 +38,11 @@ public record ChallengeSpec(int raio, int altura, int subAlmasParaChefes, double
         }
     }
 
-    public record Challenge(String id, String foco, List<String> itens) {
+    // vaga: the arena slot of a character added after 1.0.0, always a new number after the last one. An arena stays built in
+    // the player's world and only its fight floor is cleaned on a new fight, so moving the older ones along the row (what a
+    // new line in the middle of the books would do) would leave another arena's scenery around them. Without vaga: the
+    // position among the ones that have none.
+    public record Challenge(String id, String foco, List<String> itens, Integer vaga) {
     }
 
     public Challenge challenge(String id) {
@@ -87,17 +91,35 @@ public record ChallengeSpec(int raio, int altura, int subAlmasParaChefes, double
         return null;
     }
 
-    // Position of the challenge across every book: each one has its own arena slot.
+    // The arena slot of the challenge: its own vaga, or its position across every book among the ones without one.
     public int slot(String challenge) {
         int index = 0;
         for (Universe universe : universos) {
             for (Challenge c : universe.desafios()) {
                 if (c.id().equals(challenge)) {
-                    return index;
+                    return c.vaga() != null ? c.vaga() : index;
                 }
-                index++;
+                if (c.vaga() == null) {
+                    index++;
+                }
             }
         }
         return -1;
+    }
+
+    // The challenge whose arena is in this slot, or null.
+    public String atSlot(int slot) {
+        int index = 0;
+        for (Universe universe : universos) {
+            for (Challenge c : universe.desafios()) {
+                if ((c.vaga() != null ? c.vaga() : index) == slot) {
+                    return c.id();
+                }
+                if (c.vaga() == null) {
+                    index++;
+                }
+            }
+        }
+        return null;
     }
 }

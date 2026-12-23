@@ -1,0 +1,53 @@
+# Pain e Barba Negra no mundo Souls (progressão ligada): conquistas de alvo, página do Livro e a luta sem a arena se
+# refazer no meio quando o jogador está no fundo de uma cratera (o log não pode ter "alguém caiu no void").
+# Os critérios dentro de "Universo Naruto", "Outros mundos" e "Devorador de Deuses" ficam em saves/<mundo>/advancements.
+# Rodar: gradlew runClient -Pmundo=PainBnSouls -PmundoTipo=soulsbattlegrounds:souls -Proteiro=arenas-pain-bn-2
+
+/devc fechar
+/soul intro pular
+/dev preparar
+/devc janela 1280 720
+espera 200
+/devc fechar
+/clear @s
+/give @s soulsbattlegrounds:livro_desafios
+/soul desafios liberar shikamaru
+/soul desafios liberar ino
+/soul desafios liberar kakashi
+/soul desafios liberar gaara
+/soul desafios liberar naruto
+/soul desafios liberar sasuke
+/soul desafios liberar nobara
+/soul desafios liberar miwa
+/soul desafios liberar nanami
+/soul desafios liberar itadori
+/gamemode survival
+/effect give @s minecraft:resistance 900 4 true
+
+/soul desafios ir pain
+espera arena pain 2400
+espera 700
+/devc print pbn2/luta_pain
+/damage @e[type=soulsbattlegrounds:pain,limit=1] 9000 minecraft:player_attack by @s
+espera 200
+/execute if entity @s[advancements={soulsbattlegrounds:alvos/pain=true}] run say CONQUISTA PAIN OK
+espera 100
+
+/soul desafios ir barbanegra
+espera arena barbanegra 2400
+espera 700
+/devc print pbn2/luta_barbanegra
+/damage @e[type=soulsbattlegrounds:barbanegra,limit=1] 9000 minecraft:player_attack by @s
+espera 200
+/execute if entity @s[advancements={soulsbattlegrounds:alvos/barbanegra=true}] run say CONQUISTA BARBA NEGRA OK
+espera 200
+
+/devc fechar
+/devc olhar 0 -60
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 60
+/devc print pbn2/livro
+/devc fechar
+sair

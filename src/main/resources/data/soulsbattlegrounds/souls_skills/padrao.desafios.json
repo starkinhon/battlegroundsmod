@@ -36,7 +36,8 @@
         {"id": "gaara", "foco": "Defesa. A areia bloqueia tudo e esmaga quem chega perto.", "itens": ["soulsbattlegrounds:bandana_ninja"]},
         {"id": "naruto", "foco": "Pressão. Clones por todo lado e Rasengan.", "itens": ["soulsbattlegrounds:kunai_hiraishin"]},
         {"id": "sasuke", "foco": "Velocidade. Chidori, e o Sharingan esquiva dos seus golpes.", "itens": ["soulsbattlegrounds:kusanagi"]},
-        {"id": "madara", "foco": "Guerra. Katon, Susanoo e o Meteoro. O deus deste universo.", "itens": ["soulsbattlegrounds:gunbai"]}
+        {"id": "madara", "foco": "Guerra. Katon, Susanoo e o Meteoro. O deus deste universo.", "itens": ["soulsbattlegrounds:gunbai"]},
+        {"id": "pain", "foco": "Gravidade. Ele puxa, empurra e joga o chão em cima de você. Guarde a esquiva pro Shinra Tensei.", "vaga": 31}
       ]
     },
     {
@@ -96,7 +97,8 @@
       "piso": ["minecraft:deepslate_tiles", "minecraft:polished_blackstone_bricks"],
       "pilar": "minecraft:dark_oak_log",
       "desafios": [
-        {"id": "joy_boy", "foco": "Gear 5. Borracha, risada e o cenário virando desenho. Quando ele cansa e fica faminto, é a hora."}
+        {"id": "joy_boy", "foco": "Gear 5. Borracha, risada e o cenário virando desenho. Quando ele cansa e fica faminto, é a hora."},
+        {"id": "barbanegra", "foco": "Escuridão e terremoto. Ele puxa você pra mão dele e racha o ar. Não fique em cima da poça preta.", "vaga": 32}
       ]
     },
     {

@@ -74,8 +74,8 @@ def leaf_tower(v, x, y, z, w, floors, rng, roof):
 @arena('pain')
 def vila_da_folha_devastada():
     """The Hidden Leaf right after the giant Shinra Tensei: one enormous bowl where the village was, everything thrown
-    outwards from its centre, the houses of the rim torn open on the side of the blast, the Hokage mountain looking down
-    on it and, up in the sky, the rock ball of the Chibaku Tensei with pieces of the village stuck in it."""
+    outwards from its centre, the houses of the rim torn open on the side of the blast, a bare rocky mountain behind
+    it and, up in the sky, the rock ball of the Chibaku Tensei with pieces of the village stuck in it."""
     v = Vox(); n = Noise(8701); rng = np.random.default_rng(8701)
     R, EXT, WALL = 66, 166, 150
     FLOOR, RIM, UP = 66, 104, 17
@@ -103,8 +103,15 @@ def vila_da_folha_devastada():
         cz = cliff_front(x)
         if z < cz:
             d = cz - z
-            top = 58 + n.f2(x, z, 26, 3) * 6 - max(0, abs(x) - 78) * 0.9
-            h = max(h, min(top, UP + d * 7 + n.f2(x, z, 7, 2) * 3))
+            # a natural mountain: buttresses and gullies down the front, ledges on the way up, an uneven skyline
+            gully = max(0.0, n.f2(x + z * 0.15, 40, 15, 3) * 13 + 3.5) + max(0.0, n.f2(x, z, 6, 2)) * 3
+            top = 57 + n.f2(x, 90, 34, 2) * 13 + n.f2(x, z, 22, 3) * 7 - max(0, abs(x) - 78) * 0.9
+            up = max(0.0, d - gully) * 3.6
+            ledge = 11 + n.f2(x, z, 30, 2) * 3
+            k = up % ledge
+            up = up - k + min(ledge, k * 1.9)
+            foot = min(6.0, d * 0.7)                     # loose rock piled at the foot
+            h = max(h, min(top, UP + max(up, foot) + n.f2(x, z, 5, 2) * 2.4))
         return int(round(h))
     soil = Pick(n, [('coarse_dirt', 5), ('dirt', 3), ('packed_mud', 4), ('rooted_dirt', 2), ('tuff', 1)], 8)
     bare = Pick(n, [('tuff', 3), ('gravel', 2), ('stone', 3), ('andesite', 2), ('packed_mud', 1)], 6)
@@ -136,71 +143,6 @@ def vila_da_folha_devastada():
         k = (y + n.f2(x, z, 20, 2) * 2) % 7
         return 'stone' if k < 1.6 else 'packed_mud' if k < 2.6 else earth.at(x, y, z)
     H = terrain(v, hmap, -EXT, EXT, -EXT, EXT, top, deep, deep, min_depth=4)
-
-    # ---- the Hokage mountain: five faces ----
-    def head(cx, cz, s, hair, seed):
-        cy = UP + 24
-        def f(X, Y, Z):
-            x, y, z = (X - cx) / s, (Y - cy) / s, (Z - cz) / s         # face looks to +z
-            ax = np.abs(x)
-            jaw = np.where(y < 0, 1 - 0.18 * np.clip(-y, 0, 1.2) ** 1.5, 1.0)
-            d = np.sqrt((x / (0.90 * jaw)) ** 2 + (y / 1.06) ** 2 + (z / 0.80) ** 2) - 1
-            sock = np.sqrt(((ax - 0.36) / 0.25) ** 2 + ((y - 0.08) / 0.12) ** 2 + ((z - 0.80) / 0.24) ** 2) - 1
-            d = np.maximum(d, -sock * 0.25)
-            mouth = np.maximum(np.abs(y + 0.56) - 0.045, np.maximum(ax - 0.30, 0.55 - z))
-            d = np.maximum(d, -mouth)
-            d = np.minimum(d, np.sqrt((ax - 0.36) ** 2 + ((y - 0.27) * 1.6) ** 2 + ((z - 0.70) * 1.2) ** 2) - 0.17)   # brows
-            nose = np.sqrt((x * 1.5) ** 2 + ((z - 0.80 - 0.18 * np.clip(0.15 - y, 0, 0.5)) * 1.2) ** 2 + (np.clip(np.abs(y + 0.08) - 0.20, 0, 9)) ** 2) - 0.14
-            d = np.minimum(d, nose)
-            lip = np.sqrt((np.clip(ax - 0.17, 0, 9)) ** 2 + ((y + 0.66) * 1.4) ** 2 + (z - 0.66) ** 2) - 0.10
-            d = np.minimum(d, lip)
-            d = np.minimum(d, np.sqrt(((ax - 0.86) * 2.4) ** 2 + ((y - 0.02) * 1.2) ** 2 + ((z - 0.05) * 1.6) ** 2) - 0.25)          # ears
-            # the headband plate
-            band = np.maximum(np.sqrt((x / 0.93) ** 2 + (z / 0.87) ** 2) - 1, np.abs(y - 0.52) - 0.09)
-            if hair in ('short', 'spiky'):
-                d = np.minimum(d, band)
-            cap = np.sqrt((x / 1.0) ** 2 + ((y - 0.35) / 1.12) ** 2 + ((z + 0.12) / 0.92) ** 2) - 1
-            cap = cap + 0.055 * (np.sin(x * 21) > 0.35)          # strands: grooves cut into the hair
-            hairline = {'long': 0.62, 'spiky': 0.66, 'short': 0.70, 'bald': 0.8, 'fringe': 0.60}[hair]
-            d = np.minimum(d, np.maximum(cap, hairline - y - 0.5 * np.clip(0.25 - z, 0, 1)))
-            if hair in ('long', 'fringe'):
-                side = np.sqrt(((ax - 0.90 + 0.10 * np.clip(-y, 0, 1.2)) / 0.17) ** 2 + ((z - 0.12) / 0.36) ** 2) - 1 + 0.3 * (np.sin(z * 24) > 0.3)
-                d = np.minimum(d, np.maximum(side * 0.2, np.maximum(y - 0.7, -1.18 - y)))
-            if hair == 'fringe':
-                for sg in (-1, 1):
-                    d = np.minimum(d, _seg(x, y, z, (sg * 0.10, 0.95, 0.66), (sg * 0.58, 0.25, 0.78), 0.16, 0.05))
-            if hair == 'spiky':
-                g = np.random.default_rng(seed)
-                for i in range(15):
-                    t = -1.5 + 3.0 * i / 14 + g.uniform(-.08, .08); L = g.uniform(1.45, 1.75)
-                    d = np.minimum(d, _seg(x, y, z, (math.sin(t) * 0.72, 0.35 + math.cos(t) * 0.78, 0.12), (math.sin(t) * L * 0.86, 0.30 + math.cos(t) * L, 0.25), 0.24, 0.03))
-            if hair == 'bald':     # the old one: a small beard and a flat hat rim
-                d = np.minimum(d, _seg(x, y, z, (0, -0.95, 0.52), (0, -1.42, 0.62), 0.22, 0.05))
-                d = np.minimum(d, np.maximum(np.sqrt(x ** 2 + z ** 2) - 1.22 + np.clip(y - 0.62, 0, 1) * 1.7, 0.58 - y))
-            return d * s
-        def blk(x, y, z):
-            ly = (y + 0.5 - cy) / s; lx = (x + 0.5 - cx) / s; lz = (z + 0.5 - cz) / s
-            if abs(abs(lx) - 0.36) < 0.24 and abs(ly - 0.07) < 0.13 and lz > 0.42:
-                return 'smooth_sandstone' if abs(ly - 0.07) < 0.055 and abs(abs(lx) - 0.36) > 0.07 else 'packed_mud'
-            if abs(ly + 0.56) < 0.06 and abs(lx) < 0.32 and lz > 0.4:
-                return 'packed_mud'
-            if hair in ('short', 'spiky') and abs(ly - 0.52) < 0.10 and lz > 0.1:
-                return 'cut_sandstone' if abs(lx) < 0.42 else 'packed_mud'
-            if ly > 0.62 or abs(lx) > 0.86:
-                return 'sandstone'
-            return 'smooth_sandstone' if n.f3(x, y, z, 6) > -0.35 else 'sandstone'
-        q = int(s * 1.9)
-        box = ((int(cx - q), int(cy - q), int(cz - s)), (int(cx + q), int(cy + q), int(cz + s * 1.4)))
-        _np_sculpt(v, box, f, blk, shell=99)
-    for i, (x, s, hair) in enumerate(((-62, 14.5, 'long'), (-31, 14.5, 'short'), (0, 15, 'bald'), (31, 14.5, 'spiky'), (62, 14.5, 'fringe'))):
-        head(x, cliff_front(x) - 3, s, hair, 40 + i)
-    # the blast cracked the mountain between two of them
-    for t in range(60):
-        y = UP + t; x = 46.5 + n.f2(t, 5, 7, 3) * 5
-        for w in range(-1, 1 + (t > 25)):
-            for z in range(int(cliff_front(46)) - 6, int(cliff_front(46)) + 5):
-                if v.get(int(x) + w, y, z):
-                    v.set(int(x) + w, y, z, 'brown_terracotta' if z < cliff_front(46) - 4 else None)
 
     # ---- the houses of the rim, opened on the side of the blast ----
     spots = []
@@ -361,7 +303,7 @@ def vila_da_folha_devastada():
                         v.set(int(c[0]) + x, int(c[1]) + y, int(c[2]) + z, stone.at(x + i * 7, y, z))
     F = mr + 22
     meta = dict(universo='naruto', personagem='Pain', lugar='Vila da Folha devastada', nome='Vila da Folha devastada',
-                canon='A Vila da Folha logo depois do Shinra Tensei gigante: uma cratera enorme onde ficava a vila, casas arremessadas e meio enterradas apontando pra fora, a borda com os prédios rasgados, o monte dos Hokages olhando tudo e a bola de pedra do Chibaku Tensei no céu.',
+                canon='A Vila da Folha logo depois do Shinra Tensei gigante: uma cratera enorme onde ficava a vila, casas arremessadas e meio enterradas apontando pra fora, a borda com os prédios rasgados, o monte de pedra atrás de tudo e a bola de pedra do Chibaku Tensei no céu.',
                 R=R, altura=90, ceu=['#7fa6cf', '#d9cdb8'], neblina=[170, 430],
                 jogador=[0, 1, 26], desafiante=[0, 1, -22], camLado=[96, 74, 132], alvoY=12, aberto=True,
                 tints=dict(grass=(122, 158, 74), foliage=(96, 142, 62)),

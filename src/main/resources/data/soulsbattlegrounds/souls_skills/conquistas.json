@@ -312,7 +312,8 @@
       "gaara",
       "naruto",
       "sasuke",
-      "madara"
+      "madara",
+      "pain"
     ],
     "jujutsu": [
       "nobara",
@@ -337,7 +338,8 @@
       "shigaraki",
       "makima",
       "saitama",
-      "joy_boy"
+      "joy_boy",
+      "barbanegra"
     ],
     "fim_de_jogo": [
       "hashirama",
@@ -355,7 +357,9 @@
     "shigaraki",
     "makima",
     "saitama",
-    "joy_boy"
+    "joy_boy",
+    "pain",
+    "barbanegra"
   ],
   "tecnicas": [
     "voo",
@@ -416,7 +420,9 @@
       "shigaraki": "Symbol of Fear",
       "makima": "Control Devil",
       "saitama": "Caped Baldy",
-      "joy_boy": "Joy Boy"
+      "joy_boy": "Joy Boy",
+      "pain": "God of Pain",
+      "barbanegra": "Two Devil Fruits"
     },
     "alvos/dragonball": {
       "kuririn": "Strongest Earthling",
@@ -458,7 +464,8 @@
       "gaara": "Fifth Kazekage",
       "naruto": "Child of Prophecy",
       "sasuke": "The Avenger",
-      "madara": "Uchiha Ghost"
+      "madara": "Uchiha Ghost",
+      "pain": "God of Pain"
     },
     "tecnicas/todas_tecnicas": {
       "voo": "Flight",
@@ -472,7 +479,8 @@
       "shigaraki": "Symbol of Fear",
       "makima": "Control Devil",
       "saitama": "Caped Baldy",
-      "joy_boy": "Joy Boy"
+      "joy_boy": "Joy Boy",
+      "barbanegra": "Two Devil Fruits"
     }
   }
 }

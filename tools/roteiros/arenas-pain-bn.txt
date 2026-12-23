@@ -1,0 +1,69 @@
+# Arenas do Pain (Vila da Folha devastada) e do Barba Negra (Marineford), pra comparar com a prévia
+# (https://claude.ai/artifact/BFXCfHHRrqBYKswHU9MnG3).
+# A do Madara entra junto pra conferir que as arenas antigas continuam na vaga delas (ChallengeSpec.slot).
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-pain-bn
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 300
+
+# pain: Vila da Folha devastada
+/soul desafios ir pain
+espera arena pain 2400
+espera 300
+/devc vista primeira
+/devc print arenas/32_pain_jogador
+/devc camera lado 60 30
+espera 40
+/devc print arenas/32_pain_lado
+/devc camera cima 90
+espera 40
+/devc print arenas/32_pain_cima
+/devc camera jogador
+
+# barbanegra: Marineford
+/soul desafios ir barbanegra
+espera arena barbanegra 2400
+espera 300
+/devc vista primeira
+/devc print arenas/33_barbanegra_jogador
+/devc camera lado 60 30
+espera 40
+/devc print arenas/33_barbanegra_lado
+/devc camera cima 90
+espera 40
+/devc print arenas/33_barbanegra_cima
+/devc camera jogador
+
+# madara: Vale do Fim
+/soul desafios ir madara
+espera arena madara 2400
+espera 300
+/devc vista primeira
+/devc print arenas/20_madara_jogador
+/devc camera jogador
+
+# luta e vitória nas duas (o golpe final conta como do jogador): a alma cai e o Livro marca
+/soul desafios ir pain
+espera arena pain 2400
+/gamemode survival
+/effect give @s minecraft:resistance 600 4 true
+espera 500
+/devc print arenas/luta_pain
+/damage @e[type=soulsbattlegrounds:pain,limit=1] 9000 minecraft:player_attack by @s
+espera 30
+/devc print arenas/venceu_pain
+espera 300
+/soul desafios ir barbanegra
+espera arena barbanegra 2400
+espera 500
+/devc print arenas/luta_barbanegra
+/damage @e[type=soulsbattlegrounds:barbanegra,limit=1] 9000 minecraft:player_attack by @s
+espera 300
+/devc print arenas/venceu_barbanegra
+/soul desafios sair
+sair
