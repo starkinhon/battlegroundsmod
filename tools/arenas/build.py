@@ -56,7 +56,8 @@ def main():
         ground_floaters(v)
         if not m.get('vazio'):
             underlay(v, m['R'])          # the Torneio do Poder floats in the void on purpose: falling off is the ring-out
-        dark = 0 if m.get('vazio') else dark_interiors(v, m['R'])
+        # aberto: torn open houses everywhere, their rooms are seen from outside and must not read as black blocks
+        dark = 0 if m.get('vazio') or m.get('aberto') else dark_interiors(v, m['R'])
         from lib import settle
         loose_rm, loose_fill, loose = settle(v, m.get('flutua') or ())    # nothing hangs in the air
         if loose:
