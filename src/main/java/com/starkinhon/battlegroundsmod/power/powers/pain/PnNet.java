@@ -34,13 +34,15 @@ public final class PnNet {
     public static final int SOUL = 769;
     // Asura: id = the caster, a = ticks the two mechanical arms stay out.
     public static final int ARMS = 770;
-    // A missile: id = its own, pos = where it is, dir = where it flies; a = 0 flying, 1 burst (pos). Every tick.
+    // A missile: id = its own, a = 0 fired from pos to the spot dir, b = ticks of flight, c = how high it bends (once: the
+    // clients fly it along the same curve as the server); a = 1 burst.
     public static final int MISSILE = 771;
     // The aim mark of a missile on the ground: pos, a = ticks.
     public static final int MARK = 772;
     // Tempestade: id = the caster, pos = the middle, a = 0 the orbit (b = radius, ticks), 1 the release.
     public static final int STORM = 773;
-    // A hit: pos, a = 1 big. The impact frame, shake, ripple and flash of the preview's hitFx.
+    // A hit: pos, a = 1 big, 2 a missile's fire, 3 the last missile's (the preview's boom). 0 and 1: the
+    // impact frame, shake, ripple and flash of the preview's hitFx.
     public static final int HIT = 774;
     // The world going grey (Chibaku, the village's Shinra): a = how grey, b = ticks; around pos.
     public static final int GREY = 775;

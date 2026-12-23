@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 // combo, Barragem and the strong blow: pullSoul). 7% of a life. The soul goes back on its own.
 public final class Humano {
     static final int WARN = 14, DASH = 6, PULLING = 21, SOUL = 200, BLOCKED_STUN = 30;
-    static final double REACH = 7;
+    static final double REACH = 7, ARM = 1.35;
 
     private Humano() {
     }
@@ -41,7 +41,8 @@ public final class Humano {
         Pain.eyes(level, caster, 1.2f, WARN + DASH + PULLING);
         SubNet.send(level, PnNet.HULL, caster.getId(), caster.position(), Vec3.ZERO, WARN + 3, 0, 1);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1.6f, 0.7f);
-        boolean[] grabbed = {false};
+        int[] grab = {-1};
+        double[] last = {0};
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts || !target.isAlive()) {
                 return true;
@@ -49,19 +50,24 @@ public final class Humano {
             if (age < WARN) {
                 return false;
             }
-            if (age < WARN + DASH) {
+            if (grab[0] < 0) {
                 Vec3 to = target.position().subtract(caster.position());
                 Vec3 flat = new Vec3(to.x, 0, to.z);
                 double d = flat.length();
-                if (d > 1.3) {
-                    Glide.towards(caster, target.position().subtract(flat.normalize().scale(1.1)), Math.min(1.4, d / 2));
+                boolean late = age >= WARN + DASH + 3;
+                if (age < WARN + 4 || d > 2 && !late) {
+                    // he stops an arm short of the target. A player's place here is a tick behind what their client already
+                    // flew: without counting the last push he ran past the target and grabbed it from the wrong side
+                    double left = d - ARM - last[0];
+                    last[0] = left <= 0 ? 0 : Math.min(1.5, left * 0.6);
+                    Glide.push(caster, d < 1.0E-3 ? Vec3.ZERO : flat.scale(last[0] / d).add(0, Math.min(caster.getDeltaMovement().y, 0.1), 0));
+                    return false;
                 }
-                return false;
-            }
-            if (age == WARN + DASH) {
-                if (caster.distanceTo(target) > 2.6) {
+                if (caster.distanceTo(target) > 3) {
                     return true;
                 }
+                grab[0] = age;
+                Glide.ease(caster, 0);
                 if (Defense.check(target, caster) != Defense.Result.NONE) {
                     // guarded: he is the one left open
                     Pain.hit(level, Combat.center(target), false);
@@ -69,7 +75,6 @@ public final class Humano {
                     Stun.apply(caster, BLOCKED_STUN, true);
                     return true;
                 }
-                grabbed[0] = true;
                 Pain.hit(level, target.getEyePosition(), true);
                 Combat.hurt(caster, target, Pain.frac(0.07));
                 Freeze.hold(target, PULLING);
@@ -78,21 +83,23 @@ public final class Humano {
                 SubCommon.sound(level, target.position(), SoundEvents.WITHER_HURT, 1.2f, 0.6f);
                 return false;
             }
-            if (age >= WARN + DASH + PULLING) {
-                pullSoul(target);
-                SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, SOUL, target.getId(), 1);
-                SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 2f, 0.4f);
-                Tasks.add(a2 -> {
-                    if (a2 < SOUL) {
-                        return !target.isAlive();
-                    }
-                    SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, 0, target.getId(), 2);
-                    SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 1.5f, 1.2f);
-                    return true;
-                });
-                return true;
+            if (age < grab[0] + PULLING) {
+                // both stand still while it comes out
+                Glide.ease(caster, 0);
+                return false;
             }
-            return false;
+            pullSoul(target);
+            SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, SOUL, target.getId(), 1);
+            SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 2f, 0.4f);
+            Tasks.add(a2 -> {
+                if (a2 < SOUL) {
+                    return !target.isAlive();
+                }
+                SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, 0, target.getId(), 2);
+                SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 1.5f, 1.2f);
+                return true;
+            });
+            return true;
         });
         return true;
     }
