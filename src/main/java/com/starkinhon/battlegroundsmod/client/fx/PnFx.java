@@ -782,7 +782,9 @@ public final class PnFx {
         MARKS.removeIf(m -> t - m.born > m.life);
         ARMS.values().removeIf(u -> t > u + 6);
         SOULS.values().removeIf(s -> t > s.until + 1);
-        OUTLINES.values().removeIf(o -> t > o.until);
+        // dead: it goes too (a respawned player keeps the id and came back still turned to stone)
+        OUTLINES.entrySet().removeIf(e -> t > e.getValue().until
+                || Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity living && living.isDeadOrDying());
         DRAINS.removeIf(d -> t - d.born > d.life);
         RODS.values().removeIf(r -> t > r.until);
         // a gathering nobody tells anything for 60 s (the moon's caster gone): it falls apart
