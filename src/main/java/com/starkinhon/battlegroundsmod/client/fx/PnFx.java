@@ -128,6 +128,7 @@ public final class PnFx {
     }
 
     private static final class Outline {
+        Entity body;
         double until;
         int style;
         float amt;
@@ -466,6 +467,7 @@ public final class PnFx {
                     OUTLINES.remove(id);
                 } else {
                     Outline o = OUTLINES.computeIfAbsent(id, k -> new Outline());
+                    o.body = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
                     o.until = t + a;
                     o.style = Math.round(b);
                     o.amt = Math.max(0.6f, Math.min(2f, c));
@@ -782,9 +784,16 @@ public final class PnFx {
         MARKS.removeIf(m -> t - m.born > m.life);
         ARMS.values().removeIf(u -> t > u + 6);
         SOULS.values().removeIf(s -> t > s.until + 1);
-        // dead: it goes too (a respawned player keeps the id and came back still turned to stone)
-        OUTLINES.entrySet().removeIf(e -> t > e.getValue().until
-                || Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity living && living.isDeadOrDying());
+        // dead: it goes too. A respawned player keeps the id in a new body (at once with doImmediateRespawn, no dead body
+        // seen here), and came back still turned to stone: another body under the same id ends it as well.
+        OUTLINES.entrySet().removeIf(e -> {
+            Outline o = e.getValue();
+            Entity body = Minecraft.getInstance().level.getEntity(e.getKey());
+            if (o.body == null) {
+                o.body = body;
+            }
+            return t > o.until || body != null && body != o.body || body instanceof LivingEntity living && living.isDeadOrDying();
+        });
         DRAINS.removeIf(d -> t - d.born > d.life);
         RODS.values().removeIf(r -> t > r.until);
         // a gathering nobody tells anything for 60 s (the moon's caster gone): it falls apart
