@@ -1,0 +1,112 @@
+# Gilgamesh, rodada 6: as 9 tecnicas em Sobrevivencia no servidor dedicado (expulso por voar? erro no log?).
+/devc fechar
+/dev preparar
+/gamerule soulsBlockDestruction true
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/gamemode survival
+/tp @s 0 -60 0 0 0
+/devc camera tras 9 4
+/summon husk 0 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc mirar
+/devc marca z
+/devc mirar
+/devc tecla z 2
+espera 20
+/devc print srv/z
+espera 20
+/devc marca zh
+/devc mirar
+/devc tecla z 20
+espera 20
+/devc print srv/zh
+espera 130
+/devc marca x
+/devc mirar
+/devc tecla x 2
+espera 20
+/devc print srv/x
+espera 80
+/devc marca sz
+/devc mirar
+/devc tecla shift 14
+espera 4
+/devc tecla z 2
+espera 20
+/devc print srv/sz
+espera 40
+/devc marca sx
+/devc mirar
+/devc tecla shift 14
+espera 4
+/devc tecla x 2
+espera 20
+/devc print srv/sx
+espera 70
+/devc marca sc
+/devc mirar
+/devc tecla shift 14
+espera 4
+/devc tecla c 2
+espera 20
+/devc print srv/sc
+espera 40
+/devc marca sv
+/devc mirar
+/devc tecla shift 14
+espera 4
+/devc tecla v 2
+espera 20
+/devc print srv/sv
+espera 30
+/devc marca c
+/devc mirar
+/devc tecla c 2
+espera 20
+/devc print srv/c
+espera 130
+/dev info @s
+/tp @s 0 -60 60 0 0
+/summon husk 0 -60 100 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 20
+/devc marca b
+/devc mirar
+/devc tecla b 2
+espera 20
+/devc print srv/b
+espera 30
+/devc camera jogador
+/devc tecla frente 40
+/devc tecla ataque 30
+espera 40
+/devc print srv/b2
+/devc tecla shift 4
+espera 60
+/devc print srv/b3
+/dev info @s
+/devc marca bb
+/devc mirar
+/devc tecla b 2
+espera 20
+/devc print srv/bb
+espera 30
+/devc mirar
+/devc tecla b 2
+espera 90
+/devc print srv/b4
+/dev info @s
+/soul carregar
+/tp @s 60 -60 0 0 0
+espera 20
+/devc marca v
+/devc mirar
+/devc tecla v 2
+espera 20
+/devc print srv/v
+espera 280
+/dev info @s
+sair
