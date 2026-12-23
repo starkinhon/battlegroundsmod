@@ -469,13 +469,13 @@ espera 100
 /devc camera jogador
 # Livro / escolha
 /devc tecla u
-espera 20
+espera 60
 /devc print bn870/tela_kit
 /devc fechar
 /soul escolher pain
 espera 20
 /devc tecla u
-espera 20
+espera 60
 /devc print pain870/tela_kit
 /devc fechar
 espera 20
