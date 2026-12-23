@@ -25,14 +25,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-// Pain (Naruto), the Deva Path, for the villains' tournament video (Stark 2026-12-05): for now only an entity of a
-// divine soul (boss/PainEntity), not a soul a player can wear; the playable one comes in a later update. Ported from the
+// Pain (Naruto), the Deva Path, made for the villains' tournament video (Stark 2026-12-05) as an entity of a divine soul
+// (boss/PainEntity); a divine soul a player wears since Stark 2026-12-23 ("adapta totalmente pra player"). Ported from the
 // approved preview (forja/pain-kit, https://claude.ai/artifact/C2A8tcKC2xjrWUMifbtZcz, v7): the game repeats its timeline
 // (seconds x 20), its numbers and its look (client/fx/pain).
 //   Z Shinra Tensei (Shinra): a sphere round him throws everything away, a crater with a pillar under him.
 //   X Bansho Ten'in (Bansho): pulls the aimed target to his hand and holds it 1 s; Z then is the combo (through a house).
 //   C Hastes de Chakra (Hastes): three black rods; stuck, held in place and drained of stamina. Blockable.
-//   B Chibaku Tensei (Chibaku): held, the core goes 60 blocks up and pulls ONLY blocks into a moon that grows until B
+//   B Chibaku Tensei (Chibaku): held (a player: still held after 0.3 s), the core goes 60 blocks up and pulls ONLY blocks into a moon that grows until B
 //     again drops it on the aim (2x what it pulled); tapped, the core flies at the target, a dome of blocks closes round
 //     it and bursts.
 //   V Shinra Tensei over the village (ShinraVila): he goes 40 blocks up, the world greys, a crater of 80.
@@ -64,14 +64,38 @@ public final class Pain {
                 new Ability(4000, 0, ShinraVila::use),
                 new Ability(0, 0, Chibaku::use)),
                 Arrays.asList(new Ability(500, 0, Preta::use), new Ability(800, 0, Humano::use), new Ability(360, 0, Asura::use),
-                        // Shift+B: the held moon, for testing the kit with /soul escolher pain (the boss plans it on B)
-                        new Ability(1400, 0, Tempestade::use), new Ability(0, 0, Chibaku::useMoon)));
+                        new Ability(1400, 0, Tempestade::use), null));
     }
 
     // ---------- the gravity lock ----------
 
     static boolean gravityLocked(LivingEntity caster) {
         return SubCommon.hasState(caster, GRAVITY);
+    }
+
+    // A move that can't go off says why on the action bar (a player; Stark's rule 2026-11-07, never fail in silence).
+    // Always false, so the key spends nothing.
+    static boolean no(LivingEntity caster, String key, Object... args) {
+        SubCommon.warn(caster, "pain." + key, args);
+        return false;
+    }
+
+    static boolean gravityNo(LivingEntity caster) {
+        return no(caster, "gravidade", secs(SubCommon.remaining(caster, GRAVITY)));
+    }
+
+    // Whole seconds, rounded up, for the messages.
+    static int secs(int ticks) {
+        return Math.max(1, (ticks + 19) / 20);
+    }
+
+    // A key's cooldown shown on the HUD for a move that keeps its own clock (Bansho, Chibaku): only a player's, on the key
+    // that runs it (SkillSwap: Montar Kit and the Roleta put it on other keys), never lowering one already longer.
+    static void showCooldown(LivingEntity caster, int slot, int ticks) {
+        if (ticks > 0 && caster instanceof net.minecraft.server.level.ServerPlayer player) {
+            com.starkinhon.battlegroundsmod.power.SkillSwap.raiseCooldown(caster, ID, slot, ticks);
+            com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);
+        }
     }
 
     static void lockGravity(LivingEntity caster, int afterTicks) {

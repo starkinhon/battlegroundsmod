@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,7 +26,7 @@ final class PnCarve {
         void take(BlockPos pos, BlockState state, double u);
     }
 
-    private static final int PULSE = 3, BUDGET = 7000, FLAGS = 2 | 16;
+    private static final int PULSE = 3, BUDGET = 7000, WOOD = 24, FLAGS = 2 | 16;
 
     private PnCarve() {
     }
@@ -72,7 +73,7 @@ final class PnCarve {
                 float n = Ruin.noise(x * 0.25, 0, z * 0.25, 7) - 0.5f;
                 int h = Ruin.ground(level, x, z);
                 int floor = (int) Math.round(Math.min(h, base[0]) - depth * Math.sqrt(Math.max(0, 1 - u * u)) * (0.9 + 0.25 * n));
-                for (int y = h; y > floor && y > level.getMinBuildHeight(); y--) {
+                for (int y = floor < h ? woodTop(level, p, x, h, z) : h; y > floor && y > level.getMinBuildHeight(); y--) {
                     p.set(x, y, z);
                     BlockState s = level.getBlockState(p);
                     if (s.isAir()) {
@@ -84,7 +85,7 @@ final class PnCarve {
                     if (BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
                         continue;
                     }
-                    if (take != null) {
+                    if (take != null && !s.is(BlockTags.LEAVES)) {
                         take.take(p.immutable(), s, u);
                     }
                     if (!level.getBlockState(p).isAir()) {
@@ -95,6 +96,19 @@ final class PnCarve {
             }
             return k[0] >= cells.length;
         });
+    }
+
+    // The highest log or leaf standing over the ground at (x, z). Ruin.ground looks through them, so the trees and the beams
+    // of a column were left in the air over the hole.
+    private static int woodTop(ServerLevel level, BlockPos.MutableBlockPos p, int x, int h, int z) {
+        int top = h;
+        for (int y = h + 1; y <= h + WOOD; y++) {
+            BlockState s = level.getBlockState(p.set(x, y, z));
+            if (s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES)) {
+                top = y;
+            }
+        }
+        return top;
     }
 
     // Where the front of a bowl started at tick 0 is at tick t (in blocks): the clients copy the blocks a little ahead of it.

@@ -21,6 +21,28 @@
   "maxY": 116,
   "nome": "Karakura Falsa"
  },
+ "barbanegra": {
+  "R": 99,
+  "altura": 70,
+  "jogador": [
+   0,
+   1,
+   28
+  ],
+  "desafiante": [
+   0,
+   1,
+   -26
+  ],
+  "neblina": [
+   180,
+   440
+  ],
+  "noite": false,
+  "minY": -47,
+  "maxY": 135,
+  "nome": "Marineford"
+ },
  "bills": {
   "R": 76,
   "altura": 60,
@@ -482,6 +504,28 @@
   "minY": -34,
   "maxY": 20,
   "nome": "Ponte Yasohachi"
+ },
+ "pain": {
+  "R": 99,
+  "altura": 90,
+  "jogador": [
+   0,
+   0,
+   26
+  ],
+  "desafiante": [
+   0,
+   0,
+   -22
+  ],
+  "neblina": [
+   170,
+   430
+  ],
+  "noite": false,
+  "minY": -35,
+  "maxY": 145,
+  "nome": "Vila da Folha devastada"
  },
  "piccolo": {
   "R": 66,

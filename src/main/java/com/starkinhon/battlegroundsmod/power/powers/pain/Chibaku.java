@@ -3,7 +3,9 @@
 package com.starkinhon.battlegroundsmod.power.powers.pain;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -20,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 // B, Chibaku Tensei (preview SCENES.chibaku, v8; Stark 2026-12-05). Two ways:
@@ -32,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 //   carries the target the same way about 24 blocks in 2.2 s, slowing down like a car after a crash, tearing the ground
 //   and the houses on the way into a dome round them; stopped, 0.7 s later the dome bursts. In flight the ball already
 //   pulls what is round it, like Gojo's Blue (Stark). Cooldowns: moon 90 s, tap 30 s.
-// The boss picks the way with plan() right before the move (BossTactics.order); a player's key (later) will too.
+// The boss picks the way with plan() right before the move (BossTactics.order); a player by tapping or holding B (decide).
 public final class Chibaku {
     public static final int TAP = 0, MOON = 1;
     static final double MOON_UP = 60, MOON_PULL = 30, MOON_DEPTH = 10;
@@ -57,6 +60,7 @@ public final class Chibaku {
     public static void resetStatics() {
         MOONS.clear();
         PLAN.clear();
+        PICKING.clear();
     }
 
     // The way the next B goes (TAP or MOON). With a moon up, B always drops it.
@@ -80,12 +84,74 @@ public final class Chibaku {
         if (m != null) {
             return !m.dropping && drop(caster, level, m);
         }
+        if (caster instanceof Player && !PLAN.containsKey(caster.getId())) {
+            // a player picks the way with the key: tapped, the dome; held, the moon (Stark 2026-12-05)
+            return decide(caster, level);
+        }
         int way = PLAN.getOrDefault(caster.getId(), TAP);
         PLAN.remove(caster.getId());
         if (Pain.gravityLocked(caster)) {
             return false;
         }
         return way == MOON ? moon(caster, level) : tap(caster, level);
+    }
+
+    // The player's B (Stark 2026-12-23, playable Pain): let go before HOLD_PICK ticks is the tap (the dome), still held
+    // then is the moon. Each way keeps its own clock (tap 30 s, moon 90 s): the one ready goes, the other says when it
+    // comes back. Nothing else starts while the way is being picked.
+    static final int HOLD_PICK = 6;
+    private static final Set<Integer> PICKING = new HashSet<>();
+
+    private static boolean decide(LivingEntity caster, ServerLevel level) {
+        int id = caster.getId();
+        if (PICKING.contains(id)) {
+            return false;
+        }
+        if (Pain.gravityLocked(caster)) {
+            return Pain.gravityNo(caster);
+        }
+        PICKING.add(id);
+        PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
+        int interrupts = data.interrupts;
+        Tasks.add(age -> {
+            if (!caster.isAlive() || data.interrupts != interrupts) {
+                PICKING.remove(id);
+                return true;
+            }
+            boolean held = data.abilityHeld;
+            if (held && age < HOLD_PICK) {
+                return false;
+            }
+            PICKING.remove(id);
+            if (MOONS.containsKey(id)) {
+                return true;
+            }
+            if (Pain.gravityLocked(caster)) {
+                Pain.gravityNo(caster);
+                return true;
+            }
+            int moonLeft = SubCommon.remaining(caster, "pain_moon_cd"), tapLeft = SubCommon.remaining(caster, "pain_tap_cd");
+            if (held) {
+                if (moonLeft <= 0) {
+                    moon(caster, level);
+                } else {
+                    Pain.no(caster, "lua_recarga", Pain.secs(moonLeft));
+                }
+            } else if (tapLeft <= 0) {
+                tap(caster, level);
+            } else {
+                Pain.no(caster, "redoma_recarga", Pain.secs(tapLeft));
+            }
+            return true;
+        });
+        return true;
+    }
+
+    // The B key's cooldown on the HUD (a player's): only while BOTH ways wait, the shorter of the two (with one ready the
+    // key must stay free). Raised when the moon falls or the tap goes, never while a moon is up (B drops it).
+    static void showCooldown(LivingEntity caster) {
+        int left = Math.min(SubCommon.remaining(caster, "pain_moon_cd"), SubCommon.remaining(caster, "pain_tap_cd"));
+        Pain.showCooldown(caster, com.starkinhon.battlegroundsmod.power.PowerData.SLOT_EXTRA, left);
     }
 
     // ---------------- the moon ----------------
@@ -179,6 +245,7 @@ public final class Chibaku {
         SubCommon.sound(level, from, SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.35f);
         Pain.grey(level, from, 0.45f, DROP + 6);
         SubCommon.setState(caster, "pain_moon_cd", MOON_COOLDOWN);
+        showCooldown(caster);
         Pain.lockGravity(caster, DROP);
         Tasks.add(age -> {
             double k = Math.min(1, (age + 1) / (double) DROP);
@@ -232,6 +299,7 @@ public final class Chibaku {
             return false;
         }
         SubCommon.setState(caster, "pain_tap_cd", TAP_COOLDOWN);
+        showCooldown(caster);
         LivingEntity aimed = SubCommon.aimedLoose(caster, TAP_RANGE, 0.9, e -> true);
         PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
         int interrupts = data.interrupts;

@@ -32,7 +32,7 @@ public final class Humano {
     public static boolean use(LivingEntity caster, ServerLevel level) {
         LivingEntity target = SubCommon.aimed(caster, REACH + 2);
         if (target == null) {
-            return false;
+            return Pain.no(caster, "humano_sem_alvo", (int) (REACH + 2));
         }
         PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
         int interrupts = data.interrupts;
@@ -107,5 +107,10 @@ public final class Humano {
             }
         }
         PowerLogic.interrupt(target);
+        if (target instanceof net.minecraft.server.level.ServerPlayer player) {
+            // the HUD shows the keys waiting right away (a player's Pain on another player, Stark 2026-12-23)
+            PowerLogic.sync(player);
+            SubCommon.warn(player, "pain.alma_arrancada", Pain.secs(SOUL));
+        }
     }
 }

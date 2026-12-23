@@ -45,6 +45,12 @@
     },
     "Joy Boy": {
       "trigger": "minecraft:impossible"
+    },
+    "God of Pain": {
+      "trigger": "minecraft:impossible"
+    },
+    "Two Devil Fruits": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -77,6 +83,12 @@
     ],
     [
       "Joy Boy"
+    ],
+    [
+      "God of Pain"
+    ],
+    [
+      "Two Devil Fruits"
     ]
   ]
 }

@@ -56,6 +56,10 @@ public final class Powers {
     public static final Power SUKUNA = register(Sukuna.create());
     public static final Power MAKIMA = register(com.starkinhon.battlegroundsmod.power.powers.makima.Makima.create());
     public static final Power SHIGARAKI = register(Shigaraki.create());
+    // Pain (Naruto) and Barba Negra (One Piece): made for the villains' tournament (2026-12-05) as entities only, playable
+    // divine souls since Stark 2026-12-23 ("adapta totalmente pra player").
+    public static final Power PAIN = register(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());
+    public static final Power BARBA_NEGRA = register(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.create());
 
     // SubAlmas (Bleach). The provisional Sukuna, Ichigo and Urahara were taken out for now (2026-11-07).
     public static final Power BYAKUYA = registerSub(Byakuya.create());
@@ -112,12 +116,6 @@ public final class Powers {
     public static final Power FREEZA_DIVINO = registerHidden(com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzDivino.create());
     // Toji Fushiguro, end-game boss only (Jujutsu, 2026-11-22): never a soul.
     public static final Power TOJI = registerHidden(com.starkinhon.battlegroundsmod.power.powers.toji.Toji.create());
-    // Barba Negra (One Piece), the villains' tournament (Stark 2026-12-05): only his entity uses it for now
-    // (boss/BarbaNegraEntity), not a soul a player wears; the playable one comes in a later update.
-    public static final Power BARBA_NEGRA = registerHidden(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.create());
-    // Pain (Naruto), the villains' tournament (Stark 2026-12-05): only his entity uses it for now (boss/PainEntity), not a
-    // soul a player wears; the playable one comes in a later update.
-    public static final Power PAIN = registerHidden(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());
     // Toji, entity of a divine soul (the villains' tournament, Stark 2026-12-06): only boss/TojiDivinoEntity uses it.
     public static final Power TOJI_DIVINO = registerHidden(com.starkinhon.battlegroundsmod.power.powers.toji.TjDivino.create());
     // The Dragon World's enemies, two moves each (DbMobs).

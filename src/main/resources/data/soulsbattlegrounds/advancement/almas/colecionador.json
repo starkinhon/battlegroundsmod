@@ -108,6 +108,12 @@
     },
     "Symbol of Fear": {
       "trigger": "minecraft:impossible"
+    },
+    "God of Pain": {
+      "trigger": "minecraft:impossible"
+    },
+    "Two Devil Fruits": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -203,6 +209,12 @@
     ],
     [
       "Symbol of Fear"
+    ],
+    [
+      "God of Pain"
+    ],
+    [
+      "Two Devil Fruits"
     ]
   ]
 }

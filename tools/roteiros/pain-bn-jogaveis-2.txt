@@ -1,0 +1,242 @@
+# Pain e Barba Negra, 2ª rodada: dano em quem usa, Liberação com casas engolidas, Preta absorvendo e estourando.
+/devc fechar
+/dev preparar
+/gamemode survival
+/gamerule doImmediateRespawn true
+/gamerule keepInventory true
+/gamerule naturalRegeneration false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/effect clear @s
+/attribute @s minecraft:generic.max_health base set 1000
+/dev soltar
+/kill @e[type=!player]
+/devc hud on
+/devc fov 80
+/soul semcooldown false
+/soul escolher pain
+espera 30
+# pain z: dano em si mesmo
+/tp @s 60400 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_pain_z
+/devc tecla z 3
+espera 80
+/devc print r2/self_pain_z
+/dev info @s
+# pain v: dano em si mesmo
+/tp @s 60800 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_pain_v
+/devc tecla v 3
+espera 260
+/devc print r2/self_pain_v
+/dev info @s
+# pain shift v: dano em si mesmo
+/tp @s 61200 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_pain_sv
+/devc tecla shift 9
+espera 2
+/devc tecla v 3
+espera 160
+/devc print r2/self_pain_sv
+/dev info @s
+/soul escolher barbanegra
+espera 30
+# barbanegra shift x: dano em si mesmo
+/tp @s 61600 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_barbanegra_sx
+/devc tecla shift 9
+espera 2
+/devc tecla x 3
+espera 80
+/devc print r2/self_barbanegra_sx
+/dev info @s
+# barbanegra shift c: dano em si mesmo
+/tp @s 62000 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_barbanegra_sc
+/devc tecla shift 9
+espera 2
+/devc tecla c 3
+espera 180
+/devc print r2/self_barbanegra_sc
+/dev info @s
+# barbanegra v: dano em si mesmo
+/tp @s 62400 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 20 9
+espera 10
+/dev info @s
+/devc marca self_barbanegra_v
+/devc tecla v 3
+espera 240
+/devc print r2/self_barbanegra_v
+/dev info @s
+/soul escolher pain
+espera 30
+# pain b lua: dano em si mesmo
+/tp @s 62800 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 60 45
+espera 10
+/dev info @s
+/devc marca self_pain_lua
+/devc tecla b 14
+espera 300
+/devc print r2/lua_no_ceu
+/devc tecla b 2
+espera 120
+/devc print r2/self_pain_lua
+/dev info @s
+# preta_absorve
+/tp @s 63200 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 8 3
+espera 10
+/dev info @s
+/attribute @s minecraft:generic.max_health base set 1000
+espera 2
+/damage @s 500 minecraft:generic_kill
+/dev invocar soulsbattlegrounds:goku 14
+espera 30
+/dev info @s
+/devc marca preta_absorve
+/devc gravar r2/preta_absorve 4
+/dev skill z @e[type=soulsbattlegrounds:goku]
+espera 8
+/devc tecla shift 9
+espera 2
+/devc tecla z 3
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+/devc gravar parar
+/dev soltar
+/kill @e[type=!player]
+espera 20
+# preta_estoura
+/tp @s 63600 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 8 3
+espera 10
+/dev info @s
+/attribute @s minecraft:generic.max_health base set 40
+espera 2
+/damage @s 20 minecraft:generic_kill
+/dev invocar soulsbattlegrounds:goku 14
+espera 30
+/dev info @s
+/devc marca preta_estoura
+/devc gravar r2/preta_estoura 4
+/dev skill z @e[type=soulsbattlegrounds:goku]
+espera 8
+/devc tecla shift 9
+espera 2
+/devc tecla z 3
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+/devc gravar parar
+/dev soltar
+/kill @e[type=!player]
+espera 20
+/attribute @s minecraft:generic.max_health base set 1000
+/soul escolher barbanegra
+espera 30
+# C engole casas, B cospe
+/tp @s 64000 -60 0 180 0
+espera 70
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera tras 40 22
+espera 10
+/dev info @s
+/fill 63986 -60 -14 63993 -54 -7 minecraft:oak_planks hollow
+/fill 64012 -60 -14 64019 -54 -7 minecraft:oak_planks hollow
+/fill 63986 -60 10 63993 -54 17 minecraft:oak_planks hollow
+/fill 64012 -60 10 64019 -54 17 minecraft:oak_planks hollow
+/fill 63997 -60 -20 64004 -54 -13 minecraft:oak_planks hollow
+/summon husk 64000 -60 -26 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+espera 20
+/devc print r2/casas_antes
+/devc marca liberacao_casas
+/devc tecla c 3
+espera 130
+/dev info @e[type=husk]
+/devc print r2/casas_engolidas
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/devc gravar r2/liberacao 4
+/devc tecla b 3
+espera 90
+/devc gravar parar
+/dev info @e[type=husk]
+/devc print r2/liberacao_fim
+/dev soltar
+/kill @e[type=husk]
+/devc camera jogador
+/attribute @s minecraft:generic.max_health base set 20
+/devc marca FIM
+sair

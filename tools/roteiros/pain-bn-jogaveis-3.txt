@@ -1,0 +1,123 @@
+# Pain: a Vila não mata quem usa (20 de vida, sem resistência) e quem morre virado pedra renasce sem a pedra (PR #870).
+/devc fechar
+/dev preparar
+/gamemode survival
+/gamerule doImmediateRespawn true
+/gamerule keepInventory true
+/gamerule naturalRegeneration false
+/gamerule soulsBlockDestruction true
+/effect clear @s
+/attribute @s minecraft:generic.max_health base set 20
+/dev soltar
+/kill @e[type=!player]
+/soul semcooldown false
+/soul escolher pain
+espera 30
+/tp @s 90000 -60 0 180 0
+espera 80
+/effect give @s minecraft:instant_health 1 20 true
+/gamerule soulsBlockDestruction true
+/soul carregar
+/devc camera tras 60 25
+espera 10
+/dev info @s
+/devc marca vila_queda_0
+/devc gravar r4/vila0 6
+/devc tecla v 3
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+/devc gravar parar
+/devc print r4/vila_chao_0
+/tp @s 90500 -60 0 180 0
+espera 80
+/effect give @s minecraft:instant_health 1 20 true
+/gamerule soulsBlockDestruction false
+/soul carregar
+/devc camera tras 60 25
+espera 10
+/dev info @s
+/devc marca vila_queda_1
+/devc gravar r4/vila1 6
+/devc tecla v 3
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+espera 30
+/dev info @s
+/devc gravar parar
+/devc print r4/vila_chao_1
+/tp @s 92000 -60 0 180 0
+espera 80
+/spawnpoint @s 92000 -60 0
+/effect give @s minecraft:instant_health 1 20 true
+/soul carregar
+/devc camera frente 6 2
+/summon soulsbattlegrounds:goku 92000 -60 -14 {PersistenceRequired:1b}
+espera 5
+/devc marca pedra_renasce
+/devc gravar r4/pedra 4
+/dev skill z @e[type=soulsbattlegrounds:goku]
+espera 8
+/devc tecla shift 9
+espera 2
+/devc tecla z 3
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+espera 12
+/dev info @s
+/kill @e[type=!player]
+espera 20
+/devc gravar parar
+/devc print r4/renasceu
+/devc camera jogador
+/devc marca FIM
+sair

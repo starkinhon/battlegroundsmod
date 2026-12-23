@@ -28,7 +28,7 @@ public final class ShinraVila {
 
     public static boolean use(LivingEntity caster, ServerLevel level) {
         if (Pain.gravityLocked(caster)) {
-            return false;
+            return Pain.gravityNo(caster);
         }
         PowerData data = caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER);
         int interrupts = data.interrupts;

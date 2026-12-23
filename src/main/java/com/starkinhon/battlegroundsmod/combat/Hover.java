@@ -2,6 +2,10 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.combat;
 
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -16,13 +20,17 @@ import net.minecraft.world.phys.Vec3;
 // gathers it, Stark 2026-11-29, so the crater under the blast never swallows him and the aim is better from up there).
 // lift() picks the height (never through a ceiling: it stops under it), tick() raises the body a little each tick (by
 // its own speed, so a player's view glides up instead of jumping) and then keeps it hanging, and release() lets go:
-// gravity back, a slow glide down with no fall damage, and the flight it lent revoked. A body saved while hanging (the
+// gravity back, a slow glide down, no fall damage until it lands however high it hung (Pain's Vila: 40 blocks over a
+// 24 deep crater killed its own user, 2026-12-23), and the flight it lent revoked. A body saved while hanging (the
 // world closed, a logout) comes back with its gravity and flight as they were: the saved tag is read when it joins.
 public final class Hover {
     private static final String TAG = "soulsbattlegrounds.hover";
     private static final String TAG_FLY = "soulsbattlegrounds.hover_fly";
     // never longer than this rising (a ceiling or a wall stopped it short): from then on it just hangs where it is
     private static final int RISE_MAX = 40;
+    // let go and still on the way down: no fall damage from this drop (longest: 20 s, the void ends it before)
+    private static final int FALL_MAX = 400;
+    private static final Set<LivingEntity> FALLING = Collections.newSetFromMap(new WeakHashMap<>());
 
     private final LivingEntity entity;
     private final double topY;
@@ -115,16 +123,20 @@ public final class Hover {
         }
         MobEffectInstance glide = new MobEffectInstance(MobEffects.SLOW_FALLING, glideTicks, 0, false, false, false);
         entity.addEffect(glide);
+        FALLING.add(entity);
         Tasks.addSystem(t -> {
-            if (!entity.isAlive() || entity.isRemoved() || t >= glideTicks) {
+            if (!entity.isAlive() || entity.isRemoved() || t >= Math.max(glideTicks, FALL_MAX)) {
+                FALLING.remove(entity);
                 return true;
             }
+            entity.resetFallDistance();
             if (t > 2 && (entity.onGround() || entity.isInWater())) {
                 // Landed: the glide goes (left on, every jump after would float), only the one this gave.
                 MobEffectInstance now = entity.getEffect(MobEffects.SLOW_FALLING);
                 if (now != null && now.getDuration() <= glideTicks && !now.isVisible() && !now.isAmbient()) {
                     entity.removeEffect(MobEffects.SLOW_FALLING);
                 }
+                FALLING.remove(entity);
                 return true;
             }
             return false;
@@ -145,6 +157,13 @@ public final class Hover {
 
     public static void register() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Hover::onJoin);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Hover::onFall);
+    }
+
+    private static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (!event.getEntity().level().isClientSide() && FALLING.contains(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
     // Saved while hanging (nothing ticks it any more): gravity and flight back as they were.

@@ -36,6 +36,9 @@
     },
     "Uchiha Ghost": {
       "trigger": "minecraft:impossible"
+    },
+    "God of Pain": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -59,6 +62,9 @@
     ],
     [
       "Uchiha Ghost"
+    ],
+    [
+      "God of Pain"
     ]
   ]
 }

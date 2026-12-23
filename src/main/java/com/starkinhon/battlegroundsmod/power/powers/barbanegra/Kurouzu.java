@@ -70,7 +70,8 @@ public final class Kurouzu {
             return false;
         }
         if (SubCommon.hasState(caster, "bn_kurouzu_cd")) {
-            return false;
+            showCooldown(caster);
+            return BarbaNegra.no(caster, "kurouzu_recarga", BarbaNegra.secs(SubCommon.remaining(caster, "bn_kurouzu_cd")));
         }
         SubCommon.setState(caster, "bn_kurouzu_cd", COOLDOWN);
         PowerData data = caster.getData(ModAttachments.POWER);
@@ -117,6 +118,9 @@ public final class Kurouzu {
                 }
             }
             if (caught[0] || age >= BEAM_END + 4) {
+                if (!caught[0]) {
+                    showCooldown(caster);
+                }
                 beam(level, caster, false);
                 SubNet.send(level, BnNet.BEAM, caster.getId(), hand, end, 0, 0, 0);
                 if (!caught[0]) {
@@ -127,6 +131,11 @@ public final class Kurouzu {
             return false;
         });
         return true;
+    }
+
+    // A player's Z shows what is left of the 14 s once the hand is empty (while holding, Z is the punch).
+    private static void showCooldown(LivingEntity caster) {
+        BarbaNegra.showCooldown(caster, 0, SubCommon.remaining(caster, "bn_kurouzu_cd"));
     }
 
     private static void beam(ServerLevel level, LivingEntity caster, boolean on) {
@@ -220,6 +229,7 @@ public final class Kurouzu {
 
     // Let go: dropped in front of him, still without powers (the seal runs its 3 s).
     private static void let(LivingEntity caster, ServerLevel level, Held h) {
+        showCooldown(caster);
         if (HELD.remove(caster.getId()) == h) {
             h.release.run();
             Combat.push(h.target, Combat.flatLook(caster), 0.15, 0.1);
@@ -241,6 +251,7 @@ public final class Kurouzu {
     private static void punch(LivingEntity caster, ServerLevel level, Held h) {
         h.punched = true;
         HELD.remove(caster.getId());
+        showCooldown(caster);
         h.release.run();
         LivingEntity t = h.target;
         Vec3 fw = Combat.flatLook(caster);

@@ -395,17 +395,7 @@ public final class ChallengeArenas {
         if (Math.abs(z - ROW_Z) > SPACING / 2.0) {
             return null;
         }
-        int slot = (int) Math.round(x / SPACING);
-        ChallengeSpec spec = ChallengeSpec.get();
-        int index = 0;
-        for (ChallengeSpec.Universe universe : spec.universos()) {
-            for (ChallengeSpec.Challenge c : universe.desafios()) {
-                if (index++ == slot) {
-                    return c.id();
-                }
-            }
-        }
-        return null;
+        return ChallengeSpec.get().atSlot((int) Math.round(x / SPACING));
     }
 
     // The fight floor's height: low enough for the tallest scenery, high enough for the deepest (the world is 0-255).
@@ -1242,7 +1232,7 @@ public final class ChallengeArenas {
     // Fell through the scenery into the void under it (Stark's PC test 2026-11-13: the Todo forest and the Infinity
     // Castle, right after arriving): back to the player's spawn, no fall damage. Logged to find the hole.
     private static void catchFall(ServerPlayer player, ServerLevel arena, Session session) {
-        if (player.getY() >= session.center.getY() - 16 || player.isSpectator()) {
+        if (player.getY() >= session.center.getY() - 16 || player.isSpectator() || groundUnder(arena, session, player)) {
             return;
         }
         startRegen(arena, session);
@@ -1256,6 +1246,20 @@ public final class ChallengeArenas {
         player.setDeltaMovement(Vec3.ZERO);
         player.hurtMarked = true;
         player.fallDistance = 0;
+    }
+
+    // Whether there is still ground under a player this deep: the bottom of a crater, not the void. The floor is 32 deep and
+    // the Pain's and the Barba Negra's holes go past 16, which put the whole arena back in the middle of their fights.
+    private static boolean groundUnder(ServerLevel arena, Session session, ServerPlayer player) {
+        int bottom = session.center.getY() + session.meta.minY();
+        BlockPos.MutableBlockPos pos = player.blockPosition().mutable();
+        for (int y = pos.getY(); y >= bottom; y--) {
+            pos.setY(y);
+            if (!arena.getBlockState(pos).getCollisionShape(arena, pos).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Where someone who fell (a player, the friend, the challenger) is put back: the spot asked for while it still has
