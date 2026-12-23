@@ -45,6 +45,12 @@ public final class PunchInput {
             PacketDistributor.sendToServer(new ModPayloads.Punch(false));
             return;
         }
+        // flying the Vimana: the click is its guns, held too (client/VimanaView)
+        if (player != null && player.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            return;
+        }
         // Todo in combat mode, Nanami with his cleaver: the use button is the Z (Keybinds.zShortcut), never a block placed or
         // an item used
         if (event.isUseItem() && Keybinds.zShortcut(minecraft)) {

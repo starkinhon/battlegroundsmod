@@ -192,6 +192,7 @@ public class PowerSelectScreen extends Screen {
             case "shigaraki" -> "My Hero Academia";
             case "pain" -> "Naruto";
             case "barbanegra" -> "One Piece";
+            case "gilgamesh" -> "Fate";
             default -> "";
         };
     }

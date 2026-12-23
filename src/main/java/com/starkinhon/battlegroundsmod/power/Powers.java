@@ -60,6 +60,7 @@ public final class Powers {
     // divine souls since Stark 2026-12-23 ("adapta totalmente pra player").
     public static final Power PAIN = register(com.starkinhon.battlegroundsmod.power.powers.pain.Pain.create());
     public static final Power BARBA_NEGRA = register(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.create());
+    public static final Power GILGAMESH = register(com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.create());
 
     // SubAlmas (Bleach). The provisional Sukuna, Ichigo and Urahara were taken out for now (2026-11-07).
     public static final Power BYAKUYA = registerSub(Byakuya.create());

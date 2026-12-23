@@ -153,7 +153,7 @@ public final class FxWorld {
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
                 // the villains' tournament entities: without them here the pass is skipped when nothing else is on screen
-                || PnFx.active() || BnFx.active();
+                || PnFx.active() || BnFx.active() || com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active();
         if (!world && !ScreenFx.needsScene()) {
             return;
         }
@@ -181,6 +181,8 @@ public final class FxWorld {
             FxPost.captureScene();
             // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
+            // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.
+            com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.lightPass(event);
         }
         if (world) {
             draw(event, flat);
@@ -423,6 +425,8 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
             // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).
             BnFx.render(camera, partial);
+            // Gilgamesh's kit: the portals, the neon weapons, the chains, Ea, the Vimana (client/fx/gg/GgFx).
+            com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.render(event, camera, partial);
             // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
             PnFx.render(camera, partial);
         }

@@ -228,7 +228,7 @@ public final class BnFx {
 
     // ---------- the screen (impact frame, flash, shake only) ----------
 
-    private static void shake(float a, Vec3 pos) {
+    public static void shake(float a, Vec3 pos) {
         float n = near(pos);
         if (a * n > 0.01f) {
             ScreenShake.start(a * n, Math.max(3, Math.round(a / 1.4f * 20)));
@@ -436,7 +436,7 @@ public final class BnFx {
 
     // The first free y above the ground at x z. The client keeps only the WORLD_SURFACE and MOTION_BLOCKING heightmaps
     // (MOTION_BLOCKING_NO_LEAVES reads the world's bottom there), so MOTION_BLOCKING and down through leaves.
-    static int topY(Level level, int x, int z) {
+    public static int topY(Level level, int x, int z) {
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y - 1, z);
         int min = level.getMinBuildHeight();

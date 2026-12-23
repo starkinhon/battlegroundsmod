@@ -52,7 +52,7 @@ public final class FxPost {
     }
 
     // Called once per frame before anything reads the scene depth.
-    static void newFrame() {
+    public static void newFrame() {
         depthThisFrame = false;
     }
 
@@ -66,7 +66,7 @@ public final class FxPost {
     }
 
     // Texture of this frame's scene depth, or 0 when there is none (shader packs, or nothing captured yet).
-    static int sceneDepth() {
+    public static int sceneDepth() {
         return depthThisFrame && scene != null ? scene.getDepthTextureId() : 0;
     }
 
@@ -79,14 +79,14 @@ public final class FxPost {
         main.bindWrite(false);
     }
 
-    static void beginPasses() {
+    public static void beginPasses() {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.disableBlend();
         RenderSystem.disableCull();
     }
 
-    static void endPasses() {
+    public static void endPasses() {
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();
@@ -97,7 +97,7 @@ public final class FxPost {
 
     // One screen pass: the shader reads the frame as it is now (DiffuseSampler) and the scene depth (DepthSampler).
     // Call between beginPasses and endPasses.
-    static void pass(ShaderInstance shader) {
+    public static void pass(ShaderInstance shader) {
         copyColor();
         shader.setSampler("DiffuseSampler", scene.getColorTextureId());
         int depth = sceneDepth();
@@ -226,7 +226,7 @@ public final class FxPost {
     // Bleach (Rukia, Byakuya): its glowing pieces go into a layer of their own and only their halo is added, the way the
     // approved pages do it (forja/bleach/lib.js renderGlow + GLOWADD). The shared layer above also adds the sharp light
     // itself, which on these pieces doubled them into white blobs and sparkles.
-    static boolean beginBleachGlow() {
+    public static boolean beginBleachGlow() {
         if (FxShaders.bleachComp == null) {
             return false;
         }
@@ -239,7 +239,7 @@ public final class FxPost {
         return true;
     }
 
-    static void endBleachGlow() {
+    public static void endBleachGlow() {
         RenderTarget main = main();
         beginPasses();
         TextureTarget source = bleachGlow;

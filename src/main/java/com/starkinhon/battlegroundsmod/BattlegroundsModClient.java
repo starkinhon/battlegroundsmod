@@ -318,6 +318,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class,
                 com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer::onRenderPost);
         NeoForge.EVENT_BUS.addListener(ScreenFx::onComputeFov);
+        com.starkinhon.battlegroundsmod.client.VimanaView.register();
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);
@@ -751,6 +752,7 @@ public class BattlegroundsModClient {
         event.registerBlockEntityRenderer(ModBlocks.ROPE_ANCHOR_BE.get(), com.starkinhon.battlegroundsmod.client.RopeRenderer::new);
         event.registerEntityRenderer(ModEntities.NINJA_THROWN.get(), com.starkinhon.battlegroundsmod.client.NinjaThrownRenderer::new);
         event.registerEntityRenderer(ModEntities.TODO_STONE.get(), com.starkinhon.battlegroundsmod.client.TodoStoneRenderer::new);
+        event.registerEntityRenderer(ModEntities.VIMANA.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.MADARA.get(), context -> new SoulBossRenderer<>(context, "madara", true));
         event.registerEntityRenderer(ModEntities.BILLS.get(), context -> new SoulBossRenderer<>(context, "bills", true));
         event.registerEntityRenderer(ModEntities.GOJO.get(), context -> new SoulBossRenderer<>(context, "gojo", true));
@@ -910,6 +912,7 @@ public class BattlegroundsModClient {
         AshDeath.tick();
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
