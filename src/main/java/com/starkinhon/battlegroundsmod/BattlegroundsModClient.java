@@ -319,6 +319,7 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer::onRenderPost);
         NeoForge.EVENT_BUS.addListener(ScreenFx::onComputeFov);
         com.starkinhon.battlegroundsmod.client.VimanaView.register();
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);

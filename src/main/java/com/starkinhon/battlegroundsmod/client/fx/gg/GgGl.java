@@ -260,8 +260,8 @@ final class GgGl {
             IntBuffer own = MemoryUtil.memAllocInt(m.indices);
             own.put(m.index).flip();
             m.ibo = GL15.glGenBuffers();
-            GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, m.ibo);
-            GL15.glBufferData(GL15.GL_ELEMENT_ARRAY_BUFFER, own, GL15.GL_STATIC_DRAW);
+            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, m.ibo);
+            GL15.glBufferData(GL15.GL_ARRAY_BUFFER, own, GL15.GL_STATIC_DRAW);
             MemoryUtil.memFree(own);
             m.index = null;
             return;
@@ -288,8 +288,9 @@ final class GgGl {
             m.ibo = GL15.glGenBuffers();
             GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, m.vbo);
             GL15.glBufferData(GL15.GL_ARRAY_BUFFER, b, GL15.GL_STATIC_DRAW);
-            GL15.glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, m.ibo);
-            GL15.glBufferData(GL15.GL_ELEMENT_ARRAY_BUFFER, ix, GL15.GL_STATIC_DRAW);
+            // not as ELEMENT_ARRAY: that would change the indices of whatever vertex array the game left bound
+            GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, m.ibo);
+            GL15.glBufferData(GL15.GL_ARRAY_BUFFER, ix, GL15.GL_STATIC_DRAW);
         } finally {
             MemoryUtil.memFree(b);
             MemoryUtil.memFree(ix);

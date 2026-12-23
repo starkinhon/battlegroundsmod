@@ -225,6 +225,7 @@ public final class NrCommon {
             com.starkinhon.battlegroundsmod.power.powers.pain.Pain.ID + ":" + PowerData.SLOT_EXTRA,
             // Barba Negra: B Liberacao (spits his own belly), Shift+C Kaikyo (tilts the ground of 46).
             com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID + ":" + PowerData.SLOT_EXTRA,
+            com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.ID + ":" + PowerData.SLOT_EXTRA,
             com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID + ":" + (PowerData.SLOT_SHIFT + 2));
     private static final Set<String> UNCOPYABLE_POWERS = Set.of(Hashirama.ID, FreezaTotal.ID, Toji.ID);
 

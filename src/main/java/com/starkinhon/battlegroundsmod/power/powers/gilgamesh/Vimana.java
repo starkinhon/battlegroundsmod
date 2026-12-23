@@ -394,7 +394,7 @@ public final class Vimana extends Entity {
     private void show() {
         sinceShown = 0;
         if (owner instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("souls.gilgamesh.vimana_vida", Mth.ceil(hp())), true);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.gilgamesh.vimana_vida", Mth.ceil(hp())), true);
         }
     }
 
@@ -660,7 +660,9 @@ public final class Vimana extends Entity {
             return mob.getTarget().position();
         }
         Vec3 look = owner.getLookAngle(), from = camera(position(), look, BACK).add(look.scale(BACK + 3)), end = from.add(look.scale(110));
-        return level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this)).getLocation();
+        Vec3 at = level.clip(new ClipContext(from, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this)).getLocation();
+        // inside a building what it sees is right at the bow: straight on, not up at the ceiling
+        return at.subtract(position()).dot(look) < 12 ? end : at;
     }
 
     private void shoot(ServerLevel level) {

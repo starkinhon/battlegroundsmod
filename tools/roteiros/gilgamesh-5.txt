@@ -1,0 +1,63 @@
+# Gilgamesh, rodada 5: a luz amarela de noite (Z segurado, X, Vimana atirando perto do chao, atropelar).
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/kill @e[type=husk]
+/tp @s 2500 -60 0 0 0
+/time set midnight
+espera 40
+/fill 2488 -60 30 2512 -48 40 minecraft:oak_planks hollow
+/summon husk 2500 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc camera fixa 2512 -53 -17 28 5
+/devc tecla z 20
+espera 30
+/devc print gg/oz_030
+espera 30
+/devc print gg/oz_060
+espera 15
+/devc print gg/oz_075
+espera 15
+/devc print gg/oz_090
+espera 30
+/devc print gg/oz_120
+espera 30
+/devc print gg/oz_150
+espera 20
+/devc mirar
+/devc tecla x 2
+espera 20
+/devc print gg/ox_020
+espera 20
+/devc print gg/ox_040
+espera 20
+/devc print gg/ox_060
+espera 40
+/devc tecla b 2
+espera 26
+/devc camera jogador
+/devc mirar seguir
+/devc tecla ataque 60
+espera 10
+/devc print gg/ob_010
+espera 10
+/devc print gg/ob_020
+espera 10
+/devc print gg/ob_030
+espera 10
+/devc print gg/ob_040
+espera 10
+/devc print gg/ob_050
+/devc mirar parar
+/dev info @e[type=husk]
+/dev info @s
+sair

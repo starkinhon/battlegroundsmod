@@ -71,6 +71,7 @@ public final class Gilgamesh {
         Portao.resetStatics();
         Espelho.resetStatics();
         Visao.resetStatics();
+        Vimana.resetStatics();
     }
 
     static float frac(double share) {
@@ -88,6 +89,9 @@ public final class Gilgamesh {
     }
 
     static void cooldown(LivingEntity caster, int slot, int ticks) {
+        if (caster.getData(ModAttachments.POWER).noCooldown) {
+            return;
+        }
         com.starkinhon.battlegroundsmod.power.SkillSwap.raiseCooldown(caster, ID, slot, ticks);
         if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
             com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);

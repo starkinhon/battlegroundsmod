@@ -809,6 +809,21 @@ public final class GgFx {
         return new Matrix4f().translation((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
     }
 
+    // how far the storm of the Enuma Elish has closed the sky, 0 to 1
+    public static float storm() {
+        return GgUlt.dark();
+    }
+
+    // The far ground, the clouds and the dust fade into the storm, not into the day it covers.
+    public static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
+        float k = storm();
+        if (k > 0) {
+            event.setRed(Mth.lerp(k, event.getRed(), .369f));
+            event.setGreen(Mth.lerp(k, event.getGreen(), .059f));
+            event.setBlue(Mth.lerp(k, event.getBlue(), .086f));
+        }
+    }
+
     public static void lightPass(RenderLevelStageEvent event) {
         if (active() && world != null) {
             partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);

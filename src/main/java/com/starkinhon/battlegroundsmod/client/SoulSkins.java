@@ -41,6 +41,7 @@ public final class SoulSkins {
         look("manipulator", "aizen", false);
         look("pain", "pain", true);
         look("barbanegra", "barbanegra", false);
+        look("gilgamesh", "gilgamesh", false);
         // sub-souls
         look("byakuya", "byakuya", false);
         look("rukia", "rukia", true);

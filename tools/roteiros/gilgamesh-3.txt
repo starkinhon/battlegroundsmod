@@ -1,0 +1,78 @@
+# Gilgamesh, rodada 3: V (Enuma Elish) numa planicie de pedra funda, com casas no caminho.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/forceload add 940 -30 1060 150
+/tp @s 1000 -60 0 0 0
+espera 60
+/fill 945 -60 -20 1055 -40 140 minecraft:stone
+/fill 945 -39 -20 1055 -37 140 minecraft:dirt
+/fill 945 -36 -20 1055 -36 140 minecraft:grass_block
+/tp @s 1000 -35 0 0 0
+/fill 1008 -35 30 1018 -25 40 minecraft:stone_bricks hollow
+/fill 984 -35 50 996 -22 60 minecraft:oak_planks hollow
+/summon husk 1000 -35 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/soul carregar
+/devc camera fixa 1009 -32 -9 40 0
+espera 5
+/devc tecla v 2
+espera 22
+/devc print gg/v_022
+espera 18
+/devc print gg/v_040
+espera 17
+/devc print gg/v_057
+espera 5
+/devc print gg/v_062
+/devc camera fixa 1080 10 -30 40 14
+espera 8
+/devc print gg/vb_008
+espera 16
+/devc print gg/vb_024
+espera 22
+/devc print gg/vb_046
+espera 14
+/devc print gg/vb_060
+espera 8
+/devc print gg/vc_008
+espera 4
+/devc print gg/vc_012
+espera 8
+/devc print gg/vc_020
+espera 8
+/devc print gg/vc_028
+espera 12
+/devc print gg/vc_040
+espera 18
+/devc print gg/vc_058
+espera 6
+/devc print gg/vc_064
+espera 16
+/devc print gg/vc_080
+espera 30
+/devc print gg/vc_110
+espera 26
+/devc print gg/vc_136
+espera 9
+/devc print gg/vc_145
+espera 25
+/devc print gg/vc_170
+espera 50
+/devc print gg/vc_220
+/dev info @e[type=husk]
+espera 100
+/devc print gg/vd_1
+/devc camera fixa 1000 70 60 0 89
+espera 20
+/devc print gg/vd_2
+sair
