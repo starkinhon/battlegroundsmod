@@ -73,6 +73,24 @@ public final class CombatMode {
         }
     }
 
+    // An attack of any kind (a punch, a skill, a mount's shots), landed or not: starts combat mode and counts as fighting.
+    public static void attack(LivingEntity entity) {
+        enter(entity);
+        markAttack(entity);
+    }
+
+    // Counts as fighting without starting combat mode (a bow, a hit from something already flying).
+    public static void markAttack(LivingEntity entity) {
+        entity.getData(ModAttachments.POWER).attackedAt = entity.level().getGameTime();
+    }
+
+    // In combat mode, or attacked in the last LINGER_TICKS. What rests out of a fight (the Inseto de Alma's heal) asks this
+    // and not in(): turning combat mode off with the key between shots healed whoever was still attacking (2026-12-24).
+    public static boolean fighting(LivingEntity entity) {
+        long at = entity.getData(ModAttachments.POWER).attackedAt;
+        return in(entity) || at >= 0 && entity.level().getGameTime() - at < LINGER_TICKS;
+    }
+
     // Keeps it going only if it is already on (hits and damage don't start it, only moves do).
     public static void refresh(LivingEntity entity) {
         if (!entity.level().isClientSide() && in(entity)) {
@@ -96,6 +114,7 @@ public final class CombatMode {
         data.combatUntil = 0;
         data.combatLocked = false;
         data.combat = false;
+        data.attackedAt = -1;
     }
 
     // The combat mode key (Stark, 2026-11-07): turns it on and keeps it on until pressed again, or turns it off right
@@ -110,7 +129,10 @@ public final class CombatMode {
             enter(player);
             data.combatLocked = true;
         } else {
+            // the key ends the mode, not the fight: the last attack still counts (fighting)
+            long attacked = data.attackedAt;
             leave(player);
+            data.attackedAt = attacked;
         }
         PowerLogic.sync(player);
         PowerLogic.syncSheath(player);

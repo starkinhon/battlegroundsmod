@@ -1,0 +1,54 @@
+# Cura do Inseto de Alma: parado cura; atirando da Vimana ou soltando tecnica com o modo de combate desligado (K) nao cura.
+/devc fechar
+/gamerule doMobSpawning false
+/gamerule soulsBlockDestruction false
+/gamemode survival
+/effect clear @s
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul carregar
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:soul_insect
+espera 20
+/devc tecla usar 50
+espera 60
+/item replace entity @s weapon.mainhand with air
+/say A parado
+/damage @s 14 minecraft:generic
+espera 130
+/dev info @s
+espera 100
+/dev info @s
+/say B vimana
+/dev skill b
+espera 60
+/devc tecla ataque 700
+espera 10
+/devc tecla k 2
+espera 110
+/dev info @s
+/devc print vimana
+espera 100
+/dev info @s
+/devc tecla k 2
+espera 300
+/dev info @s
+espera 100
+/dev info @s
+/dev skill b
+espera 100
+/say C tecnica e tecla K
+/damage @s 3 minecraft:generic
+espera 100
+/dev skill z
+espera 10
+/devc tecla k 2
+espera 100
+/dev info @s
+espera 200
+/dev info @s
+/say D 30 s sem atacar
+espera 420
+/dev info @s
+espera 100
+/dev info @s
+sair

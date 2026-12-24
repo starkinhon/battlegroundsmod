@@ -223,6 +223,10 @@ public final class PowerEvents {
         if (event.getSource().getEntity() instanceof LivingEntity attacker && attacker != event.getEntity()) {
             com.starkinhon.battlegroundsmod.power.powers.kokushibo.OniBody.onHurt(event.getEntity(), attacker);
             CombatMode.refresh(attacker);
+            // Hitting a cow is not a fight, the same as for the ult
+            if (attacker instanceof ServerPlayer && PowerLogic.chargesUlt(event.getEntity())) {
+                CombatMode.markAttack(attacker);
+            }
             CombatMode.refresh(event.getEntity());
             long now = attacker.level().getGameTime();
             PowerData attackerData = attacker.getData(ModAttachments.POWER);
