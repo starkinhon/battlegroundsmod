@@ -120,8 +120,8 @@
       "slot": 2,
       "tipo": "alcance",
       "peso": 1.2,
-      "recargaTicks": 800,
-      "recargaMaxTicks": 1000,
+      "recargaTicks": 600,
+      "recargaMaxTicks": 750,
       "avisoTicks": 6,
       "distanciaMin": 10,
       "distanciaMax": 55,
@@ -367,6 +367,14 @@
         "acorda_ea",
         "enuma"
       ]
+    },
+    "chuva_e_correntes": {
+      "peso": 1.3,
+      "encadeado": true,
+      "passos": [
+        "chuva",
+        "enkidu"
+      ]
     }
   },
   "fases": [
@@ -396,6 +404,7 @@
         "correntes_e_lanca",
         "correntes_e_muro",
         "lanca_e_chuva",
+        "chuva_e_correntes",
         "onda_e_portao",
         "onda_e_correntes",
         "julgamento"
@@ -437,6 +446,7 @@
         "correntes_e_lanca",
         "correntes_e_muro",
         "lanca_e_chuva",
+        "chuva_e_correntes",
         "onda_e_portao",
         "onda_e_correntes",
         "julgamento"

@@ -2,6 +2,9 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
@@ -13,24 +16,43 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 // X, Enkidu, the Chains of Heaven (preview SCENES.enkidu). Seven portals open round the target, one in the ground, and out of
 // each comes a chain, link by link. They arrive slack, wind round the body and pull tight at 1 s: it is lifted 2.9 blocks and
 // held 1.5 s; then they pull it head first into the ground (crater 5.5). Until they pull tight the target can still walk out
 // of them. 4% + 13% of a life. A guard or a parry breaks the grab.
+// The boss's, when he is angry, open once more round whoever got out of the first ones (planChase).
 public final class Enkidu {
     private static final int TIGHT = 20, PULL = 52, SLAM = 57, BACK = 72;
     private static final double RANGE = 32, LIFT = 2.9;
 
+    private static final Set<Integer> CHASE = new HashSet<>();
+
     private Enkidu() {
     }
 
+    static void resetStatics() {
+        CHASE.clear();
+    }
+
+    public static void planChase(LivingEntity caster) {
+        CHASE.add(caster.getId());
+    }
+
     static boolean use(LivingEntity caster, ServerLevel level) {
-        LivingEntity t = SubCommon.aimed(caster, RANGE);
+        boolean chase = CHASE.remove(caster.getId());
+        // (a mob has no crosshair to keep on someone who runs sideways)
+        LivingEntity t = caster instanceof Mob ? SubCommon.aimedLoose(caster, RANGE, .9, e -> true) : SubCommon.aimed(caster, RANGE);
         if (t == null) {
             return Gilgamesh.no(caster, "sem_alvo");
         }
+        chain(caster, level, t, chase);
+        return true;
+    }
+
+    private static void chain(LivingEntity caster, ServerLevel level, LivingEntity t, boolean chase) {
         SubCommon.busy(caster, SLAM + 14);
         SubCommon.pose(caster, "gilgamesh.enkidu");
         Vec3 foot = SubCommon.ground(level, t.position());
@@ -50,8 +72,12 @@ public final class Enkidu {
             }
             if (age == TIGHT) {
                 Vec3 now = t.position();
-                if (now.distanceTo(foot) > 5.5 || Defense.blockGrab(t, caster)) {
+                boolean out = now.distanceTo(foot) > 5.5;
+                if (out || Defense.blockGrab(t, caster)) {
                     back(level, t, foot);
+                    if (out && chase && now.distanceTo(caster.position()) < RANGE + 12) {
+                        chain(caster, level, t, false);
+                    }
                     return true;
                 }
                 at[0] = now;
@@ -102,7 +128,6 @@ public final class Enkidu {
             }
             return false;
         });
-        return true;
     }
 
     // The chains go back into the portals.

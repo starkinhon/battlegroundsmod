@@ -16,6 +16,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 // Shift+X, the portal under the feet (preview SCENES.lanca). The ground under the target opens and 0.6 s later a huge spear
@@ -29,7 +30,7 @@ public final class Lanca {
     }
 
     static boolean use(LivingEntity caster, ServerLevel level) {
-        LivingEntity t = SubCommon.aimed(caster, RANGE);
+        LivingEntity t = caster instanceof Mob ? SubCommon.aimedLoose(caster, RANGE, .9, e -> true) : SubCommon.aimed(caster, RANGE);
         if (t == null) {
             return Gilgamesh.no(caster, "sem_alvo");
         }

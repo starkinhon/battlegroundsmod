@@ -359,7 +359,8 @@ public final class Vimana extends Entity {
         fd = forward();
         Vec3 was = pos;
         pos = pos.add(fd.scale(sp * dt)).add(knock.scale(dt));
-        if (!level.hasChunk(Mth.floor(pos.x) >> 4, Mth.floor(pos.z) >> 4)) {
+        // (where nothing ticks it would hang there for ever, with him on it)
+        if (!level.isPositionEntityTicking(BlockPos.containing(pos))) {
             meltAway();
             return;
         }

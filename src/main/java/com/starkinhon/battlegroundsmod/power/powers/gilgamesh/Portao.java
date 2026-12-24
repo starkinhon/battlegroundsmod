@@ -4,12 +4,15 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
@@ -29,15 +32,35 @@ public final class Portao {
     // what a mob chose to do (a player holds the key)
     private static final Map<Integer, Boolean> PLAN = new HashMap<>();
 
+    // The boss's three weapons that pin: the second one to hit the same body leaves it stunned long enough for Enkidu to get
+    // there (4 ticks of warning and 20 of chains). Who asked for it, and who it caught.
+    private static final int PIN_STUN = 38;
+    private static final Set<Integer> PINS = new HashSet<>();
+    private static final Map<Integer, Integer> PINNED = new HashMap<>();
+
     private Portao() {
     }
 
     static void resetStatics() {
         PLAN.clear();
+        PINS.clear();
+        PINNED.clear();
     }
 
     public static void plan(LivingEntity caster, boolean wall) {
         PLAN.put(caster.getId(), wall);
+        PINS.remove(caster.getId());
+    }
+
+    public static void planPin(LivingEntity caster) {
+        plan(caster, false);
+        PINS.add(caster.getId());
+    }
+
+    // Whether the last pinning weapons caught this one. Asked once.
+    public static boolean pinned(LivingEntity caster, LivingEntity target) {
+        Integer id = PINNED.remove(caster.getId());
+        return id != null && id == target.getId();
     }
 
     static boolean use(LivingEntity caster, ServerLevel level) {
@@ -78,6 +101,8 @@ public final class Portao {
         List<double[]> gates = new ArrayList<>();
         List<Arsenal.Arm> arms = new ArrayList<>();
         int start = SubCommon.RANDOM.nextInt(20);
+        boolean pins = PINS.remove(caster.getId());
+        Set<Integer> once = new HashSet<>();
         for (int i = 0; i < 3; i++) {
             Vec3 p = Gilgamesh.w(o, fw, -1.2, at[i][0], at[i][1]), d = aim.subtract(p).normalize();
             int g = Arsenal.gateId();
@@ -86,6 +111,14 @@ public final class Portao {
             a.delay = .05 + i * .07;
             a.emerge = .28;
             a.damage = Gilgamesh.frac(.045);
+            if (pins) {
+                a.hurt = t -> {
+                    if (!once.add(t.getId()) && !Stun.real(t)) {
+                        Stun.apply(t, PIN_STUN);
+                        PINNED.put(caster.getId(), t.getId());
+                    }
+                };
+            }
             arms.add(a);
         }
         GgNet.send(level, GgNet.GATES, caster.getId(), o, gates);
