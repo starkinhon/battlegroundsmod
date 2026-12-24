@@ -22,6 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 // normal skill's icon, and a skill without any icon gets a drawn placeholder (a sigil with its initial) in the power's color.
 public final class SkillIcons {
     private static final Map<ResourceLocation, Boolean> EXISTS = new HashMap<>();
+    private static final ResourceLocation PORTA = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID,
+            "textures/gui/skills/gilgamesh/7_porta.png");
 
     private SkillIcons() {
     }
@@ -116,14 +118,23 @@ public final class SkillIcons {
     public static void draw(GuiGraphics graphics, Font font, Power power, int slot, int x, int y, int size, float brightness) {
         ResourceLocation icon = icon(power, slot);
         if (icon != null) {
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(brightness, brightness, brightness, 1);
-            // UVs over the whole texture, whatever its size.
-            graphics.blit(icon, x, y, size, size, 0, 0, 1, 1, 1, 1);
-            RenderSystem.setShaderColor(1, 1, 1, 1);
+            blit(graphics, icon, x, y, size, brightness);
             return;
         }
         placeholder(graphics, font, power, slot, x, y, size, brightness);
+    }
+
+    // Gilgamesh's Porta dos Deuses, which takes the Onda do Rei's key while the ult bar is full (PowerHud.secondUlt).
+    public static void drawPorta(GuiGraphics graphics, int x, int y, int size, float brightness) {
+        blit(graphics, PORTA, x, y, size, brightness);
+    }
+
+    private static void blit(GuiGraphics graphics, ResourceLocation icon, int x, int y, int size, float brightness) {
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(brightness, brightness, brightness, 1);
+        // UVs over the whole texture, whatever its size.
+        graphics.blit(icon, x, y, size, size, 0, 0, 1, 1, 1, 1);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
     }
 
     private static void placeholder(GuiGraphics graphics, Font font, Power power, int slot, int x, int y, int size, float brightness) {

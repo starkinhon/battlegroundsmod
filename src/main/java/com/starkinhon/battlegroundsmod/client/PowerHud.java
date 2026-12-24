@@ -381,6 +381,8 @@ public final class PowerHud {
                 net.minecraft.client.Minecraft.getInstance().player, power, slot) != null;
         if (held != null) {
             SkillIcons.draw(graphics, font, held.power(), held.slot(), ix, iy, icon, locked ? 0.22f : cooling ? 0.42f : 1f);
+        } else if (secondUlt(power, slot)) {
+            SkillIcons.drawPorta(graphics, ix, iy, icon, locked ? 0.22f : wakeAlpha);
         } else {
             SkillIcons.draw(graphics, font, swap != null ? swap.power() : power, swap != null ? swap.slot() : slot, ix, iy, icon,
                     (locked || unarmed ? 0.22f : cooling ? 0.42f : sharingan ? 0.5f : 1f) * (locked ? 1 : wakeAlpha));
