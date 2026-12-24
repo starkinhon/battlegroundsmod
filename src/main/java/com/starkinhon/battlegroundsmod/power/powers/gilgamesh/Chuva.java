@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
@@ -15,7 +16,6 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -91,7 +91,7 @@ public final class Chuva {
         arms.add(king);
         GgNet.send(level, GgNet.GATES, me, c, gates);
         Arsenal.show(level, me, c, arms);
-        SubCommon.sound(level, c.add(0, 20, 0), SoundEvents.BEACON_ACTIVATE, 4f, .5f);
+        Gilgamesh.sound(level, c.add(0, 20, 0), ModSounds.GILGAMESH_C_CEU, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Tasks.add(age -> {
             // hit out of it before he lowers the hand, nothing falls
@@ -99,11 +99,8 @@ public final class Chuva {
                 GgNet.send(level, GgNet.CANCEL, me, c);
                 return true;
             }
-            if (age < 40 && age % 3 == 0) {
-                Gilgamesh.portalSound(level, c.add(Gilgamesh.rr(-15, 15), 22, Gilgamesh.rr(-15, 15)), 2.5f);
-            }
             if (age == LOWER) {
-                SubCommon.sound(level, c.add(0, 20, 0), SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.4f);
+                Gilgamesh.loose(level, c.add(0, 14, 0), ModSounds.GILGAMESH_C_CHUVA, 1);
             }
             List<Arsenal.Arm> now = new ArrayList<>();
             List<Vec3> aims = new ArrayList<>();
@@ -119,12 +116,14 @@ public final class Chuva {
                 now.add(king);
                 aims.add(c);
                 close.add(new double[] {g0, .5, .9});
-                SubCommon.sound(level, high, SoundEvents.TRIDENT_THUNDER.value(), 4f, .6f);
+                Gilgamesh.loose(level, c.add(0, 20, 0), ModSounds.GILGAMESH_C_ESPADA, 1);
             }
             if (!now.isEmpty()) {
                 Arsenal.fire(level, caster, me, c, now, aims);
                 GgNet.send(level, GgNet.CLOSE, me, c, close);
-                Gilgamesh.shotSound(level, now.get(0).p);
+                if (age != SWORD && Gilgamesh.paced(level, caster, "tiro", 3)) {
+                    Gilgamesh.loose(level, now.get(0).p, ModSounds.GILGAMESH_TIRO, .6f, Gilgamesh.about(1));
+                }
             }
             return age > SWORD;
         });
@@ -147,8 +146,7 @@ public final class Chuva {
         Ruin.fissures(level, q.x, q.z, 13, 30, 1.1, 3, 2, Ruin.opts().seed(SubCommon.RANDOM.nextInt(40)));
         RuinNet.tremor(level, q, .8, 26, 34);
         Tasks.later(7, () -> RuinNet.quake(level, q, 1, false, 0));
-        SubCommon.sound(level, q, SoundEvents.GENERIC_EXPLODE.value(), 6f, .5f);
-        SubCommon.sound(level, q, SoundEvents.ANVIL_LAND, 4f, .4f);
+        Gilgamesh.loose(level, q, ModSounds.GILGAMESH_C_QUEDA, 1);
         for (LivingEntity t : Combat.inRadius(level, q.add(0, 1, 0), 19, caster)) {
             double k = Math.min(1, t.position().distanceTo(q) / 19);
             Combat.hurt(caster, t, Gilgamesh.frac(.24 - .16 * k));

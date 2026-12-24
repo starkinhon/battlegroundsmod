@@ -736,6 +736,444 @@
       "soulsbattlegrounds:shigaraki/shiftv_fim"
     ]
   },
+  "gilgamesh_portal": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_portal",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/portal_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/portal_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/portal_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_portal_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_portal_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/portal_fecha",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_tiro": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_tiro",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/tiro_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/tiro_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/tiro_3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/tiro_4",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_crava": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_crava",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/crava_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/crava_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/crava_3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/crava_4",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/acerta_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/acerta_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/acerta_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_z_toque": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_z_toque",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/z_toque",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_z_muralha": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_z_muralha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/z_muralha",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_z_rajada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_z_rajada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/z_rajada",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_x_correntes": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_correntes",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/x_correntes",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_x_estica": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_estica",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/x_estica",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_x_chao": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_chao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/x_chao",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_x_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/x_volta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_c_ceu": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_c_ceu",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/c_ceu",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "gilgamesh_c_chuva": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_c_chuva",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/c_chuva",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "gilgamesh_c_espada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_c_espada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/c_espada",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "gilgamesh_c_queda": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_c_queda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/c_queda",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gilgamesh_v_chamada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_chamada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_chamada",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_v_redemoinho": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_redemoinho",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_redemoinho",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "gilgamesh_v_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_corte",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_corte",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_v_chegada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_chegada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_chegada",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "gilgamesh_v_fenda": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_fenda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_fenda",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_v_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_v_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/v_fecha",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "gilgamesh_b_chamada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_chamada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_chamada",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_b_motor": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_motor",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_motor",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_b_batida": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_batida",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_batida_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_batida_2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_batida_3",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_b_raspa": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_raspa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_raspa_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_raspa_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_raspa_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_b_desaba": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_desaba",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_desaba",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_b_atropela": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_atropela",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_atropela",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_b_arremessa": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_arremessa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_arremessa",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_b_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_cai",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_b_explode": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_b_explode",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/b_explode",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "gilgamesh_pouso": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_pouso",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/pouso",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "gilgamesh_sz_espelho": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sz_espelho",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sz_espelho",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_sz_reflete": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sz_reflete",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sz_reflete",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_sz_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sz_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sz_volta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_sx_portao": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sx_portao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sx_portao",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "gilgamesh_sx_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sx_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sx_lanca",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_sx_quatro": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sx_quatro",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sx_quatro",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_sx_queda": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sx_queda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sx_queda",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_sc_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sc_onda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sc_onda",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_sv_visao": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sv_visao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sv_visao",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "gilgamesh_sv_desvia": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sv_desvia",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sv_desvia_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:gilgamesh/sv_desvia_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "kokushibo_forma1": {
     "subtitle": "subtitles.soulsbattlegrounds.kokushibo_forma1",
     "sounds": [

@@ -1,0 +1,88 @@
+# Gilgamesh: os sons das 9 tecnicas, uma de cada vez, ouvidas de onde o jogador fica. As marcas dizem no log em que
+# tick cada tecla foi apertada. Para gravar o audio: ALSOFT_DRIVERS=wave e ALSOFT_CONF com [wave] file = saida.wav.
+/devc fechar
+/devc janela 320 180
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 0 -60 0 0 0
+/fill -8 -60 26 8 -50 38 minecraft:oak_planks hollow
+/summon husk 0 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 100
+/devc mirar
+espera 5
+/devc marca SOM z_toque
+/devc tecla z 2
+espera 60
+/devc marca SOM z_segurado
+/devc tecla z 20
+espera 190
+/tp @s 100 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 100 -60 9 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc mirar
+espera 5
+/devc marca SOM x
+/devc tecla x 2
+espera 130
+/devc mirar
+espera 5
+/devc tecla shift 14
+espera 4
+/devc marca SOM shift_x
+/devc tecla x 2
+espera 110
+/devc mirar
+espera 5
+/devc marca SOM c
+/devc tecla c 2
+espera 240
+/tp @s 220 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 220 -60 3 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 50
+/devc tecla shift 14
+espera 4
+/devc marca SOM shift_c
+/devc tecla c 2
+espera 70
+/devc tecla shift 14
+espera 4
+/devc marca SOM shift_z
+/devc tecla z 2
+espera 60
+/devc tecla shift 14
+espera 4
+/devc marca SOM shift_v
+/devc tecla v 2
+espera 80
+/tp @s 1000 -60 0 0 0
+/fill 990 -60 40 1004 -48 52 minecraft:stone_bricks hollow
+espera 60
+/devc olhar 0 0
+/devc marca SOM b
+/devc tecla b 2
+espera 40
+/devc olhar 0 8
+/devc tecla ataque 40
+espera 50
+/devc tecla frente 60
+espera 60
+/devc olhar 0 35
+/devc marca SOM b_arremesso
+/devc tecla b 2
+espera 160
+/kill @e[type=husk]
+/tp @s 2000 -60 0 0 0
+espera 80
+/devc olhar 0 0
+/devc marca SOM v
+/devc tecla v 2
+espera 440
+sair

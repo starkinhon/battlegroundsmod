@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -14,7 +15,6 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,7 +48,7 @@ public final class Lanca {
         spear.frac = .86;
         spear.glow = .12;
         Arsenal.show(level, me, c, List.of(spear));
-        Gilgamesh.portalSound(level, c, 2f);
+        Gilgamesh.sound(level, c, ModSounds.GILGAMESH_SX_PORTAO, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Runnable[] free = {null};
         List<Arsenal.Arm> four = new ArrayList<>();
@@ -66,8 +66,7 @@ public final class Lanca {
                 GgNet.blast(level, p0, 3, GgNet.LAMINAS, GgNet.OURO, false, 1.1);
                 GgNet.dust(level, p0, GgNet.BALL, 14, GgNet.LIGHT, 8, 1.5, 1.1, .5, 0, .4);
                 RuinNet.ring(level, p0, 9, 1, false, 16, 0xFFE2A0);
-                SubCommon.sound(level, p0, SoundEvents.TRIDENT_RIPTIDE_3.value(), 2.2f, .7f);
-                SubCommon.sound(level, p0, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 1.2f);
+                Gilgamesh.loose(level, p0.add(0, 1, 0), ModSounds.GILGAMESH_SX_LANCA, 1);
                 boolean out = new Vec3(t.getX() - c.x, 0, t.getZ() - c.z).length() > 2.5 + t.getBbWidth() / 2 || t.getY() - c.y > 5;
                 if (out || Defense.blockGrab(t, caster)) {
                     Tasks.later(9, () -> GgNet.send(level, GgNet.RETRACT, me, c, spear.id, .4));
@@ -99,6 +98,7 @@ public final class Lanca {
                 }
                 GgNet.send(level, GgNet.GATES, me, c, gates);
                 Arsenal.show(level, me, c, four);
+                Gilgamesh.portalSound(level, top.add(0, 2, 0), .8f);
             }
             if (age == UP + 9) {
                 GgNet.send(level, GgNet.RETRACT, me, c, spear.id, .4);
@@ -113,7 +113,7 @@ public final class Lanca {
                 }
                 Arsenal.fire(level, caster, me, c, four, aims);
                 GgNet.send(level, GgNet.CLOSE, me, c, close);
-                Gilgamesh.shotSound(level, mid);
+                Gilgamesh.shotSound(level, mid, .8f);
             }
             if (age == HIT) {
                 if (free[0] != null) {
@@ -128,7 +128,7 @@ public final class Lanca {
                 RuinNet.ring(level, mid, 14, 1.2, true, 16, 0xFFE2A0);
                 Combat.hurt(caster, t, Gilgamesh.frac(.12));
                 Combat.push(t, new Vec3(fw.x * .12, -1, fw.z * .12), 1.8, -1.6);
-                SubCommon.sound(level, mid, SoundEvents.TRIDENT_HIT, 2f, .7f);
+                Gilgamesh.loose(level, mid, ModSounds.GILGAMESH_SX_QUATRO, 1);
                 slam(caster, level, t);
                 return true;
             }
@@ -159,7 +159,7 @@ public final class Lanca {
             Arsenal.crater(level, q.x, q.z, q.y, 4.4, 2.4, 3, 13, .4, 12, 0);
             RuinNet.dust(level, q, 5, 2.6, 48, 6, 0xA08A6C);
             GgNet.dust(level, q, GgNet.RING, 18, GgNet.LIGHT, 9, 2.2, 1.4, .5, 2, .4);
-            SubCommon.sound(level, q, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, .8f);
+            Gilgamesh.loose(level, q, ModSounds.GILGAMESH_SX_QUEDA, 1);
             return true;
         });
     }

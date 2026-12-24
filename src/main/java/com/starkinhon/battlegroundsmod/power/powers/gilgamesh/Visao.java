@@ -5,12 +5,12 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -54,7 +54,7 @@ public final class Visao {
         Vec3 eyes = caster.getEyePosition().add(Combat.flatLook(caster).scale(.35));
         GgNet.dust(level, eyes, GgNet.BALL, 14, GgNet.GOLDS, 2.4, .16, .7, 1, 0, .6);
         GgNet.flash(level, eyes, .5, 0xFFD070, .3, .2);
-        SubCommon.sound(level, eyes, SoundEvents.BEACON_POWER_SELECT, 1.6f, 1.4f);
+        Gilgamesh.sound(level, eyes, ModSounds.GILGAMESH_SV_VISAO, 1);
         return true;
     }
 
@@ -93,6 +93,6 @@ public final class Visao {
             me.setDeltaMovement(side.x * .95, .12, side.z * .95);
         }
         GgNet.dust(level, Combat.center(me), GgNet.SPRAY, 12, GgNet.GOLDS, 2, .16, .7, 1, .6, .5);
-        SubCommon.sound(level, me.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.5f);
+        Gilgamesh.loose(level, me.position(), ModSounds.GILGAMESH_SV_DESVIA, 1, Gilgamesh.about(1));
     }
 }
