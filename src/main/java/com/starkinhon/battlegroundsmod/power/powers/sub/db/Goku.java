@@ -232,6 +232,9 @@ public final class Goku {
             SubCommon.warn(caster, "goku.tele_no_target", TELE_RANGE);
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, target.position())) {
+            return false;
+        }
         // Instant (Stark, 2026-11-09): no wait with the fingers on the forehead. A flick of the fingers, he is gone the
         // same tick and appears behind the target, and the punch lands two ticks later: heavy, a real stun.
         SubCommon.Guard guard = SubCommon.guard(caster);
@@ -364,7 +367,7 @@ public final class Goku {
                     return;
                 }
                 Vec3 spot = spots[k];
-                if (SubCommon.solid(level, spot.add(0, 0.5, 0))) {
+                if (SubCommon.solid(level, spot.add(0, 0.5, 0)) || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.lockedJump(caster, spot)) {
                     spot = caster.position();
                 }
                 Vec3 face = tgt.position().subtract(spot);

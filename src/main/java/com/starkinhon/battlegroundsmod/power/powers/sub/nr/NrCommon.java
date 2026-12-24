@@ -119,6 +119,9 @@ public final class NrCommon {
 
     // Moves someone to pos looking along yaw (players by teleport, so the client follows).
     public static void teleport(LivingEntity e, Vec3 pos, float yaw) {
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.lockedJump(e, pos)) {
+            return;
+        }
         if (e instanceof net.minecraft.server.level.ServerPlayer player) {
             player.teleportTo(player.serverLevel(), pos.x, pos.y, pos.z, yaw, player.getXRot());
         } else {

@@ -46,6 +46,8 @@ public final class Porta {
     public static final int TICKS = OVER;
     // The camera is his again (client/fx/gg/GgCinema): till then nothing touches him.
     private static final int SEEN = 388;
+    // Who comes this near him is thrown back; how far around the target and around him nobody teleports.
+    private static final double WALL = 24, WALL_AIR = 12, SCENE = RADIUS + 18, BESIDE = 48;
 
     // The mob's next Shift+C is this one (it has no bar: GilgameshTactics decides).
     private static final java.util.Set<Integer> PLAN = new java.util.HashSet<>();
@@ -63,6 +65,40 @@ public final class Porta {
     static void resetStatics() {
         PLAN.clear();
         RUNNING.clear();
+        OPEN.clear();
+    }
+
+    // The ones whose seal is in the sky: from it till his camera is back nobody caught under it teleports, nor does
+    // anyone get to him that way (Stark 2026-12-24: whoever took it only had to teleport behind him).
+    private static final List<Run> OPEN = new ArrayList<>();
+
+    static void register() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityTeleportEvent.EnderPearl e) -> {
+            if (locked(e.getPlayer(), e.getTarget())) {
+                e.setCanceled(true);
+            }
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityTeleportEvent.ChorusFruit e) -> {
+            if (locked(e.getEntityLiving(), e.getTarget())) {
+                e.setCanceled(true);
+            }
+        });
+    }
+
+    // Whether who may not teleport now, saying why to a player. to: where, null when it is not known yet.
+    public static boolean locked(LivingEntity who, Vec3 to) {
+        for (Run r : OPEN) {
+            if (who != r.caster && who.level() == r.level && (r.under(who.position()) || to != null && r.under(to))) {
+                SubCommon.warn(who, "gilgamesh.porta_trava");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The same for the jumps inside a move already going: a step beside someone is not a way out.
+    public static boolean lockedJump(LivingEntity who, Vec3 to) {
+        return !OPEN.isEmpty() && who.position().distanceToSqr(to) > 36 && locked(who, to);
     }
 
     public static void plan(LivingEntity caster) {
@@ -145,6 +181,7 @@ public final class Porta {
         boolean over;
         // who is held to watch, and what lets go of them
         final Map<LivingEntity, Runnable> watching = new HashMap<>();
+        final Map<Integer, Integer> thrown = new HashMap<>();
 
         Run(LivingEntity caster, ServerLevel level, PortaPlan plan) {
             this.caster = caster;
@@ -185,7 +222,43 @@ public final class Porta {
             return p.lerp(pommel, j).add(0, 13 * Math.sin(j * Math.PI), 0);
         }
 
+        // Under the seal: round the target or round him, at any height.
+        boolean under(Vec3 p) {
+            return p.subtract(plan.c).horizontalDistance() <= SCENE || p.subtract(plan.foot).horizontalDistance() <= BESIDE;
+        }
+
+        // Nobody walks past him out of the rain: a wall of gold throws back who comes near. In front of him (and at his
+        // sides) that is into the circle, behind him it is away.
+        void wall(int age) {
+            Vec3 at = caster.position();
+            boolean ground = age < JUMP;
+            for (LivingEntity t : ground ? level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(plan.foot, at).inflate(WALL),
+                    e -> Combat.isTarget(e, caster)) : Combat.inRadius(level, at, WALL_AIR, caster)) {
+                Vec3 out = t.position().subtract(at);
+                out = new Vec3(out.x, 0, out.z);
+                double far = out.length();
+                if (far > (ground ? WALL : WALL_AIR) || age - thrown.getOrDefault(t.getId(), -99) < 8 || Intangible.is(t)) {
+                    continue;
+                }
+                boolean first = age - thrown.getOrDefault(t.getId(), -99) > 20;
+                thrown.put(t.getId(), age);
+                out = far < .1 ? plan.fw : out.scale(1 / far);
+                if (out.dot(plan.fw) > -.25) {
+                    out = out.add(plan.fw).normalize();
+                }
+                Combat.push(t, out, 1.5 + 1.1 * (1 - far / WALL), .4);
+                Vec3 hit = Combat.center(t).subtract(out.scale(.9));
+                GgNet.flash(level, hit, 1.6, 0xFFB648, .2, first ? .5 : 0);
+                GgNet.dust(level, hit, GgNet.BALL, 10, GgNet.GOLD_WHITE, 7, .3, .5, .9, 0, .4);
+                if (first) {
+                    RuinNet.ring(level, hit, 5, .6, true, 10, 0xFFE2A0);
+                    Gilgamesh.loose(level, hit, ModSounds.GILGAMESH_SZ_REFLETE, .8f, Gilgamesh.about(1));
+                }
+            }
+        }
+
         void cut() {
+            OPEN.remove(this);
             if (!over) {
                 over = true;
                 RUNNING.remove(me);
@@ -213,6 +286,12 @@ public final class Porta {
             }
             if (age >= RAIN) {
                 rain(age);
+                if (age < SEEN) {
+                    wall(age);
+                }
+            }
+            if (age == SEEN) {
+                OPEN.remove(this);
             }
             dig.run();
             if (age == CLOSE - 3) {
@@ -262,8 +341,9 @@ public final class Porta {
         // from there on they have to be able to run.
         void scene(int age) {
             Intangible.hold(caster, SEEN - age);
-            java.util.Set<LivingEntity> all = new java.util.LinkedHashSet<>(Combat.inRadius(level, plan.c.add(0, 10, 0), RADIUS + 18, caster));
-            all.addAll(Combat.inRadius(level, caster.position(), 48, caster));
+            OPEN.add(this);
+            java.util.Set<LivingEntity> all = new java.util.LinkedHashSet<>(Combat.inRadius(level, plan.c.add(0, 10, 0), SCENE, caster));
+            all.addAll(Combat.inRadius(level, caster.position(), BESIDE, caster));
             for (LivingEntity t : all) {
                 watching.put(t, Freeze.hold(t, RAIN - age));
                 Intangible.hold(t, RAIN - age);
@@ -324,8 +404,8 @@ public final class Porta {
                     if (hit > 0) {
                         took.put(t.getId(), had + hit);
                         Combat.hurt(caster, t, hit);
-                        Combat.push(t, d, l.w.big ? .8 : .3, l.w.big ? .45 : .2);
                     }
+                    throwIn(t, l.to, l.w.big ? 1.9 : 1.15, l.w.big ? .6 : .3);
                 }
                 if (breaks) {
                     if (l.w.big) {
@@ -338,6 +418,20 @@ public final class Porta {
                     }
                 }
             }
+        }
+
+        // A weapon throws who it hits away from where it struck, but never out of the rain: near the edge it is back in.
+        void throwIn(LivingEntity t, Vec3 struck, double strength, double up) {
+            Vec3 away = t.position().subtract(struck), in = plan.c.subtract(t.position());
+            away = new Vec3(away.x, 0, away.z);
+            if (away.lengthSqr() < .01) {
+                double a = Gilgamesh.rr(0, Math.PI * 2);
+                away = new Vec3(Math.cos(a), 0, Math.sin(a));
+            }
+            in = new Vec3(in.x, 0, in.z);
+            double edge = Mth.clamp((in.length() / RADIUS - .35) / .35, 0, 1);
+            Vec3 way = away.normalize().scale(1 - edge * .7).add(in.normalize().scale(edge * 1.3));
+            Combat.push(t, way, strength, up);
         }
 
         void fling(double x, double z, Vec3 v) {
@@ -413,7 +507,7 @@ public final class Porta {
                 double u = Math.min(1, t.position().distanceTo(c) / 42);
                 Gilgamesh.hitstop(t, 4);
                 Combat.hurt(caster, t, Gilgamesh.frac(.26 - .17 * u));
-                Combat.pushFrom(t, c, 2.8 - 1.4 * u, .9);
+                Combat.pushFrom(t, c, 4.4 - 1.8 * u, 1.35);
                 Stun.apply(t, 28);
             }
         }
@@ -441,7 +535,7 @@ public final class Porta {
                 double u = Math.min(1, t.position().distanceTo(c) / 15);
                 Gilgamesh.hitstop(t, 2);
                 Combat.hurt(caster, t, Gilgamesh.frac(.04 - .02 * u));
-                Combat.pushFrom(t, c, 1.4, .5);
+                Combat.pushFrom(t, c, 2.6 - u, .9);
             }
         }
     }

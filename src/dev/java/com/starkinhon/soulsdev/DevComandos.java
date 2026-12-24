@@ -118,6 +118,17 @@ public final class DevComandos {
                                         .executes(c -> skill(c, true, EntityArgument.getEntities(c, "quem")))))
                         .then(Commands.argument("quem", EntityArgument.entities())
                                 .executes(c -> skill(c, false, EntityArgument.getEntities(c, "quem"))))));
+        // o próximo Shift+C destes (chefe Gilgamesh, que não tem barra) é a Porta dos Deuses: /dev porta <quem> e /dev skill c shift <quem>
+        root.then(Commands.literal("porta")
+                .then(Commands.argument("quem", EntityArgument.entities())
+                        .executes(c -> {
+                            for (net.minecraft.world.entity.Entity e : EntityArgument.getEntities(c, "quem")) {
+                                if (e instanceof net.minecraft.world.entity.LivingEntity vivo) {
+                                    com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.plan(vivo);
+                                }
+                            }
+                            return 1;
+                        })));
         root.then(Commands.literal("mirar")
                 .then(Commands.argument("alvo", EntityArgument.entity())
                         .executes(c -> mirar(c.getSource(), EntityArgument.getEntity(c, "alvo")) ? 1 : 0)));

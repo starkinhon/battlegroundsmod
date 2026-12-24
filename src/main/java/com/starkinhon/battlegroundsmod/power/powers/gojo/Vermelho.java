@@ -169,6 +169,9 @@ public final class Vermelho {
             }
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, spot)) {
+            return false;
+        }
         int id = nextId++;
         String power = data.power;
         int prep = Math.max(2, shift.preparoTicks());

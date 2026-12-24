@@ -3661,6 +3661,7 @@
   "message.soulsbattlegrounds.gilgamesh.sem_alvo": "Aim at someone closer.",
   "message.soulsbattlegrounds.gilgamesh.no_chao": "Enuma Elish: only with your feet on the ground.",
   "message.soulsbattlegrounds.gilgamesh.porta_teto": "Gate of the Gods: needs open sky above you.",
+  "message.soulsbattlegrounds.gilgamesh.porta_trava": "The Gates of the King hold you: no teleporting.",
   "message.soulsbattlegrounds.gilgamesh.sem_espaco": "Vimana: needs open sky above you.",
   "message.soulsbattlegrounds.gilgamesh.na_nave": "On the Vimana: click shoots, B throws it, Shift gets off.",
   "message.soulsbattlegrounds.gilgamesh.vimana_vida": "Vimana: %s health",

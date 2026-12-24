@@ -130,7 +130,7 @@ public final class Enuma {
         }
         for (LivingEntity t : Combat.inRadius(level, foot, 9, caster)) {
             Combat.hurt(caster, t, Gilgamesh.frac(.03));
-            Combat.pushFrom(t, foot, 1.8, .7);
+            Combat.pushFrom(t, foot, 2.6, .8);
         }
     }
 
@@ -197,7 +197,7 @@ public final class Enuma {
             Gilgamesh.hitstop(t, 4);
             GgNet.dust(level, c, GgNet.BALL, 30, GgNet.RED_BLACK, 14, .3, 1, 1, 0, 0);
             Combat.hurt(caster, t, Gilgamesh.frac(.42));
-            Combat.push(t, fw, 3.2, .7);
+            Combat.push(t, fw, 4.4, 1);
             Stun.apply(t, 30);
         }
         if (f % 9 == 0) {
@@ -225,7 +225,12 @@ public final class Enuma {
         for (LivingEntity t : Combat.inRadius(level, e, 44, caster)) {
             double u = Math.min(1, t.position().distanceTo(e) / 44);
             Combat.hurt(caster, t, Gilgamesh.frac(.20 - .13 * u));
-            Combat.pushFrom(t, e, 3 - 1.5 * u, 1.1);
+            // away from it, but never back to him: that undid the throw of the cut, that came a moment before
+            Vec3 out = t.position().subtract(e);
+            double back = Math.min(0, out.x * fw.x + out.z * fw.z);
+            out = new Vec3(out.x - fw.x * back, 0, out.z - fw.z * back);
+            out = (out.lengthSqr() < .01 ? Vec3.ZERO : out.normalize()).add(fw.scale(.8));
+            Combat.push(t, out, 4.2 - 1.6 * u, 1.35);
             Stun.apply(t, 28);
         }
         Gilgamesh.loose(level, e, ModSounds.GILGAMESH_V_CHEGADA, 1);

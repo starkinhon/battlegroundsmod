@@ -1,0 +1,207 @@
+# Gilgamesh, rodada 11: quanto os acertos da Porta dos Deuses empurram, a parede de ouro em volta dele e o teleporte travado.
+/devc fechar
+/dev preparar
+/gamemode creative
+/time set noon
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback true
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/forceload add 940 -30 1060 150
+/tp @s 1000 -60 0 0 0
+espera 60
+/fill 945 -60 -20 1055 -40 110 minecraft:stone
+/fill 945 -39 -20 1055 -37 110 minecraft:dirt
+/fill 945 -36 -20 1055 -36 110 minecraft:grass_block
+/tp @s 1000 -35 0 0 0
+/summon husk 1000 -35 50 {PersistenceRequired:1b,Tags:["centro"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+/summon husk 1018 -35 55 {PersistenceRequired:1b,Tags:["meio"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+/summon soulsbattlegrounds:toji 975 -35 70 {PersistenceRequired:1b,Tags:["longe"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+/summon husk 1006 -35 18 {PersistenceRequired:1b,Tags:["perto"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+/summon husk 980 -35 6 {PersistenceRequired:1b,Tags:["lado"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+/summon husk 1000 -35 -14 {PersistenceRequired:1b,Tags:["atras"],attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0},{id:"minecraft:generic.follow_range",base:0}],Health:1000f}
+espera 40
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 110
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+/devc print gg/k_144
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+/devc print gg/k_254
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+/devc print gg/k_274
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+/devc print gg/k_294
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+/execute as @e[type=husk,tag=centro] run data get entity @s Pos
+/execute as @e[type=husk,tag=meio] run data get entity @s Pos
+/execute as @e[tag=longe] run data get entity @s Pos
+/execute as @e[type=husk,tag=perto] run data get entity @s Pos
+/execute as @e[type=husk,tag=lado] run data get entity @s Pos
+/execute as @e[type=husk,tag=atras] run data get entity @s Pos
+espera 10
+sair
