@@ -7,7 +7,6 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | ID | Título | Autor |
 |---|---|---|
 | 18654 | gong.aiff | nkuitse |
-| 38247 | thunder4.wav | nednednerb |
 | 40158 | crash.wav | moxobna |
 | 60024 | swosh swinging sword 37.flac | qubodup |
 | 94715 | Wind.wav | mr101986 |
@@ -30,7 +29,6 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 336425 | Glass Shattering and Falling | 221Beimesche |
 | 361250 | Sci-fi Engine Startup | JapanYoshiTheGamer |
 | 361487 | Wind Whipping By.wav | FunWithSound |
-| 361592 | Explosion drop.mp3 | Dasgoat |
 | 361704 | Shimmer glass | Dasgoat |
 | 362134 | Sci Fi Light Beam | Jofae |
 | 367182 | swing.mp3 | GaussTheWizard |
@@ -44,7 +42,6 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 430977 | Big impact.wav | AudioPapkin |
 | 434896 | Sword Impact | TheBuilder15 |
 | 439540 | Hilt clang!.wav | ethanchase7744 |
-| 440145 | SciFi Gun - Plasma Hyper Lance 1 | dpren |
 | 474575 | Sword stab.wav | ethanchase7744 |
 | 482993 | large explosion 1 | V-ktor |
 | 504615 | Slicing through flesh | NeoSpica |
@@ -53,7 +50,6 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 512389 | Bass Impact - Ki_01.mp3 | Kievinay |
 | 524215 | Schwing 1 | magnuswaker |
 | 530486 | Metal Impact | Rickplayer |
-| 536903 | thunder dry crack rumble.wav | cognito perceptu |
 | 543625 | Metal Drag Short.mp3 | belanhud |
 | 574821 | Slash1.ogg | Wenpire |
 | 592023 | sword drawn.wav | C-V |
@@ -90,3 +86,19 @@ misturados nos sons das técnicas, e os originais nunca vão para o repositório
 | manto | マントを翻す.mp3 |
 | tremor | 地響き.mp3 |
 | reflexo | 魔法反射.mp3 |
+| grande1 | 大爆発1.mp3 |
+| grande2 | 大爆発2.mp3 |
+| exp3 | 爆発3.mp3 |
+| exp4 | 爆発4.mp3 |
+| canhao1 | 大砲1.mp3 |
+| canhao2 | 大砲2.mp3 |
+| feixe1 | ビーム砲1.mp3 |
+| feixe3 | ビーム砲3.mp3 |
+| terra1 | 地震魔法1.mp3 |
+| racha | 岩が真っ二つに割れる.mp3 |
+| penhasco | 崖崩れ.mp3 |
+| raio4 | 雷魔法4.mp3 |
+| final | 必殺技ヒット.mp3 |
+| vidro | ガラスが割れる2.mp3 |
+
+Também da pasta do Stark, com licença dele (`meus/a`): explosao (explooo...sao), launch (launch).
