@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
@@ -15,12 +16,12 @@ import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -58,7 +59,7 @@ public final class Kaishin {
         int interrupts = data.interrupts;
         SubCommon.busy(caster, TC[3] + 12);
         SubCommon.pose(caster, "barbanegra.kaishin");
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.BARBANEGRA_KAISHIN_FECHA);
         int bossTicks = TC[planned];
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
@@ -66,7 +67,8 @@ public final class Kaishin {
                 return true;
             }
             int held = age - 2;
-            int lv = held >= 24 ? 3 : held >= 12 ? 2 : 1;
+            // past, not at, the mark: a tap goes off at exactly held 12 (TC[1]) and has to be level 1
+            int lv = held > 24 ? 3 : held > 12 ? 2 : 1;
             boolean still = age < TC[1] || (SubCommon.held(caster, age, bossTicks) && age < TC[3]);
             Vec3 hand = BarbaNegra.hand(caster);
             if (still) {
@@ -80,8 +82,9 @@ public final class Kaishin {
                     Vec3 fw = Combat.flatLook(caster);
                     BarbaNegra.crack(level, hand.add(fw.scale(0.2)).add(BarbaNegra.rr(-0.3, 0.3) * lv, BarbaNegra.rr(-0.3, 0.3) * lv, 0), fw, 0.6 + 0.4 * lv, 6);
                 }
-                if (age % 10 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.WARDEN_HEARTBEAT, 1f + 0.3f * lv, 0.7f + 0.1f * lv);
+                if (age > 0 && age % 10 == 0) {
+                    MoveSound.own(level, hand, lv == 3 ? ModSounds.BARBANEGRA_KAISHIN_PULSO3
+                            : lv == 2 ? ModSounds.BARBANEGRA_KAISHIN_PULSO2 : ModSounds.BARBANEGRA_KAISHIN_PULSO1);
                 }
                 return false;
             }
@@ -107,9 +110,7 @@ public final class Kaishin {
             BarbaNegra.bubble(level, -caster.getId(), h, k >= 1 ? 0 : 0.4 + (r1 - 0.4) * (1 - Math.pow(1 - k, 2.2)), 0.9 * (1 - Math.pow(k, 1.5)), 1);
             return k >= 1;
         });
-        SubCommon.sound(level, h, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.55f);
-        SubCommon.sound(level, h, SoundEvents.GLASS_BREAK, 2.5f, 0.45f);
-        SubCommon.sound(level, h, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.5f + 0.1f * L);
+        MoveSound.loose(level, h, L == 3 ? ModSounds.BARBANEGRA_KAISHIN_SOCO3 : L == 2 ? ModSounds.BARBANEGRA_KAISHIN_SOCO2 : ModSounds.BARBANEGRA_KAISHIN_SOCO1);
         double len = new double[] {0, 38, 52, 70}[L], w0 = new double[] {0, 2.2, 3, 4}[L], spread = new double[] {0, 0.32, 0.38, 0.45}[L];
         double pow = new double[] {0, 30, 38, 48}[L];
         float near = BarbaNegra.frac(new double[] {0, 0.14, 0.19, 0.25}[L]), far = BarbaNegra.frac(new double[] {0, 0.08, 0.11, 0.15}[L]);
@@ -220,7 +221,7 @@ public final class Kaishin {
                 BarbaNegra.screen(level, at, 0, pow, 0);
                 SubNet.send(level, BnNet.TREMOR, caster.getId(), at, Vec3.ZERO, (float) r, (float) pow, 1);
                 BlocosVoando.crater(level, at, r, 8 + 4 * pow, (int) (45 * pow));
-                SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), (float) (1.2 + pow), (float) (0.62 - 0.1 * pow));
+                MoveSound.loose(level, at, ModSounds.BARBANEGRA_REPLICA, (float) Math.min(1, 0.3 + 0.37 * pow), MoveSound.vary());
                 for (LivingEntity t : Combat.inRadius(level, at, r, caster)) {
                     if (t.onGround()) {
                         Combat.push(t, Vec3.ZERO, 0, 0.14 + 0.1 * pow);
@@ -238,7 +239,7 @@ public final class Kaishin {
         SubCommon.pose(caster, "barbanegra.kaishin_chao");
         caster.setDeltaMovement(caster.getDeltaMovement().x * 0.3, 0.55, caster.getDeltaMovement().z * 0.3);
         caster.hurtMarked = true;
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.BARBANEGRA_CHAO_PULA);
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
                 return true;
@@ -267,9 +268,7 @@ public final class Kaishin {
                 return k >= 1;
             });
             BarbaNegra.disk(level, gp, 16, 16);
-            SubCommon.sound(level, gp, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
-            SubCommon.sound(level, gp, SoundEvents.GLASS_BREAK, 3f, 0.4f);
-            SubCommon.sound(level, gp, SoundEvents.WARDEN_SONIC_BOOM, 2.5f, 0.45f);
+            MoveSound.loose(level, gp, ModSounds.BARBANEGRA_CHAO_SOCO);
             Ruin.bowl(level, gp.x, gp.z, 9, 4, 6, 0, Ruin.opts());
             BlocosVoando.crater(level, gp, 9, 14, 90);
             Ruin.fissures(level, gp.x, gp.z, 2, 26, 26 / 11.0, 1, 4, Ruin.opts());

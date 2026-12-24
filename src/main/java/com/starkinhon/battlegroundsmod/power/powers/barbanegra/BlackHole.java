@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.barbanegra;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -14,12 +15,12 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -50,6 +51,7 @@ public final class BlackHole {
                 end = (int) Math.round(END * sc);
         SubCommon.busy(caster, end);
         SubCommon.pose(caster, pose);
+        MoveSound.own(level, caster.position(), ModSounds.BARBANEGRA_BURACO_TOCA);
         Vec3 o = caster.position();
         int g0 = BarbaNegra.groundNatural(level, Mth.floor(o.x), Mth.floor(o.z));
         Vec3 center = new Vec3(o.x, g0 + 1, o.z);
@@ -68,8 +70,7 @@ public final class BlackHole {
                 BarbaNegra.grade(level, center, 0.6, 0.36, 18);
                 BarbaNegra.hitstop(caster, 2);
                 BarbaNegra.darkHit(level, center.add(Combat.flatLook(caster).scale(1.5)).add(0, 0.3, 0), true);
-                SubCommon.sound(level, center, SoundEvents.SCULK_SHRIEKER_SHRIEK, 2f, 0.3f);
-                SubCommon.sound(level, center, SoundEvents.WARDEN_EMERGE, 1.5f, 0.6f);
+                MoveSound.own(level, center, ModSounds.BARBANEGRA_BURACO_ABRE);
             }
             if (age < swallow && !cut) {
                 double kk = Math.min(1, (age - open) / (double) grow);
@@ -93,7 +94,9 @@ public final class BlackHole {
                     sunk.put(t.getId(), Freeze.hold(t, hold, a -> new Vec3(x0, y0 - 1.15 * (1 - Math.pow(1 - Math.min(1, a / 28.0), 2)), z0)));
                     PowerLogic.seal(t, hold);
                     SubCommon.setState(t, "bn_sunk", hold + 20);
-                    SubCommon.sound(level, t.position(), SoundEvents.MUD_STEP, 1.5f, 0.5f);
+                    if (MoveSound.paced(level, caster, "afunda", 3)) {
+                        MoveSound.loose(level, t.position(), ModSounds.BARBANEGRA_AFUNDA, 1, MoveSound.vary());
+                    }
                 }
                 sunkAt.forEach((id, born) -> {
                     if ((age - born) % 20 == 19 && level.getEntity(id) instanceof LivingEntity t && t.isAlive()) {
@@ -123,7 +126,7 @@ public final class BlackHole {
                 if (!cut) {
                     Ruin.bowl(level, center.x, center.z, Rcur[0] * 0.95, 3, (int) Math.round(16 * sc), 0, Ruin.opts().rim(0));
                 }
-                SubCommon.sound(level, center, SoundEvents.WARDEN_DIG, 2f, 0.5f);
+                MoveSound.loose(level, center, ModSounds.BARBANEGRA_BURACO_ENGOLE);
                 if (cut) {
                     SubNet.send(level, BnNet.POOL, caster.getId(), center, Vec3.ZERO, 0, 0, 0);
                     return true;

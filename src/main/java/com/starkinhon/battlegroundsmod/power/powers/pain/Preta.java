@@ -5,16 +5,17 @@ package com.starkinhon.battlegroundsmod.power.powers.pain;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,7 +53,7 @@ public final class Preta {
         SubCommon.pose(caster, "pain.preta");
         Pain.eyes(level, caster, 1f, TICKS);
         SubNet.send(level, PnNet.HULL, caster.getId(), caster.position(), Vec3.ZERO, TICKS, 1, 1);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 1.2f);
+        MoveSound.loose(level, caster.position(), ModSounds.PAIN_PRETA_ABRE);
         for (LivingEntity t : Combat.inRadius(level, Combat.center(caster), TOUCH, caster)) {
             drain(caster, level, t);
         }
@@ -63,6 +64,7 @@ public final class Preta {
             if (!caster.isAlive() || age >= TICKS) {
                 ON.remove(caster.getId());
                 SubNet.send(level, PnNet.HULL, caster.getId(), caster.position(), Vec3.ZERO, 0, 1, 0);
+                MoveSound.loose(level, caster.position(), ModSounds.PAIN_PRETA_FECHA);
                 return true;
             }
             return false;
@@ -72,7 +74,7 @@ public final class Preta {
 
     private static void drain(LivingEntity caster, ServerLevel level, LivingEntity t) {
         SubNet.send(level, PnNet.DRAIN, caster.getId(), Combat.center(t), Vec3.ZERO, DRAIN, t.getId(), 0);
-        SubCommon.sound(level, t.position(), SoundEvents.SOUL_ESCAPE.value(), 1.5f, 0.6f);
+        MoveSound.loose(level, t.position(), ModSounds.PAIN_PRETA_SUGA, 1, MoveSound.vary());
         t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
         Tasks.add(age -> {
             if (!t.isAlive()) {
@@ -104,8 +106,7 @@ public final class Preta {
             event.setAmount(through);
             SubNet.send(level, PnNet.HULL, me.getId(), me.position(), Vec3.ZERO, STONE, 2, 1);
             Pain.hit(level, Combat.center(me), true);
-            SubCommon.sound(level, me.position(), SoundEvents.GLASS_BREAK, 2f, 0.5f);
-            SubCommon.sound(level, me.position(), SoundEvents.STONE_PLACE, 2f, 0.4f);
+            MoveSound.loose(level, me.position(), ModSounds.PAIN_PRETA_ESTOURA);
             Stun.apply(me, STONE, true);
             Freeze.hold(me, STONE);
             return;
@@ -119,6 +120,8 @@ public final class Preta {
         event.setCanceled(true);
         SubNet.send(level, PnNet.HULL, me.getId(), at, Vec3.ZERO, (float) Math.max(1, b.until - level.getGameTime()), 1,
                 1 + b.drunk / (float) (max * OVERLOAD));
-        SubCommon.sound(level, me.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.6f);
+        if (MoveSound.paced(level, me, "preta_bebe", 4)) {
+            MoveSound.loose(level, me.position(), ModSounds.PAIN_PRETA_BEBE, 1, MoveSound.vary());
+        }
     }
 }
