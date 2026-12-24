@@ -123,7 +123,12 @@ final class GgShip {
         @Override
         public void tick() {
             if (ship.isRemoved()) {
-                stop();
+                // dies away instead of stopping dead
+                level *= .7f;
+                volume = level;
+                if (level < .01f) {
+                    stop();
+                }
                 return;
             }
             // blocks a second: 9 slow, 20 cruising, 36 fast, 46 thrown

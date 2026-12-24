@@ -27,7 +27,7 @@ rng = np.random.default_rng(7)
 _cache = {}
 
 
-def src(i, a=0.0, d=None, sp=1.0, rev=False, lo=None, hi=None, fi=.003, fo=.03):
+def src(i, a=0.0, d=None, sp=1.0, rev=False, lo=None, hi=None, fi=.003, fo=None):
     """Trecho de uma gravacao: a = inicio, d = duracao (na fonte), sp = velocidade (menor = mais grave), pico em 1."""
     if i not in _cache:
         f = os.path.join(FONTES, f'{i}.ogg' if isinstance(i, int) else f'lab/{i}.mp3')
@@ -41,6 +41,8 @@ def src(i, a=0.0, d=None, sp=1.0, rev=False, lo=None, hi=None, fi=.003, fo=.03):
     if rev:
         x = x[::-1]
     x = eq(x, lo, hi)
+    if fo is None:    # um trecho tirado do meio da gravacao morre aos poucos, nunca de uma vez
+        fo = min(1.0, .3 * len(x) / SR)
     return fade(x / (np.abs(x).max() + 1e-9), fi, fo)
 
 
@@ -133,16 +135,22 @@ def ronco(d, f=42, env=None, mod=7.0):
 
 # ---------- mistura ----------
 
+# Estes sao seguidos na hora por outro som do mesmo golpe: as camadas param no tempo certo e so a sala continua por baixo.
+EMENDA = {'z_muralha', 'x_correntes', 'x_estica', 'c_ceu', 'c_espada', 'v_chamada', 'v_redemoinho', 'v_fenda', 'sx_portao', 'porta_suga', 'porta_abre',
+          'b_raspa_1', 'b_raspa_2', 'b_raspa_3'}
+_seco = False
+
 def db(g):
     return 10 ** (g / 20)
 
 
 def mix(d, *cam):
-    """cam = (t, ganho em dB, som)."""
-    out = np.zeros(int(d * SR))
+    """cam = (t, ganho em dB, som). Depois de d sobra a cauda: o resto das camadas e a sala morrendo (ver EMENDA)."""
+    corpo = int(d * SR)
+    out = np.zeros(corpo + int((.5 if _seco else min(2.2, max(.35, .35 * d))) * SR))
     for t, g, x in cam:
         i = int(t * SR)
-        x = x[:max(0, len(out) - i)]
+        x = x[:max(0, (corpo if _seco else len(out)) - i)]
         out[i:i + len(x)] += x * db(g)
     return out
 
@@ -188,10 +196,12 @@ def master(x, alvo, corta=True, fo=.12):
     """Leva o trecho mais alto ao alvo (LUFS, 400 ms) sem passar de -1.6 dB de pico."""
     x = eq(x, 28)
     if corta:
-        lim = np.abs(x).max() * db(-52)
+        lim = np.abs(x).max() * db(-62)
         fim = len(x) - np.argmax(np.abs(x[::-1]) > lim)
         x = x[:min(len(x), fim + int(.05 * SR))]
-    x = fade(x, .001, min(fo, len(x) / SR / 3))
+    x = fade(x, .001, 0)
+    n = int((fo if not corta else .3 if _seco else min(2.6, .45 * len(x) / SR)) * SR)
+    x[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2    # o fim some aos poucos
     if alvo > -11.5:
         # os golpes grandes: segura os picos antes do limitador, que sozinho comeria o ataque
         x = np.tanh(x * db(alvo + 3 - nivel(x)))
@@ -660,9 +670,9 @@ def _():
     return sala(mix(5.1, *c), 1.7, .16)
 
 
-@som('porta_suga', -10, corta=False, fo=.04)
+@som('porta_suga', -10)
 def _():
-    # 10.3 s: ele fecha a mao, as armas se arrancam do chao e giram para dentro do selo; quatro raios; corta seco em 12.85
+    # 10.3 s: ele fecha a mao, as armas se arrancam do chao e giram para dentro do selo; quatro raios; em 12.85 a porta toma o lugar
     d = 2.55
     gira = 1 + .4 * np.sin(2 * np.pi * np.cumsum(np.interp(T(d), [0, d], [1.6, 9])) / SR)
     ar = src(361487, 13, 3.4, 1.3, lo=60, fo=.03)[:int(d * SR)]
@@ -677,7 +687,7 @@ def _():
         c.append((.05 + .9 * i / 12, -9 - 4 * rng.random(), src([711657, 703248][i % 2], .02, .6, 1 + .3 * rng.random(), fo=.3)))
     for t, v in ((.6, .9), (1.2, 1), (1.65, .85), (2.2, 1.05)):
         c.append((t, -2, src('raio4', 0, min(1.6, (d - t) * v), v, fo=.05)))
-    return sala(mix(d, *c), 1.0, .1)[:int(d * SR)]
+    return sala(mix(d, *c), 1.0, .1)
 
 
 @som('porta_abre', -11)
@@ -726,7 +736,8 @@ def _():
 
 def salva(nome):
     f, alvo, kw = SONS[nome]
-    global rng
+    global rng, _seco
+    _seco = nome in EMENDA
     rng = np.random.default_rng(sum(map(ord, nome)))    # o mesmo som toda vez, sozinho ou com os outros
     x = motor() if nome == 'b_motor' else master(f(), alvo, **kw)
     os.makedirs(OUT, exist_ok=True)
