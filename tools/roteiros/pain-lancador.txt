@@ -1,0 +1,77 @@
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode survival
+/gamerule keepInventory true
+/gamerule sendCommandFeedback false
+/effect give @s minecraft:resistance infinite 4 true
+/dev soltar
+/kill @e[type=!player]
+/devc chat off
+/devc fov 80
+/devc hud off
+/soul semcooldown true
+/soul escolher pain
+espera 40
+
+/tp @s 97300 -60 0 180 0
+espera 50
+/summon husk 97300 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+/effect give @e[type=husk] minecraft:slowness infinite 6 true
+espera 10
+/devc camera lado 3 1
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/devc gravar cons/p_lado 1
+/devc tecla shift 9
+espera 2
+/devc tecla c 2
+espera 85
+/devc gravar parar
+/dev soltar
+/kill @e[type=husk]
+/devc camera jogador
+espera 20
+/tp @s 97600 -60 0 180 0
+espera 50
+/summon husk 97600 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+/effect give @e[type=husk] minecraft:slowness infinite 6 true
+espera 10
+/devc camera frente 4 1
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/devc gravar cons/p_frente 1
+/devc tecla shift 9
+espera 2
+/devc tecla c 2
+espera 85
+/devc gravar parar
+/dev soltar
+/kill @e[type=husk]
+/devc camera jogador
+espera 20
+/tp @s 97900 -60 0 180 0
+espera 50
+/summon husk 97900 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+/effect give @e[type=husk] minecraft:slowness infinite 6 true
+espera 10
+/devc camera lado 9 4
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/devc gravar cons/p_longe 1
+/devc tecla shift 9
+espera 2
+/devc tecla c 2
+espera 85
+/devc gravar parar
+/dev soltar
+/kill @e[type=husk]
+/devc camera jogador
+espera 20
+sair

@@ -114,8 +114,19 @@ public final class PnFx {
     }
 
     private static final class Missile {
-        Vec3 pos, dir;
-        double updated;
+        Vec3 from, bend, to;
+        double born;
+        int flight;
+
+        // Where it is k of the way (the preview's curve, slow off the arm and fast at the end).
+        Vec3 at(double k) {
+            double kk = Math.pow(Mth.clamp(k, 0, 1), 1.4);
+            return from.lerp(bend, kk).lerp(bend.lerp(to, kk), kk);
+        }
+    }
+
+    // The mechanical arms of Asura, out from born to until.
+    private record Arms(double born, double until, int[] shots, double[] shotAt) {
     }
 
     private record Mark(Vec3 pos, double born, int life) {
@@ -149,7 +160,7 @@ public final class PnFx {
     private static final Map<Integer, Rod> RODS = new HashMap<>();
     private static final Map<Integer, Missile> MISSILES = new HashMap<>();
     private static final List<Mark> MARKS = new ArrayList<>();
-    private static final Map<Integer, Double> ARMS = new HashMap<>();
+    private static final Map<Integer, Arms> ARMS = new HashMap<>();
     private static final Map<Integer, Soul> SOULS = new HashMap<>();
     private static final Map<Integer, Outline> OUTLINES = new HashMap<>();
     private static final List<Drain> DRAINS = new ArrayList<>();
@@ -211,7 +222,7 @@ public final class PnFx {
     // the preview's hitFx: manga frame, shake, flash, ripple
     // ---------- the dust (the preview's spawnDust: soft clouds, the mod's procedural smoke) ----------
     // Colours of the preview's DUSTC.
-    private static final int EARTH = 0x8F7A62, LIGHT = 0xC9BBA5, DARK = 0x5E544C, LILAC_D = 0xD9CCFF;
+    private static final int EARTH = 0x8F7A62, LIGHT = 0xC9BBA5, DARK = 0x5E544C, LILAC_D = 0xD9CCFF, FIRE = 0xFF8A3A, FIRE_2 = 0xFFD27A, SMOKE = 0x3B3836;
 
     // v in blocks per second and life in seconds, as the preview writes them; size its sprite's size. Pain's own dust,
     // drawn like the preview's dustPts (a soft round disc, lit from above, Mode 5), not the mod's jump/dash smoke sprite.
@@ -222,9 +233,12 @@ public final class PnFx {
         double x, y, z, px, py, pz, vx, vy, vz;
         final double s0, life, a;
         final float r, g, b;
+        // fire and soul light: drawn over the clouds and as bright at night
+        final boolean glow;
         double t;
 
-        Dust(Vec3 p, Vec3 v, double s0, double life, int color, double a) {
+        Dust(Vec3 p, Vec3 v, double s0, double life, int color, double a, boolean glow) {
+            this.glow = glow;
             x = px = p.x;
             y = py = p.y;
             z = pz = p.z;
@@ -241,6 +255,14 @@ public final class PnFx {
     }
 
     private static void dust(Vec3 p, Vec3 v, double size, double life, int color, double alpha) {
+        dust(p, v, size, life, color, alpha, false);
+    }
+
+    private static void glow(Vec3 p, Vec3 v, double size, double life, int color, double alpha) {
+        dust(p, v, size, life, color, alpha, true);
+    }
+
+    private static void dust(Vec3 p, Vec3 v, double size, double life, int color, double alpha, boolean glow) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.cameraEntity == null || mc.cameraEntity.distanceToSqr(p) > 160 * 160) {
             return;
@@ -248,7 +270,7 @@ public final class PnFx {
         if (DUSTS.size() >= DUST_MAX) {
             DUSTS.remove(0);
         }
-        DUSTS.add(new Dust(p, v, size, Math.max(0.1, life), color, alpha));
+        DUSTS.add(new Dust(p, v, size, Math.max(0.1, life), color, alpha, glow));
     }
 
     // The preview's updateDust, one tick at a time.
@@ -278,11 +300,54 @@ public final class PnFx {
         if (DUSTS.isEmpty()) {
             return;
         }
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        // the preview has no night: at night the dust darkens with the sky (getSkyDarken 0.2 .. 1)
+        float day = level == null ? 1 : Mth.clamp(0.35f + 0.65f * (level.getSkyDarken(partialTick) - 0.2f) / 0.8f, 0.35f, 1f);
+        renderDust(camera, partialTick, t, false, day);
+        // the fire keeps its light (the preview's bloom made it brighter than white)
+        renderDust(camera, partialTick, t, true, 1.25f);
+    }
+
+    // A soft disc facing the camera, h its half size (Mode 5).
+    private static void disc(BufferBuilder b, float x, float y, float z, float h, int color, float alpha) {
+        net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = cam.getLeftVector(), up = cam.getUpVector(), look = cam.getLookVector();
+        float lx = left.x() * h, ly = left.y() * h, lz = left.z() * h, ux = up.x() * h, uy = up.y() * h, uz = up.z() * h;
+        float[][] c = {{x + lx + ux, y + ly + uy, z + lz + uz, 0, 0}, {x - lx + ux, y - ly + uy, z - lz + uz, 1, 0},
+                {x - lx - ux, y - ly - uy, z - lz - uz, 1, 1}, {x + lx - ux, y + ly - uy, z + lz - uz, 0, 1}};
+        for (int j : new int[] {0, 1, 2, 0, 2, 3}) {
+            ShigDraw.v(b, c[j][0], c[j][1], c[j][2], (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha, c[j][3], c[j][4],
+                    0, 0, 0, 0, -look.x(), -look.y(), -look.z());
+        }
+    }
+
+    // A flame standing at p, r wide, for this frame: soft discs one over the other, narrower and swaying more as they rise,
+    // blue outside and white at the heart.
+    private static void flame(BufferBuilder b, Vec3 p, float r, float t) {
+        net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = cam.getLeftVector();
+        for (int layer = 0; layer < 2; layer++) {
+            int color = layer == 0 ? 0x4F8CF5 : 0xDCEBFF;
+            float w = layer == 0 ? 1 : 0.55f, tall = layer == 0 ? 3.4f : 1.9f;
+            for (int i = 0; i < 9; i++) {
+                float k = i / 8f, h = r * w * (1 - 0.8f * k) * (1 + 0.1f * Mth.sin(t * 11 + i));
+                float sway = r * 0.55f * k * Mth.sin(t * 8 - i * 0.7f);
+                float x = (float) p.x + left.x() * sway, y = (float) p.y + r * tall * k, z = (float) p.z + left.z() * sway;
+                disc(b, x, y, z, h, color, 0.75f - 0.35f * k);
+            }
+        }
+    }
+
+    private static void renderDust(Vec3 camera, float partialTick, float t, boolean glow, float lit) {
         net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vector3f left = cam.getLeftVector(), up = cam.getUpVector();
         Vector3f look = cam.getLookVector();
         BufferBuilder b = ShigDraw.begin();
+        int n = 0;
         for (Dust d : DUSTS) {
+            if (d.glow != glow) {
+                continue;
+            }
             double k = Mth.clamp((d.t + partialTick * 0.05) / d.life, 0, 1);
             float a = (float) (d.a * Math.min(1, k * 10) * (1 - k) * (1 - k));
             if (a <= 0.004f) {
@@ -302,11 +367,13 @@ public final class PnFx {
             for (int i : idx) {
                 ShigDraw.v(b, c[i][0], c[i][1], c[i][2], d.r, d.g, d.b, a, c[i][3], c[i][4], 0, 0, 0, 0, -look.x(), -look.y(), -look.z());
             }
+            n++;
         }
-        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
-        // the preview has no night: at night the dust darkens with the sky (getSkyDarken 0.2 .. 1)
-        float day = level == null ? 1 : Mth.clamp(0.35f + 0.65f * (level.getSkyDarken(partialTick) - 0.2f) / 0.8f, 0.35f, 1f);
-        set(5, 1, 0, new float[] {day, day, day}, t);
+        if (n == 0) {
+            b.build();
+            return;
+        }
+        set(5, 1, 0, new float[] {lit, lit, lit}, t);
         ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
     }
 
@@ -374,8 +441,16 @@ public final class PnFx {
             }
         }
         for (Missile m : MISSILES.values()) {
-            if (m.pos != null && t - m.updated < 2) {
-                dust(m.pos, new Vec3(rr(-0.3, 0.3), rr(0, 0.4), rr(-0.3, 0.3)), 0.45, 0.9, LIGHT, 0.45);
+            // smoke laid along the way flown this tick, not one puff a tick (they fly two blocks in it), and a flame behind
+            for (int i = 0; i < 12; i++) {
+                double k = (t - m.born - i / 12.0) / m.flight;
+                if (k <= 0 || k >= 1) {
+                    continue;
+                }
+                if (i % 2 == 0) {
+                    dust(m.at(k), new Vec3(rr(-0.3, 0.3), rr(0, 0.4), rr(-0.3, 0.3)), rr(0.4, 0.65), rr(0.7, 1.1), LIGHT, 0.4);
+                }
+                glow(m.at(k), Vec3.ZERO, 0.5, 0.14, RND.nextBoolean() ? FIRE : FIRE_2, 0.8);
             }
         }
     }
@@ -397,6 +472,29 @@ public final class PnFx {
         }
         ScreenFx.flash(0xFFFFFF, (big ? 0.35f : 0.15f) * n, 5);
         ripple(p, big ? 7 : 4, 0.45f, 0.9f);
+    }
+
+    // The preview's boom(): a missile of Asura bursting. Fire and dark smoke; only the last one has the manga frame, eight
+    // of them in less than a second made the screen blink.
+    private static void boom(Vec3 p, boolean last) {
+        float n = near(p);
+        if (n <= 0) {
+            return;
+        }
+        if (last) {
+            ScreenFx.impactFrame(new int[] {3}, 1, 0xFFD27A, p, 0);
+            ScreenFx.flash(0xFFE2B8, 0.25f * n, 5);
+        }
+        shake(last ? 0.9f : 0.45f, p);
+        for (int i = 0; i < (last ? 44 : 26); i++) {
+            Vec3 d = new Vec3(rr(-1, 1), rr(0, 1.2), rr(-1, 1)).normalize();
+            glow(p, d.scale(rr(4, 11)), rr(1.6, 3), rr(0.35, 0.75), RND.nextFloat() > 0.4f ? FIRE : FIRE_2, 0.95);
+            dust(p.add(d), d.scale(rr(2, 5)), rr(1.8, 3.6), rr(1.5, 2.6), SMOKE, 0.55);
+        }
+        for (int i = 0; i < 10; i++) {
+            double a = i * Math.PI / 5 + rr(-0.2, 0.2);
+            dust(p, new Vec3(Math.cos(a) * rr(7, 11), rr(0.4, 1.4), Math.sin(a) * rr(7, 11)), rr(1.4, 2.4), rr(0.8, 1.4), EARTH, 0.5);
+        }
     }
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
@@ -478,6 +576,7 @@ public final class PnFx {
                 if (c > 1.5f) {
                     Soul s = SOULS.get(target);
                     if (s != null) {
+                        s.at = null;
                         s.phase = 2;
                         s.born = t;
                         s.until = t + 8;
@@ -488,14 +587,18 @@ public final class PnFx {
                     s.phase = Math.round(c);
                     s.born = t;
                     s.until = t + a;
-                    s.at = pos;
+                    s.at = null;
+                    if (s.phase == 1) {
+                        soulOut(s, target);
+                    }
                 }
             }
             case PnNet.ARMS -> {
                 if (a <= 0) {
                     ARMS.remove(id);
+                    PainLauncher.gone(id);
                 } else {
-                    ARMS.put(id, t + a);
+                    ARMS.put(id, new Arms(t, t + a, new int[PainLauncher.ARMS], new double[] {-100, -100, -100, -100}));
                 }
             }
             case PnNet.MISSILE -> {
@@ -503,10 +606,25 @@ public final class PnFx {
                     MISSILES.remove(id);
                     return;
                 }
-                Missile m = MISSILES.computeIfAbsent(id, k -> new Missile());
-                m.pos = pos;
-                m.dir = dir.lengthSqr() > 1.0E-6 ? dir.normalize() : (m.dir == null ? new Vec3(0, -1, 0) : m.dir);
-                m.updated = t;
+                Missile m = new Missile();
+                // id = the caster's * 16 + the shot (Asura.missile): out of the arm as it is drawn here
+                int caster = (id - 2_000_000) / 16, arm = (id - 2_000_000) % 16 % PainLauncher.ARMS;
+                Arms arms = ARMS.get(caster);
+                Vec3 mouth = arms == null || FxAnchor.firstPersonSelf(caster) ? null : PainLauncher.mouth(caster, arm);
+                if (arms != null) {
+                    arms.shots()[arm]++;
+                    arms.shotAt()[arm] = t;
+                }
+                // (a mouth far from there is an old one: he is not on this screen now)
+                m.from = mouth == null || mouth.distanceToSqr(pos) > 12 ? pos : mouth;
+                m.to = dir;
+                m.bend = pos.lerp(dir, 0.4).add(0, c, 0);
+                m.born = t;
+                m.flight = Math.max(1, Math.round(b));
+                MISSILES.put(id, m);
+                puffs(m.from, 6, LIGHT, 3, 0.8, 0.6);
+                glow(m.from, Vec3.ZERO, 1.6, 0.15, FIRE_2, 0.95);
+                shake(0.12f, pos);
             }
             case PnNet.MARK -> MARKS.add(new Mark(pos, t, Math.max(2, Math.round(a))));
             case PnNet.STORM -> {
@@ -517,7 +635,13 @@ public final class PnFx {
                     burst(id, pos, a > 1.5f ? 0.5f : 1.3f);
                 }
             }
-            case PnNet.HIT -> hitFx(pos, a > 0.5f);
+            case PnNet.HIT -> {
+                if (a > 1.5f) {
+                    boom(pos, a > 2.5f);
+                } else {
+                    hitFx(pos, a > 0.5f);
+                }
+            }
             case PnNet.GREY -> {
                 greyAmt = a;
                 greyBorn = t;
@@ -780,10 +904,12 @@ public final class PnFx {
         SHELLS.removeIf(s -> t - s.born > s.dur * FADE + 2);
         DISKS.removeIf(d -> t - d.born > d.dur + 2);
         CORES.values().removeIf(c -> t - c.updated > 8);
-        MISSILES.values().removeIf(m -> t - m.updated > 6);
+        MISSILES.values().removeIf(m -> t - m.born > m.flight + 6);
         MARKS.removeIf(m -> t - m.born > m.life);
-        ARMS.values().removeIf(u -> t > u + 6);
-        SOULS.values().removeIf(s -> t > s.until + 1);
+        ARMS.values().removeIf(u -> t > u.until() + 1);
+        soulDust(t);
+        // a held soul waits a moment more for the word that it goes back: they used to cross, and it just vanished
+        SOULS.values().removeIf(s -> t > s.until + (s.phase == 1 ? 12 : 1));
         // dead: it goes too. A respawned player keeps the id in a new body (at once with doImmediateRespawn, no dead body
         // seen here), and came back still turned to stone: another body under the same id ends it as well.
         OUTLINES.entrySet().removeIf(e -> {
@@ -849,13 +975,14 @@ public final class PnFx {
             b.build();
         }
         BufferBuilder s = ShigDraw.begin();
-        int m = rods(s, camera, tt, level) + missiles(s, camera, tt) + arms(s, camera, tt, level);
+        int m = rods(s, camera, tt, level);
         if (m > 0) {
             set(3, 1, 0, LILAC, (float) t);
             ShigDraw.draw(s, shader, ShigDraw.OPAQUE, true, false);
         } else {
             s.build();
         }
+        missiles(camera, tt, level);
         // the shells
         for (Shell sh : SHELLS) {
             shell(sh, camera, tt, (float) t);
@@ -890,7 +1017,8 @@ public final class PnFx {
     private static void eyes(Vec3 camera, double tt, float t, Level level) {
         EYES.removeIf(e -> tt - e.born() > e.life() + 4 || level.getEntity(e.entity()) == null);
         for (Eyes e : EYES) {
-            if (!(level.getEntity(e.entity()) instanceof net.minecraft.world.entity.LivingEntity who)) {
+            // from inside the head the rings filled the whole screen
+            if (inHisEyes(e.entity()) || !(level.getEntity(e.entity()) instanceof net.minecraft.world.entity.LivingEntity who)) {
                 continue;
             }
             double age = tt - e.born();
@@ -979,7 +1107,7 @@ public final class PnFx {
         ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
     }
 
-    private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f};
+    private static final float[] ROD_C = {0.11f, 0.10f, 0.13f};
 
     private static void tube(BufferBuilder b, Vec3 a, Vec3 c, float r0, float r1, float[] col) {
         float[][] pts = {{(float) a.x, (float) a.y, (float) a.z}, {(float) c.x, (float) c.y, (float) c.z}};
@@ -1013,76 +1141,166 @@ public final class PnFx {
         return n;
     }
 
-    private static int missiles(BufferBuilder b, Vec3 camera, double tt) {
-        int n = 0;
-        for (Missile m : MISSILES.values()) {
-            Vec3 p = m.pos.add(m.dir.scale(Mth.clamp(tt - m.updated, 0, 1) * 0.5));
-            tube(b, p.subtract(m.dir.scale(0.35)).subtract(camera), p.add(m.dir.scale(0.35)).subtract(camera), 0.12f, 0.12f, METAL);
-            tube(b, p.add(m.dir.scale(0.35)).subtract(camera), p.add(m.dir.scale(0.6)).subtract(camera), 0.12f, 0.01f, METAL_D);
-            n++;
+    private static void missiles(Vec3 camera, double tt, Level level) {
+        if (MISSILES.isEmpty()) {
+            return;
         }
-        return n;
-    }
-
-    private static int arms(BufferBuilder b, Vec3 camera, double tt, Level level) {
-        int n = 0;
-        for (Map.Entry<Integer, Double> e : ARMS.entrySet()) {
-            Entity en = level.getEntity(e.getKey());
-            if (!(en instanceof LivingEntity body)) {
+        MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
+        PoseStack pose = new PoseStack();
+        for (Missile m : MISSILES.values()) {
+            double k = (tt - m.born) / m.flight;
+            if (k >= 1) {
                 continue;
             }
-            double left = e.getValue() - tt;
-            float out = (float) Mth.clamp(Math.min(left / 6.0, 1), 0, 1);
-            float yaw = Mth.lerp(partial, body.yBodyRotO, body.yBodyRot) * Mth.DEG_TO_RAD;
-            Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), side = new Vec3(fwd.z, 0, -fwd.x);
-            Vec3 base = body.getPosition(partial).add(0, 1.35, 0).subtract(fwd.scale(0.2));
-            for (int s = -1; s <= 1; s += 2) {
-                Vec3 sh = base.add(side.scale(0.3 * s));
-                Vec3 el = sh.add(side.scale(0.9 * s * out)).add(0, 0.7 * out, 0).subtract(fwd.scale(0.35 * out));
-                Vec3 hd = el.add(0, 0.9 * out, 0).add(fwd.scale(0.25 * out));
-                tube(b, sh.subtract(camera), el.subtract(camera), 0.13f, 0.11f, METAL);
-                tube(b, el.subtract(camera), hd.subtract(camera), 0.11f, 0.09f, METAL);
-                tube(b, hd.subtract(camera), hd.add(0, 0.35 * out, 0).subtract(camera), 0.16f, 0.12f, METAL_D);
-            }
-            n++;
+            // on the curve itself every frame (it used to jump from one server tick to the next)
+            Vec3 p = m.at(k), dir = m.at(Math.min(1, k + 0.02)).subtract(m.at(Math.max(0, k - 0.02))).normalize();
+            // it leaves the arm the size it had in there and is bigger in the air, to be seen from afar
+            PainLauncher.missile(pose, source, LevelRenderer.getLightColor(level, BlockPos.containing(p)), p.subtract(camera), dir,
+                    Mth.lerp(smooth((float) (k * 2.2)), 1, 2), smooth((float) (k * 6)), (float) (tt - m.born) * 0.35f);
         }
-        return n;
+        source.endBatch();
+        // the jet from the nozzle back to where the trail of the last tick ends
+        BufferBuilder b = ShigDraw.begin();
+        int n = 0;
+        for (Missile m : MISSILES.values()) {
+            double age = tt - m.born;
+            for (int i = 11; i >= 0 && age < m.flight; i--) {
+                double at = age - 0.12 - i * 0.1;
+                if (at <= 0) {
+                    continue;
+                }
+                Vec3 p = m.at(at / m.flight).subtract(camera);
+                disc(b, (float) p.x, (float) p.y, (float) p.z, 0.2f - 0.006f * i, i < 3 ? FIRE_2 : FIRE, 0.75f - 0.04f * i);
+                n++;
+            }
+        }
+        if (n > 0) {
+            set(5, 1, 0, new float[] {1.25f, 1.25f, 1.25f}, (float) (tt / 20));
+            ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        } else {
+            b.build();
+        }
+    }
+
+    // The arms on this one's back (PainLauncher draws them on the body), or null: how far out they are (0..1, a touch over as
+    // they snap open), how open the forearms are, each arm's kick (0..1), the shots each has fired.
+    static float[] launcher(int id) {
+        Arms arms = ARMS.get(id);
+        if (arms == null) {
+            return null;
+        }
+        double tt = now() + partial, age = tt - arms.born(), left = arms.until() - tt;
+        float out = (float) (easeOut((age - 1) / 8.0, 3) * (1 + 0.1 * Math.sin(Mth.clamp((age - 5) / 6.0, 0, 1) * Math.PI)) * smooth((float) left / 8));
+        if (out <= 0.01f) {
+            return null;
+        }
+        int n = PainLauncher.ARMS;
+        float[] a = new float[2 + 2 * n];
+        a[0] = out;
+        a[1] = smooth((float) (age - 8) / 4) * smooth((float) (left - 7) / 5);
+        for (int i = 0; i < n; i++) {
+            double since = tt - arms.shotAt()[i];
+            a[2 + i] = since < 0 ? 0 : (float) Math.pow(1 - Mth.clamp(since / 5, 0, 1), 2);
+            a[2 + n + i] = arms.shots()[i];
+        }
+        return a;
     }
 
     private static final int SOUL_D = 0xCFE4FF;
 
-    // A body of boxes (head, torso, arms, legs) standing at feet, facing yaw, leaning back by lean (radians), arms up.
-    private static void ghost(BufferBuilder b, Vec3 feet, float yaw, float scale, float lean) {
-        Quaternionf q = new Quaternionf().rotateY(-yaw).rotateX(lean);
-        float px = scale / 16f;
-        // {centre x, y, z, half sizes x, y, z} in pixels, y up from the feet; arms raised
-        float[][] parts = {{0, 28, 0, 4, 4, 4}, {0, 18, 0, 4, 6, 2}, {-6, 27, 0, 1.5f, 6, 1.5f}, {6, 27, 0, 1.5f, 6, 1.5f}, {-2, 6, 0, 2, 6, 2},
-                {2, 6, 0, 2, 6, 2}};
-        for (float[] pt : parts) {
-            box(b, feet, q, pt[0] * px, pt[1] * px, pt[2] * px, pt[3] * px, pt[4] * px, pt[5] * px);
+    // How far the soul is out, 0..1 (the preview: it holds on to the body at first, then tears loose).
+    private static double torn(Soul s, double tt) {
+        double k = Mth.clamp((tt - s.born) / Math.max(1, s.until - s.born), 0, 1);
+        return k < 0.55 ? Math.pow(k / 0.55, 2) * 0.35 : 0.35 + easeOut((k - 0.55) / 0.45, 3) * 0.65;
+    }
+
+    // Where the soul hangs from its body when it is out by k: up, to Pain's right and a little towards him.
+    private static Vec3 ghostOff(Entity target, Entity caster, double k) {
+        Vec3 to = caster.getPosition(partial).subtract(target.getPosition(partial));
+        Vec3 flat = new Vec3(to.x, 0, to.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+        return new Vec3(flat.z, 0, -flat.x).scale(1.6 * k).add(flat.scale(0.5 * k)).add(0, 0.7 * k, 0);
+    }
+
+    // The camera is in this body's own head (first person, and not a camera looking on from elsewhere).
+    private static boolean inHisEyes(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        return FxAnchor.firstPersonSelf(id) && mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(mc.getCameraEntity().getEyePosition(partial)) < 1;
+    }
+
+    // Over Pain's left hand: held up in front while the grab's pose lasts (up ticks), then lower at his side. In his own
+    // eyes it sits in the lower left corner, out of the way.
+    private static Vec3 leftHand(Entity caster, double up) {
+        if (inHisEyes(caster.getId())) {
+            net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+            Vector3f f = cam.getLookVector(), l = cam.getLeftVector(), u = cam.getUpVector();
+            return cam.getPosition().add(f.x * 0.9 + l.x * 0.72 - u.x * 0.36, f.y * 0.9 + l.y * 0.72 - u.y * 0.36, f.z * 0.9 + l.z * 0.72 - u.z * 0.36);
+        }
+        float yaw = (caster instanceof LivingEntity le ? Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot) : caster.getViewYRot(partial)) * Mth.DEG_TO_RAD;
+        double k = smooth((float) (up / 10)), fwd = Mth.lerp(k, 0.68, 0.3), side = Mth.lerp(k, 0.36, 0.5), h = Mth.lerp(k, 1.5, 1.05);
+        double sn = Mth.sin(yaw), cs = Mth.cos(yaw);
+        return caster.getPosition(partial).add(-sn * fwd + cs * side, h, cs * fwd + sn * side);
+    }
+
+    // The soul comes loose: it bursts where it hung and what is left flies into Pain's hand as a flame.
+    private static void soulOut(Soul s, int targetId) {
+        PainSoul.off(targetId);
+        Level level = Minecraft.getInstance().level;
+        Entity target = level == null ? null : level.getEntity(targetId), caster = level == null ? null : level.getEntity(s.caster);
+        if (target == null || caster == null) {
+            return;
+        }
+        Vec3 c = target.position().add(ghostOff(target, caster, 1)).add(0, target.getBbHeight() * 0.6, 0);
+        s.at = c;
+        float n = near(c);
+        if (n <= 0) {
+            return;
+        }
+        ScreenFx.impactFrame(new int[] {4}, 1, 0xCFE4FF, c, 0);
+        ScreenFx.flash(0xE6F0FF, 0.3f * n, 5);
+        shake(0.9f, c);
+        for (int i = 0; i < 46; i++) {
+            glow(c.add(rr(-0.5, 0.5), rr(-0.8, 0.8), rr(-0.5, 0.5)), new Vec3(rr(-2.5, 2.5), rr(0.5, 3), rr(-2.5, 2.5)), rr(0.4, 0.8), rr(0.6, 1.2), SOUL_D, 0.75);
         }
     }
 
-    private static void box(BufferBuilder b, Vec3 o, Quaternionf q, float cx, float cy, float cz, float hx, float hy, float hz) {
-        float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        for (float[] f : n) {
-            Vector3f nn = new Vector3f(f[0], f[1], f[2]);
-            Vector3f u = Math.abs(f[1]) > 0.5f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
-            Vector3f v = new Vector3f(nn).cross(u);
-            Vector3f[] c = new Vector3f[4];
-            float[][] sg = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-            for (int i = 0; i < 4; i++) {
-                Vector3f pt = new Vector3f(nn).mul(hx * Math.abs(nn.x) + hy * Math.abs(nn.y) + hz * Math.abs(nn.z));
-                pt.add(new Vector3f(u).mul(sg[i][0] * (hx * Math.abs(u.x) + hy * Math.abs(u.y) + hz * Math.abs(u.z))));
-                pt.add(new Vector3f(v).mul(sg[i][1] * (hx * Math.abs(v.x) + hy * Math.abs(v.y) + hz * Math.abs(v.z))));
-                pt.add(cx, cy, cz);
-                q.transform(pt);
-                c[i] = pt.add((float) o.x, (float) o.y, (float) o.z);
+    private static Vec3 flamePos(Soul s, Entity target, Entity caster, double tt) {
+        double age = tt - s.born;
+        if (s.phase == 1) {
+            Vec3 hand = leftHand(caster, age - 14);
+            double k = s.at == null ? 1 : Mth.clamp(age / 7, 0, 1);
+            return (k >= 1 ? hand : s.at.lerp(hand, smooth((float) k)).add(0, 0.5 * Math.sin(k * Math.PI), 0)).add(0, 0.04 * Math.sin(tt * 0.2), 0);
+        }
+        Vec3 body = target.getPosition(partial).add(0, target.getBbHeight() * 0.7, 0);
+        return leftHand(caster, 10).lerp(body, Math.pow(Mth.clamp(age / 8, 0, 1), 2));
+    }
+
+    // The motes of the soul, by the tick (by the frame a fast computer drowned it in them).
+    private static void soulDust(double t) {
+        Level level = Minecraft.getInstance().level;
+        for (Map.Entry<Integer, Soul> e : SOULS.entrySet()) {
+            Soul s = e.getValue();
+            Entity target = level.getEntity(e.getKey()), caster = level.getEntity(s.caster);
+            if (target == null || caster == null) {
+                continue;
             }
-            Vector3f wn = q.transform(new Vector3f(nn));
-            int[] idx = {0, 1, 2, 0, 2, 3};
-            for (int i : idx) {
-                ShigDraw.v(b, c[i].x, c[i].y, c[i].z, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, wn.x, wn.y, wn.z);
+            if (s.phase == 0) {
+                Vec3 at = target.position().add(ghostOff(target, caster, torn(s, t)));
+                for (int i = 0; i < 3; i++) {
+                    glow(at.add(rr(-0.4, 0.4), rr(0.2, 1.8), rr(-0.4, 0.4)), new Vec3(0, rr(0.2, 1), 0), 0.4, 0.5, SOUL_D, 0.6);
+                }
+                // threads still tying it to the body
+                Vec3 chest = target.position().add(0, target.getBbHeight() * 0.65, 0);
+                glow(chest.lerp(at.add(0, 1.2, 0), RND.nextDouble()), Vec3.ZERO, 0.35, 0.3, SOUL_D, 0.7);
+            } else if (!inHisEyes(caster.getId())) {
+                Vec3 p = flamePos(s, target, caster, t);
+                for (int i = 0; i < 2; i++) {
+                    glow(p.add(rr(-0.06, 0.06), rr(0, 0.1), rr(-0.06, 0.06)), new Vec3(rr(-0.2, 0.2), rr(0.7, 1.2), rr(-0.2, 0.2)), 0.45, 0.45, 0x8FBCFF, 0.8);
+                }
+            }
+            if (s.phase == 2 && t >= s.until - 0.5) {
+                puffs(target.position().add(0, target.getBbHeight() * 0.7, 0), 16, SOUL_D, 3, 0.5, 0.8);
+                s.until = t - 2;
             }
         }
     }
@@ -1091,48 +1309,33 @@ public final class PnFx {
         if (SOULS.isEmpty() && DRAINS.isEmpty()) {
             return;
         }
-        BufferBuilder b = ShigDraw.begin();
-        int n = 0;
+        BufferBuilder fire = ShigDraw.begin();
+        int flames = 0;
         for (Map.Entry<Integer, Soul> e : SOULS.entrySet()) {
             Soul s = e.getValue();
             Entity target = level.getEntity(e.getKey()), caster = level.getEntity(s.caster);
             if (target == null || caster == null) {
                 continue;
             }
-            Vec3 body = target.getPosition(partial).add(0, target.getBbHeight() * 0.55, 0);
-            float yaw = caster.getYRot() * Mth.DEG_TO_RAD;
-            Vec3 hand = caster.getPosition(partial).add(-Mth.sin(yaw) * 0.9, 1.5, Mth.cos(yaw) * 0.9);
-            Vec3 p;
             if (s.phase == 0) {
-                double k = Mth.clamp((tt - s.born) / Math.max(1, s.until - s.born), 0, 1);
-                p = body.lerp(hand, Math.pow(k, 1.5));
-            } else if (s.phase == 1) {
-                p = hand.add(0, 0.15 * Mth.sin(t * 3), 0);
-            } else {
-                double k = Mth.clamp((tt - s.born) / 8.0, 0, 1);
-                p = hand.lerp(body, k);
+                // pulled out: the target's own body once more, see-through, arms up (the preview's ghostOf), drawn by PainSoul
+                double k = torn(s, tt);
+                Vec3 off = ghostOff(target, caster, k);
+                PainSoul.touch(target.getId(), off, (float) k, target.level().getGameTime() + partial);
+                continue;
             }
-            if (s.phase == 0) {
-                // pulled out: a see-through copy of the target's body, arms up, leaning back towards Pain (the preview's ghostOf)
-                double k = Mth.clamp((tt - s.born) / Math.max(1, s.until - s.born), 0, 1);
-                Vec3 feet = target.getPosition(partial).lerp(caster.getPosition(partial), Math.pow(k, 1.5) * 0.6).add(0, 0.7 * k, 0);
-                float face = (target instanceof LivingEntity le ? Mth.rotLerp(partial, le.yBodyRotO, le.yBodyRot) : target.getYRot()) * Mth.DEG_TO_RAD;
-                ghost(b, feet.subtract(camera), face, (float) (1 + 0.2 * k), (float) (-0.45 * k));
-                if (RND.nextFloat() < 0.8f) {
-                    dust(feet.add(rr(-0.4, 0.4), rr(0.4, 1.8), rr(-0.4, 0.4)), new Vec3(0, rr(0.2, 1), 0), 0.35, 0.5, SOUL_D, 0.6);
-                }
-            } else {
-                // held: a small blue flame in Pain's hand for the 10 s, then back into the target
-                Vec3 c = p.subtract(camera);
-                float r = 0.16f * (1 + 0.15f * Mth.sin(t * 9));
-                ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, r, r, r, 12, 8, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z, 1, 1,
-                        1, 1, u, v, 0, 0, 0, 0, nx, ny, nz));
-                if (s.phase == 1 && RND.nextFloat() < 0.7f) {
-                    dust(p, new Vec3(rr(-0.2, 0.2), 0.9, rr(-0.2, 0.2)), 0.3, 0.45, SOUL_D, 0.75);
-                }
-            }
-            n++;
+            // held: a small blue flame in Pain's left hand for the 10 s, then back into the target
+            flame(fire, flamePos(s, target, caster, tt).subtract(camera), inHisEyes(caster.getId()) ? 0.06f : 0.15f, t);
+            flames++;
         }
+        if (flames > 0) {
+            set(5, 1, 0, new float[] {1.15f, 1.15f, 1.15f}, t);
+            ShigDraw.draw(fire, shader, ShigDraw.ALPHA, false, false);
+        } else {
+            fire.build();
+        }
+        BufferBuilder b = ShigDraw.begin();
+        int n = 0;
         for (Drain d : DRAINS) {
             Entity target = level.getEntity(d.target()), caster = level.getEntity(d.caster());
             if (target == null || caster == null) {

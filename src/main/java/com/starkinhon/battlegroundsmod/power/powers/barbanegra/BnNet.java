@@ -54,6 +54,7 @@ public final class BnNet {
     // A halo pop: pos, a = from, b = to, c = ticks.
     public static final int HALO = 817;
     // The ground trembling round id (the fist charging): a = radius, b = strength. Little chips of the ground hop.
+    // c = 1: an aftershock of the punch to the ground, bigger chunks and a ring of dust running out.
     public static final int TREMOR = 818;
     // Kaishin's shock fan: pos = the origin, dir = the way, a = length, b = ticks, c = width0 * 10 + spread (the wall of
     // light running out and the furrow's dust).

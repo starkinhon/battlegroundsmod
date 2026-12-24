@@ -59,29 +59,27 @@ public final class Asura {
 
     private static void missile(LivingEntity caster, ServerLevel level, int i, Vec3 spot) {
         Vec3 fwd = Combat.flatLook(caster);
-        Vec3 side = new Vec3(-fwd.z, 0, fwd.x).scale(i % 2 == 0 ? 0.9 : -0.9);
-        Vec3 s0 = caster.position().add(0, 2.1, 0).add(side).add(fwd.scale(-0.3));
-        Vec3 c1 = s0.lerp(spot, 0.4).add(0, 9 + i % 3 * 2, 0);
+        Vec3 side = new Vec3(-fwd.z, 0, fwd.x).scale(i % 2 == 0 ? -0.7 : 0.7);
+        // about where the launcher's mouth is; whoever sees it drawn starts it from the very tube (PainLauncher)
+        Vec3 s0 = caster.position().add(0, 2.5, 0).add(side);
+        double bend = 9 + i % 3 * 2;
         int id = caster.getId() * 16 + i + 2_000_000;
         SubNet.send(level, PnNet.MARK, id, spot, Vec3.ZERO, FLIGHT + 4, 0, 0);
         SubCommon.sound(level, s0, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 0.7f + i * 0.04f);
+        SubNet.send(level, PnNet.MISSILE, id, s0, spot.add(0, 0.3, 0), 0, FLIGHT, (float) bend);
         Tasks.add(age -> {
-            double k = Math.min(1, (age + 1) / (double) FLIGHT);
-            double kk = Math.pow(k, 1.4);
-            Vec3 p = bez(s0, c1, spot.add(0, 0.3, 0), kk), nx = bez(s0, c1, spot.add(0, 0.3, 0), Math.min(1, kk + 0.02));
-            if (k < 1) {
-                SubNet.send(level, PnNet.MISSILE, id, p, nx.subtract(p), 0, 0, 0);
+            if (age + 1 < FLIGHT) {
                 return false;
             }
             SubNet.send(level, PnNet.MISSILE, id, spot, Vec3.ZERO, 1, 0, 0);
-            Pain.hit(level, spot.add(0, 0.5, 0), false);
+            SubNet.send(level, PnNet.HIT, 0, spot.add(0, 0.5, 0), Vec3.ZERO, i == N - 1 ? 3 : 2, 0, 0);
             SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 2f, 1.0f);
             for (LivingEntity t : Combat.inRadius(level, spot.add(0, 0.8, 0), BLAST, caster)) {
                 Combat.hurt(caster, t, Pain.frac(0.035));
                 Combat.pushFrom(t, spot, 0.7, 0.5);
                 Stun.apply(t, 10);
             }
-            PnCarve.bowl(level, spot.x, spot.z, 2.6, 1.5, 2, 0, 0, (pos, s, u) -> Chibaku.fling(level, pos, s, spot, 0.8, 0.5f));
+            PnCarve.bowl(level, spot.x, spot.z, 2.6, 1.5, 2, 0, 0, (pos, s, u) -> Chibaku.fling(level, pos, s, spot, 0.6, 0.35f));
             Pain.Shell walls = new Pain.Shell();
             walls.damageIn = 0;
             walls.damageOut = 0;
@@ -94,9 +92,5 @@ public final class Asura {
             Pain.shinraBlocks(level, spot.add(0, 1, 0), 2.8, walls);
             return true;
         });
-    }
-
-    static Vec3 bez(Vec3 a, Vec3 c, Vec3 b, double k) {
-        return a.lerp(c, k).lerp(c.lerp(b, k), k);
     }
 }

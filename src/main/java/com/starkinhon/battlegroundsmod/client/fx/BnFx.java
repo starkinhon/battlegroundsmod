@@ -369,7 +369,13 @@ public final class BnFx {
             }
             case BnNet.SHARDS -> shardBurst(pos, dir, Math.round(a), b);
             case BnNet.HALO -> HALOS.add(new Halo(pos, a, b, Math.max(1, c) / 20f, 0.45f, clock()));
-            case BnNet.TREMOR -> tremor(pos, a, b);
+            case BnNet.TREMOR -> {
+                if (c > 0.5f) {
+                    aftershock(pos, a, b);
+                } else {
+                    tremor(pos, a, b);
+                }
+            }
             case BnNet.FAN -> {
                 Fan f = new Fan();
                 f.o = pos;
@@ -621,6 +627,30 @@ public final class BnFx {
         impact(p);
         shake(big ? 0.9f : 0.5f, p);
         inkBurst(p, big ? 18 : 10, big ? 6 : 4, 1, 0.8f);
+    }
+
+    // An aftershock of Kaishin's punch to the ground: chunks of the ground jump all over the radius and dust runs out of it.
+    private static void aftershock(Vec3 o, float radius, float pow) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || near(o) <= 0) {
+            return;
+        }
+        for (int i = 0; i < Math.round(60 * pow); i++) {
+            double an = RND.nextDouble() * Math.PI * 2, r = 3 + (radius - 3) * Math.sqrt(RND.nextDouble());
+            int x = Mth.floor(o.x + Math.cos(an) * r), z = Mth.floor(o.z + Math.sin(an) * r), y = topY(level, x, z) - 1;
+            BlockState s = level.getBlockState(new BlockPos(x, y, z));
+            if (s.isAir() || PIECES.size() >= PIECE_MAX) {
+                continue;
+            }
+            Piece pc = piece(s, new Vec3(x + 0.5, y + 1.2, z + 0.5), new Vec3(Math.cos(an) * rr(0, 2), rr(4, 5 + 3 * pow), Math.sin(an) * rr(0, 2)), 2);
+            pc.scale = rr(0.25, 0.6);
+            pc.life = 1.6f;
+        }
+        for (int i = 0; i < 110; i++) {
+            double an = RND.nextDouble() * Math.PI * 2, r = radius * rr(0.3, 0.9), x = o.x + Math.cos(an) * r, z = o.z + Math.sin(an) * r;
+            dust(new Vec3(x, groundY(x, z) + 0.4, z), new Vec3(Math.cos(an) * rr(4, 9), rr(0.8, 3), Math.sin(an) * rr(4, 9)), rr(2.6, 5), rr(1.1, 2),
+                    RND.nextBoolean() ? EARTH : LIGHT, 0.6f, 0.4f);
+        }
     }
 
     private static void tremor(Vec3 o, float radius, float strength) {

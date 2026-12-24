@@ -208,6 +208,28 @@ public final class Kaishin {
         });
     }
 
+    // The earth goes on shaking after the punch (Stark 2026-12-23: tremors on Shift+X, for more impact): four aftershocks,
+    // each wider and weaker than the last. The ground hops, dust runs out of it, whoever stands on it is jolted (no damage).
+    private static final int[] SHOCK_AT = {9, 19, 30, 42};
+    private static final double[] SHOCK = {1.9, 1.5, 1.1, 0.7}, SHOCK_R = {13, 19, 25, 28};
+
+    private static void aftershocks(LivingEntity caster, ServerLevel level, Vec3 at) {
+        for (int i = 0; i < SHOCK_AT.length; i++) {
+            double pow = SHOCK[i], r = SHOCK_R[i];
+            Tasks.later(SHOCK_AT[i], () -> {
+                BarbaNegra.screen(level, at, 0, pow, 0);
+                SubNet.send(level, BnNet.TREMOR, caster.getId(), at, Vec3.ZERO, (float) r, (float) pow, 1);
+                BlocosVoando.crater(level, at, r, 8 + 4 * pow, (int) (45 * pow));
+                SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), (float) (1.2 + pow), (float) (0.62 - 0.1 * pow));
+                for (LivingEntity t : Combat.inRadius(level, at, r, caster)) {
+                    if (t.onGround()) {
+                        Combat.push(t, Vec3.ZERO, 0, 0.14 + 0.1 * pow);
+                    }
+                }
+            });
+        }
+    }
+
     // Shift+X: the punch to the ground.
     public static boolean ground(LivingEntity caster, ServerLevel level) {
         PowerData data = caster.getData(ModAttachments.POWER);
@@ -235,9 +257,10 @@ public final class Kaishin {
             Vec3 up = new Vec3(0, 1, 0);
             BarbaNegra.quake(level, gp.add(0, 0.25, 0), up, true, 0);
             BarbaNegra.crack(level, gp.add(0, 0.2, 0), up, 11, 30);
-            BarbaNegra.screen(level, gp, 3, 1.7, 0.3);
+            BarbaNegra.screen(level, gp, 3, 2.6, 0.3);
             BarbaNegra.hitstop(caster, 2);
             Vec3 g = gp;
+            aftershocks(caster, level, g);
             Tasks.add(a2 -> {
                 double k = Math.min(1, (a2 + 1) / 8.0);
                 BarbaNegra.bubble(level, -caster.getId(), g, k >= 1 ? 0 : 0.5 + 11.5 * (1 - Math.pow(1 - k, 2.2)), 1.2 * (1 - Math.pow(k, 1.5)), 0.22);
