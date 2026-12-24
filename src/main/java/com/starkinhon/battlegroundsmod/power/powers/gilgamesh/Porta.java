@@ -181,8 +181,11 @@ public final class Porta {
                 rain(age);
             }
             dig.run();
-            if (age == CLOSE) {
+            if (age == CLOSE - 3) {
+                // it takes a breath before it pulls
                 Gilgamesh.loose(level, near(plan.eye), ModSounds.GILGAMESH_PORTA_SUGA, 1);
+            }
+            if (age == CLOSE) {
                 RuinNet.tremor(level, plan.c, .8, 24, 48);
             }
             if (age > CLOSE && age < GATE) {
