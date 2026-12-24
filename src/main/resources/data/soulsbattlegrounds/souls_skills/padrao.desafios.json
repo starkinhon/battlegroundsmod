@@ -123,7 +123,7 @@
     },
     {
       "id": "fate", "nome": "Fate", "cor": "#E8B23A", "mundo": false,
-      "descricao": "Uruk, a cidade do Rei dos Heróis.",
+      "descricao": "Uruk, a cidade do Rei das Armas.",
       "mobs": [],
       "piso": ["minecraft:sandstone", "minecraft:smooth_sandstone"],
       "pilar": "minecraft:gold_block",

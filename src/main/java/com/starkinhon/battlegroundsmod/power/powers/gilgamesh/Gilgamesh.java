@@ -25,7 +25,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-// Gilgamesh (Fate), the King of Heroes: a divine soul. Ported from the approved preview (forja/gilgamesh-kit, v16,
+// Gilgamesh (Fate), the King of Weapons: a divine soul. Ported from the approved preview (forja/gilgamesh-kit, v16,
 // https://claude.ai/artifact/H9rWnfrYcGsw7qCKZftduu): the game repeats its timeline (seconds x 20), its numbers and its look
 // (client/fx/gg). The weapons are of golden neon (Stark 2026-12-23), 20 of them, never the same twice in a row.
 //   Z Portao da Babilonia (Portao): tapped, three portals and three weapons; held, a wall of 38 portals behind him.

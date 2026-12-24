@@ -31,7 +31,7 @@
     "Two Devil Fruits": {
       "trigger": "minecraft:impossible"
     },
-    "King of Heroes": {
+    "King of Weapons": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -52,7 +52,7 @@
       "Two Devil Fruits"
     ],
     [
-      "King of Heroes"
+      "King of Weapons"
     ]
   ]
 }
