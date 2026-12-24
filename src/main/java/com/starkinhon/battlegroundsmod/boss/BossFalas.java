@@ -124,6 +124,7 @@ public final class BossFalas {
             case "toji" -> new int[] {0x1E1E24, 0xE8E6E2};
             case "toji_divino" -> new int[] {0x1E1E24, 0xC9D2F0};
             case "barbanegra" -> new int[] {0x1C1418, 0xE8C27A};
+            case "gilgamesh" -> new int[] {0x7A4A08, 0xFFD978};
             case "pain" -> new int[] {0x3A2E5A, 0xC7B8E6};
             case "strongest" -> new int[] {0x1E5FD0, 0x8FE0FF};
             case "uchiha_ghost" -> new int[] {0x8A1A14, 0xFF5A3C};
@@ -170,6 +171,7 @@ public final class BossFalas {
                     case "toji" -> "fala.soulsbattlegrounds.toji.inicio";
                     case "toji_divino" -> "fala.soulsbattlegrounds.toji_divino.inicio";
                     case "barbanegra" -> "fala.soulsbattlegrounds.barbanegra.inicio";
+                    case "gilgamesh" -> "fala.soulsbattlegrounds.gilgamesh.inicio";
                     case "pain" -> "fala.soulsbattlegrounds.pain.inicio";
                     default -> null;
                 };

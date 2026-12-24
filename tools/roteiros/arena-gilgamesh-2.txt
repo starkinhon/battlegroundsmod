@@ -1,0 +1,120 @@
+# Gilgamesh no mundo Souls (progressão ligada): conquista de alvo, minerar o tesouro não dá nada e a página do Livro.
+# Rodar: gradlew runClient -Pmundo=GilgaSouls -PmundoTipo=soulsbattlegrounds:souls -Proteiro=arena-gilgamesh-2
+
+/devc fechar
+/soul intro pular
+/dev preparar
+/devc janela 1280 720
+espera 200
+/devc fechar
+/clear @s
+/soul desafios liberar shikamaru
+/soul desafios liberar ino
+/soul desafios liberar kakashi
+/soul desafios liberar gaara
+/soul desafios liberar naruto
+/soul desafios liberar sasuke
+/soul desafios liberar nobara
+/soul desafios liberar miwa
+/soul desafios liberar nanami
+/soul desafios liberar itadori
+/gamemode survival
+/effect give @s minecraft:resistance 900 4 true
+
+/soul desafios ir gilgamesh
+espera arena gilgamesh 3600
+espera 300
+# o tesouro: o ouro não solta nada, a pedra solta
+/kill @e[type=item]
+/setblock ~2 ~3 ~ minecraft:gold_block
+/setblock ~2 ~3 ~ minecraft:air destroy
+espera 5
+/execute unless entity @e[type=item,distance=..12] run say OURO NAO SOLTA OK
+/setblock ~2 ~3 ~ minecraft:oak_planks
+/setblock ~2 ~3 ~ minecraft:air destroy
+espera 5
+/execute if entity @e[type=item,distance=..20] run say MADEIRA SOLTA OK
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 9000 minecraft:player_attack by @s
+espera 100
+/execute if entity @s[advancements={soulsbattlegrounds:alvos/gilgamesh=true}] run say CONQUISTA GILGAMESH OK
+espera 300
+
+# livre, com ele contra outro personagem (é assim que dá pra gravar uma luta): meia vida pra soltar a Ea e a Vimana
+/gamemode creative
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 100
+/soul boss debug
+/effect clear @s
+/summon soulsbattlegrounds:gilgamesh ~ ~ ~-54 {Health:180f}
+/summon soulsbattlegrounds:gojo ~ ~ ~-12 {Health:300f}
+/devc camera duelo 40 16
+espera 60
+/devc print uruk2/duelo_01
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_02
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_03
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_04
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_05
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_06
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_07
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_08
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_09
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_10
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_11
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_12
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_13
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_14
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_15
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_16
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_17
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+espera 60
+/devc print uruk2/duelo_18
+/data get entity @e[type=soulsbattlegrounds:gilgamesh,limit=1] Health
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA NO AR
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+/give @s soulsbattlegrounds:livro_desafios
+/devc fechar
+/devc olhar 0 -60
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 60
+/devc print uruk2/livro
+/devc fechar
+sair

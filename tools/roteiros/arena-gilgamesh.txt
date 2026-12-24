@@ -1,0 +1,95 @@
+# Arena do Gilgamesh (Uruk, de noite), pra comparar com a prévia (https://claude.ai/artifact/9CbSQxEDr8fVuikrqxTTPZ), e o
+# Gilgamesh lutador. A do Barba Negra entra junto pra conferir que as arenas antigas continuam na vaga delas.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-gilgamesh
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 300
+/soul desafios ir gilgamesh
+espera arena gilgamesh 3600
+espera 300
+/devc vista primeira
+/devc print uruk/jogador
+/devc camera lado 60 30
+espera 60
+/devc print uruk/lado
+/devc camera cima 90
+espera 60
+/devc print uruk/cima
+/devc camera jogador
+
+# a luta: ele usa o kit sozinho (o que está fazendo aparece em cima da barra)
+/soul boss debug
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 12
+espera 100
+/devc print uruk/luta_01
+espera 100
+/devc print uruk/luta_02
+espera 100
+/devc print uruk/luta_03
+espera 100
+/devc print uruk/luta_04
+espera 100
+/devc print uruk/luta_05
+espera 100
+/devc print uruk/luta_06
+espera 100
+/devc print uruk/luta_07
+espera 100
+/devc print uruk/luta_08
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 220 minecraft:player_attack by @s
+espera 80
+/devc print uruk/luta_09
+espera 80
+/devc print uruk/luta_10
+espera 80
+/devc print uruk/luta_11
+espera 80
+/devc print uruk/luta_12
+espera 80
+/devc print uruk/luta_13
+espera 80
+/devc print uruk/luta_14
+espera 80
+/devc print uruk/luta_15
+espera 80
+/devc print uruk/luta_16
+espera 80
+/devc print uruk/luta_17
+espera 80
+/devc print uruk/luta_18
+espera 80
+/devc print uruk/luta_19
+espera 80
+/devc print uruk/luta_20
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 9000 minecraft:player_attack by @s
+espera 60
+/devc print uruk/venceu
+/execute if entity @s[advancements={soulsbattlegrounds:alvos/gilgamesh=true}] run say CONQUISTA GILGAMESH OK
+espera 300
+
+# livre: a arena inteira de novo, ninguém pra enfrentar (pra gravar as técnicas)
+/gamemode creative
+/devc camera jogador
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 200
+/devc print uruk/livre
+/execute unless entity @e[type=soulsbattlegrounds:gilgamesh] run say LIVRE SEM CHEFE OK
+/setblock ~2 ~ ~ minecraft:diamond_block
+/soul desafios sair
+espera 60
+
+# as antigas na vaga delas
+/soul desafios ir barbanegra
+espera arena barbanegra 2400
+espera 200
+/devc print uruk/barbanegra
+/soul desafios sair
+sair

@@ -120,6 +120,16 @@
       "desafios": [
         {"id": "saitama", "foco": "Um soco. Ele brinca até ficar sério. Quando ficar sério, não esteja na frente."}
       ]
+    },
+    {
+      "id": "fate", "nome": "Fate", "cor": "#E8B23A", "mundo": false,
+      "descricao": "Uruk, a cidade do Rei dos Heróis.",
+      "mobs": [],
+      "piso": ["minecraft:sandstone", "minecraft:smooth_sandstone"],
+      "pilar": "minecraft:gold_block",
+      "desafios": [
+        {"id": "gilgamesh", "foco": "O tesouro inteiro voando em você. Portão aberto no céu é aviso: saia de baixo. As correntes só prendem quem fica parado.", "vaga": 33}
+      ]
     }
   ]
 }

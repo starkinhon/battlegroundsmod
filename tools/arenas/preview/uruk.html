@@ -51,9 +51,10 @@ const frg=`uniform sampler2D map;uniform vec3 fogC;uniform vec2 fogR;uniform flo
 void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;gl_FragColor=vec4(mix(t.rgb*vC.rgb,fogC,smoothstep(fogR.x,fogR.y,vD)),t.a);
 #include <colorspace_fragment>
 }`;
+const DUSK=['#5f7fc0','#ffc98a'];   // the game's version is the night one (meta ceu), the sunset is only for looking
 const NIGHT=['#0b1030','#2a2a55'];
 const sky=(night)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1600,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
-  uniforms:{a:{value:new THREE.Color(night?NIGHT[0]:m.ceu[0])},b:{value:new THREE.Color(night?NIGHT[1]:m.ceu[1])},n:{value:night?1:0}},
+  uniforms:{a:{value:new THREE.Color(night?NIGHT[0]:DUSK[0])},b:{value:new THREE.Color(night?NIGHT[1]:DUSK[1])},n:{value:night?1:0}},
   vertexShader:`varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`uniform vec3 a,b;uniform float n;varying vec3 p;float h3(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
 void main(){vec3 d=normalize(p);float h=clamp(d.y*1.6,0.,1.);vec3 c=mix(b,a,pow(h,.7));
@@ -62,7 +63,7 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}));s.renderOrder=-1;s.frustumCulled=false;return s;};
 const mat=(tr,night)=>new THREE.ShaderMaterial({vertexShader:vtx,fragmentShader:frg,transparent:tr,depthWrite:!tr,side:THREE.DoubleSide,
-  uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(night?NIGHT[1]:m.ceu[1])},fogR:{value:new THREE.Vector2(m.neblina[0],m.neblina[1])},cut:{value:tr?.02:.5}}});
+  uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(night?NIGHT[1]:DUSK[1])},fogR:{value:new THREE.Vector2(m.neblina[0],m.neblina[1])},cut:{value:tr?.02:.5}}});
 function person(color){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color});
   for(const [w,h,d,x,y] of [[.5,.5,.5,0,1.55],[.5,.75,.25,0,.95],[.25,.75,.25,-.375,.95],[.25,.75,.25,.375,.95],[.25,.6,.25,-.125,.3],[.25,.6,.25,.125,.3]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);b.position.set(x,y,0);g.add(b);}return g;}
 async function build(kind){

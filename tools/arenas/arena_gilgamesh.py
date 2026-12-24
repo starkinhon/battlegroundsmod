@@ -820,9 +820,13 @@ def uruk():
         for i, (x, y, z, r) in enumerate(((37, 106, -124, 11), (66, 122, -112, 14), (72, 86, -114, 10), (100, 102, -90, 13), (116, 124, -58, 11))):
             gate((sx * x, y, z), r, l[i], (i * 2 + (sx > 0) * 3) % 8, r * 2.7, r / 7.5)
     lo = [int(min(c[i] - q for c, q in gates)) for i in range(3)]; hi = [int(max(c[i] + q for c, q in gates)) for i in range(3)]
+    # a real fire next to a palm would spread through the leaves in the game
+    for (x, y, z) in [k for k, b in v.b.items() if b and b.startswith('minecraft:fire')]:
+        if any('leaves' in (v.b.get((x + a, y + h, z + c)) or '') for a in (-1, 0, 1) for c in (-1, 0, 1) for h in range(-1, 5)):
+            del v.b[(x, y, z)]
     meta = dict(universo='fate', personagem='Gilgamesh', lugar='Uruk', nome='Uruk, a Cidade do Rei',
                 canon='A cidade do Rei dos Heróis: o zigurate com o trono no topo, o Portão de Ishtar, os Portões da Babilônia abertos no céu, armas da última chuva cravadas na praça e o cofre do tesouro escondido embaixo do chão.',
-                R=R, altura=100, ceu=['#5f7fc0', '#ffc98a'], neblina=[240, 580],
+                R=R, altura=100, ceu=['#0b1030', '#2a2a55'], neblina=[240, 580], skyLight=4, clara=True,
                 jogador=[0, 1, 28], desafiante=[0, 1, -26], camLado=[118, 78, 150], alvoY=22, aberto=True,
                 tints=dict(grass=(150, 170, 70), foliage=(104, 158, 58), water=(46, 150, 190), spruce=(97, 153, 97)),
                 flutua=[(lo[0], 45, lo[2], hi[0], hi[1], hi[2])])
