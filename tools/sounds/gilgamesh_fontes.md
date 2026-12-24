@@ -1,10 +1,11 @@
 # Gravações usadas nos sons do Gilgamesh
 
+## Freesound
+
 Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 
 | ID | Título | Autor |
 |---|---|---|
-| 9523 | cymbal-reversed-glassy-resonance.wav | burnttoys |
 | 18654 | gong.aiff | nkuitse |
 | 38247 | thunder4.wav | nednednerb |
 | 40158 | crash.wav | moxobna |
@@ -49,28 +50,43 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 504615 | Slicing through flesh | NeoSpica |
 | 504626 | BODY FALL - V HVY - DIRT | leonelmail |
 | 506313 | Falling Bomb.wav | Daleonfire |
-| 507466 | Clean fast Swoosh.aiff | Danjocross |
 | 512389 | Bass Impact - Ki_01.mp3 | Kievinay |
-| 523978 | Deep whosh - Short | Khrinx |
 | 524215 | Schwing 1 | magnuswaker |
 | 530486 | Metal Impact | Rickplayer |
 | 536903 | thunder dry crack rumble.wav | cognito perceptu |
 | 543625 | Metal Drag Short.mp3 | belanhud |
-| 545798 | Metallic Horror Riser FX.wav | eldiariosonoro_ |
-| 558827 | Deep Whoosh #5 | Kinoton |
 | 574821 | Slash1.ogg | Wenpire |
 | 592023 | sword drawn.wav | C-V |
-| 648534 | Transition Hit SFX -001.wav | AudioPapkin |
-| 649445 | Cinematic Woosh SFX-015.wav | AudioPapkin |
 | 657653 | Black Portal - Dark Dimension Rift | LilMati |
 | 703247 | Big falling debris (crash) | xkeril |
 | 703248 | Fall debris (crash) | xkeril |
 | 711657 | Stone crash | discofield |
 | 721600 | Bakers house collapse | DasWaff |
-| 735062 | Fast Warp In | GammaGool |
-| 770200 | Riser Slam Boom / Trailer Effect | deep_ |
 | 814049 | Ion Cannon | qubodup |
 | 845932 | Building Collapse | craigsmith |
-| 859482 | Cinematic Riser #3 subtle | BeaconStudio |
 | 871034 | metal_chain_drop2 | funkysandwich |
-| 883855 | Spaceship Fly-by Fast | Qvantor |
+
+## Pasta de efeitos do Stark (効果音ラボ, https://soundeffect-lab.info/)
+
+Uso livre em jogos, sem crédito obrigatório. É proibido redistribuir os arquivos soltos: aqui eles só entram
+misturados nos sons das técnicas, e os originais nunca vão para o repositório. Ficam em `FONTES/lab/<nome>.mp3`.
+
+| Nome no script | Arquivo |
+|---|---|
+| golpe1 | 剣の素振り1.mp3 |
+| golpe2 | 剣の素振り2.mp3 |
+| golpe3 | 剣の素振り3.mp3 |
+| espadao | 大剣で斬る.mp3 |
+| katana | 刀で斬る4.mp3 |
+| asa | ドラゴンの羽ばたき.mp3 |
+| aura | オーラ1.mp3 |
+| grav1 | 重力魔法1.mp3 |
+| grav2 | 重力魔法2.mp3 |
+| voo | 魔法使いが空を飛ぶ.mp3 |
+| chicote | 鞭を振り回す3.mp3 |
+| carga | ビーム砲チャージ.mp3 |
+| missil | ミサイル.mp3 |
+| foguete | ロケットランチャー.mp3 |
+| manto | マントを翻す.mp3 |
+| tremor | 地響き.mp3 |
+| reflexo | 魔法反射.mp3 |

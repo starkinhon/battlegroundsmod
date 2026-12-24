@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
-"""Sons do Gilgamesh (sounds/gilgamesh/*.ogg), montados em camadas: gravacoes CC0 do Freesound + sintese.
+"""Sons do Gilgamesh (sounds/gilgamesh/*.ogg), montados em camadas: gravacoes (Freesound CC0 e a pasta de efeitos do Stark) + sintese.
 
 Uso: python3 tools/sounds/gilgamesh_sounds.py [nome ...]      (sem nome = todos)
 Precisa de numpy, scipy, pyloudnorm e ffmpeg. As gravacoes (lista em gilgamesh_fontes.md) ficam em FONTES;
@@ -30,9 +30,9 @@ _cache = {}
 def src(i, a=0.0, d=None, sp=1.0, rev=False, lo=None, hi=None, fi=.003, fo=.03):
     """Trecho de uma gravacao: a = inicio, d = duracao (na fonte), sp = velocidade (menor = mais grave), pico em 1."""
     if i not in _cache:
-        f = os.path.join(FONTES, f'{i}.ogg')
+        f = os.path.join(FONTES, f'{i}.ogg' if isinstance(i, int) else f'lab/{i}.mp3')
         if not os.path.exists(f):
-            sys.exit(f'falta a gravacao {i}: baixe a previa -hq.ogg de https://freesound.org/s/{i}/ em {f}')
+            sys.exit(f'falta a gravacao {i} em {f} (ver gilgamesh_fontes.md)')
         raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout
         _cache[i] = np.frombuffer(raw, np.float32).astype(np.float64)
     x = _cache[i][int(a * SR):None if d is None else int((a + d) * SR)]
@@ -78,20 +78,6 @@ def boom(d=1.6, f0=120, f1=34, k=9, decay=2.6, drive=2.2):
     t = T(d)
     f = f1 + (f0 - f1) * np.exp(-k * t)
     return fade(np.tanh(drive * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-decay * t)) / np.tanh(drive), .002, .08)
-
-
-def sopro(d, freq, larg=.5, env=None):
-    """Ruido por uma banda que anda: freq = [(t, Hz)], larg em oitavas, env = [(t, ganho)]. Vento, whoosh, carga."""
-    n = int(d * SR)
-    hop, w = 256, 1024
-    f, t, z = signal.stft(rng.standard_normal(n + 2 * w), SR, nperseg=w, noverlap=w - hop)
-    c = np.interp(t, [p[0] for p in freq], np.log2([p[1] for p in freq]))
-    z *= np.exp(-((np.log2(np.maximum(f, 20))[:, None] - c[None, :]) ** 2) / (2 * larg ** 2))
-    x = signal.istft(z, SR, nperseg=w, noverlap=w - hop)[1][:n]
-    x /= np.sqrt(np.mean(x ** 2)) * 3.2
-    if env:
-        x = x * curve(d, env)[:len(x)]
-    return fade(np.tanh(x), .004, .03)
 
 
 def sino(d, f, decay=3.0, par=((1, 1), (2.76, .6), (5.4, .35), (8.93, .2), (13.3, .1)), bat=.0015):
@@ -229,8 +215,8 @@ def som(nome, alvo, **kw):
 def portal(k, d=1.3):
     # o ouro ondula: ar puxado para dentro, uma nota grave cheia e o brilho do Tesouro
     f = [1, 1.122, .891][k]
-    return sala(mix(d, (0, -7, sopro(.55, [(0, 260), (.3, 1500), (.55, 500)], .55, [(0, 0), (.16, 1), (.55, 0)])),
-                    (0, -8, src(735062, .1, .75, .8 * f, lo=90, hi=6000, fo=.2)),
+    return sala(mix(d, (0, -10, src('aura', 1.5 + k, .7, .8 * f, fi=.12, fo=.3)),
+                    (0, -9, src('grav1', .3, .8, 1.1 * f, fo=.3)),
                     (.05, -7, sino(1.2, 293.7 * f, 3.2, ((1, 1), (2, .5), (3, .3), (4.02, .14)), .004)),
                     (.04, -12, ouro(.45, 12, f=f)),
                     (.02, -7, boom(.7, 100, 48, 10, 6))), 1.5, .3)
@@ -242,7 +228,7 @@ for _k in range(3):
 
 @som('portal_fecha', -17)
 def _():
-    return sala(mix(1.6, (0, -9, ouro(.7, 22, False)), (0, -8, sopro(.9, [(0, 1800), (.9, 260)], .6, [(0, .2), (.35, 1), (.9, 0)])),
+    return sala(mix(1.6, (0, -9, ouro(.7, 22, False)), (0, -11, src('aura', 5, .8, .75, fi=.1, fo=.45)),
                     (.55, -10, boom(.5, 90, 46, 10, 7))), 1.4, .3)
 
 
@@ -252,8 +238,8 @@ def tiro(k):
     canto = [lambda: src(524215, .02, .7, sp, lo=900), lambda: src(107589, .1, .5, .92 * sp, lo=900), lambda: src(320521, .05, .8, 1.06 * sp, lo=900),
              lambda: src(434896, .0, .6, .9 * sp, lo=900)][k]()
     return sala(mix(.95, (0, -5, boom(.22, 260, 70, 26, 16)), (0, -6, canto),
-                    (0, -3, sopro(.5, [(0, 3800 * sp), (.12, 2100), (.5, 420)], .5, [(0, .5), (.05, 1), (.18, .45), (.5, 0)])),
-                    (.0, -8, src(507466, .24, .3, sp)), (0, -9, src(60024, .05, .45, 1.1 * sp))), .9, .2)
+                    (0, -2, src(['golpe1', 'golpe2', 'golpe3', 'katana'][k], [.08, .12, .16, .12][k], .45, sp, fo=.1)),
+                    (0, -8, src(60024, .05, .45, 1.1 * sp))), .9, .2)
 
 
 for _k in range(4):
@@ -287,8 +273,7 @@ for _k in range(3):
 @som('z_toque', -16)
 def _():
     # tres portais em .05, .12 e .19 s; as armas saem em .55, .68 e .81 (tiro)
-    return sala(mix(1.35, (0, -4, portal(0)), (.07, -7, portal(1)), (.14, -8, portal(2)),
-                    (.15, -8, sopro(.4, [(0, 500), (.4, 2600)], .4, [(0, 0), (.36, 1), (.4, 0)]))), 1.2, .15)
+    return sala(mix(1.35, (0, -4, portal(0)), (.07, -7, portal(1)), (.14, -8, portal(2))), 1.2, .15)
 
 
 @som('z_muralha', -16)
@@ -296,8 +281,7 @@ def _():
     # 38 portais de .25 a 1.6 s, do meio para fora; tudo aponta e em 2.9 s dispara (z_rajada)
     c = [(0, -5, portal(0)), (0, -9, coro(3.0, env=[(0, 0), (1.2, .5), (2.8, 1), (3, 0)])),
          (0, -9, ronco(2.95, [(0, 40), (2.9, 62)], [(0, 0), (1, .5), (2.85, 1), (2.95, 0)], [(0, 5), (2.9, 15)])),
-         (.9, -8, sopro(2.02, [(0, 240), (2, 3400)], .6, [(0, 0), (1.2, .3), (1.96, 1), (2.02, 0)])),
-         (.9, -9, src(545798, 1.75, 1.99, lo=120, fo=.02)), (.2, -9, ouro(2.2, 60))]
+         (.6, -9, src('aura', .4, 2.3, fi=.9, fo=.03)), (.3, -8, src('tremor', 1, 2.6, fi=1, fo=.03)), (.2, -9, ouro(2.2, 60))]
     for i in range(19):
         c.append((.25 + i * .072, -11 - rng.random() * 4, portal(i % 3)[:int(.8 * SR)] * np.linspace(1, 0, int(.8 * SR))))
         if i % 2:
@@ -308,9 +292,9 @@ def _():
 @som('z_rajada', -15.5)
 def _():
     # 2.9 a 6.5 s: a salva. O estouro abre, e embaixo dos tiros soltos fica a tempestade de laminas
-    c = [(0, 0, boom(1.2, 150, 36, 9, 3)), (0, -3, src(649445, 2.4, 1.8)), (0, -5, src(220062, .05, 2.2, 1.1)),
+    c = [(0, 0, boom(1.2, 150, 36, 9, 3)), (0, -3, src('foguete', 0, 2, .8)), (0, -5, src(220062, .05, 2.2, 1.1)),
          (0, -11, ronco(3.9, 44, [(0, 1), (2.9, .8), (3.9, 0)], 13)),
-         (0, -9, sopro(3.9, [(0, 1500), (1.5, 900), (3.9, 700)], .8, [(0, .9), (3, .65), (3.9, 0)]))]
+         (0, -9, src(361487, 11, 3.9, 1.05, lo=70, fo=.9))]
     t = .05
     while t < 3.5:
         k = int(rng.integers(4))
@@ -338,7 +322,7 @@ def elos(d, passo, g0, g1, sp=1.0):
 def _():
     # 0 a 1 s: sete portais, as correntes saem frouxas e vao enrolando ate esticar (x_estica)
     return sala(mix(1.08, (0, -5, portal(0)), (.1, -9, portal(2)), (.15, -3, elos(.85, (.075, .028), -8, 0)),
-                    (.2, -7, src(235960, .6, .9, .92, fo=.05)), (.3, -9, sopro(.72, [(0, 400), (.7, 2400)], .5, [(0, 0), (.68, 1), (.72, 0)]))), .8, .12)
+                    (.2, -7, src(235960, .6, .9, .92, fo=.05)), (.2, -9, src('chicote', .1, .85, .9, fi=.2, fo=.04))), .8, .12)
 
 
 @som('x_estica', -11)
@@ -348,7 +332,7 @@ def _():
     return sala(mix(1.95, (0, 0, boom(.6, 180, 50, 16, 6)), (0, -2, src(530486, .04, 1.2, .8)), (0, -3, src(439540, .1, .4, .62, lo=300)),
                     (0, -4, src(167912, .4, .9, .8, lo=300)), (.005, -8, sino(1.4, 208, 2.4, bat=.006)),
                     (.15, -11, range_[:int(1.6 * SR)]), (.35, -13, src(405417, .1, .9, .7)),
-                    (1.55, -7, sopro(.32, [(0, 700), (.32, 2600)], .5, [(0, 0), (.3, 1), (.32, 0)])), (1.55, -6, elos(.3, (.05, .02), -3, 0))), 1.2, .18)
+                    (1.5, -7, src('chicote', .5, .4, .8, fo=.05)), (1.55, -6, elos(.3, (.05, .02), -3, 0))), 1.2, .18)
 
 
 @som('x_chao', -10)
@@ -370,9 +354,9 @@ def _():
     # 0 a 3.3 s: 90 portais no ceu (.5 a 1.6), o portal gigante em 2.3; para no silencio de quando ele baixa a mao
     c = [(0, -6, portal(2)), (0, -7, coro(3.32, (110, 146.8, 220, 293.7, 440), [(0, 0), (.8, .35), (2.4, .8), (3.25, 1), (3.32, 0)])),
          (0, -9, src(372008, 2.6, 4.2, 1.3, hi=5000, fo=.4)), (.2, -9, ouro(2.6, 90, True, .8)),
-         (2.3, -3, boom(1, 80, 34, 5, 2.4)), (2.3, -6, src(558827, .45, 1.0, 1, fo=.1)),
+         (2.3, -3, boom(1, 80, 34, 5, 2.4)), (2.3, -6, src('grav2', 1, 1.0, .9, fo=.1)),
          (0, -10, ronco(3.3, [(0, 34), (3.3, 48)], [(0, 0), (1, .6), (3.2, 1), (3.3, 0)], 4)),
-         (1.4, -9, sopro(1.92, [(0, 300), (1.9, 2600)], .7, [(0, 0), (1.8, 1), (1.92, 0)]))]
+         (.9, -8, src('tremor', 3, 2.4, fi=1.2, fo=.03)), (.6, -11, src('aura', 3, 2.7, .85, fi=1.2, fo=.03))]
     for i in range(22):
         c.append((.5 + 1.15 * (i + rng.random()) / 22, -14 - rng.random() * 5, portal(i % 3)[:int(.9 * SR)] * np.linspace(1, 0, int(.9 * SR))))
     return sala(mix(3.36, *c), 1.8, .2)
@@ -381,7 +365,7 @@ def _():
 @som('c_chuva', -12.5)
 def _():
     # de 3.3 (ele baixa a mao) a 5.55 s: caem da borda para o meio, cada vez mais; a espada do rei vem por cima
-    c = [(0, 0, boom(1.1, 130, 36, 9, 3)), (0, -4, src(648534, 1.6, 1.3)), (0, -9, sopro(2.9, [(0, 2600), (2.3, 800), (2.9, 500)], .7, [(0, .5), (1.8, 1), (2.9, 0)]))]
+    c = [(0, 0, boom(1.1, 130, 36, 9, 3)), (0, -4, src('grav1', .2, 1.5, .9, fo=.5)), (0, -8, src('missil', .2, 2.9, .9, fi=.2, fo=.9))]
     t = .02
     while t < 2.35:
         c.append((t, -12 + 4 * t / 2.3 - rng.random() * 5, tiro(int(rng.integers(4)))))
@@ -393,7 +377,7 @@ def _():
 @som('c_espada', -12, corta=False, fo=.02)
 def _():
     # a espada do tamanho de uma torre despenca (.33 s ate o chao)
-    return sala(mix(.5, (0, -2, sopro(.46, [(0, 900), (.34, 260), (.46, 160)], .7, [(0, .3), (.3, 1), (.46, 0)])), (0, -5, src(524215, .05, .5, .45)),
+    return sala(mix(.5, (0, -1, src('espadao', .3, .5, .7, fo=.05)), (0, -5, src(524215, .05, .5, .45)),
                     (0, -5, src(506313, .1, .5, .5, hi=2500)), (0, -4, ronco(.46, [(0, 90), (.46, 40)], [(0, .4), (.34, 1), (.46, 0)], 20))), .6, .15)
 
 
@@ -412,7 +396,7 @@ def _():
     c = [(0, -5, portal(2)), (0, -10, coro(3, (73.4, 110, 146.8, 174.6), [(0, 0), (1.5, .4), (2.9, 1), (3, 0)])),
          (1.2, -4, src(592023, 2.7, 1.2, .55, lo=200)), (1.25, -4, boom(.8, 90, 38, 8, 4)), (1.25, -6, src(543625, .1, 1.1, .5, lo=60, hi=2500)),
          (1.3, -4, ronco(1.68, [(0, 30), (1.6, 58)], [(0, 0), (.3, .5), (1.6, 1), (1.68, 0)], [(0, 3), (1.6, 13)])),
-         (1.6, -6, src(859482, 1.0, 1.36, 1, fo=.02)), (1.4, -9, sopro(1.58, [(0, 200), (1.5, 1500)], .6, [(0, 0), (1.5, 1), (1.58, 0)]))]
+         (1.4, -6, src('carga', .1, 1.5, .7, fi=.6, fo=.03)), (1.3, -6, src('tremor', 5, 1.65, .9, fi=.6, fo=.03))]
     t = 1.4
     while t < 2.9:
         c.append((t, -17 + 5 * (t - 1.4) / 1.5, src(94715 if rng.random() < .3 else 530486, .06, .12, .5 + .3 * rng.random(), fo=.08)))
@@ -425,17 +409,18 @@ def _():
     # de 3 a 6.4 s: o braco sobe num estouro e o vendaval vermelho nasce; em 6.1 volta para a lamina e o som some junto
     e = [(0, .9), (.4, .7), (2.4, .95), (3.1, 1), (3.36, .0)]
     gira = 1 + .35 * np.sin(2 * np.pi * np.cumsum(np.interp(T(3.4), [0, 3.1, 3.4], [2.2, 6, 11])) / SR)
-    vento = sopro(3.4, [(0, 420), (1.6, 700), (3.1, 1100), (3.38, 4200)], .75, e) * gira
-    return sala(mix(3.46, (0, 1, boom(1.4, 150, 32, 8, 2.4, 3)), (0, -2, src(770200, 2.5, 2.4)), (0, -4, src(536903, 3.25, 2.2)), (0, -2, vento),
+    ar = src(361487, 14, 4.2, 1.2, lo=60, fo=.05)[:int(3.4 * SR)]
+    vento = ar * gira[:len(ar)] * curve(len(ar) / SR, e)[:len(ar)]
+    return sala(mix(3.46, (0, 1, boom(1.4, 150, 32, 8, 2.4, 3)), (0, -2, src('grav2', .9, 2.4, .8, fo=.6)), (0, -2, src(536903, 3.25, 2.2)), (0, -2, vento),
                     (.1, -7, src(361487, 11, 3.25, 1.05, lo=70, fo=.15)), (0, -4, ronco(3.4, [(0, 38), (3.1, 66), (3.4, 160)], e, [(0, 6), (3.1, 21)])),
-                    (2.9, -4, src(9523, 2.55, .5, 1, fo=.02)), (3.05, -5, sopro(.34, [(0, 600), (.34, 5200)], .4, [(0, 0), (.32, 1), (.34, 0)]))), 1.2, .14)
+                    (2.7, -4, src('carga', 1, .7, .95, fi=.3, fo=.02))), 1.2, .14)
 
 
 @som('v_corte', -8.2)
 def _():
     # 6.4 s: ele corta. Um estalo seco, o grave que derruba tudo e o feixe correndo 104 blocos ate 7.25
     return sala(mix(4.2, (0, -1, src(474575, 0, .5, .6)), (0, 2, boom(2.4, 190, 28, 8, 1.6, 3.4)), (0, 0, src(814049, .0, 3.6, .8)), (0, -2, src(408141, 0, 3)),
-                    (0, -2, sopro(2.6, [(0, 3600), (.5, 900), (2.6, 200)], .9, [(0, 1), (.9, .8), (2.6, 0)])), (0, -3, ronco(2.4, [(0, 84), (2.4, 30)], [(0, 1), (.9, .9), (2.4, 0)], 26)),
+                    (0, -2, src('espadao', .25, 1.3, .6, fo=.4)), (.1, -4, src('missil', .15, 2.6, .7, fi=.1, fo=1.2)), (0, -3, ronco(2.4, [(0, 84), (2.4, 30)], [(0, 1), (.9, .9), (2.4, 0)], 26)),
                     (0, -6, src(440145, .5, 1.6, .5)), (.12, -6, src(721600, 1.4, 3, .8))), 2.2, .22)
 
 
@@ -450,10 +435,10 @@ def _():
 def _():
     # 9 a 12.95 s: o espaco racha como vidro, a fenda puxa tudo e o som e sugado para dentro dela no fim
     c = [(0, -1, src(336425, 0, 2.4, .55)), (0, -3, src(244238, .3, 1.2, .4)), (0, 1, boom(2, 120, 27, 6, 1.7, 3)), (0, -5, src(657653, .1, 2.9, .9, fo=.4)),
-         (.02, -7, src(545798, 1.0, 2.76, .72, rev=True)),
+         (.02, -7, src('grav2', .5, 3, .8, fi=.1, fo=.05)),
          (.1, -4, ronco(3.85, [(0, 33), (3.2, 44), (3.85, 120)], [(0, .9), (2, .7), (3.6, 1), (3.85, 0)], [(0, 4), (3.8, 17)])),
-         (.4, -5, sopro(3.55, [(0, 260), (2.4, 800), (3.55, 5200)], .7, [(0, 0), (.6, .5), (3.4, 1), (3.55, 0)])),
-         (.3, -9, src(215571, 2.6, 5, 1.4, fo=.4)), (2.3, -6, src(9523, 1.5, 1.6, 1, fo=.02))]
+         (.4, -5, src(361487, 11, 3.6, 1.0, lo=60, fi=1.2, fo=.05)),
+         (.3, -9, src(215571, 2.6, 5, 1.4, fo=.4)), (2.3, -7, src('carga', .3, 1.6, .95, fi=.8, fo=.03))]
     for i in range(16):
         c.append((.5 + 3.1 * rng.random(), -16 - 5 * rng.random(), src(221528, .32, .4, .5 + .5 * rng.random(), rev=rng.random() < .5)))
     return sala(mix(4.0, *c), 1.6, .18)
@@ -462,7 +447,7 @@ def _():
 @som('v_fecha', -8.8)
 def _():
     # 12.95 s: a fenda fecha num trovao
-    return sala(mix(6.5, (0, 2, boom(3, 140, 26, 7, 1.2, 3.2)), (0, 0, src(536903, 3.2, 5, .9)), (0, -2, src(770200, 2.7, 4, .85)), (0, -6, src(336425, 0, 1.6, .7)),
+    return sala(mix(6.5, (0, 2, boom(3, 140, 26, 7, 1.2, 3.2)), (0, 0, src(536903, 3.2, 5, .9)), (0, -2, src('foguete', 0, 3, .55)), (0, -6, src(336425, 0, 1.6, .7)),
                     (.05, -5, src(361592, .1, 3, .8)), (.4, -7, src(38247, 6.2, 5.5, .75)), (.2, -11, src(18654, 0, 5, .5))), 3.2, .32)
 
 
@@ -472,8 +457,8 @@ def _():
 def _():
     # 0 a 1.2 s: o portal grande atras dele, a nave sai em .6 e passa por cima
     return sala(mix(2.7, (0, -4, portal(2)), (0, -7, coro(1.8, (146.8, 220, 293.7, 370, 440), [(0, 0), (.5, .7), (1.1, 1), (1.8, 0)])), (.05, -8, ouro(.9, 34)),
-                    (.55, -1, boom(1.2, 110, 40, 7, 3)), (.5, -3, src(558827, .45, 1.8, .9)), (.55, -4, src(361250, .05, 2, .85, lo=60, fo=.8)),
-                    (.6, -7, sopro(1.3, [(0, 400), (.4, 1500), (1.3, 350)], .6, [(0, 0), (.4, 1), (1.3, 0)]))), 1.8, .24)
+                    (.55, -1, boom(1.2, 110, 40, 7, 3)), (.5, -3, src('foguete', 0, 2.2, .75, fo=.6)), (.55, -4, src(361250, .05, 2, .85, lo=60, fo=.8)),
+                    (.6, -6, src('asa', .1, 1.1, .75, fo=.3)), (.5, -6, src('voo', 9, 2, 1, fi=.2, fo=.8))), 1.8, .24)
 
 
 @som('b_motor', -19, corta=False)
@@ -488,7 +473,7 @@ def motor():
     x = sum(g * np.sin(2 * np.pi * f * t + p) for f, g, p in ((55, .9, 0), (55.25, .8, 1), (110, .6, 2), (110.5, .5, .5), (165, .35, 1), (220, .22, 2), (330.25, .12, 0), (440, .1, 1),
                                                               (587.25, .05, 0), (880.5, .035, 2)))
     x = np.tanh(x * (.8 + .2 * np.sin(2 * np.pi * 6 * t)))
-    w = sopro(d + 1, [(0, 620), (5, 620)], .8)
+    w = src('voo', 8, d + 1.1, lo=80)[:int((d + 1) * SR)]
     k = np.linspace(0, 1, SR)
     v = w[:n].copy()
     v[:SR] = w[:SR] * np.sqrt(k) + w[n:n + SR] * np.sqrt(1 - k)
@@ -507,8 +492,7 @@ for _k in range(3):
 
 
 def raspa(k):
-    return mix(.42, (0, -3, src(398405, .75 + k * .25, .4, 1.1 + .1 * k, lo=250, fi=.05, fo=.15)), (0, -7, src(543625, .2 + k * .3, .42, .9, lo=200, fi=.05, fo=.15)),
-               (0, -8, sopro(.4, [(0, 3000), (.4, 2200)], .6, [(0, 0), (.1, 1), (.4, 0)])))
+    return mix(.42, (0, -3, src(398405, .75 + k * .25, .4, 1.1 + .1 * k, lo=250, fi=.05, fo=.15)), (0, -7, src(543625, .2 + k * .3, .42, .9, lo=200, fi=.05, fo=.15)))
 
 
 for _k in range(3):
@@ -522,14 +506,14 @@ def _():
 
 @som('b_atropela', -12)
 def _():
-    return sala(mix(1.1, (0, 0, src(504626, .38, .8, .85)), (0, -1, boom(.5, 170, 50, 15, 7)), (0, -5, src(244983, 0, .5, .8)), (0, -7, sopro(.6, [(0, 1600), (.6, 300)], .6, [(0, 1), (.6, 0)]))), .9, .16)
+    return sala(mix(1.1, (0, 0, src(504626, .38, .8, .85)), (0, -1, boom(.5, 170, 50, 15, 7)), (0, -5, src(244983, 0, .5, .8)), (0, -7, src('asa', .5, .6, .9, fo=.2))), .9, .16)
 
 
 @som('b_arremessa', -11)
 def _():
     # a nave vira projetil e acelera
-    return sala(mix(2.2, (0, -1, boom(.7, 160, 45, 12, 5)), (0, -3, src(523978, .3, 1.5, .9)), (0, -4, src(883855, 2.65, 1.1, .8)), (0, -5, src(524215, .05, .9, .55)),
-                    (.05, -5, ronco(1.8, [(0, 60), (1.6, 130)], [(0, .4), (.3, 1), (1.8, 0)], 18)), (.05, -5, sopro(1.9, [(0, 500), (1.2, 1900), (1.9, 900)], .6, [(0, .3), (.4, 1), (1.9, 0)]))), 1.2, .18)
+    return sala(mix(2.2, (0, -1, boom(.7, 160, 45, 12, 5)), (0, -3, src('foguete', .1, 2, .9, fo=.8)), (0, -5, src('missil', 0, 1.9, .9, fo=.6)), (0, -5, src(524215, .05, .9, .55)),
+                    (.05, -5, ronco(1.8, [(0, 60), (1.6, 130)], [(0, .4), (.3, 1), (1.8, 0)], 18)), (.05, -5, src('voo', 9, 1.9, 1.3, fi=.1, fo=.6))), 1.2, .18)
 
 
 @som('b_cai', -12.5)
@@ -537,7 +521,7 @@ def _():
     # sem vida: o motor engasga e ela cai girando
     gag = ronco(2.0, [(0, 120), (.5, 70), (2, 34)], [(0, 1), (1.2, .7), (2, 0)], [(0, 24), (2, 7)])
     return sala(mix(2.3, (0, -2, src(530486, .04, 1.2, .7)), (0, -4, src(244238, .3, 1, .8)), (0, 0, boom(.6, 140, 45, 12, 6)), (.05, -3, gag),
-                    (.1, -7, sopro(2, [(0, 2200), (2, 300)], .5, [(0, .5), (.6, 1), (2, 0)])), (.1, -11, src(506313, .1, 2, .7, hi=3000))), 1.2, .18)
+                    (.1, -7, src('chicote', .1, 1.6, .75, fi=.1, fo=.5)), (.1, -11, src(506313, .1, 2, .7, hi=3000))), 1.2, .18)
 
 
 @som('b_explode', -9)
@@ -548,7 +532,7 @@ def _():
 
 @som('pouso', -15)
 def _():
-    return sala(mix(.9, (0, 0, boom(.4, 140, 52, 16, 9)), (0, -3, src(711657, 0, .7, 1.1)), (0, -8, sopro(.5, [(0, 900), (.5, 250)], .7, [(0, 1), (.5, 0)]))), .7, .14)
+    return sala(mix(.9, (0, 0, boom(.4, 140, 52, 16, 9)), (0, -3, src(711657, 0, .7, 1.1)), (0, -6, src('manto', 0, .6, .9, fo=.25))), .7, .14)
 
 
 # ---------- Shift ----------
@@ -564,7 +548,7 @@ def _():
 def _():
     # o golpe bate no vidro e volta mais rapido do que veio
     return sala(mix(1.8, (0, -1, boom(.6, 210, 56, 16, 6)), (0, -2, sino(1.6, 880, 2.6, ((1, 1), (2.32, .7), (4.25, .5), (6.63, .3)), .003)), (0, -4, src(439540, .1, .4, .85)),
-                    (0, -7, src(221528, .32, .5, .9)), (.06, -3, sopro(.7, [(0, 900), (.2, 3600), (.7, 1400)], .5, [(0, 0), (.1, 1), (.7, 0)])), (.05, -6, src(362134, 0, .8, 1.2, fo=.4))), 1.3, .24)
+                    (0, -7, src(221528, .32, .5, .9)), (.03, -3, src('reflexo', .02, .9, .95, fo=.3)), (.06, -4, src('golpe1', .08, .4, 1.1)), (.05, -6, src(362134, 0, .8, 1.2, fo=.4))), 1.3, .24)
 
 
 @som('sz_volta', -9.8)
@@ -577,13 +561,12 @@ def _():
 def _():
     # o chao embaixo do alvo abre: .6 s de aviso ate a lanca
     return sala(mix(.66, (0, -3, portal(2)[:int(.64 * SR)]), (0, -5, ronco(.62, [(0, 45), (.6, 85)], [(0, .2), (.56, 1), (.62, 0)], 16)),
-                    (.05, -5, sopro(.56, [(0, 260), (.55, 2800)], .5, [(0, 0), (.53, 1), (.56, 0)])), (.25, -10, src(105287, 0, .4, .8))), .5, .1)
+                    (0, -5, src('tremor', 1, .64, 1.1, fi=.1, fo=.03)), (.25, -10, src(105287, 0, .4, .8))), .5, .1)
 
 
 @som('sx_lanca', -10.5)
 def _():
-    return sala(mix(1.8, (0, 0, boom(.8, 180, 42, 13, 4.5)), (0, -2, src(711657, 0, 1.6, .85)), (0, -3, src(320521, .05, 1, .7, lo=500)), (0, -4, src(507466, .24, .4, .7)),
-                    (0, -3, sopro(.8, [(0, 700), (.15, 2800), (.8, 900)], .5, [(0, .6), (.1, 1), (.8, 0)])), (.1, -8, src(703248, .05, 1.8, .9)), (.01, -11, sino(1.2, 233, 3, bat=.005))), 1.2, .18)
+    return sala(mix(1.8, (0, 0, boom(.8, 180, 42, 13, 4.5)), (0, -2, src(711657, 0, 1.6, .85)), (0, -3, src(320521, .05, 1, .7, lo=500)), (0, -2, src('espadao', .3, 1.2, .9, fo=.4)), (.1, -8, src(703248, .05, 1.8, .9)), (.01, -11, sino(1.2, 233, 3, bat=.005))), 1.2, .18)
 
 
 @som('sx_quatro', -10.5)
@@ -601,21 +584,21 @@ def _():
 @som('sc_onda', -9.5)
 def _():
     # do aperto: o portal sob os pes suga por .2 s e o ouro estoura
-    return sala(mix(2.6, (0, -4, sopro(.21, [(0, 500), (.2, 3400)], .5, [(0, .2), (.19, 1), (.21, 0)])), (0, -7, portal(0)[:int(.2 * SR)]),
+    return sala(mix(2.6, (0, -4, portal(0)[:int(.2 * SR)]),
                     (.2, 1, boom(1.3, 170, 38, 10, 3, 3)), (.2, -2, src(512389, .05, 1.2, 1.1)), (.2, -3, src(369516, .1, 2, 1.25, lo=80)),
-                    (.2, -2, sopro(1.1, [(0, 3800), (.3, 1300), (1.1, 260)], .8, [(0, 1), (.35, .7), (1.1, 0)])), (.21, -7, sino(2, 293.7, 1.9, ((1, 1), (2, .5), (3, .4), (4.1, .25), (5.4, .15)), .004)),
+                    (.2, -3, src('grav1', .4, 1.3, .8, fo=.5)), (.21, -7, sino(2, 293.7, 1.9, ((1, 1), (2, .5), (3, .4), (4.1, .25), (5.4, .15)), .004)),
                     (.22, -10, ouro(1, 36))), 1.6, .22)
 
 
 @som('sv_visao', -11)
 def _():
     # o olho que tudo ve: um baque surdo, tudo recua e so fica o brilho
-    return sala(mix(2.4, (0, -1, boom(.6, 90, 44, 9, 6)), (.24, -4, boom(.5, 80, 42, 9, 7)), (0, -6, src(9523, 2.3, .8, 1, fo=.15)), (.05, -5, sino(2, 440, 1.7, ((1, 1), (1.5, .7), (2, .5), (3, .3), (4.5, .15)), .003)),
+    return sala(mix(2.4, (0, -1, boom(.6, 90, 44, 9, 6)), (.24, -4, boom(.5, 80, 42, 9, 7)), (0, -7, src('aura', 2, 1.1, .7, fo=.5)), (.05, -5, sino(2, 440, 1.7, ((1, 1), (1.5, .7), (2, .5), (3, .3), (4.5, .15)), .003)),
                     (.05, -8, coro(1.8, (220, 330, 440), [(0, 0), (.2, 1), (1.8, 0)])), (.1, -10, ouro(.9, 24))), 2, .32)
 
 
 def desvia(k):
-    return sala(mix(.7, (0, -1, src(367182, .12, .4, [1.15, 1.35][k])), (0, -3, sopro(.4, [(0, 700), (.12, 2700), (.4, 900)], .5, [(0, .2), (.1, 1), (.4, 0)])),
+    return sala(mix(.7, (0, -1, src(367182, .12, .4, [1.15, 1.35][k])), (0, -4, src('manto', 0, .5, [1.1, 1.3][k], fo=.2)),
                     (.03, -10, ouro(.2, 7, f=[1, 1.122][k]))), .8, .2)
 
 
