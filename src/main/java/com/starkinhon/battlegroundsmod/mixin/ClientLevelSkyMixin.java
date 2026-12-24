@@ -26,10 +26,26 @@ public abstract class ClientLevelSkyMixin {
         return BiomeColorEase.SKY.ease(at, original.call(at, fetcher));
     }
 
-    // Under the storm of Gilgamesh's Enuma Elish the clouds close with the sky, instead of hanging white in front of it.
+    // Under the storm of Gilgamesh's Enuma Elish and the night of his Porta dos Deuses the clouds close with the sky, instead of
+    // hanging white in front of it.
     @ModifyReturnValue(method = "getCloudColor", at = @At("RETURN"), require = 0)
     private Vec3 soulsbattlegrounds$cloudsInStorm(Vec3 color) {
-        float k = GgFx.storm();
-        return k <= 0 ? color : color.lerp(new Vec3(.17, .02, .035), k);
+        float k = GgFx.storm(), n = GgFx.night();
+        Vec3 c = k <= 0 ? color : color.lerp(new Vec3(.17, .02, .035), k);
+        return n <= 0 ? c : c.lerp(new Vec3(.03, .028, .04), n);
+    }
+
+    // The day behind the clouds, which let some of it through.
+    @ModifyReturnValue(method = "getSkyColor", at = @At("RETURN"), require = 0)
+    private Vec3 soulsbattlegrounds$skyBehindClouds(Vec3 color) {
+        float n = GgFx.night();
+        return n <= 0 ? color : color.lerp(new Vec3(.05, .04, .06), n);
+    }
+
+    // The Porta dos Deuses turns the day into night: the light on the world too, not only the sky.
+    @ModifyReturnValue(method = "getSkyDarken", at = @At("RETURN"), require = 0)
+    private float soulsbattlegrounds$nightFalls(float light) {
+        float n = GgFx.night();
+        return n <= 0 ? light : Math.min(light, light + (.2f - light) * n);
     }
 }

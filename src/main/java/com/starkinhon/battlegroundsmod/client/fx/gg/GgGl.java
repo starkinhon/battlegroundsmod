@@ -45,7 +45,8 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 // numbers the shader reads (iA, iB, iC). The way the draw is made is InoFlowers'.
 final class GgGl {
     static final String[] SHADERS = {"gate", "glow", "trail", "halo", "luz", "brilho", "crown", "drop", "ghost", "selo", "onda", "flash", "vortex", "tear",
-            "glass", "ea", "leaf", "leafglow", "jet", "neon", "ship", "metal", "dust", "silhueta", "storm"};
+            "glass", "ea", "leaf", "leafglow", "jet", "neon", "ship", "metal", "dust", "silhueta", "storm",
+            "ceu", "parede", "arma", "risco", "raio"};
     static final int SOLID = 0, LIGHT = 1, OVER = 2; // writes depth; premultiplied over; the same without the depth test (volumes)
     private static final int STRIDE = 28;
     private static final int VERTEX = 32;
@@ -155,6 +156,9 @@ final class GgGl {
                     MESHES.put(m.name, m);
                 }
                 breakHull();
+                // the weapons seen from afar (two crossed planes) and a strip, for the streaks and the lightning
+                MESHES.put("cruz", planes("cruz", 2));
+                MESHES.put("tira", planes("tira", 1));
             } catch (Exception e) {
                 broken = true;
                 BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's meshes", e);
@@ -233,6 +237,52 @@ final class GgGl {
             m.index = java.util.Arrays.copyOf(ix[c], n[c]);
             MESHES.put(m.name, m);
         }
+    }
+
+    // n planes over each other: x from -1 to 1, y from 0 to 1, z which one it is.
+    private static Mesh planes(String name, int n) {
+        Mesh m = new Mesh();
+        m.name = name;
+        m.verts = 4 * n;
+        m.indices = 6 * n;
+        m.lo = new float[] {-1, 0, 0};
+        m.size = 2;
+        m.data = new byte[m.verts * 16];
+        m.index = new int[m.indices];
+        for (int i = 0; i < m.verts; i++) {
+            int[] at = {i % 4 == 1 || i % 4 == 2 ? 65535 : 0, i % 4 > 1 ? 32768 : 0, i / 4 * 32768};
+            for (int k = 0; k < 3; k++) {
+                m.data[k * 2 * m.verts + i] = (byte) at[k];
+                m.data[(k * 2 + 1) * m.verts + i] = (byte) (at[k] >> 8);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            int[] q = {0, 1, 2, 0, 2, 3};
+            for (int k = 0; k < q.length; k++) {
+                m.index[i * 6 + k] = i * 4 + q[k];
+            }
+        }
+        return m;
+    }
+
+    private static int atlas;
+
+    // The pictures of the 20 weapons, with their smaller copies: afar they would sparkle, and the glow round them is one.
+    private static int atlas() {
+        if (atlas == 0) {
+            atlas = -1;
+            try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/gg/armas.png"));
+                    com.mojang.blaze3d.platform.NativeImage image = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+                int id = com.mojang.blaze3d.platform.TextureUtil.generateTextureId();
+                com.mojang.blaze3d.platform.TextureUtil.prepareImage(id, 5, image.getWidth(), image.getHeight());
+                image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), true, true, true, false);
+                GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+                atlas = id;
+            } catch (Exception e) {
+                BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's weapons' pictures", e);
+            }
+        }
+        return atlas;
     }
 
     private static float place(Mesh m, int i, int axis) {
@@ -361,6 +411,12 @@ final class GgGl {
                     sh.setSampler("DepthSampler", depth > 0 ? depth : Minecraft.getInstance().getMainRenderTarget().getColorTextureId());
                     sh.safeGetUniform("DepthOn").set(depth > 0 ? 1f : 0f);
                     sh.safeGetUniform("InverseProj").set(inverseProj);
+                }
+                if (b.shader.equals("arma")) {
+                    if (atlas() < 0) {
+                        continue;
+                    }
+                    sh.setSampler("Atlas", atlas());
                 }
                 sh.setDefaultUniforms(VertexFormat.Mode.TRIANGLES, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(),
                         Minecraft.getInstance().getWindow());

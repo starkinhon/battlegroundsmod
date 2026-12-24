@@ -1,0 +1,100 @@
+# Gilgamesh, rodada 7: Porta dos Deuses (Shift+C com a barra de ultimate cheia), a cutscene de quem usa e a HUD antes e depois.
+/devc fechar
+/dev preparar
+/gamemode creative
+/time set noon
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/forceload add 940 -30 1060 150
+/tp @s 1000 -60 0 0 0
+espera 60
+/fill 945 -60 -20 1055 -40 110 minecraft:stone
+/fill 945 -39 -20 1055 -37 110 minecraft:dirt
+/fill 945 -36 -20 1055 -36 110 minecraft:grass_block
+/tp @s 1000 -35 0 0 0
+/fill 1012 -35 30 1022 -25 40 minecraft:stone_bricks hollow
+/fill 978 -35 60 990 -22 70 minecraft:oak_planks hollow
+/summon husk 1000 -35 50 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 1000 -35 85 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc hud on
+/devc print gg/q_hud0
+/soul carregar
+espera 5
+/devc tecla shift 14
+espera 6
+/devc print gg/q_hud1
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 10
+/devc print gg/q_010
+espera 18
+/devc print gg/q_028
+espera 17
+/devc print gg/q_045
+espera 15
+/devc print gg/q_060
+espera 15
+/devc print gg/q_075
+espera 20
+/devc print gg/q_095
+espera 13
+/devc print gg/q_108
+espera 14
+/devc print gg/q_122
+espera 16
+/devc print gg/q_138
+espera 17
+/devc print gg/q_155
+espera 15
+/devc print gg/q_170
+espera 15
+/devc print gg/q_185
+espera 15
+/devc print gg/q_200
+espera 12
+/devc print gg/q_212
+espera 16
+/devc print gg/q_228
+espera 12
+/devc print gg/q_240
+espera 30
+/devc print gg/q_270
+espera 14
+/devc print gg/q_284
+espera 8
+/devc print gg/q_292
+espera 10
+/devc print gg/q_302
+espera 18
+/devc print gg/q_320
+espera 15
+/devc print gg/q_335
+espera 20
+/devc print gg/q_355
+espera 15
+/devc print gg/q_370
+espera 8
+/devc print gg/q_378
+espera 12
+/devc print gg/q_390
+espera 20
+/devc print gg/q_410
+espera 15
+/devc print gg/q_425
+espera 20
+/devc print gg/q_445
+/dev info @e[type=husk]
+espera 5
+sair

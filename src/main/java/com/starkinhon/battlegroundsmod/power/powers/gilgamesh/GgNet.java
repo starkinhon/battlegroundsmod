@@ -54,6 +54,9 @@ public final class GgNet {
     public static final int IMPACT = 19;
     // The ship: a feather lost [index, vx vy vz], broken in pieces [vx vy vz].
     public static final int FEATHER = 20, WRECK = 21;
+    // The second ult: pos = the ground under him, [where he looks x z, the target from there x y z, how high he hangs, seed]:
+    // the whole of it plays on the client from there (PortaPlan); and how deep the nine giants end: pos = the target's ground.
+    public static final int PORTA = 22, PORTA_TIPS = 23, PORTA_WATCH = 24;
     private static final double VIEW = 256;
 
     private GgNet() {

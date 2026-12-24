@@ -175,6 +175,10 @@ public final class PowerLogic {
                 return;
             }
         }
+        if (!swapped && slot == com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.SLOT && secondUlt(player, power, data)) {
+            // Shift+C with the bar full: Gilgamesh's Porta dos Deuses, in place of the Onda do Rei.
+            return;
+        }
         if (slot < 0 || slot >= PowerData.SLOT_COUNT || !canCast(player, data, slot)) {
             return;
         }
@@ -248,6 +252,36 @@ public final class PowerLogic {
         return slot == PowerData.SLOT_STRONG || slot == PowerData.SLOT_BARRAGE || slot == PowerData.SLOT_DASH_ATTACK;
     }
 
+    // A soul's second ult, on the key of another skill while the bar is full. The bar pays for it, so that skill's own cooldown
+    // neither stops it nor starts. False: it is not for now (stunned, no room), the key's own skill goes.
+    private static boolean secondUlt(ServerPlayer player, Power power, PowerData data) {
+        Ability ult = com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.ABILITY;
+        if (!com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.ready(player) || !SoulSync.awake(player, power, PowerData.SLOT_ULT)
+                || !able(player, data, PowerData.SLOT_ULT, ult) || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
+            return false;
+        }
+        enterCombat(player);
+        Combat.aimAtFlier(player, 64);
+        boolean ultBefore = com.starkinhon.battlegroundsmod.combat.Tasks.ult(true);
+        boolean used;
+        try {
+            used = ult.action().use(player, player.serverLevel());
+        } finally {
+            com.starkinhon.battlegroundsmod.combat.Tasks.ult(ultBefore);
+        }
+        if (!used) {
+            return false;
+        }
+        data.lastCastSlot = PowerData.SLOT_ULT;
+        data.lastCastTime = player.level().getGameTime();
+        if (!player.isCreative() && !data.noCooldown) {
+            data.ult = 0;
+        }
+        com.starkinhon.battlegroundsmod.combat.Stamina.spend(player, true);
+        sync(player);
+        return true;
+    }
+
     // Being hit (stun, Cooldown effect) blocks every move but a counter (a beaten counter only out of punches, not a real stun).
     private static boolean canCast(LivingEntity caster, PowerData data, int slot) {
         Power power = Powers.get(data.power);
@@ -264,13 +298,18 @@ public final class PowerLogic {
             // them caught and held.
             return !caster.isSpectator() && caster.isAlive() && data.cooldowns[slot] <= 0 && !sealed(caster);
         }
+        return data.cooldowns[slot] <= 0 && able(caster, data, slot, ability);
+    }
+
+    // canCast without the slot's cooldown: nothing holding or stopping whoever casts it.
+    private static boolean able(LivingEntity caster, PowerData data, int slot, Ability ability) {
         boolean counter = ability.counter() || ability.beatenCounter() && !Stun.real(caster);
         // Saitama hits back out of a stun with the base fighting (stamina, once every 8 s)
         if (isBaseAttack(slot) && !Stun.canAttack(caster) && data.cooldowns[slot] <= 0 && data.busyTicks <= 0) {
             com.starkinhon.battlegroundsmod.power.powers.opm.Opm.shrugOff(caster);
         }
         boolean free = data.busyTicks <= 0 || com.starkinhon.battlegroundsmod.power.powers.sub.jj.Miwa.castsWhileBusy(data.power, slot);
-        return !caster.isSpectator() && caster.isAlive() && data.cooldowns[slot] <= 0 && free && !Freeze.isFrozen(caster)
+        return !caster.isSpectator() && caster.isAlive() && free && !Freeze.isFrozen(caster)
                 && (counter || Stun.canAttack(caster)) && !Defense.isGuarding(caster) && !sealed(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster)
