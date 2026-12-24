@@ -1,0 +1,131 @@
+# Gilgamesh, rodada 1: Z toque e segurado, X, Shift+C, Shift+X, Shift+Z, Shift+V. Prints nos momentos da prévia.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 0 -60 0 0 0
+/fill -8 -60 26 8 -50 38 minecraft:oak_planks hollow
+/fill 14 -60 20 24 -48 30 minecraft:stone_bricks hollow
+/summon husk 0 -60 18 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+# Z toque
+/devc camera fixa 7 -56 -9 18 6
+/devc mirar
+espera 10
+/devc print gg/z_antes
+/devc tecla z 2
+espera 11
+/devc print gg/ztap_1
+espera 3
+/devc print gg/ztap_2
+espera 6
+/devc print gg/ztap_3
+espera 30
+# Z segurado
+/devc camera fixa 12 -53 -17 28 5
+/devc tecla z 20
+espera 16
+/devc print gg/zhold_1
+espera 34
+/devc print gg/zhold_2
+espera 22
+/devc print gg/zhold_3
+espera 24
+/devc print gg/zhold_4
+/devc camera fixa 22 -48 4 45 18
+espera 20
+/devc print gg/zhold_5
+espera 50
+/devc print gg/zhold_6
+/dev info @e[type=husk]
+/kill @e[type=husk]
+espera 30
+# X
+/tp @s 100 -60 0 0 0
+/summon husk 100 -60 9 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 108 -57 2 50 5
+/devc mirar
+espera 5
+/devc tecla x 2
+espera 14
+/devc print gg/x_1
+espera 12
+/devc print gg/x_2
+espera 20
+/devc print gg/x_3
+espera 12
+/devc print gg/x_4
+espera 10
+/devc print gg/x_5
+espera 40
+/dev info @e[type=husk]
+/kill @e[type=husk]
+# Shift+C
+/tp @s 160 -60 0 0 0
+/summon husk 160 -60 2 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/dev passivo @e[type=husk]
+espera 40
+/devc camera fixa 171 -53 -6 60 30
+/devc tecla shift 14
+espera 4
+/devc tecla c 2
+espera 4
+/devc print gg/sc_1
+espera 2
+/devc print gg/sc_2
+espera 3
+/devc print gg/sc_3
+espera 6
+/devc print gg/sc_4
+espera 40
+/dev info @e[type=husk]
+/kill @e[type=husk]
+# Shift+X
+/tp @s 220 -60 0 0 0
+/summon husk 220 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 236 -55 4 63 -8
+/devc mirar
+espera 5
+/devc tecla shift 14
+espera 4
+/devc tecla x 2
+espera 10
+/devc print gg/sx_1
+espera 4
+/devc print gg/sx_2
+espera 14
+/devc print gg/sx_3
+espera 7
+/devc print gg/sx_4
+espera 8
+/devc print gg/sx_5
+espera 40
+/dev info @e[type=husk]
+/kill @e[type=husk]
+# Shift+Z e Shift+V
+/tp @s 280 -60 0 0 0
+espera 40
+/devc camera fixa 285 -58 6 135 5
+/devc tecla shift 14
+espera 4
+/devc tecla z 2
+espera 14
+/devc print gg/sz_1
+espera 40
+/summon husk 284 -60 14 {PersistenceRequired:1b}
+/devc camera tras 8 3
+/devc tecla shift 14
+espera 4
+/devc tecla v 2
+espera 24
+/devc print gg/sv_1
+espera 10
+sair

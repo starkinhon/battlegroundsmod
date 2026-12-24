@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 // left under Pain's feet. Spread over ticks (one pulse in 3, flags 2|16 and a budget, as Ruin does, so the client re-meshes
 // once a pulse and the server never freezes). Each block taken goes through take (the moon, the dome or the flying
 // blocks pick what they want of them) before it turns to air.
-final class PnCarve {
-    interface Take {
+public final class PnCarve {
+    public interface Take {
         void take(BlockPos pos, BlockState state, double u);
     }
 
@@ -33,12 +33,12 @@ final class PnCarve {
 
     // cx, cz the middle; R the radius; depth the floor's depth in the middle (under the ground at the middle); dur ticks the
     // front takes from the middle to R (eased out like the preview's eOut); pillar the radius kept under the middle.
-    static void bowl(ServerLevel level, double cx, double cz, double R, double depth, int dur, int delay, double pillar, Take take) {
+    public static void bowl(ServerLevel level, double cx, double cz, double R, double depth, int dur, int delay, double pillar, Take take) {
         bowl(level, cx, cz, R, depth, dur, delay, pillar, 2.4, Integer.MIN_VALUE, take);
     }
 
     // ease: the front's eOut power; ground: the ground's height to dig under (MIN_VALUE: the ground at the middle).
-    static void bowl(ServerLevel level, double cx, double cz, double R, double depth, int dur, int delay, double pillar, double ease, int ground,
+    public static void bowl(ServerLevel level, double cx, double cz, double R, double depth, int dur, int delay, double pillar, double ease, int ground,
             Take take) {
         if (!BlockRules.canBreak(level) || R < 1) {
             return;

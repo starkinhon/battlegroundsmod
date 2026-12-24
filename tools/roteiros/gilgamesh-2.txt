@@ -1,0 +1,100 @@
+# Gilgamesh, rodada 2: Z, C (Chuva do Rei), Shift+V e V (Enuma Elish) numa plataforma de terra funda.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/tp @s 0 -60 0 0 0
+/fill -8 -60 26 8 -50 38 minecraft:oak_planks hollow
+/fill 14 -60 20 24 -48 30 minecraft:stone_bricks hollow
+/summon husk 0 -60 18 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+# Z toque
+/devc camera fixa 7 -56 -9 18 6
+/devc mirar
+espera 10
+/devc print gg/z_antes
+/devc tecla z 2
+espera 11
+/devc print gg/ztap_1
+espera 3
+/devc print gg/ztap_2
+espera 6
+/devc print gg/ztap_3
+espera 30
+# Z segurado
+/devc camera fixa 12 -53 -17 28 5
+/devc tecla z 20
+espera 16
+/devc print gg/zhold_1
+espera 34
+/devc print gg/zhold_2
+espera 22
+/devc print gg/zhold_3
+espera 24
+/devc print gg/zhold_4
+/devc camera fixa 22 -48 4 45 18
+espera 20
+/devc print gg/zhold_5
+espera 50
+/devc print gg/zhold_6
+/kill @e[type=husk]
+# C
+/forceload add 350 -20 450 100
+/tp @s 400 -60 0 0 0
+espera 40
+/fill 372 -60 10 428 -44 70 minecraft:stone
+/fill 372 -43 10 428 -43 70 minecraft:grass_block
+/tp @s 400 -42 12 0 0
+/summon husk 400 -42 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc camera fixa 448 -26 2 50 5
+/devc mirar
+espera 10
+/devc tecla c 2
+espera 20
+/devc print gg/c_020
+espera 25
+/devc print gg/c_045
+espera 17
+/devc print gg/c_062
+espera 13
+/devc print gg/c_075
+espera 20
+/devc print gg/c_095
+espera 13
+/devc print gg/c_108
+espera 6
+/devc print gg/c_114
+espera 8
+/devc print gg/c_122
+espera 18
+/devc print gg/c_140
+espera 30
+/devc print gg/c_170
+/dev info @e[type=husk]
+/kill @e[type=husk]
+# Shift+V
+/tp @s 280 -60 0 0 0
+/gamemode survival
+espera 40
+/summon husk 280 -60 16 {PersistenceRequired:1b}
+/devc camera tras 8 3
+/devc tecla shift 14
+espera 4
+/devc tecla v 2
+espera 30
+/devc print gg/sv_1
+espera 20
+/devc print gg/sv_2
+espera 40
+/kill @e[type=husk]
+/gamemode creative
+sair

@@ -1979,6 +1979,40 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: one message of Gilgamesh's kit (power/powers/gilgamesh/GgNet has the kinds, client/fx/gg/GgFx draws
+    // them). A list of numbers because one message carries many things at once: the 90 weapons of the Rain in one packet.
+    public record GgMsg(int kind, int id, Vec3 pos, float[] f) implements CustomPacketPayload {
+        public static final Type<GgMsg> TYPE = payloadType("gg_msg");
+        private static final int MOST = 4096;
+        public static final StreamCodec<ByteBuf, GgMsg> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, p.kind());
+            ByteBufCodecs.VAR_INT.encode(buf, p.id());
+            VEC3.encode(buf, p.pos());
+            ByteBufCodecs.VAR_INT.encode(buf, p.f().length);
+            for (float v : p.f()) {
+                buf.writeFloat(v);
+            }
+        }, buf -> {
+            int kind = ByteBufCodecs.VAR_INT.decode(buf);
+            int id = ByteBufCodecs.VAR_INT.decode(buf);
+            Vec3 pos = VEC3.decode(buf);
+            int n = ByteBufCodecs.VAR_INT.decode(buf);
+            if (n < 0 || n > MOST) {
+                throw new io.netty.handler.codec.DecoderException("GgMsg of " + n + " numbers");
+            }
+            float[] f = new float[n];
+            for (int i = 0; i < n; i++) {
+                f[i] = buf.readFloat();
+            }
+            return new GgMsg(kind, id, pos, f);
+        });
+
+        @Override
+        public Type<GgMsg> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: one effect of the SubAlmas (power/powers/sub/SubNet has the kinds; client/fx/SubFx draws them).
     // id: the caster, the target or a projectile, depending on the kind; a, b, c: the kind's own numbers.
     public record SubFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) implements CustomPacketPayload {
@@ -2595,6 +2629,11 @@ public final class ModPayloads {
                     && rider.getVehicle() instanceof com.starkinhon.battlegroundsmod.animal.dbmob.DbMob dragon && dragon.rideFire(rider)) {
                 return;
             }
+            // Flying the Vimana: the click shoots
+            if (context.player() instanceof ServerPlayer pilot && pilot.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana ship) {
+                ship.trigger(pilot);
+                return;
+            }
             if (!(context.player() instanceof ServerPlayer player) || !CombatMode.fighter(player) || player.isSpectator()) {
                 return;
             }
@@ -2975,6 +3014,8 @@ public final class ModPayloads {
                 Tasks.as(player, () -> com.starkinhon.battlegroundsmod.power.powers.makima.Ritual.written(player, payload.names()));
             }
         }));
+        registrar.playToClient(GgMsg.TYPE, GgMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.ggMsg(payload.kind(), payload.id(), payload.pos(), payload.f())));
         registrar.playToClient(SubFx.TYPE, SubFx.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.subFx(payload.kind(), payload.id(), payload.pos(), payload.dir(), payload.a(), payload.b(), payload.c())));
         registrar.playToClient(PunchFx.TYPE, PunchFx.STREAM_CODEC, (payload, context) -> context.enqueueWork(

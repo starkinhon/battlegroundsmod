@@ -1,0 +1,113 @@
+# Gilgamesh, rodada 4: B (Vimana): chamar, voar, atirar, bater nas casas e no predio, arremessar e descer.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/forceload add 1960 -30 2040 220
+/tp @s 2000 -60 0 0 0
+espera 60
+/fill 1992 -60 60 2004 -46 70 minecraft:oak_planks hollow
+/fill 1990 -60 95 2010 -20 112 minecraft:stone_bricks hollow
+/fill 1991 -50 96 2009 -50 111 minecraft:stone_bricks
+/fill 1991 -40 96 2009 -40 111 minecraft:stone_bricks
+/fill 1991 -30 96 2009 -30 111 minecraft:stone_bricks
+/summon husk 2000 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 2016 -55 -10 45 -2
+/devc olhar 0 0
+/devc tecla b 2
+espera 8
+/devc print gg/n_008
+espera 8
+/devc print gg/n_016
+espera 6
+/devc print gg/n_022
+espera 5
+/devc print gg/n_027
+/devc camera jogador
+/devc olhar 0 8
+/devc tecla ataque 40
+espera 10
+/devc print gg/na_010
+espera 14
+/devc print gg/na_024
+espera 12
+/devc print gg/na_036
+espera 8
+/devc print gg/na_044
+/devc olhar 0 4
+/devc tecla frente 90
+espera 10
+/devc print gg/nb_010
+espera 10
+/devc print gg/nb_020
+espera 6
+/devc print gg/nb_026
+espera 6
+/devc print gg/nb_032
+espera 6
+/devc print gg/nb_038
+espera 6
+/devc print gg/nb_044
+espera 6
+/devc print gg/nb_050
+espera 6
+/devc print gg/nb_056
+espera 6
+/devc print gg/nb_062
+espera 8
+/devc print gg/nb_070
+espera 10
+/devc print gg/nb_080
+/devc olhar 150 6
+espera 15
+/devc print gg/nc_015
+espera 15
+/devc print gg/nc_030
+espera 15
+/devc print gg/nc_045
+espera 15
+/devc print gg/nc_060
+/devc mirar
+/devc tecla b 2
+espera 6
+/devc print gg/nd_006
+espera 6
+/devc print gg/nd_012
+espera 8
+/devc print gg/nd_020
+espera 8
+/devc print gg/nd_028
+espera 8
+/devc print gg/nd_036
+espera 8
+/devc print gg/nd_044
+espera 10
+/devc print gg/nd_054
+espera 16
+/devc print gg/nd_070
+/dev info @e[type=husk]
+/dev info @s
+# de novo, so pra descer com Shift
+espera 30
+/tp @s 2000 -60 0 0 0
+/gamemode survival
+espera 20
+/devc tecla b 2
+espera 60
+/devc print gg/ne_1
+/devc tecla shift 4
+espera 6
+/devc print gg/ne_2
+espera 40
+/devc print gg/ne_3
+/dev info @s
+sair

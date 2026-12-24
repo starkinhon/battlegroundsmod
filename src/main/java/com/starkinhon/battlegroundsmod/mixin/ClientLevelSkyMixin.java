@@ -5,9 +5,11 @@ package com.starkinhon.battlegroundsmod.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.starkinhon.battlegroundsmod.client.fx.BiomeColorEase;
+import com.starkinhon.battlegroundsmod.client.fx.gg.GgFx;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.CubicSampler;
@@ -22,5 +24,12 @@ public abstract class ClientLevelSkyMixin {
             require = 0)
     private Vec3 soulsbattlegrounds$easeSky(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
         return BiomeColorEase.SKY.ease(at, original.call(at, fetcher));
+    }
+
+    // Under the storm of Gilgamesh's Enuma Elish the clouds close with the sky, instead of hanging white in front of it.
+    @ModifyReturnValue(method = "getCloudColor", at = @At("RETURN"), require = 0)
+    private Vec3 soulsbattlegrounds$cloudsInStorm(Vec3 color) {
+        float k = GgFx.storm();
+        return k <= 0 ? color : color.lerp(new Vec3(.17, .02, .035), k);
     }
 }

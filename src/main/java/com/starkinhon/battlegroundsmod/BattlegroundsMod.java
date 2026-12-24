@@ -114,6 +114,7 @@ public class BattlegroundsMod {
         com.starkinhon.battlegroundsmod.combat.ServerReset.register();
         com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents.register();
         com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.register();
+        com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.register();
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.combat.DamageDebug::command);
         SoulCommand.addSubcommand(BossCommand::boss);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.power.Progression::command);

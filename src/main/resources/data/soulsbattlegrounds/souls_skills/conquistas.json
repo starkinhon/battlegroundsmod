@@ -32,7 +32,8 @@
     "rubber_boy",
     "shigaraki",
     "pain",
-    "barbanegra"
+    "barbanegra",
+    "gilgamesh"
   ],
   "skills": {
     "kuririn": [
@@ -293,6 +294,17 @@
       4,
       6,
       7
+    ],
+    "gilgamesh": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
     ]
   },
   "alvos": {
@@ -403,7 +415,8 @@
       "rubber_boy": "Joy Boy",
       "shigaraki": "Symbol of Fear",
       "pain": "God of Pain",
-      "barbanegra": "Two Devil Fruits"
+      "barbanegra": "Two Devil Fruits",
+      "gilgamesh": "King of Heroes"
     },
     "alvos/bleach": {
       "rukia": "White Snow Dancer",

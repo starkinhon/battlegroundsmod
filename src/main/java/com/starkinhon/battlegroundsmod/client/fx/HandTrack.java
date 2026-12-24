@@ -81,6 +81,19 @@ public final class HandTrack {
         return feet.add(p.x, p.y, p.z);
     }
 
+    // How the arm is turned in the world: takes a direction of the arm's own (the model's axes: y goes down the arm, -z is
+    // forward) to the world's. Null when the model was not drawn lately. For what is held as part of the arm (Gilgamesh's Ea).
+    public static org.joml.Matrix3f arm(LivingEntity e, boolean right, float partial) {
+        Arms a = ARMS.get(e.getId());
+        if (a == null || e.level() == null || e.level().getGameTime() - a.time > 3) {
+            return null;
+        }
+        int o = right ? 0 : 9;
+        float yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
+        return new org.joml.Matrix3f().rotationY((180 - yaw) * Mth.DEG_TO_RAD).scale(-1, -1, 1)
+                .rotate(new Quaternionf().rotationZYX(a.v[o + 5], a.v[o + 4], a.v[o + 3]));
+    }
+
     public static void clear() {
         ARMS.clear();
     }

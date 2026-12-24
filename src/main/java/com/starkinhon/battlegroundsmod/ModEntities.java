@@ -277,6 +277,12 @@ public final class ModEntities {
 
     public static final java.util.List<Supplier<EntityType<SoulMob>>> SUB_MOBS = java.util.List.of(BYAKUYA, RUKIA, GOKU, VEGETA, FREEZA, PICCOLO, KAME, KURIRIN,
             NARUTO, SASUKE, KAKASHI, GAARA, SHIKAMARU, INO, ITADORI, CHOSO, NANAMI, NOBARA, TODO, INUMAKI, MIWA);
+    // Gilgamesh's ship (power/powers/gilgamesh/Vimana): never saved, drawn by client/fx/gg/GgShip.
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana>> VIMANA = ENTITY_TYPES.register("vimana",
+            () -> EntityType.Builder.<com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana>of(com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana::new, MobCategory.MISC)
+                    .sized(3.4f, 2.4f).clientTrackingRange(16).updateInterval(1).noSave().noSummon().fireImmune()
+                    .build("vimana"));
+
     // The Dragon Ball creatures (Stark 2026-11-12, preview tools/mobs/dbmobs approved): one entity type per kind, all one
     // class (animal/dbmob/DbMob, its kind from the id), the same framework as the Naruto ones. The old ids stay, so the
     // worlds keep their spawn eggs and the structures their mobs.

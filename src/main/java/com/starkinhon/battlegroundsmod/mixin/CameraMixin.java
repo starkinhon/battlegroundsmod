@@ -70,6 +70,10 @@ public abstract class CameraMixin {
                 detached = true;
             }
         }
+        // Flying the Vimana: behind and above the ship, looking where the mouse points (client/VimanaView).
+        if (shot == null && entity == net.minecraft.client.Minecraft.getInstance().player) {
+            shot = com.starkinhon.battlegroundsmod.client.VimanaView.shot(partialTick);
+        }
         if (shot != null) {
             this.detached = true;
             setRotation(shot.yaw(), shot.pitch());
