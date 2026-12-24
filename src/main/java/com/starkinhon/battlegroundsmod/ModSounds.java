@@ -166,6 +166,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GILGAMESH_SX_QUATRO = register("gilgamesh_sx_quatro", 96);
     public static final Supplier<SoundEvent> GILGAMESH_SX_QUEDA = register("gilgamesh_sx_queda", 96);
     public static final Supplier<SoundEvent> GILGAMESH_SC_ONDA = register("gilgamesh_sc_onda", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SOBE = register("gilgamesh_porta_sobe", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SELO = register("gilgamesh_porta_selo", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_PORTAIS = register("gilgamesh_porta_portais", 224);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_CHUVA = register("gilgamesh_porta_chuva", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SUGA = register("gilgamesh_porta_suga", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_ABRE = register("gilgamesh_porta_abre", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_ESPADA = register("gilgamesh_porta_espada", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_COROA = register("gilgamesh_porta_coroa", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_POUSA = register("gilgamesh_porta_pousa", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_PO = register("gilgamesh_porta_po", 160);
     public static final Supplier<SoundEvent> GILGAMESH_SV_VISAO = register("gilgamesh_sv_visao", 64);
     public static final Supplier<SoundEvent> GILGAMESH_SV_DESVIA = register("gilgamesh_sv_desvia", 48);
     // Kokushibo (Moon Breathing) custom SFX: base forms 1, 2, 3, 5, 6 and sword stretch (H), mono 44.1 kHz.

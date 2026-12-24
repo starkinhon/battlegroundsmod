@@ -606,6 +606,126 @@ for _k in range(2):
     som(f'sv_desvia_{_k + 1}', -12.5)(lambda k=_k: desvia(k))
 
 
+# ---------- Shift+C com a barra cheia, Porta dos Deuses ----------
+# Cada som comeca no segundo da cena que esta no comentario e termina antes (ou por baixo) do seguinte.
+
+@som('porta_sobe', -12.5)
+def _():
+    # 0 s: ele se junta e em .38 dispara para o alto; em 1.1 o ceu comeca a fechar
+    return sala(mix(2.2, (0, -6, portal(0)), (.36, 0, boom(.8, 150, 40, 11, 4)), (.36, -4, src('foguete', 0, 1.7, .8, fo=.5)), (.38, -5, src('asa', .1, 1, .7, fo=.3)),
+                    (.9, -6, src('tremor', 1, 1.1, .85, fi=.7, fo=.2)), (1.0, -8, src(536903, 3.6, 1.1, .8, fi=.3, fo=.3))), 1.6, .2)
+
+
+@som('porta_selo', -10)
+def _():
+    # 1.78 s: a noite cai num baque e o selo se risca no ceu ate 3.9, faixa por faixa
+    c = [(0, 2, boom(2, 110, 28, 6, 1.7, 3)), (0, -2, src(372008, 0, 3.6, .7, hi=5000, fo=1)), (0, -4, src(232398, 0, 2.4, .6, fo=.8)), (.01, -5, sino(3.4, 73.4, 1.1, bat=.004)),
+         (.3, -6, coro(3.2, (73.4, 110, 146.8, 220), [(0, 0), (1.2, .7), (2, 1), (3.2, 0)]))]
+    for i in range(9):
+        t = .12 + 1.8 * (i / 9) ** 1.25
+        c.append((t, -11, src(530486, .04, .7, .5 + .04 * i)))
+        c.append((t, -12, sino(1.2, 146.8 * [1, 1.122, 1.335, 1.498, 1.682, 2, 2.245, 2.67, 3][i], 2.6, bat=.004)))
+        c.append((t, -15, src(398405, .6 + .1 * i, .35, .7, lo=200, hi=5000, fi=.04, fo=.2)))
+    return sala(mix(3.8, *c), 2.6, .28)
+
+
+@som('porta_portais', -12)
+def _():
+    # 3.15 s: dois mil portais em 1.9 s, do Rei para fora; as armas apontam e em 5.1 fica o silencio que segura a respiracao
+    c = [(0, -2, boom(1.4, 100, 34, 6, 2.6)), (0, -7, coro(2.6, (146.8, 220, 293.7, 440), [(0, 0), (1.6, 1), (1.95, .8), (2.6, 0)])),
+         (0, -6, src('tremor', 2, 2.3, 1, fi=.6, fo=.4)), (0, -8, src('aura', .3, 2.2, .8, fi=.6, fo=.3)), (.1, -8, ouro(1.8, 90, True, .8))]
+    for i in range(52):
+        t = 1.85 * (i / 52) ** .8 + .05 * rng.random()
+        g = portal(i % 3)[:int(.6 * SR)]
+        c.append((t, -9 - 5 * rng.random(), g * np.linspace(1, 0, len(g))))
+    for i in range(16):
+        c.append((.5 + i * .09, -15, src(417033, 1.1, .5, .9 + .4 * rng.random(), lo=1500)))
+    return sala(mix(2.75, *c), 1.4, .18)
+
+
+@som('porta_chuva', -9.5)
+def _():
+    # 5.98 s: quase tres mil armas ate 10.1; engrossa, e os ultimos golpes sao os maiores
+    c = [(0, 2, boom(1.6, 150, 32, 8, 2.4, 3)), (0, -2, src(232398, 0, 2.2, .8)), (0, -3, src('foguete', 0, 2.6, .7, fo=1)),
+         (.3, -8, src(721600, .5, 4.4, .9, fi=1.5, fo=.8)), (.3, -8, src('tremor', 1, 4.3, .9, fi=1.2, fo=.7)), (.2, -9, src('missil', .2, 3, .75, fi=.4, fo=.8))]
+    t = .03
+    while t < 4.1:
+        u = t / 4.1
+        c.append((t, -9 - 6 * rng.random(), tiro(int(rng.integers(4)))))
+        c.append((t + .3, -10 + 3 * u - 6 * rng.random(), crava(int(rng.integers(4)))))
+        t += .075 - .025 * u + .03 * rng.random()
+    for i in range(14):
+        t = .45 + 3.75 * (i / 14) ** .85
+        c.append((t, -5 + 2.5 * i / 14, boom(.7, 150, 38, 12, 4.5, 2.8)))
+        c.append((t, -8 + 2 * i / 14, src([711657, 703247, 332059][i % 3], .02, 1.2, .8 + .2 * rng.random(), fo=.3)))
+    return sala(mix(5.1, *c), 1.7, .16)
+
+
+@som('porta_suga', -10, corta=False, fo=.04)
+def _():
+    # 10.3 s: ele fecha a mao, as armas se arrancam do chao e giram para dentro do selo; quatro raios; corta seco em 12.85
+    d = 2.55
+    gira = 1 + .4 * np.sin(2 * np.pi * np.cumsum(np.interp(T(d), [0, d], [1.6, 9])) / SR)
+    ar = src(361487, 13, 3.4, 1.3, lo=60, fo=.03)[:int(d * SR)]
+    n = min(len(ar), len(gira))
+    ar = ar[:n] * gira[:n] * np.interp(np.arange(n) / SR, [0, 1.2, d], [.3, .7, 1])
+    c = [(0, 0, boom(.7, 120, 42, 12, 5)), (0, -4, src(439540, .1, .4, .55, lo=200)), (0, -2, ar), (0, -5, src('chicote', .1, 1.7, .7, fi=.2, fo=.1)),
+         (0, -4, ronco(d, [(0, 34), (d, 92)], [(0, .3), (1.5, .8), (d, 1)], [(0, 4), (d, 19)]))]
+    for i in range(44):    # metal contra metal, cada vez mais junto e mais agudo
+        t = 2.45 * (i / 44) ** .75
+        c.append((t, -10 - 5 * rng.random(), src([871034, 417033, 107589, 434896][i % 4], .05, .4, .6 + .7 * t / d + .2 * rng.random(), lo=250, fo=.15)))
+    for i in range(12):
+        c.append((.05 + .9 * i / 12, -9 - 4 * rng.random(), src([711657, 703248][i % 2], .02, .6, 1 + .3 * rng.random(), fo=.3)))
+    for t, v in ((.6, .9), (1.2, 1), (1.65, .85), (2.2, 1.05)):
+        c.append((t, -2, src(536903, 3.25, min(1.6, (d - t) * v), v, fo=.05)))
+    return sala(mix(d, *c), 1.0, .1)[:int(d * SR)]
+
+
+@som('porta_abre', -11)
+def _():
+    # 12.85 s: uma porta so. A espada de 100 blocos desce rangendo e em 14.15 cai (bate em 14.5, porta_espada)
+    c = [(0, 0, boom(1.5, 90, 30, 6, 2.4)), (0, -2, src(372008, 0, 1.9, .55, hi=4000, fo=.5)), (.01, -5, sino(1.7, 110, 1.4, bat=.004)), (0, -9, ouro(.8, 30)),
+         (.15, -3, src(592023, 2.7, .65, .42, lo=120, fo=.2)), (.15, -7, src(398405, .6, .8, .5, lo=60, hi=2500, fi=.2, fo=.2)), (0, -6, src('tremor', 4, 1.6, .8, fi=.4, fo=.1)),
+         (1.28, -1, src('espadao', .3, .3, .6, fi=.03, fo=.05)), (1.28, -3, ronco(.38, [(0, 95), (.38, 38)], [(0, .4), (.3, 1), (.38, 0)], 20))]
+    return sala(mix(1.72, *c), 1.2, .16)
+
+
+@som('porta_espada', -8)
+def _():
+    # 14.5 s: a espada do Rei crava, cratera de 40. O golpe mais pesado dele
+    return sala(mix(6.5, (0, 3, boom(3.4, 120, 24, 5, 1.0, 3.6)), (0, -1, src(474575, 0, .5, .5)), (0, 0, src(408141, 0, 4.5, .85)), (0, 0, src(482993, 0, 3.6, .65)), (0, -2, src(232398, 0, 3, .55)),
+                    (.01, -4, sino(5.5, 73.4, .7, bat=.004)), (.012, -7, sino(4, 185, 1.2, bat=.005)), (.1, -5, src(721600, 1, 5.4, .8, fo=2)), (.3, -8, src(703247, .1, 4, .6)),
+                    (.05, -8, src(220062, .05, 6, .75, fo=2))), 3, .3)
+
+
+@som('porta_coroa', -8.5)
+def _():
+    # 15.06 s: as oito batem em volta, cada vez mais rapido; a ultima, 1.25 s depois, fecha a coroa
+    quando = [1.25 * (i / 7) ** .72 for i in range(8)]
+    c = [(.2, -8, src(721600, 1, 4.4, .9, fi=.4, fo=1.5))]
+    for i, t in enumerate(quando):
+        sp, g = [.8, .9, .74, .86, .95, .78, .9, .62][i], 1.5 if i == 7 else -3 + .3 * i
+        c.append((t, g, boom(2 if i == 7 else .8, 150, 27 if i == 7 else 38, 8, 1.8 if i == 7 else 4, 3)))
+        c.append((t, g - 3, src([711657, 703247, 332059][i % 3], .02, 1.6, sp)))
+        c.append((t, g - 4, src(530486, .04, 1.2, sp * .75)))
+        c.append((t + .005, g - 7, sino(2.4, 146.8 * [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, .5][i], 1.8, bat=.005)))
+    c.append((quando[7], 0, src(408141, 0, 3.4)))
+    return sala(mix(5.4, *c), 2.6, .26)
+
+
+@som('porta_pousa', -14)
+def _():
+    # 16.9 s: ele pousa no cabo de bracos cruzados; o metal inteiro responde baixinho
+    return sala(mix(4.2, (0, -3, boom(.4, 140, 52, 16, 9)), (0, -4, src(530486, .04, 1, 1)), (0, -6, src('manto', 0, .7, .85, fo=.3)), (.01, -5, sino(3.8, 146.8, 1.0, bat=.004)),
+                    (.02, -9, sino(3.4, 220, 1.3, bat=.004)), (.3, -9, coro(3.4, (73.4, 146.8, 220, 293.7), [(0, 0), (.9, 1), (3.4, 0)])), (.4, -14, ouro(2.2, 26, False))), 2.8, .32)
+
+
+@som('porta_po', -18)
+def _():
+    # 19.5 s: as armas gigantes viram po dourado
+    return sala(mix(2.8, (0, -4, ouro(2, 70, False, .8)), (0, -12, src('aura', 4, 2.2, .7, fi=.4, fo=1.2)), (.1, -14, src(703248, .05, 2, 1.2, fi=.2, fo=1))), 2, .34)
+
+
 def salva(nome):
     f, alvo, kw = SONS[nome]
     global rng

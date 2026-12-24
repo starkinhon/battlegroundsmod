@@ -1152,6 +1152,96 @@
       }
     ]
   },
+  "gilgamesh_porta_sobe": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_sobe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_sobe",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "gilgamesh_porta_selo": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_selo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_selo",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_porta_portais": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_portais",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_portais",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "gilgamesh_porta_chuva": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_chuva",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_chuva",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_porta_suga": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_suga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_suga",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_porta_abre": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_abre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_abre",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "gilgamesh_porta_espada": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_espada",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_espada",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "gilgamesh_porta_coroa": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_coroa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_coroa",
+        "attenuation_distance": 384
+      }
+    ]
+  },
+  "gilgamesh_porta_pousa": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_pousa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_pousa",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "gilgamesh_porta_po": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_porta_po",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/porta_po",
+        "attenuation_distance": 160
+      }
+    ]
+  },
   "gilgamesh_sv_visao": {
     "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_sv_visao",
     "sounds": [
