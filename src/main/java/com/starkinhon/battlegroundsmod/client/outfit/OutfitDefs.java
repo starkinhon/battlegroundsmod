@@ -520,6 +520,7 @@ final class OutfitDefs {
     }
 
     static boolean has(String power) {
-        return "destruction_god".equals(power) || "uchiha_ghost".equals(power);
+        // (Gilgamesh's is not a Def: ArmaduraLayer draws it)
+        return "destruction_god".equals(power) || "uchiha_ghost".equals(power) || "gilgamesh".equals(power);
     }
 }

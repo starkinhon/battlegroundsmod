@@ -1,0 +1,44 @@
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 50
+/time set noon
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/dev soltar
+/kill @e[type=!player]
+/tp @s 60.5 -60 60.5 180 0
+espera 120
+/summon soulsbattlegrounds:gilgamesh 60.5 -60 55.5 {NoAI:1b}
+espera 10
+/devc camera fixa 62.2 -58.6 58.6 151 6
+espera 40
+/devc print garm/01
+/devc camera fixa 59.0 -58.6 52.4 -26 6
+espera 10
+/devc print garm/02
+/devc camera fixa 62.2 -58.6 58.6 151 6
+espera 10
+/execute as @e[type=soulsbattlegrounds:gilgamesh] run data merge entity @s {Health:900f}
+espera 5
+/devc print garm/03
+espera 5
+/devc print garm/04
+espera 60
+/devc print garm/05
+/execute as @e[type=soulsbattlegrounds:gilgamesh] run data merge entity @s {Health:300f}
+espera 5
+/devc print garm/06
+espera 6
+/devc print garm/07
+espera 60
+/devc print garm/08
+/kill @e[type=!player]
+/soul escolher gilgamesh
+espera 20
+/tp @s 60.5 -60 55.5 0 0
+/devc camera fixa 62.2 -58.6 58.6 151 6
+espera 20
+/devc print garm/09
+sair
