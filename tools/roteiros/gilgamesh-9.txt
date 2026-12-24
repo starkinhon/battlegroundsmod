@@ -1,0 +1,65 @@
+# Gilgamesh, rodada 9: Porta dos Deuses onde ela nao pode sair (teto, barra vazia) e quem morre no meio da cutscene.
+/devc fechar
+/dev preparar
+/gamemode creative
+/time set noon
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul debugdano
+/forceload add 940 -30 1060 150
+/tp @s 1000 -60 0 0 0
+espera 60
+/fill 945 -60 -20 1055 -40 110 minecraft:stone
+/fill 945 -39 -20 1055 -37 110 minecraft:dirt
+/fill 945 -36 -20 1055 -36 110 minecraft:grass_block
+/tp @s 1000 -35 0 0 0
+/fill 1012 -35 30 1022 -25 40 minecraft:stone_bricks hollow
+/fill 978 -35 60 990 -22 70 minecraft:oak_planks hollow
+/devc hud on
+espera 60
+/fill 996 -28 -4 1004 -28 4 minecraft:stone
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 8
+/devc print gg/s_teto
+espera 60
+/fill 996 -28 -4 1004 -28 4 minecraft:air
+/tp @s 1000 -35 0 0 0
+/gamemode survival
+/summon husk 1000 -35 50 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 5
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 20
+espera 300
+/devc print gg/s_barra0
+espera 140
+/devc print gg/s_barra
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 8
+/devc print gg/s_onda
+/soul carregar
+espera 60
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 70
+/devc print gg/s_cena
+/kill @s
+espera 3
+/devc print gg/s_morto1
+espera 20
+/devc print gg/s_morto2
+sair

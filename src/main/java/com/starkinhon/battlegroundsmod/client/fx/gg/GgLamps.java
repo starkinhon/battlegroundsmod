@@ -89,6 +89,7 @@ final class GgLamps {
         Sink sink = (p, w, r, cr, cg, cb) -> all.add(new Lamp(p, w, r, cr, cg, cb));
         GgShip.lamps(sink);
         GgUlt.lamps(sink);
+        GgPorta.lamps(sink);
         for (Sum q : cells.values()) {
             all.add(new Lamp(new Vec3(q.x / q.w, q.y / q.w, q.z / q.w), 1.15f * (float) Math.pow(q.w, .62), 1.35f * q.r * (1 + .10f * (float) Math.min(4, q.w)), R, G, B));
         }

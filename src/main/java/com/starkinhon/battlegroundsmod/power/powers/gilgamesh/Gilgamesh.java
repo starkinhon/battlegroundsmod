@@ -3,9 +3,13 @@
 package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.power.Ability;
@@ -14,7 +18,8 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 //   V Enuma Elish (Enuma), the ult: Ea, the whirl, the cut of 104 blocks, the crater at its end, the torn space.
 //   B Vimana (Vimana): the ship of gold and emerald, flown by him; click shoots, B again throws the ship at the aim.
 //   Shift+Z Espelho do Rei (Espelho), Shift+X Portao debaixo dos pes (Lanca), Shift+C Onda do Rei (Onda, works while being
-//   beaten), Shift+V Sha Naqba Imuru (Visao).
+//   beaten), and with the ult bar full the second ult, Porta dos Deuses (Porta); Shift+V Sha Naqba Imuru (Visao).
 public final class Gilgamesh {
     public static final String ID = "gilgamesh";
     public static final int COLOR = 0xFFB52E;
@@ -68,7 +73,9 @@ public final class Gilgamesh {
     }
 
     public static void resetStatics() {
+        LAST.clear();
         Portao.resetStatics();
+        Porta.resetStatics();
         Espelho.resetStatics();
         Visao.resetStatics();
         Vimana.resetStatics();
@@ -143,11 +150,51 @@ public final class Gilgamesh {
         Arsenal.clearBlock(level, at);
     }
 
+    // ---------- sounds (sounds/gilgamesh, built by tools/sounds/gilgamesh_sounds.py) ----------
+
+    // They have a fixed reach (ModSounds), so volume here is loudness, up to 1. This one belongs to the move: it is cut
+    // off with it (SkillStop).
+    static void sound(ServerLevel level, Vec3 at, Supplier<SoundEvent> sound, float volume) {
+        SubCommon.sound(level, at, sound.get(), volume, 1);
+    }
+
+    // For what goes on whatever happens to him (the rain already falling, the cut already made) and for what plays inside
+    // somebody else's move (the mirror, the dodge): nothing cuts it.
+    static void loose(ServerLevel level, Vec3 at, Supplier<SoundEvent> sound, float volume, float pitch) {
+        level.playSound(null, at.x, at.y, at.z, sound.get(), SoundSource.PLAYERS, volume, pitch);
+    }
+
+    static void loose(ServerLevel level, Vec3 at, Supplier<SoundEvent> sound, float volume) {
+        loose(level, at, sound, volume, 1);
+    }
+
+    static float about(float pitch) {
+        return pitch * (.94f + SubCommon.RANDOM.nextFloat() * .12f);
+    }
+
+    private static final Map<String, Long> LAST = new HashMap<>();
+
+    // Dozens of weapons land in the same instant: each one's sound at most once every gap ticks, or it is only noise.
+    static boolean paced(ServerLevel level, Entity who, String what, int gap) {
+        String key = what + (who == null ? 0 : who.getId());
+        long now = level.getGameTime();
+        Long last = LAST.get(key);
+        if (last != null && now >= last && now - last < gap) {
+            return false;
+        }
+        LAST.put(key, now);
+        return true;
+    }
+
     static void portalSound(ServerLevel level, Vec3 at, float volume) {
-        SubCommon.sound(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, volume, .6f + SubCommon.RANDOM.nextFloat() * .3f);
+        SubCommon.sound(level, at, ModSounds.GILGAMESH_PORTAL.get(), Math.min(1, volume), about(1));
     }
 
     static void shotSound(ServerLevel level, Vec3 at) {
-        SubCommon.sound(level, at, SoundEvents.TRIDENT_THROW.value(), 1.6f, .8f + SubCommon.RANDOM.nextFloat() * .5f);
+        shotSound(level, at, 1);
+    }
+
+    static void shotSound(ServerLevel level, Vec3 at, float volume) {
+        SubCommon.sound(level, at, ModSounds.GILGAMESH_TIRO.get(), volume, about(1));
     }
 }

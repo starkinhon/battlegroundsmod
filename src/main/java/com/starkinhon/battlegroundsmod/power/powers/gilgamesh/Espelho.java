@@ -5,13 +5,13 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -53,8 +53,7 @@ public final class Espelho {
         m.until = level.getGameTime() + WINDOW;
         ON.put(caster.getId(), m);
         GgNet.send(level, GgNet.MIRROR, caster.getId(), m.at, m.fw.x, m.fw.z, WINDOW / 20.0);
-        Gilgamesh.portalSound(level, m.at, 2f);
-        SubCommon.sound(level, m.at, SoundEvents.GLASS_PLACE, 1.4f, .7f);
+        Gilgamesh.sound(level, m.at, ModSounds.GILGAMESH_SZ_ESPELHO, 1);
         Tasks.later(WINDOW + 1, () -> ON.remove(caster.getId(), m));
         return true;
     }
@@ -84,8 +83,7 @@ public final class Espelho {
         GgNet.send(level, GgNet.MIRROR_HIT, me.getId(), at);
         GgNet.flash(level, at, 2.4, 0x8AC4FF, .22, 1.1);
         Gilgamesh.hitstop(me, 2);
-        SubCommon.sound(level, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 2.5f, .6f);
-        SubCommon.sound(level, at, SoundEvents.TRIDENT_HIT, 2f, 1.4f);
+        Gilgamesh.loose(level, at, ModSounds.GILGAMESH_SZ_REFLETE, 1);
         if (from instanceof LivingEntity foe && foe.isAlive()) {
             back(me, level, at, foe, Math.min(Gilgamesh.frac(.24), Math.max(Gilgamesh.frac(.08), amount * 1.2f)));
         }
@@ -125,7 +123,7 @@ public final class Espelho {
                     Combat.pushFrom(t, c, 1.2, .6);
                 }
             }
-            SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, .9f);
+            Gilgamesh.loose(level, c, ModSounds.GILGAMESH_SZ_VOLTA, 1);
             return true;
         });
     }

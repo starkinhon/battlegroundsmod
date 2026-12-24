@@ -351,6 +351,9 @@ public final class GgFx {
                     }
                 }
             }
+            case GgNet.PORTA -> GgPorta.open(id, pos, f);
+            case GgNet.PORTA_WATCH -> GgPorta.watch(id);
+            case GgNet.PORTA_TIPS -> GgPorta.tips(id, f);
             case GgNet.FEATHER -> GgShip.feather(id, (int) f[0], new Vector3f(f[1], f[2], f[3]));
             case GgNet.WRECK -> GgShip.wreck(id, pos, f);
             default -> {
@@ -427,6 +430,7 @@ public final class GgFx {
             }
         }
         GgUlt.cancel(owner);
+        GgPorta.cancel(owner);
         for (Mirror m : MIRRORS) {
             if (m.id == owner) {
                 m.open = Math.min(m.open, m.t);
@@ -772,7 +776,7 @@ public final class GgFx {
 
     public static boolean active() {
         return !GATES.isEmpty() || !ARMS.isEmpty() || !CHAINS.isEmpty() || !DUSTS.isEmpty() || !BURSTS.isEmpty() || !DROPS.isEmpty() || !PETALS.isEmpty()
-                || !FLASHES.isEmpty() || !WAVES.isEmpty() || !MIRRORS.isEmpty() || !TASKS.isEmpty() || visionEnd > 0 || GgUlt.active() || GgShip.active();
+                || !FLASHES.isEmpty() || !WAVES.isEmpty() || !MIRRORS.isEmpty() || !TASKS.isEmpty() || visionEnd > 0 || GgUlt.active() || GgPorta.active() || GgShip.active();
     }
 
     public static void tick() {
@@ -802,6 +806,7 @@ public final class GgFx {
         visionEnd = -1;
         last = -1;
         GgUlt.clear();
+        GgPorta.clear();
         GgShip.clear();
     }
 
@@ -814,13 +819,22 @@ public final class GgFx {
         return GgUlt.dark();
     }
 
+    // how far the night of the Porta dos Deuses has fallen, 0 to 1
+    public static float night() {
+        return GgPorta.dark();
+    }
+
     // The far ground, the clouds and the dust fade into the storm, not into the day it covers.
     public static void onFogColor(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event) {
-        float k = storm();
+        fog(event, storm(), .369f, .059f, .086f);
+        fog(event, night(), .051f, .039f, .063f);
+    }
+
+    private static void fog(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFogColor event, float k, float r, float g, float b) {
         if (k > 0) {
-            event.setRed(Mth.lerp(k, event.getRed(), .369f));
-            event.setGreen(Mth.lerp(k, event.getGreen(), .059f));
-            event.setBlue(Mth.lerp(k, event.getBlue(), .086f));
+            event.setRed(Mth.lerp(k, event.getRed(), r));
+            event.setGreen(Mth.lerp(k, event.getGreen(), g));
+            event.setBlue(Mth.lerp(k, event.getBlue(), b));
         }
     }
 
@@ -854,6 +868,7 @@ public final class GgFx {
         arms(T, dt, cam);
         chains(T, dt, cam, GgGl.batch("metal", "link", GgGl.SOLID, 0, 0), GgGl.batch("neon", "head", GgGl.SOLID, 0, 1));
         GgUlt.frame(T, dt, cam);
+        GgPorta.frame(T, dt, cam);
         bursts(dt, cam);
         small(T, dt, cam);
         vision(T, cam);
@@ -943,7 +958,6 @@ public final class GgFx {
         for (int i = 0; i < near.size(); i++) {
             near.get(i).hi = i < DETAILED;
         }
-        GgGl.Batch trail = GgGl.batch("trail", "trail", GgGl.LIGHT, 13, .8f);
         for (Arm a : ARMS) {
             if (T < a.born) {
                 continue;
@@ -1016,21 +1030,39 @@ public final class GgFx {
             }
             Matrix4f m = at(a.at(a.out - a.L + emb), cam).rotate(q).scale(a.size);
             float clip = (a.L - a.out) / a.size, cut = clip > 0 && emb == 0 && a.fl < a.L ? clip : -99;
-            GgGl.batch("neon", (a.hi ? "h" : "a") + a.type, GgGl.SOLID, 0, 1).add(m, cut, a.dis, a.st == FLY ? .12f : a.glow, a.seed, NEON[0], NEON[1], NEON[2], 1, 0, 0, 0, 1);
-            GgGl.Batch halo = GgGl.batch("halo", "a" + a.type, GgGl.LIGHT, 11, 0);
-            halo.add(m, cut, a.dis, 0, a.seed, NEON[0], NEON[1], NEON[2], 1, .075f, 0, 0, 0);
-            halo.add(m, cut, a.dis, 0, a.seed, NEON[0], NEON[1], NEON[2], 1, .24f, 0, 0, 0);
+            blade(m, a.type, a.hi, cut, a.dis, a.st == FLY ? .12f : a.glow, a.seed);
             if (a.st == FLY) {
                 float len = Math.min(a.fl * .8f, 6.5f) * a.size;
                 Vec3 p = a.at(a.out - a.L * .35);
-                trail.add(at(p, cam).rotate(turn(0, 1, 0, a.d)).scale(.95f * a.size, len, .95f * a.size), 1, a.seed, (float) (T % 100), 0, GOLD_NEON[0], GOLD_NEON[1],
-                        GOLD_NEON[2], 1);
+                trail(p, a.d, a.size, len, a.seed, T, cam);
                 if (RND.nextFloat() < .5f) {
                     puff(p, rr(-1, 1), rr(-1, 1), rr(-1, 1), rr(.1, .2), rr(.3, .6), GgNet.GOLD, 1, 0);
                 }
             }
         }
         ARMS.removeIf(a -> a.st == DEAD);
+    }
+
+    // One of the 20 weapons and the glow round it. cut: what is still inside its portal, dis: how much went to dust.
+    static void blade(Matrix4f m, int type, boolean hi, float cut, float dis, float glow, float seed) {
+        blade(m, type, hi, cut, dis, glow, seed, 1);
+    }
+
+    // wide: how far its glow spreads, 0 to 1
+    static void blade(Matrix4f m, int type, boolean hi, float cut, float dis, float glow, float seed, float wide) {
+        GgGl.batch("neon", (hi ? "h" : "a") + type, GgGl.SOLID, 0, 1).add(m, cut, dis, glow, seed, NEON[0], NEON[1], NEON[2], 1, 0, 0, 0, 1);
+        GgGl.Batch halo = GgGl.batch("halo", "a" + type, GgGl.LIGHT, 11, 0);
+        halo.add(m, cut, dis, 0, seed, NEON[0], NEON[1], NEON[2], 1, .075f * wide, 0, 0, 0);
+        halo.add(m, cut, dis, 0, seed, NEON[0], NEON[1], NEON[2], 1, .24f * wide, 0, 0, 0);
+    }
+
+    static void trail(Vec3 p, Vector3f d, float size, float len, float seed, double T, Vec3 cam) {
+        GgGl.batch("trail", "trail", GgGl.LIGHT, 13, .8f).add(at(p, cam).rotate(turn(0, 1, 0, d)).scale(.95f * size, len, .95f * size), 1, seed, (float) (T % 100), 0,
+                GOLD_NEON[0], GOLD_NEON[1], GOLD_NEON[2], 1);
+    }
+
+    static int bursting() {
+        return BURSTS.size();
     }
 
     private static void bursts(float dt, Vec3 cam) {

@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -11,7 +12,6 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +35,7 @@ public final class Enkidu {
         SubCommon.pose(caster, "gilgamesh.enkidu");
         Vec3 foot = SubCommon.ground(level, t.position());
         GgNet.send(level, GgNet.ENKIDU, t.getId(), foot);
-        Gilgamesh.portalSound(level, foot.add(0, 3, 0), 2f);
+        Gilgamesh.sound(level, foot.add(0, 2, 0), ModSounds.GILGAMESH_X_CORRENTES, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3[] at = {null, null};
         Runnable[] free = {null};
@@ -45,16 +45,13 @@ public final class Enkidu {
                 if (free[0] != null) {
                     free[0].run();
                 }
-                GgNet.send(level, GgNet.ENKIDU_BACK, t.getId(), foot);
+                back(level, t, foot);
                 return true;
-            }
-            if (age >= 8 && age < TIGHT && age % 3 == 0) {
-                SubCommon.sound(level, foot, SoundEvents.CHAIN_PLACE, 1.6f, .7f + age * .02f);
             }
             if (age == TIGHT) {
                 Vec3 now = t.position();
                 if (now.distanceTo(foot) > 5.5 || Defense.blockGrab(t, caster)) {
-                    GgNet.send(level, GgNet.ENKIDU_BACK, t.getId(), foot);
+                    back(level, t, foot);
                     return true;
                 }
                 at[0] = now;
@@ -71,8 +68,8 @@ public final class Enkidu {
                 Gilgamesh.hitstop(caster, 2);
                 Gilgamesh.hitFx(level, c, true);
                 GgNet.dust(level, c, GgNet.BALL, 26, GgNet.GOLDS, 7, .16, .7, 1, 0, -5);
-                SubCommon.sound(level, c, SoundEvents.CHAIN_BREAK, 2.5f, .5f);
-                SubCommon.sound(level, c, SoundEvents.ANVIL_LAND, 1.2f, 1.4f);
+                // the pull at PULL is in it too
+                Gilgamesh.sound(level, c, ModSounds.GILGAMESH_X_ESTICA, 1);
             }
             if (age > TIGHT && age < PULL && age % 2 == 0) {
                 GgNet.dust(level, Combat.center(t), GgNet.SPRAY, 1, GgNet.GOLD, 1, .12, .5, 1, .6, .4);
@@ -97,15 +94,20 @@ public final class Enkidu {
                         Combat.pushFrom(e, c, .9, .5);
                     }
                 }
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.2f, .7f);
+                Gilgamesh.loose(level, c, ModSounds.GILGAMESH_X_CHAO, 1);
             }
             if (age == BACK) {
-                GgNet.send(level, GgNet.ENKIDU_BACK, t.getId(), foot);
-                SubCommon.sound(level, foot, SoundEvents.CHAIN_HIT, 1.4f, .8f);
+                back(level, t, foot);
                 return true;
             }
             return false;
         });
         return true;
+    }
+
+    // The chains go back into the portals.
+    private static void back(ServerLevel level, LivingEntity t, Vec3 foot) {
+        GgNet.send(level, GgNet.ENKIDU_BACK, t.getId(), foot);
+        Gilgamesh.loose(level, foot.add(0, 2, 0), ModSounds.GILGAMESH_X_VOLTA, 1);
     }
 }

@@ -8,13 +8,13 @@ import java.util.List;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -90,7 +90,7 @@ public final class Portao {
         }
         GgNet.send(level, GgNet.GATES, caster.getId(), o, gates);
         Arsenal.show(level, caster.getId(), o, arms);
-        Gilgamesh.portalSound(level, o.add(0, 3, 0), 1.6f);
+        Gilgamesh.sound(level, o.add(0, 3, 0), ModSounds.GILGAMESH_Z_TOQUE, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Tasks.add(age -> {
             if (guard.broken()) {
@@ -102,7 +102,7 @@ public final class Portao {
                     LivingEntity t = SubCommon.aimed(caster, 70);
                     Arsenal.fire(level, caster, arms.get(i), t != null ? lead(arms.get(i), t) : Combat.raycastPoint(caster, 70));
                     GgNet.send(level, GgNet.CLOSE, caster.getId(), o, arms.get(i).gate, .3 + i * .1, .7);
-                    Gilgamesh.shotSound(level, arms.get(i).p);
+                    Gilgamesh.shotSound(level, arms.get(i).p, 1);
                 }
             }
             return age > 20;
@@ -165,7 +165,8 @@ public final class Portao {
         }
         GgNet.send(level, GgNet.GATES, caster.getId(), o, gates);
         Arsenal.show(level, caster.getId(), o, arms);
-        SubCommon.sound(level, o, SoundEvents.BEACON_ACTIVATE, 2f, .6f);
+        // the whole opening, up to the first shot at FIRE
+        Gilgamesh.sound(level, o.add(0, 4, 0), ModSounds.GILGAMESH_Z_MURALHA, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         double[] owed = {0};
         int[] kind = {start + n};
@@ -177,11 +178,8 @@ public final class Portao {
                 GgNet.send(level, GgNet.CANCEL, caster.getId(), caster.position());
                 return true;
             }
-            if (age < 40 && age % 4 == 0) {
-                Gilgamesh.portalSound(level, o.add(0, 4, 0), 1.5f);
-            }
             if (age == FIRE) {
-                SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 1.5f);
+                Gilgamesh.sound(level, o.add(0, 4, 0), ModSounds.GILGAMESH_Z_RAJADA, 1);
             }
             List<Arsenal.Arm> now = new ArrayList<>();
             List<Vec3> aims = new ArrayList<>();
@@ -228,7 +226,10 @@ public final class Portao {
                     }
                 }
                 Arsenal.fire(level, caster, caster.getId(), o, now, aims);
-                Gilgamesh.shotSound(level, o.add(0, 4, 0));
+                // over the volley's own sound, only the ones that stand out
+                if (Gilgamesh.paced(level, caster, "tiro", 3)) {
+                    Gilgamesh.shotSound(level, now.get(0).p, .4f);
+                }
             }
             if (age == CLOSE) {
                 List<double[]> rows = new ArrayList<>();

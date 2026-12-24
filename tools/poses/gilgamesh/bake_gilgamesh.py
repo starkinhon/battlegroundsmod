@@ -62,6 +62,16 @@ POSES['gilgamesh.onda'] = [(0, R0), (3, P(armR=[-52, 0, 34], armL=[-52, 0, -34],
                            (5, P(armR=[-30, 0, -84], armL=[-30, 0, 84], body=[-9, 0, 0], legR=[-4, 0, -12], legL=[4, 0, 12])),
                            (18, P(armR=[-26, 0, -78], armL=[-26, 0, 78], body=[-7, 0, 0], legR=[-4, 0, -12], legL=[4, 0, 12])),
                            (28, P(armR=[-8, 0, -14], armL=[-8, 0, 14])), (34, R0)]
+# Shift+C with the bar full, Porta dos Deuses (77porta.js): he rises, opens the arms to the wall of portals, aims, closes the
+# hand, brings the sword down and ends with the arms crossed on its pommel
+_hang = P(armR=[-10, 0, -70], armL=[-10, 0, 70], body=[-4, 0, 0], legR=[6, 0, -3], legL=[-10, 0, 3])
+_open = P(armR=[-20, 0, -88], armL=[-20, 0, 88], body=[-7, 0, 0], legR=[4, 0, -4], legL=[-8, 0, 4])
+_aim = P(armR=[-96, 0, -4], armL=[-12, 0, 30], body=[6, 12, 0], torso=[0, -4, 0], legR=[-10, 0, -4], legL=[14, 0, 5])
+_grip = P(armR=[-176, 0, -14], armL=[-14, 0, 24], body=[-8, 0, 0], legR=[4, 0, -5], legL=[-10, 0, 5])
+_drop = P(armR=[-40, 0, -12], armL=[10, 0, 22], body=[16, 0, 0], legR=[-16, 0, -6], legL=[18, 0, 7])
+POSES['gilgamesh.porta'] = [(0, R0), (8, P(body=[8, 0, 0], armR=[10, 0, -14], armL=[10, 0, 14], legR=[-14, 0, -5], legL=[10, 0, 5])), (16, _hang), (30, _hang),
+                            (35, _open), (92, _open), (98, _hang), (110, _hang), (113, P(armR=[-150, 0, -40], armL=[-12, 0, 30], body=[-8, -12, 0])), (118, _aim),
+                            (200, _aim), (206, _grip), (264, _grip), (270, _drop), (340, _drop), (358, CROSS), (416, CROSS), (426, R0)]
 # Shift+V: a hand to the side, as if opening the world
 POSES['gilgamesh.visao'] = [(0, R0), (5, SWEEP), (14, SWEEP), (24, R0)]
 

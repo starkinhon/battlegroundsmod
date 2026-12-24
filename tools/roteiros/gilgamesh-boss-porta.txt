@@ -1,0 +1,71 @@
+# O Gilgamesh chefe com pouca vida: a Ea e a Porta dos Deuses, com folga entre uma e outra.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=gilgamesh-boss-porta
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction true
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 180 0
+/soul boss debug
+espera 120
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:gilgamesh 0.5 -60 -13.5
+espera 30
+/execute as @e[type=soulsbattlegrounds:gilgamesh] run data merge entity @s {Health:400f}
+espera 12
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+espera 8
+/devc camera duelo 20 5
+espera 30
+/devc print gporta/01
+espera 30
+/devc print gporta/02
+espera 30
+/devc print gporta/03
+espera 30
+/devc print gporta/04
+espera 30
+/devc print gporta/05
+espera 30
+/devc print gporta/06
+espera 30
+/devc print gporta/07
+espera 30
+/devc print gporta/08
+espera 30
+/devc print gporta/09
+espera 30
+/devc print gporta/10
+espera 30
+/devc print gporta/11
+espera 30
+/devc print gporta/12
+espera 30
+/devc print gporta/13
+espera 30
+/devc print gporta/14
+espera 30
+/devc print gporta/15
+espera 30
+/devc print gporta/16
+espera 30
+/devc print gporta/17
+espera 30
+/devc print gporta/18
+espera 30
+/devc print gporta/19
+espera 30
+/devc print gporta/20
+espera 30
+/devc print gporta/21
+espera 30
+/devc print gporta/22
+/kill @e[type=!player]
+sair

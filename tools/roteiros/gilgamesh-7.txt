@@ -1,0 +1,88 @@
+# Gilgamesh, rodada 7: Porta dos Deuses (Shift+C com a barra de ultimate cheia), vista de frente, o dia virando noite.
+/devc fechar
+/dev preparar
+/gamemode creative
+/time set noon
+/gamerule doDaylightCycle false
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule commandModificationBlockLimit 2000000
+/devc hud off
+/devc fov 70
+/soul escolher gilgamesh
+/soul semcooldown true
+/soul debugdano
+/forceload add 940 -30 1060 150
+/tp @s 1000 -60 0 0 0
+espera 60
+/fill 945 -60 -20 1055 -40 110 minecraft:stone
+/fill 945 -39 -20 1055 -37 110 minecraft:dirt
+/fill 945 -36 -20 1055 -36 110 minecraft:grass_block
+/tp @s 1000 -35 0 0 0
+/fill 1012 -35 30 1022 -25 40 minecraft:stone_bricks hollow
+/fill 978 -35 60 990 -22 70 minecraft:oak_planks hollow
+/summon husk 1000 -35 50 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 1000 -35 85 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 1075 5 118 142 8
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 12
+/devc print gg/p_012
+espera 26
+/devc print gg/p_038
+espera 10
+/devc print gg/p_048
+espera 18
+/devc print gg/p_066
+espera 19
+/devc print gg/p_085
+espera 27
+/devc print gg/p_112
+espera 10
+/devc print gg/p_122
+espera 10
+/devc print gg/p_132
+espera 23
+/devc print gg/p_155
+espera 30
+/devc print gg/p_185
+espera 20
+/devc print gg/p_205
+espera 15
+/devc print gg/p_220
+espera 20
+/devc print gg/p_240
+espera 15
+/devc print gg/p_255
+espera 15
+/devc print gg/p_270
+espera 14
+/devc print gg/p_284
+espera 7
+/devc print gg/p_291
+espera 9
+/devc print gg/p_300
+espera 12
+/devc print gg/p_312
+espera 16
+/devc print gg/p_328
+espera 22
+/devc print gg/p_350
+espera 30
+/devc print gg/p_380
+espera 35
+/devc print gg/p_415
+espera 13
+/devc print gg/p_428
+espera 22
+/devc print gg/p_450
+espera 30
+/devc print gg/p_480
+/dev info @e[type=husk]
+espera 5
+sair

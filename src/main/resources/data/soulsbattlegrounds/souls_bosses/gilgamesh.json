@@ -194,6 +194,19 @@
       "avisoCor": "#ffd978",
       "avisoSom": "minecraft:block.amethyst_block.chime"
     },
+    "porta": {
+      "slot": 10,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 800,
+      "recargaMaxTicks": 900,
+      "avisoTicks": 10,
+      "distanciaMin": 0,
+      "distanciaMax": 80,
+      "giroGrausPorTick": 4,
+      "avisoCor": "#ffb52e",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
     "visao": {
       "slot": 11,
       "tipo": "livre",
@@ -335,6 +348,15 @@
         "onda",
         "enkidu",
         "portao"
+      ]
+    },
+    "tesouro_inteiro": {
+      "peso": 1.0,
+      "encadeado": true,
+      "ult": true,
+      "passos": [
+        "abre_porta",
+        "porta"
       ]
     },
     "julgamento": {

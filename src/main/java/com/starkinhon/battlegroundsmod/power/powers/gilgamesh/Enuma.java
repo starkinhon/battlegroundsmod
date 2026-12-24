@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -17,7 +18,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 // a crater of 40, and the space tears over it all, pulls and closes. 42% of a life on the line, up to 20% more in the crater,
 // 4% for whoever is under the tear. Rooted until the cut and the cut's way is where he looks then: 6 s to get out of it.
 public final class Enuma {
-    private static final int RISE = 60, SUCK = 122, CUT = 128, ARRIVE = 145, TEAR = 180, CLOSE = 259, FREE = 196;
+    private static final int RISE = 60, CUT = 128, ARRIVE = 145, TEAR = 180, CLOSE = 259, FREE = 196;
     private static final double LONG = 104, END = 82;
 
     private Enuma() {
@@ -43,7 +43,7 @@ public final class Enuma {
         SubCommon.busy(caster, FREE);
         SubCommon.pose(caster, "gilgamesh.enuma");
         GgNet.send(level, GgNet.EA_CALL, me, foot, caster.getYRot());
-        Gilgamesh.portalSound(level, foot, 2f);
+        Gilgamesh.sound(level, foot.add(0, 2, 0), ModSounds.GILGAMESH_V_CHAMADA, 1);
         Runnable free = Freeze.holdLookFree(caster, FREE);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3[] way = {null, null};
@@ -56,20 +56,11 @@ public final class Enuma {
                 free.run();
                 return true;
             }
-            if (age == 25) {
-                SubCommon.sound(level, foot, SoundEvents.TRIDENT_RETURN, 2f, .5f);
-            }
-            if (age >= 34 && age < CUT && age % 8 == 2) {
-                SubCommon.sound(level, foot, SoundEvents.BEACON_AMBIENT, 2.5f, .5f + age * .008f);
-            }
             if (age == RISE) {
                 rise(level, foot, caster);
             }
             if (age > RISE && age < 110) {
                 whirl(level, foot, age);
-            }
-            if (age == SUCK) {
-                SubCommon.sound(level, foot, SoundEvents.WARDEN_SONIC_CHARGE, 5f, 1.3f);
             }
             if (age == CUT) {
                 way[0] = Combat.flatLook(caster);
@@ -84,10 +75,6 @@ public final class Enuma {
                 }
                 if (dug[0] >= LONG) {
                     cut[0].close();
-                }
-                if (age % 3 == 0) {
-                    Vec3 e = Gilgamesh.w(foot, way[0], Math.min(head, LONG) * .8, 0, 2);
-                    SubCommon.sound(level, e, SoundEvents.GENERIC_EXPLODE.value(), 5f, .5f);
                 }
             }
             if (age == FREE - 6) {
@@ -104,8 +91,8 @@ public final class Enuma {
                 RuinNet.ring(level, g, 95, 6, false, 34, 0xC9A08A);
                 RuinNet.ring(level, mid, 66, 2.4f, true, 20, 0xFF4030);
                 RuinNet.tremor(level, mid, 1, 20, 80);
-                SubCommon.sound(level, mid, SoundEvents.WARDEN_SONIC_BOOM, 8f, .4f);
-                SubCommon.sound(level, mid, SoundEvents.GLASS_BREAK, 6f, .4f);
+                // lasts until CLOSE, sucked into the tear
+                Gilgamesh.loose(level, mid, ModSounds.GILGAMESH_V_FENDA, 1);
             }
             if (age >= TEAR + 10 && age < TEAR + 66) {
                 pull(level, caster, mid, way[0], age);
@@ -118,7 +105,7 @@ public final class Enuma {
                 RuinNet.ring(level, mid, 80, 3, true, 30, 0xFF6A50);
                 RuinNet.dust(level, new Vec3(mid.x, foot.y - 9, mid.z), 30, 18, 90, 24, 0xB88A6C);
                 RuinNet.tremor(level, mid, 1.2f, 20, 100);
-                SubCommon.sound(level, mid, SoundEvents.LIGHTNING_BOLT_THUNDER, 8f, .5f);
+                Gilgamesh.loose(level, mid, ModSounds.GILGAMESH_V_FECHA, 1);
                 return true;
             }
             return false;
@@ -134,8 +121,8 @@ public final class Enuma {
         RuinNet.ring(level, tip.add(0, 3, 0), 20, 1.6f, true, 16, 0xFF4030);
         GgNet.dust(level, foot, GgNet.RING, 40, GgNet.EARTH, 12, 2.6, 1.6, .5, 3, .4);
         RuinNet.tremor(level, foot, .8f, 24, 30);
-        SubCommon.sound(level, foot, SoundEvents.WARDEN_SONIC_BOOM, 6f, .5f);
-        SubCommon.sound(level, foot, SoundEvents.LIGHTNING_BOLT_THUNDER, 6f, .7f);
+        // the whirl up to the cut, the sword sucking it back at 6.1 s included
+        Gilgamesh.sound(level, tip, ModSounds.GILGAMESH_V_REDEMOINHO, 1);
         for (int i = 0; i < 34; i++) {
             double a = Gilgamesh.rr(0, Math.PI * 2), r = Gilgamesh.rr(3, 9);
             lift(level, foot.x + Math.cos(a) * r, foot.z + Math.sin(a) * r,
@@ -166,7 +153,6 @@ public final class Enuma {
         Vec3 in = new Vec3(-Math.cos(a), 0, -Math.sin(a)), round = new Vec3(-Math.sin(a), 0, Math.cos(a));
         lift(level, foot.x + Math.cos(a) * r, foot.z + Math.sin(a) * r, round.scale(Gilgamesh.rr(7, 12)).add(in.scale(4)).add(0, Gilgamesh.rr(14, 24), 0));
         if (age % 10 == 0) {
-            SubCommon.sound(level, foot, SoundEvents.ELYTRA_FLYING, 2f, .5f);
             RuinNet.tremor(level, foot, .3f, 12, 24);
         }
     }
@@ -178,9 +164,7 @@ public final class Enuma {
         RuinNet.dust(level, foot.subtract(fw), 7, 2.2f, 40, 6, 0xB07A64);
         RuinNet.ring(level, foot, 34, 3, false, 30, 0xC9A08A);
         RuinNet.tremor(level, foot, 1, 26, 60);
-        SubCommon.sound(level, foot, SoundEvents.WARDEN_SONIC_BOOM, 10f, .35f);
-        SubCommon.sound(level, foot, SoundEvents.GENERIC_EXPLODE.value(), 10f, .4f);
-        SubCommon.sound(level, foot, SoundEvents.ENDER_DRAGON_GROWL, 4f, .4f);
+        Gilgamesh.loose(level, from, ModSounds.GILGAMESH_V_CORTE, 1);
     }
 
     // One block of the canyon's length: the ground goes down, what was built flies, whoever is there is hit.
@@ -244,8 +228,7 @@ public final class Enuma {
             Combat.pushFrom(t, e, 3 - 1.5 * u, 1.1);
             Stun.apply(t, 28);
         }
-        SubCommon.sound(level, e, SoundEvents.GENERIC_EXPLODE.value(), 12f, .35f);
-        SubCommon.sound(level, e, SoundEvents.LIGHTNING_BOLT_THUNDER, 10f, .4f);
+        Gilgamesh.loose(level, e, ModSounds.GILGAMESH_V_CHEGADA, 1);
     }
 
     // The tear drags what is loose, and whoever is near, into it.

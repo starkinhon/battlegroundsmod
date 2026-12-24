@@ -58,6 +58,27 @@ public final class Ruin {
         return spent < BUDGET;
     }
 
+    // Whether a digging run by someone else (Gilgamesh's rain) works this tick, and one column of it down to floor (that block
+    // stays, as torn ground): false when this tick's blocks are spent, to be asked again.
+    public static boolean pulse(ServerLevel level) {
+        return level.getGameTime() % PULSE == 0;
+    }
+
+    public static boolean dig(ServerLevel level, int x, int z, int floor) {
+        if (!BlockRules.canBreak(level) || !loaded(level, x, z)) {
+            return true;
+        }
+        if (!spend(level)) {
+            return false;
+        }
+        int h = ground(level, x, z);
+        if (h > floor) {
+            lower(level, x, z, h, floor);
+            floor(level, x, floor, z, 0, h - floor > 3, rnd(x, z, 1));
+        }
+        return true;
+    }
+
     // ---------- the column helpers ----------
 
     private static boolean loaded(ServerLevel level, int x, int z) {

@@ -12,12 +12,16 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.client.fx.BnFx;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.GgNet;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -90,7 +94,51 @@ final class GgShip {
                 s.born = GgFx.clock();
                 s.start = v.position();
                 SHIPS.put(v.getId(), s);
+                net.minecraft.client.Minecraft.getInstance().getSoundManager().play(new Engine(v));
             }
+        }
+    }
+
+    // The engine, for as long as the ship flies: it goes up with the speed, screams when thrown and dies as it melts. The
+    // file is a loop (tools/sounds/gilgamesh_sounds.py, motor).
+    private static final class Engine extends AbstractTickableSoundInstance {
+        private final Vimana ship;
+        private float level, high = 1;
+
+        Engine(Vimana ship) {
+            super(ModSounds.GILGAMESH_B_MOTOR.get(), SoundSource.PLAYERS, RandomSource.create());
+            this.ship = ship;
+            this.looping = true;
+            this.delay = 0;
+            this.volume = .01f;
+            place();
+        }
+
+        private void place() {
+            x = ship.getX();
+            y = ship.getY();
+            z = ship.getZ();
+        }
+
+        @Override
+        public void tick() {
+            if (ship.isRemoved()) {
+                // dies away instead of stopping dead
+                level *= .7f;
+                volume = level;
+                if (level < .01f) {
+                    stop();
+                }
+                return;
+            }
+            // blocks a second: 9 slow, 20 cruising, 36 fast, 46 thrown
+            float speed = (float) Math.sqrt(Mth.square(ship.getX() - x) + Mth.square(ship.getY() - y) + Mth.square(ship.getZ() - z)) * 20;
+            boolean thrown = ship.state() == Vimana.THROWN, gone = ship.state() == Vimana.MELTING;
+            level += ((gone ? 0 : thrown ? 1 : .55f + Math.min(.35f, speed * .01f)) - level) * .15f;
+            high += (Mth.clamp((gone ? .5f : .72f + speed * .014f) + (thrown ? .25f : 0), .5f, 1.7f) - high) * .12f;
+            volume = Math.max(.001f, level);
+            pitch = high;
+            place();
         }
     }
 

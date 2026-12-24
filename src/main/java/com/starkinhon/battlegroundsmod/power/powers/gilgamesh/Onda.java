@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.gilgamesh;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
@@ -13,7 +14,6 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,13 +29,23 @@ public final class Onda {
     }
 
     static boolean use(LivingEntity caster, ServerLevel level) {
+        if (Porta.planned(caster)) {
+            // the boss's second ult, on this key as the player's
+            boolean before = Tasks.ult(true);
+            try {
+                return Porta.ABILITY.action().use(caster, level);
+            } finally {
+                Tasks.ult(before);
+            }
+        }
         SubCommon.busy(caster, 14);
         SubCommon.pose(caster, "gilgamesh.onda");
         Vec3 c = caster.position();
         int g = Arsenal.gateId();
         GgNet.send(level, GgNet.GATES, caster.getId(), c, Arsenal.gate(g, c, c.add(0, .12, 0), new Vec3(0, 1, 0), 2.6, 0, .14));
         GgNet.send(level, GgNet.CLOSE, caster.getId(), c, g, .5, .7);
-        Gilgamesh.portalSound(level, c, 2f);
+        // the burst at BURST is in it; loose, because it is used while being beaten
+        Gilgamesh.loose(level, c.add(0, 1, 0), ModSounds.GILGAMESH_SC_ONDA, 1);
         // whoever is hanging on him (a grab, a combo's hold) lets go
         Freeze.free(caster);
         Set<Integer> done = new HashSet<>();
@@ -54,8 +64,6 @@ public final class Onda {
                 RuinNet.quake(level, c, .5, false, 0);
                 Arsenal.crater(level, c.x, c.z, c.y, 4.2, 1.1, 2, 15, .4, 9, 1.9);
                 Gilgamesh.hitstop(caster, 1);
-                SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 2.4f, 1.1f);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 1.2f);
             }
             double k = (age - BURST + 1) / 11.0, R = RADIUS * (1 - Math.pow(1 - Math.min(1, k), 3.2)) * .95;
             for (LivingEntity t : Combat.inRadius(level, c.add(0, .9, 0), R + .6, caster)) {
