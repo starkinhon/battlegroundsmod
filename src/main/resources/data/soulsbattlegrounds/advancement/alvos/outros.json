@@ -31,7 +31,7 @@
     "Emperor of Darkness": {
       "trigger": "minecraft:impossible"
     },
-    "King of Weapons": {
+    "King of Heroes": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -52,7 +52,7 @@
       "Emperor of Darkness"
     ],
     [
-      "King of Weapons"
+      "King of Heroes"
     ]
   ]
 }
