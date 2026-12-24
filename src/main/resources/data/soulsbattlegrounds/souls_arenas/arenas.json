@@ -153,6 +153,29 @@
   "maxY": 54,
   "nome": "Deserto de Suna"
  },
+ "gilgamesh": {
+  "R": 99,
+  "altura": 100,
+  "jogador": [
+   0,
+   1,
+   28
+  ],
+  "desafiante": [
+   0,
+   1,
+   -26
+  ],
+  "neblina": [
+   240,
+   580
+  ],
+  "noite": true,
+  "minY": -54,
+  "maxY": 137,
+  "nome": "Uruk, a Cidade do Rei",
+  "clara": true
+ },
  "gojo": {
   "R": 88,
   "altura": 60,

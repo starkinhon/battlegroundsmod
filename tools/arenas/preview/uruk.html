@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Uruk, a Cidade do Rei</title>
+<meta name="claude:search" content="Prévia 3D em blocos de Minecraft da arena Uruk: zigurate com trono, Portão de Ishtar, portões dourados no céu e um cofre de tesouro embaixo da praça. A pessoa gira a câmera, anda pela cidade e troca entre entardecer, noite e a arena destruída.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* The arena fills the screen; one title top left, one control bar at the bottom. */
+:root{--bg:#120f0a;--panel:#17130de0;--line:#4a3c1f;--fg:#f4ecd8;--dim:#c3b48f;--accent:#f3bd3a;
+  --f-display:"Chakra Petch",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden}
+#view{position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#info{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:16px;pointer-events:none;text-shadow:0 1px 4px #000c}
+h1{font:700 26px/1.1 var(--f-display);margin:0;text-wrap:balance}
+#info p{margin:4px 0 0;font-size:13px;color:var(--fg);max-width:56ch}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
+.g{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.g span{font-size:12px;color:var(--dim);margin-right:2px}
+button{all:unset;cursor:pointer;font:500 14px/1 var(--f-display);padding:9px 11px;border-radius:7px;color:var(--fg);white-space:nowrap}
+button:hover{background:#ffffff14}
+button[aria-pressed="true"]{background:var(--accent);color:#1b1408}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#load b{font:500 15px var(--f-display);background:var(--panel);padding:10px 16px;border-radius:8px}
+@media (max-width:720px){h1{font-size:20px}#info p{font-size:12px}#bar{padding:6px 8px;gap:4px 8px}button{padding:9px 8px;font-size:13px}.g span{display:none}}
+</style></head><body>
+<div id="view">
+  <canvas id="c" aria-label="Arena em 3D"></canvas>
+  <div id="info"><h1>Uruk, a Cidade do Rei</h1><p id="sub"></p></div>
+  <div id="bar">
+    <div class="g" role="group" aria-label="Luz"><span>Luz</span><button data-k="luz" data-v="dia">Entardecer</button><button data-k="luz" data-v="noite">Noite</button><button data-k="luz" data-v="enuma">Depois do Enuma Elish</button></div>
+    <div class="g" role="group" aria-label="Câmera"><span>Câmera</span><button data-k="cam" data-v="voce">Você</button><button data-k="cam" data-v="lado">Lado</button><button data-k="cam" data-v="cima">Cima</button><button data-k="cam" data-v="trono">Trono</button><button data-k="cam" data-v="portao">Portão</button><button data-k="cam" data-v="cofre">Cofre</button></div>
+    <div class="g"><button id="parede">Limite da luta</button></div>
+  </div>
+  <div id="load"><b>Carregando a arena…</b></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=s=>document.querySelector(s),canvas=$('#c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,1,.1,2500),controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.maxDistance=520;
+const st={luz:'dia',cam:'lado',parede:false},cache={};let m,atlas,group;
+const vtx=`attribute vec4 col;centroid varying vec2 vUv;varying vec4 vC;varying float vD;void main(){vUv=uv;vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`;
+const frg=`uniform sampler2D map;uniform vec3 fogC;uniform vec2 fogR;uniform float cut;centroid varying vec2 vUv;varying vec4 vC;varying float vD;
+void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;gl_FragColor=vec4(mix(t.rgb*vC.rgb,fogC,smoothstep(fogR.x,fogR.y,vD)),t.a);
+#include <colorspace_fragment>
+}`;
+const DUSK=['#5f7fc0','#ffc98a'];   // the game's version is the night one (meta ceu), the sunset is only for looking
+const NIGHT=['#0b1030','#2a2a55'];
+const sky=(night)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1600,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+  uniforms:{a:{value:new THREE.Color(night?NIGHT[0]:DUSK[0])},b:{value:new THREE.Color(night?NIGHT[1]:DUSK[1])},n:{value:night?1:0}},
+  vertexShader:`varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 a,b;uniform float n;varying vec3 p;float h3(vec3 q){return fract(sin(dot(q,vec3(127.1,311.7,74.7)))*43758.5453);}
+void main(){vec3 d=normalize(p);float h=clamp(d.y*1.6,0.,1.);vec3 c=mix(b,a,pow(h,.7));
+if(n>.5&&d.y>0.){vec3 q=d*170.;vec3 i=floor(q);float r=h3(i);if(r>.9965)c+=vec3(.9)*smoothstep(.45,.1,length(fract(q)-.5))*smoothstep(0.,.25,d.y);}
+gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`}));s.renderOrder=-1;s.frustumCulled=false;return s;};
+const mat=(tr,night)=>new THREE.ShaderMaterial({vertexShader:vtx,fragmentShader:frg,transparent:tr,depthWrite:!tr,side:THREE.DoubleSide,
+  uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(night?NIGHT[1]:DUSK[1])},fogR:{value:new THREE.Vector2(m.neblina[0],m.neblina[1])},cut:{value:tr?.02:.5}}});
+function person(color){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color});
+  for(const [w,h,d,x,y] of [[.5,.5,.5,0,1.55],[.5,.75,.25,0,.95],[.25,.75,.25,-.375,.95],[.25,.75,.25,.375,.95],[.25,.6,.25,-.125,.3],[.25,.6,.25,.125,.3]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);b.position.set(x,y,0);g.add(b);}return g;}
+async function build(kind){
+  const res=await fetch('arenas/gilgamesh-'+kind+'.wasm');if(!res.ok)throw new Error(res.status);
+  const buf=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const h=new Uint32Array(buf,0,4),night=kind==='noite',g=new THREE.Group();let off=16;g.add(sky(night));
+  for(let k=0;k<2;k++){const nv=h[k*2],nvp=nv+nv%2,pos=new Int16Array(buf,off,nv*3);off+=nvp*6;const uv=new Uint16Array(buf,off,nv*2);off+=nv*4;const col=new Uint8Array(buf,off,nv*4);off+=nv*4;
+    if(!nv)continue;const idx=new Uint32Array(nv/4*6);for(let q=0,i=0;q<nv;q+=4){idx[i++]=q;idx[i++]=q+1;idx[i++]=q+2;idx[i++]=q;idx[i++]=q+2;idx[i++]=q+3;}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(pos,3));ge.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));ge.setAttribute('col',new THREE.BufferAttribute(col,4,true));ge.setIndex(new THREE.BufferAttribute(idx,1));
+    const me=new THREE.Mesh(ge,mat(k===1,night));me.scale.setScalar(1/16);me.frustumCulled=false;if(k)me.renderOrder=2;g.add(me);}
+  if(kind!=='enuma'){const P=m.jogador,B=m.desafiante,a=person(0x4aa3ff),b=person(0xff5a4a);a.position.set(P[0]+.5,P[1],P[2]+.5);b.position.set(B[0]+.5,B[1],B[2]+.5);g.add(a,b);}
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(m.R+1,m.R+1,m.altura,96,1,true),new THREE.MeshBasicMaterial({color:0x66d0ff,transparent:true,opacity:.13,side:THREE.DoubleSide,depthWrite:false}));
+  ring.position.set(.5,1+m.altura/2,.5);ring.name='wall';ring.renderOrder=3;g.add(ring);return g;}
+const TXT={dia:'O zigurate com o trono no topo, o Portão de Ishtar do outro lado e os Portões da Babilônia abertos no céu.',noite:'As mesmas construções no escuro: fogo, janelas acesas e o brilho dos portões.',enuma:'O corte abre a praça e mostra o cofre do tesouro que fica escondido embaixo dela.'};
+async function luz(k){st.luz=k;mark();$('#sub').textContent=TXT[k]+(matchMedia('(pointer:coarse)').matches?' Arraste pra girar, dois dedos pra andar.':' Arraste pra girar, W A S D pra andar.');
+  if(!cache[k]){$('#load').hidden=false;$('#load b').textContent='Carregando a arena…';try{cache[k]=await build(k);}catch(e){$('#load b').textContent='Não carregou. Recarregue a página.';return;}}
+  if(st.luz!==k)return;if(group&&group!==cache[k]){scene.remove(group);
+    if(innerWidth<900)for(const o in cache)if(o!==k){cache[o].traverse(q=>q.geometry&&q.geometry.dispose());delete cache[o];}}   // phones hold one version at a time
+  group=cache[k];group.children.forEach(o=>{if(o.name==='wall')o.visible=st.parede;});scene.add(group);$('#load').hidden=true;}
+const CAMS={voce:()=>[[.5,2.7,28.5],[.5,16,-40]],lado:()=>[m.camLado,[0,m.alvoY,-20]],cima:()=>[[.5,235,95],[.5,0,-14]],trono:()=>[[.5,70,-84],[.5,69,-128]],portao:()=>[[-14,14,30],[2,24,112]],cofre:()=>[[24,-9,24],[-10,-15,-8]]};
+function cam(k){st.cam=k;const [p,t]=CAMS[k]();camera.position.set(...p);const d=new THREE.Vector3(...t).sub(camera.position);
+  controls.target.copy(['voce','cofre'].includes(k)?camera.position.clone().addScaledVector(d.normalize(),.5):new THREE.Vector3(...t));controls.update();mark();}
+function mark(){document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));$('#parede').setAttribute('aria-pressed',st.parede);}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>b.dataset.k==='luz'?luz(b.dataset.v):cam(b.dataset.v));
+$('#parede').onclick=()=>{st.parede=!st.parede;if(group)group.children.forEach(o=>{if(o.name==='wall')o.visible=st.parede;});mark();};
+const keys={};addEventListener('keydown',e=>{keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const resize=()=>{const r=$('#view').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();};addEventListener('resize',resize);
+let last=performance.now();const f=new THREE.Vector3(),s=new THREE.Vector3();
+function frame(){controls.update();renderer.render(scene,camera);}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;const fw=(keys.KeyW||0)-(keys.KeyS||0),sd=(keys.KeyD||0)-(keys.KeyA||0);
+  if(fw||sd){camera.getWorldDirection(f);s.crossVectors(f,camera.up).normalize();const q=f.multiplyScalar(fw).addScaledVector(s,sd).multiplyScalar(dt*34);camera.position.add(q);controls.target.add(q);}
+  frame();}
+window.__v={camera,controls,frame,luz,cam,st};
+resize();m=(await (await fetch('arenas.json')).json()).gilgamesh;atlas=await new THREE.TextureLoader().loadAsync('atlas.png');
+Object.assign(atlas,{magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter,generateMipmaps:false,colorSpace:THREE.SRGBColorSpace,flipY:false});
+cam('lado');await luz('dia');window.__pronto=1;if(!location.hash.includes('parado'))requestAnimationFrame(loop);
+</script>
+</body></html>

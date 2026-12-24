@@ -5,9 +5,11 @@ package com.starkinhon.battlegroundsmod.mixin;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.starkinhon.battlegroundsmod.client.ArenaClient;
 import com.starkinhon.battlegroundsmod.client.fx.BiomeColorEase;
 import com.starkinhon.battlegroundsmod.client.fx.gg.GgFx;
 
@@ -24,6 +26,14 @@ public abstract class ClientLevelSkyMixin {
             require = 0)
     private Vec3 soulsbattlegrounds$easeSky(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
         return BiomeColorEase.SKY.ease(at, original.call(at, fetcher));
+    }
+
+    // A night arena that keeps its preview's sky (ArenaClient.clear): the biome's color as it is, not multiplied down to
+    // black by midnight.
+    @ModifyExpressionValue(method = "getSkyColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 0),
+            require = 0)
+    private float soulsbattlegrounds$arenaSky(float day) {
+        return ArenaClient.clear() ? 1 : day;
     }
 
     // Under the storm of Gilgamesh's Enuma Elish and the night of his Porta dos Deuses the clouds close with the sky, instead of

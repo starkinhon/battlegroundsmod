@@ -775,6 +775,7 @@ public class BattlegroundsModClient {
         // the divine Toji: the same body and skin (TojiDivinoEntity is a TojiEntity)
         event.registerEntityRenderer(ModEntities.TOJI_DIVINO.get(), BattlegroundsModClient::tojiDivinoRenderer);
         event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
+        event.registerEntityRenderer(ModEntities.GILGAMESH.get(), context -> new SoulBossRenderer<>(context, "gilgamesh", false));
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
         event.registerEntityRenderer(ModEntities.DUMMY.get(), context -> new DummyRenderer<>(context, "steve"));

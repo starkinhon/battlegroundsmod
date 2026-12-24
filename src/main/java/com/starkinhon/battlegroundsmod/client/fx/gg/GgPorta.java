@@ -17,7 +17,13 @@ import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.GgNet;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.PortaPlan;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 // Shift+C with the bar full, Porta dos Deuses, as in the preview (77porta.js): the night, the seal, the wall of 2000 portals,
@@ -161,6 +167,37 @@ final class GgPorta {
         }
     }
 
+    // What one sees as a block: not the arenas' barrier walls and roof.
+    static boolean seen(BlockState s) {
+        return !s.isAir() && !s.is(Blocks.BARRIER) && !s.is(Blocks.LIGHT) && s.getFluidState().isEmpty();
+    }
+
+    // The ground at (x, z), looked for from y down: what hangs over it (the arenas' roof, Uruk's treasure in the sky) is not it.
+    static double ground(double x, double y, double z) {
+        ClientLevel level = GgFx.level();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
+        if (level == null || !level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) {
+            return y - 200;
+        }
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()), least = level.getMinBuildHeight();
+        if (p.getY() >= top) {
+            p.setY(top);
+        } else {
+            // it starts inside a hill or a building: up to its top first
+            for (int i = 0; i < 60 && seen(level.getBlockState(p)); i++) {
+                p.setY(p.getY() + 1);
+            }
+        }
+        while (p.getY() > least) {
+            p.setY(p.getY() - 1);
+            BlockState s = level.getBlockState(p);
+            if (seen(s) && !s.is(BlockTags.LEAVES) && !s.canBeReplaced()) {
+                return p.getY() + 1;
+            }
+        }
+        return least;
+    }
+
     static void tips(int owner, float[] f) {
         Show s = ALL.get(owner);
         for (int i = 0; s != null && i < f.length && i < s.giants.size(); i++) {
@@ -246,7 +283,7 @@ final class GgPorta {
         if (s.at(t, PortaPlan.PORTALS)) {
             shake(.5f, p.foot, cam);
             for (PortaPlan.Gate g : p.gates) {
-                s.buried[g.i] = g.p.y < GgFx.groundY(g.p.x, g.p.z) + g.size;
+                s.buried[g.i] = g.p.y < ground(g.p.x, p.foot.y + 30, g.p.z) + g.size;
             }
         }
         if (s.at(t, PortaPlan.R0)) {
@@ -384,7 +421,7 @@ final class GgPorta {
                     }
                     a.tx = s.plan.c.x + w.x;
                     a.tz = s.plan.c.z + w.z;
-                    a.ty = GgFx.groundY(a.tx, a.tz);
+                    a.ty = ground(a.tx, s.plan.foot.y + 30, a.tz);
                     double x = a.tx - w.g.p.x, y = a.ty - w.g.p.y, z = a.tz - w.g.p.z;
                     a.far = (float) Math.sqrt(x * x + y * y + z * z);
                     a.dx = (float) x / a.far;
@@ -412,7 +449,7 @@ final class GgPorta {
             if (a.st == STUCK) {
                 // it goes down with the ground dug under it
                 if ((a.look + turn) % 9 == 0) {
-                    a.ty = GgFx.groundY(a.tx, a.tz);
+                    a.ty = ground(a.tx, a.ty + 1, a.tz);
                 }
                 double y = a.ty - w.L * (w.big ? .3 : .2);
                 a.y = a.y > y ? Math.max(y, a.y - 22 * dt) : a.y;

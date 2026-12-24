@@ -13,6 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -41,6 +42,9 @@ public final class GgCinema {
     private static int king;
     private static boolean watcher;
     private static Vec3 at, look;
+    // The shot it is on, and how much higher it has to be here to see over what stands in the way.
+    private static int on;
+    private static double lift;
 
     private GgCinema() {
     }
@@ -62,6 +66,7 @@ public final class GgCinema {
         rise = way.y;
         yaw = (float) (Mth.atan2(p.fw.z, p.fw.x) * Mth.RAD_TO_DEG) - 90;
         at = null;
+        on = -1;
         Supplier<Vec3> k = () -> king().add(0, 1.4, 0);
         takes = new Take[] {
                 new Take(0, 0, by(5.5, 2.2, .6), by(8, 1.2, .2), k, k),
@@ -162,8 +167,11 @@ public final class GgCinema {
         Take s = takes[i];
         double end = i < takes.length - 1 ? takes[i + 1].t : s.t + 2.6, k = GgFx.smooth((t - s.t) / (end - s.t));
         Vec3 p = s.p.get().lerp(s.p2.get(), k), l = s.l.get().lerp(s.l2.get(), k);
-        // never inside a hill of the real world
-        p = new Vec3(p.x, Math.max(p.y, Math.min(GgFx.groundY(p.x, p.z) + 1.2, p.y + 40)), p.z);
+        if (i != on) {
+            on = i;
+            lift = lift(s);
+        }
+        p = p.add(0, lift, 0);
         double c = s.lag == 0 || at == null ? 1 : 1 - Math.exp(-dt * s.lag);
         at = at == null ? p : at.lerp(p, c);
         look = look == null ? l : look.lerp(l, c);
@@ -186,6 +194,36 @@ public final class GgCinema {
             x = Mth.lerp(turn, x, pitch);
         }
         return new FaceCutscene.Shot(pos, y, x);
+    }
+
+    // The preview's stage is a low town. Here there can be a hill, a wall or a palace between the camera and what it films.
+    private static double lift(Take s) {
+        for (int up = 0; up <= 48; up += 3) {
+            boolean clear = true;
+            for (int i = 0; i <= 2 && clear; i++) {
+                clear = open(s.p.get().lerp(s.p2.get(), i / 2.0).add(0, up, 0), s.l.get().lerp(s.l2.get(), i / 2.0));
+            }
+            if (clear) {
+                return up;
+            }
+        }
+        return 0;
+    }
+
+    // Whether nothing stands in the first three quarters of the way.
+    private static boolean open(Vec3 from, Vec3 to) {
+        if (GgFx.level() == null) {
+            return true;
+        }
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        int n = (int) Math.ceil(from.distanceTo(to) * 1.5);
+        for (int i = 0; i <= n; i++) {
+            Vec3 q = from.lerp(to, .75 * i / n);
+            if (GgPorta.seen(GgFx.level().getBlockState(p.set(q.x, q.y, q.z)))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void onComputeFov(ViewportEvent.ComputeFov event) {

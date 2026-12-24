@@ -1,0 +1,188 @@
+# O Gilgamesh lutador com pouca vida, de longe: a Vimana (ele voa nela sozinho e não cai) e a Enuma Elish.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-gilgamesh-3
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 60
+/soul boss debug
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/summon soulsbattlegrounds:gilgamesh ~ ~ ~-54
+espera 5
+/execute as @e[type=soulsbattlegrounds:gilgamesh] run data merge entity @s {Health:60f}
+# invocado ele só briga depois de apanhar (e nasce uns instantes sem levar dano)
+espera 40
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+espera 40
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+espera 40
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+/devc camera duelo 45 26
+espera 40
+/devc print uruk3/b_01
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 01
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 01
+espera 40
+/devc print uruk3/b_02
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 02
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 02
+espera 40
+/devc print uruk3/b_03
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 03
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 03
+espera 40
+/devc print uruk3/b_04
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 04
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 04
+espera 40
+/devc print uruk3/b_05
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 05
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 05
+espera 40
+/devc print uruk3/b_06
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 06
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 06
+espera 40
+/devc print uruk3/b_07
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 07
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 07
+espera 40
+/devc print uruk3/b_08
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 08
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 08
+espera 40
+/devc print uruk3/b_09
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 09
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 09
+espera 40
+/devc print uruk3/b_10
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 10
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 10
+espera 40
+/devc print uruk3/b_11
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 11
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 11
+espera 40
+/devc print uruk3/b_12
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 12
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 12
+espera 40
+/devc print uruk3/b_13
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 13
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 13
+espera 40
+/devc print uruk3/b_14
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 14
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 14
+espera 40
+/devc print uruk3/b_15
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 15
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 15
+espera 40
+/devc print uruk3/b_16
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 16
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 16
+espera 40
+/devc print uruk3/b_17
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 17
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 17
+espera 40
+/devc print uruk3/b_18
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 18
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 18
+espera 40
+/devc print uruk3/b_19
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 19
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 19
+espera 40
+/devc print uruk3/b_20
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 20
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 20
+espera 40
+/devc print uruk3/b_21
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 21
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 21
+espera 40
+/devc print uruk3/b_22
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 22
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 22
+espera 40
+/devc print uruk3/b_23
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 23
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 23
+espera 40
+/devc print uruk3/b_24
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 24
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 24
+espera 40
+/devc print uruk3/b_25
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 25
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 25
+espera 40
+/devc print uruk3/b_26
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 26
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 26
+espera 40
+/devc print uruk3/b_27
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 27
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 27
+espera 40
+/devc print uruk3/b_28
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 28
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 28
+espera 40
+/devc print uruk3/b_29
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 29
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 29
+espera 40
+/devc print uruk3/b_30
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 30
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 30
+espera 40
+/devc print uruk3/b_31
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 31
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 31
+espera 40
+/devc print uruk3/b_32
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 32
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 32
+espera 40
+/devc print uruk3/b_33
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 33
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 33
+espera 40
+/devc print uruk3/b_34
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 34
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 34
+espera 40
+/devc print uruk3/b_35
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 35
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 35
+espera 40
+/devc print uruk3/b_36
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 36
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 36
+espera 40
+/devc print uruk3/b_37
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 37
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 37
+espera 40
+/devc print uruk3/b_38
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 38
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 38
+espera 40
+/devc print uruk3/b_39
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 39
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 39
+espera 40
+/devc print uruk3/b_40
+/execute if entity @e[type=soulsbattlegrounds:vimana] run say VIMANA 40
+/execute as @e[type=soulsbattlegrounds:gilgamesh] on vehicle run say MONTADO 40
+/soul desafios sair
+sair

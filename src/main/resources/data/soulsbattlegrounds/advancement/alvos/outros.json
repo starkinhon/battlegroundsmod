@@ -30,6 +30,9 @@
     },
     "Two Devil Fruits": {
       "trigger": "minecraft:impossible"
+    },
+    "King of Heroes": {
+      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -47,6 +50,9 @@
     ],
     [
       "Two Devil Fruits"
+    ],
+    [
+      "King of Heroes"
     ]
   ]
 }
