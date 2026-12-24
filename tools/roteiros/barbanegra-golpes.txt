@@ -1,0 +1,21 @@
+# O chefe Barba Negra contra o Pain: o Terremoto e a Liberação têm de sair cada um com o seu nome (/soul boss debug mostra
+# o que ele quer usar; o Terremoto é forte abaixo de meia vida).
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=barbanegra-golpes
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule sendCommandFeedback false
+/tp @s 6000 -30 0 0 40
+espera 100
+/soul boss debug
+/summon soulsbattlegrounds:barbanegra 6000 -60 20
+/summon soulsbattlegrounds:pain 6000 -60 36
+/devc camera duelo 40 20
+espera 1500
+/execute as @e[type=soulsbattlegrounds:barbanegra] run data merge entity @s {Health:400f}
+espera 1800
+/kill @e[type=soulsbattlegrounds:barbanegra]
+/kill @e[type=soulsbattlegrounds:pain]
+sair
