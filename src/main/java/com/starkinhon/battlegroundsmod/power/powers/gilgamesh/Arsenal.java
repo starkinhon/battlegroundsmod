@@ -47,6 +47,8 @@ public final class Arsenal {
         boolean quiet;
         Hit hit;
         Runnable landed;
+        // told of each body it really hurt
+        java.util.function.Consumer<LivingEntity> hurt;
         // the bodies one volley already struck, with how much of a life each took from it
         java.util.Map<Integer, Float> volley;
         float most = 1e9f;
@@ -190,6 +192,9 @@ public final class Arsenal {
         Gilgamesh.hitstop(t, 1);
         if (damage > 0 && Combat.hurt(caster, t, damage)) {
             Combat.push(t, a.d, .5, .22);
+            if (a.hurt != null) {
+                a.hurt.accept(t);
+            }
         }
         if (Gilgamesh.paced(level, t, "acerta", 2)) {
             Gilgamesh.loose(level, at, ModSounds.GILGAMESH_ACERTA, 1, Gilgamesh.about(1));
