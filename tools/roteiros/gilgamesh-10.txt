@@ -1,0 +1,49 @@
+# Gilgamesh, rodada 10: Porta dos Deuses dentro da arena dele (Uruk, modo livre), como no video.
+/devc fechar
+/dev preparar
+/devc fov 70
+/gamemode creative
+/soul escolher gilgamesh
+espera 200
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 200
+/devc hud off
+/soul carregar
+/devc print gg/u_000
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 28
+/devc print gg/u_028
+espera 22
+/devc print gg/u_050
+espera 40
+/devc print gg/u_090
+espera 18
+/devc print gg/u_108
+espera 27
+/devc print gg/u_135
+espera 25
+/devc print gg/u_160
+espera 30
+/devc print gg/u_190
+espera 22
+/devc print gg/u_212
+espera 18
+/devc print gg/u_230
+espera 55
+/devc print gg/u_285
+espera 40
+/devc print gg/u_325
+espera 25
+/devc print gg/u_350
+espera 22
+/devc print gg/u_372
+espera 23
+/devc print gg/u_395
+espera 35
+/devc print gg/u_430
+espera 40
+/devc print gg/u_470
+sair
