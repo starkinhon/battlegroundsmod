@@ -43,7 +43,8 @@ public final class CreativeCharacterSearch {
 
     // Other names people type for the same character.
     private static final Map<String, String> EXTRA_NAMES = Map.of(
-            "joy_boy", "Monkey D. Luffy Joy Boy", "bills", "Beerus", "freeza_total", "Frieza", "freeza", "Frieza");
+            "joy_boy", "Monkey D. Luffy Joy Boy", "bills", "Beerus", "freeza_total", "Frieza", "freeza", "Frieza",
+            "barbanegra", "Barba Negra Barbanegra Blackbeard");
 
     private static Map<Item, Set<String>> index;
 
