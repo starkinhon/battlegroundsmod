@@ -2,16 +2,17 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.pain;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,7 +42,7 @@ public final class Shinra {
         Pain.eyes(level, caster, 1f, 40);
         Vec3 feet = caster.position();
         SubNet.send(level, PnNet.RING, caster.getId(), feet, Vec3.ZERO, 9, WINDUP, 1);
-        SubCommon.sound(level, feet, SoundEvents.BEACON_POWER_SELECT, 1.4f, 0.5f);
+        MoveSound.own(level, feet, ModSounds.PAIN_SHINRA_CARGA);
         Pain.lockGravity(caster, WINDUP);
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
@@ -52,8 +53,7 @@ public final class Shinra {
             }
             Vec3 o = caster.position().add(0, 1.2, 0);
             Pain.hit(level, o, true);
-            SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
-            SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 2.5f, 0.6f);
+            MoveSound.loose(level, o, ModSounds.PAIN_SHINRA_SOLTA);
             Pain.Shell opt = new Pain.Shell();
             opt.keep = 0.45;
             Pain.shinra(caster, level, o, 24, 11, opt);
@@ -79,8 +79,7 @@ public final class Shinra {
         Vec3 dir = Combat.flatLook(caster);
         Vec3 o = Combat.handPos(caster).add(dir.scale(0.4));
         Pain.hit(level, o, true);
-        SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.7f);
-        SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.8f);
+        MoveSound.loose(level, o, ModSounds.PAIN_SHINRA_MAO);
         SubNet.send(level, PnNet.SHELL, caster.getId(), o, dir, 6.5f, 6, 0);
         Combat.hurt(caster, held, Pain.frac(0.15));
         Combat.push(held, dir, 2.9, 0.25);

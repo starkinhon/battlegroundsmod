@@ -1,0 +1,340 @@
+# Pain e Barba Negra: os sons de todas as tecnicas, uma de cada vez, ouvidas de onde o jogador fica. As marcas (SOM ...)
+# dizem no log em que tick cada tecla foi apertada. Para gravar o audio: ALSOFT_DRIVERS=wave e ALSOFT_CONF com
+# [wave] file = saida.wav.
+/devc fechar
+/devc janela 320 180
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+
+/soul escolher pain
+espera 40
+
+/tp @s 700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 694 -60 19 706 -52 29 minecraft:oak_planks hollow
+/summon husk 700 -60 9 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM shinra
+/devc tecla z 2
+espera 90
+
+/tp @s 1400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 1394 -60 20 1406 -52 30 minecraft:oak_planks hollow
+/summon husk 1400 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bansho_repele
+/devc tecla x 2
+espera 30
+/devc marca SOM bansho_segundo
+/devc tecla x 2
+espera 60
+
+/tp @s 2100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 2094 -60 20 2106 -52 30 minecraft:oak_planks hollow
+/summon husk 2100 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bansho_shinra
+/devc tecla x 2
+espera 30
+/devc marca SOM shinra_mao
+/devc tecla z 2
+espera 60
+
+/tp @s 2800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 2794 -60 24 2806 -52 34 minecraft:oak_planks hollow
+/summon husk 2800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM hastes
+/devc tecla c 2
+espera 70
+
+/tp @s 3500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 3494 -60 10 3506 -52 20 minecraft:oak_planks hollow
+/soul carregar
+espera 30
+/devc olhar 0 10
+espera 5
+/devc marca SOM hastes_chao
+/devc olhar 0 25
+/devc tecla c 2
+espera 60
+
+/tp @s 4200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 4194 -60 22 4206 -52 32 minecraft:oak_planks hollow
+/summon husk 4200 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM vila
+/devc tecla v 2
+espera 290
+
+/tp @s 4900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 4894 -60 22 4906 -52 32 minecraft:oak_planks hollow
+/summon husk 4900 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM redoma
+/devc tecla b 2
+espera 180
+
+/tp @s 5600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 5594 -60 10 5606 -52 20 minecraft:oak_planks hollow
+/soul carregar
+espera 30
+/devc olhar 0 10
+espera 5
+/devc marca SOM redoma_vazia
+/devc tecla b 2
+espera 110
+
+/tp @s 6300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 6294 -60 24 6306 -52 34 minecraft:oak_planks hollow
+/summon husk 6300 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM lua
+/devc tecla b 14
+espera 170
+/devc marca SOM lua_cai
+/devc tecla b 2
+espera 230
+
+/tp @s 7000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 6994 -60 12 7006 -52 22 minecraft:oak_planks hollow
+/summon husk 7000 -60 2 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM preta
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 110
+
+/tp @s 7700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 7694 -60 15 7706 -52 25 minecraft:oak_planks hollow
+/summon husk 7700 -60 5 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM humano
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 290
+
+/tp @s 8400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 8394 -60 26 8406 -52 36 minecraft:oak_planks hollow
+/summon husk 8400 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM asura
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 110
+
+/tp @s 9100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 9094 -60 17 9106 -52 27 minecraft:oak_planks hollow
+/summon husk 9100 -60 7 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM tempestade
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 150
+
+/soul escolher barbanegra
+espera 40
+
+/tp @s 9800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 9794 -60 20 9806 -52 30 minecraft:oak_planks hollow
+/summon husk 9800 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kurouzu
+/devc tecla z 2
+espera 42
+/devc marca SOM kurouzu_soco
+/devc tecla z 2
+espera 90
+
+/tp @s 10500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 10494 -60 20 10506 -52 30 minecraft:oak_planks hollow
+/summon husk 10500 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kurouzu_solta
+/devc tecla z 2
+espera 120
+
+/tp @s 11200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 11194 -60 20 11206 -52 30 minecraft:oak_planks hollow
+/summon husk 11200 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kaishin1
+/devc tecla x 2
+espera 90
+
+/tp @s 11900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 11894 -60 20 11906 -52 30 minecraft:oak_planks hollow
+/summon husk 11900 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kaishin2
+/devc tecla x 27
+espera 110
+
+/tp @s 12600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 12594 -60 20 12606 -52 30 minecraft:oak_planks hollow
+/summon husk 12600 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kaishin3
+/devc tecla x 50
+espera 150
+
+/tp @s 13300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 13294 -60 17 13306 -52 27 minecraft:oak_planks hollow
+/summon husk 13300 -60 7 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM chao
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 130
+
+/tp @s 14000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 13994 -60 18 14006 -52 28 minecraft:oak_planks hollow
+/summon husk 14000 -60 8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM blackhole
+/devc tecla c 2
+espera 140
+
+/tp @s 14700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 14694 -60 24 14706 -52 34 minecraft:oak_planks hollow
+/summon husk 14700 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM liberacao
+/devc tecla b 2
+espera 130
+
+/tp @s 15400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 15394 -60 22 15406 -52 32 minecraft:oak_planks hollow
+/summon husk 15400 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kaikyo
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 200
+
+/tp @s 16100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/fill 16094 -60 22 16106 -52 32 minecraft:oak_planks hollow
+/summon husk 16100 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM terremoto
+/devc tecla v 2
+espera 260
+sair

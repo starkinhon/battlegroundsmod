@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.barbanegra;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -14,12 +15,12 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -78,7 +79,7 @@ public final class Kurouzu {
         int interrupts = data.interrupts;
         SubCommon.busy(caster, RAISE + 6);
         SubCommon.pose(caster, "barbanegra.kurouzu");
-        SubCommon.sound(level, caster.position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.9f, 0.4f);
+        MoveSound.own(level, caster.position(), ModSounds.BARBANEGRA_KUROUZU_BRACO);
         boolean[] caught = {false};
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
@@ -93,7 +94,7 @@ public final class Kurouzu {
             }
             if (age == RAISE) {
                 SubNet.send(level, BnNet.CORE, caster.getId(), hand, Vec3.ZERO, 0.45f, 0, 0);
-                SubCommon.sound(level, hand, SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.5f);
+                MoveSound.own(level, hand, ModSounds.BARBANEGRA_KUROUZU_RALO);
                 BarbaNegra.screen(level, hand, 0, 0.25, 0);
             }
             Vec3 fw = Combat.flatLook(caster);
@@ -168,7 +169,9 @@ public final class Kurouzu {
             if (ax > 0 && ax < RANGE + 1 && lat < 1.4 + ax * 0.08 + 0.5) {
                 SubNet.send(level, BnNet.INK_STREAM, caster.getId(), p.position(), Vec3.ZERO, 8, 0.4f, 22);
                 BarbaNegra.darkHit(level, hand, false);
-                SubCommon.sound(level, hand, SoundEvents.SCULK_CLICKING, 1.2f, 0.6f);
+                if (MoveSound.paced(level, caster, "come", 3)) {
+                    MoveSound.loose(level, hand, ModSounds.BARBANEGRA_COME, 1, MoveSound.vary());
+                }
                 p.discard();
             }
         }
@@ -180,7 +183,7 @@ public final class Kurouzu {
         h.grabbed = level.getGameTime();
         Vec3 start = target.position();
         SubCommon.busy(caster, PULL + 8);
-        SubCommon.sound(level, target.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.4f, 0.5f);
+        MoveSound.own(level, target.position(), ModSounds.BARBANEGRA_KUROUZU_PUXA);
         h.release = Freeze.holdLookFree(target, PULL + HOLD + 2, a -> spot(caster, start, Math.min(1, a / (double) PULL)));
         HELD.put(caster.getId(), h);
         boolean auto = !(caster instanceof Player) && SubCommon.RANDOM.nextFloat() < 0.75f;
@@ -211,7 +214,7 @@ public final class Kurouzu {
             }
             if (age == PULL) {
                 BarbaNegra.darkHit(level, c, false);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.4f, 0.5f);
+                MoveSound.own(level, c, ModSounds.BARBANEGRA_KUROUZU_SEGURA);
                 PowerLogic.seal(target, SEAL);
                 Stun.apply(target, HOLD);
             }
@@ -232,6 +235,7 @@ public final class Kurouzu {
         showCooldown(caster);
         if (HELD.remove(caster.getId()) == h) {
             h.release.run();
+            MoveSound.loose(level, Combat.center(h.target), ModSounds.BARBANEGRA_KUROUZU_SOLTA);
             Combat.push(h.target, Combat.flatLook(caster), 0.15, 0.1);
             SubNet.send(level, BnNet.CORE, caster.getId(), BarbaNegra.hand(caster), Vec3.ZERO, 0, 0, 0);
         }
@@ -262,8 +266,7 @@ public final class Kurouzu {
         BarbaNegra.hitstop(caster, 2);
         SubNet.send(level, BnNet.CORE, caster.getId(), BarbaNegra.hand(caster), Vec3.ZERO, 0, 0, 0);
         SubNet.send(level, BnNet.INK, 0, c, Vec3.ZERO, 26, 0.6f, 1.2f);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.GLASS_BREAK, 2f, 0.5f);
+        MoveSound.loose(level, c, ModSounds.BARBANEGRA_KUROUZU_SOCO);
         Combat.hurt(caster, t, BarbaNegra.frac(0.12));
         Combat.push(t, fw, 2.0, 0.3);
         Stun.apply(t, 30);

@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
@@ -15,11 +16,11 @@ import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -165,7 +166,7 @@ public final class Chibaku {
         SubCommon.busy(caster, FORM + RISE);
         SubCommon.pose(caster, "pain.chibaku");
         Pain.eyes(level, caster, 1f, FORM + RISE + 30);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.6f, 0.45f);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_LUA_FORMA);
         Moon m = new Moon();
         Vec3 feet = caster.position();
         int gx = Mth.floor(feet.x), gz = Mth.floor(feet.z);
@@ -189,7 +190,6 @@ public final class Chibaku {
             if (age < FORM + RISE) {
                 if (from[0] == null) {
                     from[0] = Combat.handPos(caster).add(0, 0.55, 0);
-                    SubCommon.sound(level, from[0], SoundEvents.ENDER_DRAGON_FLAP, 1.2f, 0.5f);
                 }
                 double k = (age - FORM) / (double) RISE;
                 Vec3 p = from[0].lerp(m.core, 1 - Math.pow(1 - k, 2));
@@ -202,8 +202,7 @@ public final class Chibaku {
                 Pain.hit(level, m.core, true);
                 SubNet.send(level, PnNet.SHELL, id, m.core, Vec3.ZERO, 35, 14, 2);
                 Pain.grey(level, m.core, 0.32f, LIFE);
-                SubCommon.sound(level, m.core, SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.4f);
-                SubCommon.sound(level, feet, SoundEvents.WITHER_SPAWN, 2f, 0.5f);
+                MoveSound.loose(level, m.core, ModSounds.PAIN_LUA_NASCE);
                 // the slow pull: the ground under it goes up into the moon
                 PnCarve.bowl(level, feet.x, feet.z, MOON_PULL, MOON_DEPTH, PULL_TICKS, 3, 2.2, 1.3, ground, (pos, s, u) -> m.taken++);
                 return false;
@@ -218,8 +217,9 @@ public final class Chibaku {
             if (t % 2 == 0) {
                 SubNet.send(level, PnNet.PULL, id, new Vec3(feet.x, ground, feet.z), m.core, (float) lead, (float) MOON_DEPTH, 0);
             }
-            if (t % 40 == 0) {
-                SubCommon.sound(level, feet.add(0, 2, 0), SoundEvents.GRAVEL_BREAK, 2f, 0.5f);
+            // only while it is still tearing the ground up
+            if (t % 40 == 0 && t < PULL_TICKS) {
+                MoveSound.loose(level, feet.add(0, 2, 0), ModSounds.PAIN_LUA_PUXA, 1, MoveSound.vary());
             }
             if (t >= LIFE) {
                 drop(caster, level, m);
@@ -242,7 +242,7 @@ public final class Chibaku {
         double R = m.R, Rc = Math.max(18, R * 1.26), dep = MOON_DEPTH * 1.26;
         // the impact grows with the moon: 12% to 30% of a life in the middle
         float damage = Pain.frac(0.12 + 0.18 * Math.min(1, R / MOON_PULL));
-        SubCommon.sound(level, from, SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.35f);
+        MoveSound.loose(level, target, ModSounds.PAIN_LUA_CAI);
         Pain.grey(level, from, 0.45f, DROP + 6);
         SubCommon.setState(caster, "pain_moon_cd", MOON_COOLDOWN);
         showCooldown(caster);
@@ -254,17 +254,13 @@ public final class Chibaku {
             SubNet.send(level, PnNet.MOON_AT, id, p, target, (float) k, 0, 0);
             // the core comes down inside the moon (it stayed up in the sky)
             SubNet.send(level, PnNet.CORE, id, p, Vec3.ZERO, 1.8f, 2, k < 1 ? 0 : 1);
-            if (age % 8 == 0) {
-                SubCommon.sound(level, p, SoundEvents.ELYTRA_FLYING, 3f, 0.4f);
-            }
             if (k < 1) {
                 return false;
             }
             MOONS.remove(id);
             Pain.hit(level, target.add(0, 2, 0), true);
             SubNet.send(level, PnNet.BURST, id, target.add(0, 2, 0), Vec3.ZERO, 1.6f, 0, 0);
-            SubCommon.sound(level, target, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.4f);
-            SubCommon.sound(level, target, SoundEvents.DRAGON_FIREBALL_EXPLODE, 5f, 0.5f);
+            MoveSound.loose(level, target, ModSounds.PAIN_LUA_IMPACTO);
             Pain.Shell opt = new Pain.Shell();
             opt.damageIn = damage;
             opt.damageOut = damage * 0.35f;
@@ -307,7 +303,7 @@ public final class Chibaku {
         SubCommon.busy(caster, TAP_FORM + 10);
         SubCommon.pose(caster, "pain.chibaku_toque");
         Pain.eyes(level, caster, 1f, 40);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_REDOMA_FORMA);
         Pain.lockGravity(caster, TAP_FORM + CARRY_TICKS + CLOSED);
         Vec3[] ball = new Vec3[1];
         Vec3[] dir = new Vec3[1];
@@ -325,13 +321,13 @@ public final class Chibaku {
                 ball[0] = Combat.handPos(caster).add(Combat.flatLook(caster).scale(0.35));
                 Vec3 to = aimed != null && aimed.isAlive() ? Combat.center(aimed) : ball[0].add(caster.getLookAngle().scale(TAP_RANGE));
                 dir[0] = to.subtract(ball[0]).normalize();
-                SubCommon.sound(level, ball[0], SoundEvents.ENDER_DRAGON_SHOOT, 1.4f, 0.6f);
+                MoveSound.loose(level, ball[0], ModSounds.PAIN_REDOMA_LANCA);
             }
             Vec3 a = ball[0], b = a.add(dir[0].scale(TAP_SPEED));
             attract(caster, level, a, aimed);
             for (LivingEntity t : Combat.alongLine(level, a, b, 0.9, caster)) {
                 if (Defense.check(t, caster) != Defense.Result.NONE) {
-                    SubCommon.sound(level, Combat.center(t), SoundEvents.SHIELD_BLOCK, 1.5f, 0.6f);
+                    MoveSound.loose(level, Combat.center(t), ModSounds.PAIN_DEFENDE, 1, MoveSound.vary());
                     SubNet.send(level, PnNet.BURST, id, Combat.center(t), Vec3.ZERO, 0.4f, 0, 0);
                     SubNet.send(level, PnNet.CORE, id, Combat.center(t), Vec3.ZERO, 0, 0, 1);
                     return true;
@@ -348,7 +344,7 @@ public final class Chibaku {
                 // nobody: a small burst where it stopped
                 SubNet.send(level, PnNet.CORE, id, ball[0], Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, PnNet.SHELL, id, ball[0], Vec3.ZERO, 5, 6, 4);
-                SubCommon.sound(level, ball[0], SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.9f);
+                MoveSound.loose(level, ball[0], ModSounds.PAIN_REDOMA_VAZIA);
                 return true;
             }
             return false;
@@ -381,8 +377,9 @@ public final class Chibaku {
     private static void carry(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 hitAt, Vec3 dir) {
         int id = caster.getId();
         Pain.hit(level, hitAt, true);
-        SubCommon.sound(level, hitAt, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.6f);
-        SubCommon.sound(level, hitAt, SoundEvents.WARDEN_ATTACK_IMPACT, 2f, 0.7f);
+        MoveSound.loose(level, hitAt, ModSounds.PAIN_REDOMA_BATE);
+        // one long tear for the whole way, heard from the middle of it
+        MoveSound.loose(level, hitAt.add(dir.scale(CARRY * 0.5)), ModSounds.PAIN_REDOMA_ARRASTA);
         Combat.hurt(caster, target, Pain.frac(0.04));
         int ground = Ruin.ground(level, Mth.floor(hitAt.x), Mth.floor(hitAt.z));
         double h0 = Math.max(hitAt.y, ground + 1 + 1.6);
@@ -403,9 +400,6 @@ public final class Chibaku {
                 double R = 2.5 + 3.5 * k;
                 SubNet.send(level, PnNet.PULL, id, new Vec3(c.x, ground, c.z), c, (float) R, 2, 1);
                 PnCarve.bowl(level, c.x, c.z, R, 2, 1, 2, 0, 2.4, ground, null);
-                if (age % 6 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.GRAVEL_BREAK, 1.8f, 0.6f);
-                }
             }
             if (!target.isAlive()) {
                 release.run();
@@ -414,7 +408,7 @@ public final class Chibaku {
             }
             if (age < CARRY_TICKS + CLOSED) {
                 if (age == CARRY_TICKS) {
-                    SubCommon.sound(level, c, SoundEvents.ANVIL_LAND, 1.4f, 0.5f);
+                    MoveSound.loose(level, c, ModSounds.PAIN_REDOMA_FECHA);
                 }
                 return false;
             }
@@ -430,7 +424,7 @@ public final class Chibaku {
         SubNet.send(level, PnNet.CORE, id, c, Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, PnNet.BURST, id, c, Vec3.ZERO, 1.2f, 0, 0);
         SubNet.send(level, PnNet.SHELL, id, c, Vec3.ZERO, 15, 12, 4);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.6f);
+        MoveSound.loose(level, c, ModSounds.PAIN_REDOMA_EXPLODE);
         if (target.isAlive()) {
             Combat.hurt(caster, target, Pain.frac(0.12));
             Combat.push(target, dir, 1.1, 0.7);

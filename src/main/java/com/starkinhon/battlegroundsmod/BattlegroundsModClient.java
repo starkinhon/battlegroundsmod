@@ -131,6 +131,7 @@ public class BattlegroundsModClient {
             com.starkinhon.battlegroundsmod.client.PowerSelectScreen.clearSwapHint();
             com.starkinhon.battlegroundsmod.client.ClientHooks.rewind();
             com.starkinhon.battlegroundsmod.client.outfit.Outfits.clear();
+            com.starkinhon.battlegroundsmod.client.outfit.ArmaduraLayer.clear();
             com.starkinhon.battlegroundsmod.client.SoulSkins.clear();
             com.starkinhon.battlegroundsmod.client.outfit.Sheaths.clear();
             com.starkinhon.battlegroundsmod.client.outfit.GourdLayer.clear();
@@ -247,6 +248,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(FxWorld::onRenderLevel));
         // With a shader pack: the effects' copies of real blocks, drawn in the world pass so the pack lights them.
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.WorldBlocks::onRenderLevel));
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.outfit.ArmaduraLascas::onRenderLevel));
         // Create world screen: the "Experiência definitiva" bubble over the Souls world type (pops up ~2 s).
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.SoulsWorldTypeBadge::onRenderPost);
         // Saitama: the hole in the clouds (before the game draws them) and his afterimages (from his drawn frames).
@@ -775,7 +777,7 @@ public class BattlegroundsModClient {
         // the divine Toji: the same body and skin (TojiDivinoEntity is a TojiEntity)
         event.registerEntityRenderer(ModEntities.TOJI_DIVINO.get(), BattlegroundsModClient::tojiDivinoRenderer);
         event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
-        event.registerEntityRenderer(ModEntities.GILGAMESH.get(), context -> new SoulBossRenderer<>(context, "gilgamesh", false));
+        event.registerEntityRenderer(ModEntities.GILGAMESH.get(), com.starkinhon.battlegroundsmod.client.GilgameshRenderer::new);
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
         event.registerEntityRenderer(ModEntities.DUMMY.get(), context -> new DummyRenderer<>(context, "steve"));
@@ -863,6 +865,7 @@ public class BattlegroundsModClient {
             if (event.getSkin(model) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new AuraEyesLayer<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.outfit.OutfitLayer(renderer));
+                renderer.addLayer(new com.starkinhon.battlegroundsmod.client.outfit.ArmaduraLayer<>(renderer, model == PlayerSkin.Model.SLIM));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.LuffyFx.Layer<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.OpmEyesLayer<>(renderer));
                 com.starkinhon.battlegroundsmod.client.fx.LuffyFx.wrapHeldLayer(renderer);

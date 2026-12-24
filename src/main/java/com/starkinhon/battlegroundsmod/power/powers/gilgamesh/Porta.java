@@ -40,13 +40,42 @@ import net.minecraft.world.phys.Vec3;
 public final class Porta {
     public static final int SLOT = PowerData.SLOT_SHIFT + 2;
     public static final Ability ABILITY = new Ability(0, 0, Porta::use);
-    private static final double FAR = 90, RADIUS = 46;
+    private static final double FAR = 90, RADIUS = 46, LOW = 9;
     private static final int RAIN = ticks(PortaPlan.R0), CLOSE = ticks(PortaPlan.V0), GATE = ticks(PortaPlan.GATE), FALL = ticks(PortaPlan.SWORD_FALL);
     private static final int JUMP = 318, POMMEL = 362, FREE = 420, OVER = 450;
+    public static final int TICKS = OVER;
     // The camera is his again (client/fx/gg/GgCinema): till then nothing touches him.
     private static final int SEEN = 388;
 
+    // The mob's next Shift+C is this one (it has no bar: GilgameshTactics decides).
+    private static final java.util.Set<Integer> PLAN = new java.util.HashSet<>();
+
     private Porta() {
+    }
+
+    // Who is in the middle of one, from the key to when he is let go: the boss's AI starts nothing else till then.
+    private static final java.util.Set<Integer> RUNNING = new java.util.HashSet<>();
+
+    public static boolean running(LivingEntity caster) {
+        return RUNNING.contains(caster.getId());
+    }
+
+    static void resetStatics() {
+        PLAN.clear();
+        RUNNING.clear();
+    }
+
+    public static void plan(LivingEntity caster) {
+        PLAN.add(caster.getId());
+    }
+
+    static boolean planned(LivingEntity caster) {
+        return PLAN.remove(caster.getId());
+    }
+
+    // Whether there is sky enough over him to rise.
+    public static boolean fits(LivingEntity caster) {
+        return room(Combat.level(caster), caster.position()) >= LOW;
     }
 
     private static int ticks(double seconds) {
@@ -61,7 +90,7 @@ public final class Porta {
     private static boolean use(LivingEntity caster, ServerLevel level) {
         Vec3 foot = SubCommon.ground(level, caster.position());
         double height = room(level, foot);
-        if (height < 9) {
+        if (height < LOW) {
             return Gilgamesh.no(caster, "porta_teto");
         }
         // over whoever he looks at or the ground there; looking at nothing, 50 blocks ahead
@@ -137,6 +166,7 @@ public final class Porta {
                 }
             }
             falling.sort((a, b) -> Integer.compare(a.at, b.at));
+            RUNNING.add(me);
             free = Freeze.holdLookFree(caster, FREE, this::place);
             caster.getData(ModAttachments.POWER).noFallTicks = Math.max(caster.getData(ModAttachments.POWER).noFallTicks, FREE + 200);
             Gilgamesh.sound(level, from, ModSounds.GILGAMESH_PORTA_SOBE, 1);
@@ -158,6 +188,7 @@ public final class Porta {
         void cut() {
             if (!over) {
                 over = true;
+                RUNNING.remove(me);
                 GgNet.send(level, GgNet.CANCEL, me, plan.foot);
                 free.run();
                 Intangible.free(caster);
@@ -172,6 +203,9 @@ public final class Porta {
             if (age < RAIN && guard.broken() || caster.isRemoved()) {
                 cut();
                 return true;
+            }
+            if (age == FREE) {
+                RUNNING.remove(me);
             }
             rise(age);
             if (age == ticks(PortaPlan.SEAL)) {

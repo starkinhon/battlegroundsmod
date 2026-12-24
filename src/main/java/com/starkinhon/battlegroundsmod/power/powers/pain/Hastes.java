@@ -5,17 +5,18 @@ package com.starkinhon.battlegroundsmod.power.powers.pain;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,6 +51,7 @@ public final class Hastes {
         SubCommon.busy(caster, 26);
         SubCommon.pose(caster, "pain.hastes");
         Pain.eyes(level, caster, 0.9f, 30);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_HASTE_TIRA);
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
                 return true;
@@ -77,7 +79,7 @@ public final class Hastes {
     private static void throwRod(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 to, int n, Vec3 off) {
         Vec3 dir = to.subtract(from).normalize();
         int id = caster.getId() * 4 + n + 1_000_000;
-        SubCommon.sound(level, from, SoundEvents.TRIDENT_THROW.value(), 1.4f, 0.8f + n * 0.1f);
+        MoveSound.loose(level, from, ModSounds.PAIN_HASTE_LANCA, 1, MoveSound.vary());
         SubNet.send(level, PnNet.RING, caster.getId(), from.add(dir.scale(0.8)), to, 1.6f, 4, 0);
         Vec3[] at = {from};
         Tasks.add(age -> {
@@ -86,7 +88,7 @@ public final class Hastes {
             for (LivingEntity t : Combat.alongLine(level, a, b, 0.7, caster)) {
                 Vec3 hitAt = Combat.center(t).add(off);
                 if (Defense.check(t, caster) != Defense.Result.NONE) {
-                    SubCommon.sound(level, hitAt, SoundEvents.SHIELD_BLOCK, 1.4f, 0.8f);
+                    MoveSound.loose(level, hitAt, ModSounds.PAIN_DEFENDE, 1, MoveSound.vary());
                     SubNet.send(level, PnNet.ROD, id, hitAt, dir.scale(-1).add(0, 0.6, 0), 3, 0, 0);
                     return true;
                 }
@@ -94,7 +96,7 @@ public final class Hastes {
                 Freeze.hold(t, PIN);
                 Stamina.drain(t, 5);
                 Pain.hit(level, hitAt, n == 2);
-                SubCommon.sound(level, hitAt, SoundEvents.TRIDENT_HIT, 1.6f, 0.7f);
+                MoveSound.loose(level, hitAt, ModSounds.PAIN_HASTE_CORPO, 1, MoveSound.vary());
                 SubNet.send(level, PnNet.ROD, id, hitAt, dir, 1, t.getId(), PIN);
                 return true;
             }
@@ -103,7 +105,7 @@ public final class Hastes {
                     net.minecraft.world.level.ClipContext.Fluid.NONE, caster));
             if (clip.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
                 Vec3 p = clip.getLocation();
-                SubCommon.sound(level, p, SoundEvents.TRIDENT_HIT_GROUND, 1.4f, 0.8f);
+                MoveSound.loose(level, p, ModSounds.PAIN_HASTE_CHAO, 1, MoveSound.vary());
                 SubNet.send(level, PnNet.ROD, id, p, dir, 2, 0, STUCK);
                 return true;
             }

@@ -75,6 +75,7 @@ public final class Gilgamesh {
     public static void resetStatics() {
         LAST.clear();
         Portao.resetStatics();
+        Porta.resetStatics();
         Espelho.resetStatics();
         Visao.resetStatics();
         Vimana.resetStatics();

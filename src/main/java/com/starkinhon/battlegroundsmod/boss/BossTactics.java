@@ -48,6 +48,32 @@ public interface BossTactics {
         return false;
     }
 
+    // The distance it fights from, however aggressive its phase is: it never rushes in, blinks or jumps at the target. 0 = the
+    // AI's own mood (up close or from range). Not asked under chaos.
+    default double keep(SoulBossAI ai) {
+        return 0;
+    }
+
+    // With keep: it stands its ground at that distance (and doesn't walk back from someone coming at it) instead of circling.
+    default boolean still(SoulBossAI ai) {
+        return false;
+    }
+
+    // The chance of reacting to what the target does (dodges, escapes), times this.
+    default double alert(SoulBossAI ai) {
+        return 1;
+    }
+
+    // The gap between two techniques (Percepcao.intervaloTecnicasTicks), times this.
+    default double gap(SoulBossAI ai) {
+        return 1;
+    }
+
+    // The cooldown of the move just used, times this.
+    default double recharge(SoulBossAI ai, String name) {
+        return 1;
+    }
+
     // What it is thinking, for /soul boss debug.
     default String mood() {
         return "";

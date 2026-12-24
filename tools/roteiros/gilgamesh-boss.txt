@@ -1,0 +1,90 @@
+# O Gilgamesh chefe: testa de longe de braços cruzados, irrita, fica cruel; de perto só tem os punhos e a Onda do Rei.
+# O que ele pensa (humor, golpes que levou) aparece em cima da barra.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=gilgamesh-boss
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 180 0
+/soul boss debug
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:gilgamesh 0.5 -60 -13.5
+espera 45
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+espera 25
+# a pose, de perto
+/devc camera fixa 2.6 -58.2 -9.6 143 8
+espera 4
+/devc print gilboss/01_testa_pose
+/devc camera duelo 20 5
+espera 50
+/devc print gilboss/02_testa
+espera 60
+/devc print gilboss/03_testa
+espera 60
+/devc print gilboss/04_testa
+espera 60
+/devc print gilboss/05_testa
+# em cima dele: apanha, e só depois de uns golpes solta a Onda do Rei
+/execute at @e[type=soulsbattlegrounds:gilgamesh,limit=1] run tp @s ~1.6 ~ ~
+/devc camera duelo 12 3
+espera 14
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 4 minecraft:player_attack by @s
+espera 14
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 4 minecraft:player_attack by @s
+/devc print gilboss/06_perto
+espera 14
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 4 minecraft:player_attack by @s
+espera 14
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 4 minecraft:player_attack by @s
+espera 14
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 4 minecraft:player_attack by @s
+espera 9
+/devc print gilboss/07_onda
+espera 10
+/devc print gilboss/08_onda
+/devc camera duelo 24 6
+espera 80
+/devc print gilboss/09_irritado
+espera 60
+/devc print gilboss/10_irritado
+espera 60
+/devc print gilboss/11_irritado
+espera 60
+/devc print gilboss/12_irritado
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 330 minecraft:player_attack by @s
+espera 30
+/devc print gilboss/13_cruel
+espera 40
+/devc print gilboss/14_cruel
+espera 40
+/devc print gilboss/15_cruel
+espera 40
+/devc print gilboss/16_cruel
+espera 40
+/devc print gilboss/17_cruel
+espera 40
+/devc print gilboss/18_cruel
+espera 40
+/devc print gilboss/19_cruel
+espera 40
+/devc print gilboss/20_cruel
+espera 40
+/devc print gilboss/21_cruel
+espera 40
+/devc print gilboss/22_cruel
+espera 40
+/devc print gilboss/23_cruel
+espera 40
+/devc print gilboss/24_cruel
+/kill @e[type=!player]
+sair

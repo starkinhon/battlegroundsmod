@@ -2,15 +2,16 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.pain;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Hover;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -38,7 +39,7 @@ public final class ShinraVila {
         Hover hover = Hover.lift(caster, level, H);
         Vec3 feet0 = caster.position();
         int g0 = Ruin.ground(level, Mth.floor(feet0.x), Mth.floor(feet0.z));
-        SubCommon.sound(level, feet0, SoundEvents.BEACON_POWER_SELECT, 2f, 0.4f);
+        MoveSound.own(level, feet0, ModSounds.PAIN_VILA_SOBE);
         Pain.lockGravity(caster, RELEASE + HANG);
         Tasks.add(age -> {
             hover.tick();
@@ -50,15 +51,13 @@ public final class ShinraVila {
                 // the world stops
                 Pain.grey(level, caster.position(), 0.85f, RELEASE - 40 + 2);
                 SubNet.send(level, PnNet.RING, caster.getId(), new Vec3(feet0.x, g0 + 1.05, feet0.z), Vec3.ZERO, 30, RELEASE - 40, 1);
-                SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 4f, 0.5f);
+                MoveSound.own(level, caster.position(), ModSounds.PAIN_VILA_SILENCIO);
                 Pain.eyes(level, caster, 1.4f, 30);
             }
             if (age == RELEASE) {
                 Vec3 o = caster.position().add(0, 0.6, 0);
                 Pain.hit(level, o, true);
-                SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 8f, 0.3f);
-                SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 8f, 0.4f);
-                SubCommon.sound(level, o, SoundEvents.LIGHTNING_BOLT_THUNDER, 6f, 0.5f);
+                MoveSound.loose(level, o, ModSounds.PAIN_VILA_SOLTA);
                 Pain.Shell opt = new Pain.Shell();
                 opt.damageIn = Pain.frac(0.60);
                 opt.damageOut = Pain.frac(0.15);

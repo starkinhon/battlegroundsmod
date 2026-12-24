@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.pain;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -10,11 +11,11 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -40,7 +41,7 @@ public final class Humano {
         SubCommon.pose(caster, "pain.humano");
         Pain.eyes(level, caster, 1.2f, WARN + DASH + PULLING);
         SubNet.send(level, PnNet.HULL, caster.getId(), caster.position(), Vec3.ZERO, WARN + 3, 0, 1);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1.6f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_HUMANO_AVISO);
         int[] grab = {-1};
         double[] last = {0};
         Tasks.add(age -> {
@@ -71,7 +72,7 @@ public final class Humano {
                 if (Defense.check(target, caster) != Defense.Result.NONE) {
                     // guarded: he is the one left open
                     Pain.hit(level, Combat.center(target), false);
-                    SubCommon.sound(level, target.position(), SoundEvents.SHIELD_BLOCK, 1.6f, 0.6f);
+                    MoveSound.loose(level, target.position(), ModSounds.PAIN_DEFENDE, 1, MoveSound.vary());
                     Stun.apply(caster, BLOCKED_STUN, true);
                     return true;
                 }
@@ -79,8 +80,7 @@ public final class Humano {
                 Combat.hurt(caster, target, Pain.frac(0.07));
                 Freeze.hold(target, PULLING);
                 SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, PULLING, target.getId(), 0);
-                SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 2f, 0.5f);
-                SubCommon.sound(level, target.position(), SoundEvents.WITHER_HURT, 1.2f, 0.6f);
+                MoveSound.own(level, target.position(), ModSounds.PAIN_HUMANO_ARRANCA);
                 return false;
             }
             if (age < grab[0] + PULLING) {
@@ -90,13 +90,13 @@ public final class Humano {
             }
             pullSoul(target);
             SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, SOUL, target.getId(), 1);
-            SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 2f, 0.4f);
+            MoveSound.loose(level, target.position(), ModSounds.PAIN_HUMANO_ALMA);
             Tasks.add(a2 -> {
                 if (a2 < SOUL) {
                     return !target.isAlive();
                 }
                 SubNet.send(level, PnNet.SOUL, caster.getId(), target.getEyePosition(), Vec3.ZERO, 0, target.getId(), 2);
-                SubCommon.sound(level, target.position(), SoundEvents.SOUL_ESCAPE.value(), 1.5f, 1.2f);
+                MoveSound.loose(level, target.position(), ModSounds.PAIN_HUMANO_VOLTA);
                 return true;
             });
             return true;
