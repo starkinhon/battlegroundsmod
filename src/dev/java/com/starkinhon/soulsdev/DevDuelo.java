@@ -102,7 +102,7 @@ public final class DevDuelo {
         rules.getRule(com.starkinhon.battlegroundsmod.boss.BossRules.ALL_BOSSES_TIER0).set(true, server);
         saida = server.getServerDirectory().resolve("soulsdev_duelos.csv");
         try {
-            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB;distMedia;humorA;humorB;golpesA;golpesB\n");
+            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB;distMedia;humorA;humorB;golpesA;golpesB;presoA;presoB\n");
         } catch (IOException e) {
             SoulsDev.log("duelo: não escreveu csv " + e);
         }
@@ -166,6 +166,7 @@ public final class DevDuelo {
         GOLPES_A.clear();
         GOLPES_B.clear();
         somaDist = 0;
+        presoA = presoB = 0;
         ultimoA = ultimoB = "";
         maiorA = maiorB = 0;
         maiorGolpeA = maiorGolpeB = "";
@@ -207,10 +208,10 @@ public final class DevDuelo {
         } else {
             vencedor = "tempo:" + (vidaA >= vidaB ? nomeA : nomeB);
         }
-        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s;%.1f;%s;%s;%s;%s\n", indice, nomeA, nomeB,
+        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s;%.1f;%s;%s;%s;%s;%.1f;%.1f\n", indice, nomeA, nomeB,
                 vencedor, Math.max(0, idade - 40) / 20.0, vidaA * 100, vidaB * 100, maiorA * 100, maiorGolpeA, maiorB * 100,
                 maiorGolpeB, mapa(DANO_A), mapa(DANO_B), somaDist / Math.max(1, idade - 40), segundos(HUMOR_A), segundos(HUMOR_B),
-                GOLPES_A, GOLPES_B);
+                GOLPES_A, GOLPES_B, presoA / 20.0, presoB / 20.0);
         try {
             Files.writeString(saida, linha, StandardOpenOption.APPEND);
         } catch (IOException e) {
@@ -241,11 +242,16 @@ public final class DevDuelo {
     private static final Map<String, Integer> GOLPES_A = new java.util.TreeMap<>();
     private static final Map<String, Integer> GOLPES_B = new java.util.TreeMap<>();
     private static double somaDist;
+    // ticks que cada lado passou atordoado de verdade
+    private static int presoA;
+    private static int presoB;
     private static String ultimoA = "";
     private static String ultimoB = "";
 
     private static void amostrar() {
         somaDist += ladoA.distanceTo(ladoB);
+        presoA += com.starkinhon.battlegroundsmod.combat.Stun.real(ladoA) ? 1 : 0;
+        presoB += com.starkinhon.battlegroundsmod.combat.Stun.real(ladoB) ? 1 : 0;
         ultimoA = amostrar(ladoA, HUMOR_A, GOLPES_A, ultimoA);
         ultimoB = amostrar(ladoB, HUMOR_B, GOLPES_B, ultimoB);
     }

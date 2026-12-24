@@ -288,6 +288,9 @@ public final class Byakuya {
             SubCommon.warn(caster, "byakuya.senka_no_target", 18);
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, target.position())) {
+            return false;
+        }
         Vec3 from = caster.position();
         Vec3 way = SubCommon.flat(target.position().subtract(from));
         // the page: he shows up 1.4 behind it (seen from where he was), facing it

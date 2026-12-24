@@ -200,7 +200,7 @@ public final class Melee {
         data.punchDelay = Math.max(1, Math.round((golpe.windUp() + golpe.recuperacaoTicks())
                 / com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon.punchSpeed(attacker)));
         data.punchQueued = false;
-        CombatMode.enter(attacker);
+        CombatMode.attack(attacker);
         Stamina.gain(attacker, StaminaSpec.get().ganhoGolpePct());
         boolean sword = SwordArts.held(attacker);
         int windUp = golpe.windUp();

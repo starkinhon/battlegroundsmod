@@ -126,7 +126,7 @@ public final class SwordArts {
         int interrupts = data.interrupts;
         int color = color(attacker);
         data.busyTicks = DASH_REVEAL + 2;
-        CombatMode.enter(attacker);
+        CombatMode.attack(attacker);
         // The combo goes on from the next hit, as after the punching Dash Attack.
         ComboSpec combo = ComboSpec.get();
         int step = Math.floorMod(spec.golpeDoCombo(), combo.golpes().size());

@@ -195,7 +195,7 @@ abstract class TacticsBase implements BossTactics {
     // A blink straight away from the target (or to a side when that is blocked), landing on the ground.
     protected boolean blinkAway(SoulBossAI ai, double far) {
         LivingEntity target = ai.target();
-        if (target == null) {
+        if (target == null || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(boss, null)) {
             return false;
         }
         Vec3 from = boss.position();

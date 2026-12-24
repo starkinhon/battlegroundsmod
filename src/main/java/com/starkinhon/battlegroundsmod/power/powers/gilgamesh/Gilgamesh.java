@@ -69,12 +69,14 @@ public final class Gilgamesh {
     public static void register() {
         Espelho.register();
         Visao.register();
+        Porta.register();
         Vimana.registerEvents();
     }
 
     public static void resetStatics() {
         LAST.clear();
         Portao.resetStatics();
+        Enkidu.resetStatics();
         Porta.resetStatics();
         Espelho.resetStatics();
         Visao.resetStatics();

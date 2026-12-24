@@ -279,6 +279,9 @@ public final class Movement {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_fuga"), true);
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(player, target.position())) {
+            return;
+        }
         Vec3 spot = spotInFront(player, target, spec.distanciaFrente());
         if (spot == null) {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_blocked"), true);

@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
 // Inseto de Alma: eaten once, it lives on in its eater's soul for good (kept on death): they never go hungry again.
 // The hunger bar is held FULL (FOOD_LEVEL) every tick, so nobody ever stops to farm food. Saturation stays at 0.
 // Life (Stark, 2026-11-12: "sem lutar, ela cura automaticamente e lentamente"): vanilla's full-bar regen is switched off
-// (it healed in the middle of a fight too) and the insect heals by itself only OUT of combat mode, after REST_TICKS
-// without taking damage, HEAL_FRACTION of the max life every HEAL_INTERVAL. Proportional to max life, since life comes
+// (it healed in the middle of a fight too) and the insect heals by itself only OUT of a fight (CombatMode.fighting: attacking
+// from afar counts too), after REST_TICKS without taking damage, HEAL_FRACTION of the max life every HEAL_INTERVAL. Proportional to max life, since life comes
 // from the tier (+50 per tier): a Tier 0 fills up in the same time as a human. Off with the naturalRegeneration rule.
 // Eating it gives the advancement data/soulsbattlegrounds/advancement/soul_insect.json.
 public class SoulInsectItem extends Item {
@@ -72,7 +72,7 @@ public class SoulInsectItem extends Item {
 
     private static void heal(ServerPlayer player) {
         if (!player.isAlive() || !player.isHurt() || player.tickCount % HEAL_INTERVAL != 0
-                || CombatMode.in(player) || player.tickCount - player.getCombatTracker().lastDamageTime < REST_TICKS
+                || CombatMode.fighting(player) || player.tickCount - player.getCombatTracker().lastDamageTime < REST_TICKS
                 || !player.serverLevel().getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION)) {
             return;
         }

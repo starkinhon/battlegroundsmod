@@ -925,6 +925,9 @@ public final class Kakashi {
             if (SubCommon.solid(level, spot.add(0, 0.5, 0)) || SubCommon.solid(level, spot.add(0, 1.5, 0))) {
                 spot = target.position().add(SubCommon.flat(caster.position().subtract(target.position())).scale(1.7));
             }
+            if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.lockedJump(caster, spot)) {
+                spot = caster.position();
+            }
             behind[0] = spot;
             Vec3 face = target.position().subtract(spot);
             float y = (float) (Math.atan2(-face.x, face.z) * 180 / Math.PI);
@@ -994,6 +997,9 @@ public final class Kakashi {
         LivingEntity target = NrCommon.target(caster, 20);
         if (target == null) {
             SubCommon.warn(caster, "kakashi.no_target");
+            return false;
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, target.position())) {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);

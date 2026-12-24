@@ -1,0 +1,78 @@
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc hud off
+/devc fov 70
+/time set noon
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/dev soltar
+/kill @e[type=!player]
+/tp @s 60.5 -60 60.5 180 0
+/soul boss debug
+espera 120
+/gamerule doImmediateRespawn true
+/gamemode survival
+/effect give @s minecraft:resistance 6000 3 true
+/attribute @s minecraft:generic.max_health base set 1024
+/effect give @s minecraft:instant_health 1 9 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:gilgamesh 60.5 -60 44.5
+espera 60
+/execute as @e[type=soulsbattlegrounds:gilgamesh] run data merge entity @s {Health:1000f}
+/damage @e[type=soulsbattlegrounds:gilgamesh,limit=1] 1 minecraft:player_attack by @s
+/devc camera tras 7 2.5
+espera 9
+/devc print gpren/01
+espera 9
+/devc print gpren/02
+espera 9
+/devc print gpren/03
+espera 9
+/devc print gpren/04
+espera 9
+/devc print gpren/05
+espera 9
+/devc print gpren/06
+espera 9
+/devc print gpren/07
+espera 9
+/devc print gpren/08
+espera 9
+/devc print gpren/09
+espera 9
+/devc print gpren/10
+espera 9
+/devc print gpren/11
+espera 9
+/devc print gpren/12
+espera 9
+/devc print gpren/13
+espera 9
+/devc print gpren/14
+espera 9
+/devc print gpren/15
+espera 9
+/devc print gpren/16
+espera 9
+/devc print gpren/17
+espera 9
+/devc print gpren/18
+espera 9
+/devc print gpren/19
+espera 9
+/devc print gpren/20
+espera 9
+/devc print gpren/21
+espera 9
+/devc print gpren/22
+espera 9
+/devc print gpren/23
+espera 9
+/devc print gpren/24
+espera 9
+/devc print gpren/25
+espera 9
+/devc print gpren/26
+sair
