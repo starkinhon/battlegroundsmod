@@ -3693,7 +3693,7 @@
   "ability.soulsbattlegrounds.pain.5.tags": "Defesa,Cura,Estamina",
   "ability.soulsbattlegrounds.pain.6.desc": "Seu corpo brilha 0,7 s (o aviso), você avança até 7 blocos e agarra a cabeça: a alma sai e o alvo fica 10 s sem técnicas (só soco, Forte, Barragem e Dash Attack).\n\nSe ele defender, quem fica stunado 1,5 s é você.",
   "ability.soulsbattlegrounds.pain.6.tags": "Agarrão,Selo,Avanço",
-  "ability.soulsbattlegrounds.pain.7.desc": "Dois braços mecânicos saem das costas e disparam 8 mísseis que caem em volta do alvo (até 34 blocos). Cada um marca o chão antes de cair: dá pra fugir.\n\nCada míssil explode em área e quebra paredes.",
+  "ability.soulsbattlegrounds.pain.7.desc": "Quatro braços mecânicos saem das costas e disparam 8 mísseis que caem em volta do alvo (até 34 blocos). Cada um marca o chão antes de cair: dá pra fugir.\n\nCada míssil explode em área e quebra paredes.",
   "ability.soulsbattlegrounds.pain.7.tags": "Projétil,Área,Destruição",
   "ability.soulsbattlegrounds.pain.8.desc": "Puxa chão, paredes e inimigos (até 12 blocos) pra uma órbita em volta de você. Depois de 2,6 s solta tudo: estilhaços pra todo lado (30 blocos) e quem estava na órbita é arremessado.\n\nNão dá pra bloquear.",
   "ability.soulsbattlegrounds.pain.8.tags": "Ult,Área,Puxão,Destruição,Gravidade",

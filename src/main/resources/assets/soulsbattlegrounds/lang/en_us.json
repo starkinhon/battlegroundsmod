@@ -3693,7 +3693,7 @@
   "ability.soulsbattlegrounds.pain.5.tags": "Defense,Heal,Stamina",
   "ability.soulsbattlegrounds.pain.6.desc": "Your body glows for 0.7 s (the warning), you dash up to 7 blocks and grab the head: the soul comes out and the target has no techniques for 10 s (only punches, Strong, Barrage and Dash Attack).\n\nIf they guard, you're the one stunned for 1.5 s.",
   "ability.soulsbattlegrounds.pain.6.tags": "Grab,Seal,Dash",
-  "ability.soulsbattlegrounds.pain.7.desc": "Two mechanical arms come out of your back and fire 8 missiles that land around the target (up to 34 blocks). Each one marks the ground before it lands: you can run.\n\nEach missile blows up an area and breaks walls.",
+  "ability.soulsbattlegrounds.pain.7.desc": "Four mechanical arms come out of your back and fire 8 missiles that land around the target (up to 34 blocks). Each one marks the ground before it lands: you can run.\n\nEach missile blows up an area and breaks walls.",
   "ability.soulsbattlegrounds.pain.7.tags": "Projectile,Area,Destruction",
   "ability.soulsbattlegrounds.pain.8.desc": "Pulls ground, walls and enemies (up to 12 blocks) into an orbit around you. After 2.6 s it lets everything go: shrapnel everywhere (30 blocks) and whoever was in orbit gets thrown.\n\nCan't be blocked.",
   "ability.soulsbattlegrounds.pain.8.tags": "Ult,Area,Pull,Destruction,Gravity",
