@@ -1611,6 +1611,11 @@ public final class ChallengeArenas {
             return;
         }
         Player nearest = level.getNearestPlayer(event.getX(), event.getY(), event.getZ(), 128, false);
+        // /gamerule soulsSpawnTodasAlmas: in the normal world nobody is held back by the tier or by not being beaten yet
+        if (level.dimension() == Level.OVERWORLD && nearest != null
+                && com.starkinhon.battlegroundsmod.universe.RoamingSouls.allSouls(level)) {
+            return;
+        }
         if (level.dimension() == Level.OVERWORLD) {
             // The universes are biomes of the normal world now (Stark 2026-11-11): the characters roam the whole world,
             // rare, and nobody more than two tiers above the nearest player (a Tier 10 meets up to Tier 8), so the
