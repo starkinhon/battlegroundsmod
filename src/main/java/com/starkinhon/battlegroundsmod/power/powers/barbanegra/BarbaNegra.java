@@ -9,11 +9,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
@@ -117,7 +119,7 @@ public final class BarbaNegra {
             Vec3 c = chest(self);
             SubNet.send(level, BnNet.SWALLOW, self.getId(), c, Vec3.ZERO, 1, 0, 0);
             screen(level, c, 1, 0.6, 0.15);
-            SubCommon.sound(level, c, net.minecraft.sounds.SoundEvents.SCULK_CATALYST_BLOOM, 2f, 0.5f);
+            MoveSound.loose(level, c, ModSounds.BARBANEGRA_ENGOLE);
         }
         event.setAmount(amount);
     }

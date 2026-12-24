@@ -736,6 +736,756 @@
       "soulsbattlegrounds:shigaraki/shiftv_fim"
     ]
   },
+  "pain_shinra_carga": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_shinra_carga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/shinra_carga",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_shinra_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_shinra_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/shinra_solta",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "pain_shinra_mao": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_shinra_mao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/shinra_mao",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "pain_bansho_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_bansho_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/bansho_puxa",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_bansho_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_bansho_pega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/bansho_pega",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_bansho_repele": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_bansho_repele",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/bansho_repele",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_haste_tira": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_haste_tira",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/haste_tira",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "pain_haste_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_haste_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/haste_lanca_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_lanca_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_lanca_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_haste_corpo": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_haste_corpo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/haste_corpo_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_corpo_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_corpo_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_haste_chao": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_haste_chao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/haste_chao_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_chao_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/haste_chao_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_defende": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_defende",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/defende",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_vila_sobe": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_vila_sobe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/vila_sobe",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "pain_vila_silencio": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_vila_silencio",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/vila_silencio",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "pain_vila_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_vila_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/vila_solta",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "pain_lua_forma": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_lua_forma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/lua_forma",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_lua_nasce": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_lua_nasce",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/lua_nasce",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "pain_lua_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_lua_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/lua_puxa_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "soulsbattlegrounds:pain/lua_puxa_2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "soulsbattlegrounds:pain/lua_puxa_3",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "pain_lua_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_lua_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/lua_cai",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "pain_lua_impacto": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_lua_impacto",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/lua_impacto",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "pain_redoma_forma": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_forma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_forma",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_redoma_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_lanca",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_redoma_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_bate",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_redoma_arrasta": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_arrasta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_arrasta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "pain_redoma_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_fecha",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_redoma_explode": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_explode",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_explode",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "pain_redoma_vazia": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_redoma_vazia",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/redoma_vazia",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_preta_abre": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_preta_abre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/preta_abre",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_preta_bebe": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_preta_bebe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/preta_bebe_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:pain/preta_bebe_2",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_preta_suga": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_preta_suga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/preta_suga",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_preta_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_preta_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/preta_fecha",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_preta_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_preta_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/preta_estoura",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "pain_humano_aviso": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_humano_aviso",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/humano_aviso",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_humano_arranca": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_humano_arranca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/humano_arranca",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_humano_alma": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_humano_alma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/humano_alma",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_humano_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_humano_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/humano_volta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_asura_bracos": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_asura_bracos",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/asura_bracos",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "pain_asura_missil": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_asura_missil",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/asura_missil_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:pain/asura_missil_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:pain/asura_missil_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "pain_asura_explode": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_asura_explode",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/asura_explode_1",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "soulsbattlegrounds:pain/asura_explode_2",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "soulsbattlegrounds:pain/asura_explode_3",
+        "attenuation_distance": 160
+      },
+      {
+        "name": "soulsbattlegrounds:pain/asura_explode_4",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "pain_asura_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_asura_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/asura_fecha",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "pain_tempestade_gira": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_tempestade_gira",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/tempestade_gira",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "pain_tempestade_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.pain_tempestade_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:pain/tempestade_solta",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "barbanegra_engole": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_engole",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/engole",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "barbanegra_kurouzu_braco": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_braco",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_braco",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_kurouzu_ralo": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_ralo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_ralo",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "barbanegra_come": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_come",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/come_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/come_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_kurouzu_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_puxa",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "barbanegra_kurouzu_segura": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_segura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_segura",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "barbanegra_kurouzu_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_solta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_kurouzu_soco": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kurouzu_soco",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kurouzu_soco",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "barbanegra_kaishin_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_fecha",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_kaishin_pulso1": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_pulso1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_pulso1",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_kaishin_pulso2": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_pulso2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_pulso2",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "barbanegra_kaishin_pulso3": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_pulso3",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_pulso3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "barbanegra_kaishin_soco1": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_soco1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_soco1",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "barbanegra_kaishin_soco2": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_soco2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_soco2",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "barbanegra_kaishin_soco3": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaishin_soco3",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaishin_soco3",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "barbanegra_chao_pula": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_chao_pula",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/chao_pula",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_chao_soco": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_chao_soco",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/chao_soco",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "barbanegra_replica": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_replica",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/replica_1",
+        "attenuation_distance": 192
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/replica_2",
+        "attenuation_distance": 192
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/replica_3",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "barbanegra_buraco_toca": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_buraco_toca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/buraco_toca",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "barbanegra_buraco_abre": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_buraco_abre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/buraco_abre",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "barbanegra_afunda": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_afunda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/afunda_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/afunda_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "barbanegra_buraco_engole": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_buraco_engole",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/buraco_engole",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "barbanegra_kaikyo_agarra": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaikyo_agarra",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaikyo_agarra",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "barbanegra_kaikyo_vira": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaikyo_vira",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaikyo_vira",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "barbanegra_kaikyo_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_kaikyo_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/kaikyo_volta",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "barbanegra_liberacao_incha": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_liberacao_incha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_incha",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "barbanegra_liberacao_cospe": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_liberacao_cospe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_cospe",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "barbanegra_liberacao_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_liberacao_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_bate_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_bate_2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_bate_3",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:barbanegra/liberacao_bate_4",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "barbanegra_terremoto_buraco": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_terremoto_buraco",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/terremoto_buraco",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "barbanegra_terremoto_trevas": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_terremoto_trevas",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/terremoto_trevas",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "barbanegra_terremoto_luz": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_terremoto_luz",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/terremoto_luz",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "barbanegra_terremoto_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_terremoto_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/terremoto_estoura",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "barbanegra_terremoto_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.barbanegra_terremoto_onda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:barbanegra/terremoto_onda",
+        "attenuation_distance": 448
+      }
+    ]
+  },
   "gilgamesh_portal": {
     "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_portal",
     "sounds": [

@@ -2,16 +2,17 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.pain;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -36,8 +37,12 @@ public final class Asura {
         SubCommon.pose(caster, "pain.asura");
         Pain.eyes(level, caster, 0.9f, ARMS);
         SubNet.send(level, PnNet.ARMS, caster.getId(), caster.position(), Vec3.ZERO, ARMS, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.PISTON_EXTEND, 1.6f, 0.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.IRON_GOLEM_REPAIR, 1.4f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_ASURA_BRACOS);
+        Tasks.later(ARMS, () -> {
+            if (caster.isAlive() && data.interrupts == interrupts) {
+                MoveSound.own(level, caster.position(), ModSounds.PAIN_ASURA_FECHA);
+            }
+        });
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
                 SubNet.send(level, PnNet.ARMS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
@@ -65,7 +70,7 @@ public final class Asura {
         double bend = 9 + i % 3 * 2;
         int id = caster.getId() * 16 + i + 2_000_000;
         SubNet.send(level, PnNet.MARK, id, spot, Vec3.ZERO, FLIGHT + 4, 0, 0);
-        SubCommon.sound(level, s0, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 0.7f + i * 0.04f);
+        MoveSound.loose(level, s0, ModSounds.PAIN_ASURA_MISSIL, 1, MoveSound.vary());
         SubNet.send(level, PnNet.MISSILE, id, s0, spot.add(0, 0.3, 0), 0, FLIGHT, (float) bend);
         Tasks.add(age -> {
             if (age + 1 < FLIGHT) {
@@ -73,7 +78,7 @@ public final class Asura {
             }
             SubNet.send(level, PnNet.MISSILE, id, spot, Vec3.ZERO, 1, 0, 0);
             SubNet.send(level, PnNet.HIT, 0, spot.add(0, 0.5, 0), Vec3.ZERO, i == N - 1 ? 3 : 2, 0, 0);
-            SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 2f, 1.0f);
+            MoveSound.loose(level, spot, ModSounds.PAIN_ASURA_EXPLODE, 0.85f, MoveSound.vary());
             for (LivingEntity t : Combat.inRadius(level, spot.add(0, 0.8, 0), BLAST, caster)) {
                 Combat.hurt(caster, t, Pain.frac(0.035));
                 Combat.pushFrom(t, spot, 0.7, 0.5);

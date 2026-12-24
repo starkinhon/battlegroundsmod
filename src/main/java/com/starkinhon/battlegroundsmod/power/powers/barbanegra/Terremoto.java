@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
@@ -15,12 +16,12 @@ import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -46,8 +47,7 @@ public final class Terremoto {
         SubCommon.pose(caster, "barbanegra.terremoto");
         Vec3 o0 = caster.position();
         BarbaNegra.grade(level, o0, 0.75, 0, 5);
-        SubCommon.sound(level, o0, SoundEvents.WARDEN_EMERGE, 2f, 0.4f);
-        SubCommon.sound(level, o0, SoundEvents.SCULK_SHRIEKER_SHRIEK, 2f, 0.3f);
+        MoveSound.own(level, o0, ModSounds.BARBANEGRA_TERREMOTO_BURACO);
         Vec3[] gp = {null};
         List<Vec3> domeCracks = new ArrayList<>();
         Tasks.add(age -> {
@@ -89,8 +89,7 @@ public final class Terremoto {
                 BarbaNegra.hitstop(caster, 2);
                 BarbaNegra.darkHit(level, gp[0].add(0, 1, 0), true);
                 SubNet.send(level, BnNet.INK, 0, gp[0].add(0, 1, 0), Vec3.ZERO, 90, 2.4f, 2.4f);
-                SubCommon.sound(level, gp[0], SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.35f);
-                SubCommon.sound(level, gp[0], SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.3f);
+                MoveSound.loose(level, gp[0], ModSounds.BARBANEGRA_TERREMOTO_TREVAS);
                 Ruin.bowl(level, gp[0].x, gp[0].z, 6, 4, 5, 0, Ruin.opts());
                 BlocosVoando.crater(level, gp[0], 6, 18, 40);
                 fissures(level, gp[0], 10, 10, 118, 98);
@@ -101,8 +100,7 @@ public final class Terremoto {
                 BarbaNegra.screen(level, g, 2, 1.6, 0.4);
                 BarbaNegra.hitstop(caster, 2);
                 BarbaNegra.halo(level, g.add(0, 2, 0), 3, 20, 8);
-                SubCommon.sound(level, g, SoundEvents.GLASS_BREAK, 3f, 0.4f);
-                SubCommon.sound(level, g, SoundEvents.BEACON_POWER_SELECT, 2f, 0.5f);
+                MoveSound.loose(level, g, ModSounds.BARBANEGRA_TERREMOTO_LUZ);
                 for (int i = 0; i < 16; i++) {
                     double a = SubCommon.RANDOM.nextDouble() * Math.PI * 2, e = BarbaNegra.rr(0.08, 1.15);
                     Vec3 n = new Vec3(Math.cos(a) * Math.cos(e), Math.sin(e) * 0.62, Math.sin(a) * Math.cos(e)).normalize();
@@ -128,9 +126,7 @@ public final class Terremoto {
                 }
                 BarbaNegra.disk(level, g, 40, 18);
                 BarbaNegra.halo(level, g.add(0, 4, 0), 10, 50, 12);
-                SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.3f);
-                SubCommon.sound(level, g, SoundEvents.GLASS_BREAK, 4f, 0.3f);
-                SubCommon.sound(level, g, SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.35f);
+                MoveSound.loose(level, g, ModSounds.BARBANEGRA_TERREMOTO_ESTOURA);
                 Ruin.bowl(level, g.x, g.z, 15, 7, 9, 0, Ruin.opts());
                 BlocosVoando.crater(level, g, 15, 22, 140);
                 wave(level, caster, g);
@@ -232,6 +228,7 @@ public final class Terremoto {
         Set<Integer> hit = new HashSet<>();
         double[] lastR = {10};
         boolean blocks = BlockRules.canBreak(level);
+        MoveSound.loose(level, g, ModSounds.BARBANEGRA_TERREMOTO_ONDA);
         Tasks.add(age -> {
             double k = Math.min(1, (age + 1) / 88.0);
             double rf = 10 + 112 * k, amp = 10 * (1 - rf / 170);
@@ -274,9 +271,6 @@ public final class Terremoto {
                 Combat.hurt(caster, t, Mth.lerp((float) Math.min(1, L / 120), BarbaNegra.frac(0.36), BarbaNegra.frac(0.12)));
                 Combat.push(t, BarbaNegra.flat(d), 0.9, (20 * (1 - L / 160) + 8) * 0.05);
                 Stun.apply(t, 30);
-            }
-            if (age % 6 == 0) {
-                SubCommon.sound(level, g, SoundEvents.WARDEN_DIG, 3f, 0.4f);
             }
             lastR[0] = rf;
             return k >= 1;

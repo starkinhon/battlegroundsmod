@@ -5,16 +5,17 @@ package com.starkinhon.battlegroundsmod.power.powers.pain;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +43,7 @@ public final class Tempestade {
         Vec3 o = caster.position().add(0, 1.2, 0);
         int ground = Ruin.ground(level, Mth.floor(o.x), Mth.floor(o.z));
         SubNet.send(level, PnNet.STORM, caster.getId(), o, Vec3.ZERO, 0, (float) PULL, RELEASE);
-        SubCommon.sound(level, o, SoundEvents.ELYTRA_FLYING, 2f, 0.5f);
+        MoveSound.own(level, o, ModSounds.PAIN_TEMPESTADE_GIRA);
         Pain.lockGravity(caster, RELEASE);
         PnCarve.bowl(level, o.x, o.z, PULL, 3, GROW, 3, 2.2, 1.6, ground, null);
         Set<Integer> caught = new HashSet<>();
@@ -69,15 +70,11 @@ public final class Tempestade {
                         Combat.hurt(caster, t, Pain.frac(0.02));
                     }
                 }
-                if (age % 10 == 0) {
-                    SubCommon.sound(level, o, SoundEvents.GRAVEL_BREAK, 1.6f, 0.6f);
-                }
                 return false;
             }
             Pain.hit(level, o, true);
             SubNet.send(level, PnNet.STORM, caster.getId(), o, Vec3.ZERO, 1, (float) SHRAPNEL, 0);
-            SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.6f);
-            SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.7f);
+            MoveSound.loose(level, o, ModSounds.PAIN_TEMPESTADE_SOLTA);
             Pain.Shell opt = new Pain.Shell();
             opt.damageIn = Pain.frac(0.07);
             opt.damageOut = Pain.frac(0.04);

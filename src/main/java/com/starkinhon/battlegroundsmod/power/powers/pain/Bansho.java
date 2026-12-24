@@ -5,15 +5,16 @@ package com.starkinhon.battlegroundsmod.power.powers.pain;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -86,7 +87,7 @@ public final class Bansho {
         SubCommon.pose(caster, "pain.bansho");
         Pain.eyes(level, caster, 1f, 40);
         SubNet.send(level, PnNet.RING, caster.getId(), Combat.center(target), Combat.center(caster), 3.5f, AIM, 1);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.PAIN_BANSHO_PUXA);
         Pain.lockGravity(caster, AIM + PULL + HOLD);
         Vec3[] start = new Vec3[1];
         Tasks.add(age -> {
@@ -100,7 +101,6 @@ public final class Bansho {
             if (age == AIM) {
                 start[0] = target.position();
                 SubNet.send(level, PnNet.PULL_ONE, caster.getId(), Combat.handPos(caster), Combat.center(target), 0, PULL, 0);
-                SubCommon.sound(level, target.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.6f, 0.6f);
                 Runnable rel = Freeze.holdLookFree(target, PULL + HOLD, a -> spot(caster, start[0], Math.min(1, a / (double) PULL)));
                 HELD.put(caster.getId(), new Held(target, rel, level.getGameTime() + PULL + HOLD));
                 Combat.hurt(caster, target, Pain.frac(0.03));
@@ -108,7 +108,7 @@ public final class Bansho {
             }
             if (age == AIM + PULL) {
                 Pain.hit(level, Combat.handPos(caster), true);
-                SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.5f, 0.6f);
+                MoveSound.own(level, caster.position(), ModSounds.PAIN_BANSHO_PEGA);
                 SubNet.send(level, PnNet.PULL_ONE, caster.getId(), Combat.handPos(caster), Combat.center(target), 1, HOLD, 0);
             }
             if (held(caster) == null) {
@@ -137,7 +137,7 @@ public final class Bansho {
         SubCommon.pose(caster, "pain.bansho_repele");
         Pain.hit(level, o, false);
         SubNet.send(level, PnNet.SHELL, caster.getId(), o, dir, 4f, 5, 0);
-        SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 1.1f);
+        MoveSound.loose(level, o, ModSounds.PAIN_BANSHO_REPELE);
         Combat.hurt(caster, target, Pain.frac(0.06));
         Combat.push(target, dir, 1.7, 0.45);
         com.starkinhon.battlegroundsmod.combat.Stun.apply(target, 25);

@@ -184,5 +184,6 @@ public final class SubCommon {
     // The world closed (ServerReset): nothing of it is kept for the next one (old entities, old game times).
     public static void resetStatics() {
         STATES.clear();
+        MoveSound.resetStatics();
     }
 }

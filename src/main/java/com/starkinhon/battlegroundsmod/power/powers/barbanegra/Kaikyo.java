@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
@@ -14,12 +15,12 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -74,7 +75,7 @@ public final class Kaikyo {
         int hA = caster.getId(), hB = caster.getId() + 1_000_000;
         SubCommon.busy(caster, 34);
         SubCommon.pose(caster, "barbanegra.kaikyo");
-        SubCommon.sound(level, o, SoundEvents.WARDEN_HEARTBEAT, 1.6f, 0.55f);
+        MoveSound.own(level, o, ModSounds.BARBANEGRA_KAIKYO_AGARRA);
         List<Col> cols = BlockRules.canBreak(level) ? columns(level, o, rt) : List.of();
         Set<Integer> rolled = new HashSet<>();
         int[] cursor = {0};
@@ -104,7 +105,6 @@ public final class Kaikyo {
                 BarbaNegra.crack(level, hr.add(fw.scale(0.3)), fw, 2.2, 24);
                 BarbaNegra.crack(level, hl.add(fw.scale(0.3)), fw, 2.2, 24);
                 BarbaNegra.halo(level, hr.add(hl).scale(0.5), 2, 9, 9);
-                SubCommon.sound(level, c, SoundEvents.GLASS_BREAK, 2f, 0.5f);
             }
             if (age > GRAB && age < PULL && SubCommon.RANDOM.nextFloat() < 0.6f) {
                 Vec3 h = SubCommon.RANDOM.nextBoolean() ? hr : hl;
@@ -122,9 +122,7 @@ public final class Kaikyo {
                 BarbaNegra.hitstop(caster, 3);
                 BarbaNegra.grade(level, o, 0.35, 0, 10);
                 BarbaNegra.disk(level, o, R, 24);
-                SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.4f);
-                SubCommon.sound(level, p, SoundEvents.GLASS_BREAK, 3f, 0.4f);
-                SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 2.5f, 0.4f);
+                MoveSound.loose(level, p, ModSounds.BARBANEGRA_KAIKYO_VIRA);
             }
             if (age < PULL) {
                 return false;
@@ -142,7 +140,7 @@ public final class Kaikyo {
                 ang = ANGLE * (1 - k * k * (3 - 2 * k));
                 BarbaNegra.screen(level, o, 0, 0.35, 0);
                 if (age == BACK) {
-                    SubCommon.sound(level, o, SoundEvents.WARDEN_EMERGE, 2.5f, 0.5f);
+                    MoveSound.loose(level, o, ModSounds.BARBANEGRA_KAIKYO_VOLTA);
                 }
             }
             SubNet.send(level, BnNet.TILT, caster.getId(), o, rt.scale(-1), (float) ang, R, 0);

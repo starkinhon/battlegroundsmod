@@ -1,0 +1,156 @@
+# Pain e Barba Negra: os sons que dependem de uma situacao (combo da mao, bola que nao acerta, soltar o alvo, barreira que
+# bebe uma tecnica, trevas que engolem). Complemento de pain-bn-sons.txt.
+/devc fechar
+/devc janela 320 180
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+
+/soul escolher pain
+espera 40
+
+/tp @s 20700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 20700 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bansho_shinra
+/devc tecla x 2
+espera 28
+/devc marca SOM shinra_mao
+/devc tecla z 2
+espera 70
+
+/tp @s 21400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 0
+espera 5
+/devc marca SOM redoma_vazia
+/devc tecla b 2
+espera 90
+
+/tp @s 22100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 22100 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM hastes
+/devc tecla c 2
+espera 80
+
+/tp @s 22800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 0
+espera 5
+/devc marca SOM hastes_chao
+/devc olhar 0 35
+/devc tecla c 2
+espera 70
+
+/tp @s 23500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon soulsbattlegrounds:barbanegra 23500 -60 12 {PersistenceRequired:1b}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM preta_bebe
+/gamemode survival
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 4
+/dev skill b @e[type=soulsbattlegrounds:barbanegra,limit=1]
+espera 110
+/gamemode creative
+
+/soul escolher barbanegra
+espera 40
+
+/tp @s 24200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 24200 -60 9 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kurouzu_solta
+/devc tecla z 2
+espera 110
+
+/tp @s 24900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 24900 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kaishin1
+/devc tecla x 2
+espera 110
+/devc mirar
+espera 5
+/devc marca SOM kaishin2
+/devc tecla x 21
+espera 120
+
+/tp @s 25600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon soulsbattlegrounds:pain 25600 -60 16 {PersistenceRequired:1b}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM engole1
+/gamemode survival
+/dev skill c shift @e[type=soulsbattlegrounds:pain,limit=1]
+espera 110
+/gamemode creative
+
+/tp @s 26300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon soulsbattlegrounds:pain 26300 -60 16 {PersistenceRequired:1b}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM engole2
+/gamemode survival
+/dev skill c shift @e[type=soulsbattlegrounds:pain,limit=1]
+espera 110
+/gamemode creative
+
+/tp @s 27000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon soulsbattlegrounds:pain 27000 -60 16 {PersistenceRequired:1b}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM engole3
+/gamemode survival
+/dev skill c shift @e[type=soulsbattlegrounds:pain,limit=1]
+espera 110
+/gamemode creative
+sair
