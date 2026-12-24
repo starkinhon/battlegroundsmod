@@ -39,7 +39,7 @@ final class GilgameshTactics extends TacticsBase {
     private static final int CALM_DOWN = 600;
     // By stage: the distance he keeps, the pause between techniques, the cooldowns, how alert he is, the blows he puts up with
     // before the wave, and the chance of raising the mirror to a technique.
-    private static final double[] KEEP = {14, 17, 20}, GAP = {1.7, 1, .5}, RECHARGE = {1.2, 1, .85}, ALERT = {.15, .6, 1};
+    private static final double[] KEEP = {14, 17, 20}, GAP = {1.7, 1, .5}, RECHARGE = {1.8, 1.6, 1.4}, ALERT = {.15, .6, 1};
     private static final int[] PATIENCE = {5, 4, 3};
     private static final double[] MIRROR = {0, .35, .6};
     // Reach of someone "on him", and how long without a blow until he forgets the ones he took.
