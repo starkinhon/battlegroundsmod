@@ -14,6 +14,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
@@ -30,7 +31,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -175,8 +175,8 @@ public final class Vimana extends Entity {
         int g = Arsenal.gateId();
         GgNet.send(level, GgNet.GATES, caster.getId(), o, Arsenal.gate(g, o, o, fw, 7.2, .1, .45));
         GgNet.send(level, GgNet.CLOSE, caster.getId(), o, g, 1.7, .7);
-        SubCommon.sound(level, o, SoundEvents.BEACON_ACTIVATE, 3f, .5f);
-        Gilgamesh.portalSound(level, o, 2.5f);
+        // the ship coming out at 12 ticks is in it; its engine is the client's (GgShip)
+        Gilgamesh.sound(level, o, ModSounds.GILGAMESH_B_CHAMADA, 1);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vimana[] ship = {null};
         Tasks.add(age -> {
@@ -198,7 +198,6 @@ public final class Vimana extends Entity {
                 v.setPos(p.x, p.y, p.z);
                 level.addFreshEntity(v);
                 ship[0] = v;
-                SubCommon.sound(level, o, SoundEvents.ENDER_DRAGON_FLAP, 3f, .6f);
             }
             if (age == 12 + MOUNT - 7) {
                 // he jumps to the throne as it passes over him
@@ -215,7 +214,6 @@ public final class Vimana extends Entity {
                 }
                 ship[0].mounted = ship[0].age;
                 SubCommon.clearState(caster, "gg_vimana");
-                SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_GOLD.value(), 2f, .7f);
                 return true;
             }
             return false;
@@ -386,9 +384,6 @@ public final class Vimana extends Entity {
                 show();
             }
         }
-        if (age % 24 == 0) {
-            SubCommon.sound(level, pos, SoundEvents.ENDER_DRAGON_FLAP, 1.4f, .7f);
-        }
     }
 
     private void show() {
@@ -476,8 +471,7 @@ public final class Vimana extends Entity {
         if (owner != null) {
             Gilgamesh.hitstop(owner, 1);
         }
-        SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 1.1f);
-        SubCommon.sound(level, p, SoundEvents.ANVIL_LAND, 1f, .6f);
+        Gilgamesh.loose(level, p, ModSounds.GILGAMESH_B_BATIDA, (float) Math.min(1, .55 + .4 * q), Gilgamesh.about(1));
         Tasks.later(2, () -> collapse(level, pos, 13, fd));
         Tasks.later(10, () -> collapse(level, pos.add(fd.scale(6)), 13, fd));
     }
@@ -501,7 +495,7 @@ public final class Vimana extends Entity {
             if (Combat.hurt(owner, t, Gilgamesh.frac(.07 * Mth.clamp(sp / 30, .4, 1.4)))) {
                 Combat.push(t, fd.scale(sp).add(rt.scale(s * 3)), Math.min(2.6, sp * .06), .55);
             }
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, .6f);
+            Gilgamesh.loose(level, c, ModSounds.GILGAMESH_B_ATROPELA, 1, Gilgamesh.about(1));
             damage(level, 1);
         }
     }
@@ -550,7 +544,7 @@ public final class Vimana extends Entity {
             GgNet.blast(level, at, 2.4 + 2.6 * k, GgNet.LUZ, GgNet.OURO, wall, 1);
             RuinNet.quake(level, at, (float) (.3 + .5 * k), false, 0);
             Arsenal.crater(level, at.x, at.z, at.y, 3 + 5.5 * k, 1.4 + 2.4 * k, 3, 13 + 9 * k, .4, 14, 0);
-            SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 2f, .8f);
+            Gilgamesh.loose(level, at, ModSounds.GILGAMESH_B_BATIDA, (float) (.6 + .4 * k), Gilgamesh.about(.9f));
             knock = wall ? fd.scale(-vn * .75).add(0, 7, 0) : new Vec3(knock.x, vn * .75 + 4, knock.z);
             pit = .22f;
             sp *= 1 - (wall ? .75 : .4) * k;
@@ -565,7 +559,9 @@ public final class Vimana extends Entity {
                 GgNet.dust(level, out.add(0, -.6, 0), GgNet.BALL, 4, GgNet.EARTH, 4, 1.6, 1.4, .5, 0, .4);
                 GgNet.dust(level, out.add(0, -.8, 0), GgNet.SPRAY, 4, GgNet.GOLD_WHITE, 6, .18, .5, 1, .8, -9);
                 GgNet.flash(level, out.add(0, -.9, 0), .8, 0xFFE2A0, .12, .55);
-                SubCommon.sound(level, out, SoundEvents.ANVIL_PLACE, .7f, 1.5f);
+            }
+            if (Gilgamesh.paced(level, this, "raspa", 6)) {
+                Gilgamesh.loose(level, out, ModSounds.GILGAMESH_B_RASPA, .8f, Gilgamesh.about(1));
             }
         }
         return out;
@@ -649,7 +645,9 @@ public final class Vimana extends Entity {
             RuinNet.tremor(level, g, (float) Math.min(1, .3 + n / 400.0), 20, 30);
             GgNet.dust(level, g, GgNet.RING, Math.min(26, n / 8), GgNet.LIGHT, 5, 3, 2.2, .5, 5, .4);
             GgNet.dust(level, g, GgNet.BALL, Math.min(16, n / 12), GgNet.EARTH, 5, 3.4, 2.4, .5, 0, .4);
-            SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 2.4f, .5f);
+            if (Gilgamesh.paced(level, null, "desaba", 30)) {
+                Gilgamesh.loose(level, g, ModSounds.GILGAMESH_B_DESABA, (float) Math.min(1, .5 + n / 300.0), Gilgamesh.about(1));
+            }
         }
     }
 
@@ -707,7 +705,7 @@ public final class Vimana extends Entity {
                 a.p = position().add(rotate(rotation(turn), mount(m)));
                 Vec3 to = (state() == FLYING ? aim(level) : aim).add(Gilgamesh.rr(-3.2, 3.2), 0, Gilgamesh.rr(-3.2, 3.2));
                 Arsenal.fire(level, owner, getId(), position(), List.of(a), List.of(to));
-                Gilgamesh.shotSound(level, a.p);
+                Gilgamesh.shotSound(level, a.p, .7f);
             });
         }
     }
@@ -746,7 +744,7 @@ public final class Vimana extends Entity {
             });
             GgNet.dust(level, who.position(), GgNet.BALL, 10, GgNet.GOLD_WHITE, 7, .4, .8, .9, 0, 0);
         }
-        SubCommon.sound(level, pos, fell ? SoundEvents.ITEM_BREAK : SoundEvents.TRIDENT_THROW.value(), 3f, .5f);
+        Gilgamesh.loose(level, pos, fell ? ModSounds.GILGAMESH_B_CAI : ModSounds.GILGAMESH_B_ARREMESSA, 1);
     }
 
     private void explode(ServerLevel level, Vec3 pos) {
@@ -769,8 +767,7 @@ public final class Vimana extends Entity {
         GgNet.dust(level, p.add(0, 1, 0), GgNet.SPRAY, 23, GgNet.GOLD_WHITE, 17, .34, 1.6, .95, 1, 0);
         GgNet.dust(level, p, GgNet.BALL, 30, GgNet.SMOKE, 11, 4.5, 2.6, .5, 0, .4);
         GgNet.dust(level, p, GgNet.BALL, 26, GgNet.LIGHT, 15, 3.6, 2, .5, 0, .4);
-        SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 7f, .55f);
-        SubCommon.sound(level, p, SoundEvents.ANVIL_DESTROY, 3f, .5f);
+        Gilgamesh.loose(level, p, ModSounds.GILGAMESH_B_EXPLODE, 1);
         if (BlockRules.canBreak(level)) {
             blowHouses(level, p, R * .85);
             if (high < R * .8) {
@@ -815,7 +812,7 @@ public final class Vimana extends Entity {
         entityData.set(STATE, MELTING);
         entityData.set(FIRE, false);
         ejectPassengers();
-        Gilgamesh.portalSound((ServerLevel) level(), position(), 2f);
+        Gilgamesh.loose((ServerLevel) level(), position(), ModSounds.GILGAMESH_PORTAL_FECHA, 1);
     }
 
     private void end() {
@@ -882,7 +879,7 @@ public final class Vimana extends Entity {
             GgNet.dust(level, p, GgNet.BALL, 14, GgNet.LIGHT, 7, 1.6, 1.1, .5, 0, .4);
             GgNet.flash(level, p, .8, 0xFFE2A0, .15, 1);
             Arsenal.crater(level, p.x, p.z, p.y, 2.6, 1, 2, 8, .4, 8, 0);
-            SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
+            Gilgamesh.loose(level, p, ModSounds.GILGAMESH_POUSO, 1);
         }
     }
 

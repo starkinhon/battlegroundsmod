@@ -124,6 +124,60 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SHIGARAKI_DECAY_ENTIDADE = register("shigaraki_decay_entidade");
     public static final Supplier<SoundEvent> SHIGARAKI_SHIFTZ_REGEN = register("shigaraki_shiftz_regen");
     public static final Supplier<SoundEvent> SHIGARAKI_SHIFTV_FIM = register("shigaraki_shiftv_fim");
+    // Gilgamesh, all his moves (CC0 recordings + synthesis, built by tools/sounds/gilgamesh_sounds.py). The reach is fixed and
+    // the same as attenuation_distance in sounds.json, so the volume they are played at is only loudness (0 to 1).
+    public static final Supplier<SoundEvent> GILGAMESH_PORTAL = register("gilgamesh_portal", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTAL_FECHA = register("gilgamesh_portal_fecha", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_TIRO = register("gilgamesh_tiro", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_CRAVA = register("gilgamesh_crava", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_ACERTA = register("gilgamesh_acerta", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_Z_TOQUE = register("gilgamesh_z_toque", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_Z_MURALHA = register("gilgamesh_z_muralha", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_Z_RAJADA = register("gilgamesh_z_rajada", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_X_CORRENTES = register("gilgamesh_x_correntes", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_X_ESTICA = register("gilgamesh_x_estica", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_X_CHAO = register("gilgamesh_x_chao", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_X_VOLTA = register("gilgamesh_x_volta", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_C_CEU = register("gilgamesh_c_ceu", 192);
+    public static final Supplier<SoundEvent> GILGAMESH_C_CHUVA = register("gilgamesh_c_chuva", 192);
+    public static final Supplier<SoundEvent> GILGAMESH_C_ESPADA = register("gilgamesh_c_espada", 192);
+    public static final Supplier<SoundEvent> GILGAMESH_C_QUEDA = register("gilgamesh_c_queda", 256);
+    public static final Supplier<SoundEvent> GILGAMESH_V_CHAMADA = register("gilgamesh_v_chamada", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_V_REDEMOINHO = register("gilgamesh_v_redemoinho", 224);
+    public static final Supplier<SoundEvent> GILGAMESH_V_CORTE = register("gilgamesh_v_corte", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_V_CHEGADA = register("gilgamesh_v_chegada", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_V_FENDA = register("gilgamesh_v_fenda", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_V_FECHA = register("gilgamesh_v_fecha", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_B_CHAMADA = register("gilgamesh_b_chamada", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_B_MOTOR = register("gilgamesh_b_motor", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_B_BATIDA = register("gilgamesh_b_batida", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_B_RASPA = register("gilgamesh_b_raspa", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_B_DESABA = register("gilgamesh_b_desaba", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_B_ATROPELA = register("gilgamesh_b_atropela", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_B_ARREMESSA = register("gilgamesh_b_arremessa", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_B_CAI = register("gilgamesh_b_cai", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_B_EXPLODE = register("gilgamesh_b_explode", 256);
+    public static final Supplier<SoundEvent> GILGAMESH_POUSO = register("gilgamesh_pouso", 48);
+    public static final Supplier<SoundEvent> GILGAMESH_SZ_ESPELHO = register("gilgamesh_sz_espelho", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_SZ_REFLETE = register("gilgamesh_sz_reflete", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_SZ_VOLTA = register("gilgamesh_sz_volta", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_SX_PORTAO = register("gilgamesh_sx_portao", 80);
+    public static final Supplier<SoundEvent> GILGAMESH_SX_LANCA = register("gilgamesh_sx_lanca", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_SX_QUATRO = register("gilgamesh_sx_quatro", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_SX_QUEDA = register("gilgamesh_sx_queda", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_SC_ONDA = register("gilgamesh_sc_onda", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SOBE = register("gilgamesh_porta_sobe", 128);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SELO = register("gilgamesh_porta_selo", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_PORTAIS = register("gilgamesh_porta_portais", 224);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_CHUVA = register("gilgamesh_porta_chuva", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_SUGA = register("gilgamesh_porta_suga", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_ABRE = register("gilgamesh_porta_abre", 320);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_ESPADA = register("gilgamesh_porta_espada", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_COROA = register("gilgamesh_porta_coroa", 384);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_POUSA = register("gilgamesh_porta_pousa", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_PORTA_PO = register("gilgamesh_porta_po", 160);
+    public static final Supplier<SoundEvent> GILGAMESH_SV_VISAO = register("gilgamesh_sv_visao", 64);
+    public static final Supplier<SoundEvent> GILGAMESH_SV_DESVIA = register("gilgamesh_sv_desvia", 48);
     // Kokushibo (Moon Breathing) custom SFX: base forms 1, 2, 3, 5, 6 and sword stretch (H), mono 44.1 kHz.
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA1 = register("kokushibo_forma1");
     public static final Supplier<SoundEvent> KOKUSHIBO_FORMA2 = register("kokushibo_forma2");
@@ -153,6 +207,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SAITAMA_V_SERIO = register("saitama_v_serio");
 
     private ModSounds() {
+    }
+
+    private static Supplier<SoundEvent> register(String name, float reach) {
+        return SOUND_EVENTS.register(name, () -> SoundEvent.createFixedRangeEvent(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name), reach));
     }
 
     private static Supplier<SoundEvent> register(String name) {

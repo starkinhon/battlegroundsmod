@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -16,7 +17,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -165,9 +165,8 @@ public final class Arsenal {
                 }
                 if (!a.quiet) {
                     crater(level, tip.x, tip.z, tip.y, 1.3 * a.big + .5, .9 * a.big, 2, 9 + 2 * a.big, .3, 9 + a.big * 2, 0);
-                    SubCommon.sound(level, tip, SoundEvents.TRIDENT_HIT_GROUND, 1.1f, .7f + SubCommon.RANDOM.nextFloat() * .4f);
-                    if (SubCommon.RANDOM.nextInt(3) == 0) {
-                        SubCommon.sound(level, tip, SoundEvents.GENERIC_EXPLODE.value(), .8f, 1.1f);
+                    if (Gilgamesh.paced(level, caster, "crava", 3)) {
+                        Gilgamesh.loose(level, tip, ModSounds.GILGAMESH_CRAVA, .7f, Gilgamesh.about(1));
                     }
                     for (LivingEntity t : Combat.inRadius(level, tip, 1.2 + a.big, caster)) {
                         if (struck.add(t.getId()) && (a.hit == null || a.hit.hit(a, t, tip))) {
@@ -192,7 +191,9 @@ public final class Arsenal {
         if (damage > 0 && Combat.hurt(caster, t, damage)) {
             Combat.push(t, a.d, .5, .22);
         }
-        SubCommon.sound(level, at, SoundEvents.TRIDENT_HIT, 1f, .9f + SubCommon.RANDOM.nextFloat() * .3f);
+        if (Gilgamesh.paced(level, t, "acerta", 2)) {
+            Gilgamesh.loose(level, at, ModSounds.GILGAMESH_ACERTA, 1, Gilgamesh.about(1));
+        }
     }
 
     // What the point of the weapon tears out of a building on its way.
