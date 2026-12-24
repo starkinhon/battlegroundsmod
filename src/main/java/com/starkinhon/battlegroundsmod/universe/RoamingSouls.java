@@ -48,6 +48,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // two of different universes turn up already fighting each other (Shikamaru against Goku): walk in, finish both, take
 // both souls. Nobody strong in the first minutes of a new player (the "Raditz in the face" of the first test).
 public final class RoamingSouls {
+    // /gamerule soulsSpawnTodasAlmas true (Stark 2026-12-24; also in the "Mundo" tab): every SubAlma and divine soul of the
+    // challenge books can turn up in the normal world, beaten in its challenge or not and whatever the player's tier, also
+    // with the progression off (arena mode, flat world, free world). How often stays the same: the draw, the divine ones'
+    // DIVINE_CHANCE, MAX_AROUND and the rest after a kill. false (default): as described above.
+    public static final GameRules.Key<GameRules.BooleanValue> ALL_SOULS =
+            GameRules.register("soulsSpawnTodasAlmas", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(false));
+
     // More of them (Stark 2026-12-04: "quero que aumente o spawn delas", the world was mostly the old common enemies and
     // the well made SubAlmas were rare): a draw every 30 s (was 75), 60% (was 40%), up to two around the player (was
     // one). The ones left behind go away (ROAM_TAG), so walking the world does not fill it with them.
@@ -156,6 +163,11 @@ public final class RoamingSouls {
         return player.getStats().getValue(net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME));
     }
 
+    // Whether /gamerule soulsSpawnTodasAlmas is on.
+    public static boolean allSouls(Level level) {
+        return level.getGameRules().getBoolean(ALL_SOULS);
+    }
+
     // True while that player rests after a kill.
     public static boolean resting(ServerPlayer player) {
         CompoundTag data = player.getPersistentData();
@@ -196,7 +208,11 @@ public final class RoamingSouls {
     }
 
     private static void onServerTick(ServerTickEvent.Post event) {
-        if (event.getServer().getTickCount() % INTERVAL != 37 || !Progression.on(event.getServer())) {
+        if (event.getServer().getTickCount() % INTERVAL != 37) {
+            return;
+        }
+        boolean everyone = allSouls(event.getServer().overworld());
+        if (!everyone && !Progression.on(event.getServer())) {
             return;
         }
         cleanup(event.getServer().overworld());
@@ -211,14 +227,14 @@ public final class RoamingSouls {
                 continue;
             }
             RandomSource random = level.getRandom();
-            List<String> all = pool(Tiers.of(player));
+            List<String> all = pool(Tiers.of(player), everyone);
             List<String> pool = withoutRecent(player, all);
             // the same everywhere (Stark 2026-11-27): the home biomes (more of them, and their own ones) left the other
             // biomes emptier and some SubAlmas turned up much less than others
             if (random.nextDouble() >= CHANCE) {
                 continue;
             }
-            if (random.nextDouble() < DIVINE_CHANCE && divine(level, player, random)) {
+            if (random.nextDouble() < DIVINE_CHANCE && divine(level, player, random, everyone)) {
                 continue;
             }
             boolean full = level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(NEARBY),
@@ -230,7 +246,7 @@ public final class RoamingSouls {
             if (at == null) {
                 continue;
             }
-            String first = pick(player, pool, random);
+            String first = pick(player, pool, random, everyone);
             if (first == null) {
                 continue;
             }
@@ -251,7 +267,7 @@ public final class RoamingSouls {
             if (rivals.isEmpty()) {
                 continue;
             }
-            String second = pick(player, rivals, random);
+            String second = pick(player, rivals, random, everyone);
             if (second == null) {
                 continue;
             }
@@ -272,13 +288,13 @@ public final class RoamingSouls {
 
     // A draw that misses one not beaten goes to one the player has beaten, if any (Stark 2026-11-27: the world was
     // empty; with few challenges done, three draws in four ended with nobody).
-    private static String pick(ServerPlayer player, List<String> from, RandomSource random) {
+    private static String pick(ServerPlayer player, List<String> from, RandomSource random, boolean everyone) {
         if (from.isEmpty()) {
             return null;
         }
         String id = from.get(random.nextInt(from.size()));
         List<String> wins = ChallengeArenas.wins(player);
-        if (wins.contains(id) || random.nextDouble() < NOT_BEATEN) {
+        if (everyone || wins.contains(id) || random.nextDouble() < NOT_BEATEN) {
             return id;
         }
         List<String> beaten = new ArrayList<>();
@@ -290,8 +306,8 @@ public final class RoamingSouls {
         return beaten.isEmpty() ? null : beaten.get(random.nextInt(beaten.size()));
     }
 
-    // The SubAlmas of every challenge book whose tier is at most two above the player's.
-    private static List<String> pool(int playerTier) {
+    // The SubAlmas of every challenge book whose tier is at most two above the player's (everyone: of any tier).
+    private static List<String> pool(int playerTier, boolean everyone) {
         List<String> ids = new ArrayList<>();
         ChallengeSpec spec = ChallengeSpec.get();
         if (spec == null || spec.universos() == null) {
@@ -310,7 +326,7 @@ public final class RoamingSouls {
                     tier = BossSpec.get(challenge.id()).tier();
                 } catch (RuntimeException ignored) {
                 }
-                if (tier != null && tier >= playerTier - 2) {
+                if (tier != null && (everyone || tier >= playerTier - 2)) {
                     ids.add(challenge.id());
                 }
             }
@@ -333,9 +349,9 @@ public final class RoamingSouls {
         return e;
     }
 
-    // A divine soul the player beat in its challenge, at 40-72 blocks, not when one is already around; false when none
+    // A divine soul the player beat in its challenge (everyone: any of them), at 40-72 blocks, not when one is already around; false when none
     // came (then the SubAlma draw goes on as usual). Neutral like most roaming ones: the player goes after it.
-    private static boolean divine(ServerLevel level, ServerPlayer player, RandomSource random) {
+    private static boolean divine(ServerLevel level, ServerPlayer player, RandomSource random, boolean everyone) {
         if (!level.getEntitiesOfClass(SoulBoss.class, player.getBoundingBox().inflate(DIVINE_NEARBY), SoulBoss::isBoss)
                 .isEmpty()) {
             return false;
@@ -351,7 +367,7 @@ public final class RoamingSouls {
                 continue;
             }
             for (ChallengeSpec.Challenge challenge : universe.desafios()) {
-                if (ChallengeArenas.isBoss(challenge.id()) && wins.contains(challenge.id())) {
+                if (ChallengeArenas.isBoss(challenge.id()) && (everyone || wins.contains(challenge.id()))) {
                     gods.add(challenge.id());
                 }
             }
