@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
@@ -15,12 +16,12 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
@@ -63,7 +64,7 @@ public final class Liberacao {
         float damage = BarbaNegra.frac(0.06 + 0.14 * Math.min(1, total / 1500.0));
         SubCommon.busy(caster, SPIT_END + 8);
         SubCommon.pose(caster, "barbanegra.liberacao");
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 1.6f, 0.4f);
+        MoveSound.own(level, caster.position(), ModSounds.BARBANEGRA_LIBERACAO_INCHA);
         List<Shot> shots = new ArrayList<>();
         Set<Integer> hitFoes = new HashSet<>();
         int[] sent = {0};
@@ -87,8 +88,7 @@ public final class Liberacao {
                 BarbaNegra.hitstop(caster, 2);
                 BarbaNegra.darkHit(level, c, true);
                 SubNet.send(level, BnNet.INK, 0, c, Vec3.ZERO, 60, 1.8f, 1.8f);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
-                SubCommon.sound(level, c, SoundEvents.WARDEN_ROAR, 1.5f, 0.6f);
+                MoveSound.loose(level, c, ModSounds.BARBANEGRA_LIBERACAO_COSPE);
             }
             if (age <= SPIT_END && !cut) {
                 double k = (age - CHARGE) / (double) (SPIT_END - CHARGE);
@@ -111,9 +111,6 @@ public final class Liberacao {
                 if (SubCommon.RANDOM.nextFloat() < 0.8f) {
                     BarbaNegra.ink(level, c.add(fw.scale(1.2)), new Vec3(0, 1.5, 0), 2, 0.8, 1.4);
                 }
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.STONE_BREAK, 1.6f, 0.5f + SubCommon.RANDOM.nextFloat() * 0.3f);
-                }
                 // the foes in the fan as it opens (140 degrees, 40 blocks a second)
                 double reach = (age - CHARGE) / 20.0 * 40;
                 for (LivingEntity t : Combat.inRadius(level, caster.position(), Math.min(50, reach), caster)) {
@@ -128,7 +125,7 @@ public final class Liberacao {
                     }
                 }
             }
-            fly(level, shots);
+            fly(level, caster, shots);
             return (age > SPIT_END || cut) && shots.isEmpty();
         });
         return true;
@@ -136,7 +133,7 @@ public final class Liberacao {
 
     // Each spat block flies as the preview's debris (gravity 30, drag 0.15 a second): it stops in the first solid block,
     // breaking the house it hits (the blocks round it torn and thrown on), or in the ground.
-    private static void fly(ServerLevel level, List<Shot> shots) {
+    private static void fly(ServerLevel level, LivingEntity caster, List<Shot> shots) {
         boolean blocks = BlockRules.canBreak(level);
         for (int i = shots.size() - 1; i >= 0; i--) {
             Shot sh = shots.get(i);
@@ -161,6 +158,9 @@ public final class Liberacao {
             }
             if (hit != null || sh.age > 120) {
                 SubNet.send(level, BnNet.SPIT, sh.id, sh.p, Vec3.ZERO, Block.getId(sh.s), 1, 0);
+                if (hit != null && MoveSound.paced(level, caster, "liberacao_bate", 3)) {
+                    MoveSound.loose(level, sh.p, ModSounds.BARBANEGRA_LIBERACAO_BATE, 1, MoveSound.vary());
+                }
                 if (hit != null && blocks) {
                     int gy = BarbaNegra.groundNatural(level, hit.getX(), hit.getZ());
                     if (hit.getY() > gy) {
