@@ -74,6 +74,8 @@ public class PowerData {
     public long combatUntil = 0;
     // Turned on with the combat mode key: combat mode stays on, with no 30 s limit, until the key turns it off.
     public boolean combatLocked = false;
+    // When this fighter last attacked (game time), near or far. The combat mode key doesn't clear it (CombatMode.fighting).
+    public long attackedAt = -1;
     // Who this fighter last hit or was hit by, and when (game time): the teleport goes to them.
     public int foughtId = -1;
     public long foughtAt = -1;
@@ -190,6 +192,7 @@ public class PowerData {
         lastCastTime = -1;
         combatUntil = 0;
         combatLocked = false;
+        attackedAt = -1;
         foughtId = -1;
         foughtAt = -1;
         combat = false;

@@ -390,7 +390,7 @@ public final class PowerLogic {
     // Starts combat mode (or gives it its full time again) and, for a player, tells everyone at once that the sword left
     // the sheath, instead of waiting for the next tick.
     public static void enterCombat(LivingEntity caster) {
-        CombatMode.enter(caster);
+        CombatMode.attack(caster);
         if (caster instanceof ServerPlayer player) {
             syncSheath(player);
         }
@@ -553,7 +553,7 @@ public final class PowerLogic {
         data.ult = Math.min(PowerData.MAX_ULT, data.ult + gain);
     }
 
-    private static boolean chargesUlt(LivingEntity target) {
+    static boolean chargesUlt(LivingEntity target) {
         return target instanceof Player || target instanceof net.minecraft.world.entity.monster.Enemy
                 || target instanceof com.starkinhon.battlegroundsmod.dummy.TrainingDummy;
     }

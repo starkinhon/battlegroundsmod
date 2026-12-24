@@ -47,7 +47,7 @@ public final class Grab {
         Defense.stop(attacker);
         READY_AT.put(attacker, now + Math.max(g.contatoTicks() + 1, g.recargaTicks()));
         data.busyTicks = g.contatoTicks() + 1;
-        CombatMode.enter(attacker);
+        CombatMode.attack(attacker);
         anim(attacker, POSE);
         Fx.sound(level, attacker.position(), SoundEvents.PLAYER_ATTACK_WEAK, 0.8f, 0.7f);
         int contact = Math.max(1, g.contatoTicks());
