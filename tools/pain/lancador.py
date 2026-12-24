@@ -1,4 +1,4 @@
-# Textura do lançador das costas do Pain (Caminho Asura, client/fx/PainLauncher.java): 64x64, uma caixa por peça.
+# Textura dos braços e da cauda das costas do Pain (Caminho Asura, client/fx/PainLauncher.java): 64x64, uma caixa por peça.
 # python3 tools/pain/lancador.py
 import os
 import random
@@ -44,27 +44,23 @@ def box(u, v, w, h, d, c, **kw):
 
 box(0, 0, 8, 10, 2, DARK, rivets=True, bands=(5,))
 box(20, 0, 3, 9, 1, IRON, bands=(2, 4, 6))
-box(28, 0, 2, 6, 2, STEEL, bands=(1, 4))
-box(36, 0, 3, 3, 3, DARK)
-box(0, 12, 2, 9, 2, STEEL, bands=(2, 7))
-box(8, 12, 1, 6, 1, IRON)
-box(12, 12, 3, 7, 3, STEEL, bands=(1,))
-box(0, 24, 6, 6, 10, (98, 103, 115), rivets=True)
-# por cima (o que se vê de costas): chapa escura com faixa vermelha, grelha e parafusos
-face(10, 24, 6, 10, (84, 89, 101), 1, rivets=True, bands=(6, 8))
-for j in range(1, 5):
-    for i in (2, 3):
-        im.putpixel((10 + i, 24 + j), shade(RED, 1.1 if j % 2 else 0.9))
-# listra vermelha dos lados do lançador
-for x in (0, 16):
-    for i in range(10):
-        im.putpixel((x + i, 24 + 10 + 3), shade(RED, 1.1 if i % 3 else 0.85))
-fx, fy = box(32, 24, 7, 7, 1, DARK)
-for cx in (1, 4):
-    for cy in (1, 4):
-        for i in range(2):
-            for j in range(2):
-                im.putpixel((fx + cx + i, fy + cy + j), (14, 14, 18, 255))
-box(32, 32, 2, 2, 2, RED)
-box(40, 32, 4, 4, 1, DARK)
+box(28, 0, 3, 3, 3, DARK)
+box(40, 0, 3, 7, 3, STEEL, bands=(1, 5))
+# antebraço: as duas metades que abrem, o corpo do míssil, a mão, o dedo e o punho
+box(0, 12, 3, 8, 4, (104, 110, 122), bands=(1, 6))
+box(14, 12, 2, 5, 2, (196, 200, 208), bands=(3,))
+# o míssil: cinta e ponta vermelhas, bocal, e as aletas (dois planos cruzados que abrem no voo)
+box(24, 26, 2, 1, 2, RED)
+box(34, 26, 1, 2, 1, (186, 48, 40))
+box(24, 30, 2, 1, 2, DARK)
+for side in (0, 6):
+    for x, y in ((1, 0), (4, 0), (0, 1), (1, 1), (4, 1), (5, 1), (0, 2), (1, 2), (4, 2), (5, 2)):
+        im.putpixel((34 + side + x, 30 + y), shade(RED, 1.1 if y < 2 else 0.8))
+box(22, 12, 3, 3, 3, STEEL)
+box(34, 12, 1, 2, 1, DARK)
+box(38, 12, 5, 2, 4, DARK)
+# cauda: gomo, dente e lâmina da ponta
+box(0, 26, 2, 4, 2, DARK, bands=(3,))
+box(8, 26, 1, 2, 2, IRON)
+box(14, 26, 1, 7, 3, (176, 182, 194))
 im.save(OUT)

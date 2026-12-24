@@ -308,11 +308,24 @@ public final class PnFx {
         renderDust(camera, partialTick, t, true, 1.25f);
     }
 
+    // A soft disc facing the camera, h its half size (Mode 5).
+    private static void disc(BufferBuilder b, float x, float y, float z, float h, int color, float alpha) {
+        net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vector3f left = cam.getLeftVector(), up = cam.getUpVector(), look = cam.getLookVector();
+        float lx = left.x() * h, ly = left.y() * h, lz = left.z() * h, ux = up.x() * h, uy = up.y() * h, uz = up.z() * h;
+        float[][] c = {{x + lx + ux, y + ly + uy, z + lz + uz, 0, 0}, {x - lx + ux, y - ly + uy, z - lz + uz, 1, 0},
+                {x - lx - ux, y - ly - uy, z - lz - uz, 1, 1}, {x + lx - ux, y + ly - uy, z + lz - uz, 0, 1}};
+        for (int j : new int[] {0, 1, 2, 0, 2, 3}) {
+            ShigDraw.v(b, c[j][0], c[j][1], c[j][2], (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, alpha, c[j][3], c[j][4],
+                    0, 0, 0, 0, -look.x(), -look.y(), -look.z());
+        }
+    }
+
     // A flame standing at p, r wide, for this frame: soft discs one over the other, narrower and swaying more as they rise,
     // blue outside and white at the heart.
     private static void flame(BufferBuilder b, Vec3 p, float r, float t) {
         net.minecraft.client.Camera cam = Minecraft.getInstance().gameRenderer.getMainCamera();
-        Vector3f left = cam.getLeftVector(), look = cam.getLookVector();
+        Vector3f left = cam.getLeftVector();
         for (int layer = 0; layer < 2; layer++) {
             int color = layer == 0 ? 0x4F8CF5 : 0xDCEBFF;
             float w = layer == 0 ? 1 : 0.55f, tall = layer == 0 ? 3.4f : 1.9f;
@@ -320,15 +333,7 @@ public final class PnFx {
                 float k = i / 8f, h = r * w * (1 - 0.8f * k) * (1 + 0.1f * Mth.sin(t * 11 + i));
                 float sway = r * 0.55f * k * Mth.sin(t * 8 - i * 0.7f);
                 float x = (float) p.x + left.x() * sway, y = (float) p.y + r * tall * k, z = (float) p.z + left.z() * sway;
-                float lx = left.x() * h, ly = left.y() * h, lz = left.z() * h;
-                Vector3f up = cam.getUpVector();
-                float ux = up.x() * h, uy = up.y() * h, uz = up.z() * h;
-                float[][] c = {{x + lx + ux, y + ly + uy, z + lz + uz, 0, 0}, {x - lx + ux, y - ly + uy, z - lz + uz, 1, 0},
-                        {x - lx - ux, y - ly - uy, z - lz - uz, 1, 1}, {x + lx - ux, y + ly - uy, z + lz - uz, 0, 1}};
-                for (int j : new int[] {0, 1, 2, 0, 2, 3}) {
-                    ShigDraw.v(b, c[j][0], c[j][1], c[j][2], (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f,
-                            0.75f - 0.35f * k, c[j][3], c[j][4], 0, 0, 0, 0, -look.x(), -look.y(), -look.z());
-                }
+                disc(b, x, y, z, h, color, 0.75f - 0.35f * k);
             }
         }
     }
@@ -443,9 +448,9 @@ public final class PnFx {
                     continue;
                 }
                 if (i % 2 == 0) {
-                    dust(m.at(k), new Vec3(rr(-0.3, 0.3), rr(0, 0.4), rr(-0.3, 0.3)), rr(0.5, 0.8), rr(0.7, 1.1), LIGHT, 0.4);
+                    dust(m.at(k), new Vec3(rr(-0.3, 0.3), rr(0, 0.4), rr(-0.3, 0.3)), rr(0.4, 0.65), rr(0.7, 1.1), LIGHT, 0.4);
                 }
-                glow(m.at(k), Vec3.ZERO, 0.6, 0.16, RND.nextBoolean() ? FIRE : FIRE_2, 0.8);
+                glow(m.at(k), Vec3.ZERO, 0.5, 0.14, RND.nextBoolean() ? FIRE : FIRE_2, 0.8);
             }
         }
     }
@@ -593,7 +598,7 @@ public final class PnFx {
                     ARMS.remove(id);
                     PainLauncher.gone(id);
                 } else {
-                    ARMS.put(id, new Arms(t, t + a, new int[2], new double[] {-100, -100}));
+                    ARMS.put(id, new Arms(t, t + a, new int[PainLauncher.ARMS], new double[] {-100, -100, -100, -100}));
                 }
             }
             case PnNet.MISSILE -> {
@@ -602,16 +607,16 @@ public final class PnFx {
                     return;
                 }
                 Missile m = new Missile();
-                // id = the caster's * 16 + the shot (Asura.missile): out of the launcher as it is drawn here
-                int caster = (id - 2_000_000) / 16, side = (id - 2_000_000) % 16 % 2;
+                // id = the caster's * 16 + the shot (Asura.missile): out of the arm as it is drawn here
+                int caster = (id - 2_000_000) / 16, arm = (id - 2_000_000) % 16 % PainLauncher.ARMS;
                 Arms arms = ARMS.get(caster);
-                Vec3 mouth = arms == null || FxAnchor.firstPersonSelf(caster) ? null : PainLauncher.mouth(caster, side);
+                Vec3 mouth = arms == null || FxAnchor.firstPersonSelf(caster) ? null : PainLauncher.mouth(caster, arm);
                 if (arms != null) {
-                    arms.shots()[side]++;
-                    arms.shotAt()[side] = t;
+                    arms.shots()[arm]++;
+                    arms.shotAt()[arm] = t;
                 }
                 // (a mouth far from there is an old one: he is not on this screen now)
-                m.from = mouth == null || mouth.distanceToSqr(pos) > 9 ? pos : mouth;
+                m.from = mouth == null || mouth.distanceToSqr(pos) > 12 ? pos : mouth;
                 m.to = dir;
                 m.bend = pos.lerp(dir, 0.4).add(0, c, 0);
                 m.born = t;
@@ -970,13 +975,14 @@ public final class PnFx {
             b.build();
         }
         BufferBuilder s = ShigDraw.begin();
-        int m = rods(s, camera, tt, level) + missiles(s, camera, tt);
+        int m = rods(s, camera, tt, level);
         if (m > 0) {
             set(3, 1, 0, LILAC, (float) t);
             ShigDraw.draw(s, shader, ShigDraw.OPAQUE, true, false);
         } else {
             s.build();
         }
+        missiles(camera, tt, level);
         // the shells
         for (Shell sh : SHELLS) {
             shell(sh, camera, tt, (float) t);
@@ -1101,8 +1107,7 @@ public final class PnFx {
         ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
     }
 
-    private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f},
-            NOSE = {0.60f, 0.16f, 0.13f};
+    private static final float[] ROD_C = {0.11f, 0.10f, 0.13f};
 
     private static void tube(BufferBuilder b, Vec3 a, Vec3 c, float r0, float r1, float[] col) {
         float[][] pts = {{(float) a.x, (float) a.y, (float) a.z}, {(float) c.x, (float) c.y, (float) c.z}};
@@ -1136,8 +1141,12 @@ public final class PnFx {
         return n;
     }
 
-    private static int missiles(BufferBuilder b, Vec3 camera, double tt) {
-        int n = 0;
+    private static void missiles(Vec3 camera, double tt, Level level) {
+        if (MISSILES.isEmpty()) {
+            return;
+        }
+        MultiBufferSource.BufferSource source = Minecraft.getInstance().renderBuffers().bufferSource();
+        PoseStack pose = new PoseStack();
         for (Missile m : MISSILES.values()) {
             double k = (tt - m.born) / m.flight;
             if (k >= 1) {
@@ -1145,20 +1154,36 @@ public final class PnFx {
             }
             // on the curve itself every frame (it used to jump from one server tick to the next)
             Vec3 p = m.at(k), dir = m.at(Math.min(1, k + 0.02)).subtract(m.at(Math.max(0, k - 0.02))).normalize();
-            // the size of its tube as it leaves, its own a moment later
-            double g = Mth.lerp(smooth((float) (k * 6)), 0.4, 1);
-            float r = (float) (0.18 * g);
-            Vec3 tail = p.subtract(dir.scale(0.55 * g)), neck = p.add(dir.scale(0.45 * g));
-            tube(b, tail.subtract(camera), neck.subtract(camera), r, r, METAL);
-            tube(b, neck.subtract(camera), p.add(dir.scale(0.85 * g)).subtract(camera), r, 0.01f, NOSE);
-            tube(b, tail.subtract(dir.scale(0.15 * g)).subtract(camera), tail.add(dir.scale(0.12 * g)).subtract(camera), r * 1.45f, r * 1.1f, METAL_D);
-            n++;
+            // it leaves the arm the size it had in there and is bigger in the air, to be seen from afar
+            PainLauncher.missile(pose, source, LevelRenderer.getLightColor(level, BlockPos.containing(p)), p.subtract(camera), dir,
+                    Mth.lerp(smooth((float) (k * 2.2)), 1, 2), smooth((float) (k * 6)), (float) (tt - m.born) * 0.35f);
         }
-        return n;
+        source.endBatch();
+        // the jet from the nozzle back to where the trail of the last tick ends
+        BufferBuilder b = ShigDraw.begin();
+        int n = 0;
+        for (Missile m : MISSILES.values()) {
+            double age = tt - m.born;
+            for (int i = 11; i >= 0 && age < m.flight; i--) {
+                double at = age - 0.12 - i * 0.1;
+                if (at <= 0) {
+                    continue;
+                }
+                Vec3 p = m.at(at / m.flight).subtract(camera);
+                disc(b, (float) p.x, (float) p.y, (float) p.z, 0.2f - 0.006f * i, i < 3 ? FIRE_2 : FIRE, 0.75f - 0.04f * i);
+                n++;
+            }
+        }
+        if (n > 0) {
+            set(5, 1, 0, new float[] {1.25f, 1.25f, 1.25f}, (float) (tt / 20));
+            ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        } else {
+            b.build();
+        }
     }
 
-    // The launcher on this one's back (PainLauncher draws it on the body), or null: how far out it is (0..1, a touch over as
-    // it snaps open), the kick of the left and right arm (0..1), the shots each has fired.
+    // The arms on this one's back (PainLauncher draws them on the body), or null: how far out they are (0..1, a touch over as
+    // they snap open), how open the forearms are, each arm's kick (0..1), the shots each has fired.
     static float[] launcher(int id) {
         Arms arms = ARMS.get(id);
         if (arms == null) {
@@ -1169,12 +1194,16 @@ public final class PnFx {
         if (out <= 0.01f) {
             return null;
         }
-        float[] kick = new float[2];
-        for (int i = 0; i < 2; i++) {
+        int n = PainLauncher.ARMS;
+        float[] a = new float[2 + 2 * n];
+        a[0] = out;
+        a[1] = smooth((float) (age - 8) / 4) * smooth((float) (left - 7) / 5);
+        for (int i = 0; i < n; i++) {
             double since = tt - arms.shotAt()[i];
-            kick[i] = since < 0 ? 0 : (float) Math.pow(1 - Mth.clamp(since / 5, 0, 1), 2);
+            a[2 + i] = since < 0 ? 0 : (float) Math.pow(1 - Mth.clamp(since / 5, 0, 1), 2);
+            a[2 + n + i] = arms.shots()[i];
         }
-        return new float[] {out, kick[0], kick[1], arms.shots()[0], arms.shots()[1]};
+        return a;
     }
 
     private static final int SOUL_D = 0xCFE4FF;

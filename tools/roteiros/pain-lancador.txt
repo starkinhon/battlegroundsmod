@@ -14,29 +14,9 @@
 /soul escolher pain
 espera 40
 
-/tp @s 80000 -60 0 180 0
+/tp @s 97300 -60 0 180 0
 espera 50
-/summon husk 80000 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
-/dev passivo @e[type=husk]
-/effect give @e[type=husk] minecraft:slowness infinite 6 true
-espera 10
-/devc camera tras 3 1
-/dev mirar @e[type=husk,limit=1,sort=nearest]
-/soul carregar
-espera 5
-/devc gravar cons/p_tras 1
-/devc tecla shift 9
-espera 2
-/devc tecla c 2
-espera 85
-/devc gravar parar
-/dev soltar
-/kill @e[type=husk]
-/devc camera jogador
-espera 20
-/tp @s 80300 -60 0 180 0
-espera 50
-/summon husk 80300 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/summon husk 97300 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
 /dev passivo @e[type=husk]
 /effect give @e[type=husk] minecraft:slowness infinite 6 true
 espera 10
@@ -54,9 +34,9 @@ espera 85
 /kill @e[type=husk]
 /devc camera jogador
 espera 20
-/tp @s 80600 -60 0 180 0
+/tp @s 97600 -60 0 180 0
 espera 50
-/summon husk 80600 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/summon husk 97600 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
 /dev passivo @e[type=husk]
 /effect give @e[type=husk] minecraft:slowness infinite 6 true
 espera 10
@@ -65,6 +45,26 @@ espera 10
 /soul carregar
 espera 5
 /devc gravar cons/p_frente 1
+/devc tecla shift 9
+espera 2
+/devc tecla c 2
+espera 85
+/devc gravar parar
+/dev soltar
+/kill @e[type=husk]
+/devc camera jogador
+espera 20
+/tp @s 97900 -60 0 180 0
+espera 50
+/summon husk 97900 -60 -16 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:500}],Health:500f}
+/dev passivo @e[type=husk]
+/effect give @e[type=husk] minecraft:slowness infinite 6 true
+espera 10
+/devc camera lado 9 4
+/dev mirar @e[type=husk,limit=1,sort=nearest]
+/soul carregar
+espera 5
+/devc gravar cons/p_longe 1
 /devc tecla shift 9
 espera 2
 /devc tecla c 2
