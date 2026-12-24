@@ -300,7 +300,7 @@ public final class Naruto {
                 best = c;
             }
         }
-        if (best == null) {
+        if (best == null || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, best.position())) {
             return false;
         }
         Vec3 mine = caster.position();

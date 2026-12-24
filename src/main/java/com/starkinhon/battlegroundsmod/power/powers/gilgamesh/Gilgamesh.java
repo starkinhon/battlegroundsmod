@@ -69,6 +69,7 @@ public final class Gilgamesh {
     public static void register() {
         Espelho.register();
         Visao.register();
+        Porta.register();
         Vimana.registerEvents();
     }
 

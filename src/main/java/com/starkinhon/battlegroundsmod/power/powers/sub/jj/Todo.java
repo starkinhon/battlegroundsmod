@@ -277,6 +277,9 @@ public final class Todo {
             SubCommon.warn(caster, "todo.no_target");
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, a.position())) {
+            return false;
+        }
         SubCommon.Guard guard = SubCommon.guard(caster);
         int tap = 5;
         int max = 60;
@@ -316,7 +319,7 @@ public final class Todo {
             }
             unmark(level, a);
             unmark(level, cand[0]);
-            if (!a.isAlive()) {
+            if (!a.isAlive() || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, a.position())) {
                 return true;
             }
             clap(caster, level, age >= tap, false);

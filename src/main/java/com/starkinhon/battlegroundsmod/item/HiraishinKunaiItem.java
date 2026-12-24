@@ -63,6 +63,9 @@ public class HiraishinKunaiItem extends SwordItem {
                 server.displayClientMessage(Component.translatable("message.soulsbattlegrounds.hiraishin_far"), true);
                 return InteractionResultHolder.fail(stack);
             }
+            if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(server, to)) {
+                return InteractionResultHolder.fail(stack);
+            }
             ring(here, player.position());
             server.teleportTo(to.x, to.y, to.z);
             server.fallDistance = 0;

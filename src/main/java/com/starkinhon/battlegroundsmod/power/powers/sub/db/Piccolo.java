@@ -64,6 +64,9 @@ public final class Piccolo {
     }
 
     private static void teleport(LivingEntity caster, ServerLevel level, Vec3 to, Vec3 face) {
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.lockedJump(caster, to)) {
+            return;
+        }
         float yaw = (float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG);
         if (caster instanceof ServerPlayer player) {
             player.teleportTo(level, to.x, to.y, to.z, yaw, player.getXRot());
@@ -371,7 +374,7 @@ public final class Piccolo {
                         SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.5f);
                         teleport(caster, level, at, target.position().subtract(at));
-                        Vec3 hold = at;
+                        Vec3 hold = caster.position();
                         Freeze.hold(caster, HZ_SPOT, a -> hold);
                         SubNet.send(level, SubNet.VANISH, 0, at.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                     }

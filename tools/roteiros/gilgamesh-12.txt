@@ -1,0 +1,237 @@
+# Gilgamesh, rodada 12: um jogador (Goku) toma a Porta dos Deuses do chefe e tenta fugir com o Ctrl 2x e a X.
+/devc fechar
+/dev preparar
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback true
+/gamerule soulsBlockDestruction true
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/soul semcooldown true
+/tp @s 0.5 -60 0.5 0 0
+espera 100
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:gilgamesh 0.5 -60 45.5
+espera 6
+/dev porta @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] at @s run tp @s ~ ~ ~ facing entity @p
+/dev skill c shift @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+espera 80
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_00
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_01
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_02
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_03
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_04
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_05
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_06
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_07
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_08
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_09
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_10
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_11
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_12
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_13
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_14
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_15
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_16
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_17
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_18
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_19
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_20
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_21
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_22
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+espera 6
+/devc print gporta/t_23
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla ctrl 1
+espera 3
+/devc tecla ctrl 1
+espera 3
+/devc print gporta/t_24
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+/execute as @s at @s run tp @s ~ ~ ~ facing entity @e[type=soulsbattlegrounds:gilgamesh,limit=1]
+/devc tecla x 1
+espera 6
+/devc print gporta/t_25
+/execute as @p run data get entity @s Pos
+/execute as @e[type=soulsbattlegrounds:gilgamesh,limit=1] run data get entity @s Pos
+espera 6
+sair

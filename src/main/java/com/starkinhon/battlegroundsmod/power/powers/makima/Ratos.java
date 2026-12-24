@@ -165,6 +165,9 @@ public final class Ratos {
         if (pick < 0) {
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, pack.rats.get(pick))) {
+            return true;
+        }
         pack.jumped = true;
         int picked = pick;
         Vec3 rat = pack.rats.get(picked);
