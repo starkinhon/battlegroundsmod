@@ -1,0 +1,30 @@
+# Lag do convidado com mobs (24/12): sobrevivência, à noite, num bioma Dragon Ball, com -Prede=sim no servidor.
+espera 100
+/devc fechar
+/dev preparar
+/gamerule soulsSpawnTodasAlmas true
+/gamerule doMobSpawning true
+/gamerule keepInventory true
+/difficulty normal
+/dev irbioma soulsbattlegrounds:terras_do_dragao
+espera 200
+/soul escolher goku
+/effect give @s minecraft:resistance infinite 255 true
+/gamemode survival
+/devc marca MOBS_DB
+espera 3600
+/time set night
+/devc marca NOITE
+espera 3600
+/devc marca PACIFICO
+/difficulty peaceful
+espera 600
+/devc marca ARENA
+/soul desafios ir gaara
+espera arena gaara 1200
+espera 200
+/devc marca VOLTA
+/kill @e[type=soulsbattlegrounds:gaara]
+espera 900
+/devc marca FIM
+sair

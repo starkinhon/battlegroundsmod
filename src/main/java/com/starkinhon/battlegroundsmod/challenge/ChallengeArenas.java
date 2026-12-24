@@ -96,6 +96,14 @@ public final class ChallengeArenas {
     private static final long BUILD_NANOS = 12_000_000L;
     private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> ARENA_TICKET =
             net.minecraft.server.level.TicketType.create("soulsbattlegrounds_arena", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
+    // The place each player goes home to, loaded before they go: taking a player to a spot whose chunks are not loaded
+    // makes the whole server wait for them (2.5 to 8 s on Stark's LAN 2026-12-24, 4.6 s in the cloud test), and a guest
+    // sees the game frozen. Asked for at the win, 12 s before the trip; it lapses by itself.
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> HOME_TICKET =
+            net.minecraft.server.level.TicketType.create("soulsbattlegrounds_home", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 1200);
+    private static final int HOME_RADIUS = 3;
+    // The longest the trip home waits for those chunks past its time.
+    private static final int HOME_WAIT = 400;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final int COUNTDOWN = 80;
     private static final int RETURN_DELAY = 240;
@@ -890,16 +898,43 @@ public final class ChallengeArenas {
         closeIfEmpty(player.server, session);
     }
 
+    private static ServerLevel backLevel(MinecraftServer server, Back back) {
+        ServerLevel level = back == null ? null : server.getLevel(back.level());
+        return level == null ? server.overworld() : level;
+    }
+
+    private static Vec3 backPos(MinecraftServer server, Back back) {
+        return back == null ? Vec3.atBottomCenterOf(server.overworld().getSharedSpawnPos()) : back.pos();
+    }
+
+    // Starts loading the place this player goes home to (off the server thread).
+    private static void loadHome(ServerPlayer player, Session session) {
+        Back back = session.back.get(player.getUUID());
+        var at = new net.minecraft.world.level.ChunkPos(BlockPos.containing(backPos(player.server, back)));
+        backLevel(player.server, back).getChunkSource().addRegionTicket(HOME_TICKET, at, HOME_RADIUS, at);
+    }
+
+    private static boolean homeLoaded(ServerPlayer player, Session session) {
+        Back back = session.back.get(player.getUUID());
+        ServerLevel level = backLevel(player.server, back);
+        var at = new net.minecraft.world.level.ChunkPos(BlockPos.containing(backPos(player.server, back)));
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (level.getChunkSource().getChunkNow(at.x + dx, at.z + dz) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // Home, with a copy of every soul lying in the arena: each player of the group takes the prize home.
     private static void sendBack(ServerPlayer player, Session session) {
         // an expansion still open in the arena must not pull the player back into it from home
         com.starkinhon.battlegroundsmod.power.powers.DomainSpace.release(player, false);
         Back back = session.back.get(player.getUUID());
-        ServerLevel level = back == null ? null : player.server.getLevel(back.level());
-        if (level == null) {
-            level = player.server.overworld();
-        }
-        Vec3 pos = back == null ? Vec3.atBottomCenterOf(level.getSharedSpawnPos()) : back.pos();
+        ServerLevel level = backLevel(player.server, back);
+        Vec3 pos = backPos(player.server, back);
         float yaw = back == null ? player.getYRot() : back.yaw();
         List<ItemStack> souls = souls(player.server, session, false);
         com.starkinhon.battlegroundsmod.power.powers.uchiha.Izanami.release(player);
@@ -1121,7 +1156,8 @@ public final class ChallengeArenas {
                     if (now % 5 == 0) {
                         collectPrize(server, session, false);
                     }
-                    if (now >= session.doneAt) {
+                    if (now >= session.doneAt && (now >= session.doneAt + HOME_WAIT
+                            || players.stream().allMatch(player -> homeLoaded(player, session)))) {
                         for (ServerPlayer player : players) {
                             SESSIONS.remove(player.getUUID());
                             sendBack(player, session);
@@ -1403,6 +1439,7 @@ public final class ChallengeArenas {
             if (player == null) {
                 continue;
             }
+            loadHome(player, session);
             List<String> wins = new ArrayList<>(wins(player));
             boolean first = !wins.contains(session.id);
             record(player, session.id, (int) Math.max(1, (now - session.fightAt) / 20));

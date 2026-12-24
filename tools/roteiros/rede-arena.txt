@@ -1,0 +1,20 @@
+# Volta da arena (24/12): vence o Kuririn e volta pra casa duas vezes; o log do servidor (-Prede=sim) mostra o pior tick.
+espera 60
+/devc fechar
+/dev preparar
+/difficulty normal
+/gamemode creative
+espera 100
+/soul desafios ir kuririn
+espera arena kuririn 1200
+espera 300
+/say VENCEU
+/kill @e[type=soulsbattlegrounds:kuririn]
+espera 420
+/soul desafios ir kuririn
+espera arena kuririn 1200
+espera 300
+/say VENCEU
+/kill @e[type=soulsbattlegrounds:kuririn]
+espera 420
+sair

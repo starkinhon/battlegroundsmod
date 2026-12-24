@@ -1,0 +1,105 @@
+# Convidado atravessando o Mundo Souls por teleportes (24/12): ping e fila de saída no log do servidor.
+espera 60
+/devc fechar
+/gamemode spectator
+/difficulty normal
+/tp @s ~ 130 ~
+/devc marca VOANDO
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/tp @s ~30 ~ ~
+espera 20
+/devc marca PARADO
+espera 600
+/devc marca ARENA
+/execute in minecraft:the_nether run tp @s 0 100 0
+espera 400
+/execute in minecraft:overworld run tp @s 0 130 0
+espera 600
+sair

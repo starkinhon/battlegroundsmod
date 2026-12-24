@@ -1,0 +1,450 @@
+# Quanto cada mob hostil manda pela rede (24/12): 4 de cada por 8 s; o log do servidor (-Prede=sim) mostra os KB/s.
+espera 60
+/devc fechar
+/gamerule doMobSpawning false
+/difficulty normal
+/effect give @s minecraft:resistance infinite 255 true
+/gamemode survival
+/spawnpoint @s
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO raptor
+/summon soulsbattlegrounds:raptor ~9 ~2 ~0
+/summon soulsbattlegrounds:raptor ~-9 ~2 ~0
+/summon soulsbattlegrounds:raptor ~0 ~2 ~9
+/summon soulsbattlegrounds:raptor ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO tiranossauro
+/summon soulsbattlegrounds:tiranossauro ~9 ~2 ~0
+/summon soulsbattlegrounds:tiranossauro ~-9 ~2 ~0
+/summon soulsbattlegrounds:tiranossauro ~0 ~2 ~9
+/summon soulsbattlegrounds:tiranossauro ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ladrao_urso
+/summon soulsbattlegrounds:ladrao_urso ~9 ~2 ~0
+/summon soulsbattlegrounds:ladrao_urso ~-9 ~2 ~0
+/summon soulsbattlegrounds:ladrao_urso ~0 ~2 ~9
+/summon soulsbattlegrounds:ladrao_urso ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO dino_chifrudo
+/summon soulsbattlegrounds:dino_chifrudo ~9 ~2 ~0
+/summon soulsbattlegrounds:dino_chifrudo ~-9 ~2 ~0
+/summon soulsbattlegrounds:dino_chifrudo ~0 ~2 ~9
+/summon soulsbattlegrounds:dino_chifrudo ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO tigre_sabre
+/summon soulsbattlegrounds:tigre_sabre ~9 ~2 ~0
+/summon soulsbattlegrounds:tigre_sabre ~-9 ~2 ~0
+/summon soulsbattlegrounds:tigre_sabre ~0 ~2 ~9
+/summon soulsbattlegrounds:tigre_sabre ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO androide_gero
+/summon soulsbattlegrounds:androide_gero ~9 ~2 ~0
+/summon soulsbattlegrounds:androide_gero ~-9 ~2 ~0
+/summon soulsbattlegrounds:androide_gero ~0 ~2 ~9
+/summon soulsbattlegrounds:androide_gero ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO soldado_freeza
+/summon soulsbattlegrounds:soldado_freeza ~9 ~2 ~0
+/summon soulsbattlegrounds:soldado_freeza ~-9 ~2 ~0
+/summon soulsbattlegrounds:soldado_freeza ~0 ~2 ~9
+/summon soulsbattlegrounds:soldado_freeza ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO saibaman
+/summon soulsbattlegrounds:saibaman ~9 ~2 ~0
+/summon soulsbattlegrounds:saibaman ~-9 ~2 ~0
+/summon soulsbattlegrounds:saibaman ~0 ~2 ~9
+/summon soulsbattlegrounds:saibaman ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO soldado_red_ribbon
+/summon soulsbattlegrounds:soldado_red_ribbon ~9 ~2 ~0
+/summon soulsbattlegrounds:soldado_red_ribbon ~-9 ~2 ~0
+/summon soulsbattlegrounds:soldado_red_ribbon ~0 ~2 ~9
+/summon soulsbattlegrounds:soldado_red_ribbon ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO bandido_deserto
+/summon soulsbattlegrounds:bandido_deserto ~9 ~2 ~0
+/summon soulsbattlegrounds:bandido_deserto ~-9 ~2 ~0
+/summon soulsbattlegrounds:bandido_deserto ~0 ~2 ~9
+/summon soulsbattlegrounds:bandido_deserto ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO pirata
+/summon soulsbattlegrounds:pirata ~9 ~2 ~0
+/summon soulsbattlegrounds:pirata ~-9 ~2 ~0
+/summon soulsbattlegrounds:pirata ~0 ~2 ~9
+/summon soulsbattlegrounds:pirata ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO yeti
+/summon soulsbattlegrounds:yeti ~9 ~2 ~0
+/summon soulsbattlegrounds:yeti ~-9 ~2 ~0
+/summon soulsbattlegrounds:yeti ~0 ~2 ~9
+/summon soulsbattlegrounds:yeti ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO cell_jr
+/summon soulsbattlegrounds:cell_jr ~9 ~2 ~0
+/summon soulsbattlegrounds:cell_jr ~-9 ~2 ~0
+/summon soulsbattlegrounds:cell_jr ~0 ~2 ~9
+/summon soulsbattlegrounds:cell_jr ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO yakon
+/summon soulsbattlegrounds:yakon ~9 ~2 ~0
+/summon soulsbattlegrounds:yakon ~-9 ~2 ~0
+/summon soulsbattlegrounds:yakon ~0 ~2 ~9
+/summon soulsbattlegrounds:yakon ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO spopovich
+/summon soulsbattlegrounds:spopovich ~9 ~2 ~0
+/summon soulsbattlegrounds:spopovich ~-9 ~2 ~0
+/summon soulsbattlegrounds:spopovich ~0 ~2 ~9
+/summon soulsbattlegrounds:spopovich ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO yamu
+/summon soulsbattlegrounds:yamu ~9 ~2 ~0
+/summon soulsbattlegrounds:yamu ~-9 ~2 ~0
+/summon soulsbattlegrounds:yamu ~0 ~2 ~9
+/summon soulsbattlegrounds:yamu ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO tao_pai_pai
+/summon soulsbattlegrounds:tao_pai_pai ~9 ~2 ~0
+/summon soulsbattlegrounds:tao_pai_pai ~-9 ~2 ~0
+/summon soulsbattlegrounds:tao_pai_pai ~0 ~2 ~9
+/summon soulsbattlegrounds:tao_pai_pai ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO pterodactilo
+/summon soulsbattlegrounds:pterodactilo ~9 ~2 ~0
+/summon soulsbattlegrounds:pterodactilo ~-9 ~2 ~0
+/summon soulsbattlegrounds:pterodactilo ~0 ~2 ~9
+/summon soulsbattlegrounds:pterodactilo ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO anbu_raiz
+/summon soulsbattlegrounds:anbu_raiz ~9 ~2 ~0
+/summon soulsbattlegrounds:anbu_raiz ~-9 ~2 ~0
+/summon soulsbattlegrounds:anbu_raiz ~0 ~2 ~9
+/summon soulsbattlegrounds:anbu_raiz ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO cacador_nevoa
+/summon soulsbattlegrounds:cacador_nevoa ~9 ~2 ~0
+/summon soulsbattlegrounds:cacador_nevoa ~-9 ~2 ~0
+/summon soulsbattlegrounds:cacador_nevoa ~0 ~2 ~9
+/summon soulsbattlegrounds:cacador_nevoa ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO caranguejo_gigante
+/summon soulsbattlegrounds:caranguejo_gigante ~9 ~2 ~0
+/summon soulsbattlegrounds:caranguejo_gigante ~-9 ~2 ~0
+/summon soulsbattlegrounds:caranguejo_gigante ~0 ~2 ~9
+/summon soulsbattlegrounds:caranguejo_gigante ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO centopeia
+/summon soulsbattlegrounds:centopeia ~9 ~2 ~0
+/summon soulsbattlegrounds:centopeia ~-9 ~2 ~0
+/summon soulsbattlegrounds:centopeia ~0 ~2 ~9
+/summon soulsbattlegrounds:centopeia ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO cobra_gigante
+/summon soulsbattlegrounds:cobra_gigante ~9 ~2 ~0
+/summon soulsbattlegrounds:cobra_gigante ~-9 ~2 ~0
+/summon soulsbattlegrounds:cobra_gigante ~0 ~2 ~9
+/summon soulsbattlegrounds:cobra_gigante ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO corvo_uchiha
+/summon soulsbattlegrounds:corvo_uchiha ~9 ~2 ~0
+/summon soulsbattlegrounds:corvo_uchiha ~-9 ~2 ~0
+/summon soulsbattlegrounds:corvo_uchiha ~0 ~2 ~9
+/summon soulsbattlegrounds:corvo_uchiha ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO escorpiao_areia
+/summon soulsbattlegrounds:escorpiao_areia ~9 ~2 ~0
+/summon soulsbattlegrounds:escorpiao_areia ~-9 ~2 ~0
+/summon soulsbattlegrounds:escorpiao_areia ~0 ~2 ~9
+/summon soulsbattlegrounds:escorpiao_areia ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO espadachim_nevoa
+/summon soulsbattlegrounds:espadachim_nevoa ~9 ~2 ~0
+/summon soulsbattlegrounds:espadachim_nevoa ~-9 ~2 ~0
+/summon soulsbattlegrounds:espadachim_nevoa ~0 ~2 ~9
+/summon soulsbattlegrounds:espadachim_nevoa ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO inseto_gigante
+/summon soulsbattlegrounds:inseto_gigante ~9 ~2 ~0
+/summon soulsbattlegrounds:inseto_gigante ~-9 ~2 ~0
+/summon soulsbattlegrounds:inseto_gigante ~0 ~2 ~9
+/summon soulsbattlegrounds:inseto_gigante ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO kamaitachi
+/summon soulsbattlegrounds:kamaitachi ~9 ~2 ~0
+/summon soulsbattlegrounds:kamaitachi ~-9 ~2 ~0
+/summon soulsbattlegrounds:kamaitachi ~0 ~2 ~9
+/summon soulsbattlegrounds:kamaitachi ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO marionetista
+/summon soulsbattlegrounds:marionetista ~9 ~2 ~0
+/summon soulsbattlegrounds:marionetista ~-9 ~2 ~0
+/summon soulsbattlegrounds:marionetista ~0 ~2 ~9
+/summon soulsbattlegrounds:marionetista ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ninja_chuva
+/summon soulsbattlegrounds:ninja_chuva ~9 ~2 ~0
+/summon soulsbattlegrounds:ninja_chuva ~-9 ~2 ~0
+/summon soulsbattlegrounds:ninja_chuva ~0 ~2 ~9
+/summon soulsbattlegrounds:ninja_chuva ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ninja_leque
+/summon soulsbattlegrounds:ninja_leque ~9 ~2 ~0
+/summon soulsbattlegrounds:ninja_leque ~-9 ~2 ~0
+/summon soulsbattlegrounds:ninja_leque ~0 ~2 ~9
+/summon soulsbattlegrounds:ninja_leque ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ninja_renegado
+/summon soulsbattlegrounds:ninja_renegado ~9 ~2 ~0
+/summon soulsbattlegrounds:ninja_renegado ~-9 ~2 ~0
+/summon soulsbattlegrounds:ninja_renegado ~0 ~2 ~9
+/summon soulsbattlegrounds:ninja_renegado ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ninja_som
+/summon soulsbattlegrounds:ninja_som ~9 ~2 ~0
+/summon soulsbattlegrounds:ninja_som ~-9 ~2 ~0
+/summon soulsbattlegrounds:ninja_som ~0 ~2 ~9
+/summon soulsbattlegrounds:ninja_som ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO ninken
+/summon soulsbattlegrounds:ninken ~9 ~2 ~0
+/summon soulsbattlegrounds:ninken ~-9 ~2 ~0
+/summon soulsbattlegrounds:ninken ~0 ~2 ~9
+/summon soulsbattlegrounds:ninken ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO salamandra_venenosa
+/summon soulsbattlegrounds:salamandra_venenosa ~9 ~2 ~0
+/summon soulsbattlegrounds:salamandra_venenosa ~-9 ~2 ~0
+/summon soulsbattlegrounds:salamandra_venenosa ~0 ~2 ~9
+/summon soulsbattlegrounds:salamandra_venenosa ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO sapo_gigante
+/summon soulsbattlegrounds:sapo_gigante ~9 ~2 ~0
+/summon soulsbattlegrounds:sapo_gigante ~-9 ~2 ~0
+/summon soulsbattlegrounds:sapo_gigante ~0 ~2 ~9
+/summon soulsbattlegrounds:sapo_gigante ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO tigre
+/summon soulsbattlegrounds:tigre ~9 ~2 ~0
+/summon soulsbattlegrounds:tigre ~-9 ~2 ~0
+/summon soulsbattlegrounds:tigre ~0 ~2 ~9
+/summon soulsbattlegrounds:tigre ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO zetsu_branco
+/summon soulsbattlegrounds:zetsu_branco ~9 ~2 ~0
+/summon soulsbattlegrounds:zetsu_branco ~-9 ~2 ~0
+/summon soulsbattlegrounds:zetsu_branco ~0 ~2 ~9
+/summon soulsbattlegrounds:zetsu_branco ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO maldicao_menor
+/summon soulsbattlegrounds:maldicao_menor ~9 ~2 ~0
+/summon soulsbattlegrounds:maldicao_menor ~-9 ~2 ~0
+/summon soulsbattlegrounds:maldicao_menor ~0 ~2 ~9
+/summon soulsbattlegrounds:maldicao_menor ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO maldicao_grau2
+/summon soulsbattlegrounds:maldicao_grau2 ~9 ~2 ~0
+/summon soulsbattlegrounds:maldicao_grau2 ~-9 ~2 ~0
+/summon soulsbattlegrounds:maldicao_grau2 ~0 ~2 ~9
+/summon soulsbattlegrounds:maldicao_grau2 ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO feiticeiro_renegado
+/summon soulsbattlegrounds:feiticeiro_renegado ~9 ~2 ~0
+/summon soulsbattlegrounds:feiticeiro_renegado ~-9 ~2 ~0
+/summon soulsbattlegrounds:feiticeiro_renegado ~0 ~2 ~9
+/summon soulsbattlegrounds:feiticeiro_renegado ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_cabecao
+/summon soulsbattlegrounds:jj_cabecao ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_cabecao ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_cabecao ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_cabecao ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_cara
+/summon soulsbattlegrounds:jj_cara ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_cara ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_cara ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_cara ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_espantalho
+/summon soulsbattlegrounds:jj_espantalho ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_espantalho ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_espantalho ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_espantalho ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_inseto
+/summon soulsbattlegrounds:jj_inseto ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_inseto ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_inseto ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_inseto ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_kuchisake
+/summon soulsbattlegrounds:jj_kuchisake ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_kuchisake ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_kuchisake ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_kuchisake ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_larva
+/summon soulsbattlegrounds:jj_larva ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_larva ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_larva ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_larva ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_mosca
+/summon soulsbattlegrounds:jj_mosca ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_mosca ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_mosca ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_mosca ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_oni
+/summon soulsbattlegrounds:jj_oni ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_oni ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_oni ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_oni ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_rastejante
+/summon soulsbattlegrounds:jj_rastejante ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_rastejante ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_rastejante ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_rastejante ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_verme
+/summon soulsbattlegrounds:jj_verme ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_verme ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_verme ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_verme ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_golem
+/summon soulsbattlegrounds:jj_golem ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_golem ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_golem ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_golem ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_utero
+/summon soulsbattlegrounds:jj_utero ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_utero ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_utero ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_utero ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_transfigurado
+/summon soulsbattlegrounds:jj_transfigurado ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_transfigurado ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_transfigurado ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_transfigurado ~0 ~2 ~-9
+espera 170
+/kill @e[type=!player]
+/kill @e[type=item]
+/say TIPO jj_javali
+/summon soulsbattlegrounds:jj_javali ~9 ~2 ~0
+/summon soulsbattlegrounds:jj_javali ~-9 ~2 ~0
+/summon soulsbattlegrounds:jj_javali ~0 ~2 ~9
+/summon soulsbattlegrounds:jj_javali ~0 ~2 ~-9
+espera 170
+/say TIPO fim
+sair

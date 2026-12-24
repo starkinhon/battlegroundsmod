@@ -1,0 +1,30 @@
+# Lag do convidado na LAN (24/12): mede com -Prede=sim o que o servidor manda, em cada situação. Ler [rede] no log do servidor.
+espera 200
+/devc fechar
+/dev preparar
+/gamemode creative
+/effect give @s minecraft:resistance infinite 255 true
+/devc marca PACIFICO
+/difficulty peaceful
+/gamerule doMobSpawning false
+espera 1200
+/devc marca SPAWN_DESLIGADO_NORMAL
+/difficulty normal
+espera 600
+/devc marca MOBS
+/gamerule soulsSpawnTodasAlmas true
+/gamerule doMobSpawning true
+/time set night
+espera 4800
+/devc marca ARENA
+/soul desafios ir gaara
+espera arena gaara 1200
+espera 400
+/devc marca VOLTA
+/kill @e[type=!player,distance=..200]
+espera 1200
+/devc marca VIAGEM
+/tp @s 3000 150 3000
+espera 1200
+/devc marca FIM
+sair
