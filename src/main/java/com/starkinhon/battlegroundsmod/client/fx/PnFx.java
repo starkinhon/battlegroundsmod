@@ -126,7 +126,7 @@ public final class PnFx {
     }
 
     // The mechanical arms of Asura, out from born to until.
-    private record Arms(double born, double until) {
+    private record Arms(double born, double until, int[] shots, double[] shotAt) {
     }
 
     private record Mark(Vec3 pos, double born, int life) {
@@ -591,8 +591,9 @@ public final class PnFx {
             case PnNet.ARMS -> {
                 if (a <= 0) {
                     ARMS.remove(id);
+                    PainLauncher.gone(id);
                 } else {
-                    ARMS.put(id, new Arms(t, t + a));
+                    ARMS.put(id, new Arms(t, t + a, new int[2], new double[] {-100, -100}));
                 }
             }
             case PnNet.MISSILE -> {
@@ -601,13 +602,23 @@ public final class PnFx {
                     return;
                 }
                 Missile m = new Missile();
-                m.from = pos;
+                // id = the caster's * 16 + the shot (Asura.missile): out of the launcher as it is drawn here
+                int caster = (id - 2_000_000) / 16, side = (id - 2_000_000) % 16 % 2;
+                Arms arms = ARMS.get(caster);
+                Vec3 mouth = arms == null || FxAnchor.firstPersonSelf(caster) ? null : PainLauncher.mouth(caster, side);
+                if (arms != null) {
+                    arms.shots()[side]++;
+                    arms.shotAt()[side] = t;
+                }
+                // (a mouth far from there is an old one: he is not on this screen now)
+                m.from = mouth == null || mouth.distanceToSqr(pos) > 9 ? pos : mouth;
                 m.to = dir;
                 m.bend = pos.lerp(dir, 0.4).add(0, c, 0);
                 m.born = t;
                 m.flight = Math.max(1, Math.round(b));
                 MISSILES.put(id, m);
-                puffs(pos, 5, LIGHT, 3, 0.7, 0.5);
+                puffs(m.from, 6, LIGHT, 3, 0.8, 0.6);
+                glow(m.from, Vec3.ZERO, 1.6, 0.15, FIRE_2, 0.95);
                 shake(0.12f, pos);
             }
             case PnNet.MARK -> MARKS.add(new Mark(pos, t, Math.max(2, Math.round(a))));
@@ -959,7 +970,7 @@ public final class PnFx {
             b.build();
         }
         BufferBuilder s = ShigDraw.begin();
-        int m = rods(s, camera, tt, level) + missiles(s, camera, tt) + arms(s, camera, tt, level);
+        int m = rods(s, camera, tt, level) + missiles(s, camera, tt);
         if (m > 0) {
             set(3, 1, 0, LILAC, (float) t);
             ShigDraw.draw(s, shader, ShigDraw.OPAQUE, true, false);
@@ -1090,7 +1101,8 @@ public final class PnFx {
         ShigDraw.draw(b, shader, ShigDraw.ADD, false, false);
     }
 
-    private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f};
+    private static final float[] METAL = {0.62f, 0.65f, 0.70f}, ROD_C = {0.11f, 0.10f, 0.13f}, METAL_D = {0.32f, 0.34f, 0.38f},
+            NOSE = {0.60f, 0.16f, 0.13f};
 
     private static void tube(BufferBuilder b, Vec3 a, Vec3 c, float r0, float r1, float[] col) {
         float[][] pts = {{(float) a.x, (float) a.y, (float) a.z}, {(float) c.x, (float) c.y, (float) c.z}};
@@ -1133,48 +1145,36 @@ public final class PnFx {
             }
             // on the curve itself every frame (it used to jump from one server tick to the next)
             Vec3 p = m.at(k), dir = m.at(Math.min(1, k + 0.02)).subtract(m.at(Math.max(0, k - 0.02))).normalize();
-            Vec3 tail = p.subtract(dir.scale(0.55)), neck = p.add(dir.scale(0.45));
-            tube(b, tail.subtract(camera), neck.subtract(camera), 0.18f, 0.18f, METAL);
-            tube(b, neck.subtract(camera), p.add(dir.scale(0.85)).subtract(camera), 0.18f, 0.01f, METAL_D);
-            tube(b, tail.subtract(dir.scale(0.15)).subtract(camera), tail.add(dir.scale(0.12)).subtract(camera), 0.26f, 0.2f, METAL_D);
+            // the size of its tube as it leaves, its own a moment later
+            double g = Mth.lerp(smooth((float) (k * 6)), 0.4, 1);
+            float r = (float) (0.18 * g);
+            Vec3 tail = p.subtract(dir.scale(0.55 * g)), neck = p.add(dir.scale(0.45 * g));
+            tube(b, tail.subtract(camera), neck.subtract(camera), r, r, METAL);
+            tube(b, neck.subtract(camera), p.add(dir.scale(0.85 * g)).subtract(camera), r, 0.01f, NOSE);
+            tube(b, tail.subtract(dir.scale(0.15 * g)).subtract(camera), tail.add(dir.scale(0.12 * g)).subtract(camera), r * 1.45f, r * 1.1f, METAL_D);
             n++;
         }
         return n;
     }
 
-    private static int arms(BufferBuilder b, Vec3 camera, double tt, Level level) {
-        int n = 0;
-        for (Map.Entry<Integer, Arms> e : ARMS.entrySet()) {
-            Entity en = level.getEntity(e.getKey());
-            if (!(en instanceof LivingEntity body)) {
-                continue;
-            }
-            // they snap open (a touch too far, then back) and fold away
-            double age = tt - e.getValue().born(), left = e.getValue().until() - tt;
-            float out = (float) (easeOut((age - 3) / 6.0, 3) * (1 + 0.12 * Math.sin(Mth.clamp((age - 5) / 6.0, 0, 1) * Math.PI)) * smooth((float) left / 8));
-            if (out <= 0.02f || inHisEyes(body.getId())) {
-                continue;
-            }
-            float yaw = Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot) * Mth.DEG_TO_RAD;
-            Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), side = new Vec3(fwd.z, 0, -fwd.x);
-            Vec3 base = body.getPosition(partial).add(0, 1.35, 0).subtract(fwd.scale(0.2));
-            for (int s = -1; s <= 1; s += 2) {
-                Vec3 sh = base.add(side.scale(0.3 * s));
-                Vec3 el = sh.add(side.scale(0.9 * s * out)).add(0, 0.7 * out, 0).subtract(fwd.scale(0.35 * out));
-                Vec3 hd = el.add(0, 0.9 * out, 0).add(fwd.scale(0.25 * out));
-                tube(b, sh.subtract(camera), el.subtract(camera), 0.13f, 0.11f, METAL);
-                tube(b, el.subtract(camera), hd.subtract(camera), 0.13f, 0.11f, METAL);
-                tube(b, hd.subtract(camera), hd.add(0, 0.35 * out, 0).subtract(camera), 0.2f, 0.17f, METAL_D);
-                for (Vec3 j : new Vec3[] {sh, el}) {
-                    Vec3 c = j.subtract(camera);
-                    float r = 0.17f * Math.min(1, out);
-                    ShigDraw.sphere(b, (float) c.x, (float) c.y, (float) c.z, r, r, r, 10, 8, (bb, x, y, z, nx, ny, nz, u, v) -> ShigDraw.v(bb, x, y, z,
-                            METAL_D[0], METAL_D[1], METAL_D[2], 1, u, v, 0, 0, 0, 0, nx, ny, nz));
-                }
-            }
-            n++;
+    // The launcher on this one's back (PainLauncher draws it on the body), or null: how far out it is (0..1, a touch over as
+    // it snaps open), the kick of the left and right arm (0..1), the shots each has fired.
+    static float[] launcher(int id) {
+        Arms arms = ARMS.get(id);
+        if (arms == null) {
+            return null;
         }
-        return n;
+        double tt = now() + partial, age = tt - arms.born(), left = arms.until() - tt;
+        float out = (float) (easeOut((age - 1) / 8.0, 3) * (1 + 0.1 * Math.sin(Mth.clamp((age - 5) / 6.0, 0, 1) * Math.PI)) * smooth((float) left / 8));
+        if (out <= 0.01f) {
+            return null;
+        }
+        float[] kick = new float[2];
+        for (int i = 0; i < 2; i++) {
+            double since = tt - arms.shotAt()[i];
+            kick[i] = since < 0 ? 0 : (float) Math.pow(1 - Mth.clamp(since / 5, 0, 1), 2);
+        }
+        return new float[] {out, kick[0], kick[1], arms.shots()[0], arms.shots()[1]};
     }
 
     private static final int SOUL_D = 0xCFE4FF;

@@ -59,9 +59,9 @@ public final class Asura {
 
     private static void missile(LivingEntity caster, ServerLevel level, int i, Vec3 spot) {
         Vec3 fwd = Combat.flatLook(caster);
-        Vec3 side = new Vec3(-fwd.z, 0, fwd.x).scale(i % 2 == 0 ? 1.2 : -1.2);
-        // out of the mouth of the arm (PnFx.arms)
-        Vec3 s0 = caster.position().add(0, 3.3, 0).add(side).add(fwd.scale(-0.3));
+        Vec3 side = new Vec3(-fwd.z, 0, fwd.x).scale(i % 2 == 0 ? -0.7 : 0.7);
+        // about where the launcher's mouth is; whoever sees it drawn starts it from the very tube (PainLauncher)
+        Vec3 s0 = caster.position().add(0, 2.5, 0).add(side);
         double bend = 9 + i % 3 * 2;
         int id = caster.getId() * 16 + i + 2_000_000;
         SubNet.send(level, PnNet.MARK, id, spot, Vec3.ZERO, FLIGHT + 4, 0, 0);
