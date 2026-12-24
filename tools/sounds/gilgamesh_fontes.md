@@ -18,9 +18,7 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 167916 | Steel chain hard clicking | ani_music |
 | 167918 | Spooky steel reverse | ani_music |
 | 215571 | Bowed Cymbal 1 - Low.wav | bendavisdrumguy@gmail.com |
-| 220062 | Explosion004.wav | klangfabrik |
 | 221528 | Glass Break | unfa |
-| 232398 | Explosion.wav | cejordi84 |
 | 235960 | Chains Rattling.wav | mffm |
 | 244238 | Glass Smash.wav | chewiesmissus |
 | 244983 | ANI Big Pipe Hit | ani_music |
@@ -37,13 +35,11 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 395373 | Sword stab 2 | ihitokage |
 | 398405 | Scrape | Caitlin_100 |
 | 405417 | Pulling Chain.wav | Mrthenoronha |
-| 408141 | Cinematic Low Pitch Impact | Jofae |
 | 417033 | Slow Sword Draw.mp3 | FunWithSound |
 | 430977 | Big impact.wav | AudioPapkin |
 | 434896 | Sword Impact | TheBuilder15 |
 | 439540 | Hilt clang!.wav | ethanchase7744 |
 | 474575 | Sword stab.wav | ethanchase7744 |
-| 482993 | large explosion 1 | V-ktor |
 | 504615 | Slicing through flesh | NeoSpica |
 | 504626 | BODY FALL - V HVY - DIRT | leonelmail |
 | 506313 | Falling Bomb.wav | Daleonfire |
@@ -58,7 +54,6 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 703248 | Fall debris (crash) | xkeril |
 | 711657 | Stone crash | discofield |
 | 721600 | Bakers house collapse | DasWaff |
-| 814049 | Ion Cannon | qubodup |
 | 845932 | Building Collapse | craigsmith |
 | 871034 | metal_chain_drop2 | funkysandwich |
 
@@ -88,6 +83,8 @@ misturados nos sons das técnicas, e os originais nunca vão para o repositório
 | reflexo | 魔法反射.mp3 |
 | grande1 | 大爆発1.mp3 |
 | grande2 | 大爆発2.mp3 |
+| exp1 | 爆発1.mp3 |
+| exp2 | 爆発2.mp3 |
 | exp3 | 爆発3.mp3 |
 | exp4 | 爆発4.mp3 |
 | canhao1 | 大砲1.mp3 |
