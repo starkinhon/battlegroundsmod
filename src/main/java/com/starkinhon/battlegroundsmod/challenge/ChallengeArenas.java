@@ -132,6 +132,9 @@ public final class ChallengeArenas {
         String bossId;
         int bossTier = -1;
         int countdown = COUNTDOWN;
+        // /soul desafios livre: the arena whole and nobody to fight, for as long as they stay (Stark 2026-12-24: to record the
+        // techniques in it).
+        boolean livre;
         State state = State.COUNTDOWN;
         // Every block the fight changed, with what it was (first change only), to put the arena back when someone falls
         // into the void; the regen running now (null = none) and when the next one may start.
@@ -407,7 +410,7 @@ public final class ChallengeArenas {
     // What an arena without a generated file falls back to: the old round arena of its universe's blocks.
     private static ArenaTemplate.Meta discMeta(String id, ChallengeSpec spec) {
         int r = spec.raio();
-        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true);
+        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true, false);
     }
 
     public static void register() {
@@ -426,8 +429,25 @@ public final class ChallengeArenas {
         });
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onLogout);
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onFinalizeSpawn);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockDropsEvent e) -> {
+            if (treasure(e.getLevel(), e.getPos(), e.getState())) {
+                e.getDrops().clear();
+                e.setDroppedExperience(0);
+            }
+        });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.ExplosionEvent.Detonate e) ->
+                e.getAffectedBlocks().removeIf(p -> treasure(e.getLevel(), p, e.getLevel().getBlockState(p))));
         Dungeon.register();
         com.starkinhon.battlegroundsmod.intro.Intro.register();
+    }
+
+    // Uruk (the Gilgamesh's arena) is built with some 60 thousand blocks of gold, diamond and netherite and comes back whole
+    // in every fight: the King's treasure is scenery, mined it gives nothing (a TNT leaves it standing).
+    private static final java.util.Set<net.minecraft.world.level.block.Block> TREASURE = java.util.Set.of(Blocks.GOLD_BLOCK, Blocks.RAW_GOLD_BLOCK,
+            Blocks.DIAMOND_BLOCK, Blocks.EMERALD_BLOCK, Blocks.NETHERITE_BLOCK, Blocks.LAPIS_BLOCK, Blocks.IRON_BLOCK);
+
+    private static boolean treasure(Level level, BlockPos pos, BlockState state) {
+        return TREASURE.contains(state.getBlock()) && isArena(level.dimension()) && "gilgamesh".equals(arenaAt(pos.getX(), pos.getZ()));
     }
 
     // The client's copy of its own wins (ModPayloads.SyncArenaWins), for the book.
@@ -544,13 +564,17 @@ public final class ChallengeArenas {
     // From the book: go to that character's arena. The player's group (ArenaParty, Stark 2026-11-13: "eu e um amigo
     // fazer uma arena junto") comes along: everyone in it who is online, alive and not in another fight.
     public static void start(ServerPlayer player, String id) {
-        if (!begin(player, id)) {
+        start(player, id, false);
+    }
+
+    private static void start(ServerPlayer player, String id, boolean livre) {
+        if (!begin(player, id, livre)) {
             // the book's VS screen waits for the arena: it closes so the reason (action bar) shows
             PacketDistributor.sendToPlayer(player, new ModPayloads.ChallengeStatus(false));
         }
     }
 
-    private static boolean begin(ServerPlayer player, String id) {
+    private static boolean begin(ServerPlayer player, String id, boolean livre) {
         ChallengeSpec spec = ChallengeSpec.get();
         int slot = spec.slot(id);
         ChallengeSpec.Universe universe = spec.universeOf(id);
@@ -605,6 +629,7 @@ public final class ChallengeArenas {
         }
         Session session = new Session();
         session.id = id;
+        session.livre = livre;
         session.meta = meta;
         session.arena = key;
         session.center = new BlockPos(slot * SPACING, template == null ? FLOOR_Y : floorY(meta), ROW_Z);
@@ -815,6 +840,10 @@ public final class ChallengeArenas {
             player.fallDistance = 0;
             // the book's VS screen held on while the arena loaded: now it flashes and opens on the arena
             PacketDistributor.sendToPlayer(player, new ModPayloads.ChallengeStatus(true));
+            if (session.livre) {
+                player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_livre"), false);
+                continue;
+            }
             title(player, Component.translatable("message.soulsbattlegrounds.arena_title", name(session.dungeon ? session.bossId : session.id))
                     .withStyle(s -> s.withColor(color).withBold(true)), Component.translatable("message.soulsbattlegrounds.arena_ready"));
         }
@@ -1035,6 +1064,14 @@ public final class ChallengeArenas {
                             if (now % 20 == 0) {
                                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena.esperando_modo"), true);
                             }
+                        }
+                        break;
+                    }
+                    if (session.livre) {
+                        stepRegen(arena, session, players);
+                        for (ServerPlayer player : players) {
+                            catchFall(player, arena, session);
+                            keepUnderCeiling(player, arena, session);
                         }
                         break;
                     }
@@ -2121,6 +2158,25 @@ public final class ChallengeArenas {
                                         closeIfEmpty(player.server, old);     // tests jump from arena to arena
                                     }
                                     start(player, StringArgumentType.getString(context, "id"));
+                                    return 1;
+                                })))
+                .then(Commands.literal("livre").requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .suggests((context, builder) -> {
+                                    for (ChallengeSpec.Universe universe : ChallengeSpec.get().universos()) {
+                                        for (ChallengeSpec.Challenge challenge : universe.desafios()) {
+                                            builder.suggest(challenge.id());
+                                        }
+                                    }
+                                    return builder.buildFuture();
+                                })
+                                .executes(context -> {
+                                    ServerPlayer player = context.getSource().getPlayerOrException();
+                                    Session old = SESSIONS.remove(player.getUUID());
+                                    if (old != null) {
+                                        closeIfEmpty(player.server, old);     // tests jump from arena to arena
+                                    }
+                                    start(player, StringArgumentType.getString(context, "id"), true);
                                     return 1;
                                 })))
                 .then(Commands.literal("convidar").then(Commands.argument("jogador", EntityArgument.player())

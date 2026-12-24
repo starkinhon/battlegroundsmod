@@ -117,7 +117,7 @@
       "avisoSom": "minecraft:entity.warden.emerge"
     },
     "liberacao": {
-      "slot": 3,
+      "slot": 7,
       "tipo": "alcance",
       "peso": 1.1,
       "recargaTicks": 320,
@@ -130,7 +130,7 @@
       "avisoSom": "minecraft:entity.warden.sonic_charge"
     },
     "terremoto": {
-      "slot": 7,
+      "slot": 3,
       "tipo": "ult",
       "peso": 1.5,
       "recargaTicks": 1800,

@@ -34,6 +34,29 @@ def grow(aid, v, m):
         ext = r if ext is None else min(ext, r)
     m['R'] = int(max(m['R'], min(want, ext - 10)))
 
+def make(aid):
+    """The arena exactly as it goes into the game: builder plus every pass. Returns (Vox, meta, counts for the log)."""
+    v, m = ARENAS[aid]()
+    grow(aid, v, m)
+    from lib import support_gravity, safe_spawn, underlay, illuminate, dark_interiors
+    support_gravity(v)
+    from lib import ground_floaters
+    ground_floaters(v)
+    if not m.get('vazio'):
+        underlay(v, m['R'])          # the Torneio do Poder floats in the void on purpose: falling off is the ring-out
+    # aberto: torn open houses everywhere, their rooms are seen from outside and must not read as black blocks
+    dark = 0 if m.get('vazio') or m.get('aberto') else dark_interiors(v, m['R'])
+    from lib import settle
+    loose_rm, loose_fill, loose = settle(v, m.get('flutua') or ())    # nothing hangs in the air
+    if loose:
+        print('  ATENÇÃO %s: %d grupos ainda soltos (python3 tools/arenas/floaters.py %s)' % (aid, len(loose), aid))
+    lights = illuminate(v, m['R'], m['altura'], open_sky=m.get('skyLight', 15) == 0)
+    for k in ('jogador', 'desafiante'):
+        m[k] = safe_spawn(v, m[k])
+    from furni import finish
+    finish(v)                         # panes/fences connect the way the game will show them
+    return v, m, (lights, dark, loose_rm, loose_fill)
+
 def main():
     args = sys.argv[1:]
     mod_dir = None
@@ -48,25 +71,7 @@ def main():
     meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
     for aid in want:
         t = time.time()
-        v, m = ARENAS[aid]()
-        grow(aid, v, m)
-        from lib import support_gravity, safe_spawn, underlay, illuminate, dark_interiors
-        fixed = support_gravity(v)
-        from lib import ground_floaters
-        ground_floaters(v)
-        if not m.get('vazio'):
-            underlay(v, m['R'])          # the Torneio do Poder floats in the void on purpose: falling off is the ring-out
-        # aberto: torn open houses everywhere, their rooms are seen from outside and must not read as black blocks
-        dark = 0 if m.get('vazio') or m.get('aberto') else dark_interiors(v, m['R'])
-        from lib import settle
-        loose_rm, loose_fill, loose = settle(v, m.get('flutua') or ())    # nothing hangs in the air
-        if loose:
-            print('  ATENÇÃO %s: %d grupos ainda soltos (python3 tools/arenas/floaters.py %s)' % (aid, len(loose), aid))
-        lights = illuminate(v, m['R'], m['altura'], open_sky=m.get('skyLight', 15) == 0)
-        for k in ('jogador', 'desafiante'):
-            m[k] = safe_spawn(v, m[k])
-        from furni import finish
-        finish(v)                         # panes/fences connect the way the game will show them
+        v, m, (lights, dark, loose_rm, loose_fill) = make(aid)
         o, tr = mesher.build(v, atlas, m.get('tints'), m.get('skyLight', 15))
         meshes[aid] = (o, tr)
         m['blocks'] = sum(1 for b in v.b.values() if b != 'minecraft:air')

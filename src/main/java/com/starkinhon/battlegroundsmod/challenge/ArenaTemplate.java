@@ -32,7 +32,9 @@ public final class ArenaTemplate {
     private static final int MAGIC = 0x41524E31;
 
     public record Meta(String id, int raio, int altura, int[] jogador, int[] desafiante, float[] neblina, boolean noite,
-                       int minY, int maxY, String nome, boolean parede) {
+                       int minY, int maxY, String nome, boolean parede, boolean clara) {
+        // clara: a night arena with the sky, the fog and the light of its web preview (client/ArenaClient), not the game's
+        // black midnight
         // parede: the invisible wall round the fight and its ceiling (false for the Torneio do Poder, where falling off
         // the stage is the ring-out)
     }
@@ -81,7 +83,7 @@ public final class ArenaTemplate {
                                 ints(o.getAsJsonArray("jogador")), ints(o.getAsJsonArray("desafiante")),
                                 floats(o.getAsJsonArray("neblina")), o.has("noite") && o.get("noite").getAsBoolean(),
                                 o.get("minY").getAsInt(), o.get("maxY").getAsInt(), o.has("nome") ? o.get("nome").getAsString() : e.getKey(),
-                                !o.has("parede") || o.get("parede").getAsBoolean()));
+                                !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean()));
                     }
                 }
             } catch (IOException | RuntimeException e) {
