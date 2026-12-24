@@ -64,5 +64,9 @@ Efeito comum (do jogo ou do mod): `/effect give <alvo> <efeito> <segundos> <nív
 | `/devc marca <texto>` | marca no log |
 | `/devc fechar` / `sair` | fecha a tela aberta / fecha o jogo |
 
+Medir rede e tick (lag de convidado): `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=run-srv -Prede=sim` e um cliente com
+`-PservidorLocal -Proteiro=rede-arena` (ou `rede`, `rede-mobs`, `rede-luta`, `rede-tipos`, `rede-voo`). A cada 5 s o log do servidor
+tem uma linha `[rede]`: pior tick, KB/s por pacote, ping, entidades vivas e nascidas, blocos que mudaram.
+
 Montar vídeo dos quadros (na nuvem):
 `ffmpeg -framerate 30 -pattern_type glob -i 'f*.png' -pix_fmt yuv420p video.mp4`

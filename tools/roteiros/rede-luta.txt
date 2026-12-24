@@ -1,0 +1,22 @@
+# Lag do convidado com SubAlmas e almas divinas lutando perto (24/12), com -Prede=sim no servidor.
+espera 60
+/devc fechar
+/gamerule doMobSpawning false
+/difficulty peaceful
+espera 40
+/difficulty normal
+/effect give @s minecraft:resistance infinite 255 true
+/gamemode survival
+/devc marca SUBALMAS
+/summon soulsbattlegrounds:gaara ~12 ~2 ~
+/summon soulsbattlegrounds:kakashi ~-12 ~2 ~
+espera 1000
+/devc marca DIVINAS
+/summon soulsbattlegrounds:gilgamesh ~14 ~2 ~4
+/summon soulsbattlegrounds:madara ~-14 ~2 ~4
+espera 1400
+/devc marca PACIFICO
+/difficulty peaceful
+espera 400
+/devc marca FIM
+sair
