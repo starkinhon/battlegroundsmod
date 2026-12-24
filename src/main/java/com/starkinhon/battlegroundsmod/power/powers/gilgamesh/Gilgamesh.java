@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
 //   V Enuma Elish (Enuma), the ult: Ea, the whirl, the cut of 104 blocks, the crater at its end, the torn space.
 //   B Vimana (Vimana): the ship of gold and emerald, flown by him; click shoots, B again throws the ship at the aim.
 //   Shift+Z Espelho do Rei (Espelho), Shift+X Portao debaixo dos pes (Lanca), Shift+C Onda do Rei (Onda, works while being
-//   beaten), Shift+V Sha Naqba Imuru (Visao).
+//   beaten), and with the ult bar full the second ult, Porta dos Deuses (Porta); Shift+V Sha Naqba Imuru (Visao).
 public final class Gilgamesh {
     public static final String ID = "gilgamesh";
     public static final int COLOR = 0xFFB52E;
@@ -75,6 +75,7 @@ public final class Gilgamesh {
     public static void resetStatics() {
         LAST.clear();
         Portao.resetStatics();
+        Porta.resetStatics();
         Espelho.resetStatics();
         Visao.resetStatics();
         Vimana.resetStatics();

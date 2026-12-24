@@ -29,6 +29,15 @@ public final class Onda {
     }
 
     static boolean use(LivingEntity caster, ServerLevel level) {
+        if (Porta.planned(caster)) {
+            // the boss's second ult, on this key as the player's
+            boolean before = Tasks.ult(true);
+            try {
+                return Porta.ABILITY.action().use(caster, level);
+            } finally {
+                Tasks.ult(before);
+            }
+        }
         SubCommon.busy(caster, 14);
         SubCommon.pose(caster, "gilgamesh.onda");
         Vec3 c = caster.position();

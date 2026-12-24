@@ -188,10 +188,11 @@ public final class PowerHud {
                 notch(graphics, left, y - (ULT_GAP - GAP) / 2 - GAP / 2 - 1, R, light);
             }
             boolean variant = shiftHeld && slot >= PowerData.SLOT_SHIFT;
-            slot(graphics, font, power, data, slot, x, y, s, ult, ultReady, variant, now, t, R, hue, light);
-            int keyLeft = keyChip(graphics, font, power, slot, left + 3, y + s / 2 - 5, data.cooldowns[slot] > 0, R, light);
+            boolean second = secondUlt(power, slot);
+            slot(graphics, font, power, data, slot, x, y, s, ult || second, ultReady, variant, now, t, R, hue, light);
+            int keyLeft = keyChip(graphics, font, power, slot, left + 3, y + s / 2 - 5, data.cooldowns[slot] > 0 && !second, R, light);
             if (namesAlpha > 0.03f || sharinganHeld(slot) != null) {
-                name(graphics, font, power, slot, keyLeft - 3, y + s / 2 - 4, ult, namesAlpha, R);
+                name(graphics, font, power, slot, keyLeft - 3, y + s / 2 - 4, ult || second, namesAlpha, R);
             }
         }
         if (spots != null) {
@@ -338,7 +339,7 @@ public final class PowerHud {
 
     private static void slot(GuiGraphics graphics, Font font, Power power, PowerData data, int slot, int x, int y, int s, boolean ult,
                              boolean ultReady, boolean variant, long now, float t, int[] R, float hue, boolean light) {
-        int cooldown = data.cooldowns[slot];
+        int cooldown = secondUlt(power, slot) ? 0 : data.cooldowns[slot];
         boolean spent = cooldown >= PowerData.SPENT / 2;
         boolean cooling = cooldown > 0;
         boolean waitingUlt = ult && !ultReady;
@@ -575,6 +576,15 @@ public final class PowerHud {
         return sharinganKey(slot) ? SharinganMemory.clientHeld() : null;
     }
 
+    // The key is Gilgamesh's Porta dos Deuses now (Shift+C with the bar full), not its own skill.
+    private static boolean secondUlt(Power power, int slot) {
+        net.minecraft.world.entity.player.Player player = Minecraft.getInstance().player;
+        return slot == com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.SLOT && player != null
+                && com.starkinhon.battlegroundsmod.power.SkillSwap.ref(player, slot) == null
+                && com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.ready(player)
+                && com.starkinhon.battlegroundsmod.power.SoulSync.awake(player, power, PowerData.SLOT_ULT);
+    }
+
     private static void name(GuiGraphics graphics, Font font, Power power, int slot, int right, int y, boolean ult, float alpha, int[] R) {
         net.minecraft.world.entity.player.Player who = net.minecraft.client.Minecraft.getInstance().player;
         com.starkinhon.battlegroundsmod.power.SkillSwap.Ref held = sharinganHeld(slot);
@@ -586,6 +596,7 @@ public final class PowerHud {
         }
         Component name = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(who, slot) != null
                 ? com.starkinhon.battlegroundsmod.power.SkillSwap.name(who, power, slot)
+                : secondUlt(power, slot) ? Component.translatable("ability.soulsbattlegrounds.gilgamesh.porta")
                 : com.starkinhon.battlegroundsmod.power.powers.MoonDemon.abilityName(power, who, slot);
         int width = font.width(name);
         int a = Math.max(8, Math.round(alpha * 255));

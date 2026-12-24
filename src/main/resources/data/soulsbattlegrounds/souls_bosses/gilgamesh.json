@@ -23,8 +23,8 @@
   },
   "distancias": {
     "soco": 3.0,
-    "ideal": 10,
-    "intervaloSocoTicks": 9
+    "ideal": 16,
+    "intervaloSocoTicks": 14
   },
   "movimento": {
     "velocidadeAndar": 0.9,
@@ -37,7 +37,7 @@
     "rapidoMinTicks": 60,
     "rapidoMaxTicks": 110,
     "velocidadeCalmo": 0.85,
-    "velocidadeRapido": 1.5,
+    "velocidadeRapido": 1.15,
     "recargaInvestidaRapido": 35
   },
   "investida": {
@@ -49,11 +49,11 @@
   "passoSombra": {
     "recargaTicks": 70,
     "distanciaMin": 3,
-    "distanciaMax": 20,
+    "distanciaMax": 0,
     "atras": 1.8,
-    "chance": 0.2,
-    "chanceCalmo": 0.08,
-    "chanceNaEsquiva": 0.45
+    "chance": 0,
+    "chanceCalmo": 0,
+    "chanceNaEsquiva": 0
   },
   "puloDuplo": {
     "alturaMin": 2.5,
@@ -62,7 +62,7 @@
   "teleporte": {
     "ativo": true,
     "presoTicks": 60,
-    "distancia": 2
+    "distancia": 12
   },
   "reacoes": {
     "chanceEsquivarSkill": 0.45,
@@ -110,7 +110,7 @@
       "recargaTicks": 340,
       "recargaMaxTicks": 425,
       "avisoTicks": 4,
-      "distanciaMin": 3,
+      "distanciaMin": 5,
       "distanciaMax": 30,
       "giroGrausPorTick": 30,
       "avisoCor": "#ffd978",
@@ -123,7 +123,7 @@
       "recargaTicks": 800,
       "recargaMaxTicks": 1000,
       "avisoTicks": 6,
-      "distanciaMin": 6,
+      "distanciaMin": 10,
       "distanciaMax": 55,
       "giroGrausPorTick": 30,
       "avisoCor": "#ffd978",
@@ -175,7 +175,7 @@
       "recargaTicks": 300,
       "recargaMaxTicks": 375,
       "avisoTicks": 4,
-      "distanciaMin": 3,
+      "distanciaMin": 5,
       "distanciaMax": 32,
       "giroGrausPorTick": 30,
       "avisoCor": "#ffd978",
@@ -194,6 +194,19 @@
       "avisoCor": "#ffd978",
       "avisoSom": "minecraft:block.amethyst_block.chime"
     },
+    "porta": {
+      "slot": 10,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 800,
+      "recargaMaxTicks": 900,
+      "avisoTicks": 10,
+      "distanciaMin": 0,
+      "distanciaMax": 80,
+      "giroGrausPorTick": 4,
+      "avisoCor": "#ffb52e",
+      "avisoSom": "minecraft:entity.warden.sonic_charge"
+    },
     "visao": {
       "slot": 11,
       "tipo": "livre",
@@ -210,7 +223,7 @@
     "forte": {
       "slot": 4,
       "tipo": "golpe",
-      "peso": 1.0,
+      "peso": 0.6,
       "recargaTicks": 240,
       "recargaMaxTicks": 360,
       "avisoTicks": 4,
@@ -223,7 +236,7 @@
     "barragem": {
       "slot": 5,
       "tipo": "barragem",
-      "peso": 1.0,
+      "peso": 0.6,
       "recargaTicks": 280,
       "recargaMaxTicks": 400,
       "avisoTicks": 5,
@@ -235,8 +248,24 @@
     }
   },
   "combos": {
+    "aula": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "lanca",
+        "zomba"
+      ]
+    },
+    "cobaia": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "portao",
+        "zomba"
+      ]
+    },
     "correntes_e_portao": {
-      "peso": 1.4,
+      "peso": 1.2,
       "encadeado": true,
       "passos": [
         "enkidu",
@@ -244,19 +273,99 @@
       ]
     },
     "lanca_e_portao": {
-      "peso": 1.0,
+      "peso": 1.1,
       "encadeado": true,
       "passos": [
         "lanca",
         "portao"
       ]
     },
-    "sai_de_perto": {
+    "espelho_e_portao": {
       "peso": 1.0,
+      "encadeado": true,
       "passos": [
-        "soco",
-        "soco",
-        "onda"
+        "espelho",
+        "portao"
+      ]
+    },
+    "rajada": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "portao",
+        "recarrega",
+        "portao",
+        "recarrega",
+        "portao"
+      ]
+    },
+    "chuva_e_portao": {
+      "peso": 1.2,
+      "encadeado": true,
+      "passos": [
+        "chuva",
+        "portao",
+        "recarrega",
+        "portao"
+      ]
+    },
+    "correntes_e_lanca": {
+      "peso": 1.2,
+      "encadeado": true,
+      "passos": [
+        "enkidu",
+        "lanca"
+      ]
+    },
+    "correntes_e_muro": {
+      "peso": 1.2,
+      "encadeado": true,
+      "passos": [
+        "enkidu",
+        "muro"
+      ]
+    },
+    "lanca_e_chuva": {
+      "peso": 1.2,
+      "encadeado": true,
+      "passos": [
+        "lanca",
+        "chuva"
+      ]
+    },
+    "onda_e_portao": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "onda",
+        "portao"
+      ]
+    },
+    "onda_e_correntes": {
+      "peso": 1.0,
+      "encadeado": true,
+      "passos": [
+        "onda",
+        "enkidu",
+        "portao"
+      ]
+    },
+    "tesouro_inteiro": {
+      "peso": 1.0,
+      "encadeado": true,
+      "ult": true,
+      "passos": [
+        "abre_porta",
+        "porta"
+      ]
+    },
+    "julgamento": {
+      "peso": 1.0,
+      "encadeado": true,
+      "ult": true,
+      "passos": [
+        "acorda_ea",
+        "enuma"
       ]
     }
   },
@@ -277,9 +386,19 @@
         "barragem"
       ],
       "combos": [
+        "aula",
+        "cobaia",
         "correntes_e_portao",
         "lanca_e_portao",
-        "sai_de_perto"
+        "espelho_e_portao",
+        "rajada",
+        "chuva_e_portao",
+        "correntes_e_lanca",
+        "correntes_e_muro",
+        "lanca_e_chuva",
+        "onda_e_portao",
+        "onda_e_correntes",
+        "julgamento"
       ],
       "agressividade": 0.75,
       "multRecarga": 1.0,
@@ -308,9 +427,19 @@
         "enuma"
       ],
       "combos": [
+        "aula",
+        "cobaia",
         "correntes_e_portao",
         "lanca_e_portao",
-        "sai_de_perto"
+        "espelho_e_portao",
+        "rajada",
+        "chuva_e_portao",
+        "correntes_e_lanca",
+        "correntes_e_muro",
+        "lanca_e_chuva",
+        "onda_e_portao",
+        "onda_e_correntes",
+        "julgamento"
       ],
       "agressividade": 0.9,
       "multRecarga": 1.0,

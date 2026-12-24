@@ -102,7 +102,7 @@ public final class DevDuelo {
         rules.getRule(com.starkinhon.battlegroundsmod.boss.BossRules.ALL_BOSSES_TIER0).set(true, server);
         saida = server.getServerDirectory().resolve("soulsdev_duelos.csv");
         try {
-            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB\n");
+            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB;distMedia;humorA;humorB;golpesA;golpesB\n");
         } catch (IOException e) {
             SoulsDev.log("duelo: não escreveu csv " + e);
         }
@@ -129,6 +129,9 @@ public final class DevDuelo {
             return;
         }
         idade++;
+        if (idade > 40) {
+            amostrar();
+        }
         if (idade == 40) {
             try {
                 Method m = FightRod.class.getDeclaredMethod("startFight", ServerLevel.class, Mob.class, Mob.class);
@@ -158,6 +161,12 @@ public final class DevDuelo {
         ladoB = criar(level, nomeB, centro.offset(12, 0, 0));
         DANO_A.clear();
         DANO_B.clear();
+        HUMOR_A.clear();
+        HUMOR_B.clear();
+        GOLPES_A.clear();
+        GOLPES_B.clear();
+        somaDist = 0;
+        ultimoA = ultimoB = "";
         maiorA = maiorB = 0;
         maiorGolpeA = maiorGolpeB = "";
         idade = 0;
@@ -198,9 +207,10 @@ public final class DevDuelo {
         } else {
             vencedor = "tempo:" + (vidaA >= vidaB ? nomeA : nomeB);
         }
-        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s\n", indice, nomeA, nomeB,
+        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s;%.1f;%s;%s;%s;%s\n", indice, nomeA, nomeB,
                 vencedor, Math.max(0, idade - 40) / 20.0, vidaA * 100, vidaB * 100, maiorA * 100, maiorGolpeA, maiorB * 100,
-                maiorGolpeB, mapa(DANO_A), mapa(DANO_B));
+                maiorGolpeB, mapa(DANO_A), mapa(DANO_B), somaDist / Math.max(1, idade - 40), segundos(HUMOR_A), segundos(HUMOR_B),
+                GOLPES_A, GOLPES_B);
         try {
             Files.writeString(saida, linha, StandardOpenOption.APPEND);
         } catch (IOException e) {
@@ -223,6 +233,49 @@ public final class DevDuelo {
             }
         }
         ladoA = ladoB = null;
+    }
+
+    // Como a luta anda: a distância, quantos segundos em cada humor (a 1a palavra de BossTactics.mood) e quantas vezes usou cada golpe.
+    private static final Map<String, Integer> HUMOR_A = new java.util.TreeMap<>();
+    private static final Map<String, Integer> HUMOR_B = new java.util.TreeMap<>();
+    private static final Map<String, Integer> GOLPES_A = new java.util.TreeMap<>();
+    private static final Map<String, Integer> GOLPES_B = new java.util.TreeMap<>();
+    private static double somaDist;
+    private static String ultimoA = "";
+    private static String ultimoB = "";
+
+    private static void amostrar() {
+        somaDist += ladoA.distanceTo(ladoB);
+        ultimoA = amostrar(ladoA, HUMOR_A, GOLPES_A, ultimoA);
+        ultimoB = amostrar(ladoB, HUMOR_B, GOLPES_B, ultimoB);
+    }
+
+    private static String amostrar(Mob mob, Map<String, Integer> humor, Map<String, Integer> golpes, String ultimo) {
+        if (!(mob instanceof SoulBoss boss)) {
+            return "";
+        }
+        if (boss.tactics() != null) {
+            humor.merge(boss.tactics().mood().split(" ")[0], 1, Integer::sum);
+        }
+        try {
+            golpeAtual(mob);
+            Object ai = campoAi.get(boss);
+            Field estado = ai.getClass().getDeclaredField("state");
+            estado.setAccessible(true);
+            String agora = "ACTION".equals(String.valueOf(estado.get(ai))) ? golpeAtual(mob) : "";
+            if (!agora.isEmpty() && !agora.equals(ultimo)) {
+                golpes.merge(agora, 1, Integer::sum);
+            }
+            return agora;
+        } catch (ReflectiveOperationException e) {
+            return "";
+        }
+    }
+
+    private static String segundos(Map<String, Integer> m) {
+        StringBuilder sb = new StringBuilder();
+        m.forEach((k, v) -> sb.append(k).append('=').append(v / 20).append("s "));
+        return sb.toString().trim();
     }
 
     private static String mapa(Map<String, Double> m) {
