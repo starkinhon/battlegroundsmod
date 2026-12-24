@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
+import com.starkinhon.battlegroundsmod.boss.GilgameshEntity;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,7 @@ import net.minecraft.world.entity.Pose;
 
 // The bosses' own way of standing, walking and running (Stark, 2026-11-07): Bills floats with his hands behind his
 // back and glides instead of walking, Madara keeps his arms crossed and runs like a ninja. Made in
-// tools/poses/locomocao.js and baked to animations/pose.<character>.<state>.json.
+// tools/poses/locomocao.js (Gilgamesh's in tools/gilgamesh/poses.py) and baked to animations/pose.<character>.<state>.json.
 // Only on the bosses: on players it looked out of place (Stark, 2026-11-07), so players, Aizen's illusions and bosses
 // without an entry (Gojo) keep Minecraft's walk. The player version is kept on the branch archive/poses-padrao.
 // Skills, guard and cutscenes always win over this.
@@ -23,7 +24,8 @@ public final class StancePoses {
     // power id -> the character whose poses it uses
     private static final Map<String, String> CHARACTER = Map.of(
             "destruction_god", "bills",
-            "uchiha_ghost", "madara");
+            "uchiha_ghost", "madara",
+            "gilgamesh", "gilgamesh");
     private static final String[] STATES = {"parado", "andar", "correr"};
     // How far Minecraft's walk counter (limbSwing) runs per tick at walking and at sprinting speed, so one loop of
     // andar / correr is one stride on the ground at that speed.
@@ -46,6 +48,10 @@ public final class StancePoses {
         if (level != lastLevel) {
             STATE.clear();
             lastLevel = level;
+        }
+        // Gilgamesh has two: arms crossed while he only tests or is annoyed, arms open once he lost his patience
+        if (entity instanceof GilgameshEntity king && king.cruel()) {
+            return "gilgamesh_cruel";
         }
         return entity instanceof SoulBoss boss ? CHARACTER.get(BossSpec.get(boss.bossId()).poder()) : null;
     }

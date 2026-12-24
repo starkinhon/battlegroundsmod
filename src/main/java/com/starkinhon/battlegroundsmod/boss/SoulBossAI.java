@@ -129,6 +129,8 @@ public class SoulBossAI extends Goal {
     private int stepAge;
     private int decisionWait;
     private Mood mood = Mood.CLOSE;
+    // The distance the tactics keep (BossTactics.keep), 0 = none.
+    private double keeping;
     private int moodAge;
     private int strafeSide = 1;
     private int strafeAge;
@@ -442,7 +444,7 @@ public class SoulBossAI extends Goal {
 
     // Reactions wait reacaoTicks like a human would, and only some happen (chance x the phase's chanceReacao).
     private void schedule(Reaction r, double chance, BossSpec.Fase fase) {
-        if (random.nextDouble() >= chance * fase.chanceReacao() * (chaos ? CHAOS_REACTION : 1)) {
+        if (random.nextDouble() >= chance * fase.chanceReacao() * (chaos ? CHAOS_REACTION : tactics() != null ? tactics().alert(this) : 1)) {
             return;
         }
         if (reaction == null || r == Reaction.COUNTER) {
@@ -879,6 +881,9 @@ public class SoulBossAI extends Goal {
         }
         int cooldown = skill.recargaTicks() + (skill.recargaMaxTicks() > skill.recargaTicks()
                 ? random.nextInt(skill.recargaMaxTicks() - skill.recargaTicks() + 1) : 0);
+        if (tactics() != null && !chaos) {
+            cooldown = (int) Math.round(cooldown * tactics().recharge(this, move));
+        }
         BossSpec.Fase fase = boss.fase();
         // Shift variants keep the player's cooldowns: the phases don't shorten them.
         boss.powerData().cooldowns[skill.slot()] = skill.slot() >= PowerData.SLOT_SHIFT ? cooldown
@@ -887,7 +892,8 @@ public class SoulBossAI extends Goal {
             boss.swing(InteractionHand.MAIN_HAND);
         }
         if (!basic(skill) && !(tactics() != null && tactics().basic(move))) {
-            techniqueGap = chaos ? spec.percepcao().techniqueGap() / CHAOS_GAP_DIV : spec.percepcao().techniqueGap();
+            techniqueGap = chaos ? spec.percepcao().techniqueGap() / CHAOS_GAP_DIV
+                    : (int) Math.round(spec.percepcao().techniqueGap() * (tactics() != null ? tactics().gap(this) : 1));
         }
         remember(move);
         state = State.ACTION;
@@ -1086,7 +1092,8 @@ public class SoulBossAI extends Goal {
             double aggression = chaos ? Math.max(CHAOS_CLOSE, fase.agressividade()) : fase.agressividade();
             mood = random.nextDouble() < aggression ? Mood.CLOSE : Mood.RANGE;
         }
-        boolean close = mood == Mood.CLOSE || punishLeft > 0 || targetStunned();
+        keeping = tactics() != null && !chaos ? tactics().keep(this) : 0;
+        boolean close = keeping <= 0 && (mood == Mood.CLOSE || punishLeft > 0 || targetStunned());
         if (Susanoo.isReady(target) && !chaos) {
             // Their counter is up: back off and wait it out.
             close = false;
@@ -1096,7 +1103,7 @@ public class SoulBossAI extends Goal {
             return;
         }
         double heightGap = target.getY() - boss.getY();
-        if (heightGap >= spec.puloDuplo().alturaMin() && horizontal(distance) <= spec.puloDuplo().distanciaMax() && jump()) {
+        if (keeping <= 0 && heightGap >= spec.puloDuplo().alturaMin() && horizontal(distance) <= spec.puloDuplo().distanciaMax() && jump()) {
             return;
         }
         if (chaos && sees && boss.tickCount % CHAOS_BURST_TICKS == 0 && random.nextDouble() < CHAOS_BURST_CHANCE
@@ -1123,9 +1130,17 @@ public class SoulBossAI extends Goal {
             }
             return;
         }
-        double ideal = spec.distancias().ideal();
+        double ideal = ideal(spec);
         if (!sees || distance > ideal + 4) {
             approach(spec, distance, false);
+            return;
+        }
+        if (keeping > 0 && tactics().still(this)) {
+            halt();
+            face(Combat.center(target), 30);
+            if (distance <= spec.distancias().soco()) {
+                punch();
+            }
             return;
         }
         if (++strafeAge > spec.movimento().trocarLadoTicks() || boss.horizontalCollision) {
@@ -1157,6 +1172,11 @@ public class SoulBossAI extends Goal {
         if (distance <= spec.distancias().soco()) {
             punch();
         }
+    }
+
+    // The distance it wants when fighting from range.
+    private double ideal(BossSpec spec) {
+        return keeping > 0 ? keeping : spec.distancias().ideal();
     }
 
     // A god between moves: no strafing, no dashes. He walks straight at the target, punches when it is in reach, and
@@ -1346,11 +1366,11 @@ public class SoulBossAI extends Goal {
         }
         boolean expansion = !Double.isNaN(voidFloor());
         // (In an expansion it walks without a path, so a finished path means nothing there.)
-        boolean stalled = !sees || (distance > spec.distancias().ideal() + 4 && boss.getNavigation().isDone() && !expansion);
+        boolean stalled = !sees || (distance > ideal(spec) + 4 && boss.getNavigation().isDone() && !expansion);
         stuck = stalled ? stuck + 1 : 0;
         // Getting closer? Close enough for what it wants (punching reach up close, its ideal range otherwise) or a block
         // and a half closer than its best since it started trying both count; anything else is time lost.
-        double want = (mood == Mood.CLOSE ? spec.distancias().soco() : spec.distancias().ideal()) + 4;
+        double want = (keeping <= 0 && mood == Mood.CLOSE ? spec.distancias().soco() : ideal(spec)) + 4;
         if (distance <= want) {
             closest = Double.MAX_VALUE;
             noProgress = 0;
@@ -1553,6 +1573,19 @@ public class SoulBossAI extends Goal {
         plan.clear();
         comboName = null;
         return begin(boss.spec(), name);
+    }
+
+    // The tactics start a combo now, on the same terms as use. A chained one only with all of its techniques off cooldown.
+    public boolean startCombo(String name) {
+        BossSpec.Combo combo = boss.spec().combos().get(name);
+        if (state != State.IDLE || combo == null || combo.chained() && !allOff(boss.spec(), combo)) {
+            return false;
+        }
+        plan.clear();
+        plan.addAll(combo.passos());
+        comboName = name;
+        stepAge = 0;
+        return true;
     }
 
     public void lookAt(Vec3 point, float maxTurn) {
