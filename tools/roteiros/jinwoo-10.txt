@@ -1,0 +1,145 @@
+# Sung Jinwoo, rodada 10: o kit inteiro no servidor dedicado.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/gamemode survival
+/summon husk 0 -60 6 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 2 -60 8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 9 -56 -6 40 12
+espera 10
+/devc mirar
+/devc tecla ataque 2
+espera 4
+/devc print jw/n01ataque
+espera 4
+/devc mirar
+/devc tecla ataque 2
+espera 4
+/devc print jw/n02ataque
+espera 4
+/devc mirar
+/devc tecla ataque 2
+espera 15
+/devc print jw/n03ataque
+espera 15
+/devc mirar
+/devc tecla z 2
+espera 35
+/devc print jw/n04z
+espera 35
+/devc mirar
+/devc tecla x 2
+espera 15
+/devc print jw/n05x
+espera 15
+/devc mirar
+/devc tecla ataque 2
+espera 20
+/devc print jw/n06ataque
+espera 20
+/devc mirar
+/devc tecla c 2
+espera 25
+/devc print jw/n07c
+espera 25
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla c 2
+espera 35
+/devc print jw/n08Sc
+espera 35
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla x 2
+espera 25
+/devc print jw/n09Sx
+espera 25
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla x 2
+espera 15
+/devc print jw/n10Sx
+espera 15
+/dev sombras 137 6 2
+espera 130
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla z 2
+espera 35
+/devc print jw/n11Sz
+espera 35
+/dev sombras 255 26 8
+espera 180
+/devc print jw/n50capa
+/dev sombras 0 0 0
+espera 20
+/summon soulsbattlegrounds:kakashi 0 -60 6 {NoAI:1b}
+espera 5
+/damage @e[type=soulsbattlegrounds:kakashi,limit=1] 100000 minecraft:player_attack by @p
+espera 20
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla b 2
+espera 35
+/devc print jw/n12Sb
+espera 35
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla b 2
+espera 35
+/devc print jw/n13Sb
+espera 35
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla b 2
+espera 35
+/devc print jw/n14Sb
+espera 35
+/devc mirar
+/devc tecla b 2
+espera 10
+/devc print jw/n15b
+espera 10
+/devc fechar
+/devc camera fixa 0 -45 -30 0 25
+/gamemode creative
+/tp @s 0 -60 0 0 0
+espera 20
+/devc mirar
+/devc tecla v 2
+espera 110
+/devc print jw/n16v
+espera 110
+/devc tecla shift 8
+espera 2
+/devc mirar
+/devc tecla v 2
+espera 45
+/devc print jw/n17Sv
+espera 45
+/gamemode survival
+espera 60
+/kill @s
+espera 40
+/devc print jw/n90morreu
+sair

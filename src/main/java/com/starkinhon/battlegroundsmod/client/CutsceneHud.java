@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 public final class CutsceneHud {
     // The mod's HUD layers: hidden like the vanilla ones. Every other layer of the mod (the cutscenes' own bars and
     // lines, impact frames, the Domain's void, the bosses' lines) keeps drawing.
-    private static final Set<String> MOD_HUD = Set.of("power_hud", "base_attacks", "stamina_bar");
+    private static final Set<String> MOD_HUD = Set.of("jinwoo_adagas", "power_hud", "base_attacks", "stamina_bar");
 
     private CutsceneHud() {
     }
