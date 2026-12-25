@@ -79,6 +79,11 @@ public final class Jinwoo {
         }
         net.minecraft.server.level.ServerLevel level = player.serverLevel();
         switch (kind) {
+            case JwNet.ASK_FOLLOW -> {
+                Arsenal.of(player).putBoolean("seguir", f.length > 0 && f[0] > 0);
+                player.setData(ModAttachments.ARSENAL, Arsenal.of(player));
+                Arsenal.sync(player, false);
+            }
             case JwNet.ASK_OPEN -> Arsenal.sync(player, false);
             case JwNet.ASK_SUMMON -> {
                 if (f.length < 3 || !player.isAlive() || com.starkinhon.battlegroundsmod.combat.Stun.real(player) || com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(player)
@@ -121,6 +126,11 @@ public final class Jinwoo {
 
     // The second press of a key while the first is still going (power/PowerLogic.tryUse).
     public static boolean press(net.minecraft.server.level.ServerPlayer player, int slot) {
+        // riding Kaisel or Tank: a move of his own body gets him off first (the C, the B, the loose daggers and the extraction don't)
+        if (player.getVehicle() instanceof SombraEntity && slot != 2 && slot != 7 && slot != Soltas.SLOT && slot != 12
+                && (slot < 0 || slot >= player.getData(ModAttachments.POWER).cooldowns.length || player.getData(ModAttachments.POWER).cooldowns[slot] <= 0)) {
+            player.stopRiding();
+        }
         return is(player) && (slot == Soltas.SLOT && Soltas.call(player) || slot == Troca.SLOT && Troca.again(player));
     }
 

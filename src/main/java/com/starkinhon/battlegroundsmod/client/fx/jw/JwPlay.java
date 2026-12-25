@@ -333,6 +333,28 @@ final class JwPlay {
         }
     }
 
+    // Walking is standing with a share of the run in it: the same mesh in the standing recording, its frame, how much of the run.
+    private static JwClip.Track calm;
+    private static float calmAt, stride = 1;
+
+    static void between(JwClip.Track standing, float frame, float share) {
+        calm = standing;
+        calmAt = frame;
+        stride = share;
+    }
+
+    private static float mid(JwClip.Chan[] c, int what, int i, float v) {
+        if (calm != null) {
+            for (JwClip.Group g : calm.groups) {
+                if (g.what == what && g.c.length == c.length) {
+                    float a = g.c[i].at(calmAt);
+                    return a + (v - a) * stride;
+                }
+            }
+        }
+        return v;
+    }
+
     // One mesh of a recording at one moment. play: null for a shadow's own standing or running (nothing to stretch or lift).
     static void track(JwPlay play, ClientLevel level, JwClip.Track t, int index, JwGl.Scene sc, float f, Vec3 cam, Blend blend) {
         JwGl.Mat mat = JwGl.mat(t.mat);
@@ -366,10 +388,21 @@ final class JwPlay {
                         z = (float) play.warp(z);
                     }
                     px = ch[9].at(f);
+                    float[] b = new float[9];
+                    for (int i = 0; i < 9; i++) {
+                        b[i] = ch[i].at(f);
+                    }
+                    if (calm != null) {
+                        for (int i = 0; i < 9; i++) {
+                            b[i] = mid(ch, JwClip.MODEL, i, b[i]);
+                        }
+                        px = mid(ch, JwClip.MODEL, 9, (float) px);
+                        y = mid(ch, JwClip.MODEL, 10, y);
+                        z = mid(ch, JwClip.MODEL, 11, z);
+                    }
                     py = y;
                     pz = z;
-                    d.model.set(ch[0].at(f), ch[1].at(f), ch[2].at(f), 0, ch[3].at(f), ch[4].at(f), ch[5].at(f), 0, ch[6].at(f), ch[7].at(f), ch[8].at(f), 0,
-                            (float) px, y, z, 1);
+                    d.model.set(b[0], b[1], b[2], 0, b[3], b[4], b[5], 0, b[6], b[7], b[8], 0, (float) px, y, z, 1);
                 }
                 case JwClip.COUNT -> d.count = Math.max(0, Math.round(ch[0].at(f)));
                 case JwClip.ATTR -> {
@@ -391,7 +424,8 @@ final class JwPlay {
                     for (int i = 0; i < n && i * 12 + 11 < ch.length; i++) {
                         for (int k = 0; k < 4; k++) {
                             for (int j = 0; j < 3; j++) {
-                                v[i * 16 + k * 4 + j] = ch[i * 12 + k * 3 + j].at(f);
+                                int o = i * 12 + k * 3 + j;
+                                v[i * 16 + k * 4 + j] = mid(ch, JwClip.MATS, o, ch[o].at(f));
                             }
                         }
                         v[i * 16 + 15] = 1;
@@ -405,6 +439,16 @@ final class JwPlay {
                     float[] v = new float[ch.length];
                     for (int i = 0; i < v.length; i++) {
                         v[i] = ch[i].at(f);
+                    }
+                    if (calm != null) {
+                        // the wind in the plume and the cloth too
+                        for (JwClip.Group q : calm.groups) {
+                            if (q.what == g.what && q.at == g.at && q.c.length == ch.length) {
+                                for (int i = 0; i < v.length; i++) {
+                                    v[i] = Mth.lerp(stride, q.c[i].at(calmAt), v[i]);
+                                }
+                            }
+                        }
                     }
                     int kind = mat.uniforms.get(g.at).kind;
                     if (free && g.point && kind >= 3) {

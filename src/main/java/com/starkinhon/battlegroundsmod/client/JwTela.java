@@ -371,10 +371,18 @@ public final class JwTela extends Screen {
             group = -1;
             boxes();
         }));
+        // whether his shadows walk with him
+        boolean along = data.getBoolean("seguir");
+        Component follow = Component.translatable(KEY + (along ? "seguindo" : "paradas"));
+        int fw = Math.max(font.width(Component.translatable(KEY + "seguindo")), font.width(Component.translatable(KEY + "paradas"))) + 10;
+        buttons.add(new Btn(x1 - bw - 9 - cw - fw, y0 + 3, fw, 13, follow, along ? 1 : 0, true, () -> {
+            data.putBoolean("seguir", !along);
+            ask(JwNet.ASK_FOLLOW, new float[] {along ? 0 : 1}, "");
+        }));
         if (data.getIntArray("fora").length + data.getInt("fs") + data.getInt("fm") > 0) {
             Component back = Component.translatable(KEY + "recolher");
             int w = font.width(back) + 10;
-            buttons.add(new Btn(x1 - bw - 9 - cw - w, y0 + 3, w, 13, back, 0, true, () -> ask(JwNet.ASK_RECALL, new float[] {0}, "")));
+            buttons.add(new Btn(x1 - bw - 12 - cw - fw - w, y0 + 3, w, 13, back, 0, true, () -> ask(JwNet.ASK_RECALL, new float[] {0}, "")));
         }
         // who is looked at
         int dx = x1 - side + 6, dw = side - 12, y = y0 + 20 + picture() + 5 + (focus > SOLDIER ? 18 : 14) + 22;

@@ -16,6 +16,7 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.npc.UniverseNpc;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
@@ -26,10 +27,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -59,6 +66,8 @@ public final class Sombras {
         boolean free;
         // already out when the domain opened: free meanwhile
         boolean lent;
+        // one of the soldiers that fill his domain: not from his arsenal, and gone with it
+        boolean legion;
         // when the clients were last told its powers are being used
         long calm;
     }
@@ -74,6 +83,16 @@ public final class Sombras {
     private static final Map<UUID, Foe> FOES = new HashMap<>();
     private static final Map<String, Long> RESTING = new HashMap<>();
     private static final Map<UUID, Long> STRUCK = new HashMap<>();
+
+    // How a Jinwoo has been moving: which way, and how fast (blocks a tick). And who threatens him or his, looked up now and then.
+    private static final class Gait {
+        Vec3 last, dir;
+        double speed;
+        long seen = -99;
+        List<LivingEntity> threats = List.of();
+    }
+
+    private static final Map<UUID, Gait> GAITS = new HashMap<>();
 
     private Sombras() {
     }
@@ -116,6 +135,13 @@ public final class Sombras {
             }
         });
         bus.addListener((ServerTickEvent.Post e) -> tick());
+        // off Kaisel's back, however high up
+        bus.addListener((net.neoforged.neoforge.event.entity.living.LivingFallEvent e) -> {
+            Long until = e.getEntity().level().isClientSide() ? null : LANDS.remove(e.getEntity().getUUID());
+            if (until != null && e.getEntity().level().getGameTime() < until) {
+                e.setCanceled(true);
+            }
+        });
     }
 
     // ---------- whose is it ----------
@@ -152,6 +178,17 @@ public final class Sombras {
 
     // The shadows of this caster alive in the field.
     public static List<LivingEntity> of(LivingEntity caster) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (Out o : FIELD.values()) {
+            if (o.lord == caster && !o.legion && o.body.isAlive()) {
+                out.add(o.body);
+            }
+        }
+        return out;
+    }
+
+    // Those and the soldiers that fill his domain.
+    static List<LivingEntity> all(LivingEntity caster) {
         List<LivingEntity> out = new ArrayList<>();
         for (Out o : FIELD.values()) {
             if (o.lord == caster && o.body.isAlive()) {
@@ -198,7 +235,13 @@ public final class Sombras {
         return f != null && f.e == e || e instanceof Mob m && (m.getTarget() == lord || ownerOf(m.getTarget()) == lord || m instanceof Enemy && !(m instanceof SoulBoss));
     }
 
-    private static boolean foe(LivingEntity lord, LivingEntity e, double reach) {
+    // Whoever isn't a peaceful passer-by: what goes for people by itself (the loose daggers, the legion of the domain) goes for these.
+    static boolean enemy(LivingEntity lord, LivingEntity e) {
+        return worth(lord, e) || !(e instanceof AgeableMob || e instanceof WaterAnimal || e instanceof AmbientCreature || e instanceof AbstractGolem || e instanceof NeutralMob
+                || e instanceof UniverseNpc);
+    }
+
+    static boolean foe(LivingEntity lord, LivingEntity e, double reach) {
         return e != null && e.isAlive() && !e.isRemoved() && e.level() == lord.level() && e.distanceTo(lord) < reach && Cena.ok(lord).test(e)
                 && !(e instanceof Player p && (p.isCreative() || p.isSpectator())) && !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(lord, e);
     }
@@ -219,7 +262,14 @@ public final class Sombras {
         }
         LivingEntity best = main;
         double d = Double.MAX_VALUE;
-        for (Mob m : lord.level().getEntitiesOfClass(Mob.class, lord.getBoundingBox().inflate(18), m -> foe(lord, m, 24) && worth(lord, m))) {
+        LivingEntity by = shadow.getLastHurtByMob();
+        if (main == null && by != null && shadow.tickCount - shadow.getLastHurtByMobTimestamp() < 200 && foe(lord, by, 72)) {
+            return by;
+        }
+        for (LivingEntity m : threats(lord)) {
+            if (!m.isAlive()) {
+                continue;
+            }
             double q = m.distanceToSqr(shadow);
             if (q < d) {
                 d = q;
@@ -227,6 +277,77 @@ public final class Sombras {
             }
         }
         return best;
+    }
+
+    private static List<LivingEntity> threats(LivingEntity lord) {
+        Gait g = GAITS.computeIfAbsent(lord.getUUID(), k -> new Gait());
+        long now = lord.level().getGameTime();
+        if (Math.abs(now - g.seen) >= 5) {
+            g.seen = now;
+            g.threats = List.copyOf(lord.level().getEntitiesOfClass(Mob.class, lord.getBoundingBox().inflate(18), m -> !(m instanceof SombraEntity) && foe(lord, m, 24) && worth(lord, m)));
+        }
+        return g.threats;
+    }
+
+    private static final Map<UUID, Long> LANDS = new HashMap<>(), TRAMPLED = new HashMap<>();
+
+    static void lands(Entity rider) {
+        LANDS.put(rider.getUUID(), rider.level().getGameTime() + 400);
+        rider.fallDistance = 0;
+    }
+
+    // Whether Tank's run may hit it now: once in so many ticks.
+    static boolean trampled(LivingEntity e, int every) {
+        long now = e.level().getGameTime();
+        TRAMPLED.values().removeIf(t -> t < now);
+        return TRAMPLED.putIfAbsent(e.getUUID(), now + every) == null;
+    }
+
+    // ---------- with nobody to fight ----------
+
+    // Whether his shadows walk along with him, or stay where they are (the Arsenal's window; Stark 2026-12-25).
+    static boolean follows(LivingEntity lord) {
+        return !(lord instanceof Player) || Arsenal.of(lord).getBoolean("seguir");
+    }
+
+    private static void moved(LivingEntity lord) {
+        Gait g = GAITS.computeIfAbsent(lord.getUUID(), k -> new Gait());
+        Vec3 p = lord.position(), d = g.last == null ? Vec3.ZERO : p.subtract(g.last).multiply(1, 0, 1);
+        double v = d.length();
+        g.last = p;
+        if (v > 4) {
+            return;
+        }
+        g.speed += (v - g.speed) * .15;
+        if (g.dir == null) {
+            g.dir = Combat.flatLook(lord);
+        }
+        if (v > .06) {
+            Vec3 q = g.dir.scale(.85).add(d.scale(.15 / v));
+            g.dir = q.lengthSqr() < 1e-3 ? d.scale(1 / v) : q.normalize();
+        }
+    }
+
+    // A calm step, never faster than he goes himself (blocks a tick).
+    static double pace(LivingEntity lord) {
+        Gait g = GAITS.get(lord.getUUID());
+        return Mth.clamp(g == null ? 0 : g.speed * .95, .14, .6);
+    }
+
+    // What a mob's speed has to be for it to really go this fast.
+    static double speedFor(double pace) {
+        return Math.sqrt(pace * .454);
+    }
+
+    static boolean walking(LivingEntity lord) {
+        Gait g = GAITS.get(lord.getUUID());
+        return g != null && g.speed > .05;
+    }
+
+    // Its place behind him as he goes: it only turns with where he walks, not with where he looks.
+    static Vec3 behind(LivingEntity lord, int slot, SombraEntity.Kind kind) {
+        Gait g = GAITS.get(lord.getUUID());
+        return place(lord, slot, kind, g == null || g.dir == null ? Combat.flatLook(lord) : g.dir);
     }
 
     // Whoever a shadow hits turns on it; a soul with a mind of its own, now and then.
@@ -239,6 +360,10 @@ public final class Sombras {
 
     // Where each one stands by him with nobody to fight.
     static Vec3 place(LivingEntity lord, int slot, SombraEntity.Kind kind) {
+        return place(lord, slot, kind, Combat.flatLook(lord));
+    }
+
+    private static Vec3 place(LivingEntity lord, int slot, SombraEntity.Kind kind, Vec3 d) {
         double f, s;
         if (kind.named()) {
             double[][] at = {{-2.4, 2.6}, {-2.4, -2.6}, {-4.8, 5.4}, {-4.8, -5.4}, {-5.6, 1.9}, {-10, 0}, {-5.6, -1.9}, {-8, 3.6}};
@@ -249,7 +374,7 @@ public final class Sombras {
             f = -(kind == SombraEntity.Kind.MAGO ? 9 : 7) - row * 1.9;
             s = (i / 2 * 1.7 + .85) * (i % 2 == 0 ? 1 : -1);
         }
-        Vec3 d = Combat.flatLook(lord), p = lord.position().add(d.x * f - d.z * s, 0, d.z * f + d.x * s);
+        Vec3 p = lord.position().add(d.x * f - d.z * s, 0, d.z * f + d.x * s);
         double g = Terreno.floor(lord.level(), p.x, p.y, p.z);
         return Double.isNaN(g) || Math.abs(g - p.y) > 6 ? lord.position() : new Vec3(p.x, g, p.z);
     }
@@ -277,7 +402,7 @@ public final class Sombras {
     private static int troop(LivingEntity lord, SombraEntity.Kind k) {
         int n = 0;
         for (Out o : FIELD.values()) {
-            n += o.lord == lord && o.body instanceof SombraEntity s && s.kind() == k ? 1 : 0;
+            n += o.lord == lord && !o.legion && o.body instanceof SombraEntity s && s.kind() == k ? 1 : 0;
         }
         return n;
     }
@@ -458,6 +583,7 @@ public final class Sombras {
         }
         int s0 = troop(lord, SombraEntity.Kind.SOLDADO), m0 = troop(lord, SombraEntity.Kind.MAGO);
         int men = (t == null ? 24 : t.getInt("s")) - s0, mages = (t == null ? 8 : t.getInt("m")) - m0, n = Math.max(0, men) + Math.max(0, mages);
+        List<Vec3> taken = new ArrayList<>();
         for (int j = 0; j < n; j++) {
             boolean mage = j >= Math.max(0, men);
             // in front of him and around, near enough to count
@@ -465,8 +591,66 @@ public final class Sombras {
             Vec3 p = stand(level, at, d, Math.cos(an) * r, Math.sin(an) * r);
             double from = Dominio.reaches(r) + .3 + SubCommon.RANDOM.nextDouble() * .75, up = Dominio.STAND + r * .022 + SubCommon.RANDOM.nextDouble() * .3 + 1.9;
             int slot = (mage ? m0 : s0) + j;
+            taken.add(p);
             rising(lord, at, from, () -> rise(lord, level, mage ? SombraEntity.Kind.MAGO : SombraEntity.Kind.SOLDADO, p, yRot, slot, 0, true, up - from));
         }
+        legion(lord, level, at, d, yRot, taken);
+    }
+
+    // Everyone else in the circle: as many as fit, in ranks, leaving room for the ones he calls by name. Each one is really there:
+    // it can be hit and beaten, and fights whoever comes near (Stark 2026-12-25).
+    private static void legion(LivingEntity lord, ServerLevel level, Vec3 at, Vec3 d, float yRot, List<Vec3> taken) {
+        int row = 0;
+        for (double f = -36; f <= 36; f += 3) {
+            row++;
+            for (double q = -36; q <= 36; q += 3.3) {
+                double a = f + Jinwoo.rr(-.45, .45), b = q + (row & 1) * 1.65 + Jinwoo.rr(-.45, .45), r = Math.hypot(a, b);
+                if (r > Dominio.R - 3.2 || r < 5 || a > -1 && a < 15.5 && Math.abs(b) < 3.5) {
+                    continue;
+                }
+                boolean room = true;
+                for (int i = 0; i < STAND.length; i++) {
+                    room &= Math.hypot(a - STAND[i][0], b - STAND[i][1]) > ROOM[i] * .62 + .6;
+                }
+                Vec3 p = at.add(d.x * a + d.z * b, 0, d.z * a - d.x * b);
+                for (Vec3 t : taken) {
+                    room &= !room || t.distanceToSqr(p) > 2.2;
+                }
+                double g = room ? Terreno.floor(level, p.x, p.y, p.z) : Double.NaN;
+                if (Double.isNaN(g) || Math.abs(g - p.y) > 8) {
+                    continue;
+                }
+                Vec3 spot = new Vec3(p.x, g, p.z);
+                double from = Dominio.reaches(r) + .3 + SubCommon.RANDOM.nextDouble() * .75, up = Dominio.STAND + r * .022 + SubCommon.RANDOM.nextDouble() * .3 + 1.9;
+                float yaw = yRot + (float) Jinwoo.rr(-6, 6);
+                rising(lord, at, from, () -> {
+                    if (Dominio.stands(lord, at)) {
+                        SombraEntity s = rise(lord, level, SombraEntity.Kind.SOLDADO, spot, yaw, 0, 0, true, up - from);
+                        if (s != null) {
+                            s.guards(spot, yaw);
+                            Out o = FIELD.get(s.getUUID());
+                            o.legion = true;
+                            o.cost = 0;
+                            o.type = "";
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    // how much room each of the eight takes, in STAND's order
+    private static final double[] ROOM = {2.6, 2.8, 4.4, 3.6, 4, 3.5, 3, 3};
+
+    // The soldiers that fill his domain, alive and on their feet.
+    static List<SombraEntity> legion(LivingEntity lord) {
+        List<SombraEntity> out = new ArrayList<>();
+        for (Out o : FIELD.values()) {
+            if (o.legion && o.lord == lord && o.body instanceof SombraEntity s && s.isAlive() && !s.rising()) {
+                out.add(s);
+            }
+        }
+        return out;
     }
 
     private static void rising(LivingEntity lord, Vec3 at, double seconds, Runnable r) {
@@ -484,13 +668,20 @@ public final class Sombras {
     }
 
     // The domain is over: who came with it goes back; who was already out goes on costing.
-    static void dismissed(LivingEntity lord) {
+    static void dismissed(LivingEntity lord, Vec3 at) {
         for (Out o : FIELD.values()) {
             if (o.lord == lord && o.lent) {
                 o.free = o.lent = false;
             }
         }
-        back(lord, o -> o.free);
+        back(lord, o -> o.free && !o.legion);
+        // from the edge in, as the shadow leaves them
+        for (Out o : FIELD.values()) {
+            if (o.lord == lord && o.legion) {
+                double r = Math.hypot(o.body.getX() - at.x, o.body.getZ() - at.z);
+                Tasks.later(1 + (int) (Math.max(0, 1 - r / Dominio.R) * 26), () -> go(o));
+            }
+        }
     }
 
     // Places inside the cape, from its tip to its hem (client/fx/jw/JwCapa draws the same triangle).
@@ -552,8 +743,13 @@ public final class Sombras {
     // ---------- going back ----------
 
     private static void go(Out o) {
-        FIELD.remove(o.body.getUUID());
-        if (o.body.level() instanceof ServerLevel level && !o.body.isRemoved()) {
+        if (FIELD.remove(o.body.getUUID()) == null) {
+            return;
+        }
+        if (o.legion && o.body.level() instanceof ServerLevel level && !o.body.isRemoved()) {
+            JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight(), 1);
+            o.body.discard();
+        } else if (o.body.level() instanceof ServerLevel level && !o.body.isRemoved()) {
             JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight());
             o.body.discard();
         }
@@ -589,7 +785,9 @@ public final class Sombras {
                 p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.jinwoo.voltou", body.getDisplayName()), true);
             }
         }
-        SubCommon.sound((ServerLevel) body.level(), body.position(), SoundEvents.SOUL_ESCAPE.value(), 1.4f, .7f);
+        if (!o.legion || SubCommon.RANDOM.nextInt(4) == 0) {
+            SubCommon.sound((ServerLevel) body.level(), body.position(), SoundEvents.SOUL_ESCAPE.value(), o.legion ? .7f : 1.4f, .7f);
+        }
         go(o);
     }
 
@@ -600,11 +798,15 @@ public final class Sombras {
             return;
         }
         Map<LivingEntity, Integer> cost = new HashMap<>();
+        java.util.Set<LivingEntity> lords = new java.util.HashSet<>();
         for (Out o : List.copyOf(FIELD.values())) {
             LivingEntity lord = o.lord, b = o.body;
             if (b.isRemoved() && b.getRemovalReason() != Entity.RemovalReason.UNLOADED_TO_CHUNK || !lord.isAlive() || lord.isRemoved() || !Jinwoo.is(lord) || b.level() != lord.level()) {
                 go(o);
                 continue;
+            }
+            if (lords.add(lord)) {
+                moved(lord);
             }
             if (!o.free) {
                 cost.merge(lord, o.cost, Integer::sum);
@@ -620,9 +822,15 @@ public final class Sombras {
                         boss.setTarget(t);
                     }
                     double d = b.distanceTo(lord);
-                    if (t == null && d > 5 && d < 28) {
-                        boss.getNavigation().moveTo(lord, 1.2);
-                    } else if (d > (t == null ? 28 : 64)) {
+                    boolean along = follows(lord);
+                    if (t == null && d < (along ? 28 : 64)) {
+                        // it walks with him, or stays: nothing of its own to do
+                        if (along && d > (boss.getNavigation().isDone() ? 7 : 4)) {
+                            boss.getNavigation().moveTo(lord, speedFor(pace(lord)) / Math.max(.05, boss.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)));
+                        } else {
+                            boss.getNavigation().stop();
+                        }
+                    } else if (d > (t == null && along ? 28 : 64)) {
                         Vec3 p = SubCommon.ground((ServerLevel) b.level(), lord.position().add(Combat.flatLook(lord).scale(-3)).add(0, .5, 0));
                         b.teleportTo(p.x, p.y, p.z);
                     }
@@ -695,5 +903,8 @@ public final class Sombras {
         FOES.clear();
         RESTING.clear();
         STRUCK.clear();
+        GAITS.clear();
+        LANDS.clear();
+        TRAMPLED.clear();
     }
 }

@@ -24,14 +24,6 @@ import net.minecraft.world.phys.Vec3;
 public final class JwDominio {
     private static final float R = 40, SPREAD = 1.35f, TAKES = 2.7f, EYES = 5, STAND = 5.75f, WAVE = 1.36f, WAVES = 1.75f, CLOSE = 2.2f;
     private static final int FLOOR = 72, SPARKS = 73, RIM = 75;
-    private static final double[][] ROOM = {{-1.5, 3.1, 2.6}, {-1.5, -3.1, 2.8}, {-3.2, 6.6, 3.6}, {-3.2, -6.5, 3}, {-4.8, 10.6, 4.4}, {-4.8, -10.6, 4}, {-6.6, 0, 3}, {-12.2, 0, 3.5}};
-
-    private static final class Man {
-        final JwSombras.Seen s = new JwSombras.Seen(null);
-        float r, rnd, strike = -1, home;
-        Vec3 p;
-    }
-
     private static final class Dom {
         int lord;
         Vec3 at;
@@ -40,7 +32,6 @@ public final class JwDominio {
         float t, until, p = -1, lasts, seen;
         float R, dark, lit, wave, rim, ab, k;
         JwTopo topo;
-        List<Man> men;
         int beat;
         final float yaw;
 
@@ -84,43 +75,6 @@ public final class JwDominio {
         }
         d.lasts = f[4];
         d.seen = 0;
-        if (d.army && d.men == null) {
-            d.men = legion(d);
-        }
-    }
-
-    // Everyone else in the circle: as many as fit, in ranks, leaving room for the ones he calls by name.
-    private static List<Man> legion(Dom d) {
-        List<Man> out = new ArrayList<>();
-        JwGl.Scene s = new JwGl.Scene().at(d.at.x, d.at.y, d.at.z, d.yaw);
-        int row = 0;
-        for (double f = -36; f <= 36; f += 3) {
-            row++;
-            for (double q = -36; q <= 36; q += 3.3) {
-                double a = f + JwParts.rr(-.45, .45), b = q + (row & 1) * 1.65 + JwParts.rr(-.45, .45), r = Math.hypot(a, b);
-                if (r > R - 3.2 || r < 5 || a > -1 && a < 15.5 && Math.abs(b) < 3.5) {
-                    continue;
-                }
-                boolean free = true;
-                for (double[] o : ROOM) {
-                    free &= Math.hypot(a - o[0], b - o[1]) > o[2] * .62 + .6;
-                }
-                Vec3 p = s.world(b, 0, a);
-                float y = d.topo.top(p.x, p.z);
-                if (!free || Float.isNaN(y)) {
-                    continue;
-                }
-                Man m = new Man();
-                m.p = m.s.at = new Vec3(p.x, d.at.y + y, p.z);
-                m.home = m.s.yaw = d.yaw + JwParts.rr(-.11, .11);
-                m.r = (float) r;
-                m.rnd = JwParts.RND.nextFloat();
-                m.s.y = -4;
-                m.s.eye = 0;
-                out.add(m);
-            }
-        }
-        return out;
     }
 
     private static float smooth(float k) {
@@ -167,7 +121,6 @@ public final class JwDominio {
                     shake(d, 3);
                     JwLamps.boom(up, 14, .9f, JwLamps.BLUE);
                     impact(up, 3);
-                    d.men.forEach(m -> m.s.hot = 1);
                 }
             }
         }
@@ -195,22 +148,6 @@ public final class JwDominio {
     static void tick(ClientLevel level) {
         for (Dom d : DOMS.values()) {
             d.topo.refresh(level);
-            if (d.men == null || d.t < 8) {
-                continue;
-            }
-            // the nearest of the legion go for whoever is among them
-            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(d.at, d.at).inflate(R, 12, R))) {
-                if (!e.isAlive() || Jinwoo.is(e) || e instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity || JwVeste.hidden(e.getId())
-                        || e instanceof net.minecraft.world.entity.decoration.ArmorStand || e.isSpectator()) {
-                    continue;
-                }
-                for (Man m : d.men) {
-                    if (m.strike < 0 && m.p.distanceToSqr(e.position()) < 12 && JwParts.RND.nextInt(9) == 0) {
-                        m.strike = 0;
-                        m.s.yaw = (float) Math.atan2(e.getX() - m.p.x, e.getZ() - m.p.z);
-                    }
-                }
-            }
         }
     }
 
@@ -232,9 +169,6 @@ public final class JwDominio {
                 beat(d, d.beat++);
             }
             area(level, d, dt, cam);
-            if (d.men != null) {
-                men(d, dt, T, cam);
-            }
         }
     }
 
@@ -331,60 +265,25 @@ public final class JwDominio {
         }
     }
 
-    private static void men(Dom d, float dt, double T, Vec3 cam) {
-        List<JwSombras.Seen> on = new ArrayList<>();
-        float t = d.t, gone = t - d.until + CLOSE;
-        for (Man m : d.men) {
-            JwSombras.Seen s = m.s;
-            float a = arrives(m.r) + .3f + m.rnd * .75f, eyes = EYES + m.r * .016f, up = STAND + m.r * .022f + m.rnd * .3f;
-            if (t < a) {
+    // What the domain does to one of the troop standing in it: the wave of the Decree lights it as it goes by, and at the word they
+    // all stand on guard.
+    static void touch(JwSombras.Seen s) {
+        s.guard = false;
+        for (Dom d : DOMS.values()) {
+            float r = (float) Math.hypot(s.at.x - d.at.x, s.at.z - d.at.z);
+            if (r > R) {
                 continue;
             }
-            float y = d.topo.top(m.p.x, m.p.z);
-            if (!Float.isNaN(y)) {
-                // the ground goes from under them as it breaks
-                s.at = new Vec3(m.p.x, s.at.y + (d.at.y + y - s.at.y) * Math.min(1, dt * 8), m.p.z);
-            }
-            s.y = Mth.lerp(smooth((t - a) / 1.5f), -2.3f, -1.26f) + 1.26f * smooth((t - up) / 1.9f);
-            float o = t - eyes;
-            s.eye = o < 0 ? 0 : o < .12f ? 1.9f * o / .12f : Mth.lerp(Mth.clamp((o - .12f) / .8f, 0, 1), 1.9f, 1);
-            s.hot = Math.max(s.hot * (float) Math.exp(-dt * 2.2), o < 0 ? 0 : Mth.clamp(1 - o, 0, 1));
-            float w = d.p < 0 ? -1 : d.p - WAVE - WAVES * (float) Math.pow(m.r / (R + 1.5f), 1 / .72);
+            float w = d.p < 0 ? -1 : d.p - WAVE - WAVES * (float) Math.pow(r / (R + 1.5f), 1 / .72);
             if (w >= 0 && d.lit > 0) {
                 s.hot = Math.max(s.hot, w < .1f ? 1.25f : Mth.lerp(smooth((w - .1f) / 1.4f), 1.25f, .28f) * d.lit);
                 s.eye *= Mth.lerp(smooth((w - .1f) / 1.4f), 2.1f, 1.35f);
             }
-            float back = d.until - CLOSE + (1 - m.r / R) * 1.3f;
-            if (t > back) {
-                // from the edge in, as the shadow leaves them
-                float q = smooth((t - back) / .7f);
-                s.y -= 2.4f * q;
-                s.eye *= 1 - q;
-                if (q >= 1) {
-                    continue;
-                }
+            if (d.army && d.t > 8.4f && d.t < 9.4f) {
+                s.hot = Math.max(s.hot, 9.4f - d.t);
             }
-            if (m.strike >= 0) {
-                m.strike += dt;
-                JwSombras.legion(s, m.strike < .22f ? 3 : m.strike < .55f ? 4 : 2, 1 - (float) Math.exp(-dt * (m.strike < .22f ? 16 : m.strike < .55f ? 38 : 8)));
-                s.hot = Math.max(s.hot, m.strike < .5f ? .5f : 0);
-                if (m.strike > 1.1f) {
-                    m.strike = -1;
-                }
-            } else {
-                boolean guard = t > 8.35f && t < 12 || w > .2f && w < 3;
-                JwSombras.legion(s, t < up + .3f ? 0 : guard ? 2 : 1, 1 - (float) Math.exp(-dt * (guard ? 16 : 4)));
-                s.yaw += Mth.wrapDegrees((m.home - s.yaw) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD * Math.min(1, dt * 2);
-            }
-            if (JwParts.RND.nextFloat() < dt * .10f && gone < 0) {
-                JwParts.wisp(s.at.add(JwParts.rr(-.3, .3), JwParts.rr(.8, 1.8), JwParts.rr(-.3, .3)), new Vec3(JwParts.rr(-.2, .2), JwParts.rr(.4, 1), JwParts.rr(-.2, .2)), JwParts.rr(.16, .34),
-                        JwParts.rr(.5, 1), .14f);
-            }
-            on.add(s);
+            s.guard = d.army && d.t > 8.35f && d.t < 12 || w > .2f && w < 3;
         }
-        // nearest first, so that each group of six is near together
-        on.sort(java.util.Comparator.comparingDouble(s -> s.at.distanceToSqr(cam)));
-        JwSombras.figures(on, false, T, cam);
     }
 
     // the pieces of the ground, out of the recording that has all three

@@ -2703,6 +2703,12 @@ public final class ModPayloads {
                 CombatMode.attack(rider);
                 return;
             }
+            // Riding one of Jinwoo's shadows: the click is Kaisel's flame
+            if (context.player() instanceof ServerPlayer rider && rider.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity shadow
+                    && shadow.trigger(rider)) {
+                CombatMode.attack(rider);
+                return;
+            }
             // Flying the Vimana: the click shoots
             if (context.player() instanceof ServerPlayer pilot && pilot.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana ship) {
                 if (ship.trigger(pilot)) {

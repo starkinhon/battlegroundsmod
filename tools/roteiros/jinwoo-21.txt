@@ -1,0 +1,56 @@
+# Sung Jinwoo, rodada 21 (servidor dedicado): montar no Kaisel e no Tank, andar parado e seguir.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 700 -60 500 0 0
+espera 40
+/dev sombras 32 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 700 -60 504
+espera 20
+/devc olhar 0 5
+espera 5
+/devc tecla usar 3
+espera 25
+/devc tecla frente 200
+/devc tecla espaco 40
+espera 60
+/dev info @s
+/devc print jw/d1
+espera 100
+/devc olhar 40 0
+espera 30
+/devc print jw/d2
+/dev info @s
+espera 30
+/devc tecla shift 4
+espera 80
+/dev info @s
+/dev sombras 0 0 0
+espera 60
+/tp @s 500 -60 500 0 0
+espera 40
+/devc tecla v 2
+espera 200
+/summon husk 505 -60 516 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 500 -53 506 -20 25
+espera 60
+/dev peso
+/dev info @e[type=husk]
+/devc print jw/d3
+espera 60
+/devc print jw/d4
+/dev peso
+sair

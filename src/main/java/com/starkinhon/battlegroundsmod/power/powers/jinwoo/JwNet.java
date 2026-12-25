@@ -69,7 +69,7 @@ public final class JwNet {
     public static final int RING = 13;
     // The cloak on the ground the big army comes out of: id = Jinwoo, [yaw, length, width, seconds].
     public static final int CLOAK = 14;
-    // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height].
+    // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height, (anything: one of the legion)].
     public static final int GOING = 15;
     // The Arsenal: what he has. To him only (client/fx/jw/JwTela).
     public static final int ARSENAL = 16;
@@ -89,7 +89,7 @@ public final class JwNet {
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
-    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6;
+    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6, ASK_FOLLOW = 7;
 
     private JwNet() {
     }

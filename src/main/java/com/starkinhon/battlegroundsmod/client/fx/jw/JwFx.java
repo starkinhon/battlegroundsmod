@@ -353,6 +353,11 @@ public final class JwFx {
         last = -1;
     }
 
+    // Whoever rides Kaisel or Tank sits on the back that is drawn, and leans with it (client/VimanaView).
+    public static void seat(net.minecraft.world.entity.LivingEntity rider, com.mojang.blaze3d.vertex.PoseStack pose, float partialTick) {
+        JwSombras.seat(rider, pose, partialTick);
+    }
+
     public static void lightPass(RenderLevelStageEvent event) {
         if (world != null && active()) {
             partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);

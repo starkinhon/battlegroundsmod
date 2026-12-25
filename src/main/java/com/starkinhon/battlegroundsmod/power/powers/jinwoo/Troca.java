@@ -45,7 +45,7 @@ public final class Troca {
         }
         LivingEntity prey = caster instanceof Mob m ? m.getTarget() : null;
         Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        return Sombras.of(caster).stream()
+        return Sombras.all(caster).stream()
                 .filter(s -> s.isAlive() && s.level() == caster.level() && s.distanceTo(caster) <= RANGE)
                 .sorted(java.util.Comparator.comparingDouble(s -> prey != null ? s.distanceToSqr(prey) : -Combat.center(s).subtract(eye).normalize().dot(look)))
                 .limit(TRIES)

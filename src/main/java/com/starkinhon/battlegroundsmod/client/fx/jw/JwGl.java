@@ -725,10 +725,17 @@ final class JwGl {
         Mat used = null;
         Scene scene = null;
         int active = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+        // the pools and the domain are painted on whatever the depth says is there: it has to know the bodies drawn just before them,
+        // or they would paint over the shadows (Stark 2026-12-25)
+        boolean stale = !glow && depth > 0 && DRAWS.get(0).mat.blend == 0 && DRAWS.stream().anyMatch(d -> d.mat.blend != 0 && d.mat.depth);
         try {
             for (Draw d : DRAWS) {
                 if (glow && (d.glow <= 0 || d.mat.shell) || !link(d.mat) || d.count == 0) {
                     continue;
+                }
+                if (stale && d.mat.blend != 0) {
+                    stale = false;
+                    FxPost.refreshDepth();
                 }
                 upload(d.geo);
                 Mat m = d.mat;

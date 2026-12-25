@@ -23,6 +23,12 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -78,6 +84,12 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private Cena scene;
     private int step, rest, big = 60, stuck, slot;
     private long busyUntil;
+    // one of the legion of the domain: where it stands and which way it looks
+    private Vec3 post;
+    private float postYaw;
+    // on its way to its place behind him, or how long until it notices he left
+    private boolean along;
+    private int notice = 20;
 
     public SombraEntity(EntityType<? extends SombraEntity> type, Level level) {
         super(type, level);
@@ -118,6 +130,20 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         setHealth(getMaxHealth());
         big = 20 + random.nextInt(60);
         refreshDimensions();
+    }
+
+    // One of the legion: it keeps this place (Dominio tells it when to fight).
+    void guards(Vec3 at, float yRot) {
+        post = at;
+        postYaw = yRot;
+    }
+
+    // Whom it goes after now (null: nobody).
+    void after(LivingEntity t) {
+        if (t != getTarget()) {
+            setTarget(t);
+            setAggressive(t != null);
+        }
     }
 
     public Kind kind() {
@@ -181,9 +207,212 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         }
     }
 
+    // ---------- ridden: Kaisel flies, Tank runs (Stark 2026-12-25) ----------
+
+    // where the camera of whoever rides it is (client/VimanaView), so that its fire goes to the crosshair
+    public static Vec3 camera(Vec3 base, Vec3 look, Kind k) {
+        Vec3 side = new Vec3(-look.z, 0, look.x);
+        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
+        return base.add(0, height(k), 0).subtract(look.scale(back(k))).add(side.cross(look).scale(k == Kind.KAISEL ? 3.4 : 2.2));
+    }
+
+    public static double back(Kind k) {
+        return k == Kind.KAISEL ? 13 : 8.5;
+    }
+
+    public static double height(Kind k) {
+        return k == Kind.KAISEL ? 4.6 : 3;
+    }
+
+    public boolean mount() {
+        return kind() == Kind.KAISEL || kind() == Kind.TANK;
+    }
+
+    // their bodies are wider than their boxes: the click that mounts them reaches a little further
+    @Override
+    public float getPickRadius() {
+        return mount() ? .7f : 0;
+    }
+
+    // its seat goes up and down with it as it takes off and lands; how far into its run Tank is
+    private float seat = 3.6f, pace;
+    private Vec3 was;
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND || !mount() || rising() || isVehicle() || lordId() != player.getId() || player.isSecondaryUseActive()) {
+            return super.mobInteract(player, hand);
+        }
+        if (!level().isClientSide) {
+            if (busy() || player.isPassenger() || Stun.real(player) || Freeze.isFrozen(player)) {
+                return InteractionResult.CONSUME;
+            }
+            after(null);
+            getNavigation().stop();
+            was = null;
+            player.setYRot(getYRot());
+            player.startRiding(this);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return mount() && getFirstPassenger() instanceof Player p ? p : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity e) {
+        return mount() && getPassengers().isEmpty() && e.getId() == lordId();
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        return new Vec3(0, seat, kind() == Kind.KAISEL ? -.7 : .75).yRot(-getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        super.positionRider(passenger, move);
+        if (passenger instanceof LivingEntity l) {
+            l.yBodyRot = yBodyRot;
+        }
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide) {
+            Sombras.lands(passenger);
+        }
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return level().noCollision(passenger, passenger.getBoundingBox()) ? passenger.position() : position().add(0, .1, 0);
+    }
+
+    @Override
+    protected void tickRidden(Player player, Vec3 input) {
+        super.tickRidden(player, input);
+        // it swings round after whoever rides it, not at once
+        float off = Mth.wrapDegrees(player.getYRot() - getYRot()), most = kind() == Kind.KAISEL ? 7 : 10;
+        setRot(getYRot() + Mth.clamp(off * .24f, -most, most), 0);
+        yBodyRot = yHeadRot = getYRot();
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 input) {
+        return new Vec3(player.xxa * .35, 0, player.zza > 0 ? player.zza : player.zza * .3);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        return .36f * (.35f + .65f * pace);
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!(getControllingPassenger() instanceof Player p) || !isControlledByLocalInstance()) {
+            super.travel(input);
+            return;
+        }
+        pace += ((input.z > .1 ? 1 : 0) - pace) * .07f;
+        if (kind() == Kind.TANK) {
+            setNoGravity(false);
+            if (p.jumping && onGround()) {
+                Vec3 v = getDeltaMovement();
+                setDeltaMovement(v.x * 1.15, .82, v.z * 1.15);
+                hasImpulse = true;
+            }
+            super.travel(input);
+            return;
+        }
+        // where he looks is where it goes; looking a little down is only looking at the ground
+        setNoGravity(true);
+        float x = p.getXRot() * Mth.DEG_TO_RAD, yaw = getYRot() * Mth.DEG_TO_RAD;
+        x = x > 0 ? Math.max(0, x - .22f) * 1.15f : x;
+        double run = 1.45 * (.45 + .55 * pace) * input.z, flat = Math.cos(x) * run, side = input.x * 1.3;
+        double up = (input.z > 0 ? -Math.sin(x) * run : 0) + (p.jumping ? .6 : 0);
+        if (onGround() && input.z > .1) {
+            up = Math.max(up, .5);
+        }
+        Vec3 want = new Vec3(-Math.sin(yaw) * flat + Math.cos(yaw) * side, up, Math.cos(yaw) * flat + Math.sin(yaw) * side);
+        Vec3 v = getDeltaMovement();
+        setDeltaMovement(v.add(want.subtract(v).scale(.12)));
+        move(MoverType.SELF, getDeltaMovement());
+        calculateEntityAnimation(false);
+        resetFallDistance();
+    }
+
+    // The server's side of it: thrown off by a real stun, and whoever Tank runs over.
+    private void ridden(Player rider) {
+        rider.fallDistance = 0;
+        if (Stun.real(rider) || Freeze.isFrozen(rider) || !Jinwoo.is(rider)) {
+            rider.stopRiding();
+            return;
+        }
+        if (kind() == Kind.KAISEL) {
+            setNoGravity(true);
+            return;
+        }
+        Vec3 now = position(), d = was == null ? Vec3.ZERO : now.subtract(was).multiply(1, 0, 1);
+        was = now;
+        if (d.length() < .3 || d.length() > 3 || tickCount % 2 != 0) {
+            return;
+        }
+        Vec3 fw = d.normalize();
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(.7).move(fw.scale(1.4)), e -> e != rider && Sombras.foe(rider, e, 99) && Sombras.enemy(rider, e))) {
+            if (Sombras.trampled(e, 14) && Combat.hurt(rider, e, Jinwoo.frac(.03) * Sombras.might(rider))) {
+                Combat.push(e, fw, 1.5, .55);
+                Stun.apply(e, 25);
+                JwNet.boom((ServerLevel) level(), Combat.center(e), 2.6, .3, false, 0, 5);
+                SubCommon.sound((ServerLevel) level(), Combat.center(e), net.minecraft.sounds.SoundEvents.RAVAGER_ATTACK, 1, .8f);
+            }
+        }
+    }
+
+    // The click of whoever rides Kaisel: a ball of its flame where the crosshair is.
+    public boolean trigger(Player rider) {
+        if (getControllingPassenger() != rider || !(level() instanceof ServerLevel level)) {
+            return false;
+        }
+        if (kind() != Kind.KAISEL || rest > 0) {
+            return true;
+        }
+        rest = 13;
+        Vec3 look = rider.getLookAngle(), eye = camera(position(), look, Kind.KAISEL), end = eye.add(look.scale(80));
+        Vec3 hit = level.clip(new ClipContext(eye.add(look.scale(back(Kind.KAISEL))), end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, rider)).getLocation();
+        double best = 2.6, far = hit.distanceTo(eye) + 2;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(eye, hit).inflate(3), e -> e != rider && Sombras.foe(rider, e, 99))) {
+            Vec3 c = Combat.center(e), to = c.subtract(eye);
+            double along = to.dot(look), off = to.subtract(look.scale(along)).length();
+            if (along > back(Kind.KAISEL) && along < far && off < best) {
+                best = off;
+                hit = c.add(e.getDeltaMovement().multiply(4, 0, 4));
+            }
+        }
+        Vec3 b = hit, a = position().add(Vec3.directionFromRotation(0, getYRot()).scale(3.4)).add(0, 5.2, 0), d = b.subtract(a);
+        double time = .18 + d.length() / 90;
+        JwNet.send(level, JwNet.BALL, getId(), a, d.x, d.y, d.z, time, 1);
+        SubCommon.sound(level, a, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_SHOOT, 1.2f, .8f);
+        Tasks.later((int) Math.round(time * 20), () -> {
+            SubCommon.sound(level, b, net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, 1, .6f);
+            for (LivingEntity e : Combat.inRadius(level, b, 3.4, rider)) {
+                if (Cena.ok(rider).test(e)) {
+                    Combat.hurtBarrage(rider, e, Jinwoo.frac(.022) * Sombras.might(rider));
+                }
+            }
+            Cena.crater(level, b.add(0, -.8, 0), 1.5, 1.2, 7);
+        });
+        return true;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        float to = kind() == Kind.TANK ? 2.75f : onGround() ? 3.6f : 5.3f;
+        seat += (to - seat) * .25f;
         if (level().isClientSide) {
             return;
         }
@@ -193,12 +422,14 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         }
         big--;
         rest--;
-        if (tickCount % 5 == getId() % 5 && !busy()) {
+        if (getControllingPassenger() instanceof Player rider) {
+            ridden(rider);
+            return;
+        }
+        if (post == null && tickCount % 5 == getId() % 5 && !busy()) {
             LivingEntity t = rising() ? null : Sombras.pick(lord, this);
-            if (t != getTarget()) {
-                setTarget(t);
-            }
-            if (!isNoAi() && distanceTo(lord) > (t == null ? 30 : 64)) {
+            after(t);
+            if (!isNoAi() && getControllingPassenger() == null && distanceTo(lord) > (t == null && Sombras.follows(lord) ? 30 : 64)) {
                 home();
             }
         }
@@ -299,7 +530,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         LivingEntity by = lord;
         Tasks.later(land, () -> {
             if (isAlive() && t.isAlive() && distanceTo(t) < 3.6 + t.getBbWidth() / 2 && Stun.canAttack(this)) {
-                if (Combat.hurtBarrage(by, t, Jinwoo.frac(m == LEAP ? .010 : .005) * Sombras.might(by))) {
+                if (Combat.hurtBarrage(by, t, Jinwoo.frac(m == LEAP ? .010 : .005) * (post != null ? Dominio.might(by) * .3f : Sombras.might(by)))) {
                     Sombras.distract(this, t);
                     SubCommon.sound(level, Combat.center(t), com.starkinhon.battlegroundsmod.ModSounds.COMBATE_ESPADA_HIT.get(), .3f, (float) Jinwoo.rr(1, 1.3));
                     if (m == LEAP) {
@@ -347,13 +578,53 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private final class Fight extends Goal {
         private int repath;
 
+        // Nobody to fight: it stands where it is. Told to follow, it lets him get some way off and then walks after him, no faster than
+        // he goes himself (Stark 2026-12-25).
+        private void calm(Kind k) {
+            if (post != null) {
+                if (position().subtract(post).horizontalDistanceSqr() > 1) {
+                    getMoveControl().setWantedPosition(post.x, post.y, post.z, Sombras.speedFor(.16) / k.speed);
+                } else {
+                    setYRot(Mth.approachDegrees(getYRot(), postYaw, 8));
+                    yBodyRot = yHeadRot = getYRot();
+                }
+                return;
+            }
+            if (!Sombras.follows(lord)) {
+                along = false;
+                getNavigation().stop();
+                return;
+            }
+            Vec3 p = Sombras.behind(lord, slot, k);
+            double d = p.distanceTo(position()), far = p.distanceTo(lord.position()), off = distanceTo(lord);
+            if (!along) {
+                getNavigation().stop();
+                if (off < far + 4) {
+                    notice = 6 + random.nextInt(22);
+                } else if (--notice <= 0) {
+                    along = true;
+                    repath = 0;
+                }
+                return;
+            }
+            if (d < 1.6 || !Sombras.walking(lord) && off < far + 1.5) {
+                along = false;
+                notice = 6 + random.nextInt(22);
+                getNavigation().stop();
+            } else if (--repath <= 0) {
+                repath = 8;
+                getNavigation().moveTo(p.x, p.y, p.z, 1);
+            }
+            getNavigation().setSpeedModifier(Sombras.speedFor(Sombras.pace(lord)) / k.speed);
+        }
+
         Fight() {
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            return lord != null && !rising();
+            return lord != null && !rising() && getControllingPassenger() == null;
         }
 
         @Override
@@ -371,17 +642,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             }
             if (t == null || !t.isAlive()) {
                 setNoGravity(false);
-                Vec3 p = Sombras.place(lord, slot, k);
-                double d = p.distanceTo(position());
-                if (d < 1.6) {
-                    getNavigation().stop();
-                    float to = lord.getYRot();
-                    setYRot(Mth.approachDegrees(getYRot(), to, 12));
-                    yBodyRot = yHeadRot = getYRot();
-                } else if (--repath <= 0) {
-                    repath = 8;
-                    getNavigation().moveTo(p.x, p.y, p.z, d > 10 ? 1.35 : .9);
-                }
+                calm(k);
                 return;
             }
             getLookControl().setLookAt(t, 40, 40);
@@ -408,6 +669,13 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             if (dy > 2.5 && gap < 5 && onGround() && k != Kind.MAGO && random.nextInt(8) == 0) {
                 Vec3 to = t.position().subtract(position());
                 setDeltaMovement(to.x * .12, Math.min(1.3, .35 + dy * .13), to.z * .12);
+                return;
+            }
+            if (post != null) {
+                // on open ground, straight at them, round whoever it is
+                double a = getId() * 2.4;
+                Vec3 at = gap > 4 ? t.position() : t.position().add(Math.cos(a) * 1.2, 0, Math.sin(a) * 1.2);
+                getMoveControl().setWantedPosition(at.x, at.y, at.z, 1.35);
                 return;
             }
             if (--repath <= 0) {
@@ -454,6 +722,14 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     protected void doPush(Entity e) {
         if (!Sombras.ours(this, e)) {
             super.doPush(e);
+        }
+    }
+
+    @Override
+    protected void pushEntities() {
+        // hundreds of them side by side don't need to shove each other
+        if (post == null || getTarget() != null && tickCount % 4 == 0) {
+            super.pushEntities();
         }
     }
 

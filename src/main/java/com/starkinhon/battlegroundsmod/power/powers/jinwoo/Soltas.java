@@ -14,20 +14,14 @@ import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
-import com.starkinhon.battlegroundsmod.npc.UniverseNpc;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.ambient.AmbientCreature;
-import net.minecraft.world.entity.animal.AbstractGolem;
-import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -119,8 +113,7 @@ public final class Soltas {
 
     // Somebody they go for on their own: whoever he is fighting, or anyone who isn't a peaceful passer-by.
     private boolean enemy(LivingEntity e) {
-        return e == punch || Sombras.worth(caster, e) || !(e instanceof AgeableMob || e instanceof WaterAnimal || e instanceof AmbientCreature
-                || e instanceof AbstractGolem || e instanceof NeutralMob || e instanceof UniverseNpc);
+        return e == punch || Sombras.enemy(caster, e);
     }
 
     // Who they are after: his aim has no say in it. A few cuts on one, then the next, and whoever he punches comes first.
