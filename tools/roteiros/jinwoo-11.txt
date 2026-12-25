@@ -1,0 +1,34 @@
+# Sung Jinwoo, rodada 11: a estamina que as sombras gastam.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/soul semcooldown false
+/devc hud on
+/gamemode survival
+/devc camera tras 6
+espera 20
+/dev sombras 255 10 0
+espera 60
+/devc print jw/t1
+espera 60
+/devc print jw/t2
+espera 60
+/devc print jw/t3
+espera 60
+/devc print jw/t4
+espera 100
+/devc print jw/t5
+sair
