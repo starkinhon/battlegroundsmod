@@ -42,6 +42,26 @@ public abstract class LivingEntityRendererMixin {
         }
     }
 
+    // A soul Jinwoo took (client/fx/jw/JwVeste): its body is drawn as a shadow, so here only the pose is worked out and only
+    // what it holds is drawn.
+    @com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getRenderType(Lnet/minecraft/world/entity/LivingEntity;ZZZ)Lnet/minecraft/client/renderer/RenderType;"),
+            require = 0)
+    private net.minecraft.client.renderer.RenderType soulsbattlegrounds$shadowBody(net.minecraft.client.renderer.RenderType type,
+            @com.llamalad7.mixinextras.sugar.Local(argsOnly = true) LivingEntity entity) {
+        return com.starkinhon.battlegroundsmod.client.fx.jw.JwVeste.hidden(entity.getId()) ? null : type;
+    }
+
+    @com.llamalad7.mixinextras.injector.v2.WrapWithCondition(method = "render(Lnet/minecraft/world/entity/LivingEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/entity/layers/RenderLayer;render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/Entity;FFFFFF)V"),
+            require = 0)
+    private boolean soulsbattlegrounds$shadowLayers(net.minecraft.client.renderer.entity.layers.RenderLayer<?, ?> layer, PoseStack pose, MultiBufferSource buffers, int light,
+            net.minecraft.world.entity.Entity entity, float a, float b, float c, float d, float e, float f) {
+        return !com.starkinhon.battlegroundsmod.client.fx.jw.JwVeste.hidden(entity.getId()) || layer instanceof net.minecraft.client.renderer.entity.layers.ItemInHandLayer<?, ?>;
+    }
+
     @Unique
     private LivingEntity soulsbattlegrounds$drawn;
 

@@ -48,6 +48,9 @@ final class Cena {
     boolean basic;
     int flags = JwNet.BODY;
     float damage;
+    // false: its blows land but whoever takes them is not carried along (a shadow's quick ones)
+    boolean grip = true;
+    double lift = 1;
     // the last blow's share of the damage
     float last = .45f;
     int stun = 40;
@@ -110,6 +113,50 @@ final class Cena {
         }
         origin = new Vec3(me.x, y, me.z);
         rise = me.y - y;
+        return this;
+    }
+
+    // How far from the opponent the recording has the shadow when its first blow lands, and who that opponent is.
+    static double reach(Roteiro r, String actor) {
+        int k = first(r);
+        Roteiro.Path a = r.paths.get(actor), f = r.foe(k);
+        return a == null || f == null ? 3 : Math.max(1.5, Math.hypot(f.get(0, 0) - a.get(0, 0), f.get(2, 0) - a.get(2, 0)));
+    }
+
+    static int first(Roteiro r) {
+        if (r.name.contains("_a") && r.foe(0) != null) {
+            return 0;
+        }
+        for (Roteiro.Event e : r.events) {
+            if (e.kind() == Roteiro.HIT) {
+                return Math.max(0, e.foe());
+            }
+        }
+        return 0;
+    }
+
+    // A shadow's move: the scene is laid so that it starts where the shadow stands, with the opponent where the target is.
+    Cena shadow(LivingEntity shadow, String name, LivingEntity target, boolean stretch) {
+        body = shadow;
+        actor = name;
+        flags = JwNet.SHADOW;
+        if (r == null) {
+            return this;
+        }
+        to(target);
+        far = 0;
+        Roteiro.Path a = r.paths.get(actor), f = r.foe(first(r));
+        if (a == null || f == null) {
+            return this;
+        }
+        double x = f.get(0, 0) - a.get(0, 0), z = f.get(2, 0) - a.get(2, 0);
+        Vec3 d = target.position().subtract(shadow.position());
+        yaw = (float) (Math.atan2(d.x, d.z) - Math.atan2(x, z));
+        Vec3 s = turn(a.get(0, 0), 0, a.get(2, 0));
+        origin = new Vec3(shadow.getX() - s.x, origin.y, shadow.getZ() - s.z);
+        if (stretch) {
+            far = Math.max(2, r.far() + Math.hypot(d.x, d.z) - Math.hypot(x, z));
+        }
         return this;
     }
 
@@ -178,7 +225,7 @@ final class Cena {
         int ticks = Mth.ceil(((free > 0 ? free : r.body) - skip) * 20);
         if (j != null && walk) {
             float[] up = lifts(j);
-            double rise = actor.equals("J") ? this.rise : 0;
+            double rise = this.rise;
             Vec3 away = body.position();
             release = Freeze.holdDriven(body, ticks, age -> {
                 double t = skip + age / 20.0;
@@ -196,7 +243,7 @@ final class Cena {
         if (body == caster && walk) {
             SubCommon.busy(caster, ticks);
         }
-        SubCommon.Guard guard = SubCommon.guard(caster);
+        SubCommon.Guard guard = SubCommon.guard(body);
         int[] next = {0};
         int total = Mth.ceil(((until > 0 ? until : r.seconds) - skip) * 20);
         while (next[0] < r.events.size() && r.events.get(next[0]).t() < skip - .03) {
@@ -293,13 +340,19 @@ final class Cena {
         Vec3 at = place(f, t);
         Vec3 d = f.e.position().subtract(at);
         if (!f.e.isAlive() || f.e.level() != level || Math.hypot(d.x, d.z) > (main ? CATCH : CATCH_MORE) || Math.abs(d.y) > 9 || !Combat.isTarget(f.e, caster)
-                || !basic && Defense.blockGrab(f.e, caster)) {
+                || !basic && grip && Defense.blockGrab(f.e, caster)) {
             f.missed = true;
             return;
         }
         f.caughtAt = age;
         f.real = f.last = f.e.position();
-        if (basic && Defense.check(f.e, caster) != Defense.Result.NONE) {
+        if (basic && body == caster && Defense.check(f.e, caster) != Defense.Result.NONE) {
+            f.loose = true;
+            f.release = () -> {
+            };
+            return;
+        }
+        if (!grip || body != caster && Freeze.isFrozen(f.e)) {
             f.loose = true;
             f.release = () -> {
             };
@@ -357,7 +410,7 @@ final class Cena {
                 Vec3 v = turn(f[2], 0, f[4]).scale(push / 20);
                 if (foe.e.isAlive()) {
                     Stun.apply(foe.e, stun);
-                    Glide.push(foe.e, new Vec3(v.x, f[3] / 20 + .12, v.z));
+                    Glide.push(foe.e, new Vec3(v.x, f[3] / 20 * lift + .12, v.z));
                 }
             }
             case Roteiro.CRATER -> crater(level, ground(f[1], f[2]), f[3], f[4], 13);
@@ -378,14 +431,17 @@ final class Cena {
         if (!f.thrown && !f.loose) {
             Stun.apply(f.e, 30);
         }
-        if (basic) {
+        if (basic || !grip) {
             Combat.hurtBarrage(caster, f.e, d);
+            if (body != caster) {
+                Sombras.distract(body, f.e);
+            }
         } else {
             Combat.hurt(caster, f.e, d);
         }
         if (sounds) {
             boolean big = f.landed >= f.hits;
-            SubCommon.sound(level, Combat.center(f.e), ModSounds.COMBATE_ESPADA_HIT.get(), big ? 1.4f : .8f, big ? .8f : (float) Jinwoo.rr(.95, 1.2));
+            SubCommon.sound(level, Combat.center(f.e), ModSounds.COMBATE_ESPADA_HIT.get(), (big ? 1.4f : .8f) * (grip ? 1 : .5f), big ? .8f : (float) Jinwoo.rr(.95, 1.2));
         }
     }
 

@@ -1,0 +1,83 @@
+# Sung Jinwoo, rodada 5: as sombras em campo (8 com nome, soldados e magos) subindo do chao e lutando.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/dev sombras 0 6 3
+/devc camera fixa 0 -57 5 180 14
+espera 14
+/devc print jw/t1
+espera 14
+/devc print jw/t2
+espera 16
+/devc print jw/t3
+espera 20
+/devc print jw/t4
+/dev sombras 0 0 0
+espera 8
+/devc print jw/t5
+espera 14
+/devc print jw/t6
+/tp @s 60 -60 0 0 0
+espera 30
+/dev sombras 255 0 0
+/devc camera fixa 60 -55 11 180 12
+espera 20
+/devc print jw/n1
+espera 20
+/devc print jw/n2
+espera 20
+/devc print jw/n3
+espera 20
+/devc print jw/n4
+espera 16
+/devc print jw/n5
+espera 16
+/devc print jw/n6
+espera 30
+/devc print jw/n7
+/devc camera fixa 72 -54 6 90 12
+/devc tecla k 2
+/summon husk 60 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 57 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 20
+/tp @s 60 -60 11.5 0 0
+espera 5
+/devc mirar
+/devc tecla ataque 1
+espera 9
+/devc print jw/l1
+espera 9
+/devc print jw/l2
+espera 9
+/devc print jw/l3
+espera 9
+/devc print jw/l4
+espera 9
+/devc print jw/l5
+espera 9
+/devc print jw/l6
+espera 9
+/devc print jw/l7
+espera 9
+/devc print jw/l8
+espera 9
+/devc print jw/l9
+espera 9
+/devc print jw/l10
+espera 9
+/devc print jw/l11
+espera 9
+/devc print jw/l12
+/dev info @e[type=soulsbattlegrounds:sombra]
+/dev info @e[type=husk]
+sair

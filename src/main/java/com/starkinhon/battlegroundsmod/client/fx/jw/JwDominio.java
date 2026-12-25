@@ -41,4 +41,13 @@ final class JwDominio {
 
     static void clear() {
     }
+
+    // Whatever stands inside the purple domain turns purple (Shift+V).
+    static void tint(JwGl.Scene s) {
+    }
+
+    // The world itself, purple where the domain is.
+    static JwGl.Scene scene() {
+        return JwGl.WORLD;
+    }
 }

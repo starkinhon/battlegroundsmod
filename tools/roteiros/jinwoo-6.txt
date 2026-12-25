@@ -1,0 +1,214 @@
+# Sung Jinwoo, rodada 6: cada uma das 8 sozinha: em pe, correndo e batendo.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/tp @s 0 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 8 -57.5 2 90 6
+/dev sombras 1 0 0
+espera 70
+/devc print jw/igris1
+espera 45
+/devc print jw/igris2
+/summon husk 0 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 10 -57 7 90 10
+espera 14
+/devc print jw/igris3
+espera 16
+/devc print jw/igris4
+espera 16
+/devc print jw/igris5
+espera 16
+/devc print jw/igris6
+espera 16
+/devc print jw/igris7
+espera 16
+/devc print jw/igris8
+/dev sombras 0 0 0
+espera 6
+/tp @s 60 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 68 -57.5 2 90 6
+/dev sombras 2 0 0
+espera 70
+/devc print jw/beru1
+espera 45
+/devc print jw/beru2
+/summon husk 60 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 70 -57 7 90 10
+espera 14
+/devc print jw/beru3
+espera 16
+/devc print jw/beru4
+espera 16
+/devc print jw/beru5
+espera 16
+/devc print jw/beru6
+espera 16
+/devc print jw/beru7
+espera 16
+/devc print jw/beru8
+/dev sombras 0 0 0
+espera 6
+/tp @s 120 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 128 -57.5 2 90 6
+/dev sombras 4 0 0
+espera 70
+/devc print jw/tank1
+espera 45
+/devc print jw/tank2
+/summon husk 120 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 130 -57 7 90 10
+espera 14
+/devc print jw/tank3
+espera 16
+/devc print jw/tank4
+espera 16
+/devc print jw/tank5
+espera 16
+/devc print jw/tank6
+espera 16
+/devc print jw/tank7
+espera 16
+/devc print jw/tank8
+/dev sombras 0 0 0
+espera 6
+/tp @s 180 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 188 -57.5 2 90 6
+/dev sombras 8 0 0
+espera 70
+/devc print jw/iron1
+espera 45
+/devc print jw/iron2
+/summon husk 180 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 190 -57 7 90 10
+espera 14
+/devc print jw/iron3
+espera 16
+/devc print jw/iron4
+espera 16
+/devc print jw/iron5
+espera 16
+/devc print jw/iron6
+espera 16
+/devc print jw/iron7
+espera 16
+/devc print jw/iron8
+/dev sombras 0 0 0
+espera 6
+/tp @s 240 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 248 -57.5 2 90 6
+/dev sombras 16 0 0
+espera 70
+/devc print jw/tusk1
+espera 45
+/devc print jw/tusk2
+/summon husk 240 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 250 -57 7 90 10
+espera 14
+/devc print jw/tusk3
+espera 16
+/devc print jw/tusk4
+espera 16
+/devc print jw/tusk5
+espera 16
+/devc print jw/tusk6
+espera 16
+/devc print jw/tusk7
+espera 16
+/devc print jw/tusk8
+/dev sombras 0 0 0
+espera 6
+/tp @s 300 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 308 -57.5 2 90 6
+/dev sombras 32 0 0
+espera 70
+/devc print jw/kaisel1
+espera 45
+/devc print jw/kaisel2
+/summon husk 300 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 310 -57 7 90 10
+espera 14
+/devc print jw/kaisel3
+espera 16
+/devc print jw/kaisel4
+espera 16
+/devc print jw/kaisel5
+espera 16
+/devc print jw/kaisel6
+espera 16
+/devc print jw/kaisel7
+espera 16
+/devc print jw/kaisel8
+/dev sombras 0 0 0
+espera 6
+/tp @s 360 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 368 -57.5 2 90 6
+/dev sombras 64 0 0
+espera 70
+/devc print jw/greed1
+espera 45
+/devc print jw/greed2
+/summon husk 360 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 370 -57 7 90 10
+espera 14
+/devc print jw/greed3
+espera 16
+/devc print jw/greed4
+espera 16
+/devc print jw/greed5
+espera 16
+/devc print jw/greed6
+espera 16
+/devc print jw/greed7
+espera 16
+/devc print jw/greed8
+/dev sombras 0 0 0
+espera 6
+/tp @s 420 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/devc camera fixa 428 -57.5 2 90 6
+/dev sombras 128 0 0
+espera 70
+/devc print jw/bellion1
+espera 45
+/devc print jw/bellion2
+/summon husk 420 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 430 -57 7 90 10
+espera 14
+/devc print jw/bellion3
+espera 16
+/devc print jw/bellion4
+espera 16
+/devc print jw/bellion5
+espera 16
+/devc print jw/bellion6
+espera 16
+/devc print jw/bellion7
+espera 16
+/devc print jw/bellion8
+/dev sombras 0 0 0
+espera 6
+sair

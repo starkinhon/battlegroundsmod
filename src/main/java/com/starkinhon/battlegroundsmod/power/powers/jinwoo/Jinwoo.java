@@ -42,6 +42,8 @@ public final class Jinwoo {
     }
 
     public static void register() {
+        Sombras.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        Extracao.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
             if (e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && is(e.getEntity())) {
                 Troca.hit(e.getEntity());
@@ -70,6 +72,47 @@ public final class Jinwoo {
         }
         if (kind == JwNet.ASK_SCROLL && f.length > 0) {
             Mao.scroll(player, f[0]);
+            return;
+        }
+        net.minecraft.server.level.ServerLevel level = player.serverLevel();
+        switch (kind) {
+            case JwNet.ASK_OPEN -> Arsenal.sync(player, false);
+            case JwNet.ASK_SUMMON -> {
+                if (f.length < 3 || !player.isAlive() || com.starkinhon.battlegroundsmod.combat.Stun.real(player) || com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(player)
+                        || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
+                    return;
+                }
+                List<Integer> souls = new java.util.ArrayList<>();
+                for (int i = 3; i < f.length; i++) {
+                    souls.add((int) f[i]);
+                }
+                if (Sombras.summon(player, level, (int) f[2], (int) f[0], (int) f[1], souls, false) == 0) {
+                    no(player, "ja_em_campo");
+                }
+                Arsenal.sync(player, false);
+            }
+            case JwNet.ASK_RECALL -> {
+                int who = f.length == 0 ? 0 : (int) f[0];
+                Sombras.back(player, o -> who == 0 || o.uid == who || who == -101 && o.type.equals("soldado") || who == -102 && o.type.equals("mago"));
+                Arsenal.sync(player, false);
+            }
+            case JwNet.ASK_RENAME -> {
+                if (f.length > 0) {
+                    Arsenal.rename(player, (int) f[0], text);
+                }
+            }
+            case JwNet.ASK_DISCARD -> {
+                if (f.length > 1) {
+                    Arsenal.discard(player, (int) f[0], (int) f[1]);
+                }
+            }
+            case JwNet.ASK_GROUP -> {
+                if (f.length > 1) {
+                    Arsenal.group(player, f, text);
+                }
+            }
+            default -> {
+            }
         }
     }
 
