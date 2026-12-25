@@ -1,0 +1,21 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "base": {
+    "parent": "soulsbattlegrounds:item/adagas_jinwoo_icone"
+  },
+  "perspectives": {
+    "firstperson_righthand": {
+      "parent": "soulsbattlegrounds:item/adagas_jinwoo_vazio"
+    },
+    "firstperson_lefthand": {
+      "parent": "soulsbattlegrounds:item/adagas_jinwoo_vazio"
+    },
+    "thirdperson_righthand": {
+      "parent": "soulsbattlegrounds:item/adagas_jinwoo_vazio"
+    },
+    "thirdperson_lefthand": {
+      "parent": "soulsbattlegrounds:item/adagas_jinwoo_vazio"
+    }
+  }
+}

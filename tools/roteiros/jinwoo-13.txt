@@ -1,0 +1,143 @@
+# Sung Jinwoo, rodada 13: o combo do clique de perto, por tras e de lado, tique a tique.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+/summon husk 500 -60 503 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 100
+/devc camera fixa 499.4 -58.3 498 -15 14
+espera 40
+/devc tecla ataque 1
+espera 2
+/devc print jw/t10
+espera 1
+/devc print jw/t11
+espera 1
+/devc print jw/t12
+espera 1
+/devc print jw/t13
+espera 2
+/devc print jw/t14
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/t20
+espera 1
+/devc print jw/t21
+espera 1
+/devc print jw/t22
+espera 1
+/devc print jw/t23
+espera 2
+/devc print jw/t24
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/t30
+espera 1
+/devc print jw/t31
+espera 1
+/devc print jw/t32
+espera 1
+/devc print jw/t33
+espera 2
+/devc print jw/t34
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/t40
+espera 1
+/devc print jw/t41
+espera 1
+/devc print jw/t42
+espera 1
+/devc print jw/t43
+espera 2
+/devc print jw/t44
+espera 3
+/devc tecla ataque 1
+espera 2
+/devc print jw/t50
+espera 2
+/devc print jw/t51
+espera 2
+/devc print jw/t52
+espera 2
+/devc print jw/t53
+espera 3
+/devc print jw/t54
+espera 3
+/tp @e[type=husk] 500 -60 503
+/devc camera fixa 502.6 -58.6 500.9 90 6
+espera 40
+/devc tecla ataque 1
+espera 2
+/devc print jw/l10
+espera 1
+/devc print jw/l11
+espera 1
+/devc print jw/l12
+espera 1
+/devc print jw/l13
+espera 2
+/devc print jw/l14
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/l20
+espera 1
+/devc print jw/l21
+espera 1
+/devc print jw/l22
+espera 1
+/devc print jw/l23
+espera 2
+/devc print jw/l24
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/l30
+espera 1
+/devc print jw/l31
+espera 1
+/devc print jw/l32
+espera 1
+/devc print jw/l33
+espera 2
+/devc print jw/l34
+espera 2
+/devc tecla ataque 1
+espera 2
+/devc print jw/l40
+espera 1
+/devc print jw/l41
+espera 1
+/devc print jw/l42
+espera 1
+/devc print jw/l43
+espera 2
+/devc print jw/l44
+espera 3
+/devc tecla ataque 1
+espera 2
+/devc print jw/l50
+espera 2
+/devc print jw/l51
+espera 2
+/devc print jw/l52
+espera 2
+/devc print jw/l53
+espera 3
+/devc print jw/l54
+espera 3
+/tp @e[type=husk] 500 -60 503
+sair

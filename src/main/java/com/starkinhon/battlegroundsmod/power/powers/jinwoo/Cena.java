@@ -46,6 +46,8 @@ final class Cena {
     double skip, free;
     // one of the base attacks: a guard stops the blows instead of the whole move
     boolean basic;
+    // false: what it digs doesn't throw blocks
+    boolean rubble = true;
     int flags = JwNet.BODY;
     float damage;
     // false: its blows land but whoever takes them is not carried along (a shadow's quick ones)
@@ -182,7 +184,7 @@ final class Cena {
     private float[] lifts(Roteiro.Path p) {
         int n = (int) (r.seconds * 60);
         return (flags & JwNet.AIR) != 0 ? new float[n / Terreno.STEP + 2]
-                : Terreno.lifts(level, origin.y, n, i -> world(p.get(0, i / 60.0), 0, p.get(2, i / 60.0)));
+                : Terreno.lifts(level, origin.y, n, (flags & JwNet.HOVER) != 0, i -> world(p.get(0, i / 60.0), 0, p.get(2, i / 60.0)));
     }
 
     // The ground of the scene at one of its places.
@@ -197,6 +199,9 @@ final class Cena {
             return this;
         }
         was = far > 0 ? r.far() : 0;
+        if (basic && body == caster && (foes.isEmpty() || foes.get(0) == null || Math.abs(foes.get(0).getY() - origin.y) < 1.2)) {
+            flags |= JwNet.HOVER;
+        }
         Roteiro.Path j = r.paths.get(actor);
         cast = new Foe[foes.size()];
         for (int i = 0; i < cast.length; i++) {
@@ -413,9 +418,9 @@ final class Cena {
                     Glide.push(foe.e, new Vec3(v.x, f[3] / 20 * lift + .12, v.z));
                 }
             }
-            case Roteiro.CRATER -> crater(level, ground(f[1], f[2]), f[3], f[4], 13);
+            case Roteiro.CRATER -> crater(level, ground(f[1], f[2]), f[3], f[4], rubble ? 13 : 0);
             case Roteiro.CRACK -> crack(level, ground(f[1], f[2]), f[4], f[6]);
-            default -> crater(level, ground(f[1], f[2]), f[3], f[4], 9);
+            default -> crater(level, ground(f[1], f[2]), f[3], f[4], rubble ? 9 : 0);
         }
     }
 
@@ -461,6 +466,7 @@ final class Cena {
         }
     }
 
+    // pow: how hard the blocks fly (0: none do).
     static void crater(ServerLevel level, Vec3 at, double R, double depth, double pow) {
         if (!BlockRules.canBreak(level)) {
             return;
@@ -483,7 +489,7 @@ final class Cena {
                     if (g <= floor || g > top + 3) {
                         continue;
                     }
-                    if (SubCommon.RANDOM.nextFloat() < .3f) {
+                    if (pow > 0 && SubCommon.RANDOM.nextFloat() < .3f) {
                         fling(level, x + dx, g, z + dz, at, pow);
                     }
                     Ruin.dig(level, x + dx, z + dz, floor);
@@ -492,7 +498,7 @@ final class Cena {
             return;
         }
         PnCarve.bowl(level, at.x, at.z, R, depth, Math.max(2, (int) (R * .6)), 0, 0, (pos, s, u) -> {
-            if (SubCommon.RANDOM.nextDouble() < Math.min(.5, 14 / (R * R))) {
+            if (pow > 0 && SubCommon.RANDOM.nextDouble() < Math.min(.5, 14 / (R * R))) {
                 double dx = pos.getX() + .5 - at.x, dz = pos.getZ() + .5 - at.z, L = Math.max(.5, Math.hypot(dx, dz)), q = pow * Jinwoo.rr(.6, 1.2) * .05;
                 BlocosVoando.launch(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, s, new Vec3(dx / L * q, Jinwoo.rr(pow * .4, pow) * .05, dz / L * q));
             }

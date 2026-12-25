@@ -134,7 +134,7 @@ final class JwPlay {
         }
         float[] l = ways.get(a.name);
         if (l == null) {
-            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), i -> s.world(a.get(0, i), 0, warp(a.get(2, i))));
+            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), (flags & JwNet.HOVER) != 0, i -> s.world(a.get(0, i), 0, warp(a.get(2, i))));
             ways.put(a.name, l);
         }
         return Terreno.at(l, f);
@@ -169,7 +169,8 @@ final class JwPlay {
             return 0;
         }
         Vec3 p = s.world(x, 0, warp(z));
-        return (float) Terreno.lift(level, p.x, p.y, p.z);
+        float l = (float) Terreno.lift(level, p.x, p.y, p.z);
+        return (flags & JwNet.HOVER) != 0 ? Math.max(0, l) : l;
     }
 
     Vec3 point(ClientLevel level, double x, double y, double z) {
@@ -200,7 +201,7 @@ final class JwPlay {
         }
         for (; ic < c.chunks.length && c.chunks[ic].t <= sec; ic++) {
             JwClip.Chunk w = c.chunks[ic];
-            if (on && sec - w.t < .25f && !w.blood) {
+            if (on && sec - w.t < .25f && !w.blood && (w.s < .28f || !name.equals("lam_forte"))) { // the strong: only the small bits (Stark 2026-12-25)
                 JwParts.chunk(level, point(level, w.x, w.y, w.z), s.turn(w.vx, w.vy, w.vz), w.s, w.life, false);
             }
         }

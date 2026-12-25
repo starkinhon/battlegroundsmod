@@ -33,7 +33,7 @@ public final class CreativeCharacterSearch {
             Map.entry("aizen_sword", List.of("aizen")), Map.entry("kokushibo_sword", List.of("kokushibo")),
             Map.entry("nanami_blade", List.of("nanami")), Map.entry("sode_no_shirayuki", List.of("rukia")),
             Map.entry("senbonzakura", List.of("byakuya")), Map.entry("miwa_sword", List.of("miwa")),
-            Map.entry("nobara_hammer", List.of("nobara")), Map.entry("gunbai", List.of("madara")),
+            Map.entry("nobara_hammer", List.of("nobara")), Map.entry("adagas_jinwoo", List.of("jinwoo")), Map.entry("gunbai", List.of("madara")),
             Map.entry("kusanagi", List.of("sasuke")), Map.entry("dedo_sukuna", List.of("sukuna")),
             Map.entry("venda_gojo", List.of("gojo")), Map.entry("cabaca_gaara", List.of("gaara")),
             Map.entry("celula_hashirama", List.of("hashirama")), Map.entry("lanca_invertida", List.of("toji")),

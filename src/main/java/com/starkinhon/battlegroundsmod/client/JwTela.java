@@ -81,19 +81,6 @@ public final class JwTela extends Screen {
         this.data = data;
     }
 
-    // His two daggers on the first slot of the bar: they are there without being an item (power/powers/jinwoo/Adagas).
-    public static void daggers(GuiGraphics g, net.minecraft.client.DeltaTracker delta) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null || mc.player.isSpectator() || !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(mc.player)
-                || !mc.player.getInventory().getItem(0).isEmpty()) {
-            return;
-        }
-        RenderSystem.enableBlend();
-        g.setColor(1, 1, 1, mc.player.getInventory().selected == 0 ? 1 : .45f);
-        g.blit(picture("adagas"), g.guiWidth() / 2 - 88, g.guiHeight() - 19, 16, 16, 0, 0, 32, 32, 32, 32);
-        g.setColor(1, 1, 1, 1);
-    }
-
     // From the server (power/powers/jinwoo/Arsenal.sync).
     static void receive(CompoundTag data, boolean open) {
         Minecraft mc = Minecraft.getInstance();

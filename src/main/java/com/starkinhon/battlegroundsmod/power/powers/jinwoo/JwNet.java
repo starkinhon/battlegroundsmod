@@ -36,6 +36,8 @@ public final class JwNet {
     // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake; up in the air: the ground below
     // doesn't lift anything; it goes along with him while he walks; only his body
     public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16, POSE = 32;
+    // over a hole the scene stays at the height it started at
+    public static final int HOVER = 64;
     // What someone's body is doing is cut short: [seconds it takes to fade, which recording (-1: whichever)].
     public static final int STOP = 2;
     // The neon line of a cut on a body: id = who was cut, pos = where, [dx dy dz, length, width, red, delay] each.

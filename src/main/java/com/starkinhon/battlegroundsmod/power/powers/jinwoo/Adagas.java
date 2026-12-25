@@ -22,21 +22,18 @@ import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
-// The two daggers of slot 1 (Stark 2026-12-25): always in his hands there, no item, and they fight like a sword: the click combo,
-// the dash, the strong and the barrage. On any other slot they are smoke.
+// The two daggers (Stark 2026-12-25): one item that comes with the soul (PowerLogic.SOUL_WEAPONS). Held, they are in both hands and
+// fight like a sword: the click combo, the dash, the strong and the barrage. With anything else in the hand they are smoke.
 public final class Adagas {
-    public static final int SLOT = 0;
     // ticks until each cut of the combo lands, and until the next one may come
     private static final int[] LAND = {3, 3, 3, 3, 4}, NEXT = {6, 6, 7, 9, 20};
-    private static final double[][] LINE = {{1, .15}, {-1, .35}, {.55, 1}, {1, -.1}, {0, 0}};
+    private static final double[][] LINE = {{1, .06}, {-1, .16}, {.35, 1}, {-1, .05}, {0, 0}};
     private static final double REACH = 3.9;
     private static final float DAMAGE = 1.2f;
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
@@ -50,10 +47,10 @@ public final class Adagas {
     }
 
     private static boolean on(LivingEntity e) {
-        return !(e instanceof Player p) || p.getInventory().selected == SLOT && p.getInventory().getItem(SLOT).isEmpty();
+        return !(e instanceof Player p) || p.getMainHandItem().is(com.starkinhon.battlegroundsmod.ModItems.JINWOO_DAGGERS.get());
     }
 
-    // Every tick of whoever has the soul: what is in slot 1 makes room for them, and everyone around knows where they are.
+    // Every tick of whoever has the soul: everyone around knows where they are.
     public static void tick(LivingEntity e) {
         if (!(e.level() instanceof ServerLevel level)) {
             return;
@@ -63,17 +60,6 @@ public final class Adagas {
                 gone(e);
             }
             return;
-        }
-        if (e instanceof ServerPlayer p && p.getInventory().selected == SLOT && !p.getInventory().getItem(SLOT).isEmpty() && p.containerMenu == p.inventoryMenu) {
-            Inventory inv = p.getInventory();
-            for (int i = Inventory.getSelectionSize(); i < inv.items.size() + Inventory.getSelectionSize(); i++) {
-                int k = i % inv.items.size();
-                if (k != SLOT && inv.getItem(k).isEmpty()) {
-                    inv.setItem(k, inv.getItem(SLOT));
-                    inv.setItem(SLOT, net.minecraft.world.item.ItemStack.EMPTY);
-                    break;
-                }
-            }
         }
         int now = Soltas.loose(e) ? JwNet.LOOSE : on(e) ? JwNet.IN_HAND : JwNet.SMOKE;
         Integer was = TOLD.get(e.getUUID());
@@ -147,12 +133,12 @@ public final class Adagas {
             SwordArts.mark(e, t);
             neon(level, t, dir, LINE[i][0], LINE[i][1], i < 2 ? 3.8 : 2.9, 1, i == 0 || i == 3, 0);
             if (i == 2) {
-                neon(level, t, dir, -.55, .9, 2.9, 1, true, 0);
+                neon(level, t, dir, .35, 1, 2.9, 1, true, 0);
             }
             if (i == 3) {
                 Tasks.later(3, () -> {
                     if (t.isAlive() && t.distanceTo(e) < REACH + 2 && SwordArts.land(e, t, damage * .6f, golpe.stunTicks(), 1, .16f, dir, .2, .05, golpe.momento())) {
-                        neon(level, t, dir, -1, .3, 3.2, 1, false, 0);
+                        neon(level, t, dir, -1, -.12, 3.2, 1, false, 0);
                     }
                 });
             }
@@ -182,8 +168,8 @@ public final class Adagas {
             }
             stuck.run();
             if (SwordArts.land(e, t, damage * .75f, Math.max(25, golpe.stunTicks()), 2, .5f, dir, 1.35, .42, "final")) {
-                neon(level, t, dir, 1, .75, 4.4, 1.5, false, 0);
-                neon(level, t, dir, -1, .75, 4.4, 1.5, true, 0);
+                neon(level, t, dir, 1, -.75, 4.4, 1.5, false, 0);
+                neon(level, t, dir, -1, -.75, 4.4, 1.5, true, 0);
                 Vec3 c = Combat.center(t);
                 JwNet.boom(level, c, 6, .5, false, .5, 16);
                 JwNet.send(level, JwNet.RING, 0, e.position().add(dir.scale(1.2)).add(0, .2, 0), 7, .45, 1.1, 0);
@@ -259,6 +245,8 @@ public final class Adagas {
         Cena c = new Cena(e, level, "lam_forte").to(null);
         c.skip = 1.17;
         c.free = 1.85;
+        c.basic = true;
+        c.rubble = false;
         c.start();
         SubCommon.sound(level, e.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1.8f, .6f);
         Vec3 d = Combat.flatLook(e), from = e.getEyePosition().add(0, -.4, 0);

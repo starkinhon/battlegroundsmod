@@ -1,0 +1,139 @@
+# Sung Jinwoo, rodada 14: barragem com um rasgo no chao entre ele e o alvo, e o forte sem os blocos grandes.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback true
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 700 -60 500 0 0
+espera 20
+/fill 690 -64 502 710 -61 503 air
+/fill 690 -64 502 710 -64 503 stone
+/summon husk 700 -60 505.2 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 706 -58.2 503 90 6
+espera 10
+/devc tecla r 1
+espera 5
+/devc tecla r 1
+espera 5
+/devc tecla g 2
+espera 5
+/devc print jw/b00
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b01
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b02
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b03
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b04
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b05
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b06
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b07
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b08
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b09
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b10
+/data get entity @s Pos[1]
+espera 5
+/devc print jw/b11
+/data get entity @s Pos[1]
+espera 30
+/kill @e[type=husk]
+/tp @s 760 -60 500 0 0
+/summon husk 760 -60 510 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 753 -56 497 -38 18
+espera 5
+/devc tecla r 1
+espera 5
+/devc tecla r 1
+espera 5
+/devc tecla g 26
+espera 4
+/devc print jw/f00
+espera 4
+/devc print jw/f01
+espera 4
+/devc print jw/f02
+espera 4
+/devc print jw/f03
+espera 4
+/devc print jw/f04
+espera 4
+/devc print jw/f05
+espera 4
+/devc print jw/f06
+espera 4
+/devc print jw/f07
+espera 4
+/devc print jw/f08
+espera 4
+/devc print jw/f09
+espera 4
+/devc print jw/f10
+espera 4
+/devc print jw/f11
+/kill @e[type=husk]
+/tp @s 820 -60 500 0 0
+/devc hud on
+/devc vista primeira
+/devc chat off
+espera 40
+/devc print jw/i0
+/devc tecla ataque 1
+espera 3
+/devc print jw/i1
+espera 20
+/devc tecla 2 2
+espera 14
+/devc print jw/i2
+/devc tecla 1 2
+espera 20
+/devc vista frente
+espera 10
+/devc print jw/i3
+/devc vista terceira
+/data get entity @s Inventory
+/devc tecla q 2
+espera 25
+/devc olhar 0 50
+espera 5
+/devc print jw/i4
+/kill @s
+espera 20
+/devc renascer
+espera 50
+/data get entity @s Inventory
+/soul escolher strongest
+espera 5
+/data get entity @s Inventory
+/soul escolher jinwoo
+espera 5
+/soul escolher jinwoo
+espera 5
+/data get entity @s Inventory
+espera 40
+sair
