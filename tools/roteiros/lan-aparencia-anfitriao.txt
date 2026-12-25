@@ -1,0 +1,35 @@
+# Aparência da Alma na LAN, quem hospeda: liga antes e depois do convidado entrar, troca de alma, morre, vai e volta.
+# Rodar junto com lan-aparencia-convidado (ver README). Os dois logam a skin que desenham em cada jogador (/devc skins).
+/soul escolher pain
+espera 20
+/devc aparencia
+espera 20
+/devc skins
+/devc lan
+espera 800
+/devc marca liga e desliga com o convidado dentro
+/devc aparencia
+espera 60
+/devc skins
+/devc aparencia
+espera 60
+/devc skins
+/devc marca troca de alma
+/soul escolher strongest
+/soul escolher jinwoo
+espera 60
+/devc skins
+/devc marca morreu
+/kill @s
+espera 40
+/devc renascer
+espera 100
+/devc skins
+/devc marca longe e de volta
+/tp @s 3000 -60 3000
+espera 100
+/tp @s 0 -60 0
+espera 200
+/devc skins
+espera 200
+sair

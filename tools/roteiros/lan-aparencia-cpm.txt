@@ -1,0 +1,25 @@
+# Aparência da Alma com um modelo do Customizable Player Models escolhido (-Pcpm): quem hospeda e veste. O modelo escolhido
+# fica em run/config/cpm.json ("selectedModel") e em run/player_models/. O convidado roda lan-aparencia-cpm-convidado.
+/devc hud off
+/soul escolher pain
+/devc lan
+espera 700
+/tp @s 0 -60 0 0 0
+/tp Convidado 0 -60 4 180 0
+espera 40
+/devc print cpm-a-sem
+espera 20
+/devc aparencia
+espera 60
+/devc skins
+/devc print cpm-b-com
+espera 20
+/devc vista frente
+espera 20
+/devc print cpm-b-com-frente
+espera 20
+/devc aparencia
+espera 60
+/devc print cpm-c-tirou
+espera 40
+sair

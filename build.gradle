@@ -90,6 +90,13 @@ neoForge {
                     systemProperty "soulsdev.${name}", project.property(name).toString()
                 }
             }
+            // second player on the same machine (LAN test): its own game folder and name
+            if (project.hasProperty('clienteDir')) {
+                gameDirectory = project.file(project.property('clienteDir'))
+            }
+            if (project.hasProperty('usuario')) {
+                programArguments.addAll '--username', project.property('usuario').toString()
+            }
             if (project.hasProperty('servidorLocal')) {
                 programArguments.addAll '--quickPlayMultiplayer', 'localhost:25565'
                 systemProperty 'soulsdev.servidor', 'sim'
@@ -184,6 +191,10 @@ dependencies {
     if (!project.hasProperty('noDevMods')) {
         localRuntime "curse.maven:freecam-by-zergatul-618947:5591136"
         // Neat by Vazkii (health bars over mobs), version 1.21.1-47-neoforge (Modrinth id kALoScYM).
+        if (project.hasProperty('cpm')) {
+            // Customizable Player Models 0.6.27a, the one Stark plays with (-Pcpm)
+            localRuntime "maven.modrinth:custom-player-models:YXfPij2E"
+        }
         localRuntime "maven.modrinth:neat:kALoScYM"
         // Shoulder Surfing Reloaded (over-the-shoulder camera), version 1.21.1-5.2.0+neoforge (Modrinth id woekHsje).
         localRuntime "maven.modrinth:shoulder-surfing-reloaded:woekHsje"

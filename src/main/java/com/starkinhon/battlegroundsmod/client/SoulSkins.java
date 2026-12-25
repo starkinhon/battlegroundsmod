@@ -4,7 +4,9 @@ package com.starkinhon.battlegroundsmod.client;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
@@ -12,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // Aparência da Alma (Stark 2026-11-29): a player wears the skin of their soul, the same one the soul's boss uses (Bills,
@@ -19,7 +22,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // (SoulSkinState), so everyone in the world sees it. The swap is done in AbstractClientPlayer.getSkin
 // (mixin/AbstractClientPlayerMixin): the game then picks the slim or wide renderer, the first person hand and every
 // effect that reads the skin (Boundman, the Luffy tone...) on its own. The 3D outfit (Madara, Bills) is a layer drawn
-// over it, so it stays on top. With Customizable Player Models the player's CPM model still wins.
+// over it, so it stays on top. It also takes the place of a Customizable Player Models model while it is on
+// (mixin/CpmPlayerMixin, Stark 2026-12-25).
 public final class SoulSkins {
     // power id -> the skin's texture name (textures/entity/<name>.png) and whether it has slim (3 px) arms, the same as
     // the boss renderers (BattlegroundsModClient.onRegisterRenderers)
@@ -105,6 +109,17 @@ public final class SoulSkins {
     public static boolean selfOn() {
         Minecraft minecraft = Minecraft.getInstance();
         return minecraft.player != null && WORN.containsKey(minecraft.player.getId());
+    }
+
+    // Is this player drawn with their soul's skin right now? (For mixin/CpmPlayerMixin. CPM also asks from its loading threads,
+    // where the answer is no.)
+    public static boolean wearing(UUID uuid) {
+        if (WORN.isEmpty() || uuid == null || !RenderSystem.isOnRenderThread()) {
+            return false;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.level == null ? null : minecraft.level.getPlayerByUUID(uuid);
+        return player != null && exists(WORN.get(player.getId()));
     }
 
     // Asks the server to put the soul's skin on or take it off. Shown at once here; the server confirms to everyone.

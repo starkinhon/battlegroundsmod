@@ -69,5 +69,14 @@ Medir rede e tick (lag de convidado): `gradlew runServer -PnoDevMods -PsoDev -Ps
 `-PservidorLocal -Proteiro=rede-arena` (ou `rede`, `rede-mobs`, `rede-luta`, `rede-tipos`, `rede-voo`). A cada 5 s o log do servidor
 tem uma linha `[rede]`: pior tick, KB/s por pacote, ping, entidades vivas e nascidas, blocos que mudaram.
 
+Dois jogadores numa LAN, na mesma máquina: quem hospeda usa `/devc lan` no roteiro (abre na porta 25565 sem pedir conta) e o
+convidado é outro cliente. `/devc aparencia` liga a Aparência da Alma e `/devc skins` diz que skin aquele cliente desenha em cada um.
+`-Pcpm` põe o Customizable Player Models nos dois.
+```
+gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=lan-aparencia-anfitriao
+gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-aparencia-convidado
+```
+(o segundo só depois do `lan aberta` no log do primeiro)
+
 Montar vídeo dos quadros (na nuvem):
 `ffmpeg -framerate 30 -pattern_type glob -i 'f*.png' -pix_fmt yuv420p video.mp4`
