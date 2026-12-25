@@ -42,11 +42,17 @@ public final class Jinwoo {
     }
 
     public static void register() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
+            if (e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && is(e.getEntity())) {
+                Troca.hit(e.getEntity());
+            }
+        });
     }
 
     public static void resetStatics() {
         Adagas.resetStatics();
         Mao.resetStatics();
+        Maos.resetStatics();
         Sombras.resetStatics();
         Soltas.resetStatics();
         Troca.resetStatics();
@@ -65,6 +71,11 @@ public final class Jinwoo {
         if (kind == JwNet.ASK_SCROLL && f.length > 0) {
             Mao.scroll(player, f[0]);
         }
+    }
+
+    // The second press of a key while the first is still going (power/PowerLogic.tryUse).
+    public static boolean press(net.minecraft.server.level.ServerPlayer player, int slot) {
+        return is(player) && (slot == Soltas.SLOT && Soltas.call(player) || slot == Troca.SLOT && Troca.again(player));
     }
 
     static float frac(double share) {

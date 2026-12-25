@@ -93,7 +93,7 @@ public final class JwFx {
 
     // He is not there to be seen: inside the shadow, or faster than the eye.
     public static boolean hidden(int id) {
-        if (JwRush.hidden(id)) {
+        if (JwRush.hidden(id) || JwTroca.hidden(id)) {
             return true;
         }
         JwPlay p = body(id);
@@ -134,7 +134,7 @@ public final class JwFx {
             }
             case JwNet.STOP -> {
                 for (JwPlay p : PLAYS) {
-                    if (p.owner == id && p.stop < 0) {
+                    if (p.owner == id && p.stop < 0 && (f.length < 2 || f[1] < 0 ? (p.flags & JwNet.BODY) != 0 && p.acting(T) : p.name.equals(JwNet.CLIPS.get((int) f[1])))) {
                         p.stop = T;
                     }
                 }
@@ -148,6 +148,7 @@ public final class JwFx {
             case JwNet.HAND -> JwMao.receive(id, pos, f);
             case JwNet.RUSH -> JwRush.receive(id, pos, f);
             case JwNet.BLADES -> JwSoltas.receive(id, pos, f);
+            case JwNet.SWAP -> JwTroca.receive(level, id, pos, f);
             case JwNet.DOMAIN -> JwDominio.receive(id, pos, f);
             case JwNet.GHOST -> {
                 Entity e = level.getEntity(id);
@@ -177,7 +178,7 @@ public final class JwFx {
     static void start(JwPlay p) {
         if ((p.flags & JwNet.BODY) != 0) {
             JwPlay old = BODY.put(p.owner, p);
-            if (old != null && old.stop < 0) {
+            if (old != null && old.acting(p.t0)) {
                 old.stop = p.t0;
             }
             JwBody.Hands h = JwBody.hands(p.owner);
@@ -318,7 +319,7 @@ public final class JwFx {
 
     public static boolean active() {
         return !PLAYS.isEmpty() || !NEONS.isEmpty() || !SLASHES.isEmpty() || !RINGS.isEmpty() || !POOLS.isEmpty() || JwParts.active() || JwBody.active() || JwLamps.active() || JwRush.active()
-                || JwMao.active() || JwSoltas.active() || JwDominio.active() || JwSombras.active();
+                || JwMao.active() || JwSoltas.active() || JwTroca.active() || JwDominio.active() || JwSombras.active();
     }
 
     public static void clear() {
@@ -335,6 +336,7 @@ public final class JwFx {
         JwRush.clear();
         JwMao.clear();
         JwSoltas.clear();
+        JwTroca.clear();
         JwDominio.clear();
         JwSombras.clear();
         last = -1;
@@ -367,6 +369,7 @@ public final class JwFx {
         JwRush.frame(world, T, dt, cam);
         JwMao.frame(world, T, dt, cam);
         JwSoltas.frame(world, T, dt, cam);
+        JwTroca.frame(T, dt);
         JwDominio.frame(world, T, dt, cam);
         JwSombras.frame(world, T, dt, cam);
         JwBody.frame(world, dt, T, cam, partial);

@@ -54,7 +54,12 @@ final class Cena {
     double push = 1.25;
     boolean walk = true, sounds = true;
     List<LivingEntity> foes = List.of();
-    Runnable end;
+    Runnable end, done;
+    // the others' share of the damage, and where the recording is cut short (0: whole)
+    float others = 1;
+    double until;
+    // told of each one it takes, of each blow that lands
+    java.util.function.Consumer<LivingEntity> caught, hit;
     private Foe[] cast;
     private double was;
     private boolean over;
@@ -188,12 +193,12 @@ final class Cena {
             }, 7);
             body.resetFallDistance();
         }
-        if (body == caster) {
+        if (body == caster && walk) {
             SubCommon.busy(caster, ticks);
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
         int[] next = {0};
-        int total = Mth.ceil((r.seconds - skip) * 20);
+        int total = Mth.ceil(((until > 0 ? until : r.seconds) - skip) * 20);
         while (next[0] < r.events.size() && r.events.get(next[0]).t() < skip - .03) {
             next[0]++;
         }
@@ -202,12 +207,15 @@ final class Cena {
                 return true;
             }
             if (guard.broken() && age < ticks || !body.isAlive()) {
-                JwNet.stop(level, body, .25);
+                JwNet.stop(level, body, .25, r.name);
                 finish();
                 return true;
             }
             double t = skip + age / 20.0;
             for (Foe f : cast) {
+                if (f.caughtAt >= 0 && !f.thrown && !f.loose && age % 10 == 0 && total - age > 10) {
+                    Stun.apply(f.e, 30);
+                }
                 if (!f.missed && f.caughtAt < 0 && t >= f.from) {
                     grab(f, age, f == cast[0], total);
                 }
@@ -223,7 +231,10 @@ final class Cena {
                     end = null;
                 }
             }
-            if (age >= total || age >= ticks && next[0] >= r.events.size()) {
+            if (age >= total || age >= ticks && next[0] >= r.events.size() && java.util.Arrays.stream(cast).allMatch(f -> f.missed || f.thrown || f.loose)) {
+                if (until > 0) {
+                    JwNet.stop(level, body, .2, r.name);
+                }
                 finish();
                 return true;
             }
@@ -238,8 +249,18 @@ final class Cena {
 
     void cut() {
         if (!over) {
-            JwNet.stop(level, body, .25);
+            JwNet.stop(level, body, .25, r.name);
             finish();
+        }
+    }
+
+    // One of those it holds goes free, the recording goes on.
+    void let(LivingEntity e) {
+        for (Foe f : cast) {
+            if (f.e == e && f.release != null) {
+                f.thrown = true;
+                f.release.run();
+            }
         }
     }
 
@@ -257,6 +278,9 @@ final class Cena {
         if (end != null) {
             end.run();
             end = null;
+        }
+        if (done != null) {
+            done.run();
         }
     }
 
@@ -298,6 +322,10 @@ final class Cena {
             f.last = p;
             return p;
         });
+        Maos.let(f.e, this);
+        if (caught != null) {
+            caught.accept(f.e);
+        }
     }
 
     private Vec3 place(Foe f, double t) {
@@ -341,6 +369,12 @@ final class Cena {
     private void hit(Foe f) {
         f.landed++;
         float d = f.hits <= 1 ? damage : f.landed >= f.hits ? damage * last : damage * (1 - last) / (f.hits - 1);
+        if (f != cast[0]) {
+            d *= others;
+        }
+        if (hit != null) {
+            hit.accept(f.e);
+        }
         if (!f.thrown && !f.loose) {
             Stun.apply(f.e, 30);
         }

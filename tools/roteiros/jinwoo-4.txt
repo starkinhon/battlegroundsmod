@@ -1,0 +1,104 @@
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/devc tecla k 2
+/summon husk 0 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 3 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 50
+/devc camera fixa -5 -57 3 -35 14
+/devc mirar
+espera 5
+/devc tecla c 2
+espera 16
+/devc print jw/c1
+espera 10
+/devc print jw/c2
+espera 16
+/devc print jw/c3
+espera 14
+/devc print jw/c4
+/tp @s 0 -60 8 0 0
+espera 4
+/devc tecla ataque 1
+espera 7
+/devc print jw/c5
+/devc tecla ataque 1
+espera 7
+/devc print jw/c6
+espera 30
+/dev info @e[type=husk]
+/devc print jw/c7
+espera 30
+/kill @e[type=husk]
+/tp @s 50 -60 0 0 0
+/summon husk 50 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 50
+/devc camera fixa 58 -57 4 65 12
+/devc mirar
+espera 5
+/devc tecla shift 8
+espera 2
+/devc tecla c 2
+espera 12
+/devc print jw/q1
+espera 9
+/devc print jw/q2
+espera 8
+/devc print jw/q3
+espera 11
+/devc print jw/q4
+espera 8
+/devc print jw/q5
+espera 12
+/devc print jw/q6
+espera 40
+/kill @e[type=husk]
+/tp @s 100 -60 0 0 0
+/summon husk 100 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 97 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 50
+/devc camera fixa 107 -57 3 75 12
+/devc mirar
+espera 5
+/devc tecla shift 8
+espera 2
+/devc tecla x 2
+espera 5
+/devc print jw/s1
+espera 7
+/devc print jw/s2
+espera 10
+/devc print jw/s3
+/devc tecla ataque 1
+espera 5
+/devc print jw/s4
+espera 6
+/devc tecla ataque 1
+espera 8
+/devc print jw/s5
+espera 4
+/devc tecla ataque 1
+espera 8
+/devc print jw/s6
+/tp @s 100 -60 0 25 -10
+espera 40
+/devc print jw/s7
+/devc tecla shift 8
+espera 2
+/devc tecla x 2
+espera 4
+/devc print jw/s8
+espera 6
+/devc print jw/s9
+/dev info @e[type=husk]
+espera 5
+sair

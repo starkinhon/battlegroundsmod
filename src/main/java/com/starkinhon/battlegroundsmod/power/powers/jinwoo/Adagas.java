@@ -168,13 +168,13 @@ public final class Adagas {
         }
         SwordArts.mark(e, t);
         Stun.apply(t, 25);
-        Freeze.hold(t, 5);
+        Runnable stuck = Freeze.hold(t, 5);
         int interrupts = e.getData(ModAttachments.POWER).interrupts;
         Tasks.later(4, () -> {
             if (!t.isAlive() || !e.isAlive() || e.getData(ModAttachments.POWER).interrupts != interrupts || t.distanceTo(e) > REACH + 2) {
                 return;
             }
-            Freeze.free(t);
+            stuck.run();
             if (SwordArts.land(e, t, damage * .75f, Math.max(25, golpe.stunTicks()), 2, .5f, dir, 1.35, .42, "final")) {
                 neon(level, t, dir, 1, .75, 4.4, 1.5, false, 0);
                 neon(level, t, dir, -1, .75, 4.4, 1.5, true, 0);

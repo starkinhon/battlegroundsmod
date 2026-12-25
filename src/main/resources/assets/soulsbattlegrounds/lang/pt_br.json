@@ -3693,6 +3693,7 @@
   "ability.soulsbattlegrounds.jinwoo.9.desc": "Perto de um morto seu: arranca a sombra dele. Mob comum vira soldado ou mago. SubAlma e Alma Divina entram no exército com os próprios poderes, mas resistem: 3 tentativas.\n\nO Arsenal guarda 100 almas.",
   "ability.soulsbattlegrounds.jinwoo.9.tags": "Invocação,Aliados",
   "message.soulsbattlegrounds.jinwoo.sem_alvo": "Mire em alguém mais perto.",
+  "message.soulsbattlegrounds.jinwoo.sem_adagas": "Escolha o slot 1: as adagas ficam lá.",
   "message.soulsbattlegrounds.jinwoo.apanhando": "Troca de Sombras: não dá enquanto você apanha.",
   "message.soulsbattlegrounds.jinwoo.sem_sombra": "Nenhuma sombra sua por perto.",
   "message.soulsbattlegrounds.jinwoo.sem_morto": "Nenhum morto seu por perto.",

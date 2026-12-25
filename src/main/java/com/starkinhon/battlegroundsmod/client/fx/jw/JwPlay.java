@@ -181,7 +181,9 @@ final class JwPlay {
         float sec = (float) (T - t0);
         boolean on = stop < 0;
         if ((flags & JwNet.POSE) != 0) {
-            return;
+            iw = c.wisps.length;
+            id = c.dusts.length;
+            ic = c.chunks.length;
         }
         for (; iw < c.wisps.length && c.wisps[iw].t <= sec; iw++) {
             JwClip.Wisp w = c.wisps[iw];
@@ -251,11 +253,14 @@ final class JwPlay {
     }
 
     void draw(ClientLevel level, double T, Vec3 cam) {
-        if ((flags & JwNet.POSE) != 0) {
-            return;
-        }
         follow(level, JwFx.partial(), T);
         float f = at(T);
+        if ((flags & JwNet.POSE) != 0) {
+            if (stop < 0) {
+                ribbons(level, f);
+            }
+            return;
+        }
         roots(level, f);
         float cut = stop < 0 ? Float.MAX_VALUE : (float) ((stop - t0) * JwClip.FPS);
         for (int i = 0; i < c.tracks.length; i++) {
@@ -268,14 +273,18 @@ final class JwPlay {
                 track(this, level, t, i, sc, f - t.from, cam, t.owner.isEmpty() ? null : blend);
             }
         }
-        for (JwClip.Ribbon r : c.ribbons) {
-            JwFita.recorded(this, level, r, f);
-        }
+        ribbons(level, f);
         int l = (int) f;
         if (l < c.lamps.length && l >= 0) {
             for (JwClip.Lamp q : c.lamps[l]) {
                 JwLamps.add(s.world(q.x, q.y + ground(level, q.x, q.z), warp(q.z)), q.R, q.r, q.g, q.b);
             }
+        }
+    }
+
+    private void ribbons(ClientLevel level, float f) {
+        for (JwClip.Ribbon r : c.ribbons) {
+            JwFita.recorded(this, level, r, f);
         }
     }
 

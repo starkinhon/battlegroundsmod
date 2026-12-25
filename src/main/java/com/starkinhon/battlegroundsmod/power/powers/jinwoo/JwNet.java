@@ -36,20 +36,21 @@ public final class JwNet {
     // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake; up in the air: the ground below
     // doesn't lift anything; it goes along with him while he walks; only his body
     public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16, POSE = 32;
-    // Everything of someone's is cut short: [seconds it takes to fade].
+    // What someone's body is doing is cut short: [seconds it takes to fade, which recording (-1: whichever)].
     public static final int STOP = 2;
     // The neon line of a cut on a body: id = who was cut, pos = where, [dx dy dz, length, width, red, delay] each.
     public static final int CUT = 3, CUTS = 7;
     // The daggers: [IN_HAND, SMOKE (put away) or LOOSE].
     public static final int DAGGERS = 4;
     public static final int IN_HAND = 0, SMOKE = 1, LOOSE = 2;
-    // The Hand of the Ruler, every tick: id = Jinwoo, pos = the hand, [yaw, pitch, roll, closed 0..1, squeeze 0..1, how much of it is
-    // there 0..1, who it holds (-1), size].
+    // The Hand of the Ruler, every tick: id = Jinwoo, pos = the hand, [pitch, yaw, roll, stage (Mao), seconds in it, who it
+    // holds (-1), how hot, how far under the ground].
     public static final int HAND = 5;
     // The run of the held Z: id = Jinwoo. [stage, yaw, more]; POINT brings the points of this tick: [stage, yaw, x y z yaw each, from pos];
     public static final int RUSH = 6;
     public static final int RUSH_CHARGE = 0, RUSH_GO = 1, RUSH_POINT = 2, RUSH_STOP = 3, RUSH_BURST = 4, RUSH_CUT = 5, RUSH_GHOST = 6;
-    // The loose daggers, every tick: id = Jinwoo, pos = the right one, [its direction, the left one relative to pos, its direction, size].
+    // The loose daggers, every tick: id = Jinwoo, pos = what they fly round, [stage (Soltas), seconds in it, how wide they swing, the phase of the
+    // swing, how long the way back takes].
     public static final int BLADES = 7;
     // The territory: id = whose, pos = its centre, [radius now, purple, seconds it lasts, stage].
     public static final int DOMAIN = 8;
@@ -76,6 +77,8 @@ public final class JwNet {
     public static final int HANDS = 18;
     // A mage's ball: id = the mage, pos = where it leaves, [its end x y z relative, seconds, big]; it bursts there.
     public static final int BALL = 19;
+    // He and a shadow change places: id = Jinwoo, pos = where he was, [where it was, from there; its height; its id].
+    public static final int SWAP = 20;
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
@@ -134,7 +137,11 @@ public final class JwNet {
     }
 
     static void stop(ServerLevel level, Entity who, double fade) {
-        send(level, STOP, who.getId(), who.position(), fade);
+        send(level, STOP, who.getId(), who.position(), fade, -1);
+    }
+
+    static void stop(ServerLevel level, Entity who, double fade, String clip) {
+        send(level, STOP, who.getId(), who.position(), fade, clip(clip));
     }
 
     public static void boom(ServerLevel level, Vec3 at, double strength, double seconds, boolean red, double shake, int wisps) {

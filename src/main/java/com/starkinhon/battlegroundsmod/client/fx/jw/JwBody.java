@@ -180,7 +180,7 @@ public final class JwBody {
     }
 
     // Where a dagger is in the world: its matrix from a point of the world.
-    private static Matrix4f held(LivingEntity e, boolean right, float partial, Vec3 feet, Vec3 cam) {
+    static Matrix4f held(LivingEntity e, boolean right, float partial, Vec3 feet, Vec3 cam) {
         Minecraft mc = Minecraft.getInstance();
         if (e == mc.cameraEntity && mc.options.getCameraType().isFirstPerson()) {
             // his own eyes: low at each side, blades ahead, swinging with the arm
@@ -277,6 +277,15 @@ public final class JwBody {
                 JwParts.wisp(p.add(o), o.scale(-3.4), JwParts.rr(.08, .2), JwParts.rr(.22, .36), .7f);
             }
         }
+    }
+
+    // Out of his hands and back without the smoke: they are the ones flying.
+    static void taken(int id, boolean out) {
+        Hands h = hands(id);
+        h.v = out ? 1 : 0;
+        h.hot = out ? 0 : 2;
+        h.trail[0].cut();
+        h.trail[1].cut();
     }
 
     static void piece(Matrix4f m, Vec3 at, boolean right, float smoke, float hot, float grow) {

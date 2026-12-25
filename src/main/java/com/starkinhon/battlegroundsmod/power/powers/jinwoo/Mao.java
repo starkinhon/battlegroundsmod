@@ -204,6 +204,7 @@ final class Mao {
         held = e;
         heldAt = e.position();
         most = HOLDS[Mth.clamp(Tiers.of(e) - Tiers.of(caster), 0, 5)];
+        Maos.let(e, null);
         Stun.apply(e, 40);
         Vec3 from = e.position();
         release = Freeze.hold(e, 20 * 34, age -> {

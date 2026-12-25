@@ -104,6 +104,10 @@ public final class PowerLogic {
             // and a press that fails (cooldown, no target), since pressing a skill means fighting (Stark, 2026-11-07).
             enterCombat(player);
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.press(player, slot)) {
+            // Sung Jinwoo: calling the loose daggers back, the second swap with a shadow.
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.press(player, slot)) {
             // The same key again while Sukuna's Fuga is forming: the arrow goes (as soon as the bow is drawn).
             return;

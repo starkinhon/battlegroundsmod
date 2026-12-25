@@ -203,6 +203,7 @@ public final class Melee {
         CombatMode.attack(attacker);
         Stamina.gain(attacker, StaminaSpec.get().ganhoGolpePct());
         boolean sword = SwordArts.held(attacker), daggers = !sword && onHit == null && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker);
+        com.starkinhon.battlegroundsmod.power.powers.jinwoo.Soltas.punched(attacker, target);
         int windUp = golpe.windUp();
         if (sword) {
             int extra = SwordArts.comboSwing(attacker, step);

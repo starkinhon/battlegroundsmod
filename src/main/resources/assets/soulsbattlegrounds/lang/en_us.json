@@ -3693,6 +3693,7 @@
   "ability.soulsbattlegrounds.jinwoo.9.desc": "Next to a body you killed: pulls its shadow out. Common mobs become soldiers or mages. SubSouls and Divine Souls join your army with their own powers, but resist: 3 tries.\n\nThe Arsenal holds 100 souls.",
   "ability.soulsbattlegrounds.jinwoo.9.tags": "Summon,Allies",
   "message.soulsbattlegrounds.jinwoo.sem_alvo": "Aim at someone closer.",
+  "message.soulsbattlegrounds.jinwoo.sem_adagas": "Pick slot 1: that is where the daggers are.",
   "message.soulsbattlegrounds.jinwoo.apanhando": "Shadow Exchange: not while you're being hit.",
   "message.soulsbattlegrounds.jinwoo.sem_sombra": "No shadow of yours close enough.",
   "message.soulsbattlegrounds.jinwoo.sem_morto": "No dead of yours close by.",
