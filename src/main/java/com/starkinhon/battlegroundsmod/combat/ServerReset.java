@@ -35,6 +35,7 @@ public final class ServerReset {
         com.starkinhon.battlegroundsmod.power.powers.gojo.Azul.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.resetStatics();
+        com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.pain.Bansho.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.pain.Chibaku.resetStatics();
         com.starkinhon.battlegroundsmod.power.powers.pain.Preta.resetStatics();

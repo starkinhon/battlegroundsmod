@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_book_once"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.alma_divina",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.book_once"
+        }
+      ]
+    },
+    "description": {
+      "translate": "power.soulsbattlegrounds.book_once"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

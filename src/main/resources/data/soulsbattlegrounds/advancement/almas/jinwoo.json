@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/root",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_jinwoo"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.alma_divina",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.jinwoo"
+        }
+      ]
+    },
+    "description": {
+      "translate": "power.soulsbattlegrounds.jinwoo.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

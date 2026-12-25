@@ -1,0 +1,33 @@
+{
+  "parent": "soulsbattlegrounds:almas/book_once",
+  "display": {
+    "icon": {
+      "id": "soulsbattlegrounds:soul_book_once"
+    },
+    "title": {
+      "translate": "advancements.soulsbattlegrounds.almas.total",
+      "with": [
+        {
+          "translate": "power.soulsbattlegrounds.book_once"
+        }
+      ]
+    },
+    "description": {
+      "translate": "advancements.soulsbattlegrounds.almas.total.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
