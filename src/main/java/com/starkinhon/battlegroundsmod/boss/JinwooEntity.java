@@ -2,6 +2,9 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.boss;
 
+import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras;
+
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 
@@ -20,6 +23,15 @@ public class JinwooEntity extends SoulBoss {
             tactics = new JinwooTactics(this);
         }
         return tactics;
+    }
+
+    // His shadows go with him.
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (!level().isClientSide()) {
+            Sombras.recall(this);
+        }
     }
 
     @Override

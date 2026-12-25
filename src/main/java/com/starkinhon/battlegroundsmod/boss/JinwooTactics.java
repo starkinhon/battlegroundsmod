@@ -7,15 +7,17 @@ import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
+import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Soltas;
+import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras;
+import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Troca;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 
 // How the Jinwoo boss fights (Stark 2026-12-25): he likes it hand to hand, very fast, combo after combo, and keeps the shadows
 // for when they are worth it: someone far, flying, running away or not alone. Now and then he wants it one on one.
 // Four moods (mood):
 //   CACA     the usual one: on top of the target, daggers, grabs, stepping out of its shadow. No shadows summoned.
-//   DUELO    one on one: the shadows out sink back or are left alone, none is called, and he presses harder. Ends when it goes
+//   DUELO    one on one: the shadows out go back to him, none is called, and he presses harder. Ends when it goes
 //            badly (DUEL_LOSS of his life), takes too long, the target runs or someone else joins in.
 //   EXERCITO the shadows go first (LEAD ticks: he watches from LEAD_KEEP blocks), then he joins them, trading places with one.
 //   MONARCA  low on life: everything, the two domains included. Never goes back in the same fight.
@@ -64,7 +66,7 @@ final class JinwooTactics extends TacticsBase {
     private boolean domainUsed;
     private LivingEntity lastTarget;
     private long killedAt = -1;
-    private List<Mob> shadows = List.of();
+    private List<LivingEntity> shadows = List.of();
 
     JinwooTactics(JinwooEntity boss) {
         super(boss);
@@ -84,7 +86,7 @@ final class JinwooTactics extends TacticsBase {
         }
         lastAct = now;
         if (now % 5 == 0) {
-            shadows = JinwooShadows.of(boss);
+            shadows = Sombras.of(boss);
         }
         if (target != lastTarget) {
             killedAt = lastTarget != null && lastTarget.isDeadOrDying() ? now : -1;
@@ -124,7 +126,7 @@ final class JinwooTactics extends TacticsBase {
                 return true;
             }
             // One of them is already on the target and he isn't: he comes out where it stands.
-            if (now - ledFrom > LEAD && distance > 6 && shadowNear(target) && random.nextInt(8) == 0 && ai.startCombo("troca_e_surra")) {
+            if (now - ledFrom > LEAD && distance > 6 && swapHelps(target) && random.nextInt(8) == 0 && ai.startCombo("troca_e_surra")) {
                 ai.say("troca com a sombra");
                 return false;
             }
@@ -197,6 +199,8 @@ final class JinwooTactics extends TacticsBase {
     private void duel(long now) {
         turn(Mood.DUELO, now);
         duelLife = myLife;
+        Sombras.recall(boss);
+        shadows = List.of();
         BossFalas.say(boss, FALA + "duelo", 1200);
     }
 
@@ -205,13 +209,10 @@ final class JinwooTactics extends TacticsBase {
         return now - lastHold >= HOLD_GAP;
     }
 
-    private boolean shadowNear(LivingEntity target) {
-        for (Mob shadow : shadows) {
-            if (shadow.isAlive() && shadow.distanceTo(target) <= 5) {
-                return true;
-            }
-        }
-        return false;
+    // The swap is allowed right now and leaves him on top of the target.
+    private boolean swapHelps(LivingEntity target) {
+        LivingEntity shadow = Troca.destination(boss);
+        return shadow != null && shadow.distanceTo(target) <= 5;
     }
 
     // ---------------------------------------------------------------- what SoulBossAI asks
@@ -235,7 +236,7 @@ final class JinwooTactics extends TacticsBase {
             case "mao" -> !holds ? 0 : air || fleeing ? 1.8 : 1;
             case "maos" -> !holds || air ? 0 : crowd >= 1 ? 1.6 : 1;
             case "queima" -> guarded ? 0 : distance >= 6 ? 1.6 : .6;
-            case "soltas" -> distance > 4 ? 1.2 : .7;
+            case "soltas" -> Soltas.loose(boss) ? 0 : distance > 4 ? 1.2 : .7;
             case "forte" -> counterReady(ai.target()) ? .15 : 1.2;
             case "barragem" -> counterReady(ai.target()) ? .3 : 1.2;
             default -> 1;
@@ -253,16 +254,24 @@ final class JinwooTactics extends TacticsBase {
         return ai.stunned() || stepAge >= 16;
     }
 
-    // Which shadows come out, the ones for the job (BossOrder.plan: names, then soldados:N and magos:N).
+    // Which shadows come out: the ones for the job.
     @Override
     public BossOrder.Order order(SoulBossAI ai, String name) {
         switch (name) {
             case "mao", "maos" -> lastHold = ai.now();
             case "arsenal" -> {
                 ledFrom = ai.now();
-                String who = mood == Mood.MONARCA ? "bellion,beru,igris" : air ? "beru,kaisel"
-                        : enemies >= 2 || crowd >= 1 ? "tank,iron,soldados:6,magos:2" : fleeing || distance > 20 ? "beru,igris" : "igris,tusk";
-                return BossOrder.Order.charged(1, who);
+                if (mood == Mood.MONARCA) {
+                    Sombras.plan(boss, List.of("bellion", "beru", "igris"), 0, 0);
+                } else if (air) {
+                    Sombras.plan(boss, List.of("beru", "kaisel"), 0, 0);
+                } else if (enemies >= 2 || crowd >= 1) {
+                    Sombras.plan(boss, List.of("tank", "iron"), 6, 2);
+                } else if (fleeing || distance > 20) {
+                    Sombras.plan(boss, List.of("beru", "igris"), 0, 0);
+                } else {
+                    Sombras.plan(boss, List.of("igris", "tusk"), 0, 0);
+                }
             }
             default -> {
             }
