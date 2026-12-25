@@ -217,7 +217,7 @@ public final class BnFx {
         return k * k * (3 - 2 * k);
     }
 
-    private static float near(Vec3 pos) {
+    public static float near(Vec3 pos) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.cameraEntity == null) {
             return 0;

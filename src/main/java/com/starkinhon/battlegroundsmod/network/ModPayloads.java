@@ -2013,6 +2013,39 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: one message of Jinwoo's kit (power/powers/jinwoo/JwNet has the kinds, client/fx/jw/JwFx draws them).
+    public record JwMsg(int kind, int id, Vec3 pos, float[] f) implements CustomPacketPayload {
+        public static final Type<JwMsg> TYPE = payloadType("jw_msg");
+        private static final int MOST = 4096;
+        public static final StreamCodec<ByteBuf, JwMsg> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, p.kind());
+            ByteBufCodecs.VAR_INT.encode(buf, p.id());
+            VEC3.encode(buf, p.pos());
+            ByteBufCodecs.VAR_INT.encode(buf, p.f().length);
+            for (float v : p.f()) {
+                buf.writeFloat(v);
+            }
+        }, buf -> {
+            int kind = ByteBufCodecs.VAR_INT.decode(buf);
+            int id = ByteBufCodecs.VAR_INT.decode(buf);
+            Vec3 pos = VEC3.decode(buf);
+            int n = ByteBufCodecs.VAR_INT.decode(buf);
+            if (n < 0 || n > MOST) {
+                throw new io.netty.handler.codec.DecoderException("JwMsg of " + n + " numbers");
+            }
+            float[] f = new float[n];
+            for (int i = 0; i < n; i++) {
+                f[i] = buf.readFloat();
+            }
+            return new JwMsg(kind, id, pos, f);
+        });
+
+        @Override
+        public Type<JwMsg> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: one effect of the SubAlmas (power/powers/sub/SubNet has the kinds; client/fx/SubFx draws them).
     // id: the caster, the target or a projectile, depending on the kind; a, b, c: the kind's own numbers.
     public record SubFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) implements CustomPacketPayload {
@@ -3017,6 +3050,8 @@ public final class ModPayloads {
                 Tasks.as(player, () -> com.starkinhon.battlegroundsmod.power.powers.makima.Ritual.written(player, payload.names()));
             }
         }));
+        registrar.playToClient(JwMsg.TYPE, JwMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.jwMsg(payload.kind(), payload.id(), payload.pos(), payload.f())));
         registrar.playToClient(GgMsg.TYPE, GgMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.ggMsg(payload.kind(), payload.id(), payload.pos(), payload.f())));
         registrar.playToClient(SubFx.TYPE, SubFx.STREAM_CODEC, (payload, context) -> context.enqueueWork(

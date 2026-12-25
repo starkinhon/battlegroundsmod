@@ -111,6 +111,33 @@ final class JwClip {
         int[] frame;
         float[][] s; // base, tip, centre, w
         boolean[] cut;
+        private float[] len;
+        private int[] run;
+
+        // how long the ribbon was at a point, and how many points it had since it was last cut
+        float len(int i) {
+            measure();
+            return len[i];
+        }
+
+        int run(int i) {
+            measure();
+            return run[i];
+        }
+
+        private void measure() {
+            if (len != null) {
+                return;
+            }
+            float[] l = new float[s.length];
+            run = new int[s.length];
+            for (int i = 1; i < l.length; i++) {
+                float x = s[i][3] - s[i - 1][3], y = s[i][4] - s[i - 1][4], z = s[i][5] - s[i - 1][5];
+                l[i] = l[i - 1] + (cut[i] ? 0 : (float) Math.sqrt(x * x + y * y + z * z));
+                run[i] = cut[i] ? 0 : run[i - 1] + 1;
+            }
+            len = l;
+        }
     }
 
     static final class Lamp {

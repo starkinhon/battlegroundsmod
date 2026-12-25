@@ -324,6 +324,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(ScreenFx::onComputeFov);
         com.starkinhon.battlegroundsmod.client.VimanaView.register();
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgFx::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.jw.JwFx::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);
@@ -927,6 +928,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();
