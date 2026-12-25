@@ -160,7 +160,7 @@ final class JwPlay {
             JwGl.Scene r = roots.computeIfAbsent(a.name, k -> new JwGl.Scene());
             Vec3 p = place(level, a, f);
             r.at(p.x, p.y, p.z, s.yaw + a.get(3, f));
-            r.ro = s.ro;
+            JwDominio.tint(r);
         }
     }
 
@@ -226,7 +226,9 @@ final class JwPlay {
                     modes[i] = i % 2 == 0 ? m : 3 - m;
                 }
                 Vec3 p = point(level, e[1], e[2], e[3]);
-                if (BnFx.near(p) > .3f) {
+                // eight shadows striking at once would leave the screen black and white: theirs are few
+                boolean shadow = (flags & JwNet.SHADOW) != 0;
+                if (BnFx.near(p) > .3f && (!shadow || JwSombras.impact())) {
                     ScreenFx.impactFrame(modes, 1, 0xDCE8FF, p, 0);
                 }
             }
@@ -261,11 +263,15 @@ final class JwPlay {
             }
             return;
         }
+        if (blend != null && level.getEntity(owner) == null && stop < 0) {
+            // it was sent back in the middle of the move
+            stop = T;
+        }
         roots(level, f);
         float cut = stop < 0 ? Float.MAX_VALUE : (float) ((stop - t0) * JwClip.FPS);
         for (int i = 0; i < c.tracks.length; i++) {
             JwClip.Track t = c.tracks[i];
-            if (f < t.from || f >= t.from + t.frames || t.from > cut || !t.owner.isEmpty() && stop >= 0 && T > stop + .15) {
+            if (f < t.from || f >= t.from + t.frames || t.from > cut || !t.owner.isEmpty() && (stop >= 0 && T > stop + (blend != null ? 0 : .15) || blend != null && T - t0 >= body())) {
                 continue;
             }
             JwGl.Scene sc = t.owner.isEmpty() ? s : roots.get(t.owner);

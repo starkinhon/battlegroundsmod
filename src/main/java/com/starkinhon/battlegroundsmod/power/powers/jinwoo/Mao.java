@@ -194,7 +194,7 @@ final class Mao {
     }
 
     private void grab(LivingEntity e) {
-        if (!Cena.ok(caster).test(e) || Freeze.isFrozen(e) && Freeze.holder(e) != caster && Freeze.holder(e) != null) {
+        if (!Cena.ok(caster).test(e) || Freeze.isFrozen(caster) || Freeze.isFrozen(e) && Freeze.holder(e) != caster && Freeze.holder(e) != null) {
             return;
         }
         if (Defense.blockGrab(e, caster)) {
@@ -236,6 +236,11 @@ final class Mao {
 
     private boolean tick(LivingEntity first) {
         t++;
+        if (Freeze.isFrozen(caster)) {
+            // somebody is carrying him: two grabs pulling each other never end
+            over();
+            return true;
+        }
         SubCommon.busy(caster, 3);
         if (held != null && (!held.isAlive() || held.level() != level)) {
             release.run();

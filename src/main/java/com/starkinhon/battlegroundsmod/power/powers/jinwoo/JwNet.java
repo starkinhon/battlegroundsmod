@@ -70,8 +70,8 @@ public final class JwNet {
     public static final int GOING = 15;
     // The Arsenal: what he has. To him only (client/fx/jw/JwTela).
     public static final int ARSENAL = 16;
-    // The soul over a body that can be taken: id = nobody's (a number of its own), pos = the body, [how it goes: 0 there, 1 taken, 2 it
-    // resisted, 3 gone; kind; height].
+    // The soul over a body that can be taken: id = nobody's (a number of its own), pos = the body, [how it goes: 0 there, 1 he calls it,
+    // 2 it resisted, 3 gone, 4 it is his; kind; height; whose]. 10: the word of the order itself (kind: how many; height: yaw).
     public static final int SOUL = 17;
     // The hands of the army: id = who they hold, pos = the ground under them, [seconds, height, 1 = ends now].
     public static final int HANDS = 18;
@@ -79,6 +79,8 @@ public final class JwNet {
     public static final int BALL = 19;
     // He and a shadow change places: id = Jinwoo, pos = where he was, [where it was, from there; its height; its id].
     public static final int SWAP = 20;
+    // One of the souls he took walks as a shadow: id = it, [its lord's id, 1 = it is coming out right now].
+    public static final int SHADE = 21;
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.

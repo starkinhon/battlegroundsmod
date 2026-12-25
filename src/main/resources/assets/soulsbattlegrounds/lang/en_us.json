@@ -3870,5 +3870,16 @@
   "advancements.soulsbattlegrounds.exploracao.sala_tempo.title": "A Year in a Day",
   "advancements.soulsbattlegrounds.exploracao.sala_tempo.description": "Stay the whole year in the Hyperbolic Time Chamber",
   "advancements.soulsbattlegrounds.exploracao.arsenal.title": "Multiverse Arsenal",
-  "advancements.soulsbattlegrounds.exploracao.arsenal.description": "Hold every legendary weapon at least once"
+  "advancements.soulsbattlegrounds.exploracao.arsenal.description": "Hold every legendary weapon at least once",
+  "jinwoo.soulsbattlegrounds.igris": "Igris",
+  "jinwoo.soulsbattlegrounds.beru": "Beru",
+  "jinwoo.soulsbattlegrounds.tank": "Tank",
+  "jinwoo.soulsbattlegrounds.iron": "Iron",
+  "jinwoo.soulsbattlegrounds.tusk": "Tusk",
+  "jinwoo.soulsbattlegrounds.kaisel": "Kaisel",
+  "jinwoo.soulsbattlegrounds.greed": "Greed",
+  "jinwoo.soulsbattlegrounds.bellion": "Bellion",
+  "jinwoo.soulsbattlegrounds.soldado": "Soldier",
+  "jinwoo.soulsbattlegrounds.mago": "Mage",
+  "entity.soulsbattlegrounds.sombra": "Shadow"
 }

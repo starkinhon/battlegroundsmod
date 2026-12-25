@@ -93,7 +93,7 @@ public final class JwBody {
 
     // Called for every player model that is posed (mixin/PlayerModelMixin).
     public static void apply(LivingEntity e, PlayerModel<?> model, float age) {
-        if (age == 0 || !(e.level() instanceof ClientLevel level) || !JwFx.known(e)) {
+        if (age == 0 || !(e.level() instanceof ClientLevel level) || !JwFx.known(e) && !JwVeste.hidden(e.getId())) {
             return;
         }
         float partial = Mth.clamp(age - e.tickCount, 0, 1);
@@ -165,6 +165,11 @@ public final class JwBody {
                 .translate(0, -1.501f, 0);
         POSES.put(e.getId(), new Matrix4f[] {bone(out, model.body, 0, 12), bone(out, model.head, 0, 0), bone(out, model.rightArm, 1, 0), bone(out, model.leftArm, -1, 0),
                 bone(out, model.rightLeg, 0, 0), bone(out, model.leftLeg, 0, 0)});
+    }
+
+    // The six bones a body was last drawn with, from its feet (null: not drawn yet).
+    static Matrix4f[] pose(int id) {
+        return POSES.get(id);
     }
 
     private static Matrix4f bone(Matrix4f out, ModelPart q, float px, float py) {

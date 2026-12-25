@@ -810,6 +810,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.TODO.get(), context -> new SoulBossRenderer<>(context, "todo", false));
         event.registerEntityRenderer(ModEntities.INUMAKI.get(), context -> new SoulBossRenderer<>(context, "inumaki", true));
         event.registerEntityRenderer(ModEntities.MIWA.get(), context -> new SoulBossRenderer<>(context, "miwa", true));
+        event.registerEntityRenderer(ModEntities.SOMBRA.get(), com.starkinhon.battlegroundsmod.client.SombraRenderer::new);
         event.registerEntityRenderer(ModEntities.NARUTO_CLONE.get(), com.starkinhon.battlegroundsmod.client.NarutoCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.CURSED_PLUSH.get(), com.starkinhon.battlegroundsmod.client.CursedPlushRenderer::new);
         // the Dragon Ball biomes' creatures, box models from the approved preview (client/blocky)

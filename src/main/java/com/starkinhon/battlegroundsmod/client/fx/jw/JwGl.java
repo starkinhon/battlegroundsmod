@@ -664,8 +664,10 @@ final class JwGl {
         return !DRAWS.isEmpty();
     }
 
+    static Draw last;
+
     static Draw add(Mat m, Geo g, Scene s, float order) {
-        Draw d = new Draw();
+        Draw d = last = new Draw();
         d.mat = m;
         d.geo = g;
         d.scene = s;

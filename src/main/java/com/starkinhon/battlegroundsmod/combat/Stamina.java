@@ -223,6 +223,8 @@ public final class Stamina {
         } else if (!CombatMode.in(entity) && spec.regenForaDeCombatePorSegundo() > 0
                 // Makima's contract paying for blows with this bar: no refill by itself while she's being hit (MakimaEvents)
                 && !com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents.blocksRegen(entity)
+                // Jinwoo's army out lives off it
+                && !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.draining(entity)
                 && !(entity instanceof net.minecraft.world.entity.player.Player player && com.starkinhon.battlegroundsmod.universe.Flight.paying(player))) {
             // (moving through the air pays stamina, so it does not fill back up then; floating still in the air does)
             data.stamina = (float) Math.min(max, now + max * spec.regenForaDeCombatePorSegundo() / 100.0 / 20.0);

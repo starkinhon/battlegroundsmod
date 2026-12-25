@@ -359,6 +359,7 @@ public final class JwFx {
         float dt = last < 0 ? 0 : (float) Mth.clamp(T - last, 0, .1);
         last = T;
         JwGl.begin(cam);
+        JwSombras.before(dt);
         PLAYS.removeIf(p -> p.over(T) || p.stop >= 0 && T > p.stop + 2.5);
         for (JwPlay p : List.copyOf(PLAYS)) {
             if (p.load() && T >= p.t0) {

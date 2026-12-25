@@ -226,6 +226,16 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .build("aizen_illusion"));
 
+    // Sung Jinwoo's shadows in the field (power/powers/jinwoo/Sombras).
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity>> SOMBRA = ENTITY_TYPES.register("sombra",
+            () -> EntityType.Builder.<com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity>of(com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity::new, MobCategory.MISC)
+                    .sized(0.8f, 2f)
+                    .fireImmune()
+                    .noSummon()
+                    .noSave()
+                    .clientTrackingRange(12)
+                    .build("sombra"));
+
     // Naruto's shadow clones (power/powers/sub/nr/Naruto).
     public static final Supplier<EntityType<NarutoClone>> NARUTO_CLONE = ENTITY_TYPES.register("naruto_clone",
             () -> EntityType.Builder.<NarutoClone>of(NarutoClone::new, MobCategory.MISC)
@@ -508,6 +518,7 @@ public final class ModEntities {
         event.put(DUMMY.get(), TrainingDummy.createAttributes().build());
         event.put(DUMMY_ATTACKER.get(), TrainingDummy.createAttributes().build());
         event.put(AIZEN_ILLUSION.get(), AizenIllusion.createAttributes().build());
+        event.put(SOMBRA.get(), com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity.createAttributes().build());
         event.put(NARUTO_CLONE.get(), NarutoClone.createAttributes().build());
         event.put(CURSED_PLUSH.get(), com.starkinhon.battlegroundsmod.item.CursedPlush.createAttributes().build());
         for (Supplier<EntityType<SoulMob>> type : SUB_MOBS) {

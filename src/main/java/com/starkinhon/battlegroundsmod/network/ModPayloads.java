@@ -2046,6 +2046,18 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: what is in his Arsenal (power/powers/jinwoo/Arsenal); open: the B was pressed.
+    public record JwArsenal(net.minecraft.nbt.CompoundTag data, boolean open) implements CustomPacketPayload {
+        public static final Type<JwArsenal> TYPE = payloadType("jw_arsenal");
+        public static final StreamCodec<ByteBuf, JwArsenal> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.TRUSTED_COMPOUND_TAG, JwArsenal::data, ByteBufCodecs.BOOL, JwArsenal::open,
+                JwArsenal::new);
+
+        @Override
+        public Type<JwArsenal> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: Jinwoo's hand scrolled, his Arsenal's orders (power/powers/jinwoo/JwNet has the kinds).
     public record JwAsk(int kind, float[] f, String text) implements CustomPacketPayload {
         public static final Type<JwAsk> TYPE = payloadType("jw_ask");
@@ -3085,6 +3097,8 @@ public final class ModPayloads {
         }));
         registrar.playToClient(JwMsg.TYPE, JwMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.jwMsg(payload.kind(), payload.id(), payload.pos(), payload.f())));
+        registrar.playToClient(JwArsenal.TYPE, JwArsenal.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.jwArsenal(payload.data(), payload.open())));
         registrar.playToClient(GgMsg.TYPE, GgMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.ggMsg(payload.kind(), payload.id(), payload.pos(), payload.f())));
         registrar.playToClient(SubFx.TYPE, SubFx.STREAM_CODEC, (payload, context) -> context.enqueueWork(

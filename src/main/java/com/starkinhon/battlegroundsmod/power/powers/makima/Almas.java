@@ -88,7 +88,7 @@ public final class Almas {
     }
 
     // The body a power comes back in: the boss or SubAlma mob that carries it.
-    private static String bodyOf(String power) {
+    public static String bodyOf(String power) {
         if (power == null || power.isEmpty()) {
             return null;
         }

@@ -9,6 +9,11 @@ final class Dominio {
     private Dominio() {
     }
 
+    // What the shadows of this caster are worth now: half more inside the purple domain.
+    static float might(LivingEntity lord) {
+        return 1;
+    }
+
     static boolean use(LivingEntity caster, ServerLevel level) {
         return false;
     }

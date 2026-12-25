@@ -36,6 +36,8 @@ public final class Combat {
                 && !Intangible.is(entity)
                 // Naruto's own shadow clones are never caught by his moves (Stark 2026-11-29: the C went for his X clones)
                 && !ownClone(entity, owner)
+                // Jinwoo and his shadows, whatever move it is (power/powers/jinwoo/Sombras)
+                && !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ours(com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner), entity)
                 // a mate of the group is never caught by his friends' moves (ArenaParty.friendly)
                 && (allies > 0 || !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(owner, entity));
     }
