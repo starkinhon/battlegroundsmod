@@ -152,8 +152,8 @@ public final class DevDuelo {
         nomeA = par.a();
         nomeB = par.b();
         centro = new BlockPos(3000 + indice * 700, 0, 3000);
-        for (int cx = -6; cx <= 6; cx++) {
-            for (int cz = -6; cz <= 6; cz++) {
+        for (int cx = -14; cx <= 14; cx++) {
+            for (int cz = -14; cz <= 14; cz++) {
                 level.setChunkForced((centro.getX() >> 4) + cx, (centro.getZ() >> 4) + cz, true);
             }
         }
@@ -228,8 +228,8 @@ public final class DevDuelo {
                 e -> !(e instanceof net.minecraft.world.entity.player.Player))) {
             e.discard();
         }
-        for (int cx = -6; cx <= 6; cx++) {
-            for (int cz = -6; cz <= 6; cz++) {
+        for (int cx = -14; cx <= 14; cx++) {
+            for (int cz = -14; cz <= 14; cz++) {
                 level.setChunkForced((centro.getX() >> 4) + cx, (centro.getZ() >> 4) + cz, false);
             }
         }

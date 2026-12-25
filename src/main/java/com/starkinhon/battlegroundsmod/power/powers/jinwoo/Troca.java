@@ -10,6 +10,7 @@ import java.util.UUID;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +27,8 @@ public final class Troca {
     static final int SLOT = 8;
     private static final double RANGE = 40;
     private static final int COOLDOWN = 120, AGAIN = 40;
+    // how far round the shadow he looks for a free place, and how many shadows he tries
+    private static final int ROUND = 3, TRIES = 5;
     // the second one in a row is free, until when
     private static final Map<UUID, Long> FREE = new HashMap<>();
     private static final Map<UUID, Cena> LAST = new HashMap<>();
@@ -35,25 +38,47 @@ public final class Troca {
     }
 
     // The shadow the swap would take him to right now: the one closest to his aim (a mob: closest to its target).
-    // Null when the swap is not allowed (being hit, recharging, no shadow within 40 blocks).
+    // Null when the swap is not allowed (being hit, no shadow within 40 blocks with room for him).
     public static LivingEntity destination(LivingEntity caster) {
         if (beaten(caster)) {
             return null;
         }
-        LivingEntity prey = caster instanceof Mob m ? m.getTarget() : null, best = null;
-        double low = Double.MAX_VALUE;
+        LivingEntity prey = caster instanceof Mob m ? m.getTarget() : null;
         Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        for (LivingEntity s : Sombras.of(caster)) {
-            if (s.distanceTo(caster) > RANGE || !s.isAlive() || s.level() != caster.level()) {
-                continue;
-            }
-            double v = prey != null ? s.distanceToSqr(prey) : -Combat.center(s).subtract(eye).normalize().dot(look);
-            if (v < low) {
-                low = v;
-                best = s;
+        return Sombras.of(caster).stream()
+                .filter(s -> s.isAlive() && s.level() == caster.level() && s.distanceTo(caster) <= RANGE)
+                .sorted(java.util.Comparator.comparingDouble(s -> prey != null ? s.distanceToSqr(prey) : -Combat.center(s).subtract(eye).normalize().dot(look)))
+                .limit(TRIES)
+                .filter(s -> spot(caster, s.position()) != null)
+                .findFirst().orElse(null);
+    }
+
+    // Where someone comes out at a place: right there or, when that is inside blocks (a shadow walks through walls, he
+    // doesn't), the closest place round it where they fit, on the ground or not (Kaisel flies). Null: nowhere.
+    private static Vec3 spot(LivingEntity e, Vec3 at) {
+        if (fits(e, at)) {
+            return at;
+        }
+        Vec3 best = null;
+        double low = Double.MAX_VALUE;
+        double x = Math.floor(at.x) + .5, y = Math.floor(at.y + .01), z = Math.floor(at.z) + .5;
+        for (int dx = -ROUND; dx <= ROUND; dx++) {
+            for (int dz = -ROUND; dz <= ROUND; dz++) {
+                for (int dy = -1; dy <= ROUND + 1; dy++) {
+                    Vec3 p = new Vec3(x + dx, y + dy, z + dz);
+                    double d = p.distanceToSqr(at);
+                    if (d < low && fits(e, p)) {
+                        low = d;
+                        best = p;
+                    }
+                }
             }
         }
         return best;
+    }
+
+    private static boolean fits(LivingEntity e, Vec3 at) {
+        return e.level().noCollision(e, e.getBoundingBox().move(at.subtract(e.position())).deflate(.01)) && DomainSpace.keepsInside(e, at);
     }
 
     static boolean beaten(LivingEntity e) {
@@ -100,7 +125,7 @@ public final class Troca {
         if (was != null) {
             was.cut();
         }
-        Vec3 a = caster.position(), b = s.position();
+        Vec3 a = caster.position(), out = spot(caster, s.position()), b = out != null ? out : s.position();
         SubCommon.busy(caster, 4);
         JwNet.send(level, JwNet.SWAP, caster.getId(), a, b.x - a.x, b.y - a.y, b.z - a.z, s.getBbHeight(), s.getId());
         SubCommon.sound(level, a, SoundEvents.WARDEN_SONIC_BOOM, .9f, 1.8f);
@@ -110,7 +135,9 @@ public final class Troca {
                 return;
             }
             move(caster, b);
-            move(s, a);
+            Cena.unstick(caster);
+            Vec3 room = spot(s, a);
+            move(s, room != null ? room : a);
             LivingEntity t = near(caster, level, b);
             if (t == null) {
                 return;
