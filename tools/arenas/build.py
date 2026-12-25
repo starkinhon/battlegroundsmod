@@ -19,6 +19,8 @@ BIG = ('shigaraki', 'bills', 'saitama', 'madara', 'joy_boy', 'kokushibo', 'gojo'
 
 def grow(aid, v, m):
     import math
+    if m.get('raioFixo'):
+        return                       # built around this very circle (the Jinwoo arenas)
     want = m['R'] * (2.0 if aid in BIG else 1.5)
     ground = {}
     for (x, y, z), b in v.b.items():

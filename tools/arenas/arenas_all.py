@@ -15,3 +15,4 @@ import arena_jujutsu  # noqa: E402,F401
 import arena_novos  # noqa: E402,F401
 import arena_viloes  # noqa: E402,F401
 import arena_gilgamesh  # noqa: E402,F401
+import arena_jinwoo  # noqa: E402,F401
