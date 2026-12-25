@@ -66,6 +66,10 @@ def export(res, aid, v, m):
         meta[aid]['parede'] = False        # no invisible wall nor ceiling (the Torneio do Poder: falling off is the ring-out)
     if m.get('clara'):
         meta[aid]['clara'] = True          # night with the preview's own sky and light (client/ArenaClient)
+    if m.get('clara') and m.get('skyLight') == 0:
+        meta[aid]['fechada'] = True        # a cave: no moon nor stars
+    if m.get('luz'):
+        meta[aid]['luz'] = m['luz']        # colour of everything that does not glow (client/ArenaClient)
     json.dump(dict(sorted(meta.items())), open(meta_path, 'w'), ensure_ascii=False, indent=1)
     # the arena's own biome: sky, fog and tints exactly as the preview draws them
     tints = dict(mesher.TINT, **(m.get('tints') or {}))

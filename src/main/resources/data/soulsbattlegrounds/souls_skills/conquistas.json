@@ -365,7 +365,8 @@
       "saitama",
       "joy_boy",
       "barbanegra",
-      "gilgamesh"
+      "gilgamesh",
+      "jinwoo"
     ],
     "fim_de_jogo": [
       "hashirama",
@@ -386,7 +387,8 @@
     "joy_boy",
     "pain",
     "barbanegra",
-    "gilgamesh"
+    "gilgamesh",
+    "jinwoo"
   ],
   "tecnicas": [
     "voo",
@@ -452,7 +454,8 @@
       "joy_boy": "Joy Boy",
       "pain": "God of Pain",
       "barbanegra": "Emperor of Darkness",
-      "gilgamesh": "King of Heroes"
+      "gilgamesh": "King of Heroes",
+      "jinwoo": "Shadow Monarch"
     },
     "alvos/dragonball": {
       "kuririn": "Strongest Earthling",
@@ -511,7 +514,8 @@
       "saitama": "Caped Baldy",
       "joy_boy": "Joy Boy",
       "barbanegra": "Emperor of Darkness",
-      "gilgamesh": "King of Heroes"
+      "gilgamesh": "King of Heroes",
+      "jinwoo": "Shadow Monarch"
     }
   }
 }

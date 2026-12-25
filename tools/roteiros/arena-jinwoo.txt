@@ -1,0 +1,101 @@
+# Arena do Jinwoo (Caverna do Beru), pelas câmeras da prévia (https://claude.ai/artifact/AC8dFCnvCXmNuMhN778TrN), e ele lutando nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-jinwoo
+# O centro da arena é x = 34 * 1024, z = 8192 e o chão dela y = 68 (2 - minY).
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre jinwoo
+espera arena jinwoo 3600
+espera 400
+/devc hud off
+/devc vista primeira
+/devc print beru/jogador
+/execute unless entity @e[type=soulsbattlegrounds:jinwoo] run say LIVRE SEM CHEFE OK
+/devc camera fixa 34842 98 8242 162.3 7.6
+espera 60
+/devc print beru/geral
+/devc camera fixa 34818.6 71.3 8226.5 177.2 -8.2
+espera 60
+/devc print beru/voce
+/devc camera fixa 34820 94 8166 177.9 10.5
+espera 60
+/devc print beru/rainha
+/devc camera fixa 34768 94 8194 85.2 30.2
+espera 60
+/devc print beru/ovo
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# a luta de verdade: ele usa o kit sozinho
+/soul desafios ir jinwoo
+espera arena jinwoo 3600
+espera 200
+/devc hud on
+/soul boss debug
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 30 10
+espera 100
+/devc print beru/luta_01
+espera 120
+/devc print beru/luta_02
+espera 120
+/devc print beru/luta_03
+espera 120
+/devc print beru/luta_04
+espera 120
+/devc print beru/luta_05
+espera 120
+/devc print beru/luta_06
+espera 120
+/devc print beru/luta_07
+espera 120
+/devc print beru/luta_08
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 230 minecraft:player_attack by @s
+espera 100
+/devc print beru/luta_09
+espera 100
+/devc print beru/luta_10
+espera 100
+/devc print beru/luta_11
+espera 100
+/devc print beru/luta_12
+espera 100
+/devc print beru/luta_13
+espera 100
+/devc print beru/luta_14
+/execute as @e[type=soulsbattlegrounds:jinwoo] at @s run tp @p ~ ~ ~
+/data get entity @e[type=soulsbattlegrounds:jinwoo,limit=1] Pos
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 9000 minecraft:player_attack by @s
+espera 80
+/devc print beru/venceu
+espera 300
+
+# o chão em camadas: um buraco grande aberto à mão no meio da caverna
+/gamemode creative
+/soul desafios livre jinwoo
+espera arena jinwoo 3600
+espera 200
+/devc camera fixa 34838 90 8214 135 48
+/fill 34804 40 8180 34828 68 8204 minecraft:air
+/fill 34804 28 8180 34828 39 8204 minecraft:air
+espera 120
+/devc hud off
+espera 10
+/devc print beru/camadas
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# as antigas continuam na vaga delas
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 200
+/devc print beru/uruk
+sair

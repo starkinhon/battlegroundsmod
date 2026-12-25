@@ -130,6 +130,16 @@
       "desafios": [
         {"id": "gilgamesh", "foco": "O tesouro inteiro voando em você. Portão aberto no céu é aviso: saia de baixo. As correntes só prendem quem fica parado.", "vaga": 33}
       ]
+    },
+    {
+      "id": "solo", "nome": "Solo Leveling", "cor": "#4C7DFF", "mundo": false,
+      "descricao": "Ilha Jeju, o formigueiro do Beru.",
+      "mobs": [],
+      "piso": ["minecraft:deepslate", "minecraft:tuff"],
+      "pilar": "minecraft:blackstone",
+      "desafios": [
+        {"id": "jinwoo", "foco": "Ele gosta do corpo a corpo e é rápido. Fique longe e as sombras vão atrás de você. Se ele recolher o exército, é duelo: só vocês dois.", "vaga": 34}
+      ]
     }
   ]
 }

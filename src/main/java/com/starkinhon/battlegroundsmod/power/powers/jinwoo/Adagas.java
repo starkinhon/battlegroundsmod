@@ -37,13 +37,29 @@ public final class Adagas {
     private static final double REACH = 3.9;
     private static final float DAMAGE = 1.2f;
     private static final Map<UUID, Integer> TOLD = new HashMap<>();
+    // the boss: the last tick he had somebody to fight, and how long he keeps them out after it
+    private static final Map<UUID, Integer> FOUGHT = new HashMap<>();
+    private static final int PUT_AWAY = 60;
 
     private Adagas() {
     }
 
     // He has them in his hands (loose ones are not in his hands: then he punches).
     public static boolean held(LivingEntity e) {
-        return Jinwoo.is(e) && on(e) && !Soltas.loose(e);
+        return Jinwoo.is(e) && on(e) && !Soltas.loose(e) && !resting(e);
+    }
+
+    // The boss only draws them to fight (Stark 2026-12-25: "sem isso, ele fica só normal, sem armas").
+    private static boolean resting(LivingEntity e) {
+        if (!(e instanceof net.minecraft.world.entity.Mob m)) {
+            return false;
+        }
+        if (m.getTarget() != null && m.getTarget().isAlive()) {
+            FOUGHT.put(e.getUUID(), e.tickCount);
+            return false;
+        }
+        Integer last = FOUGHT.get(e.getUUID());
+        return last == null || e.tickCount - last > PUT_AWAY || e.tickCount < last;
     }
 
     private static boolean on(LivingEntity e) {
@@ -53,6 +69,10 @@ public final class Adagas {
     // Every tick of whoever has the soul: everyone around knows where they are.
     public static void tick(LivingEntity e) {
         if (!(e.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (Jinwoo.is(e) && !Soltas.loose(e) && resting(e)) {
+            gone(e);
             return;
         }
         if (!Jinwoo.is(e)) {
@@ -78,6 +98,7 @@ public final class Adagas {
 
     static void resetStatics() {
         TOLD.clear();
+        FOUGHT.clear();
     }
 
     private static Vec3 line(Vec3 dir, double x, double y) {

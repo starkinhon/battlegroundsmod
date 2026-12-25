@@ -1,0 +1,42 @@
+# O chefe Jinwoo só tira as adagas pra lutar: parado sem elas, apanhou elas aparecem, acabou a luta elas viram fumaça.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=jinwoo-boss-adagas
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/kill @e[type=slime]
+/gamerule sendCommandFeedback false
+espera 100
+/devc fechar
+/devc hud off
+/summon soulsbattlegrounds:jinwoo ~ ~ ~4
+espera 60
+/execute as @e[type=soulsbattlegrounds:jinwoo] at @p run tp @s ^ ^ ^3 facing entity @p
+espera 5
+/devc mirar
+espera 5
+/devc print adagas/1_parado
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 1 minecraft:player_attack by @s
+/devc camera duelo 7 2
+espera 60
+/devc print adagas/2_lutando
+espera 40
+/devc print adagas/3_lutando
+espera 40
+/devc print adagas/3b_lutando
+/devc camera jogador
+/gamemode creative
+/execute as @e[type=soulsbattlegrounds:jinwoo] at @p run tp @s ^ ^ ^3 facing entity @p
+espera 20
+/devc mirar
+espera 5
+/devc print adagas/4_logo_depois
+espera 90
+/execute as @e[type=soulsbattlegrounds:jinwoo] at @p run tp @s ^ ^ ^3 facing entity @p
+espera 5
+/devc mirar
+espera 5
+/devc print adagas/5_acabou
+sair

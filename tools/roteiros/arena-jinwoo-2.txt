@@ -1,0 +1,81 @@
+# Jinwoo no mundo Souls (progressão ligada): a página dele no Livro, a conquista de alvo e o chão em camadas.
+# Rodar: gradlew runClient -Pmundo=JinwooSouls -PmundoTipo=soulsbattlegrounds:souls -Proteiro=arena-jinwoo-2
+
+/devc fechar
+/soul intro pular
+/dev preparar
+/devc janela 1280 720
+espera 200
+/devc fechar
+/clear @s
+/soul desafios liberar shikamaru
+/soul desafios liberar ino
+/soul desafios liberar kakashi
+/soul desafios liberar gaara
+/soul desafios liberar naruto
+/soul desafios liberar sasuke
+/soul desafios liberar nobara
+/soul desafios liberar miwa
+/soul desafios liberar nanami
+/soul desafios liberar itadori
+/gamemode survival
+/effect give @s minecraft:resistance 900 4 true
+
+/soul desafios ir jinwoo
+espera arena jinwoo 3600
+espera 20
+/devc print beru2/chegada
+espera 280
+/devc print beru2/antes
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 9000 minecraft:player_attack by @s
+espera 100
+/execute if entity @s[advancements={soulsbattlegrounds:alvos/jinwoo=true}] run say CONQUISTA JINWOO OK
+/devc print beru2/venceu
+espera 300
+
+# o chão em camadas: um buraco grande aberto à mão
+/gamemode creative
+/soul desafios livre jinwoo
+espera arena jinwoo 3600
+espera 200
+/devc camera fixa 34838 90 8214 135 48
+/fill 34804 40 8180 34828 68 8204 minecraft:air
+/fill 34804 28 8180 34828 39 8204 minecraft:air
+espera 100
+/devc hud off
+espera 10
+/devc print beru2/camadas
+/devc hud on
+/devc camera jogador
+/soul desafios sair
+espera 100
+/devc fechar
+/devc olhar 0 -60
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 60
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc tecla tab 2
+espera 30
+/devc print beru2/livro_1
+/devc tecla tab 2
+espera 40
+/devc print beru2/livro_2
+/devc fechar
+sair

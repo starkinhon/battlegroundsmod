@@ -293,9 +293,6 @@ public final class JwFx {
         for (Entity e : level.entitiesForRendering()) {
             if (Jinwoo.is(e)) {
                 KNOWN.add(e.getId());
-                if (!(e instanceof net.minecraft.world.entity.player.Player) && JwBody.hands(e.getId()).state == JwNet.SMOKE) {
-                    JwBody.hands(e.getId()).state = JwNet.IN_HAND;
-                }
                 someone = true;
             }
         }

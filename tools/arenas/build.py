@@ -19,6 +19,8 @@ BIG = ('shigaraki', 'bills', 'saitama', 'madara', 'joy_boy', 'kokushibo', 'gojo'
 
 def grow(aid, v, m):
     import math
+    if m.get('raioFixo'):
+        return                       # built around this very circle (the Jinwoo arenas)
     want = m['R'] * (2.0 if aid in BIG else 1.5)
     ground = {}
     for (x, y, z), b in v.b.items():
@@ -34,15 +36,22 @@ def grow(aid, v, m):
         ext = r if ext is None else min(ext, r)
     m['R'] = int(max(m['R'], min(want, ext - 10)))
 
+def light(v, m):
+    # luzAlvo: how dark the covered air may be and the level of the lights that fill it; luzFora: how much further than the
+    # fight they reach
+    from lib import illuminate
+    out = m.get('luzFora', 0)
+    return illuminate(v, m['R'] + out, m['altura'] + out, *m.get('luzAlvo', ()), open_sky=m.get('skyLight', 15) == 0)
+
 def make(aid):
     """The arena exactly as it goes into the game: builder plus every pass. Returns (Vox, meta, counts for the log)."""
     v, m = ARENAS[aid]()
     grow(aid, v, m)
-    from lib import support_gravity, safe_spawn, underlay, illuminate, dark_interiors
+    from lib import support_gravity, safe_spawn, underlay, dark_interiors
     support_gravity(v)
     from lib import ground_floaters
     ground_floaters(v)
-    if not m.get('vazio'):
+    if not m.get('vazio') and not m.get('fundo'):          # fundo: the builder made its own depths, bedrock included
         underlay(v, m['R'])          # the Torneio do Poder floats in the void on purpose: falling off is the ring-out
     # aberto: torn open houses everywhere, their rooms are seen from outside and must not read as black blocks
     dark = 0 if m.get('vazio') or m.get('aberto') else dark_interiors(v, m['R'])
@@ -50,7 +59,7 @@ def make(aid):
     loose_rm, loose_fill, loose = settle(v, m.get('flutua') or ())    # nothing hangs in the air
     if loose:
         print('  ATENÇÃO %s: %d grupos ainda soltos (python3 tools/arenas/floaters.py %s)' % (aid, len(loose), aid))
-    lights = illuminate(v, m['R'], m['altura'], open_sky=m.get('skyLight', 15) == 0)
+    lights = light(v, m)
     for k in ('jogador', 'desafiante'):
         m[k] = safe_spawn(v, m[k])
     from furni import finish
