@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 import java.util.List;
 
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -16,13 +17,32 @@ import net.minecraft.world.phys.Vec3;
 final class Danca {
     private static final double RANGE = 26;
     static final int SLOT = 0;
+    private static final int TAP = 4;
 
     private Danca() {
     }
 
     static boolean use(LivingEntity caster, ServerLevel level) {
-        LivingEntity target = SubCommon.aimedLoose(caster, RANGE, .9, e -> true);
-        storm(caster, level, target);
+        // a tap or a hold: known once the key is up, or has been down long enough
+        LivingEntity[] target = {SubCommon.aimedLoose(caster, RANGE, .9, e -> true)};
+        int boss = target[0] != null && caster.distanceTo(target[0]) > 12 && SubCommon.RANDOM.nextFloat() < .45f ? 22 + SubCommon.RANDOM.nextInt(20) : 0;
+        SubCommon.Guard guard = SubCommon.guard(caster);
+        SubCommon.busy(caster, TAP + 2);
+        Tasks.add(age -> {
+            if (guard.broken()) {
+                return true;
+            }
+            if (!SubCommon.held(caster, age, boss)) {
+                LivingEntity now = SubCommon.aimedLoose(caster, RANGE, .9, e -> true);
+                storm(caster, level, now != null ? now : target[0]);
+                return true;
+            }
+            if (age >= TAP) {
+                Corrida.start(caster, level, age, boss);
+                return true;
+            }
+            return false;
+        });
         return true;
     }
 

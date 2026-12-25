@@ -94,7 +94,7 @@ final class JwPlay {
     }
 
     boolean over(double T) {
-        return c != null ? T - t0 >= c.seconds() : T - t0 > 12 || !JwClip.loading(name) && JwGl.ready();
+        return load() ? T - t0 >= c.seconds() : T - t0 > 12 || !JwClip.loading(name) && JwGl.ready();
     }
 
     float at(double T) {
@@ -359,6 +359,11 @@ final class JwPlay {
                     d.values[g.at] = v;
                 }
             }
+        }
+        if (mat.slot("uFogN") >= 0) {
+            // the preview's haze ended close by
+            d.set("uFogN", 4000);
+            d.set("uFogF", 5000);
         }
         d.far = (float) sc.world(px, py, pz).distanceTo(cam);
         d.lod = d.far < 26 ? 0 : d.far < 60 ? 1 : 2;

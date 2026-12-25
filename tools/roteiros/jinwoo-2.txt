@@ -1,0 +1,70 @@
+
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/summon husk 0 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc tecla k 2
+/devc camera fixa 4.5 -58 2 90 8
+/devc mirar
+espera 10
+/devc tecla ataque 1
+espera 3
+/devc print jw/c1
+espera 3
+/devc tecla ataque 1
+espera 4
+/devc print jw/c2
+espera 3
+/devc tecla ataque 1
+espera 4
+/devc print jw/c3
+espera 4
+/devc tecla ataque 1
+espera 5
+/devc print jw/c4
+espera 5
+/devc tecla ataque 1
+espera 4
+/devc print jw/c5
+espera 5
+/devc print jw/c5b
+espera 40
+/tp @s 40 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 40 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 42 -60 22 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon zombie 38 -60 32 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 58 -50 -6 38 22
+/devc tecla z 34
+espera 12
+/devc print jw/h1
+espera 10
+/devc print jw/h2
+espera 8
+/devc print jw/h3
+espera 8
+/devc print jw/h4
+espera 10
+/devc print jw/h5
+espera 14
+/devc print jw/h6
+espera 5
+/devc print jw/h7
+espera 8
+/devc print jw/h8
+espera 14
+/devc print jw/h9
+/dev info @e[type=husk]
+espera 5
+sair

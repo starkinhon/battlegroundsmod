@@ -19,7 +19,7 @@ public final class JwNet {
     public static final List<String> CLIPS;
     static {
         List<String> l = new ArrayList<>(List.of("lam_c1", "lam_c2", "lam_c3", "lam_c4", "lam_c5", "lam_dash", "lam_barragem", "lam_forte", "z_toque1", "z_toque2",
-                "z_toque3", "z_toque5", "x_mao", "troca", "c_maos", "queima", "queima_grupo", "extr_alma", "extr_falha", "extr_comuns", "soltas", "roxo", "dominio"));
+                "z_toque3", "z_toque5", "x_mao", "troca", "c_maos", "queima", "queima_grupo", "extr_alma", "extr_falha", "extr_comuns", "soltas", "roxo", "dominio", "z_freia", "z_final"));
         for (String s : Sombras.NAMED) {
             for (String m : new String[] {"parado", "corre", "b1", "b2", "b3", "a1", "a2", "surge"}) {
                 l.add(s + "_" + m);
@@ -46,7 +46,7 @@ public final class JwNet {
     // The Hand of the Ruler, every tick: id = Jinwoo, pos = the hand, [yaw, pitch, roll, closed 0..1, squeeze 0..1, how much of it is
     // there 0..1, who it holds (-1), size].
     public static final int HAND = 5;
-    // The run of the held Z: id = Jinwoo. [stage, yaw, speed]; the points of the way come one by one.
+    // The run of the held Z: id = Jinwoo. [stage, yaw, more]; POINT brings the points of this tick: [stage, yaw, x y z yaw each, from pos];
     public static final int RUSH = 6;
     public static final int RUSH_CHARGE = 0, RUSH_GO = 1, RUSH_POINT = 2, RUSH_STOP = 3, RUSH_BURST = 4, RUSH_CUT = 5, RUSH_GHOST = 6;
     // The loose daggers, every tick: id = Jinwoo, pos = the right one, [its direction, the left one relative to pos, its direction, size].
