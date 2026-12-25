@@ -37,6 +37,8 @@ final class JinwooTactics extends TacticsBase {
     private static final int LEAD = 70;
     private static final double LEAD_KEEP = 9;
     private static final int HOLD_GAP = 200, ULT_GAP = 500;
+    // After calling the shadows, answered or not: until then he fights with what is there instead of calling again.
+    private static final int CALL_GAP = 200;
     // This long without anyone to fight and it is a new fight.
     private static final int CALM_DOWN = 600;
 
@@ -62,7 +64,7 @@ final class JinwooTactics extends TacticsBase {
     private int closeTicks;
     private long lastHold = -HOLD_GAP;
     private long lastUlt = -ULT_GAP;
-    private long ledFrom = -LEAD;
+    private long ledFrom = -CALL_GAP;
     private boolean domainUsed;
     private LivingEntity lastTarget;
     private long killedAt = -1;
@@ -120,7 +122,7 @@ final class JinwooTactics extends TacticsBase {
             }
         }
         if (mood == Mood.EXERCITO || mood == Mood.MONARCA) {
-            if (shadows.size() < 2 && ai.use("arsenal")) {
+            if (calls(now) && ai.use("arsenal")) {
                 BossFalas.say(boss, FALA + "sombras", 900);
                 ai.say("chama as sombras");
                 return true;
@@ -209,6 +211,11 @@ final class JinwooTactics extends TacticsBase {
         return now - lastHold >= HOLD_GAP;
     }
 
+    // Time to call the shadows: the mood for it, few of them out, and not right after the last call.
+    private boolean calls(long now) {
+        return (mood == Mood.EXERCITO || mood == Mood.MONARCA) && shadows.size() < 2 && now - ledFrom >= CALL_GAP;
+    }
+
     // The swap is allowed right now and leaves him on top of the target.
     private boolean swapHelps(LivingEntity target) {
         LivingEntity shadow = Troca.destination(boss);
@@ -223,7 +230,8 @@ final class JinwooTactics extends TacticsBase {
         boolean holds = holds(ai.now());
         if (combo) {
             double[] wanted = COMBOS.get(name);
-            if (wanted == null || name.startsWith("mao") && !holds || name.endsWith("maos") && !holds) {
+            if (wanted == null || name.startsWith("mao") && !holds || name.endsWith("maos") && !holds
+                    || name.startsWith("exercito") && !calls(ai.now())) {
                 return 0;
             }
             return score * wanted[mood.ordinal()] * jitter();
@@ -231,7 +239,7 @@ final class JinwooTactics extends TacticsBase {
         double m = switch (name) {
             // only when act says so
             case "dominio", "legiao", "extracao", "troca" -> 0;
-            case "arsenal" -> mood == Mood.EXERCITO || mood == Mood.MONARCA ? shadows.size() < 2 ? 3 : 0 : 0;
+            case "arsenal" -> calls(ai.now()) ? 3 : 0;
             case "danca" -> crowd >= 1 ? 1.4 : 1.1;
             case "mao" -> !holds ? 0 : air || fleeing ? 1.8 : 1;
             case "maos" -> !holds || air ? 0 : crowd >= 1 ? 1.6 : 1;
