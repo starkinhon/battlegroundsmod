@@ -224,6 +224,10 @@ public final class DevCliente {
             Minecraft.getInstance().setScreen(null);
             return ok(c, "tela fechada");
         }));
+        root.then(Commands.literal("renascer").executes(c -> {
+            Minecraft.getInstance().player.respawn();
+            return ok(c, "renascer");
+        }));
         root.then(Commands.literal("sair").executes(c -> {
             Gravador.parar();
             SoulsDev.log("devc sair: fechando o jogo");
