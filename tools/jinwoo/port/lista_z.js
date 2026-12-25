@@ -1,0 +1,3 @@
+// O Z segurado: a carga com a freada, e o estouro do fim. O caminho em si o jogo desenha na hora (JwRush).
+const base = `foes.forEach(F => scene.remove(F.g)); foes = []; evs.length = 0; ups.length = 0; T = 0; gil.g.position.set(0, groundY(0, 0), 0); gil.g.rotation.set(0, 0, 0); RU.on = true; RU.live = false; RU.L = .75; RU.C = { getPointAt: k => V3(0, 0, k * .75), getTangentAt: () => V3(0, 0, 1) }; rushCarga(.5);`;
+module.exports = [{ nome: 'z_freia', cena: 'adagas', ato: 'segurar', antes: base + 'at(.505, () => { RU.done = true; });', de: 0, ate: 2.2 }, { nome: 'z_final', cena: 'adagas', ato: 'segurar', antes: base, de: 1.56, ate: 3 }];

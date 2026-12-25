@@ -324,6 +324,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(ScreenFx::onComputeFov);
         com.starkinhon.battlegroundsmod.client.VimanaView.register();
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgFx::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.jw.JwFx::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);
@@ -380,6 +381,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.AirFightClient::onKey);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, com.starkinhon.battlegroundsmod.client.AirFightClient::tickPre);
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, com.starkinhon.battlegroundsmod.client.fx.AzulRenderer::onScroll);
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, com.starkinhon.battlegroundsmod.client.fx.jw.JwMao::onScroll);
         // The mod's keys win over another mod's key on the same key (KeyPriority): first and last of every key event.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyFirst);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyLast);
@@ -928,6 +930,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();

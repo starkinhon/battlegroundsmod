@@ -408,6 +408,10 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.receive(kind, id, pos, f);
     }
 
+    public static void jwMsg(int kind, int id, Vec3 pos, float[] f) {
+        com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.receive(kind, id, pos, f);
+    }
+
     public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }

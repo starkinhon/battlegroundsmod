@@ -202,12 +202,18 @@ public final class Melee {
         data.punchQueued = false;
         CombatMode.attack(attacker);
         Stamina.gain(attacker, StaminaSpec.get().ganhoGolpePct());
-        boolean sword = SwordArts.held(attacker);
+        boolean sword = SwordArts.held(attacker), daggers = !sword && onHit == null && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker);
+        com.starkinhon.battlegroundsmod.power.powers.jinwoo.Soltas.punched(attacker, target);
         int windUp = golpe.windUp();
         if (sword) {
             int extra = SwordArts.comboSwing(attacker, step);
             windUp += extra;
             data.punchDelay += extra;
+        } else if (daggers) {
+            // Sung Jinwoo's daggers: their own times
+            int[] times = com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.swing(attacker, step);
+            windUp = times[0];
+            data.punchDelay = times[1];
         } else if (onHit == null && com.starkinhon.battlegroundsmod.power.powers.sukuna.SukunaMelee.active(attacker)) {
             // Sukuna: an open hand slashes the air and throws a Dismantle first, then the punch (not on the Dash
             // Attack's hit, which has its own cut at the start of the dash).
@@ -233,6 +239,7 @@ public final class Melee {
             }
             // Swapped the sword away mid-swing: it lands as the punch.
             boolean landed = sword && SwordArts.held(attacker) ? SwordArts.comboCut(attacker, target, step, golpe, spec)
+                    : daggers ? com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.cut(attacker, target, step, golpe, multiplier(attacker))
                     : land(attacker, target, golpe, spec);
             if (landed && onHit != null) {
                 onHit.run();
@@ -359,6 +366,9 @@ public final class Melee {
         if (SwordArts.held(player)) {
             return SwordArts.strong(player, level);
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(player)) {
+            return com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.strong(player, level, multiplier(player));
+        }
         PowerData data = player.getData(ModAttachments.POWER);
         float mult = multiplier(player);
         int color = fistColor(player);
@@ -469,6 +479,9 @@ public final class Melee {
         }
         if (SwordArts.held(player)) {
             return SwordArts.barrage(player, level);
+        }
+        if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(player)) {
+            return com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.barrage(player, level, multiplier(player));
         }
         double barrageRange = 4.0 * (com.starkinhon.battlegroundsmod.item.PlayfulCloudItem.held(player)
                 ? com.starkinhon.battlegroundsmod.item.PlayfulCloudItem.REACH_MULT : 1.0);

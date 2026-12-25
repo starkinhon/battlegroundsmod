@@ -526,7 +526,7 @@ public final class SwordArts {
     // Everyone the swing reaches: in front within reach (plus their own width), between the two angles left/right of
     // where he faces (degrees, + = right), at a height the blade can reach (it follows where he looks up or down).
     // Whoever he aims right at is always in.
-    static List<LivingEntity> slashed(LivingEntity attacker, double reach, double fromDeg, double toDeg) {
+    public static List<LivingEntity> slashed(LivingEntity attacker, double reach, double fromDeg, double toDeg) {
         Vec3 eye = attacker.getEyePosition();
         Vec3 look = attacker.getLookAngle();
         Vec3 flat = Combat.flatLook(attacker);
@@ -562,11 +562,16 @@ public final class SwordArts {
         return out;
     }
 
+    // A cut of a combo landed on hit (Melee.struckFirst), for the powers with blades of their own.
+    public static void mark(LivingEntity attacker, LivingEntity hit) {
+        Melee.markHit(attacker, hit);
+    }
+
     // Set while a charged Ataque Forte (half charge or more) lands: the Nichirin's neck cut (NichirinWounds).
     private static boolean heavyCut;
 
     // A sword hit: damage, then (unless guarded) stun, hitstop, shake and the push after the hitstop.
-    private static boolean land(LivingEntity attacker, LivingEntity hit, float damage, int stun, int stop, float tremor, Vec3 pushDir,
+    public static boolean land(LivingEntity attacker, LivingEntity hit, float damage, int stun, int stop, float tremor, Vec3 pushDir,
             double push, double up, String momento) {
         if (!Combat.hurtBase(attacker, hit, damage)) {
             return false;
