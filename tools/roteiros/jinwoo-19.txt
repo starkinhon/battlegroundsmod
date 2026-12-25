@@ -1,0 +1,108 @@
+# Sung Jinwoo, rodada 19: montar no Kaisel e no Tank, andar parado e seguir.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 700 -60 500 0 0
+espera 40
+/dev sombras 32 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 700 -60 504
+espera 10
+/devc olhar 0 5
+espera 5
+/devc print jw/m0
+/devc tecla usar 3
+espera 25
+/devc print jw/m1
+/dev info @s
+/devc tecla frente 200
+/devc tecla espaco 40
+espera 30
+/devc print jw/m2
+espera 25
+/devc olhar 0 0
+espera 30
+/dev info @s
+/devc print jw/m3
+espera 20
+/dev info @s
+/devc olhar 60 0
+espera 10
+/devc print jw/m4
+/devc camera lado 14 3
+espera 12
+/devc print jw/m5
+espera 10
+/devc camera frente 14 3
+espera 10
+/devc print jw/m6
+/devc camera jogador
+/devc olhar 60 35
+/devc tecla ataque 40
+espera 12
+/devc print jw/m7
+espera 12
+/devc print jw/m8
+/devc olhar 60 0
+espera 20
+/dev info @s
+/devc tecla shift 4
+espera 20
+/devc print jw/m9
+espera 70
+/dev info @s
+/dev sombras 0 0 0
+espera 60
+/tp @s 900 -60 500 0 0
+espera 40
+/dev sombras 4 0 0
+espera 200
+/tp @e[type=soulsbattlegrounds:sombra] 900 -60 503.8
+espera 40
+/summon husk 901 -60 560 {PersistenceRequired:1b}
+espera 10
+/devc olhar 0 8
+espera 5
+/devc print jw/n0
+/devc tecla usar 3
+espera 30
+/devc print jw/n1
+/devc camera lado 9 2
+espera 5
+/devc print jw/n2
+/devc camera jogador
+/devc tecla frente 130
+espera 45
+/devc print jw/n3
+/dev info @s
+/dev info @e[type=husk]
+espera 20
+/dev info @s
+/devc camera lado 9 2
+espera 8
+/devc print jw/n4
+espera 5
+/devc print jw/n5
+/devc camera jogador
+/devc tecla espaco 3
+espera 8
+/devc print jw/n6
+/dev info @e[type=husk]
+espera 60
+/devc tecla z 2
+espera 10
+/dev info @s
+/devc print jw/n7
+sair

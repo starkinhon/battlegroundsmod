@@ -68,7 +68,7 @@ final class JwAlma {
                 JwFx.pool(s.at, 1.7f, 1.8f, .3f);
                 JwLamps.boom(s.at.add(0, .6, 0), 3, .7f, JwLamps.BLUE);
                 JwFx.sparks(s.at.add(0, .5, 0), 14, 7);
-                BnFx.shake(.35f, s.at);
+                BnFx.shakeSure(.35f, s.at);
             }
             case 3, 4 -> {
                 s.out = 0;
@@ -77,7 +77,7 @@ final class JwAlma {
                     JwFx.pool(s.at, s.kind > 0 ? 1.9f : 1.35f, 5, .5f);
                     JwLamps.boom(s.at.add(0, .5, 0), s.kind > 0 ? 4 : 2, .9f, JwLamps.BLUE);
                     JwFx.sparks(s.at.add(0, .2, 0), s.kind > 0 ? 14 : 5, 6);
-                    BnFx.shake(s.kind > 0 ? .5f : .2f, s.at);
+                    BnFx.shakeSure(s.kind > 0 ? .5f : .2f, s.at);
                 }
             }
             default -> {

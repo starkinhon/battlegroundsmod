@@ -196,7 +196,7 @@ public final class KatonGigante {
         for (ServerPlayer viewer : level.players()) {
             double distance = viewer.position().distanceTo(pos);
             if (distance < radius * 3) {
-                PacketDistributor.sendToPlayer(viewer, new ModPayloads.ScreenShake((float) ((0.4 + charge * 0.6) * (1 - distance / (radius * 3))), 20));
+                com.starkinhon.battlegroundsmod.combat.Melee.tremor(viewer, (float) ((0.4 + charge * 0.6) * (1 - distance / (radius * 3))), 20);
             }
         }
         if (explosao.quebrarBlocos() && BlockRules.canBreak(level)) {

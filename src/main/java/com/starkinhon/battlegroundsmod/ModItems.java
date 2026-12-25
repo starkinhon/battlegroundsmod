@@ -64,6 +64,10 @@ public final class ModItems {
             com.starkinhon.battlegroundsmod.item.MiwaSwordItem::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant().component(DataComponents.UNBREAKABLE, new Unbreakable(true)));
     public static final DeferredItem<com.starkinhon.battlegroundsmod.item.NobaraHammerItem> NOBARA_HAMMER = BattlegroundsMod.ITEMS.registerItem("nobara_hammer",
             com.starkinhon.battlegroundsmod.item.NobaraHammerItem::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant().component(DataComponents.UNBREAKABLE, new Unbreakable(true)));
+    // The two daggers of Sung Jinwoo, one item (Stark 2026-12-25: "transforma em item msm"): held, power/powers/jinwoo/Adagas.
+    public static final DeferredItem<net.minecraft.world.item.Item> JINWOO_DAGGERS = BattlegroundsMod.ITEMS.registerSimpleItem("adagas_jinwoo",
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().attributes(net.minecraft.world.item.SwordItem.createAttributes(
+                    net.minecraft.world.item.Tiers.NETHERITE, 3, -2.4f)));
 
     // Eaten once: hunger bar always full from then on (item/SoulInsectItem).
     public static final DeferredItem<SoulInsectItem> SOUL_INSECT = BattlegroundsMod.ITEMS.registerItem("soul_insect",

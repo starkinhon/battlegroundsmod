@@ -430,6 +430,14 @@ public class BattlegroundsModClient {
         for (var ball : ModItems.DRAGON_BALLS) {
             event.registerItem(dragonBallExt, ball.get());
         }
+        event.registerItem(new IClientItemExtensions() {
+            // Jinwoo's arms hang loose with the daggers, not raised by an item.
+            @Override
+            public net.minecraft.client.model.HumanoidModel.ArmPose getArmPose(net.minecraft.world.entity.LivingEntity entity,
+                    net.minecraft.world.InteractionHand hand, net.minecraft.world.item.ItemStack stack) {
+                return com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(entity) ? net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY : null;
+            }
+        }, ModItems.JINWOO_DAGGERS.get());
         AizenSwordRenderer[] renderer = new AizenSwordRenderer[1];
         event.registerItem(new IClientItemExtensions() {
             @Override
@@ -647,6 +655,10 @@ public class BattlegroundsModClient {
 
     private static void onClientSetup(FMLClientSetupEvent event) {
         BattlegroundsMod.LOGGER.info("Battlegrounds Mod: client setup");
+        // In Jinwoo's own hands the two daggers are drawn by client/fx/jw/JwBody: the item itself shows nothing there.
+        event.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(ModItems.JINWOO_DAGGERS.get(),
+                ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo"), (stack, level, entity, seed) -> entity != null
+                        && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(entity) ? 1 : 0));
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -657,8 +669,6 @@ public class BattlegroundsModClient {
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "combat_crosshair"), com.starkinhon.battlegroundsmod.client.ShoulderCam::renderCrosshair);
-        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
-                ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo_adagas"), com.starkinhon.battlegroundsmod.client.JwTela::daggers);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "despertar_hud"), DespertarHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),

@@ -150,10 +150,12 @@ public final class JwBody {
         q.x = p.x;
         q.y = p.y;
         q.z = p.z;
-        Vector3f a = r.getEulerAnglesZYX(new Vector3f());
-        q.xRot = a.x;
-        q.yRot = a.y;
-        q.zRot = a.z;
+        // not JOML's own getEulerAnglesZYX: once the turn to the side is wide it gives another tilt, and the chest came off the
+        // body in the first cuts (Stark 2026-12-25)
+        Matrix3f t = r.get(new Matrix3f());
+        q.xRot = (float) Math.atan2(t.m12(), t.m22());
+        q.yRot = (float) Math.asin(Mth.clamp(-t.m02(), -1, 1));
+        q.zRot = (float) Math.atan2(t.m01(), t.m00());
     }
 
     // Remembers the pose as the preview's six bones, from the feet.

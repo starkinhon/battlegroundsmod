@@ -46,6 +46,14 @@ final class Cena {
     double skip, free;
     // one of the base attacks: a guard stops the blows instead of the whole move
     boolean basic;
+    // false: what it digs doesn't throw blocks
+    boolean rubble = true;
+    // false: it opens nothing in the ground
+    boolean digs = true;
+    // he goes through whatever is in his way, and the slide at the end is a tunnel
+    boolean plough;
+    // it only goes on while it has someone to hit
+    boolean needs;
     int flags = JwNet.BODY;
     float damage;
     // false: its blows land but whoever takes them is not carried along (a shadow's quick ones)
@@ -64,7 +72,8 @@ final class Cena {
     // told of each one it takes, of each blow that lands
     java.util.function.Consumer<LivingEntity> caught, hit;
     private Foe[] cast;
-    private double was;
+    private double was, back, halt, land, now;
+    private int alone;
     private boolean over;
     private Runnable release = () -> {
     };
@@ -114,6 +123,26 @@ final class Cena {
         origin = new Vec3(me.x, y, me.z);
         rise = me.y - y;
         return this;
+    }
+
+    // At least this far from the target: with less room than that, the scene begins behind him.
+    Cena room(double least) {
+        if ((flags & JwNet.AIR) == 0 && far > 0 && far < least) {
+            back = least - far;
+            far = least;
+            origin = origin.subtract(Math.sin(yaw) * back, 0, Math.cos(yaw) * back);
+        }
+        return this;
+    }
+
+    // The second of the first opponent's throw (0: none).
+    double thrown() {
+        for (Roteiro.Event e : r.events) {
+            if (e.kind() == Roteiro.THROW && e.foe() == 0) {
+                return e.t();
+            }
+        }
+        return 0;
     }
 
     // How far from the opponent the recording has the shadow when its first blow lands, and who that opponent is.
@@ -169,8 +198,12 @@ final class Cena {
     }
 
     Vec3 world(double x, double y, double z) {
+        return world(x, y, z, now);
+    }
+
+    private Vec3 world(double x, double y, double z, double t) {
         double s = Math.sin(yaw), c = Math.cos(yaw);
-        z = Terreno.warp(z, was, far);
+        z = Terreno.warp(z, was, far, back, t);
         return new Vec3(origin.x + c * x + s * z, origin.y + y, origin.z - s * x + c * z);
     }
 
@@ -182,7 +215,7 @@ final class Cena {
     private float[] lifts(Roteiro.Path p) {
         int n = (int) (r.seconds * 60);
         return (flags & JwNet.AIR) != 0 ? new float[n / Terreno.STEP + 2]
-                : Terreno.lifts(level, origin.y, n, i -> world(p.get(0, i / 60.0), 0, p.get(2, i / 60.0)));
+                : Terreno.lifts(level, origin.y, n, (flags & JwNet.HOVER) != 0, i -> world(p.get(0, i / 60.0), 0, p.get(2, i / 60.0), i / 60.0));
     }
 
     // The ground of the scene at one of its places.
@@ -197,6 +230,9 @@ final class Cena {
             return this;
         }
         was = far > 0 ? r.far() : 0;
+        if (basic && body == caster && (foes.isEmpty() || foes.get(0) == null || Math.abs(foes.get(0).getY() - origin.y) < 1.2)) {
+            flags |= JwNet.HOVER;
+        }
         Roteiro.Path j = r.paths.get(actor);
         cast = new Foe[foes.size()];
         for (int i = 0; i < cast.length; i++) {
@@ -221,15 +257,19 @@ final class Cena {
             }
             f.from = Math.max(0, f.from - .05);
         }
-        JwNet.play(level, body, r.name, origin, yaw, far, skip, flags, rise, free, foes);
         int ticks = Mth.ceil(((free > 0 ? free : r.body) - skip) * 20);
-        if (j != null && walk) {
-            float[] up = lifts(j);
+        float[] up = j != null && walk ? lifts(j) : null;
+        boolean ploughs = plough && up != null && (flags & JwNet.AIR) == 0;
+        if (ploughs) {
+            slide(j, up);
+        }
+        JwNet.play(level, body, r.name, origin, yaw, far, skip, flags, rise, free, foes, back, halt, ploughs ? up : null);
+        if (up != null) {
             double rise = this.rise;
             Vec3 away = body.position();
             release = Freeze.holdDriven(body, ticks, age -> {
-                double t = skip + age / 20.0;
-                Vec3 p = world(j.get(0, t), j.get(1, t) + Terreno.at(up, t * 60) + Terreno.rise(rise, t - skip), j.get(2, t));
+                double t = halted(skip + age / 20.0);
+                Vec3 p = world(j.get(0, t), j.get(1, t) + Terreno.at(up, t * 60) + Terreno.rise(rise, t - skip), j.get(2, t), t);
                 float a = (float) Math.toDegrees(-yaw - j.get(3, t));
                 if (!(body instanceof net.minecraft.server.level.ServerPlayer)) {
                     body.setYRot(a);
@@ -258,7 +298,10 @@ final class Cena {
                 finish();
                 return true;
             }
-            double t = skip + age / 20.0;
+            double t = now = skip + age / 20.0;
+            if (ploughs && age < ticks) {
+                open(j, up, t);
+            }
             for (Foe f : cast) {
                 if (f.caughtAt >= 0 && !f.thrown && !f.loose && age % 10 == 0 && total - age > 10) {
                     Stun.apply(f.e, 30);
@@ -266,6 +309,13 @@ final class Cena {
                 if (!f.missed && f.caughtAt < 0 && t >= f.from) {
                     grab(f, age, f == cast[0], total);
                 }
+            }
+            if (needs && age < ticks && java.util.Arrays.stream(cast).allMatch(f -> f.missed || f.caughtAt >= 0 && !f.e.isAlive()) && ++alone > 4) {
+                // nobody there (any more): he doesn't go on cutting the air
+                JwNet.stop(level, body, .25, r.name);
+                finish();
+                soft(body);
+                return true;
             }
             while (next[0] < r.events.size() && r.events.get(next[0]).t() <= t + .025) {
                 event(r.events.get(next[0]++));
@@ -382,11 +432,149 @@ final class Cena {
     }
 
     private Vec3 place(Foe f, double t) {
-        return world(f.path.get(0, t), f.path.get(1, t) + Terreno.at(f.lifts, t * 60), f.path.get(2, t));
+        return world(f.path.get(0, t), f.path.get(1, t) + Terreno.at(f.lifts, t * 60), f.path.get(2, t), t);
+    }
+
+    // ---------- through what is in his way ----------
+
+    private double halted(double t) {
+        return halt > 0 ? Math.min(t, halt) : t;
+    }
+
+    // The slide at the end, all at one height: that of most of the ground along it (a hole he lands in is skimmed over, a wall is dug
+    // through). Through what can't be broken it goes over the top, and when that is too high he stops against it.
+    private void slide(Roteiro.Path j, float[] up) {
+        double end = free > 0 ? free : r.body;
+        land = skip;
+        for (double t = skip; t < end; t += .05) {
+            if (j.get(1, t) > 1) {
+                land = t + .05;
+            }
+        }
+        List<Vec3> way = new ArrayList<>();
+        List<Double> when = new ArrayList<>();
+        for (double t = land; t <= end; t += .025) {
+            Vec3 p = world(j.get(0, t), 0, j.get(2, t), t);
+            if (way.isEmpty() || way.get(way.size() - 1).distanceTo(p) > .3) {
+                way.add(p);
+                when.add(t);
+            }
+        }
+        List<Double> floors = new ArrayList<>();
+        for (Vec3 p : way) {
+            double f = Terreno.floor(level, p.x, origin.y, p.z);
+            if (!Double.isNaN(f)) {
+                floors.add(f);
+            }
+        }
+        java.util.Collections.sort(floors);
+        double low = floors.size() * 3 < way.size() ? origin.y + Terreno.at(up, land * 60) : floors.get(floors.size() / 2), h = low;
+        int free = 0;
+        for (int k = 0; k <= 4 && free < way.size(); k++) {
+            int n = 0;
+            while (n < way.size() && !hard(level, stand(way.get(n), low + k))) {
+                n++;
+            }
+            if (n > free) {
+                free = n;
+                h = low + k;
+            }
+        }
+        if (free == 0 && land <= skip) {
+            // already against it: he skids where he is
+            origin = origin.add(body.getX() - way.get(0).x, 0, body.getZ() - way.get(0).z);
+        }
+        if (free < way.size()) {
+            halt = when.get(Math.max(0, free - 1));
+        }
+        for (int i = (int) (land * 60 / Terreno.STEP); i < up.length; i++) {
+            up[i] = (float) (h - origin.y);
+        }
+    }
+
+    private AABB stand(Vec3 p, double y) {
+        return body.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(p.x, y, p.z).deflate(.05);
+    }
+
+    private void open(Roteiro.Path j, float[] up, double t) {
+        // a little ahead: on his own screen he is already there
+        for (double a = halted(t), b = halted(t + .2); a <= b; a += .025) {
+            if (a < .45) {
+                continue;
+            }
+            Vec3 p = world(j.get(0, a), Math.max(0, j.get(1, a)) + Terreno.at(up, a * 60), j.get(2, a), a), q = world(j.get(0, a + .05), 0, j.get(2, a + .05), a + .05);
+            double dx = q.x - p.x, dz = q.z - p.z, L = Math.max(.01, Math.hypot(dx, dz));
+            boolean slides = a >= land;
+            tunnel(level, p, -dx / L, -dz / L, slides ? 2.1 : .8, slides ? 4 : 2, false);
+            // and room for the camera behind him (what flies goes the other way, not into it)
+            for (int k = 1; slides && L > .05 && k <= 7; k++) {
+                tunnel(level, p.add(dx / L * k, 0, dz / L * k), -dx / L, -dz / L, 2.1, 4, false);
+            }
+            if (a == b) {
+                break;
+            }
+        }
+    }
+
+    // Something there that no move breaks.
+    static boolean hard(ServerLevel level, AABB box) {
+        boolean can = BlockRules.canBreak(level);
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY), Mth.floor(box.minZ), Mth.floor(box.maxX),
+                Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(p);
+            if (s.isAir() || can && s.getDestroySpeed(level, p) >= 0 && !BlockRules.keeps(s)) {
+                continue;
+            }
+            net.minecraft.world.phys.shapes.VoxelShape shape = s.getCollisionShape(level, p);
+            if (!shape.isEmpty() && shape.bounds().move(p).intersects(box)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Everything round him from his feet up goes, some of it flying (dx, dz). steps: what he is about to step on stays.
+    static void tunnel(ServerLevel level, Vec3 at, double dx, double dz, double radius, int height, boolean steps) {
+        if (!BlockRules.canBreak(level)) {
+            return;
+        }
+        net.minecraft.core.BlockPos.MutableBlockPos b = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int y0 = Mth.floor(at.y + .01);
+        for (int x = Mth.floor(at.x - radius); x <= Mth.floor(at.x + radius); x++) {
+            for (int z = Mth.floor(at.z - radius); z <= Mth.floor(at.z + radius); z++) {
+                if (Math.hypot(x + .5 - at.x, z + .5 - at.z) > radius) {
+                    continue;
+                }
+                for (int y = 0; y < height; y++) {
+                    b.set(x, y0 + y, z);
+                    net.minecraft.world.level.block.state.BlockState s = level.getBlockState(b);
+                    if (s.isAir() || s.getDestroySpeed(level, b) < 0 || BlockRules.keeps(s)
+                            || steps && y == 0 && !s.getCollisionShape(level, b).isEmpty() && level.getBlockState(b.above()).getCollisionShape(level, b.above()).isEmpty()) {
+                        continue;
+                    }
+                    if (SubCommon.RANDOM.nextFloat() > (steps ? .35f : .12f) || !BlocosVoando.tear(level, b.immutable(), s,
+                            new Vec3(dx * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3), Jinwoo.rr(.15, .6), dz * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3)))) {
+                        level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                    }
+                }
+            }
+        }
+    }
+
+    // Let go up in the air: the way down doesn't hurt.
+    private static void soft(LivingEntity e) {
+        unstick(e);
+        Tasks.add(age -> {
+            e.resetFallDistance();
+            return age > 60 || age > 2 && e.onGround();
+        });
     }
 
     private void event(Roteiro.Event e) {
         float[] f = e.f();
+        if (!digs && e.kind() != Roteiro.HIT && e.kind() != Roteiro.THROW) {
+            return;
+        }
         switch (e.kind()) {
             case Roteiro.HIT, Roteiro.THROW -> {
                 int i = e.foe();
@@ -413,9 +601,9 @@ final class Cena {
                     Glide.push(foe.e, new Vec3(v.x, f[3] / 20 * lift + .12, v.z));
                 }
             }
-            case Roteiro.CRATER -> crater(level, ground(f[1], f[2]), f[3], f[4], 13);
+            case Roteiro.CRATER -> crater(level, ground(f[1], f[2]), f[3], f[4], rubble ? 13 : 0);
             case Roteiro.CRACK -> crack(level, ground(f[1], f[2]), f[4], f[6]);
-            default -> crater(level, ground(f[1], f[2]), f[3], f[4], 9);
+            default -> crater(level, ground(f[1], f[2]), f[3], f[4], rubble ? 9 : 0);
         }
     }
 
@@ -461,6 +649,7 @@ final class Cena {
         }
     }
 
+    // pow: how hard the blocks fly (0: none do).
     static void crater(ServerLevel level, Vec3 at, double R, double depth, double pow) {
         if (!BlockRules.canBreak(level)) {
             return;
@@ -483,7 +672,7 @@ final class Cena {
                     if (g <= floor || g > top + 3) {
                         continue;
                     }
-                    if (SubCommon.RANDOM.nextFloat() < .3f) {
+                    if (pow > 0 && SubCommon.RANDOM.nextFloat() < .3f) {
                         fling(level, x + dx, g, z + dz, at, pow);
                     }
                     Ruin.dig(level, x + dx, z + dz, floor);
@@ -492,7 +681,7 @@ final class Cena {
             return;
         }
         PnCarve.bowl(level, at.x, at.z, R, depth, Math.max(2, (int) (R * .6)), 0, 0, (pos, s, u) -> {
-            if (SubCommon.RANDOM.nextDouble() < Math.min(.5, 14 / (R * R))) {
+            if (pow > 0 && SubCommon.RANDOM.nextDouble() < Math.min(.5, 14 / (R * R))) {
                 double dx = pos.getX() + .5 - at.x, dz = pos.getZ() + .5 - at.z, L = Math.max(.5, Math.hypot(dx, dz)), q = pow * Jinwoo.rr(.6, 1.2) * .05;
                 BlocosVoando.launch(level, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, s, new Vec3(dx / L * q, Jinwoo.rr(pow * .4, pow) * .05, dz / L * q));
             }

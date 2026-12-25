@@ -1,0 +1,89 @@
+# Sung Jinwoo, rodada 18: V com a legiao de verdade, poca, parar e seguir.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+/tp @s 500 -60 500 0 0
+espera 40
+/dev peso
+/devc camera fixa 500 -50 480 0 28
+/devc tecla v 2
+espera 100
+/devc print jw/v1
+espera 60
+/dev peso
+/devc print jw/v2
+espera 40
+/dev peso
+/devc camera fixa 512 -56 512 150 18
+espera 6
+/devc print jw/v3
+/summon pig 505 -60 512 {NoAI:1b}
+/summon husk 508 -60 518 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 495 -60 520 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon minecraft:zombie 520 -60 495 {PersistenceRequired:1b}
+/devc camera fixa 500 -54 510 -30 25
+espera 20
+/devc print jw/v4
+espera 20
+/devc print jw/v5
+/dev peso
+/dev info @e[type=husk]
+espera 100
+/dev info @e[type=husk]
+/dev info @e[type=pig]
+/kill @e[type=husk]
+/kill @e[type=pig]
+espera 60
+/devc print jw/v6
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 70
+/devc camera fixa 512 -54 516 150 20
+espera 5
+/devc print jw/v7
+/dev peso
+espera 60
+/kill @e[type=soulsbattlegrounds:sombra,limit=60,sort=random]
+espera 5
+/devc print jw/v8
+espera 60
+/dev peso
+/soul escolher jinwoo
+/soul escolher naruto
+espera 10
+/devc print jw/v9
+espera 40
+/soul escolher jinwoo
+/kill @e[type=zombie]
+/tp @s 700 -60 500 0 0
+espera 60
+/dev sombras 9 3 0
+espera 200
+/dev seguir true
+/devc olhar 0 0
+/devc tecla frente 200
+espera 110
+/devc camera fixa 712 -58 508 90 8
+espera 2
+/devc print jw/w1
+espera 4
+/devc print jw/w2
+espera 4
+/devc print jw/w3
+espera 4
+/devc print jw/w4
+sair

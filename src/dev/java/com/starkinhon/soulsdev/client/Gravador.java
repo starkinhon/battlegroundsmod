@@ -62,7 +62,16 @@ public final class Gravador {
     public static Path print(String nome) {
         Path arquivo = raiz().resolve(nome.endsWith(".png") ? nome : nome + ".png");
         salvar(arquivo, true);
-        SoulsDev.log("print " + arquivo + " tick=" + tick);
+        SoulsDev.log("print " + arquivo + " tick=" + tick + " fps=" + Minecraft.getInstance().getFps() + (Minecraft.getInstance().player == null ? "" : " olhar=" + (int) Minecraft.getInstance().player.getYRot() + " " + (int) Minecraft.getInstance().player.getXRot()));
+        if (Minecraft.getInstance().level != null) {
+            int n = 0;
+            for (var e : Minecraft.getInstance().level.entitiesForRendering()) {
+                if (e instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity x && n++ < 6) {
+                    SoulsDev.log("cliente " + x.kind() + " id=" + x.getId() + " pos=" + x.position() + " idade=" + x.tickCount + " removida=" + x.isRemoved() + " ticando="
+                            + Minecraft.getInstance().level.shouldTickDeath(x) + " chunk=" + Minecraft.getInstance().level.hasChunk(x.chunkPosition().x, x.chunkPosition().z));
+                }
+            }
+        }
         return arquivo;
     }
 

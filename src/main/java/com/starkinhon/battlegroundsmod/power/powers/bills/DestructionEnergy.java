@@ -367,7 +367,7 @@ public final class DestructionEnergy {
             for (ServerPlayer viewer : level.players()) {
                 double distance = viewer.position().distanceTo(at);
                 if (distance < radius * 4) {
-                    PacketDistributor.sendToPlayer(viewer, new ModPayloads.ScreenShake((float) (explosao.tremor() * (1 - distance / (radius * 4))), 12));
+                    com.starkinhon.battlegroundsmod.combat.Melee.tremor(viewer, (float) (explosao.tremor() * (1 - distance / (radius * 4))), 12);
                 }
             }
         }

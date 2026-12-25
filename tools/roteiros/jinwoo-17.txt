@@ -1,0 +1,95 @@
+# Sung Jinwoo, rodada 17: o C de perto, com degrau no chao.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+/tp @s 500 -60 500 0 0
+/summon husk 500 -60 502.5 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 501.7 -56.4 499.1 27 35
+/devc mirar
+espera 5
+/devc tecla c 2
+espera 26
+/devc print jw/a1
+espera 34
+/devc print jw/a2
+espera 12
+/devc camera fixa 496.4 -57.4 500.9 -66 20
+espera 3
+/devc print jw/a3
+espera 15
+/devc print jw/a4
+espera 70
+/kill @e[type=husk]
+/tp @s 560 -60 500 0 0
+/summon husk 560 -60 505 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 561.7 -56.4 501.6 27 35
+/devc mirar
+espera 5
+/devc tecla c 2
+espera 26
+/devc print jw/b1
+espera 34
+/devc print jw/b2
+espera 12
+/devc camera fixa 556.4 -57.4 503.4 -66 20
+espera 3
+/devc print jw/b3
+espera 15
+/devc print jw/b4
+espera 70
+/kill @e[type=husk]
+/tp @s 620 -60 500 0 0
+/summon husk 620 -60 512 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 621.7 -56.4 508.6 27 35
+/devc mirar
+espera 5
+/devc tecla c 2
+espera 26
+/devc print jw/c1
+espera 34
+/devc print jw/c2
+espera 12
+/devc camera fixa 616.4 -57.4 510.4 -66 20
+espera 3
+/devc print jw/c3
+espera 15
+/devc print jw/c4
+espera 70
+/kill @e[type=husk]
+/tp @s 680 -60 500 0 0
+espera 20
+/fill 675 -60 504 685 -59 514 grass_block
+/summon husk 680 -58 506 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa 681.7 -54.4 502.6 27 35
+/devc mirar
+espera 5
+/devc tecla c 2
+espera 26
+/devc print jw/u1
+espera 34
+/devc print jw/u2
+espera 12
+/devc camera fixa 676.4 -55.4 504.4 -66 20
+espera 3
+/devc print jw/u3
+espera 15
+/devc print jw/u4
+espera 70
+/kill @e[type=husk]
+sair

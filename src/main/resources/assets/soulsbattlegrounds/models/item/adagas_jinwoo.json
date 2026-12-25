@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "soulsbattlegrounds:item/adagas_jinwoo"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "soulsbattlegrounds:jinwoo": 1
+      },
+      "model": "soulsbattlegrounds:item/adagas_jinwoo_mao"
+    }
+  ]
+}

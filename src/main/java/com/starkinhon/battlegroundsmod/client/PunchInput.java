@@ -46,7 +46,9 @@ public final class PunchInput {
             return;
         }
         // flying the Vimana: the click is its guns, held too (client/VimanaView)
-        if (player != null && player.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana) {
+        // (riding Jinwoo's Kaisel or Tank: the same)
+        if (player != null && (player.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana
+                || player.getVehicle() instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity)) {
             event.setCanceled(true);
             event.setSwingHand(false);
             return;

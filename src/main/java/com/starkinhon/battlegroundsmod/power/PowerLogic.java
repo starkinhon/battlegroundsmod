@@ -426,7 +426,8 @@ public final class PowerLogic {
             "nobara", com.starkinhon.battlegroundsmod.ModItems.NOBARA_HAMMER,
             "sasuke", com.starkinhon.battlegroundsmod.ModItems.KUSANAGI,
             com.starkinhon.battlegroundsmod.power.powers.MoonDemon.ID, com.starkinhon.battlegroundsmod.ModItems.KOKUSHIBO_SWORD,
-            "manipulator", com.starkinhon.battlegroundsmod.ModItems.AIZEN_SWORD);
+            "manipulator", com.starkinhon.battlegroundsmod.ModItems.AIZEN_SWORD,
+            com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.ID, com.starkinhon.battlegroundsmod.ModItems.JINWOO_DAGGERS);
 
     // The weapon a soul carries, or null.
     public static net.minecraft.world.item.Item soulWeapon(String power) {

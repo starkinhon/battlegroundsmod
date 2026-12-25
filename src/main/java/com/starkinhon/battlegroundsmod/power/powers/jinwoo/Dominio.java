@@ -20,7 +20,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 // V, the Monarch's Domain: his shadow opens into a circle 80 blocks wide and the whole army comes out of it, for free while it
-// lasts; the rest of the circle fills with a legion that cuts whoever steps among it. Shift+V, his Decree: the same ground lit
+// lasts; the rest of the circle fills with a legion of real soldiers (Sombras.legion), that go for whoever is among them. Shift+V, his Decree: the same ground lit
 // in violet, every shadow of his half stronger. He only stands there (Stark 2026-12-25).
 final class Dominio {
     static final double R = 40;
@@ -158,7 +158,7 @@ final class Dominio {
         a.until = a.age + CLOSING;
         send(a);
         if (a.army) {
-            Sombras.dismissed(a.lord);
+            Sombras.dismissed(a.lord, a.at);
         }
         SubCommon.sound(a.level, a.at, SoundEvents.SOUL_ESCAPE.value(), 5, .5f);
     }
@@ -177,27 +177,53 @@ final class Dominio {
             if (a.age % 40 == 0) {
                 send(a);
             }
-            if (a.army && a.age > 170 && a.age % 20 == 0) {
+            if (a.army && a.age > 160 && a.age % 10 == 0) {
                 legion(a);
             }
         }
     }
 
-    // Who walks among the legion takes its swords.
+    // Whoever is among them has the nearest of the legion on him, so many at a time: one falls, the next one steps up. The rest
+    // keep their places.
     private static void legion(Area a) {
+        List<SombraEntity> men = Sombras.legion(a.lord);
+        if (men.isEmpty()) {
+            return;
+        }
         List<LivingEntity> in = new ArrayList<>();
-        for (LivingEntity e : Combat.inRadius(a.level, a.at, R - 2, a.lord)) {
-            double r = e.position().subtract(a.at).horizontalDistance();
-            if (r > 9 && e.onGround() && Cena.ok(a.lord).test(e) && Sombras.ownerOf(e) != a.lord && !SubCommon.hasState(e, "agarrado")
-                    && !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(a.lord, e)) {
+        for (LivingEntity e : Combat.inRadius(a.level, a.at, R + 1, a.lord)) {
+            if (in.size() < 10 && !(e instanceof SombraEntity) && Sombras.foe(a.lord, e, 200) && Sombras.enemy(a.lord, e) && !SubCommon.hasState(e, "agarrado")) {
                 in.add(e);
             }
         }
-        for (LivingEntity e : in) {
-            Combat.hurtBarrage(a.lord, e, Jinwoo.frac(.006 * might(a.lord)));
-            Vec3 d = new Vec3(Jinwoo.rr(-1, 1), 0, Jinwoo.rr(-1, 1));
-            Adagas.neon(a.level, e, d.lengthSqr() < .01 ? new Vec3(1, 0, 0) : d.normalize(), Jinwoo.rr(-.8, .8), 1, 3, .8, false, 0);
-            SubCommon.sound(a.level, e.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8f, .7f);
+        List<SombraEntity> free = new ArrayList<>();
+        Map<LivingEntity, Integer> on = new HashMap<>();
+        for (SombraEntity s : men) {
+            if (s.getTarget() != null && (!in.contains(s.getTarget()) || s.distanceTo(s.getTarget()) > 26)) {
+                s.after(null);
+            }
+            if (s.getTarget() == null) {
+                free.add(s);
+            } else {
+                on.merge(s.getTarget(), 1, Integer::sum);
+            }
         }
+        for (LivingEntity e : in) {
+            int want = EACH - on.getOrDefault(e, 0);
+            if (want > 0) {
+                free.sort(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(e)));
+                for (int i = 0; i < want && !free.isEmpty() && free.getFirst().distanceTo(e) < 20; i++) {
+                    free.removeFirst().after(e);
+                }
+            }
+        }
+    }
+
+    private static final int EACH = 12;
+
+    // The domain he opened there is still open.
+    static boolean stands(LivingEntity lord, Vec3 at) {
+        Area a = AREAS.get(lord);
+        return a != null && !a.over && a.army && a.at == at;
     }
 }

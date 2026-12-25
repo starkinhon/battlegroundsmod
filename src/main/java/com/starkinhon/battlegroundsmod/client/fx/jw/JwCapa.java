@@ -129,7 +129,7 @@ final class JwCapa {
         c.dur = dur;
         c.topo = new JwTopo(level, at, (int) (c.L * 1.45f) + 4);
         CAPES.add(c);
-        BnFx.shake(.5f, at);
+        BnFx.shakeSure(.5f, at);
         JwLamps.boom(at.add(0, 1.5, 0), 2.6f, .5f, JwLamps.BLUE);
     }
 
@@ -201,12 +201,17 @@ final class JwCapa {
         veil = JwGl.make(NOISE + VEIL_V.replace("%SHAPE%", SHAPE), NOISE + COLD + VEIL_F, 1, 2, "uE", 3, 1, "uF", 3, 1, "uL", 1, 1, "uAb", 1, 1, "uK", 1, 1, "uHot", 1, 1);
     }
 
+    private static double clock;
+
     static void frame(ClientLevel level, float dt, double T) {
+        // by the clock: on a slow machine the light doesn't outlive the moment
+        float real = (float) Mth.clamp(T - clock, 0, 2);
+        clock = T;
         if (EXITS.isEmpty() && CAPES.isEmpty()) {
             return;
         }
         meshes();
-        EXITS.removeIf(e -> (e.t += dt) > e.dur);
+        EXITS.removeIf(e -> (e.t += real) > e.dur);
         for (Exit e : EXITS) {
             float in = smooth(e.t / .7f), out = smooth((e.dur - e.t) / 1.2f);
             e.k = e.t <= 0 ? 0 : in * Mth.lerp(smooth((e.t - e.peak + .25f) / .6f), .42f, 1) * out;

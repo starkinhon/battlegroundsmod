@@ -200,7 +200,8 @@ public final class Blood {
         if (hand.getItem() instanceof com.starkinhon.battlegroundsmod.item.NobaraHammerItem) {
             return false;
         }
-        if (hand.getItem() instanceof SwordItem || hand.getItem() instanceof AxeItem) {
+        if (hand.getItem() instanceof SwordItem || hand.getItem() instanceof AxeItem
+                || com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker)) {
             return true;
         }
         return Combat.technique() && BLADE_POWERS.contains(powerOf(attacker));
