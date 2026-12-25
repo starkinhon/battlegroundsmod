@@ -48,6 +48,7 @@ public final class SoulColors {
         put("pain", 252, .42f); // Pain: Lilás do Rinnegan
         put("barbanegra", 8, .14f); // Barba Negra: Breu da Yami Yami
         put("gilgamesh", 44, .88f); // Gilgamesh: Ouro do tesouro
+        put("jinwoo", 216, .90f); // Jinwoo: Azul do Monarca das Sombras
         put("rubber_boy", 42, .20f); // Luffy: Branco do Nika
         put("one_punch", 50, .06f); // Saitama: Careca (branco)
         put("kuririn", 52, .78f); // Kuririn: Amarelo do Kienzan

@@ -211,6 +211,8 @@ public final class ArenaParty {
                 next = shot.getOwner();
             } else if (e instanceof com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone clone) {
                 next = clone.ownerEntity();
+            } else if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ownerOf(e) != null) {
+                next = com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ownerOf(e);
             } else if (e instanceof net.minecraft.world.entity.OwnableEntity pet) {
                 next = pet.getOwner();
             } else if (e instanceof net.minecraft.world.entity.TraceableEntity traced) {

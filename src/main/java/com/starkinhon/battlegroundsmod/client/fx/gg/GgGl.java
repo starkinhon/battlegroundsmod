@@ -43,7 +43,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 // graphics card once, and everything that uses one mesh with one shader goes in a single instanced draw, however many there
 // are: 90 weapons falling, 1800 links, 260 portals. One instance = its matrix (camera-relative) and three groups of four
 // numbers the shader reads (iA, iB, iC). The way the draw is made is InoFlowers'.
-final class GgGl {
+public final class GgGl {
     static final String[] SHADERS = {"gate", "glow", "trail", "halo", "luz", "brilho", "crown", "drop", "ghost", "selo", "onda", "flash", "vortex", "tear",
             "glass", "ea", "leaf", "leafglow", "jet", "neon", "ship", "metal", "dust", "silhueta", "storm",
             "ceu", "parede", "arma", "risco", "raio"};
@@ -52,6 +52,12 @@ final class GgGl {
     private static final int VERTEX = 32;
     private static final Map<String, ShaderInstance> SHADER = new HashMap<>();
     static ShaderInstance lamps;
+
+    // the lamps shader is anybody's: Jinwoo's blue uses it too (jw/JwLamps)
+    public static ShaderInstance lamps() {
+        return lamps;
+    }
+
     private static final Map<String, Mesh> MESHES = new HashMap<>();
     // in the order they are drawn
     private static final Map<String, Batch> BATCHES = new LinkedHashMap<>();

@@ -19,6 +19,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<PowerData>> POWER = ATTACHMENT_TYPES.register("power",
             () -> AttachmentType.builder(() -> new PowerData()).serialize(PowerData.CODEC).copyOnDeath().build());
 
+    // Sung Jinwoo's army (power/powers/jinwoo/Arsenal). Saved and kept on death.
+    public static final Supplier<AttachmentType<net.minecraft.nbt.CompoundTag>> ARSENAL = ATTACHMENT_TYPES.register("jinwoo_arsenal",
+            () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
+
     // Standard moves (dodge, air jump) for any fighter, players and bosses. Not saved.
     public static final Supplier<AttachmentType<MovementData>> MOVEMENT = ATTACHMENT_TYPES.register("movement",
             () -> AttachmentType.builder(() -> new MovementData()).build());

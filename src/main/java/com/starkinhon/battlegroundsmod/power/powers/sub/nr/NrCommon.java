@@ -229,6 +229,9 @@ public final class NrCommon {
             // Barba Negra: B Liberacao (spits his own belly), Shift+C Kaikyo (tilts the ground of 46).
             com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID + ":" + PowerData.SLOT_EXTRA,
             com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.ID + ":" + PowerData.SLOT_EXTRA,
+            // Jinwoo: his shadows are his alone (B Arsenal, Shift+B Extracao, Shift+Z Troca de Sombras).
+            com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.ID + ":" + PowerData.SLOT_EXTRA, com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.ID + ":" + PowerData.SLOT_SHIFT_EXTRA,
+            com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.ID + ":" + PowerData.SLOT_SHIFT,
             com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID + ":" + (PowerData.SLOT_SHIFT + 2));
     private static final Set<String> UNCOPYABLE_POWERS = Set.of(Hashirama.ID, FreezaTotal.ID, Toji.ID);
 

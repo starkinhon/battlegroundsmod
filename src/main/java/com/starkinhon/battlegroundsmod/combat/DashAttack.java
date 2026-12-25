@@ -49,6 +49,9 @@ public final class DashAttack {
         if (!Movement.free(attacker)) {
             return false;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.held(attacker) && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Adagas.dash(attacker, level, Melee.multiplier(attacker))) {
+            return true;
+        }
         DashAtaqueSpec spec = DashAtaqueSpec.get();
         PowerData data = attacker.getData(ModAttachments.POWER);
         int interrupts = data.interrupts;

@@ -324,6 +324,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(ScreenFx::onComputeFov);
         com.starkinhon.battlegroundsmod.client.VimanaView.register();
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgFx::onFogColor);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.jw.JwFx::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);
@@ -380,6 +381,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.AirFightClient::onKey);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Pre.class, com.starkinhon.battlegroundsmod.client.AirFightClient::tickPre);
         NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, com.starkinhon.battlegroundsmod.client.fx.AzulRenderer::onScroll);
+        NeoForge.EVENT_BUS.addListener(InputEvent.MouseScrollingEvent.class, com.starkinhon.battlegroundsmod.client.fx.jw.JwMao::onScroll);
         // The mod's keys win over another mod's key on the same key (KeyPriority): first and last of every key event.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyFirst);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.KeyPriority::onKeyLast);
@@ -655,6 +657,8 @@ public class BattlegroundsModClient {
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "combat_crosshair"), com.starkinhon.battlegroundsmod.client.ShoulderCam::renderCrosshair);
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
+                ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo_adagas"), com.starkinhon.battlegroundsmod.client.JwTela::daggers);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "despertar_hud"), DespertarHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),
@@ -807,6 +811,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.TODO.get(), context -> new SoulBossRenderer<>(context, "todo", false));
         event.registerEntityRenderer(ModEntities.INUMAKI.get(), context -> new SoulBossRenderer<>(context, "inumaki", true));
         event.registerEntityRenderer(ModEntities.MIWA.get(), context -> new SoulBossRenderer<>(context, "miwa", true));
+        event.registerEntityRenderer(ModEntities.SOMBRA.get(), com.starkinhon.battlegroundsmod.client.SombraRenderer::new);
         event.registerEntityRenderer(ModEntities.NARUTO_CLONE.get(), com.starkinhon.battlegroundsmod.client.NarutoCloneRenderer::new);
         event.registerEntityRenderer(ModEntities.CURSED_PLUSH.get(), com.starkinhon.battlegroundsmod.client.CursedPlushRenderer::new);
         // the Dragon Ball biomes' creatures, box models from the approved preview (client/blocky)
@@ -927,6 +932,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();
         Aura.tick();

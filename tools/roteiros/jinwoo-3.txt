@@ -1,0 +1,66 @@
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/tp @s -40 -60 0 0 0
+/fill -48 -60 24 -34 -52 34 minecraft:oak_planks hollow
+/summon husk -40 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa -24 -52 -2 50 12
+/devc mirar
+espera 5
+/devc tecla x 70
+espera 8
+/devc print jw/x1
+espera 3
+/devc print jw/x2
+/tp @s -40 -60 0 -20 -35
+espera 10
+/devc print jw/x3
+espera 8
+/devc print jw/x4
+/tp @s -40 -60 0 10 12
+espera 5
+/devc print jw/x5
+espera 3
+/devc print jw/x6
+espera 6
+/tp @s -40 -60 0 0 -4
+espera 14
+/devc print jw/x7
+espera 14
+/devc print jw/x8
+espera 4
+/devc print jw/x9
+espera 6
+/devc print jw/x10
+espera 70
+/kill @e[type=husk]
+/tp @s -80 -60 0 0 0
+/summon husk -80 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 60
+/devc camera fixa -64 -50 -4 45 15
+/devc mirar
+espera 5
+/devc tecla x 2
+espera 24
+/devc print jw/t1
+espera 12
+/devc print jw/t2
+espera 14
+/devc print jw/t3
+espera 38
+/devc print jw/t4
+espera 6
+/devc print jw/t5
+/dev info @e[type=husk]
+espera 5
+sair

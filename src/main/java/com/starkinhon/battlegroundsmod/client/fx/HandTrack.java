@@ -94,6 +94,24 @@ public final class HandTrack {
                 .rotate(new Quaternionf().rotationZYX(a.v[o + 5], a.v[o + 4], a.v[o + 3]));
     }
 
+    // The arm's own place in the world, from the feet: blocks, y up the arm, x to their left, z ahead (the way a mesh made for a
+    // preview is held). Null when the model was not drawn lately.
+    public static org.joml.Matrix4f held(LivingEntity e, boolean right, float partial) {
+        Arms a = ARMS.get(e.getId());
+        if (a == null || e.level() == null || e.level().getGameTime() - a.time > 3) {
+            return null;
+        }
+        int o = right ? 0 : 9;
+        float s = 0.9375f, yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
+        org.joml.Matrix4f m = new org.joml.Matrix4f();
+        if (e instanceof Player && e.isCrouching()) {
+            m.translate(0, -0.125f * e.getScale(), 0);
+        }
+        return m.rotateY((180 - yaw) * Mth.DEG_TO_RAD).scale(e.getScale()).scale(-s, -s, s).translate(0, -1.501f, 0)
+                .translate(a.v[o] / 16, a.v[o + 1] / 16, a.v[o + 2] / 16).rotate(new Quaternionf().rotationZYX(a.v[o + 5], a.v[o + 4], a.v[o + 3]))
+                .scale(1 / s, -1 / s, -1 / s);
+    }
+
     public static void clear() {
         ARMS.clear();
     }

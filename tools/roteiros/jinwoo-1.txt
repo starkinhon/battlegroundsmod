@@ -1,0 +1,58 @@
+# Sung Jinwoo, rodada 1: adagas no slot 1 (combo, investida, forte, barragem) e Z tocado.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/summon husk 0 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 100
+/devc camera fixa 3.5 -58.2 3.5 135 8
+espera 10
+/devc print jw/adagas
+/devc tecla ataque 1
+espera 3
+/devc print jw/c1
+espera 6
+/devc tecla ataque 1
+espera 3
+/devc print jw/c2
+espera 6
+/devc tecla ataque 1
+espera 4
+/devc print jw/c3
+espera 30
+/tp @s 0 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 0 -60 13 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc camera fixa 9 -55 -6 28 10
+/devc mirar
+espera 5
+/devc print jw/z0
+/devc tecla z 2
+espera 10
+/devc print jw/z1
+espera 10
+/devc print jw/z2
+espera 14
+/devc print jw/z3
+espera 20
+/devc print jw/z4
+espera 22
+/devc print jw/z5
+espera 6
+/devc print jw/z6
+espera 12
+/devc print jw/z7
+espera 40
+/devc print jw/z8
+/dev info @e[type=husk]
+espera 60
+sair

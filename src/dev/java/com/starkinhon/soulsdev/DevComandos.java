@@ -171,6 +171,22 @@ public final class DevComandos {
                         .executes(c -> tecnica(c.getSource(), StringArgumentType.getString(c, "id"), false))
                         .then(Commands.literal("tirar")
                                 .executes(c -> tecnica(c.getSource(), StringArgumentType.getString(c, "id"), true)))));
+        // o Arsenal do Jinwoo sem precisar extrair: quais das 8 (bits), soldados e magos; 0 0 0 guarda todas
+        root.then(Commands.literal("sombras").then(Commands.argument("quais", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 255))
+                .then(Commands.argument("soldados", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100))
+                        .then(Commands.argument("magos", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 100)).executes(c -> {
+                            var p = c.getSource().getPlayerOrException();
+                            int q = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "quais"), so = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "soldados");
+                            int ma = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "magos");
+                            if (q + so + ma == 0) {
+                                com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.recall(p);
+                                return 1;
+                            }
+                            var a = p.getData(com.starkinhon.battlegroundsmod.ModAttachments.ARSENAL);
+                            a.putInt("s", Math.max(a.getInt("s"), so));
+                            a.putInt("m", Math.max(a.getInt("m"), ma));
+                            return com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.call(p, c.getSource().getLevel(), q, so, ma);
+                        })))));
         root.then(Commands.literal("voo").executes(c -> voo(c.getSource())));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())

@@ -153,7 +153,8 @@ public final class FxWorld {
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
                 // the villains' tournament entities: without them here the pass is skipped when nothing else is on screen
-                || PnFx.active() || BnFx.active() || com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active();
+                || PnFx.active() || BnFx.active() || com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.active()
+                || com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.active();
         if (!world && !ScreenFx.needsScene()) {
             return;
         }
@@ -183,6 +184,7 @@ public final class FxWorld {
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
             // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.
             com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.lightPass(event);
+            com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.lightPass(event);
         }
         if (world) {
             draw(event, flat);
@@ -427,6 +429,7 @@ public final class FxWorld {
             BnFx.render(camera, partial);
             // Gilgamesh's kit: the portals, the neon weapons, the chains, Ea, the Vimana (client/fx/gg/GgFx).
             com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.render(event, camera, partial);
+            com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.render(event, camera, partial);
             // Pain's kit: the shells, the moon, the dome, the rods, the Asura arms (client/fx/PnFx).
             PnFx.render(camera, partial);
         }

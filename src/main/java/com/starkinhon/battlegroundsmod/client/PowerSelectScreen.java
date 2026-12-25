@@ -193,6 +193,7 @@ public class PowerSelectScreen extends Screen {
             case "pain" -> "Naruto";
             case "barbanegra" -> "One Piece";
             case "gilgamesh" -> "Fate";
+            case "jinwoo" -> "Solo Leveling";
             default -> "";
         };
     }
