@@ -80,8 +80,8 @@ final class JwTroca {
             JwLamps.boom(p.add(0, 1.2, 0), 4.5f, .4f, JwLamps.BLUE);
             burst(p, 16);
         }
-        BnFx.shake(.5f, w.a);
-        BnFx.shake(.5f, w.b);
+        BnFx.shakeSure(.5f, w.a);
+        BnFx.shakeSure(.5f, w.b);
         double L = w.a.distanceTo(w.b);
         for (double u = .8; u < L; u += 1.2) {
             Vec3 p = w.a.lerp(w.b, u / L);

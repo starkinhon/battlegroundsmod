@@ -872,6 +872,7 @@ public class SoulBossAI extends Goal {
             // (Chaos: no plan for the charge, each technique uses its own random.)
             BossOrder.give(boss, tactics().order(this, move));
         }
+        com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.calm(boss);
         boolean cast = PowerLogic.cast(boss, skill.slot());
         // Whatever the move didn't take is dropped, so it can't reach a later one.
         BossOrder.clear(boss);

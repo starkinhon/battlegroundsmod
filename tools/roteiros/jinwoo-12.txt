@@ -1,0 +1,69 @@
+# Sung Jinwoo, rodada 12: sombra nenhuma treme a tela (as 8 com tropa, depois almas extraídas), e os golpes dele continuam tremendo.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/dev sombras 255 30 10
+espera 90
+/say FASE exercito
+/summon husk -4 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 0 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 4 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 12 -56 8 95 14
+espera 100
+/devc print jw/t1
+espera 200
+/devc print jw/t2
+/say FASE fim
+/dev sombras 0 0 0
+/kill @e[type=husk]
+/tp @s 60 -60 0 0 0
+espera 20
+/devc camera fixa 65 -57.6 8 125 10
+/summon soulsbattlegrounds:kakashi 57 -60 5 {NoAI:1b}
+/summon soulsbattlegrounds:kakashi 59 -60 5 {NoAI:1b}
+/summon soulsbattlegrounds:kakashi 61 -60 5 {NoAI:1b}
+/summon soulsbattlegrounds:sasuke 63 -60 5 {NoAI:1b}
+espera 20
+/execute as @e[type=soulsbattlegrounds:kakashi] run damage @s 100000 minecraft:player_attack by @p
+/execute as @e[type=soulsbattlegrounds:sasuke] run damage @s 100000 minecraft:player_attack by @p
+espera 50
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 90
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 90
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 90
+/say FASE almas
+/summon husk 57 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 72 -56 10 95 14
+espera 200
+/devc print jw/t3
+espera 300
+/devc print jw/t4
+/say FASE fim2
+/dev sombras 0 0 0
+espera 80
+/say FASE dele
+/tp @s 60 -60 12 0 0
+espera 10
+/devc tecla z 2
+espera 60
+sair

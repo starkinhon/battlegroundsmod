@@ -10,7 +10,6 @@ import java.util.Map;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import com.starkinhon.battlegroundsmod.client.fx.BnFx;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.JwNet;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity;
 
@@ -625,7 +624,6 @@ final class JwSombras {
                     JwLamps.boom(o.b.add(0, .6, 0), o.R * 2.2f, .7f, JwLamps.BLUE);
                     JwFx.sparks(o.b, Math.round(5 + o.R * 3), 5);
                     JwFx.pool(o.b.add(0, -.9, 0), o.R * .8f, 4, .16f);
-                    BnFx.shake(.25f, o.b);
                 }
             } else {
                 float q = Mth.clamp(o.t / (.62f + o.R * .05f), 0, 1);

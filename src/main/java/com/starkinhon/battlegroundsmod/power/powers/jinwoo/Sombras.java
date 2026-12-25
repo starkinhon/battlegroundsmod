@@ -59,6 +59,8 @@ public final class Sombras {
         boolean free;
         // already out when the domain opened: free meanwhile
         boolean lent;
+        // when the clients were last told its powers are being used
+        long calm;
     }
 
     private record Plan(List<String> named, int soldiers, int mages) {
@@ -121,6 +123,21 @@ public final class Sombras {
     public static LivingEntity ownerOf(Entity e) {
         Out o = e == null || FIELD.isEmpty() ? null : FIELD.get(e.getUUID());
         return o == null ? null : o.lord;
+    }
+
+    // Whether the code running now is a shadow's: what it does never shakes anybody's screen.
+    public static boolean acting() {
+        return !FIELD.isEmpty() && ownerOf(com.starkinhon.battlegroundsmod.combat.Tasks.owner()) != null;
+    }
+
+    // A soul he took is using its powers (called every tick while a move of its lasts): the effects of the other characters
+    // shake the screen by themselves on the client, so the client is told to hold them.
+    public static void calm(Entity e) {
+        Out o = e == null || FIELD.isEmpty() ? null : FIELD.get(e.getUUID());
+        if (o != null && o.body instanceof SoulBoss && e.level() instanceof ServerLevel level && level.getGameTime() - o.calm >= 10) {
+            o.calm = level.getGameTime();
+            JwNet.send(level, JwNet.CALM, e.getId(), e.position(), 60);
+        }
     }
 
     // Both on the same Jinwoo's side: he and a shadow of his, or two of them.

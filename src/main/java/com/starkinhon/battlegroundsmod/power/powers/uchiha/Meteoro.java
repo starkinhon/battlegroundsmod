@@ -188,7 +188,7 @@ public final class Meteoro {
                 double distance = viewer.position().distanceTo(pos);
                 if (distance < radius * 2) {
                     float strength = (float) (impacto.tremerTela() * (1 - distance / (radius * 2)));
-                    PacketDistributor.sendToPlayer(viewer, new ModPayloads.ScreenShake(strength, 30));
+                    com.starkinhon.battlegroundsmod.combat.Melee.tremor(viewer, strength, 30);
                 }
             }
         }

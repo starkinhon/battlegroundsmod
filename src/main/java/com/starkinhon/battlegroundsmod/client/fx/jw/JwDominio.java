@@ -181,7 +181,7 @@ public final class JwDominio {
 
     private static void shake(Dom d, float k) {
         if (k > 0) {
-            BnFx.shake(k, d.at);
+            BnFx.shakeSure(k, d.at);
         }
     }
 

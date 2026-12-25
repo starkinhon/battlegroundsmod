@@ -143,7 +143,7 @@ final class JwRush {
         JwFx.sparks(c, 14, 16);
         JwFx.dust(level, q.p, 8, 1, 11, 1.5f);
         JwLamps.boom(c, 6, .5f, JwParts.RND.nextBoolean() ? JwLamps.RED : JwLamps.BLUE);
-        com.starkinhon.battlegroundsmod.client.fx.BnFx.shake(.45f, c);
+        com.starkinhon.battlegroundsmod.client.fx.BnFx.shakeSure(.45f, c);
     }
 
     static boolean hidden(int id) {

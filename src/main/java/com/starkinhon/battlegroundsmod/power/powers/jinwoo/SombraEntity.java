@@ -303,7 +303,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                     Sombras.distract(this, t);
                     SubCommon.sound(level, Combat.center(t), com.starkinhon.battlegroundsmod.ModSounds.COMBATE_ESPADA_HIT.get(), .3f, (float) Jinwoo.rr(1, 1.3));
                     if (m == LEAP) {
-                        JwNet.boom(level, Combat.center(t), 2.6, .3, false, .12, 5);
+                        JwNet.boom(level, Combat.center(t), 2.6, .3, false, 0, 5);
                     }
                 }
             }

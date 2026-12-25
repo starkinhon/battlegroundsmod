@@ -130,7 +130,7 @@ final class JwSoltas {
                         JwFx.sparks(q, 10, 8);
                     }
                     JwFx.ring(at, 3, .3f, .5f, 0);
-                    BnFx.shake(.35f, at);
+                    BnFx.shakeSure(.35f, at);
                 }
                 p.linger += Math.max(dt, .0001f);
                 p.b[0].trail.draw(0);

@@ -160,7 +160,7 @@ public final class JwFx {
                 JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwLamps.BLUE);
                 sparks(pos, (int) f[4], 6 + f[0] * 1.6f);
                 if (f[3] > 0) {
-                    BnFx.shake(f[3], pos);
+                    BnFx.shakeSure(f[3], pos);
                 }
             }
             case JwNet.DUST -> dust(level, pos, (int) f[0], f[1], f[2], f[3]);
@@ -170,6 +170,7 @@ public final class JwFx {
                 }
             }
             case JwNet.RING -> ring(pos, f[0], f[1], f[2], (int) f[3]);
+            case JwNet.CALM -> com.starkinhon.battlegroundsmod.client.ScreenShake.calm((int) f[0]);
             case JwNet.HANDS -> JwMao.army(id, pos, f);
             default -> JwSombras.receive(kind, id, pos, f);
         }

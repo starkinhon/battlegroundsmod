@@ -338,6 +338,13 @@ public final class Melee {
 
     static void shake(LivingEntity entity, float strength, int ticks) {
         if (strength > 0 && entity instanceof ServerPlayer player) {
+            tremor(player, strength, ticks);
+        }
+    }
+
+    // Shakes someone's screen, unless it is one of Jinwoo's shadows doing it.
+    public static void tremor(ServerPlayer player, float strength, int ticks) {
+        if (!com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.acting()) {
             PacketDistributor.sendToPlayer(player, new ModPayloads.ScreenShake(strength, ticks));
         }
     }

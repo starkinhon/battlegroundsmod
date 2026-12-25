@@ -215,9 +215,13 @@ final class JwPlay {
     private void event(ClientLevel level, int kind, float[] e) {
         switch (kind) {
             case JwClip.SHAKE -> {
+                // a shadow never shakes the screen: there can be a hundred of them (Stark 2026-12-25)
+                if ((flags & JwNet.SHADOW) != 0) {
+                    return;
+                }
                 JwClip.Actor a = c.actors.get(c.shadow.isEmpty() ? "J" : c.shadow);
                 Vec3 p = a == null ? s.world(0, 0, 0) : place(level, a, e[0] * JwClip.FPS);
-                BnFx.shake(e[1] * .62f, p);
+                BnFx.shakeSure(e[1] * .62f, p);
             }
             case JwClip.IMPACT -> {
                 int n = Mth.clamp((int) e[4], 1, 3), m = e.length > 5 && e[5] == 1 ? 1 : 2;

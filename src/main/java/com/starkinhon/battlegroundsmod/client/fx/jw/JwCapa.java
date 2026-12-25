@@ -129,7 +129,7 @@ final class JwCapa {
         c.dur = dur;
         c.topo = new JwTopo(level, at, (int) (c.L * 1.45f) + 4);
         CAPES.add(c);
-        BnFx.shake(.5f, at);
+        BnFx.shakeSure(.5f, at);
         JwLamps.boom(at.add(0, 1.5, 0), 2.6f, .5f, JwLamps.BLUE);
     }
 
