@@ -39,7 +39,8 @@ final class JwSombras {
             {20, -30, 0, 12, -22, 0, -18, 44, 0, -104, 0, 8, 40, 0, 34, -52, 0, -4, 40, 0, 4},
             {34, 0, 0, 26, 0, 0, -36, 0, 0, -46, 0, 10, -48, 0, -10, -62, 0, -8, 30, 0, 8}};
 
-    private static final class Seen {
+    static final class Seen {
+        // null: one of the legion of his domain (client/fx/jw/JwDominio)
         final SombraEntity e;
         final JwPlay.Blend blend = new JwPlay.Blend();
         JwPlay act;
@@ -55,7 +56,7 @@ final class JwSombras {
 
         Seen(SombraEntity e) {
             this.e = e;
-            move = e.move();
+            move = e == null ? 0 : e.move();
         }
     }
 
@@ -189,8 +190,11 @@ final class JwSombras {
                 if (!k.lit && s.rise() > 0) {
                     k.lit = true;
                     if (s.rising() && !s.kind().named()) {
-                        JwFx.pool(e.position(), .85f, 5, .3f);
-                        JwCapa.exit(e.position(), .72f, 3, 2.1f, .75f, .1f);
+                        float up = s.rise() / 20f;
+                        if (up < 3) {
+                            JwFx.pool(e.position(), .85f, 5, .3f);
+                        }
+                        JwCapa.exit(e.position(), .72f, up + .7f, 2.1f, up < 3 ? .75f : up - 1.9f, .1f);
                     }
                 }
             }
@@ -357,6 +361,15 @@ final class JwSombras {
         if (e.hurtTime > 0) {
             s.hot = Math.max(s.hot, .9f * e.hurtTime / 10);
         }
+        if (t < rise && rise > 3) {
+            // out of his domain: only the head, then every eye at once, then all of them on their feet
+            float o = t - rise + 2.65f, u = t - rise + 1.9f;
+            s.y = Mth.lerp(JwCapa.smooth(t / 1.5f), -2.3f, -1.26f) + 1.26f * JwCapa.smooth(u / 1.9f);
+            s.eye = o < 0 ? 0 : o < .12f ? 1.9f * o / .12f : Mth.lerp(Mth.clamp((o - .12f) / .8f, 0, 1), 1.9f, 1);
+            s.hot = Math.max(s.hot, o < 0 ? 0 : Mth.clamp(1 - o, 0, 1));
+            toward(s.pose, u < .2f ? EMERGE : mage ? MPE : PE, 1 - (float) Math.exp(-dt * 4));
+            return;
+        }
         if (t < rise) {
             float q = t / rise;
             s.y = -2.1f + .82f * JwCapa.smooth(q / .42f) + 1.28f * JwCapa.smooth((q - .36f) / .64f);
@@ -436,6 +449,15 @@ final class JwSombras {
         float j = JwCapa.smooth((1 - r.distance(l)) / .5f);
         Vector3f o = r.add(0, .17f + s.orb * .8f, 0, new Vector3f()).lerp(new Vector3f(r).add(l).mul(.5f).add(0, 0, .16f), j);
         return new JwGl.Scene().at(s.at.x, s.at.y + s.y + hover(s), s.at.z, s.yaw).world(o.x, o.y, o.z);
+    }
+
+    static void figures(List<Seen> live, boolean mage, double T, Vec3 cam) {
+        figures(live, List.of(), mage, T, cam);
+    }
+
+    // One of the legion: its pose of the moment. how: 0 hidden to the head, 1 at ease, 2 on guard, 3 pulls its sword back, 4 strikes.
+    static void legion(Seen s, int how, float k) {
+        toward(s.pose, how == 0 ? EMERGE : how == 1 ? PE : how == 2 ? GUARDA : how == 3 ? BACK[0] : STRUCK[0], k);
     }
 
     private static void figures(List<Seen> live, List<Melt> gone, boolean mage, double T, Vec3 cam) {

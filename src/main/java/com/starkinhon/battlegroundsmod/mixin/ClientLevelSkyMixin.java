@@ -41,6 +41,7 @@ public abstract class ClientLevelSkyMixin {
     @ModifyReturnValue(method = "getCloudColor", at = @At("RETURN"), require = 0)
     private Vec3 soulsbattlegrounds$cloudsInStorm(Vec3 color) {
         float k = GgFx.storm(), n = GgFx.night();
+        n = Math.max(n, com.starkinhon.battlegroundsmod.client.fx.jw.JwDominio.dark());
         Vec3 c = k <= 0 ? color : color.lerp(new Vec3(.17, .02, .035), k);
         return n <= 0 ? c : c.lerp(new Vec3(.03, .028, .04), n);
     }
@@ -48,14 +49,16 @@ public abstract class ClientLevelSkyMixin {
     // The day behind the clouds, which let some of it through.
     @ModifyReturnValue(method = "getSkyColor", at = @At("RETURN"), require = 0)
     private Vec3 soulsbattlegrounds$skyBehindClouds(Vec3 color) {
-        float n = GgFx.night();
+        float n = GgFx.night(), j = com.starkinhon.battlegroundsmod.client.fx.jw.JwDominio.dark();
+        // and Jinwoo's domain
+        color = j <= 0 ? color : color.lerp(new Vec3(.03, .05, .11), j);
         return n <= 0 ? color : color.lerp(new Vec3(.05, .04, .06), n);
     }
 
     // The Porta dos Deuses turns the day into night: the light on the world too, not only the sky.
     @ModifyReturnValue(method = "getSkyDarken", at = @At("RETURN"), require = 0)
     private float soulsbattlegrounds$nightFalls(float light) {
-        float n = GgFx.night();
+        float n = Math.max(GgFx.night(), com.starkinhon.battlegroundsmod.client.fx.jw.JwDominio.dark() * .8f);
         return n <= 0 ? light : Math.min(light, light + (.2f - light) * n);
     }
 }

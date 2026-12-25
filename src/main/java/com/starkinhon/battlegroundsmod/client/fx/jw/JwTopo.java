@@ -23,31 +23,62 @@ final class JwTopo {
     private static final int HALF = 100, SIDE = HALF * 2 + 1;
     final JwGl.Scene scene = new JwGl.Scene();
     private final float[] a = new float[SIDE * SIDE * 4];
-    private int id;
+    private final int radius;
+    private int id, next;
+    private boolean stale;
 
     JwTopo(ClientLevel level, Vec3 at, int radius) {
         scene.at(Mth.floor(at.x) + .5, at.y, Mth.floor(at.z) + .5, 0);
         Arrays.fill(a, -9999);
-        int r = Math.min(HALF, radius);
-        for (int x = -r; x <= r; x++) {
+        this.radius = Math.min(HALF, radius);
+        for (int x = -this.radius; x <= this.radius; x++) {
+            row(level, x);
+        }
+    }
+
+    // The ground is torn up while they fight on it: read again a few rows at a time.
+    void refresh(ClientLevel level) {
+        for (int i = 0; i < 3; i++) {
+            row(level, next++);
+            if (next > radius) {
+                next = -radius;
+                stale = true;
+            }
+        }
+    }
+
+    // The top of the block there, from the scene's own ground; not a number: outside, or a wall.
+    float top(double wx, double wz) {
+        int x = Mth.floor(wx - scene.x + .5), z = Mth.floor(wz - scene.z + .5);
+        if (x * x + z * z > radius * radius) {
+            return Float.NaN;
+        }
+        int o = ((x + HALF) * SIDE + z + HALF) * 4;
+        return a[o] < -9000 || a[o + 2] > .5f ? Float.NaN : a[o];
+    }
+
+    private void row(ClientLevel level, int x) {
+        double y = scene.y;
+        int r = radius;
+        {
             for (int z = -r; z <= r; z++) {
                 if (x * x + z * z > r * r) {
                     continue;
                 }
-                double wx = scene.x + x, wz = scene.z + z, f = Terreno.floor(level, wx, at.y, wz);
+                double wx = scene.x + x, wz = scene.z + z, f = Terreno.floor(level, wx, y, wz);
                 int o = ((x + HALF) * SIDE + z + HALF) * 4;
-                boolean wall = Double.isNaN(f) && level.isLoaded(net.minecraft.core.BlockPos.containing(wx, at.y, wz));
+                boolean wall = Double.isNaN(f) && level.isLoaded(net.minecraft.core.BlockPos.containing(wx, y, wz));
                 if (wall) {
-                    double top = at.y;
+                    double top = y;
                     for (int i = 1; i < 4 && Double.isNaN(f); i++) {
-                        f = Terreno.floor(level, wx, at.y + i * 6, wz);
-                        top = at.y + i * 6;
+                        f = Terreno.floor(level, wx, y + i * 6, wz);
+                        top = y + i * 6;
                     }
-                    a[o] = (float) ((Double.isNaN(f) ? top : f) - at.y);
+                    a[o] = (float) ((Double.isNaN(f) ? top : f) - y);
                     a[o + 1] = 0;
                     a[o + 2] = 1;
                 } else if (!Double.isNaN(f)) {
-                    a[o] = a[o + 1] = (float) (f - at.y);
+                    a[o] = a[o + 1] = (float) (f - y);
                     a[o + 2] = 0;
                 }
             }
@@ -56,8 +87,11 @@ final class JwTopo {
 
     // As a shader's picture (JwGl takes a negative number for one that is already on the card).
     float texture() {
-        if (id == 0) {
-            id = GL11.glGenTextures();
+        if (id == 0 || stale) {
+            stale = false;
+            if (id == 0) {
+                id = GL11.glGenTextures();
+            }
             RenderSystem.bindTexture(id);
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);

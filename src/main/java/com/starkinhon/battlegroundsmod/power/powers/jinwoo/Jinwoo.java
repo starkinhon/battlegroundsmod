@@ -44,6 +44,7 @@ public final class Jinwoo {
     public static void register() {
         Sombras.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         Extracao.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
+        Dominio.register(net.neoforged.neoforge.common.NeoForge.EVENT_BUS);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
             if (e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && is(e.getEntity())) {
                 Troca.hit(e.getEntity());
@@ -55,6 +56,8 @@ public final class Jinwoo {
         Adagas.resetStatics();
         Mao.resetStatics();
         Maos.resetStatics();
+        Dominio.resetStatics();
+        Extracao.resetStatics();
         Sombras.resetStatics();
         Soltas.resetStatics();
         Troca.resetStatics();
