@@ -45,6 +45,7 @@ public final class Jinwoo {
     }
 
     public static void resetStatics() {
+        Adagas.resetStatics();
         Sombras.resetStatics();
         Soltas.resetStatics();
         Troca.resetStatics();

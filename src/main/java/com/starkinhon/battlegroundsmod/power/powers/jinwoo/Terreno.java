@@ -54,6 +54,42 @@ public final class Terreno {
         return Double.isNaN(f) ? 0 : f - y;
     }
 
+    // The same all along somebody's way in a scene, one every STEP frames, taken as the ground is when it starts: what the move digs
+    // meanwhile doesn't pull anyone down. Smoothed, so nobody hops at each block.
+    public static final int STEP = 3;
+
+    public static float[] lifts(Level level, double y, int frames, java.util.function.IntFunction<net.minecraft.world.phys.Vec3> place) {
+        int n = frames / STEP + 2;
+        float[] raw = new float[n], out = new float[n];
+        for (int i = 0; i < n; i++) {
+            net.minecraft.world.phys.Vec3 p = place.apply(i * STEP);
+            raw[i] = (float) lift(level, p.x, y, p.z);
+        }
+        for (int i = 0; i < n; i++) {
+            float sum = 0, w = 0;
+            for (int k = -2; k <= 2; k++) {
+                int j = Math.max(0, Math.min(n - 1, i + k));
+                float q = 3 - Math.abs(k);
+                sum += raw[j] * q;
+                w += q;
+            }
+            out[i] = sum / w;
+        }
+        return out;
+    }
+
+    public static float at(float[] lifts, double frame) {
+        double f = Math.max(0, Math.min(lifts.length - 1.001, frame / STEP));
+        int i = (int) f;
+        return lifts[i] + (lifts[i + 1] - lifts[i]) * (float) (f - i);
+    }
+
+    // He may start higher (or lower) than the scene stands: how much of that is left after some seconds.
+    public static double rise(double rise, double seconds) {
+        double k = Math.max(0, Math.min(1, seconds / .45));
+        return rise * (1 - k * k * (3 - 2 * k));
+    }
+
     // The preview's distances fitted to the real one: what happened between him and the target stretches, what happened past the target
     // moves along with it.
     public static double warp(double z, double was, double is) {

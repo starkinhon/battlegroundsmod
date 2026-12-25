@@ -75,7 +75,7 @@ public final class JwBody {
     // the bones of the preview's figure at one moment of a recording, in the scene
     static Matrix4f[] figure(JwPlay p, ClientLevel level, float f) {
         JwClip.Actor a = p.c.actors.get("J");
-        Vec3 at = p.place(level, a, f, true);
+        Vec3 at = p.place(level, a, f);
         Matrix4f g = new Matrix4f().rotateY(p.s.yaw).rotateXYZ(a.get(4, f), a.get(3, f), a.get(5, f));
         Matrix4f hip = joint(g, a, f, 6, 0, 12), torso = joint(hip, a, f, 9, 0, 0);
         Matrix4f[] m = {torso, joint(torso, a, f, 12, 0, 12), joint(torso, a, f, 15, -6, 10), joint(torso, a, f, 18, 6, 10), joint(hip, a, f, 21, -2, 0),
@@ -106,7 +106,7 @@ public final class JwBody {
             return;
         }
         double T = JwFx.clock(), t = T - p.t0;
-        float w = (float) Math.min(Mth.clamp(t / .08, 0, 1), Mth.clamp((p.c.body - t) / .16, 0, 1));
+        float w = (float) Math.min(Mth.clamp((t - p.skip / JwClip.FPS) / .08, 0, 1), Mth.clamp((p.body() - t) / .16, 0, 1));
         if (p.stop >= 0) {
             w *= (float) Mth.clamp(1 - (T - p.stop) / .16, 0, 1);
         }
@@ -114,6 +114,7 @@ public final class JwBody {
             return;
         }
         w = w * w * (3 - 2 * w);
+        p.follow(level, partial, T);
         Matrix4f[] m = figure(p, level, p.at(T));
         Vec3 feet = e.getPosition(partial);
         if (e instanceof Player && e.isCrouching()) {
@@ -121,7 +122,7 @@ public final class JwBody {
         }
         // when the server has him somewhere else (lag, a wall), the figure goes with him
         JwClip.Actor a = p.c.actors.get("J");
-        Vec3 off = e.getPosition(partial).subtract(p.place(level, a, p.at(T), true));
+        Vec3 off = e.getPosition(partial).subtract(p.place(level, a, p.at(T)));
         double far = off.length();
         double k = far < 1.6 ? 0 : Math.min(1, (far - 1.6) / 2);
         Matrix4f into = new Matrix4f().rotateY((180 - Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot)) * Mth.DEG_TO_RAD).scale(e.getScale()).scale(-.9375f, -.9375f, .9375f)

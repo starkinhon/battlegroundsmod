@@ -121,7 +121,9 @@ public final class JwFx {
                 for (int i = 0; i < foes.length; i++) {
                     foes[i] = (int) f[JwNet.PLAY_HEAD + i];
                 }
-                start(new JwPlay(JwNet.CLIPS.get((int) f[0]), id, pos, f[1], f[2], (int) f[4], foes, T - f[3]));
+                JwPlay p = new JwPlay(JwNet.CLIPS.get((int) f[0]), id, pos, f[1], f[2], (int) f[4], f[5], f[6], foes, T - f[3]);
+                p.skip = f[3] * JwClip.FPS;
+                start(p);
             }
             case JwNet.STOP -> {
                 for (JwPlay p : PLAYS) {
@@ -260,6 +262,9 @@ public final class JwFx {
         for (Entity e : level.entitiesForRendering()) {
             if (Jinwoo.is(e)) {
                 KNOWN.add(e.getId());
+                if (!(e instanceof net.minecraft.world.entity.player.Player) && JwBody.hands(e.getId()).state == JwNet.SMOKE) {
+                    JwBody.hands(e.getId()).state = JwNet.IN_HAND;
+                }
                 someone = true;
             }
         }
@@ -268,7 +273,7 @@ public final class JwFx {
         }
         JwSombras.tick(level);
         double T = ScreenFx.now() / 20.0;
-        BODY.values().removeIf(p -> p.over(T) || p.c != null && T - p.t0 > p.c.body || p.stop >= 0 && T > p.stop + .2);
+        BODY.values().removeIf(p -> p.over(T) || p.c != null && T - p.t0 > p.body() || p.stop >= 0 && T > p.stop + .2);
         carry(T);
         JwRush.tick(level);
         JwMao.tick(level);
@@ -279,11 +284,11 @@ public final class JwFx {
     private static void carry(double T) {
         LocalPlayer me = Minecraft.getInstance().player;
         JwPlay p = me == null ? null : body(me.getId());
-        if (p == null || p.stop >= 0 || !p.load() || !p.acting(T)) {
+        if (p == null || p.stop >= 0 || (p.flags & JwNet.FOLLOW) != 0 || !p.load() || !p.acting(T)) {
             return;
         }
         JwClip.Actor a = p.c.actors.get("J");
-        Vec3 to = p.place(world, a, p.at(T), true);
+        Vec3 to = p.place(world, a, p.at(T));
         if (to.distanceTo(me.position()) > 40) {
             return;
         }

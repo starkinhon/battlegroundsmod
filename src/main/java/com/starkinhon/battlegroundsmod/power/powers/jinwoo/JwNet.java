@@ -30,10 +30,12 @@ public final class JwNet {
 
     // A recording starts: id = whose it is (Jinwoo, or the shadow that does it), pos = where its origin is in the world,
     // [clip, yaw (radians, the way the scene looks), how far the main target is (0: as recorded), when it started (seconds ago),
-    // the scene's flags, the opponents' ids...].
-    public static final int PLAY = 1, PLAY_HEAD = 5;
-    // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake
-    public static final int BODY = 1, SHADOW = 2, QUIET = 4;
+    // the scene's flags, how much higher than the scene he stands at first, when his body is free
+    // again (0: as recorded), the opponents' ids...].
+    public static final int PLAY = 1, PLAY_HEAD = 7;
+    // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake; up in the air: the ground below
+    // doesn't lift anything; it goes along with him while he walks
+    public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16;
     // Everything of someone's is cut short: [seconds it takes to fade].
     public static final int STOP = 2;
     // The neon line of a cut on a body: id = who was cut, pos = where, [dx dy dz, length, width, red, delay] each.
@@ -113,12 +115,15 @@ public final class JwNet {
         PacketDistributor.sendToPlayer(to, new ModPayloads.JwMsg(kind, id, pos, floats(f)));
     }
 
-    static void play(ServerLevel level, Entity who, String clip, Vec3 origin, float yaw, double far, int flags, List<? extends Entity> foes) {
+    static void play(ServerLevel level, Entity who, String clip, Vec3 origin, float yaw, double far, double skip, int flags, double rise, double body, List<? extends Entity> foes) {
         float[] f = new float[PLAY_HEAD + foes.size()];
         f[0] = clip(clip);
         f[1] = yaw;
         f[2] = (float) far;
+        f[3] = (float) skip;
         f[4] = flags;
+        f[5] = (float) rise;
+        f[6] = (float) body;
         for (int i = 0; i < foes.size(); i++) {
             f[PLAY_HEAD + i] = foes.get(i) == null ? -1 : foes.get(i).getId();
         }

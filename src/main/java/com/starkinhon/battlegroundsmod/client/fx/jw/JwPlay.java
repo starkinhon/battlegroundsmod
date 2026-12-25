@@ -60,18 +60,21 @@ final class JwPlay {
     double t0;
     double stop = -1;
     JwClip c;
+    float skip;
     Blend blend;
     float was;
     private int iw, id, ic, ie;
     private float[] lift;
-    private float bodyLift, before = -1;
-    private boolean lifted;
+    private final Map<String, float[]> ways = new HashMap<>();
+    private final float rise, free;
 
-    JwPlay(String name, int owner, Vec3 at, float yaw, float far, int flags, int[] foes, double t0) {
+    JwPlay(String name, int owner, Vec3 at, float yaw, float far, int flags, float rise, float free, int[] foes, double t0) {
         this.name = name;
         this.owner = owner;
         this.far = far;
         this.flags = flags;
+        this.rise = rise;
+        this.free = free;
         this.foes = foes;
         this.t0 = t0;
         s.at(at.x, at.y, at.z, yaw);
@@ -100,27 +103,47 @@ final class JwPlay {
 
     // while the body itself is still doing it
     boolean acting(double T) {
-        return stop < 0 && c != null && T - t0 < c.body;
+        return stop < 0 && c != null && T - t0 < body();
+    }
+
+    // when his body is his own again
+    float body() {
+        return free > 0 ? free : c.body;
+    }
+
+    // A scene that goes along with him while he walks.
+    void follow(ClientLevel level, float partial, double T) {
+        if ((flags & JwNet.FOLLOW) == 0 || !(level.getEntity(owner) instanceof net.minecraft.world.entity.LivingEntity e) || !load()) {
+            return;
+        }
+        JwClip.Actor a = c.actors.get("J");
+        float f = at(T);
+        s.yaw = -e.getViewYRot(partial) * Mth.DEG_TO_RAD;
+        Vec3 d = s.turn(a.get(0, f), 0, a.get(2, f)), p = e.getPosition(partial).subtract(d);
+        s.at(p.x, p.y, p.z, s.yaw);
     }
 
     double warp(double z) {
         return Terreno.warp(z, was, far);
     }
 
-    // Where somebody of the scene is.
-    Vec3 place(ClientLevel level, JwClip.Actor a, float f, boolean smooth) {
-        double x = a.get(0, f), z = warp(a.get(2, f));
-        Vec3 p = s.world(x, a.get(1, f), z);
-        float up = (float) Terreno.lift(level, p.x, s.y, p.z);
-        if (smooth) {
-            if (!lifted) {
-                bodyLift = up;
-                lifted = true;
-            }
-            bodyLift += Mth.clamp(up - bodyLift, -.22f, .22f);
-            up = bodyLift;
+    // How much the ground lifts somebody of the scene at a frame.
+    private float up(ClientLevel level, JwClip.Actor a, float f) {
+        if ((flags & (JwNet.AIR | JwNet.FOLLOW)) != 0) {
+            return 0;
         }
-        return p.add(0, up, 0);
+        float[] l = ways.get(a.name);
+        if (l == null) {
+            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), i -> s.world(a.get(0, i), 0, warp(a.get(2, i))));
+            ways.put(a.name, l);
+        }
+        return Terreno.at(l, f);
+    }
+
+    // Where somebody of the scene is.
+    Vec3 place(ClientLevel level, JwClip.Actor a, float f) {
+        double y = a.get(1, f) + up(level, a, f) + (a.name.equals("J") ? Terreno.rise(rise, (f - skip) / JwClip.FPS) : 0);
+        return s.world(a.get(0, f), y, warp(a.get(2, f)));
     }
 
     JwGl.Scene root(String who) {
@@ -134,20 +157,17 @@ final class JwPlay {
             if (a.name.equals("J") || q == 'F' && a.name.length() < 4) {
                 continue;
             }
-            JwGl.Scene r = roots.get(a.name);
-            boolean fresh = r == null;
-            if (fresh) {
-                roots.put(a.name, r = new JwGl.Scene());
-            }
-            Vec3 p = s.world(a.get(0, f), a.get(1, f), warp(a.get(2, f)));
-            float up = (float) Terreno.lift(level, p.x, s.y, p.z), old = fresh ? up : (float) (r.y - s.y - a.get(1, Math.max(0, before)));
-            old += Mth.clamp(up - old, -.12f, .12f);
-            r.at(p.x, p.y + old, p.z, s.yaw + a.get(3, f));
+            JwGl.Scene r = roots.computeIfAbsent(a.name, k -> new JwGl.Scene());
+            Vec3 p = place(level, a, f);
+            r.at(p.x, p.y, p.z, s.yaw + a.get(3, f));
             r.ro = s.ro;
         }
     }
 
     private float ground(ClientLevel level, double x, double z) {
+        if ((flags & (JwNet.AIR | JwNet.FOLLOW)) != 0) {
+            return 0;
+        }
         Vec3 p = s.world(x, 0, warp(z));
         return (float) Terreno.lift(level, p.x, p.y, p.z);
     }
@@ -191,7 +211,7 @@ final class JwPlay {
         switch (kind) {
             case JwClip.SHAKE -> {
                 JwClip.Actor a = c.actors.get(c.shadow.isEmpty() ? "J" : c.shadow);
-                Vec3 p = a == null ? s.world(0, 0, 0) : place(level, a, e[0] * JwClip.FPS, false);
+                Vec3 p = a == null ? s.world(0, 0, 0) : place(level, a, e[0] * JwClip.FPS);
                 BnFx.shake(e[1] * .62f, p);
             }
             case JwClip.IMPACT -> {
@@ -228,9 +248,9 @@ final class JwPlay {
     }
 
     void draw(ClientLevel level, double T, Vec3 cam) {
+        follow(level, JwFx.partial(), T);
         float f = at(T);
         roots(level, f);
-        before = f;
         float cut = stop < 0 ? Float.MAX_VALUE : (float) ((stop - t0) * JwClip.FPS);
         for (int i = 0; i < c.tracks.length; i++) {
             JwClip.Track t = c.tracks[i];
