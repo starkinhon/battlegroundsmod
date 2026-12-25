@@ -145,6 +145,15 @@ public final class ModEntities {
                     .clientTrackingRange(16)
                     .build("gilgamesh"));
 
+    // The boss of the "jinwoo" soul (2026-12-25): player sized.
+    public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.JinwooEntity>> JINWOO = ENTITY_TYPES.register("jinwoo",
+            () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.JinwooEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.8f)
+                    .eyeHeight(1.62f)
+                    .fireImmune()
+                    .clientTrackingRange(16)
+                    .build("jinwoo"));
+
     // Barba Negra, the villains' tournament (2026-12-05): an entity of a divine soul, player sized.
     public static final Supplier<EntityType<com.starkinhon.battlegroundsmod.boss.BarbaNegraEntity>> BARBA_NEGRA = ENTITY_TYPES.register("barbanegra",
             () -> EntityType.Builder.of(com.starkinhon.battlegroundsmod.boss.BarbaNegraEntity::new, MobCategory.MONSTER)
@@ -487,6 +496,7 @@ public final class ModEntities {
         event.put(SHIGARAKI.get(), SoulBoss.createAttributes().build());
         event.put(BARBA_NEGRA.get(), SoulBoss.createAttributes().build());
         event.put(GILGAMESH.get(), SoulBoss.createAttributes().build());
+        event.put(JINWOO.get(), SoulBoss.createAttributes().build());
         event.put(PAIN.get(), SoulBoss.createAttributes().build());
         event.put(HASHIRAMA.get(), SoulBoss.createAttributes().build());
         event.put(FREEZA_TOTAL.get(), SoulBoss.createAttributes().build());
