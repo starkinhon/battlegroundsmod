@@ -18,6 +18,7 @@ public final class RealNames {
             Map.entry("makima", "Makima"), Map.entry("hashirama", "Hashirama Senju"), Map.entry("freeza_total", "Freeza"),
             Map.entry("toji", "Toji Fushiguro"), Map.entry("pain", "Pain"), Map.entry("barbanegra", "Marshall D. Teach"),
             Map.entry("gilgamesh", "Gilgamesh"),
+            Map.entry("jinwoo", "Sung Jinwoo"),
             // Sub-souls
             Map.entry("goku", "Goku"), Map.entry("vegeta", "Vegeta"), Map.entry("freeza", "Freeza"),
             Map.entry("piccolo", "Piccolo"), Map.entry("kame", "Mestre Kame"), Map.entry("kuririn", "Kuririn"),
