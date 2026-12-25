@@ -37,7 +37,7 @@ final class JinwooTactics extends TacticsBase {
     // The named ones take some 100 ticks to come out of the ground (he fights on meanwhile); then they go first until LEAD.
     private static final int RISEN = 95, LEAD = 150;
     private static final double LEAD_KEEP = 9;
-    private static final int HOLD_GAP = 360, ULT_GAP = 500;
+    private static final int HOLD_GAP = 360, ULT_GAP = 500, ULT_RETRY = 40;
     // After calling the shadows, answered or not: until then he fights with what is there instead of calling again.
     private static final int CALL_GAP = 200;
     // This long without anyone to fight and it is a new fight.
@@ -65,6 +65,8 @@ final class JinwooTactics extends TacticsBase {
     private int closeTicks;
     private long lastHold = -HOLD_GAP;
     private long lastUlt = -ULT_GAP;
+    // The domain he started and hasn't been seen to open yet.
+    private String ult;
     private long ledFrom = -CALL_GAP;
     private boolean domainUsed;
     private LivingEntity lastTarget;
@@ -111,13 +113,24 @@ final class JinwooTactics extends TacticsBase {
             }
             killedAt = fresh ? killedAt : -1;
         }
-        if (mood == Mood.MONARCA && now - lastUlt >= ULT_GAP && distance <= 24) {
+        if (ult != null) {
+            // Hit out of the warning, or thrown in the air at the last moment: it never opened, so it is still owed.
+            boolean opened = boss.powerData().cooldowns[boss.spec().skills().get(ult).slot()] > 0;
+            if (opened) {
+                domainUsed = true;
+                BossFalas.sayNow(boss, FALA + "dominio");
+            } else {
+                lastUlt = now - ULT_GAP + ULT_RETRY;
+            }
+            ult = null;
+        }
+        // Only standing on the ground: that is where the domain opens.
+        if (mood == Mood.MONARCA && now - lastUlt >= ULT_GAP && distance <= 24 && boss.onGround()) {
             // The first domain brings them all, the second makes the ones already up stronger.
             String domain = domainUsed && shadows.size() >= 3 ? "legiao" : "dominio";
             if (ai.use(domain)) {
-                domainUsed = true;
+                ult = domain;
                 lastUlt = now;
-                BossFalas.sayNow(boss, FALA + "dominio");
                 ai.say(domain);
                 return true;
             }
