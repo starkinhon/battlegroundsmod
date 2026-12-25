@@ -7,13 +7,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
@@ -80,13 +81,10 @@ final class Dominio {
         Area a = open(caster, level, at, LASTS);
         a.army = true;
         hold(caster, 114);
-        SubCommon.sound(level, at, SoundEvents.WARDEN_HEARTBEAT, 4, .5f);
-        Tasks.later(27, () -> {
-            SubCommon.sound(level, at, SoundEvents.WARDEN_EMERGE, 6, .5f);
-            SubCommon.sound(level, at, SoundEvents.WITHER_SPAWN, 2.4f, .5f);
-        });
-        Tasks.later((int) (EYES * 20), () -> SubCommon.sound(level, at, SoundEvents.WARDEN_SONIC_CHARGE, 5, .6f));
-        Tasks.later((int) (STAND * 20), () -> SubCommon.sound(level, at, SoundEvents.WARDEN_ROAR, 5, .6f));
+        MoveSound.own(level, at, ModSounds.JINWOO_DOMINIO_ACORDA);
+        Tasks.later(27, () -> MoveSound.loose(level, at, ModSounds.JINWOO_DOMINIO_ABRE));
+        Tasks.later((int) (EYES * 20), () -> MoveSound.loose(level, at, ModSounds.JINWOO_DOMINIO_OLHOS));
+        Tasks.later((int) (STAND * 20), () -> MoveSound.loose(level, at, ModSounds.JINWOO_DOMINIO_LEVANTA));
         Sombras.army(caster, level, at);
         return true;
     }
@@ -115,11 +113,8 @@ final class Dominio {
         hold(caster, 42);
         send(a);
         Vec3 at = a.at;
-        SubCommon.sound(level, at, SoundEvents.WARDEN_HEARTBEAT, 4, .6f);
-        Tasks.later(27, () -> {
-            SubCommon.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 6, .5f);
-            SubCommon.sound(level, at, SoundEvents.BEACON_ACTIVATE, 5, .5f);
-        });
+        MoveSound.own(level, at, ModSounds.JINWOO_ROXO_ORDEM);
+        Tasks.later(27, () -> MoveSound.loose(level, at, ModSounds.JINWOO_ROXO_ONDA));
         return true;
     }
 
@@ -160,7 +155,7 @@ final class Dominio {
         if (a.army) {
             Sombras.dismissed(a.lord);
         }
-        SubCommon.sound(a.level, a.at, SoundEvents.SOUL_ESCAPE.value(), 5, .5f);
+        MoveSound.loose(a.level, a.at, ModSounds.JINWOO_DOMINIO_FIM);
     }
 
     private static void tick() {
@@ -197,7 +192,7 @@ final class Dominio {
             Combat.hurtBarrage(a.lord, e, Jinwoo.frac(.006 * might(a.lord)));
             Vec3 d = new Vec3(Jinwoo.rr(-1, 1), 0, Jinwoo.rr(-1, 1));
             Adagas.neon(a.level, e, d.lengthSqr() < .01 ? new Vec3(1, 0, 0) : d.normalize(), Jinwoo.rr(-.8, .8), 1, 3, .8, false, 0);
-            SubCommon.sound(a.level, e.position(), SoundEvents.PLAYER_ATTACK_SWEEP, .8f, .7f);
+            MoveSound.loose(a.level, e.position(), ModSounds.JINWOO_LEGIAO_CORTE, .8f, MoveSound.vary());
         }
     }
 }

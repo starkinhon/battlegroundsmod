@@ -19,6 +19,7 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.SwordArts;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -116,7 +117,7 @@ public final class Adagas {
         int i = Math.floorMod(step, 5);
         ServerLevel level = Combat.level(e);
         JwNet.play(level, e, "lam_c" + (i + 1), e.position(), JwNet.yaw(Combat.flatLook(e)), 0, 0, JwNet.BODY | JwNet.FOLLOW, 0, (NEXT[i] + 4) / 20.0, List.of());
-        SubCommon.sound(level, e.getEyePosition(), ModSounds.COMBATE_ESPADA_AR.get(), 1, i == 4 ? .85f : (float) Jinwoo.rr(1.05, 1.2));
+        SubCommon.sound(level, e.getEyePosition(), ModSounds.JINWOO_ADAGA_AR.get(), 1, i == 4 ? .85f : MoveSound.vary());
         return new int[] {LAND[i], NEXT[i]};
     }
 
@@ -159,7 +160,7 @@ public final class Adagas {
         }
         if (any) {
             JwNet.boom(level, e.position().add(dir.scale(1.6)).add(0, 1.1, 0), 3.2, .28, i == 0, 0, 5);
-            SubCommon.sound(level, e.getEyePosition(), ModSounds.COMBATE_ESPADA_HIT.get(), 1, (float) Jinwoo.rr(.98, 1.12));
+            MoveSound.loose(level, e.getEyePosition(), ModSounds.JINWOO_CORTE, 1, MoveSound.vary());
         }
         return any;
     }
@@ -188,7 +189,7 @@ public final class Adagas {
                 JwNet.boom(level, c, 6, .5, false, .5, 16);
                 JwNet.send(level, JwNet.RING, 0, e.position().add(dir.scale(1.2)).add(0, .2, 0), 7, .45, 1.1, 0);
                 JwNet.dust(level, e.position().add(dir), 20, 1, 9, 1.3);
-                SubCommon.sound(level, c, ModSounds.COMBATE_ESPADA_HIT.get(), 1.5f, .8f);
+                MoveSound.loose(level, c, ModSounds.JINWOO_ADAGA_RASGA);
             }
         });
         return true;
@@ -209,7 +210,7 @@ public final class Adagas {
         c.stun = 25;
         c.push = 1;
         c.start();
-        SubCommon.sound(level, e.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1.3f, .8f);
+        MoveSound.own(level, e.position(), ModSounds.JINWOO_ADAGA_DASH);
         PowerData data = e.getData(ModAttachments.POWER);
         data.comboStep = 1;
         data.comboResetTicks = 50;
@@ -228,6 +229,7 @@ public final class Adagas {
         c.last = .3f;
         c.stun = 25;
         c.start();
+        c.swings(ModSounds.JINWOO_ADAGA_AR, .6f, .5, 2.1);
         return true;
     }
 
@@ -237,6 +239,7 @@ public final class Adagas {
         int interrupts = data.interrupts, most = 24, least = 6;
         data.busyTicks = 10;
         JwNet.play(level, e, "lam_forte", e.position(), JwNet.yaw(Combat.flatLook(e)), 0, 0, JwNet.BODY | JwNet.FOLLOW, 0, 1.3, List.of());
+        MoveSound.own(level, e.position(), ModSounds.JINWOO_RUSH_CARGA);
         Tasks.add(age -> {
             if (!e.isAlive() || data.interrupts != interrupts || Stun.real(e)) {
                 JwNet.stop(level, e, .2);
@@ -260,7 +263,7 @@ public final class Adagas {
         c.skip = 1.17;
         c.free = 1.85;
         c.start();
-        SubCommon.sound(level, e.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1.8f, .6f);
+        MoveSound.loose(level, e.position(), ModSounds.JINWOO_ADAGA_ONDA);
         Vec3 d = Combat.flatLook(e), from = e.getEyePosition().add(0, -.4, 0);
         java.util.Set<LivingEntity> done = new java.util.HashSet<>();
         Tasks.add(age -> {
@@ -274,7 +277,7 @@ public final class Adagas {
                 if (SwordArts.land(e, t, 26 * mult * (.55f + .75f * charge), 25, 3, .7f, d, 1.9 + .9 * charge, .5 + .15 * charge, "final")) {
                     fan(level, t, d, 5, 3.8);
                     JwNet.boom(level, Combat.center(t), 6, .5, false, .4, 14);
-                    SubCommon.sound(level, Combat.center(t), ModSounds.COMBATE_ESPADA_HIT.get(), 1.5f, .75f);
+                    MoveSound.loose(level, Combat.center(t), ModSounds.JINWOO_ADAGA_ONDA_BATE);
                 }
             }
             return b > 27;

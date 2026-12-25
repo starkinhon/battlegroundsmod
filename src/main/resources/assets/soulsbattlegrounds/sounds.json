@@ -736,6 +736,993 @@
       "soulsbattlegrounds:shigaraki/shiftv_fim"
     ]
   },
+  "jinwoo_adaga_ar": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_ar",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_ar_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_ar_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_ar_3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_ar_4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jinwoo_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_corte",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_4",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_5",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_corte_fundo": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_corte_fundo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_fundo_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_fundo_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/corte_fundo_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_adaga_rasga": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_rasga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_rasga",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_adaga_dash": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_dash",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_dash",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_adaga_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_onda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_onda",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_adaga_onda_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_onda_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/adaga_onda_bate",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_danca_saca": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_danca_saca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/danca_saca",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_danca_sobe": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_danca_sobe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/danca_sobe",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_some": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_some",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/some_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/some_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/some_3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/some_4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jinwoo_danca_desce": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_danca_desce",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/danca_desce",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_danca_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_danca_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/danca_estoura",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_danca_x": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_danca_x",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/danca_x",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "jinwoo_rush_carga": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_carga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_carga",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_rush_vai": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_vai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_vai",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_rush_corre": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_corre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_corre_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_corre_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_corre_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_rush_derrapa": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_derrapa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_derrapa",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_rush_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_estoura",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "jinwoo_rush_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_rush_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/rush_fim",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "jinwoo_mao_invoca": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_invoca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_invoca",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_mao_sai": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_sai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_sai",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_mao_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_pega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_pega",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_mao_aperta": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_aperta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_aperta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_mao_desce": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_desce",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_desce",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_mao_esmaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_esmaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_esmaga",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "jinwoo_mao_arrasta": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_arrasta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_arrasta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_mao_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_fecha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_fecha",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_mao_punho": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_punho",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_punho",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "jinwoo_mao_parede": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_parede",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_parede",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_mao_arma": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_arma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_arma",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_mao_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_lanca",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_mao_chao": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mao_chao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mao_chao",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_maos_chama": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_maos_chama",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/maos_chama",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_maos_saem": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_maos_saem",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/maos_saem",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_maos_prende": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_maos_prende",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/maos_prende",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_queima_some": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_queima_some",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_some",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jinwoo_queima_sai": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_queima_sai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_sai_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_sai_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_sai_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_queima_cara": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_queima_cara",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_cara",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jinwoo_queima_cone": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_queima_cone",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/queima_cone",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "jinwoo_dominio_acorda": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_dominio_acorda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/dominio_acorda",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_dominio_abre": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_dominio_abre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/dominio_abre",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "jinwoo_dominio_olhos": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_dominio_olhos",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/dominio_olhos",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "jinwoo_dominio_levanta": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_dominio_levanta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/dominio_levanta",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "jinwoo_dominio_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_dominio_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/dominio_fim",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_legiao_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_legiao_corte",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/legiao_corte_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/legiao_corte_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/legiao_corte_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_roxo_ordem": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_roxo_ordem",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/roxo_ordem",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_roxo_onda": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_roxo_onda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/roxo_onda",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "jinwoo_extrai_ordem": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_extrai_ordem",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/extrai_ordem",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_ergase": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_ergase",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/ergase",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "jinwoo_extrai_levanta": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_extrai_levanta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/extrai_levanta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "jinwoo_extrai_resiste": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_extrai_resiste",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/extrai_resiste",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_extrai_perde": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_extrai_perde",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/extrai_perde",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_capa": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_capa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/capa",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "jinwoo_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/surge_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/surge_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/surge_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_igris_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_igris_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/igris_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_beru_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_beru_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/beru_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_tank_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tank_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tank_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_iron_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_iron_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/iron_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_tusk_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tusk_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tusk_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_kaisel_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_kaisel_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/kaisel_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_greed_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_greed_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/greed_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_bellion_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_bellion_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/bellion_surge",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "jinwoo_guarda": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_guarda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/guarda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_sombra_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_sombra_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/sombra_cai",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_sombra_dor": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_sombra_dor",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/sombra_dor_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/sombra_dor_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/sombra_dor_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "jinwoo_tropa_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tropa_corte",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tropa_corte_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/tropa_corte_2",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/tropa_corte_3",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "jinwoo_mago_carrega": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mago_carrega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mago_carrega",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "jinwoo_mago_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_mago_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/mago_estoura_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/mago_estoura_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_troca": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_troca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/troca",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "jinwoo_soltas_vai": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_soltas_vai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/soltas_vai",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_soltas_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_soltas_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/soltas_volta",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "jinwoo_igris_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_igris_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/igris_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_igris_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_igris_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/igris_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_igris_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_igris_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/igris_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/igris_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_beru_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_beru_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/beru_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_beru_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_beru_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/beru_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_beru_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_beru_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/beru_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/beru_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_tank_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tank_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tank_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_tank_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tank_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tank_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_tank_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tank_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tank_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/tank_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_iron_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_iron_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/iron_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_iron_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_iron_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/iron_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_iron_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_iron_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/iron_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/iron_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_tusk_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tusk_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tusk_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_tusk_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tusk_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tusk_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_tusk_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_tusk_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/tusk_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/tusk_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_kaisel_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_kaisel_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/kaisel_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_kaisel_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_kaisel_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/kaisel_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_kaisel_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_kaisel_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/kaisel_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/kaisel_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_greed_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_greed_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/greed_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_greed_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_greed_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/greed_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_greed_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_greed_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/greed_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/greed_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "jinwoo_bellion_a1": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_bellion_a1",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/bellion_a1",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_bellion_a2": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_bellion_a2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/bellion_a2",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "jinwoo_bellion_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.jinwoo_bellion_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:jinwoo/bellion_bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:jinwoo/bellion_bate_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
   "pain_shinra_carga": {
     "subtitle": "subtitles.soulsbattlegrounds.pain_shinra_carga",
     "sounds": [

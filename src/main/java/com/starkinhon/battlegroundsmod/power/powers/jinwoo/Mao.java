@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -18,11 +19,11 @@ import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -111,13 +112,16 @@ final class Mao {
         c.stun = 45;
         c.free = 4.9;
         c.start();
-        for (int at : new int[] {10, 37, 50, 88}) {
-            Tasks.later(at, () -> {
-                if (!c.over()) {
-                    SubCommon.sound(level, target == null ? caster.position() : target.position(), at == 10 ? SoundEvents.WARDEN_EMERGE : SoundEvents.WARDEN_SONIC_BOOM, 1.6f, at == 37 ? .6f : .8f);
-                }
-            });
-        }
+        java.util.function.Supplier<Vec3> there = () -> target == null ? c.ground(0, 11) : target.position();
+        c.hear(0, ModSounds.JINWOO_MAO_INVOCA);
+        c.hear(.5, ModSounds.JINWOO_MAO_SAI, there);
+        c.hear(.86, ModSounds.JINWOO_MAO_PEGA, there);
+        c.hear(1.86, ModSounds.JINWOO_MAO_APERTA, there);
+        c.hear(2.28, ModSounds.JINWOO_MAO_DESCE, there);
+        c.hear(2.53, ModSounds.JINWOO_MAO_ESMAGA, there);
+        c.hear(3, ModSounds.JINWOO_MAO_ARRASTA, there);
+        c.hear(3.86, ModSounds.JINWOO_MAO_FECHA, there);
+        c.hear(4.42, ModSounds.JINWOO_MAO_PUNHO, there);
         Jinwoo.cooldown(caster, SLOT, 340);
     }
 
@@ -151,7 +155,7 @@ final class Mao {
         Cena.crater(level, c.add(0, -1.1, 0), 2.8, 2, 14);
         JwNet.dust(level, c.add(0, -1, 0), 26, 2.6, 9, 2.2);
         JwNet.boom(level, c, 5, .5, false, .5, 10);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_EMERGE, 2, 1.1f);
+        MoveSound.loose(level, c, ModSounds.JINWOO_MAO_SAI);
         Tasks.add(age -> {
             if (guard.broken()) {
                 over();
@@ -221,7 +225,7 @@ final class Mao {
         hot = caster.tickCount;
         JwNet.boom(level, c, 5, .5, false, .55, 14);
         JwNet.send(level, JwNet.RING, 0, c, 8, .45, 1, 0);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_ATTACK_IMPACT, 1.8f, .7f);
+        MoveSound.loose(level, c, ModSounds.JINWOO_MAO_PEGA);
     }
 
     private void hurt(LivingEntity e, float d, boolean fromBudget) {
@@ -326,7 +330,7 @@ final class Mao {
         JwNet.send(level, JwNet.RING, 0, c.add(0, .3, 0), 26 + 10 * k, 1, 2.4, 0);
         JwNet.dust(level, c, 40, 5, 18, 2.8);
         JwNet.boom(level, g, 9, .8, false, 1.1 + .5 * k, 22);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.6f, .55f);
+        MoveSound.loose(level, c, ModSounds.JINWOO_MAO_ESMAGA, (float) (.7 + .3 * k), (float) (1.08 - .1 * k));
         if (held != null) {
             hurt(held, Jinwoo.frac(.07 + .03 * k), true);
         }
@@ -384,7 +388,7 @@ final class Mao {
                 wall = hot = caster.tickCount;
                 JwNet.boom(level, g, 5, .35, false, .5, 8);
                 JwNet.dust(level, g, 8, 1, 7, 2);
-                SubCommon.sound(level, g, SoundEvents.WARDEN_ATTACK_IMPACT, 1.4f, .8f);
+                MoveSound.loose(level, g, ModSounds.JINWOO_MAO_PAREDE, .9f, MoveSound.vary());
                 if (held != null) {
                     hurt(held, Jinwoo.frac(.02), true);
                 }
@@ -415,7 +419,7 @@ final class Mao {
         wound = g;
         hot = caster.tickCount;
         to(WIND);
-        SubCommon.sound(level, g, SoundEvents.WARDEN_SONIC_CHARGE, 1.6f, 1.6f);
+        MoveSound.own(level, g, ModSounds.JINWOO_MAO_ARMA);
     }
 
     private void letGo() {
@@ -431,7 +435,7 @@ final class Mao {
         Glide.push(e, dir.scale(3.1));
         JwNet.send(level, JwNet.RING, 0, g, 13, .6, 1.6, 0);
         JwNet.boom(level, g, 8, .8, false, .9, 20);
-        SubCommon.sound(level, g, SoundEvents.WARDEN_SONIC_BOOM, 2, .9f);
+        MoveSound.loose(level, g, ModSounds.JINWOO_MAO_LANCA);
         // the ground opens where they come down
         LivingEntity by = caster;
         Tasks.add(age -> {
@@ -444,7 +448,7 @@ final class Mao {
                 JwNet.send(level, JwNet.RING, 0, p.add(0, .3, 0), 20, .8, 2, 0);
                 JwNet.boom(level, p.add(0, 1, 0), 6, .6, false, .7, 12);
                 JwNet.dust(level, p, 26, 3, 14, 2.2);
-                SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 2, .7f);
+                MoveSound.loose(level, p, ModSounds.JINWOO_MAO_CHAO);
                 Combat.hurt(by, e, Jinwoo.frac(.07));
                 return true;
             }

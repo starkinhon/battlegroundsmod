@@ -4,6 +4,7 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
@@ -57,6 +58,14 @@ final class Danca {
         c.foes = c.cast(who, who.isEmpty() ? 0 : parts);
         c.damage = Jinwoo.frac(.30);
         c.start();
+        // when the cuts left open burst: later the more there are of them (see the recordings)
+        double burst = parts == 1 ? 3.65 : parts == 2 ? 3.9 : 4.12, x = parts == 1 ? 4.07 : parts == 2 ? 4.43 : 4.75;
+        c.hear(0, ModSounds.JINWOO_DANCA_SACA);
+        c.hear(1.32, ModSounds.JINWOO_DANCA_SOBE);
+        c.swings(ModSounds.JINWOO_SOME, .9f, 1.5, burst - .1);
+        c.hear(burst - .62, ModSounds.JINWOO_DANCA_DESCE);
+        c.hear(burst, ModSounds.JINWOO_DANCA_ESTOURA);
+        c.hear(x, ModSounds.JINWOO_DANCA_X);
         Jinwoo.cooldown(caster, SLOT, 240);
     }
 }

@@ -7,12 +7,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 
 // C, Maos do Exercito (preview 97maos.js): his shadow runs to them, and the soldiers' hands come out, pull and keep them waist deep. They
@@ -53,14 +54,21 @@ final class Maos {
             c.caught = x -> {
                 HELD.put(x, c);
                 Combat.hurt(caster, x, Jinwoo.frac(.05));
-                SubCommon.sound(level, x.position(), SoundEvents.WARDEN_ATTACK_IMPACT, 1.3f, .6f);
             };
             c.end = null;
             c.done = () -> HELD.remove(e, c);
             c.start();
+            if (i == 0) {
+                // when he sinks to the waist and stays there
+                Tasks.later(47, () -> {
+                    if (!c.over() && c.caught(0)) {
+                        MoveSound.loose(level, e.position(), ModSounds.JINWOO_MAOS_PRENDE);
+                    }
+                });
+            }
         }
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, .6f);
-        Tasks.later(15, () -> SubCommon.sound(level, target.position(), SoundEvents.WARDEN_EMERGE, 1.4f, 1.3f));
+        MoveSound.own(level, caster.position(), ModSounds.JINWOO_MAOS_CHAMA);
+        Tasks.later(15, () -> MoveSound.loose(level, target.position(), ModSounds.JINWOO_MAOS_SAEM));
         return true;
     }
 

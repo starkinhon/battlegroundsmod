@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -17,6 +18,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -25,7 +27,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -307,6 +308,28 @@ public final class Sombras {
         return s;
     }
 
+    // What is heard as it comes out. The troop: one now and then, whoever they are. One of the eight: the ground, and its own
+    // voice, which comes 1.1 s into its sound, when it is about to be on its feet. The more of the eight in one call, the lower
+    // and the further apart each one is.
+    private static void entrance(LivingEntity lord, ServerLevel level, SombraEntity.Kind k, SombraEntity s, int order, int of) {
+        if (s == null) {
+            return;
+        }
+        if (!k.named()) {
+            if (MoveSound.paced(level, lord, "jwsurge", 6)) {
+                MoveSound.loose(level, s.position(), ModSounds.JINWOO_SURGE, .8f, MoveSound.vary());
+            }
+            return;
+        }
+        float loud = (float) Math.max(.45, 1 / Math.sqrt(of));
+        MoveSound.loose(level, s.position(), ModSounds.JINWOO_SURGE, .7f * loud, .85f);
+        Tasks.later((int) ((UP[k.ordinal()] - 1.9) * 20) + order * 3, () -> {
+            if (s.isAlive()) {
+                MoveSound.loose(level, s.position(), SombraEntity.voice(k, "surge"), loud, 1);
+            }
+        });
+    }
+
     // seconds until each of the eight is up and its own
     private static final double[] UP = {4.9, 4.9, 5.3, 4.9, 5.4, 5.5, 5, 5.5};
     // the recording's first moments, when nothing is out yet
@@ -364,7 +387,8 @@ public final class Sombras {
             int uid = -1 - k.ordinal();
             if (out(lord, uid) == null && resting(lord, uid) <= 0) {
                 Vec3 p = place(lord, 0, k);
-                all.add(() -> rise(lord, level, k, p, yRot, k.ordinal(), uid, free));
+                int order = all.size(), named = Integer.bitCount(mask & 255);
+                all.add(() -> entrance(lord, level, k, rise(lord, level, k, p, yRot, k.ordinal(), uid, free), order, named));
             }
         }
         if (t != null) {
@@ -381,19 +405,19 @@ public final class Sombras {
         for (int i = 0; i < soldiers; i++) {
             int slot = s0 + i;
             Vec3 p = i < cape.size() ? cape.get(i) : place(lord, slot, SombraEntity.Kind.SOLDADO);
-            all.add(() -> rise(lord, level, SombraEntity.Kind.SOLDADO, p, yRot, slot, 0, free));
+            all.add(() -> entrance(lord, level, SombraEntity.Kind.SOLDADO, rise(lord, level, SombraEntity.Kind.SOLDADO, p, yRot, slot, 0, free), 0, 1));
         }
         int rows = (s0 + soldiers + 7) / 8;
         for (int i = 0; i < mages; i++) {
             int slot = m0 + i + rows * 8;
             Vec3 p = soldiers + i < cape.size() ? cape.get(soldiers + i) : place(lord, slot, SombraEntity.Kind.MAGO);
-            all.add(() -> rise(lord, level, SombraEntity.Kind.MAGO, p, yRot, slot, 0, free));
+            all.add(() -> entrance(lord, level, SombraEntity.Kind.MAGO, rise(lord, level, SombraEntity.Kind.MAGO, p, yRot, slot, 0, free), 0, 1));
         }
         boolean cloak = many && !free;
         if (cloak) {
             JwNet.send(level, JwNet.CLOAK, lord.getId(), lord.position(), JwNet.yaw(Combat.flatLook(lord).scale(-1)), L, 8.5);
         }
-        SubCommon.sound(level, lord.position(), SoundEvents.WARDEN_EMERGE, 1.8f, .8f);
+        MoveSound.loose(level, lord.position(), cloak ? ModSounds.JINWOO_CAPA : ModSounds.JINWOO_SURGE);
         for (int i = 0; i < all.size(); i++) {
             Tasks.later(cloak ? 44 + i * 74 / all.size() : 1 + (int) Math.min(i * (all.size() > 14 ? .8 : 3), 26), all.get(i));
         }
@@ -556,7 +580,7 @@ public final class Sombras {
             }
         }
         if (any && lord.level() instanceof ServerLevel level) {
-            SubCommon.sound(level, lord.position(), SoundEvents.SOUL_ESCAPE.value(), 1.6f, .6f);
+            MoveSound.loose(level, lord.position(), ModSounds.JINWOO_GUARDA);
         }
     }
 
@@ -572,7 +596,7 @@ public final class Sombras {
                 p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.jinwoo.voltou", body.getDisplayName()), true);
             }
         }
-        SubCommon.sound((ServerLevel) body.level(), body.position(), SoundEvents.SOUL_ESCAPE.value(), 1.4f, .7f);
+        MoveSound.loose((ServerLevel) body.level(), body.position(), ModSounds.JINWOO_SOMBRA_CAI);
         go(o);
     }
 
