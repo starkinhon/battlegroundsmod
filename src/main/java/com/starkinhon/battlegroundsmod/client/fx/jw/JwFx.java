@@ -34,6 +34,7 @@ public final class JwFx {
     private static final List<Neon> NEONS = new ArrayList<>();
     private static final List<Slash> SLASHES = new ArrayList<>();
     private static final List<Ring> RINGS = new ArrayList<>();
+    private static final List<Pool> POOLS = new ArrayList<>();
     private static final Set<Integer> KNOWN = new HashSet<>();
     private static ClientLevel world;
     private static double last = -1;
@@ -57,6 +58,12 @@ public final class JwFx {
         Vec3 at;
         float R, w, t, dur;
         int color;
+    }
+
+    // a pool of shadow on the ground
+    private static final class Pool {
+        Vec3 at;
+        float R, t, dur, grow, seed;
     }
 
     private JwFx() {
@@ -229,6 +236,18 @@ public final class JwFx {
         RINGS.add(r);
     }
 
+    static void pool(Vec3 at, float R, float dur, float grow) {
+        Pool p = new Pool();
+        p.at = at;
+        p.R = R;
+        p.dur = dur;
+        p.grow = grow;
+        p.seed = JwParts.rr(0, 40);
+        if (POOLS.size() < 60) {
+            POOLS.add(p);
+        }
+    }
+
     static void sparks(Vec3 p, int n, float speed) {
         for (int i = 0; i < n; i++) {
             JwParts.wisp(p, new Vec3(JwParts.rr(-1, 1), JwParts.rr(-.4, 1), JwParts.rr(-1, 1)).scale(speed * JwParts.rr(.2, .7)), JwParts.rr(.08, .22), JwParts.rr(.25, .6), JwParts.rr(.5, 1));
@@ -298,7 +317,7 @@ public final class JwFx {
     }
 
     public static boolean active() {
-        return !PLAYS.isEmpty() || !NEONS.isEmpty() || !SLASHES.isEmpty() || !RINGS.isEmpty() || JwParts.active() || JwBody.active() || JwLamps.active() || JwRush.active()
+        return !PLAYS.isEmpty() || !NEONS.isEmpty() || !SLASHES.isEmpty() || !RINGS.isEmpty() || !POOLS.isEmpty() || JwParts.active() || JwBody.active() || JwLamps.active() || JwRush.active()
                 || JwMao.active() || JwSoltas.active() || JwDominio.active() || JwSombras.active();
     }
 
@@ -308,6 +327,7 @@ public final class JwFx {
         NEONS.clear();
         SLASHES.clear();
         RINGS.clear();
+        POOLS.clear();
         KNOWN.clear();
         JwParts.clear();
         JwBody.clear();
@@ -407,6 +427,21 @@ public final class JwFx {
             d.set("uSeed", s.seed);
             d.set("uCr", s.red ? 1 : 0);
             JwLamps.add(s.at, 5, .5f * (1 - s.t / s.dur), s.red ? JwLamps.RED : JwLamps.BLUE);
+        }
+        POOLS.removeIf(p -> (p.t += dt) >= p.dur);
+        for (Pool p : POOLS) {
+            float g = 1 - (float) Math.pow(1 - Mth.clamp(p.t / p.grow, 0, 1), 2.4), o = Mth.clamp((p.dur - p.t) / Math.min(.8f, p.dur * .6f), 0, 1);
+            o = o * o * (3 - 2 * o);
+            float R = p.R * g * (.08f + .92f * o), e = R * 1.7f + .8f, H = .7f;
+            JwGl.Draw d = JwGl.add("poca", JwGl.WORLD);
+            float[] q = v3(p.at);
+            d.model.translation(q[0], q[1], q[2]).scale(e * 2, H * 2 + .1f, e * 2);
+            d.set("uE", q);
+            d.set("uR", R);
+            d.set("uK", Math.min(1, o * 2.4f));
+            d.set("uSeed", p.seed);
+            d.set("uH", H);
+            d.set("uTm", (float) (clock() % 3600));
         }
         RINGS.removeIf(r -> (r.t += dt) >= r.dur);
         for (Ring r : RINGS) {

@@ -46,9 +46,25 @@ public final class Jinwoo {
 
     public static void resetStatics() {
         Adagas.resetStatics();
+        Mao.resetStatics();
         Sombras.resetStatics();
         Soltas.resetStatics();
         Troca.resetStatics();
+    }
+
+    // What his client asks for (JwNet.ASK_*): nothing in it is trusted.
+    public static void asked(net.minecraft.server.level.ServerPlayer player, int kind, float[] f, String text) {
+        for (float v : f) {
+            if (!Float.isFinite(v)) {
+                return;
+            }
+        }
+        if (!is(player) || player.isSpectator()) {
+            return;
+        }
+        if (kind == JwNet.ASK_SCROLL && f.length > 0) {
+            Mao.scroll(player, f[0]);
+        }
     }
 
     static float frac(double share) {

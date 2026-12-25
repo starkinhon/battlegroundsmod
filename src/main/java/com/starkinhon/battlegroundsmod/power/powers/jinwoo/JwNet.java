@@ -34,8 +34,8 @@ public final class JwNet {
     // again (0: as recorded), the opponents' ids...].
     public static final int PLAY = 1, PLAY_HEAD = 7;
     // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake; up in the air: the ground below
-    // doesn't lift anything; it goes along with him while he walks
-    public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16;
+    // doesn't lift anything; it goes along with him while he walks; only his body
+    public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16, POSE = 32;
     // Everything of someone's is cut short: [seconds it takes to fade].
     public static final int STOP = 2;
     // The neon line of a cut on a body: id = who was cut, pos = where, [dx dy dz, length, width, red, delay] each.
@@ -77,6 +77,9 @@ public final class JwNet {
     // A mage's ball: id = the mage, pos = where it leaves, [its end x y z relative, seconds, big]; it bursts there.
     public static final int BALL = 19;
     private static final double VIEW = 224;
+
+    // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
+    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6;
 
     private JwNet() {
     }

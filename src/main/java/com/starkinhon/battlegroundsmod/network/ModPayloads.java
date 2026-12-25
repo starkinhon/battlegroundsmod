@@ -2046,6 +2046,34 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: Jinwoo's hand scrolled, his Arsenal's orders (power/powers/jinwoo/JwNet has the kinds).
+    public record JwAsk(int kind, float[] f, String text) implements CustomPacketPayload {
+        public static final Type<JwAsk> TYPE = payloadType("jw_ask");
+        public static final StreamCodec<ByteBuf, JwAsk> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, p.kind());
+            ByteBufCodecs.VAR_INT.encode(buf, p.f().length);
+            for (float v : p.f()) {
+                buf.writeFloat(v);
+            }
+            ByteBufCodecs.stringUtf8(64).encode(buf, p.text());
+        }, buf -> {
+            int kind = ByteBufCodecs.VAR_INT.decode(buf), n = ByteBufCodecs.VAR_INT.decode(buf);
+            if (n < 0 || n > 256) {
+                throw new io.netty.handler.codec.DecoderException("JwAsk of " + n + " numbers");
+            }
+            float[] f = new float[n];
+            for (int i = 0; i < n; i++) {
+                f[i] = buf.readFloat();
+            }
+            return new JwAsk(kind, f, ByteBufCodecs.stringUtf8(64).decode(buf));
+        });
+
+        @Override
+        public Type<JwAsk> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: one effect of the SubAlmas (power/powers/sub/SubNet has the kinds; client/fx/SubFx draws them).
     // id: the caster, the target or a projectile, depending on the kind; a, b, c: the kind's own numbers.
     public record SubFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) implements CustomPacketPayload {
@@ -3048,6 +3076,11 @@ public final class ModPayloads {
         registrar.playToServer(MkNames.TYPE, MkNames.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 Tasks.as(player, () -> com.starkinhon.battlegroundsmod.power.powers.makima.Ritual.written(player, payload.names()));
+            }
+        }));
+        registrar.playToServer(JwAsk.TYPE, JwAsk.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                Tasks.as(player, () -> com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.asked(player, payload.kind(), payload.f(), payload.text()));
             }
         }));
         registrar.playToClient(JwMsg.TYPE, JwMsg.STREAM_CODEC, (payload, context) -> context.enqueueWork(

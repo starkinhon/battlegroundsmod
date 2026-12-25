@@ -101,6 +101,7 @@ public final class JwBody {
         JwPlay p = own ? null : JwFx.body(e.getId());
         if (p == null) {
             if (!own) {
+                JwMao.pose(e, model, partial);
                 keep(e, model, partial);
             }
             return;

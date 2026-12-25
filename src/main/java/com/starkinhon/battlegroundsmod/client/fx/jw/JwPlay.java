@@ -180,6 +180,9 @@ final class JwPlay {
     void emit(ClientLevel level, double T) {
         float sec = (float) (T - t0);
         boolean on = stop < 0;
+        if ((flags & JwNet.POSE) != 0) {
+            return;
+        }
         for (; iw < c.wisps.length && c.wisps[iw].t <= sec; iw++) {
             JwClip.Wisp w = c.wisps[iw];
             if (on && sec - w.t < .25f) {
@@ -248,6 +251,9 @@ final class JwPlay {
     }
 
     void draw(ClientLevel level, double T, Vec3 cam) {
+        if ((flags & JwNet.POSE) != 0) {
+            return;
+        }
         follow(level, JwFx.partial(), T);
         float f = at(T);
         roots(level, f);
