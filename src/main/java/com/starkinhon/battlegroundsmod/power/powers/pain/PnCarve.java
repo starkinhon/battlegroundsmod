@@ -73,13 +73,14 @@ public final class PnCarve {
                 float n = Ruin.noise(x * 0.25, 0, z * 0.25, 7) - 0.5f;
                 int h = Ruin.ground(level, x, z);
                 int floor = (int) Math.round(Math.min(h, base[0]) - depth * Math.sqrt(Math.max(0, 1 - u * u)) * (0.9 + 0.25 * n));
-                for (int y = floor < h ? woodTop(level, p, x, h, z) : h; y > floor && y > level.getMinBuildHeight(); y--) {
+                for (int y = floor < h ? Math.max(woodTop(level, p, x, h, z), Ruin.cover(level, x, h, z)) : h; y > floor && y > level.getMinBuildHeight(); y--) {
                     p.set(x, y, z);
                     BlockState s = level.getBlockState(p);
                     if (s.isAir()) {
                         continue;
                     }
                     if (BlockRules.dissolve(level, p, s)) {
+                        spent++;
                         continue;
                     }
                     if (BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
@@ -89,7 +90,7 @@ public final class PnCarve {
                         take.take(p.immutable(), s, u);
                     }
                     if (!level.getBlockState(p).isAir()) {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                        BlockRules.air(level, p);
                     }
                     spent++;
                 }

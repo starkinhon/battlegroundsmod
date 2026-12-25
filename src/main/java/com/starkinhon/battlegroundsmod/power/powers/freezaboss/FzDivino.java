@@ -832,7 +832,7 @@ public final class FzDivino {
                 if (torn.size() < 400 && FreezaTotal.RNG.nextFloat() < 0.5f) {
                     torn.add(st);
                 }
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
+                BlockRules.air(level, at);
             }
         }
     }

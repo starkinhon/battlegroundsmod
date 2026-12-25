@@ -102,7 +102,7 @@ neoForge {
                 gameDirectory = project.file(project.property('servidorDir'))
             }
             programArgument '--nogui'
-            ['duelos', 'rodadas', 'maxSeg', 'rede'].each { name ->
+            ['duelos', 'rodadas', 'maxSeg', 'rede', 'plantas'].each { name ->
                 if (project.hasProperty(name)) {
                     systemProperty "soulsdev.${name}", project.property(name).toString()
                 }

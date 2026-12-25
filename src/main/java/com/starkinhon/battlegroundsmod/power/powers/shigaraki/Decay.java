@@ -172,6 +172,11 @@ public final class Decay {
         return !st.isAir() && st.getFluidState().isEmpty() && !com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(st) && st.getDestroySpeed(level, pos) >= 0;
     }
 
+    // Water and lava dry up when the front gets to them (BlockRules.dissolve), but the Decadência does not spread by them.
+    static boolean liquid(BlockState st) {
+        return BlockRules.LIQUIDS_GO && !st.getFluidState().isEmpty();
+    }
+
     // A seed of Decadência in the blocks at p (see walk). caster: whose ground is safe (null: none).
     public static void seed(ServerLevel level, LivingEntity caster, Vec3 p, float speed, float maxR, int mode, double groundY, double safeR) {
         double sx = caster == null ? 0 : caster.getX(), sz = caster == null ? 0 : caster.getZ();
@@ -224,10 +229,14 @@ public final class Decay {
                 s.when.remove(d.pos());
                 at.set(d.pos());
                 BlockState st = level.getBlockState(at);
+                if (liquid(st) && BlockRules.dissolve(level, at, st)) {
+                    done++;
+                    continue;
+                }
                 if (!decays(level, at, st)) {
                     continue;
                 }
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
+                BlockRules.air(level, at);
                 done++;
                 if (sounds < 2 && SubCommon.RANDOM.nextInt(40) == 0) {
                     sounds++;

@@ -348,7 +348,7 @@ public final class AzulFlash {
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return;
         }
-        if (debris[0] < 36 && RANDOM.nextInt(4) == 0) {
+        if (debris[0] < 36 && RANDOM.nextInt(4) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
             debris[0]++;
             FallingBlockEntity block = FallingBlockEntity.fall(level, pos.immutable(), state);
             block.dropItem = false;

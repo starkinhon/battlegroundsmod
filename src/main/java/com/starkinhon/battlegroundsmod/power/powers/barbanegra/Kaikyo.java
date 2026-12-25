@@ -10,6 +10,7 @@ import java.util.Set;
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
+import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -210,6 +211,8 @@ public final class Kaikyo {
                     continue;
                 }
                 int top = Math.min(level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, g + STACK);
+                // the grass and flowers on it ride along (the heightmap does not see them)
+                top = Math.min(Ruin.cover(level, x, Math.max(g, top), z), g + STACK);
                 // the column moves up to MAX_SHIFT blocks up or down: what it would be written over (a chest just above the
                 // top or a basement under the ground) counts too, so a block with contents is never overwritten (Stark
                 // 2026-12-23, playable: Kaikyo in someone's base)

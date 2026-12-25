@@ -42,6 +42,7 @@ public final class BlockBreakFx {
     public static boolean erase(ServerLevel level, BlockPos pos, BlockState was, int flags) {
         boolean changed = level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
         if (changed) {
+            Loose.note(level, pos);
             note(level, pos, was);
         }
         return changed;

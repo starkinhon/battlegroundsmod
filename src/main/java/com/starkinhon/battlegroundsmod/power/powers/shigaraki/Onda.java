@@ -115,7 +115,7 @@ public final class Onda {
                     at.set(ox + dx, oy + dy, oz + dz);
                     BlockState st = level.getBlockState(at);
                     if (isGlass(st) && done.add(at.asLong())) {
-                        level.setBlock(at, Blocks.AIR.defaultBlockState(), 2 | 16);
+                        BlockRules.air(level, at);
                     }
                 }
             }

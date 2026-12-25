@@ -153,7 +153,7 @@ public final class Kaishin {
                         int top = Ruin.ground(level, x, z);
                         int dep = (int) Math.round((2.6 - a / 20) * (1 - Math.abs(l) / (hw + 0.5)) + (SubCommon.RANDOM.nextDouble() - 0.5) * 1.2);
                         int floor = Math.min(top, ground) - Math.max(0, dep);
-                        for (int y = top; y > floor; y--) {
+                        for (int y = top > floor ? Ruin.cover(level, x, top, z) : top; y > floor; y--) {
                             BlockPos p = new BlockPos(x, y, z);
                             BlockState s = level.getBlockState(p);
                             if (s.isAir() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
@@ -162,7 +162,7 @@ public final class Kaishin {
                             Vec3 v = new Vec3(dir.x * BarbaNegra.rr(10, 24) - dir.z * l * BarbaNegra.rr(1, 3), BarbaNegra.rr(5, 13),
                                     dir.z * BarbaNegra.rr(10, 24) + dir.x * l * BarbaNegra.rr(1, 3)).scale(0.05);
                             if (SubCommon.RANDOM.nextFloat() > 0.55f || !BlocosVoando.tear(level, p, s, v)) {
-                                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                                BlockRules.air(level, p);
                             }
                         }
                     }
@@ -179,14 +179,14 @@ public final class Kaishin {
                         for (int y = g + 1; y <= ground + 9 + f * 0.1; y++) {
                             BlockPos p = new BlockPos(x, y, z);
                             BlockState s = level.getBlockState(p);
-                            if (s.isAir() || !s.getFluidState().isEmpty() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
+                            if (s.isAir() || BlockRules.dissolve(level, p, s) || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
                                 continue;
                             }
                             double pw = (pow * (1 - a / (len * 1.4)) + 8) * 0.05;
                             Vec3 v = new Vec3(dir.x * pw * BarbaNegra.rr(0.7, 1.2) - dir.z * BarbaNegra.rr(-1, 1) * 0.2, BarbaNegra.rr(0.2, 0.6),
                                     dir.z * pw * BarbaNegra.rr(0.7, 1.2) + dir.x * BarbaNegra.rr(-1, 1) * 0.2);
                             if (!BlocosVoando.tear(level, p, s, v)) {
-                                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                                BlockRules.air(level, p);
                             }
                         }
                     }

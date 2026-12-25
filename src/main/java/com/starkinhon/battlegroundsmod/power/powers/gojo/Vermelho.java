@@ -385,7 +385,7 @@ public final class Vermelho {
                         continue;
                     }
                     budget--;
-                    if (debris[0] < tiro.pedacos() && RANDOM.nextInt(18) == 0) {
+                    if (debris[0] < tiro.pedacos() && RANDOM.nextInt(18) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
                         debris[0]++;
                         FallingBlockEntity block = FallingBlockEntity.fall(level, pos.immutable(), state);
                         block.dropItem = false;

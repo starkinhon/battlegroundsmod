@@ -175,7 +175,7 @@ public final class Liberacao {
                                         continue;
                                     }
                                     if (!BlocosVoando.tear(level, p, s, on.add(BarbaNegra.rr(-0.15, 0.15), BarbaNegra.rr(0, 0.3), BarbaNegra.rr(-0.15, 0.15)))) {
-                                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                                        BlockRules.air(level, p);
                                     }
                                 }
                             }

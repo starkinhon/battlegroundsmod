@@ -195,7 +195,7 @@ public final class Terremoto {
                             }
                             int top = Ruin.ground(level, x, z);
                             int floor = Math.min(BarbaNegra.groundNatural(level, x, z), base + 2) - (int) Math.round(6 * (1 - r / (len * 1.4)) + 1);
-                            for (int y = top; y > floor; y--) {
+                            for (int y = top > floor ? Ruin.cover(level, x, top, z) : top; y > floor; y--) {
                                 BlockPos p = new BlockPos(x, y, z);
                                 BlockState s = level.getBlockState(p);
                                 if (s.isAir() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
@@ -203,7 +203,7 @@ public final class Terremoto {
                                 }
                                 if (SubCommon.RANDOM.nextFloat() > 0.2f || !BlocosVoando.tear(level, p, s,
                                         new Vec3(BarbaNegra.rr(-0.1, 0.1), BarbaNegra.rr(0.3, 0.7) * 0.7, BarbaNegra.rr(-0.1, 0.1)))) {
-                                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                                    BlockRules.air(level, p);
                                 }
                             }
                         }
@@ -243,17 +243,23 @@ public final class Terremoto {
                             continue;
                         }
                         int gy = BarbaNegra.groundNatural(level, x, z), top = Ruin.ground(level, x, z);
+                        top = Ruin.cover(level, x, Math.max(gy, top), z);
                         for (int y = gy + 1; y <= top && budget > 0; y++) {
                             BlockPos p = new BlockPos(x, y, z);
                             BlockState s = level.getBlockState(p);
                             if (s.isAir() || !s.getFluidState().isEmpty() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
                                 continue;
                             }
+                            // the grass and flowers it runs over go with it, off the budget of the houses
+                            if (s.canBeReplaced() || s.getCollisionShape(level, p).isEmpty()) {
+                                BlockRules.air(level, p);
+                                continue;
+                            }
                             budget--;
                             double pw = (20 * (1 - rf / 180) + 8) * 0.05, up = (12 * (1 - rf / 200) + 6) * 0.05;
                             Vec3 v = new Vec3(Math.cos(a) * pw * BarbaNegra.rr(0.7, 1.15), up * BarbaNegra.rr(0.5, 1.2), Math.sin(a) * pw * BarbaNegra.rr(0.7, 1.15));
                             if (!BlocosVoando.tear(level, p, s, v)) {
-                                level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                                BlockRules.air(level, p);
                             }
                         }
                     }

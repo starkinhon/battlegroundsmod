@@ -236,6 +236,6 @@ public final class Arsenal {
     }
 
     static void clearBlock(ServerLevel level, BlockPos p) {
-        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+        BlockRules.air(level, p);
     }
 }

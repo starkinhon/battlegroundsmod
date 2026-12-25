@@ -44,14 +44,25 @@ public final class BlockRules {
     // tipo agua e lava tmb sejam destrutiveis"). false = left standing again, as before.
     public static final boolean LIQUIDS_GO = true;
 
-    // A water or lava block (not a block holding water) where a skill breaks blocks: taken out quietly (no flowing in
-    // right away), true. False: not a liquid, nothing done.
+    // Water or lava where a skill breaks blocks, and what holds water (kelp, seagrass, a waterlogged slab: the skills skip
+    // whatever has a liquid in it, so those stayed hanging in the hole): taken out quietly (no flowing in right away),
+    // true. False: no liquid in it, or it may not be broken; nothing done.
     public static boolean dissolve(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos, BlockState state) {
-        if (!LIQUIDS_GO || !(state.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) {
+        if (!LIQUIDS_GO || state.getFluidState().isEmpty() || keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return false;
         }
-        level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        air(level, pos);
         return true;
+    }
+
+    // Takes a block out with no neighbour updates (thousands a tick stay light); what stood on it goes at the end of the
+    // tick (Loose). Every skill that digs quietly goes through here, or notes the block in Loose itself.
+    public static boolean air(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos) {
+        boolean changed = level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+        if (changed) {
+            Loose.note(level, pos);
+        }
+        return changed;
     }
 
     // A block the skills and the mobs leave standing because it holds a block entity (a chest, a sign, a spawner: its

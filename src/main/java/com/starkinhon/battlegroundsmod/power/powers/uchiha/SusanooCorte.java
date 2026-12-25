@@ -146,6 +146,7 @@ public final class SusanooCorte {
                                 block.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0.15);
                     }
                     level.setBlock(block, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    com.starkinhon.battlegroundsmod.combat.Loose.note(level, block);
                 }
             }
         }

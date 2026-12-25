@@ -223,7 +223,7 @@ public final class JjCommon {
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return;
         }
-        if (flown[0] < flyMax && SubCommon.RANDOM.nextInt(3) == 0) {
+        if (flown[0] < flyMax && SubCommon.RANDOM.nextInt(3) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
             flown[0]++;
             FallingBlockEntity block = FallingBlockEntity.fall(level, pos.immutable(), state);
             block.dropItem = false;

@@ -179,7 +179,7 @@ public final class BlackHole {
                             n++;
                         }
                     } else if (!BlockRules.keeps(s) && s.getDestroySpeed(level, p) >= 0 && s.getFluidState().isEmpty()) {
-                        level.setBlock(p.immutable(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                        BlockRules.air(level, p.immutable());
                     }
                 }
             }

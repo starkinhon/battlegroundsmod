@@ -47,7 +47,6 @@ public final class BlocosVoando {
     private static final int PER_TICK = 70, LIVE_MAX = 360;
     // the fastest a block leaves (blocks a tick): no block across the map
     private static final double MAX_SPEED = 2.2;
-    private static final int QUIET = 2 | 16;
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
 
     private static final class Live {
@@ -83,8 +82,14 @@ public final class BlocosVoando {
         return live.spent < PER_TICK && live.blocks.size() < LIVE_MAX;
     }
 
+    // A block with a body of its own, that may fly off and land somewhere. Grass, flowers and torches may not: thrown, they
+    // landed and stood in the middle of the destruction again (half a tall grass, a flower in the air once the ground moved).
+    public static boolean solid(BlockState s) {
+        return !s.canBeReplaced() && !s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+    }
+
     private static boolean flies(BlockState s) {
-        return !s.isAir() && s.getFluidState().isEmpty() && s.getRenderShape() == RenderShape.MODEL && !s.canBeReplaced()
+        return !s.isAir() && s.getFluidState().isEmpty() && s.getRenderShape() == RenderShape.MODEL && solid(s)
                 && !BlockRules.keeps(s);
     }
 
@@ -122,7 +127,7 @@ public final class BlocosVoando {
         if (!flies(s) || !room(level)) {
             return false;
         }
-        level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+        BlockRules.air(level, pos);
         return launch(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, s, v);
     }
 

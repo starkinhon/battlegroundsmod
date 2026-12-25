@@ -99,7 +99,8 @@ public final class OpmNormal {
     static boolean soft(BlockState st) {
         return st.is(BlockTags.LEAVES) || st.is(Tags.Blocks.GLASS_BLOCKS) || st.is(Tags.Blocks.GLASS_PANES) || st.is(BlockTags.PLANKS)
                 || st.is(BlockTags.WOODEN_SLABS) || st.is(BlockTags.WOODEN_STAIRS) || st.is(BlockTags.WOODEN_FENCES) || st.is(BlockTags.WOODEN_DOORS)
-                || st.is(BlockTags.WOODEN_TRAPDOORS) || st.is(BlockTags.FLOWERS) || st.is(BlockTags.REPLACEABLE);
+                || st.is(BlockTags.WOODEN_TRAPDOORS) || st.is(BlockTags.FLOWERS) || st.is(BlockTags.REPLACEABLE)
+                || st.getBlock() instanceof net.minecraft.world.level.block.BushBlock || st.is(Blocks.SUGAR_CANE);
     }
 
     // Breaks the soft blocks in a box round c (half sizes h, v), with the break's own particles and sound, no drops.
@@ -709,7 +710,7 @@ public final class OpmNormal {
                         continue;
                     }
                     if (!st.canSurvive(level, p)) {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                        BlockRules.air(level, p);
                     }
                 }
             }

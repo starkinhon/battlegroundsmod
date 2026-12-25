@@ -237,7 +237,7 @@ public final class BarbaNegra {
         }
         Tasks.later(2, () -> {
             if (level.getBlockState(pos) == s) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+                BlockRules.air(level, pos);
             }
         });
         return true;

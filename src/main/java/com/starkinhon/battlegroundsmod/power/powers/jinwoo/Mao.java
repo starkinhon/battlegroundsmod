@@ -359,13 +359,13 @@ final class Mao {
                         }
                         b.set(x0 + x, y1 + y, z0 + z);
                         BlockState s = level.getBlockState(b);
-                        if (s.isAir() || s.getDestroySpeed(level, b) < 0 || BlockRules.keeps(s) || !s.getFluidState().isEmpty()) {
+                        if (s.isAir() || BlockRules.dissolve(level, b, s) || s.getDestroySpeed(level, b) < 0 || BlockRules.keeps(s)) {
                             continue;
                         }
                         n++;
                         if (SubCommon.RANDOM.nextFloat() > .5f || !BlocosVoando.tear(level, b.immutable(), s, new Vec3(d.x * sp * .03 + Jinwoo.rr(-.25, .25),
                                 Math.max(0, d.y) * sp * .02 + Jinwoo.rr(.1, .5), d.z * sp * .03 + Jinwoo.rr(-.25, .25)))) {
-                            level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                            BlockRules.air(level, b);
                         }
                     }
                 }

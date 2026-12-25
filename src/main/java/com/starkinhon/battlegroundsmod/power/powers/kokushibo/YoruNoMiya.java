@@ -287,7 +287,7 @@ public final class YoruNoMiya {
         if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || state.getDestroySpeed(level, pos) < 0) {
             return;
         }
-        if (debris[0] < 40 && SubCommon.RANDOM.nextInt(5) == 0) {
+        if (debris[0] < 40 && SubCommon.RANDOM.nextInt(5) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
             debris[0]++;
             FallingBlockEntity block = FallingBlockEntity.fall(level, pos.immutable(), state);
             block.dropItem = false;

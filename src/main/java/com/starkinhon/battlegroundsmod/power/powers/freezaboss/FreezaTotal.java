@@ -543,7 +543,7 @@ public final class FreezaTotal {
                 if (torn.size() < 400 && RNG.nextFloat() < 0.5f) {
                     torn.add(st);
                 }
-                level.setBlock(at, Blocks.AIR.defaultBlockState(), QUIET);
+                BlockRules.air(level, at);
             }
         }
     }

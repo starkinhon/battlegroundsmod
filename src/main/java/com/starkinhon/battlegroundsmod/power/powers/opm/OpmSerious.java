@@ -190,7 +190,7 @@ public final class OpmSerious {
                         // the column's top block may fly off for real (the rest goes as before)
                         if (!fling || !BlocosVoando.tear(dig.level, pos.immutable(), st,
                                 BlocosVoando.away(pos, dig.flingFrom, dig.flingDir, dig.flingOut, dig.flingUp))) {
-                            dig.level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                            BlockRules.air(dig.level, pos);
                         }
                         fling = false;
                         budget[0]--;
@@ -300,7 +300,7 @@ public final class OpmSerious {
         for (BlockPos p : blocks) {
             BlockState st = level.getBlockState(p);
             if (breakable(level, p, st)) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+                BlockRules.air(level, p);
             }
         }
         return true;
@@ -328,7 +328,7 @@ public final class OpmSerious {
                 pos.set(x, top, z);
                 BlockState st = level.getBlockState(pos);
                 if (breakable(level, pos, st)) {
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                    BlockRules.air(level, pos);
                 }
             }
         }
@@ -672,7 +672,7 @@ public final class OpmSerious {
                         // the top block of some columns flies off for real (combat/BlocosVoando)
                         if (!(y == top && flies && BlocosVoando.random() < 0.35 && BlocosVoando.tear(level, pos.immutable(), st,
                                 BlocosVoando.away(pos, at, null, 0.22 + 0.05 * rr, 0.5 + 0.04 * rr)))) {
-                            level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                            BlockRules.air(level, pos);
                         }
                     }
                 }
@@ -697,7 +697,7 @@ public final class OpmSerious {
                 BlockPos p = top.below(d);
                 BlockState st = level.getBlockState(p);
                 if (breakable(level, p, st)) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), QUIET);
+                    BlockRules.air(level, p);
                 }
             }
         }
@@ -768,7 +768,11 @@ public final class OpmSerious {
                     for (int i = 0; i < SI; i++) {
                         for (int j = 0; j < SJ; j++) {
                             if (slab[(k * SI + i) * SJ + j] != null) {
-                                level.setBlock(OpmShape.cell(o, fx, fz, i - OpmShape.SLAB_X, j - OpmShape.SLAB_DEEP, k + OpmShape.SLAB_Z0), Blocks.AIR.defaultBlockState(), QUIET);
+                                BlockRules.air(level, OpmShape.cell(o, fx, fz, i - OpmShape.SLAB_X, j - OpmShape.SLAB_DEEP, k + OpmShape.SLAB_Z0));
+                            } else {
+                                // the water and lava in it do not turn with it
+                                BlockPos wet = OpmShape.cell(o, fx, fz, i - OpmShape.SLAB_X, j - OpmShape.SLAB_DEEP, k + OpmShape.SLAB_Z0);
+                                BlockRules.dissolve(level, wet, level.getBlockState(wet));
                             }
                         }
                     }
@@ -802,16 +806,17 @@ public final class OpmSerious {
                             }
                             if (src != null) {
                                 level.setBlock(pos, src, QUIET);
+                                com.starkinhon.battlegroundsmod.combat.Loose.note(level, pos);
                             } else if (jj >= 0 && !here.isAir()) {
-                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                                BlockRules.air(level, pos);
                             }
                         }
                         // What stood higher than the slab is crushed too.
                         for (int jj = SJ - OpmShape.SLAB_UP; jj < SJ; jj++) {
                             pos.set(OpmShape.cell(o, fx, fz, i - OpmShape.SLAB_X, jj, kk));
                             BlockState here = level.getBlockState(pos);
-                            if (breakable(level, pos, here)) {
-                                level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET);
+                            if (!BlockRules.dissolve(level, pos, here) && breakable(level, pos, here)) {
+                                BlockRules.air(level, pos);
                             }
                         }
                     }
