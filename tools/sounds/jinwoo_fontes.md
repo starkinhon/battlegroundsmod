@@ -9,6 +9,7 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 60024 | swosh swinging sword 37.flac | qubodup |
 | 94715 | Wind.wav | mr101986 |
 | 107589 | unsheath_sword.wav | Qat |
+| 141139 | Low Pitched Drone Scary.wav | jhooper |
 | 145729 | Dragon Roar | frasbr |
 | 152721 | Spirit-Breath1.aif | timgormly |
 | 167914 | Steel chain dragged, shower reverb | ani_music |
@@ -46,6 +47,7 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 439540 | Hilt clang!.wav | ethanchase7744 |
 | 455757 | door wood old slow creaks open close or ship hull list2.flac | kyles |
 | 456806 | Hot Bubbling Mud | Breviceps |
+| 457046 | Horror Pulsating Drone Loop | gerainsan |
 | 466830 | Dragon: Snarl, Roar + Attack | Breviceps |
 | 474575 | Sword stab.wav | ethanchase7744 |
 | 482686 | War Horn Blast | jocmusic |
@@ -63,11 +65,13 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 591152 | rock hitting icy lake | ultraaxvii |
 | 592023 | sword drawn.wav | C-V |
 | 624163 | ice_cracking_01.flac | wwstudioswastaken |
+| 643684 | Devil Demon_Grunts Moans Dying.mp3 | SnowFightStudios |
 | 657653 | Black Portal - Dark Dimension Rift | LilMati |
 | 703247 | Big falling debris (crash) | xkeril |
 | 703248 | Fall debris (crash) | xkeril |
 | 711657 | Stone crash | discofield |
 | 721600 | Bakers house collapse | DasWaff |
+| 725222 | Dark Choir Stinger | zombieallen |
 | 763799 | CREAEthr_Crowd Of Demonic Whispers_ShaneVincent_GSC24_FUMA-AmbeoVR.wav | ShangusBurger |
 | 785927 | Cinema "Sonic Boom" | modusmogulus |
 | 807383 | Monster screech | Elth2010 |

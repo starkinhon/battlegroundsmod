@@ -530,11 +530,17 @@ def _():
     return sala(reforca(m, 7, .8, bate=[0], cai=9, tau=.9), 3, .28)
 
 
-@som('extrai_levanta', -12.5)
+def emerge(olhos, fica):
+    m = mix(fica + 1.6, (0, 1, treva(fica + .5)), (0, 0, src('terra2', .3, 2.6, 1, fo=1.2)), (0, 1, grave(1.8, 40, 1.6, 3, .08)), (0, -1, bafo(fica, [(0, .3), (.5 * fica, 1), (fica, 0)], .6)), (olhos, 0, src('fogo1', 0, .9, .62)), (olhos, 0, grave(1, 46, 2, 3.4, .1)),
+            (olhos + .1, 1, leva(643684, 13.1, fica - olhos, .55, [(0, 0), (.4 * (fica - olhos), 1), (fica - olhos, .3)], hi=2400, fo=.3)), *pedras(fica - olhos, 5, -8, olhos), (fica, 4, grave(1.6, 35, 2.8, 3.6, .08)), (fica, 1, src('monstro', 0, 1.2, .6, fo=.6)),
+            (fica, -2, src(344903, .4, 1.8, .7, fo=.9)))
+    return sala(reforca(m, 4, bate=[0, olhos, fica], cai=4.5), 2, .25)
+
+
+@som('extrai_levanta', -11.5)
 def _():
-    # cada alma: afunda e emerge, puxada para cima
-    m = mix(2.6, (0, 0, src('terra2', .3, 2.6, 1, fo=1.2)), (0, 1, grave(2, 40, 1.6, 3, .08)), (0, -1, bafo(2.3, [(0, .3), (.8, 1), (2.3, 0)], .65)), (.1, -4, leva(456806, .5, 1.8, .6, [(0, .5), (1.8, 0)], fo=.6)), (.5, -5, src(344903, .4, 1.8, .8, fo=.8)))
-    return sala(reforca(m, 3, bate=[0], cai=6), 1.8, .22)
+    # cada alma: afunda e emerge, puxada para cima ate ficar de pe (2.3 a 3.1 s)
+    return emerge(.9, 2.7)
 
 
 @som('extrai_resiste', -12)
@@ -553,39 +559,76 @@ def _():
 
 @som('capa', -9.5)
 def _():
-    # mais de 30: a sombra dele se estica atras como uma capa; em 2.2 s o exercito comeca a sair de dentro
-    m = mix(6.4, (0, 3, grave(2.6, 36, 2.6, 3.6, .15)), (0, 0, src('manto', 0, .9, .5, fo=.5)), (0, 0, src('grande2', 0, 3, .9, fo=1.5)), (0, -2, leva(222521, .4, 2.6, .9, [(0, .5), (.8, 1), (2.6, .2)], fo=.6)), (.3, -4, legiao(5.4, [(0, .2), (1.9, 1), (3.6, .8), (5.4, 0)], .7)),
+    # mais de 30: a sombra dele se estica atras como uma capa; de 2.2 a 5.9 s o exercito vai saindo de dentro, e em 8 s estao todos de pe
+    m = mix(9.6, (0, 3, grave(2.6, 36, 2.6, 3.6, .15)), (0, 0, src('manto', 0, .9, .5, fo=.5)), (0, 0, src('grande2', 0, 3, .9, fo=1.5)), (0, -2, leva(222521, .4, 2.6, .9, [(0, .5), (.8, 1), (2.6, .2)], fo=.6)), (0, 3, treva(8.6)),
             (2.2, 5, grave(3.8, 32, 3.2, 4, .08)), (2.2, 1, src('monstro', 0, 1.4, .52, fo=.6)), (2.2, 0, src('terra2', .3, 4.6, .8, fo=2)), (2.25, -2, src(222523, 1.9, 3, .7, fo=1.6)),
-            (2.2, -5, coro(3.8, (55, 82.4, 110, 164.8), [(0, .2), (.7, 1), (2.4, .7), (3.8, 0)])))
-    return sala(reforca(m, 6, bate=[0, 2.2], cai=9, tau=.8), 2.8, .26)
+            (4.0, 1, leva(643684, 13.1, 3, .5, [(0, 0), (1, 1), (3, 0)], hi=2200, fo=.8)), (4.4, 1, grave(2.6, 34, 2.4, 3.6, .1)), (4.4, 0, src('monstro', 0, 1.3, .55, fo=.5)), (5.2, 0, leva(643684, 17.1, 2.4, .5, [(0, 0), (.8, 1), (2.4, 0)], hi=2200, fo=.8)),
+            *pedras(5.4, 16, -8, 2.4, 1, .75), (2.2, -4, coro(6.6, (55, 82.4, 110, 164.8), [(0, .2), (.7, .7), (5.7, 1), (6.6, .3)])),
+            (8, 5, grave(2.8, 31, 3, 4, .08)), (8, 1, src('monstro', 0, 1.4, .48, fo=.6)), (8, 0, src(145729, .65, 2.4, .5, fo=1.8)))
+    return sala(reforca(m, 6, bate=[0, 2.2, 4.4, 8], cai=6, tau=1.1), 2.8, .26)
 
 
-def surge(k):
-    # poucas: cada uma sai da poca
+def treva(d, sobe=1.0):
+    """O que rola por baixo da saida inteira: a terra roncando, o coro escuro, o exercito cochichando e almas ao longe, tudo crescendo ate d."""
+    c = [(0, .35), (.3 * d, .6), (.85 * d, 1), (d, .55)]
+    k = R()
+    return mix(d, (0, 0, leva(457046, .3 + 2 * k, d, .8, c, fi=.3)), (0, -3, leva(141139, 3 + 9 * k, d, .75, c, fi=.4)), (0, 1, leva(725222, .3 + 2 * k, d, .62, [(0, .15), (.35 * d, .5), (.88 * d, 1), (d, .4)], fi=.4)),
+               (.15, 1, legiao(d - .15, [(0, .5), (.5 * d, 1), (.9 * d, .9), (d, .2)], .7, 2.2 + 2 * k)), (.2 * d, -7 * sobe, leva(239965, 4 + 2 * k, .75 * d, .5, [(0, 0), (.5 * d, .8), (.75 * d, 0)], hi=1700, fi=.4)))
+
+
+def sai(voz, olhos, maos, levanta, fica, nota=36, chao='terra2', cauda=2.4):
+    """Uma sombra com nome saindo da poca, do comeco ao fim (Stark, 2026-12-25: o som rola no processo inteiro, bem sombrio).
+    0 a poca abre; coracoes ate os olhos acenderem; as maos (ou a arma) cravam no chao; ela se puxa para cima gemendo; fica de pe,
+    o baixo bate e vem a voz. voz tem os tempos contados de um pouco antes de fica."""
+    h = maos or .5 * (olhos + levanta)
+    m = mix(fica + cauda, (0, 1, treva(fica + .5)), (0, -1, src(chao, .3 if chao == 'terra2' else 0, 2.8, .8, fo=1.4)), (0, 3, grave(2, nota, 2.6, 3.4, .06)), (0, -1, bafo(olhos + .2, [(0, .2), (.7 * olhos, 1), (olhos + .2, 0)], .55)),
+            *[(olhos * q, 1 + 2 * q, src(588575, 0, .55, .56)) for q in (.28, .66)],
+            # os olhos
+            (olhos, 1, grave(1.1, nota * 1.25, 2, 3.6, .1)), (olhos, 0, src('fogo1', 0, .9, .6)), (olhos, -2, src(657653, 1.9, 1.2, .7, fi=.01, fo=.6)), (olhos + .05, -3, src(512389, 0, 1.4, .6, fo=.8)),
+            # as maos
+            (h, 1 if maos else -3, src('monstro', 0, 1, .7, fo=.5)), (h, -2, src('racha', .02, 1.4, .8, fo=.7)), *pedras(max(.5, levanta - h + .5), 5, -7, h),
+            # puxa o corpo
+            (levanta, 0, src(chao, .6 if chao == 'terra2' else 0, 2, .7, fo=1)), (levanta - .3, 0, leva(643684, 13.1, 1.7, .55, [(0, 0), (.5, 1), (1.7, .2)], hi=2400, fo=.4)),
+            (levanta - .2, -5, ronco(fica - levanta + .3, [(0, 30), (fica - levanta + .3, 48)], [(0, .1), (fica - levanta + .2, 1), (fica - levanta + .3, .4)], 9)),
+            # de pe
+            (fica, 5, grave(cauda, nota * .9, 3, 3.8, .08)), (fica, 0, src('grande2', 0, 2.4, .8, fo=1.4)), (fica, -4, coro(cauda - .2, (55, 82.4, 110), [(0, .3), (.4, 1), (cauda - .2, 0)])),
+            *[(max(0, fica - 1.1 + t), g_ + 2, x) for t, g_, x in voz])
+    return sala(reforca(m, 4, bate=[0, olhos, h, levanta, fica], cai=4.5, tau=1.2), 2.4, .27)
+
+
+def surge(k, fica=2.1):
+    # soldado ou mago: sai da poca em 2.3 s, cochichando e gemendo ate ficar de pe
     v = [1, .88, 1.12][k]
-    return sala(mix(1.7, (0, 0, src('terra2', .3, 1.6, 1.1 * v, fo=.8)), (0, 0, boom(1.1, 110, 40, 7, 3, 3)), (0, -2, bafo(1.5, [(0, .3), (.5, 1), (1.5, 0)], .8 * v)), (.05, -4, src(711657, 0, 1.2, .9 * v)), (.2, -6, leva(456806, .5 + k, 1.2, .65, [(0, .6), (1.2, 0)], fo=.4))), 1.4, .2)
+    m = mix(fica + 1.1, (0, 0, treva(fica + .4)), (0, -1, src('terra2', .3, 1.8, 1.1 * v, fo=.9)), (0, 0, boom(1.1, 110, 40, 7, 3, 3)), (.1, -1, bafo(fica, [(0, .3), (.6 * fica, 1), (fica, 0)], .7 * v)), (.05, -5, src(711657, 0, 1.2, .9 * v)),
+            (.45 * fica, 0, src('fogo1', 0, .8, .7 * v)), (.4 * fica, -1, leva(643684, [13.1, 17.2, 3.1][k], .55 * fica, .6 * v, [(0, 0), (.25 * fica, 1), (.55 * fica, .1)], hi=2400, fo=.3)), *pedras(.8, 3, -9, .5 * fica), (fica, 1, src('monstro', 0, 1, .8 * v, fo=.5)), (fica, 1, grave(1, 40 * v, 2, 3.2, .1)))
+    return sala(reforca(m, 3, bate=[0, .45 * fica, fica], cai=4), 1.6, .24)
 
 
 for _k in range(3):
     som(f'surge_{_k + 1}', -15)(lambda k=_k: surge(k))
 
 
-def entrada(voz, nota=36, d=3.4, chao='terra2'):
-    """Sombra com nome levantando: o chao abre, o baixo bate, e em ~1.2 s a voz dela."""
-    m = mix(d, (0, 0, src(chao, .3 if chao == 'terra2' else 0, 2.8, .9, fo=1.4)), (0, 3, grave(2.4, nota, 2.6, 3.4, .08)), (0, -3, bafo(1.8, [(0, .3), (.7, 1), (1.8, 0)], .6)), (.05, -5, src(703247, 0, 2.4, .85, fo=1.2)), *voz)
-    return sala(reforca(m, 4), 2.2, .22)
-
-
 # Igris: a espada rompe o chao e canta. Beru: inseto e grito. Tank: urso de gelo. Iron: armadura e grito de guerra. Tusk: brasa e canto fundo.
 # Kaisel: asas e grito de dragao. Greed: osso e punho. Bellion: a corrente-centopeia.
-som('igris_surge', -10.5)(lambda: entrada([(1.0, 0, src('saca', .1, 1.7, .7)), (1.0, -3, src(320521, 0, 2.4, .6, fo=1.4)), (1.05, -8, aco(520, 2, 2.2)), (1.0, -2, src(530486, .02, 1.4, .7))], 38))
-som('beru_surge', -10.5)(lambda: entrada([(.4, -5, src(266014, .1, 2.4, .8, fo=1)), (1.1, 0, src(466830, 1.8, 1.4, .95)), (1.1, -3, src(807383, 0, 1.9, .8, hi=5000)), (1.7, -5, src(390733, 0, 1, .7))], 40))
-som('tank_surge', -10.5)(lambda: entrada([(.9, 0, src('monstro', 0, 1.2, .7)), (1.1, 1, src(410343, 1.4, 2.2, .75, fo=1)), (1.1, -4, src('congela', .1, 1.8, .8))], 34))
-som('iron_surge', -10.5)(lambda: entrada([(.9, -1, src(530486, .02, 1.6, .55)), (1.1, 0, src(354182, 0, 2.6, .85, fo=1.2)), (1.5, 0, src('monstro', 0, 1.2, .75)), (1.5, -4, src(434896, 0, .6, .5))], 35))
-som('tusk_surge', -10.5)(lambda: entrada([(.8, -1, src('fogo3', .05, 2.4, .85, fo=1.2)), (1.0, 0, src(204912, .2, 2.4, .6, fo=1.2)), (1.1, -3, src(222523, 1.9, 2, .7, fo=1))], 33))
-som('kaisel_surge', -10.5)(lambda: entrada([(.7, 0, src('asa', 0, 1.2, .75)), (1.45, 0, src('asa', 0, 1.2, .85)), (1.1, 1, src('grito_dragao', 0, 2.6, .95, fo=1.2))], 40))
-som('greed_surge', -10.5)(lambda: entrada([(.9, 0, src(422623, 1.0, .5, .6)), (1.2, 0, src(422623, 1.6, .6, .65)), (1.4, 1, src('socao', 0, 1.2, .7)), (1.1, -1, src(342204, 0, 2.2, .75, fo=1))], 36))
-som('bellion_surge', -9.5)(lambda: entrada([(.5, -1, src(167916, 0, 2.4, .65, fo=1.2)), (1.1, 0, src(145729, .65, 1.4, .55, fo=1.2)), (1.1, -2, src('espada6', .5, 1.4, .65)), (1.1, 1, grave(2.2, 31, 3, 3.6, .08))], 38, 3.8))
+# nome: olhos, maos, levanta, fica de pe (segundos desde que ela nasce, os mesmos de Sombras.UP e da cena gravada)
+SAI = {
+    'igris': (1.62, 2.23, 3.72, 4.3),
+    'beru': (1.52, 2.58, 3.12, 4.3),
+    'tank': (1.82, 2.92, 3.72, 4.7),
+    'iron': (1.72, None, 3.52, 4.3),
+    'tusk': (1.92, None, 3.52, 4.8),
+    'kaisel': (2.02, None, 3.72, 4.9),
+    'greed': (1.82, 2.93, 3.62, 4.4),
+    'bellion': (2.32, None, 3.32, 4.9),
+}
+som('igris_surge', -10.5)(lambda: sai([(1.0, 0, src('saca', .1, 1.7, .7)), (1.0, -3, src(320521, 0, 2.4, .6, fo=1.4)), (1.05, -8, aco(520, 2, 2.2)), (1.0, -2, src(530486, .02, 1.4, .7))], *SAI['igris'], 38))
+som('beru_surge', -10.5)(lambda: sai([(.4, -5, src(266014, .1, 2.4, .8, fo=1)), (1.1, 0, src(466830, 1.8, 1.4, .95)), (1.1, -3, src(807383, 0, 1.9, .8, hi=5000)), (1.7, -5, src(390733, 0, 1, .7))], *SAI['beru'], 40))
+som('tank_surge', -10.5)(lambda: sai([(.9, 0, src('monstro', 0, 1.2, .7)), (1.1, 1, src(410343, 1.4, 2.2, .75, fo=1)), (1.1, -4, src('congela', .1, 1.8, .8))], *SAI['tank'], 34))
+som('iron_surge', -10.5)(lambda: sai([(.9, -1, src(530486, .02, 1.6, .55)), (1.1, 0, src(354182, 0, 2.6, .85, fo=1.2)), (1.5, 0, src('monstro', 0, 1.2, .75)), (1.5, -4, src(434896, 0, .6, .5))], *SAI['iron'], 35))
+som('tusk_surge', -10.5)(lambda: sai([(.8, -1, src('fogo3', .05, 2.4, .85, fo=1.2)), (1.0, 0, src(204912, .2, 2.4, .6, fo=1.2)), (1.1, -3, src(222523, 1.9, 2, .7, fo=1))], *SAI['tusk'], 33))
+som('kaisel_surge', -10.5)(lambda: sai([(.7, 0, src('asa', 0, 1.2, .75)), (1.45, 0, src('asa', 0, 1.2, .85)), (1.1, 1, src('grito_dragao', 0, 2.6, .95, fo=1.2))], *SAI['kaisel'], 40))
+som('greed_surge', -10.5)(lambda: sai([(.9, 0, src(422623, 1.0, .5, .6)), (1.2, 0, src(422623, 1.6, .6, .65)), (1.4, 1, src('socao', 0, 1.2, .7)), (1.1, -1, src(342204, 0, 2.2, .75, fo=1))], *SAI['greed'], 36))
+som('bellion_surge', -9.5)(lambda: sai([(.5, -1, src(167916, 0, 2.4, .65, fo=1.2)), (1.1, 0, src(145729, .65, 1.4, .55, fo=1.2)), (1.1, -2, src('espada6', .5, 1.4, .65)), (1.1, 1, grave(2.2, 31, 3, 3.6, .08))], *SAI['bellion'], 38))
 
 
 @som('guarda', -15)
@@ -830,12 +873,24 @@ for _n, (_alvo, _f) in BATE.items():
 
 # ====================================================================================================
 
+if os.environ.get('JINWOO_PREVIA'):
+    # na previa web as entradas sao mais longas que no jogo (ela ruge depois): os mesmos sons, com os tempos de la, noutra pasta
+    PASTA = os.environ['JINWOO_PREVIA']
+    for _n, _t in {'igris': 4.6, 'beru': 5.93, 'tank': 6.23, 'iron': 6.85, 'tusk': 6.27, 'kaisel': 8.3, 'greed': 6.03, 'bellion': 5.37}.items():
+        SAI[_n] = SAI[_n][:3] + (_t,)
+    SONS = {k: v for k, v in SONS.items() if k in {_n + '_surge' for _n in SAI}}
+    som('emerge_longa', -11.5)(lambda: emerge(1.85, 4.9))
+    som('surge_longa', -12.5)(lambda: surge(0, 5.2))
+else:
+    PASTA = os.path.join(g.ROOT, 'src/main/resources/assets/soulsbattlegrounds/sounds/jinwoo')
+
+
 def salva(nome):
     f, alvo, kw = SONS[nome]
     g._seco = nome in EMENDA
     g.rng = np.random.default_rng(sum(map(ord, nome)))    # o mesmo som toda vez, sozinho ou com os outros
     x = g.master(f(), alvo, **kw)
-    pasta = os.path.join(g.ROOT, 'src/main/resources/assets/soulsbattlegrounds/sounds/jinwoo')
+    pasta = PASTA
     os.makedirs(pasta, exist_ok=True)
     arq = os.path.join(pasta, nome + '.ogg')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',

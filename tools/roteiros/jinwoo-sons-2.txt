@@ -1,4 +1,4 @@
-# Sung Jinwoo: as oito sombras chamadas juntas e a capa do Arsenal, para medir se o som nao estoura.
+# Sung Jinwoo: o Igris sozinho, um punhado da tropa, as oito sombras chamadas juntas e a capa do Arsenal, para medir se o som nao estoura.
 /devc fechar
 /devc janela 320 180
 /dev preparar
@@ -10,6 +10,16 @@
 /clear @s
 /tp @s 0 -60 0 0 0
 espera 100
+/devc marca SOM igris
+/dev sombras 1 0 0
+espera 180
+/dev sombras 0 0 0
+espera 50
+/devc marca SOM tropa
+/dev sombras 0 6 3
+espera 100
+/dev sombras 0 0 0
+espera 50
 /devc marca SOM as_oito
 /dev sombras 255 0 0
 espera 160
@@ -25,5 +35,5 @@ espera 200
 espera 60
 /devc marca SOM capa
 /dev sombras 255 30 6
-espera 240
+espera 300
 sair
