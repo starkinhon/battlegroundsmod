@@ -1,0 +1,113 @@
+# Sung Jinwoo, rodada 8: extração de mob comum, de subalma e de alma divina.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/devc camera fixa 6 -57 12 125 10
+/summon husk 0 -60 4 {NoAI:1b}
+/summon husk 2 -60 5 {NoAI:1b}
+/summon husk -2 -60 5 {NoAI:1b}
+/summon husk 1 -60 7 {NoAI:1b}
+espera 10
+/execute as @e[type=husk] run damage @s 100000 minecraft:player_attack by @p
+espera 40
+/devc print jw/e01
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 13
+/devc print jw/e02
+espera 13
+/devc print jw/e03
+espera 13
+/devc print jw/e04
+espera 13
+/devc print jw/e05
+espera 13
+/devc print jw/e06
+espera 13
+/devc print jw/e07
+espera 13
+/devc print jw/e08
+/dev sombras 0 0 0
+/tp @s 60 -60 0 0 0
+/devc camera fixa 65 -57.6 8 125 10
+/summon soulsbattlegrounds:kakashi 60 -60 5 {NoAI:1b}
+espera 20
+/devc print jw/k00
+/damage @e[type=soulsbattlegrounds:kakashi,limit=1] 100000 minecraft:player_attack by @p
+espera 50
+/devc print jw/k01
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 15
+/devc print jw/k1a
+espera 15
+/devc print jw/k1b
+espera 15
+/devc print jw/k1c
+espera 15
+/devc print jw/k1d
+espera 15
+/devc print jw/k1e
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 15
+/devc print jw/k2a
+espera 15
+/devc print jw/k2b
+espera 15
+/devc print jw/k2c
+espera 15
+/devc print jw/k2d
+espera 15
+/devc print jw/k2e
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 15
+/devc print jw/k3a
+espera 15
+/devc print jw/k3b
+espera 15
+/devc print jw/k3c
+espera 15
+/devc print jw/k3d
+espera 15
+/devc print jw/k3e
+espera 10
+/summon husk 60 -60 14 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 72 -56 10 95 14
+espera 14
+/devc print jw/l1
+espera 14
+/devc print jw/l2
+espera 14
+/devc print jw/l3
+espera 14
+/devc print jw/l4
+espera 14
+/devc print jw/l5
+espera 14
+/devc print jw/l6
+espera 14
+/devc print jw/l7
+espera 14
+/devc print jw/l8
+sair

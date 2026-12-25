@@ -57,6 +57,8 @@ public final class Sombras {
         String type = "";
         // called by the V: it asks for no stamina and goes when it ends
         boolean free;
+        // already out when the domain opened: free meanwhile
+        boolean lent;
     }
 
     private record Plan(List<String> named, int soldiers, int mages) {
@@ -78,6 +80,8 @@ public final class Sombras {
         bus.addListener((LivingIncomingDamageEvent e) -> {
             if (!FIELD.isEmpty() && e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && ours(by, e.getEntity())) {
                 e.setCanceled(true);
+            } else if (!FIELD.isEmpty() && e.getSource().getEntity() instanceof SoulBoss b && ownerOf(b) != null) {
+                e.setAmount(e.getAmount() * Dominio.might(ownerOf(b)));
             }
         });
         bus.addListener((LivingDamageEvent.Post e) -> {
@@ -275,12 +279,15 @@ public final class Sombras {
 
     // One of the eight, a soldier or a mage comes out of the ground.
     static SombraEntity rise(LivingEntity lord, ServerLevel level, SombraEntity.Kind k, Vec3 at, float yRot, int slot, int uid, boolean free) {
+        return rise(lord, level, k, at, yRot, slot, uid, free, k.named() ? UP[k.ordinal()] : 2.3);
+    }
+
+    private static SombraEntity rise(LivingEntity lord, ServerLevel level, SombraEntity.Kind k, Vec3 at, float yRot, int slot, int uid, boolean free, double up) {
         SombraEntity s = ModEntities.SOMBRA.get().create(level);
         if (s == null) {
             return null;
         }
         Roteiro surge = k.named() ? Roteiro.get(k.id() + "_surge") : null;
-        double up = k.named() ? UP[k.ordinal()] : 2.3;
         s.moveTo(at.x, at.y, at.z, yRot, 0);
         s.yBodyRot = s.yHeadRot = yRot;
         s.be(k, lord, (int) (up * 20), slot);
@@ -391,6 +398,82 @@ public final class Sombras {
             Tasks.later(cloak ? 44 + i * 74 / all.size() : 1 + (int) Math.min(i * (all.size() > 14 ? .8 : 3), 26), all.get(i));
         }
         return all.size();
+    }
+
+    // where the eight stand in his domain: ahead of him, to the side (client/fx/jw/JwDominio leaves them room)
+    static final double[][] STAND = {{-1.5, 3.1}, {-1.5, -3.1}, {-4.8, 10.6}, {-3.2, 6.6}, {-4.8, -10.6}, {-12.2, 0}, {-3.2, -6.5}, {-6.6, 0}};
+
+    // The Monarch's Domain: every shadow he has, each one's head out as the ground turns to shadow under it, then all together
+    // on their feet. None of them costs him anything while it stands.
+    static void army(LivingEntity lord, ServerLevel level, Vec3 at) {
+        CompoundTag t = lord instanceof Player ? Arsenal.of(lord) : null;
+        Vec3 d = Combat.flatLook(lord);
+        float yRot = lord.getYRot();
+        for (Out o : FIELD.values()) {
+            if (o.lord == lord && !o.free) {
+                o.free = o.lent = true;
+            }
+        }
+        for (SombraEntity.Kind k : SombraEntity.kinds(255)) {
+            int uid = -1 - k.ordinal();
+            if (out(lord, uid) == null) {
+                double[] s = STAND[k.ordinal()];
+                Vec3 p = stand(level, at, d, s[0], s[1]);
+                RESTING.remove(key(lord, uid));
+                double r = Math.hypot(s[0], s[1]), up = UP[k.ordinal()];
+                // up when the troop is
+                rising(lord, at, Math.max(Dominio.reaches(r) + .3, Dominio.STAND + 2.2 - up + k.ordinal() * .13), () -> rise(lord, level, k, p, yRot, k.ordinal(), uid, true));
+            }
+        }
+        int i = 0;
+        if (t != null) {
+            for (Object q : Arsenal.souls(t)) {
+                CompoundTag a = (CompoundTag) q;
+                int uid = a.getInt("u");
+                if (out(lord, uid) == null) {
+                    double an = i * 2.4, r = 5.5 + 1.15 * Math.sqrt(i) * 1.6;
+                    Vec3 p = stand(level, at, d, Math.cos(an) * r + 2, Math.sin(an) * r);
+                    RESTING.remove(key(lord, uid));
+                    rising(lord, at, Dominio.STAND - .8 + (i % 9) * .1, () -> soul(lord, level, a, p, yRot, true));
+                    i++;
+                }
+            }
+        }
+        int s0 = troop(lord, SombraEntity.Kind.SOLDADO), m0 = troop(lord, SombraEntity.Kind.MAGO);
+        int men = (t == null ? 24 : t.getInt("s")) - s0, mages = (t == null ? 8 : t.getInt("m")) - m0, n = Math.max(0, men) + Math.max(0, mages);
+        for (int j = 0; j < n; j++) {
+            boolean mage = j >= Math.max(0, men);
+            // in front of him and around, near enough to count
+            double an = j * 2.39996, r = 8 + 13 * Math.sqrt((j + .5) / Math.max(20, n));
+            Vec3 p = stand(level, at, d, Math.cos(an) * r, Math.sin(an) * r);
+            double from = Dominio.reaches(r) + .3 + SubCommon.RANDOM.nextDouble() * .75, up = Dominio.STAND + r * .022 + SubCommon.RANDOM.nextDouble() * .3 + 1.9;
+            int slot = (mage ? m0 : s0) + j;
+            rising(lord, at, from, () -> rise(lord, level, mage ? SombraEntity.Kind.MAGO : SombraEntity.Kind.SOLDADO, p, yRot, slot, 0, true, up - from));
+        }
+    }
+
+    private static void rising(LivingEntity lord, Vec3 at, double seconds, Runnable r) {
+        Tasks.later((int) (seconds * 20), () -> {
+            if (lord.isAlive() && Jinwoo.is(lord) && lord.position().distanceTo(at) < 200) {
+                r.run();
+            }
+        });
+    }
+
+    private static Vec3 stand(ServerLevel level, Vec3 at, Vec3 d, double f, double s) {
+        Vec3 p = at.add(d.x * f + d.z * s, 0, d.z * f - d.x * s);
+        double g = Terreno.floor(level, p.x, p.y, p.z);
+        return Double.isNaN(g) || Math.abs(g - p.y) > 8 ? at : new Vec3(p.x, g, p.z);
+    }
+
+    // The domain is over: who came with it goes back; who was already out goes on costing.
+    static void dismissed(LivingEntity lord) {
+        for (Out o : FIELD.values()) {
+            if (o.lord == lord && o.lent) {
+                o.free = o.lent = false;
+            }
+        }
+        back(lord, o -> o.free);
     }
 
     // Places inside the cape, from its tip to its hem (client/fx/jw/JwCapa draws the same triangle).

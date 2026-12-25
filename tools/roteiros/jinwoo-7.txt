@@ -1,0 +1,190 @@
+# Sung Jinwoo, rodada 7: V, Shift+V, extração de mob comum e de subalma, e a capa com mais de 30.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/dev sombras 0 6 3
+espera 10
+/dev sombras 0 0 0
+espera 30
+/summon husk 0 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 0 -45 -30 0 25
+/devc tecla v 2
+espera 18
+/devc print jw/v01
+espera 18
+/devc print jw/v02
+espera 18
+/devc print jw/v03
+espera 30
+/devc print jw/v04
+espera 22
+/devc print jw/v05
+espera 22
+/devc camera fixa 6 -58 9 150 5
+espera 20
+/devc print jw/v06
+espera 20
+/devc camera fixa 20 -52 26 140 15
+espera 14
+/devc print jw/v07
+espera 12
+/devc camera fixa 5 -57 28 120 10
+espera 20
+/devc print jw/v08
+espera 10
+/devc camera fixa 0 -45 -30 0 25
+espera 4
+/devc print jw/v09
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 24
+/devc print jw/r01
+espera 12
+/devc print jw/r02
+espera 12
+/devc print jw/r03
+espera 30
+/devc print jw/r04
+/devc camera fixa 6 -58 9 150 5
+espera 10
+/devc print jw/r05
+/devc camera fixa 30 -54 30 135 10
+espera 10
+/devc print jw/r06
+/time set 18000
+espera 10
+/devc print jw/r07
+/time set 6000
+/soul escolher madara
+espera 20
+/devc print jw/r08
+espera 20
+/devc print jw/r09
+espera 20
+/soul escolher jinwoo
+/soul semcooldown true
+/kill @e[type=husk]
+/tp @s 200 -60 0 0 0
+espera 30
+/clear @s
+/devc tecla k 2
+/summon husk 200 -60 4 {NoAI:1b,Health:1f}
+/summon husk 201 -60 5 {NoAI:1b,Health:1f}
+/summon husk 199 -60 5 {NoAI:1b,Health:1f}
+espera 10
+/devc tecla z 2
+espera 70
+/devc mirar @s
+/devc camera fixa 206 -57 12 125 10
+espera 6
+/devc print jw/e01
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 14
+/devc print jw/e02
+espera 14
+/devc print jw/e03
+espera 14
+/devc print jw/e04
+espera 20
+/devc print jw/e05
+espera 40
+/devc print jw/e06
+/dev sombras 0 0 0
+/tp @s 300 -60 0 0 0
+espera 20
+/summon soulsbattlegrounds:kakashi 300 -60 4 {NoAI:1b,Health:1f}
+espera 10
+/devc tecla z 2
+espera 70
+/devc camera fixa 306 -57 12 125 10
+espera 4
+/devc print jw/k01
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k02a
+espera 20
+/devc print jw/k02b
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k03a
+espera 20
+/devc print jw/k03b
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k04a
+espera 20
+/devc print jw/k04b
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k05a
+espera 20
+/devc print jw/k05b
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k06a
+espera 20
+/devc print jw/k06b
+espera 10
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 45
+/devc print jw/k07a
+espera 20
+/devc print jw/k07b
+espera 10
+/dev sombras 0 0 0
+/tp @s 420 -60 0 0 0
+espera 30
+/devc camera fixa 420 -48 14 180 28
+/dev sombras 255 26 8
+espera 26
+/devc print jw/c01
+espera 26
+/devc print jw/c02
+espera 26
+/devc print jw/c03
+espera 26
+/devc print jw/c04
+espera 26
+/devc print jw/c05
+espera 26
+/devc print jw/c06
+espera 26
+/devc print jw/c07
+espera 26
+/devc print jw/c08
+/devc camera fixa 428 -57 -6 100 5
+espera 10
+/devc print jw/c09
+sair
