@@ -94,6 +94,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.BARBA_NEGRA, 0x1C1418, 0xB8262C, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> GILGAMESH_SPAWN_EGG = BattlegroundsMod.ITEMS.register("gilgamesh_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.GILGAMESH, 0xE8B23A, 0x8E1B22, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> JINWOO_SPAWN_EGG = BattlegroundsMod.ITEMS.register("jinwoo_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.JINWOO, 0x14161F, 0x2F6BFF, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> PAIN_SPAWN_EGG = BattlegroundsMod.ITEMS.register("pain_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.PAIN, 0x141318, 0xE46D1B, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> TOJI_DIVINO_SPAWN_EGG = BattlegroundsMod.ITEMS.register("toji_divino_spawn_egg",

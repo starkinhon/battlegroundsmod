@@ -1,0 +1,397 @@
+{
+  "formato": "souls-boss/1",
+  "boss": "jinwoo",
+  "poder": "jinwoo",
+  "tier": 3,
+  "dropAlma": false,
+  "atributos": {
+    "vida": 380,
+    "armadura": 0,
+    "velocidade": 0.42,
+    "resistenciaEmpurrao": 0.8,
+    "alcanceVisao": 64,
+    "multDano": 1.0
+  },
+  "intro": {
+    "cor": "#2f6bff"
+  },
+  "percepcao": {
+    "intervaloDecisaoTicks": 5,
+    "aleatoriedade": 0.2,
+    "trocarHumorTicks": 60,
+    "intervaloTecnicasTicks": 70
+  },
+  "distancias": {
+    "soco": 3.2,
+    "ideal": 5,
+    "intervaloSocoTicks": 8
+  },
+  "movimento": {
+    "velocidadeAndar": 1.05,
+    "velocidadeCorrer": 1.5,
+    "trocarLadoTicks": 30
+  },
+  "ritmo": {
+    "calmoMinTicks": 50,
+    "calmoMaxTicks": 100,
+    "rapidoMinTicks": 80,
+    "rapidoMaxTicks": 160,
+    "velocidadeCalmo": 1.0,
+    "velocidadeRapido": 1.45,
+    "recargaInvestidaRapido": 40
+  },
+  "investida": {
+    "recargaTicks": 50,
+    "distanciaMin": 5,
+    "forca": 2.0,
+    "altura": 0.2
+  },
+  "passoSombra": {
+    "recargaTicks": 60,
+    "distanciaMin": 3,
+    "distanciaMax": 20,
+    "atras": 1.8,
+    "chance": 0.36,
+    "chanceCalmo": 0.18,
+    "chanceNaEsquiva": 0.5
+  },
+  "puloDuplo": {
+    "alturaMin": 2.5,
+    "distanciaMax": 6
+  },
+  "teleporte": {
+    "ativo": true,
+    "presoTicks": 60,
+    "distancia": 2
+  },
+  "reacoes": {
+    "chanceEsquivarSkill": 0.45,
+    "chanceEsquivarProjetil": 0.45,
+    "chanceContraAtaque": 0.5,
+    "chanceEsquivarUlt": 0.85,
+    "golpesParaContra": 3,
+    "janelaPressaoTicks": 30,
+    "punirTicks": 100,
+    "multPunir": 3,
+    "golpesParaFugir": 2,
+    "chanceFugirAoApanhar": 0.35
+  },
+  "skills": {
+    "danca": {
+      "slot": 0,
+      "tipo": "golpe",
+      "peso": 1.4,
+      "recargaTicks": 420,
+      "recargaMaxTicks": 520,
+      "avisoTicks": 2,
+      "distanciaMin": 0,
+      "distanciaMax": 20,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    },
+    "mao": {
+      "slot": 1,
+      "tipo": "controle",
+      "peso": 1.2,
+      "recargaTicks": 520,
+      "recargaMaxTicks": 640,
+      "avisoTicks": 4,
+      "distanciaMin": 4,
+      "distanciaMax": 28,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "maos": {
+      "slot": 2,
+      "tipo": "controle",
+      "peso": 1.2,
+      "recargaTicks": 480,
+      "recargaMaxTicks": 600,
+      "avisoTicks": 5,
+      "distanciaMin": 0,
+      "distanciaMax": 24,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "dominio": {
+      "slot": 3,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 4000,
+      "recargaMaxTicks": 5000,
+      "avisoTicks": 12,
+      "distanciaMin": 0,
+      "distanciaMax": 60,
+      "giroGrausPorTick": 12,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "arsenal": {
+      "slot": 7,
+      "tipo": "livre",
+      "peso": 1.4,
+      "recargaTicks": 1400,
+      "recargaMaxTicks": 1700,
+      "avisoTicks": 5,
+      "distanciaMin": 0,
+      "distanciaMax": 60,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "troca": {
+      "slot": 8,
+      "tipo": "livre",
+      "peso": 1,
+      "recargaTicks": 160,
+      "recargaMaxTicks": 220,
+      "avisoTicks": 1,
+      "distanciaMin": 0,
+      "distanciaMax": 40,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "soltas": {
+      "slot": 9,
+      "tipo": "alcance",
+      "peso": 1.1,
+      "recargaTicks": 560,
+      "recargaMaxTicks": 680,
+      "avisoTicks": 3,
+      "distanciaMin": 3,
+      "distanciaMax": 20,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "queima": {
+      "slot": 10,
+      "tipo": "alcance",
+      "peso": 1.3,
+      "recargaTicks": 520,
+      "recargaMaxTicks": 640,
+      "avisoTicks": 3,
+      "distanciaMin": 4,
+      "distanciaMax": 28,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "legiao": {
+      "slot": 11,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 4000,
+      "recargaMaxTicks": 5000,
+      "avisoTicks": 12,
+      "distanciaMin": 0,
+      "distanciaMax": 60,
+      "giroGrausPorTick": 12,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "extracao": {
+      "slot": 12,
+      "tipo": "livre",
+      "peso": 1,
+      "recargaTicks": 200,
+      "recargaMaxTicks": 300,
+      "avisoTicks": 4,
+      "distanciaMin": 0,
+      "distanciaMax": 60,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#2f6bff",
+      "avisoSom": "minecraft:block.sculk_catalyst.bloom"
+    },
+    "forte": {
+      "slot": 4,
+      "tipo": "golpe",
+      "peso": 0.9,
+      "recargaTicks": 240,
+      "recargaMaxTicks": 340,
+      "avisoTicks": 3,
+      "distanciaMin": 0,
+      "distanciaMax": 4,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    },
+    "barragem": {
+      "slot": 5,
+      "tipo": "barragem",
+      "peso": 0.9,
+      "recargaTicks": 280,
+      "recargaMaxTicks": 400,
+      "avisoTicks": 4,
+      "distanciaMin": 0,
+      "distanciaMax": 3.5,
+      "giroGrausPorTick": 12,
+      "avisoCor": "#ffffff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    }
+  },
+  "combos": {
+    "lamina_curta": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "soco",
+        "soco",
+        "soco",
+        "danca"
+      ]
+    },
+    "finta": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "soco",
+        "soco",
+        "esquiva",
+        "investida",
+        "forte"
+      ]
+    },
+    "sombra_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "sombra",
+        "soco",
+        "soco",
+        "barragem"
+      ]
+    },
+    "mao_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "mao",
+        "investida",
+        "soco",
+        "soco",
+        "forte"
+      ]
+    },
+    "maos_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "maos",
+        "espera_preso",
+        "investida",
+        "soco",
+        "soco",
+        "soco",
+        "danca"
+      ]
+    },
+    "queima_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "queima",
+        "soco",
+        "soco",
+        "danca"
+      ]
+    },
+    "soltas_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "soltas",
+        "investida",
+        "soco",
+        "soco",
+        "soco"
+      ]
+    },
+    "mao_e_queima": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "mao",
+        "queima",
+        "soco",
+        "soco"
+      ]
+    },
+    "exercito_e_queima": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "arsenal",
+        "queima",
+        "soco",
+        "soco"
+      ]
+    },
+    "exercito_e_maos": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "arsenal",
+        "maos",
+        "espera_preso",
+        "investida",
+        "soco",
+        "soco"
+      ]
+    },
+    "troca_e_surra": {
+      "peso": 1.1,
+      "encadeado": true,
+      "passos": [
+        "troca",
+        "soco",
+        "soco",
+        "danca"
+      ]
+    }
+  },
+  "fases": [
+    {
+      "comecaEm": 1.0,
+      "skills": [
+        "danca",
+        "mao",
+        "maos",
+        "dominio",
+        "arsenal",
+        "troca",
+        "soltas",
+        "queima",
+        "legiao",
+        "extracao",
+        "forte",
+        "barragem"
+      ],
+      "combos": [
+        "lamina_curta",
+        "finta",
+        "sombra_e_surra",
+        "mao_e_surra",
+        "maos_e_surra",
+        "queima_e_surra",
+        "soltas_e_surra",
+        "mao_e_queima",
+        "exercito_e_queima",
+        "exercito_e_maos"
+      ],
+      "agressividade": 0.92,
+      "multRecarga": 1.0,
+      "menosRecargaTicks": 0,
+      "multVelocidade": 1.0,
+      "multAviso": 1.0,
+      "reacaoTicks": 5,
+      "chanceReacao": 0.85,
+      "pausaTicks": 5,
+      "despertado": false
+    }
+  ]
+}

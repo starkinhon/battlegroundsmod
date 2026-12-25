@@ -782,6 +782,7 @@ public class BattlegroundsModClient {
         event.registerEntityRenderer(ModEntities.TOJI_DIVINO.get(), BattlegroundsModClient::tojiDivinoRenderer);
         event.registerEntityRenderer(ModEntities.BARBA_NEGRA.get(), context -> new SoulBossRenderer<>(context, "barbanegra", false));
         event.registerEntityRenderer(ModEntities.GILGAMESH.get(), com.starkinhon.battlegroundsmod.client.GilgameshRenderer::new);
+        event.registerEntityRenderer(ModEntities.JINWOO.get(), context -> new com.starkinhon.battlegroundsmod.client.SoulBossRenderer<>(context, "jinwoo", true));
         event.registerEntityRenderer(ModEntities.MAKIMA.get(), context -> new SoulBossRenderer<>(context, "makima", true));
         event.registerEntityRenderer(ModEntities.AIZEN.get(), context -> new SoulBossRenderer<>(context, "aizen", false));
         event.registerEntityRenderer(ModEntities.DUMMY.get(), context -> new DummyRenderer<>(context, "steve"));
