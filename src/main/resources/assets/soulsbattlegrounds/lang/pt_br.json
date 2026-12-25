@@ -3688,7 +3688,7 @@
   "ability.soulsbattlegrounds.jinwoo.5.desc": "Troque de lugar com uma sombra sua em campo (até 40 blocos, a mais perto da mira) e já saia batendo. Dá pra voltar em até 2 s.\n\nNão funciona enquanto você estiver apanhando.",
   "ability.soulsbattlegrounds.jinwoo.5.tags": "Teleporte,Combo",
   "ability.soulsbattlegrounds.jinwoo.6": "Adagas Soltas",
-  "ability.soulsbattlegrounds.jinwoo.6.desc": "As duas adagas saem da mão, crescem e voam na sua mira (22 blocos) por até 10 s, enquanto você bate no soco. Se você estiver batendo, elas caçam o inimigo sozinhas.\n\nShift+X de novo: elas voltam cortando.",
+  "ability.soulsbattlegrounds.jinwoo.6.desc": "As duas adagas saem da mão, crescem e caçam os inimigos sozinhas (até 22 blocos) por até 10 s, enquanto você bate no soco. Quem você socar vem primeiro.\n\nShift+X de novo: elas voltam cortando.",
   "ability.soulsbattlegrounds.jinwoo.6.tags": "Projétil,Controle,Combo",
   "ability.soulsbattlegrounds.jinwoo.7": "À Queima-Roupa",
   "ability.soulsbattlegrounds.jinwoo.7.desc": "Ele entra na sombra do alvo e sai dela três vezes, cara a cara, e acaba pelas costas com um estouro de sombra.",

@@ -51,6 +51,9 @@ final class JwPlay {
         }
     }
 
+    private static final double HOLD = 3;
+    private static final float SMALL = .28f;
+
     final String name;
     final int owner, flags;
     final int[] foes;
@@ -130,6 +133,11 @@ final class JwPlay {
     }
 
     private double warp(double z, double f) {
+        if (name.equals("c_maos") && was > HOLD && far > 0) {
+            // the hands and the soldiers keep their places round whoever they hold: only his shadow's way there stretches
+            double near = was - HOLD;
+            return z > near ? z + far - was : z <= 0 ? z : z * Math.max(0, far - HOLD) / near;
+        }
         return Terreno.warp(z, was, far, back, f / JwClip.FPS);
     }
 
@@ -191,7 +199,8 @@ final class JwPlay {
         return s.world(x, y + ground(level, x, z), warp(z));
     }
 
-    // What is thrown out this frame: smoke, dust, chips, light, shakes.
+    // What is thrown out this frame: smoke, dust, chips, light, shakes. Of the preview's bits of ground
+    // only the small ones: what flies big is the real blocks (Stark 2026-12-25).
     void emit(ClientLevel level, double T) {
         float sec = (float) (T - t0);
         boolean on = stop < 0;
@@ -215,8 +224,8 @@ final class JwPlay {
         }
         for (; ic < c.chunks.length && c.chunks[ic].t <= sec; ic++) {
             JwClip.Chunk w = c.chunks[ic];
-            if (on && sec - w.t < .25f && !w.blood && !name.equals("z_freia") && !name.equals("z_final") && (w.s < .28f || !name.equals("lam_forte"))) {
-                // the strong: only the small bits; the held Z: only the real blocks that fly (Stark 2026-12-25)
+            // the held Z has none at all
+            if (on && sec - w.t < .25f && !w.blood && w.s < SMALL && !name.equals("z_freia") && !name.equals("z_final")) {
                 JwParts.chunk(level, point(level, w.x, w.y, w.z), s.turn(w.vx, w.vy, w.vz), w.s, w.life, false);
             }
         }

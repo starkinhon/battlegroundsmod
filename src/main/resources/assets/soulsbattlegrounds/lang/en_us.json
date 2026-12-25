@@ -3688,7 +3688,7 @@
   "ability.soulsbattlegrounds.jinwoo.5.desc": "Trade places with one of your shadows in the field (up to 40 blocks, the one closest to your aim) and come out hitting. You can trade back within 2 s.\n\nDoes not work while you are being hit.",
   "ability.soulsbattlegrounds.jinwoo.5.tags": "Teleport,Combo",
   "ability.soulsbattlegrounds.jinwoo.6": "Loose Daggers",
-  "ability.soulsbattlegrounds.jinwoo.6.desc": "The two daggers leave his hands, grow and fly where you aim (22 blocks) for up to 10 s, while you punch. If you are punching, they hunt the enemy by themselves.\n\nShift+X again: they come back cutting.",
+  "ability.soulsbattlegrounds.jinwoo.6.desc": "The two daggers leave his hands, grow and hunt your enemies by themselves (up to 22 blocks) for up to 10 s, while you punch. Whoever you punch comes first.\n\nShift+X again: they come back cutting.",
   "ability.soulsbattlegrounds.jinwoo.6.tags": "Projectile,Control,Combo",
   "ability.soulsbattlegrounds.jinwoo.7": "Point-Blank",
   "ability.soulsbattlegrounds.jinwoo.7.desc": "He sinks into the target's shadow and comes out of it three times, face to face, finishing from behind with a blast of shadow.",

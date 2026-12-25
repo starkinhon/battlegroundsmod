@@ -193,7 +193,7 @@ public final class Sombras {
     }
 
     // Somebody they go for on their own: who came at him, or a monster; never a passer-by.
-    private static boolean worth(LivingEntity lord, LivingEntity e) {
+    static boolean worth(LivingEntity lord, LivingEntity e) {
         Foe f = FOES.get(lord.getUUID());
         return f != null && f.e == e || e instanceof Mob m && (m.getTarget() == lord || ownerOf(m.getTarget()) == lord || m instanceof Enemy && !(m instanceof SoulBoss));
     }

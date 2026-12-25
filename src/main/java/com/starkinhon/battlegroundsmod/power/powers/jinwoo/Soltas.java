@@ -14,35 +14,39 @@ import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.npc.UniverseNpc;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-// Shift+X, Adagas Soltas (preview 99soltas.js): both daggers leave his hands, grow and fly where he aims, through whoever is there, while
-// he fights with his fists. While he is punching they hunt on their own, whoever he punches first and then the ones around
-// (Stark 2026-12-25). The same key calls them back, cutting on the way.
+// Shift+X, Adagas Soltas (preview 99soltas.js): both daggers leave his hands, grow and hunt his enemies on their own while he fights with
+// his fists: whoever he punches first and then the ones around. They never follow his aim (Stark 2026-12-25, after playing); with nobody
+// to hunt they wait by his shoulders. The same key calls them back, cutting on the way.
 public final class Soltas {
     static final int SLOT = 9;
     static final int LEAVE = 0, FLY = 1, BACK = 2, CAUGHT = 3;
     private static final double RANGE = 22;
-    private static final int MOST = 200, HUNT = 24;
+    private static final int MOST = 200;
     private static final Map<UUID, Soltas> OUT = new HashMap<>();
 
     private final LivingEntity caster;
     private final ServerLevel level;
     private Vec3 c, v = Vec3.ZERO, from;
     private double am, ph, back = .3;
-    private int stage = LEAVE, t, punched = -99, passes;
+    private int stage = LEAVE, t, age, passes;
     private boolean called;
     private LivingEntity punch, prey;
     private final int[] n = new int[2];
@@ -89,14 +93,11 @@ public final class Soltas {
         return true;
     }
 
-    // He threw a punch at someone (or at nobody): they stop looking at his aim.
+    // He threw a punch at someone (or at nobody): that one comes first.
     public static void punched(LivingEntity caster, LivingEntity target) {
         Soltas s = OUT.get(caster.getUUID());
-        if (s != null) {
-            s.punched = caster.tickCount;
-            if (target != null) {
-                s.punch = target;
-            }
+        if (s != null && target != null) {
+            s.punch = target;
         }
     }
 
@@ -116,8 +117,17 @@ public final class Soltas {
         return e != null && e.level() == level && Cena.ok(caster).test(e) && e.distanceTo(caster) < reach;
     }
 
-    // Who they are after when nobody is steering them.
+    // Somebody they go for on their own: whoever he is fighting, or anyone who isn't a peaceful passer-by.
+    private boolean enemy(LivingEntity e) {
+        return e == punch || Sombras.worth(caster, e) || !(e instanceof AgeableMob || e instanceof WaterAnimal || e instanceof AmbientCreature
+                || e instanceof AbstractGolem || e instanceof NeutralMob || e instanceof UniverseNpc);
+    }
+
+    // Who they are after: his aim has no say in it. A few cuts on one, then the next, and whoever he punches comes first.
     private LivingEntity hunt() {
+        if (caster instanceof Mob m && good(m.getTarget(), RANGE)) {
+            return prey = m.getTarget();
+        }
         if (!good(prey, RANGE + 4) || passes >= 4) {
             LivingEntity was = prey;
             passes = 0;
@@ -126,9 +136,9 @@ public final class Soltas {
                 prey = punch;
             } else {
                 double best = Double.MAX_VALUE;
-                for (LivingEntity e : Combat.inRadius(level, caster.position(), 12, caster)) {
+                for (LivingEntity e : Combat.inRadius(level, caster.position(), RANGE, caster)) {
                     double d = e.distanceToSqr(c.x, c.y, c.z);
-                    if (e != was && e != punch && d < best && good(e, 13) && caster.hasLineOfSight(e)) {
+                    if (e != was && e != punch && d < best && good(e, RANGE) && enemy(e) && caster.hasLineOfSight(e)) {
                         best = d;
                         prey = e;
                     }
@@ -141,54 +151,40 @@ public final class Soltas {
         return prey;
     }
 
-    private Vec3 aim() {
-        if (!(caster instanceof Player)) {
-            LivingEntity t = caster instanceof net.minecraft.world.entity.Mob m ? m.getTarget() : null;
-            if (good(t, RANGE)) {
-                return Combat.center(t);
-            }
-        } else if (caster.tickCount - punched < HUNT) {
-            LivingEntity e = hunt();
-            if (e != null) {
-                return Combat.center(e);
-            }
-        }
-        LivingEntity seen = SubCommon.aimedLoose(caster, RANGE, .985, Cena.ok(caster));
-        if (seen != null) {
-            return Combat.center(seen);
-        }
-        Vec3 eye = caster.getEyePosition(), look = caster.getLookAngle();
-        BlockHitResult hit = level.clip(new ClipContext(eye, eye.add(look.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-        return hit.getType() == HitResult.Type.MISS ? hit.getLocation() : hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal()).scale(hit.getDirection() == Direction.UP ? 1 : .1));
-    }
-
     private boolean tick() {
         if (!caster.isAlive() || caster.level() != level || !Jinwoo.is(caster) || OUT.get(caster.getUUID()) != this) {
             over();
             return true;
         }
         t++;
-        if (stage == LEAVE) {
+        age++;
+        if (stage != BACK && (age > MOST || called && (stage == FLY || t >= 8) || stage == FLY && c.distanceTo(caster.position()) > RANGE + 14)) {
+            stage = BACK;
+            t = 0;
+            from = c;
+            back = Mth.clamp(c.distanceTo(caster.position()) / 46, .24, .42);
+            cut.clear();
+        } else if (stage == LEAVE) {
             c = caster.position().add(Combat.flatLook(caster).scale(1.4)).add(0, 1.4, 0);
-            if (t >= 8) {
+            if (t >= 8 && hunt() != null) {
                 stage = FLY;
                 t = 0;
+                v = Vec3.ZERO;
             }
         } else if (stage == FLY) {
-            fly();
-            if (t > MOST || called || c.distanceTo(caster.position()) > RANGE + 14) {
-                stage = BACK;
+            LivingEntity e = hunt();
+            if (e != null) {
+                fly(Combat.center(e));
+            } else {
+                stage = LEAVE;
                 t = 0;
-                from = c;
-                back = Mth.clamp(c.distanceTo(caster.position()) / 46, .24, .42);
-                cut.clear();
             }
         } else {
             Vec3 a = c;
             double k = Math.min(1, t / 20.0 / back);
             c = from.lerp(caster.position().add(0, 1.1, 0), Math.pow(k, 1.5));
             for (LivingEntity e : Combat.alongLine(level, a, c, 1.7, caster)) {
-                if (cut.add(e) && Cena.ok(caster).test(e)) {
+                if (cut.add(e) && Cena.ok(caster).test(e) && (e == prey || enemy(e))) {
                     hit(e, c.subtract(a), cut.size() % 2, true);
                 }
             }
@@ -202,8 +198,7 @@ public final class Soltas {
         return false;
     }
 
-    private void fly() {
-        Vec3 m = aim();
+    private void fly(Vec3 m) {
         for (int i = 0; i < 4; i++) {
             v = v.add(m.subtract(c).scale(15 * 15 / 80.0)).add(v.scale(-2 * 15 * .9 / 80));
             if (v.length() > 48) {
@@ -215,7 +210,7 @@ public final class Soltas {
         double best = 1.7;
         for (LivingEntity e : Combat.inRadius(level, c, 4, caster)) {
             double d = Math.max(0, Combat.center(e).distanceTo(c) - Math.max(0, e.getBbWidth() - .6) * .5);
-            if (d < best && Cena.ok(caster).test(e)) {
+            if (d < best && Cena.ok(caster).test(e) && (e == prey || enemy(e))) {
                 best = d;
                 on = e;
             }

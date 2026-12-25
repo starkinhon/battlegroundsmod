@@ -272,7 +272,7 @@ public final class JwFx {
             JwParts.dust(at.add(Mth.cos(a) * r, JwParts.rr(.1, .5), Mth.sin(a) * r), new Vec3(Mth.cos(a) * q, JwParts.rr(.4, 1.6), Mth.sin(a) * q), size * JwParts.rr(.7, 1.3), JwParts.rr(.7, 1.5),
                     (i & 1) == 0 ? 0x8F7A62 : 0x5E544C, .42f);
             if (chips && i % 3 == 0) {
-                JwParts.chunk(level, at.add(Mth.cos(a) * r, .2, Mth.sin(a) * r), new Vec3(Mth.cos(a) * q * .7, JwParts.rr(4, 9), Mth.sin(a) * q * .7), JwParts.rr(.15, .4), 1.8f, false);
+                JwParts.chunk(level, at.add(Mth.cos(a) * r, .2, Mth.sin(a) * r), new Vec3(Mth.cos(a) * q * .7, JwParts.rr(4, 9), Mth.sin(a) * q * .7), JwParts.rr(.1, .26), 1.8f, false);
             }
         }
     }

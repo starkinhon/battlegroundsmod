@@ -211,6 +211,15 @@ final class JwClip {
         return f == null || !f.isDone();
     }
 
+    private static boolean has(JwGl.Geo g, String attr) {
+        for (var a : g.attrs) {
+            if (a.name.equals(attr)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static float q(JwIn d, float k) {
         return d.s16() / k;
     }
@@ -278,7 +287,12 @@ final class JwClip {
                             q.size = g.attrs[a].size;
                         }
                     }
-                    q.point = u.equals("~aP");
+                    // aP: smoke, eyes; aI: the soldiers of a troop; aA, aB1, aC: an arm out of the ground (its foot, elbow and wrist)
+                    q.point = q.at >= 0 && q.size == 4 && switch (u) {
+                        case "~aP", "~aI", "~aA", "~aB1" -> true;
+                        case "~aC" -> has(g, "aB1");
+                        default -> false;
+                    };
                 } else {
                     q.at = m.slot(u);
                     if (q.at < 0) {
