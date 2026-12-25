@@ -62,6 +62,7 @@ Efeito comum (do jogo ou do mod): `/effect give <alvo> <efeito> <segundos> <nív
 | `/devc print <nome>` | PNG (subpasta vale: `luffy/z1`) |
 | `/devc gravar <nome> [cada N quadros de tela, não ticks]` / `parar` | um PNG por quadro: `f00000_t000123.png` (quadro e tick) |
 | `/devc marca <texto>` | marca no log |
+| `/devc renascer` | igual ao botão Renascer da tela de morte |
 | `/devc fechar` / `sair` | fecha a tela aberta / fecha o jogo |
 
 Medir rede e tick (lag de convidado): `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=run-srv -Prede=sim` e um cliente com
