@@ -49,12 +49,17 @@ public final class VimanaView {
         NeoForge.EVENT_BUS.addListener(VimanaView::crosshair);
         // seen from behind: no hands in front of the camera
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
-            if (k > .3f) {
+            if (behind()) {
                 e.setCanceled(true);
             }
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, VimanaView::lean);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, VimanaView::unlean);
+    }
+
+    // Seen from behind though he plays in first person: what he holds is in the hands of his body.
+    public static boolean behind() {
+        return k > .3f;
     }
 
     private static Entity ship() {

@@ -5,19 +5,20 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Almas;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -154,7 +155,7 @@ final class Extracao {
         c.sounds = false;
         SubCommon.Guard guard = SubCommon.guard(caster);
         c.start();
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 2, .6f);
+        MoveSound.own(level, caster.position(), ModSounds.JINWOO_EXTRAI_ORDEM);
         JwNet.send(level, JwNet.SOUL, 0, mid, 10, all.size(), JwNet.yaw(d), caster.getId());
         for (Soul s : all) {
             JwNet.send(level, JwNet.SOUL, s.id, s.at, 1, s.kind, s.height, caster.getId());
@@ -164,7 +165,7 @@ final class Extracao {
                 all.forEach(s -> s.busy = false);
                 return;
             }
-            SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_ROAR, 1.6f, .7f);
+            MoveSound.loose(level, caster.position(), ModSounds.JINWOO_ERGASE);
             for (int i = 0; i < all.size(); i++) {
                 Soul s = all.get(i);
                 Tasks.later(i * 3, () -> order(caster, s));
@@ -186,9 +187,11 @@ final class Extracao {
             s.tries--;
             if (s.tries <= 0) {
                 gone(s, 3);
+                MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_PERDE);
                 say(p, "perdeu");
             } else {
                 JwNet.send(s.level, JwNet.SOUL, s.id, s.at, 2, s.kind, s.height, caster.getId());
+                MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_RESISTE);
                 say(p, "resistiu", s.tries);
             }
             return;
@@ -219,7 +222,9 @@ final class Extracao {
             Sombras.soul(caster, s.level, p == null ? a : Arsenal.soul(Arsenal.of(p), uid), s.at, yRot, false);
             say(p, "virou_sombra", s.name);
         }
-        SubCommon.sound(s.level, s.at, SoundEvents.WARDEN_EMERGE, 1.4f, 1);
+        if (MoveSound.paced(s.level, caster, "jwalma", 5)) {
+            MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_LEVANTA, 1, MoveSound.vary());
+        }
         if (p != null) {
             Arsenal.sync(p, false);
         }

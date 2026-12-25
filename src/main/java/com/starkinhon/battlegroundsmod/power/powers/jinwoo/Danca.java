@@ -4,8 +4,10 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -67,6 +69,14 @@ final class Danca {
         // his body is his own again as soon as the last cut is out; the crescents go on by themselves
         c.free = c.thrown() + .4;
         c.start();
+        // when the cuts left open burst: later the more there are of them (see the recordings)
+        double burst = parts == 1 ? 3.65 : parts == 2 ? 3.9 : 4.12, x = parts == 1 ? 4.07 : parts == 2 ? 4.43 : 4.75;
+        c.hear(0, ModSounds.JINWOO_DANCA_SACA);
+        c.hear(1.32, ModSounds.JINWOO_DANCA_SOBE);
+        c.swings(ModSounds.JINWOO_SOME, .9f, 1.5, burst - .1);
+        c.hear(burst - .62, ModSounds.JINWOO_DANCA_DESCE);
+        c.hear(burst, ModSounds.JINWOO_DANCA_ESTOURA);
+        c.hear(x, ModSounds.JINWOO_DANCA_X);
         Jinwoo.cooldown(caster, SLOT, 240);
     }
 
@@ -90,6 +100,7 @@ final class Danca {
             c.free = .66;
             c.until = .75;
             c.start();
+            MoveSound.own(level, me, ModSounds.JINWOO_ADAGA_DASH);
         } else {
             Adagas.swing(caster, 0);
         }

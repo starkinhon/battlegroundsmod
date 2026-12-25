@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
@@ -18,9 +19,11 @@ import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.pain.PnCarve;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
@@ -64,6 +67,9 @@ final class Cena {
     int stun = 40;
     double push = 1.25;
     boolean walk = true, sounds = true;
+    // what a blow sounds like, and the last of them
+    Supplier<SoundEvent> blow = ModSounds.JINWOO_CORTE, lastBlow = ModSounds.JINWOO_CORTE_FUNDO;
+    float loud = 1;
     List<LivingEntity> foes = List.of();
     Runnable end, done;
     // the others' share of the damage, and where the recording is cut short (0: whole)
@@ -342,6 +348,37 @@ final class Cena {
 
     boolean over() {
         return over;
+    }
+
+    // Something of the scene is heard at a moment of the recording, if it is still going: where, as it is by then.
+    void hear(double t, Supplier<SoundEvent> sound, Supplier<Vec3> at) {
+        int wait = (int) Math.round((t - skip) * 20);
+        if (wait <= 0) {
+            MoveSound.own(level, at.get(), sound);
+            return;
+        }
+        Tasks.later(wait, () -> {
+            if (!over) {
+                MoveSound.own(level, at.get(), sound);
+            }
+        });
+    }
+
+    void hear(double t, Supplier<SoundEvent> sound) {
+        hear(t, sound, body::position);
+    }
+
+    // One for each blow between two moments of the recording, whether it meets anyone or not.
+    void swings(Supplier<SoundEvent> sound, float volume, double from, double to) {
+        for (Roteiro.Event e : r == null ? List.<Roteiro.Event>of() : r.events) {
+            if (e.kind() == Roteiro.HIT && e.t() >= from && e.t() < to) {
+                Tasks.later(Math.max(0, (int) Math.round((e.t() - skip) * 20) - 1), () -> {
+                    if (!over) {
+                        SubCommon.sound(level, body.position(), sound.get(), volume, MoveSound.vary());
+                    }
+                });
+            }
+        }
     }
 
     void cut() {
@@ -627,9 +664,9 @@ final class Cena {
         } else {
             Combat.hurt(caster, f.e, d);
         }
-        if (sounds) {
+        if (sounds && MoveSound.paced(level, body, "jwblow", f.landed >= f.hits ? 1 : 2)) {
             boolean big = f.landed >= f.hits;
-            SubCommon.sound(level, Combat.center(f.e), ModSounds.COMBATE_ESPADA_HIT.get(), (big ? 1.4f : .8f) * (grip ? 1 : .5f), big ? .8f : (float) Jinwoo.rr(.95, 1.2));
+            MoveSound.loose(level, Combat.center(f.e), big ? lastBlow : blow, loud * (big ? 1 : .8f), MoveSound.vary());
         }
     }
 

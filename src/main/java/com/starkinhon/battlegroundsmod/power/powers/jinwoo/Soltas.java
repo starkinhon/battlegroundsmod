@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
@@ -72,7 +73,7 @@ public final class Soltas {
         Soltas s = new Soltas(caster, level);
         OUT.put(caster.getUUID(), s);
         s.send();
-        SubCommon.sound(level, caster.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1.4f, .7f);
+        MoveSound.loose(level, caster.position(), ModSounds.JINWOO_SOLTAS_VAI);
         JwNet.dust(level, caster.position(), 14, .5, 6, 1.1);
         Tasks.add(age -> s.tick(), s::over);
         return true;
@@ -185,7 +186,7 @@ public final class Soltas {
                 }
             }
             if (k >= 1) {
-                SubCommon.sound(level, caster.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1.2f, 1.3f);
+                MoveSound.loose(level, caster.position(), ModSounds.JINWOO_SOLTAS_VOLTA);
                 over();
                 return true;
             }
@@ -241,7 +242,7 @@ public final class Soltas {
         d = d.normalize();
         JwNet.send(level, JwNet.CUT, e.getId(), Combat.center(e).add(0, Jinwoo.rr(-.35, .35), 0), d.x, d.y, d.z, big ? 4.2 : 3.2, big ? 1.2 : .9, i, 0);
         JwNet.boom(level, Combat.center(e), 3, .26, i == 1, big ? .2 : 0, 5);
-        SubCommon.sound(level, Combat.center(e), ModSounds.COMBATE_ESPADA_HIT.get(), big ? .9f : .5f, (float) Jinwoo.rr(1.1, 1.35));
+        MoveSound.loose(level, Combat.center(e), ModSounds.JINWOO_CORTE, big ? .9f : .55f, (float) Jinwoo.rr(1.02, 1.18));
     }
 
     // What stands in the way is cut: walls and trunks, not the floor.

@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -68,7 +69,7 @@ final class Corrida {
         charge.free = .54;
         charge.digs = false;
         charge.start();
-        SubCommon.sound(level, caster.position(), ModSounds.COMBATE_ESPADA_AR.get(), 1, .55f);
+        MoveSound.own(level, caster.position(), ModSounds.JINWOO_RUSH_CARGA);
         int wait = CHARGE - (int) (charge.skip * 20);
         SubCommon.busy(caster, wait + 5);
         Tasks.add(age -> {
@@ -93,7 +94,7 @@ final class Corrida {
         JwNet.send(level, JwNet.RING, 0, at.add(0, .2, 0), 11, .5, 1.3, 0);
         JwNet.send(level, JwNet.DUST, 0, at, 34, 1, 14, 1.7, 1);
         JwNet.boom(level, at.add(0, 1, 0), 6, .5, false, .7, 12);
-        SubCommon.sound(level, at, ModSounds.COMBATE_ESPADA_AR.get(), 2, .7f);
+        MoveSound.loose(level, at, ModSounds.JINWOO_RUSH_VAI);
         release = Freeze.holdDriven(caster, LONGEST + 60, age -> stood, 9);
         Tasks.add(age -> {
             if (over) {
@@ -120,7 +121,7 @@ final class Corrida {
                 burst = 0;
                 front = 0;
                 JwNet.send(level, JwNet.RUSH, caster.getId(), end().p, JwNet.RUSH_BURST, yaw, speed());
-                SubCommon.sound(level, way.get(0).p, ModSounds.COMBATE_ESPADA_HIT.get(), 2.5f, .5f);
+                MoveSound.loose(level, way.get(way.size() / 2).p, ModSounds.JINWOO_RUSH_ESTOURA);
             }
         } else {
             blow();
@@ -189,6 +190,9 @@ final class Corrida {
             f[i] = news.get(i).floatValue();
         }
         JwNet.send(level, JwNet.RUSH, caster.getId(), from, f);
+        if (ran % 8 == 2) {
+            SubCommon.sound(level, at, ModSounds.JINWOO_RUSH_CORRE.get(), 1, MoveSound.vary());
+        }
         ran++;
         if (stop || ran >= LONGEST || ran >= SHORTEST && !SubCommon.held(caster, ran, bossTicks)) {
             halt();
@@ -286,7 +290,7 @@ final class Corrida {
         JwNet.boom(level, c, 2.2, .2, SubCommon.RANDOM.nextBoolean(), .08, 5);
         if ((ran + m.place) % 2 == 0) {
             JwNet.send(level, JwNet.RUSH, caster.getId(), m.e.position().add(Jinwoo.rr(-1.5, 1.5), 0, Jinwoo.rr(-1.5, 1.5)), JwNet.RUSH_GHOST, Jinwoo.rr(0, 6.28));
-            SubCommon.sound(level, c, ModSounds.COMBATE_ESPADA_HIT.get(), .7f, (float) Jinwoo.rr(1, 1.3));
+            MoveSound.loose(level, c, ModSounds.JINWOO_CORTE, .55f, MoveSound.vary());
         }
     }
 
@@ -295,6 +299,7 @@ final class Corrida {
         stopped = 0;
         release.run();
         JwNet.send(level, JwNet.RUSH, caster.getId(), end().p, JwNet.RUSH_STOP, yaw);
+        MoveSound.own(level, end().p, ModSounds.JINWOO_RUSH_DERRAPA);
         Cena c = new Cena(caster, level, "z_freia");
         c.on(end().p, yaw);
         c.skip = .54;
@@ -339,7 +344,7 @@ final class Corrida {
         f.flags = 0;
         f.walk = false;
         f.start();
-        SubCommon.sound(level, c, net.minecraft.sounds.SoundEvents.GENERIC_EXPLODE.value(), 3, .6f);
+        MoveSound.loose(level, c, ModSounds.JINWOO_RUSH_FIM);
         List<Met> there = met.stream().filter(m -> m.carried && !m.gone).toList();
         for (int i = 0; i < there.size(); i++) {
             Met m = there.get(i);
