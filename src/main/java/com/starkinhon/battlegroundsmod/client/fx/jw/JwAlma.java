@@ -122,6 +122,8 @@ final class JwAlma {
             if (c == null) {
                 continue;
             }
+            // whoever reads it has it facing them
+            w.yaw = (float) Math.atan2(w.at.x - cam.x, w.at.z - cam.z);
             // his order starts here in each recording
             float f = (w.t + (one ? 3.6f : 2.35f)) * JwClip.FPS;
             JwClip.Actor a = c.actors.get("F0");

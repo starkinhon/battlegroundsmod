@@ -413,6 +413,7 @@ public final class ClientHooks {
     }
 
     public static void jwArsenal(net.minecraft.nbt.CompoundTag data, boolean open) {
+        JwTela.receive(data, open);
     }
 
     public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
