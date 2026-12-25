@@ -85,6 +85,9 @@ public final class SkillStop {
             com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.onDeath(entity, event.getSource());
             if (entity instanceof ServerPlayer) {
                 Defense.stop(entity);
+                // what they were eating too: vanilla keeps the bite going after the death, and a Senzu finished then
+                // was spent on the corpse (Stark 2026-12-25)
+                entity.stopUsingItem();
                 com.starkinhon.battlegroundsmod.power.PowerLogic.interrupt(entity);
             } else {
                 stop(entity);

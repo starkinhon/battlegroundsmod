@@ -1,0 +1,34 @@
+# Morrer no meio de uma mordida da senzu (25/12): o corpo tem que renascer normal, em pé e com vida, e a senzu continua no inventário.
+# No log: "Health" 0 depois da morte (a senzu não pode encher a vida de um morto), e "DeathTime" 0 com vida cheia depois de renascer.
+/devc fechar
+/dev preparar
+/gamerule sendCommandFeedback true
+/gamerule keepInventory true
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 0 0
+/gamemode survival
+/clear @s
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:senzu 5
+espera 60
+/devc vista terceira
+/devc tecla usar 30
+espera 8
+/kill @s
+espera 14
+/data get entity @s Health
+/data get entity @s DeathTime
+/devc print morte-senzu/1-morto
+# qualquer outra cura num morto (aqui, a do tier) também não pode levantar o corpo
+/soul tier 5
+espera 30
+/data get entity @s Health
+/devc print morte-senzu/2-depois
+/devc renascer
+espera 40
+/devc print morte-senzu/3-renasceu
+/data get entity @s Health
+/data get entity @s DeathTime
+/clear @s soulsbattlegrounds:senzu 0
+espera 10
+sair

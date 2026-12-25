@@ -39,6 +39,7 @@
     "RangedAttributeAccessor",
     "ServerEntityMixin",
     "ServerAdvancementManagerMixin",
-    "ServerMoveCheckMixin"
+    "ServerMoveCheckMixin",
+    "ServerPlayerDeathMixin"
   ]
 }
