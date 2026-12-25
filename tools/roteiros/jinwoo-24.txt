@@ -1,0 +1,57 @@
+# Sung Jinwoo, rodada 24: vai pra 800 blocos e o exercito vem junto; circulo roxo fechando; V com o Decreto ligado.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+/tp @s 700 -60 500 0 0
+/tp @s 700 -60 500 0 0
+espera 40
+/devc camera fixa 700 -50 476 0 28
+/devc tecla v 2
+espera 190
+/dev seguir true
+/tp @s 1500 -60 500 0 0
+espera 60
+/dev peso
+/dev info @e[type=soulsbattlegrounds:sombra,limit=6,sort=furthest]
+/dev info @s
+/devc camera fixa 1500 -44 465 0 28
+espera 60
+/devc print jw/e1
+/tp @s 500 -60 500 0 0
+/dev sombras 0 0 0
+espera 60
+/devc camera fixa 500 -50 476 0 28
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 200
+/devc print jw/e2
+/devc camera fixa 500 -46 476 0 28
+/tp @s 500 -60 552 180 0
+espera 70
+/devc print jw/e3
+espera 20
+/devc print jw/e4
+espera 20
+/devc print jw/e5
+espera 60
+/devc print jw/e6
+/tp @s 500 -60 500 0 0
+/devc tecla v 2
+espera 100
+/devc print jw/e7
+/dev peso
+sair

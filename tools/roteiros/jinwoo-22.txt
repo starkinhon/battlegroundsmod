@@ -1,0 +1,113 @@
+# Sung Jinwoo, rodada 22: V e Shift+V como convocacao (circulo some ao sair ou lutar, efeito continua) e chamar em stun.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+/tp @s 500 -60 500 0 0
+/tp @s 500 -60 500 0 0
+espera 40
+/devc camera fixa 500 -50 476 0 28
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 38
+/devc print jw/a1
+espera 60
+/devc print jw/a2
+espera 90
+/devc print jw/a3
+/dev peso
+/tp @s 500 -60 552 180 0
+/devc camera fixa 500 -50 560 180 24
+espera 8
+/devc print jw/a4
+espera 20
+/devc print jw/a5
+espera 14
+/devc print jw/a6
+espera 40
+/devc camera fixa 506 -57 508 160 12
+espera 4
+/devc print jw/a7
+/dev sombras 1 3 3
+espera 120
+/devc camera fixa 508 -55 536 150 18
+espera 3
+/devc print jw/a8
+/tp @s 700 -60 500 0 0
+/dev sombras 0 0 0
+espera 60
+/devc camera fixa 700 -50 476 0 28
+/devc tecla v 2
+espera 230
+/devc print jw/b1
+/dev peso
+/summon husk 700 -60 503 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:2000}],Health:2000f}
+espera 20
+/devc print jw/b2
+/devc camera jogador
+/devc vista primeira
+/devc olhar 0 0
+espera 4
+
+/devc tecla ataque 2
+espera 12
+/devc camera fixa 700 -50 476 0 28
+espera 8
+/devc print jw/b3
+espera 30
+/devc print jw/b4
+espera 30
+/devc print jw/b5
+/dev peso
+/dev info @e[type=husk]
+/kill @e[type=husk]
+espera 40
+/dev seguir true
+/devc camera jogador
+/devc olhar 0 0
+/devc tecla frente 200
+espera 120
+/devc camera fixa 712 -52 510 60 14
+espera 2
+/devc print jw/b6
+espera 60
+/dev peso
+/devc camera fixa 700 -40 500 0 35
+espera 2
+/devc print jw/b7
+/summon husk 700 -60 560 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:2000}],Health:2000f}
+espera 80
+/dev info @e[type=husk]
+/kill @e[type=husk]
+espera 700
+/dev peso
+espera 300
+/dev peso
+/devc print jw/b8
+/tp @s 900 -60 500 0 0
+espera 40
+/dev atordoar @s 200
+espera 10
+/devc camera fixa 900 -50 476 0 28
+/devc tecla v 2
+espera 150
+/devc print jw/c1
+/dev peso
+/devc tecla b 2
+espera 10
+/devc print jw/c2
+/devc fechar
+sair

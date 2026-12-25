@@ -189,7 +189,7 @@ public final class JwBody {
     // Where a dagger is in the world: its matrix from a point of the world.
     static Matrix4f held(LivingEntity e, boolean right, float partial, Vec3 feet, Vec3 cam) {
         Minecraft mc = Minecraft.getInstance();
-        if (e == mc.cameraEntity && mc.options.getCameraType().isFirstPerson()) {
+        if (e == mc.cameraEntity && mc.options.getCameraType().isFirstPerson() && !com.starkinhon.battlegroundsmod.client.VimanaView.behind()) {
             // his own eyes: low at each side, blades ahead, swinging with the arm
             float s = right ? 1 : -1, sw = e.getAttackAnim(partial), k = Mth.sin(sw * sw * Mth.PI), h = Mth.sin(Mth.sqrt(sw) * Mth.PI);
             Vec3 d = cam.subtract(feet);

@@ -307,6 +307,9 @@ public final class PowerLogic {
 
     // canCast without the slot's cooldown: nothing holding or stopping whoever casts it.
     private static boolean able(LivingEntity caster, PowerData data, int slot, Ability ability) {
+        if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.calls(caster, slot)) {
+            return true;
+        }
         boolean counter = ability.counter() || ability.beatenCounter() && !Stun.real(caster);
         // Saitama hits back out of a stun with the base fighting (stamina, once every 8 s)
         if (isBaseAttack(slot) && !Stun.canAttack(caster) && data.cooldowns[slot] <= 0 && data.busyTicks <= 0) {
@@ -378,6 +381,7 @@ public final class PowerLogic {
         }
         data.lastCastSlot = slot;
         data.lastCastTime = level.getGameTime();
+        com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.used(caster, slot);
         // Kakashi's Sharingan remembers what was used near him.
         SkillSwap.Ref swappedRef = SkillSwap.ref(caster, slot);
         if (swappedRef != null) {

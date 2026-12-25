@@ -1,0 +1,110 @@
+# Sung Jinwoo: os sons do kit, uma tecnica de cada vez, ouvidas de onde o jogador fica. As marcas dizem no log em que
+# tick cada tecla foi apertada. Para gravar o audio: ALSOFT_DRIVERS=wave e ALSOFT_CONF com [wave] file = saida.wav.
+/devc fechar
+/devc janela 320 180
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/give @s soulsbattlegrounds:adagas_jinwoo
+/tp @s 0 -60 0 0 0
+/summon husk 0 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 100
+/devc mirar
+/devc marca SOM combo
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 60
+/tp @s 40 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 40 -60 13 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc mirar
+espera 5
+/devc marca SOM z_toque
+/devc tecla z 2
+espera 150
+/tp @s 80 -60 0 0 0
+espera 30
+/devc marca SOM z_segurado
+/devc tecla z 40
+espera 170
+/tp @s 120 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 120 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc mirar
+espera 5
+/devc marca SOM x_toque
+/devc tecla x 2
+espera 150
+/tp @s 160 -60 0 0 0
+/kill @e[type=husk]
+/summon husk 160 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 40
+/devc mirar
+espera 5
+/devc marca SOM shift_x
+/devc tecla shift 8
+espera 2
+/devc tecla x 2
+espera 70
+/devc marca SOM c
+/devc tecla c 2
+espera 110
+/devc mirar
+espera 5
+/devc marca SOM shift_c
+/devc tecla shift 8
+espera 2
+/devc tecla c 2
+espera 120
+/devc marca SOM as_oito
+/dev sombras 255 0 0
+espera 160
+/devc marca SOM shift_z
+/devc tecla shift 8
+espera 2
+/devc tecla z 2
+espera 50
+/devc marca SOM shift_v
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 120
+/dev sombras 0 0 0
+espera 30
+/devc marca SOM tropa
+/dev sombras 0 6 3
+espera 90
+/dev sombras 0 0 0
+/tp @s 220 -60 0 0 0
+/kill @e[type=husk]
+/summon soulsbattlegrounds:kakashi 220 -60 6 {NoAI:1b}
+espera 10
+/damage @e[type=soulsbattlegrounds:kakashi,limit=1] 100000 minecraft:player_attack by @p
+espera 25
+/devc marca SOM ergase
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 150
+/dev sombras 0 0 0
+espera 30
+/devc marca SOM v
+/devc tecla v 2
+espera 220
+/devc marca SOM fim
+espera 20
+sair

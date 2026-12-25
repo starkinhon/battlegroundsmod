@@ -7,15 +7,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -128,8 +129,8 @@ public final class Troca {
         Vec3 a = caster.position(), out = spot(caster, s.position()), b = out != null ? out : s.position();
         SubCommon.busy(caster, 4);
         JwNet.send(level, JwNet.SWAP, caster.getId(), a, b.x - a.x, b.y - a.y, b.z - a.z, s.getBbHeight(), s.getId());
-        SubCommon.sound(level, a, SoundEvents.WARDEN_SONIC_BOOM, .9f, 1.8f);
-        SubCommon.sound(level, b, SoundEvents.WARDEN_SONIC_BOOM, .9f, 1.6f);
+        MoveSound.loose(level, a, ModSounds.JINWOO_QUEIMA_SOME);
+        MoveSound.loose(level, b, ModSounds.JINWOO_TROCA);
         Tasks.later(2, () -> {
             if (!caster.isAlive() || !s.isAlive() || s.level() != level) {
                 return;

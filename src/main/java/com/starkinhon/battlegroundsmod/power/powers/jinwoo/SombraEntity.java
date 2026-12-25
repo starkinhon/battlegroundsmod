@@ -5,18 +5,25 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
+import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -85,7 +92,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private int step, rest, big = 60, stuck, slot;
     private long busyUntil;
     // one of the legion of the domain: where it stands and which way it looks
-    private Vec3 post;
+    private Vec3 post, rank;
     private float postYaw;
     // on its way to its place behind him, or how long until it notices he left
     private boolean along;
@@ -133,8 +140,9 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     }
 
     // One of the legion: it keeps this place (Dominio tells it when to fight).
-    void guards(Vec3 at, float yRot) {
+    void guards(Vec3 at, Vec3 rank, float yRot) {
         post = at;
+        this.rank = rank;
         postYaw = yRot;
     }
 
@@ -367,7 +375,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 Combat.push(e, fw, 1.5, .55);
                 Stun.apply(e, 25);
                 JwNet.boom((ServerLevel) level(), Combat.center(e), 2.6, .3, false, 0, 5);
-                SubCommon.sound((ServerLevel) level(), Combat.center(e), net.minecraft.sounds.SoundEvents.RAVAGER_ATTACK, 1, .8f);
+                MoveSound.loose((ServerLevel) level(), Combat.center(e), voice(Kind.TANK, "bate"), 1, MoveSound.vary());
             }
         }
     }
@@ -395,9 +403,9 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         Vec3 b = hit, a = position().add(Vec3.directionFromRotation(0, getYRot()).scale(3.4)).add(0, 5.2, 0), d = b.subtract(a);
         double time = .18 + d.length() / 90;
         JwNet.send(level, JwNet.BALL, getId(), a, d.x, d.y, d.z, time, 1);
-        SubCommon.sound(level, a, net.minecraft.sounds.SoundEvents.ENDER_DRAGON_SHOOT, 1.2f, .8f);
+        MoveSound.loose(level, a, voice(Kind.KAISEL, "bate"), .8f, .85f);
         Tasks.later((int) Math.round(time * 20), () -> {
-            SubCommon.sound(level, b, net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, 1, .6f);
+            MoveSound.loose(level, b, voice(Kind.TUSK, "bate"), 1, MoveSound.vary());
             for (LivingEntity e : Combat.inRadius(level, b, 3.4, rider)) {
                 if (Cena.ok(rider).test(e)) {
                     Combat.hurtBarrage(rider, e, Jinwoo.frac(.022) * Sombras.might(rider));
@@ -436,10 +444,22 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     }
 
     // Too far: it goes through the shadow and comes out by him.
-    private void home() {
-        Vec3 p = Sombras.place(lord, slot, kind());
-        JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight());
-        teleportTo(p.x, p.y, p.z);
+    void home() {
+        if (isVehicle()) {
+            return;
+        }
+        Vec3 p = post == null ? Sombras.place(lord, slot, kind()) : lord.position().add(rank);
+        double g = post == null ? p.y : Terreno.floor(level(), p.x, p.y, p.z);
+        if (Double.isNaN(g)) {
+            return;
+        }
+        if (post == null) {
+            JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight());
+        } else {
+            JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight(), 1);
+            post = new Vec3(p.x, g, p.z);
+        }
+        teleportTo(p.x, g, p.z);
         getNavigation().stop();
         setNoGravity(false);
     }
@@ -475,7 +495,10 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 c.push = .8;
                 c.lift = .7;
                 c.stun = 25;
+                // the whole attack is one sound, made over the recording
+                c.sounds = false;
                 play(c, r);
+                MoveSound.loose(level, position(), voice(k, clip.endsWith("1") ? "a1" : "a2"));
                 return true;
             }
         }
@@ -495,9 +518,17 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         c.grip = false;
         c.others = 1;
         c.damage = Jinwoo.frac(.014) * Sombras.might(lord);
+        c.blow = c.lastBlow = voice(k, "bate");
+        // eight of them can be at it at once, and their lord has to be heard over them
+        c.loud = .65f;
         play(c, r);
         rest = (int) (r.body * 20) + (step % 3 == 0 ? 14 : 3);
         return true;
+    }
+
+    // One of the eight's own sounds: surge, a1, a2, bate.
+    static Supplier<SoundEvent> voice(Kind k, String what) {
+        return () -> BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo_" + k.id() + "_" + what));
     }
 
     private void play(Cena c, Roteiro r) {
@@ -532,7 +563,9 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             if (isAlive() && t.isAlive() && distanceTo(t) < 3.6 + t.getBbWidth() / 2 && Stun.canAttack(this)) {
                 if (Combat.hurtBarrage(by, t, Jinwoo.frac(m == LEAP ? .010 : .005) * (post != null ? Dominio.might(by) * .3f : Sombras.might(by)))) {
                     Sombras.distract(this, t);
-                    SubCommon.sound(level, Combat.center(t), com.starkinhon.battlegroundsmod.ModSounds.COMBATE_ESPADA_HIT.get(), .3f, (float) Jinwoo.rr(1, 1.3));
+                    if (MoveSound.paced(level, by, "jwtropa", 2)) {
+                        MoveSound.loose(level, Combat.center(t), post != null ? ModSounds.JINWOO_LEGIAO_CORTE : ModSounds.JINWOO_TROPA_CORTE, m == LEAP ? .75f : .5f, MoveSound.vary());
+                    }
                     if (m == LEAP) {
                         JwNet.boom(level, Combat.center(t), 2.6, .3, false, 0, 5);
                     }
@@ -552,6 +585,9 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         rest = 34 + random.nextInt(16);
         busyUntil = level.getGameTime() + 14;
         LivingEntity by = lord;
+        if (MoveSound.paced(level, by, "jwmago", 4)) {
+            MoveSound.loose(level, position(), ModSounds.JINWOO_MAGO_CARREGA, .8f, MoveSound.vary());
+        }
         Tasks.later(11, () -> {
             if (!isAlive() || !t.isAlive() || Stun.real(this)) {
                 return;
@@ -561,7 +597,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             JwNet.send(level, JwNet.BALL, getId(), a, d.x, d.y, d.z, .5, strong ? 1 : 0);
             Tasks.later(10, () -> {
                 double R = strong ? 3 : 2.1;
-                SubCommon.sound(level, b, net.minecraft.sounds.SoundEvents.FIRECHARGE_USE, .7f, .7f);
+                MoveSound.loose(level, b, ModSounds.JINWOO_MAGO_ESTOURA, strong ? 1 : .7f, strong ? .9f : MoveSound.vary());
                 for (LivingEntity e : Combat.inRadius(level, b, R + .4, by)) {
                     if (Cena.ok(by).test(e) && Combat.hurtBarrage(by, e, Jinwoo.frac(strong ? .012 : .007) * Sombras.might(by))) {
                         Sombras.distract(this, e);
@@ -581,6 +617,10 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         // Nobody to fight: it stands where it is. Told to follow, it lets him get some way off and then walks after him, no faster than
         // he goes himself (Stark 2026-12-25).
         private void calm(Kind k) {
+            if (post != null && !Dominio.stands(lord)) {
+                march(k);
+                return;
+            }
             if (post != null) {
                 if (position().subtract(post).horizontalDistanceSqr() > 1) {
                     getMoveControl().setWantedPosition(post.x, post.y, post.z, Sombras.speedFor(.16) / k.speed);
@@ -616,6 +656,40 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 getNavigation().moveTo(p.x, p.y, p.z, 1);
             }
             getNavigation().setSpeedModifier(Sombras.speedFor(Sombras.pace(lord)) / k.speed);
+        }
+
+        // The legion with its circle gone: it stays where it is, or walks with him, each one in its place of the ranks.
+        private void march(Kind k) {
+            if (!Sombras.follows(lord)) {
+                along = false;
+                return;
+            }
+            Vec3 p = lord.position().add(rank);
+            double d = Math.hypot(p.x - getX(), p.z - getZ());
+            if (d > 40) {
+                // stuck behind something: through the shadow
+                if (random.nextInt(12) == 0) {
+                    home();
+                }
+                return;
+            }
+            if (!along) {
+                if (d < 5) {
+                    notice = 4 + random.nextInt(20);
+                } else if (--notice <= 0) {
+                    along = true;
+                }
+                return;
+            }
+            if (d < .8 || !Sombras.walking(lord) && d < 2) {
+                along = false;
+                notice = 4 + random.nextInt(20);
+                return;
+            }
+            if (horizontalCollision && onGround()) {
+                getJumpControl().jump();
+            }
+            getMoveControl().setWantedPosition(p.x, getY(), p.z, Sombras.speedFor(Math.max(.16, Sombras.pace(lord) * (d > 7 ? 1.05 : 1))) / k.speed);
         }
 
         Fight() {
@@ -750,7 +824,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
 
     @Override
     protected net.minecraft.sounds.SoundEvent getHurtSound(DamageSource source) {
-        return net.minecraft.sounds.SoundEvents.SOUL_ESCAPE.value();
+        return ModSounds.JINWOO_SOMBRA_DOR.get();
     }
 
     @Override

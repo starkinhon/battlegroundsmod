@@ -23,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 public final class JwVeste {
     private static final class Worn {
         double seen;
+        int lord;
         float t, seed = JwParts.RND.nextFloat();
         boolean rising;
     }
@@ -42,11 +43,12 @@ public final class JwVeste {
             WORN.put(id, w = new Worn());
         }
         w.seen = JwFx.clock();
+        w.lord = (int) f[0];
         if (f[1] > 0) {
             w.rising = true;
             w.t = 0;
-            JwFx.pool(pos, 1.7f, 5, .5f);
-            JwCapa.exit(pos, .8f, 3.4f, 2.8f, 1.3f, 0);
+            JwFx.pool(pos, 1.7f, 5, .5f, w.lord);
+            JwCapa.exit(pos, .8f, 3.4f, 2.8f, 1.3f, 0, w.lord);
             JwLamps.boom(pos.add(0, .5, 0), 4, .9f, JwLamps.BLUE);
         }
     }
@@ -128,12 +130,12 @@ public final class JwVeste {
                 continue;
             }
             Vec3 at = e.getPosition(partial).add(0, y, 0);
-            JwGl.Scene in = JwDominio.scene();
+            JwGl.Scene in = JwDominio.scene(w.lord);
             float[] pm = new float[36 * 16];
             JwSombras.put(pm, 0, b);
             JwSombras.batch(in, "soldado", pm, new float[] {(float) (at.x - in.x), (float) (at.y - in.y), (float) (at.z - in.z), 0}, new float[] {0, w.seed, eye, hot}, new float[] {1, 0}, 1,
                     (float) at.distanceTo(cam), skin);
-            JwLamps.add(at.add(0, 1.5, 0), 3, .6f * eye, JwLamps.BLUE);
+            JwLamps.add(at.add(0, 1.5, 0), 3, .6f * eye, JwDominio.light(w.lord));
             if (JwParts.RND.nextFloat() < .35f * dt * 60) {
                 JwParts.wisp(at.add(JwParts.rr(-.35, .35), JwParts.rr(.3, 1.9), JwParts.rr(-.35, .35)), new Vec3(JwParts.rr(-.2, .2), JwParts.rr(.3, .9), JwParts.rr(-.2, .2)), JwParts.rr(.14, .32),
                         JwParts.rr(.5, .9), JwParts.RND.nextFloat() < .12f ? .5f : .12f);

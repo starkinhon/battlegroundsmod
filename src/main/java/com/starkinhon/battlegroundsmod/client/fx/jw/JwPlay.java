@@ -59,6 +59,7 @@ final class JwPlay {
     final int[] foes;
     final float far;
     final JwGl.Scene s = new JwGl.Scene();
+    private int lord;
     private final Map<String, JwGl.Scene> roots = new HashMap<>();
     double t0;
     double stop = -1;
@@ -75,7 +76,7 @@ final class JwPlay {
 
     JwPlay(String name, int owner, Vec3 at, float yaw, float far, int flags, float rise, float free, int[] foes, double t0) {
         this.name = name;
-        this.owner = owner;
+        this.owner = lord = owner;
         this.far = far;
         this.flags = flags;
         this.rise = rise;
@@ -174,6 +175,11 @@ final class JwPlay {
 
     // The scene of the shadow that acts: its bones are written from where it stands.
     private void roots(ClientLevel level, float f) {
+        if (level.getEntity(owner) instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity e) {
+            // what its blows leave has its colour
+            lord = e.lordId();
+            JwDominio.tint(s, lord);
+        }
         for (JwClip.Actor a : c.actors.values()) {
             char q = a.name.charAt(0);
             if (a.name.equals("J") || q == 'F' && a.name.length() < 4) {
@@ -182,7 +188,7 @@ final class JwPlay {
             JwGl.Scene r = roots.computeIfAbsent(a.name, k -> new JwGl.Scene());
             Vec3 p = place(level, a, f);
             r.at(p.x, p.y, p.z, s.yaw + a.get(3, f));
-            JwDominio.tint(r);
+            JwDominio.tint(r, lord);
         }
     }
 

@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -12,7 +13,6 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,15 +43,22 @@ final class Queima {
         c.others = .4f;
         c.free = 3.85;
         c.stun = 45;
+        c.sounds = false;
         c.start();
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_DIG, 1.4f, 1.6f);
+        for (double t : new double[] {.52, 1.28, 1.72}) {
+            c.hear(t, ModSounds.JINWOO_QUEIMA_SOME);
+        }
+        for (double t : new double[] {.98, 1.5, 1.9}) {
+            c.hear(t, ModSounds.JINWOO_QUEIMA_SAI);
+        }
+        c.hear(2.4, ModSounds.JINWOO_QUEIMA_CARA);
+        c.hear(3.02, ModSounds.JINWOO_QUEIMA_CONE);
         // the cone behind them
         Tasks.later(61, () -> {
             if (c.over() || !c.caught(0)) {
                 return;
             }
             Vec3 a = c.ground(0, 11).add(0, 1, 0), d = c.turn(0, 0, 1);
-            SubCommon.sound(level, a, SoundEvents.WARDEN_SONIC_BOOM, 2, .7f);
             for (LivingEntity e : Combat.alongLine(level, a.add(d), a.add(d.scale(22)), 3.4, caster)) {
                 if (!c.foes.contains(e) && Cena.ok(caster).test(e)) {
                     Combat.hurt(caster, e, Jinwoo.frac(.12));

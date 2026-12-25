@@ -1,0 +1,39 @@
+# Sung Jinwoo: o Igris sozinho, um punhado da tropa, as oito sombras chamadas juntas e a capa do Arsenal, para medir se o som nao estoura.
+/devc fechar
+/devc janela 320 180
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+espera 100
+/devc marca SOM igris
+/dev sombras 1 0 0
+espera 180
+/dev sombras 0 0 0
+espera 50
+/devc marca SOM tropa
+/dev sombras 0 6 3
+espera 100
+/dev sombras 0 0 0
+espera 50
+/devc marca SOM as_oito
+/dev sombras 255 0 0
+espera 160
+/summon husk 0 -60 9 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 5
+/tp @s 0 -60 6 0 0
+/devc mirar
+/devc marca SOM luta
+/devc tecla ataque 1
+espera 200
+/dev sombras 0 0 0
+/kill @e[type=husk]
+espera 60
+/devc marca SOM capa
+/dev sombras 255 30 6
+espera 300
+sair
