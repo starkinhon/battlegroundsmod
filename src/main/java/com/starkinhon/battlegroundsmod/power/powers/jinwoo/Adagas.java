@@ -55,7 +55,13 @@ public final class Adagas {
 
     // Every tick of whoever has the soul: what is in slot 1 makes room for them, and everyone around knows where they are.
     public static void tick(LivingEntity e) {
-        if (!(e.level() instanceof ServerLevel level) || !Jinwoo.is(e)) {
+        if (!(e.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!Jinwoo.is(e)) {
+            if (!TOLD.isEmpty()) {
+                gone(e);
+            }
             return;
         }
         if (e instanceof ServerPlayer p && p.getInventory().selected == SLOT && !p.getInventory().getItem(SLOT).isEmpty() && p.containerMenu == p.inventoryMenu) {

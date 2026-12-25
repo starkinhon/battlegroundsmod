@@ -657,6 +657,8 @@ public class BattlegroundsModClient {
     private static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR,
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "combat_crosshair"), com.starkinhon.battlegroundsmod.client.ShoulderCam::renderCrosshair);
+        event.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR,
+                ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo_adagas"), com.starkinhon.battlegroundsmod.client.JwTela::daggers);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "power_hud"), PowerHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "despertar_hud"), DespertarHud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "quest_hud"),

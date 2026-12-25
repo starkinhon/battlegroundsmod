@@ -1,0 +1,166 @@
+# Sung Jinwoo, rodada 9: janela e roda do Arsenal, nome, grupo, Shift+Z com sombra em campo, derrotada volta.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/devc hud on
+/dev sombras 0 12 4
+espera 4
+/dev sombras 0 0 0
+/summon soulsbattlegrounds:kakashi 0 -60 6 {NoAI:1b}
+espera 8
+/damage @e[type=soulsbattlegrounds:kakashi,limit=1] 100000 minecraft:player_attack by @p
+espera 20
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mk0
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mk1
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mk2
+/summon soulsbattlegrounds:gaara 0 -60 6 {NoAI:1b}
+espera 8
+/damage @e[type=soulsbattlegrounds:gaara,limit=1] 100000 minecraft:player_attack by @p
+espera 20
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mg0
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mg1
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mg2
+/summon soulsbattlegrounds:madara 0 -60 6 {NoAI:1b}
+espera 8
+/damage @e[type=soulsbattlegrounds:madara,limit=1] 100000 minecraft:player_attack by @p
+espera 20
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mm0
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mm1
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 48
+/devc print jw/mm2
+/dev sombras 0 0 0
+espera 30
+/devc tecla b 2
+espera 12
+/devc print jw/w1
+/devc mouse 110 75
+espera 1
+/devc clique
+espera 6
+/devc print jw/w2
+/devc mouse 180 75
+espera 1
+/devc clique
+/devc mouse 180 140
+espera 1
+/devc clique
+espera 6
+/devc print jw/w3
+/devc mouse 60 222
+espera 2
+/devc clique
+espera 12
+/devc print jw/w4
+/devc mouse 60 222
+espera 1
+/devc clique
+espera 8
+/devc print jw/w5
+/devc mouse 381 222
+espera 1
+/devc clique
+espera 30
+/devc print jw/w6
+/devc tecla b 40
+espera 14
+/devc print jw/q1
+/devc mouse 290 120
+espera 4
+/devc print jw/q2
+/devc mouse 213 200
+espera 4
+/devc print jw/q3
+espera 40
+espera 40
+/devc print jw/q4
+/devc hud off
+/tp @s 90 -60 0 0 0
+espera 20
+/dev sombras 0 0 0
+/dev sombras 1 0 0
+espera 130
+/summon husk 90 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 102 -55 8 90 14
+espera 30
+/devc tecla shift 8
+espera 2
+/devc tecla z 2
+espera 5
+/devc print jw/s1
+espera 5
+/devc print jw/s2
+espera 5
+/devc print jw/s3
+espera 5
+/devc print jw/s4
+espera 5
+/devc print jw/s5
+espera 5
+/devc print jw/s6
+espera 5
+/devc print jw/s7
+espera 5
+/devc print jw/s8
+/dev info @e[type=husk,limit=1]
+espera 20
+/damage @e[type=soulsbattlegrounds:sombra,limit=1] 100000 minecraft:mob_attack by @e[type=husk,limit=1]
+espera 6
+/devc print jw/d1
+espera 6
+/devc print jw/d2
+espera 6
+/devc print jw/d3
+espera 6
+/devc print jw/d4
+/devc tecla b 2
+espera 12
+/devc print jw/w7
+sair
