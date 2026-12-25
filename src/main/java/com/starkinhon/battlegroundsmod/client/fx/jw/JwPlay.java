@@ -61,6 +61,8 @@ final class JwPlay {
     double stop = -1;
     JwClip c;
     float skip;
+    // from the server (JwNet.PLAY): how far behind him the scene begins, the second his body stops at
+    float back, halt;
     Blend blend;
     float was;
     private int iw, id, ic, ie;
@@ -124,7 +126,16 @@ final class JwPlay {
     }
 
     double warp(double z) {
-        return Terreno.warp(z, was, far);
+        return warp(z, (JwFx.clock() - t0) * JwClip.FPS);
+    }
+
+    private double warp(double z, double f) {
+        return Terreno.warp(z, was, far, back, f / JwClip.FPS);
+    }
+
+    // The heights of his way, found by the server.
+    void way(float[] heights) {
+        ways.put("J", heights);
     }
 
     // How much the ground lifts somebody of the scene at a frame.
@@ -134,7 +145,7 @@ final class JwPlay {
         }
         float[] l = ways.get(a.name);
         if (l == null) {
-            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), (flags & JwNet.HOVER) != 0, i -> s.world(a.get(0, i), 0, warp(a.get(2, i))));
+            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), (flags & JwNet.HOVER) != 0, i -> s.world(a.get(0, i), 0, warp(a.get(2, i), i)));
             ways.put(a.name, l);
         }
         return Terreno.at(l, f);
@@ -142,8 +153,11 @@ final class JwPlay {
 
     // Where somebody of the scene is.
     Vec3 place(ClientLevel level, JwClip.Actor a, float f) {
+        if (halt > 0 && a.name.equals("J")) {
+            f = Math.min(f, halt * JwClip.FPS);
+        }
         double y = a.get(1, f) + up(level, a, f) + (a.name.equals("J") ? Terreno.rise(rise, (f - skip) / JwClip.FPS) : 0);
-        return s.world(a.get(0, f), y, warp(a.get(2, f)));
+        return s.world(a.get(0, f), y, warp(a.get(2, f), f));
     }
 
     JwGl.Scene root(String who) {
@@ -201,7 +215,8 @@ final class JwPlay {
         }
         for (; ic < c.chunks.length && c.chunks[ic].t <= sec; ic++) {
             JwClip.Chunk w = c.chunks[ic];
-            if (on && sec - w.t < .25f && !w.blood && (w.s < .28f || !name.equals("lam_forte"))) { // the strong: only the small bits (Stark 2026-12-25)
+            if (on && sec - w.t < .25f && !w.blood && !name.equals("z_freia") && !name.equals("z_final") && (w.s < .28f || !name.equals("lam_forte"))) {
+                // the strong: only the small bits; the held Z: only the real blocks that fly (Stark 2026-12-25)
                 JwParts.chunk(level, point(level, w.x, w.y, w.z), s.turn(w.vx, w.vy, w.vz), w.s, w.life, false);
             }
         }
@@ -279,6 +294,10 @@ final class JwPlay {
             if (f < t.from || f >= t.from + t.frames || t.from > cut || !t.owner.isEmpty() && (stop >= 0 && T > stop + (blend != null ? 0 : .15) || blend != null && T - t0 >= body())) {
                 continue;
             }
+            if (f > cut + 6 && t.from + t.frames > cut + 60) {
+                // cut short: what was only beginning doesn't go on by itself
+                continue;
+            }
             JwGl.Scene sc = t.owner.isEmpty() ? s : roots.get(t.owner);
             if (sc != null) {
                 track(this, level, t, i, sc, f - t.from, cam, t.owner.isEmpty() ? null : blend);
@@ -291,6 +310,12 @@ final class JwPlay {
                 JwLamps.add(s.world(q.x, q.y + ground(level, q.x, q.z), warp(q.z)), q.R, q.r, q.g, q.b);
             }
         }
+    }
+
+    // The frame after which his hands leave no more trail: he was cut short, or is free to go.
+    float quiet() {
+        double s = stop >= 0 ? stop - t0 : (flags & JwNet.BODY) != 0 && free > 0 ? free : 1e6;
+        return (float) (s * JwClip.FPS);
     }
 
     private void ribbons(ClientLevel level, float f) {

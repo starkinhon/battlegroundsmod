@@ -18,6 +18,8 @@ final class Danca {
     private static final double RANGE = 26;
     static final int SLOT = 0;
     private static final int TAP = 4;
+    // from him to the target in the recording: the slide back at the end needs it whole
+    private static final double ROOM = 13;
 
     private Danca() {
     }
@@ -52,11 +54,45 @@ final class Danca {
         if (target == null && !who.isEmpty()) {
             target = who.get(0);
         }
-        int parts = who.size() > 3 ? 5 : Math.max(1, who.size());
-        Cena c = new Cena(caster, level, "z_toque" + parts).to(target);
-        c.foes = c.cast(who, who.isEmpty() ? 0 : parts);
+        if (who.isEmpty()) {
+            miss(caster, level);
+            return;
+        }
+        int parts = who.size() > 3 ? 5 : who.size();
+        Cena c = new Cena(caster, level, "z_toque" + parts).to(target).room(ROOM);
+        c.foes = c.cast(who, parts);
         c.damage = Jinwoo.frac(.30);
+        c.needs = true;
+        c.plough = true;
+        // his body is his own again as soon as the last cut is out; the crescents go on by themselves
+        c.free = c.thrown() + .4;
         c.start();
         Jinwoo.cooldown(caster, SLOT, 240);
+    }
+
+    // Nobody there: only the dash, as far as there is room for it, and soon ready again.
+    private static void miss(LivingEntity caster, ServerLevel level) {
+        Vec3 me = caster.position(), d = Combat.flatLook(caster);
+        double run = 0, y = me.y;
+        while (run < 15.4) {
+            Vec3 p = me.add(d.scale(run + .5));
+            double f = Terreno.floor(level, p.x, y, p.z);
+            y = Double.isNaN(f) || f < y ? y : f - y <= 1.3 ? f : y;
+            if (!level.noCollision(caster, caster.getBoundingBox().move(p.x - me.x, y + .1 - me.y, p.z - me.z))) {
+                break;
+            }
+            run += .5;
+        }
+        if (run >= 3) {
+            Cena c = new Cena(caster, level, "z_toque1").to(null);
+            c.far = run - 2.6;
+            c.flags |= JwNet.HOVER;
+            c.free = .66;
+            c.until = .75;
+            c.start();
+        } else {
+            Adagas.swing(caster, 0);
+        }
+        Jinwoo.cooldown(caster, SLOT, 60);
     }
 }

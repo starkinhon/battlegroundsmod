@@ -124,12 +124,17 @@ public final class JwFx {
         double T = ScreenFx.now() / 20.0;
         switch (kind) {
             case JwNet.PLAY -> {
-                int[] foes = new int[f.length - JwNet.PLAY_HEAD];
+                int[] foes = new int[f.length - JwNet.PLAY_HEAD - (int) f[9]];
                 for (int i = 0; i < foes.length; i++) {
                     foes[i] = (int) f[JwNet.PLAY_HEAD + i];
                 }
                 JwPlay p = new JwPlay(JwNet.CLIPS.get((int) f[0]), id, pos, f[1], f[2], (int) f[4], f[5], f[6], foes, T - f[3]);
                 p.skip = f[3] * JwClip.FPS;
+                p.back = f[7];
+                p.halt = f[8];
+                if (f[9] > 0) {
+                    p.way(java.util.Arrays.copyOfRange(f, f.length - (int) f[9], f.length));
+                }
                 start(p);
             }
             case JwNet.STOP -> {
@@ -163,7 +168,7 @@ public final class JwFx {
                     BnFx.shakeSure(f[3], pos);
                 }
             }
-            case JwNet.DUST -> dust(level, pos, (int) f[0], f[1], f[2], f[3]);
+            case JwNet.DUST -> dust(level, pos, (int) f[0], f[1], f[2], f[3], f.length < 5);
             case JwNet.SLASHES -> {
                 for (int i = 0; i < (int) f[0]; i++) {
                     slash(pos.add(JwParts.rr(-f[1], f[1]), JwParts.rr(-f[1], f[1]) * .7, JwParts.rr(-f[1], f[1])), f[2] * JwParts.rr(.75, 1.25), i * .03f, JwParts.RND.nextFloat() < f[3]);
@@ -257,11 +262,16 @@ public final class JwFx {
     }
 
     static void dust(ClientLevel level, Vec3 at, int n, float radius, float speed, float size) {
+        dust(level, at, n, radius, speed, size, true);
+    }
+
+    // chips: with little bits of ground in it
+    static void dust(ClientLevel level, Vec3 at, int n, float radius, float speed, float size, boolean chips) {
         for (int i = 0; i < n; i++) {
             float a = JwParts.rr(0, 6.283), r = radius * JwParts.rr(.5, 1.1), q = speed * JwParts.rr(.5, 1.1);
             JwParts.dust(at.add(Mth.cos(a) * r, JwParts.rr(.1, .5), Mth.sin(a) * r), new Vec3(Mth.cos(a) * q, JwParts.rr(.4, 1.6), Mth.sin(a) * q), size * JwParts.rr(.7, 1.3), JwParts.rr(.7, 1.5),
                     (i & 1) == 0 ? 0x8F7A62 : 0x5E544C, .42f);
-            if (i % 3 == 0) {
+            if (chips && i % 3 == 0) {
                 JwParts.chunk(level, at.add(Mth.cos(a) * r, .2, Mth.sin(a) * r), new Vec3(Mth.cos(a) * q * .7, JwParts.rr(4, 9), Mth.sin(a) * q * .7), JwParts.rr(.15, .4), 1.8f, false);
             }
         }

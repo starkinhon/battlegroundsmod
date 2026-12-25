@@ -141,7 +141,7 @@ final class JwRush {
             JwParts.dust(c, new Vec3(JwParts.rr(-7, 7), JwParts.rr(2, 8), JwParts.rr(-7, 7)), JwParts.rr(1.8, 3.2), JwParts.rr(.8, 1.5), 0x8F7A62, .45f);
         }
         JwFx.sparks(c, 14, 16);
-        JwFx.dust(level, q.p, 8, 1, 11, 1.5f);
+        JwFx.dust(level, q.p, 8, 1, 11, 1.5f, false);
         JwLamps.boom(c, 6, .5f, JwParts.RND.nextBoolean() ? JwLamps.RED : JwLamps.BLUE);
         com.starkinhon.battlegroundsmod.client.fx.BnFx.shakeSure(.45f, c);
     }
