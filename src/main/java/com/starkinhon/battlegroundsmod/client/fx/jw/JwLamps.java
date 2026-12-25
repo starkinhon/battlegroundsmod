@@ -83,6 +83,35 @@ final class JwLamps {
         return level.dimensionType().hasSkyLight() ? Mth.clamp((.75f - level.getSkyDarken(1)) / .5f, 0, 1) : .8f;
     }
 
+    // What the lamps add to something drawn after their pass (the same falloff as the shader's, from every side): r, g, b.
+    static void on(double x, double y, double z, float amount, float[] out) {
+        out[0] = out[1] = out[2] = 0;
+        if (amount < .02f) {
+            return;
+        }
+        for (Lamp l : now) {
+            double X = l.p.x - x, Y = l.p.y - y, Z = l.p.z - z, d = X * X + Y * Y + Z * Z;
+            if (d < l.R * l.R) {
+                float k = 1 - (float) Math.sqrt(d) / l.R;
+                k *= k * .6f;
+                out[0] += l.r * k;
+                out[1] += l.g * k;
+                out[2] += l.b * k;
+            }
+        }
+        float m = Math.max(out[0], Math.max(out[1], out[2])) * amount * .55f;
+        if (m > 0) {
+            float k = (1 - (float) Math.exp(-m)) / m * amount * .55f;
+            out[0] *= k;
+            out[1] *= k;
+            out[2] *= k;
+        }
+    }
+
+    static float amount() {
+        return !FxConfig.attackLight() || IrisCompat.packOn() ? 0 : Math.max(night(), JwDominio.dark() * .8f);
+    }
+
     static void pass(RenderLevelStageEvent event, double T) {
         ShaderInstance sh = com.starkinhon.battlegroundsmod.client.fx.gg.GgGl.lamps();
         if (sh == null || now.isEmpty() || !FxConfig.attackLight() || IrisCompat.packOn() || FxPost.sceneDepth() <= 0) {

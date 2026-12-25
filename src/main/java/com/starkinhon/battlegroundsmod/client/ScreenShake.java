@@ -21,10 +21,26 @@ public final class ScreenShake {
 
     public static void clear() {
         strength = 0;
+        calm = 0;
         remaining = 0;
     }
 
+    // The powers of a soul Jinwoo took are being used: nothing they do shakes the screen (Stark 2026-12-25: a hundred
+    // shadows in one fight would never let it rest). The effects don't know whose they are, so whatever comes while they
+    // last is held; what is known to be someone else's comes through sure().
+    private static int calm;
+
+    public static void calm(int duration) {
+        calm = Math.max(calm, duration);
+    }
+
     public static void start(float newStrength, int duration) {
+        if (calm <= 0) {
+            sure(newStrength, duration);
+        }
+    }
+
+    public static void sure(float newStrength, int duration) {
         newStrength *= FxConfig.shake();
         if (newStrength <= 0) {
             return;
@@ -37,6 +53,9 @@ public final class ScreenShake {
     }
 
     public static void tick() {
+        if (calm > 0) {
+            calm--;
+        }
         if (remaining > 0) {
             remaining--;
         }

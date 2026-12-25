@@ -65,8 +65,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - stamps the card DERROTADO in the book;
 // - lets that character spawn in its universe's world (before that, only rarely: chanceRara);
 // - brings the player back home after a few seconds (time to pick up the soul).
-// All arenas live in a void dimension (soulsbattlegrounds:arenas, or arenas_noite for the ones that happen at night), one
-// slot each. Each arena is the canon place of that fight (Stark 2026-11-12), made by tools/arenas and read from
+// All arenas live in a void dimension (soulsbattlegrounds:arenas, arenas_noite for the ones that happen at night,
+// arenas_caverna for the closed ones), one slot each. Each arena is the canon place of that fight (Stark 2026-11-12), made by tools/arenas and read from
 // souls_arenas/<id>.bin (ArenaTemplate): the same blocks the web preview shows. Before every fight it is put back the
 // way the generator made it over a few ticks (the fight circle cleaned of what the last fight left), with its own
 // biome for the sky, fog and grass colours, and invisible walls round the fight circle. Dying or leaving ends the fight.
@@ -78,6 +78,11 @@ public final class ChallengeArenas {
     // Same void, the clock stopped at midnight: Shibuya on Halloween night, the metro, the Infinity Castle.
     public static final ResourceKey<Level> ARENAS_NIGHT = ResourceKey.create(Registries.DIMENSION,
             ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "arenas_noite"));
+    // The ones under a roof of rock (Meta.fechada): a dimension with no sky light at all. Under a sky every block of the
+    // cave's thick rock made the light engine darken the air around it, and the server stood still for some 20 seconds
+    // when the players came in.
+    public static final ResourceKey<Level> ARENAS_CAVE = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "arenas_caverna"));
     // The scenery of an arena reaches ~180 blocks from its centre; the old round arenas (every 400 blocks on z = 0)
     // stay behind, out of sight, on their own row.
     public static final int SPACING = 1024;
@@ -366,7 +371,7 @@ public final class ChallengeArenas {
     }
 
     public static boolean isArena(ResourceKey<Level> dimension) {
-        return dimension.equals(ARENAS) || dimension.equals(ARENAS_NIGHT);
+        return dimension.equals(ARENAS) || dimension.equals(ARENAS_NIGHT) || dimension.equals(ARENAS_CAVE);
     }
 
     // The fight space of the challenge running around a point (center on the floor, ring radius, the y of the barrier
@@ -415,10 +420,16 @@ public final class ChallengeArenas {
         return Math.min(y, 254 - meta.maxY());
     }
 
+    // The dimension an arena is built in.
+    private static ResourceKey<Level> levelOf(MinecraftServer server, ArenaTemplate.Meta meta) {
+        ResourceKey<Level> key = meta.fechada() ? ARENAS_CAVE : meta.noite() ? ARENAS_NIGHT : ARENAS;
+        return server.getLevel(key) != null ? key : ARENAS;
+    }
+
     // What an arena without a generated file falls back to: the old round arena of its universe's blocks.
     private static ArenaTemplate.Meta discMeta(String id, ChallengeSpec spec) {
         int r = spec.raio();
-        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true, false);
+        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true, false, null, false);
     }
 
     public static void register() {
@@ -591,7 +602,7 @@ public final class ChallengeArenas {
         if (template == null) {
             meta = discMeta(id, spec);
         }
-        ResourceKey<Level> key = meta.noite() && player.server.getLevel(ARENAS_NIGHT) != null ? ARENAS_NIGHT : ARENAS;
+        ResourceKey<Level> key = levelOf(player.server, meta);
         ServerLevel arena = player.server.getLevel(key);
         if (slot < 0 || universe == null) {
             return false;
@@ -712,7 +723,7 @@ public final class ChallengeArenas {
         if (template == null) {
             meta = discMeta(arenaId, spec);
         }
-        ResourceKey<Level> key = meta.noite() && lead.server.getLevel(ARENAS_NIGHT) != null ? ARENAS_NIGHT : ARENAS;
+        ResourceKey<Level> key = levelOf(lead.server, meta);
         ServerLevel arena = lead.server.getLevel(key);
         if (slot < 0 || universe == null || arena == null || entityType(bossId) == null || arenaTaken(arenaId)) {
             return false;
@@ -1730,7 +1741,7 @@ public final class ChallengeArenas {
 
     public static ResourceKey<Level> introLevel(net.minecraft.server.MinecraftServer server, int act) {
         ArenaTemplate.Meta meta = ArenaTemplate.meta(INTRO_ACTS.get(act));
-        return meta != null && meta.noite() && server.getLevel(ARENAS_NIGHT) != null ? ARENAS_NIGHT : ARENAS;
+        return meta == null ? ARENAS : levelOf(server, meta);
     }
 
     public static final class Placer {

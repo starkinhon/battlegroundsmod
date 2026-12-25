@@ -51,6 +51,9 @@ final class JwPlay {
         }
     }
 
+    private static final double HOLD = 3;
+    private static final float SMALL = .28f;
+
     final String name;
     final int owner, flags;
     final int[] foes;
@@ -61,6 +64,8 @@ final class JwPlay {
     double stop = -1;
     JwClip c;
     float skip;
+    // from the server (JwNet.PLAY): how far behind him the scene begins, the second his body stops at
+    float back, halt;
     Blend blend;
     float was;
     private int iw, id, ic, ie;
@@ -124,7 +129,21 @@ final class JwPlay {
     }
 
     double warp(double z) {
-        return Terreno.warp(z, was, far);
+        return warp(z, (JwFx.clock() - t0) * JwClip.FPS);
+    }
+
+    private double warp(double z, double f) {
+        if (name.equals("c_maos") && was > HOLD && far > 0) {
+            // the hands and the soldiers keep their places round whoever they hold: only his shadow's way there stretches
+            double near = was - HOLD;
+            return z > near ? z + far - was : z <= 0 ? z : z * Math.max(0, far - HOLD) / near;
+        }
+        return Terreno.warp(z, was, far, back, f / JwClip.FPS);
+    }
+
+    // The heights of his way, found by the server.
+    void way(float[] heights) {
+        ways.put("J", heights);
     }
 
     // How much the ground lifts somebody of the scene at a frame.
@@ -134,7 +153,7 @@ final class JwPlay {
         }
         float[] l = ways.get(a.name);
         if (l == null) {
-            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), i -> s.world(a.get(0, i), 0, warp(a.get(2, i))));
+            l = Terreno.lifts(level, s.y, (int) (c.seconds() * JwClip.FPS), (flags & JwNet.HOVER) != 0, i -> s.world(a.get(0, i), 0, warp(a.get(2, i), i)));
             ways.put(a.name, l);
         }
         return Terreno.at(l, f);
@@ -142,8 +161,11 @@ final class JwPlay {
 
     // Where somebody of the scene is.
     Vec3 place(ClientLevel level, JwClip.Actor a, float f) {
+        if (halt > 0 && a.name.equals("J")) {
+            f = Math.min(f, halt * JwClip.FPS);
+        }
         double y = a.get(1, f) + up(level, a, f) + (a.name.equals("J") ? Terreno.rise(rise, (f - skip) / JwClip.FPS) : 0);
-        return s.world(a.get(0, f), y, warp(a.get(2, f)));
+        return s.world(a.get(0, f), y, warp(a.get(2, f), f));
     }
 
     JwGl.Scene root(String who) {
@@ -169,14 +191,16 @@ final class JwPlay {
             return 0;
         }
         Vec3 p = s.world(x, 0, warp(z));
-        return (float) Terreno.lift(level, p.x, p.y, p.z);
+        float l = (float) Terreno.lift(level, p.x, p.y, p.z);
+        return (flags & JwNet.HOVER) != 0 ? Math.max(0, l) : l;
     }
 
     Vec3 point(ClientLevel level, double x, double y, double z) {
         return s.world(x, y + ground(level, x, z), warp(z));
     }
 
-    // What is thrown out this frame: smoke, dust, chips, light, shakes.
+    // What is thrown out this frame: smoke, dust, chips, light, shakes. Of the preview's bits of ground
+    // only the small ones: what flies big is the real blocks (Stark 2026-12-25).
     void emit(ClientLevel level, double T) {
         float sec = (float) (T - t0);
         boolean on = stop < 0;
@@ -200,7 +224,8 @@ final class JwPlay {
         }
         for (; ic < c.chunks.length && c.chunks[ic].t <= sec; ic++) {
             JwClip.Chunk w = c.chunks[ic];
-            if (on && sec - w.t < .25f && !w.blood) {
+            // the held Z has none at all
+            if (on && sec - w.t < .25f && !w.blood && w.s < SMALL && !name.equals("z_freia") && !name.equals("z_final")) {
                 JwParts.chunk(level, point(level, w.x, w.y, w.z), s.turn(w.vx, w.vy, w.vz), w.s, w.life, false);
             }
         }
@@ -215,9 +240,13 @@ final class JwPlay {
     private void event(ClientLevel level, int kind, float[] e) {
         switch (kind) {
             case JwClip.SHAKE -> {
+                // a shadow never shakes the screen: there can be a hundred of them (Stark 2026-12-25)
+                if ((flags & JwNet.SHADOW) != 0) {
+                    return;
+                }
                 JwClip.Actor a = c.actors.get(c.shadow.isEmpty() ? "J" : c.shadow);
                 Vec3 p = a == null ? s.world(0, 0, 0) : place(level, a, e[0] * JwClip.FPS);
-                BnFx.shake(e[1] * .62f, p);
+                BnFx.shakeSure(e[1] * .62f, p);
             }
             case JwClip.IMPACT -> {
                 int n = Mth.clamp((int) e[4], 1, 3), m = e.length > 5 && e[5] == 1 ? 1 : 2;
@@ -274,6 +303,10 @@ final class JwPlay {
             if (f < t.from || f >= t.from + t.frames || t.from > cut || !t.owner.isEmpty() && (stop >= 0 && T > stop + (blend != null ? 0 : .15) || blend != null && T - t0 >= body())) {
                 continue;
             }
+            if (f > cut + 6 && t.from + t.frames > cut + 60) {
+                // cut short: what was only beginning doesn't go on by itself
+                continue;
+            }
             JwGl.Scene sc = t.owner.isEmpty() ? s : roots.get(t.owner);
             if (sc != null) {
                 track(this, level, t, i, sc, f - t.from, cam, t.owner.isEmpty() ? null : blend);
@@ -288,10 +321,38 @@ final class JwPlay {
         }
     }
 
+    // The frame after which his hands leave no more trail: he was cut short, or is free to go.
+    float quiet() {
+        double s = stop >= 0 ? stop - t0 : (flags & JwNet.BODY) != 0 && free > 0 ? free : 1e6;
+        return (float) (s * JwClip.FPS);
+    }
+
     private void ribbons(ClientLevel level, float f) {
         for (JwClip.Ribbon r : c.ribbons) {
             JwFita.recorded(this, level, r, f);
         }
+    }
+
+    // Walking is standing with a share of the run in it: the same mesh in the standing recording, its frame, how much of the run.
+    private static JwClip.Track calm;
+    private static float calmAt, stride = 1;
+
+    static void between(JwClip.Track standing, float frame, float share) {
+        calm = standing;
+        calmAt = frame;
+        stride = share;
+    }
+
+    private static float mid(JwClip.Chan[] c, int what, int i, float v) {
+        if (calm != null) {
+            for (JwClip.Group g : calm.groups) {
+                if (g.what == what && g.c.length == c.length) {
+                    float a = g.c[i].at(calmAt);
+                    return a + (v - a) * stride;
+                }
+            }
+        }
+        return v;
     }
 
     // One mesh of a recording at one moment. play: null for a shadow's own standing or running (nothing to stretch or lift).
@@ -327,10 +388,21 @@ final class JwPlay {
                         z = (float) play.warp(z);
                     }
                     px = ch[9].at(f);
+                    float[] b = new float[9];
+                    for (int i = 0; i < 9; i++) {
+                        b[i] = ch[i].at(f);
+                    }
+                    if (calm != null) {
+                        for (int i = 0; i < 9; i++) {
+                            b[i] = mid(ch, JwClip.MODEL, i, b[i]);
+                        }
+                        px = mid(ch, JwClip.MODEL, 9, (float) px);
+                        y = mid(ch, JwClip.MODEL, 10, y);
+                        z = mid(ch, JwClip.MODEL, 11, z);
+                    }
                     py = y;
                     pz = z;
-                    d.model.set(ch[0].at(f), ch[1].at(f), ch[2].at(f), 0, ch[3].at(f), ch[4].at(f), ch[5].at(f), 0, ch[6].at(f), ch[7].at(f), ch[8].at(f), 0,
-                            (float) px, y, z, 1);
+                    d.model.set(b[0], b[1], b[2], 0, b[3], b[4], b[5], 0, b[6], b[7], b[8], 0, (float) px, y, z, 1);
                 }
                 case JwClip.COUNT -> d.count = Math.max(0, Math.round(ch[0].at(f)));
                 case JwClip.ATTR -> {
@@ -352,7 +424,8 @@ final class JwPlay {
                     for (int i = 0; i < n && i * 12 + 11 < ch.length; i++) {
                         for (int k = 0; k < 4; k++) {
                             for (int j = 0; j < 3; j++) {
-                                v[i * 16 + k * 4 + j] = ch[i * 12 + k * 3 + j].at(f);
+                                int o = i * 12 + k * 3 + j;
+                                v[i * 16 + k * 4 + j] = mid(ch, JwClip.MATS, o, ch[o].at(f));
                             }
                         }
                         v[i * 16 + 15] = 1;
@@ -366,6 +439,16 @@ final class JwPlay {
                     float[] v = new float[ch.length];
                     for (int i = 0; i < v.length; i++) {
                         v[i] = ch[i].at(f);
+                    }
+                    if (calm != null) {
+                        // the wind in the plume and the cloth too
+                        for (JwClip.Group q : calm.groups) {
+                            if (q.what == g.what && q.at == g.at && q.c.length == ch.length) {
+                                for (int i = 0; i < v.length; i++) {
+                                    v[i] = Mth.lerp(stride, q.c[i].at(calmAt), v[i]);
+                                }
+                            }
+                        }
                     }
                     int kind = mat.uniforms.get(g.at).kind;
                     if (free && g.point && kind >= 3) {

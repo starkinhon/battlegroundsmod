@@ -235,6 +235,14 @@ public final class BnFx {
         }
     }
 
+    // The same, for what is never a shadow's (ScreenShake.calm).
+    public static void shakeSure(float a, Vec3 pos) {
+        float n = near(pos);
+        if (a * n > 0.01f) {
+            ScreenShake.sure(a * n, Math.max(3, Math.round(a / 1.4f * 20)));
+        }
+    }
+
     // the preview's impact frame: what is lit goes to ink, the shadows to cream
     private static void impact(Vec3 pos) {
         if (near(pos) > 0.2f) {

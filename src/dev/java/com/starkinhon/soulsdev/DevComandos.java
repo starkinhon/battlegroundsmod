@@ -187,6 +187,21 @@ public final class DevComandos {
                             a.putInt("m", Math.max(a.getInt("m"), ma));
                             return com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.call(p, c.getSource().getLevel(), q, so, ma);
                         })))));
+        // quanto pesa o tick do servidor agora, e quantas sombras tem
+        root.then(Commands.literal("peso").executes(c -> {
+            int n = 0;
+            for (var e : c.getSource().getLevel().getAllEntities()) {
+                n += e instanceof com.starkinhon.battlegroundsmod.power.powers.jinwoo.SombraEntity ? 1 : 0;
+            }
+            SoulsDev.log("peso ms=" + c.getSource().getServer().getAverageTickTimeNanos() / 1e6 + " sombras=" + n);
+            return 1;
+        }));
+        // o botao Seguir da janela do Arsenal
+        root.then(Commands.literal("seguir").then(Commands.argument("sim", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> {
+            com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.asked(c.getSource().getPlayerOrException(), 7,
+                    new float[] {com.mojang.brigadier.arguments.BoolArgumentType.getBool(c, "sim") ? 1 : 0}, "");
+            return 1;
+        })));
         root.then(Commands.literal("voo").executes(c -> voo(c.getSource())));
         root.then(Commands.literal("irbioma")
                 .then(Commands.argument("bioma", net.minecraft.commands.arguments.ResourceLocationArgument.id())

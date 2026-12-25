@@ -6,8 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.starkinhon.battlegroundsmod.ModSounds;
-import com.starkinhon.battlegroundsmod.combat.BlockRules;
-import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -17,11 +15,9 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 // The held Z: he goes out of sight and runs where he looks, through walls and people. Those he meets come along (six), cut all the
@@ -71,6 +67,7 @@ final class Corrida {
         Cena charge = new Cena(caster, level, "z_freia").to(null);
         charge.skip = Math.min(.25, already / 20.0);
         charge.free = .54;
+        charge.digs = false;
         charge.start();
         MoveSound.own(level, caster.position(), ModSounds.JINWOO_RUSH_CARGA);
         int wait = CHARGE - (int) (charge.skip * 20);
@@ -95,7 +92,7 @@ final class Corrida {
         way.add(new Point(at, yaw, 0));
         JwNet.send(level, JwNet.RUSH, caster.getId(), at, JwNet.RUSH_GO, yaw);
         JwNet.send(level, JwNet.RING, 0, at.add(0, .2, 0), 11, .5, 1.3, 0);
-        JwNet.dust(level, at, 34, 1, 14, 1.7);
+        JwNet.send(level, JwNet.DUST, 0, at, 34, 1, 14, 1.7, 1);
         JwNet.boom(level, at.add(0, 1, 0), 6, .5, false, .7, 12);
         MoveSound.loose(level, at, ModSounds.JINWOO_RUSH_VAI);
         release = Freeze.holdDriven(caster, LONGEST + 60, age -> stood, 9);
@@ -152,12 +149,28 @@ final class Corrida {
             Vec3 d = new Vec3(Math.sin(yaw), 0, Math.cos(yaw)), p = at.add(d.scale(STEP));
             double f = Terreno.floor(level, p.x, at.y, p.z);
             double y = at.y;
-            if (Double.isNaN(f) || f - at.y > 1.3) {
-                // something in the way: through it, or up to it
-                if (!BlockRules.canBreak(level) && !level.noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(p.x, y + 1.1, p.z))) {
+            // what nothing breaks (bedrock, a protected arena): over it when it is low, and he starts up before he gets there; or up to it
+            double over = y;
+            for (int k = 1; k <= 10; k++) {
+                Vec3 q = at.add(d.scale(STEP * k));
+                double h = clear(q, y);
+                if (Double.isNaN(h)) {
+                    stop |= k == 1;
+                    break;
+                }
+                over = Math.max(over, h);
+            }
+            if (stop) {
+                break;
+            }
+            if (over > y + .01) {
+                y += Math.min(over - y, .5);
+                if (Cena.hard(level, body(p, y + 1.1))) {
                     stop = true;
                     break;
                 }
+            } else if (Double.isNaN(f) || f - at.y > 1.3) {
+                // something in the way: through it, at the height he is
             } else {
                 y += Mth.clamp(f - y, -.42, .3);
             }
@@ -186,34 +199,28 @@ final class Corrida {
         }
     }
 
-    // What happens the moment he goes by.
-    private void pass(Point q) {
-        if (BlockRules.canBreak(level)) {
-            BlockPos.MutableBlockPos b = new BlockPos.MutableBlockPos();
-            int x0 = Mth.floor(q.p.x), y0 = Mth.floor(q.p.y + .3), z0 = Mth.floor(q.p.z);
-            double dx = Math.sin(q.yaw), dz = Math.cos(q.yaw);
-            for (int y = 0; y < 5; y++) {
-                for (int x = -2; x <= 2; x++) {
-                    for (int z = -2; z <= 2; z++) {
-                        if (x * x + z * z > 5) {
-                            continue;
-                        }
-                        b.set(x0 + x, y0 + y, z0 + z);
-                        BlockState s = level.getBlockState(b);
-                        if (s.isAir() || s.getDestroySpeed(level, b) < 0 || BlockRules.keeps(s) || y == 0 && s.isCollisionShapeFullBlock(level, b) && natural(b, y0)) {
-                            continue;
-                        }
-                        if (SubCommon.RANDOM.nextFloat() > .35f || !BlocosVoando.tear(level, b.immutable(), s,
-                                new Vec3(dx * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3), Jinwoo.rr(.15, .6), dz * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3)))) {
-                            level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
-                        }
-                    }
-                }
-            }
-            if (SubCommon.RANDOM.nextFloat() < .12f) {
-                scratch(q);
+    private net.minecraft.world.phys.AABB body(Vec3 p, double y) {
+        return caster.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(p.x, y, p.z).deflate(.05);
+    }
+
+    // The lowest he can be there without being inside of what nothing breaks, or NaN: too high to go over.
+    private double clear(Vec3 p, double y) {
+        if (!Cena.hard(level, body(p, y + .1))) {
+            return y;
+        }
+        for (int k = 1; k <= 4; k++) {
+            double h = Math.floor(y + .1) + k;
+            if (!Cena.hard(level, body(p, h))) {
+                return h;
             }
         }
+        return Double.NaN;
+    }
+
+    // What happens the moment he goes by.
+    private void pass(Point q) {
+        // only what is ahead of him: the ground he runs on stays whole until the way bursts (Stark 2026-12-25)
+        Cena.tunnel(level, q.p.add(0, .3, 0), Math.sin(q.yaw), Math.cos(q.yaw), 2.3, 5, true);
         for (LivingEntity e : Combat.inRadius(level, q.p.add(0, 1, 0), CATCH, caster)) {
             if (!Cena.ok(caster).test(e) || met.stream().anyMatch(m -> m.e == e)) {
                 continue;
@@ -244,18 +251,6 @@ final class Corrida {
             JwNet.boom(level, c, 3.4, .35, false, .35, 12);
             JwNet.send(level, JwNet.SLASHES, 0, c, 2, .3, 2.5, .5);
             JwNet.send(level, JwNet.RUSH, caster.getId(), e.position().add(-Math.sin(q.yaw) * 1.1, 0, -Math.cos(q.yaw) * 1.1), JwNet.RUSH_GHOST, q.yaw);
-        }
-    }
-
-    private boolean natural(BlockPos b, int y0) {
-        // the lip of the ground itself, not a wall standing on it
-        return level.getBlockState(b.above()).getCollisionShape(level, b.above()).isEmpty();
-    }
-
-    private void scratch(Point q) {
-        double a = Jinwoo.rr(0, Math.PI), l = Jinwoo.rr(1, 2.2);
-        for (double j = -l; j <= l; j += .9) {
-            Cena.crater(level, q.p.add(Math.cos(a) * j, 0, Math.sin(a) * j), .72, 1.4 * (1 - Math.abs(j) / l * .6), 7);
         }
     }
 
@@ -308,7 +303,9 @@ final class Corrida {
         Cena c = new Cena(caster, level, "z_freia");
         c.on(end().p, yaw);
         c.skip = .54;
-        c.free = 2.15;
+        c.free = 1.75;
+        c.digs = false;
+        c.plough = true;
         c.start();
     }
 

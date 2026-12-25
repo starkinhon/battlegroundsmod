@@ -1,0 +1,245 @@
+# Sung Jinwoo, rodada 15: o Z num buraco (terra e bedrock), sem alvo, e o Z segurado sem quebrar o chao de baixo.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback true
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/kill @e[type=husk]
+/tp @s 0 -60 0 0 0
+espera 50
+/fill -9 -60 -16 9 -52 14 stone
+/fill -3 -60 -2 3 -52 5 air
+/tp @s 0 -60 0 0 0
+/summon husk 0 -60 1.8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc vista terceira
+espera 10
+/devc tecla z 2
+espera 50
+espera 5
+/devc print jw/a00
+/data get entity @s Pos
+espera 5
+/devc print jw/a01
+/data get entity @s Pos
+espera 5
+/devc print jw/a02
+/data get entity @s Pos
+espera 5
+/devc print jw/a03
+/data get entity @s Pos
+espera 5
+/devc print jw/a04
+/data get entity @s Pos
+espera 5
+/devc print jw/a05
+/data get entity @s Pos
+espera 5
+/devc print jw/a06
+/data get entity @s Pos
+espera 5
+/devc print jw/a07
+/data get entity @s Pos
+espera 5
+/devc print jw/a08
+/data get entity @s Pos
+espera 5
+/devc print jw/a09
+/data get entity @s Pos
+/kill @e[type=husk]
+/tp @s 100 -60 0 0 0
+espera 50
+/fill 91 -60 -16 109 -58 14 bedrock
+/fill 97 -60 -2 103 -58 5 air
+/tp @s 100 -60 0 0 0
+/summon husk 100 -60 1.8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc vista terceira
+espera 10
+/devc tecla z 2
+espera 50
+espera 5
+/devc print jw/b00
+/data get entity @s Pos
+espera 5
+/devc print jw/b01
+/data get entity @s Pos
+espera 5
+/devc print jw/b02
+/data get entity @s Pos
+espera 5
+/devc print jw/b03
+/data get entity @s Pos
+espera 5
+/devc print jw/b04
+/data get entity @s Pos
+espera 5
+/devc print jw/b05
+/data get entity @s Pos
+espera 5
+/devc print jw/b06
+/data get entity @s Pos
+espera 5
+/devc print jw/b07
+/data get entity @s Pos
+espera 5
+/devc print jw/b08
+/data get entity @s Pos
+espera 5
+/devc print jw/b09
+/data get entity @s Pos
+/kill @e[type=husk]
+/tp @s 200 -60 0 0 0
+espera 50
+/devc camera fixa 212 -56 8 90 15
+espera 5
+/devc tecla z 2
+espera 8
+espera 4
+/devc print jw/c00
+/data get entity @s Pos
+espera 4
+/devc print jw/c01
+/data get entity @s Pos
+espera 4
+/devc print jw/c02
+/data get entity @s Pos
+espera 4
+/devc print jw/c03
+/data get entity @s Pos
+espera 4
+/devc print jw/c04
+/data get entity @s Pos
+espera 4
+/devc print jw/c05
+/data get entity @s Pos
+/kill @e[type=husk]
+/tp @s 300 -60 0 0 0
+espera 50
+/fill 290 -60 12 310 -60 16 stone
+/fill 290 -60 20 310 -55 23 stone
+/fill 290 -60 30 310 -58 33 bedrock
+/fill 290 -60 44 310 -50 47 bedrock
+espera 5
+/devc camera fixa 318 -50 24 90 25
+espera 5
+/devc tecla z 60
+espera 14
+espera 5
+/devc print jw/d00
+/data get entity @s Pos
+espera 5
+/devc print jw/d01
+/data get entity @s Pos
+espera 5
+/devc print jw/d02
+/data get entity @s Pos
+espera 5
+/devc print jw/d03
+/data get entity @s Pos
+espera 5
+/devc print jw/d04
+/data get entity @s Pos
+espera 5
+/devc print jw/d05
+/data get entity @s Pos
+espera 5
+/devc print jw/d06
+/data get entity @s Pos
+espera 5
+/devc print jw/d07
+/data get entity @s Pos
+espera 5
+/devc print jw/d08
+/data get entity @s Pos
+espera 5
+/devc print jw/d09
+/data get entity @s Pos
+espera 5
+/devc print jw/d10
+/data get entity @s Pos
+espera 5
+/devc print jw/d11
+/data get entity @s Pos
+espera 5
+/devc print jw/d12
+/data get entity @s Pos
+espera 5
+/devc print jw/d13
+/data get entity @s Pos
+/kill @e[type=husk]
+/tp @s 400 -60 0 0 0
+espera 50
+/summon husk 400 -60 5 {NoAI:1b,Health:1f}
+/devc camera fixa 414 -55 5 90 12
+espera 10
+/devc tecla z 2
+espera 15
+espera 5
+/devc print jw/f00
+/data get entity @s Pos
+espera 5
+/devc print jw/f01
+/data get entity @s Pos
+espera 5
+/devc print jw/f02
+/data get entity @s Pos
+espera 5
+/devc print jw/f03
+/data get entity @s Pos
+espera 5
+/devc print jw/f04
+/data get entity @s Pos
+espera 5
+/devc print jw/f05
+/data get entity @s Pos
+espera 5
+/devc print jw/f06
+/data get entity @s Pos
+/gamerule soulsBlockDestruction false
+/kill @e[type=husk]
+/tp @s 500 -60 0 0 0
+espera 50
+/fill 491 -60 -16 509 -52 14 stone
+/fill 497 -60 -2 503 -52 5 air
+/tp @s 500 -60 0 0 0
+/summon husk 500 -60 1.8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc vista terceira
+espera 10
+/devc tecla z 2
+espera 50
+espera 5
+/devc print jw/g00
+/data get entity @s Pos
+espera 5
+/devc print jw/g01
+/data get entity @s Pos
+espera 5
+/devc print jw/g02
+/data get entity @s Pos
+espera 5
+/devc print jw/g03
+/data get entity @s Pos
+espera 5
+/devc print jw/g04
+/data get entity @s Pos
+espera 5
+/devc print jw/g05
+/data get entity @s Pos
+espera 5
+/devc print jw/g06
+/data get entity @s Pos
+espera 5
+/devc print jw/g07
+/data get entity @s Pos
+/gamerule soulsBlockDestruction true
+espera 20
+sair

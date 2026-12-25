@@ -32,9 +32,12 @@ public final class ArenaTemplate {
     private static final int MAGIC = 0x41524E31;
 
     public record Meta(String id, int raio, int altura, int[] jogador, int[] desafiante, float[] neblina, boolean noite,
-                       int minY, int maxY, String nome, boolean parede, boolean clara) {
+                       int minY, int maxY, String nome, boolean parede, boolean clara, float[] luz,
+                       boolean fechada) {
         // clara: a night arena with the sky, the fog and the light of its web preview (client/ArenaClient), not the game's
         // black midnight
+        // luz: colour of the light on whatever does not glow in a clara arena (null = white)
+        // fechada: a place under a roof (a cave): no moon nor stars where the view ends or a wall was blown open
         // parede: the invisible wall round the fight and its ceiling (false for the Torneio do Poder, where falling off
         // the stage is the ring-out)
     }
@@ -83,7 +86,9 @@ public final class ArenaTemplate {
                                 ints(o.getAsJsonArray("jogador")), ints(o.getAsJsonArray("desafiante")),
                                 floats(o.getAsJsonArray("neblina")), o.has("noite") && o.get("noite").getAsBoolean(),
                                 o.get("minY").getAsInt(), o.get("maxY").getAsInt(), o.has("nome") ? o.get("nome").getAsString() : e.getKey(),
-                                !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean()));
+                                !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean(),
+                                o.has("luz") ? floats(o.getAsJsonArray("luz")) : null,
+                                o.has("fechada") && o.get("fechada").getAsBoolean()));
                     }
                 }
             } catch (IOException | RuntimeException e) {

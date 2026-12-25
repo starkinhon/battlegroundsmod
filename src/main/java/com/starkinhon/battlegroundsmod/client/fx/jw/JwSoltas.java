@@ -26,7 +26,7 @@ final class JwSoltas {
     private static final class Blade {
         Vec3 p, p0 = Vec3.ZERO, v = Vec3.ZERO;
         Quaternionf q = new Quaternionf(), q0 = new Quaternionf();
-        float sc = 1;
+        float sc = 1, s0 = 1;
         final JwFita.Live trail;
 
         Blade(boolean red) {
@@ -74,6 +74,7 @@ final class JwSoltas {
                 for (Blade b : p.b) {
                     b.p0 = b.p;
                     b.q0 = new Quaternionf(b.q);
+                    b.s0 = b.sc;
                 }
             }
         }
@@ -130,7 +131,7 @@ final class JwSoltas {
                         JwFx.sparks(q, 10, 8);
                     }
                     JwFx.ring(at, 3, .3f, .5f, 0);
-                    BnFx.shake(.35f, at);
+                    BnFx.shakeSure(.35f, at);
                 }
                 p.linger += Math.max(dt, .0001f);
                 p.b[0].trail.draw(0);
@@ -162,7 +163,7 @@ final class JwSoltas {
                     Vec3 h = feet.add(s * .55 + co * side * 1.05, 1.75 + .06 * Math.sin(T * 5 + i * 2), co * .55 - s * side * 1.05);
                     b.p = b.p0.lerp(h, w).add(0, .35 * Math.sin(q * Math.PI), 0);
                     b.q = new Quaternionf(b.q0).slerp(turn(i, new Vec3(s, .12, co)), w);
-                    b.sc = Mth.lerp(1 - (1 - q) * (1 - q), 1, BIG);
+                    b.sc = Mth.lerp(1 - (1 - q) * (1 - q), b.s0, BIG);
                     grip = w;
                     if (JwParts.RND.nextFloat() < .7f) {
                         JwParts.wisp(b.p, new Vec3(JwParts.rr(-.4, .4), JwParts.rr(-.8, .2), JwParts.rr(-.4, .4)), JwParts.rr(.12, .28), JwParts.rr(.25, .5), .7f);

@@ -59,14 +59,23 @@ final class JwParts {
               float a = (1. - d * d) * vC.a * clamp((z - vZ) / .4, 0., 1.) * smoothstep(.3, 1.4, vZ); fragColor = vec4(vC.rgb * (.82 + .12 * vU.y), a); }
             """, 3, 2);
     private static final JwGl.Mat CHUNK = JwGl.make("""
-            in vec4 aP, aQ, aU, aT; out vec2 vU; out vec4 vT; out float vL, vS;
+            uniform sampler2D uLm; in vec4 aP, aQ, aU, aT, aL; out vec2 vU; out vec3 vT, vL; out float vS;
             vec3 rot(vec3 v){ return v + 2. * cross(aQ.xyz, cross(aQ.xyz, v) + aQ.w * v); }
-            void main(){ vec3 n = rot(normal); vL = .62 + .38 * n.y * .5 + .19 + .10 * abs(n.x); vU = mix(aU.xy, aU.zw, uv); vS = aU.x; vT = aT; gl_Position = projectionMatrix * viewMatrix * vec4(rot(position) * aP.w + aP.xyz, 1.); }
+            void main(){ vec3 n = rot(normal); vec3 q = n * n;
+              // the game's own light for that place, and its own shading of a block's sides
+              float f = q.x * .6 + q.z * .8 + q.y * (n.y > 0. ? 1. : .5); vL = textureLod(uLm, (vec2(aL.w, aT.w) + .5) / 16., 0.).rgb * f + aL.rgb * (.55 + .45 * f); vU = mix(aU.xy, aU.zw, uv); vS = aU.x; vT = aT.rgb; gl_Position = projectionMatrix * viewMatrix * vec4(rot(position) * aP.w + aP.xyz, 1.); }
             """, """
-            uniform sampler2D uTex; in vec2 vU; in vec4 vT; in float vL, vS;
-            void main(){ vec3 c = vS < 0. ? vec3(1.) : texture2D(uTex, vU).rgb; fragColor = vec4(c * vT.rgb * vL * vT.a, 1.); }
-            """, 0, 0, "uTex", -1, 1);
-    private static JwGl.Geo quad, box;
+            uniform sampler2D uTex; in vec2 vU; in vec3 vT, vL; in float vS;
+            void main(){ vec3 c = vS < 0. ? vec3(1.) : texture2D(uTex, vU).rgb; fragColor = vec4(c * vT * vL, 1.); }
+            """, 0, 0, "uTex", -1, 1, "uLm", -1, 1);
+    private static final JwGl.Mat SPOT = JwGl.make("""
+            in vec4 aP, aV; out vec4 vC; out vec2 vU;
+            void main(){ vU = position.xz * 2.; vC = aV; gl_Position = projectionMatrix * viewMatrix * vec4(position * aP.w + aP.xyz, 1.); }
+            """, """
+            in vec4 vC; in vec2 vU;
+            void main(){ float d = 1. - dot(vU, vU); if (d <= 0.) discard; fragColor = vec4(vC.rgb, vC.a * d); }
+            """, 3, 2);
+    private static JwGl.Geo quad, box, spot;
 
     private JwParts() {
     }
@@ -194,7 +203,7 @@ final class JwParts {
 
     static float light(ClientLevel level, double x, double y, double z) {
         BlockPos p = BlockPos.containing(x, y + .3, z);
-        float sky = Math.max(0, level.getBrightness(LightLayer.SKY, p) - level.getSkyDarken()), block = level.getBrightness(LightLayer.BLOCK, p);
+        float sky = level.getBrightness(LightLayer.SKY, p) * level.getSkyDarken(1), block = level.getBrightness(LightLayer.BLOCK, p);
         return .16f + .84f * (float) Math.pow(Math.max(sky, block) / 15f, 1.3);
     }
 
@@ -322,7 +331,9 @@ final class JwParts {
             System.arraycopy(new int[] {v, v + 1, v + 2, v, v + 2, v + 3}, 0, ix, f * 6, 6);
         }
         box = JwGl.mesh(ix, JwGl.attr("position", 3, false, p), JwGl.attr("normal", 3, false, n), JwGl.attr("uv", 2, false, u), JwGl.attr("aP", 4, true, null),
-                JwGl.attr("aQ", 4, true, null), JwGl.attr("aU", 4, true, null), JwGl.attr("aT", 4, true, null));
+                JwGl.attr("aQ", 4, true, null), JwGl.attr("aU", 4, true, null), JwGl.attr("aT", 4, true, null), JwGl.attr("aL", 4, true, null));
+        spot = JwGl.mesh(new int[] {0, 1, 2, 0, 2, 3}, JwGl.attr("position", 3, false, new float[] {-.5f, 0, .5f, .5f, 0, .5f, .5f, 0, -.5f, -.5f, 0, -.5f}),
+                JwGl.attr("aP", 4, true, null), JwGl.attr("aV", 4, true, null));
     }
 
     static void draw(ClientLevel level) {
@@ -359,7 +370,10 @@ final class JwParts {
         }
         if (!C.isEmpty()) {
             int n = C.size();
-            float[] a = new float[n * 4], q = new float[n * 4], u = new float[n * 4], t = new float[n * 4];
+            float[] a = new float[n * 4], q = new float[n * 4], u = new float[n * 4], t = new float[n * 4], l = new float[n * 4], sp = new float[n * 4], sv = new float[n * 4], glow = new float[3];
+            float lamps = JwLamps.amount();
+            int shadows = 0;
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
             Quaternionf r = new Quaternionf();
             for (int i = 0; i < n; i++) {
                 Chunk c = C.get(i);
@@ -367,13 +381,32 @@ final class JwParts {
                 r.rotationXYZ(c.rx, c.ry, c.rz);
                 put(q, i * 4, r.x, r.y, r.z, r.w);
                 put(u, i * 4, c.u0, c.v0, c.u1, c.v1);
-                put(t, i * 4, c.r, c.g, c.b, light(level, c.x, c.y, c.z));
+                put(t, i * 4, c.r, c.g, c.b, level.getBrightness(LightLayer.SKY, at.set(Mth.floor(c.x), Mth.floor(c.y + .3), Mth.floor(c.z))));
+                JwLamps.on(c.x, c.y, c.z, lamps, glow);
+                put(l, i * 4, glow[0], glow[1], glow[2], level.getBrightness(LightLayer.BLOCK, at));
+                // its shadow on the ground, softer the higher it is
+                double g = c.u0 < 0 || c.s < .1f ? -1e9 : floor(level, c.x, c.y, c.z);
+                float h = (float) (c.y - g);
+                if (h < 2.2f) {
+                    put(sp, shadows * 4, (float) (c.x - o.x), (float) (g + .015 - o.y), (float) (c.z - o.z), a[i * 4 + 3] * (2 + h * .5f));
+                    put(sv, shadows++ * 4, 0, 0, 0, .5f * (1 - h / 2.2f));
+                }
             }
             JwGl.Draw d = JwGl.add(CHUNK, box, o, 0);
-            d.live = new float[][] {a, q, u, t};
+            d.live = new float[][] {a, q, u, t, l};
             d.count = n;
             d.glow = 0;
             d.set("uTex", -Minecraft.getInstance().getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId());
+            var lm = Minecraft.getInstance().gameRenderer.lightTexture();
+            lm.turnOnLightLayer();
+            d.set("uLm", -com.mojang.blaze3d.systems.RenderSystem.getShaderTexture(2));
+            lm.turnOffLightLayer();
+            if (shadows > 0) {
+                JwGl.Draw e = JwGl.add(SPOT, spot, o, 1);
+                e.live = new float[][] {sp, sv};
+                e.count = shadows;
+                e.glow = 0;
+            }
         }
     }
 

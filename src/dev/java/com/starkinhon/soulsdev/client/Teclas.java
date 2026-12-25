@@ -71,7 +71,10 @@ public final class Teclas {
         boolean nova = !SOLTAR_EM.containsKey(key);
         SOLTAR_EM.put(key, agora + Math.max(1, ticks) + 1);
         KeyMapping.set(key, true);
-        if (nova) {
+        Minecraft mc = Minecraft.getInstance();
+        if (nova && mc.screen != null && key.getType() == InputConstants.Type.KEYSYM) {
+            mc.screen.keyPressed(key.getValue(), 0, 0);      // com uma tela aberta a tecla é dela
+        } else if (nova) {
             KeyMapping.click(key);
         }
         SoulsDev.log("tecla " + nome + " (" + key.getName() + ") por " + ticks + " ticks");

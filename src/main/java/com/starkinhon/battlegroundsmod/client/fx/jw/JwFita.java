@@ -85,7 +85,8 @@ final class JwFita {
             return;
         }
         int last = n - 1;
-        while (last > 0 && r.frame[last] > f) {
+        float end = Math.min(f, play.quiet());
+        while (last > 0 && r.frame[last] > end) {
             last--;
         }
         List<Sample> s = new ArrayList<>();

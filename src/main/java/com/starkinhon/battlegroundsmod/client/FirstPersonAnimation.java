@@ -57,6 +57,15 @@ public final class FirstPersonAnimation {
             event.setCanceled(true);
             return;
         }
+        // Jinwoo's daggers are drawn by client/fx/jw/JwBody, one in each hand: the arms stay as with empty hands.
+        boolean daggers = player.getMainHandItem().is(com.starkinhon.battlegroundsmod.ModItems.JINWOO_DAGGERS.get())
+                && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(player);
+        if (daggers && event.getHand() == InteractionHand.MAIN_HAND && !player.isInvisible() && !SkillAnimations.keyframed(player, age)
+                && mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer) {
+            event.setCanceled(true);
+            bareArm(event, player, renderer);
+            return;
+        }
         if (!SkillAnimations.keyframed(player, age)
                 || !(mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
             return;
@@ -76,6 +85,30 @@ public final class FirstPersonAnimation {
                 cpm.end();
             }
         }
+    }
+
+    // Vanilla's empty hand (ItemInHandRenderer.renderPlayerArm), which it doesn't draw when the hand holds an item.
+    private static void bareArm(RenderHandEvent event, AbstractClientPlayer player, PlayerRenderer renderer) {
+        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+        float f = right ? 1 : -1, swing = event.getSwingProgress(), root = Mth.sqrt(swing);
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.translate(f * (-.3f * Mth.sin(root * Mth.PI) + .64000005f), .4f * Mth.sin(root * Mth.TWO_PI) - .6f - event.getEquipProgress() * .6f,
+                -.4f * Mth.sin(swing * Mth.PI) - .71999997f);
+        pose.mulPose(Axis.YP.rotationDegrees(f * 45));
+        pose.mulPose(Axis.YP.rotationDegrees(f * Mth.sin(root * Mth.PI) * 70));
+        pose.mulPose(Axis.ZP.rotationDegrees(f * Mth.sin(swing * swing * Mth.PI) * -20));
+        pose.translate(-f, 3.6f, 3.5f);
+        pose.mulPose(Axis.ZP.rotationDegrees(f * 120));
+        pose.mulPose(Axis.XP.rotationDegrees(200));
+        pose.mulPose(Axis.YP.rotationDegrees(f * -135));
+        pose.translate(f * 5.6f, 0, 0);
+        if (right) {
+            renderer.renderRightHand(pose, event.getMultiBufferSource(), event.getPackedLight(), player);
+        } else {
+            renderer.renderLeftHand(pose, event.getMultiBufferSource(), event.getPackedLight(), player);
+        }
+        pose.popPose();
     }
 
     private static void draw(RenderHandEvent event, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model,

@@ -10,6 +10,7 @@
 /soul escolher jinwoo
 /soul semcooldown true
 /clear @s
+/give @s soulsbattlegrounds:adagas_jinwoo
 /tp @s 0 -60 0 0 0
 /summon husk 0 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 espera 100

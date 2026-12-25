@@ -146,7 +146,7 @@ public final class ClientHooks {
     }
 
     public static void screenShake(float strength, int ticks) {
-        ScreenShake.start(strength, ticks);
+        ScreenShake.sure(strength, ticks);
     }
 
     public static void meteorFall(String skill, boolean awakened, Vec3 start, Vec3 end, int delay, int fallTicks) {

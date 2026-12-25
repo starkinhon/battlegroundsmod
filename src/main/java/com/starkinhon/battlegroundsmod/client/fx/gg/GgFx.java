@@ -768,7 +768,7 @@ public final class GgFx {
 
     static float placeLight(Vec3 p) {
         BlockPos at = BlockPos.containing(p);
-        float sky = world.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) / 15f * (1 - Math.min(1, world.getSkyDarken() / 11f) * .8f);
+        float sky = world.getBrightness(net.minecraft.world.level.LightLayer.SKY, at) / 15f * world.getSkyDarken(1);
         return clamp(Math.max(sky, world.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) / 15f), .12, 1);
     }
 

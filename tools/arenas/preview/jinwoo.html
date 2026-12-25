@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Arenas do Jinwoo</title>
+<meta name="claude:search" content="Prévia 3D em blocos de Minecraft de três arenas candidatas: o andar 100 do Castelo dos Demônios, a caverna do formigueiro e o Templo Duplo. A pessoa troca de arena, gira a câmera, anda por dentro e olha de cima pra comparar.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+/* The arena fills the screen; its name top left, the three places and the cameras in one bar at the bottom. */
+:root{--bg:#07090f;--panel:#0b0f19e6;--line:#2a3550;--fg:#eaf0fb;--dim:#9fb0cc;--accent:#4f8dff;
+  --f-display:"Chakra Petch",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden}
+#view{position:fixed;inset:0;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#info{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:16px;pointer-events:none;text-shadow:0 1px 5px #000,0 0 2px #000}
+h1{font:700 28px/1.1 var(--f-display);margin:0;text-wrap:balance}
+#info p{margin:4px 0 0;font-size:14px;max-width:58ch}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;justify-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
+.g{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+button{all:unset;cursor:pointer;font:500 14px/1 var(--f-display);padding:10px 12px;border-radius:7px;color:var(--dim);white-space:nowrap}
+#onde button{font-size:16px;font-weight:700;color:var(--fg)}
+button:hover{background:#ffffff14;color:var(--fg)}
+button[aria-pressed="true"]{background:#ffffff1f;color:var(--fg)}
+#onde button[aria-pressed="true"]{background:var(--accent);color:#050a16}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#load b{font:500 15px var(--f-display);background:var(--panel);padding:10px 16px;border-radius:8px}
+@media (max-width:720px){h1{font-size:21px}#info p{font-size:13px}#bar{padding:6px}button{padding:10px 8px;font-size:13px}#onde button{font-size:14px}}
+</style></head><body>
+<div id="view">
+  <canvas id="c" aria-label="Arena em 3D"></canvas>
+  <div id="info"><h1 id="nome">Arenas do Jinwoo</h1><p id="sub"></p></div>
+  <div id="bar">
+    <div class="g" id="onde" role="group" aria-label="Arena"></div>
+    <div class="g" id="cams" role="group" aria-label="Câmera"></div>
+  </div>
+  <div id="load"><b>Carregando a arena…</b></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=s=>document.querySelector(s),canvas=$('#c');
+// every place: button, text, light tint, and its cameras [name, from, to, stand]; stand = turn on the spot
+const LUGARES={
+  castelo:{b:'Castelo dos Demônios',t:'O topo da torre, no andar 100: o trono do Rei Demônio com a Seul em chamas lá embaixo.',luz:[1,.86,.8],ceu:1,cams:[
+    ['Geral',[96,62,128],[0,6,-20]],['Você',[2.6,3.3,34.5],[-1,13,-40],1],['Trono',[16,20,-34],[0,26,-84]],['Cidade',[126,34,34],[128,-24,-96]],['Cima',[.5,250,110],[.5,0,-8]],['De fora',[215,20,190],[0,-14,0]]]},
+  caverna:{b:'Caverna do Beru',t:'O fundo do formigueiro da Ilha Jeju: a rainha morta no ninho, ovos brilhando e túneis pra todo lado.',luz:[.88,.96,1],ceu:0,cams:[
+    ['Geral',[26,30,50],[-6,16,-50]],['Você',[2.6,3.3,34.5],[-1,14,-40],1],['Rainha',[4,26,-26],[2,16,-80]],['Ovo do Beru',[-48,26,2],[-72,12,4]],['Cima',[.5,210,120],[.5,0,-8]]]},
+  templo:{b:'Templo Duplo',t:'O salão onde tudo começou: a Estátua de Deus no trono, os guardiões na parede e o altar no meio.',luz:[.9,.97,1.05],ceu:0,cams:[
+    ['Geral',[14,28,84],[0,44,-60]],['Você',[2.6,3.3,35],[-1,36,-60],1],['Estátua',[-14,62,-12],[0,70,-85]],['Guardiões',[40,16,30],[107,20,28]],['Porta',[-18,14,40],[2,18,112]],['Cima',[.5,235,130],[.5,0,-8]]]}};
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,1,.1,2500),controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.maxDistance=420;
+const st={onde:'',cam:0},cache={};let group;
+const vtx=`attribute vec4 col;centroid varying vec2 vUv;varying vec4 vC;varying float vD;void main(){vUv=uv;vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`;
+const frg=`uniform sampler2D map;uniform vec3 fogC,luz;uniform vec2 fogR;uniform float cut;centroid varying vec2 vUv;varying vec4 vC;varying float vD;
+void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;vec3 c=t.rgb*vC.rgb*mix(luz,vec3(1.),vC.a);gl_FragColor=vec4(mix(c,fogC,smoothstep(fogR.x,fogR.y,vD)*(1.-.35*vC.a)),t.a);
+#include <colorspace_fragment>
+}`;
+const sky=(m,nuvem)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1600,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+  uniforms:{a:{value:new THREE.Color(m.ceu[0])},b:{value:new THREE.Color(m.ceu[1])},n:{value:nuvem}},
+  vertexShader:`varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 a,b;uniform float n;varying vec3 p;
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+float v(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 q){float s=0.,k=.5;for(int i=0;i<5;i++){s+=v(q)*k;q=q*2.03+7.1;k*=.5;}return s;}
+void main(){vec3 d=normalize(p);float e=clamp(d.y*1.5,0.,1.);vec3 c=mix(b,a,pow(e,.6));
+if(n>.5&&d.y>0.){float g=smoothstep(0.,.22,d.y);vec2 q=d.xz/(d.y+.22)*1.5;float w=fb(q+fb(q*1.6)*1.4);float k=smoothstep(.34,.8,w);c=mix(c,a*.35,k*.85*g);c+=vec3(.55,.09,.02)*pow(1.-abs(w-.5)*2.,8.)*(1.-e*.55)*g;}
+gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`}));s.renderOrder=-1;s.frustumCulled=false;return s;};
+// player shapes: a plain blue one, and Jinwoo with his skin
+function person(color){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color});
+  for(const [w,h,d,x,y] of [[.5,.5,.5,0,1.75],[.5,.75,.25,0,1.125],[.25,.75,.25,-.375,1.125],[.25,.75,.25,.375,1.125],[.25,.75,.25,-.125,.375],[.25,.75,.25,.125,.375]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);b.position.set(x,y,0);g.add(b);}return g;}
+function skinned(tex){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({map:tex,alphaTest:.5,side:THREE.DoubleSide});
+  const part=(w,h,d,x,y,u,v,gr=0)=>{const ge=new THREE.BoxGeometry((w+gr)/16,(h+gr)/16,(d+gr)/16),uv=ge.attributes.uv;
+    const F=[[u+d+w,v+d,d,h],[u,v+d,d,h],[u+d,v,w,d],[u+d+w,v,w,d],[u+d,v+d,w,h],[u+2*d+w,v+d,w,h]];
+    F.forEach(([a,b,c,e],i)=>[[a,b],[a+c,b],[a,b+e],[a+c,b+e]].forEach(([p,q],k)=>uv.setXY(i*4+k,p/64,1-q/64)));
+    const m=new THREE.Mesh(ge,mt);m.position.set(x/16,y/16,0);g.add(m);};
+  for(const [o,gr] of [[0,0],[1,.6]]){part(8,8,8,0,28,o*32,0,gr);part(8,12,4,0,18,16,16+o*16,gr);part(3,12,4,-5.5,18,40,16+o*16,gr);part(3,12,4,5.5,18,o?48:32,48,gr);part(4,12,4,-2,6,0,16+o*16,gr);part(4,12,4,2,6,o?0:16,48,gr);}
+  return g;}
+const png=async(u,flip)=>Object.assign(await new THREE.TextureLoader().loadAsync(u),{magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter,generateMipmaps:false,colorSpace:THREE.SRGBColorSpace,flipY:!!flip});
+async function build(k){
+  const L=LUGARES[k],[m,atlas,skin,res]=await Promise.all([fetch(k+'-meta.json').then(r=>r.json()),png(k+'.png'),png('skin.png',1),fetch(k+'.wasm')]);
+  if(!res.ok)throw new Error(res.status);
+  const buf=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const h=new Uint32Array(buf,0,4),g=new THREE.Group();let off=16;g.add(sky(m,L.ceu));
+  for(let t=0;t<2;t++){const nv=h[t*2],nvp=nv+nv%2,pos=new Int16Array(buf,off,nv*3);off+=nvp*6;const uv=new Uint16Array(buf,off,nv*2);off+=nv*4;const col=new Uint8Array(buf,off,nv*4);off+=nv*4;
+    if(!nv)continue;const idx=new Uint32Array(nv/4*6);for(let q=0,i=0;q<nv;q+=4){idx[i++]=q;idx[i++]=q+2;idx[i++]=q+1;idx[i++]=q;idx[i++]=q+3;idx[i++]=q+2;}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(pos,3));ge.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));ge.setAttribute('col',new THREE.BufferAttribute(col,4,true));ge.setIndex(new THREE.BufferAttribute(idx,1));
+    const mat=new THREE.ShaderMaterial({vertexShader:vtx,fragmentShader:frg,transparent:!!t,depthWrite:!t,side:THREE.FrontSide,uniforms:{map:{value:atlas},luz:{value:new THREE.Vector3(...L.luz)},fogC:{value:new THREE.Color(m.ceu[1])},fogR:{value:new THREE.Vector2(...m.neblina)},cut:{value:t?.02:.5}}});
+    const me=new THREE.Mesh(ge,mat);me.scale.setScalar(1/16);me.frustumCulled=false;if(t)me.renderOrder=2;g.add(me);}
+  const P=m.jogador,B=m.desafiante,a=person(0x4aa3ff),b=skinned(skin);a.position.set(P[0]+.5,P[1],P[2]+.5);b.position.set(B[0]+.5,B[1],B[2]+.5);g.add(a,b);return g;}
+function drop(g){g.traverse(q=>{q.geometry&&q.geometry.dispose();const u=q.material&&(q.material.map||q.material.uniforms?.map?.value);u&&u.dispose();});}
+async function ir(k,push){if(!LUGARES[k])k='castelo';st.onde=k;const L=LUGARES[k];if(push&&location.hash.slice(1)!==k)location.hash=k;
+  $('#nome').textContent=L.b;$('#sub').textContent=L.t+(COARSE?' Arraste pra girar, dois dedos pra andar.':' Arraste pra girar, W A S D pra andar.');
+  $('#cams').innerHTML=L.cams.map((c,i)=>`<button data-c="${i}">${c[0]}</button>`).join('');cam(0);
+  if(!cache[k]){$('#load').hidden=false;$('#load b').textContent='Carregando a arena…';try{const g=await build(k);cache[k]=g;}catch(e){console.error(e);if(st.onde===k)$('#load b').textContent='Não carregou. Recarregue a página.';return;}}
+  if(st.onde!==k)return;if(group&&group!==cache[k]){scene.remove(group);if(innerWidth<900||COARSE)for(const o in cache)if(o!==k){drop(cache[o]);delete cache[o];}}   // phones hold one place at a time
+  group=cache[k];scene.add(group);fog();$('#load').hidden=true;}
+function cam(i){st.cam=i;const [,p,t,stand]=LUGARES[st.onde].cams[i];camera.position.set(...p);const d=new THREE.Vector3(...t);
+  controls.target.copy(stand?camera.position.clone().addScaledVector(d.sub(camera.position).normalize(),.5):d);fog();controls.update();mark();}
+// seen from above or outside the haze backs away, or it would hide the place
+function fog(){const c=LUGARES[st.onde].cams[st.cam],k=/Cima|fora/.test(c[0])?3:1;if(group)group.traverse(o=>{const u=o.material?.uniforms?.fogR;if(u){o.userData.f??=u.value.clone();u.value.copy(o.userData.f).multiplyScalar(k);}});}
+function mark(){document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.onde));document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===st.cam));}
+$('#onde').innerHTML=Object.entries(LUGARES).map(([k,l])=>`<button data-l="${k}">${l.b}</button>`).join('');
+$('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.l?ir(b.dataset.l,1):cam(+b.dataset.c);};
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k!==st.onde&&LUGARES[k])ir(k);});
+const keys={};addEventListener('keydown',e=>{keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const resize=()=>{const r=$('#view').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();};addEventListener('resize',resize);
+let last=performance.now();const f=new THREE.Vector3(),s=new THREE.Vector3();
+function frame(){controls.update();renderer.render(scene,camera);}
+function loop(t){if(window.__parado)return;requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;const fw=(keys.KeyW||0)-(keys.KeyS||0),sd=(keys.KeyD||0)-(keys.KeyA||0);
+  if(fw||sd){camera.getWorldDirection(f);s.crossVectors(f,camera.up).normalize();const q=f.multiplyScalar(fw).addScaledVector(s,sd).multiplyScalar(dt*34);camera.position.add(q);controls.target.add(q);}
+  frame();}
+window.__v={camera,controls,frame,ir,cam,st,THREE};
+resize();await ir(location.hash.slice(1));window.__pronto=1;requestAnimationFrame(loop);
+</script>
+</body></html>

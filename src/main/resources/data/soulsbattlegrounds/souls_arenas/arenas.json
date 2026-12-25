@@ -286,6 +286,35 @@
   "maxY": 81,
   "nome": "Cruzamento de Shibuya"
  },
+ "jinwoo": {
+  "R": 92,
+  "altura": 84,
+  "jogador": [
+   0,
+   1,
+   30
+  ],
+  "desafiante": [
+   0,
+   1,
+   -22
+  ],
+  "neblina": [
+   34,
+   250
+  ],
+  "noite": true,
+  "minY": -66,
+  "maxY": 111,
+  "nome": "A Caverna do Beru",
+  "clara": true,
+  "fechada": true,
+  "luz": [
+   0.88,
+   0.96,
+   1
+  ]
+ },
  "joy_boy": {
   "R": 68,
   "altura": 60,

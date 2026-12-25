@@ -6,8 +6,10 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.challenge.ArenaTemplate;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
 
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
@@ -44,13 +46,18 @@ public final class ArenaClient {
 
     // Whether the camera is in a night arena that keeps its preview's sky and light (ArenaTemplate.Meta.clara).
     public static boolean clear() {
+        return clearMeta() != null;
+    }
+
+    private static ArenaTemplate.Meta clearMeta() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !mc.level.dimension().equals(ChallengeArenas.ARENAS_NIGHT)) {
-            return false;
+        if (mc.level == null || !mc.level.dimension().equals(ChallengeArenas.ARENAS_NIGHT)
+                && !mc.level.dimension().equals(ChallengeArenas.ARENAS_CAVE)) {
+            return null;
         }
         Vec3 at = mc.gameRenderer.getMainCamera().getPosition();
         ArenaTemplate.Meta meta = ArenaTemplate.meta(ChallengeArenas.arenaAt(at.x, at.z));
-        return meta != null && meta.clara();
+        return meta != null && meta.clara() ? meta : null;
     }
 
     public static void onRegisterEffects(RegisterDimensionSpecialEffectsEvent event) {
@@ -65,12 +72,28 @@ public final class ArenaClient {
                     }
 
                     @Override
+                    public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera,
+                            Matrix4f projection, boolean foggy, Runnable setupFog) {
+                        // a cave: only the fog's color behind it, no moon nor stars
+                        ArenaTemplate.Meta meta = clearMeta();
+                        return meta != null && meta.fechada();
+                    }
+
+                    @Override
                     public void adjustLightmapColors(ClientLevel level, float partial, float skyDarken, float flicker, float skyLight,
                             int block, int sky, Vector3f colors) {
-                        if (clear()) {
+                        ArenaTemplate.Meta meta = clearMeta();
+                        if (meta != null) {
                             // the preview: moonlight of 4, whatever burns over it
                             float light = LIGHT[Math.max(block, Math.max(0, sky - 11))];
-                            colors.set(light, light, light);
+                            float[] tint = meta.luz();
+                            if (tint == null || block >= 15) {
+                                colors.set(light, light, light);
+                            } else {
+                                // the page multiplies it in linear light
+                                colors.set(light * (float) Math.pow(tint[0], 1 / 2.2), light * (float) Math.pow(tint[1], 1 / 2.2),
+                                        light * (float) Math.pow(tint[2], 1 / 2.2));
+                            }
                         }
                     }
 

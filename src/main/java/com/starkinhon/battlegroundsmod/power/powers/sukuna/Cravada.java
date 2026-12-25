@@ -366,7 +366,7 @@ public final class Cravada {
         for (ServerPlayer viewer : Combat.level(caster).players()) {
             double d = viewer.position().distanceTo(at);
             if (d < 48) {
-                PacketDistributor.sendToPlayer(viewer, new ModPayloads.ScreenShake((float) (strength * (1 - d / 48)), ticks));
+                com.starkinhon.battlegroundsmod.combat.Melee.tremor(viewer, (float) (strength * (1 - d / 48)), ticks);
             }
         }
     }

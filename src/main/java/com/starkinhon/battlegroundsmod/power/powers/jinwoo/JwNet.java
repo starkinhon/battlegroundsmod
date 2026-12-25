@@ -31,11 +31,14 @@ public final class JwNet {
     // A recording starts: id = whose it is (Jinwoo, or the shadow that does it), pos = where its origin is in the world,
     // [clip, yaw (radians, the way the scene looks), how far the main target is (0: as recorded), when it started (seconds ago),
     // the scene's flags, how much higher than the scene he stands at first, when his body is free
-    // again (0: as recorded), the opponents' ids...].
-    public static final int PLAY = 1, PLAY_HEAD = 7;
+    // again (0: as recorded), how far behind him the scene begins (Terreno.warp), the second his body stops at (0: none), how many heights
+    // of his way follow the ids (0: each client finds them, Terreno.lifts), the opponents' ids..., those heights...].
+    public static final int PLAY = 1, PLAY_HEAD = 10;
     // flags of a scene: his body follows the recording; the shadow that acts is the one that sent it; no light, no shake; up in the air: the ground below
     // doesn't lift anything; it goes along with him while he walks; only his body
     public static final int BODY = 1, SHADOW = 2, QUIET = 4, AIR = 8, FOLLOW = 16, POSE = 32;
+    // over a hole the scene stays at the height it started at
+    public static final int HOVER = 64;
     // What someone's body is doing is cut short: [seconds it takes to fade, which recording (-1: whichever)].
     public static final int STOP = 2;
     // The neon line of a cut on a body: id = who was cut, pos = where, [dx dy dz, length, width, red, delay] each.
@@ -58,7 +61,7 @@ public final class JwNet {
     public static final int GHOST = 9;
     // A burst of blue (or red) light in the air: [strength, seconds, red, camera shake, wisps].
     public static final int BOOM = 10;
-    // Dust off the ground: [how many, radius, speed, size].
+    // Dust off the ground: [how many, radius, speed, size, (anything: without the little bits of ground)].
     public static final int DUST = 11;
     // Many cuts in the air round a place: [how many, radius, size, red share].
     public static final int SLASHES = 12;
@@ -66,7 +69,7 @@ public final class JwNet {
     public static final int RING = 13;
     // The cloak on the ground the big army comes out of: id = Jinwoo, [yaw, length, width, seconds].
     public static final int CLOAK = 14;
-    // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height].
+    // A shadow going back to him: id = the shadow, pos = where it was, [the owner's id, height, (anything: one of the legion)].
     public static final int GOING = 15;
     // The Arsenal: what he has. To him only (client/fx/jw/JwTela).
     public static final int ARSENAL = 16;
@@ -81,10 +84,12 @@ public final class JwNet {
     public static final int SWAP = 20;
     // One of the souls he took walks as a shadow: id = it, [its lord's id, 1 = it is coming out right now].
     public static final int SHADE = 21;
+    // One of those souls is using its powers: nothing it does shakes the screen for [ticks].
+    public static final int CALM = 22;
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
-    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6;
+    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6, ASK_FOLLOW = 7;
 
     private JwNet() {
     }
@@ -124,7 +129,19 @@ public final class JwNet {
     }
 
     static void play(ServerLevel level, Entity who, String clip, Vec3 origin, float yaw, double far, double skip, int flags, double rise, double body, List<? extends Entity> foes) {
-        float[] f = new float[PLAY_HEAD + foes.size()];
+        play(level, who, clip, origin, yaw, far, skip, flags, rise, body, foes, 0, 0, null);
+    }
+
+    static void play(ServerLevel level, Entity who, String clip, Vec3 origin, float yaw, double far, double skip, int flags, double rise, double body, List<? extends Entity> foes,
+            double back, double halt, float[] way) {
+        int n = way == null ? 0 : way.length;
+        float[] f = new float[PLAY_HEAD + foes.size() + n];
+        f[7] = (float) back;
+        f[8] = (float) halt;
+        f[9] = n;
+        if (n > 0) {
+            System.arraycopy(way, 0, f, PLAY_HEAD + foes.size(), n);
+        }
         f[0] = clip(clip);
         f[1] = yaw;
         f[2] = (float) far;

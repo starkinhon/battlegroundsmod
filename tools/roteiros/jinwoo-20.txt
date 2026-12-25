@@ -1,0 +1,65 @@
+# Sung Jinwoo, rodada 20: sombras paradas, Seguir, alvo.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/devc vista primeira
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 1100 -60 500 0 0
+espera 40
+/dev sombras 9 3 1
+espera 190
+/devc camera lado 14 4
+espera 5
+/devc print jw/s1
+/devc tecla frente 60
+espera 70
+/dev info @e[type=soulsbattlegrounds:sombra]
+/devc camera fixa 1084 -55 508 -90 14
+espera 5
+/devc print jw/s2
+/devc camera jogador
+/devc tecla b 2
+espera 15
+/devc print jw/s3
+/devc fechar
+espera 5
+/dev seguir true
+/devc camera lado 14 4
+/devc tecla frente 160
+espera 60
+/dev info @s
+/dev info @e[type=soulsbattlegrounds:sombra]
+/devc print jw/s4
+espera 10
+/devc print jw/s5
+espera 10
+/dev info @s
+/dev info @e[type=soulsbattlegrounds:sombra]
+espera 90
+/dev info @e[type=soulsbattlegrounds:sombra]
+espera 60
+/devc print jw/s6
+/dev info @s
+/dev info @e[type=soulsbattlegrounds:sombra]
+/devc camera jogador
+/summon husk 1100 -60 550 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 1088 -54 540 -90 14
+espera 40
+/devc print jw/s7
+/dev info @e[type=husk]
+/dev info @e[type=soulsbattlegrounds:sombra]
+/kill @e[type=husk]
+espera 60
+/dev info @e[type=soulsbattlegrounds:sombra]
+/devc print jw/s8
+sair

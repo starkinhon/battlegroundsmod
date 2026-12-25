@@ -65,6 +65,14 @@ public final class FxPost {
         depthThisFrame = true;
     }
 
+    // The scene's depth again, now with what was drawn since (what paints the ground must not paint over whoever stands on it).
+    public static void refreshDepth() {
+        if (depthThisFrame && scene != null) {
+            scene.copyDepthFrom(main());
+            main().bindWrite(false);
+        }
+    }
+
     // Texture of this frame's scene depth, or 0 when there is none (shader packs, or nothing captured yet).
     public static int sceneDepth() {
         return depthThisFrame && scene != null ? scene.getDepthTextureId() : 0;
