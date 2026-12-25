@@ -15,7 +15,8 @@ def prepare(aid):
     v, m = ARENAS[aid]()
     import build
     build.grow(aid, v, m)
-    lib.support_gravity(v); lib.ground_floaters(v); (m.get('vazio') or lib.underlay(v, m['R'])); lib.dark_interiors(v, m['R'])
+    # as in build.make
+    lib.support_gravity(v); lib.ground_floaters(v); (m.get('vazio') or m.get('fundo') or lib.underlay(v, m['R'])); (m.get('vazio') or m.get('aberto') or lib.dark_interiors(v, m['R']))
     removed, filled, rest = lib.settle(v, m.get('flutua') or ())
     return v, m, removed, filled, rest
 

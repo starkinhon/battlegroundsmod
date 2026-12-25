@@ -3,7 +3,7 @@ Beru's cave on Jeju Island and the temple of the Double Dungeon. One of them goe
 import math
 import numpy as np
 from arenas_all import arena
-from grid import Grid, bent, box, cap, ell, fbm
+from grid import Grid, bent, box, cap, ell, fbm, blur
 
 SOUL = 'soul_fire'
 FIRE = 'fire[age=0,east=false,north=false,south=false,up=false,west=false]'
@@ -195,7 +195,6 @@ def brazier_soul(g, x, y, z, h=9, r=1.6):
             if dx * dx + dz * dz <= 4:
                 g.set(x + dx, y + h - 1, z + dz, 'soul_soil'); g.set(x + dx, y + h, z + dz, SOUL)
 
-@arena('jinwoo_templo')
 def templo():
     R, RW, RO = 96, 118, 126                                        # fight, inner wall, outer wall
     HW, HD = 84, 40                                                 # where the dome starts, its rise
@@ -334,7 +333,7 @@ def templo():
     v = g.to_vox()
     inside = lambda x, y, z: (y > -.5) & np.where(y < HW, np.hypot(x, z) < RW + 4.2, np.sqrt(x * x + z * z + ((y - HW) * RW / HD) ** 2) < RW + .5)
     meta = dict(universo='solo', personagem='Sung Jinwoo', lugar='Templo Duplo', nome='O Templo Duplo', raioFixo=True, aberto=True,
-                R=R, altura=108, ceu=['#0a1420', '#16283a'], neblina=[150, 420], skyLight=0, clara=True, luzAlvo=(10, 13),
+                R=R, altura=108, ceu=['#0a1420', '#16283a'], neblina=[150, 420], skyLight=0, clara=True, luzAlvo=(10, 13), luzFora=24,
                 jogador=[0, 1, 30], desafiante=[0, 1, -30], tints=dict(water=(60, 130, 200)))
     return v, meta, inside
 
@@ -375,7 +374,6 @@ def skull():
     add(mirror(tube([(7, 21.5, -2), (11, 27, -4), (10, 33, -2)], 1.9, .5)), DEMON)
     return p
 
-@arena('jinwoo_castelo')
 def castelo():
     R, RT, EXT, Y0 = 86, 100, 188, -72                              # fight, roof of the tower, map, streets of the city
     g = Grid((-EXT, Y0 - 6, -EXT), (EXT, 104, EXT), 33); rng = g.rng
@@ -602,9 +600,19 @@ def castelo():
             g.set(x, y, z, 'netherrack'); g.set(x, y + 1, z, FIRE)
     v = g.to_vox()
     meta = dict(universo='solo', personagem='Sung Jinwoo', lugar='Castelo dos Demônios', nome='Castelo dos Demônios, andar 100', raioFixo=True, aberto=True,
-                R=R, altura=100, ceu=['#2b0b12', '#8a2f1a'], neblina=[150, 430], skyLight=15, clara=True,
+                R=R, altura=100, ceu=['#2b0b12', '#8a2f1a'], neblina=[150, 430], skyLight=15, clara=True, luzFora=24,
                 jogador=[0, 1, 30], desafiante=[0, 1, -30], tints={})
     return v, meta, None
+
+BEDS = [('packed_mud', 2), ('tuff', 5), ('deepslate', 6), ('brown_terracotta', 2), ('cobbled_deepslate', 4), ('smooth_basalt', 3),
+        ('black_terracotta', 2), ('blackstone', 5), ('tuff', 3), ('deepslate', 5)]
+
+def strata(g, ax):
+    """Beds of rock that bend and thin out, with veins of amber that light a crater from inside."""
+    Y = ax[1].astype(np.float32)[None, :, None]; tab = np.array([g.id(b) for b, w in BEDS for _ in range(w)], np.uint16)
+    out = tab[np.floor(Y + fbm(*ax, 46, 3, 61) * 16).astype(int) % len(tab)]
+    vein = (np.abs(fbm(*ax, 19, 2, 67)) < .02) & (np.abs(fbm(*ax, 15, 2, 71)) < .09)
+    return np.where(vein, g.id(EGG), out).astype(np.uint16)
 
 # ==== Beru's cave =======================================================================================================
 ROCK = [('deepslate', 5), ('tuff', 2.4), ('cobbled_deepslate', 2), ('blackstone', 1.6)]
@@ -662,15 +670,14 @@ def queen():
     add(lambda P: np.maximum(ell(P, (4, 20, -8), (7, 7, 7.6)), -ell(P, (4, 21, -8), (5.4, 4.9, 5.9))), ('paint', 'magenta_concrete'))
     return p
 
-@arena('jinwoo_caverna')
 def caverna():
-    R, RW, HC, EXT = 92, 120, 90, 158
-    g = Grid((-EXT, -26, -EXT), (EXT, 112, EXT), 57); rng = g.rng
+    R, RW, HC, EXT, DEEP = 92, 120, 90, 158, 66
+    g = Grid((-EXT, -DEEP, -EXT), (EXT, 112, EXT), 57); rng = g.rng
     S = lambda *q: np.broadcast_shapes(*[t.shape for t in q])
     # tunnels: from a mouth in the wall outwards, with where they end
     T = []
     for i, (deg, y, r, up) in enumerate(((22, 5, 10, 3), (58, 22, 8, 7), (84, 5, 9, -1), (112, 34, 7, 6), (134, 7, 9, 4), (208, 10, 9, 3), (232, 38, 7, 5), (262, 5, 10, 2), (290, 26, 8, 7), (318, 6, 9, 2), (342, 44, 7, 5), (6, 52, 6, 4), (160, 56, 7, 4), (98, 60, 6, 3))):
-        a = math.radians(deg); u = (math.sin(a), math.cos(a)); s = 104 if y < 30 else 96 if y < 50 else 84
+        a = math.radians(deg); u = (math.sin(a), math.cos(a)); s = 104 if y < 30 else 96 if y < 54 else 84
         T.append((bent([(u[0] * s, y, u[1] * s), (u[0] * 126, y + up, u[1] * 126), (u[0] * 146 - u[1] * 12, y + up * 2, u[1] * 146 + u[0] * 12)], 9), r, a))
     lo, hi = (-EXT, -25, -EXT), (EXT, 111, EXT)
     sl, ax = g.region(lo, hi); X, Y, Z = np.ix_(*[q.astype(np.float32) for q in ax]); r = np.hypot(X, Z)
@@ -682,7 +689,7 @@ def caverna():
     fx = fbm(ax[0], np.array([0.]), ax[2], 24, 3, 11); fl = np.clip((r[:, :1, :] - 44) / 50, 0, 1) ** 1.3 * (4.5 + fx * 11) + np.maximum(0, fx - .1) * 2 * (r[:, :1, :] > 30)
     fl = np.floor(np.clip(fl, 0, 14))
     cave = (f < 1) & (Y > fl + .5)
-    solid = (q + n * .30 < 1.42) | (Y < 1) & (r < RW + 14)
+    solid = (q + n * .30 < 1.8) | (Y < 1) & (r < RW + 14)
     P = (X, Y, Z)
     for pts, rr, a in T:                                            # rock round the tunnels, then the tunnels
         c = np.array(pts); b = [np.floor(c.min(0) - rr - 7).astype(int), np.ceil(c.max(0) + rr + 7).astype(int)]
@@ -690,6 +697,8 @@ def caverna():
         Q = (X[ss[0]], Y[:, ss[1]], Z[:, :, ss[2]])
         d = np.min([cap(Q, pts[i], pts[i + 1], rr) for i in range(8)], 0) + n[ss] * 3
         solid[ss] |= d < 5.5; cave[ss] |= (d < 0) & (Q[1] > pts[0][1] - rr + 2.5)
+    # 20 blocks of rock behind every wall and nothing past them, the arena is built faster
+    solid &= (blur(cave, 20) > 1e-6) | (Y < 1) & (r < RW)
     m = solid & ~cave
     ids = g.pick(ROCK, ax, m.shape)
     # skin of the walls: resin on the ribs, sculk creeping in, glowing veins
@@ -704,7 +713,14 @@ def caverna():
     fs = np.where(cr < .035, g.id('brown_terracotta'), np.where(cr < .06, g.id('packed_mud'), fs))
     top = (Y <= fl + .5) & (Y > fl - 1.5) & (r < RW)
     ids = np.where(top, np.broadcast_to(fs, ids.shape), ids)
+    # Stark 2026-12-25: "bota espaço pra quebrar, embaixo, dos lados, camadas": three blocks in, the rock is laid in beds
+    ids = np.where(blur(cave, 2) > 1e-6, ids, strata(g, ax))
     g.a[sl] = np.where(m, ids, 0).astype(np.uint16)
+    under, ux = g.region((-EXT, -DEEP, -EXT), (EXT, -26, EXT)); UY = ux[1].astype(np.float32)[None, :, None]
+    # a bowl of rock: the whole depth under the middle, less towards the walls; bedrock all along its bottom
+    bottom = np.floor(-DEEP + np.clip((r[:, :1, :] - 50) / 46, 0, 1) ** 1.3 * 22 + np.clip((r[:, :1, :] - R - 4) / 30, 0, 1) * 16) + .5
+    in_ = r[:, :1, :] < RW + 14
+    g.a[under] = np.where((UY > bottom + .5) & in_, strata(g, ux), np.where((np.abs(UY - bottom) < .5) & in_, g.id('bedrock'), 0))
     inside_mask = cave.copy(); del n, ridge, damp, q, f
     H = lambda x, z: int(fl[int(x) + EXT, 0, int(z) + EXT]) if abs(x) < EXT and abs(z) < EXT else 0
     def ceil(x, z, y=8):
@@ -810,6 +826,6 @@ def caverna():
         i = [np.clip(np.floor(q_).astype(int) - o, 0, s_ - 1) for q_, o, s_ in zip((x, y, z), lo, inside_mask.shape)]
         return inside_mask[tuple(i)]
     meta = dict(universo='solo', personagem='Sung Jinwoo', lugar='Ilha Jeju', nome='A Caverna do Beru', raioFixo=True, aberto=True,
-                R=R, altura=84, ceu=['#0a1218', '#152a33'], neblina=[34, 250], skyLight=0, clara=True, luzAlvo=(6, 9),
+                R=R, altura=84, ceu=['#0a1218', '#152a33'], neblina=[34, 250], skyLight=0, clara=True, luzAlvo=(6, 9), luzFora=24, luz=[.88, .96, 1], fundo=True,
                 jogador=[0, 1, 30], desafiante=[0, 1, -22], tints={})
     return v, meta, inside

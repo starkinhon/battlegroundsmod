@@ -9,7 +9,7 @@ import json, os, sys, time
 from multiprocessing import Process
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
-import build, mesher, lib
+import build, mesher
 import arena_jinwoo as J
 
 def keep_inside(m, inside):
@@ -31,14 +31,11 @@ def one(out, k):
         return v, m
     aid = 'jinwoo_' + k
     build.ARENAS[aid] = builder
-    lo, lv = 11, 14
-    old = lib.illuminate
-    lib.illuminate = lambda v, R, h, open_sky=False: old(v, R + 24, h + 24, *got.get('l', (lo, lv)), open_sky=open_sky)
-    v, m = builder(); got['l'] = m.get('luzAlvo', (lo, lv)); build.ARENAS[aid] = lambda: (v, m)
+    v, m = builder(); build.ARENAS[aid] = lambda: (v, m)
     if os.environ.get('RAPIDO'):                                    # a look at the shapes only: no underground, no passes
         for q in [q for q in v.b if q[1] < -3 and inside_only(got['i'])]:
             del v.b[q]
-        lib.illuminate(v, m['R'], m['altura'], open_sky=m.get('skyLight', 15) == 0); log = 'rapido'
+        build.light(v, m); log = 'rapido'
     else:
         v, m, log = build.make(aid)
     m['blocks'] = len(v.b)
