@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
 //   CACA     the usual one: on top of the target, daggers, grabs, stepping out of its shadow. No shadows summoned.
 //   DUELO    one on one: the shadows out go back to him, none is called, and he presses harder. Ends when it goes
 //            badly (DUEL_LOSS of his life), takes too long, the target runs or someone else joins in.
-//   EXERCITO the shadows go first (LEAD ticks: he watches from LEAD_KEEP blocks), then he joins them, trading places with one.
+//   EXERCITO the shadows go first (from RISEN to LEAD: he watches from LEAD_KEEP blocks), then he joins them, trading places with one.
 //   MONARCA  low on life: everything, the two domains included. Never goes back in the same fight.
 // What holds someone (the hands, the grab) never comes twice within HOLD_GAP, so nobody is locked in a loop.
 final class JinwooTactics extends TacticsBase {
@@ -34,9 +34,10 @@ final class JinwooTactics extends TacticsBase {
     // Too far for him to be on it, and for how long before the shadows are called.
     private static final double FAR = 11;
     private static final int FAR_TICKS = 45, CLOSE_AGAIN = 100;
-    private static final int LEAD = 70;
+    // The named ones take some 100 ticks to come out of the ground (he fights on meanwhile); then they go first until LEAD.
+    private static final int RISEN = 95, LEAD = 150;
     private static final double LEAD_KEEP = 9;
-    private static final int HOLD_GAP = 200, ULT_GAP = 500;
+    private static final int HOLD_GAP = 360, ULT_GAP = 500;
     // After calling the shadows, answered or not: until then he fights with what is there instead of calling again.
     private static final int CALL_GAP = 200;
     // This long without anyone to fight and it is a new fight.
@@ -128,7 +129,7 @@ final class JinwooTactics extends TacticsBase {
                 return true;
             }
             // One of them is already on the target and he isn't: he comes out where it stands.
-            if (now - ledFrom > LEAD && distance > 6 && swapHelps(target) && random.nextInt(8) == 0 && ai.startCombo("troca_e_surra")) {
+            if (now - ledFrom > RISEN && distance > 6 && swapHelps(target) && random.nextInt(8) == 0 && ai.startCombo("troca_e_surra")) {
                 ai.say("troca com a sombra");
                 return false;
             }
@@ -211,9 +212,9 @@ final class JinwooTactics extends TacticsBase {
         return now - lastHold >= HOLD_GAP;
     }
 
-    // Time to call the shadows: the mood for it, few of them out, and not right after the last call.
+    // Time to call the shadows: the mood for it, none of them out (the kit calls them only then), and not right after the last call.
     private boolean calls(long now) {
-        return (mood == Mood.EXERCITO || mood == Mood.MONARCA) && shadows.size() < 2 && now - ledFrom >= CALL_GAP;
+        return (mood == Mood.EXERCITO || mood == Mood.MONARCA) && shadows.isEmpty() && now - ledFrom >= CALL_GAP;
     }
 
     // The swap is allowed right now and leaves him on top of the target.
@@ -290,7 +291,7 @@ final class JinwooTactics extends TacticsBase {
     // While the shadows open the way he watches; any other time he is on top of the target.
     @Override
     public double keep(SoulBossAI ai) {
-        return mood == Mood.EXERCITO && !shadows.isEmpty() && ai.now() - ledFrom < LEAD ? LEAD_KEEP : 0;
+        return mood == Mood.EXERCITO && !shadows.isEmpty() && ai.now() - ledFrom >= RISEN && ai.now() - ledFrom < LEAD ? LEAD_KEEP : 0;
     }
 
     @Override
@@ -301,9 +302,9 @@ final class JinwooTactics extends TacticsBase {
     @Override
     public double gap(SoulBossAI ai) {
         return switch (mood) {
-            case DUELO -> .75;
-            case MONARCA -> .7;
-            default -> 1;
+            case DUELO -> 1.1;
+            case MONARCA -> 1;
+            default -> 1.5;
         };
     }
 
