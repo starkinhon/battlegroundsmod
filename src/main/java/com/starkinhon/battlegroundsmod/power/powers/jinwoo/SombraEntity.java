@@ -85,7 +85,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private int step, rest, big = 60, stuck, slot;
     private long busyUntil;
     // one of the legion of the domain: where it stands and which way it looks
-    private Vec3 post;
+    private Vec3 post, rank;
     private float postYaw;
     // on its way to its place behind him, or how long until it notices he left
     private boolean along;
@@ -133,8 +133,9 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     }
 
     // One of the legion: it keeps this place (Dominio tells it when to fight).
-    void guards(Vec3 at, float yRot) {
+    void guards(Vec3 at, Vec3 rank, float yRot) {
         post = at;
+        this.rank = rank;
         postYaw = yRot;
     }
 
@@ -436,10 +437,22 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     }
 
     // Too far: it goes through the shadow and comes out by him.
-    private void home() {
-        Vec3 p = Sombras.place(lord, slot, kind());
-        JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight());
-        teleportTo(p.x, p.y, p.z);
+    void home() {
+        if (isVehicle()) {
+            return;
+        }
+        Vec3 p = post == null ? Sombras.place(lord, slot, kind()) : lord.position().add(rank);
+        double g = post == null ? p.y : Terreno.floor(level(), p.x, p.y, p.z);
+        if (Double.isNaN(g)) {
+            return;
+        }
+        if (post == null) {
+            JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight());
+        } else {
+            JwNet.send((ServerLevel) level(), JwNet.GOING, getId(), position(), lord.getId(), getBbHeight(), 1);
+            post = new Vec3(p.x, g, p.z);
+        }
+        teleportTo(p.x, g, p.z);
         getNavigation().stop();
         setNoGravity(false);
     }
@@ -581,6 +594,10 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         // Nobody to fight: it stands where it is. Told to follow, it lets him get some way off and then walks after him, no faster than
         // he goes himself (Stark 2026-12-25).
         private void calm(Kind k) {
+            if (post != null && !Dominio.stands(lord)) {
+                march(k);
+                return;
+            }
             if (post != null) {
                 if (position().subtract(post).horizontalDistanceSqr() > 1) {
                     getMoveControl().setWantedPosition(post.x, post.y, post.z, Sombras.speedFor(.16) / k.speed);
@@ -616,6 +633,40 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 getNavigation().moveTo(p.x, p.y, p.z, 1);
             }
             getNavigation().setSpeedModifier(Sombras.speedFor(Sombras.pace(lord)) / k.speed);
+        }
+
+        // The legion with its circle gone: it stays where it is, or walks with him, each one in its place of the ranks.
+        private void march(Kind k) {
+            if (!Sombras.follows(lord)) {
+                along = false;
+                return;
+            }
+            Vec3 p = lord.position().add(rank);
+            double d = Math.hypot(p.x - getX(), p.z - getZ());
+            if (d > 40) {
+                // stuck behind something: through the shadow
+                if (random.nextInt(12) == 0) {
+                    home();
+                }
+                return;
+            }
+            if (!along) {
+                if (d < 5) {
+                    notice = 4 + random.nextInt(20);
+                } else if (--notice <= 0) {
+                    along = true;
+                }
+                return;
+            }
+            if (d < .8 || !Sombras.walking(lord) && d < 2) {
+                along = false;
+                notice = 4 + random.nextInt(20);
+                return;
+            }
+            if (horizontalCollision && onGround()) {
+                getJumpControl().jump();
+            }
+            getMoveControl().setWantedPosition(p.x, getY(), p.z, Sombras.speedFor(Math.max(.16, Sombras.pace(lord) * (d > 7 ? 1.05 : 1))) / k.speed);
         }
 
         Fight() {

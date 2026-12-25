@@ -38,7 +38,7 @@ public final class Jinwoo {
                 new Ability(4000, 0, Dominio::use),
                 new Ability(0, 0, Sombras::use)),
                 List.of(new Ability(0, 0, Troca::use), new Ability(0, 0, Soltas::use), new Ability(360, 0, Queima::use),
-                        new Ability(2400, 0, Dominio::purple), new Ability(0, 0, Extracao::use)));
+                        new Ability(4800, 0, Dominio::purple), new Ability(0, 0, Extracao::use)));
     }
 
     public static void register() {
@@ -48,6 +48,7 @@ public final class Jinwoo {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post e) -> {
             if (e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && is(e.getEntity())) {
                 Troca.hit(e.getEntity());
+                Dominio.fought(e.getEntity());
             }
         });
     }
@@ -86,8 +87,7 @@ public final class Jinwoo {
             }
             case JwNet.ASK_OPEN -> Arsenal.sync(player, false);
             case JwNet.ASK_SUMMON -> {
-                if (f.length < 3 || !player.isAlive() || com.starkinhon.battlegroundsmod.combat.Stun.real(player) || com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(player)
-                        || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
+                if (f.length < 3 || !player.isAlive() || lost(player) || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {
                     return;
                 }
                 List<Integer> souls = new java.util.ArrayList<>();
@@ -121,6 +121,35 @@ public final class Jinwoo {
             }
             default -> {
             }
+        }
+    }
+
+    // Stunned, or in somebody's hands.
+    static boolean caught(LivingEntity e) {
+        return com.starkinhon.battlegroundsmod.combat.Stun.is(e) || com.starkinhon.battlegroundsmod.combat.Freeze.isFrozen(e);
+    }
+
+    // What keeps him from calling even them: his mind is not his (Gojo's Infinite Void and the damage it leaves), or his power is
+    // locked (sealedUntil: Madara's genjutsu, the Inverted Spear, Hakai).
+    private static boolean lost(LivingEntity e) {
+        return e.hasEffect(com.starkinhon.battlegroundsmod.ModEffects.BRAIN_DAMAGE) || com.starkinhon.battlegroundsmod.power.PowerLogic.sealed(e)
+                || com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(e);
+    }
+
+    // B, V and Shift+V: he calls his shadows at any moment, held or stunned too (Stark 2026-12-25).
+    public static boolean calls(LivingEntity e, int slot) {
+        if (slot != 3 && slot != 7 && slot != 11 || !is(e) || com.starkinhon.battlegroundsmod.power.SkillSwap.ref(e, slot) != null) {
+            return false;
+        }
+        // in the middle of a move of his own the domains wait for it
+        return e.isAlive() && !e.isSpectator() && !lost(e)
+                && (slot == 7 || e.getData(ModAttachments.POWER).busyTicks <= 0 || com.starkinhon.battlegroundsmod.combat.Stun.is(e));
+    }
+
+    // A move of his went off: a blow or a skill, not a call.
+    public static void used(LivingEntity e, int slot) {
+        if (slot != 3 && slot != 7 && slot != 11 && slot != 12 && is(e)) {
+            Dominio.fought(e);
         }
     }
 

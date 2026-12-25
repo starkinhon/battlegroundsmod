@@ -20,9 +20,10 @@ import net.minecraft.world.phys.Vec3;
 
 // The Monarch's Domain (V) and his Decree (Shift+V), second by second as in the preview: his shadow whirls, spreads over the
 // ground and the walls in a circle 80 blocks wide, the legion's heads come up, every eye lights in one wave, they stand. In
-// violet: a wave out of his feet lights the ground, the rim closes the circle and every shadow it reaches changes colour.
+// violet: a wave out of his feet lights the ground, the rim closes the circle and every shadow of his it reaches changes colour,
+// and keeps it wherever it goes, long after the circle is gone (Decree).
 public final class JwDominio {
-    private static final float R = 40, SPREAD = 1.35f, TAKES = 2.7f, EYES = 5, STAND = 5.75f, WAVE = 1.36f, WAVES = 1.75f, CLOSE = 2.2f;
+    private static final float R = 40, SPREAD = 1.35f, TAKES = 2.7f, EYES = 5, STAND = 5.75f, WAVE = 1.36f, WAVES = 1.75f, CLOSE = 3;
     private static final int FLOOR = 72, SPARKS = 73, RIM = 75;
     private static final class Dom {
         int lord;
@@ -40,8 +41,15 @@ public final class JwDominio {
         }
     }
 
+    // Everyone of his is violet: where it began, how long ago and for how long (seconds).
+    private static final class Decree {
+        double x, z;
+        float t, lasts, seen;
+        final JwGl.Scene scene = new JwGl.Scene();
+    }
+
     private static final Map<Integer, Dom> DOMS = new HashMap<>();
-    private static final JwGl.Scene TINTED = new JwGl.Scene();
+    private static final Map<Integer, Decree> DECREES = new HashMap<>();
     private static JwClip.Track floor, sparks, rim;
     private static float dark;
 
@@ -67,7 +75,14 @@ public final class JwDominio {
         }
         d.army = f[0] > 0;
         if (Math.abs(d.t - f[1]) > .6f) {
+            if (f[1] < d.t) {
+                // opened again on the same spot
+                d.beat = beats(f[1]);
+            }
             d.t = f[1];
+        }
+        if (f[3] < 0) {
+            d.p = -1;
         }
         d.until = f[2];
         if (f[3] >= 0 && (d.p < 0 || Math.abs(d.p - f[3]) > .6f)) {
@@ -76,6 +91,22 @@ public final class JwDominio {
         d.lasts = f[4];
         d.seen = 0;
     }
+
+    static void decree(int lord, Vec3 pos, float[] f) {
+        Decree d = DECREES.computeIfAbsent(lord, k -> new Decree());
+        d.x = pos.x + f[0];
+        d.z = pos.z + f[1];
+        // the end: whatever is left of the colour goes from there
+        if (f[2] >= f[3]) {
+            d.lasts = Math.min(d.lasts, d.t + FADE);
+        } else {
+            d.lasts = f[3];
+            d.t = Math.abs(d.t - f[2]) > .6f ? f[2] : d.t;
+        }
+        d.seen = 0;
+    }
+
+    private static final float FADE = 2.4f;
 
     private static float smooth(float k) {
         return JwCapa.smooth(k);
@@ -153,6 +184,11 @@ public final class JwDominio {
 
     static void frame(ClientLevel level, double T, float dt, Vec3 cam) {
         dark = 0;
+        DECREES.values().removeIf(d -> (d.t += dt) > d.lasts || (d.seen += dt) > 8);
+        for (Map.Entry<Integer, Decree> q : DECREES.entrySet()) {
+            q.getValue().scene.at(JwGl.WORLD.x, JwGl.WORLD.y, JwGl.WORLD.z, 0);
+            tint(q.getValue().scene, q.getKey());
+        }
         if (DOMS.isEmpty()) {
             return;
         }
@@ -231,7 +267,10 @@ public final class JwDominio {
             q.set("uTopo", d.topo.texture());
             if (t > SPREAD) {
                 JwGl.Scene in = new JwGl.Scene().at(s.x, s.y, s.z, 0);
-                tint(in);
+                in.ro[0] = ex;
+                in.ro[1] = ez;
+                in.ro[2] = Math.min(d.wave, R + 1);
+                in.ro[3] = d.lit;
                 q = JwGl.add(JwGl.mat(SPARKS), JwGl.geo(sparks.geo), in, sparks.order);
                 q.set("uE", ex, 0, ez);
                 q.set("uK", (.5f + .5f * d.lit) * d.k * Mth.clamp((t - SPREAD) / .5f, 0, 1));
@@ -246,11 +285,12 @@ public final class JwDominio {
         double far = cam.subtract(d.at).horizontalDistance();
         dark = Math.max(dark, .75f * smooth(t / 2.5f) * (1 - smooth(shut)) * Mth.clamp(1 - (float) (far - R) / 50, 0, 1));
         if (d.lit > .1f) {
+            float on = d.lit * (1 - smooth(shut));
             float[][] in = {{0, 0, 26, 1}, {-13, 0, 16, .7f}, {9, 9, 17, .6f}, {9, -9, 17, .6f}};
             JwGl.Scene s = new JwGl.Scene().at(d.at.x, d.at.y, d.at.z, d.yaw);
             for (float[] l : in) {
                 if (Math.hypot(l[0], l[1]) < d.wave) {
-                    JwLamps.add(s.world(l[1], 3.2, l[0]), l[2], l[3] * d.lit, JwLamps.PURPLE);
+                    JwLamps.add(s.world(l[1], 3.2, l[0]), l[2], l[3] * on, JwLamps.PURPLE);
                 }
             }
             for (int i = 0; i < 8 && d.rim > .1f; i++) {
@@ -265,24 +305,26 @@ public final class JwDominio {
         }
     }
 
-    // What the domain does to one of the troop standing in it: the wave of the Decree lights it as it goes by, and at the word they
-    // all stand on guard.
+    // What it does to one of the troop: the wave of the Decree lights it as it goes by, and at the word they all stand on guard.
     static void touch(JwSombras.Seen s) {
         s.guard = false;
+        Decree q = DECREES.isEmpty() ? null : DECREES.get(s.e.lordId());
+        if (q != null) {
+            float r = (float) Math.hypot(s.at.x - q.x, s.at.z - q.z), lit = lit(q), w = q.t - WAVE - (r < R ? WAVES * (float) Math.pow(r / (R + 1.5f), 1 / .72) : WAVES + (r - R) / FAR);
+            if (w >= 0 && lit > 0) {
+                s.hot = Math.max(s.hot, w < .1f ? 1.25f : Mth.lerp(smooth((w - .1f) / 1.4f), 1.25f, .28f) * lit);
+                s.eye *= Mth.lerp(smooth((w - .1f) / 1.4f), 2.1f, Mth.lerp(lit, 1, 1.35f));
+            }
+            s.guard = w > .2f && w < 3;
+        }
         for (Dom d : DOMS.values()) {
-            float r = (float) Math.hypot(s.at.x - d.at.x, s.at.z - d.at.z);
-            if (r > R) {
+            if (!d.army || d.lord != s.e.lordId() || Math.hypot(s.at.x - d.at.x, s.at.z - d.at.z) > R) {
                 continue;
             }
-            float w = d.p < 0 ? -1 : d.p - WAVE - WAVES * (float) Math.pow(r / (R + 1.5f), 1 / .72);
-            if (w >= 0 && d.lit > 0) {
-                s.hot = Math.max(s.hot, w < .1f ? 1.25f : Mth.lerp(smooth((w - .1f) / 1.4f), 1.25f, .28f) * d.lit);
-                s.eye *= Mth.lerp(smooth((w - .1f) / 1.4f), 2.1f, 1.35f);
-            }
-            if (d.army && d.t > 8.4f && d.t < 9.4f) {
+            if (d.t > 8.4f && d.t < 9.4f) {
                 s.hot = Math.max(s.hot, 9.4f - d.t);
             }
-            s.guard = d.army && d.t > 8.35f && d.t < 12 || w > .2f && w < 3;
+            s.guard |= d.t > 8.35f && d.t < 12;
         }
     }
 
@@ -310,31 +352,46 @@ public final class JwDominio {
     static void clear() {
         DOMS.values().forEach(d -> d.topo.free());
         DOMS.clear();
+        DECREES.clear();
         dark = 0;
     }
 
-    // Whatever stands inside the purple domain turns purple (Shift+V).
-    static void tint(JwGl.Scene s) {
-        s.ro[3] = 0;
-        for (Dom d : DOMS.values()) {
-            if (d.lit > 0 && Math.hypot(s.x - d.at.x, s.z - d.at.z) < R + 60) {
-                double x = d.at.x - s.x, z = d.at.z - s.z, a = Math.sin(s.yaw), c = Math.cos(s.yaw);
-                s.ro[0] = (float) (c * x - a * z);
-                s.ro[1] = (float) (a * x + c * z);
-                s.ro[2] = Math.min(d.wave, R + 1);
-                s.ro[3] = d.lit;
-                return;
-            }
-        }
+    // past the circle the wave goes on, blocks a second
+    private static final float FAR = 70;
+
+    private static float lit(Decree d) {
+        return d.t < WAVE ? 0 : 1 - smooth((d.t - d.lasts + FADE) / (FADE - .1f));
     }
 
-    // The world itself, purple where the domain is.
-    static JwGl.Scene scene() {
-        if (DOMS.isEmpty()) {
-            return JwGl.WORLD;
+    // The colour of the light his shadows give.
+    static float[] light(int lord) {
+        Decree d = DECREES.isEmpty() ? null : DECREES.get(lord);
+        return d != null && lit(d) > .5f ? JwLamps.PURPLE : JwLamps.BLUE;
+    }
+
+    // A shadow of his is violet from when the wave reaches it, inside the circle or out of it (Stark 2026-12-25).
+    static void tint(JwGl.Scene s, int lord) {
+        s.ro[3] = 0;
+        Decree d = DECREES.isEmpty() ? null : DECREES.get(lord);
+        if (d == null || d.t < WAVE) {
+            return;
         }
-        TINTED.at(JwGl.WORLD.x, JwGl.WORLD.y, JwGl.WORLD.z, 0);
-        tint(TINTED);
-        return TINTED.ro[3] > 0 ? TINTED : JwGl.WORLD;
+        float p = d.t - WAVE;
+        if (p > WAVES + 5) {
+            s.ro[0] = s.ro[1] = 0;
+            s.ro[2] = 9999;
+        } else {
+            double x = d.x - s.x, z = d.z - s.z, a = Math.sin(s.yaw), c = Math.cos(s.yaw);
+            s.ro[0] = (float) (c * x - a * z);
+            s.ro[1] = (float) (a * x + c * z);
+            s.ro[2] = p < WAVES ? (R + 1.5f) * (float) Math.pow(p / WAVES, .72) : R + 1.5f + (p - WAVES) * FAR;
+        }
+        s.ro[3] = lit(d);
+    }
+
+    // The world itself, for what is his in it.
+    static JwGl.Scene scene(int lord) {
+        Decree d = DECREES.isEmpty() ? null : DECREES.get(lord);
+        return d == null || d.scene.ro[3] <= 0 ? JwGl.WORLD : d.scene;
     }
 }

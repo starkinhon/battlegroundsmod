@@ -19,12 +19,15 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-// V, the Monarch's Domain: his shadow opens into a circle 80 blocks wide and the whole army comes out of it, for free while it
-// lasts; the rest of the circle fills with a legion of real soldiers (Sombras.legion), that go for whoever is among them. Shift+V, his Decree: the same ground lit
-// in violet, every shadow of his half stronger. He only stands there (Stark 2026-12-25).
+// V, the Monarch's Domain, and Shift+V, his Decree: not attacks, a call (Stark 2026-12-25). His shadow opens into a circle 80 blocks
+// wide and the army comes out of it: with the V everyone he has and a legion of real soldiers that fills the rest (Sombras.legion);
+// with the Shift+V everyone he has, in violet. The circle stays for as long as he is in it and doesn't fight; when he leaves or
+// fights it runs back into the ground, and what it did goes on: the army stays STAYS more, and every shadow of his, wherever
+// it is, is violet and half stronger for DECREE, as long as the V takes to come back. He only stands there.
 final class Dominio {
     static final double R = 40;
-    private static final int LASTS = 1100, DECREE = 700, CLOSING = 44;
+    static final int DECREE = 4000;
+    private static final int STAYS = 1100, CLOSING = 60, OPENING = 160;
     // seconds of the preview: the shadow starts to spread, how long it takes, the eyes light up, they stand
     static final double SPREAD = 1.35, TAKES = 2.7, EYES = 5, STAND = 5.75;
 
@@ -32,11 +35,26 @@ final class Dominio {
         LivingEntity lord;
         ServerLevel level;
         Vec3 at;
-        int age, until, purple = -1, purpleUntil;
-        boolean army, over;
+        // the Decree's: when it came
+        int age, purple = -1;
+        boolean army, over, fought;
+    }
+
+    // What was called: free for him until it goes. left: ticks, counted once the circle is gone (-1: it is there).
+    private static final class Army {
+        Vec3 at;
+        int left = -1;
+    }
+
+    private static final class Decree {
+        ServerLevel level;
+        Vec3 at;
+        int age;
     }
 
     private static final Map<LivingEntity, Area> AREAS = new HashMap<>();
+    private static final Map<LivingEntity, Army> ARMIES = new HashMap<>();
+    private static final Map<LivingEntity, Decree> DECREES = new HashMap<>();
 
     private Dominio() {
     }
@@ -47,12 +65,22 @@ final class Dominio {
 
     static void resetStatics() {
         AREAS.clear();
+        ARMIES.clear();
+        DECREES.clear();
     }
 
-    // What the shadows of this caster are worth now: half more inside the purple domain.
+    // What the shadows of this caster are worth now: half more under the Decree.
     static float might(LivingEntity lord) {
+        Decree d = DECREES.isEmpty() ? null : DECREES.get(lord);
+        return d != null && d.age >= 27 ? 1.5f : 1;
+    }
+
+    // He fights: the circle begins to go.
+    static void fought(LivingEntity lord) {
         Area a = AREAS.isEmpty() ? null : AREAS.get(lord);
-        return a != null && !a.over && a.purple >= 27 && a.age < a.purpleUntil ? 1.5f : 1;
+        if (a != null && a.age > (a.army || a.purple < 0 ? OPENING : 60)) {
+            a.fought = true;
+        }
     }
 
     // When the edge of the shadow gets this far, in seconds.
@@ -77,8 +105,10 @@ final class Dominio {
         if (old != null) {
             end(old);
         }
-        Area a = open(caster, level, at, LASTS);
+        Sombras.legionBack(caster, at);
+        Area a = open(caster, level, at);
         a.army = true;
+        send(a);
         hold(caster, 114);
         SubCommon.sound(level, at, SoundEvents.WARDEN_HEARTBEAT, 4, .5f);
         Tasks.later(27, () -> {
@@ -87,19 +117,14 @@ final class Dominio {
         });
         Tasks.later((int) (EYES * 20), () -> SubCommon.sound(level, at, SoundEvents.WARDEN_SONIC_CHARGE, 5, .6f));
         Tasks.later((int) (STAND * 20), () -> SubCommon.sound(level, at, SoundEvents.WARDEN_ROAR, 5, .6f));
-        Sombras.army(caster, level, at);
+        call(caster, at);
+        Sombras.army(caster, level, at, true);
         return true;
     }
 
     static boolean purple(LivingEntity caster, ServerLevel level) {
         Area a = AREAS.get(caster);
-        if (Sombras.of(caster).isEmpty()) {
-            return Jinwoo.no(caster, "sem_nada");
-        }
-        if (a == null || a.over || a.at.distanceTo(caster.position()) > R || a.purple >= 0 && a.age < a.purpleUntil) {
-            if (a != null && !a.over && a.purple >= 0) {
-                return false;
-            }
+        if (a == null || a.over || a.at.distanceTo(caster.position()) > R || a.purple >= 0) {
             Vec3 at = floor(caster, level);
             if (at == null) {
                 return Jinwoo.no(caster, "no_chao");
@@ -107,13 +132,18 @@ final class Dominio {
             if (a != null) {
                 end(a);
             }
-            a = open(caster, level, at, DECREE);
+            a = open(caster, level, at);
+            call(caster, at);
+            Sombras.army(caster, level, at, false);
         }
         a.purple = a.age;
-        a.purpleUntil = a.age + DECREE;
-        a.until = Math.max(a.until, a.purpleUntil);
         hold(caster, 42);
         send(a);
+        Decree d = new Decree();
+        d.level = level;
+        d.at = a.at;
+        DECREES.put(caster, d);
+        send(caster, d);
         Vec3 at = a.at;
         SubCommon.sound(level, at, SoundEvents.WARDEN_HEARTBEAT, 4, .6f);
         Tasks.later(27, () -> {
@@ -123,31 +153,46 @@ final class Dominio {
         return true;
     }
 
+    private static void call(LivingEntity lord, Vec3 at) {
+        Army m = new Army();
+        m.at = at;
+        ARMIES.put(lord, m);
+    }
+
+    // Held up in the air by somebody, or thrown: it opens on the ground under him.
     private static Vec3 floor(LivingEntity caster, ServerLevel level) {
         double y = Terreno.floor(level, caster.getX(), caster.getY(), caster.getZ());
-        return Double.isNaN(y) || Math.abs(y - caster.getY()) > 3 ? null : new Vec3(caster.getX(), y, caster.getZ());
+        return Double.isNaN(y) || Math.abs(y - caster.getY()) > (Jinwoo.caught(caster) ? 24 : 3) ? null : new Vec3(caster.getX(), y, caster.getZ());
     }
 
     private static void hold(LivingEntity caster, int ticks) {
+        if (Jinwoo.caught(caster)) {
+            // somebody has him: the call goes out anyway, and he is free when they let go
+            return;
+        }
         Freeze.holdLookFree(caster, ticks);
         SubCommon.busy(caster, ticks);
     }
 
-    private static Area open(LivingEntity lord, ServerLevel level, Vec3 at, int lasts) {
+    private static Area open(LivingEntity lord, ServerLevel level, Vec3 at) {
         Area a = new Area();
         a.lord = lord;
         a.level = level;
         a.at = at;
-        a.until = lasts;
         AREAS.put(lord, a);
-        send(a);
         return a;
     }
 
-    // Everything about it, so that whoever arrives in the middle sees it as it is.
+    // Everything about it, so that whoever arrives in the middle sees it as it is. Nobody knows when it ends until it does.
     private static void send(Area a) {
-        JwNet.send(a.level, JwNet.DOMAIN, a.lord.getId(), a.at, a.army ? 1 : 0, a.age / 20.0, a.until / 20.0, a.purple < 0 ? -1 : (a.age - a.purple) / 20.0,
-                a.purple < 0 ? 0 : (a.purpleUntil - a.purple) / 20.0);
+        JwNet.send(a.level, JwNet.DOMAIN, a.lord.getId(), a.at, a.army ? 1 : 0, a.age / 20.0, a.over ? (a.age + CLOSING) / 20.0 : 1e6, a.purple < 0 ? -1 : (a.age - a.purple) / 20.0,
+                DECREE / 20.0);
+    }
+
+    // Seen by whoever is near him, not near where he said it.
+    private static void send(LivingEntity lord, Decree d) {
+        Vec3 p = lord.position();
+        JwNet.send(d.level, JwNet.DECREE, lord.getId(), p, d.at.x - p.x, d.at.z - p.z, d.age / 20.0, DECREE / 20.0);
     }
 
     private static void end(Area a) {
@@ -155,51 +200,76 @@ final class Dominio {
             return;
         }
         a.over = true;
-        a.until = a.age + CLOSING;
         send(a);
-        if (a.army) {
-            Sombras.dismissed(a.lord, a.at);
+        AREAS.remove(a.lord, a);
+        Army m = ARMIES.get(a.lord);
+        if (m != null) {
+            m.left = STAYS;
         }
         SubCommon.sound(a.level, a.at, SoundEvents.SOUL_ESCAPE.value(), 5, .5f);
     }
 
+    private static boolean gone(LivingEntity lord, ServerLevel level) {
+        return !lord.isAlive() || lord.isRemoved() || !Jinwoo.is(lord) || lord.level() != level;
+    }
+
     private static void tick() {
-        if (AREAS.isEmpty()) {
-            return;
-        }
         for (Area a : List.copyOf(AREAS.values())) {
             a.age++;
-            if (a.over || !a.lord.isAlive() || a.lord.isRemoved() || !Jinwoo.is(a.lord) || a.lord.level() != a.level || a.age >= a.until - CLOSING) {
+            Vec3 p = a.lord.position();
+            boolean out = a.age > OPENING && (Math.hypot(p.x - a.at.x, p.z - a.at.z) > R || Math.abs(p.y - a.at.y) > R);
+            // nothing left of the Decree, and it never was more than that
+            boolean spent = a.purple >= 0 && !a.army && a.age - a.purple >= DECREE - CLOSING;
+            if (a.fought || out || spent || gone(a.lord, a.level)) {
                 end(a);
-                AREAS.remove(a.lord, a);
-                continue;
-            }
-            if (a.age % 40 == 0) {
+            } else if (a.age % 40 == 0) {
                 send(a);
             }
-            if (a.army && a.age > 160 && a.age % 10 == 0) {
-                legion(a);
+        }
+        for (Map.Entry<LivingEntity, Decree> q : List.copyOf(DECREES.entrySet())) {
+            Decree d = q.getValue();
+            if (++d.age >= DECREE || gone(q.getKey(), d.level)) {
+                DECREES.remove(q.getKey());
+                d.age = DECREE;
+                send(q.getKey(), d);
+            } else if (d.age % 40 == 0) {
+                send(q.getKey(), d);
+            }
+        }
+        for (Map.Entry<LivingEntity, Army> q : List.copyOf(ARMIES.entrySet())) {
+            LivingEntity lord = q.getKey();
+            Army m = q.getValue();
+            if (!lord.isAlive() || lord.isRemoved() || !Jinwoo.is(lord)) {
+                ARMIES.remove(lord);
+            } else if (m.left >= 0 && --m.left < 0) {
+                ARMIES.remove(lord);
+                Sombras.dismissed(lord);
+            } else if (lord.tickCount % 10 == 0) {
+                legion(lord, (ServerLevel) lord.level());
             }
         }
     }
 
     // Whoever is among them has the nearest of the legion on him, so many at a time: one falls, the next one steps up. The rest
-    // keep their places.
-    private static void legion(Area a) {
-        List<SombraEntity> men = Sombras.legion(a.lord);
+    // keep their places. With the circle gone they go for whoever he fights, and for the monsters round him.
+    private static void legion(LivingEntity lord, ServerLevel level) {
+        List<SombraEntity> men = Sombras.legion(lord);
         if (men.isEmpty()) {
             return;
         }
+        Area a = stands(lord) ? AREAS.get(lord) : null;
+        Vec3 at = a != null ? a.at : lord.position();
+        double reach = a != null ? 30 : 70;
         List<LivingEntity> in = new ArrayList<>();
-        for (LivingEntity e : Combat.inRadius(a.level, a.at, R + 1, a.lord)) {
-            if (in.size() < 10 && !(e instanceof SombraEntity) && Sombras.foe(a.lord, e, 200) && Sombras.enemy(a.lord, e) && !SubCommon.hasState(e, "agarrado")) {
+        for (LivingEntity e : Combat.inRadius(level, at, R + 1, lord)) {
+            if (in.size() < 10 && !(e instanceof SombraEntity) && Sombras.foe(lord, e, 200) && (a != null ? Sombras.enemy(lord, e) : Sombras.worth(lord, e)) && !SubCommon.hasState(e, "agarrado")) {
                 in.add(e);
             }
         }
         List<SombraEntity> free = new ArrayList<>();
         Map<LivingEntity, Integer> on = new HashMap<>();
         for (SombraEntity s : men) {
-            if (s.getTarget() != null && (!in.contains(s.getTarget()) || s.distanceTo(s.getTarget()) > 26)) {
+            if (s.getTarget() != null && (!in.contains(s.getTarget()) || s.distanceTo(s.getTarget()) > reach)) {
                 s.after(null);
             }
             if (s.getTarget() == null) {
@@ -212,7 +282,7 @@ final class Dominio {
             int want = EACH - on.getOrDefault(e, 0);
             if (want > 0) {
                 free.sort(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(e)));
-                for (int i = 0; i < want && !free.isEmpty() && free.getFirst().distanceTo(e) < 20; i++) {
+                for (int i = 0; i < want && !free.isEmpty() && free.getFirst().distanceTo(e) < reach - 6; i++) {
                     free.removeFirst().after(e);
                 }
             }
@@ -221,9 +291,15 @@ final class Dominio {
 
     private static final int EACH = 12;
 
-    // The domain he opened there is still open.
-    static boolean stands(LivingEntity lord, Vec3 at) {
+    // The army he called there is still his.
+    static boolean calls(LivingEntity lord, Vec3 at) {
+        Army m = ARMIES.get(lord);
+        return m != null && m.at == at;
+    }
+
+    // The circle of his V is open.
+    static boolean stands(LivingEntity lord) {
         Area a = AREAS.get(lord);
-        return a != null && !a.over && a.army && a.at == at;
+        return a != null && a.army;
     }
 }

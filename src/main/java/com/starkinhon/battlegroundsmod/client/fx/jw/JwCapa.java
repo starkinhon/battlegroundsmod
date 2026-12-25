@@ -82,6 +82,7 @@ final class JwCapa {
     private static JwGl.Geo box, strip, tube, floor;
 
     private static final class Exit {
+        int lord;
         Vec3 p;
         float r, h, dur, peak, t, k;
         int seat = -1;
@@ -102,8 +103,9 @@ final class JwCapa {
     }
 
     // peak: when the body itself comes up; before that the light is weak.
-    static void exit(Vec3 p, float r, float dur, float h, float peak, float delay) {
+    static void exit(Vec3 p, float r, float dur, float h, float peak, float delay, int lord) {
         Exit e = new Exit();
+        e.lord = lord;
         e.p = p;
         e.r = r;
         e.dur = dur;
@@ -217,12 +219,12 @@ final class JwCapa {
             e.k = e.t <= 0 ? 0 : in * Mth.lerp(smooth((e.t - e.peak + .25f) / .6f), .42f, 1) * out;
         }
         JwGl.Scene o = JwGl.WORLD;
-        int n = EXITS.size();
-        if (n > 0) {
+        for (int lord : EXITS.stream().map(e -> e.lord).distinct().toList()) {
+            int n = EXITS.size();
             float[] a = new float[n * 4], b = new float[n * 2], c = new float[n * 4], d = new float[n];
             int i = 0, m = 0, lamps = 0;
             for (Exit e : EXITS) {
-                if (e.k < .01f) {
+                if (e.k < .01f || e.lord != lord) {
                     continue;
                 }
                 float x = (float) (e.p.x - o.x), y = (float) (e.p.y - o.y), z = (float) (e.p.z - o.z);
@@ -241,14 +243,14 @@ final class JwCapa {
                     d[m++] = e.k;
                 }
                 if (lamps++ < 8) {
-                    JwLamps.add(e.p.add(0, 1.1, 0), 3.2f + e.r * 1.5f, 1.25f * e.k, JwLamps.BLUE);
+                    JwLamps.add(e.p.add(0, 1.1, 0), 3.2f + e.r * 1.5f, 1.25f * e.k, JwDominio.light(lord));
                 }
             }
-            JwGl.Draw q = JwGl.add(JwGl.mat(12), tube, o, 34);
+            JwGl.Draw q = JwGl.add(JwGl.mat(12), tube, JwDominio.scene(lord), 34);
             q.live = new float[][] {null, a, b};
             q.count = i;
             q.set("uCa", CAPES.isEmpty() ? 0 : 1);
-            q = JwGl.add(JwGl.mat(13), floor, o, 4.5f);
+            q = JwGl.add(JwGl.mat(13), floor, JwDominio.scene(lord), 4.5f);
             q.live = new float[][] {null, c, d};
             q.count = m;
         }

@@ -77,6 +77,7 @@ final class JwSombras {
         Vec3 a, b, c, p, v = Vec3.ZERO;
         float t = -.001f, dur, r, R, x, hot = 1, seed = JwParts.rr(0, 40);
         boolean burst;
+        int lord;
     }
 
     // a trail of puddles running along the ground from one place to another
@@ -106,6 +107,7 @@ final class JwSombras {
             case JwNet.BALL -> {
                 Seen s = SEEN.get(id);
                 Orb o = new Orb();
+                o.lord = s != null ? s.e.lordId() : level.getEntity(id) instanceof SombraEntity e ? e.lordId() : -1;
                 o.a = s != null && s.at != Vec3.ZERO && !s.e.kind().named() ? hand(s) : pos;
                 o.b = pos.add(f[0], f[1], f[2]);
                 Vec3 d = o.b.subtract(o.a);
@@ -118,7 +120,7 @@ final class JwSombras {
                 if (s != null) {
                     s.orb = 0;
                 }
-                JwLamps.boom(o.a, 1.6f, .25f, JwLamps.BLUE);
+                JwLamps.boom(o.a, 1.6f, .25f, JwDominio.light(o.lord));
             }
             case JwNet.SHADE -> JwVeste.receive(id, pos, f);
             case JwNet.SOUL -> JwAlma.receive(level, id, pos, f);
@@ -151,7 +153,7 @@ final class JwSombras {
             return;
         }
         float r = Mth.clamp(height * .5f, .7f, 1.9f);
-        JwFx.pool(pos, r, 2.2f, .4f);
+        JwFx.pool(pos, r, 2.2f, .4f, lord);
         for (int i = 0; i < 6 + height * 4; i++) {
             JwParts.wisp(pos.add(JwParts.rr(-.7, .7) * r, JwParts.rr(.1, height), JwParts.rr(-.7, .7) * r), new Vec3(JwParts.rr(-.8, .8), JwParts.rr(-1.6, .9), JwParts.rr(-.8, .8)), JwParts.rr(.35, .8),
                     JwParts.rr(.4, .8), JwParts.RND.nextFloat() < .25f ? .7f : .2f);
@@ -203,9 +205,9 @@ final class JwSombras {
                     if (s.rising() && !s.kind().named()) {
                         float up = s.rise() / 20f;
                         if (up < 3) {
-                            JwFx.pool(e.position(), .85f, 5, .3f);
+                            JwFx.pool(e.position(), .85f, 5, .3f, s.lordId());
                         }
-                        JwCapa.exit(e.position(), .72f, up + .7f, 2.1f, up < 3 ? .75f : up - 1.9f, .1f);
+                        JwCapa.exit(e.position(), .72f, up + .7f, 2.1f, up < 3 ? .75f : up - 1.9f, .1f, s.lordId());
                     }
                 }
             }
@@ -257,6 +259,7 @@ final class JwSombras {
                 JwClip c = JwClip.get(m.kind.id() + "_parado");
                 if (c != null) {
                     JwGl.Scene sc = new JwGl.Scene().at(m.at.x, m.at.y - 1.4 * q * q, m.at.z, m.yaw);
+                    JwDominio.tint(sc, m.lord);
                     for (int i = 0; i < c.tracks.length; i++) {
                         if (!c.tracks[i].owner.isEmpty() && c.tracks[i].mat != 0) {
                             JwPlay.track(null, level, c.tracks[i], i, sc, 0, cam, null);
@@ -271,8 +274,15 @@ final class JwSombras {
             // nearest first, so that each group of six is near together
             men.sort(java.util.Comparator.comparingDouble(s -> s.at.distanceToSqr(cam)));
         }
-        figures(men, melting(SombraEntity.Kind.SOLDADO), false, T, cam);
-        figures(mages, melting(SombraEntity.Kind.MAGO), true, T, cam);
+        // each lord's together: they may be violet
+        java.util.Set<Integer> lords = new java.util.LinkedHashSet<>();
+        men.forEach(s -> lords.add(s.e.lordId()));
+        mages.forEach(s -> lords.add(s.e.lordId()));
+        MELTS.forEach(m -> lords.add(m.lord));
+        for (int lord : lords) {
+            figures(lord, lords.size() < 2 ? men : men.stream().filter(s -> s.e.lordId() == lord).toList(), melting(SombraEntity.Kind.SOLDADO, lord), false, T, cam);
+            figures(lord, lords.size() < 2 ? mages : mages.stream().filter(s -> s.e.lordId() == lord).toList(), melting(SombraEntity.Kind.MAGO, lord), true, T, cam);
+        }
         orbs(level, mages, T, dt, cam);
         trails(level, dt);
         JwCapa.frame(level, dt, T);
@@ -280,8 +290,8 @@ final class JwSombras {
         JwAlma.frame(level, T, dt, cam);
     }
 
-    private static List<Melt> melting(SombraEntity.Kind k) {
-        return MELTS.stream().filter(m -> m.kind == k).toList();
+    private static List<Melt> melting(SombraEntity.Kind k, int lord) {
+        return MELTS.stream().filter(m -> m.kind == k && m.lord == lord).toList();
     }
 
     // ---------- the eight ----------
@@ -346,7 +356,7 @@ final class JwSombras {
         }
         Vec3 p = s.at.add(s.off);
         JwGl.Scene sc = new JwGl.Scene().at(p.x, p.y + up, p.z, s.yaw);
-        JwDominio.tint(sc);
+        JwDominio.tint(sc, s.e.lordId());
         Matrix4f lean = lean(s, k, ridden && air, dt);
         s.seat = null;
         float hurt = s.e.hurtTime > 0 ? s.e.hurtTime / 10f : 0;
@@ -567,7 +577,7 @@ final class JwSombras {
         return new JwGl.Scene().at(s.at.x, s.at.y + s.y + hover(s), s.at.z, s.yaw).world(o.x, o.y, o.z);
     }
 
-    private static void figures(List<Seen> live, List<Melt> gone, boolean mage, double T, Vec3 cam) {
+    private static void figures(int lord, List<Seen> live, List<Melt> gone, boolean mage, double T, Vec3 cam) {
         int all = live.size() + gone.size();
         for (int at = 0; at < all; at += DOLLS) {
             int n = Math.min(DOLLS, all - at);
@@ -591,7 +601,7 @@ final class JwSombras {
                 S[i * 2 + 1] = 0;
                 far += p.distanceTo(cam) / n;
             }
-            batch(JwDominio.scene(), mage ? "mago" : "soldado", pm, I, K, S, n, (float) far, null);
+            batch(JwDominio.scene(lord), mage ? "mago" : "soldado", pm, I, K, S, n, (float) far, null);
         }
     }
 
@@ -666,10 +676,10 @@ final class JwSombras {
         return core != null && flame != null;
     }
 
-    private static void orb(Vec3 p, float r, float x, float hot, Vec3 v, float seed, double T, Vec3 cam) {
+    private static void orb(int lord, Vec3 p, float r, float x, float hot, Vec3 v, float seed, double T, Vec3 cam) {
         float q = -Math.min(.09f, 1.7f / ((float) v.length() + 1));
         for (JwClip.Track t : new JwClip.Track[] {core, flame}) {
-            JwGl.Scene s = JwDominio.scene();
+            JwGl.Scene s = JwDominio.scene(lord);
             JwGl.Draw d = JwGl.add(JwGl.mat(t.mat), JwGl.geo(t.geo), s, t.order);
             d.model.translation((float) (p.x - s.x), (float) (p.y - s.y), (float) (p.z - s.z));
             d.set("uTm", (float) (T % 3600));
@@ -695,7 +705,7 @@ final class JwSombras {
     // A soul over a body: the same black fire (client/fx/jw/JwAlma).
     static void soul(Vec3 p, float r, float x, float hot, float seed, double T, Vec3 cam) {
         if (orbReady() && r > .01f) {
-            orb(p, r, x, hot, Vec3.ZERO, seed, T, cam);
+            orb(-1, p, r, x, hot, Vec3.ZERO, seed, T, cam);
         }
     }
 
@@ -707,9 +717,9 @@ final class JwSombras {
         for (Seen s : mages) {
             if (s.orb > .01f && s.at.distanceTo(cam) < 60) {
                 Vec3 h = hand(s);
-                orb(h, s.orb, 0, 1, Vec3.ZERO, s.seed * 40, T, cam);
+                orb(s.e.lordId(), h, s.orb, 0, 1, Vec3.ZERO, s.seed * 40, T, cam);
                 if (lit++ < 6) {
-                    JwLamps.add(h, 2.6f + s.orb * 6, .55f + s.orb * .9f, JwLamps.BLUE);
+                    JwLamps.add(h, 2.6f + s.orb * 6, .55f + s.orb * .9f, JwDominio.light(s.e.lordId()));
                 }
             }
         }
@@ -729,9 +739,9 @@ final class JwSombras {
                     o.burst = true;
                     o.t = 0;
                     o.v = Vec3.ZERO;
-                    JwLamps.boom(o.b.add(0, .6, 0), o.R * 2.2f, .7f, JwLamps.BLUE);
+                    JwLamps.boom(o.b.add(0, .6, 0), o.R * 2.2f, .7f, JwDominio.light(o.lord));
                     JwFx.sparks(o.b, Math.round(5 + o.R * 3), 5);
-                    JwFx.pool(o.b.add(0, -.9, 0), o.R * .8f, 4, .16f);
+                    JwFx.pool(o.b.add(0, -.9, 0), o.R * .8f, 4, .16f, o.lord);
                 }
             } else {
                 float q = Mth.clamp(o.t / (.62f + o.R * .05f), 0, 1);
@@ -744,8 +754,8 @@ final class JwSombras {
                 o.p = o.b.add(0, q * o.R * .3, 0);
                 o.hot = 1 + 1.2f * (1 - q);
             }
-            orb(o.p, o.r, o.x, o.hot, o.v, o.seed, T, cam);
-            JwLamps.add(o.p.add(0, o.r * .4, 0), 2.6f + o.r * 6, (1 - o.x) * Math.min(1.5f, .55f + o.r * .9f), JwLamps.BLUE);
+            orb(o.lord, o.p, o.r, o.x, o.hot, o.v, o.seed, T, cam);
+            JwLamps.add(o.p.add(0, o.r * .4, 0), 2.6f + o.r * 6, (1 - o.x) * Math.min(1.5f, .55f + o.r * .9f), JwDominio.light(o.lord));
         }
     }
 
@@ -757,7 +767,7 @@ final class JwSombras {
                 double q = (t.i + .5) / t.n;
                 Vec3 p = t.a.lerp(t.b, q).add(d.z * Math.sin(q * 5) * .35 * Math.sin(q * Math.PI), 0, -d.x * Math.sin(q * 5) * .35 * Math.sin(q * Math.PI));
                 if (t.i % 2 == 0) {
-                    JwFx.pool(p, (float) Mth.lerp(q, .62, .95), 1.1f, .10f);
+                    JwFx.pool(p, (float) Mth.lerp(q, .62, .95), 1.1f, .10f, t.lord);
                 }
                 for (int j = 0; j < 3; j++) {
                     JwParts.wisp(p.add(0, .1, 0), new Vec3(d.x * 5 + JwParts.rr(-.6, .6), JwParts.rr(.3, 1.4), d.z * 5 + JwParts.rr(-.6, .6)), JwParts.rr(.4, .8), JwParts.rr(.35, .7), .6f);
@@ -766,7 +776,7 @@ final class JwSombras {
             }
             if (t.t > t.dur) {
                 TRAILS.remove(t);
-                JwFx.pool(t.b, 1.8f, 2, .2f);
+                JwFx.pool(t.b, 1.8f, 2, .2f, t.lord);
                 JwLamps.boom(t.b.add(0, 1, 0), 4, .5f, JwLamps.BLUE);
                 JwFx.sparks(t.b.add(0, .3, 0), 8, 5);
             }

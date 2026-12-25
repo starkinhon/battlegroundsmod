@@ -89,6 +89,9 @@ public final class Soltas {
 
     // He threw a punch at someone (or at nobody): that one comes first.
     public static void punched(LivingEntity caster, LivingEntity target) {
+        if (target != null) {
+            Dominio.fought(caster);
+        }
         Soltas s = OUT.get(caster.getUUID());
         if (s != null && target != null) {
             s.punch = target;

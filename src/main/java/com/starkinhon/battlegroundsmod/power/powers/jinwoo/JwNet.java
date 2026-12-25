@@ -86,6 +86,8 @@ public final class JwNet {
     public static final int SHADE = 21;
     // One of those souls is using its powers: nothing it does shakes the screen for [ticks].
     public static final int CALM = 22;
+    // all his shadows violet, wherever they are: x and z of where it began, how long ago, how long it lasts
+    public static final int DECREE = 23;
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.

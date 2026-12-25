@@ -547,7 +547,7 @@ public final class Sombras {
 
     // The Monarch's Domain: every shadow he has, each one's head out as the ground turns to shadow under it, then all together
     // on their feet. None of them costs him anything while it stands.
-    static void army(LivingEntity lord, ServerLevel level, Vec3 at) {
+    static void army(LivingEntity lord, ServerLevel level, Vec3 at, boolean legion) {
         CompoundTag t = lord instanceof Player ? Arsenal.of(lord) : null;
         Vec3 d = Combat.flatLook(lord);
         float yRot = lord.getYRot();
@@ -594,7 +594,9 @@ public final class Sombras {
             taken.add(p);
             rising(lord, at, from, () -> rise(lord, level, mage ? SombraEntity.Kind.MAGO : SombraEntity.Kind.SOLDADO, p, yRot, slot, 0, true, up - from));
         }
-        legion(lord, level, at, d, yRot, taken);
+        if (legion) {
+            legion(lord, level, at, d, yRot, taken);
+        }
     }
 
     // Everyone else in the circle: as many as fit, in ranks, leaving room for the ones he calls by name. Each one is really there:
@@ -624,10 +626,10 @@ public final class Sombras {
                 double from = Dominio.reaches(r) + .3 + SubCommon.RANDOM.nextDouble() * .75, up = Dominio.STAND + r * .022 + SubCommon.RANDOM.nextDouble() * .3 + 1.9;
                 float yaw = yRot + (float) Jinwoo.rr(-6, 6);
                 rising(lord, at, from, () -> {
-                    if (Dominio.stands(lord, at)) {
+                    if (Dominio.calls(lord, at)) {
                         SombraEntity s = rise(lord, level, SombraEntity.Kind.SOLDADO, spot, yaw, 0, 0, true, up - from);
                         if (s != null) {
-                            s.guards(spot, yaw);
+                            s.guards(spot, spot.subtract(at), yaw);
                             Out o = FIELD.get(s.getUUID());
                             o.legion = true;
                             o.cost = 0;
@@ -667,15 +669,19 @@ public final class Sombras {
         return Double.isNaN(g) || Math.abs(g - p.y) > 8 ? at : new Vec3(p.x, g, p.z);
     }
 
-    // The domain is over: who came with it goes back; who was already out goes on costing.
-    static void dismissed(LivingEntity lord, Vec3 at) {
+    // The call is over: who came with it goes back; who was already out goes on costing.
+    static void dismissed(LivingEntity lord) {
         for (Out o : FIELD.values()) {
             if (o.lord == lord && o.lent) {
                 o.free = o.lent = false;
             }
         }
         back(lord, o -> o.free && !o.legion);
-        // from the edge in, as the shadow leaves them
+        legionBack(lord, lord.position());
+    }
+
+    // The soldiers that filled his domain, from the far ones in.
+    static void legionBack(LivingEntity lord, Vec3 at) {
         for (Out o : FIELD.values()) {
             if (o.lord == lord && o.legion) {
                 double r = Math.hypot(o.body.getX() - at.x, o.body.getZ() - at.z);
@@ -812,6 +818,10 @@ public final class Sombras {
                 cost.merge(lord, o.cost, Integer::sum);
             }
             o.age++;
+            if (b instanceof SombraEntity s && (o.age + b.getId()) % 10 == 0 && !s.rising() && b.distanceTo(lord) > 72) {
+                // asked from here: where nobody is near, it does not even tick
+                s.home();
+            }
             if (b instanceof SoulBoss boss) {
                 if (o.age % 40 == 5) {
                     JwNet.send((ServerLevel) b.level(), JwNet.SHADE, b.getId(), b.position(), lord.getId(), 0);

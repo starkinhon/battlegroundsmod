@@ -62,6 +62,7 @@ public final class JwFx {
 
     // a pool of shadow on the ground
     private static final class Pool {
+        int lord;
         Vec3 at;
         float R, t, dur, grow, seed;
     }
@@ -155,6 +156,7 @@ public final class JwFx {
             case JwNet.BLADES -> JwSoltas.receive(id, pos, f);
             case JwNet.SWAP -> JwTroca.receive(level, id, pos, f);
             case JwNet.DOMAIN -> JwDominio.receive(id, pos, f);
+            case JwNet.DECREE -> JwDominio.decree(id, pos, f);
             case JwNet.GHOST -> {
                 Entity e = level.getEntity(id);
                 if (e != null) {
@@ -244,7 +246,13 @@ public final class JwFx {
     }
 
     static void pool(Vec3 at, float R, float dur, float grow) {
+        pool(at, R, dur, grow, -1);
+    }
+
+    // lord: whose shadow comes out of it, or goes in (its colour is theirs)
+    static void pool(Vec3 at, float R, float dur, float grow, int lord) {
         Pool p = new Pool();
+        p.lord = lord;
         p.at = at;
         p.R = R;
         p.dur = dur;
@@ -450,7 +458,7 @@ public final class JwFx {
             float g = 1 - (float) Math.pow(1 - Mth.clamp(p.t / p.grow, 0, 1), 2.4), o = Mth.clamp((p.dur - p.t) / Math.min(.8f, p.dur * .6f), 0, 1);
             o = o * o * (3 - 2 * o);
             float R = p.R * g * (.08f + .92f * o), e = R * 1.7f + .8f, H = .7f;
-            JwGl.Draw d = JwGl.add("poca", JwGl.WORLD);
+            JwGl.Draw d = JwGl.add("poca", JwDominio.scene(p.lord));
             float[] q = v3(p.at);
             d.model.translation(q[0], q[1], q[2]).scale(e * 2, H * 2 + .1f, e * 2);
             d.set("uE", q);
