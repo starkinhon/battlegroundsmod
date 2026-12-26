@@ -1,4 +1,5 @@
 // node empacotar.js <saida do jogo> <pasta gravada> [outra pasta...]
+// JUNTAR=1: so acrescenta clipes novos ao que o jogo ja tem, com as malhas e os materiais dele.
 // Junta as gravacoes em arquivos que o jogo le: malhas.bin, materiais.json, clipes/*.jwc, tex/*.png e roteiros.bin (servidor).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { MeshoptSimplifier: SI, MeshoptEncoder: EN } = require(process.env.MESHOPT || '/tmp/mo/node_modules/meshoptimizer');
@@ -12,6 +13,7 @@ const f32 = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b
   await SI.ready; await EN.ready; if (SI.useExperimentalFeatures !== undefined) SI.useExperimentalFeatures = true;
   fs.mkdirSync(out + '/clipes', { recursive: true }); fs.mkdirSync(out + '/tex', { recursive: true });
   const rot = [], roteiros = new W();
+  if (process.env.JUNTAR) { junta(); return; }
   for (const d of dirs) {
     const M = JSON.parse(fs.readFileSync(d + '/_malhas.json')), clipes = fs.readdirSync(d).filter(f => f.endsWith('.json') && f[0] !== '_').sort().map(f => JSON.parse(fs.readFileSync(d + '/' + f)));
     const mm = M.m.map(m => { const k = sha(m.vs + '\u0001' + m.fs + m.st); let i = matK.get(k); if (i == null) { matK.set(k, i = mats.length); mats.push({ vs: m.vs, fs: m.fs, st: m.st.split(',').map(Number), uni: {} }); } for (const u in m.uni) { const t = m.uni[u]; if (Array.isArray(t) && t[0] === 0) continue; const o = mats[i].uni[u]; if (!o || Array.isArray(t) && t[0] > o[0]) mats[i].uni[u] = t; } return i; });
@@ -22,6 +24,20 @@ const f32 = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b
     const gm = M.g.map((g, gi) => { if (!usados.has(gi)) return -1; const at = {}; let key = (g.ix || '') + '|'; for (const k in g.at) { const a = g.at[k], din = vivo[gi].has(k) || a.inst && a.dyn; at[k] = { n: a.n, inst: a.inst, dyn: din ? 1 : 0, d: din ? null : f32(a.d) }; key += k + a.n + (din ? 'D' : sha(a.d)) + ';'; } key = sha(key); let i = geoK.get(key); if (i == null) { geoK.set(key, i = geos.length); const n = Object.values(at).find(a => !a.inst); geos.push({ nome: '', at, ix: g.ix ? u32(g.ix) : null, nv: g.at.position.d.length * 3 / 16 | 0, inst: g.inst }); geos[i].nv = f32(g.at.position.d).length / 3; } return i; });
     for (const k in NM) { nomes[k] = { mat: mm[NM[k].mat], geo: gm[NM[k].geo], ro: NM[k].ro, u: NM[k].u }; for (const u in NM[k].u) if (NM[k].u[u].tex != null) NM[k].u[u].tex = tm[NM[k].u[u].tex]; }
     clipes.forEach(c => { c.tr.forEach(t => { t.mat = mm[t.mat]; t.geo = gm[t.geo]; t.c.forEach(q => { if (q[0].endsWith('@')) q[1] = { c: tm[q[1].c] }; }); }); clipe(c); servidor(c); });
+  }
+  function junta() {
+    const J = JSON.parse(fs.readFileSync(out + '/materiais.json')); J.mats.forEach((m, i) => matK.set(sha(m.vs + '\u0001' + m.fs + m.st.join()), i));
+    // as trilhas de um clipe do jogo: so material e malha, na ordem
+    const trilhas = f => { const b = fs.readFileSync(f); let n = 4; const u8 = () => b[n++], v = () => { let x = 0, k = 0, q; do { q = b[n++]; x |= (q & 127) << k; k += 7; } while (q & 128); return x; }, s = () => { const l = v(); n += l; return b.toString('utf8', n - l, n); }, can = () => { if (!u8()) { n += 4; return; } let c = v(); n += 8; c *= 2; while (c--) v(); }; s(); u8(); n += 8; for (let a = u8(); a > 0; a--) { s(); v(); v(); for (let c = u8(); c > 0; c--) can(); } return Array.from({ length: v() }, () => { const t = { mat: v(), geo: v(), dono: s() }; n += 4; v(); v(); for (let g = v(); g > 0; g--) { s(); if (u8() === 1) v(); else for (let c = v(); c > 0; c--) can(); } return t; }); };
+    for (const d of dirs) {
+      const M = JSON.parse(fs.readFileSync(d + '/_malhas.json')), clipes = fs.readdirSync(d).filter(f => f.endsWith('.json') && f[0] !== '_').sort().map(f => JSON.parse(fs.readFileSync(d + '/' + f)));
+      const mm = M.m.map(m => matK.get(sha(m.vs + '\u0001' + m.fs + m.st))), gm = {};
+      // na mesma sombra cada material so veste uma malha: os clipes dela que ja estao no jogo dizem qual
+      const velhos = {}; let tudo; const todos = () => tudo = tudo || fs.readdirSync(out + '/clipes').filter(f => /_(parado|corre|surge|[ab]\d)\.jwc$/.test(f)).flatMap(f => trilhas(out + '/clipes/' + f)); clipes.forEach(c => { const k = c.nome.split('_')[0], V = velhos[k] = velhos[k] || fs.readdirSync(out + '/clipes').filter(f => new RegExp('^' + k + '_(parado|corre|surge|[ab]\\d)\\.jwc$').test(f)).flatMap(f => trilhas(out + '/clipes/' + f)).filter(t => t.dono); c.tr.filter(t => t.dono).forEach(t => { let g = new Set(V.filter(q => q.mat === mm[t.mat]).map(q => q.geo)); if (!g.size) g = new Set(todos().filter(q => q.mat === mm[t.mat]).map(q => q.geo)); if (g.size !== 1) throw Error(c.nome + ': material ' + mm[t.mat] + ' com ' + g.size + ' malhas no jogo'); const [i] = g; if (gm[t.geo] != null && gm[t.geo] !== i) throw Error(c.nome + ': malha ' + t.geo + ' nao bate'); gm[t.geo] = i; }); });
+      const dyn = {}; M.g.forEach((g, i) => { if (gm[i] != null) dyn[gm[i]] = g; }); for (const i in dyn) { geos[i] = { at: {} }; for (const k in dyn[i].at) geos[i].at[k] = { dyn: dyn[i].at[k].dyn }; }
+      clipes.filter(c => !/_parado$/.test(c.nome)).forEach(c => { c.tr = c.tr.filter(t => t.dono && t.mat !== 0); c.tr.forEach(t => { if (mm[t.mat] == null || gm[t.geo] == null) throw Error(c.nome + ': malha ' + t.geo + ' nao existe no jogo'); t.mat = mm[t.mat]; t.geo = gm[t.geo]; t.c.forEach(q => { if (q[0].endsWith('@')) throw Error('textura em ' + c.nome); }); }); clipe(c); });
+    }
+    console.log('clipes', rot.length, 'bytes', rot.reduce((a, b) => a + b[1], 0));
   }
   // ---- um clipe
   function canal(w, q) { if (!q.t) { w.u8(0); w.f(q.c); return; } const n = q.t.length; let lo = Infinity, hi = -Infinity; q.v.forEach(x => { lo = Math.min(lo, x); hi = Math.max(hi, x); }); w.u8(1); w.v(n); w.f(lo); w.f(hi - lo); let p = 0; q.t.forEach(t => { w.v(t - p); p = t; }); let l = 0; q.v.forEach(x => { const u = Math.round((x - lo) / (hi - lo || 1) * 65535); w.z(u - l); l = u; }); }

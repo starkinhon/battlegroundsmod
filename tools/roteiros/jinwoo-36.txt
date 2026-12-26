@@ -1,0 +1,61 @@
+# Sung Jinwoo, rodada 36: as sombras andando atras dele, olhando em volta, em guarda e rodeando na luta.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 900 -60 700 0 0
+espera 40
+/devc hud off
+/dev imortal @s
+/dev sombras 95 3 1
+espera 130
+/dev seguir true
+/tick rate 6
+/devc camera lado 13 4
+/devc tecla frente 160
+espera 50
+/devc print jw36/00_anda
+espera 2
+/devc print jw36/01_anda
+espera 2
+/devc print jw36/02_anda
+espera 2
+/devc print jw36/03_anda
+espera 2
+/devc print jw36/04_anda
+/dev info @e[type=soulsbattlegrounds:sombra]
+espera 180
+/devc print jw36/05_chegou
+espera 130
+/devc print jw36/06_olha
+/dev seguir false
+/execute at @s run summon husk ~ ~ ~9 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+/devc camera duelo 13 4
+espera 20
+/devc print jw36/10_luta
+espera 6
+/devc print jw36/11_luta
+espera 30
+/devc print jw36/12_luta
+espera 6
+/devc print jw36/13_luta
+espera 40
+/devc print jw36/14_luta
+espera 6
+/devc print jw36/15_luta
+/dev info @e[type=soulsbattlegrounds:sombra]
+espera 40
+/devc print jw36/16_luta
+espera 40
+/devc print jw36/17_luta
+sair

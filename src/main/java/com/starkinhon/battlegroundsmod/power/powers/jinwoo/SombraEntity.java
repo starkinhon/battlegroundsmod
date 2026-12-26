@@ -56,6 +56,8 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     // what a soldier or a mage is doing with its arms: the move and a number that goes up with each
     private static final EntityDataAccessor<Integer> MOVE = SynchedEntityData.defineId(SombraEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RISE = SynchedEntityData.defineId(SombraEntity.class, EntityDataSerializers.INT);
+    // held by a real stun (its own effects are only known to the server)
+    private static final EntityDataAccessor<Boolean> DAZED = SynchedEntityData.defineId(SombraEntity.class, EntityDataSerializers.BOOLEAN);
     public static final int DOWN = 1, ACROSS = 2, STAB = 3, LEAP = 4, CAST = 5;
 
     // The eight in Sombras.NAMED's order, then the soldier and the mage.
@@ -116,6 +118,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         builder.define(LORD, -1);
         builder.define(MOVE, 0);
         builder.define(RISE, 0);
+        builder.define(DAZED, false);
     }
 
     @Override
@@ -171,6 +174,30 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     // Ticks it takes to come out of the ground.
     public int rise() {
         return entityData.get(RISE);
+    }
+
+    public boolean dazed() {
+        return entityData.get(DAZED);
+    }
+
+    // For its client: the blows it has taken so far, and whether the last one came from behind.
+    private int hits;
+    private boolean behind;
+
+    public int hits() {
+        return hits;
+    }
+
+    public boolean behind() {
+        return behind;
+    }
+
+    @Override
+    public void handleDamageEvent(DamageSource source) {
+        super.handleDamageEvent(source);
+        hits++;
+        Vec3 from = source.getSourcePosition();
+        behind = from != null && from.subtract(position()).multiply(1, 0, 1).normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -.3;
     }
 
     public boolean rising() {
@@ -430,6 +457,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             discard();
             return;
         }
+        entityData.set(DAZED, Stun.real(this));
         big--;
         rest--;
         holds--;
