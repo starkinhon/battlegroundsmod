@@ -1,0 +1,81 @@
+# Extração na Dungeon (26/12), com padrao.dungeon.json cortado pra 3 etapas (kuririn, gojo, bills): cartas só depois da alma; sem Jinwoo na hora; fim da run depois da alma.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/souls dungeon
+espera 330
+/devc mouse 143 144
+espera 4
+/devc clique
+espera 20
+/soul escolher jinwoo
+espera 160
+/soul extracao 1
+/say D1 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:kuririn,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 90000 minecraft:player_attack by @s
+espera 60
+/devc print dg/1espera
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 60
+/devc print dg/1falhou
+espera 20
+/soul extracao 2
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 62
+/devc print dg/1subiu
+espera 90
+/devc print dg/1cartas
+/devc mouse 233 165
+espera 4
+/devc clique
+espera 40
+/devc print dg/1cartas2
+/devc mouse 213 144
+espera 4
+/devc clique
+espera 460
+/devc print dg/2luta
+/soul escolher goku
+espera 30
+/say D2 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:gojo,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:gojo,limit=1] 90000 minecraft:player_attack by @s
+espera 25
+/devc print dg/2cartas
+/devc mouse 233 165
+espera 4
+/devc clique
+espera 40
+/devc mouse 213 144
+espera 4
+/devc clique
+espera 460
+/soul escolher jinwoo
+espera 30
+/say D3 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:bills,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:bills,limit=1] 90000 minecraft:player_attack by @s
+espera 160
+/say D3 8 s depois: arenas
+/data get entity @s Dimension
+/devc print dg/3espera
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 50
+/devc print dg/3subiu
+espera 110
+/say D3 casa
+/data get entity @s Dimension
+/devc print dg/3fim
+espera 10
+sair
