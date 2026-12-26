@@ -172,7 +172,7 @@ public final class Adagas {
         return any;
     }
 
-    // The fifth: both go in, and then rip out to the sides.
+    // The fifth: both come down on him, and then rip out to the sides.
     private static boolean tear(LivingEntity e, LivingEntity t, ServerLevel level, float damage, Vec3 dir, ComboSpec.Golpe golpe) {
         if (!Combat.hurtBase(e, t, damage * .35f)) {
             return false;
@@ -181,6 +181,8 @@ public final class Adagas {
             return true;
         }
         SwordArts.mark(e, t);
+        neon(level, t, dir, .12, -1, 2.9, 1, false, 0);
+        neon(level, t, dir, -.12, -1, 2.9, 1, true, 0);
         Stun.apply(t, 25);
         Runnable stuck = Freeze.hold(t, 5);
         int interrupts = e.getData(ModAttachments.POWER).interrupts;

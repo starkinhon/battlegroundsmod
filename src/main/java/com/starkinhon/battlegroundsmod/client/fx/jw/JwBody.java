@@ -29,7 +29,10 @@ import net.minecraft.world.phys.Vec3;
 // daggers sit in his hands whatever he is doing, and he leaves copies of shadow behind.
 public final class JwBody {
     private static final float PX = .9375f / 16;
-    private static final int TORSO = 0, HEAD = 1, ARM_R = 2, ARM_L = 3, LEG_R = 4, LEG_L = 5;
+    private static final int NONE = 99, TORSO = 0, HEAD = 1, ARM_R = 2, ARM_L = 3, LEG_R = 4, LEG_L = 5;
+    // how far the wrist opens the blade from square to the arm (90: in line with it), when no recording says so
+    private static final float REST = 25 * Mth.DEG_TO_RAD;
+    private static final int WRIST = 46;
 
     static final class Hands {
         int state = JwNet.SMOKE;
@@ -40,6 +43,8 @@ public final class JwBody {
         double trailUntil;
         float reach = 1.9f;
         final Vec3[] base = new Vec3[2], tip = new Vec3[2];
+        final Matrix4f[] seen1 = new Matrix4f[2]; // where he last saw each himself
+        final float[] wrist = {REST, REST};
     }
 
     private static final class Ghost {
@@ -77,9 +82,9 @@ public final class JwBody {
         JwClip.Actor a = p.c.actors.get("J");
         Vec3 at = p.place(level, a, f);
         Matrix4f g = new Matrix4f().rotateY(p.s.yaw).rotateXYZ(a.get(4, f), a.get(3, f), a.get(5, f));
-        Matrix4f hip = joint(g, a, f, 6, 0, 12), torso = joint(hip, a, f, 9, 0, 0);
-        Matrix4f[] m = {torso, joint(torso, a, f, 12, 0, 12), joint(torso, a, f, 15, -6, 10), joint(torso, a, f, 18, 6, 10), joint(hip, a, f, 21, -2, 0),
-                joint(hip, a, f, 24, 2, 0)};
+        Matrix4f hip = joint(g, a, f, 6, 28, 0, 12), torso = joint(hip, a, f, 9, NONE, 0, 0);
+        Matrix4f[] m = {torso, joint(torso, a, f, 12, 31, 0, 12), joint(torso, a, f, 15, 34, -6, 10), joint(torso, a, f, 18, 37, 6, 10),
+                joint(hip, a, f, 21, 40, -2, 0), joint(hip, a, f, 24, 43, 2, 0)};
         Matrix4f move = new Matrix4f().translation((float) (at.x - p.s.x), (float) (at.y - p.s.y), (float) (at.z - p.s.z));
         for (int i = 0; i < 6; i++) {
             m[i] = new Matrix4f(move).mul(m[i]);
@@ -87,8 +92,10 @@ public final class JwBody {
         return m;
     }
 
-    private static Matrix4f joint(Matrix4f up, JwClip.Actor a, float f, int k, float x, float y) {
-        return new Matrix4f(up).translate(x * PX, y * PX, 0).rotateXYZ(a.get(k, f), a.get(k + 1, f), a.get(k + 2, f));
+    // k: the first number of its turn. o: the first of how far it is from its place, in pixels, which only the clips made from a
+    // pose sheet have (tools/jinwoo/adagas): the hips sink, the feet stay on the ground, a bent shoulder comes down.
+    private static Matrix4f joint(Matrix4f up, JwClip.Actor a, float f, int k, int o, float x, float y) {
+        return new Matrix4f(up).translate((x + a.get(o, f)) * PX, (y + a.get(o + 1, f)) * PX, a.get(o + 2, f) * PX).rotateXYZ(a.get(k, f), a.get(k + 1, f), a.get(k + 2, f));
     }
 
     // Called for every player model that is posed (mixin/PlayerModelMixin).
@@ -107,7 +114,7 @@ public final class JwBody {
             return;
         }
         double T = JwFx.clock();
-        float w = share(p, T);
+        float w = p.from == null ? share(p, T) : leaving(p, T);
         if (w <= .001f) {
             return;
         }
@@ -125,6 +132,13 @@ public final class JwBody {
         Matrix4f into = new Matrix4f().rotateY((180 - Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot)) * Mth.DEG_TO_RAD).scale(e.getScale()).scale(-.9375f, -.9375f, .9375f)
                 .translate(0, -1.501f, 0).invert()
                 .translate((float) (p.s.x - feet.x + off.x * k), (float) (p.s.y - feet.y + off.y * k), (float) (p.s.z - feet.z + off.z * k));
+        float in = coming(p, T);
+        if (p.from != null && in < 1) {
+            Vector3f d = new Vector3f((float) (p.s.x - feet.x + off.x * k), (float) (p.s.y - feet.y + off.y * k), (float) (p.s.z - feet.z + off.z * k)).negate();
+            for (int i = 0; i < 6; i++) {
+                m[i] = blend(new Matrix4f().translation(d).mul(p.from[i]), m[i], in);
+            }
+        }
         part(model.body, into, m[TORSO], 0, 12, w);
         part(model.head, into, m[HEAD], 0, 0, w);
         part(model.rightArm, into, m[ARM_R], 1, 0, w);
@@ -137,19 +151,37 @@ public final class JwBody {
 
     // How much of the recording he is in now: it comes in and lets go in a moment.
     private static float share(JwPlay p, double T) {
-        double t = T - p.t0;
-        float w = (float) Math.min(Mth.clamp((t - p.skip / JwClip.FPS) / .08, 0, 1), Mth.clamp((p.body() - t) / .16, 0, 1));
-        if (p.stop >= 0) {
-            w *= (float) Mth.clamp(1 - (T - p.stop) / .16, 0, 1);
-        }
+        return Math.min(coming(p, T), leaving(p, T));
+    }
+
+    private static float coming(JwPlay p, double T) {
+        return smooth((T - p.t0 - p.skip / JwClip.FPS) / .08);
+    }
+
+    private static float leaving(JwPlay p, double T) {
+        return smooth(Math.min(1, (p.body() - T + p.t0) / .16) * (p.stop >= 0 ? Mth.clamp(1 - (T - p.stop) / .16, 0, 1) : 1));
+    }
+
+    private static float smooth(double t) {
+        float w = (float) Mth.clamp(t, 0, 1);
         return w * w * (3 - 2 * w);
+    }
+
+    // A blow of the daggers goes on from wherever the one before left him: without this he stood up straight for a moment between
+    // them, and a strong let go early jumped to the full charge.
+    static void follows(JwPlay p) {
+        if (p.name.startsWith("lam_c") || p.name.equals("lam_forte") || p.name.equals("lam_barragem")) {
+            p.wrist = hands(p.owner).wrist.clone();
+            p.from = POSES.get(p.owner);
+            p.from1 = hands(p.owner).seen1.clone();
+        }
     }
 
     // The same arm of the recording as he sees it himself: from his eyes, whichever way he looks meanwhile (x right, y up, -z ahead;
     // the shoulder, y up the arm). Null: he is in none.
     private static Matrix4f swung(LivingEntity e, boolean right) {
         JwPlay p = JwFx.body(e.getId());
-        if (p == null || !(e.level() instanceof ClientLevel level) || share(p, JwFx.clock()) <= .001f) {
+        if (p == null || !(e.level() instanceof ClientLevel level) || leaving(p, JwFx.clock()) <= .001f) {
             return null;
         }
         Matrix4f[] m = figure(p, level, p.at(JwFx.clock()));
@@ -218,15 +250,34 @@ public final class JwBody {
             lens = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11();
             Vec3 d = cam.subtract(feet);
             Matrix4f m = com.starkinhon.battlegroundsmod.client.FirstPersonAnimation.arm(right);
-            m = m != null ? inFist(m, right) : eyes(e, right, partial);
+            m = m != null ? inFist(m, right, REST) : eyes(e, right, partial);
             return new Matrix4f().translate((float) d.x, (float) d.y, (float) d.z).rotate(new Quaternionf(mc.gameRenderer.getMainCamera().rotation())).mul(m);
         }
         Matrix4f arm = HandTrack.held(e, right, partial);
-        return arm == null ? null : inFist(arm, right);
+        return arm == null ? null : inFist(arm, right, wrist(e, right));
     }
 
-    private static Matrix4f inFist(Matrix4f arm, boolean right) {
-        return arm.translate((right ? -1 : 1) * PX, -9.05f * PX, -.88f * PX).rotateX(-86 * Mth.DEG_TO_RAD);
+    // Held like any sword, out of the front of the fist, the curve going up (Stark 2026-12-26).
+    private static Matrix4f inFist(Matrix4f arm, boolean right, float wrist) {
+        float s = right ? 1 : -1;
+        return arm.translate(-s * PX, -9.05f * PX, .3f * PX).rotateX(Mth.HALF_PI + wrist).rotateY(s * Mth.HALF_PI);
+    }
+
+    // How open his wrist is now: the clips made from a pose sheet say it (tools/jinwoo/adagas).
+    private static float wrist(LivingEntity e, boolean right) {
+        Hands h = hands(e.getId());
+        int i = right ? 0 : 1;
+        float to = REST;
+        JwPlay p = JwFx.body(e.getId());
+        if (p != null) {
+            double T = JwFx.clock();
+            JwClip.Actor a = p.c.actors.get("J");
+            if (a != null && a.c.length > WRIST + 1) {
+                to = a.get(WRIST + i, p.at(T));
+            }
+            to = Mth.lerp(leaving(p, T), REST, Mth.lerp(coming(p, T), p.wrist == null ? REST : p.wrist[i], to));
+        }
+        return h.wrist[i] = to;
     }
 
     // How wide the world is seen, so that the arms, which the game always draws with the same lens, stay on the daggers.
@@ -236,7 +287,24 @@ public final class JwBody {
     // side, blades up and ahead, swinging with the arm.
     public static Matrix4f eyes(LivingEntity e, boolean right, float partial) {
         Matrix4f m = still(e, right, partial), go = swung(e, right);
-        return go == null ? m : blend(m, inFist(go, right), share(JwFx.body(e.getId()), JwFx.clock()));
+        Matrix4f[] seen = hands(e.getId()).seen1;
+        int i = right ? 0 : 1;
+        if (go != null) {
+            JwPlay p = JwFx.body(e.getId());
+            double T = JwFx.clock();
+            Matrix4f was = p.from1 == null || p.from1[i] == null ? m : p.from1[i];
+            // after the last rip his arms stay wide open, where he can't see them: to him the daggers come back sooner
+            float back = p.name.equals("lam_c5") ? smooth((.75 - T + p.t0) / .2) : 1;
+            if (p.name.equals("lam_forte")) {
+                // charging, his arms are wide open behind him, where he can't see them: to him the daggers only draw back and shake
+                float k = smooth((T - p.t0) / .5), z = .006f * k * Mth.sin((float) (T * 70) + i);
+                m = new Matrix4f().translate((right ? 1 : -1) * .07f * k + z, .05f * k - z, .16f * k).mul(m);
+                back = smooth((T - p.t0 - 1.16) / .02);
+            }
+            m = blend(m, blend(was, inFist(go, right, wrist(e, right)), coming(p, T)), Math.min(back, leaving(p, T)));
+        }
+        seen[i] = new Matrix4f(m);
+        return m;
     }
 
     private static Matrix4f still(LivingEntity e, boolean right, float partial) {
@@ -247,7 +315,7 @@ public final class JwBody {
             m.rotateX((p.getViewXRot(partial) - Mth.lerp(partial, p.xBobO, p.xBob)) * .1f * Mth.DEG_TO_RAD)
                     .rotateY((p.getViewYRot(partial) - Mth.lerp(partial, p.yBobO, p.yBob)) * .1f * Mth.DEG_TO_RAD);
         }
-        return m.translate(s * (.5f - h * .42f), -.46f + h * .16f, -.9f - k * .22f).rotateY(s * (.25f + h * .7f)).rotateX(-.85f - k * .9f).rotateZ(s * (-.1f + h * .5f));
+        return m.translate(s * (.5f - h * .42f), -.46f + h * .16f, -.9f - k * .22f).rotateY(s * (.25f + h * .7f)).rotateX(-.85f - k * .9f).rotateZ(s * (-.1f + h * .5f)).rotateY(-s * 1.1f);
     }
 
     // How much of them is smoke now, 1 when they are not in his hands.
