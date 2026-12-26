@@ -25,6 +25,8 @@ final class JwPlay {
         private final Map<Long, float[]> from = new HashMap<>();
         private float k = 1, seconds = .2f;
         private int seen;
+        // how far the change has the head from where the recording has it: the eyes are drawn apart from the bones
+        private Matrix4f head;
 
         void change(float seconds) {
             from.clear();
@@ -36,6 +38,7 @@ final class JwPlay {
         void frame(float dt) {
             k = Math.min(1, k + dt / seconds);
             seen = 0;
+            head = null;
         }
 
         void mix(int mat, int geo, float[] m) {
@@ -43,12 +46,39 @@ final class JwPlay {
             float[] a = from.get(id);
             if (k < 1 && a != null && a.length == m.length) {
                 float q = k * k * (3 - 2 * k);
+                int skull = head(mat);
+                Matrix4f own = skull < 0 ? null : new Matrix4f().set(m, skull).invertAffine();
                 for (int i = 0; i < m.length; i++) {
                     m[i] = a[i] + (m[i] - a[i]) * q;
+                }
+                if (own != null) {
+                    head = new Matrix4f().set(m, skull).mulAffine(own);
                 }
             }
             bones.put(id, m);
         }
+
+        void eyes(JwGl.Draw d) {
+            int at = d.mat.slot("uP");
+            if (head == null || d.mat.slot("uB") >= 0) {
+                return;
+            }
+            if (at < 0) {
+                head.mul(d.model, d.model);
+            } else if (d.values[at] != null) {
+                org.joml.Vector3f p = head.transformPosition(new org.joml.Vector3f(d.values[at]));
+                d.values[at] = new float[]{p.x, p.y, p.z};
+            }
+        }
+    }
+
+    // where the bone of the head begins in what the body's material is given; -1 for what is not the body of one of the eight
+    private static int head(int mat) {
+        return switch (mat) {
+            case 1, 14, 20, 24, 27, 36, 39 -> 3 * 16;
+            case 33 -> 9 * 16;
+            default -> -1;
+        };
     }
 
     private static final double HOLD = 3;
@@ -472,6 +502,10 @@ final class JwPlay {
                     d.values[g.at] = v;
                 }
             }
+        }
+        if (blend != null && (t.mat == 5 || t.mat == 6 || t.mat == 17)) {
+            // the eyes (Beru has his own) and what they flare with
+            blend.eyes(d);
         }
         if (mat.slot("uFogN") >= 0) {
             // the preview's haze ended close by

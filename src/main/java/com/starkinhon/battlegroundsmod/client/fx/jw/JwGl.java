@@ -399,10 +399,13 @@ final class JwGl {
             uniform float uGlow;
             out vec4 fragColor;
             """;
-    // the preview's bloom: only what shines past .86 spreads
+    // the preview's bloom: only what shines past .86 spreads. A shader can say how much each part of it gives (PESO: Kaisel's wings)
     private static final String GLOW = """
 
-            void main(){ cenaMain(); if (uGlow > 0.) { float l = max(fragColor.r, max(fragColor.g, fragColor.b)); fragColor.rgb = min(fragColor.rgb, vec3(3.)) * smoothstep(.42, 1.05, l) * uGlow; } }
+            #ifndef PESO
+            #define PESO 1.
+            #endif
+            void main(){ cenaMain(); if (uGlow > 0.) { float l = max(fragColor.r, max(fragColor.g, fragColor.b)); fragColor.rgb = min(fragColor.rgb, vec3(3.)) * smoothstep(.42, 1.05, l) * uGlow * PESO; } }
             """;
 
     private static int compile(int type, String text) {

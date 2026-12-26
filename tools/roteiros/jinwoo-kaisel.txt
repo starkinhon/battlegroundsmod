@@ -1,0 +1,190 @@
+# Sung Jinwoo: o Kaisel novo (39 ossos): surgir, parado, de noite, golpes, montado e as reacoes.
+/devc marca KAISEL_NOVO
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 300 -60 0 0 0
+espera 40
+/devc camera fixa 311 -56 4 80 4
+/dev sombras 32 0 0
+espera 12
+/devc print kn/a00_surge
+espera 12
+/devc print kn/a01_surge
+espera 12
+/devc print kn/a02_surge
+espera 12
+/devc print kn/a03_surge
+espera 12
+/devc print kn/a04_surge
+espera 12
+/devc print kn/a05_surge
+espera 12
+/devc print kn/a06_surge
+espera 12
+/devc print kn/a07_surge
+espera 12
+/devc print kn/a08_surge
+espera 12
+/devc print kn/a09_surge
+espera 12
+/devc print kn/a10_surge
+espera 12
+/devc print kn/a11_surge
+/tp @e[type=soulsbattlegrounds:sombra] 300 -60 4 0 0
+espera 60
+/devc print kn/b0_parado
+espera 30
+/devc print kn/b1_parado
+/time set 18000
+espera 10
+/devc print kn/b2_noite
+/time set 6000
+/summon husk 300 -60 15 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 314 -56 9 85 6
+espera 9
+/devc print kn/c00_golpe
+espera 9
+/devc print kn/c01_golpe
+espera 9
+/devc print kn/c02_golpe
+espera 9
+/devc print kn/c03_golpe
+espera 9
+/devc print kn/c04_golpe
+espera 9
+/devc print kn/c05_golpe
+espera 9
+/devc print kn/c06_golpe
+espera 9
+/devc print kn/c07_golpe
+espera 9
+/devc print kn/c08_golpe
+espera 9
+/devc print kn/c09_golpe
+espera 9
+/devc print kn/c10_golpe
+espera 9
+/devc print kn/c11_golpe
+espera 9
+/devc print kn/c12_golpe
+espera 9
+/devc print kn/c13_golpe
+espera 9
+/devc print kn/c14_golpe
+espera 9
+/devc print kn/c15_golpe
+espera 9
+/devc print kn/c16_golpe
+espera 9
+/devc print kn/c17_golpe
+espera 9
+/devc print kn/c18_golpe
+espera 9
+/devc print kn/c19_golpe
+/kill @e[type=husk]
+/dev sombras 0 0 0
+espera 60
+/tp @s 700 -60 706 0 0
+espera 40
+/devc hud off
+/dev sombras 32 0 1
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 698.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 704.0 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57 684 0 4
+/tick rate 5
+espera 30
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 3
+/devc print kn/e01_dano
+espera 6
+/devc print kn/e02_dano
+espera 16
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print kn/e03_dano2
+espera 22
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^-3
+espera 5
+/devc print kn/e04_costas
+espera 22
+/dev atordoar @e[tag=s] 40
+espera 20
+/devc print kn/e05_tonto
+espera 45
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.62d,0.0d]}
+espera 4
+/devc print kn/e06_pulo
+espera 4
+/devc print kn/e07_pulo
+espera 4
+/devc print kn/e08_queda
+espera 3
+/devc print kn/e09_pouso
+espera 3
+/devc print kn/e10_pouso
+espera 25
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.6d,0.25d]}
+espera 5
+/devc print kn/e11_voa
+espera 5
+/devc print kn/e12_voa
+espera 5
+/devc print kn/e13_cai
+espera 40
+/execute as @e[tag=s] at @s run damage @s 5000 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print kn/e14_derrota
+espera 8
+/devc print kn/e15_derrota
+espera 6
+/devc print kn/e16_derrota
+espera 9
+/devc print kn/e17_derrota
+/tick rate 20
+espera 30
+/dev sombras 0 0 0
+espera 60
+/dev sombras 65 1 0
+espera 130
+/dev seguir true
+/devc camera fixa 690 -58 716 -90 4
+/tick rate 5
+/devc tecla frente 150
+espera 95
+/devc print kn/e10_anda
+espera 2
+/devc print kn/e11_anda
+espera 2
+/devc print kn/e12_anda
+espera 2
+/devc print kn/e13_anda
+espera 2
+/devc print kn/e14_anda
+espera 2
+/devc print kn/e15_anda
+espera 2
+/devc print kn/e16_anda
+espera 2
+/devc print kn/e17_anda
+espera 2
+sair

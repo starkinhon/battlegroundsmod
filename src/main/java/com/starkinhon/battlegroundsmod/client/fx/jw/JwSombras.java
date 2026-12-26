@@ -604,8 +604,8 @@ final class JwSombras {
             lean.mul(m.set(v, i), m).get(v, i);
         }
         if (s.seat == null) {
-            // the second bone of the spine carries the saddle's place
-            Vector3f p = m.set(v, 16).transformPosition(k == SombraEntity.Kind.KAISEL ? new Vector3f(0, 6.8f, -.3f) : new Vector3f(0, 5.6f, -1.1f));
+            // the bone of its chest carries the saddle's place (the third of Kaisel's, the second of Tank's)
+            Vector3f p = m.set(v, k == SombraEntity.Kind.KAISEL ? 32 : 16).transformPosition(k == SombraEntity.Kind.KAISEL ? new Vector3f(0, 7.02f, -.15f) : new Vector3f(0, 5.6f, -1.1f));
             s.seat = sc.world(p.x, p.y, p.z).subtract(s.at);
         }
     }
