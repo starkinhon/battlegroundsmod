@@ -2,13 +2,18 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.uchiha;
 
+import java.util.function.Supplier;
+
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.fx.ModParticles;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.MeteoroSpec;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,9 +25,21 @@ final class MeteoroFx {
     private MeteoroFx() {
     }
 
-    static void call(ServerLevel level, LivingEntity player) {
-        Fx.sound(level, player.position(), SoundEvents.WITHER_SPAWN, 2f, 0.5f);
-        Fx.sound(level, player.position(), SoundEvents.BEACON_POWER_SELECT, 1.5f, 0.4f);
+    // The horn that calls it; the second of the double tears the sky again with nobody casting anything.
+    static void call(ServerLevel level, LivingEntity player, String skill) {
+        if (Meteoro.DOUBLE_SECOND.equals(skill)) {
+            MoveSound.loose(level, player.position(), ModSounds.MADARA_METEORO_SEGUNDO);
+        } else {
+            MoveSound.own(level, player.position(), ModSounds.MADARA_METEORO_CHAMA);
+        }
+    }
+
+    // The rock coming down, heard from where it will land: made to end right at the impact, so the length closest to
+    // this fall, a little faster or slower to fit. Gives the key to cut it off (MoveSound.release).
+    static int falling(ServerLevel level, Meteoro.Fall fall) {
+        boolean slow = fall.ticks() > 90;
+        float pitch = Mth.clamp((slow ? 120 : 70) / (float) fall.ticks(), 0.5f, 2);
+        return MoveSound.held(level, fall.end(), slow ? ModSounds.MADARA_METEORO_CAI_LONGO : ModSounds.MADARA_METEORO_CAI, pitch);
     }
 
     // Dark red dust swirling up around the caster.
@@ -42,12 +59,6 @@ final class MeteoroFx {
 
     static void fall(ServerLevel level, MeteoroSpec spec, Meteoro.Fall fall, int age) {
         Vec3 center = fall.at(age);
-        if (age == 0) {
-            Fx.sound(level, center, SoundEvents.WITHER_SHOOT, 4f, 0.3f);
-        }
-        if (age % 10 == 0) {
-            Fx.sound(level, fall.end(), SoundEvents.FIRECHARGE_USE, 3f, 0.4f + age / (float) fall.ticks() * 0.4f);
-        }
         Vec3 dir = fall.dir();
         Vec3 side = dir.cross(new Vec3(0, 1, 0));
         side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
@@ -88,11 +99,11 @@ final class MeteoroFx {
         }
     }
 
-    static void impact(ServerLevel level, MeteoroSpec spec, Vec3 pos) {
+    static void impact(ServerLevel level, String skill, MeteoroSpec spec, Vec3 pos) {
         MeteoroSpec.Impacto impacto = spec.impacto();
-        Fx.sound(level, pos, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.5f);
-        Fx.sound(level, pos, SoundEvents.LIGHTNING_BOLT_THUNDER, 5f, 0.6f);
-        Fx.sound(level, pos, SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.5f);
+        Supplier<SoundEvent> sound = Meteoro.DOUBLE.equals(skill) ? ModSounds.MADARA_METEORO_DUPLO_IMPACTO
+                : Meteoro.DOUBLE_SECOND.equals(skill) ? ModSounds.MADARA_METEORO_SEGUNDO_IMPACTO : ModSounds.MADARA_METEORO_IMPACTO;
+        MoveSound.loose(level, pos, sound);
         double radius = impacto.raio();
         // The shockwave ring is drawn on the clients (anelChao in the vfx list) and does its damage in Meteoro.
         MeteoroSpec.Explosao explosao = impacto.explosao();

@@ -736,6 +736,343 @@
       "soulsbattlegrounds:shigaraki/shiftv_fim"
     ]
   },
+  "madara_susanoo_ergue": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_ergue",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_ergue",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "madara_susanoo_bloqueia": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_bloqueia",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_bloqueia",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "madara_susanoo_agarra": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_agarra",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_agarra",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "madara_susanoo_esmaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_esmaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_esmaga_1",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_esmaga_2",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_esmaga_3",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_esmaga_4",
+        "attenuation_distance": 80
+      },
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_esmaga_5",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "madara_susanoo_arremessa": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_arremessa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/susanoo_arremessa",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "madara_meteoro_chama": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_chama",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_chama",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_meteoro_segundo": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_segundo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_segundo",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "madara_meteoro_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_cai",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "madara_meteoro_cai_longo": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_cai_longo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_cai_longo",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "madara_meteoro_impacto": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_impacto",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_impacto",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "madara_meteoro_duplo_impacto": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_duplo_impacto",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_duplo_impacto",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "madara_meteoro_segundo_impacto": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_meteoro_segundo_impacto",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/meteoro_segundo_impacto",
+        "attenuation_distance": 448
+      }
+    ]
+  },
+  "madara_katon_pula": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_pula",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_pula",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "madara_katon_carga": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_carga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_carga",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "madara_katon_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_lanca",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "madara_katon_voa": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_voa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_voa_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:madara/katon_voa_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:madara/katon_voa_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "madara_katon_explode": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_explode",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_explode",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "madara_katon_explode_menor": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_katon_explode_menor",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/katon_explode_menor",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "madara_agarrao_prepara": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_agarrao_prepara",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/agarrao_prepara",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "madara_agarrao_some": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_agarrao_some",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/agarrao_some",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "madara_agarrao_erra": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_agarrao_erra",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/agarrao_erra",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "madara_agarrao_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_agarrao_pega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/agarrao_pega",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "madara_agarrao_esmaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_agarrao_esmaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/agarrao_esmaga",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "madara_izanami_abre": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_abre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_abre",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_izanami_para": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_para",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_para",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_izanami_olhos": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_olhos",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_olhos",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_izanami_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_volta",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_izanami_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_fim",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_izanami_morre": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_izanami_morre",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/izanami_morre",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "madara_corte_saca": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_corte_saca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/corte_saca",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "madara_corte_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_corte_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/corte_solta",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "madara_corte_passa": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_corte_passa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/corte_passa_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:madara/corte_passa_2",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:madara/corte_passa_3",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:madara/corte_passa_4",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "madara_corte_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.madara_corte_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:madara/corte_acerta_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:madara/corte_acerta_2",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "jinwoo_adaga_ar": {
     "subtitle": "subtitles.soulsbattlegrounds.jinwoo_adaga_ar",
     "sounds": [

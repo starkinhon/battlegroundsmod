@@ -83,8 +83,9 @@ public final class Susanoo {
         event.setCanceled(true);
         READY.remove(player);
         // The hit lands on the shield in front of him.
-        Fx.effects(Combat.level(player), SKILL, awakened(player), "bloqueio",
-                player.position().add(Combat.flatLook(player).scale(3.0)).add(0, 2.1, 0), Combat.flatLook(player));
+        Vec3 shield = player.position().add(Combat.flatLook(player).scale(3.0)).add(0, 2.1, 0);
+        Fx.effects(Combat.level(player), SKILL, awakened(player), "bloqueio", shield, Combat.flatLook(player));
+        UchihaFx.susanooBlock(Combat.level(player), shield);
         com.starkinhon.battlegroundsmod.boss.BossFalas.say(player, "fala.soulsbattlegrounds.madara.inutil", 400);
         grab(player, attacker, spec);
     }

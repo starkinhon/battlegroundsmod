@@ -2,12 +2,14 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.uchiha;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Cone;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.fx.ModParticles;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.SkillSpec;
 import com.starkinhon.battlegroundsmod.skill.SusanooSpec;
 
@@ -15,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -117,31 +118,29 @@ public final class UchihaFx {
         Fx.burst(level, ParticleTypes.FLAME, pos, 6, 0.3, 0.03);
     }
 
-    // Susanoo counter is ready: a low hum. The arm with its shield is drawn on the clients (client/fx/SusanooArm)
+    // Susanoo counter is ready: the arm rises and burns for the whole window. The arm with its shield is drawn on the clients (client/fx/SusanooArm)
     // for as long as the window stays open.
     public static void susanooReady(ServerLevel level, LivingEntity player, SusanooSpec spec) {
-        Vec3 pos = player.position();
-        Fx.sound(level, pos, SoundEvents.BEACON_ACTIVATE, 1.5f, 0.6f);
-        Fx.sound(level, pos, SoundEvents.WITHER_SHOOT, 0.6f, 0.4f);
+        MoveSound.own(level, player.position(), ModSounds.MADARA_SUSANOO_ERGUE);
+    }
+
+    // The hit dies on the shield, as the hand goes out for whoever threw it.
+    public static void susanooBlock(ServerLevel level, Vec3 shield) {
+        MoveSound.loose(level, shield, ModSounds.MADARA_SUSANOO_BLOQUEIA);
     }
 
     // Grab, crush and throw only play sounds here: the look is the mod's own vfx from madara.susanoo.json
     // (agarrar, esmagar, arremesso). The Minecraft particles (soul, crit, dust) were taken out (no vanilla particles on hits).
     public static void susanooGrab(ServerLevel level, LivingEntity player, LivingEntity target, SusanooSpec spec) {
-        Fx.sound(level, player.position(), SoundEvents.WARDEN_SONIC_CHARGE, 1.5f, 1.4f);
-        Fx.sound(level, target.position(), SoundEvents.IRON_GOLEM_ATTACK, 1.5f, 0.5f);
+        MoveSound.own(level, target.position(), ModSounds.MADARA_SUSANOO_AGARRA);
     }
 
     public static void susanooCrush(ServerLevel level, LivingEntity target, SusanooSpec spec) {
-        Vec3 center = Combat.center(target);
-        Fx.sound(level, center, SoundEvents.ANVIL_LAND, 0.8f, 0.6f);
-        Fx.sound(level, center, SoundEvents.SKELETON_HURT, 1f, 0.5f);
+        MoveSound.loose(level, Combat.center(target), ModSounds.MADARA_SUSANOO_ESMAGA, 1, MoveSound.vary());
     }
 
     public static void susanooThrow(ServerLevel level, LivingEntity target, SusanooSpec spec) {
-        Vec3 center = Combat.center(target);
-        Fx.sound(level, center, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.5f);
-        Fx.sound(level, center, SoundEvents.WARDEN_ATTACK_IMPACT, 1.5f, 0.7f);
+        MoveSound.loose(level, Combat.center(target), ModSounds.MADARA_SUSANOO_ARREMESSA);
     }
 
     // "#ff7a10" -> 0xFF7A10. Falls back to orange on a bad value.
