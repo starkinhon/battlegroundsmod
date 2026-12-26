@@ -105,6 +105,9 @@ final class JwFita {
         }
         if (s.size() > 1) {
             draw(play.s, s, r.life, r.red, r.seed);
+            if (play.blow()) {
+                JwGl.light(JwGl.last);
+            }
         }
     }
 

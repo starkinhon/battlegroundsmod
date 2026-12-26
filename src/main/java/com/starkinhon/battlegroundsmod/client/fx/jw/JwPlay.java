@@ -120,6 +120,11 @@ final class JwPlay {
         JwClip.get(name);
     }
 
+    // one of a shadow's moves, but not its coming out of the ground: that goes with the pool, in the strong blue
+    boolean blow() {
+        return (flags & JwNet.SHADOW) != 0 && !name.endsWith("_surge");
+    }
+
     boolean load() {
         if (c == null && (c = JwClip.get(name)) != null) {
             lift = new float[c.tracks.length];
@@ -511,6 +516,9 @@ final class JwPlay {
             // the preview's haze ended close by
             d.set("uFogN", 4000);
             d.set("uFogF", 5000);
+        }
+        if (free && play.blow()) {
+            JwGl.light(d);
         }
         d.far = (float) sc.world(px, py, pz).distanceTo(cam);
         d.lod = d.far < 26 ? 0 : d.far < 60 ? 1 : 2;
