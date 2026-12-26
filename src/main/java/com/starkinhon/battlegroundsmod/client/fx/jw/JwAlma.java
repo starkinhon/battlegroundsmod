@@ -82,24 +82,27 @@ final class JwAlma {
                   float t0 = max(max(max(mn.x, mn.y), mn.z), .05), t1 = min(min(mx.x, mx.y), mx.z), zb = texture2D(uDepth, gl_FragCoord.xy / uRes).x;
                   if (zb < 1.) t1 = min(t1, uNear * uFar / (uFar - zb * (uFar - uNear)) / max(dot(normalize(vW - cameraPosition), uCamF), 1e-3) / world);
                   if (t1 <= t0) discard;
-                  float dt = .055 * (1. + .6 * smoothstep(10., 34., length(cameraPosition - uE))), t = t0 + dt * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453), Tr = 1.; vec3 acc = vec3(0.);
+                  float dt = .055 * (1. + .6 * smoothstep(10., 34., length(cameraPosition - uE))), t = t0 + dt * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), Tr = 1.; vec3 acc = vec3(0.);
                   vec3 eye = vec3(.062, 1.645, .255), heart = vec3(0., 1.20, .20); float eyes = max(spot(ro, rd, eye, .030), spot(ro, rd, eye * vec3(-1., 1., 1.), .030)), te = dot(eye - ro, rd), beat = spot(ro, rd, heart, .085 + .05 * uB), th = dot(heart - ro, rd);
                   bool e = te > t0 && te < t1, h = th > t0 && th < t1;
-                  for (int i = 0; i < 56; i++) {
+                  for (int i = 0; i < 90; i++) {
                     if (e && t > te) { acc += Tr * mix(lit(.9), vec3(1.05), smoothstep(.5, .95, eyes)) * eyes * 2.6 * uK; e = false; }
                     if (h && t > th) { acc += Tr * lit(.45 + .55 * beat) * beat * (.55 + 1.1 * uB) * uK; h = false; }
                     if (t > t1 || Tr < .02) break;
                     vec3 p = ro + rd * t; float sd = body(p), r = length(p.xz), y = clamp(p.y / 2.7, 0., 1.);
                     float fire = mix(.50, .66, smoothstep(.0, .35, y)) * sqrt(max(0., 1. - y)) + .14 * exp(-p.y * 5.) - r, near = min(sd - .16, -fire - .22);
-                    if (near > .06) { t += max(dt, near * .8); continue; }
+                    if (near > .06) { t += dt * max(1., floor(near * .8 / dt)); continue; }
                     vec3 np = vec3(p.x, p.y * .55 - uTm * 1.25, p.z) * 1.9 + uSd; float w = gn(np * .7), n = gn(np + vec3(w * 1.3, -w * .6, w)) * .62 + gn(np * 2.6 + w * 1.7) * .34;
                     // who it was, black, with its edge lit
-                    float d = -sd + n * (.15 + .22 * smoothstep(1.1, 0., p.y)) + .02 - uX * .7, a = 1. - exp(-smoothstep(0., .07, d) * dt * 26. * uK), rim = exp(-pow((d - .015) / .024, 2.));
-                    if (rim > .05) { vec2 o = vec2(.02, 0.); vec3 g = normalize(vec3(body(p + o.xyy), body(p + o.yxy), body(p + o.yyx)) - sd); rim *= .06 + 1.1 * pow(1. - abs(dot(g, rd)), 2.2) * smoothstep(-.35, .35, w + n * .6); }
+                    float d = -sd + n * (.15 + .22 * smoothstep(1.1, 0., p.y)) + .02 - uX * .7;
                     // and the fire it burns in
                     float f = fire + n * .66 - .10 - uX * .9, veil = exp(-pow((f - .07) / .060, 2.)) * smoothstep(-.02, .05, p.y) * mix(.16, 1., smoothstep(.10, .34, sd));
-                    acc += Tr * (vec3(.002, .004, .010) * a + lit(.55 + .45 * rim) * rim * dt * 9. * uK + lit(.24 + .62 * veil * (1. - .7 * y)) * veil * dt * (6.2 - 2.2 * y) * uK * (1. + .5 * uB));
-                    Tr *= (1. - a * .95) * (1. - smoothstep(0., .25, f) * dt * 1.5 * uK); t += dt; }
+                    // smaller steps where an edge is, or it shows as rings
+                    float st = dt * min(mix(.34, 1., smoothstep(.05, .16, abs(d - .02))), mix(.5, 1., smoothstep(.08, .2, abs(f - .07))));
+                    float a = 1. - exp(-smoothstep(0., .07, d) * st * 26. * uK), rim = exp(-pow((d - .015) / .024, 2.));
+                    if (rim > .05) { vec2 o = vec2(.02, 0.); vec3 g = normalize(vec3(body(p + o.xyy), body(p + o.yxy), body(p + o.yyx)) - sd); rim *= .06 + 1.1 * pow(1. - abs(dot(g, rd)), 2.2) * smoothstep(-.35, .35, w + n * .6); }
+                    acc += Tr * (vec3(.002, .004, .010) * a + lit(.55 + .45 * rim) * rim * st * 9. * uK + lit(.24 + .62 * veil * (1. - .7 * y)) * veil * st * (6.2 - 2.2 * y) * uK * (1. + .5 * uB));
+                    Tr *= (1. - a * .95) * (1. - smoothstep(0., .25, f) * st * 1.5 * uK); t += st; }
                   float al = 1. - Tr; if (al < .004 && acc.b < .004) discard;
                   if (uGlow > 0.) acc = mix(vec3(.03, .34, 1.), vec3(.24, .02, .62), uV) * min(acc.b, 1.);
                   gl_FragColor = vec4(acc, al); }
