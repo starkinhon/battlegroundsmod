@@ -53,6 +53,11 @@ public final class Jinwoo {
         });
     }
 
+    // /soul extracao, tests only: 1 every Extraction fails, 2 every one works, 0 as it falls
+    public static void force(int how) {
+        Extracao.forced = how;
+    }
+
     public static void resetStatics() {
         Adagas.resetStatics();
         Mao.resetStatics();

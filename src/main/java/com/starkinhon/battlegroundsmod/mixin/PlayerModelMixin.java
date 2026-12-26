@@ -26,6 +26,7 @@ public abstract class PlayerModelMixin {
             float netHeadYaw, float headPitch, CallbackInfo ci) {
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
         com.starkinhon.battlegroundsmod.client.SkillAnimations.rest(model);
+        com.starkinhon.battlegroundsmod.client.fx.jw.JwBolso.rest(model);
     }
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))

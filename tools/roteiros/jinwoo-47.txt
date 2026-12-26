@@ -1,0 +1,92 @@
+# Sung Jinwoo, rodada 47: a Extração vista pelos olhos dele, e a explosão menor de uma SubAlma, no roxo do Decreto.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/tp @s -300 -60 0 0 0
+espera 20
+/dev skill v shift
+espera 260
+/dev sombras 0 0 0
+espera 6
+/tp @s 60 -60 0 0 0
+/summon soulsbattlegrounds:kakashi 60 -60 7 {NoAI:1b}
+espera 20
+/execute as @e[type=soulsbattlegrounds:kakashi] run damage @s 100000 minecraft:player_attack by @p
+espera 60
+/soul extracao 1
+/devc vista primeira
+/tp @s 60 -60 0 0 0
+espera 4
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+/devc print jw46/olho_00
+espera 6
+/devc print jw46/olho_01
+espera 6
+/devc print jw46/olho_02
+espera 6
+/devc print jw46/olho_03
+espera 6
+/devc print jw46/olho_04
+espera 6
+/devc print jw46/olho_05
+espera 6
+/devc print jw46/olho_06
+espera 6
+/devc print jw46/olho_07
+espera 6
+espera 40
+/soul extracao 2
+/devc camera fixa 70 -57 -9 35 0
+espera 4
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 22
+/tick rate 5
+/devc print jw46/sboom_00
+espera 3
+/devc print jw46/sboom_01
+espera 3
+/devc print jw46/sboom_02
+espera 3
+/devc print jw46/sboom_03
+espera 3
+/devc print jw46/sboom_04
+espera 3
+/devc print jw46/sboom_05
+espera 3
+/devc print jw46/sboom_06
+espera 3
+/devc print jw46/sboom_07
+espera 3
+/devc print jw46/sboom_08
+espera 3
+/devc print jw46/sboom_09
+espera 3
+/devc print jw46/sboom_10
+espera 3
+/devc print jw46/sboom_11
+espera 3
+/devc print jw46/sboom_12
+espera 3
+/devc print jw46/sboom_13
+espera 3
+/tick rate 20
+espera 40
+/devc print jw46/snasce_00
+espera 10
+sair

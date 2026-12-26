@@ -31,7 +31,7 @@ public final class SoulCommand {
     // skillcompleta is NOT here: Stark uses it in the real jar to record clips (2026-12-01). It still needs op/cheats.
     private static final Set<String> DEV_ONLY = Set.of("boss", "debugdano", "hitbox", "aereo", "despertar",
             "estrutura", "estruturadb", "bau", "falar", "korin", "missaoponto", "toji", "navefreeza", "santuario", "passagem",
-            "desejo");
+            "desejo", "extracao");
 
     private SoulCommand() {
     }

@@ -73,6 +73,11 @@ public final class PowerCommand {
                         .then(Commands.argument("ligado", com.mojang.brigadier.arguments.BoolArgumentType.bool())
                                 .executes(context -> noCooldown(context.getSource(),
                                         com.mojang.brigadier.arguments.BoolArgumentType.getBool(context, "ligado")))),
+                // Jinwoo's Extraction, for test scripts: 0 as it falls, 1 always fails, 2 always works.
+                Commands.literal("extracao").then(Commands.argument("modo", IntegerArgumentType.integer(0, 2)).executes(context -> {
+                    com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.force(IntegerArgumentType.getInteger(context, "modo"));
+                    return 1;
+                })),
                 // Awakened mode: skills switch to their stronger "despertado" values.
                 Commands.literal("despertar").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();

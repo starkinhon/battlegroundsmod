@@ -1,0 +1,100 @@
+# Sung Jinwoo, rodada 46: Extração com as mãos nos bolsos, o aviso vermelho quando falha e a explosão quando dá certo depois.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/devc hud on
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/tp @s 60 -60 0 0 0
+/summon soulsbattlegrounds:gojo 60 -60 7 {NoAI:1b}
+espera 20
+/execute as @e[type=soulsbattlegrounds:gojo] run damage @s 100000 minecraft:player_attack by @p
+espera 60
+/soul extracao 1
+/devc camera fixa 58.2 -58.5 2.6 215 5
+espera 4
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+/devc print jw46/pose_00
+espera 4
+/devc print jw46/pose_01
+espera 4
+/devc print jw46/pose_02
+espera 4
+/devc print jw46/pose_03
+espera 4
+/devc print jw46/pose_04
+espera 4
+/devc camera fixa 63.2 -57.6 -4.5 20 6
+/devc print jw46/falha_00
+espera 5
+/devc print jw46/falha_01
+espera 5
+/devc print jw46/falha_02
+espera 5
+/devc print jw46/falha_03
+espera 5
+/devc print jw46/falha_04
+espera 5
+espera 50
+/devc print jw46/fim_00
+espera 6
+/devc print jw46/fim_01
+/soul extracao 2
+/devc hud off
+/devc camera fixa 74 -56 -14 38 -4
+espera 4
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 22
+/tick rate 5
+/devc print jw46/boom_00
+espera 3
+/devc print jw46/boom_01
+espera 3
+/devc print jw46/boom_02
+espera 3
+/devc print jw46/boom_03
+espera 3
+/devc print jw46/boom_04
+espera 3
+/devc print jw46/boom_05
+espera 3
+/devc print jw46/boom_06
+espera 3
+/devc print jw46/boom_07
+espera 3
+/devc print jw46/boom_08
+espera 3
+/devc print jw46/boom_09
+espera 3
+/devc print jw46/boom_10
+espera 3
+/devc print jw46/boom_11
+espera 3
+/devc print jw46/boom_12
+espera 3
+/devc print jw46/boom_13
+espera 3
+/devc print jw46/boom_14
+espera 3
+/devc print jw46/boom_15
+espera 3
+/tick rate 20
+espera 40
+/devc print jw46/nasce_00
+espera 10
+/devc print jw46/nasce_01
+espera 10
+sair

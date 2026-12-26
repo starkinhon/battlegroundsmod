@@ -71,7 +71,7 @@ public final class FirstPersonAnimation {
             event.setCanceled(true);
             if (JwBody.smoke(player) < 1) {
                 daggerArm(event, player, renderer, partial);
-            } else if (event.getHand() == InteractionHand.MAIN_HAND) {
+            } else if (event.getHand() == InteractionHand.MAIN_HAND && !com.starkinhon.battlegroundsmod.client.fx.jw.JwBolso.busy(player)) {
                 bareArm(event, player, renderer);
             }
             return;
