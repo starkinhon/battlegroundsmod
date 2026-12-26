@@ -1,0 +1,85 @@
+# Par de lan-aparencia-cpm: fica de frente pra quem veste, veste também a própria alma e tira um print por segundo.
+/devc hud off
+/soul escolher pain
+/devc aparencia
+espera 20
+/devc print c01
+espera 20
+/devc print c02
+espera 20
+/devc print c03
+espera 20
+/devc print c04
+espera 20
+/devc print c05
+espera 20
+/devc print c06
+espera 20
+/devc print c07
+espera 20
+/devc print c08
+espera 20
+/devc print c09
+espera 20
+/devc print c10
+espera 20
+/devc print c11
+espera 20
+/devc print c12
+espera 20
+/devc print c13
+espera 20
+/devc print c14
+espera 20
+/devc print c15
+espera 20
+/devc print c16
+espera 20
+/devc print c17
+espera 20
+/devc print c18
+espera 20
+/devc print c19
+espera 20
+/devc print c20
+espera 20
+/devc print c21
+espera 20
+/devc print c22
+espera 20
+/devc print c23
+espera 20
+/devc print c24
+espera 20
+/devc print c25
+espera 20
+/devc print c26
+espera 20
+/devc print c27
+espera 20
+/devc print c28
+espera 20
+/devc print c29
+espera 20
+/devc print c30
+espera 20
+/devc print c31
+espera 20
+/devc print c32
+espera 20
+/devc print c33
+espera 20
+/devc print c34
+espera 20
+/devc print c35
+espera 20
+/devc print c36
+espera 20
+/devc print c37
+espera 20
+/devc print c38
+espera 20
+/devc print c39
+espera 20
+/devc print c40
+sair

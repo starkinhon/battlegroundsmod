@@ -228,6 +228,32 @@ public final class DevCliente {
             Minecraft.getInstance().player.respawn();
             return ok(c, "renascer");
         }));
+        // Two players on this machine: opens this world to LAN without asking Mojang who joins (the runClient has no
+        // account). The guest is a second runClient with -PservidorLocal -PclienteDir=run-convidado -Pusuario=Convidado.
+        root.then(Commands.literal("lan").executes(c -> {
+            net.minecraft.client.server.IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+            if (server == null) {
+                return erro(c, "lan: só no mundo de quem hospeda");
+            }
+            server.setUsesAuthentication(false);
+            return server.publishServer(net.minecraft.world.level.GameType.CREATIVE, true, 25565) ? ok(c, "lan aberta na porta 25565")
+                    : erro(c, "lan: a porta 25565 não abriu");
+        }));
+        // Aparência da Alma: the same as the button in the Livro das Almas.
+        root.then(Commands.literal("aparencia").executes(c -> {
+            String power = Minecraft.getInstance().player.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).power;
+            com.starkinhon.battlegroundsmod.client.SoulSkins.toggleSelf(power);
+            return ok(c, "aparencia " + power + " " + (com.starkinhon.battlegroundsmod.client.SoulSkins.selfOn() ? "ligada" : "desligada"));
+        }));
+        // The skin this client draws on each player.
+        root.then(Commands.literal("skins").executes(c -> {
+            Minecraft mc = Minecraft.getInstance();
+            for (net.minecraft.client.player.AbstractClientPlayer p : mc.level.players()) {
+                ok(c, "skin " + p.getGameProfile().getName() + " id=" + p.getId() + " " + p.getSkin().texture() + " " + p.getSkin().model()
+                        + " desenha=" + mc.getEntityRenderDispatcher().getRenderer(p).getTextureLocation(p));
+            }
+            return 1;
+        }));
         root.then(Commands.literal("sair").executes(c -> {
             Gravador.parar();
             SoulsDev.log("devc sair: fechando o jogo");
