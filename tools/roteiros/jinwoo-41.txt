@@ -1,0 +1,350 @@
+# Sung Jinwoo, rodada 41: os cortes das sombras em ciano claro, e os dele no azul forte (de dia e de noite).
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 9 -57 7 90 10
+/dev sombras 1 0 0
+espera 110
+/summon husk 0 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/igris_00
+espera 5
+/devc print jw41/igris_01
+espera 5
+/devc print jw41/igris_02
+espera 5
+/devc print jw41/igris_03
+espera 5
+/devc print jw41/igris_04
+espera 5
+/devc print jw41/igris_05
+espera 5
+/devc print jw41/igris_06
+espera 5
+/devc print jw41/igris_07
+espera 5
+/devc print jw41/igris_08
+espera 5
+/devc print jw41/igris_09
+espera 5
+/devc print jw41/igris_10
+espera 5
+/devc print jw41/igris_11
+espera 5
+/devc print jw41/igris_12
+espera 5
+/devc print jw41/igris_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 60 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 69 -57 7 90 10
+/dev sombras 2 0 0
+espera 110
+/summon husk 60 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/beru_00
+espera 5
+/devc print jw41/beru_01
+espera 5
+/devc print jw41/beru_02
+espera 5
+/devc print jw41/beru_03
+espera 5
+/devc print jw41/beru_04
+espera 5
+/devc print jw41/beru_05
+espera 5
+/devc print jw41/beru_06
+espera 5
+/devc print jw41/beru_07
+espera 5
+/devc print jw41/beru_08
+espera 5
+/devc print jw41/beru_09
+espera 5
+/devc print jw41/beru_10
+espera 5
+/devc print jw41/beru_11
+espera 5
+/devc print jw41/beru_12
+espera 5
+/devc print jw41/beru_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 120 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 129 -57 7 90 10
+/dev sombras 4 0 0
+espera 110
+/summon husk 120 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/tank_00
+espera 5
+/devc print jw41/tank_01
+espera 5
+/devc print jw41/tank_02
+espera 5
+/devc print jw41/tank_03
+espera 5
+/devc print jw41/tank_04
+espera 5
+/devc print jw41/tank_05
+espera 5
+/devc print jw41/tank_06
+espera 5
+/devc print jw41/tank_07
+espera 5
+/devc print jw41/tank_08
+espera 5
+/devc print jw41/tank_09
+espera 5
+/devc print jw41/tank_10
+espera 5
+/devc print jw41/tank_11
+espera 5
+/devc print jw41/tank_12
+espera 5
+/devc print jw41/tank_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 180 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 189 -57 7 90 10
+/dev sombras 8 0 0
+espera 110
+/summon husk 180 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/iron_00
+espera 5
+/devc print jw41/iron_01
+espera 5
+/devc print jw41/iron_02
+espera 5
+/devc print jw41/iron_03
+espera 5
+/devc print jw41/iron_04
+espera 5
+/devc print jw41/iron_05
+espera 5
+/devc print jw41/iron_06
+espera 5
+/devc print jw41/iron_07
+espera 5
+/devc print jw41/iron_08
+espera 5
+/devc print jw41/iron_09
+espera 5
+/devc print jw41/iron_10
+espera 5
+/devc print jw41/iron_11
+espera 5
+/devc print jw41/iron_12
+espera 5
+/devc print jw41/iron_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 240 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 249 -57 7 90 10
+/dev sombras 16 0 0
+espera 110
+/summon husk 240 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/tusk_00
+espera 5
+/devc print jw41/tusk_01
+espera 5
+/devc print jw41/tusk_02
+espera 5
+/devc print jw41/tusk_03
+espera 5
+/devc print jw41/tusk_04
+espera 5
+/devc print jw41/tusk_05
+espera 5
+/devc print jw41/tusk_06
+espera 5
+/devc print jw41/tusk_07
+espera 5
+/devc print jw41/tusk_08
+espera 5
+/devc print jw41/tusk_09
+espera 5
+/devc print jw41/tusk_10
+espera 5
+/devc print jw41/tusk_11
+espera 5
+/devc print jw41/tusk_12
+espera 5
+/devc print jw41/tusk_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 300 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 309 -57 7 90 10
+/dev sombras 32 0 0
+espera 110
+/summon husk 300 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/kaisel_00
+espera 5
+/devc print jw41/kaisel_01
+espera 5
+/devc print jw41/kaisel_02
+espera 5
+/devc print jw41/kaisel_03
+espera 5
+/devc print jw41/kaisel_04
+espera 5
+/devc print jw41/kaisel_05
+espera 5
+/devc print jw41/kaisel_06
+espera 5
+/devc print jw41/kaisel_07
+espera 5
+/devc print jw41/kaisel_08
+espera 5
+/devc print jw41/kaisel_09
+espera 5
+/devc print jw41/kaisel_10
+espera 5
+/devc print jw41/kaisel_11
+espera 5
+/devc print jw41/kaisel_12
+espera 5
+/devc print jw41/kaisel_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 360 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 369 -57 7 90 10
+/dev sombras 64 0 0
+espera 110
+/summon husk 360 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/greed_00
+espera 5
+/devc print jw41/greed_01
+espera 5
+/devc print jw41/greed_02
+espera 5
+/devc print jw41/greed_03
+espera 5
+/devc print jw41/greed_04
+espera 5
+/devc print jw41/greed_05
+espera 5
+/devc print jw41/greed_06
+espera 5
+/devc print jw41/greed_07
+espera 5
+/devc print jw41/greed_08
+espera 5
+/devc print jw41/greed_09
+espera 5
+/devc print jw41/greed_10
+espera 5
+/devc print jw41/greed_11
+espera 5
+/devc print jw41/greed_12
+espera 5
+/devc print jw41/greed_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 420 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 429 -57 7 90 10
+/dev sombras 128 0 0
+espera 110
+/summon husk 420 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw41/bellion_00
+espera 5
+/devc print jw41/bellion_01
+espera 5
+/devc print jw41/bellion_02
+espera 5
+/devc print jw41/bellion_03
+espera 5
+/devc print jw41/bellion_04
+espera 5
+/devc print jw41/bellion_05
+espera 5
+/devc print jw41/bellion_06
+espera 5
+/devc print jw41/bellion_07
+espera 5
+/devc print jw41/bellion_08
+espera 5
+/devc print jw41/bellion_09
+espera 5
+/devc print jw41/bellion_10
+espera 5
+/devc print jw41/bellion_11
+espera 5
+/devc print jw41/bellion_12
+espera 5
+/devc print jw41/bellion_13
+/dev sombras 0 0 0
+espera 6
+/tp @s 520 -60 0 0 0
+/kill @e[type=husk]
+/time set 6000
+espera 25
+/devc camera fixa 529 -57 7 90 10
+/summon husk 520 -60 7 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 25
+/devc mirar
+espera 5
+/devc tecla z 2
+espera 14
+/devc print jw41/z_00
+espera 6
+/devc print jw41/z_01
+espera 6
+/devc print jw41/z_02
+espera 6
+/devc print jw41/z_03
+espera 6
+/devc print jw41/z_04
+espera 40
+sair

@@ -254,8 +254,8 @@ final class JwGl {
     }
 
     // What the shadows themselves are made of (bodies, wings, capes, flames, swords, and whoever is raised), by their place in
-    // materiais.json. Everything else that is blue (his own skills, the pool, the shadows' cuts) keeps the strong blue, and Kaisel
-    // brings his own colours.
+    // materiais.json. Everything else that is blue (his own skills, the pool) keeps the strong blue, Kaisel brings his
+    // own colours, and what the shadows share with his skills (their cuts) has a second, lighter shader: see light.
     private static final java.util.Set<Integer> LIGHT = java.util.Set.of(1, 2, 3, 4, 14, 15, 16, 17, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
             47, 64, 65, 66, 67, 68, 69);
     private static final String PURPLE = "gl_FragColor.rgb = roxoC(gl_FragColor.rgb);";
@@ -273,21 +273,36 @@ final class JwGl {
               return mix(c, v, d * k); }
             """;
 
-    private static String lighten(String fs) {
-        int i = fs.lastIndexOf("void main()");
-        return swap("#define PESO .36\n" + fs.substring(0, i) + "\n" + CYAN + fs.substring(i), PURPLE, "gl_FragColor.rgb = roxoC(claroC(gl_FragColor.rgb));");
+    // What the shadows' blows are made of: the glint, the cuts on a body and in the air, Beru's aura, the rings on the ground, Tank's
+    // crystals and the trail of a blade. Jinwoo's skills are made of the same, and stay as they are.
+    private static final java.util.Set<Integer> BLOWS = java.util.Set.of(5, 8, 9, 10, 11, 18, 23, 51);
+    private static final Map<Integer, Mat> LIGHTER = new HashMap<>();
+    // the flash of a blow, when it is blue
+    private static final float[] FLASH = {.22f, .74f, 1};
+
+    // The same shader in the shadows' cyan; the same one back for what is not a blow (its pools).
+    static Mat light(Mat m) {
+        return BLOWS.contains(m.id) ? LIGHTER.computeIfAbsent(m.id, i -> {
+            Mat n = copy(m, own++);
+            n.fs = lighten(m.fs);
+            return n;
+        }) : m;
     }
 
-    // Somebody else's skin on the soldier's body (JwVeste). The game keeps a skin's first row at the top, the preview kept its own at
-    // the bottom; the blue follows how light each pixel is, so the face and the clothes still show; and thin arms are three wide.
-    private static void soul(Geo[] gg, Mat[] mm) {
-        Piece from = PIECES.get("soldado_corpo");
-        Mat a = from.mat, m = mm[mm.length - 1] = new Mat();
-        m.id = mm.length - 1;
+    // One of a shadow's blows, already with its numbers.
+    static void light(Draw d) {
+        d.mat = light(d.mat);
+        int i = d.mat.slot("uColor");
+        if (i >= 0 && d.values[i] != null && d.values[i][2] > d.values[i][0] * 1.5f) {
+            d.values[i] = FLASH;
+        }
+    }
+
+    private static Mat copy(Mat a, int id) {
+        Mat m = new Mat();
+        m.id = id;
         m.vs = a.vs;
-        m.fs = swap(swap(swap(swap(swap(a.fs, "texture2D(tT, u)", "texture2D(tT, vec2(u.x, 1. - u.y))"), "(q.x > .52) != (l.x > .52)", "(q.x > uLimpa) != (l.x > uLimpa)"), "smoothstep(.44, .60, l.x)",
-                "smoothstep(uLimpa - .07, uLimpa + .07, l.x)"), " * (1. - uLimpa * vX)", ""), "mix(vec3(.0018, .003, .008), vec3(.017, .068, .290), cl)",
-                "mix(mix(vec3(.0014, .002, .006), vec3(.011, .044, .165), l.x / uLimpa), mix(vec3(.009, .040, .190), vec3(.040, .165, .600), smoothstep(uLimpa, 1., l.x)), cl)");
+        m.fs = a.fs;
         m.blend = a.blend;
         m.side = a.side;
         m.depthWrite = a.depthWrite;
@@ -302,6 +317,22 @@ final class JwGl {
             m.uniforms.add(n);
         }
         m.index.putAll(a.index);
+        return m;
+    }
+
+    private static String lighten(String fs) {
+        int i = fs.lastIndexOf("void main()");
+        return swap("#define PESO .36\n" + fs.substring(0, i) + "\n" + CYAN + fs.substring(i), PURPLE, "gl_FragColor.rgb = roxoC(claroC(gl_FragColor.rgb));");
+    }
+
+    // Somebody else's skin on the soldier's body (JwVeste). The game keeps a skin's first row at the top, the preview kept its own at
+    // the bottom; the blue follows how light each pixel is, so the face and the clothes still show; and thin arms are three wide.
+    private static void soul(Geo[] gg, Mat[] mm) {
+        Piece from = PIECES.get("soldado_corpo");
+        Mat a = from.mat, m = mm[mm.length - 1] = copy(a, mm.length - 1);
+        m.fs = swap(swap(swap(swap(swap(a.fs, "texture2D(tT, u)", "texture2D(tT, vec2(u.x, 1. - u.y))"), "(q.x > .52) != (l.x > .52)", "(q.x > uLimpa) != (l.x > uLimpa)"), "smoothstep(.44, .60, l.x)",
+                "smoothstep(uLimpa - .07, uLimpa + .07, l.x)"), " * (1. - uLimpa * vX)", ""), "mix(vec3(.0018, .003, .008), vec3(.017, .068, .290), cl)",
+                "mix(mix(vec3(.0014, .002, .006), vec3(.011, .044, .165), l.x / uLimpa), mix(vec3(.009, .040, .190), vec3(.040, .165, .600), smoothstep(uLimpa, 1., l.x)), cl)");
         Geo w = from.geo, g = gg[gg.length - 1] = new Geo();
         g.id = gg.length - 1;
         g.name = "alma_fina";
