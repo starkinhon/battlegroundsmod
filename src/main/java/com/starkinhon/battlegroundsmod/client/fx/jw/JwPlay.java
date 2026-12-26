@@ -25,7 +25,7 @@ final class JwPlay {
         private final Map<Long, float[]> from = new HashMap<>();
         private float k = 1, seconds = .2f;
         private int seen;
-        // how far the change has Kaisel's head from where the recording has it: his eyes are drawn apart from his bones
+        // how far the change has the head from where the recording has it: the eyes are drawn apart from the bones
         private Matrix4f head;
 
         void change(float seconds) {
@@ -46,12 +46,13 @@ final class JwPlay {
             float[] a = from.get(id);
             if (k < 1 && a != null && a.length == m.length) {
                 float q = k * k * (3 - 2 * k);
-                Matrix4f own = mat == KAISEL ? new Matrix4f().set(m, KAISEL_HEAD).invertAffine() : null;
+                int skull = head(mat);
+                Matrix4f own = skull < 0 ? null : new Matrix4f().set(m, skull).invertAffine();
                 for (int i = 0; i < m.length; i++) {
                     m[i] = a[i] + (m[i] - a[i]) * q;
                 }
                 if (own != null) {
-                    head = new Matrix4f().set(m, KAISEL_HEAD).mulAffine(own);
+                    head = new Matrix4f().set(m, skull).mulAffine(own);
                 }
             }
             bones.put(id, m);
@@ -71,8 +72,14 @@ final class JwPlay {
         }
     }
 
-    // his body's material, and where the bone of his head (9, counting from 0) begins in what it is given
-    private static final int KAISEL = 33, KAISEL_HEAD = 9 * 16;
+    // where the bone of the head begins in what the body's material is given; -1 for what is not the body of one of the eight
+    private static int head(int mat) {
+        return switch (mat) {
+            case 1, 14, 20, 24, 27, 36, 39 -> 3 * 16;
+            case 33 -> 9 * 16;
+            default -> -1;
+        };
+    }
 
     private static final double HOLD = 3;
     private static final float SMALL = .28f;
@@ -493,7 +500,8 @@ final class JwPlay {
                 }
             }
         }
-        if (blend != null && (t.mat == 5 || t.mat == 6)) {
+        if (blend != null && (t.mat == 5 || t.mat == 6 || t.mat == 17)) {
+            // the eyes (Beru has his own) and what they flare with
             blend.eyes(d);
         }
         if (mat.slot("uFogN") >= 0) {

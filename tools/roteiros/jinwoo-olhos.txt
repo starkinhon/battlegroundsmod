@@ -1,0 +1,157 @@
+# Sung Jinwoo: os olhos de cada sombra na troca de animacao (golpe e tonta), de perto.
+/devc marca OLHOS
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 18000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 50
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 700 -60 706 0 0
+espera 25
+/dev sombras 1 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 700 -60 696 180 0
+/devc camera fixa 702.5 -57.6 689 20 3
+espera 25
+/devc print olhos/igris_0
+/devc gravar olhos/igris_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/igris_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 760 -60 706 0 0
+espera 25
+/dev sombras 2 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 760 -60 696 180 0
+/devc camera fixa 762.5 -57.6 689 20 3
+espera 25
+/devc print olhos/beru_0
+/devc gravar olhos/beru_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/beru_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 820 -60 706 0 0
+espera 25
+/dev sombras 4 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 820 -60 696 180 0
+/devc camera fixa 822.5 -57.4 686 14 3
+espera 25
+/devc print olhos/tank_0
+/devc gravar olhos/tank_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/tank_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 880 -60 706 0 0
+espera 25
+/dev sombras 8 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 880 -60 696 180 0
+/devc camera fixa 882.5 -57.2 688 17 3
+espera 25
+/devc print olhos/iron_0
+/devc gravar olhos/iron_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/iron_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 940 -60 706 0 0
+espera 25
+/dev sombras 16 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 940 -60 696 180 0
+/devc camera fixa 942.5 -57.0 687 16 3
+espera 25
+/devc print olhos/tusk_0
+/devc gravar olhos/tusk_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/tusk_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 1000 -60 706 0 0
+espera 25
+/dev sombras 64 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 1000 -60 696 180 0
+/devc camera fixa 1002.5 -57.4 688 17 3
+espera 25
+/devc print olhos/greed_0
+/devc gravar olhos/greed_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/greed_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+/tp @s 1060 -60 706 0 0
+espera 25
+/dev sombras 128 0 0
+espera 130
+/tp @e[type=soulsbattlegrounds:sombra] 1060 -60 696 180 0
+/devc camera fixa 1062.5 -57.0 687 16 3
+espera 25
+/devc print olhos/bellion_0
+/devc gravar olhos/bellion_a 1
+/execute as @e[type=soulsbattlegrounds:sombra] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 9
+/devc gravar parar
+espera 25
+/devc gravar olhos/bellion_b 1
+/dev atordoar @e[type=soulsbattlegrounds:sombra] 30
+espera 9
+/devc gravar parar
+espera 40
+/dev sombras 0 0 0
+espera 45
+sair
