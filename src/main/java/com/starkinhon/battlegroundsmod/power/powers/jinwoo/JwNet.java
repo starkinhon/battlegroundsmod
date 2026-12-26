@@ -91,7 +91,8 @@ public final class JwNet {
     private static final double VIEW = 224;
 
     // Client to server: the wheel while the hand is out; what the Arsenal's window orders.
-    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6, ASK_FOLLOW = 7;
+    public static final int ASK_SCROLL = 0, ASK_SUMMON = 1, ASK_RECALL = 2, ASK_RENAME = 3, ASK_DISCARD = 4, ASK_GROUP = 5, ASK_OPEN = 6, ASK_FOLLOW = 7,
+            ASK_SKIP = 8;
 
     private JwNet() {
     }

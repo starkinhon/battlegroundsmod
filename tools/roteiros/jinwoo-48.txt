@@ -1,0 +1,91 @@
+# Extração em arena (26/12): a volta pra casa espera o Jinwoo. 1 falha duas vezes e consegue; 2 pula com H; 3 deixa o tempo acabar; 4 sem Jinwoo, volta em 12 s.
+# Rodar: gradlew runClient -Pmundo=Extrai -Proteiro=jinwoo-48
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/soul escolher jinwoo
+/clear @s
+espera 40
+/soul desafios ir kuririn
+espera arena kuririn 2400
+espera 200
+/soul extracao 1
+/say T1 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:kuririn,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 9000 minecraft:player_attack by @s
+espera 40
+/devc print jw48/espera
+espera 60
+/say T1 TENTATIVA 1
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 50
+/devc print jw48/falhou
+espera 130
+/say T1 TENTATIVA 2
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 120
+/say T1 passou dos 12 s, tem que estar em arenas
+/data get entity @s Dimension
+/soul extracao 2
+/say T1 TENTATIVA 3
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+espera 60
+/devc print jw48/subiu
+/data get entity @s Dimension
+espera 160
+/say T1 tem que estar em casa
+/data get entity @s Dimension
+espera 40
+/soul desafios ir kuririn
+espera arena kuririn 2400
+espera 200
+/say T2 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:kuririn,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 9000 minecraft:player_attack by @s
+espera 100
+/devc tecla h 30
+espera 60
+/say T2 pulou, ainda dentro dos 12 s: arenas
+/data get entity @s Dimension
+espera 160
+/say T2 tem que estar em casa
+/data get entity @s Dimension
+/soul desafios ir kuririn
+espera arena kuririn 2400
+espera 200
+/say T3 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:kuririn,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 9000 minecraft:player_attack by @s
+espera 560
+/say T3 28 s, tem que estar em arenas
+/data get entity @s Dimension
+espera 140
+/say T3 35 s, tem que estar em casa
+/data get entity @s Dimension
+/soul escolher goku
+espera 20
+/soul desafios ir kuririn
+espera arena kuririn 2400
+espera 200
+/say T4 VENCEU
+/execute at @s run tp @e[type=soulsbattlegrounds:kuririn,limit=1] ^ ^ ^6
+espera 2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 9000 minecraft:player_attack by @s
+espera 220
+/say T4 11 s, arenas
+/data get entity @s Dimension
+espera 60
+/say T4 14 s, casa
+/data get entity @s Dimension
+espera 20
+sair

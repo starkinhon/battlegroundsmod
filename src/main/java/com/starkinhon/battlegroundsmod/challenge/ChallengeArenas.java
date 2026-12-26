@@ -112,6 +112,8 @@ public final class ChallengeArenas {
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final int COUNTDOWN = 80;
     private static final int RETURN_DELAY = 240;
+    // At least this long between the end of an Extraction and the trip home.
+    private static final int EXTRACTED = 40;
     // Arena regen (Stark 2026-11-20): at most once every 15 s, at most this many blocks kept per fight, this much server time per tick.
     private static final int REGEN_COOLDOWN = 300;
     private static final int REGEN_MAX_BLOCKS = 250_000;
@@ -798,10 +800,13 @@ public final class ChallengeArenas {
             }
         }
         for (ServerPlayer player : players) {
-            SESSIONS.remove(player.getUUID());
             // Killed inside an expansion (Sukuna in his own Santuário, Stark 2026-11-20): everyone is down on the arena's
             // floor before the run moves on, and that expansion can no longer take them anywhere when it ends.
             com.starkinhon.battlegroundsmod.power.powers.DomainSpace.release(player, true);
+            // a Jinwoo with that soul to extract stays in this arena until it is his, lost or left (Dungeon.stageWon)
+            if (!com.starkinhon.battlegroundsmod.power.powers.jinwoo.Extracao.hold(player)) {
+                SESSIONS.remove(player.getUUID());
+            }
         }
         session.state = State.DONE;
         closeIfEmpty(server, session);
@@ -1164,6 +1169,25 @@ public final class ChallengeArenas {
                     }
                 }
                 case DONE -> {
+                    // a Jinwoo still has the soul of who fell to extract: nobody is taken away before that
+                    boolean waits = false;
+                    for (ServerPlayer player : players) {
+                        waits |= com.starkinhon.battlegroundsmod.power.powers.jinwoo.Extracao.waiting(player);
+                    }
+                    if (waits) {
+                        stepRegen(arena, session, players);
+                        for (ServerPlayer player : players) {
+                            catchFall(player, arena, session);
+                            keepUnderCeiling(player, arena, session);
+                            if (!session.dungeon && now % 600 == 0) {
+                                loadHome(player, session);
+                            }
+                        }
+                        session.doneAt = Math.max(session.doneAt, now + EXTRACTED);
+                    }
+                    if (session.dungeon) {
+                        break;      // the run takes them on (Dungeon.onServerTick)
+                    }
                     if (now % 5 == 0) {
                         collectPrize(server, session, false);
                     }
@@ -1451,6 +1475,9 @@ public final class ChallengeArenas {
                 continue;
             }
             loadHome(player, session);
+            if (SESSIONS.get(id) == session) {
+                com.starkinhon.battlegroundsmod.power.powers.jinwoo.Extracao.hold(player);
+            }
             List<String> wins = new ArrayList<>(wins(player));
             boolean first = !wins.contains(session.id);
             record(player, session.id, (int) Math.max(1, (now - session.fightAt) / 20));

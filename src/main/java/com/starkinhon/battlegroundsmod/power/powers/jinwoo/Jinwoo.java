@@ -90,6 +90,7 @@ public final class Jinwoo {
                 player.setData(ModAttachments.ARSENAL, Arsenal.of(player));
                 Arsenal.sync(player, false);
             }
+            case JwNet.ASK_SKIP -> Extracao.skip(player);
             case JwNet.ASK_OPEN -> Arsenal.sync(player, false);
             case JwNet.ASK_SUMMON -> {
                 if (f.length < 3 || !player.isAlive() || lost(player) || com.starkinhon.battlegroundsmod.combat.Stamina.exhausted(player)) {

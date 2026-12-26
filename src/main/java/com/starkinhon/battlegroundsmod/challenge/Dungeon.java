@@ -25,6 +25,7 @@ import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.power.SoulSync;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Extracao;
 import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 import com.starkinhon.battlegroundsmod.skill.DungeonSpec;
 
@@ -137,6 +138,8 @@ public final class Dungeon {
     private static final class Member {
         int lives;
         boolean choosing;
+        // a Jinwoo who still has the soul of the beaten boss to extract: his cards (or the end of the run) come after it
+        boolean extracting;
         List<String> offer = List.of();
         // the power id of the boss's soul while the player has not answered absorb/refuse yet, "" otherwise
         String pendingSoul = "";
@@ -518,8 +521,17 @@ public final class Dungeon {
             player.getFoodData().setFoodLevel(20);
         }
         if (run.stage >= spec.etapas().size()) {
+            // set first: whoever leaves meanwhile must not start another fight
+            run.between = true;
             for (ServerPlayer player : team) {
-                finishWon(player, etapa);
+                if (Extracao.waiting(player)) {
+                    extract(player, run.members.get(player.getUUID()));
+                }
+            }
+            for (ServerPlayer player : team) {
+                if (!run.members.get(player.getUUID()).extracting) {
+                    finishWon(player, etapa);
+                }
             }
             return;
         }
@@ -531,24 +543,54 @@ public final class Dungeon {
         // The soul is an offer, not a gift: each player absorbs it or refuses it (soul()), then gets the cards (pick()).
         for (ServerPlayer player : team) {
             Member member = run.members.get(player.getUUID());
-            member.pendingSoul = offered ? etapa.alma() : "";
-            member.boss = offered ? etapa.alma() : "";
-            member.offer = List.of();
-            member.choosing = true;
-            if (member.bet) {
-                member.bet = false;
-                if (!member.fell) {
-                    member.bonus++;
-                    say(player, "aposta_ganhou");
-                }
-            }
-            title(player, t("vitoria").withStyle(s -> s.withColor(0xF2C94C).withBold(true)),
-                    offered ? t("vitoria_alma", bossName(etapa)) : t("vitoria_escolha"));
-            if (offered) {
-                send(player, run, member, false);
+            if (Extracao.waiting(player)) {
+                extract(player, member);
             } else {
-                deal(player, run, member, false);
+                offer(player, run, member, etapa);
             }
+        }
+    }
+
+    // His cards wait: the others pick theirs meanwhile, and the next fight waits for everyone as always.
+    private static void extract(ServerPlayer player, Member member) {
+        member.extracting = true;
+        member.choosing = true;
+        member.pendingSoul = "";
+        member.offer = List.of();
+        title(player, t("vitoria").withStyle(s -> s.withColor(0xF2C94C).withBold(true)), t("vitoria_extrai"));
+    }
+
+    // The soul is his, lost or left behind: the run goes on for him.
+    private static void extracted(ServerPlayer player, Run run, Member member) {
+        member.extracting = false;
+        ChallengeArenas.dungeonStop(player);
+        DungeonSpec.Etapa etapa = run.etapas.get(run.stage - 1);
+        if (run.stage >= DungeonSpec.get().etapas().size()) {
+            finishWon(player, etapa);
+        } else {
+            offer(player, run, member, etapa);
+        }
+    }
+
+    private static void offer(ServerPlayer player, Run run, Member member, DungeonSpec.Etapa etapa) {
+        boolean offered = Powers.get(etapa.alma()) != null;
+        member.pendingSoul = offered ? etapa.alma() : "";
+        member.boss = offered ? etapa.alma() : "";
+        member.offer = List.of();
+        member.choosing = true;
+        if (member.bet) {
+            member.bet = false;
+            if (!member.fell) {
+                member.bonus++;
+                say(player, "aposta_ganhou");
+            }
+        }
+        title(player, t("vitoria").withStyle(s -> s.withColor(0xF2C94C).withBold(true)),
+                offered ? t("vitoria_alma", bossName(etapa)) : t("vitoria_escolha"));
+        if (offered) {
+            send(player, run, member, false);
+        } else {
+            deal(player, run, member, false);
         }
     }
 
@@ -775,7 +817,7 @@ public final class Dungeon {
     // The player turns the Roleta off by hand between fights: it stops like on a fall (the skills it drew stay) and the same cards
     // come back without the button. It does not use up the pick.
     private static void stopRoulette(ServerPlayer player, Run run, Member member) {
-        if (run == null || member == null || !member.choosing || !member.roulette) {
+        if (run == null || member == null || !member.choosing || member.extracting || !member.roulette) {
             return;
         }
         endRoulette(player, member);
@@ -1173,7 +1215,17 @@ public final class Dungeon {
 
     // The run's lives and etapa on the action bar, once a second.
     private static void onServerTick(ServerTickEvent.Post event) {
-        if (RUNS.isEmpty() || event.getServer().getTickCount() % 20 != 0) {
+        if (RUNS.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<UUID, Run> entry : new ArrayList<>(RUNS.entrySet())) {
+            Member member = entry.getValue().members.get(entry.getKey());
+            ServerPlayer player = member == null || !member.extracting ? null : event.getServer().getPlayerList().getPlayer(entry.getKey());
+            if (player != null && !Extracao.waiting(player)) {
+                extracted(player, entry.getValue(), member);
+            }
+        }
+        if (event.getServer().getTickCount() % 20 != 0) {
             return;
         }
         MinecraftServer server = event.getServer();

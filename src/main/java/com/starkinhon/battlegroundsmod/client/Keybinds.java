@@ -79,6 +79,7 @@ public final class Keybinds {
     // Ticks the missions key has been down (0 = up), and how long a hold is: past it the key hides or shows the
     // missions in the corner instead of opening the Diário.
     private static int missionsHeld;
+    private static int skipHeld;
     private static final int MISSIONS_HOLD = 10;
 
     // The missions key closed the Diário (MissionScreen): ignored until it comes up.
@@ -245,6 +246,11 @@ public final class Keybinds {
         }
         if (pressed(TOGGLE_COMBAT, TOGGLE_INDEX) && hasPower) {
             PacketDistributor.sendToServer(new ModPayloads.ToggleCombat());
+        }
+        // Jinwoo, H held for a second: he leaves the soul the end of the fight waits for (Extracao.skip; the server knows if there is one)
+        skipHeld = hasPower && STRETCH_SWORD.isDown() && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(minecraft.player) ? skipHeld + 1 : 0;
+        if (skipHeld == 20) {
+            PacketDistributor.sendToServer(new ModPayloads.JwAsk(com.starkinhon.battlegroundsmod.power.powers.jinwoo.JwNet.ASK_SKIP, new float[0], ""));
         }
         if (pressed(STRETCH_SWORD, STRETCH_INDEX) && hasPower) {
             PacketDistributor.sendToServer(new ModPayloads.StretchSword(minecraft.options.keyShift.isDown()));

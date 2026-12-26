@@ -3,13 +3,17 @@
 package com.starkinhon.battlegroundsmod.power.powers.jinwoo;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Almas;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
@@ -32,8 +36,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // Shift+B, the Extraction: whoever he (or a shadow of his) kills leaves a soul over the ground for a while, and close to it he
 // orders it up. Anything common becomes a soldier (8 in 10) or a mage and almost never resists; a SubAlma or a divine soul may
 // resist, three tries, and comes with who it was and its powers (Stark 2026-12-25).
-final class Extracao {
+public final class Extracao {
     private static final int LASTS = 900, MOST = 30;
+    // An arena or Dungeon fight won with a strong soul still on the ground waits for him (Stark 2026-12-26: "nao tem tempo direito de
+    // extrair as almas em dungeons ou arena, principalmente se falhar"): this long, again from the start after each failure, and
+    // then what the end of the scene takes.
+    private static final int WAITS = 600, ROSE = 80, LOST = 50;
     private static final double REACH = 18;
     private static final double[] CHANCE = {.95, .50, .25};
     // a strong soul that held on is crushed this long before it bursts, and its shadow comes out of the burst (client/fx/jw/JwAlma.BLOWS)
@@ -52,6 +60,8 @@ final class Extracao {
         Component name;
         float height;
         boolean busy;
+        // a won fight waits for this one
+        boolean held;
 
         Soul(int id) {
             this.id = id;
@@ -59,6 +69,7 @@ final class Extracao {
     }
 
     private static final List<Soul> SOULS = new ArrayList<>();
+    private static final Map<UUID, Long> SCENE = new HashMap<>();
     private static int next = 1;
 
     private Extracao() {
@@ -71,6 +82,7 @@ final class Extracao {
 
     static void resetStatics() {
         SOULS.clear();
+        SCENE.clear();
     }
 
     private static void died(LivingDeathEvent e) {
@@ -115,6 +127,9 @@ final class Extracao {
     // failed: how many times it had held on before giving in, or 1 when it is lost for good
     private static void gone(Soul s, int how, int failed) {
         SOULS.remove(s);
+        if (s.held && (how == 4 || failed > 0)) {
+            SCENE.put(s.lord.getUUID(), s.level.getGameTime() + (how == 4 ? ROSE : LOST));
+        }
         JwNet.send(s.level, JwNet.SOUL, s.id, s.at, how, s.kind, s.height, s.lord.getId(), failed);
     }
 
@@ -123,11 +138,89 @@ final class Extracao {
             return;
         }
         for (Soul s : List.copyOf(SOULS)) {
-            if (!s.busy && (++s.age > LASTS || !s.lord.isAlive() || s.lord.isRemoved())) {
+            if (!s.busy && (++s.age > (s.held ? WAITS : LASTS) || !s.lord.isAlive() || s.lord.isRemoved())) {
                 gone(s, 3);
             } else if (s.age % 60 == 0) {
                 // for whoever arrives later
                 JwNet.send(s.level, JwNet.SOUL, s.id, s.at, 0, s.kind, s.height, s.lord.getId());
+            }
+            if (s.held && !s.busy && SOULS.contains(s)) {
+                within(s);
+            }
+        }
+    }
+
+    // The fight in this player's arena was won: the strong souls that are his wait for him, and the fight's end with them
+    // (challenge/ChallengeArenas, challenge/Dungeon). False when there is none, and then nothing changes.
+    public static boolean hold(ServerPlayer p) {
+        SCENE.remove(p.getUUID());
+        for (Soul s : SOULS) {
+            if (s.lord == p && s.kind > 0 && s.level == p.level()) {
+                s.held = true;
+                if (!s.busy) {
+                    s.age = 0;
+                }
+            }
+        }
+        return waiting(p);
+    }
+
+    // Whether the fight's end still has to wait for him.
+    public static boolean waiting(ServerPlayer p) {
+        if (SOULS.stream().anyMatch(s -> s.held && s.lord == p && s.level == p.level())) {
+            return true;
+        }
+        Long end = SCENE.get(p.getUUID());
+        if (end != null && p.level().getGameTime() < end) {
+            return true;
+        }
+        SCENE.remove(p.getUUID());
+        return false;
+    }
+
+    // He would rather go on without it.
+    static void skip(ServerPlayer p) {
+        for (Soul s : List.copyOf(SOULS)) {
+            if (s.held && !s.busy && s.lord == p) {
+                gone(s, 3);
+            }
+        }
+    }
+
+    private static void within(Soul s) {
+        if (!(s.lord instanceof ServerPlayer p) || s.level != p.level()) {
+            return;
+        }
+        // who died inside an expansion, or falling, left it where he can't go
+        if (p.onGround() && Math.abs(s.at.y - p.getY()) > 24 && !DomainSpace.inside(p)) {
+            JwNet.send(s.level, JwNet.SOUL, s.id, s.at, 3, s.kind, s.height, p.getId(), 0);
+            int i = SOULS.indexOf(s);
+            Soul n = new Soul(next++);
+            n.lord = s.lord;
+            n.level = s.level;
+            n.at = SubCommon.ground(s.level, p.position().add(Vec3.directionFromRotation(0, p.getYRot()).scale(4)).add(0, .3, 0));
+            if (Math.abs(n.at.y - p.getY()) > 6) {
+                n.at = p.position();
+            }
+            n.kind = s.kind;
+            n.tries = s.tries;
+            n.age = s.age;
+            n.type = s.type;
+            n.name = s.name;
+            n.height = s.height;
+            n.held = true;
+            SOULS.set(i, n);
+            JwNet.send(n.level, JwNet.SOUL, n.id, n.at, 0, n.kind, n.height, p.getId());
+            return;
+        }
+        if (s.age % 20 == 1) {
+            double far = s.at.distanceTo(p.position());
+            Component skip = Component.keybind("key.soulsbattlegrounds.stretch_sword");
+            int left = (WAITS - s.age) / 20 + 1;
+            if (far < REACH) {
+                say(p, "espera", Component.keybind("key.soulsbattlegrounds.ability_4"), left, skip);
+            } else {
+                say(p, "espera_longe", (int) far, left, skip);
             }
         }
     }
@@ -193,6 +286,9 @@ final class Extracao {
         ServerPlayer p = caster instanceof ServerPlayer q ? q : null;
         if (forced == 0 ? SubCommon.RANDOM.nextDouble() > chance : forced == 1) {
             s.tries--;
+            if (s.held) {
+                s.age = 0;
+            }
             if (s.tries <= 0) {
                 gone(s, 3, 1);
                 MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_PERDE);
