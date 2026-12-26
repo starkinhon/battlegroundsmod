@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -113,8 +112,8 @@ public final class KatonGigante {
                 caster.setNoGravity(false);
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, spec.planarTicks(), 0, false, false, false));
                 caster.getData(ModAttachments.POWER).busyTicks = 6;
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
-                caster.swing(InteractionHand.MAIN_HAND, true);
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
+                        new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, awakened));
                 double k = Math.min(1, charge / (double) full);
                 double radius = Mth.lerp(smooth(k), carga.raioMin(), carga.raioMax());
                 Vec3 center = caster.getEyePosition().add(0, carga.acima() + radius, 0);

@@ -9,7 +9,7 @@ import java.util.List;
 // Sound and vfx momentos: "uso" (start), "dash" (he vanishes), "agarrar" (the grab), "esmagar" (the slam),
 // "reaparecer" (a dash that missed ends).
 public record AgarraoSpec(String skill, String nome, Tempo tempo, Dash dash, Rastro rastro, Agarrar agarrar, Esmagar esmagar,
-        Impacto impacto, Cutscene cutscene, Animacao animacao, List<Som> sons) {
+        Impacto impacto, Cutscene cutscene, List<Som> sons) {
 
     public record Tempo(int preparoTicks) {
     }
@@ -44,10 +44,12 @@ public record AgarraoSpec(String skill, String nome, Tempo tempo, Dash dash, Ras
     public record Cutscene(boolean ativa, String camera, int depoisTicks, int voltarTicks, boolean barrasPretas, boolean intangivel) {
     }
 
-    public record Animacao(int transicaoTicks, SkillSpec.Pose dash, SkillSpec.Pose agarrar, SkillSpec.Pose levantar, SkillSpec.Pose esmagar) {
-    }
-
     public static final String SKILL = "madara.agarrao";
+    // The body animations (animations/*.json, made with tools/poses/madara): the dash waits at its "soltar" mark until he
+    // grabs or misses; the grab and the victim's start on the grab tick, the slam landing on their tick 33 (slamTick).
+    public static final String ANIM_DASH = "madara.agarrao_dash";
+    public static final String ANIM_GRAB = "madara.agarrao_pega";
+    public static final String ANIM_VICTIM = "madara.agarrao_alvo";
 
     public static AgarraoSpec get(boolean awakened) {
         return SkillSpecs.get(SKILL, AgarraoSpec.class, awakened);
@@ -56,43 +58,5 @@ public record AgarraoSpec(String skill, String nome, Tempo tempo, Dash dash, Ras
     // Ticks from the grab to the slam landing.
     public int slamTick() {
         return Math.max(0, agarrar.levantarTicks()) + Math.max(0, agarrar.segurarTicks()) + Math.max(1, esmagar.descidaTicks());
-    }
-
-    // The body animation of one part of the move, same timing as the page: "dash" (wind-up into the dash pose, held
-    // until the grab or the end) and "agarrar" (grab, lift, hold, slam, stay down a moment, back to normal).
-    public PoseTimeline phase(String name, int dashTicks) {
-        double tr = Math.max(1, animacao.transicaoTicks());
-        if ("dash".equals(name)) {
-            int prep = Math.max(0, tempo.preparoTicks());
-            double end = prep + dashTicks;
-            return PoseTimeline.of(end + tr * 3, t -> {
-                if (t < prep) {
-                    return SkillSpec.Pose.ZERO.lerp(animacao.dash(), smooth(t / Math.max(1, prep)));
-                }
-                return t < end ? animacao.dash() : animacao.dash().lerp(SkillSpec.Pose.ZERO, smooth((t - end) / (tr * 3)));
-            });
-        }
-        int lift = Math.max(0, agarrar.levantarTicks());
-        int held = lift + Math.max(0, agarrar.segurarTicks());
-        int impact = slamTick();
-        double down = impact + 10;
-        return PoseTimeline.of(down + tr * 4, t -> {
-            if (t < lift) {
-                return t < tr ? animacao.dash().lerp(animacao.agarrar(), smooth(t / tr))
-                        : animacao.agarrar().lerp(animacao.levantar(), smooth((t - tr) / Math.max(1, lift - tr)));
-            }
-            if (t < held) {
-                return animacao.levantar();
-            }
-            if (t < impact) {
-                return animacao.levantar().lerp(animacao.esmagar(), (t - held) / Math.max(1, impact - held));
-            }
-            return t < down ? animacao.esmagar() : animacao.esmagar().lerp(SkillSpec.Pose.ZERO, smooth((t - down) / (tr * 4)));
-        });
-    }
-
-    private static double smooth(double x) {
-        x = Math.max(0, Math.min(1, x));
-        return x * x * (3 - 2 * x);
     }
 }

@@ -80,6 +80,10 @@ public final class SkillAnimations {
     // legs never slide frozen in the stance (a weapon never locks walking).
     private static final String MOON_FORM_PREFIX = "espada.lua_forma_";
     private static final int MOON_FORM_FREE = 10;
+    // Same for Madara's moves whose pose runs on after he can walk again: the tick each one lets him go.
+    private static final Map<String, Integer> FREE = Map.of("madara.meteoro", 20, "madara.meteoro_duplo", 20,
+            "madara.susanoo_corte", 19, "madara.susanoo_guarda", 6, "madara.susanoo_agarra", 64, "madara.mangekyo_olhar", 50,
+            "madara.izanami_uso", 8, "madara.izanami_volta", 110, AgarraoSpec.ANIM_GRAB, 41);
     // How the right hand is turned about the wrist right now (the sword moves), radians x, y, z: entity id -> angles.
     private static final Map<Integer, float[]> WRIST = new HashMap<>();
     private static final double KEYFRAME_OUT = 6;
@@ -92,8 +96,7 @@ public final class SkillAnimations {
     private SkillAnimations() {
     }
 
-    // "skill#part" plays one part of a move with several steps, timed by the server (see AgarraoSpec.phase); the
-    // number after a second # is how long the part runs, when only the server knows (a dash until it reaches someone).
+    // "skill#part" plays one part of a move with several steps, timed by the server (see EsferaSpec.phase).
     // An empty skill stops whatever is playing (the move was cut off).
     public static void play(int entityId, String skill, boolean awakened) {
         if (com.starkinhon.battlegroundsmod.network.ModPayloads.PlaySkillAnimation.RELEASE.equals(skill)) {
@@ -137,7 +140,8 @@ public final class SkillAnimations {
         if (keyframes.isPresent() && who != null) {
             KEYFRAMED.put(entityId, new Keyframed(keyframes.get(), who.tickCount, keyframeEnd(skill, awakened), skill, -1));
             if (skill.startsWith(SWORD_PREFIX) || skill.startsWith(FIST_PREFIX) || skill.startsWith(NUVEM_PREFIX)
-                    || skill.startsWith(SUKUNA_PREFIX) || keyframes.get().followLook()) {
+                    || skill.startsWith(SUKUNA_PREFIX) || keyframes.get().followLook()
+                    || skill.equals(AgarraoSpec.ANIM_VICTIM)) {
                 // The cuts and punches are made facing ahead: the body turns with the aim, or they would go off to the side.
                 SQUARE.add(entityId);
                 return;
@@ -148,11 +152,6 @@ public final class SkillAnimations {
             }
         }
         String[] parts = skill.split("#");
-        if (parts.length > 1 && AgarraoSpec.SKILL.equals(parts[0])) {
-            int ticks = parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
-            play(entityId, AgarraoSpec.get(awakened).phase(parts[1], ticks));
-            return;
-        }
         if (parts.length > 1 && EsferaSpec.SKILL.equals(parts[0])) {
             play(entityId, EsferaSpec.get(awakened).phase(parts[1]));
             return;
@@ -325,6 +324,11 @@ public final class SkillAnimations {
         }
     }
 
+    // Ticks into a move from which walking off cuts its pose short (never, for most of them).
+    private static int freeAt(String skill) {
+        return skill.startsWith(MOON_FORM_PREFIX) ? MOON_FORM_FREE : FREE.getOrDefault(skill, Integer.MAX_VALUE);
+    }
+
     // How long a hand-made animation runs, the last pose held to the end. Gojo's domain: until the tunnel is over.
     private static int keyframeEnd(String skill, boolean awakened) {
         if (skill.startsWith(SWORD_PREFIX) || skill.startsWith(FIST_PREFIX) || skill.startsWith(NUVEM_PREFIX) || skill.startsWith(SUKUNA_PREFIX)) {
@@ -486,7 +490,7 @@ public final class SkillAnimations {
         Keyframed keyframed = KEYFRAMED.get(entity.getId());
         if (keyframed != null && ageInTicks != 0) {
             double raw = raw(entity, keyframed, ageInTicks);
-            if (keyframed.skill().startsWith(MOON_FORM_PREFIX) && keyframed.releasedAt() < 0 && raw > MOON_FORM_FREE
+            if (keyframed.releasedAt() < 0 && raw > freeAt(keyframed.skill())
                     && raw < keyframed.endTicks() && entity.walkAnimation.speed(ageInTicks - entity.tickCount) > 0.2f) {
                 keyframed = new Keyframed(keyframed.animation(), keyframed.startTick(), (int) raw, keyframed.skill(), -1);
                 KEYFRAMED.put(entity.getId(), keyframed);

@@ -54,6 +54,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // What it does not turn back: items in inventories and dropped items that were picked up.
 public final class Izanami {
     public static final String SKILL = "madara.izanami";
+    // Body animations: the hands closing as it starts to record, and the look and gesture that turn the world back.
+    private static final String ANIM_USE = "madara.izanami_uso";
+    private static final String ANIM_BACK = "madara.izanami_volta";
 
     private record Saved(BlockState state, CompoundTag tag, int tick) {
     }
@@ -183,6 +186,7 @@ public final class Izanami {
         ACTIVE.add(r);
         snapshot(r);
 
+        animation(caster, ANIM_USE, awakened);
         Fx.effects(level, SKILL, awakened, "uso", caster, 0);
         Fx.effects(level, SKILL, awakened, "gravando", caster, recordTicks);
         Fx.sound(level, caster.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.5f);
@@ -219,6 +223,10 @@ public final class Izanami {
             return false;
         });
         return true;
+    }
+
+    private static void animation(LivingEntity caster, String name, boolean awakened) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), name, awakened));
     }
 
     // One tick of recording: who is around and where everyone tracked is.
@@ -291,6 +299,10 @@ public final class Izanami {
                 return track.at((int) Math.round(last * (1 - k * k * (3 - 2 * k))));
             });
             Intangible.hold(entity, scene + back);
+        }
+        if (r.caster.isAlive() && !r.caster.isRemoved()) {
+            // After the interrupts above, which stop every body animation.
+            animation(r.caster, ANIM_BACK, awakened);
         }
         if (scene > 0) {
             Fx.effects(r.level, SKILL, awakened, "cutscene", r.caster, scene);
