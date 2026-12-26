@@ -831,6 +831,23 @@ S['jj.slam_leap'] = hold(jjLeap, 2, 8, 4);
 // jj.slam_fist: W3 E10 back10. The fist driven into the ground, body bent over it, one knee down.
 const jjSlam = { lean: 44, drop: 6, rl: { pitch: -30, out: 4 }, ll: { pitch: 70, out: 4 }, ra: { yaw: 0, pitch: -150 }, la: { yaw: 30, pitch: -60 }, head: { yaw: 0, pitch: -20 } };
 S['jj.slam_fist'] = hold(jjSlam, 3, 10, 10, jjLeap);
+// jj.nanami_chao: Nanami's own punch into the ground (his X on the ground: groundLine and groundBurst, both go off at
+// tick 7). He finds the 7:3 point with the left hand, draws the fist back and holds it, and it lands on tick 7 with the
+// effect; he stays down until 15. jj.slam_fist was down on tick 2, waiting for it (2026-12-26).
+const nnFind = { twist: 22, lean: 4, rl: { pitch: -16, out: 3 }, ll: { pitch: 16, out: 3 }, ra: { yaw: 30, pitch: -55 }, la: { yaw: -4, pitch: -38 }, head: { yaw: 0, pitch: -20 } };
+const nnDraw = { twist: 34, lean: -8, drop: 0.2, rl: { pitch: -24, out: 4 }, ll: { pitch: 22, out: 3 }, ra: { yaw: 14, pitch: 128 }, la: { yaw: 0, pitch: -34 }, head: { yaw: 0, pitch: -20 } };
+const nnPunch = { twist: -16, lean: 62, drop: 4.6, rl: { pitch: -64, out: 4 }, ll: { pitch: 58, out: 16 }, ra: { yaw: 0, pitch: -79 }, la: { yaw: 40, pitch: -130 }, head: { yaw: 0, pitch: -20 } };
+S['jj.nanami_chao'] = { keys: [
+  P(0, REST),
+  P(2, nnFind, 'out'),
+  P(4, nnDraw, 'inout'),
+  P(6, { ...nnDraw, lean: -10, twist: 37 }, 'linear'),
+  P(7, nnPunch, 'snap'),
+  P(8, { ...nnPunch, twist: -20, lean: 66, drop: 5.2, rl: { pitch: -68, out: 4 }, ll: { pitch: 62, out: 16 } }, 'out'),
+  P(10, nnPunch, 'inout'),
+  P(15, nnPunch),
+  P(23, REST, 'inout'),
+] };
 // jj.overtime: W4 E14 back8. The left hand pulls the tie loose, the head tilts: the clock has stopped.
 const jjTie = { lean: -2, ...stance, ra: { yaw: 10, pitch: -84 }, la: { yaw: -30, pitch: 50 }, head: { yaw: 10, pitch: 10 } };
 S['jj.overtime'] = hold(jjTie, 4, 14, 8);

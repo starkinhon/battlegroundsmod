@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combo do Nanami</title>
+<meta name="claude:search" content="Prévia 3D de um combo do Nanami no boneco do Minecraft, com folha de 12 poses-chave. A pessoa assiste, gira a câmera, desacelera, liga as juntas coloridas e clica em cada pose para ver a animação parada naquele momento.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#141c25);--ink:light-dark(#16202b,#eef3f7);--mut:light-dark(#52606e,#a9b8c6);--az:light-dark(#1f5b83,#7cc0ec);--am:#ffc233;--lin:light-dark(#cfd7de,#2c3947)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+#palco{position:relative;height:min(68vh,640px);min-height:360px;background:#c9d6e0;touch-action:pan-y;cursor:grab}
+#palco canvas{display:block;width:100%;height:100%}
+#nome{position:absolute;left:20px;top:14px;color:#16202b;pointer-events:none}#nome h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:800}#nome p{margin:4px 0 0;font-size:18px;font-weight:600}
+#erro{position:absolute;inset:auto 20px 20px;color:#7a1010;font-weight:600}
+.w{max-width:1240px;margin:auto;padding:14px 16px}
+.c{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--lin);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--az);border-color:var(--az);color:light-dark(#fff,#0d1720)}#play{background:var(--am);border-color:var(--am);color:#16202b;min-width:104px}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--az);margin:0}
+#folha{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+#folha button{padding:0;overflow:hidden;text-align:left;border-width:3px;background:transparent;color:var(--ink)}#folha img{display:block;width:100%;aspect-ratio:6/5;object-fit:cover}#folha span{display:flex;justify-content:space-between;gap:6px;padding:7px 10px}#folha small{font-size:14px;color:var(--mut);white-space:nowrap;font-weight:400}
+#folha button[aria-pressed=true]{border-color:var(--am);background:transparent}
+h2{font-size:26px;line-height:1.1;margin:18px 0 4px}p{margin:0;max-width:70ch;color:var(--mut)}
+@media(max-width:700px){#folha{grid-template-columns:repeat(2,minmax(0,1fr))}#folha span{display:block}#folha small{display:block}}
+</style></head><body>
+<div id="palco"><div id="nome"><h1>Combo do Nanami</h1><p id="pose">Carregando...</p></div><div id="erro" role="alert"></div></div>
+<div class="w">
+<input id="tempo" type="range" min="0" max="118" step="0.1" value="0" aria-label="Tempo da animação">
+<div class="c"><button id="play">Pausar</button><button id="lento" aria-pressed="false">4x mais lento</button><button id="juntas" aria-pressed="false">Juntas</button><button id="efeitos" aria-pressed="true">Efeitos</button><button id="cLado" data-cam="lado" aria-pressed="true">De lado</button><button id="cCostas" data-cam="costas" aria-pressed="false">Do jogador</button><button id="cFrente" data-cam="frente" aria-pressed="false">De frente</button></div>
+<h2>Folha de poses</h2><p>Clique numa pose pra parar a animação nela. Arraste a cena pra girar a câmera.</p>
+<div id="folha"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="rig.js"></script><script src="combo.js"></script><script src="cena.js"></script><script src="dados.js"></script><script src="pagina.js"></script>
+</body></html>

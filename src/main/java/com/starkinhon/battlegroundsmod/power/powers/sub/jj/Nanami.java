@@ -276,7 +276,7 @@ public final class Nanami {
         int punch = 7;
         int chain = punch + 8;
         Set<LivingEntity> hit = new HashSet<>();
-        SubCommon.pose(caster, "jj.slam_fist");
+        SubCommon.pose(caster, "jj.nanami_chao");
         SubCommon.busy(caster, punch + 8);
         Freeze.holdLookFree(caster, punch + 2);
         Tasks.add(age -> {
@@ -330,7 +330,7 @@ public final class Nanami {
         int punch = 7;
         Vec3[] c0 = {null};
         Set<LivingEntity> hit = new HashSet<>();
-        SubCommon.pose(caster, "jj.slam_fist");
+        SubCommon.pose(caster, "jj.nanami_chao");
         SubCommon.busy(caster, punch + 8);
         Freeze.holdLookFree(caster, punch + 2);
         SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 2_000_000, SubCommon.ground(level, caster.position()).add(0, 0.04, 0),
