@@ -113,6 +113,11 @@ public final class JwBody {
             }
             return;
         }
+        if (JwBolso.is(p)) {
+            JwBolso.pose(model, JwBolso.in(e.getId()));
+            keep(e, model, partial);
+            return;
+        }
         double T = JwFx.clock();
         float w = p.from == null ? share(p, T) : leaving(p, T);
         if (w <= .001f) {
@@ -181,7 +186,7 @@ public final class JwBody {
     // the shoulder, y up the arm). Null: he is in none.
     private static Matrix4f swung(LivingEntity e, boolean right) {
         JwPlay p = JwFx.body(e.getId());
-        if (p == null || !(e.level() instanceof ClientLevel level) || leaving(p, JwFx.clock()) <= .001f) {
+        if (p == null || JwBolso.is(p) || !(e.level() instanceof ClientLevel level) || leaving(p, JwFx.clock()) <= .001f) {
             return null;
         }
         Matrix4f[] m = figure(p, level, p.at(JwFx.clock()));
@@ -338,7 +343,8 @@ public final class JwBody {
     }
 
     private static void daggers(ClientLevel level, LivingEntity e, Hands h, float dt, double T, Vec3 cam, float partial) {
-        boolean show = h.state == JwNet.IN_HAND && !e.isInvisible() && !e.isSpectator() && e.isAlive() && !JwFx.hidden(e.getId());
+        // they go in smoke when his hands go in his pockets
+        boolean show = h.state == JwNet.IN_HAND && !JwBolso.busy(e) && !e.isInvisible() && !e.isSpectator() && e.isAlive() && !JwFx.hidden(e.getId());
         float to = show ? 0 : 1, old = h.v;
         h.v = Mth.clamp(h.v + (show ? -dt / .32f : dt / .55f), 0, 1);
         h.hot = Math.max(0, h.hot - h.hot * dt * 9);

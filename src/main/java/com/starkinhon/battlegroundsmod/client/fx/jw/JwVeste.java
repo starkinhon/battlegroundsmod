@@ -49,7 +49,7 @@ public final class JwVeste {
             w.t = 0;
             JwFx.pool(pos, 1.7f, 5, .5f, w.lord);
             JwCapa.exit(pos, .8f, 3.4f, 2.8f, 1.3f, 0, w.lord);
-            JwLamps.boom(pos.add(0, .5, 0), 4, .9f, JwLamps.BLUE);
+            JwLamps.boom(pos.add(0, .5, 0), 4, .9f, JwDominio.light(w.lord));
         }
     }
 
@@ -165,8 +165,10 @@ public final class JwVeste {
                     (float) at.distanceTo(cam), skin);
             JwLamps.add(at.add(0, 1.5, 0), 3, .6f * eye, JwDominio.light(w.lord));
             if (JwParts.RND.nextFloat() < .35f * dt * 60) {
+                JwParts.lord = w.lord;
                 JwParts.wisp(at.add(JwParts.rr(-.35, .35), JwParts.rr(.3, 1.9), JwParts.rr(-.35, .35)), new Vec3(JwParts.rr(-.2, .2), JwParts.rr(.3, .9), JwParts.rr(-.2, .2)), JwParts.rr(.14, .32),
                         JwParts.rr(.5, .9), JwParts.RND.nextFloat() < .12f ? .5f : .12f);
+                JwParts.lord = -1;
             }
         }
     }

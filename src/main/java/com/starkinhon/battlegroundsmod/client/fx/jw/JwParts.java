@@ -28,6 +28,7 @@ final class JwParts {
     private static final class Wisp {
         double x, y, z;
         float vx, vy, vz, s, life, t, hot, seed;
+        int lord;
         Vec3 to;
         float sp;
     }
@@ -49,6 +50,8 @@ final class JwParts {
     private static final List<Dust> D = new ArrayList<>();
     private static final List<Chunk> C = new ArrayList<>();
     private static int seeds;
+    // whose shadow throws out what is made now (-1: nobody's): under the Decree it is violet
+    static int lord = -1;
 
     private static final JwGl.Mat DUST = JwGl.make("""
             in vec4 aP, aV; out vec4 vC; out vec2 vU; out float vZ;
@@ -101,6 +104,7 @@ final class JwParts {
         w.seed = seeds++ * 7.31f % 60;
         w.to = to;
         w.sp = speed;
+        w.lord = lord;
         W.add(w);
     }
 
@@ -130,6 +134,13 @@ final class JwParts {
         d.to = to;
         d.attS = attS;
         d.sw = sw;
+        float glow = Math.max(r, b);
+        if (lord >= 0 && glow > .5f && Math.abs(r - b) > glow * .4f && JwDominio.violet(lord)) {
+            // a spark, blue or red, and not the ground's own dust
+            d.r = glow * .62f;
+            d.g = glow * .18f;
+            d.b = glow;
+        }
         D.add(d);
     }
 
@@ -339,7 +350,12 @@ final class JwParts {
     static void draw(ClientLevel level) {
         meshes();
         JwGl.Scene o = JwGl.WORLD;
-        if (!W.isEmpty()) {
+        java.util.Map<JwGl.Scene, List<Wisp>> by = new java.util.LinkedHashMap<>();
+        for (Wisp w : W) {
+            by.computeIfAbsent(JwDominio.scene(w.lord), k -> new ArrayList<>()).add(w);
+        }
+        for (var e : by.entrySet()) {
+            List<Wisp> W = e.getValue();
             int n = W.size();
             float[] a = new float[n * 4], v = new float[n * 4], c = new float[n * 2];
             for (int i = 0; i < n; i++) {
@@ -349,7 +365,7 @@ final class JwParts {
                 c[i * 2] = w.hot;
                 c[i * 2 + 1] = w.seed;
             }
-            JwGl.Draw d = JwGl.add("fiapo", o);
+            JwGl.Draw d = JwGl.add("fiapo", e.getKey());
             d.live = new float[][] {a, v, c};
             d.count = n;
         }

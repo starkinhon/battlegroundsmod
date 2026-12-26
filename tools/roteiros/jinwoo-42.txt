@@ -1,0 +1,256 @@
+# Sung Jinwoo, rodada 42: tudo que sai das sombras fica roxo com o Decreto (parte 1).
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 18000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s -300 -60 0 0 0
+espera 20
+/dev skill v shift
+espera 260
+/dev sombras 0 0 0
+espera 6
+/tp @s 0 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 9 -57 7 90 10
+/dev sombras 1 0 0
+espera 110
+/summon husk 0 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw42/igris_00
+espera 5
+/devc print jw42/igris_01
+espera 5
+/devc print jw42/igris_02
+espera 5
+/devc print jw42/igris_03
+espera 5
+/devc print jw42/igris_04
+espera 5
+/devc print jw42/igris_05
+espera 5
+/devc print jw42/igris_06
+espera 5
+/devc print jw42/igris_07
+espera 5
+/devc print jw42/igris_08
+espera 5
+/devc print jw42/igris_09
+espera 5
+/devc print jw42/igris_10
+espera 5
+/devc print jw42/igris_11
+espera 5
+/devc print jw42/igris_12
+espera 5
+/devc print jw42/igris_13
+espera 5
+/devc print jw42/igris_14
+espera 5
+/devc print jw42/igris_15
+espera 5
+/devc print jw42/igris_16
+espera 5
+/devc print jw42/igris_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 60 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 69 -57 7 90 10
+/dev sombras 2 0 0
+espera 110
+/summon husk 60 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw42/beru_00
+espera 5
+/devc print jw42/beru_01
+espera 5
+/devc print jw42/beru_02
+espera 5
+/devc print jw42/beru_03
+espera 5
+/devc print jw42/beru_04
+espera 5
+/devc print jw42/beru_05
+espera 5
+/devc print jw42/beru_06
+espera 5
+/devc print jw42/beru_07
+espera 5
+/devc print jw42/beru_08
+espera 5
+/devc print jw42/beru_09
+espera 5
+/devc print jw42/beru_10
+espera 5
+/devc print jw42/beru_11
+espera 5
+/devc print jw42/beru_12
+espera 5
+/devc print jw42/beru_13
+espera 5
+/devc print jw42/beru_14
+espera 5
+/devc print jw42/beru_15
+espera 5
+/devc print jw42/beru_16
+espera 5
+/devc print jw42/beru_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 120 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 129 -57 7 90 10
+/dev sombras 4 0 0
+espera 110
+/summon husk 120 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw42/tank_00
+espera 5
+/devc print jw42/tank_01
+espera 5
+/devc print jw42/tank_02
+espera 5
+/devc print jw42/tank_03
+espera 5
+/devc print jw42/tank_04
+espera 5
+/devc print jw42/tank_05
+espera 5
+/devc print jw42/tank_06
+espera 5
+/devc print jw42/tank_07
+espera 5
+/devc print jw42/tank_08
+espera 5
+/devc print jw42/tank_09
+espera 5
+/devc print jw42/tank_10
+espera 5
+/devc print jw42/tank_11
+espera 5
+/devc print jw42/tank_12
+espera 5
+/devc print jw42/tank_13
+espera 5
+/devc print jw42/tank_14
+espera 5
+/devc print jw42/tank_15
+espera 5
+/devc print jw42/tank_16
+espera 5
+/devc print jw42/tank_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 180 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 189 -57 7 90 10
+/dev sombras 8 0 0
+espera 110
+/summon husk 180 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw42/iron_00
+espera 5
+/devc print jw42/iron_01
+espera 5
+/devc print jw42/iron_02
+espera 5
+/devc print jw42/iron_03
+espera 5
+/devc print jw42/iron_04
+espera 5
+/devc print jw42/iron_05
+espera 5
+/devc print jw42/iron_06
+espera 5
+/devc print jw42/iron_07
+espera 5
+/devc print jw42/iron_08
+espera 5
+/devc print jw42/iron_09
+espera 5
+/devc print jw42/iron_10
+espera 5
+/devc print jw42/iron_11
+espera 5
+/devc print jw42/iron_12
+espera 5
+/devc print jw42/iron_13
+espera 5
+/devc print jw42/iron_14
+espera 5
+/devc print jw42/iron_15
+espera 5
+/devc print jw42/iron_16
+espera 5
+/devc print jw42/iron_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 240 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 249 -57 7 90 10
+/dev sombras 128 0 0
+espera 110
+/summon husk 240 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw42/bellion_00
+espera 5
+/devc print jw42/bellion_01
+espera 5
+/devc print jw42/bellion_02
+espera 5
+/devc print jw42/bellion_03
+espera 5
+/devc print jw42/bellion_04
+espera 5
+/devc print jw42/bellion_05
+espera 5
+/devc print jw42/bellion_06
+espera 5
+/devc print jw42/bellion_07
+espera 5
+/devc print jw42/bellion_08
+espera 5
+/devc print jw42/bellion_09
+espera 5
+/devc print jw42/bellion_10
+espera 5
+/devc print jw42/bellion_11
+espera 5
+/devc print jw42/bellion_12
+espera 5
+/devc print jw42/bellion_13
+espera 5
+/devc print jw42/bellion_14
+espera 5
+/devc print jw42/bellion_15
+espera 5
+/devc print jw42/bellion_16
+espera 5
+/devc print jw42/bellion_17
+sair

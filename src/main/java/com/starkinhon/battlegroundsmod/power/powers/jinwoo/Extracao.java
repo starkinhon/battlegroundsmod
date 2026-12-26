@@ -36,6 +36,10 @@ final class Extracao {
     private static final int LASTS = 900, MOST = 30;
     private static final double REACH = 18;
     private static final double[] CHANCE = {.95, .50, .25};
+    // a strong soul that held on is crushed this long before it bursts, and its shadow comes out of the burst (client/fx/jw/JwAlma.BLOWS)
+    private static final int BLOWS = 12, RISES = 11;
+    // tests: 1 it always fails, 2 it always works, 0 as it falls (/soul extracao)
+    static int forced;
 
     private static final class Soul {
         final int id;
@@ -105,8 +109,13 @@ final class Extracao {
     }
 
     private static void gone(Soul s, int how) {
+        gone(s, how, how == 4 ? 3 - s.tries : 0);
+    }
+
+    // failed: how many times it had held on before giving in, or 1 when it is lost for good
+    private static void gone(Soul s, int how, int failed) {
         SOULS.remove(s);
-        JwNet.send(s.level, JwNet.SOUL, s.id, s.at, how, s.kind, s.height, s.lord.getId());
+        JwNet.send(s.level, JwNet.SOUL, s.id, s.at, how, s.kind, s.height, s.lord.getId(), failed);
     }
 
     private static void tick() {
@@ -146,7 +155,7 @@ final class Extracao {
             mid = mid.add(s.at.scale(1.0 / all.size()));
         }
         Vec3 d = mid.subtract(caster.position()).multiply(1, 0, 1);
-        // only his order and the word out of the recording: the body on the ground is somebody else's here
+        // only how long he stands there comes out of the recording: his hands are in his pockets (client/fx/jw/JwBolso)
         Cena c = new Cena(caster, level, "extr_comuns").on(caster.position(), JwNet.yaw(d.lengthSqr() < .2 ? net.minecraft.world.phys.Vec3.directionFromRotation(0, caster.getYRot()) : d));
         c.flags |= JwNet.POSE;
         c.skip = 2.3;
@@ -156,7 +165,6 @@ final class Extracao {
         SubCommon.Guard guard = SubCommon.guard(caster);
         c.start();
         MoveSound.own(level, caster.position(), ModSounds.JINWOO_EXTRAI_ORDEM);
-        JwNet.send(level, JwNet.SOUL, 0, mid, 10, all.size(), JwNet.yaw(d), caster.getId());
         for (Soul s : all) {
             JwNet.send(level, JwNet.SOUL, s.id, s.at, 1, s.kind, s.height, caster.getId());
         }
@@ -183,16 +191,14 @@ final class Extracao {
         // a stronger soul than his own holds on harder
         double chance = CHANCE[s.kind] * (s.kind == 0 ? 1 : 1.3 - .06 * Tiers.of(caster));
         ServerPlayer p = caster instanceof ServerPlayer q ? q : null;
-        if (SubCommon.RANDOM.nextDouble() > chance) {
+        if (forced == 0 ? SubCommon.RANDOM.nextDouble() > chance : forced == 1) {
             s.tries--;
             if (s.tries <= 0) {
-                gone(s, 3);
+                gone(s, 3, 1);
                 MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_PERDE);
-                say(p, "perdeu");
             } else {
-                JwNet.send(s.level, JwNet.SOUL, s.id, s.at, 2, s.kind, s.height, caster.getId());
+                JwNet.send(s.level, JwNet.SOUL, s.id, s.at, 2, s.kind, s.height, caster.getId(), s.tries);
                 MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_RESISTE);
-                say(p, "resistiu", s.tries);
             }
             return;
         }
@@ -219,8 +225,26 @@ final class Extracao {
             net.minecraft.nbt.CompoundTag a = new net.minecraft.nbt.CompoundTag();
             a.putInt("u", uid);
             a.putString("t", s.type);
-            boolean up = Sombras.soul(caster, s.level, p == null ? a : Arsenal.soul(Arsenal.of(p), uid), s.at, yRot, false) != null;
-            say(p, up ? "virou_sombra" : "virou_guardada", s.name);
+            Runnable rise = () -> {
+                boolean up = caster.isAlive() && Sombras.soul(caster, s.level, p == null ? a : Arsenal.soul(Arsenal.of(p), uid), s.at, yRot, false) != null;
+                say(p, up ? "virou_sombra" : "virou_guardada", s.name);
+                if (p != null) {
+                    Arsenal.sync(p, false);
+                }
+            };
+            if (s.tries < 3) {
+                Tasks.later(BLOWS, () -> {
+                    MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_LEVANTA, 1, .8f);
+                    MoveSound.loose(s.level, s.at, ModSounds.JINWOO_DANCA_ESTOURA, 1.6f, s.kind > 1 ? .7f : .85f);
+                    MoveSound.loose(s.level, s.at, ModSounds.JINWOO_MAO_ESMAGA, 1.6f, s.kind > 1 ? .75f : .95f);
+                });
+                Tasks.later(BLOWS + RISES, rise);
+                if (p != null) {
+                    Arsenal.sync(p, false);
+                }
+                return;
+            }
+            rise.run();
         }
         if (MoveSound.paced(s.level, caster, "jwalma", 5)) {
             MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_LEVANTA, 1, MoveSound.vary());

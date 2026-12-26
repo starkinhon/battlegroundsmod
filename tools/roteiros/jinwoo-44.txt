@@ -1,0 +1,106 @@
+# Sung Jinwoo, rodada 44: a alma de extrair, de perto e no roxo do Decreto.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/devc camera fixa 1.8 -58.4 0.6 25 0
+/summon husk 0 -60 4 {NoAI:1b}
+/summon husk -2.4 -60 5.5 {NoAI:1b}
+espera 15
+/execute as @e[type=husk] run damage @s 100000 minecraft:player_attack by @p
+/devc print jw44/perto_00
+espera 4
+/devc print jw44/perto_01
+espera 4
+/devc print jw44/perto_02
+espera 4
+/devc print jw44/perto_03
+espera 4
+/devc print jw44/perto_04
+espera 4
+/devc print jw44/perto_05
+espera 4
+/devc print jw44/perto_06
+espera 4
+/devc print jw44/perto_07
+espera 4
+/devc print jw44/perto_08
+espera 4
+/devc print jw44/perto_09
+espera 4
+/devc print jw44/perto_10
+espera 4
+/devc print jw44/perto_11
+espera 4
+espera 40
+/devc print jw44/pertop_00
+espera 5
+/devc print jw44/pertop_01
+espera 5
+/devc print jw44/pertop_02
+espera 5
+/devc print jw44/pertop_03
+espera 5
+/kill @e[type=item]
+/tp @s -300 -60 0 0 0
+espera 20
+/dev skill v shift
+espera 260
+/dev sombras 0 0 0
+espera 6
+/tp @s 0 -60 0 0 0
+espera 25
+/devc camera fixa 4 -58 -0.8 28 2
+/summon husk 0 -60 5 {NoAI:1b}
+/summon husk -2.4 -60 6.5 {NoAI:1b}
+espera 15
+/execute as @e[type=husk] run damage @s 100000 minecraft:player_attack by @p
+espera 60
+/devc print jw44/dec_00
+espera 4
+/devc print jw44/dec_01
+espera 4
+/devc print jw44/dec_02
+espera 4
+/devc print jw44/dec_03
+espera 4
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+/devc print jw44/decc_00
+espera 4
+/devc print jw44/decc_01
+espera 4
+/devc print jw44/decc_02
+espera 4
+/devc print jw44/decc_03
+espera 4
+/devc print jw44/decc_04
+espera 4
+/devc print jw44/decc_05
+espera 4
+/devc print jw44/decc_06
+espera 4
+/devc print jw44/decc_07
+espera 4
+/devc print jw44/decc_08
+espera 4
+/devc print jw44/decc_09
+espera 4
+/devc print jw44/decc_10
+espera 4
+/devc print jw44/decc_11
+espera 4
+sair

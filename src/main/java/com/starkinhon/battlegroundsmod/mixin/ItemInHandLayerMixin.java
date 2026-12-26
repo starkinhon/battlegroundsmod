@@ -33,6 +33,11 @@ public abstract class ItemInHandLayerMixin {
             ci.cancel();
             return;
         }
+        // Jinwoo's hands are in his pockets
+        if (com.starkinhon.battlegroundsmod.client.fx.jw.JwBolso.busy(entity)) {
+            ci.cancel();
+            return;
+        }
         // Lock Playful Cloud's middle section (Staff 2) mathematically between BOTH hands in 3rd person.
         if (stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.PlayfulCloudItem
                 && arm == entity.getMainArm()

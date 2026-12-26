@@ -59,7 +59,7 @@ public final class JwNet {
     public static final int DOMAIN = 8;
     // An afterimage of someone: [seconds, vx vy vz].
     public static final int GHOST = 9;
-    // A burst of blue (or red) light in the air: [strength, seconds, red, camera shake, wisps].
+    // A burst of blue (or red) light in the air: id = whose shadow it comes from (0: no shadow's), [strength, seconds, red, camera shake, wisps].
     public static final int BOOM = 10;
     // Dust off the ground: [how many, radius, speed, size, (anything: without the little bits of ground)].
     public static final int DUST = 11;
@@ -167,6 +167,11 @@ public final class JwNet {
 
     public static void boom(ServerLevel level, Vec3 at, double strength, double seconds, boolean red, double shake, int wisps) {
         send(level, BOOM, 0, at, strength, seconds, red ? 1 : 0, shake, wisps);
+    }
+
+    // of a shadow: it has the colour of its lord's shadows
+    static void boom(ServerLevel level, Entity lord, Vec3 at, double strength, double seconds, int wisps) {
+        send(level, BOOM, lord.getId(), at, strength, seconds, 0, 0, wisps);
     }
 
     public static void dust(ServerLevel level, Vec3 at, int n, double radius, double speed, double size) {

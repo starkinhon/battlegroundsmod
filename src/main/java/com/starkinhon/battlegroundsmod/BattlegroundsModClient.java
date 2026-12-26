@@ -683,6 +683,9 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.DragonRadarHud::render);
         // After every vanilla bar, so it knows how tall the hearts, armor and food stand.
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "base_attacks"), BaseAttacks::render);
+        // The System's red window when Jinwoo's Extraction fails.
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "jinwoo_aviso"),
+                com.starkinhon.battlegroundsmod.client.fx.jw.JwAviso::render);
         // Makima's BANG over her finger.
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "makima_bang"),
                 com.starkinhon.battlegroundsmod.client.MakimaHud::render);

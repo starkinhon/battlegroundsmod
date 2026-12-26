@@ -164,8 +164,11 @@ public final class JwFx {
                 }
             }
             case JwNet.BOOM -> {
-                JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwLamps.BLUE);
+                // id: whose shadow it comes from, if from one
+                JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwDominio.light(id));
+                JwParts.lord = id;
                 sparks(pos, (int) f[4], 6 + f[0] * 1.6f);
+                JwParts.lord = -1;
                 if (f[3] > 0) {
                     BnFx.shakeSure(f[3], pos);
                 }
@@ -262,6 +265,20 @@ public final class JwFx {
         if (POOLS.size() < 60) {
             POOLS.add(p);
         }
+    }
+
+    // one frame of a pool
+    static void puddle(Vec3 at, float R, float k, float seed, int lord) {
+        float e = R * 1.7f + .8f, H = .7f;
+        JwGl.Draw d = JwGl.add("poca", JwDominio.scene(lord));
+        float[] q = v3(at);
+        d.model.translation(q[0], q[1], q[2]).scale(e * 2, H * 2 + .1f, e * 2);
+        d.set("uE", q);
+        d.set("uR", R);
+        d.set("uK", k);
+        d.set("uSeed", seed);
+        d.set("uH", H);
+        d.set("uTm", (float) (clock() % 3600));
     }
 
     static void sparks(Vec3 p, int n, float speed) {
@@ -458,16 +475,7 @@ public final class JwFx {
         for (Pool p : POOLS) {
             float g = 1 - (float) Math.pow(1 - Mth.clamp(p.t / p.grow, 0, 1), 2.4), o = Mth.clamp((p.dur - p.t) / Math.min(.8f, p.dur * .6f), 0, 1);
             o = o * o * (3 - 2 * o);
-            float R = p.R * g * (.08f + .92f * o), e = R * 1.7f + .8f, H = .7f;
-            JwGl.Draw d = JwGl.add("poca", JwDominio.scene(p.lord));
-            float[] q = v3(p.at);
-            d.model.translation(q[0], q[1], q[2]).scale(e * 2, H * 2 + .1f, e * 2);
-            d.set("uE", q);
-            d.set("uR", R);
-            d.set("uK", Math.min(1, o * 2.4f));
-            d.set("uSeed", p.seed);
-            d.set("uH", H);
-            d.set("uTm", (float) (clock() % 3600));
+            puddle(p.at, p.R * g * (.08f + .92f * o), Math.min(1, o * 2.4f), p.seed, p.lord);
         }
         RINGS.removeIf(r -> (r.t += dt) >= r.dur);
         for (Ring r : RINGS) {
