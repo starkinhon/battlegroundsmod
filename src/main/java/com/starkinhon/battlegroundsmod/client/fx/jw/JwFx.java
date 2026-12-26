@@ -164,8 +164,11 @@ public final class JwFx {
                 }
             }
             case JwNet.BOOM -> {
-                JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwLamps.BLUE);
+                // id: whose shadow it comes from, if from one
+                JwLamps.boom(pos, f[0], f[1], f[2] > .5f ? JwLamps.RED : JwDominio.light(id));
+                JwParts.lord = id;
                 sparks(pos, (int) f[4], 6 + f[0] * 1.6f);
+                JwParts.lord = -1;
                 if (f[3] > 0) {
                     BnFx.shakeSure(f[3], pos);
                 }

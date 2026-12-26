@@ -365,8 +365,13 @@ public final class JwDominio {
 
     // The colour of the light his shadows give.
     static float[] light(int lord) {
+        return violet(lord) ? JwLamps.PURPLE : JwLamps.BLUE;
+    }
+
+    // Whether his shadows are under the Decree: then all that comes out of them is violet too (Stark 2026-12-26).
+    static boolean violet(int lord) {
         Decree d = DECREES.isEmpty() ? null : DECREES.get(lord);
-        return d != null && lit(d) > .5f ? JwLamps.PURPLE : JwLamps.BLUE;
+        return d != null && lit(d) > .5f;
     }
 
     // A shadow of his is violet from when the wave reaches it, inside the circle or out of it (Stark 2026-12-25).

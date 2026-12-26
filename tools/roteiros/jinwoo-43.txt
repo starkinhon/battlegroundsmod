@@ -1,0 +1,226 @@
+# Sung Jinwoo, rodada 43: tudo que sai das sombras fica roxo com o Decreto (parte 2).
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 18000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s -300 -60 0 0 0
+espera 20
+/dev skill v shift
+espera 260
+/dev sombras 0 0 0
+espera 6
+/tp @s 0 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 9 -57 7 90 10
+/dev sombras 16 0 0
+espera 110
+/summon husk 0 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw43/tusk_00
+espera 5
+/devc print jw43/tusk_01
+espera 5
+/devc print jw43/tusk_02
+espera 5
+/devc print jw43/tusk_03
+espera 5
+/devc print jw43/tusk_04
+espera 5
+/devc print jw43/tusk_05
+espera 5
+/devc print jw43/tusk_06
+espera 5
+/devc print jw43/tusk_07
+espera 5
+/devc print jw43/tusk_08
+espera 5
+/devc print jw43/tusk_09
+espera 5
+/devc print jw43/tusk_10
+espera 5
+/devc print jw43/tusk_11
+espera 5
+/devc print jw43/tusk_12
+espera 5
+/devc print jw43/tusk_13
+espera 5
+/devc print jw43/tusk_14
+espera 5
+/devc print jw43/tusk_15
+espera 5
+/devc print jw43/tusk_16
+espera 5
+/devc print jw43/tusk_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 60 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 69 -57 7 90 10
+/dev sombras 32 0 0
+espera 110
+/summon husk 60 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw43/kaisel_00
+espera 5
+/devc print jw43/kaisel_01
+espera 5
+/devc print jw43/kaisel_02
+espera 5
+/devc print jw43/kaisel_03
+espera 5
+/devc print jw43/kaisel_04
+espera 5
+/devc print jw43/kaisel_05
+espera 5
+/devc print jw43/kaisel_06
+espera 5
+/devc print jw43/kaisel_07
+espera 5
+/devc print jw43/kaisel_08
+espera 5
+/devc print jw43/kaisel_09
+espera 5
+/devc print jw43/kaisel_10
+espera 5
+/devc print jw43/kaisel_11
+espera 5
+/devc print jw43/kaisel_12
+espera 5
+/devc print jw43/kaisel_13
+espera 5
+/devc print jw43/kaisel_14
+espera 5
+/devc print jw43/kaisel_15
+espera 5
+/devc print jw43/kaisel_16
+espera 5
+/devc print jw43/kaisel_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 120 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 18000
+/devc camera fixa 129 -57 7 90 10
+/dev sombras 64 0 0
+espera 110
+/summon husk 120 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw43/greed_00
+espera 5
+/devc print jw43/greed_01
+espera 5
+/devc print jw43/greed_02
+espera 5
+/devc print jw43/greed_03
+espera 5
+/devc print jw43/greed_04
+espera 5
+/devc print jw43/greed_05
+espera 5
+/devc print jw43/greed_06
+espera 5
+/devc print jw43/greed_07
+espera 5
+/devc print jw43/greed_08
+espera 5
+/devc print jw43/greed_09
+espera 5
+/devc print jw43/greed_10
+espera 5
+/devc print jw43/greed_11
+espera 5
+/devc print jw43/greed_12
+espera 5
+/devc print jw43/greed_13
+espera 5
+/devc print jw43/greed_14
+espera 5
+/devc print jw43/greed_15
+espera 5
+/devc print jw43/greed_16
+espera 5
+/devc print jw43/greed_17
+/dev sombras 0 0 0
+espera 6
+/tp @s 180 -60 0 0 0
+/kill @e[type=husk]
+espera 25
+/time set 6000
+/devc camera fixa 189 -57 7 90 10
+/dev sombras 0 5 4
+espera 110
+/summon husk 180 -60 11 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 6
+espera 5
+/devc print jw43/tropa_00
+espera 5
+/devc print jw43/tropa_01
+espera 5
+/devc print jw43/tropa_02
+espera 5
+/devc print jw43/tropa_03
+espera 5
+/devc print jw43/tropa_04
+espera 5
+/devc print jw43/tropa_05
+espera 5
+/devc print jw43/tropa_06
+espera 5
+/devc print jw43/tropa_07
+espera 5
+/devc print jw43/tropa_08
+espera 5
+/devc print jw43/tropa_09
+espera 5
+/devc print jw43/tropa_10
+espera 5
+/devc print jw43/tropa_11
+espera 5
+/devc print jw43/tropa_12
+espera 5
+/devc print jw43/tropa_13
+espera 5
+/devc print jw43/tropa_14
+espera 5
+/devc print jw43/tropa_15
+espera 5
+/devc print jw43/tropa_16
+espera 5
+/devc print jw43/tropa_17
+/dev sombras 0 0 0
+/devc mirar
+espera 5
+/devc tecla z 2
+espera 14
+/devc print jw43/z_00
+espera 5
+/devc print jw43/z_01
+espera 5
+/devc print jw43/z_02
+espera 5
+/devc print jw43/z_03
+espera 5
+/devc print jw43/z_04
+espera 5
+/devc print jw43/z_05
+espera 5
+sair

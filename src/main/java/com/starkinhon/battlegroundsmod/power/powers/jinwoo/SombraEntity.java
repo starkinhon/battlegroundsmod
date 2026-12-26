@@ -403,7 +403,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             if (Sombras.trampled(e, 14) && Combat.hurt(rider, e, Jinwoo.frac(.03) * Sombras.might(rider))) {
                 Combat.push(e, fw, 1.5, .55);
                 Stun.apply(e, 25);
-                JwNet.boom((ServerLevel) level(), Combat.center(e), 2.6, .3, false, 0, 5);
+                JwNet.boom((ServerLevel) level(), rider, Combat.center(e), 2.6, .3, 5);
                 MoveSound.loose((ServerLevel) level(), Combat.center(e), voice(Kind.TANK, "bate"), 1, MoveSound.vary());
             }
         }
@@ -584,7 +584,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         rest = 0;
         holds = 26;
         after(by);
-        JwNet.boom(level, at.add(0, 1.6, 0), 2.6, .3, false, 0, 5);
+        JwNet.boom(level, lord, at.add(0, 1.6, 0), 2.6, .3, 5);
     }
 
     private void face(LivingEntity t) {
@@ -615,7 +615,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                         MoveSound.loose(level, Combat.center(t), post != null ? ModSounds.JINWOO_LEGIAO_CORTE : ModSounds.JINWOO_TROPA_CORTE, m == LEAP ? .75f : .5f, MoveSound.vary());
                     }
                     if (m == LEAP) {
-                        JwNet.boom(level, Combat.center(t), 2.6, .3, false, 0, 5);
+                        JwNet.boom(level, by, Combat.center(t), 2.6, .3, 5);
                     }
                 }
             }

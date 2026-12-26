@@ -248,6 +248,7 @@ final class JwPlay {
     void emit(ClientLevel level, double T) {
         float sec = (float) (T - t0);
         boolean on = stop < 0;
+        JwParts.lord = (flags & JwNet.SHADOW) != 0 ? lord : -1;
         if ((flags & JwNet.POSE) != 0) {
             iw = c.wisps.length;
             id = c.dusts.length;
@@ -279,6 +280,7 @@ final class JwPlay {
                 event(level, c.kinds[ie], e);
             }
         }
+        JwParts.lord = -1;
     }
 
     private void event(ClientLevel level, int kind, float[] e) {
@@ -359,7 +361,12 @@ final class JwPlay {
         ribbons(level, f);
         int l = (int) f;
         if (l < c.lamps.length && l >= 0) {
+            boolean violet = (flags & JwNet.SHADOW) != 0 && JwDominio.violet(lord);
             for (JwClip.Lamp q : c.lamps[l]) {
+                if (violet) {
+                    JwLamps.add(s.world(q.x, q.y + ground(level, q.x, q.z), warp(q.z)), q.R, Math.max(q.r, Math.max(q.g, q.b)), JwLamps.PURPLE);
+                    continue;
+                }
                 JwLamps.add(s.world(q.x, q.y + ground(level, q.x, q.z), warp(q.z)), q.R, q.r, q.g, q.b);
             }
         }

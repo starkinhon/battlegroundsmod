@@ -135,7 +135,11 @@ final class JwSombras {
         }
         switch (kind) {
             case JwNet.CLOAK -> JwCapa.open(level, pos, f[0], f[1], f[2]);
-            case JwNet.GOING -> going(level, id, pos, (int) f[0], f[1], f.length > 2 ? (int) f[2] : 0);
+            case JwNet.GOING -> {
+                JwParts.lord = (int) f[0];
+                going(level, id, pos, (int) f[0], f[1], f.length > 2 ? (int) f[2] : 0);
+                JwParts.lord = -1;
+            }
             case JwNet.BALL -> {
                 Seen s = SEEN.get(id);
                 Orb o = new Orb();
@@ -278,6 +282,7 @@ final class JwSombras {
         List<Seen> men = new ArrayList<>(), mages = new ArrayList<>();
         for (Seen s : SEEN.values()) {
             SombraEntity.Kind k = s.e.kind();
+            JwParts.lord = s.e.lordId();
             s.at = s.e.getPosition(partial);
             s.yaw = -Mth.rotLerp(partial, s.e.yBodyRotO, s.e.yBodyRot) * RAD;
             if (k.named()) {
@@ -344,6 +349,7 @@ final class JwSombras {
         }
         orbs(level, mages, T, dt, cam);
         trails(level, dt);
+        JwParts.lord = -1;
         JwCapa.frame(level, dt, T);
         JwVeste.frame(level, T, dt, cam);
         JwAlma.frame(level, T, dt, cam);
@@ -479,7 +485,7 @@ final class JwSombras {
                 JwParts.wisp(q, sc.turn(w.vx, w.vy, w.vz), w.s, w.life, w.hot, null, 0);
             }
         }
-        JwLamps.add(p.add(0, 1.6, 0), 4, .5f, JwLamps.BLUE);
+        JwLamps.add(p.add(0, 1.6, 0), 4, .5f, JwDominio.light(s.e.lordId()));
     }
 
     private static boolean walks(String loop) {
@@ -953,6 +959,7 @@ final class JwSombras {
             }
         }
         for (Orb o : List.copyOf(ORBS)) {
+            JwParts.lord = o.lord;
             o.t += dt;
             if (!o.burst) {
                 float q = (float) Math.pow(Mth.clamp(o.t / o.dur, 0, 1), 1.35);
@@ -990,6 +997,7 @@ final class JwSombras {
 
     private static void trails(ClientLevel level, float dt) {
         for (Trail t : List.copyOf(TRAILS)) {
+            JwParts.lord = t.lord;
             t.t += dt;
             Vec3 d = t.b.subtract(t.a).normalize();
             while (t.i < t.n && t.t >= t.dur * Math.pow((t.i + .5) / t.n, .8)) {
@@ -1006,7 +1014,7 @@ final class JwSombras {
             if (t.t > t.dur) {
                 TRAILS.remove(t);
                 JwFx.pool(t.b, 1.8f, 2, .2f, t.lord);
-                JwLamps.boom(t.b.add(0, 1, 0), 4, .5f, JwLamps.BLUE);
+                JwLamps.boom(t.b.add(0, 1, 0), 4, .5f, JwDominio.light(t.lord));
                 JwFx.sparks(t.b.add(0, .3, 0), 8, 5);
             }
         }

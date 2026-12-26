@@ -245,6 +245,8 @@ final class JwGl {
         for (Mat m : mm) {
             if (LIGHT.contains(m.id) || m.id == mm.length - 1) {
                 m.fs = lighten(m.fs);
+            } else if (PALE.contains(m.id)) {
+                m.fs = deep(m.fs);
             }
         }
         geos = gg;
@@ -273,9 +275,25 @@ final class JwGl {
               return mix(c, v, d * k); }
             """;
 
+    // Kaisel and the mages' balls shine so pale that the violet came out white: under the Decree theirs keeps its hue however bright it is.
+    private static final java.util.Set<Integer> PALE = java.util.Set.of(33, 34, 35, 70, 71);
+
+    private static String deep(String fs) {
+        int i = fs.lastIndexOf("void main()");
+        return swap(fs.substring(0, i) + """
+                vec3 roxoF(vec3 c){
+                  if (uRo.w < .002) return c;
+                  vec4 w = uRoI * vec4(gl_FragCoord.xy / uRoS * 2. - 1., gl_FragCoord.z * 2. - 1., 1.);
+                  float m = max(c.b, c.g), k = smoothstep(uRo.z, uRo.z - 1.6, length(w.xz / w.w - uRo.xy)) * uRo.w, d = smoothstep(.02, .20, (m - c.r) / max(m, 1e-4));
+                  vec3 v = mix(vec3(.36, .04, .94) * min(m * 1.25, 1.), vec3(.80, .40, 1.), smoothstep(.22, 1.3, c.r + c.g * .6));
+                  if (uGlow > 0.) v = vec3(.34, .03, 1.) * min(m, 1.) * .6;
+                  return mix(c, v, k * d); }
+                """ + fs.substring(i), PURPLE, "gl_FragColor.rgb = roxoF(gl_FragColor.rgb);");
+    }
+
     // What the shadows' blows are made of: the glint, the cuts on a body and in the air, Beru's aura, the rings on the ground, Tank's
-    // crystals and the trail of a blade. Jinwoo's skills are made of the same, and stay as they are.
-    private static final java.util.Set<Integer> BLOWS = java.util.Set.of(5, 8, 9, 10, 11, 18, 23, 51);
+    // crystals, the trail of a blade, the flash (7) and Tusk's fire (19, 32). Jinwoo's skills are made of the same, and stay as they are.
+    private static final java.util.Set<Integer> BLOWS = java.util.Set.of(5, 7, 8, 9, 10, 11, 18, 19, 23, 32, 51);
     private static final Map<Integer, Mat> LIGHTER = new HashMap<>();
     // the flash of a blow, when it is blue
     private static final float[] FLASH = {.22f, .74f, 1};
@@ -284,7 +302,12 @@ final class JwGl {
     static Mat light(Mat m) {
         return BLOWS.contains(m.id) ? LIGHTER.computeIfAbsent(m.id, i -> {
             Mat n = copy(m, own++);
-            n.fs = lighten(m.fs);
+            // the flash and Tusk's balls of fire came without the violet of the Decree
+            n.fs = m.fs.contains("vec3 roxoC(") ? m.fs : violet(m.fs);
+            if (i != 7 && !LIGHT.contains(i)) {
+                n.fs = lighten(n.fs);
+            }
+            n.fs = warm(n.fs);
             return n;
         }) : m;
     }
@@ -296,6 +319,25 @@ final class JwGl {
         if (i >= 0 && d.values[i] != null && d.values[i][2] > d.values[i][0] * 1.5f) {
             d.values[i] = FLASH;
         }
+    }
+
+    private static String violet(String fs) {
+        String from = mats[51].fs;
+        int i = fs.lastIndexOf("void main()");
+        return fs.substring(0, i) + "void azMain()" + fs.substring(i + 11) + from.substring(from.lastIndexOf("uniform vec4 uRo;"), from.lastIndexOf("void main()"))
+                + "void main(){ azMain(); " + PURPLE + " }";
+    }
+
+    // Under the Decree the red of a blow is violet as well; the red of who they are (Igris' plume, Tusk's face) stays.
+    private static String warm(String fs) {
+        int i = fs.lastIndexOf("void main()"), j = fs.lastIndexOf("}");
+        return fs.substring(0, i) + """
+                vec3 quenteC(vec3 c){
+                  if (uRo.w < .002) return c;
+                  vec4 w = uRoI * vec4(gl_FragCoord.xy / uRoS * 2. - 1., gl_FragCoord.z * 2. - 1., 1.);
+                  float k = smoothstep(uRo.z, uRo.z - 1.6, length(w.xz / w.w - uRo.xy)) * uRo.w, d = smoothstep(.08, .45, (c.r - c.b) / max(c.r, 1e-4));
+                  return mix(c, vec3(c.r * .62 + c.g * .25, c.g * .45, c.r * 1.35 + c.b), k * d); }
+                """ + fs.substring(i, j) + " gl_FragColor.rgb = quenteC(gl_FragColor.rgb); }";
     }
 
     private static Mat copy(Mat a, int id) {
