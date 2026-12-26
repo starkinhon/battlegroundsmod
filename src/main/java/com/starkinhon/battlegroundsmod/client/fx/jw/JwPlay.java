@@ -70,6 +70,7 @@ final class JwPlay {
     Blend blend;
     // how his body was when it began (JwBody.follows), and his hands as he saw them
     Matrix4f[] from, from1;
+    float[] wrist;
     float was;
     private int iw, id, ic, ie;
     private float[] lift;

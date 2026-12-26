@@ -1,0 +1,117 @@
+# Sung Jinwoo: as adagas de frente no punho. Parado, barragem, forte, combo, investida e Z, de trás, de lado e na primeira pessoa.
+# A câmera de trás é a que serve pra ver o acerto: no modo combate ele bate pra onde a câmera olha.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=jinwoo-adagas-pegada
+/devc fechar
+/dev preparar
+/devc janela 960 540
+/gamemode creative
+/gamerule sendCommandFeedback false
+/kill @e[type=slime]
+/clear @s
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 700 -60 500 0 0
+espera 60
+/devc hud off
+/devc olhar 0 5
+/summon husk 700 -60 503 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc tecla k 2
+espera 30
+/devc camera frente 3 1.2
+espera 10
+/devc print pegada/parado_frente
+/devc camera lado 3 1.2
+espera 10
+/devc print pegada/parado_lado
+/devc camera jogador
+/devc vista primeira
+/devc hud on
+espera 10
+/devc print pegada/parado_primeira
+/devc vista terceira
+/devc hud off
+# barragem
+/devc tecla r 1
+espera 5
+/devc tecla r 1
+/kill @e[type=husk]
+/tp @s 710 -60 500 0 0
+/summon husk 710 -60 502.5 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 5 1.5
+espera 30
+/devc gravar pegada/barr_tras 1
+/devc tecla g 2
+espera 64
+/devc gravar parar
+/kill @e[type=husk]
+/tp @s 720 -60 500 0 0
+/summon husk 720 -60 503 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera jogador
+/devc vista primeira
+/devc hud on
+/devc olhar 0 5
+espera 30
+/devc gravar pegada/barr_primeira 1
+/devc tecla g 2
+espera 60
+/devc gravar parar
+/devc vista terceira
+/devc hud off
+/kill @e[type=husk]
+# forte carregado, depois solto cedo
+/tp @s 740 -60 500 0 0
+/summon husk 740 -60 505 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc tecla r 1
+espera 5
+/devc tecla r 1
+/devc camera tras 5 1.5
+espera 30
+/devc gravar pegada/forte_tras 1
+/devc tecla g 26
+espera 55
+/devc gravar parar
+/tp @s 760 -60 500 0 0
+/devc camera fixa 755 -58.5 503 -115 8
+espera 30
+/devc gravar pegada/forte_lado 1
+/devc tecla g 10
+espera 45
+/devc gravar parar
+/tp @s 780 -60 500 0 0
+/devc camera jogador
+/devc vista primeira
+/devc hud on
+/devc olhar 0 5
+espera 30
+/devc gravar pegada/forte_primeira 1
+/devc tecla g 26
+espera 45
+/devc gravar parar
+/devc vista terceira
+/devc hud off
+/kill @e[type=husk]
+# investida
+/tp @s 800 -60 500 0 0
+/summon husk 800 -60 507 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 5 1.5
+espera 30
+/devc gravar pegada/dash 1
+/devc tecla alt 2
+espera 3
+/devc tecla ataque 1
+espera 45
+/devc gravar parar
+/kill @e[type=husk]
+# Z
+/tp @s 820 -60 500 0 0
+/summon husk 820 -60 510 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 829 -56 497 40 12
+espera 30
+/devc mirar
+espera 5
+/devc gravar pegada/z 3
+/devc tecla z 2
+espera 130
+/devc gravar parar
+sair

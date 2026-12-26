@@ -8,8 +8,8 @@ const qE = (x, y, z, o) => new T.Quaternion().setFromEuler(new T.Euler(x * D, y 
 const dir = (y, p) => V(-Math.sin(y * D) * Math.cos(p * D), Math.sin(p * D), Math.cos(y * D) * Math.cos(p * D));
 const EASE = { linear: u => u, in: u => Math.pow(u, 1.8), out: u => 1 - Math.pow(1 - u, 3), inout: u => u * u * (3 - 2 * u) };
 // quem puxa e quem segue, em ticks: quadril e peito saem antes, a mão esquerda chega depois. Braço e lâmina no tempo exato.
-const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, rr: 0, la: 0, le: 0, lr: 0, hp: -0.6, fr: 0, fl: 0 };
-const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, rr: 0, la: [0, -86], le: 0, lr: 0, hp: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], face: 0 };
+const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, rr: 0, rp: 0, la: 0, le: 0, lr: 0, lp: 0, hp: -0.6, fr: 0, fl: 0 };
+const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, rr: 0, rp: 25, la: [0, -86], le: 0, lr: 0, lp: 25, hp: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], face: 0 };
 function fill(keys) { let p = BASE; return keys.map(k => p = { ...p, ease: 'inout', nome: undefined, foto: undefined, ...k }); }
 const mix = (a, b, u) => Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * u) : a + (b - a) * u;
 function chan(ks, c, t) {
@@ -47,12 +47,13 @@ function solve(ks, t) {
     const top = sh.clone().add(V(0, -1.6, -1.8).applyQuaternion(Y).multiplyScalar(e));
     out[n] = M(top, Y.clone().multiply(qE(-(90 + a[1]), -a[0], 0)).multiply(qE(0, s * giro, 0))); out[n].sh = sh; out[n].hand = top.clone().addScaledVector(d, 10); out[n].elbow = top.clone().addScaledVector(d, 4.5);
   }
-  // adagas presas no punho, pegada invertida (24adaga.js / JwBody.inFist): a lâmina sai em ângulo reto do braço e só gira junto
-  // com ele. Giro 0 = braço à frente, lâmina pra baixo; 90 = pra dentro; 180 = pra cima. fio = pra onde o gume aponta.
-  for (const [n, a, s] of [['dagR', out.armR, 1], ['dagL', out.armL, -1]]) {
-    const o = out[n] = M(V(-.5 * s, -9.05, -.88).applyQuaternion(a.q).add(a.pos), a.q.clone().multiply(qE(-86, 0, 0)));
+  // adagas na pegada de espada normal: a lâmina sai pela frente do punho, com a curva subindo.
+  // rr/lr = giro do braço, com a lâmina deitada no sentido do golpe: 0 corta pra baixo, 90 pra dentro, -90 pra fora, 180 pra cima.
+  // rp/lp = pulso: 0 lâmina em ângulo reto com o braço, 90 esticada na linha do braço.
+  for (const [n, a, s, w] of [['dagR', out.armR, 1, p.rp], ['dagL', out.armL, -1, p.lp]]) {
+    const o = out[n] = M(V(-.5 * s, -9.05, .3).applyQuaternion(a.q).add(a.pos), a.q.clone().multiply(qE(90 + w, 0, 0)).multiply(qE(0, 90 * s, 0)));
     const at2 = (x, y) => V(x, y, 0).applyQuaternion(o.q).add(o.pos);
-    o.base = at2(0, 3); o.meio = at2(-.4 * s, 10); o.tip = at2(4 * s, 19.5); o.fio = V(s, 0, 0).applyQuaternion(o.q);
+    o.base = at2(0, 3); o.meio = at2(-.4 * s, 10); o.tip = at2(4 * s, 19.5); o.fio = V(-s, 0, 0).applyQuaternion(o.q);
   }
   return out;
 }
