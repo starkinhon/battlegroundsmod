@@ -937,13 +937,6 @@ final class JwSombras {
         }
     }
 
-    // A soul over a body: the same black fire (client/fx/jw/JwAlma).
-    static void soul(Vec3 p, float r, float x, float hot, float seed, double T, Vec3 cam) {
-        if (orbReady() && r > .01f) {
-            orb(-1, p, r, x, hot, Vec3.ZERO, seed, T, cam);
-        }
-    }
-
     private static void orbs(ClientLevel level, List<Seen> mages, double T, float dt, Vec3 cam) {
         if (mages.isEmpty() && ORBS.isEmpty() || !orbReady()) {
             return;

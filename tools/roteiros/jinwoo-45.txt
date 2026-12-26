@@ -1,0 +1,135 @@
+# Sung Jinwoo, rodada 45: a alma de uma SubAlma e a de uma alma divina, de noite.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/clear @s
+/tp @s 0 -60 0 0 0
+
+/time set 6000
+/devc tecla k 2
+espera 20
+/tp @s 60 -60 0 0 0
+/devc camera fixa 62.6 -58.2 0.4 25 0
+/summon soulsbattlegrounds:kakashi 60 -60 6 {NoAI:1b}
+espera 20
+/execute as @e[type=soulsbattlegrounds:kakashi] run damage @s 100000 minecraft:player_attack by @p
+/devc print jw44/sub_00
+espera 4
+/devc print jw44/sub_01
+espera 4
+/devc print jw44/sub_02
+espera 4
+/devc print jw44/sub_03
+espera 4
+/devc print jw44/sub_04
+espera 4
+/devc print jw44/sub_05
+espera 4
+/devc print jw44/sub_06
+espera 4
+/devc print jw44/sub_07
+espera 4
+espera 20
+/devc print jw44/subp_00
+espera 6
+/devc print jw44/subp_01
+espera 6
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+/devc print jw44/subc_00
+espera 4
+/devc print jw44/subc_01
+espera 4
+/devc print jw44/subc_02
+espera 4
+/devc print jw44/subc_03
+espera 4
+/devc print jw44/subc_04
+espera 4
+/devc print jw44/subc_05
+espera 4
+/devc print jw44/subc_06
+espera 4
+/devc print jw44/subc_07
+espera 4
+/devc print jw44/subc_08
+espera 4
+/devc print jw44/subc_09
+espera 4
+/devc print jw44/subc_10
+espera 4
+/devc print jw44/subc_11
+espera 4
+/devc print jw44/subc_12
+espera 4
+/devc print jw44/subc_13
+espera 4
+/time set 18000
+/tp @s 120 -60 0 0 0
+/devc camera fixa 124 -57.8 -0.5 28 0
+/summon husk 123 -60 6 {NoAI:1b}
+/summon soulsbattlegrounds:gojo 120 -60 7 {NoAI:1b}
+espera 20
+/execute as @e[type=husk] run damage @s 100000 minecraft:player_attack by @p
+/execute as @e[type=soulsbattlegrounds:gojo] run damage @s 100000 minecraft:player_attack by @p
+/devc print jw44/div_00
+espera 4
+/devc print jw44/div_01
+espera 4
+/devc print jw44/div_02
+espera 4
+/devc print jw44/div_03
+espera 4
+/devc print jw44/div_04
+espera 4
+/devc print jw44/div_05
+espera 4
+/devc print jw44/div_06
+espera 4
+/devc print jw44/div_07
+espera 4
+espera 20
+/devc print jw44/divp_00
+espera 6
+/devc print jw44/divp_01
+espera 6
+/devc tecla shift 8
+espera 2
+/devc tecla b 2
+/devc print jw44/divc_00
+espera 4
+/devc print jw44/divc_01
+espera 4
+/devc print jw44/divc_02
+espera 4
+/devc print jw44/divc_03
+espera 4
+/devc print jw44/divc_04
+espera 4
+/devc print jw44/divc_05
+espera 4
+/devc print jw44/divc_06
+espera 4
+/devc print jw44/divc_07
+espera 4
+/devc print jw44/divc_08
+espera 4
+/devc print jw44/divc_09
+espera 4
+/devc print jw44/divc_10
+espera 4
+/devc print jw44/divc_11
+espera 4
+/devc print jw44/divc_12
+espera 4
+/devc print jw44/divc_13
+espera 4
+sair
