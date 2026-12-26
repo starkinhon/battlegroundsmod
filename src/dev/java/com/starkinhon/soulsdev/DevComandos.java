@@ -196,6 +196,40 @@ public final class DevComandos {
             SoulsDev.log("peso ms=" + c.getSource().getServer().getAverageTickTimeNanos() / 1e6 + " sombras=" + n);
             return 1;
         }));
+        // uma SubAlma ou alma divina no Arsenal (uma de cada tipo), chamada na hora; arsenal: o que esta salvo nele
+        root.then(Commands.literal("alma").then(Commands.argument("tipo", StringArgumentType.greedyString()).executes(c -> {
+            var p = c.getSource().getPlayerOrException();
+            String tipo = StringArgumentType.getString(c, "tipo");
+            var t = p.getData(ModAttachments.ARSENAL);
+            var l = t.getList("almas", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            int u = 0;
+            for (int i = 0; i < l.size(); i++) {
+                u = l.getCompound(i).getString("t").equals(tipo) ? l.getCompound(i).getInt("u") : u;
+            }
+            if (u == 0) {
+                u = t.getInt("u") + 1;
+                t.putInt("u", u);
+                var a = new net.minecraft.nbt.CompoundTag();
+                a.putInt("u", u);
+                a.putString("t", tipo);
+                a.putString("n", tipo.substring(tipo.indexOf(':') + 1));
+                l.add(a);
+                t.put("almas", l);
+            }
+            com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.asked(p, 1, new float[] {0, 0, 0, u}, "");
+            return u;
+        })));
+        // quem das 8 esta na vez, quem rodeia e a que distancia do alvo
+        root.then(Commands.literal("cerco").then(Commands.argument("quem", EntityArgument.entity()).executes(c -> {
+            if (EntityArgument.getEntity(c, "quem") instanceof net.minecraft.world.entity.LivingEntity vivo) {
+                SoulsDev.log("cerco " + com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.fight(vivo));
+            }
+            return 1;
+        })));
+        root.then(Commands.literal("arsenal").executes(c -> {
+            SoulsDev.log("arsenal " + c.getSource().getPlayerOrException().getData(ModAttachments.ARSENAL));
+            return 1;
+        }));
         // o botao Seguir da janela do Arsenal
         root.then(Commands.literal("seguir").then(Commands.argument("sim", com.mojang.brigadier.arguments.BoolArgumentType.bool()).executes(c -> {
             com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.asked(c.getSource().getPlayerOrException(), 7,

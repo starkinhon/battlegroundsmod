@@ -2,9 +2,15 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.starkinhon.battlegroundsmod.client.fx.SwordFx;
+import com.starkinhon.battlegroundsmod.client.fx.jw.JwBody;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 
 import net.minecraft.client.Minecraft;
@@ -57,13 +63,17 @@ public final class FirstPersonAnimation {
             event.setCanceled(true);
             return;
         }
-        // Jinwoo's daggers are drawn by client/fx/jw/JwBody, one in each hand: the arms stay as with empty hands.
+        // Jinwoo's daggers are drawn by client/fx/jw/JwBody, one in each hand: each arm comes up to its own.
         boolean daggers = player.getMainHandItem().is(com.starkinhon.battlegroundsmod.ModItems.JINWOO_DAGGERS.get())
                 && com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo.is(player);
-        if (daggers && event.getHand() == InteractionHand.MAIN_HAND && !player.isInvisible() && !SkillAnimations.keyframed(player, age)
+        if (daggers && !player.isInvisible() && !SkillAnimations.keyframed(player, age)
                 && mc.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer) {
             event.setCanceled(true);
-            bareArm(event, player, renderer);
+            if (JwBody.smoke(player) < 1) {
+                daggerArm(event, player, renderer, partial);
+            } else if (event.getHand() == InteractionHand.MAIN_HAND) {
+                bareArm(event, player, renderer);
+            }
             return;
         }
         if (!SkillAnimations.keyframed(player, age)
@@ -79,12 +89,52 @@ public final class FirstPersonAnimation {
         com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Bound cpm = com.starkinhon.battlegroundsmod.client.compat.CpmCompat.bind(model,
                 player, skin, buffers, RenderType::entityTranslucent);
         try {
-            draw(event, player, model, cpm, skin, buffers, age, partial, hidden, mc);
+            draw(event, player, model, cpm, skin, buffers, age, partial, hidden || daggers, daggers, mc);
         } finally {
             if (cpm != null) {
                 cpm.end();
             }
         }
+    }
+
+    // Where the arms were last drawn in a move with keyframes, from the eye, turned as in HandTrack.held: right, left.
+    private static final Matrix4f[] ARMS = new Matrix4f[2];
+    private static final long[] SEEN = new long[2];
+
+    public static Matrix4f arm(boolean right) {
+        int i = right ? 0 : 1;
+        return ARMS[i] == null || net.minecraft.Util.getMillis() - SEEN[i] > 60 ? null : new Matrix4f(ARMS[i]);
+    }
+
+    // The hands are always drawn with the same lens, the daggers with the world's.
+    private static void asTheWorld(PoseStack pose) {
+        float r = JwBody.lens / RenderSystem.getProjectionMatrix().m11();
+        pose.scale(r, r, 1);
+    }
+
+    // The arm from below up to the grip of its dagger, the fist closed round it.
+    private static void daggerArm(RenderHandEvent event, AbstractClientPlayer player, PlayerRenderer renderer, float partial) {
+        boolean right = (event.getHand() == InteractionHand.MAIN_HAND) == (player.getMainArm() == HumanoidArm.RIGHT);
+        float s = right ? 1 : -1;
+        Vector3f grip = JwBody.eyes(player, right, partial).getTranslation(new Vector3f());
+        Vector3f y = new Vector3f(grip).sub(s * 1.1f, -1.2f, -.2f).normalize(), z = new Vector3f(y).mul(y.y).sub(0, 1, 0).normalize();
+        Matrix3f turn = new Matrix3f(new Vector3f(y).cross(z), y, z);
+        ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
+        boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        asTheWorld(pose);
+        pose.translate(0, -JwBody.smoke(player) * .8f, 0);
+        pose.translate(grip.x, grip.y, grip.z);
+        pose.mulPose(new Quaternionf().setFromNormalized(turn));
+        pose.scale(SCALE, SCALE, SCALE);
+        pose.translate((s * (slim ? .5f : 1) + s * 5) / 16, -(arm.getInitialPose().y + 9) / 16, 0);
+        if (right) {
+            renderer.renderRightHand(pose, event.getMultiBufferSource(), event.getPackedLight(), player);
+        } else {
+            renderer.renderLeftHand(pose, event.getMultiBufferSource(), event.getPackedLight(), player);
+        }
+        pose.popPose();
     }
 
     // Vanilla's empty hand (ItemInHandRenderer.renderPlayerArm), which it doesn't draw when the hand holds an item.
@@ -113,7 +163,7 @@ public final class FirstPersonAnimation {
 
     private static void draw(RenderHandEvent event, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> model,
             com.starkinhon.battlegroundsmod.client.compat.CpmCompat.Bound cpm, ResourceLocation skin, MultiBufferSource buffers, float age,
-            float partial, boolean hidden, Minecraft mc) {
+            float partial, boolean hidden, boolean daggers, Minecraft mc) {
         HumanoidArm side = event.getHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         model.attackTime = 0;
         model.crouching = false;
@@ -127,6 +177,9 @@ public final class FirstPersonAnimation {
 
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
+        if (daggers) {
+            asTheWorld(pose);
+        }
         // From the camera to the body: the body does not pitch with the view, and may be turned from where the head looks.
         pose.mulPose(Axis.XP.rotationDegrees(player.getViewXRot(partial)));
         float headYaw = Mth.rotLerp(partial, player.yHeadRotO, player.yHeadRot);
@@ -135,6 +188,12 @@ public final class FirstPersonAnimation {
         pose.translate(0, -NECK_BELOW_EYES, 0);
         // Model space has y down and the player's left on +x; the camera has y up and right on +x. Both face -z.
         pose.scale(-SCALE, -SCALE, SCALE);
+        if (daggers) {
+            ARMS[right ? 0 : 1] = new Matrix4f().rotateX(player.getViewXRot(partial) * Mth.DEG_TO_RAD).rotateY(Mth.wrapDegrees(headYaw - bodyYaw) * Mth.DEG_TO_RAD)
+                    .translate(0, -NECK_BELOW_EYES, 0).scale(-SCALE, -SCALE, SCALE).translate(arm.x / 16, arm.y / 16, arm.z / 16)
+                    .rotate(new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot)).scale(1 / SCALE, -1 / SCALE, -1 / SCALE);
+            SEEN[right ? 0 : 1] = net.minecraft.Util.getMillis();
+        }
         int light = event.getPackedLight();
         arm.visible = true;
         arm.render(pose, buffers.getBuffer(cpm != null ? cpm.renderType() : RenderType.entitySolid(skin)), light, OverlayTexture.NO_OVERLAY);

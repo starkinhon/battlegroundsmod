@@ -1,0 +1,74 @@
+# Sung Jinwoo, rodada 25: sombra derrotada descansa (300 s; soldados e magos 1 a cada 30 s), no B, na roda, no V e no Shift+V.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/dev sombras 255 10 4
+/dev alma soulsbattlegrounds:nobara
+/dev alma soulsbattlegrounds:madara
+espera 90
+/dev peso
+/dev info @e[distance=..60,type=!player]
+/kill @e[type=soulsbattlegrounds:sombra]
+/kill @e[type=soulsbattlegrounds:nobara]
+/kill @e[type=soulsbattlegrounds:madara]
+espera 4
+/devc print jw/a0
+espera 20
+/dev arsenal
+/dev sombras 255 10 4
+/dev alma soulsbattlegrounds:nobara
+/dev alma soulsbattlegrounds:madara
+espera 6
+/devc print jw/a1
+espera 40
+/dev peso
+/dev info @e[distance=..60,type=!player]
+/devc tecla b 2
+espera 20
+/devc print jw/a2
+/devc fechar
+espera 5
+/devc tecla b 40
+espera 20
+/devc print jw/a3
+espera 30
+/devc fechar
+/devc tecla v 2
+espera 12
+/devc print jw/a4
+espera 160
+/dev peso
+/tick sprint 700
+espera 60
+/dev sombras 0 0 0
+espera 60
+/dev arsenal
+/dev sombras 255 10 4
+espera 60
+/dev peso
+/dev arsenal
+/tick sprint 5400
+espera 100
+/dev sombras 0 0 0
+espera 80
+/dev peso
+/dev sombras 255 10 4
+/dev alma soulsbattlegrounds:nobara
+/dev alma soulsbattlegrounds:madara
+espera 90
+/dev peso
+/dev info @e[distance=..60,type=!player]
+/dev arsenal
+sair

@@ -1,0 +1,75 @@
+# Sung Jinwoo, rodada 30: Tank entra na frente do golpe e outra sombra responde em seguida; quem teve a vez por ultimo.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/dev sombras 7 0 0
+espera 130
+/gamemode survival
+/gamerule soulsBlockDestruction false
+/effect give @s minecraft:resistance 6000 1 true
+/summon husk 500 -60 503 {Tags:["alvo"],PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.knockback_resistance",base:1}],Health:1000f}
+/devc camera fixa 508 -56 498 70 14
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 60
+/dev cerco @s
+/damage @s 6 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 3
+/devc print jw/g0a
+espera 5
+/devc print jw/g0b
+espera 8
+/devc print jw/g0c
+/dev cerco @s
+espera 40
+/dev cerco @s
+/dev info @s
+espera 60
+/dev cerco @s
+espera 60
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 60
+/dev cerco @s
+/damage @s 6 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 3
+/devc print jw/g1a
+espera 5
+/devc print jw/g1b
+espera 8
+/devc print jw/g1c
+/dev cerco @s
+espera 40
+/dev cerco @s
+/dev info @s
+espera 60
+/dev cerco @s
+espera 60
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 60
+/dev cerco @s
+/damage @s 6 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 3
+/devc print jw/g2a
+espera 5
+/devc print jw/g2b
+espera 8
+/devc print jw/g2c
+/dev cerco @s
+espera 40
+/dev cerco @s
+/dev info @s
+espera 60
+/dev cerco @s
+espera 60
+sair

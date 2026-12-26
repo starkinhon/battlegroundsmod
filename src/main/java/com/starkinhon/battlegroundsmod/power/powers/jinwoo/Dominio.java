@@ -117,7 +117,16 @@ final class Dominio {
         Tasks.later((int) (STAND * 20), () -> MoveSound.loose(level, at, ModSounds.JINWOO_DOMINIO_LEVANTA));
         call(caster, at);
         Sombras.army(caster, level, at, true);
+        missing(caster);
         return true;
+    }
+
+    // Who was beaten does not answer the call until it has rested.
+    private static void missing(LivingEntity caster) {
+        int n = Sombras.tired(caster);
+        if (n > 0) {
+            Jinwoo.no(caster, n == 1 ? "falta_uma" : "faltam", n);
+        }
     }
 
     static boolean purple(LivingEntity caster, ServerLevel level) {
@@ -133,6 +142,7 @@ final class Dominio {
             a = open(caster, level, at);
             call(caster, at);
             Sombras.army(caster, level, at, false);
+            missing(caster);
         }
         a.purple = a.age;
         hold(caster, 42);

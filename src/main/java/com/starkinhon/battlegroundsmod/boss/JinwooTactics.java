@@ -19,7 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
 //   CACA     the usual one: on top of the target, daggers, grabs, stepping out of its shadow. No shadows summoned.
 //   DUELO    one on one: the shadows out go back to him, none is called, and he presses harder. Ends when it goes
 //            badly (DUEL_LOSS of his life), takes too long, the target runs or someone else joins in.
-//   EXERCITO the shadows go first (from RISEN to LEAD: he watches from LEAD_KEEP blocks), then he joins them, trading places with one.
+//   EXERCITO the shadows are out: he stays on top of the target, they walk round it and come in one at a time
+//            (power/powers/jinwoo/Cerco), and he trades places with one.
 //   MONARCA  low on life: everything, the two domains included. Never goes back in the same fight.
 // What holds someone (the hands, the grab) never comes twice within HOLD_GAP, so nobody is locked in a loop.
 final class JinwooTactics extends TacticsBase {
@@ -34,9 +35,8 @@ final class JinwooTactics extends TacticsBase {
     // Too far for him to be on it, and for how long before the shadows are called.
     private static final double FAR = 11;
     private static final int FAR_TICKS = 45, CLOSE_AGAIN = 100;
-    // The named ones take some 100 ticks to come out of the ground (he fights on meanwhile); then they go first until LEAD.
-    private static final int RISEN = 95, LEAD = 150;
-    private static final double LEAD_KEEP = 9;
+    // The named ones take some 100 ticks to come out of the ground (he fights on meanwhile).
+    private static final int RISEN = 95;
     private static final int HOLD_GAP = 360, ULT_GAP = 500, ULT_RETRY = 40;
     // After calling the shadows, answered or not: until then he fights with what is there instead of calling again.
     private static final int CALL_GAP = 200;
@@ -299,12 +299,6 @@ final class JinwooTactics extends TacticsBase {
             }
         }
         return null;
-    }
-
-    // While the shadows open the way he watches; any other time he is on top of the target.
-    @Override
-    public double keep(SoulBossAI ai) {
-        return mood == Mood.EXERCITO && !shadows.isEmpty() && ai.now() - ledFrom >= RISEN && ai.now() - ledFrom < LEAD ? LEAD_KEEP : 0;
     }
 
     @Override
