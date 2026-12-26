@@ -119,6 +119,7 @@ public final class JwTela extends Screen {
         List<Integer> have = all();
         CHOSEN.retainAll(have);
         CHOSEN.removeIf(this::closed);
+        fit();
         soldiers = Math.min(soldiers, have(SOLDIER));
         mages = Math.min(mages, have(MAGE));
         if (!have.contains(focus)) {
@@ -161,6 +162,34 @@ public final class JwTela extends Screen {
     // his tier does not give him this one yet
     private boolean closed(int id) {
         return id < 0 && id > SOLDIER && data.getInt("tier") > Sombras.from(-id - 1);
+    }
+
+    // what the souls out and the ones picked take of the field (Sombras.SOULS)
+    private int taken() {
+        int n = 0;
+        for (int u : data.getIntArray("fora")) {
+            n += u > 0 ? Sombras.room(divine(u)) : 0;
+        }
+        for (int id : CHOSEN) {
+            n += id > 0 && !out(id) ? Sombras.room(divine(id)) : 0;
+        }
+        return n;
+    }
+
+    // no room in the field for this soul besides the others
+    private boolean full(int id) {
+        return id > 0 && !out(id) && !CHOSEN.contains(id) && taken() + Sombras.room(divine(id)) > Sombras.SOULS;
+    }
+
+    // of the picked, only who fits
+    private void fit() {
+        List<Integer> all = List.copyOf(CHOSEN);
+        CHOSEN.clear();
+        for (int id : all) {
+            if (!full(id)) {
+                CHOSEN.add(id);
+            }
+        }
     }
 
     // ticks a beaten one still rests
@@ -363,7 +392,7 @@ public final class JwTela extends Screen {
             soldiers = !toggle ? soldiers : soldiers > 0 && focus == id ? 0 : soldiers > 0 ? soldiers : Math.min(10, have(SOLDIER));
         } else if (id == MAGE) {
             mages = !toggle ? mages : mages > 0 && focus == id ? 0 : mages > 0 ? mages : Math.min(5, have(MAGE));
-        } else if (toggle && !closed(id) && !CHOSEN.remove(id)) {
+        } else if (toggle && !closed(id) && !CHOSEN.remove(id) && !full(id)) {
             CHOSEN.add(id);
         }
         focus = id;
@@ -468,6 +497,7 @@ public final class JwTela extends Screen {
                 CHOSEN.clear();
                 CHOSEN.addAll(members(g));
                 CHOSEN.removeIf(this::closed);
+                fit();
                 soldiers = Math.min(g.getInt("s"), have(SOLDIER));
                 mages = Math.min(g.getInt("m"), have(MAGE));
                 group = k;
@@ -566,7 +596,7 @@ public final class JwTela extends Screen {
     private void card(GuiGraphics g, int id, int x, int y, int size, boolean hover) {
         int rest = id > SOLDIER ? rests(id) : have(id) == 0 ? next(id) : 0;
         boolean on = on(id);
-        portrait(g, id, x, y, size, size, closed(id) ? .16f : rest > 0 ? .4f : hover ? 1.35f : on ? 1.2f : .95f);
+        portrait(g, id, x, y, size, size, closed(id) ? .16f : rest > 0 || full(id) ? .4f : hover ? 1.35f : on ? 1.2f : .95f);
         g.fillGradient(x, y + size - 18, x + size, y + size, 0x00010512, 0xF2010512);
         String n = font.plainSubstrByWidth(called(id).getString(), size - 6);
         g.drawString(font, n, x + 4, y + size - 10, WHITE, true);
@@ -604,10 +634,11 @@ public final class JwTela extends Screen {
         String key = focus == SOLDIER ? "soldado" : focus == MAGE ? "mago" : focus < 0 ? Sombras.NAMED.get(-focus - 1) : divine(focus) ? "divina" : "subalma";
         // who rests says how long instead
         boolean rests = troop ? down(focus) > 0 : rests(focus) > 0;
-        Component about = closed(focus) ? Component.translatable(KEY + "libera", Sombras.from(-focus - 1)) : !rests ? Component.translatable(KEY + "sobre." + key)
+        boolean full = full(focus);
+        Component about = full && !rests ? Component.translatable(KEY + "campo_cheio", Sombras.SOULS) : closed(focus) ? Component.translatable(KEY + "libera", Sombras.from(-focus - 1)) : !rests ? Component.translatable(KEY + "sobre." + key)
                 : troop ? Component.translatable(KEY + "caidos", down(focus), Sombras.clock(next(focus))) : Component.translatable(KEY + "descansando", Sombras.clock(rests(focus)));
         for (var line : font.split(about, side - 12)) {
-            g.drawString(font, line, x + 5, y, rests || closed(focus) ? 0xFFFFC9A0 : 0xFFDCEBFF, false);
+            g.drawString(font, line, x + 5, y, rests || full || closed(focus) ? 0xFFFFC9A0 : 0xFFDCEBFF, false);
             y += 10;
             if (y > y0 + 20 + h + 5 + (troop ? 14 : 18) + 12) {
                 break;

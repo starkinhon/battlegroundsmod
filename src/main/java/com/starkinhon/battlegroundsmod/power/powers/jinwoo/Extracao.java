@@ -219,8 +219,8 @@ final class Extracao {
             net.minecraft.nbt.CompoundTag a = new net.minecraft.nbt.CompoundTag();
             a.putInt("u", uid);
             a.putString("t", s.type);
-            Sombras.soul(caster, s.level, p == null ? a : Arsenal.soul(Arsenal.of(p), uid), s.at, yRot, false);
-            say(p, "virou_sombra", s.name);
+            boolean up = Sombras.soul(caster, s.level, p == null ? a : Arsenal.soul(Arsenal.of(p), uid), s.at, yRot, false) != null;
+            say(p, up ? "virou_sombra" : "virou_guardada", s.name);
         }
         if (MoveSound.paced(s.level, caster, "jwalma", 5)) {
             MoveSound.loose(s.level, s.at, ModSounds.JINWOO_EXTRAI_LEVANTA, 1, MoveSound.vary());
