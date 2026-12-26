@@ -91,6 +91,8 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
     private Cena scene;
     private int step, rest, big = 60, stuck, slot;
     private long busyUntil;
+    // how long it still stands in front of its lord
+    private int holds;
     // one of the legion of the domain: where it stands and which way it looks
     private Vec3 post, rank;
     private float postYaw;
@@ -430,12 +432,13 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         }
         big--;
         rest--;
+        holds--;
         if (getControllingPassenger() instanceof Player rider) {
             ridden(rider);
             return;
         }
         if (post == null && tickCount % 5 == getId() % 5 && !busy()) {
-            LivingEntity t = rising() ? null : Sombras.pick(lord, this);
+            LivingEntity t = rising() ? null : kind().named() ? Cerco.pick(lord, this) : Sombras.pick(lord, this);
             after(t);
             if (!isNoAi() && getControllingPassenger() == null && distanceTo(lord) > (t == null && Sombras.follows(lord) ? 30 : 64)) {
                 home();
@@ -490,7 +493,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 big = 170 + random.nextInt(120);
                 Cena c = new Cena(lord, level, clip).shadow(this, k.name(), t, true);
                 c.foes = c.cast(Sombras.around(lord, level, t, 9, 5), 5);
-                c.damage = Jinwoo.frac(.085) * Sombras.might(lord);
+                c.damage = Jinwoo.frac(.085) * Sombras.alone(lord);
                 c.others = .7f;
                 c.push = .8;
                 c.lift = .7;
@@ -498,6 +501,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 // the whole attack is one sound, made over the recording
                 c.sounds = false;
                 play(c, r);
+                Cerco.struck(lord, this, true, (int) (r.body * 20));
                 MoveSound.loose(level, position(), voice(k, clip.endsWith("1") ? "a1" : "a2"));
                 return true;
             }
@@ -517,11 +521,12 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         c.foes.set(main, t);
         c.grip = false;
         c.others = 1;
-        c.damage = Jinwoo.frac(.014) * Sombras.might(lord);
+        c.damage = Jinwoo.frac(.014) * Sombras.alone(lord);
         c.blow = c.lastBlow = voice(k, "bate");
         // eight of them can be at it at once, and their lord has to be heard over them
         c.loud = .65f;
         play(c, r);
+        Cerco.struck(lord, this, false, (int) (r.body * 20));
         rest = (int) (r.body * 20) + (step % 3 == 0 ? 14 : 3);
         return true;
     }
@@ -537,6 +542,21 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         setNoGravity(false);
         getNavigation().stop();
         c.start();
+    }
+
+    // Out of the shadow and in front of its lord, facing who struck; then it hits back (Cerco.guard).
+    void shield(LivingEntity by, Vec3 at) {
+        ServerLevel level = (ServerLevel) level();
+        JwNet.send(level, JwNet.GOING, getId(), position(), lord.getId(), getBbHeight());
+        teleportTo(at.x, at.y, at.z);
+        getNavigation().stop();
+        setNoGravity(false);
+        setDeltaMovement(Vec3.ZERO);
+        face(by);
+        rest = 0;
+        holds = 26;
+        after(by);
+        JwNet.boom(level, at.add(0, 1.6, 0), 2.6, .3, false, 0, 5);
     }
 
     private void face(LivingEntity t) {
@@ -658,6 +678,26 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             getNavigation().setSpeedModifier(Sombras.speedFor(Sombras.pace(lord)) / k.speed);
         }
 
+        // Another one's turn, or his: it walks round them with its eyes on whoever it is.
+        private void round(LivingEntity t, Kind k) {
+            setNoGravity(false);
+            Vec3 p = Cerco.round(lord, SombraEntity.this, t);
+            double d = p == null ? 0 : Math.hypot(p.x - getX(), p.z - getZ());
+            if (p == null || d < 1 || !along && d < 3) {
+                along = false;
+                getNavigation().stop();
+                setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(t.getZ() - getZ(), t.getX() - getX()) * Mth.RAD_TO_DEG) - 90, 9));
+                yBodyRot = yHeadRot = getYRot();
+                return;
+            }
+            if (!along || --repath <= 0) {
+                along = true;
+                repath = 10 + random.nextInt(5);
+                getNavigation().moveTo(p.x, p.y, p.z, 1);
+            }
+            getNavigation().setSpeedModifier(d > 6 ? 1.25 : Sombras.speedFor(.15) / k.speed);
+        }
+
         // The legion with its circle gone: it stays where it is, or walks with him, each one in its place of the ranks.
         private void march(Kind k) {
             if (!Sombras.follows(lord)) {
@@ -721,6 +761,18 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
             }
             getLookControl().setLookAt(t, 40, 40);
             double gap = Math.hypot(t.getX() - getX(), t.getZ() - getZ()) - t.getBbWidth() / 2, dy = t.getY() - getY();
+            if (holds > 0) {
+                getNavigation().stop();
+                face(t);
+                if (holds < 20 && attack(t, Math.abs(dy) > 5 ? 99 : gap)) {
+                    holds = 0;
+                }
+                return;
+            }
+            if (k.named() && Cerco.waits(lord, SombraEntity.this)) {
+                round(t, k);
+                return;
+            }
             if (attack(t, Math.max(gap, Math.abs(dy) > 5 ? 99 : 0))) {
                 return;
             }

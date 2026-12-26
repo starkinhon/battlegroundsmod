@@ -1,0 +1,64 @@
+# Sung Jinwoo, rodada 32 (no dedicado): tier 4 chama so Igris, Iron, Tank e Tusk no Shift+V e no V; luta com alvo e um intrometido.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/soul tier 4
+espera 10
+/devc tecla v 2
+espera 190
+/dev cerco @s
+/dev peso
+/gamemode survival
+/effect give @s minecraft:resistance 6000 1 true
+/summon husk 500 -60 503 {Tags:["alvo"],PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.knockback_resistance",base:1}],Health:1000f}
+/summon husk 507 -60 507 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f}
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 25
+/dev cerco @s
+espera 25
+/dev cerco @s
+/damage @s 6 minecraft:player_attack by @e[type=husk,tag=alvo,limit=1]
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 25
+/dev cerco @s
+espera 25
+/dev cerco @s
+/damage @s 6 minecraft:player_attack by @e[type=husk,tag=alvo,limit=1]
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 25
+/dev cerco @s
+espera 25
+/dev cerco @s
+/damage @s 6 minecraft:player_attack by @e[type=husk,tag=alvo,limit=1]
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 25
+/dev cerco @s
+espera 25
+/dev cerco @s
+/damage @s 6 minecraft:player_attack by @e[type=husk,tag=alvo,limit=1]
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 25
+/dev cerco @s
+espera 25
+/dev cerco @s
+/damage @s 6 minecraft:player_attack by @e[type=husk,tag=alvo,limit=1]
+/dev peso
+/soul tier 0
+/dev sombras 0 0 0
+espera 60
+/devc tecla b 2
+espera 40
+/devc print jw/l0
+sair

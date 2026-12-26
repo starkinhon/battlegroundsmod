@@ -1,0 +1,104 @@
+# Sung Jinwoo, rodada 31: as adagas na primeira pessoa, uma em cada mao.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/clear @s
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/devc vista primeira
+/devc olhar 0 5
+espera 40
+/devc print jw/h0
+espera 20
+/devc print jw/h1
+espera 20
+/devc print jw/h2
+espera 20
+/devc print jw/h3
+espera 20
+/devc print jw/h4
+espera 20
+/devc print jw/h5
+espera 20
+/devc print jw/h6
+espera 20
+/devc print jw/h7
+espera 20
+/devc fov 100
+espera 5
+/devc print jw/i0
+/devc fov 70
+espera 5
+/devc tecla ataque 14
+espera 1
+/devc print jw/i1
+espera 1
+/devc print jw/i2
+espera 1
+/devc print jw/i3
+espera 1
+/devc print jw/i4
+espera 1
+/devc print jw/i5
+espera 1
+/devc print jw/i6
+espera 1
+/devc print jw/i7
+/devc tecla ataque 2
+espera 1
+/devc print jw/j10
+espera 1
+/devc print jw/j11
+espera 1
+/devc print jw/j12
+espera 1
+/devc print jw/j13
+espera 6
+/devc tecla ataque 2
+espera 1
+/devc print jw/j20
+espera 1
+/devc print jw/j21
+espera 1
+/devc print jw/j22
+espera 1
+/devc print jw/j23
+espera 6
+/devc tecla ataque 2
+espera 1
+/devc print jw/j30
+espera 1
+/devc print jw/j31
+espera 1
+/devc print jw/j32
+espera 1
+/devc print jw/j33
+espera 6
+/dev sombras 0 0 0
+/devc tecla b 2
+espera 60
+/devc mouse 510 60
+espera 2
+/devc clique
+espera 6
+/devc print jw/k0
+/devc fechar
+espera 5
+/devc tecla b 60
+espera 40
+/devc print jw/k1
+/devc fechar
+espera 10
+/devc tecla v 2
+espera 170
+/dev cerco @s
+sair

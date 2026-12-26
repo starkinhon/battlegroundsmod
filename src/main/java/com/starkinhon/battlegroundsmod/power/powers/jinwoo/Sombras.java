@@ -53,9 +53,15 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class Sombras {
     // the eight of the anime, by id, strongest last
     public static final List<String> NAMED = List.of("igris", "beru", "tank", "iron", "tusk", "kaisel", "greed", "bellion");
+    // From which tier on each of the eight answers a player, in NAMED's order: one a tier, from 7 to 0, nobody before that
+    // (Stark 2026-12-25). Mobs have them all.
+    private static final int[] FROM = {7, 1, 5, 6, 4, 3, 2, 0};
     private static final String TAG = "jinwoo_sombra";
-    // how long a beaten one rests before it can come out again
-    private static final int REST = 300;
+    // how long a beaten one rests before it can come out again: 300 s for the eight and the souls; of the soldiers (and of the
+    // mages) one gets back up every 30 s (Stark 2026-12-25)
+    private static final int REST = 6000, REFILL = 600;
+    // what a mob has of each, without an arsenal of its own
+    private static final int MOB_SOLDIERS = 24, MOB_MAGES = 8;
     private static final int COST_SUB = 4, COST_DIVINE = 8;
 
     static final class Out {
@@ -82,7 +88,9 @@ public final class Sombras {
     private static final Map<UUID, Out> FIELD = new LinkedHashMap<>();
     private static final Map<UUID, Plan> PLANS = new HashMap<>();
     private static final Map<UUID, Foe> FOES = new HashMap<>();
-    private static final Map<String, Long> RESTING = new HashMap<>();
+    // the rests of a mob; a player's are saved with his arsenal
+    private static final Map<UUID, CompoundTag> RESTS = new HashMap<>();
+    private static final java.util.Set<UUID> TOLD = new java.util.HashSet<>();
     private static final Map<UUID, Long> STRUCK = new HashMap<>();
 
     // How a Jinwoo has been moving: which way, and how fast (blocks a tick). And who threatens him or his, looked up now and then.
@@ -102,16 +110,27 @@ public final class Sombras {
         bus.addListener((LivingIncomingDamageEvent e) -> {
             if (!FIELD.isEmpty() && e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && ours(by, e.getEntity())) {
                 e.setCanceled(true);
+            } else if (!FIELD.isEmpty() && Jinwoo.is(e.getEntity()) && Cerco.guard(e.getEntity(), e.getSource(), e.getAmount())) {
+                e.setCanceled(true);
             } else if (!FIELD.isEmpty() && e.getSource().getEntity() instanceof SoulBoss b && ownerOf(b) != null) {
                 e.setAmount(e.getAmount() * Dominio.might(ownerOf(b)));
             }
         });
         bus.addListener((LivingDamageEvent.Post e) -> {
             if (e.getSource().getEntity() instanceof LivingEntity by && by != e.getEntity() && !ours(by, e.getEntity())) {
+                if (!FIELD.isEmpty()) {
+                    LivingEntity his = ownerOf(e.getEntity());
+                    if (his != null || Jinwoo.is(e.getEntity())) {
+                        Cerco.hit(his != null ? his : e.getEntity(), ownerOf(by) != null ? ownerOf(by) : by, his == null);
+                    }
+                }
                 if (Jinwoo.is(by)) {
+                    Cerco.landed(by);
                     FOES.put(by.getUUID(), new Foe(e.getEntity(), by.level().getGameTime()));
                 } else if (Jinwoo.is(e.getEntity())) {
-                    FOES.computeIfAbsent(e.getEntity().getUUID(), k -> new Foe(by, by.level().getGameTime()));
+                    // whoever came at him first, until that one is gone or long quiet
+                    long now = by.level().getGameTime();
+                    FOES.compute(e.getEntity().getUUID(), (k, f) -> f == null || f.e == by || !f.e.isAlive() || f.e.level() != by.level() || now - f.time > 200 ? new Foe(by, now) : f);
                 }
             }
         });
@@ -210,6 +229,15 @@ public final class Sombras {
         return Dominio.might(lord) / (1 + c / 25f);
     }
 
+    // The eight go in one at a time (Cerco): only the troop and the souls out make their blows worth less.
+    static float alone(LivingEntity lord) {
+        int c = 0;
+        for (Out o : FIELD.values()) {
+            c += o.lord == lord && (o.uid >= 0) ? o.cost : 0;
+        }
+        return Dominio.might(lord) / (1 + c / 25f);
+    }
+
     // Their big moves come one at a time, not all at once.
     static boolean mayStrike(LivingEntity lord) {
         long now = lord.level().getGameTime();
@@ -247,13 +275,21 @@ public final class Sombras {
                 && !(e instanceof Player p && (p.isCreative() || p.isSpectator())) && !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(lord, e);
     }
 
-    // Who a shadow goes after now (null: nobody, it stays by him).
-    static LivingEntity pick(LivingEntity lord, Mob shadow) {
+    // Who he is fighting himself.
+    static LivingEntity main(LivingEntity lord) {
         if (lord instanceof Mob m) {
             return foe(lord, m.getTarget(), 64) ? m.getTarget() : null;
         }
         Foe f = FOES.get(lord.getUUID());
-        LivingEntity main = f != null && lord.level().getGameTime() - f.time < 400 && foe(lord, f.e, 56) ? f.e : null;
+        return f != null && lord.level().getGameTime() - f.time < 400 && foe(lord, f.e, 56) ? f.e : null;
+    }
+
+    // Who a shadow goes after now (null: nobody, it stays by him).
+    static LivingEntity pick(LivingEntity lord, Mob shadow) {
+        LivingEntity main = main(lord);
+        if (lord instanceof Mob) {
+            return main;
+        }
         if (main != null && shadow.getId() % 3 != 0) {
             return main;
         }
@@ -280,7 +316,7 @@ public final class Sombras {
         return best;
     }
 
-    private static List<LivingEntity> threats(LivingEntity lord) {
+    static List<LivingEntity> threats(LivingEntity lord) {
         Gait g = GAITS.computeIfAbsent(lord.getUUID(), k -> new Gait());
         long now = lord.level().getGameTime();
         if (Math.abs(now - g.seen) >= 5) {
@@ -382,13 +418,118 @@ public final class Sombras {
 
     // ---------- calling them ----------
 
-    private static String key(LivingEntity lord, int uid) {
-        return lord.getUUID() + "/" + uid;
+    public static int from(int named) {
+        return FROM[named];
     }
 
+    // Of these (bits), the ones a player's tier already gives him.
+    static int allowed(LivingEntity lord, int mask) {
+        if (lord instanceof Player) {
+            for (int i = 0; i < FROM.length; i++) {
+                mask &= Tiers.of(lord) <= FROM[i] ? -1 : ~(1 << i);
+            }
+        }
+        return mask;
+    }
+
+    // Who is beaten: {volta: {uid: the game time it is back}, cs, cm: soldiers and mages down, ps, pm: when the next one is up}.
+    private static CompoundTag rests(LivingEntity lord) {
+        return lord instanceof Player ? Arsenal.of(lord) : RESTS.computeIfAbsent(lord.getUUID(), k -> new CompoundTag());
+    }
+
+    // Ticks left.
     private static int resting(LivingEntity lord, int uid) {
-        Long until = RESTING.get(key(lord, uid));
-        return until == null ? 0 : (int) Math.max(0, until - lord.level().getGameTime());
+        return (int) Math.clamp(rests(lord).getCompound("volta").getLong("" + uid) - lord.level().getGameTime(), 0, REST);
+    }
+
+    private static void rest(LivingEntity lord, int uid) {
+        CompoundTag t = rests(lord), v = t.getCompound("volta");
+        long now = lord.level().getGameTime();
+        // the ones already back, and those he let go of, leave no trace
+        for (String k : List.copyOf(v.getAllKeys())) {
+            if (v.getLong(k) <= now) {
+                v.remove(k);
+            }
+        }
+        v.putLong("" + uid, now + REST);
+        t.put("volta", v);
+    }
+
+    private static String letter(SombraEntity.Kind k) {
+        return k == SombraEntity.Kind.MAGO ? "m" : "s";
+    }
+
+    // How many of the troop are down now, those whose turn came already up.
+    private static int down(LivingEntity lord, SombraEntity.Kind k) {
+        CompoundTag t = rests(lord);
+        String l = letter(k);
+        int n = Math.min(t.getInt("c" + l), has(lord, k));
+        long now = lord.level().getGameTime(), next = Math.min(t.getLong("p" + l), now + REFILL);
+        if (n > 0 && now >= next) {
+            long up = 1 + (now - next) / REFILL;
+            n = (int) Math.max(0, n - up);
+            next += up * REFILL;
+        }
+        if (n != t.getInt("c" + l) || next != t.getLong("p" + l)) {
+            t.putInt("c" + l, n);
+            t.putLong("p" + l, next);
+        }
+        return n;
+    }
+
+    private static void fall(LivingEntity lord, SombraEntity.Kind k) {
+        CompoundTag t = rests(lord);
+        int n = down(lord, k);
+        if (n == 0) {
+            t.putLong("p" + letter(k), lord.level().getGameTime() + REFILL);
+        }
+        t.putInt("c" + letter(k), n + 1);
+    }
+
+    // Ticks until the next one of the troop is up. 0: none is down.
+    private static int refill(LivingEntity lord, SombraEntity.Kind k) {
+        return down(lord, k) == 0 ? 0 : (int) Math.max(1, rests(lord).getLong("p" + letter(k)) - lord.level().getGameTime());
+    }
+
+    private static int has(LivingEntity lord, SombraEntity.Kind k) {
+        return lord instanceof Player ? Arsenal.of(lord).getInt(letter(k)) : k == SombraEntity.Kind.MAGO ? MOB_MAGES : MOB_SOLDIERS;
+    }
+
+    // Of the troop, how many he can call now.
+    private static int ready(LivingEntity lord, SombraEntity.Kind k) {
+        return Math.max(0, has(lord, k) - down(lord, k) - troop(lord, k));
+    }
+
+    // Of what he asked for, the ticks until the first one that rests can come. 0: nobody he asked for is resting.
+    static int wait(LivingEntity lord, int mask, int soldiers, int mages, List<Integer> souls) {
+        List<Integer> all = new ArrayList<>();
+        for (SombraEntity.Kind k : SombraEntity.kinds(mask)) {
+            all.add(resting(lord, -1 - k.ordinal()));
+        }
+        souls.forEach(u -> all.add(resting(lord, u)));
+        all.add(soldiers > 0 ? refill(lord, SombraEntity.Kind.SOLDADO) : 0);
+        all.add(mages > 0 ? refill(lord, SombraEntity.Kind.MAGO) : 0);
+        return all.stream().mapToInt(i -> i).filter(i -> i > 0).min().orElse(0);
+    }
+
+    // How many of his are resting.
+    static int tired(LivingEntity lord) {
+        int n = down(lord, SombraEntity.Kind.SOLDADO) + down(lord, SombraEntity.Kind.MAGO);
+        for (int i = 1; i <= NAMED.size(); i++) {
+            n += resting(lord, -i) > 0 ? 1 : 0;
+        }
+        if (lord instanceof Player) {
+            for (Object a : Arsenal.souls(Arsenal.of(lord))) {
+                n += resting(lord, ((CompoundTag) a).getInt("u")) > 0 ? 1 : 0;
+            }
+        }
+        return n;
+    }
+
+    // 4:59
+    public static String clock(int ticks) {
+        int s = (Math.max(0, ticks) + 19) / 20;
+        return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
     }
 
     private static Out out(LivingEntity lord, int uid) {
@@ -507,10 +648,8 @@ public final class Sombras {
     // Everything asked for comes out: the eight (bits), so many of the troop, souls by number. How many came.
     static int summon(LivingEntity lord, ServerLevel level, int mask, int soldiers, int mages, List<Integer> souls, boolean free) {
         CompoundTag t = lord instanceof Player ? Arsenal.of(lord) : null;
-        if (t != null) {
-            soldiers = Math.clamp(soldiers, 0, Math.max(0, t.getInt("s") - troop(lord, SombraEntity.Kind.SOLDADO)));
-            mages = Math.clamp(mages, 0, Math.max(0, t.getInt("m") - troop(lord, SombraEntity.Kind.MAGO)));
-        }
+        soldiers = Math.clamp(soldiers, 0, ready(lord, SombraEntity.Kind.SOLDADO));
+        mages = Math.clamp(mages, 0, ready(lord, SombraEntity.Kind.MAGO));
         List<Runnable> all = new ArrayList<>();
         boolean many = Integer.bitCount(mask & 255) + soldiers + mages + souls.size() > 30;
         double L = Math.min(27, 10 + (soldiers + mages) * .22);
@@ -566,7 +705,7 @@ public final class Sombras {
     // where the eight stand in his domain: ahead of him, to the side (client/fx/jw/JwDominio leaves them room)
     static final double[][] STAND = {{-1.5, 3.1}, {-1.5, -3.1}, {-4.8, 10.6}, {-3.2, 6.6}, {-4.8, -10.6}, {-12.2, 0}, {-3.2, -6.5}, {-6.6, 0}};
 
-    // The Monarch's Domain: every shadow he has, each one's head out as the ground turns to shadow under it, then all together
+    // The Monarch's Domain: every shadow he has that is not resting, each one's head out as the ground turns to shadow under it, then all together
     // on their feet. None of them costs him anything while it stands.
     static void army(LivingEntity lord, ServerLevel level, Vec3 at, boolean legion) {
         CompoundTag t = lord instanceof Player ? Arsenal.of(lord) : null;
@@ -577,12 +716,11 @@ public final class Sombras {
                 o.free = o.lent = true;
             }
         }
-        for (SombraEntity.Kind k : SombraEntity.kinds(255)) {
+        for (SombraEntity.Kind k : SombraEntity.kinds(allowed(lord, 255))) {
             int uid = -1 - k.ordinal();
-            if (out(lord, uid) == null) {
+            if (out(lord, uid) == null && resting(lord, uid) <= 0) {
                 double[] s = STAND[k.ordinal()];
                 Vec3 p = stand(level, at, d, s[0], s[1]);
-                RESTING.remove(key(lord, uid));
                 double r = Math.hypot(s[0], s[1]), up = UP[k.ordinal()];
                 // up when the troop is
                 rising(lord, at, Math.max(Dominio.reaches(r) + .3, Dominio.STAND + 2.2 - up + k.ordinal() * .13), () -> rise(lord, level, k, p, yRot, k.ordinal(), uid, true));
@@ -593,20 +731,19 @@ public final class Sombras {
             for (Object q : Arsenal.souls(t)) {
                 CompoundTag a = (CompoundTag) q;
                 int uid = a.getInt("u");
-                if (out(lord, uid) == null) {
+                if (out(lord, uid) == null && resting(lord, uid) <= 0) {
                     double an = i * 2.4, r = 5.5 + 1.15 * Math.sqrt(i) * 1.6;
                     Vec3 p = stand(level, at, d, Math.cos(an) * r + 2, Math.sin(an) * r);
-                    RESTING.remove(key(lord, uid));
                     rising(lord, at, Dominio.STAND - .8 + (i % 9) * .1, () -> soul(lord, level, a, p, yRot, true));
                     i++;
                 }
             }
         }
         int s0 = troop(lord, SombraEntity.Kind.SOLDADO), m0 = troop(lord, SombraEntity.Kind.MAGO);
-        int men = (t == null ? 24 : t.getInt("s")) - s0, mages = (t == null ? 8 : t.getInt("m")) - m0, n = Math.max(0, men) + Math.max(0, mages);
+        int men = ready(lord, SombraEntity.Kind.SOLDADO), mages = ready(lord, SombraEntity.Kind.MAGO), n = men + mages;
         List<Vec3> taken = new ArrayList<>();
         for (int j = 0; j < n; j++) {
-            boolean mage = j >= Math.max(0, men);
+            boolean mage = j >= men;
             // in front of him and around, near enough to count
             double an = j * 2.39996, r = 8 + 13 * Math.sqrt((j + .5) / Math.max(20, n));
             Vec3 p = stand(level, at, d, Math.cos(an) * r, Math.sin(an) * r);
@@ -757,6 +894,23 @@ public final class Sombras {
                 mask |= 1 << SubCommon.RANDOM.nextInt(8);
             }
         }
+        // whoever rests gives the place to the next one standing
+        for (SombraEntity.Kind k : SombraEntity.kinds(mask)) {
+            if (resting(caster, -1 - k.ordinal()) > 0) {
+                mask &= ~(1 << k.ordinal());
+                for (int i = 0; i < NAMED.size(); i++) {
+                    int at = (k.ordinal() + 1 + i) % NAMED.size();
+                    if ((mask & 1 << at) == 0 && resting(caster, -1 - at) <= 0) {
+                        mask |= 1 << at;
+                        break;
+                    }
+                }
+            }
+        }
+        if (mask == 0) {
+            s = Math.max(s, 6);
+            m = Math.max(m, 2);
+        }
         Jinwoo.cooldown(caster, 7, 500);
         return summon(caster, level, mask, s, m, List.of(), false) > 0;
     }
@@ -780,6 +934,10 @@ public final class Sombras {
             JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight());
             o.body.discard();
         }
+    }
+
+    public static String fight(LivingEntity lord) {
+        return Cerco.report(lord);
     }
 
     // Sends them all back to him.
@@ -807,10 +965,21 @@ public final class Sombras {
             return;
         }
         if (o.uid != 0) {
-            RESTING.put(key(o.lord, o.uid), o.lord.level().getGameTime() + REST);
+            rest(o.lord, o.uid);
             if (o.lord instanceof ServerPlayer p) {
-                p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.jinwoo.voltou", body.getDisplayName()), true);
+                p.displayClientMessage(Component.translatable("message.soulsbattlegrounds.jinwoo.voltou", body.getDisplayName(), REST / 1200), true);
             }
+        } else if (!o.legion && body instanceof SombraEntity s) {
+            fall(o.lord, s.kind());
+        }
+        if (!o.legion && o.lord instanceof ServerPlayer p && TOLD.add(p.getUUID())) {
+            // his window, if it is open: once for all that fall together
+            Tasks.later(3, () -> {
+                TOLD.remove(p.getUUID());
+                if (!p.hasDisconnected() && Jinwoo.is(p)) {
+                    Arsenal.sync(p, false);
+                }
+            });
         }
         if (!o.legion || SubCommon.RANDOM.nextInt(4) == 0) {
             MoveSound.loose((ServerLevel) body.level(), body.position(), ModSounds.JINWOO_SOMBRA_CAI, o.legion ? .5f : 1, 1);
@@ -834,6 +1003,7 @@ public final class Sombras {
             }
             if (lords.add(lord)) {
                 moved(lord);
+                Cerco.tick(lord);
             }
             if (!o.free) {
                 cost.merge(lord, o.cost, Integer::sum);
@@ -923,6 +1093,12 @@ public final class Sombras {
         t.putIntArray("fora", out);
         t.putInt("fs", troop(lord, SombraEntity.Kind.SOLDADO));
         t.putInt("fm", troop(lord, SombraEntity.Kind.MAGO));
+        t.putInt("cs", down(lord, SombraEntity.Kind.SOLDADO));
+        t.putInt("cm", down(lord, SombraEntity.Kind.MAGO));
+        t.putInt("ps", refill(lord, SombraEntity.Kind.SOLDADO));
+        t.putInt("pm", refill(lord, SombraEntity.Kind.MAGO));
+        t.remove("volta");
+        t.putInt("tier", Tiers.of(lord));
         t.putInt("custo", cost);
         t.putDouble("dura", lasts(Tiers.of(lord)));
         t.put("descansa", rest);
@@ -932,7 +1108,9 @@ public final class Sombras {
         FIELD.clear();
         PLANS.clear();
         FOES.clear();
-        RESTING.clear();
+        RESTS.clear();
+        Cerco.clear();
+        TOLD.clear();
         STRUCK.clear();
         GAITS.clear();
         LANDS.clear();

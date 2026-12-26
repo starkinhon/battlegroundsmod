@@ -1,0 +1,165 @@
+# Sung Jinwoo, rodada 28: as 8 com nome rodeiam e atacam uma por vez; quem se mete vira alvo delas; Tank ou Iron na frente de um golpe.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/dev sombras 255 0 0
+espera 130
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/summon husk 500 -60 503 {Tags:["alvo"],PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera fixa 500 -44 484 0 42
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c0
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c1
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c2
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c3
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c4
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c5
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c6
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c7
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/c8
+/dev info @e[type=husk,tag=alvo,limit=1]
+/summon husk 508 -60 508 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f}
+/summon husk 492 -60 508 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:300}],Health:300f}
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/d0
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/d1
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+espera 10
+/dev cerco @s
+/devc print jw/d2
+/kill @e[type=husk,tag=!alvo]
+espera 60
+/devc camera fixa 507 -57 500 90 8
+/damage @e[type=husk,tag=alvo,limit=1] 1 minecraft:player_attack by @s
+espera 10
+/damage @s 5 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 2
+/devc print jw/e0
+espera 4
+/devc print jw/e1
+espera 6
+/devc print jw/e2
+/dev cerco @s
+/damage @s 5 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 8
+/dev cerco @s
+espera 8
+/dev cerco @s
+espera 8
+/dev cerco @s
+espera 8
+/dev cerco @s
+espera 8
+/dev cerco @s
+/devc print jw/e3
+sair

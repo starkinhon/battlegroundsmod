@@ -1,0 +1,8 @@
+# Sung Jinwoo, rodada 27 (parte 2, depois do 26 no mesmo mundo): o descanso continua depois de sair e entrar.
+/devc fechar
+espera 20
+/dev arsenal
+/dev sombras 255 10 4
+espera 60
+/dev peso
+sair

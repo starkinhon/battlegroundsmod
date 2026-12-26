@@ -239,10 +239,85 @@ final class JwGl {
             }
             PIECES.put(e.getKey(), p);
         }
+        gg = java.util.Arrays.copyOf(gg, gg.length + 1);
+        mm = java.util.Arrays.copyOf(mm, mm.length + 1);
+        soul(gg, mm);
         geos = gg;
         mats = mm;
         texs = tt;
         texIds = new int[tt.length];
+    }
+
+    // Somebody else's skin on the soldier's body (JwVeste). The game keeps a skin's first row at the top, the preview kept its own at
+    // the bottom; the blue follows how light each pixel is, so the face and the clothes still show; and thin arms are three wide.
+    private static void soul(Geo[] gg, Mat[] mm) {
+        Piece from = PIECES.get("soldado_corpo");
+        Mat a = from.mat, m = mm[mm.length - 1] = new Mat();
+        m.id = mm.length - 1;
+        m.vs = a.vs;
+        m.fs = swap(swap(swap(swap(swap(a.fs, "texture2D(tT, u)", "texture2D(tT, vec2(u.x, 1. - u.y))"), "(q.x > .52) != (l.x > .52)", "(q.x > uLimpa) != (l.x > uLimpa)"), "smoothstep(.44, .60, l.x)",
+                "smoothstep(uLimpa - .07, uLimpa + .07, l.x)"), " * (1. - uLimpa * vX)", ""), "mix(vec3(.0018, .003, .008), vec3(.017, .068, .290), cl)",
+                "mix(mix(vec3(.0014, .002, .006), vec3(.011, .044, .165), l.x / uLimpa), mix(vec3(.009, .040, .190), vec3(.040, .165, .600), smoothstep(uLimpa, 1., l.x)), cl)");
+        m.blend = a.blend;
+        m.side = a.side;
+        m.depthWrite = a.depthWrite;
+        m.depthTest = a.depthTest;
+        m.depth = a.depth;
+        m.shell = a.shell;
+        for (Uniform u : a.uniforms) {
+            Uniform n = new Uniform();
+            n.name = u.name;
+            n.kind = u.kind;
+            n.many = u.many;
+            m.uniforms.add(n);
+        }
+        m.index.putAll(a.index);
+        Geo w = from.geo, g = gg[gg.length - 1] = new Geo();
+        g.id = gg.length - 1;
+        g.name = "alma_fina";
+        g.verts = w.verts;
+        g.lods = w.lods;
+        g.attrs = new Attr[w.attrs.length];
+        for (int k = 0; k < g.attrs.length; k++) {
+            Attr o = w.attrs[k], n = g.attrs[k] = new Attr();
+            n.name = o.name;
+            n.size = o.size;
+            n.count = o.count;
+            n.instance = o.instance;
+            n.live = o.live;
+            n.data = o.data == null ? null : o.data.clone();
+        }
+        float[] at = g.attr("position").data, uv = g.attr("uv").data, up = g.attr("normal").data, joint = g.attr("aJ").data, over = g.attr("aX").data;
+        float px = .9375f / 16;
+        for (int i = 0; i < g.verts; i++) {
+            int j = Math.round(joint[i]);
+            if (j != 2 && j != 3) {
+                continue;
+            }
+            at[i * 3] = at[i * 3] * (over[i] > .5f ? 3.5f / 4.5f : .75f) + (j == 2 ? .5f : -.5f) * px;
+            float side = j == 2 ? 40 : over[i] > .5f ? 48 : 32, u = uv[i * 2] * 64 - side;
+            if (Math.abs(up[i * 3 + 1]) > .5f) {
+                u = u < 8 ? 4 + (u - 4) * .75f : 7 + (u - 8) * .75f;
+            } else if (u > 4) {
+                u = u < 8 ? 4 + (u - 4) * .75f : u < 12 ? u - 1 : 11 + (u - 12) * .75f;
+            }
+            uv[i * 2] = (side + u) / 64;
+        }
+        for (int i = 0; i < 2; i++) {
+            Piece p = new Piece();
+            p.mat = m;
+            p.geo = i == 0 ? w : g;
+            p.order = from.order;
+            p.values = from.values.clone();
+            PIECES.put(i == 0 ? "alma_corpo" : "alma_fina_corpo", p);
+        }
+    }
+
+    private static String swap(String s, String a, String b) {
+        if (!s.contains(a)) {
+            throw new IllegalStateException(a);
+        }
+        return s.replace(a, b);
     }
 
     private static Geo geo(JwIn d) {

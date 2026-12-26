@@ -1,0 +1,56 @@
+# Sung Jinwoo, rodada 26 (parte 1, no dedicado): janela com a tropa caida, chefe trocando quem descansa; depois sai do mundo.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule sendCommandFeedback false
+/time set 6000
+/soul escolher jinwoo
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/dev sombras 255 10 4
+espera 70
+/dev peso
+/kill @e[type=soulsbattlegrounds:sombra,sort=random,limit=17]
+espera 5
+/dev sombras 0 0 0
+espera 20
+/dev arsenal
+/devc tecla b 2
+espera 15
+/devc mouse 79 235
+espera 2
+/devc clique
+espera 5
+/devc print jw/b1
+/devc fechar
+/dev sombras 0 0 0
+/summon soulsbattlegrounds:jinwoo ~ ~ ~14
+espera 30
+/dev estatua @e[type=soulsbattlegrounds:jinwoo]
+/dev skill b @e[type=soulsbattlegrounds:jinwoo]
+espera 60
+/dev peso
+/kill @e[type=soulsbattlegrounds:sombra]
+espera 20
+/dev skill b @e[type=soulsbattlegrounds:jinwoo]
+espera 60
+/dev peso
+/dev info @e[type=soulsbattlegrounds:sombra]
+/kill @e[type=soulsbattlegrounds:sombra]
+espera 20
+/dev skill b @e[type=soulsbattlegrounds:jinwoo]
+espera 60
+/dev peso
+/kill @e[type=soulsbattlegrounds:sombra]
+espera 20
+/dev skill b @e[type=soulsbattlegrounds:jinwoo]
+espera 60
+/dev peso
+/dev info @e[type=soulsbattlegrounds:sombra]
+/kill @e[type=soulsbattlegrounds:jinwoo]
+espera 10
+/dev arsenal
+sair

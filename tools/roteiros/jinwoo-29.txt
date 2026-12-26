@@ -1,0 +1,92 @@
+# O chefe Jinwoo com as sombras em campo: ele fica no corpo a corpo, elas entram uma por vez; as derrotadas dao lugar as que estao de pe.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/time set 6000
+/devc hud off
+/devc fov 70
+/soul semcooldown true
+/devc tecla k 2
+/tp @s 500 -60 500 0 0
+espera 40
+/summon soulsbattlegrounds:jinwoo 500 -60 512
+/summon husk 500 -60 516 {Tags:["alvo"],PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 10
+/devc camera fixa 500 -44 496 0 42
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 1 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+espera 20
+/dev skill b @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 110
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f0
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f1
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f2
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f3
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f4
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 10
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/dev info @e[type=soulsbattlegrounds:jinwoo,limit=1]
+/devc print jw/f5
+/kill @e[type=soulsbattlegrounds:sombra]
+espera 5
+/tick sprint 520
+espera 100
+/damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 1 minecraft:mob_attack by @e[type=husk,tag=alvo,limit=1]
+/dev skill b @e[type=soulsbattlegrounds:jinwoo,limit=1]
+espera 130
+/dev cerco @e[type=soulsbattlegrounds:jinwoo,limit=1]
+sair

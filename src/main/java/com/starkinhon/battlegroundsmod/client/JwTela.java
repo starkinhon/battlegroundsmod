@@ -59,12 +59,14 @@ public final class JwTela extends Screen {
     private record Card(int id, int x, int y, int size) {
     }
 
-    private record Slice(String name, List<Integer> who, int s, int m, int count) {
+    private record Slice(String name, List<Integer> who, int s, int m, int count, boolean troop) {
     }
 
     private CompoundTag data;
     // 0: not known yet, 1: the window, 2: the wheel
     private int mode, age;
+    // the age when the server last told
+    private int told;
     private final List<Btn> buttons = new ArrayList<>();
     private final List<Card> cards = new ArrayList<>();
     private final Map<String, ResourceLocation> skins = new HashMap<>();
@@ -86,6 +88,7 @@ public final class JwTela extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof JwTela t) {
             t.data = data;
+            t.told = t.age;
             t.clean();
             t.boxes();
         } else if (open && mc.screen == null) {
@@ -115,8 +118,9 @@ public final class JwTela extends Screen {
     private void clean() {
         List<Integer> have = all();
         CHOSEN.retainAll(have);
-        soldiers = Math.min(soldiers, data.getInt("s"));
-        mages = Math.min(mages, data.getInt("m"));
+        CHOSEN.removeIf(this::closed);
+        soldiers = Math.min(soldiers, have(SOLDIER));
+        mages = Math.min(mages, have(MAGE));
         if (!have.contains(focus)) {
             focus = -1;
         }
@@ -154,9 +158,32 @@ public final class JwTela extends Screen {
         return false;
     }
 
-    // seconds a beaten one still rests
+    // his tier does not give him this one yet
+    private boolean closed(int id) {
+        return id < 0 && id > SOLDIER && data.getInt("tier") > Sombras.from(-id - 1);
+    }
+
+    // ticks a beaten one still rests
     private int rests(int id) {
-        return Math.max(0, (data.getCompound("descansa").getInt("" + id) - age) / 20);
+        return Math.max(0, data.getCompound("descansa").getInt("" + id) - (age - told));
+    }
+
+    // the troop: one gets back up every 30 s (power/powers/jinwoo/Sombras.REFILL)
+    private static final int REFILL = 600;
+
+    private int down(int id) {
+        int n = data.getInt(id == SOLDIER ? "cs" : "cm"), past = age - told - data.getInt(id == SOLDIER ? "ps" : "pm");
+        return n == 0 ? 0 : Math.max(0, past < 0 ? n : n - 1 - past / REFILL);
+    }
+
+    // ticks until the next one is up
+    private int next(int id) {
+        int past = age - told - data.getInt(id == SOLDIER ? "ps" : "pm");
+        return past < 0 ? -past : REFILL - past % REFILL;
+    }
+
+    private int have(int id) {
+        return Math.max(0, data.getInt(id == SOLDIER ? "s" : "m") - down(id));
     }
 
     private boolean divine(int id) {
@@ -333,10 +360,10 @@ public final class JwTela extends Screen {
         named();
         setFocused(null);
         if (id == SOLDIER) {
-            soldiers = !toggle ? soldiers : soldiers > 0 && focus == id ? 0 : soldiers > 0 ? soldiers : Math.min(10, data.getInt("s"));
+            soldiers = !toggle ? soldiers : soldiers > 0 && focus == id ? 0 : soldiers > 0 ? soldiers : Math.min(10, have(SOLDIER));
         } else if (id == MAGE) {
-            mages = !toggle ? mages : mages > 0 && focus == id ? 0 : mages > 0 ? mages : Math.min(5, data.getInt("m"));
-        } else if (toggle && !CHOSEN.remove(id)) {
+            mages = !toggle ? mages : mages > 0 && focus == id ? 0 : mages > 0 ? mages : Math.min(5, have(MAGE));
+        } else if (toggle && !closed(id) && !CHOSEN.remove(id)) {
             CHOSEN.add(id);
         }
         focus = id;
@@ -350,9 +377,9 @@ public final class JwTela extends Screen {
 
     private void amount(int d) {
         if (focus == SOLDIER) {
-            soldiers = Mth.clamp(soldiers + d, 0, data.getInt("s"));
+            soldiers = Mth.clamp(soldiers + d, 0, have(SOLDIER));
         } else {
-            mages = Mth.clamp(mages + d, 0, data.getInt("m"));
+            mages = Mth.clamp(mages + d, 0, have(MAGE));
         }
         group = -1;
         boxes();
@@ -388,7 +415,7 @@ public final class JwTela extends Screen {
         int dx = x1 - side + 6, dw = side - 12, y = y0 + 20 + picture() + 5 + (focus > SOLDIER ? 18 : 14) + 22;
         boolean troop = focus == SOLDIER || focus == MAGE;
         if (troop) {
-            int n = focus == SOLDIER ? soldiers : mages, have = data.getInt(focus == SOLDIER ? "s" : "m");
+            int n = focus == SOLDIER ? soldiers : mages, have = have(focus);
             int step = hasShiftDown() ? 1 : 5;
             buttons.add(new Btn(dx, y, 20, 14, Component.literal("-"), 0, n > 0, () -> amount(-step)));
             buttons.add(new Btn(dx + dw - 20, y, 20, 14, Component.literal("+"), 0, n < have, () -> amount(step)));
@@ -440,8 +467,9 @@ public final class JwTela extends Screen {
                 named();
                 CHOSEN.clear();
                 CHOSEN.addAll(members(g));
-                soldiers = Math.min(g.getInt("s"), data.getInt("s"));
-                mages = Math.min(g.getInt("m"), data.getInt("m"));
+                CHOSEN.removeIf(this::closed);
+                soldiers = Math.min(g.getInt("s"), have(SOLDIER));
+                mages = Math.min(g.getInt("m"), have(MAGE));
                 group = k;
                 focus = CHOSEN.isEmpty() ? soldiers > 0 ? SOLDIER : mages > 0 ? MAGE : -1 : CHOSEN.iterator().next();
                 setFocused(null);
@@ -536,17 +564,19 @@ public final class JwTela extends Screen {
     }
 
     private void card(GuiGraphics g, int id, int x, int y, int size, boolean hover) {
-        int rest = id > SOLDIER ? rests(id) : 0;
+        int rest = id > SOLDIER ? rests(id) : have(id) == 0 ? next(id) : 0;
         boolean on = on(id);
-        portrait(g, id, x, y, size, size, rest > 0 ? .4f : hover ? 1.35f : on ? 1.2f : .95f);
+        portrait(g, id, x, y, size, size, closed(id) ? .16f : rest > 0 ? .4f : hover ? 1.35f : on ? 1.2f : .95f);
         g.fillGradient(x, y + size - 18, x + size, y + size, 0x00010512, 0xF2010512);
         String n = font.plainSubstrByWidth(called(id).getString(), size - 6);
         g.drawString(font, n, x + 4, y + size - 10, WHITE, true);
         int k = id == SOLDIER ? soldiers : id == MAGE ? mages : 0;
         if (k > 0) {
             badge(g, "" + k, x + size, y, 0xFF000000 | STRONG);
+        } else if (closed(id)) {
+            badge(g, Component.translatable(KEY + "tier", Sombras.from(-id - 1)).getString(), x + size, y, 0xCC40506E);
         } else if (rest > 0) {
-            badge(g, rest + "s", x + size, y, 0xCC40506E);
+            badge(g, Sombras.clock(rest), x + size, y, 0xCC40506E);
         } else if (id > SOLDIER && out(id)) {
             badge(g, Component.translatable(KEY + "em_campo").getString(), x + size, y, 0xDD0A2A66);
         }
@@ -564,7 +594,7 @@ public final class JwTela extends Screen {
 
     private void side(GuiGraphics g) {
         int x = x1 - side + 1, h = picture(), y = y0 + 20;
-        portrait(g, focus, x, y, side - 2, h, 1.1f);
+        portrait(g, focus, x, y, side - 2, h, closed(focus) ? .3f : 1.1f);
         boolean troop = focus <= SOLDIER;
         y += h + 5;
         if (troop) {
@@ -572,8 +602,12 @@ public final class JwTela extends Screen {
         }
         y += troop ? 14 : 18;
         String key = focus == SOLDIER ? "soldado" : focus == MAGE ? "mago" : focus < 0 ? Sombras.NAMED.get(-focus - 1) : divine(focus) ? "divina" : "subalma";
-        for (var line : font.split(Component.translatable(KEY + "sobre." + key), side - 12)) {
-            g.drawString(font, line, x + 5, y, 0xFFDCEBFF, false);
+        // who rests says how long instead
+        boolean rests = troop ? down(focus) > 0 : rests(focus) > 0;
+        Component about = closed(focus) ? Component.translatable(KEY + "libera", Sombras.from(-focus - 1)) : !rests ? Component.translatable(KEY + "sobre." + key)
+                : troop ? Component.translatable(KEY + "caidos", down(focus), Sombras.clock(next(focus))) : Component.translatable(KEY + "descansando", Sombras.clock(rests(focus)));
+        for (var line : font.split(about, side - 12)) {
+            g.drawString(font, line, x + 5, y, rests || closed(focus) ? 0xFFFFC9A0 : 0xFFDCEBFF, false);
             y += 10;
             if (y > y0 + 20 + h + 5 + (troop ? 14 : 18) + 12) {
                 break;
@@ -581,7 +615,7 @@ public final class JwTela extends Screen {
         }
         y = y0 + 20 + h + 5 + (troop ? 14 : 18) + 22;
         if (troop) {
-            String n = (focus == SOLDIER ? soldiers : mages) + " / " + data.getInt(focus == SOLDIER ? "s" : "m");
+            String n = (focus == SOLDIER ? soldiers : mages) + " / " + have(focus);
             g.drawCenteredString(font, n, x + side / 2 - 1, y + 3, 0xFFFFFFFF);
             y += 18;
         }
@@ -683,21 +717,37 @@ public final class JwTela extends Screen {
         for (Tag q : data.getList("grupos", Tag.TAG_COMPOUND)) {
             CompoundTag g = (CompoundTag) q;
             List<Integer> who = members(g);
-            int s = Math.min(g.getInt("s"), data.getInt("s")), m = Math.min(g.getInt("m"), data.getInt("m"));
-            if (who.size() + s + m > 0) {
-                out.add(new Slice(g.getString("n"), who, s, m, who.size() + s + m));
+            int s = Math.min(g.getInt("s"), have(SOLDIER)), m = Math.min(g.getInt("m"), have(MAGE));
+            // a group whose troop is all down keeps its place
+            boolean troop = Math.min(g.getInt("s"), data.getInt("s")) + Math.min(g.getInt("m"), data.getInt("m")) > 0;
+            if (who.size() > 0 || troop) {
+                out.add(new Slice(g.getString("n"), who, s, m, who.size() + s + m, troop));
             }
         }
         for (int id : new int[] {-1, -2, -3, -6, -5, -8, -4, -7}) {
             if (out.size() < 8) {
-                out.add(new Slice(called(id).getString(), List.of(id), 0, 0, 1));
+                out.add(new Slice(called(id).getString(), List.of(id), 0, 0, 1, false));
             }
         }
         return out.subList(0, Math.min(8, out.size()));
     }
 
     private boolean isOut(Slice s) {
-        return s.who.stream().allMatch(this::out) && data.getInt("fs") >= s.s && data.getInt("fm") >= s.m;
+        return s.count > 0 && s.who.stream().allMatch(this::out) && data.getInt("fs") >= s.s && data.getInt("fm") >= s.m;
+    }
+
+    // The tier that opens it, when none of it is his yet. -1: some of it is.
+    private int opens(Slice s) {
+        return s.troop || s.who.isEmpty() || !s.who.stream().allMatch(this::closed) ? -1 : s.who.stream().mapToInt(id -> Sombras.from(-id - 1)).max().orElse(-1);
+    }
+
+    // Nobody of it can come yet: the ticks until the first. 0: it can be called.
+    private int waits(Slice s) {
+        if (s.s + s.m > 0 || s.who.stream().anyMatch(id -> rests(id) <= 0)) {
+            return 0;
+        }
+        int first = s.who.stream().mapToInt(this::rests).min().orElse(REFILL);
+        return !s.troop ? first : Math.min(first, Math.min(down(SOLDIER) > 0 ? next(SOLDIER) : REFILL, down(MAGE) > 0 ? next(MAGE) : REFILL));
     }
 
     private void choose() {
@@ -747,14 +797,14 @@ public final class JwTela extends Screen {
                 face(g, faces.get(j), c + (j - (m - 1) / 2f) * (m > 2 ? 26 : 30) * k, d - 9 * k, r, on);
             }
             String n = font.plainSubstrByWidth(s.name, (int) (104 * k));
-            g.drawString(font, n, (int) (c - font.width(n) / 2f), (int) (d + (m > 1 ? 18 : 25) * k), isOut(s) ? 0xFF7DB8FF : WHITE, true);
+            g.drawString(font, n, (int) (c - font.width(n) / 2f), (int) (d + (m > 1 ? 18 : 25) * k), isOut(s) ? 0xFF7DB8FF : waits(s) > 0 || opens(s) >= 0 ? 0xFF8A97AD : WHITE, true);
         }
         ring(g, cx, cy, 0, 80 * k, 0, Mth.TWO_PI, 0xCC030C26);
         ring(g, cx, cy, 79 * k, 80.6f * k, 0, Mth.TWO_PI, 0x8C000000 | BLUE);
         if (at < slices.size()) {
             Slice s = slices.get(at);
             g.drawString(font, s.name, (int) (cx - font.width(s.name) / 2f), (int) cy - 9, 0xFFFFFFFF, true);
-            Component t = isOut(s) ? Component.translatable(KEY + "soltar_recolhe") : s.count == 1 ? Component.translatable(KEY + "uma_sombra") : Component.translatable(KEY + "n_sombras", s.count);
+            Component t = isOut(s) ? Component.translatable(KEY + "soltar_recolhe") : opens(s) >= 0 ? Component.translatable(KEY + "libera", opens(s)) : waits(s) > 0 ? Component.translatable(KEY + "volta_em", Sombras.clock(waits(s))) : s.count == 1 ? Component.translatable(KEY + "uma_sombra") : Component.translatable(KEY + "n_sombras", s.count);
             g.drawString(font, t, (int) (cx - font.width(t) / 2f), (int) cy + 3, 0xFF000000 | PALE, true);
         }
     }

@@ -106,15 +106,11 @@ public final class JwBody {
             }
             return;
         }
-        double T = JwFx.clock(), t = T - p.t0;
-        float w = (float) Math.min(Mth.clamp((t - p.skip / JwClip.FPS) / .08, 0, 1), Mth.clamp((p.body() - t) / .16, 0, 1));
-        if (p.stop >= 0) {
-            w *= (float) Mth.clamp(1 - (T - p.stop) / .16, 0, 1);
-        }
+        double T = JwFx.clock();
+        float w = share(p, T);
         if (w <= .001f) {
             return;
         }
-        w = w * w * (3 - 2 * w);
         p.follow(level, partial, T);
         Matrix4f[] m = figure(p, level, p.at(T));
         Vec3 feet = e.getPosition(partial);
@@ -137,6 +133,35 @@ public final class JwBody {
         part(model.leftLeg, into, m[LEG_L], 0, 0, w);
         model.hat.copyFrom(model.head);
         keep(e, model, partial);
+    }
+
+    // How much of the recording he is in now: it comes in and lets go in a moment.
+    private static float share(JwPlay p, double T) {
+        double t = T - p.t0;
+        float w = (float) Math.min(Mth.clamp((t - p.skip / JwClip.FPS) / .08, 0, 1), Mth.clamp((p.body() - t) / .16, 0, 1));
+        if (p.stop >= 0) {
+            w *= (float) Mth.clamp(1 - (T - p.stop) / .16, 0, 1);
+        }
+        return w * w * (3 - 2 * w);
+    }
+
+    // The same arm of the recording as he sees it himself: from his eyes, whichever way he looks meanwhile (x right, y up, -z ahead;
+    // the shoulder, y up the arm). Null: he is in none.
+    private static Matrix4f swung(LivingEntity e, boolean right) {
+        JwPlay p = JwFx.body(e.getId());
+        if (p == null || !(e.level() instanceof ClientLevel level) || share(p, JwFx.clock()) <= .001f) {
+            return null;
+        }
+        Matrix4f[] m = figure(p, level, p.at(JwFx.clock()));
+        Vector3f eye = m[HEAD].transformPosition(new Vector3f(0, 4 * PX, 2 * PX));
+        // a little up and ahead of where they really are, or most of a cut would go by under what he sees
+        return new Matrix4f().translate(0, .36f, -.42f).rotateY(Mth.PI - p.s.yaw).translate(-eye.x, -eye.y, -eye.z).mul(m[right ? ARM_R : ARM_L]).translate((right ? 1 : -1) * PX, 0, 0);
+    }
+
+    private static Matrix4f blend(Matrix4f a, Matrix4f b, float w) {
+        Vector3f s = a.getScale(new Vector3f());
+        return new Matrix4f().translate(a.getTranslation(new Vector3f()).lerp(b.getTranslation(new Vector3f()), w))
+                .rotate(a.getNormalizedRotation(new Quaternionf()).slerp(b.getNormalizedRotation(new Quaternionf()), w)).scale(s);
     }
 
     private static void part(ModelPart q, Matrix4f into, Matrix4f world, float px, float py, float w) {
@@ -190,14 +215,45 @@ public final class JwBody {
     static Matrix4f held(LivingEntity e, boolean right, float partial, Vec3 feet, Vec3 cam) {
         Minecraft mc = Minecraft.getInstance();
         if (e == mc.cameraEntity && mc.options.getCameraType().isFirstPerson() && !com.starkinhon.battlegroundsmod.client.VimanaView.behind()) {
-            // his own eyes: low at each side, blades ahead, swinging with the arm
-            float s = right ? 1 : -1, sw = e.getAttackAnim(partial), k = Mth.sin(sw * sw * Mth.PI), h = Mth.sin(Mth.sqrt(sw) * Mth.PI);
+            lens = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11();
             Vec3 d = cam.subtract(feet);
-            return new Matrix4f().translate((float) d.x, (float) d.y, (float) d.z).rotate(new Quaternionf(mc.gameRenderer.getMainCamera().rotation()))
-                    .translate(s * (.42f - h * .34f), -.40f + h * .12f, -.72f - k * .22f).rotateY(s * (.25f + h * .7f)).rotateX(-1.05f - k * .8f).rotateZ(s * (-.25f + h * .5f));
+            Matrix4f m = com.starkinhon.battlegroundsmod.client.FirstPersonAnimation.arm(right);
+            m = m != null ? inFist(m, right) : eyes(e, right, partial);
+            return new Matrix4f().translate((float) d.x, (float) d.y, (float) d.z).rotate(new Quaternionf(mc.gameRenderer.getMainCamera().rotation())).mul(m);
         }
         Matrix4f arm = HandTrack.held(e, right, partial);
-        return arm == null ? null : arm.translate((right ? -1 : 1) * PX, -9.05f * PX, -.88f * PX).rotateX(-86 * Mth.DEG_TO_RAD);
+        return arm == null ? null : inFist(arm, right);
+    }
+
+    private static Matrix4f inFist(Matrix4f arm, boolean right) {
+        return arm.translate((right ? -1 : 1) * PX, -9.05f * PX, -.88f * PX).rotateX(-86 * Mth.DEG_TO_RAD);
+    }
+
+    // How wide the world is seen, so that the arms, which the game always draws with the same lens, stay on the daggers.
+    public static float lens = 1;
+
+    // Seen by himself (client/FirstPersonAnimation draws the arms on these): from the eye, x right, y up, -z ahead. Low at each
+    // side, blades up and ahead, swinging with the arm.
+    public static Matrix4f eyes(LivingEntity e, boolean right, float partial) {
+        Matrix4f m = still(e, right, partial), go = swung(e, right);
+        return go == null ? m : blend(m, inFist(go, right), share(JwFx.body(e.getId()), JwFx.clock()));
+    }
+
+    private static Matrix4f still(LivingEntity e, boolean right, float partial) {
+        float s = right ? 1 : -1, sw = e.getAttackAnim(partial), k = Mth.sin(sw * sw * Mth.PI), h = Mth.sin(Mth.sqrt(sw) * Mth.PI);
+        Matrix4f m = new Matrix4f();
+        if (e instanceof net.minecraft.client.player.LocalPlayer p) {
+            // the game's own lag of the hands behind the look
+            m.rotateX((p.getViewXRot(partial) - Mth.lerp(partial, p.xBobO, p.xBob)) * .1f * Mth.DEG_TO_RAD)
+                    .rotateY((p.getViewYRot(partial) - Mth.lerp(partial, p.yBobO, p.yBob)) * .1f * Mth.DEG_TO_RAD);
+        }
+        return m.translate(s * (.5f - h * .42f), -.46f + h * .16f, -.9f - k * .22f).rotateY(s * (.25f + h * .7f)).rotateX(-.85f - k * .9f).rotateZ(s * (-.1f + h * .5f));
+    }
+
+    // How much of them is smoke now, 1 when they are not in his hands.
+    public static float smoke(LivingEntity e) {
+        Hands h = HANDS.get(e.getId());
+        return h == null ? 1 : h.v;
     }
 
     static void frame(ClientLevel level, float dt, double T, Vec3 cam, float partial) {

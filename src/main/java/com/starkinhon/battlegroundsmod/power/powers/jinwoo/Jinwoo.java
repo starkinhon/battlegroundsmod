@@ -94,8 +94,16 @@ public final class Jinwoo {
                 for (int i = 3; i < f.length; i++) {
                     souls.add((int) f[i]);
                 }
-                if (Sombras.summon(player, level, (int) f[2], (int) f[0], (int) f[1], souls, false) == 0) {
-                    no(player, "ja_em_campo");
+                int mask = Sombras.allowed(player, (int) f[2]);
+                if (Sombras.summon(player, level, mask, (int) f[0], (int) f[1], souls, false) == 0) {
+                    int wait = Sombras.wait(player, mask, (int) f[0], (int) f[1], souls), locked = (int) f[2] & 255 & ~mask;
+                    if (mask == 0 && souls.isEmpty() && f[0] + f[1] < 1 && locked != 0) {
+                        no(player, "sem_tier", Sombras.from(Integer.numberOfTrailingZeros(locked)));
+                    } else if (wait > 0) {
+                        no(player, "descansa", Sombras.clock(wait));
+                    } else {
+                        no(player, "ja_em_campo");
+                    }
                 }
                 Arsenal.sync(player, false);
             }
