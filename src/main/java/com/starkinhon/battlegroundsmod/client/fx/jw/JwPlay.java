@@ -25,6 +25,8 @@ final class JwPlay {
         private final Map<Long, float[]> from = new HashMap<>();
         private float k = 1, seconds = .2f;
         private int seen;
+        // how far the change has Kaisel's head from where the recording has it: his eyes are drawn apart from his bones
+        private Matrix4f head;
 
         void change(float seconds) {
             from.clear();
@@ -36,6 +38,7 @@ final class JwPlay {
         void frame(float dt) {
             k = Math.min(1, k + dt / seconds);
             seen = 0;
+            head = null;
         }
 
         void mix(int mat, int geo, float[] m) {
@@ -43,13 +46,33 @@ final class JwPlay {
             float[] a = from.get(id);
             if (k < 1 && a != null && a.length == m.length) {
                 float q = k * k * (3 - 2 * k);
+                Matrix4f own = mat == KAISEL ? new Matrix4f().set(m, KAISEL_HEAD).invertAffine() : null;
                 for (int i = 0; i < m.length; i++) {
                     m[i] = a[i] + (m[i] - a[i]) * q;
+                }
+                if (own != null) {
+                    head = new Matrix4f().set(m, KAISEL_HEAD).mulAffine(own);
                 }
             }
             bones.put(id, m);
         }
+
+        void eyes(JwGl.Draw d) {
+            int at = d.mat.slot("uP");
+            if (head == null || d.mat.slot("uB") >= 0) {
+                return;
+            }
+            if (at < 0) {
+                head.mul(d.model, d.model);
+            } else if (d.values[at] != null) {
+                org.joml.Vector3f p = head.transformPosition(new org.joml.Vector3f(d.values[at]));
+                d.values[at] = new float[]{p.x, p.y, p.z};
+            }
+        }
     }
+
+    // his body's material, and where the bone of his head (9, counting from 0) begins in what it is given
+    private static final int KAISEL = 33, KAISEL_HEAD = 9 * 16;
 
     private static final double HOLD = 3;
     private static final float SMALL = .28f;
@@ -469,6 +492,9 @@ final class JwPlay {
                     d.values[g.at] = v;
                 }
             }
+        }
+        if (blend != null && (t.mat == 5 || t.mat == 6)) {
+            blend.eyes(d);
         }
         if (mat.slot("uFogN") >= 0) {
             // the preview's haze ended close by

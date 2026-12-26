@@ -1,0 +1,92 @@
+# Sung Jinwoo: o Kaisel novo, parte 2: surgir de perto e Jinwoo montado (parado, voando e soltando fogo).
+/devc marca KAISEL_NOVO
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule doImmediateRespawn true
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc hud off
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 700 -60 500 0 0
+espera 40
+/devc camera fixa 718 -54 490 90 4
+/dev sombras 32 0 0
+espera 12
+/devc print kn/g00_surge
+espera 12
+/devc print kn/g01_surge
+espera 12
+/devc print kn/g02_surge
+espera 12
+/devc print kn/g03_surge
+espera 12
+/devc print kn/g04_surge
+espera 12
+/devc print kn/g05_surge
+espera 12
+/devc print kn/g06_surge
+espera 12
+/devc print kn/g07_surge
+espera 12
+/devc print kn/g08_surge
+espera 12
+/devc print kn/g09_surge
+espera 12
+/devc print kn/g10_surge
+/tp @e[type=soulsbattlegrounds:sombra] 700 -60 504
+espera 10
+/devc camera jogador
+/devc vista primeira
+/devc olhar 0 5
+espera 5
+/devc print kn/gz_antes
+/devc tecla usar 3
+espera 25
+/devc print kn/h0_montado
+/devc camera lado 12 3
+espera 8
+/devc print kn/h1_montado
+/devc camera tras 10 4
+espera 6
+/devc print kn/h2_montado
+/devc camera lado 14 3
+/devc tecla frente 200
+/devc tecla espaco 40
+espera 25
+/devc print kn/h3_voo
+espera 6
+/devc print kn/h4_voo
+espera 6
+/devc print kn/h5_voo
+espera 6
+/devc print kn/h6_voo
+espera 6
+/devc print kn/h7_voo
+/devc camera frente 14 3
+espera 8
+/devc print kn/h8_voo
+/devc camera jogador
+espera 5
+/devc print kn/h9_voo
+/devc olhar 0 35
+/devc tecla ataque 60
+espera 10
+/devc print kn/i0_fogo
+espera 10
+/devc print kn/i1_fogo
+/devc camera lado 16 3
+espera 8
+/devc print kn/i2_fogo
+espera 6
+/devc print kn/i3_fogo
+espera 6
+/devc print kn/i4_fogo
+sair
