@@ -1,0 +1,92 @@
+# Sung Jinwoo: o combo de 5 com as adagas (folha de poses), de costas, de frente e na primeira pessoa, um clique atrás do outro.
+# A câmera de trás é a que serve pra ver o acerto: no modo combate ele bate pra onde a câmera olha.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=jinwoo-combo-adagas
+/devc fechar
+/dev preparar
+/devc janela 960 540
+/gamemode creative
+/gamerule sendCommandFeedback false
+/kill @e[type=slime]
+/clear @s
+/devc fov 70
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 500 -60 500 0 0
+espera 60
+/devc hud off
+/devc olhar 0 5
+/summon husk 500 -60 502 {Tags:["alvo"],PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+# liga o modo combate (só depois que a alma chegou no cliente)
+/devc tecla k 2
+/devc camera tras 4 1.5
+espera 40
+# uma vez sem gravar, pra carregar os efeitos
+/devc tecla ataque 1
+espera 5
+/devc tecla ataque 1
+espera 6
+/devc tecla ataque 1
+espera 7
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 40
+/kill @e[type=husk]
+/tp @s 500 -60 500 0 0
+/summon husk 500 -60 502 {Tags:["alvo"],PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+espera 30
+espera 5
+/devc gravar combo/tras 1
+/devc tecla ataque 1
+espera 5
+/devc tecla ataque 1
+espera 6
+/devc tecla ataque 1
+espera 7
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 40
+/devc gravar parar
+/kill @e[type=husk]
+/tp @s 500 -60 520 0 0
+/devc camera frente 4 1.2
+espera 30
+/devc gravar combo/frente 1
+/devc tecla ataque 1
+espera 5
+/devc tecla ataque 1
+espera 6
+/devc tecla ataque 1
+espera 7
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 40
+/devc gravar parar
+/tp @s 500 -60 540 0 0
+/devc camera jogador
+/devc vista primeira
+/devc olhar 0 5
+espera 30
+/devc gravar combo/primeira 1
+/devc tecla ataque 1
+espera 5
+/devc tecla ataque 1
+espera 6
+/devc tecla ataque 1
+espera 7
+/devc tecla ataque 1
+espera 9
+/devc tecla ataque 1
+espera 40
+/devc gravar parar
+# um corte só: segura o fim e volta
+/devc vista terceira
+/devc camera lado 5 1
+espera 20
+/devc gravar combo/um 1
+/devc tecla ataque 1
+espera 20
+/devc gravar parar
+sair

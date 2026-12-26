@@ -191,6 +191,7 @@ public final class JwFx {
             }
             JwBody.Hands h = JwBody.hands(p.owner);
             h.hot = 1;
+            JwBody.follows(p);
         }
         if ((p.flags & JwNet.SHADOW) != 0) {
             JwSombras.acting(p);

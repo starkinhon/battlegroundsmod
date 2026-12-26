@@ -68,6 +68,8 @@ final class JwPlay {
     // from the server (JwNet.PLAY): how far behind him the scene begins, the second his body stops at
     float back, halt;
     Blend blend;
+    // how his body was when it began (JwBody.follows), and his hands as he saw them
+    Matrix4f[] from, from1;
     float was;
     private int iw, id, ic, ie;
     private float[] lift;
