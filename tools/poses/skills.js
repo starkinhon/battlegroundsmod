@@ -357,51 +357,7 @@ S['aizen.dedo_atras'] = { keys: [
 ] };
 
 // ===================== MADARA =====================
-// madara.katon_gigante: W8 E88 back6. Hands together at the chest (the seal), then leaning back and blowing up and
-// ahead, the arms up and out.
-const kgSeal = { twist: 0, lean: 8, drop: 2, ...stance, ra: { yaw: -26, pitch: -10 }, la: { yaw: -26, pitch: -10 }, head: { yaw: 0, pitch: 10 } };
-const kgBlow = { lean: -16, ...wide, drop: 1.8, ra: { yaw: 36, pitch: 50 }, la: { yaw: 36, pitch: 50 }, head: { yaw: 0, pitch: -30 } };
-S['madara.katon_gigante'] = { keys: [
-  P(0, REST),
-  P(5, kgSeal, 'out'),
-  P(7, { ...kgSeal, lean: 12 }, 'inout'),
-  P(8, kgBlow, 'snap'),
-  P(10, { ...kgBlow, lean: -20 }, 'out'),
-  P(50, { ...kgBlow, lean: -14 }, 'inout'),
-  P(86, kgBlow, 'inout'),
-  P(96, REST, 'inout'),
-] };
-
-// madara.meteoro: preparo 20, queda 70, back6. Calls it: the arm straight up, looking up; then points where it falls.
-function meteoro(fall, both) {
-  const call = { lean: -6, ...stance, ra: { yaw: 10, pitch: 86 }, la: both ? { yaw: 10, pitch: 86 } : { yaw: 20, pitch: -80 }, head: { yaw: 0, pitch: -26 } };
-  const point = { twist: 16, lean: 4, ...stance, ra: { yaw: 8, pitch: 34 }, la: both ? { yaw: 8, pitch: 34 } : { yaw: 20, pitch: -80 }, head: { yaw: 0, pitch: -10 } };
-  return [
-    P(0, REST),
-    P(6, { drop: 1.2, lean: 6, ...stance, ra: { yaw: 10, pitch: -70 }, la: { yaw: 10, pitch: -80 } }, 'out'),
-    P(18, call, 'inout'),
-    P(20, { ...call, ra: { yaw: 10, pitch: 90 } }, 'inout'),
-    P(23, point, 'snap'),
-    P(26, { ...point, ra: { yaw: 8, pitch: 28 } }, 'out'),
-    P(20 + fall - 2, point, 'inout'),
-    P(20 + fall + 8, REST, 'inout'),
-  ];
-}
-S['madara.meteoro'] = { keys: meteoro(70, false) };
-S['madara.meteoro_duplo'] = { keys: meteoro(120, true) };
-
-// madara.susanoo_corte: W9 E19 back5. He commands the Susanoo's blade with one wide sweep of the arm, out to the
-// right and across, standing his ground (the Susanoo does the swinging).
-const scOut = { twist: 14, ra: { yaw: 74, pitch: 8 }, la: { yaw: 10, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 2 } };
-const scAcross = { twist: -16, lean: 4, drop: 0.8, ra: { yaw: -46, pitch: -6 }, la: { yaw: 10, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 4 } };
-S['madara.susanoo_corte'] = { keys: [
-  P(0, REST),
-  P(7, scOut, 'inout'),
-  P(9, scAcross, 'snap'),
-  P(11, { ...scAcross, ra: { yaw: -52, pitch: -8 } }, 'out'),
-  P(17, scAcross, 'inout'),
-  P(24, REST, 'inout'),
-] };
+// (tools/poses/madara: poses.js and exportar.js, folha de poses 2026-12-26)
 
 // ===================== SUBALMAS (Rukia, Byakuya) =====================
 // sub.apontar: W4 E34 back8. Points the sword (or finger) at the target.

@@ -28,6 +28,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // attacker, crushes them and throws them away. Timing and damage come from madara.susanoo.json.
 public final class Susanoo {
     public static final String SKILL = "madara.susanoo";
+    // Body animations: waiting behind the shield, and the hand he closes with the Susanoo's (grab to throw).
+    private static final String ANIM_GUARD = "madara.susanoo_guarda";
+    private static final String ANIM_GRAB = "madara.susanoo_agarra";
     // The over-the-shoulder look at the held enemy: short, so it never gets in the way of a real fight.
     private static final int CUTSCENE_TICKS = 34;
 
@@ -43,6 +46,7 @@ public final class Susanoo {
         READY.put(player, window);
         UchihaFx.susanooReady(level, player, spec);
         arm(player, -1, SusanooArmPhase.GUARD, spec.janela().duracaoTicks(), 0);
+        animation(player, ANIM_GUARD);
         Fx.effects(level, SKILL, awakened(player), "pronto", player, spec.janela().duracaoTicks());
         Tasks.add(age -> {
             if (READY.get(player) != window) {
@@ -114,6 +118,7 @@ public final class Susanoo {
         }
         // The arm itself is drawn on the clients (client/fx/SusanooArm): it reaches, holds, squeezes and throws.
         arm(player, target.getId(), SusanooArmPhase.GRAB, reach, esmagar.duracaoTicks());
+        animation(player, ANIM_GRAB);
 
         int hits = Math.max(1, esmagar.golpes());
         for (int i = 1; i <= hits; i++) {
@@ -163,6 +168,10 @@ public final class Susanoo {
 
     private static void arm(LivingEntity player, int target, int phase, int a, int b) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.SusanooArm(player.getId(), target, phase, a, b));
+    }
+
+    private static void animation(LivingEntity player, String name) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.PlaySkillAnimation(player.getId(), name, awakened(player)));
     }
 
     private static boolean awakened(LivingEntity player) {

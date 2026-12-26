@@ -74,7 +74,7 @@ public final class Agarrao {
         data.busyTicks = prep + maxDash + 2;
         LivingEntity locked = lock(caster, dash.distanciaMax());
 
-        animation(caster, "dash#" + maxDash, awakened);
+        animation(caster, AgarraoSpec.ANIM_DASH);
         SkillSounds.play(level, spec.sons(), "uso", 0, prep, onde -> caster.position(), screens(caster, null));
         Fx.effects(level, SKILL, awakened, "uso", caster, prep);
 
@@ -83,7 +83,7 @@ public final class Agarrao {
         Vec3[] last = {caster.position()};
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts || Freeze.isFrozen(caster)) {
-                miss(caster, level, spec, awakened, data);
+                miss(caster, level, spec, awakened, data, interrupts);
                 return true;
             }
             if (age < prep) {
@@ -108,7 +108,7 @@ public final class Agarrao {
                     dash.raioPegar(), locked);
             if (caught != null && com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(caught, caster)) {
                 // Guarded from the front: the hand meets the guard and Madara is left open (rebalance 2026-11-20).
-                miss(caster, level, spec, awakened, data);
+                miss(caster, level, spec, awakened, data, interrupts);
                 return true;
             }
             if (caught != null) {
@@ -116,7 +116,7 @@ public final class Agarrao {
                 return true;
             }
             if (step <= 0.05 || t > maxDash + 2) {
-                miss(caster, level, spec, awakened, data);
+                miss(caster, level, spec, awakened, data, interrupts);
                 return true;
             }
             caster.setDeltaMovement(dir[0].x * step, Math.min(caster.getDeltaMovement().y, 0.1), dir[0].z * step);
@@ -175,8 +175,12 @@ public final class Agarrao {
         smoke(level, caster, spec);
     }
 
-    private static void miss(LivingEntity caster, ServerLevel level, AgarraoSpec spec, boolean awakened, PowerData data) {
+    private static void miss(LivingEntity caster, ServerLevel level, AgarraoSpec spec, boolean awakened, PowerData data, int interrupts) {
         data.busyTicks = 0;
+        if (data.interrupts == interrupts) {
+            // The dash pose waits for the grab: nobody caught, so he straightens up out of it.
+            animation(caster, ModPayloads.PlaySkillAnimation.RELEASE);
+        }
         reappear(caster, level, spec);
         Fx.effects(level, SKILL, awakened, "olhosDesligar", caster, 0);
         if (caster.isAlive()) {
@@ -196,11 +200,11 @@ public final class Agarrao {
         double speed = Math.max(0.1, spec.dash().velocidade());
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts || Freeze.isFrozen(caster)) {
-                miss(caster, level, spec, awakened, data);
+                miss(caster, level, spec, awakened, data, interrupts);
                 return true;
             }
             if (!target.isAlive() || !Capture.canGrab(caster, target)) {
-                miss(caster, level, spec, awakened, data);
+                miss(caster, level, spec, awakened, data, interrupts);
                 return true;
             }
             Vec3 forward = flatTo(caster, target);
@@ -245,7 +249,11 @@ public final class Agarrao {
         float yRot = (float) (Mth.atan2(-forward.x, forward.z) * Mth.RAD_TO_DEG);
         Glide.push(caster, Vec3.ZERO);
         Glide.turn(caster, yRot, 0);
-        Freeze.hold(caster, impact + AFTER_SLAM_TICKS);
+        // He goes down with the ground he breaks, his hand still on them, instead of floating over the hole.
+        Vec3 stand = caster.position();
+        Vec3[] floor = {stand};
+        Freeze.hold(caster, impact + AFTER_SLAM_TICKS, age -> age <= impact ? stand
+                : stand.lerp(floor[0], Math.min(1, (age - impact) / (double) CRATER_TICKS)));
 
         // Held by the neck where the Forja puts them: up over the lift, kept up, then slammed straight down.
         Vec3 right = new Vec3(-forward.z, 0, forward.x);
@@ -289,7 +297,8 @@ public final class Agarrao {
             }
         }
 
-        animation(caster, "agarrar", awakened);
+        animation(caster, AgarraoSpec.ANIM_GRAB);
+        animation(target, AgarraoSpec.ANIM_VICTIM);
         taunt(caster, target);
         Combat.hurt(caster, target, agarrar.dano());
         Vec3 neck = Combat.center(target).add(0, target.getBbHeight() * 0.3, 0);
@@ -309,6 +318,8 @@ public final class Agarrao {
             Combat.hurt(caster, target, esmagar.dano());
             if (esmagar.quebrarBlocos()) {
                 crater(level, ground, esmagar.raioCratera(), esmagar.profundidadeCratera());
+                Vec3 under = bottom(level, stand, esmagar.profundidadeCratera() + 2, caster);
+                floor[0] = new Vec3(stand.x, Math.min(stand.y, under.y), stand.z);
             }
             // Pinned at the bottom of the hole while stuck there.
             Vec3 bottom = bottom(level, ground, esmagar.profundidadeCratera() + 2, caster);
@@ -433,8 +444,8 @@ public final class Agarrao {
         }
     }
 
-    private static void animation(LivingEntity caster, String part, boolean awakened) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL + "#" + part, awakened));
+    private static void animation(LivingEntity who, String name) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(who, new ModPayloads.PlaySkillAnimation(who.getId(), name, false));
     }
 
     // The players whose screen this is about ("tela" sounds).
