@@ -1,0 +1,44 @@
+# Sung Jinwoo, rodada 34: limite de almas extraidas em campo (3 SubAlmas ou 1 divina), no B e no V.
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doMobSpawning false
+/time set 6000
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 500 -60 500 0 0
+espera 40
+/dev alma soulsbattlegrounds:kuririn
+/dev alma soulsbattlegrounds:nobara
+/dev alma soulsbattlegrounds:rukia
+/dev alma soulsbattlegrounds:choso
+/dev alma soulsbattlegrounds:gojo
+espera 80
+/devc print jw/a0
+/dev info @e[distance=..60,type=!player]
+/dev arsenal
+/devc tecla b 2
+espera 20
+/devc print jw/a1
+/devc mouse 60 200
+espera 4
+/devc print jw/a2
+/devc fechar
+/kill @e[type=soulsbattlegrounds:nobara]
+espera 10
+/dev alma soulsbattlegrounds:gojo
+espera 20
+/dev info @e[distance=..60,type=!player]
+/kill @e[type=!player]
+espera 10
+/dev arsenal
+/devc tecla v 2
+espera 170
+/devc print jw/a3
+/dev info @e[type=soulsbattlegrounds:gojo]
+/dev info @e[type=soulsbattlegrounds:kuririn]
+/dev arsenal
+sair

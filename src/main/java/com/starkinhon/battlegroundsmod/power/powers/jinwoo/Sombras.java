@@ -63,6 +63,13 @@ public final class Sombras {
     // what a mob has of each, without an arsenal of its own
     private static final int MOB_SOLDIERS = 24, MOB_MAGES = 8;
     private static final int COST_SUB = 4, COST_DIVINE = 8;
+    // Of the souls he took, how much fits in the field at once: three SubAlmas, or one divine. Everything asks here.
+    public static final int SOULS = 3;
+
+    public static int room(boolean divine) {
+        return divine ? SOULS : 1;
+    }
+
 
     static final class Out {
         LivingEntity body, lord;
@@ -422,6 +429,49 @@ public final class Sombras {
         return FROM[named];
     }
 
+    // whether a kind of soul is a divine one
+    private static final Map<String, Boolean> DIVINE = new HashMap<>();
+
+    private static boolean divine(ServerLevel level, String type) {
+        return DIVINE.computeIfAbsent(type, t -> {
+            var e = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(t)).orElse(null);
+            return e != null && e.create(level) instanceof SoulBoss b && b.isBoss();
+        });
+    }
+
+    // How much of the room for souls a player has left. Mobs: all of it, always.
+    private static int room(LivingEntity lord) {
+        int n = SOULS;
+        for (Out o : FIELD.values()) {
+            n -= lord instanceof Player && o.lord == lord && o.uid > 0 ? room(o.cost == COST_DIVINE) : 0;
+        }
+        return n;
+    }
+
+    // Of these souls of his, in this order, the ones that can come out now: not out, not resting, and fitting in the field.
+    static List<Integer> fitting(LivingEntity lord, ServerLevel level, List<Integer> souls) {
+        List<Integer> in = new ArrayList<>();
+        int room = room(lord);
+        for (int uid : souls) {
+            CompoundTag a = Arsenal.soul(Arsenal.of(lord), uid);
+            if (a == null || in.contains(uid) || out(lord, uid) != null || resting(lord, uid) > 0) {
+                continue;
+            }
+            int n = room(divine(level, a.getString("t")));
+            if (n <= room) {
+                room -= n;
+                in.add(uid);
+            }
+        }
+        return in;
+    }
+
+    // Whether the field is what keeps any of these from coming.
+    static boolean crowded(LivingEntity lord, ServerLevel level, List<Integer> souls) {
+        List<Integer> in = fitting(lord, level, souls);
+        return souls.stream().anyMatch(u -> Arsenal.soul(Arsenal.of(lord), u) != null && !in.contains(u) && out(lord, u) == null && resting(lord, u) <= 0);
+    }
+
     // Of these (bits), the ones a player's tier already gives him.
     static int allowed(LivingEntity lord, int mask) {
         if (lord instanceof Player) {
@@ -627,10 +677,10 @@ public final class Sombras {
         }
     }
 
-    // One of the souls he took, as who it was, with its own powers.
+    // One of the souls he took, as who it was, with its own powers. Null: no room left for it in the field.
     static LivingEntity soul(LivingEntity lord, ServerLevel level, CompoundTag a, Vec3 at, float yRot, boolean free) {
         var type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(a.getString("t"))).orElse(null);
-        if (type == null || !(type.create(level) instanceof SoulBoss b)) {
+        if (type == null || !(type.create(level) instanceof SoulBoss b) || room(b.isBoss()) > room(lord)) {
             return null;
         }
         b.moveTo(at.x, at.y, at.z, yRot, 0);
@@ -664,17 +714,15 @@ public final class Sombras {
             }
         }
         if (t != null) {
-            for (int uid : souls) {
+            for (int uid : fitting(lord, level, souls)) {
                 CompoundTag a = Arsenal.soul(t, uid);
-                if (a != null && out(lord, uid) == null && resting(lord, uid) <= 0) {
-                    int i = all.size();
-                    Vec3 d = Combat.flatLook(lord), p = SubCommon.ground(level, lord.position().add(d.scale(-3.4)).add(-d.z * ((i % 5) - 2) * 2.4, .5, d.x * ((i % 5) - 2) * 2.4));
-                    all.add(() -> {
-                        if (soul(lord, level, a, p, yRot, free) != null && MoveSound.paced(level, lord, "jwsurge", 9)) {
-                            MoveSound.loose(level, p, ModSounds.JINWOO_EXTRAI_LEVANTA, .8f, MoveSound.vary());
-                        }
-                    });
-                }
+                int i = all.size();
+                Vec3 d = Combat.flatLook(lord), p = SubCommon.ground(level, lord.position().add(d.scale(-3.4)).add(-d.z * ((i % 5) - 2) * 2.4, .5, d.x * ((i % 5) - 2) * 2.4));
+                all.add(() -> {
+                    if (soul(lord, level, a, p, yRot, free) != null && MoveSound.paced(level, lord, "jwsurge", 9)) {
+                        MoveSound.loose(level, p, ModSounds.JINWOO_EXTRAI_LEVANTA, .8f, MoveSound.vary());
+                    }
+                });
             }
         }
         int s0 = troop(lord, SombraEntity.Kind.SOLDADO), m0 = troop(lord, SombraEntity.Kind.MAGO);
@@ -728,15 +776,16 @@ public final class Sombras {
         }
         int i = 0;
         if (t != null) {
-            for (Object q : Arsenal.souls(t)) {
-                CompoundTag a = (CompoundTag) q;
-                int uid = a.getInt("u");
-                if (out(lord, uid) == null && resting(lord, uid) <= 0) {
-                    double an = i * 2.4, r = 5.5 + 1.15 * Math.sqrt(i) * 1.6;
-                    Vec3 p = stand(level, at, d, Math.cos(an) * r + 2, Math.sin(an) * r);
-                    rising(lord, at, Dominio.STAND - .8 + (i % 9) * .1, () -> soul(lord, level, a, p, yRot, true));
-                    i++;
-                }
+            // a divine one first, if he has one that can come
+            List<CompoundTag> his = new ArrayList<>();
+            Arsenal.souls(t).forEach(q -> his.add((CompoundTag) q));
+            his.sort(java.util.Comparator.comparing(a -> !divine(level, a.getString("t"))));
+            for (int uid : fitting(lord, level, his.stream().map(a -> a.getInt("u")).toList())) {
+                CompoundTag a = Arsenal.soul(t, uid);
+                double an = i * 2.4, r = 5.5 + 1.15 * Math.sqrt(i) * 1.6;
+                Vec3 p = stand(level, at, d, Math.cos(an) * r + 2, Math.sin(an) * r);
+                rising(lord, at, Dominio.STAND - .8 + (i % 9) * .1, () -> soul(lord, level, a, p, yRot, true));
+                i++;
             }
         }
         int s0 = troop(lord, SombraEntity.Kind.SOLDADO), m0 = troop(lord, SombraEntity.Kind.MAGO);
