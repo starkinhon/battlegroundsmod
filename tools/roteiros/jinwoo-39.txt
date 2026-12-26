@@ -1,0 +1,26 @@
+# Sung Jinwoo, rodada 39: o roxo do Shift+V por cima das sombras.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 500 -60 494 0 0
+espera 40
+/devc hud off
+/dev sombras 135 2 1
+espera 160
+/devc camera lado 14 4
+/dev skill v shift
+espera 150
+/devc print jw39/roxo1
+espera 60
+/devc print jw39/roxo2
+sair
