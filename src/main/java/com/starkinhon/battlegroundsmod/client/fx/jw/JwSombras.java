@@ -38,6 +38,17 @@ final class JwSombras {
             {20, -30, 0, 12, -22, 0, -18, 44, 0, -104, 0, 8, 40, 0, 34, -52, 0, -4, 40, 0, 4},
             {34, 0, 0, 26, 0, 0, -36, 0, 0, -46, 0, 10, -48, 0, -10, -62, 0, -8, 30, 0, 8}};
 
+    // the soldiers' and mages' own: struck from the front, in the stomach and from behind, and the rest of what can happen to them
+    private static final float[][] HIT = {{-12, 12, 0, -22, 26, 0, -26, -14, 8, 24, 0, -40, 36, 0, 34, -24, 0, -5, 22, 0, 7}, {14, -14, 0, 34, -20, 0, 26, 10, 0, -34, 0, -8, -22, 0, 14, -34, 0, -6, 22, 0, 7},
+            {10, 0, 0, -30, -6, 0, -26, 0, 0, 44, 0, -30, 46, 0, 30, -38, 0, -4, 30, 0, 5}};
+    private static final float[] UP = {4, 0, 0, -12, 0, 0, -6, 0, 0, -60, 0, -12, -30, 0, 16, -40, 0, -6, 24, 0, 6}, FALL = {4, 0, 0, 6, 0, 0, 14, 0, 0, -20, 0, -58, -12, 0, 58, -34, 0, -8, 14, 0, 8},
+            LAND = {20, 0, 0, 24, 0, 0, -16, 0, 0, -10, 0, -36, 20, 0, 30, -62, 0, -8, 26, 0, 8}, BEATEN = {14, 0, 0, 34, 8, 0, 34, 0, 8, -24, 0, -6, -20, 0, 6, -56, 0, -5, 46, 0, 6};
+
+    // the eight's reactions (tools/jinwoo/reacoes)
+    private static final String[] REACTIONS = {"_guarda", "_olha", "_anda", "_ronda", "_dano1", "_dano2", "_dano3", "_tonto", "_voa", "_pulo", "_queda", "_pouso", "_derrota"};
+    // the ground each one covers in a second of its calm walk and of the one with its guard up (0: it glides, there are no steps to match)
+    private static final float[] WALK = {2.09f, 2.48f, 1.6f, 1.91f, 0, 2.15f, 2.46f, 0}, STALK = {2.25f, 2.67f, 1.72f, 2.06f, 0, 0, 2.65f, 0};
+
     static final class Seen {
         final SombraEntity e;
         final JwPlay.Blend blend = new JwPlay.Blend();
@@ -56,10 +67,28 @@ final class JwSombras {
         float ph, y, hover, orb, hot, eye, seed = JwParts.RND.nextFloat(), mt = 9;
         int move;
         boolean lit, guard;
+        // what it is going through (sense): blows taken and how long since the last, thrown by one, seconds off the ground
+        int hits;
+        float since = 9, air, landed = 9, calm, look = JwParts.rr(4, 12);
+        boolean side, thrown, struck, fell, wings;
+        // how high the last recording had it, on its way to the height of this one
+        float up, slip;
 
         Seen(SombraEntity e) {
             this.e = e;
             move = e.move();
+            hits = e.hits();
+            if (e.kind().named()) {
+                boolean dragon = e.kind() == SombraEntity.Kind.KAISEL;
+                for (String c : REACTIONS) {
+                    if (!dragon || !c.equals("_ronda")) {
+                        JwClip.warm(e.kind().id() + c);
+                    }
+                }
+                if (dragon) {
+                    JwClip.warm("kaisel_voodano");
+                }
+            }
         }
     }
 
@@ -70,7 +99,10 @@ final class JwSombras {
         float yaw, t, seed;
         float[] pose;
         int lord;
-        final JwPlay.Blend blend = new JwPlay.Blend();
+        // beaten: how long it stays on its knees before it sinks, falling to the ground first if it was in the air
+        float kneel, vy;
+        double floor;
+        JwPlay.Blend blend;
     }
 
     private static final class Orb {
@@ -103,7 +135,7 @@ final class JwSombras {
         }
         switch (kind) {
             case JwNet.CLOAK -> JwCapa.open(level, pos, f[0], f[1], f[2]);
-            case JwNet.GOING -> going(level, id, pos, (int) f[0], f[1], f.length > 2);
+            case JwNet.GOING -> going(level, id, pos, (int) f[0], f[1], f.length > 2 ? (int) f[2] : 0);
             case JwNet.BALL -> {
                 Seen s = SEEN.get(id);
                 Orb o = new Orb();
@@ -129,9 +161,10 @@ final class JwSombras {
         }
     }
 
-    // light: one of the legion, that only sinks back into the shadow it stands on
-    private static void going(ClientLevel level, int id, Vec3 pos, int lord, float height, boolean light) {
+    // how: 1 for one of the legion, that only sinks back into the shadow it stands on; 2 for one that was beaten; 3 for both
+    private static void going(ClientLevel level, int id, Vec3 pos, int lord, float height, int how) {
         Seen s = SEEN.get(id);
+        boolean light = (how & 1) != 0, beaten = (how & 2) != 0 && s != null;
         if (s != null && lord != id) {
             Melt m = new Melt();
             m.kind = s.e.kind();
@@ -140,6 +173,14 @@ final class JwSombras {
             m.pose = s.pose.clone();
             m.lord = lord;
             m.seed = s.seed;
+            if (beaten) {
+                m.kneel = m.kind.named() ? .85f : .5f;
+                m.blend = s.blend;
+                m.blend.change(.06f);
+                m.at = m.at.add(s.off);
+                m.floor = level.clip(new net.minecraft.world.level.ClipContext(m.at.add(0, .3, 0), m.at.add(0, -40, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getLocation().y;
+            }
             if (s.act != null) {
                 s.act.stop = Math.min(s.act.stop < 0 ? 1e18 : s.act.stop, JwFx.clock());
             }
@@ -153,7 +194,7 @@ final class JwSombras {
             return;
         }
         float r = Mth.clamp(height * .5f, .7f, 1.9f);
-        JwFx.pool(pos, r, 2.2f, .4f, lord);
+        JwFx.pool(pos, r, beaten ? 3 : 2.2f, .4f, lord);
         for (int i = 0; i < 6 + height * 4; i++) {
             JwParts.wisp(pos.add(JwParts.rr(-.7, .7) * r, JwParts.rr(.1, height), JwParts.rr(-.7, .7) * r), new Vec3(JwParts.rr(-.8, .8), JwParts.rr(-1.6, .9), JwParts.rr(-.8, .8)), JwParts.rr(.35, .8),
                     JwParts.rr(.4, .8), JwParts.RND.nextFloat() < .25f ? .7f : .2f);
@@ -164,7 +205,7 @@ final class JwSombras {
             t.a = pos;
             t.b = him.position();
             t.lord = lord;
-            t.t = -.85f;
+            t.t = beaten ? -1.6f : -.85f;
             t.dur = .62f;
             t.n = (int) Mth.clamp(pos.distanceTo(t.b) / .62, 2, 60);
             TRAILS.add(t);
@@ -250,19 +291,37 @@ final class JwSombras {
         List<Seen> none = List.of();
         for (Melt m : List.copyOf(MELTS)) {
             m.t += dt;
-            float q = Mth.clamp(m.t / .95f, 0, 1);
+            if (m.kneel > 0) {
+                if (m.at.y > m.floor) {
+                    m.vy += 30 * dt;
+                    m.at = new Vec3(m.at.x, Math.max(m.floor, m.at.y - m.vy * dt), m.at.z);
+                }
+                if (!m.kind.named()) {
+                    toward(m.pose, m.t < .13f ? HIT[0] : BEATEN, 1 - (float) Math.exp(-dt * (m.t < .13f ? 34 : 11)));
+                }
+            }
+            float q = Mth.clamp((m.t - m.kneel) / .95f, 0, 1);
             if (q >= 1) {
                 MELTS.remove(m);
                 continue;
             }
             if (m.kind.named()) {
-                JwClip c = JwClip.get(m.kind.id() + "_parado");
+                JwClip c = m.kneel > 0 ? JwClip.get(m.kind.id() + "_derrota") : null;
+                float f = c == null ? 0 : Math.min(m.t * JwClip.FPS, c.frames - 1.01f), up = 0;
+                if (c == null) {
+                    c = JwClip.get(m.kind.id() + "_parado");
+                } else if (c.actors.get(m.kind.name()) != null) {
+                    up = c.actors.get(m.kind.name()).get(1, f);
+                }
                 if (c != null) {
-                    JwGl.Scene sc = new JwGl.Scene().at(m.at.x, m.at.y - 1.4 * q * q, m.at.z, m.yaw);
+                    if (m.blend != null) {
+                        m.blend.frame(dt);
+                    }
+                    JwGl.Scene sc = new JwGl.Scene().at(m.at.x, m.at.y + up - 1.4 * q * q, m.at.z, m.yaw);
                     JwDominio.tint(sc, m.lord);
                     for (int i = 0; i < c.tracks.length; i++) {
-                        if (!c.tracks[i].owner.isEmpty() && c.tracks[i].mat != 0) {
-                            JwPlay.track(null, level, c.tracks[i], i, sc, 0, cam, null);
+                        if (!c.tracks[i].owner.isEmpty() && c.tracks[i].mat != 0 && f >= c.tracks[i].from && f < c.tracks[i].from + c.tracks[i].frames) {
+                            JwPlay.track(null, level, c.tracks[i], i, sc, f - c.tracks[i].from, cam, m.blend);
                             JwGl.last.set("uX", JwCapa.smooth(q));
                             JwGl.last.set("uEy", 1 - q * q * q);
                         }
@@ -299,6 +358,7 @@ final class JwSombras {
     private static void named(ClientLevel level, Seen s, SombraEntity.Kind k, double T, float dt, Vec3 cam) {
         if (s.act != null) {
             JwPlay p = s.act;
+            s.hits = s.e.hits();
             if (p.stop < 0 && (p.c == null ? T - p.t0 < 1 : T - p.t0 < p.body())) {
                 if (p.c != null && p.c.actors.get(k.name()) != null) {
                     s.off = p.place(level, p.c.actors.get(k.name()), p.at(T)).subtract(s.at).multiply(1, 0, 1);
@@ -316,24 +376,42 @@ final class JwSombras {
             return;
         }
         s.off = s.off.scale(Math.exp(-dt * 9));
-        boolean ridden = s.e.isVehicle(), air = !s.e.onGround() && (s.e.isNoGravity() || k == SombraEntity.Kind.KAISEL), run = ridden && k == SombraEntity.Kind.TANK || s.speed > (s.loop.endsWith("_corre") ? .02f : .045f) || air;
+        boolean ridden = s.e.isVehicle(), air = !s.e.onGround() && (s.e.isNoGravity() || k == SombraEntity.Kind.KAISEL), run = ridden && k == SombraEntity.Kind.TANK || s.speed > (s.loop.endsWith("_corre") || walks(s.loop) ? .02f : .045f) || air;
         String loop = k.id() + (run ? "_corre" : "_parado");
+        if (ridden) {
+            s.hits = s.e.hits();
+            s.wings = air;
+        } else {
+            loop = k.id() + reaction(s, run, dt);
+            if (JwClip.get(loop) == null) {
+                loop = k.id() + (run ? "_corre" : "_parado");
+            }
+            run = loop.endsWith("_corre");
+        }
+        boolean walk = walks(loop), once = once(loop), reacts = !run && !loop.endsWith("_parado");
         JwClip c = JwClip.get(loop);
         if (c == null) {
             return;
         }
-        if (!loop.equals(s.loop)) {
+        boolean fresh = !loop.equals(s.loop) || s.struck;
+        if (fresh) {
             if (!s.loop.isEmpty()) {
-                s.blend.change(.2f);
+                s.blend.change(loop.contains("dano") ? .05f : loop.endsWith("_voa") || loop.endsWith("_pulo") || loop.endsWith("_pouso") ? .08f : .2f);
             }
+            // from one walk to the other it keeps its step
+            s.f = walk && walks(s.loop) ? s.f / Math.max(1, JwClip.get(s.loop) == null ? 1 : JwClip.get(s.loop).frames - 1) * (c.frames - 1) : loop.endsWith("_pulo") ? 3 : run || walk || once ? 0 : JwParts.RND.nextInt(Math.max(1, c.frames - 2));
             s.loop = loop;
-            s.f = run ? 0 : JwParts.RND.nextInt(Math.max(1, c.frames - 2));
+            s.struck = false;
         }
         // at a walk the steps are short and calm, not the run in slow motion
         boolean steps = run && !air && !ridden && k != SombraEntity.Kind.KAISEL;
         float pace = s.speed * 20 / SPEED[k.ordinal()], want = steps ? Mth.clamp(.30f + pace * 1.1f, .3f, 1) : 1;
         s.gait = s.gait == 0 || !steps ? want : s.gait + (want - s.gait) * Math.min(1, dt * 6);
         float was = s.f, rate = steps ? Mth.clamp(pace / s.gait, .4f, 1.3f) : ridden && k == SombraEntity.Kind.TANK ? Mth.clamp(pace * 1.25f, .45f, 1.2f) : 1;
+        if (walk) {
+            float ground = (loop.endsWith("_ronda") ? STALK : WALK)[k.ordinal()];
+            rate = ground == 0 ? 1 : Mth.clamp(s.speed * 20 / ground, .5f, 1.8f);
+        }
         s.pool = Math.max(0, s.pool - dt / 1.3f);
         if (ridden && k == SombraEntity.Kind.TANK && s.speed < .03f && Math.abs(s.f - ALL_FOURS) < 2.5f) {
             // with him on its back it waits on its four paws, breathing
@@ -341,7 +419,13 @@ final class JwSombras {
         } else {
             s.f += dt * JwClip.FPS * rate;
         }
-        if (s.f >= c.frames) {
+        if (once) {
+            s.f = Math.min(s.f, c.frames - 1.01f);
+        } else if (reacts && s.f >= c.frames - 1) {
+            // these close on their first frame
+            s.f %= c.frames - 1;
+            was = -1;
+        } else if (s.f >= c.frames) {
             s.f %= c.frames;
             was = -1;
             if (!run) {
@@ -354,6 +438,11 @@ final class JwSombras {
         if (calm != null && calm.actors.get(k.name()) != null) {
             up = Mth.lerp(s.gait, calm.actors.get(k.name()).get(1, still), up);
         }
+        if (fresh) {
+            s.slip = s.up != 0 ? s.up - up : 0;
+        }
+        s.slip *= (float) Math.exp(-dt * 12);
+        s.up = up += s.slip;
         Vec3 p = s.at.add(s.off);
         JwGl.Scene sc = new JwGl.Scene().at(p.x, p.y + up, p.z, s.yaw);
         JwDominio.tint(sc, s.e.lordId());
@@ -391,6 +480,100 @@ final class JwSombras {
             }
         }
         JwLamps.add(p.add(0, 1.6, 0), 4, .5f, JwLamps.BLUE);
+    }
+
+    private static boolean walks(String loop) {
+        return loop.endsWith("_anda") || loop.endsWith("_ronda");
+    }
+
+    private static boolean once(String loop) {
+        return loop.contains("dano") || loop.endsWith("_olha") || loop.endsWith("_pulo") || loop.endsWith("_pouso");
+    }
+
+    // What is happening to it, from what its client knows. True when it has just been struck; blows closer than a blink are one.
+    private static boolean sense(Seen s, float dt) {
+        SombraEntity e = s.e;
+        boolean ground = e.onGround() || e.isNoGravity() || e.isInWater() || e.isPassenger();
+        double vy = e.getY() - e.yo;
+        s.since += dt;
+        s.landed += dt;
+        boolean hit = e.hits() != s.hits && s.since > .16f;
+        s.hits = e.hits();
+        if (hit) {
+            s.since = 0;
+            s.side = !s.side;
+        }
+        s.air = ground ? 0 : s.air + dt;
+        if (!ground && s.since < .6f && s.air > .1f && !s.wings && (vy > .1 || s.speed > .25f)) {
+            s.thrown = true;
+        }
+        if (!ground && (vy > .12 || s.air > .2f && vy < -.25)) {
+            s.fell = true;
+        }
+        if (ground && (s.thrown || s.fell)) {
+            s.landed = 0;
+            s.thrown = s.fell = false;
+        }
+        return hit;
+    }
+
+    // Which of its recordings one of the eight should be in when it is not attacking.
+    private static String reaction(Seen s, boolean run, float dt) {
+        boolean wasThrown = s.thrown;
+        SombraEntity e = s.e;
+        String now = s.loop.isEmpty() ? "" : s.loop.substring(s.loop.indexOf('_'));
+        JwClip c = s.loop.isEmpty() ? null : JwClip.get(s.loop);
+        boolean over = c == null || s.f >= c.frames - 1.1f, dragon = e.kind() == SombraEntity.Kind.KAISEL, hit = sense(s, dt);
+        boolean wings = !e.onGround() && (e.isNoGravity() || dragon && !s.thrown), rose = wings && !s.wings && e.getY() - e.yo > .05;
+        if (s.wings && e.onGround()) {
+            s.landed = 0;
+        }
+        s.wings = wings;
+        if (hit && !s.thrown) {
+            s.struck = true;
+            if (dragon && wings) {
+                return "_voodano";
+            }
+            return e.behind() ? "_dano3" : s.side ? "_dano1" : "_dano2";
+        }
+        if (s.thrown) {
+            return "_voa";
+        }
+        // one that runs on shakes the blow off sooner
+        if (now.startsWith("_dano") && !over && (s.since < .26f || s.speed < .1f || e.dazed())) {
+            return now;
+        }
+        if (s.landed < .5f && (wasThrown || s.speed < .12f) && (s.landed == 0 || now.equals("_pouso") && !over)) {
+            return "_pouso";
+        }
+        if (e.dazed() && !(dragon && wings)) {
+            return "_tonto";
+        }
+        if (wings) {
+            // off the ground with a beat of the wings; Kaisel holds them open on the way down
+            boolean down = dragon && !e.isNoGravity() && e.getY() - e.yo < (now.equals("_queda") ? -.05 : -.2);
+            return !over && (now.equals("_voodano") || now.equals("_pulo")) ? now : rose ? "_pulo" : down ? "_queda" : "_corre";
+        }
+        if (s.fell) {
+            return e.getY() - e.yo > 0 && !now.equals("_queda") || now.equals("_pulo") && !over ? "_pulo" : "_queda";
+        }
+        if (run) {
+            s.calm = 0;
+            return s.speed < (walks(now) ? .28f : .24f) ? e.isAggressive() && !dragon ? "_ronda" : "_anda" : "_corre";
+        }
+        if (e.isAggressive()) {
+            s.calm = 0;
+            return "_guarda";
+        }
+        s.calm += dt;
+        if (now.equals("_olha") && !over) {
+            return now;
+        }
+        if (s.calm > s.look) {
+            s.look = s.calm + JwParts.rr(9, 20);
+            return "_olha";
+        }
+        return "_parado";
     }
 
     private static final float ALL_FOURS = 37;
@@ -515,6 +698,21 @@ final class JwSombras {
         }
         s.mt += dt;
         int m = s.move & 7;
+        sense(s, dt);
+        if (s.thrown) {
+            float a = Mth.sin(s.air * 13 + s.seed * 6) * 16, b = Mth.sin(s.air * 13 + s.seed * 6 + 2) * 16;
+            toward(s.pose, new float[] {-36, 10, 0, -14, 10, 0, 12, 0, 0, -50 + a, 0, -46, -36 + b, 0, 52, -50 + b, 0, -8, -14 + a, 0, 8}, 1 - (float) Math.exp(-dt * 22));
+            return;
+        }
+        if (s.since < .24f) {
+            toward(s.pose, HIT[e.behind() ? 2 : s.side ? 0 : 1], 1 - (float) Math.exp(-dt * 38));
+            return;
+        }
+        if (e.dazed()) {
+            float w = t * 1.9f + s.seed * 20, a = Mth.sin(w), b = Mth.sin(w - .7f);
+            toward(s.pose, new float[] {10, 5 * a, 5 * a, 24 + 4 * b, 6 * a, 6 * b, 26 + 5 * b, 8 * b, 9 * b, -14 + 8 * b, 0, -6, -10 - 8 * b, 0, 6, -14, 0, -6 - 5 * a, 8, 0, 6 - 5 * a}, 1 - (float) Math.exp(-dt * 9));
+            return;
+        }
         if (m == SombraEntity.CAST && s.mt < 1.2f) {
             s.orb = s.mt < .56f ? Mth.lerp(JwCapa.smooth(s.mt / .56f), .10f, .30f) : s.mt < .9f ? 0 : .1f * (s.mt - .9f) / .3f;
             s.hot = Math.max(s.hot, s.mt < .56f ? .4f * s.mt / .56f : 0);
@@ -536,18 +734,49 @@ final class JwSombras {
                 return;
             }
         }
+        if (!mage && s.fell) {
+            boolean up = e.getY() - e.yo > 0;
+            toward(s.pose, up ? UP : FALL, 1 - (float) Math.exp(-dt * (up ? 26 : 12)));
+            return;
+        }
+        if (!mage && s.landed < .22f && s.speed < .12f) {
+            toward(s.pose, LAND, 1 - (float) Math.exp(-dt * 36));
+            s.y = -.2f * JwCapa.smooth(s.landed / .06f) * JwCapa.smooth((.22f - s.landed) / .1f);
+            return;
+        }
         if (mage) {
             toward(s.pose, MPE, 1 - (float) Math.exp(-dt * 8));
             return;
         }
-        if (s.speed > .06f) {
+        if (s.speed > .03f && s.speed < .2f && !e.isAggressive()) {
+            // following him at a walk: upright, long calm steps
+            s.ph += s.speed * 20 * dt * 2.1f;
+            float n = Mth.sin(s.ph), g = Mth.clamp(s.speed * 20 / 3, .5f, 1);
+            toward(s.pose, new float[] {4, -5 * n, 0, 4, 9 * n, 0, -3, -4 * n, 0, 4 + 24 * n * g, 0, -9, 4 - 24 * n * g, 0, 9, 32 * n * g, 0, -3, -32 * n * g, 0, 3}, 1 - (float) Math.exp(-dt * 14));
+            s.y = -.04f * Math.abs(n) * g;
+        } else if (s.speed > .06f) {
             s.ph += s.speed * 20 * dt * 1.55f;
             float n = Mth.sin(s.ph), g = Mth.clamp(s.speed * 20 / 9, .4f, 1);
             float[] run = {26 * g, 0, 0, 10 * g, -9 * n, 0, -26 * g, 9 * n, 0, 52 * g + 12 * n, 0, -34 * g, -62 * n * g, 0, 12, 66 * n * g, 0, -3, -66 * n * g, 0, 3};
             toward(s.pose, run, 1 - (float) Math.exp(-dt * 18));
             s.y = Math.abs(Mth.cos(s.ph)) * .10f * g;
         } else {
-            toward(s.pose, s.guard || s.e.isAggressive() ? GUARDA : PE, 1 - (float) Math.exp(-dt * 8));
+            boolean guard = s.guard || s.e.isAggressive();
+            float[] still = (guard ? GUARDA : PE).clone();
+            if (guard) {
+                // its weight goes from one foot to the other
+                float w = Mth.sin(t * 3.1f + s.seed * 20);
+                still[3] += 3 * w;
+                still[4] += 5 * w;
+                still[9] += 6 * w;
+                still[12] -= 6 * w;
+            } else {
+                // now and then one looks aside
+                int beat = (int) (t / 2.6f + s.seed * 40) * 7919 + (int) (s.seed * 1000), way = Math.floorMod(beat, 5);
+                still[7] = way == 1 ? 34 : way == 3 ? -34 : 0;
+                still[4] = still[7] * .25f;
+            }
+            toward(s.pose, still, 1 - (float) Math.exp(-dt * (guard ? 8 : 5)));
         }
     }
 
@@ -586,8 +815,8 @@ final class JwSombras {
             for (int i = 0; i < n; i++) {
                 Seen s = at + i < live.size() ? live.get(at + i) : null;
                 Melt m = s == null ? gone.get(at + i - live.size()) : null;
-                float q = m == null ? 0 : Mth.clamp(m.t / .85f, 0, 1);
-                Vec3 p = s != null ? s.at.add(0, s.y + (mage ? hover(s) : 0), 0) : m.at.add(0, -2.4 * Math.pow(q, 1.8), 0);
+                float q = m == null ? 0 : Mth.clamp((m.t - m.kneel) / .85f, 0, 1);
+                Vec3 p = s != null ? s.at.add(0, s.y + (mage ? hover(s) : 0), 0) : m.at.add(0, -2.4 * Math.pow(q, 1.8) - (m.kneel > 0 ? .34 * JwCapa.smooth((m.t - .1f) / .3f) : 0), 0);
                 put(pm, i, bones(s != null ? s.pose : m.pose, T % 3600, s != null ? s.seed : m.seed));
                 I[i * 4] = (float) (p.x - JwGl.WORLD.x);
                 I[i * 4 + 1] = (float) (p.y - JwGl.WORLD.y);

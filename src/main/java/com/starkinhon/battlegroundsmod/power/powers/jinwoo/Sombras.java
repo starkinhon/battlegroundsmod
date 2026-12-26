@@ -973,14 +973,19 @@ public final class Sombras {
     // ---------- going back ----------
 
     private static void go(Out o) {
+        go(o, 0);
+    }
+
+    // beaten: 2 when it fell in the fight, so that it goes down on its knees first (JwSombras.going); 0 when it is only sent back
+    private static void go(Out o, int beaten) {
         if (FIELD.remove(o.body.getUUID()) == null) {
             return;
         }
         if (o.legion && o.body.level() instanceof ServerLevel level && !o.body.isRemoved()) {
-            JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight(), 1);
+            JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight(), 1 + beaten);
             o.body.discard();
         } else if (o.body.level() instanceof ServerLevel level && !o.body.isRemoved()) {
-            JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight());
+            JwNet.send(level, JwNet.GOING, o.body.getId(), o.body.position(), o.lord.getId(), o.body.getBbHeight(), beaten);
             o.body.discard();
         }
     }
@@ -1033,7 +1038,7 @@ public final class Sombras {
         if (!o.legion || SubCommon.RANDOM.nextInt(4) == 0) {
             MoveSound.loose((ServerLevel) body.level(), body.position(), ModSounds.JINWOO_SOMBRA_CAI, o.legion ? .5f : 1, 1);
         }
-        go(o);
+        go(o, 2);
     }
 
     // ---------- each tick ----------

@@ -1,0 +1,231 @@
+# Sung Jinwoo, rodada 35: as sombras apanhando, tontas, jogadas, pulando, caindo, pousando e derrotadas (7 com nome, soldados e magos).
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 700 -60 706 0 0
+espera 40
+/devc hud off
+/dev sombras 7 2 0
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 692.8 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 696.4 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 700.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 703.6 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 707.2 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57.4 685.5 0 4
+/tick rate 5
+espera 30
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 3
+/devc print jw35/a01_dano
+espera 6
+/devc print jw35/a02_dano
+espera 16
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/a03_dano2
+espera 22
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^-3
+espera 5
+/devc print jw35/a04_costas
+espera 22
+/dev atordoar @e[tag=s] 40
+espera 20
+/devc print jw35/a05_tonto
+espera 45
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.62d,0.0d]}
+espera 4
+/devc print jw35/a06_pulo
+espera 4
+/devc print jw35/a07_pulo
+espera 4
+/devc print jw35/a08_queda
+espera 3
+/devc print jw35/a09_pouso
+espera 3
+/devc print jw35/a10_pouso
+espera 25
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.6d,0.25d]}
+espera 5
+/devc print jw35/a11_voa
+espera 5
+/devc print jw35/a12_voa
+espera 5
+/devc print jw35/a13_cai
+espera 40
+/execute as @e[tag=s] at @s run damage @s 5000 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/a14_derrota
+espera 8
+/devc print jw35/a15_derrota
+espera 6
+/devc print jw35/a16_derrota
+espera 9
+/devc print jw35/a17_derrota
+/tick rate 20
+espera 30
+/dev sombras 0 0 0
+espera 60
+/dev sombras 216 0 2
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 691.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 694.6 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 698.2 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 701.8 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 705.4 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 709.0 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57.4 685.5 0 4
+/tick rate 5
+espera 30
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 3
+/devc print jw35/b01_dano
+espera 6
+/devc print jw35/b02_dano
+espera 16
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/b03_dano2
+espera 22
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^-3
+espera 5
+/devc print jw35/b04_costas
+espera 22
+/dev atordoar @e[tag=s] 40
+espera 20
+/devc print jw35/b05_tonto
+espera 45
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.62d,0.0d]}
+espera 4
+/devc print jw35/b06_pulo
+espera 4
+/devc print jw35/b07_pulo
+espera 4
+/devc print jw35/b08_queda
+espera 3
+/devc print jw35/b09_pouso
+espera 3
+/devc print jw35/b10_pouso
+espera 25
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.6d,0.25d]}
+espera 5
+/devc print jw35/b11_voa
+espera 5
+/devc print jw35/b12_voa
+espera 5
+/devc print jw35/b13_cai
+espera 40
+/execute as @e[tag=s] at @s run damage @s 5000 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/b14_derrota
+espera 8
+/devc print jw35/b15_derrota
+espera 6
+/devc print jw35/b16_derrota
+espera 9
+/devc print jw35/b17_derrota
+/tick rate 20
+espera 30
+/dev sombras 0 0 0
+espera 60
+/dev sombras 32 0 1
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 698.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 704.0 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57 684 0 4
+/tick rate 5
+espera 30
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 3
+/devc print jw35/c01_dano
+espera 6
+/devc print jw35/c02_dano
+espera 16
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/c03_dano2
+espera 22
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^-3
+espera 5
+/devc print jw35/c04_costas
+espera 22
+/dev atordoar @e[tag=s] 40
+espera 20
+/devc print jw35/c05_tonto
+espera 45
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.62d,0.0d]}
+espera 4
+/devc print jw35/c06_pulo
+espera 4
+/devc print jw35/c07_pulo
+espera 4
+/devc print jw35/c08_queda
+espera 3
+/devc print jw35/c09_pouso
+espera 3
+/devc print jw35/c10_pouso
+espera 25
+/execute as @e[tag=s] at @s run damage @s 2 minecraft:mob_attack at ^ ^1 ^3
+/execute as @e[tag=s] run data merge entity @s {Motion:[0.0d,0.6d,0.25d]}
+espera 5
+/devc print jw35/c11_voa
+espera 5
+/devc print jw35/c12_voa
+espera 5
+/devc print jw35/c13_cai
+espera 40
+/execute as @e[tag=s] at @s run damage @s 5000 minecraft:mob_attack at ^ ^1 ^3
+espera 4
+/devc print jw35/c14_derrota
+espera 8
+/devc print jw35/c15_derrota
+espera 6
+/devc print jw35/c16_derrota
+espera 9
+/devc print jw35/c17_derrota
+/tick rate 20
+espera 30
+/dev sombras 0 0 0
+espera 60
+sair
