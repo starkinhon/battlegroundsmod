@@ -1,0 +1,100 @@
+# Sung Jinwoo, rodada 38: a cor das sombras de perto, de dia e de noite (as 7 com nome menos o Kaisel, soldados e magos).
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/kill @e[type=!player]
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 700 -60 678 0 0
+espera 40
+/devc hud off
+/dev sombras 7 2 0
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 692.8 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 696.4 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 700.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 703.6 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 707.2 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57.8 687.5 0 4
+espera 90
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/devc print jw38/a_dia
+/time set 18000
+espera 60
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/devc print jw38/a_noite
+/time set 6000
+/dev sombras 0 0 0
+espera 60
+/dev sombras 216 0 2
+espera 130
+/tag @e[type=soulsbattlegrounds:sombra] add s
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 691.0 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 694.6 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 698.2 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 701.8 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 705.4 -60 696 180 0
+/tag @e[tag=v] add w
+/execute as @e[tag=s,tag=!v,limit=1,sort=nearest] run tag @s add v
+/tp @e[tag=v,tag=!w] 709.0 -60 696 180 0
+/tag @e[tag=v] add w
+/devc camera fixa 700 -57.4 686.5 0 4
+espera 90
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/devc print jw38/b_dia
+/time set 18000
+espera 60
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/execute as @e[tag=s] at @s run tp @s ~ ~ ~ 180 0
+espera 3
+/devc print jw38/b_noite
+/time set 6000
+/dev sombras 0 0 0
+espera 60
+sair

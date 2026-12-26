@@ -242,10 +242,40 @@ final class JwGl {
         gg = java.util.Arrays.copyOf(gg, gg.length + 1);
         mm = java.util.Arrays.copyOf(mm, mm.length + 1);
         soul(gg, mm);
+        for (Mat m : mm) {
+            if (LIGHT.contains(m.id) || m.id == mm.length - 1) {
+                m.fs = lighten(m.fs);
+            }
+        }
         geos = gg;
         mats = mm;
         texs = tt;
         texIds = new int[tt.length];
+    }
+
+    // What the shadows themselves are made of (bodies, wings, capes, flames, swords, and whoever is raised), by their place in
+    // materiais.json. Everything else that is blue (his own skills, the pool, the shadows' cuts) keeps the strong blue, and Kaisel
+    // brings his own colours.
+    private static final java.util.Set<Integer> LIGHT = java.util.Set.of(1, 2, 3, 4, 14, 15, 16, 17, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+            47, 64, 65, 66, 67, 68, 69);
+    private static final String PURPLE = "gl_FragColor.rgb = roxoC(gl_FragColor.rgb);";
+    // The manhwa's light: what shines goes from blue to a pale cyan, what is black stays black, reds are left alone, and inside the
+    // purple of his Shift V the strong blue it is mixed from comes back. The halo is a deeper blue around the
+    // pale light: it is the bloom minus the sharp light, channel by channel, and any red or too much green in it was left over as
+    // brown stains on the flames.
+    private static final String CYAN = """
+            vec3 claroC(vec3 c){
+              float d = smoothstep(.08, .45, (c.b - c.r) / max(c.b, 1e-4)), k = 1.;
+              if (uRo.w >= .002) { vec4 w = uRoI * vec4(gl_FragCoord.xy / uRoS * 2. - 1., gl_FragCoord.z * 2. - 1., 1.); k = 1. - smoothstep(uRo.z, uRo.z - 1.6, length(w.xz / w.w - uRo.xy)) * uRo.w; }
+              vec3 v = mix(mix(vec3(.02, .16, .55), vec3(.16, .68, .98), smoothstep(.10, .42, c.b)), vec3(.50, .92, 1.04), smoothstep(.42, 1., c.b));
+              v = max(min(c, vec3(.48, .92, 1.04)), v * smoothstep(.05, .42, c.b));
+              if (uGlow > 0.) v = vec3(.03, .30, 1.) * min(v.b, 1.);
+              return mix(c, v, d * k); }
+            """;
+
+    private static String lighten(String fs) {
+        int i = fs.lastIndexOf("void main()");
+        return swap("#define PESO .36\n" + fs.substring(0, i) + "\n" + CYAN + fs.substring(i), PURPLE, "gl_FragColor.rgb = roxoC(claroC(gl_FragColor.rgb));");
     }
 
     // Somebody else's skin on the soldier's body (JwVeste). The game keeps a skin's first row at the top, the preview kept its own at

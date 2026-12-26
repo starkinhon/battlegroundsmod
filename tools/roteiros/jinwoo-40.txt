@@ -1,0 +1,33 @@
+# Sung Jinwoo, rodada 40: SubAlmas extraidas ao lado do original, com o azul claro (jinwoo-33 e de antes do limite em campo).
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doMobSpawning false
+/time set 6000
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 500 -60 494 0 0
+espera 60
+/devc hud off
+/dev alma soulsbattlegrounds:kuririn
+espera 60
+/dev alma soulsbattlegrounds:itadori
+espera 60
+/dev alma soulsbattlegrounds:nobara
+espera 240
+/tp @e[type=soulsbattlegrounds:kuririn,limit=1] 503.6 -60 508 180 0
+/tp @e[type=soulsbattlegrounds:itadori,limit=1] 500.4 -60 508 180 0
+/tp @e[type=soulsbattlegrounds:nobara,limit=1] 497.2 -60 508 180 0
+/summon soulsbattlegrounds:kuririn 502.2 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/summon soulsbattlegrounds:itadori 499.0 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/summon soulsbattlegrounds:nobara 495.8 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/devc camera fixa 499.7 -58.7 502.8 0 5
+espera 25
+/devc print jw40/almas
+espera 20
+sair
