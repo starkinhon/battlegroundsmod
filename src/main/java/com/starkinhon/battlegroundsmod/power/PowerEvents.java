@@ -79,6 +79,7 @@ public final class PowerEvents {
     private static void onServerTick(ServerTickEvent.Post event) {
         Tasks.tick();
         com.starkinhon.battlegroundsmod.combat.clash.Clash.tick();
+        com.starkinhon.battlegroundsmod.combat.Loose.flush();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.flush();
         if (event.getServer().getTickCount() % 20 == 0) {
             com.starkinhon.battlegroundsmod.combat.BlocosVoando.sync(event.getServer());
@@ -91,6 +92,7 @@ public final class PowerEvents {
 
     private static void onServerStopped(ServerStoppedEvent event) {
         Tasks.clear();
+        com.starkinhon.battlegroundsmod.combat.Loose.clear();
         com.starkinhon.battlegroundsmod.combat.BlockBreakFx.clear();
         com.starkinhon.battlegroundsmod.combat.BlocosVoando.clear();
         com.starkinhon.battlegroundsmod.boss.BossFalas.clear();

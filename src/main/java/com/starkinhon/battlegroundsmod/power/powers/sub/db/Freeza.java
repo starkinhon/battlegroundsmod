@@ -945,6 +945,9 @@ public final class Freeza {
                     for (int d = 0; d < depth; d++) {
                         BlockPos p = top.below(d);
                         BlockState st = level.getBlockState(p);
+                        if (com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, p, st)) {
+                            continue;
+                        }
                         if (!breakable(level, p, st)) {
                             break;
                         }
@@ -962,6 +965,7 @@ public final class Freeza {
                     for (int d = 1; d <= h; d++) {
                         if (level.getBlockState(top.above(d)).canBeReplaced()) {
                             level.setBlock(top.above(d), pile, QUIET);
+                            com.starkinhon.battlegroundsmod.combat.Loose.note(level, top.above(d));
                         }
                     }
                 }
@@ -1082,8 +1086,10 @@ public final class Freeza {
             BlockPos bottom = top.below(d);
             if (breakable(level, bottom, level.getBlockState(bottom))) {
                 level.setBlock(bottom, Blocks.MAGMA_BLOCK.defaultBlockState(), QUIET);
+                com.starkinhon.battlegroundsmod.combat.Loose.note(level, bottom);
             } else if (last != null) {
                 level.setBlock(last, Blocks.MAGMA_BLOCK.defaultBlockState(), QUIET);
+                com.starkinhon.battlegroundsmod.combat.Loose.note(level, last);
             }
         }
         for (int side = -1; side <= 1; side += 2) {
@@ -1098,6 +1104,7 @@ public final class Freeza {
                 BlockState st = level.getBlockState(top);
                 if (breakable(level, top, st)) {
                     level.setBlock(top.above(), st, QUIET);
+                    com.starkinhon.battlegroundsmod.combat.Loose.note(level, top.above());
                 }
             }
         }
@@ -1131,9 +1138,10 @@ public final class Freeza {
                         : h < 0.75 ? Blocks.BASALT.defaultBlockState() : h < 0.87 ? Blocks.SMOOTH_BASALT.defaultBlockState()
                         : h < 0.95 ? Blocks.NETHERRACK.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
                 level.setBlock(top, burnt, QUIET);
+                com.starkinhon.battlegroundsmod.combat.Loose.note(level, top);
                 BlockState over = level.getBlockState(top.above());
                 if (!over.isAir() && over.canBeReplaced()) {
-                    level.setBlock(top.above(), Blocks.AIR.defaultBlockState(), QUIET);
+                    com.starkinhon.battlegroundsmod.combat.BlockRules.air(level, top.above());
                 }
             }
         }

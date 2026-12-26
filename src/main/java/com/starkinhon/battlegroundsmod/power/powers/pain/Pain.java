@@ -184,7 +184,12 @@ public final class Pain {
                     }
                     p.set(ox + dx, oy + dy, oz + dz);
                     BlockState s = level.getBlockState(p);
-                    if (s.isAir() || !s.getFluidState().isEmpty() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
+                    if (s.isAir() || BlockRules.dissolve(level, p, s) || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
+                        continue;
+                    }
+                    // grass and flowers never stay, however far (they do not fly, so the far ones were always left)
+                    if (s.canBeReplaced() || s.getCollisionShape(level, p).isEmpty()) {
+                        BlockRules.air(level, p);
                         continue;
                     }
                     if (SubCommon.RANDOM.nextDouble() < opt.keep * d / Rmax) {
@@ -194,7 +199,7 @@ public final class Pain {
                     double pw = opt.blockPow * (1 - u * 0.8) + 0.3;
                     Vec3 v = new Vec3(dx / d * pw, dy / d * pw * 0.5 + 0.35 + SubCommon.RANDOM.nextDouble() * 0.3, dz / d * pw);
                     if (!BlocosVoando.tear(level, p.immutable(), s, v) && u < 0.55) {
-                        level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                        BlockRules.air(level, p);
                     }
                 }
             }

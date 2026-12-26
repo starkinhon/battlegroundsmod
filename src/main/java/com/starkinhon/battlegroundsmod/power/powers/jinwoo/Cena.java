@@ -591,7 +591,7 @@ final class Cena {
                     }
                     if (SubCommon.RANDOM.nextFloat() > (steps ? .35f : .12f) || !BlocosVoando.tear(level, b.immutable(), s,
                             new Vec3(dx * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3), Jinwoo.rr(.15, .6), dz * Jinwoo.rr(.4, .9) + Jinwoo.rr(-.3, .3)))) {
-                        level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                        BlockRules.air(level, b);
                     }
                 }
             }

@@ -261,7 +261,7 @@ public final class Soltas {
                 side |= level.getBlockState(b.relative(q)).getCollisionShape(level, b.relative(q)).isEmpty();
             }
             if (side && !BlocosVoando.tear(level, b, s, d.scale(.25).add(Jinwoo.rr(-.15, .15), .3, Jinwoo.rr(-.15, .15)))) {
-                level.setBlock(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                BlockRules.air(level, b);
             }
             cut += side ? 1 : 0;
         }

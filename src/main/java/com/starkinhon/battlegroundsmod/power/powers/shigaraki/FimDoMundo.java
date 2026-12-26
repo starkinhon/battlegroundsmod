@@ -135,7 +135,7 @@ public final class FimDoMundo {
                 }
                 at.set(x, y, z);
                 BlockState st = level.getBlockState(at);
-                if (!Decay.decays(level, at, st)) {
+                if (!Decay.decays(level, at, st) && !Decay.liquid(st)) {
                     continue;
                 }
                 float when = DecayNoise.wave(px, y + 0.5f, pz, dh, SPEED, y + 0.5f - gy, CLIMB) + Decay.CRUMBLE;

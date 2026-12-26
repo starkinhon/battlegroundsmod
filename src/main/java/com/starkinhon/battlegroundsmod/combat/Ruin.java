@@ -107,6 +107,20 @@ public final class Ruin {
         return roof ? top : h;
     }
 
+    // The top of what lies straight on the ground h of a column: its water or lava, the plants, the snow (h: nothing).
+    // ground() looks through them, so a dig that starts at h leaves them hanging over the hole.
+    public static int cover(ServerLevel level, int x, int h, int z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, h + 1, z);
+        for (int i = 0; i < 80; i++) {
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || s.getFluidState().isEmpty() && !s.canBeReplaced() && !s.getCollisionShape(level, p).isEmpty()) {
+                break;
+            }
+            p.move(0, 1, 0);
+        }
+        return p.getY() - 1;
+    }
+
     public static boolean fragile(BlockState s) {
         return s.isAir() || s.canBeReplaced() || s.is(BlockTags.LEAVES) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS);
     }
@@ -117,7 +131,7 @@ public final class Ruin {
         if (s.isAir() || BlockRules.keeps(s) || s.getDestroySpeed(level, p) < 0) {
             return false;
         }
-        level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+        BlockRules.air(level, p);
         spent++;
         return true;
     }
@@ -128,12 +142,13 @@ public final class Ruin {
             return;
         }
         level.setBlock(p, state, FLAGS);
+        Loose.note(level, p);
         spent++;
     }
 
     // Lowers the column at (x, z) to floor (that block stays, everything over it goes, trees and plants too).
     private static int lower(ServerLevel level, int x, int z, int h, int floor) {
-        int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, h + 40);
+        int top = Math.max(cover(level, x, h, z), Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, h + 40));
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, top, z);
         int n = 0;
         for (int y = top; y > floor && y > level.getMinBuildHeight() + 1; y--) {
@@ -152,6 +167,7 @@ public final class Ruin {
             p.setY(h + i);
             if (fragile(level.getBlockState(p))) {
                 level.setBlock(p, state, FLAGS);
+                Loose.note(level, p);
                 spent++;
             }
         }
@@ -580,6 +596,7 @@ public final class Ruin {
                         BlockPos p = top.above(up);
                         if (fragile(level.getBlockState(p))) {
                             level.setBlock(p, cap, FLAGS);
+                            Loose.note(level, p);
                             spent++;
                         }
                     }
@@ -746,6 +763,7 @@ public final class Ruin {
                     BlockState s = level.getBlockState(p);
                     if (stays ? fragile(s) && !BlockRules.keeps(s) : s.isAir()) {
                         level.setBlock(p, states.get((int) c[2]), FLAGS);
+                        Loose.note(level, p);
                         spent++;
                         placed.add(p.immutable());
                     }
@@ -773,7 +791,7 @@ public final class Ruin {
                 while (k[0] >= 0 && spend(level)) {
                     BlockPos p = placed.get(k[0]);
                     if (level.isLoaded(p) && level.getBlockState(p) == mine.get(k[0])) {
-                        level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                        BlockRules.air(level, p);
                         spent++;
                     }
                     k[0]--;

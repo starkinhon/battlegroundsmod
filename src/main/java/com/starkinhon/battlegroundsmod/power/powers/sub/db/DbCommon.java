@@ -253,7 +253,7 @@ public final class DbCommon {
                         continue;
                     }
                     craterSpent++;
-                    if (dy <= 1 && dy >= bottom - 1 && flown[0] < flyMax && SubCommon.RANDOM.nextInt(40) == 0) {
+                    if (dy <= 1 && dy >= bottom - 1 && flown[0] < flyMax && SubCommon.RANDOM.nextInt(40) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
                         flown[0]++;
                         FallingBlockEntity thrown = FallingBlockEntity.fall(level, block, state);
                         thrown.dropItem = false;

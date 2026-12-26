@@ -254,6 +254,7 @@ public final class Meteoro {
                             dust = false;
                         }
                         level.setBlock(block, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        com.starkinhon.battlegroundsmod.combat.Loose.note(level, block);
                     }
                 }
             }
@@ -297,6 +298,7 @@ public final class Meteoro {
                     BlockState state = level.getBlockState(block);
                     if (!state.isAir() && state.getDestroySpeed(level, block) >= 0) {
                         level.setBlock(block, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        com.starkinhon.battlegroundsmod.combat.Loose.note(level, block);
                     }
                 }
             });

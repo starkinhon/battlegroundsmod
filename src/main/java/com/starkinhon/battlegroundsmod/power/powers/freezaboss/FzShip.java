@@ -263,6 +263,7 @@ public final class FzShip {
                 continue;
             }
             level.setBlock(p, piece.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            com.starkinhon.battlegroundsmod.combat.Loose.note(level, p);
             ship.placed.add(p.immutable());
             ship.states.add(piece.state());
         }
@@ -303,7 +304,7 @@ public final class FzShip {
         for (int i = ship.placed.size() - 1; i >= 0; i--) {
             BlockPos p = ship.placed.get(i);
             if (level.isLoaded(p) && level.getBlockState(p) == ship.states.get(i)) {
-                level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                BlockRules.air(level, p);
             }
         }
         RuinNet.send(level, RuinNet.SHIP, foot, new Vec3(ship.dx, FROM, ship.dz), 160, -1, 0);

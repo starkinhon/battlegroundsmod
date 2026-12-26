@@ -312,7 +312,7 @@ public final class HsNew {
             double d = Math.hypot(q.getX() - at.getX(), q.getZ() - at.getZ());
             if (d <= 2.6 && q.getY() >= floor - 1 && q.getY() <= floor + 5 && p.wall(q) >= 0) {
                 if (p.level.getBlockState(q) == e.getValue()) {
-                    p.level.setBlock(q, Blocks.AIR.defaultBlockState(), FLAGS);
+                    BlockRules.air(p.level, q);
                 }
                 gone.add(e.getKey());
             }
@@ -344,7 +344,7 @@ public final class HsNew {
                 Map.Entry<Long, BlockState> e = all.get(k[0]++);
                 BlockPos q = BlockPos.of(e.getKey());
                 if (p.level.isLoaded(q) && p.level.getBlockState(q) == e.getValue()) {
-                    p.level.setBlock(q, Blocks.AIR.defaultBlockState(), FLAGS);
+                    BlockRules.air(p.level, q);
                 }
             }
             if (k[0] >= all.size()) {
@@ -525,6 +525,7 @@ public final class HsNew {
                 if (stays ? Ruin.fragile(s) && !BlockRules.keeps(s) : s.isAir()) {
                     BlockState put = states.get((int) c[2]);
                     level.setBlock(q, put, FLAGS);
+                    com.starkinhon.battlegroundsmod.combat.Loose.note(level, q);
                     p.placed.put(c[0], put);
                 }
             }

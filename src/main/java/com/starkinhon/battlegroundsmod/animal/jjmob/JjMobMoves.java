@@ -362,7 +362,7 @@ final class JjMobMoves {
                     if (state.isAir() || !state.getFluidState().isEmpty() || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || hard < 0 || hard > maxHard) {
                         continue;
                     }
-                    if (thrown > 0 && dy >= 0 && m.getRandom().nextInt(5) == 0) {
+                    if (thrown > 0 && dy >= 0 && m.getRandom().nextInt(5) == 0 && com.starkinhon.battlegroundsmod.combat.BlocosVoando.solid(state)) {
                         thrown--;
                         var fly = net.minecraft.world.entity.item.FallingBlockEntity.fall(level, p, state);
                         fly.dropItem = false;
