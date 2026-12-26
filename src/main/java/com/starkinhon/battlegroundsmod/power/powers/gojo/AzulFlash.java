@@ -3,16 +3,15 @@
 package com.starkinhon.battlegroundsmod.power.powers.gojo;
 
 import java.util.List;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -20,6 +19,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.skill.BlackFlashSpec;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -86,16 +86,9 @@ public final class AzulFlash {
         // Bosses don't hold keys: a charge of their own (BossOrder when the tactics chose one).
         BossOrder.Order order = BossOrder.take(caster);
         double bossCharge = order != null ? (order.hold() ? Mth.clamp(order.charge(), 0, 1) : 0) : RANDOM.nextInt(3) == 0 ? 0 : 0.35 + 0.65 * RANDOM.nextDouble();
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
         Vec3 contact = front(caster, target, puxar);
         Vec3 dir = aim(caster, target);
         Vec3[] stopAt = {null};
-        Function<String, Vec3> where = onde -> switch (onde == null ? "" : onde) {
-            case "alvo" -> Combat.center(target);
-            case "golpe" -> contact;
-            case "impacto" -> stopAt[0] != null ? stopAt[0] : Combat.center(target);
-            default -> caster.position().add(0, 1, 0);
-        };
 
         // From now on the target is ours: held still (no walking, turning or skills), carried along the pull.
         Vec3 start = target.position();
@@ -118,9 +111,8 @@ public final class AzulFlash {
         Freeze.holdLookFree(caster, pullTicks + slowTicks + fit + 6);
 
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
-        SkillSounds.play(level, spec.sons(), "uso", 0, 0, where, screen);
         Fx.effects(level, SKILL, awakened, "uso", caster.position().add(0, 1.3, 0), caster.getLookAngle());
-        SkillSounds.play(level, spec.sons(), "puxar", 0, 0, where, screen);
+        MoveSound.own(level, target.position(), ModSounds.GOJO_FLASH_PUXA);
         Fx.effects(level, SKILL, awakened, "puxar", Combat.center(target), dir.scale(-1));
         data.busyTicks = pullTicks + slowTicks + fit + 8;
 
@@ -160,7 +152,7 @@ public final class AzulFlash {
                         phase[0] = Phase.SLOW;
                         phaseStart[0] = age + 1;
                         limp(target, ModPayloads.Limp.SLOW, slowTicks, 0);
-                        SkillSounds.play(level, spec.sons(), "lento", 0, slowTicks, where, screen);
+                        MoveSound.own(level, contact, ModSounds.GOJO_FLASH_LENTO);
                         Fx.effects(level, SKILL, awakened, "lento", contact, dir);
                         send(level, new ModPayloads.BlackFlash(SLOW, caster.getId(), contact, dir, (float) charge[0], slowTicks));
                     }
@@ -174,7 +166,7 @@ public final class AzulFlash {
                     if (t + 1 >= slowTicks) {
                         phase[0] = Phase.FIT;
                         phaseStart[0] = age + 1;
-                        punch(level, caster, target, spec, awakened, charge[0], contact, dir, end, hold, stopAt, where, screen);
+                        punch(level, caster, target, spec, awakened, charge[0], contact, dir, end, hold, stopAt);
                     }
                 }
                 case FIT, DONE -> {
@@ -189,12 +181,12 @@ public final class AzulFlash {
     // The Black Flash. It fits: the target stays on the fist through the waves of black lightning, the crater opens at
     // the punch point, and only after encaixeTicks the last burst throws it far.
     private static void punch(ServerLevel level, LivingEntity caster, LivingEntity target, BlackFlashSpec spec, boolean awakened, double c,
-            Vec3 contact, Vec3 dir, Vec3 end, Vec3[] hold, Vec3[] stopAt, Function<String, Vec3> where, List<ServerPlayer> screen) {
+            Vec3 contact, Vec3 dir, Vec3 end, Vec3[] hold, Vec3[] stopAt) {
         BlackFlashSpec.Golpe golpe = spec.golpe();
         int fit = Math.max(1, golpe.encaixeTicks());
         caster.swing(InteractionHand.MAIN_HAND, true);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        SkillSounds.play(level, spec.sons(), "blackFlash", 0, 0, where, screen);
+        MoveSound.loose(level, contact, ModSounds.GOJO_FLASH_SOCO);
         Fx.effects(level, SKILL, awakened, "blackFlash", contact, dir);
         send(level, new ModPayloads.BlackFlash(PUNCH, caster.getId(), contact, dir, (float) c, fit));
         Combat.hurt(caster, target, Mth.lerp((float) c, golpe.dano(), golpe.danoMax()));
@@ -224,7 +216,7 @@ public final class AzulFlash {
                 int wave = waves.indexOf(age);
                 if (wave >= 0) {
                     limp(target, ModPayloads.Limp.JOLT, 0, (float) (0.6 + 0.4 * (wave + 1) / waves.size()));
-                    SkillSounds.play(level, spec.sons(), "onda", 0, 0, where, screen);
+                    MoveSound.loose(level, contact, wave == waves.size() - 1 ? ModSounds.GOJO_FLASH_ONDA_FINAL : ModSounds.GOJO_FLASH_ONDA, 1, MoveSound.vary());
                     Fx.effects(level, SKILL, awakened, "onda", contact, dir);
                     if (breaks) {
                         // The crater grows with each wave, and the punch point itself is blown open.
@@ -239,7 +231,7 @@ public final class AzulFlash {
                 // The last burst: only now it flies.
                 Freeze.free(target);
                 Freeze.free(caster);
-                SkillSounds.play(level, spec.sons(), "arremesso", 0, 0, where, screen);
+                MoveSound.loose(level, contact, ModSounds.GOJO_FLASH_ARREMESSA);
                 Fx.effects(level, SKILL, awakened, "arremesso", contact, dir);
                 send(level, new ModPayloads.BlackFlash(THROW, caster.getId(), contact, dir, (float) c, 0));
                 if (breaks) {
@@ -260,7 +252,7 @@ public final class AzulFlash {
             last[0] = target.position();
             if (flying > 2 && (moved < 0.35 || flying >= 30)) {
                 stopAt[0] = Combat.center(target);
-                SkillSounds.play(level, spec.sons(), "impacto", 0, 0, where, screen);
+                MoveSound.loose(level, stopAt[0], ModSounds.GOJO_FLASH_IMPACTO);
                 Fx.effects(level, SKILL, awakened, "impacto", stopAt[0], dir);
                 return true;
             }

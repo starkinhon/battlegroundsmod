@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.skill;
 
-import java.util.List;
 
 // Blue (gojo.azul.json), Gojo's Z. A point of negative energy that pulls everything into it.
 // Tap: a small orb leaves the hand, flies to where he aims and locks there, pulling whoever is near slowly, for
@@ -18,7 +17,7 @@ import java.util.List;
 // Also "travarControle", "seguirDeNovo", "afastar", "aproximar", "atirar", "explodir", "orbitar" (see Controle).
 // The "tempo" and "animacao" blocks are also read as an AnimationSpec (the aim and push of the hand).
 public record AzulSpec(String skill, String nome, Tempo tempo, Visual visual, Orbe orbe, Clique clique, Segurado segurado, Controle controle,
-        Orbita orbita, Tiro tiro, Singularidade singularidade, List<Som> sons) {
+        Orbita orbita, Tiro tiro, Singularidade singularidade) {
 
     public record Tempo(int atrasoTicks, int duracaoTicks) {
     }

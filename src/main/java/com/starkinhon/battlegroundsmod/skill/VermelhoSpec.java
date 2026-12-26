@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.skill;
 
-import java.util.List;
 
 // Red (gojo.vermelho.json), Gojo's X. Positive energy through the Limitless: the reverse of the Blue, a massive repulsion.
 // The red orb lights up at his fingertip (only sparks leaking out of it at first; past segurado.cargaRabos of charge its
@@ -17,7 +16,7 @@ import java.util.List;
 // "disparoForte" (also, when fired charged past segurado.cargaRabos), "acerto" (on each one it hits), "impacto" (where
 // the tunnel ends), "teleporte" (Shift: where he appears). The "tempo" and "animacao" blocks are also read as an
 // AnimationSpec (the finger raised, then pointed).
-public record VermelhoSpec(String skill, String nome, Orbe orbe, Segurado segurado, Tiro tiro, Shift shift, List<Som> sons) {
+public record VermelhoSpec(String skill, String nome, Orbe orbe, Segurado segurado, Tiro tiro, Shift shift) {
 
     // raio: the orb (blocks); escalaMax: how many times bigger fully charged.
     public record Orbe(double raio, double escalaMax) {
