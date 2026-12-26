@@ -29,7 +29,7 @@ public final class JwVeste {
     }
 
     private static final Map<Integer, Worn> WORN = new HashMap<>();
-    // a skin's darkest and lightest, and whether it is laid out as a player's (else: not drawn this way)
+    // a skin's darkest and lightest, where it splits in black and blue and whether its arms are thin; empty: not laid out as a player's
     private static final Map<ResourceLocation, float[]> SKINS = new HashMap<>();
     // how it comes up: seconds, height
     private static final float[][] UP = {{0, -2.35f}, {.8f, -1.36f}, {1.4f, -1.16f}, {2.1f, -.56f}, {2.9f, 0}};
@@ -68,10 +68,11 @@ public final class JwVeste {
             return null;
         }
         ResourceLocation at = r.getTextureLocation(e);
-        return SKINS.computeIfAbsent(at, k -> read(k, e)).length == 0 ? null : new float[] {-Minecraft.getInstance().getTextureManager().getTexture(at).getId(), SKINS.get(at)[0], SKINS.get(at)[1]};
+        float[] s = SKINS.computeIfAbsent(at, JwVeste::read);
+        return s.length == 0 ? null : new float[] {-Minecraft.getInstance().getTextureManager().getTexture(at).getId(), s[0], s[1], s[2], s[3]};
     }
 
-    private static float[] read(ResourceLocation at, LivingEntity e) {
+    private static float[] read(ResourceLocation at) {
         try (InputStream in = Minecraft.getInstance().getResourceManager().open(at); NativeImage im = NativeImage.read(in)) {
             if (im.getWidth() != im.getHeight()) {
                 return new float[0];
@@ -98,11 +99,38 @@ public final class JwVeste {
                 }
                 sum += n[i];
             }
-            return new float[] {lo, Math.max(hi, lo + .1f)};
+            hi = Math.max(hi, lo + .1f);
+            int q = im.getWidth() / 64;
+            return new float[] {lo, hi, split(n, lo, hi), im.getPixelRGBA(54 * q, 20 * q) >>> 24 < 10 ? 1 : 0};
         } catch (Exception x) {
             // somebody's downloaded skin: not in the resources, the middle of any skin does
-            return new float[] {.08f, .8f};
+            return new float[] {.08f, .8f, .5f, 0};
         }
+    }
+
+    // Where the darks and the lights of a skin part best (Otsu), from 0 (its darkest) to 1.
+    private static float split(int[] n, float lo, float hi) {
+        double all = 0, sum = 0, w = 0, s = 0, best = -1;
+        int from = 0, to = 0;
+        for (int i = 0; i < 256; i++) {
+            all += n[i];
+            sum += (double) i * n[i];
+        }
+        for (int i = 0; i < 255; i++) {
+            w += n[i];
+            s += (double) i * n[i];
+            if (w == 0 || w == all) {
+                continue;
+            }
+            double d = s / w - (sum - s) / (all - w), v = w * (all - w) * d * d;
+            if (v > best * 1.000001) {
+                best = v;
+                from = to = i;
+            } else if (v > best * .999999) {
+                to = i;
+            }
+        }
+        return Mth.clamp((((from + to) / 2f + .5f) / 255 - lo) / (hi - lo), .28f, .60f);
     }
 
     static void frame(ClientLevel level, double T, float dt, Vec3 cam) {

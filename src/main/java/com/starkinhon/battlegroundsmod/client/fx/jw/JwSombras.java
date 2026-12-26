@@ -611,14 +611,14 @@ final class JwSombras {
         }
     }
 
-    // One draw of up to six figures: body, smoke, eyes and sword. skin: {texture, dark, light} of somebody else's, or null.
+    // One draw of up to six figures: body, smoke, eyes and sword. skin: {texture, dark, light, where it splits, thin arms} of somebody else's, or null.
     static void batch(JwGl.Scene in, String who, float[] pm, float[] I, float[] K, float[] S, int n, float far, float[] skin) {
         for (String part : skin != null ? new String[] {"_corpo", "_fumo", "_olho"} : who.equals("mago") ? new String[] {"_corpo", "_fumo", "_olho"} : new String[] {"_corpo", "_fumo", "_olho", "_espada"}) {
             boolean smoke = part.equals("_fumo");
             if (smoke && far > 70) {
                 continue;
             }
-            JwGl.Draw d = JwGl.add(who + part, in);
+            JwGl.Draw d = JwGl.add(skin == null || !part.equals("_corpo") ? who + part : skin[4] > 0 ? "alma_fina_corpo" : "alma_corpo", in);
             d.set("uPM", pm);
             d.far = far;
             d.lod = far < 26 ? 0 : far < 60 ? 1 : 2;
@@ -626,7 +626,7 @@ final class JwSombras {
                 d.set("tT", skin[0]);
                 d.set("uLo", skin[1]);
                 d.set("uHi", skin[2]);
-                d.set("uLimpa", 0);
+                d.set("uLimpa", skin[3]);
             }
             d.live = new float[d.geo.attrs.length][];
             int L = smoke ? LAYERS : 1;

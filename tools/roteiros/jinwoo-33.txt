@@ -1,0 +1,45 @@
+# Sung Jinwoo, rodada 33: SubAlmas e divinas como sombra ao lado do original, de perto (braco fino e largo).
+/devc fechar
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule doDaylightCycle false
+/gamerule doMobSpawning false
+/time set 6000
+/devc fov 70
+/clear @s
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 500 -60 500 0 0
+espera 40
+/devc hud off
+/tp @s 500 -60 494
+/dev alma soulsbattlegrounds:kuririn
+/dev alma soulsbattlegrounds:saitama
+/dev alma soulsbattlegrounds:makima
+/dev alma soulsbattlegrounds:aizen
+espera 80
+/tp @e[type=soulsbattlegrounds:kuririn,limit=1] 506.0 -60 508 180 0
+/tp @e[type=soulsbattlegrounds:saitama,limit=1] 502.6 -60 508 180 0
+/tp @e[type=soulsbattlegrounds:makima,limit=1] 499.2 -60 508 180 0
+/tp @e[type=soulsbattlegrounds:aizen,limit=1] 495.8 -60 508 180 0
+/summon soulsbattlegrounds:kuririn 504.8 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/summon soulsbattlegrounds:saitama 501.4 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/summon soulsbattlegrounds:makima 498.0 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+/summon soulsbattlegrounds:aizen 494.6 -60 508 {NoAI:1b,Rotation:[180f,0f]}
+espera 2
+/tick freeze
+/devc camera fixa 505.4 -59.0 504.6 0 6
+espera 3
+/devc print jw/00_kuririn
+/devc camera fixa 502.0 -59.0 504.6 0 6
+espera 3
+/devc print jw/01_saitama
+/devc camera fixa 498.6 -59.0 504.6 0 6
+espera 3
+/devc print jw/02_makima
+/devc camera fixa 495.2 -59.0 504.6 0 6
+espera 3
+/devc print jw/03_aizen
+sair
