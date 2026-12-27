@@ -4,10 +4,12 @@ package com.starkinhon.battlegroundsmod.client.fx;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -25,6 +27,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
@@ -42,8 +45,13 @@ public final class EscModel {
     private static final Map<String, EscModel> MODELS = new ConcurrentHashMap<>();
     static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "dragao_aizen", "kirin", "mao_areia", "dragao_madeira", "buda"};
 
-    // Models already unpacked, waiting for the first draw.
-    private static final Map<String, EscMesh> READ = new ConcurrentHashMap<>();
+    // Being unpacked on another thread, and those already going up to the graphics card (Warm).
+    private static final Map<String, CompletableFuture<Cooked>> COOKING = new HashMap<>();
+    private static final Map<String, EscModel> HALF = new HashMap<>();
+
+    // A model read, each part in the graphics card's own format.
+    private record Cooked(EscMesh mesh, List<ByteBufferBuilder> memory, List<MeshData> parts) {
+    }
 
     private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
@@ -95,10 +103,15 @@ public final class EscModel {
             return null;
         }
         EscModel m = MODELS.computeIfAbsent(name, n -> {
-            EscModel made = new EscModel(n);
+            EscModel made = HALF.remove(n);
+            if (made == null) {
+                made = new EscModel(n);
+            }
             try {
-                made.load();
-            } catch (RuntimeException | IOException e) {
+                while (!made.loadMore()) {
+                    // one part each time
+                }
+            } catch (RuntimeException e) {
                 made.fail(e);
             }
             return made;
@@ -106,16 +119,33 @@ public final class EscModel {
         return m.broken ? null : m;
     }
 
-    // Unpacks the files of big models before they are first drawn; safe off the render thread (no GL).
-    public static void preload(String... names) {
+    // Reads models on another thread and hands them to the graphics card a part at a time, before they are first drawn.
+    public static void warm(String... names) {
         for (String n : names) {
-            try {
-                if (!MODELS.containsKey(n)) {
-                    READ.put(n, read(n));
-                }
-            } catch (IOException | RuntimeException e) {
-                BattlegroundsMod.LOGGER.warn("Sculpted model {} could not be read early", n, e);
+            if (!SHADERS.containsKey(n) || MODELS.containsKey(n) || COOKING.containsKey(n) || HALF.containsKey(n)) {
+                continue;
             }
+            CompletableFuture<Cooked> f = CompletableFuture.supplyAsync(() -> cook(n), net.minecraft.Util.backgroundExecutor());
+            COOKING.put(n, f);
+            Warm.add(() -> {
+                if (MODELS.containsKey(n)) {
+                    return true;
+                }
+                if (!f.isDone()) {
+                    return false;
+                }
+                EscModel m = HALF.computeIfAbsent(n, EscModel::new);
+                try {
+                    if (!m.loadMore()) {
+                        return false;
+                    }
+                } catch (RuntimeException e) {
+                    m.fail(e);
+                }
+                HALF.remove(n);
+                MODELS.put(n, m);
+                return true;
+            });
         }
     }
 
@@ -131,37 +161,62 @@ public final class EscModel {
         BattlegroundsMod.LOGGER.error("Sculpted model {} is off until restart", name, e);
     }
 
-    private void load() throws IOException {
-        EscMesh mesh = READ.remove(name);
-        if (mesh == null) {
+    // No GL here: it runs on any thread.
+    private static Cooked cook(String name) {
+        EscMesh mesh;
+        try {
             mesh = read(name);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-        List<String> names = new ArrayList<>();
-        for (EscMesh.Joint j : mesh.joints) {
-            Bone b = new Bone(j.parent(), new Vector3f(j.x(), j.y(), j.z()));
-            bones.add(b);
-            byName.put(j.name(), b);
-            names.add(j.name());
-        }
+        Cooked c = new Cooked(mesh, new ArrayList<>(), new ArrayList<>());
         for (EscMesh.Part q : mesh.parts) {
             float[] pos = q.pos();
             byte[] normal = q.normal(), mask = q.masks();
+            // its own memory, given back as soon as it goes up: the shared one would stay as big as the biggest model
+            ByteBufferBuilder mem = new ByteBufferBuilder(Math.max(256, q.tris().length * DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL.getVertexSize()));
+            BufferBuilder out = new BufferBuilder(mem, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+            for (int v : q.tris()) {
+                int o = v * 5;
+                out.addVertex(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).setUv((mask[o + 1] & 255) / 255f, 0)
+                        .setColor(mask[o] & 255, mask[o + 2] & 255, mask[o + 3] & 255, mask[o + 4] & 255)
+                        .setNormal(normal[v * 3] / 127f, normal[v * 3 + 1] / 127f, normal[v * 3 + 2] / 127f);
+            }
+            c.memory.add(mem);
+            c.parts.add(out.buildOrThrow());
+        }
+        return c;
+    }
+
+    private Cooked cooked;
+
+    // Sends the next part up; true when there are no more.
+    private boolean loadMore() {
+        if (cooked == null) {
+            CompletableFuture<Cooked> f = COOKING.remove(name);
+            cooked = f == null ? cook(name) : f.join();
+            for (EscMesh.Joint j : cooked.mesh.joints) {
+                Bone b = new Bone(j.parent(), new Vector3f(j.x(), j.y(), j.z()));
+                bones.add(b);
+                byName.put(j.name(), b);
+            }
+        }
+        int i = pieces.size();
+        if (i < cooked.parts.size()) {
+            EscMesh.Part q = cooked.mesh.parts.get(i);
             VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            // its own memory, given back at once: the shared one would stay as big as the biggest model
-            try (ByteBufferBuilder mem = new ByteBufferBuilder(Math.max(256, q.tris().length * DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL.getVertexSize()))) {
-                BufferBuilder out = new BufferBuilder(mem, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-                for (int v : q.tris()) {
-                    int o = v * 5;
-                    out.addVertex(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).setUv((mask[o + 1] & 255) / 255f, 0)
-                            .setColor(mask[o] & 255, mask[o + 2] & 255, mask[o + 3] & 255, mask[o + 4] & 255)
-                            .setNormal(normal[v * 3] / 127f, normal[v * 3 + 1] / 127f, normal[v * 3 + 2] / 127f);
-                }
+            try (ByteBufferBuilder mem = cooked.memory.get(i)) {
                 vbo.bind();
-                vbo.upload(out.buildOrThrow());
+                vbo.upload(cooked.parts.get(i));
                 VertexBuffer.unbind();
             }
-            pieces.add(new Piece(q.mat(), names.get(q.a()), q.a(), q.b(), new Vector3f(q.cx(), q.cy(), q.cz()), vbo));
+            pieces.add(new Piece(q.mat(), cooked.mesh.joints.get(q.a()).name(), q.a(), q.b(), new Vector3f(q.cx(), q.cy(), q.cz()), vbo));
         }
+        if (pieces.size() < cooked.parts.size()) {
+            return false;
+        }
+        cooked = null;
+        return true;
     }
 
     // ---------- the pose ----------

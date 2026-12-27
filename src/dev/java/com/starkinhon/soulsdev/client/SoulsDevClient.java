@@ -20,6 +20,7 @@ public final class SoulsDevClient {
         NeoForge.EVENT_BUS.register(Teclas.class);
         NeoForge.EVENT_BUS.register(CameraDev.class);
         NeoForge.EVENT_BUS.register(Gravador.class);
+        NeoForge.EVENT_BUS.register(Medidor.class);
         NeoForge.EVENT_BUS.register(AutoMundo.class);
         NeoForge.EVENT_BUS.register(Mira.class);
         // editor de animação dentro do jogo (F7 / /devc anim)

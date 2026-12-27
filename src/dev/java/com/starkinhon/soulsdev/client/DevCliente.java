@@ -201,6 +201,10 @@ public final class DevCliente {
                     }
                     return ok(c, "gravando em " + Gravador.gravar(nome, Math.max(1, Math.min(60, cada))));
                 })));
+        root.then(Commands.literal("fps")
+                .then(Commands.literal("parar").executes(c -> ok(c, Medidor.fechar())))
+                .then(Commands.literal("livre").executes(c -> ok(c, Medidor.livre())))
+                .then(Commands.argument("nome", StringArgumentType.greedyString()).executes(c -> ok(c, Medidor.comecar(StringArgumentType.getString(c, "nome"))))));
         root.then(Commands.literal("marca")
                 .then(Commands.argument("texto", StringArgumentType.greedyString())
                         .executes(c -> ok(c, "MARCA " + StringArgumentType.getString(c, "texto")))));

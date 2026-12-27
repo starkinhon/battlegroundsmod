@@ -30,7 +30,7 @@ final class ArmaduraMalha {
     record Piece(int bone, int falls, float[] pos, float[] rgb, short[] chunk) {
     }
 
-    private static List<Piece> pieces;
+    private static volatile List<Piece> pieces;
 
     private ArmaduraMalha() {
     }

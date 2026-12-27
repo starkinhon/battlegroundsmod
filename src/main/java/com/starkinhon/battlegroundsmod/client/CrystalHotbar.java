@@ -98,20 +98,22 @@ public final class CrystalHotbar {
         CrystalInventory.sweep(g, lit, px, py, t, PLATE_W, PLATE_H, light ? 0xFFFFFFFF : R[6]);
 
         int selected = player.getInventory().selected;
-        for (int i = 0; i < 9; i++) {
-            int x = hx + 3 + i * 20;
-            int y = hy + 3;
-            CrystalInventory.slotFrame(g, x, y, 16, R, hue, light);
-            if (i == selected) {
-                // The selected slot: a bright rim (dark on the light plate) and a soft glow inside.
-                int rim = light ? R[1] : R[6];
-                g.fill(x - 3, y - 3, x + 19, y - 2, rim);
-                g.fill(x - 3, y + 18, x + 19, y + 19, rim);
-                g.fill(x - 3, y - 2, x - 2, y + 18, rim);
-                g.fill(x + 18, y - 2, x + 19, y + 18, rim);
-                g.fill(x, y, x + 16, y + 16, CrystalInventory.argb(R[4], 0.28f + 0.08f * (float) Math.sin(t * 4)));
+        GuiBatch.run(g, () -> {
+            for (int i = 0; i < 9; i++) {
+                int x = hx + 3 + i * 20;
+                int y = hy + 3;
+                CrystalInventory.slotFrame(g, x, y, 16, R, hue, light);
+                if (i == selected) {
+                    // The selected slot: a bright rim (dark on the light plate) and a soft glow inside.
+                    int rim = light ? R[1] : R[6];
+                    g.fill(x - 3, y - 3, x + 19, y - 2, rim);
+                    g.fill(x - 3, y + 18, x + 19, y + 19, rim);
+                    g.fill(x - 3, y - 2, x - 2, y + 18, rim);
+                    g.fill(x + 18, y - 2, x + 19, y + 18, rim);
+                    g.fill(x, y, x + 16, y + 16, CrystalInventory.argb(R[4], 0.28f + 0.08f * (float) Math.sin(t * 4)));
+                }
             }
-        }
+        });
         ItemStack offhand = player.getOffhandItem();
         int offX = 0;
         if (!offhand.isEmpty()) {

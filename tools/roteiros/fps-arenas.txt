@@ -1,0 +1,44 @@
+# Gerado por gera_fps.py: FPS de cada técnica nova, do Gilgamesh aos modelos esculpidos.
+/devc fechar
+/dev preparar
+/devc janela 1920 1080
+/devc fov 80
+/devc fps livre
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doMobSpawning false
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/devc camera jogador
+/devc fps arena gilgamesh entrada
+/soul desafios ir gilgamesh
+espera arena gilgamesh 3600
+espera 60
+/devc fps arena gilgamesh luta
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+espera 500
+/devc fps parar
+/gamemode creative
+/soul desafios sair
+espera 60
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/devc camera jogador
+/devc fps arena jinwoo entrada
+/soul desafios ir jinwoo
+espera arena jinwoo 3600
+espera 60
+/devc fps arena jinwoo luta
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+espera 500
+/devc fps parar
+/gamemode creative
+/soul desafios sair
+espera 60
+sair

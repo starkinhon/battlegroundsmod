@@ -4,7 +4,6 @@ package com.starkinhon.battlegroundsmod.client.fx;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -981,12 +980,18 @@ public final class BnFx {
             float PS = Math.max(1, p.maxR) / 0.82f;
             decal(p.c, PS, p.r / PS, 1, time, level, camera);
         }
+        // all of them in one draw: how much of A each one loses and its own time go in the vertices
+        BufferBuilder stains = STAINS.isEmpty() ? null : ShigDraw.begin();
         for (Stain s : STAINS) {
             double age = c - s.born();
             float a = (float) (Math.min(1, age / 0.3) * (1 - smooth((age - s.life() + 2) / 2)));
             if (a > 0.01f) {
-                flat(s.p().subtract(camera), s.r() / 0.82f, 1, a * 0.95f, 0.82f, time + s.seed());
+                flat(stains, s.p().subtract(camera), s.r() / 0.82f, a * 0.95f, s.seed());
             }
+        }
+        if (stains != null) {
+            set(1, 1, time, 0.82f, 0);
+            ShigDraw.draw(stains, shader, ShigDraw.ALPHA, false, false);
         }
         // the dark cores (alpha, back faces culled)
         double tt = now() + partialTick;
@@ -1184,17 +1189,19 @@ public final class BnFx {
     }
 
     // a flat smoky stain (POOLS_F) of half size h at p
-    private static void flat(Vec3 p, float h, float grow, float a, float rings, float time) {
-        BufferBuilder b = ShigDraw.begin();
+    private static void flat(BufferBuilder b, Vec3 p, float h, float a, float seed) {
         float x = (float) p.x, y = (float) p.y, z = (float) p.z;
-        vtx(b, x - h, y, z - h, 1, 1, 1, 1, 0, 0, 0, 1, 0);
-        vtx(b, x + h, y, z - h, 1, 1, 1, 1, 1, 0, 0, 1, 0);
-        vtx(b, x + h, y, z + h, 1, 1, 1, 1, 1, 1, 0, 1, 0);
-        vtx(b, x - h, y, z - h, 1, 1, 1, 1, 0, 0, 0, 1, 0);
-        vtx(b, x + h, y, z + h, 1, 1, 1, 1, 1, 1, 0, 1, 0);
-        vtx(b, x - h, y, z + h, 1, 1, 1, 1, 0, 1, 0, 1, 0);
-        set(1, a, time, rings, 0);
-        ShigDraw.draw(b, shader, ShigDraw.ALPHA, false, false);
+        int later = Math.round(seed * 600), less = Math.round((1 - a) * 32000);
+        stain(b, x - h, y, z - h, 0, 0, later, less);
+        stain(b, x + h, y, z - h, 1, 0, later, less);
+        stain(b, x + h, y, z + h, 1, 1, later, less);
+        stain(b, x - h, y, z - h, 0, 0, later, less);
+        stain(b, x + h, y, z + h, 1, 1, later, less);
+        stain(b, x - h, y, z + h, 0, 1, later, less);
+    }
+
+    private static void stain(BufferBuilder b, float x, float y, float z, float u, float v, int later, int less) {
+        ShigDraw.v(b, x, y, z, 1, 1, 1, 1, u, v, later, less, 0, 0, 0, 1, 0);
     }
 
     // The pool laid on the ground as it is (it sinks while the blocks go): a cell on each column's top, uv of the
@@ -1349,7 +1356,8 @@ public final class BnFx {
     // The ult's earth wave (the preview's bumpFn): the ground's columns on the ring rise by the wave's height
     // (amp * a sharp front, a long back), drawn as their top block stretched up from the ground.
     private static void wave(Wave w, PoseStack pose, BlockRenderDispatcher blocks, MultiBufferSource source, Vec3 camera, Level level) {
-        Set<Long> seen = new HashSet<>();
+        it.unimi.dsi.fastutil.longs.LongOpenHashSet seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        Vector3f look = Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector();
         int drawn = 0;
         double rf = w.rf;
         double step = 1.0 / Math.max(4, rf + 3.5);
@@ -1377,6 +1385,11 @@ public final class BnFx {
                     continue;
                 }
                 int top = topY(level, x, z) - 1;
+                // the whole column behind the camera's plane
+                if ((x + 0.5 - camera.x) * look.x + (z + 0.5 - camera.z) * look.z
+                        + Math.max((top - camera.y) * look.y, (top + h + 1 - camera.y) * look.y) < -1.5) {
+                    continue;
+                }
                 BlockState s = level.getBlockState(m.set(x, top, z));
                 if (s.isAir() || !s.getFluidState().isEmpty()) {
                     continue;

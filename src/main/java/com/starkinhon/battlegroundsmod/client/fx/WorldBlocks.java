@@ -17,7 +17,6 @@ import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -46,7 +45,7 @@ public final class WorldBlocks {
     // In place of blocks.renderSingleBlock(state, pose, source, light, NO_OVERLAY), with pose relative to the camera.
     public static void single(BlockRenderDispatcher blocks, BlockState state, PoseStack pose, MultiBufferSource source, int light) {
         if (broken || !IrisCompat.packOn()) {
-            blocks.renderSingleBlock(state, pose, source, light, OverlayTexture.NO_OVERLAY);
+            BlockQuads.single(blocks, state, pose, source, light);
             return;
         }
         if (noted.size() >= MAX) {
@@ -92,7 +91,7 @@ public final class WorldBlocks {
                 pose.translate(n.camX() - cam.x, n.camY() - cam.y, n.camZ() - cam.z);
                 pose.last().pose().mul(n.pose());
                 pose.last().normal().mul(n.normal());
-                blocks.renderSingleBlock(n.state(), pose, source, n.light(), OverlayTexture.NO_OVERLAY);
+                BlockQuads.single(blocks, n.state(), pose, source, n.light());
                 pose.popPose();
             }
             source.endBatch();

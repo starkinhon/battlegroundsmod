@@ -597,6 +597,10 @@ public final class JwTela extends Screen {
         int rest = id > SOLDIER ? rests(id) : have(id) == 0 ? next(id) : 0;
         boolean on = on(id);
         portrait(g, id, x, y, size, size, closed(id) ? .16f : rest > 0 || full(id) ? .4f : hover ? 1.35f : on ? 1.2f : .95f);
+        GuiBatch.run(g, () -> overCard(g, id, x, y, size, rest, on));
+    }
+
+    private void overCard(GuiGraphics g, int id, int x, int y, int size, int rest, boolean on) {
         g.fillGradient(x, y + size - 18, x + size, y + size, 0x00010512, 0xF2010512);
         String n = font.plainSubstrByWidth(called(id).getString(), size - 6);
         g.drawString(font, n, x + 4, y + size - 10, WHITE, true);
@@ -680,6 +684,10 @@ public final class JwTela extends Screen {
     }
 
     private static void edge(GuiGraphics g, int x0, int y0, int x1, int y1, int c) {
+        GuiBatch.run(g, () -> edgeNow(g, x0, y0, x1, y1, c));
+    }
+
+    private static void edgeNow(GuiGraphics g, int x0, int y0, int x1, int y1, int c) {
         g.fill(x0, y0, x1, y0 + 1, c);
         g.fill(x0, y1 - 1, x1, y1, c);
         g.fill(x0, y0 + 1, x0 + 1, y1 - 1, c);

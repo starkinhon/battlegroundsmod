@@ -69,6 +69,10 @@ final class JwAlma {
     // column out of its middle. uS: how wide it gets, uP: how far it has gone, 0 to 1.
     private static final JwGl.Mat BLAST = blast();
 
+    // Naming the class makes its shaders.
+    static void warm() {
+    }
+
     private static JwGl.Mat spirit() {
         JwGl.Mat m = JwGl.make(BOX, FIRE + """
                 #define PESO .5

@@ -42,7 +42,9 @@ public final class ArenaTemplate {
         // the stage is the ring-out)
     }
 
-    private static Map<String, Meta> meta;
+    private static volatile Map<String, Meta> meta;
+    // (its own lock: reading a whole arena holds the class for a while, and the screen asks for the list)
+    private static final Object META = new Object();
     private static final Map<String, SoftReference<ArenaTemplate>> CACHE = new HashMap<>();
 
     public final String id;
@@ -74,29 +76,37 @@ public final class ArenaTemplate {
         this.blocks = n;
     }
 
-    public static synchronized Map<String, Meta> meta() {
+    public static Map<String, Meta> meta() {
         if (meta == null) {
-            Map<String, Meta> map = new HashMap<>();
-            try (InputStream in = ArenaTemplate.class.getResourceAsStream(DIR + "arenas.json")) {
-                if (in != null) {
-                    JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-                    for (Map.Entry<String, JsonElement> e : root.entrySet()) {
-                        JsonObject o = e.getValue().getAsJsonObject();
-                        map.put(e.getKey(), new Meta(e.getKey(), o.get("R").getAsInt(), o.get("altura").getAsInt(),
-                                ints(o.getAsJsonArray("jogador")), ints(o.getAsJsonArray("desafiante")),
-                                floats(o.getAsJsonArray("neblina")), o.has("noite") && o.get("noite").getAsBoolean(),
-                                o.get("minY").getAsInt(), o.get("maxY").getAsInt(), o.has("nome") ? o.get("nome").getAsString() : e.getKey(),
-                                !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean(),
-                                o.has("luz") ? floats(o.getAsJsonArray("luz")) : null,
-                                o.has("fechada") && o.get("fechada").getAsBoolean()));
-                    }
+            synchronized (META) {
+                if (meta == null) {
+                    meta = readMeta();
                 }
-            } catch (IOException | RuntimeException e) {
-                BattlegroundsMod.LOGGER.error("Arenas: não li arenas.json", e);
             }
-            meta = map;
         }
         return meta;
+    }
+
+    private static Map<String, Meta> readMeta() {
+        Map<String, Meta> map = new HashMap<>();
+        try (InputStream in = ArenaTemplate.class.getResourceAsStream(DIR + "arenas.json")) {
+            if (in != null) {
+                JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (Map.Entry<String, JsonElement> e : root.entrySet()) {
+                    JsonObject o = e.getValue().getAsJsonObject();
+                    map.put(e.getKey(), new Meta(e.getKey(), o.get("R").getAsInt(), o.get("altura").getAsInt(),
+                            ints(o.getAsJsonArray("jogador")), ints(o.getAsJsonArray("desafiante")),
+                            floats(o.getAsJsonArray("neblina")), o.has("noite") && o.get("noite").getAsBoolean(),
+                            o.get("minY").getAsInt(), o.get("maxY").getAsInt(), o.has("nome") ? o.get("nome").getAsString() : e.getKey(),
+                            !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean(),
+                            o.has("luz") ? floats(o.getAsJsonArray("luz")) : null,
+                            o.has("fechada") && o.get("fechada").getAsBoolean()));
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            BattlegroundsMod.LOGGER.error("Arenas: não li arenas.json", e);
+        }
+        return map;
     }
 
     public static Meta meta(String id) {

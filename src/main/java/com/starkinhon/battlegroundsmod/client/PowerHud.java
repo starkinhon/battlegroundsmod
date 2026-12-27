@@ -174,7 +174,8 @@ public final class PowerHud {
             graphics.fill(left, top, right, top + columnHeight, 0xC8050308);
         }
 
-        header(graphics, font, power, data, shift, left, right, top, R, light);
+        GuiBatch.run(graphics, () -> header(graphics, font, power, data, shift, left, right, top, R, light));
+        RenderSystem.enableBlend();
 
         float namesAlpha = Mth.clamp((namesUntil - now) / 500f, 0, 1);
         boolean ultReady = data.ult >= PowerData.MAX_ULT;
@@ -190,10 +191,13 @@ public final class PowerHud {
             boolean variant = shiftHeld && slot >= PowerData.SLOT_SHIFT;
             boolean second = secondUlt(power, slot);
             slot(graphics, font, power, data, slot, x, y, s, ult || second, ultReady, variant, now, t, R, hue, light);
-            int keyLeft = keyChip(graphics, font, power, slot, left + 3, y + s / 2 - 5, data.cooldowns[slot] > 0 && !second, R, light);
-            if (namesAlpha > 0.03f || sharinganHeld(slot) != null) {
-                name(graphics, font, power, slot, keyLeft - 3, y + s / 2 - 4, ult || second, namesAlpha, R);
-            }
+            GuiBatch.run(graphics, () -> {
+                int keyLeft = keyChip(graphics, font, power, slot, left + 3, y + s / 2 - 5, data.cooldowns[slot] > 0 && !second, R, light);
+                if (namesAlpha > 0.03f || sharinganHeld(slot) != null) {
+                    name(graphics, font, power, slot, keyLeft - 3, y + s / 2 - 4, ult || second, namesAlpha, R);
+                }
+            });
+            RenderSystem.enableBlend();
         }
         if (spots != null) {
             CrystalInventory.stars(graphics, spots, left, top, t, new java.util.Random(builtFor.hashCode() * 13L + 1), R, light, 4);
@@ -340,7 +344,6 @@ public final class PowerHud {
     private static void slot(GuiGraphics graphics, Font font, Power power, PowerData data, int slot, int x, int y, int s, boolean ult,
                              boolean ultReady, boolean variant, long now, float t, int[] R, float hue, boolean light) {
         int cooldown = secondUlt(power, slot) ? 0 : data.cooldowns[slot];
-        boolean spent = cooldown >= PowerData.SPENT / 2;
         boolean cooling = cooldown > 0;
         boolean waitingUlt = ult && !ultReady;
         // another soul's skill on this key (SkillSwap): its own icon, name and color
@@ -388,6 +391,23 @@ public final class PowerHud {
                     (locked || unarmed ? 0.22f : cooling ? 0.42f : sharingan ? 0.5f : 1f) * (locked ? 1 : wakeAlpha));
         }
         RenderSystem.enableBlend();
+        boolean asleep = locked;
+        GuiBatch.run(graphics, () -> overIcon(graphics, font, power, data, slot, x, y, s, ult, waitingUlt, variant, now, t, R, light, swap, held, asleep, wake,
+                again, breath, pulse));
+        RenderSystem.enableBlend();
+    }
+
+    // What goes over a slot's icon.
+    private static void overIcon(GuiGraphics graphics, Font font, Power power, PowerData data, int slot, int x, int y, int s, boolean ult,
+                                 boolean waitingUlt, boolean variant, long now, float t, int[] R, boolean light,
+                                 com.starkinhon.battlegroundsmod.power.SkillSwap.Ref swap, com.starkinhon.battlegroundsmod.power.SkillSwap.Ref held,
+                                 boolean locked, float[] wake, float again, float breath, float pulse) {
+        int cooldown = secondUlt(power, slot) ? 0 : data.cooldowns[slot];
+        boolean spent = cooldown >= PowerData.SPENT / 2;
+        boolean cooling = cooldown > 0;
+        int ix = x + 1;
+        int iy = y + 1;
+        int icon = s - 2;
         if (wake != null) {
             wakeSweep(graphics, x, y, s, ix, iy, icon, wake[1], R);
         }

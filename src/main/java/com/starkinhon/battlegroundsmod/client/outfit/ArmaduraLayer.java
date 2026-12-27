@@ -56,6 +56,11 @@ public class ArmaduraLayer<T extends LivingEntity> extends RenderLayer<T, Player
         this.slim = slim;
     }
 
+    // reads the armour before somebody wears it
+    public static void warm() {
+        ArmaduraMalha.pieces();
+    }
+
     public static void clear() {
         STATES.clear();
         ArmaduraLascas.clear();

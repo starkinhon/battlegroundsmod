@@ -439,6 +439,10 @@ public final class JwBody {
 
     // ---------- the copies he leaves ----------
 
+    static void warm() {
+        ghostMat();
+    }
+
     private static JwGl.Mat ghostMat() {
         if (vulto == null) {
             JwGl.Mat m = JwGl.piece("vulto").mat;

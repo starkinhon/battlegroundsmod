@@ -18,6 +18,7 @@ in vec2 vUv;
 in vec3 vW;
 in vec3 vN;
 in vec4 vC;
+flat in vec2 vOwn;
 
 uniform float T;
 uniform float A;
@@ -87,19 +88,20 @@ void main() {
     }
     if (Mode < 1.5) {
         // 1, POOLS_F
+        float t = T + vOwn.x;
         vec2 q = (vUv - 0.5) * 2.0;
         float r = length(q), a = atan(q.y, q.x);
-        float n = fbm(vec2(a * 3.0, T * 0.5));
-        float edge = Rings * (0.86 + n * 0.2 + pow(fbm(vec2(a * 8.0, T * 0.8)), 3.0) * 0.2);
-        float sh = edge - r + (fbm(q * 5.0 + T * 0.35) - 0.5) * 0.1;
+        float n = fbm(vec2(a * 3.0, t * 0.5));
+        float edge = Rings * (0.86 + n * 0.2 + pow(fbm(vec2(a * 8.0, t * 0.8)), 3.0) * 0.2);
+        float sh = edge - r + (fbm(q * 5.0 + t * 0.35) - 0.5) * 0.1;
         float soft = smoothstep(-0.12, 0.14, sh);
         if (soft <= 0.003) {
             discard;
         }
-        float s1 = fbm(q * 2.2 + vec2(T * 0.12, -T * 0.08)), s2 = fbm(q * 5.0 - T * 0.2);
+        float s1 = fbm(q * 2.2 + vec2(t * 0.12, -t * 0.08)), s2 = fbm(q * 5.0 - t * 0.2);
         vec3 c = mix(vec3(0.010, 0.010, 0.013), vec3(0.085, 0.086, 0.10), smoothstep(0.35, 0.8, s1 * 0.7 + s2 * 0.3));
         c = mix(c, vec3(0.09, 0.09, 0.105), (1.0 - smoothstep(0.0, 0.16, sh)) * 0.45);
-        fragColor = vec4(c, soft * A);
+        fragColor = vec4(c, soft * (A - vOwn.y));
         return;
     }
     if (Mode < 2.5) {

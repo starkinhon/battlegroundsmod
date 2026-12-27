@@ -29,6 +29,7 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GLCapabilities;
+import org.lwjgl.opengl.KHRParallelShaderCompile;
 import org.lwjgl.system.MemoryUtil;
 
 import com.google.gson.JsonArray;
@@ -83,6 +84,8 @@ final class JwGl {
         }
     }
 
+    private static final Map<Integer, float[]> ZEROS = new HashMap<>();
+
     static final class Uniform {
         String name;
         int kind; // numbers in each one: 1, 2, 3, 4, 16; -1 a picture
@@ -97,8 +100,10 @@ final class JwGl {
         boolean depthWrite, depthTest;
         final List<Uniform> uniforms = new ArrayList<>();
         final Map<String, Integer> index = new HashMap<>();
+        final Map<String, Integer> slots = new HashMap<>(); // where the driver put each attribute
         int lModel, lModelView, lProj, lView, lNormal, lCam, lDepth, lRes, lNear, lFar, lCamF, lRo, lRoI, lRoS, lTm, lGlow, lPx, lDay;
         boolean depth, shell, failed;
+        int linking; // the program while the driver is still building it
 
         int slot(String name) {
             Integer i = index.get(name);
@@ -158,6 +163,10 @@ final class JwGl {
             broken = !ready;
         }
         return ready;
+    }
+
+    static boolean broken() {
+        return broken;
     }
 
     private static void load() throws IOException {
@@ -473,12 +482,54 @@ final class JwGl {
         int s = GL20.glCreateShader(type);
         GL20.glShaderSource(s, text);
         GL20.glCompileShader(s);
-        if (GL20.glGetShaderi(s, GL20.GL_COMPILE_STATUS) == 0) {
-            String log = GL20.glGetShaderInfoLog(s);
-            GL20.glDeleteShader(s);
-            throw new IllegalStateException(log);
-        }
         return s;
+    }
+
+    private static boolean parallel() {
+        GLCapabilities caps = GL.getCapabilities();
+        return caps.GL_KHR_parallel_shader_compile || caps.GL_ARB_parallel_shader_compile;
+    }
+
+    // Everything on its way to the graphics card before it is needed (JwWarm). Where the driver compiles on its own threads, all the
+    // shaders are handed over first and collected as they come; where it does not, they go one per frame.
+    static void warm() {
+        for (int i : BLOWS) {
+            light(mats[i]);
+        }
+        List<Mat> all = new ArrayList<>(List.of(mats));
+        all.addAll(LIGHTER.values());
+        all.addAll(OWN);
+        if (parallel()) {
+            for (Mat m : all) {
+                com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+                    begin(m);
+                    return true;
+                });
+            }
+        }
+        for (Mat m : all) {
+            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+                if (m.program == 0 && m.linking != 0 && parallel() && GL20.glGetProgrami(m.linking, KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == 0) {
+                    return false;
+                }
+                link(m);
+                return true;
+            });
+        }
+        for (Geo g : geos) {
+            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+                upload(g);
+                GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+                return true;
+            });
+        }
+        for (int i = 0; i < texs.length; i++) {
+            int t = i;
+            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+                texture(t);
+                return true;
+            });
+        }
     }
 
     static String vertexText(Mat m) {
@@ -491,6 +542,41 @@ final class JwGl {
         return FRAG + f.substring(0, i) + "void cenaMain()" + f.substring(i + 11) + GLOW;
     }
 
+    // Hands a shader to the driver without asking how it went, which would wait for it.
+    private static void begin(Mat m) {
+        if (m.program != 0 || m.linking != 0 || m.failed) {
+            return;
+        }
+        int v = compile(GL20.GL_VERTEX_SHADER, vertexText(m)), f = compile(GL20.GL_FRAGMENT_SHADER, fragmentText(m)), p = GL20.glCreateProgram();
+        GL20.glAttachShader(p, v);
+        GL20.glAttachShader(p, f);
+        GL20.glBindAttribLocation(p, 0, "position");
+        GL30.glBindFragDataLocation(p, 0, "fragColor");
+        GL20.glLinkProgram(p);
+        m.linking = p;
+    }
+
+    private static String problems(int program) {
+        StringBuilder b = new StringBuilder();
+        for (int s : shaders(program)) {
+            b.append('\n').append(GL20.glGetShaderInfoLog(s));
+        }
+        return b.toString();
+    }
+
+    private static int[] shaders(int program) {
+        int[] n = new int[1], s = new int[2];
+        GL20.glGetAttachedShaders(program, n, s);
+        return java.util.Arrays.copyOf(s, n[0]);
+    }
+
+    private static void clean(int program) {
+        for (int s : shaders(program)) {
+            GL20.glDetachShader(program, s);
+            GL20.glDeleteShader(s);
+        }
+    }
+
     private static boolean link(Mat m) {
         if (m.program != 0) {
             return true;
@@ -499,17 +585,12 @@ final class JwGl {
             return false;
         }
         try {
-            int v = compile(GL20.GL_VERTEX_SHADER, vertexText(m)), f = compile(GL20.GL_FRAGMENT_SHADER, fragmentText(m)), p = GL20.glCreateProgram();
-            GL20.glAttachShader(p, v);
-            GL20.glAttachShader(p, f);
-            GL20.glBindAttribLocation(p, 0, "position");
-            GL30.glBindFragDataLocation(p, 0, "fragColor");
-            GL20.glLinkProgram(p);
-            GL20.glDeleteShader(v);
-            GL20.glDeleteShader(f);
+            begin(m);
+            int p = m.linking;
             if (GL20.glGetProgrami(p, GL20.GL_LINK_STATUS) == 0) {
-                throw new IllegalStateException(GL20.glGetProgramInfoLog(p));
+                throw new IllegalStateException(GL20.glGetProgramInfoLog(p) + problems(p));
             }
+            clean(p);
             m.program = p;
             m.lModel = GL20.glGetUniformLocation(p, "modelMatrix");
             m.lModelView = GL20.glGetUniformLocation(p, "modelViewMatrix");
@@ -757,6 +838,7 @@ final class JwGl {
     // ---------- what is made here and not in the preview ----------
 
     private static int own = 1000;
+    private static final List<Mat> OWN = new ArrayList<>();
 
     // A shader of ours, in the preview's conventions. uniforms: name, kind.
     static Mat make(String vs, String fs, int blend, int side, Object... uniforms) {
@@ -776,6 +858,7 @@ final class JwGl {
             m.index.put(u.name, m.uniforms.size());
             m.uniforms.add(u);
         }
+        OWN.add(m);
         return m;
     }
 
@@ -948,7 +1031,7 @@ final class JwGl {
                     }
                     if (v == null) {
                         // what a shader keeps from the last draw is not ours: a number nobody set is zero, as in the preview
-                        v = new float[Math.max(1, u.kind) * u.many];
+                        v = ZEROS.computeIfAbsent(Math.max(1, u.kind) * u.many, float[]::new);
                     }
                     if (u.kind == -1) {
                         int id = v[0] < 0 ? -(int) v[0] : texture((int) v[0]);
@@ -1015,7 +1098,8 @@ final class JwGl {
                 if (a == null) {
                     continue;
                 }
-                int at = GL20.glGetAttribLocation(d.mat.program, g.attrs[i].name);
+                // (asking the driver makes it wait for everything drawn so far)
+                int at = d.mat.slots.computeIfAbsent(g.attrs[i].name, name -> GL20.glGetAttribLocation(d.mat.program, name));
                 if (at >= 0) {
                     GL20.glVertexAttribPointer(at, g.attrs[i].size, GL11.GL_FLOAT, false, 0, (long) up.position() * 4);
                 }
