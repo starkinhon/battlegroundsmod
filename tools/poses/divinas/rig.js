@@ -2,14 +2,15 @@
 // Boneco do Minecraft com pé plantado. Unidades: px do modelo (16 = 1 bloco), y pra cima, frente = +z, direita dele = -x.
 // Pose por alvos: o quadril e os PÉS têm lugar no mundo, a perna é que se vira pra ligar os dois. Por isso o pé que
 // apoia não escorrega. Braço e lâmina têm direção (yaw + = pra direita dele, pitch + = pra cima), contada a partir do peito.
+// Cabeça: hp olha pra baixo (+), hy vira pro lado além do alvo, hr deita no ombro.
 (function (root) {
 const T = root.THREE || require('three'), D = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
 const qE = (x, y, z, o) => new T.Quaternion().setFromEuler(new T.Euler(x * D, y * D, z * D, o || 'YXZ'));
 const dir = (y, p) => V(-Math.sin(y * D) * Math.cos(p * D), Math.sin(p * D), Math.cos(y * D) * Math.cos(p * D));
 const EASE = { linear: u => u, in: u => Math.pow(u, 1.8), out: u => 1 - Math.pow(1 - u, 3), inout: u => u * u * (3 - 2 * u) };
 // quem puxa e quem segue, em ticks: quadril e peito saem antes, a mão esquerda chega depois. Braço e lâmina no tempo exato.
-const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, bl: 0, ed: 0, la: 0, le: 0, hp: -0.6, fr: 0, fl: 0, sr: 0, sl: 0, xr: 0, xl: 0, g2: 0 };
-const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, bl: [0, -40], ed: [0, -1, 0], la: [0, -86], le: 0, hp: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], sr: [0, 0, 0], sl: [0, 0, 0], xr: 1, xl: 1, g2: 0, face: 0 };
+const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, bl: 0, ed: 0, la: 0, le: 0, hp: -0.6, hy: -0.6, hr: -0.6, fr: 0, fl: 0, sr: 0, sl: 0, xr: 0, xl: 0, g2: 0 };
+const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, bl: [0, -40], ed: [0, -1, 0], la: [0, -86], le: 0, hp: 0, hy: 0, hr: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], sr: [0, 0, 0], sl: [0, 0, 0], xr: 1, xl: 1, g2: 0, face: 0 };
 function fill(keys) { let p = BASE; return keys.map(k => p = { ...p, ease: 'inout', nome: undefined, ...k }); }
 const mix = (a, b, u) => Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * u) : a + (b - a) * u;
 function chan(ks, c, t) {
@@ -31,7 +32,7 @@ function solve(ks, t) {
   const at = (x, y, z) => V(x, y, z).applyQuaternion(R).add(H), out = { p, H };
   const M = (pos, q) => ({ pos, q });
   out.body = M(at(0, 12, 0), R);
-  out.head = M(at(0, 12, 0), qE(p.hp, chest + 57.3 * Math.sin((face - chest) * D), 0));
+  out.head = M(at(0, 12, 0), qE(p.hp, chest + 57.3 * Math.sin((face - chest) * D) + p.hy, p.hr));
   const limb = (top, d, fwd) => { const y = d.clone().negate().normalize(), x = V().crossVectors(y, fwd).normalize(), z = V().crossVectors(x, y); return M(top, new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z))); };
   for (const [n, f, s] of [['legR', F.r, -1], ['legL', F.l, 1]]) {
     const j = J(s), d0 = j.distanceTo(f), bend = Math.max(0, Math.min(1, (12 - d0) / 4)), fw = V(0, 0, 1).applyQuaternion(HY);

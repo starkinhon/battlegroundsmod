@@ -39,8 +39,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // B: the old Shift+X (Stark, 2026-11-09: the whole of it moved to the fifth skill), as in the 3D preview he approved
 // (forja/sukuna-desmantelar, "Shift+X"; ref: his first video; drawn by client/fx/CravadaRenderer). He sprints and punches
 // an uppercut on the run that throws the target up and forward; the punch carries him into a jump that passes over the
-// target's arc and catches it by the neck on the way down; he pulls it over his head and slams it into the ground (it
-// bounces and slides onto its back); the throw kicks him up and he comes down standing on it. The stomp spreads a web of
+// target's arc and grabs it by the wrist at the top; he spins once with it stretched out, pulls it over his shoulder and
+// hurls it into the ground (it bounces and turns onto its back); he flips down after it and lands with a foot on its face,
+// where he stays, only his head turning down at it (Stark 2026-12-26, forja/sukuna-cravada-folha). The stomp spreads a web of
 // cuts over the ground around the body in three stages, ~0.7 s apart, each wider; then the whole web cuts the ground
 // (four huge straight cuts across it) and the ground blows up along it: the web's own shape is cut out of the world's
 // blocks (CravadaWeb.cuts; gamerule soulsBlockDestruction; Stark 2026-11-09: no blocks thrown around), throwing everyone
@@ -262,7 +263,7 @@ public final class Cravada {
                 shake(caster, at, 1f, 16);
             }
             if (age == BTrack.LAND) {
-                Vec3 chest = target.position();
+                Vec3 chest = underFoot(caster, target, fwd);
                 if (alive) {
                     Combat.hurt(caster, target, STOMP);
                 }
@@ -272,13 +273,13 @@ public final class Cravada {
                 web(caster, target, level, chest, WEB_R[0], WEB, false);
             }
             if (age == BTrack.WEB2 || age == BTrack.WEB3) {
-                Vec3 chest = target.position();
+                Vec3 chest = underFoot(caster, target, fwd);
                 web(caster, target, level, chest, age == BTrack.WEB2 ? WEB_R[1] : WEB_R[2], WEB, false);
                 MoveSound.loose(level, chest, age == BTrack.WEB2 ? ModSounds.SUKUNA_CRAVADA_TEIA_1 : ModSounds.SUKUNA_CRAVADA_TEIA_2);
                 shake(caster, chest, age == BTrack.WEB2 ? 0.25f : 0.35f, 6);
             }
             if (age == BTrack.BOOM) {
-                Vec3 chest = target.position();
+                Vec3 chest = underFoot(caster, target, fwd);
                 if (alive) {
                     Combat.hurt(caster, target, BOOM);
                 }
@@ -287,7 +288,7 @@ public final class Cravada {
                 shake(caster, chest, 0.8f, 8);
             }
             if (age == BTrack.BURST) {
-                Vec3 chest = target.position();
+                Vec3 chest = underFoot(caster, target, fwd);
                 freeTarget.run();
                 send(caster, SukunaCravada.BURST, BlockRules.canBreak(level) ? 1 : 0, chest, fwd, seed);
                 burst(level, chest, fwd);
@@ -309,6 +310,11 @@ public final class Cravada {
             }
             return false;
         });
+    }
+
+    // The web's middle: the face under his foot, not the middle of the lying body.
+    private static Vec3 underFoot(LivingEntity caster, LivingEntity target, Vec3 fwd) {
+        return new Vec3(caster.getX() + fwd.x * 0.25, target.getY(), caster.getZ() + fwd.z * 0.25);
     }
 
     // Everyone else on the web, out to this reach: hurt (and thrown up when the ground blows).

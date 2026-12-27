@@ -8,6 +8,8 @@
 // mãos espalmadas no chão, uma ao lado da outra. SEM pose clara: palavras do canto, Clivar no pescoço e o combo (só
 // melhorados, com ele sempre folgado: a mão que não bate descansa, o queixo fica alto).
 (function (root) {
+// a Cravada: poses em cravada_corpo.js; cravada_giro.json = o agarrão, calculado pelo tools/sukuna/bake_b.js
+const CRAVADA = require('./cravada_corpo.js'), GIRO = require('./cravada_giro.json');
 const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
 const FIM = { ...PARADO, ease: 'inout' };
 const SOLTA_E = { la: [-34, -72], le: 0 }, SOLTA_D = { ra: [34, -72], re: 0 };
@@ -153,29 +155,9 @@ Object.assign(CLIPES, {
 });
 
 // ---- B: Cravada. No voo o corpo sobe e desce sozinho (BTrack): aqui os pés são contados de onde ele está ----
-const TEIA = { hip: [0, 5, -3.4], fr: [-5.2, 0, 5.2], fl: [5.2, 0, 5.2], yaw: 0, cy: 0, lean: 60, tilt: 0, ra: [-16, -74], la: [16, -74], re: 0, le: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], hp: 18 };
-const pulsa = t => [{ t: t - 3, lean: 56, hip: [0, 5.5, -3.4], hp: 10, ease: 'inout' }, { t, nome: t === 62 ? 'A teia abre mais' : undefined, lean: 63, hip: [0, 4.7, -3.4], hp: 24, ease: 'in' }, { t: t + 3, lean: 60, hip: [0, 5, -3.4], hp: 18, ease: 'out' }];
 Object.assign(CLIPES, {
   'sukuna.b_corre': [...SAIDA, ...corre(3, 40)],
-  'sukuna.b_golpe': [
-    { t: 0, hip: [0, 9.2, 0], fr: [-2.4, 0, -5], fl: [2.6, 0, 5], yaw: -10, cy: -34, lean: 26, tilt: 8, ra: [40, -78], re: .5, la: [-20, -20], le: .3, hp: -14 },
-    { t: 1, nome: 'Gancho correndo', hip: [0, 12, 1], fr: [-2.2, 0, -3], fl: [2, 0, 3], yaw: 6, cy: 28, lean: -8, tilt: -4, ra: [22, 78], re: 0, xr: 1.12, la: [-44, -62], le: 0, hp: -22, ease: 'in' },
-    { t: 2.4, xr: 1, fr: [-2, 1.6, -5.6], fl: [2, .6, 1.4], ra: [20, 84], ease: 'out' },
-    { t: 7, nome: 'Sobe junto', fr: [-2, 1.4, -4.4], fl: [2, 5.4, 6.6], cy: 20, lean: -4, ra: [24, 70], la: [-54, -30], hp: -26, ease: 'inout' },
-    { t: 15, fr: [-2, 2.6, -6.6], fl: [2, 6.6, 7.6], cy: -4, lean: 10, ra: [40, 14], la: [-60, 0], hp: -8, ease: 'inout' },
-    { t: 20, nome: 'Mira por cima', hip: [0, 12, 0], fr: [-2, 5, -8.6], fl: [2, 5.4, 7.4], cy: -10, lean: 30, ra: [30, -6], la: [-64, 14], hp: 16, ease: 'inout' },
-    { t: 23, nome: 'Pega no ar', cy: 22, lean: 48, ra: [36, -48], xr: 1.1, fr: [-2, 6, -9.4], fl: [2, 5, -8], la: [-70, 10], hp: 26, ease: 'in' },
-    { t: 24, xr: 1, ease: 'out' },
-    { t: 26, nome: 'Gira por cima', yaw: 0, cy: 0, lean: -26, ra: [2, 98], la: [-6, 92], fr: [-2, 3, 7], fl: [2, 3, 6], hp: -8, ease: 'inout' },
-    { t: 27, nome: 'Arremessa pro chão', lean: 44, ra: [4, -16], la: [-6, -14], xr: 1.1, xl: 1.1, fr: [-2, 5, -9], fl: [2, 4.4, -8.4], hp: 10, ease: 'in' },
-    { t: 28.6, lean: 54, ra: [10, -66], la: [-10, -66], xr: 1, xl: 1, ease: 'out' },
-    { t: 35, nome: 'Cai atrás', hip: [0, 12, 0], fr: [-2.6, 6.6, 6.4], fl: [2.6, 1.6, -4.6], lean: 18, ra: [66, -4], la: [-66, -4], hp: 26, ease: 'inout' },
-    { t: 44, nome: 'Junta os joelhos', fr: [-3.4, 7.4, 8.4], fl: [3.4, 7.4, 8.4], lean: 20, ra: [30, 62], la: [-30, 62], hp: 30, ease: 'inout' }, { t: 46.4, ra: [28, 68], la: [-28, 68], ease: 'linear' },
-    { t: 48, nome: 'As duas mãos no chão', ...TEIA, lean: 64, hip: [0, 4.4, -3.4], hp: 26, ease: 'in' }, { t: 51, ...TEIA, ease: 'out' },
-    ...pulsa(62), ...pulsa(76),
-    { t: 86, lean: 54, hip: [0, 5.8, -3.4], hp: 4, ease: 'inout' }, { t: 90, nome: 'A teia corta', lean: 66, hip: [0, 4.4, -3.4], hp: 28, ease: 'in' }, { t: 92, ...TEIA, ease: 'out' },
-    { t: 97, nome: 'O chão explode', lean: 54, hp: -10, ease: 'inout' }, { t: 107, lean: 52, hp: -14, ease: 'linear' },
-    { t: 115, nome: 'Levanta', hip: [0, 10, -.6], fr: [-4, 0, 3], fl: [4, 0, 2], lean: 16, ra: [22, -72], la: [-22, -72], hp: -6, ease: 'inout' }, { t: 127, ...FIM }],
+  'sukuna.b_golpe': [...CRAVADA.ANTES, ...GIRO, ...CRAVADA.DEPOIS],
 });
 
 // ---- C: Fuga ----
@@ -202,16 +184,7 @@ const PE = { hip: [0, 11.9, 0], fr: [-2.2, 0, .8], fl: [2.2, 0, -.8], ra: [30, -
 const LARGA = { hip: [0, 12, 0], fr: [-2.4, .6, -3.4], fl: [2.4, 0, 1.4], ra: [18, -80], la: [-18, -80], lean: 0, tilt: 0, cy: 0, hp: 38, re: 0, le: 0 };
 Object.assign(CLIPES, {
   // arremessada pra cima, mole na mão dele e na descida, depois de costas no chão, sacudida a cada corte da teia
-  'sukuna.b_alvo': [
-    { t: 0, ...PE }, { t: 1, ease: 'linear' },
-    { t: 2, hip: [0, 12, 0], fr: [-2.6, 1, 4.4], fl: [2.6, 1.4, 5], lean: 14, ra: [30, -20], la: [-30, -20], hp: -40, ease: 'out' },
-    { t: 5, fr: [-3, 1, 3], fl: [3, 2, 6], lean: -10, ra: [66, 24], la: [-60, 14], hp: -26, ease: 'inout' },
-    { t: 12, fr: [-2.6, 2.4, 6.6], fl: [2.6, .6, -2], lean: -4, ra: [74, 48], la: [-74, 30], hp: -10, ease: 'inout' }, { t: 21, fr: [-2.6, .6, -2], fl: [2.6, 1.6, 5], ra: [60, 30], la: [-70, 48], hp: 6, ease: 'inout' },
-    { t: 23.6, ...LARGA, hp: -18, ra: [10, -30], la: [-10, -30], ease: 'in' }, { t: 26, ...LARGA, ra: [14, -50], la: [-14, -50], ease: 'inout' },
-    { t: 27.4, ra: [16, 50], la: [-16, 50], hp: 10, fr: [-2.4, 1, 4], fl: [2.4, 2, 6], ease: 'inout' }, { t: 35, ra: [24, 78], la: [-24, 74], hp: -6, ease: 'inout' },
-    { t: 36.6, fr: [-3, 2, 6.4], fl: [3, 2.6, 7.4], ra: [70, 10], la: [-70, 10], hp: 30, lean: 8, ease: 'out' }, { t: 41, ...LARGA, fr: [-3.4, 0, .6], fl: [3.4, 0, -.4], ra: [70, 8], la: [-76, -10], hp: -4, ease: 'inout' },
-    ...[[48, 1], [62, .55], [76, .7], [90, 1]].flatMap(([t, f]) => [{ t: t - .4, fr: [-3.4, 0, .6], fl: [3.4, 0, -.4], ra: [70, 6], la: [-76, -8], lean: 0, hp: -4, ease: 'linear' }, { t: t + 1, fr: [-3.4, 1.6 * f, 6 * f], fl: [3.4, 1.8 * f, 6.6 * f], ra: [44, 26 * f], la: [-46, 22 * f], lean: 20 * f, hp: 34 * f, ease: 'out' }, { t: t + 5, fr: [-3.4, 0, .6], fl: [3.4, 0, -.4], ra: [70, 4], la: [-76, -8], lean: 0, hp: -4, ease: 'inout' }]),
-    { t: 107, ease: 'linear' }],
+  'sukuna.b_alvo': CRAVADA.ALVO,
 });
 // só na página: pendurado pelo pescoço, as mãos no braço dele, chutando cada vez menos
 const PENDURA = [{ t: 0, ...PE }, { t: 3, hip: [0, 12, 0], fr: [-2, .4, 2], fl: [2, .4, 1], ra: [-18, 44], la: [18, 44], hp: -24, ease: 'out' },
@@ -242,7 +215,7 @@ const SKILLS = [
     marcas: [{ t: 3, n: 'corre' }, { t: 14, n: 'agarra', hit: 1 }, { t: 20, n: 'prensa na parede', hit: 1 }, { t: 67, n: 'corta', hit: 1 }, { t: 88, n: 'a parede quebra', hit: 1 }] },
   { id: 'sukuna.clivar_fatal', nome: 'Clivar que mata', tecla: 'X, em quem tem pouca vida', ...junta([0, 'sukuna.clivar_pega'], [50, 'sukuna.clivar_solta']), marcas: [{ t: 0, n: 'agarra', hit: 1 }, { t: 50, n: 'corta em pedaços', hit: 1 }] },
   { id: 'sukuna.cravada', nome: 'Cravada', tecla: 'B', ...junta([0, 'sukuna.b_corre'], [14, 'sukuna.b_golpe']),
-    marcas: [{ t: 3, n: 'corre' }, { t: 15, n: 'gancho', hit: 1 }, { t: 37, n: 'pega no ar' }, { t: 41, n: 'arremessa' }, { t: 50, n: 'bate no chão', hit: 1 }, { t: 62, n: 'cai em cima, a teia', hit: 1 }, { t: 76, n: 'teia', hit: 1 }, { t: 90, n: 'teia', hit: 1 }, { t: 104, n: 'a teia corta', hit: 1 }, { t: 111, n: 'o chão explode', hit: 1 }] },
+    marcas: [{ t: 3, n: 'corre' }, { t: 15, n: 'gancho', hit: 1 }, { t: 31, n: 'agarra pelo braço', hit: 1 }, { t: 33, n: 'puxa e gira' }, { t: 41, n: 'passa por cima do ombro' }, { t: 44, n: 'arremessa' }, { t: 50, n: 'bate no chão', hit: 1 }, { t: 62, n: 'pisa na cara, a teia', hit: 1 }, { t: 76, n: 'teia', hit: 1 }, { t: 90, n: 'teia', hit: 1 }, { t: 104, n: 'a teia corta', hit: 1 }, { t: 111, n: 'o chão explode', hit: 1 }] },
   { id: 'sukuna.fuga', nome: 'Fuga', tecla: 'C, e C de novo', ...SO('sukuna.fuga'), solta: 228, marcas: [{ t: 24, n: 'as fitas de fogo' }, { t: 88, n: 'a bola' }, { t: 108, n: 'vira flecha' }, { t: 168, n: 'arco pronto' }, { t: 228, n: 'solta', hit: 1 }] },
 ];
 // tick em que andar já corta a pose (ela fica livre antes disso)
