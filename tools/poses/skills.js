@@ -71,18 +71,7 @@ S['aizen.um_dedo_corte'] = { keys: [
 // ===================== MADARA =====================
 // (tools/poses/divinas/madara.js, folha de poses 2026-12-26)
 
-// ===================== SUBALMAS (Rukia; Byakuya em subalmas/byakuya.js) =====================
-// sub.apontar_baixo: W4 E20 back8. Raises the blade, then points it down at the ground in front.
-const apBaixo = { twist: 10, lean: 14, drop: 1.6, ...stance, ra: { yaw: 4, pitch: -48 }, la: { yaw: 12, pitch: -84 }, head: { yaw: 0, pitch: 18 } };
-S['sub.apontar_baixo'] = { keys: [
-  P(0, REST),
-  P(3, { twist: 16, lean: -4, ...stance, ra: { yaw: 6, pitch: 46 }, la: { yaw: 10, pitch: -86 }, head: { yaw: 0, pitch: -6 } }, 'out'),
-  P(5, apBaixo, 'snap'),
-  P(7, { ...apBaixo, lean: 16, ra: { yaw: 4, pitch: -54 } }, 'out'),
-  P(19, apBaixo, 'inout'),
-  P(28, REST, 'inout'),
-] };
-
+// ===================== SUBALMAS (Rukia e Byakuya em subalmas/) =====================
 // sub.arco: W6 E22 back8. Side-on, left arm out holding the bow, the right hand draws back to the cheek.
 const arcoAim = { twist: 70, lean: 0, rl: { pitch: -10, out: 6 }, ll: { pitch: 12, out: 6 }, ra: { yaw: -10, pitch: 8 }, la: { yaw: 4, pitch: 8 },
   head: { yaw: 0, pitch: 2 } };
@@ -109,17 +98,6 @@ S['sub.cravar'] = { keys: [
   P(24, REST, 'inout'),
 ] };
 
-// sub.erguer: W6 E26 back8. Lifts the blade straight up over the head, chest out.
-const ergP = { lean: -8, ...stance, ra: { yaw: 4, pitch: 88 }, la: { yaw: 16, pitch: -84 }, head: { yaw: 0, pitch: -16 } };
-S['sub.erguer'] = { keys: [
-  P(0, REST),
-  P(4, { lean: 4, drop: 1, ...stance, ra: { yaw: 6, pitch: 20 }, la: { yaw: 14, pitch: -86 } }, 'out'),
-  P(6, ergP, 'snap'),
-  P(8, { ...ergP, lean: -10 }, 'out'),
-  P(25, ergP, 'inout'),
-  P(34, REST, 'inout'),
-] };
-
 // sub.estocada: W4 E14 back8. A fencer's thrust: side-on, right foot leading, the left hand up behind for balance.
 const fenGuard = { twist: -50, lean: 2, drop: 1.6, ra: { yaw: 14, pitch: -20 }, la: { yaw: 70, pitch: 10 }, rl: { pitch: 14, out: 3 },
   ll: { pitch: -16, out: 3 }, head: { yaw: 0, pitch: 4 } };
@@ -143,16 +121,6 @@ S['sub.gesto'] = { keys: [
   P(16, REST, 'inout'),
 ] };
 
-// sub.maos: W6 E30 back8. Hands brought together in front of the chest, head bowed a little.
-const maosP = { lean: 6, ...stance, drop: 0.8, ra: { yaw: -24, pitch: -6 }, la: { yaw: -24, pitch: -6 }, head: { yaw: 0, pitch: 10 } };
-S['sub.maos'] = { keys: [
-  P(0, REST),
-  P(4, { ...maosP, ra: { yaw: 10, pitch: -20 }, la: { yaw: 10, pitch: -20 } }, 'out'),
-  P(6, maosP, 'snap'),
-  P(28, { ...maosP, head: { yaw: 0, pitch: 6 } }, 'inout'),
-  P(38, REST, 'inout'),
-] };
-
 // sub.mascara: W4 E18 back8. The hand comes up over the face, the head bows into it, then lifts.
 const masc = { twist: 10, lean: 6, ...stance, ra: { yaw: -40, pitch: 50 }, la: { yaw: 10, pitch: -86 }, head: { yaw: 0, pitch: 12 } };
 S['sub.mascara'] = { keys: [
@@ -161,17 +129,6 @@ S['sub.mascara'] = { keys: [
   P(8, { ...masc, lean: 2, head: { yaw: 0, pitch: -4 } }, 'inout'),
   P(17, { ...masc, lean: 2, head: { yaw: 0, pitch: -6 } }, 'inout'),
   P(26, REST, 'inout'),
-] };
-
-// sub.palma: W3 E27 back8. Both palms out at the target.
-const palmP = { lean: 10, ...wide, drop: 1.8, ra: { yaw: 14, pitch: 4 }, la: { yaw: 14, pitch: 4 }, head: { yaw: 0, pitch: 4 } };
-S['sub.palma'] = { keys: [
-  P(0, REST),
-  P(2, { lean: -4, drop: 1, ...stance, ra: { yaw: 20, pitch: -30 }, la: { yaw: 20, pitch: -30 } }, 'out'),
-  P(3, palmP, 'snap'),
-  P(5, { ...palmP, lean: 14 }, 'out'),
-  P(26, palmP, 'inout'),
-  P(35, REST, 'inout'),
 ] };
 
 // sub.sinal: W6 E36 back8. A hand sign held up in front of the chest.

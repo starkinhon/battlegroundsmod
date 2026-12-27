@@ -110,12 +110,13 @@ public final class Rukia {
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 center = SubCommon.ground(level, SubCommon.aimPoint(caster, 24));
         float radius = 3f;
-        SubCommon.pose(caster, "sub.apontar_baixo");
+        SubCommon.pose(caster, "rukia.tsukishiro");
         SubCommon.busy(caster, 12);
         SubNet.send(level, SubNet.BL_TSUKI, 0, center, Vec3.ZERO, radius, 0, 0);
         SubCommon.sound(level, center, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.6f);
         Tasks.later(8, () -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "rukia.tsukishiro");
                 return;
             }
             SubCommon.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.8f);
@@ -140,7 +141,7 @@ public final class Rukia {
 
     private static boolean hakuren(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "sub.cravar");
+        SubCommon.pose(caster, "rukia.hakuren");
         SubCommon.busy(caster, 16);
         Vec3 feet = caster.position();
         Vec3 dir = SubCommon.flat(caster.getLookAngle());
@@ -154,6 +155,7 @@ public final class Rukia {
         Set<Integer> hit = new HashSet<>();
         Tasks.later(13, () -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "rukia.hakuren");
                 return;
             }
             SubCommon.sound(level, feet, SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.8f);
@@ -189,7 +191,7 @@ public final class Rukia {
 
     private static boolean shirafune(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "sub.estocada");
+        SubCommon.pose(caster, "rukia.shirafune");
         SubCommon.busy(caster, 12);
         Vec3 base = Byakuya.hand(caster).add(caster.getLookAngle().scale(0.1));
         Vec3 dir = caster.getLookAngle();
@@ -213,6 +215,9 @@ public final class Rukia {
         float s = (float) (0.13 * (1 - Math.cbrt(Math.max(0, 1 - stop / SHIRA_MAX))));
         int at = Math.round((0.35f + s) * 20);
         Tasks.later(7, () -> {
+            if (guard.broken()) {
+                SubCommon.cutPose(caster, "rukia.shirafune");
+            }
             SubCommon.sound(level, base, SoundEvents.GLASS_BREAK, 1f, 1.8f);
             SubCommon.sound(level, base, SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.4f);
         });
@@ -278,7 +283,7 @@ public final class Rukia {
             SubCommon.warn(caster, "rukia.no_target");
             return;
         }
-        SubCommon.pose(caster, "sub.palma");
+        SubCommon.pose(caster, "rukia.rikujokoro");
         SubCommon.busy(caster, 8);
         SubNet.send(level, SubNet.BL_RIKU, target.getId(), target.position(), Vec3.ZERO, 0, 0, 0);
         SubCommon.sound(level, target.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.6f);
@@ -295,13 +300,14 @@ public final class Rukia {
     }
 
     private static void soren(LivingEntity caster, ServerLevel level, SubCommon.Guard guard) {
-        SubCommon.pose(caster, "sub.maos");
+        SubCommon.pose(caster, "rukia.soren");
         SubCommon.busy(caster, 20);
         SubNet.send(level, SubNet.BL_SOREN, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 0.8f, 0.6f);
         // the chant: 0.75 s
         Tasks.later(15, () -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "rukia.soren");
                 SubNet.send(level, SubNet.BL_SOREN, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, -1);
                 return;
             }
@@ -324,7 +330,7 @@ public final class Rukia {
 
     private static boolean bankai(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "sub.erguer");
+        SubCommon.pose(caster, "rukia.bankai");
         SubCommon.busy(caster, CLIMB + 4);
         SubCommon.setState(caster, "rukia_bankai", CLIMB + ON);
         Freeze.hold(caster, CLIMB);
@@ -335,6 +341,7 @@ public final class Rukia {
         Set<Integer> flowers = new HashSet<>();
         Tasks.later(CLIMB, () -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "rukia.bankai");
                 SubNet.send(level, SubNet.BL_BANKAI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return;
             }
@@ -355,6 +362,9 @@ public final class Rukia {
                 }
                 if (age >= ON) {
                     end(caster, level);
+                    if (caster.isAlive()) {
+                        SubCommon.pose(caster, "rukia.degelo");
+                    }
                     return true;
                 }
                 return false;
