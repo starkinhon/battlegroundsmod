@@ -41,7 +41,7 @@ public final class Medidor {
         final long inicio = System.nanoTime(), lixo = lixo();
         final List<Double> quadros = new ArrayList<>(), placa = new ArrayList<>(), servidor = new ArrayList<>();
         final Map<String, Integer> tela = new HashMap<>(), mundo = new HashMap<>(), engasgo = new HashMap<>();
-        final List<String> piores = new ArrayList<>();
+        final List<String> piores = new ArrayList<>(), presos = java.util.Collections.synchronizedList(new ArrayList<>());
         int olhadasTela, olhadasMundo;
 
         Trecho(String nome) {
@@ -53,6 +53,7 @@ public final class Medidor {
     private static Path arquivo;
     private static long ultimo;
     private static volatile long tickDesde;
+    private static long ultimoPreso;
     private static volatile Thread tela, servidor;
     private static final List<StackTraceElement[]> NO_QUADRO = new ArrayList<>();
 
@@ -105,6 +106,7 @@ public final class Medidor {
                 media(t.placa), pior(t.placa, .99), media(t.servidor), pior(t.servidor, 1), lixo() - t.lixo, t.quadros.stream().filter(q -> q > ENGASGO).count());
         StringBuilder b = new StringBuilder("== ").append(linha).append('\n');
         t.piores.forEach(p -> b.append(p).append('\n'));
+        t.presos.forEach(p -> b.append(p).append('\n'));
         lista(b, "nos engasgos", t.engasgo, t.engasgo.values().stream().mapToInt(i -> i).max().orElse(1));
         lista(b, "tela", t.tela, t.olhadasTela);
         lista(b, "servidor", t.mundo, t.olhadasMundo);
@@ -171,9 +173,23 @@ public final class Medidor {
                     NO_QUADRO.add(p);
                 }
             }
-            if (s != null && tickDesde != 0) {
+            long desde = tickDesde;
+            if (s != null && desde != 0) {
                 t.olhadasMundo++;
-                conta(t.mundo, s.getStackTrace());
+                StackTraceElement[] p = s.getStackTrace();
+                conta(t.mundo, p);
+                long preso = (System.nanoTime() - desde) / 1_000_000;
+                if (preso > 150 && t.presos.size() < 12 && preso > ultimoPreso * 2) {
+                    // o servidor parado num tick só: a pilha inteira, de vez em quando
+                    ultimoPreso = preso;
+                    StringBuilder b = new StringBuilder("  servidor preso ha " + preso + " ms:");
+                    for (int i = 0; i < Math.min(40, p.length); i++) {
+                        b.append("\n      ").append(p[i]);
+                    }
+                    t.presos.add(b.toString());
+                }
+            } else {
+                ultimoPreso = 0;
             }
         }
     }

@@ -16,7 +16,7 @@ def lugar(alma, n=1, d=14):
     x += 400
     r = ['/dev soltar', '/kill @e[type=!player]', '/soul escolher ' + alma, '/soul semcooldown true', f'/tp @s {x} -60 0 0 0', 'espera 60']
     r += [HUSK % f'{x + (i - n // 2) * 3} -60 {d}' for i in range(n)]
-    return r + ['/devc camera tras 9 3', '/soul carregar', 'espera 15']
+    return r + ['/devc camera tras 9 3', '/devc fechar', '/soul carregar', 'espera 15']
 
 
 def golpe(alma, tecla, espera, shift=False, d=14, antes=(), vezes=1):
@@ -52,5 +52,8 @@ for a in ('gilgamesh', 'jinwoo'):
           f'/devc fps arena {a} luta', '/gamemode survival', '/effect give @s minecraft:resistance 6000 4 true', 'espera 500', '/devc fps parar', '/gamemode creative', '/soul desafios sair', 'espera 60']
 l += ['sair']
 open(os.path.join(AQUI, 'fps-desde-gilgamesh.txt'), 'w').write('\n'.join(l) + '\n')
+cabeca = l[:11]
+# só as arenas, pra achar quem para o servidor
+open(os.path.join(AQUI, 'fps-arenas.txt'), 'w').write('\n'.join(cabeca + l[l.index('/devc fps arena gilgamesh entrada') - 4:]) + '\n')
 t = sum(int(i.split()[1]) for i in l if i.startswith('espera ') and i.split()[1].isdigit()) / 20
 print(len(l), 'linhas,', round(t), 's')

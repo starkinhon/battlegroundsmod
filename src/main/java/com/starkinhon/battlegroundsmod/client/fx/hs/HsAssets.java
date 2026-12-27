@@ -59,11 +59,11 @@ public final class HsAssets {
         if (!PRELOADING.compareAndSet(false, true)) {
             return;
         }
+        com.starkinhon.battlegroundsmod.client.fx.EscModel.warm("golem_madeira", "dragao_madeira", "buda");
         Thread t = new Thread(() -> {
             for (String n : new String[] {"forest", "flowers", "dome", "prison"}) {
                 get(n);
             }
-            com.starkinhon.battlegroundsmod.client.fx.EscModel.preload("golem_madeira", "dragao_madeira", "buda");
         }, "souls-hashirama-preload");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);

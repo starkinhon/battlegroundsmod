@@ -19,6 +19,7 @@ espera 60
 /summon husk 30400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 30403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 espera 100
@@ -35,6 +36,7 @@ espera 60
 /summon husk 30800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 30803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -59,6 +61,7 @@ espera 60
 /summon husk 31200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 31203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -77,6 +80,7 @@ espera 60
 /summon husk 31600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 31603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -95,6 +99,7 @@ espera 60
 /summon husk 32000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 32003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -113,6 +118,7 @@ espera 60
 /summon husk 32400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 32403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -131,6 +137,7 @@ espera 60
 /summon husk 32800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 32803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -149,6 +156,7 @@ espera 60
 /summon husk 33200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 33203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -167,6 +175,7 @@ espera 60
 /summon husk 33600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 33603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -185,6 +194,7 @@ espera 60
 /summon husk 34000 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 34003 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -203,6 +213,7 @@ espera 60
 /summon husk 34400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 34403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -221,6 +232,7 @@ espera 60
 /summon husk 34800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 34803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -239,6 +251,7 @@ espera 60
 /summon husk 35200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 35203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -257,6 +270,7 @@ espera 60
 /summon husk 35600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 35603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -275,6 +289,7 @@ espera 60
 /summon husk 36000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 36003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -293,6 +308,7 @@ espera 60
 /summon husk 36400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 36403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -311,6 +327,7 @@ espera 60
 /summon husk 36800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 36803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -329,6 +346,7 @@ espera 60
 /summon husk 37200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 37203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -347,6 +365,7 @@ espera 60
 /summon husk 37600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 37603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -365,6 +384,7 @@ espera 60
 /summon husk 38000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 38003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -383,6 +403,7 @@ espera 60
 /summon husk 38400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 38403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -401,6 +422,7 @@ espera 60
 /summon husk 38800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 38803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -419,6 +441,7 @@ espera 60
 /summon husk 39200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 39203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -437,6 +460,7 @@ espera 60
 /summon husk 39600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 39603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -455,6 +479,7 @@ espera 60
 /summon husk 40000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 40003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -479,6 +504,7 @@ espera 60
 /summon husk 40400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 40403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -497,6 +523,7 @@ espera 60
 /summon husk 40800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 40803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -515,6 +542,7 @@ espera 60
 /summon husk 41200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 41203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -533,6 +561,7 @@ espera 60
 /summon husk 41600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 41603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -551,6 +580,7 @@ espera 60
 /summon husk 42000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 42003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -569,6 +599,7 @@ espera 60
 /summon husk 42400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 42403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -585,6 +616,7 @@ espera 20
 espera 60
 /summon husk 42800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /devc fps jinwoo 8 sombras lutando
@@ -603,6 +635,7 @@ espera 60
 /summon husk 43200 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 43203 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /dev sombras 255 20 10
@@ -633,6 +666,7 @@ espera 60
 /summon husk 43600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 43603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -651,6 +685,7 @@ espera 60
 /summon husk 44000 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 44003 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -669,6 +704,7 @@ espera 60
 /summon husk 44400 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 44403 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -687,6 +723,7 @@ espera 60
 /summon husk 44800 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 44803 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -705,6 +742,7 @@ espera 60
 /summon husk 45200 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /summon husk 45203 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /soul carregar
@@ -720,6 +758,7 @@ espera 20
 /tp @s 45600 -60 0 0 0
 espera 60
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /effect give @s resistance infinite 9 true
@@ -741,6 +780,7 @@ espera 200
 /tp @s 46000 -60 0 0 0
 espera 60
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /effect give @s resistance infinite 9 true
@@ -762,6 +802,7 @@ espera 160
 /tp @s 46400 -60 0 0 0
 espera 60
 /devc camera tras 9 3
+/devc fechar
 /soul carregar
 espera 15
 /effect give @s resistance infinite 9 true

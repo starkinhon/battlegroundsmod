@@ -156,18 +156,20 @@ public final class CrystalInventory {
         InventoryScreen.renderEntityInInventoryFollowsMouse(g, left + 26, top + 8, left + 75, top + 78, 30, 0.0625f, mouseX, mouseY, player);
 
         // Slots: dark (or light) glass with a soul colored rim. The crafting result (slot 0) gets a slightly bigger frame.
-        for (Slot slot : menu.slots) {
-            if (!slot.isActive()) {
-                continue;
+        GuiBatch.run(g, () -> {
+            for (Slot slot : menu.slots) {
+                if (!slot.isActive()) {
+                    continue;
+                }
+                int x = left + slot.x;
+                int y = top + slot.y;
+                if (slot.index == 0) {
+                    slotFrame(g, x - 1, y - 1, 18, R, hue, light);
+                } else {
+                    slotFrame(g, x, y, 16, R, hue, light);
+                }
             }
-            int x = left + slot.x;
-            int y = top + slot.y;
-            if (slot.index == 0) {
-                slotFrame(g, x - 1, y - 1, 18, R, hue, light);
-            } else {
-                slotFrame(g, x, y, 16, R, hue, light);
-            }
-        }
+        });
         // Arrow between the crafting grid and the result.
         int arrow = argb(light ? R[2] : R[6], 0.9f);
         g.fill(left + 136, top + 31, left + 146, top + 35, arrow);
@@ -181,6 +183,10 @@ public final class CrystalInventory {
 
     // A slot of inner size s at (x, y): soul colored halo, dark edge, glass with a light top/left and a shaded bottom/right.
     static void slotFrame(GuiGraphics g, int x, int y, int s, int[] R, float hue, boolean light) {
+        GuiBatch.run(g, () -> slotFrameNow(g, x, y, s, R, hue, light));
+    }
+
+    private static void slotFrameNow(GuiGraphics g, int x, int y, int s, int[] R, float hue, boolean light) {
         int glass = light ? mix(R[4], 0xA8A8A8, 0.55f) : mix(R[1], R[0], 0.45f);
         g.fill(x - 2, y - 2, x + s + 2, y + s + 2, argb(R[4], light ? 0.45f : 0.55f));
         g.fill(x - 1, y - 1, x + s + 1, y + s + 1, argb(light ? R[2] : R[0], 0.95f));
@@ -194,6 +200,10 @@ public final class CrystalInventory {
 
     // Three diagonal stripes of light running over the lit frame pixels (packed y << 16 | x, relative to (ox, oy)).
     static void sweep(GuiGraphics g, int[] pixels, int ox, int oy, float t, int w, int h, int color) {
+        GuiBatch.run(g, () -> sweepNow(g, pixels, ox, oy, t, w, h, color));
+    }
+
+    private static void sweepNow(GuiGraphics g, int[] pixels, int ox, int oy, float t, int w, int h, int color) {
         float pos = ((t * 70) % (w + h + 200)) - 100;
         for (int k = 0; k < 3; k++) {
             int c = argb(color, k == 1 ? 0.55f : 0.25f);
@@ -212,6 +222,10 @@ public final class CrystalInventory {
 
     // Little stars blinking on the frame and the corner pieces.
     static void stars(GuiGraphics g, int[] pixels, int ox, int oy, float t, Random rnd, int[] R, boolean light, int count) {
+        GuiBatch.run(g, () -> starsNow(g, pixels, ox, oy, t, rnd, R, light, count));
+    }
+
+    private static void starsNow(GuiGraphics g, int[] pixels, int ox, int oy, float t, Random rnd, int[] R, boolean light, int count) {
         if (pixels.length == 0) {
             return;
         }
@@ -242,6 +256,10 @@ public final class CrystalInventory {
 
     // Motes rising in the area (ox, oy, w, h).
     static void motes(GuiGraphics g, int ox, int oy, int w, int h, float t, Random rnd, int color, int count) {
+        GuiBatch.run(g, () -> motesNow(g, ox, oy, w, h, t, rnd, color, count));
+    }
+
+    private static void motesNow(GuiGraphics g, int ox, int oy, int w, int h, float t, Random rnd, int color, int count) {
         for (int i = 0; i < count; i++) {
             float mx = rnd.nextFloat() * w;
             float my = rnd.nextFloat() * h;

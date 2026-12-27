@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.ARBInstancedArrays;
@@ -32,6 +33,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.fx.FxPost;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -58,10 +60,11 @@ public final class GgGl {
         return lamps;
     }
 
-    private static final Map<String, Mesh> MESHES = new HashMap<>();
+    private static final Map<String, Mesh> MESHES = new java.util.concurrent.ConcurrentHashMap<>();
     // in the order they are drawn
     private static final Map<String, Batch> BATCHES = new LinkedHashMap<>();
     private static boolean loaded, broken;
+    private static CompletableFuture<Boolean> loading;
 
     static final class Mesh {
         String name;
@@ -154,24 +157,58 @@ public final class GgGl {
                 broken = true;
                 return false;
             }
-            try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/gg/malhas.bin"));
-                    DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(in, 1 << 16))) {
-                int n = d.readInt();
-                for (int i = 0; i < n; i++) {
-                    Mesh m = read(d);
-                    MESHES.put(m.name, m);
-                }
-                breakHull();
-                // the weapons seen from afar (two crossed planes) and a strip, for the streaks and the lightning
-                MESHES.put("cruz", planes("cruz", 2));
-                MESHES.put("tira", planes("tira", 1));
-            } catch (Exception e) {
-                broken = true;
-                BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's meshes", e);
+            if (loading == null) {
+                loading = CompletableFuture.supplyAsync(GgGl::load, net.minecraft.Util.backgroundExecutor());
+            }
+            broken = !loading.join();
+        }
+        return !broken;
+    }
+
+    // Read on another thread, then a mesh at a time to the graphics card (Warm).
+    public static void warm() {
+        if (loaded || broken || loading != null) {
+            return;
+        }
+        loading = CompletableFuture.supplyAsync(GgGl::load, net.minecraft.Util.backgroundExecutor());
+        Warm.add(() -> {
+            if (!loading.isDone()) {
                 return false;
             }
+            if (ready()) {
+                for (Mesh m : MESHES.values()) {
+                    Warm.add(() -> {
+                        upload(m);
+                        GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+                        return true;
+                    });
+                }
+                Warm.add(() -> {
+                    atlas();
+                    return true;
+                });
+            }
+            return true;
+        });
+    }
+
+    private static boolean load() {
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/gg/malhas.bin"));
+                DataInputStream d = new DataInputStream(new java.io.BufferedInputStream(in, 1 << 16))) {
+            int n = d.readInt();
+            for (int i = 0; i < n; i++) {
+                Mesh m = read(d);
+                MESHES.put(m.name, m);
+            }
+            breakHull();
+            // the weapons seen from afar (two crossed planes) and a strip, for the streaks and the lightning
+            MESHES.put("cruz", planes("cruz", 2));
+            MESHES.put("tira", planes("tira", 1));
+            return true;
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load Gilgamesh's meshes", e);
+            return false;
         }
-        return true;
     }
 
     private static Mesh read(DataInputStream d) throws java.io.IOException {

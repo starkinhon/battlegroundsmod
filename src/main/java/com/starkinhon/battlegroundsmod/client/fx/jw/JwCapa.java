@@ -145,6 +145,10 @@ final class JwCapa {
         return k * k * (3 - 2 * k);
     }
 
+    static void warm() {
+        meshes();
+    }
+
     private static void meshes() {
         if (tube != null) {
             return;

@@ -18,11 +18,14 @@ out vec2 vUv;
 out vec3 vW;
 out vec3 vN;
 out vec4 vC;
+// what a stain adds to T and takes from A (zero for everything else)
+flat out vec2 vOwn;
 
 void main() {
     vUv = UV0;
     vW = Position;
     vN = Normal;
     vC = Color;
+    vOwn = vec2(UV1) / vec2(600.0, 32000.0);
     gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
 }

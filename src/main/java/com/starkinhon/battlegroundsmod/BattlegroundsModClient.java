@@ -946,6 +946,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.BnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.gg.GgFx.tick();
+        com.starkinhon.battlegroundsmod.client.fx.Warm.tick(net.minecraft.client.Minecraft.getInstance().level);
         com.starkinhon.battlegroundsmod.client.fx.jw.JwFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.PnFx.tick();
         com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx.tick();

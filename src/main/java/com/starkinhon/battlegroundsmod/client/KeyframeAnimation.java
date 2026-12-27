@@ -45,7 +45,7 @@ public final class KeyframeAnimation {
     private record Channel(String bone, int target, Keyframe[] keys) {
     }
 
-    private static final Map<String, Optional<KeyframeAnimation>> CACHE = new HashMap<>();
+    private static final Map<String, Optional<KeyframeAnimation>> CACHE = new java.util.concurrent.ConcurrentHashMap<>();
     private static final float DEG = (float) (Math.PI / 180);
 
     private final List<Channel> channels;
@@ -158,6 +158,16 @@ public final class KeyframeAnimation {
     // The hand-made animation of this skill, if it has one.
     public static Optional<KeyframeAnimation> of(String skill) {
         return CACHE.computeIfAbsent(skill, KeyframeAnimation::load);
+    }
+
+    // All the hand-made animations there are.
+    public static List<String> names() {
+        List<String> out = new ArrayList<>();
+        for (ResourceLocation id : Minecraft.getInstance().getResourceManager().listResources("animations", id -> id.getNamespace().equals(BattlegroundsMod.MODID)
+                && id.getPath().endsWith(".json")).keySet()) {
+            out.add(id.getPath().substring("animations/".length(), id.getPath().length() - ".json".length()));
+        }
+        return out;
     }
 
     private static Optional<KeyframeAnimation> load(String skill) {

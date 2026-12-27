@@ -318,6 +318,10 @@ final class JwParts {
         return BnFx.topY(level, Mth.floor(x), Mth.floor(z));
     }
 
+    static void warm() {
+        meshes();
+    }
+
     private static void meshes() {
         if (quad != null) {
             return;

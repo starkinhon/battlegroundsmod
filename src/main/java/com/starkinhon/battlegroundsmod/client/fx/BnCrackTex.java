@@ -24,22 +24,43 @@ import net.minecraft.resources.ResourceLocation;
 public final class BnCrackTex {
     private static final int N = 512;
     private static final int[] SEEDS = {11, 23, 37, 51};
-    private static ResourceLocation[] ids;
+    private static final ResourceLocation[] IDS = new ResourceLocation[SEEDS.length];
+    // painted ahead of time on another thread (Warm), waiting to go to the graphics card
+    private static final java.util.concurrent.atomic.AtomicReferenceArray<NativeImage> READY = new java.util.concurrent.atomic.AtomicReferenceArray<>(SEEDS.length);
 
     private BnCrackTex() {
     }
 
     public static ResourceLocation get(int i) {
-        if (ids == null) {
-            ids = new ResourceLocation[SEEDS.length];
-            for (int k = 0; k < SEEDS.length; k++) {
-                ids[k] = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "dyn/bn_crack_" + k);
-                DynamicTexture t = new DynamicTexture(paint(SEEDS[k]));
-                t.setFilter(true, false);
-                Minecraft.getInstance().getTextureManager().register(ids[k], t);
-            }
+        int k = Math.floorMod(i, SEEDS.length);
+        if (IDS[k] == null) {
+            NativeImage done = READY.getAndSet(k, null);
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "dyn/bn_crack_" + k);
+            DynamicTexture t = new DynamicTexture(done != null ? done : paint(SEEDS[k]));
+            t.setFilter(true, false);
+            Minecraft.getInstance().getTextureManager().register(id, t);
+            IDS[k] = id;
         }
-        return ids[Math.floorMod(i, ids.length)];
+        return IDS[k];
+    }
+
+    // Paints them away from the render thread; each goes up in a frame of its own.
+    static void warm() {
+        for (int i = 0; i < SEEDS.length; i++) {
+            int k = i;
+            Warm.read(() -> {
+                READY.set(k, paint(SEEDS[k]));
+                Warm.later(() -> {
+                    get(k);
+                    NativeImage late = READY.getAndSet(k, null);
+                    if (late != null) {
+                        // it was needed before and painted again
+                        late.close();
+                    }
+                    return true;
+                });
+            });
+        }
     }
 
     private static NativeImage paint(int seed) {
