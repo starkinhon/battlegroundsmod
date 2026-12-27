@@ -12,7 +12,7 @@
     "resistencia": 1,
     "tempo": {
         "atrasoTicks": 20,
-        "duracaoTicks": 120
+        "duracaoTicks": 64
     },
     "animacao": {
         "transicaoTicks": 10,

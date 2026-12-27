@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -37,6 +36,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // No blocks are broken.
 public final class BlackBox {
     public static final String SKILL = BlackBoxSpec.SKILL;
+    // SKILL's pose holds while the box grows; this one plays from the moment it shuts.
+    private static final String SHUT_ANIMATION = "aizen.black_box_fecha";
     private static final double VIEW_DISTANCE = 160;
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static int nextId;
@@ -111,7 +112,6 @@ public final class BlackBox {
             // Let go: the box shuts on whatever size it reached.
             now.busyTicks = closeAt + 2;
             MoveSound.release(level, sound);
-            caster.swing(InteractionHand.MAIN_HAND, true);
             shut(caster, level, spec, id, base, halfWidth * scale[0], height * scale[0], (float) charge, scale[0], scaleMax, target, awakened);
             return true;
         });
@@ -137,6 +137,10 @@ public final class BlackBox {
 
         send(level, id, SHUT, base, halfWidth, height, charge, awakened);
         MoveSound.loose(level, middle, ModSounds.AIZEN_BOX_FECHA);
+        // The hand closes with the box, on the tick the first lance goes in.
+        if (caster.isAlive()) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SHUT_ANIMATION, awakened));
+        }
         Fx.effects(level, SKILL, awakened, "fechar", middle, Vec3.ZERO);
 
         List<Integer> stabAt = new ArrayList<>();
@@ -144,9 +148,6 @@ public final class BlackBox {
             stabAt.add(closeAt + (int) Math.round(i * (stabTicks - 1) / (double) Math.max(1, stabs - 1)));
         }
         Tasks.add(age -> {
-            if (age == closeAt + 2 && caster.isAlive()) {
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, false));
-            }
             if (stabAt.contains(age)) {
                 for (LivingEntity inside : inside(level, box, caster)) {
                     Combat.hurtMagic(caster, inside, perStab);
