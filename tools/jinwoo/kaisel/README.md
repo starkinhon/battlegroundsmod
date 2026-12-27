@@ -4,7 +4,7 @@ O corpo, as cores e os 21 clipes do Kaisel saem daqui. As outras sombras não pa
 
 - `modelo.py` e `anima.py`: feitos no Blender 5.3; montam o corpo, o esqueleto e as poses `parado`, `ruge` e `voo`.
 - `dados/`: o que o Blender exportou (`novo.json`, `novo_malha.bin`, `novo_anim.bin`) e o esqueleto antigo (`antigo.json`).
-- `jwc.js`: lê e escreve os `.jwc` e o `malhas.bin` sem perder nada.
+- `jwc.js`: lê e escreve os `.jwc` e o `malhas.bin`, que ficam no formato leve (`../port/leve.js`); lê o formato antigo também.
 - `portar.js`: lê os arquivos do Kaisel **antigo** e escreve os do novo.
 
 ## Refazer

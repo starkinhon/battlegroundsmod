@@ -205,13 +205,14 @@ final class JwGl {
         }
         Geo[] gg;
         try (InputStream in = open("malhas.bin")) {
-            JwIn d = new JwIn(in.readAllBytes());
-            if (d.i32() != 0x4a574d32) {
+            byte[] all = in.readAllBytes();
+            if (java.nio.ByteBuffer.wrap(all).getInt() != 0x4a574d33) {
                 throw new IOException("malhas.bin");
             }
-            gg = new Geo[d.v()];
+            JwCod d = new JwCod(all, 4);
+            gg = new Geo[d.u(220)];
             for (int i = 0; i < gg.length; i++) {
-                gg[i] = geo(d);
+                gg[i] = JwMesh.read(d);
                 gg[i].id = i;
             }
         }
@@ -421,49 +422,6 @@ final class JwGl {
             throw new IllegalStateException(a);
         }
         return s.replace(a, b);
-    }
-
-    private static Geo geo(JwIn d) {
-        Geo g = new Geo();
-        g.name = d.s();
-        g.verts = d.v();
-        g.attrs = new Attr[d.v()];
-        boolean indexed = d.u8() != 0;
-        for (int k = 0; k < g.attrs.length; k++) {
-            Attr a = g.attrs[k] = new Attr();
-            a.name = d.s();
-            a.size = d.u8();
-            int f = d.u8();
-            a.instance = (f & 1) != 0;
-            a.live = (f & 2) != 0;
-            if (a.live) {
-                continue;
-            }
-            a.count = d.v();
-            a.data = new float[a.count * a.size];
-            for (int j = 0; j < a.size; j++) {
-                float lo = d.f(), r = d.f();
-                int hi = d.p, low = d.p + a.count, q = 0;
-                for (int i = 0; i < a.count; i++) {
-                    int z = (d.b[hi + i] & 255) << 8 | d.b[low + i] & 255;
-                    q = q + ((z & 1) != 0 ? -(z >> 1) - 1 : z >> 1) & 65535;
-                    a.data[i * a.size + j] = lo + q / 65535f * r;
-                }
-                d.p += 2 * a.count;
-            }
-        }
-        if (indexed) {
-            g.lods = new int[d.u8()][];
-            for (int l = 0; l < g.lods.length; l++) {
-                int[] ix = g.lods[l] = new int[d.v()];
-                int q = 0;
-                for (int i = 0; i < ix.length; i++) {
-                    q += d.z();
-                    ix[i] = q;
-                }
-            }
-        }
-        return g;
     }
 
     static Mat mat(int i) {
