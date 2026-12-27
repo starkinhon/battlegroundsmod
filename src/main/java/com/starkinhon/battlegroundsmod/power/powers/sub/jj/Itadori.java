@@ -195,7 +195,7 @@ public final class Itadori {
         Mode m = new Mode();
         MODES.put(id, m);
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "jj.bf_ready");
+        SubCommon.pose(caster, "itadori.punho");
         SubCommon.busy(caster, 6);
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 0.7f, 1.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 0.5f, 0.6f);
@@ -328,7 +328,7 @@ public final class Itadori {
         Vec3 contact = JjCommon.contact(caster, target);
         Vec3 dir = target.position().subtract(caster.position()).normalize();
         Vec3 hold = target.position();
-        SubCommon.pose(caster, "jj.bf_punch");
+        SubCommon.pose(caster, "itadori.black_flash");
         SubCommon.busy(caster, fit + 6);
         Freeze.hold(caster, fit);
         Freeze.hold(target, fit + 2, a -> hold);
@@ -435,7 +435,7 @@ public final class Itadori {
         fwd = fwd.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, caster.getYRot()) : fwd.normalize();
         Vec3 center = SubCommon.ground(level, caster.position().add(fwd.scale(1.1)));
         int seed = SubCommon.RANDOM.nextInt(1 << 20);
-        SubCommon.pose(caster, "jj.slam_fist");
+        SubCommon.pose(caster, "itadori.teia");
         SubCommon.busy(caster, BURST + 4);
         Freeze.holdLookFree(caster, BURST);
         Tasks.add(age -> {
@@ -569,7 +569,7 @@ public final class Itadori {
             JjCommon.shorten(caster, 2, 40);
             return;
         }
-        SubCommon.pose(caster, "jj.line_cut");
+        SubCommon.pose(caster, "itadori.cortes");
         SubCommon.busy(caster, 12);
         SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
         Tasks.add(age -> {
@@ -612,7 +612,7 @@ public final class Itadori {
         int charge = 14;
         int dash = 5;
         int close = 10;
-        SubCommon.pose(caster, "jj.dash_charge");
+        SubCommon.pose(caster, "itadori.clivar_carga");
         SubCommon.busy(caster, charge + dash + close + 6);
         SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, charge + 2, 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.SHEEP_SHEAR, 1f, 1.4f);
@@ -622,6 +622,7 @@ public final class Itadori {
         Vec3[] from = {caster.position()};
         Tasks.add(age -> {
             if (guard.broken() || (t[0] != null && !t[0].isAlive())) {
+                SubCommon.cutPose(caster, "itadori.clivar");
                 Freeze.free(caster);
                 SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
                 if (t[0] != null) {
@@ -643,12 +644,13 @@ public final class Itadori {
                 // reach 12 x 1.6 (Stark 2026-11-29: he had to be too close to catch someone with it)
                 t[0] = JjCommon.target(caster, CLIVAR_REACH);
                 if (t[0] == null) {
+                    SubCommon.cutPose(caster, "itadori.clivar");
                     SubCommon.warn(caster, "itadori.miss");
                     JjCommon.shorten(caster, 2, 60);
                     return true;
                 }
                 from[0] = caster.position();
-                SubCommon.pose(caster, "jj.dash_run");
+                SubCommon.pose(caster, "itadori.clivar_corre");
                 JjCommon.carry(caster, dash, at);
                 SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
             }
@@ -662,7 +664,7 @@ public final class Itadori {
                 }
                 // The palm on them: the loop goes round, they are held while it closes.
                 Freeze.free(caster);
-                SubCommon.pose(caster, "jj.point_blank");
+                SubCommon.pose(caster, "itadori.clivar");
                 Freeze.hold(target, JjCommon.control(caster, target, close + 2));
                 SubCommon.sound(level, target.position(), SoundEvents.BOOK_PAGE_TURN, 1.2f, 1.2f);
                 DbCommon.hit(level, JjCommon.contact(caster, target), 0.6f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
@@ -733,7 +735,7 @@ public final class Itadori {
         int full = 22;
         int bossHold = SubCommon.RANDOM.nextFloat() < 0.5f ? 0 : full + press;
         int id = SubNet.newId();
-        SubCommon.pose(caster, "jj.blood_charge");
+        SubCommon.pose(caster, "itadori.sangue_carga");
         SubCommon.busy(caster, press + full + 30);
         SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1f, 0.6f);
         float[] k = {0};
@@ -746,6 +748,7 @@ public final class Itadori {
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "itadori.sangue");
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 0, 0, 1);
@@ -777,7 +780,7 @@ public final class Itadori {
                 pour[0] = thick[0] ? 18 : 6;
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
-                SubCommon.pose(caster, "jj.blood_shoot");
+                SubCommon.pose(caster, "itadori.sangue_jato");
                 SubCommon.busy(caster, pour[0] + 4);
                 DbCommon.screen(level, hands, thick[0] ? 30 : 29);
                 SubCommon.sound(level, hands, thick[0] ? SoundEvents.TRIDENT_RIPTIDE_3.value() : SoundEvents.TRIDENT_THROW.value(), 1.4f, thick[0] ? 0.7f : 1.7f);
@@ -837,6 +840,9 @@ public final class Itadori {
             if (t % 3 == 0) {
                 SubCommon.sound(level, end, SoundEvents.HONEY_BLOCK_BREAK, 0.9f, 0.7f);
             }
+            if (last) {
+                SubCommon.letGo(caster, "itadori.sangue_jato");
+            }
             return last;
         });
         return true;
@@ -850,6 +856,7 @@ public final class Itadori {
             SubCommon.warn(caster, "itadori.alma_nada");
             return false;
         }
+        SubCommon.pose(caster, "itadori.alma");
         if (caster instanceof ServerPlayer player) {
             SubNet.sendTo(player, Jj2Net.ITA_LIDS, t.getId(), Combat.center(t), Vec3.ZERO, 0, 0, 0);
         }
@@ -908,7 +915,7 @@ public final class Itadori {
     private static boolean escama(LivingEntity caster, ServerLevel level) {
         int beat = 7;
         int ticks = 200;
-        SubCommon.pose(caster, "jj.scale_on");
+        SubCommon.pose(caster, "itadori.escama");
         SubCommon.busy(caster, 26);
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6f, 1f);

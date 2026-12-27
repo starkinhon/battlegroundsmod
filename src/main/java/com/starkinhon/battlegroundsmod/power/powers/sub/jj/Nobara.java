@@ -268,7 +268,7 @@ public final class Nobara {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "jj.nail_throw");
+        SubCommon.pose(caster, "nobara.prego");
         hammer(caster, level, 7, 15);
         SubCommon.busy(caster, 12);
         DbCommon.cooldown(caster, 0, 14);
@@ -447,7 +447,7 @@ public final class Nobara {
         if (nails.isEmpty()) {
             return;
         }
-        SubCommon.pose(caster, "jj.hairpin");
+        SubCommon.pose(caster, "nobara.grampo");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 0, 160);
         SubCommon.sound(level, caster.position(), SoundEvents.ANVIL_LAND, 0.4f, 2f);
@@ -502,13 +502,14 @@ public final class Nobara {
         SubCommon.Guard guard = SubCommon.guard(caster);
         // The preview: doll up 0.6 s, the hammer 0.07 s, the thorns 0.12 s later.
         int hammer = 13;
-        SubCommon.pose(caster, "jj.resonance");
+        SubCommon.pose(caster, "nobara.ressonancia");
         hammer(caster, level, hammer - 2, hammer + 8);
         SubCommon.busy(caster, hammer + 8);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, hammer + 4, 1, false, false));
         SubCommon.sound(level, caster.position(), SoundEvents.GRINDSTONE_USE, 0.6f, 1.6f);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "nobara.ressonancia");
                 SubNet.send(level, SubNet.DOLL, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -554,7 +555,7 @@ public final class Nobara {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "jj.point_blank");
+        SubCommon.pose(caster, "nobara.martelada");
         hammer(caster, level, 4, 12);
         SubCommon.busy(caster, 10);
         // The preview: the nail set on the chest 0.24 s, the hammer 0.06 s.
@@ -605,7 +606,7 @@ public final class Nobara {
 
     private static void trail(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "jj.nail_field");
+        SubCommon.pose(caster, "nobara.trilha");
         hammer(caster, level, 3, 9);
         SubCommon.busy(caster, 8);
         LivingEntity aimed = caster instanceof Player ? null : JjCommon.target(caster, RANGE);
@@ -671,7 +672,7 @@ public final class Nobara {
 
     // B again: every loose nail rises 0.22 s (one after the other, 0.02 s apart) and flies together into `t`.
     private static void recall(LivingEntity caster, ServerLevel level, List<Nail> nails, LivingEntity t) {
-        SubCommon.pose(caster, "jj.hairpin");
+        SubCommon.pose(caster, "nobara.recolhe");
         SubCommon.busy(caster, 6);
         SubCommon.sound(level, caster.position(), SoundEvents.CHAIN_BREAK, 1f, 1.6f);
         SubCommon.sound(level, t.position(), SoundEvents.TRIDENT_RETURN, 1.2f, 1.5f);
@@ -759,7 +760,7 @@ public final class Nobara {
             return false;
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.pose(caster, "jj.nail_palm");
+        SubCommon.pose(caster, "nobara.compartilha");
         SubCommon.busy(caster, 14);
         hammer(caster, level, 9, 17);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 14, 1, false, false));
@@ -823,7 +824,7 @@ public final class Nobara {
 
     // The end of the 8 s: the hammer on her palm again, a giant Resonance on everyone tied, 3 s of stun.
     private static void finale(LivingEntity caster, ServerLevel level, List<LivingEntity> tied) {
-        SubCommon.pose(caster, "jj.nail_palm");
+        SubCommon.pose(caster, "nobara.final");
         SubCommon.busy(caster, 14);
         hammer(caster, level, 8, 16);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 14, 1, false, false));
