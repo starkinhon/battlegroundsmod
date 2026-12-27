@@ -39,6 +39,7 @@ public class AizenIllusionRenderer extends HumanoidMobRenderer<AizenIllusion, Pl
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
     }
 
+    // the owner in sight says their skin (with the Aparência da Alma on, the soul's); out of sight, the account's
     private PlayerSkin skin(AizenIllusion entity) {
         String boss = entity.bossSkin();
         if (!boss.isEmpty()) {
@@ -48,6 +49,10 @@ public class AizenIllusionRenderer extends HumanoidMobRenderer<AizenIllusion, Pl
         }
         var connection = Minecraft.getInstance().getConnection();
         PlayerInfo info = connection == null ? null : entity.owner().map(connection::getPlayerInfo).orElse(null);
+        if (entity.owner().map(id -> Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getPlayerByUUID(id)).orElse(null)
+                instanceof net.minecraft.client.player.AbstractClientPlayer owner) {
+            return owner.getSkin();
+        }
         return info != null ? info.getSkin() : entity.owner().map(DefaultPlayerSkin::get).orElseGet(() -> DefaultPlayerSkin.get(entity.getUUID()));
     }
 
