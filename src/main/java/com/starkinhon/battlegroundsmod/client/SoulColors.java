@@ -79,6 +79,14 @@ public final class SoulColors {
         return TABLE.get(id).hue();
     }
 
+    public static float sat(String id) {
+        return TABLE.get(id).sat();
+    }
+
+    public static int hsl(float h, float s, float l) {
+        return CrystalInventory.hsl(h, s, l) & 0xFFFFFF;
+    }
+
     // The seven shades, dark to light, with the saturation of the soul (the base ramp is tuned for 0.55).
     public static int[] ramp(String id) {
         Spec s = TABLE.get(id);

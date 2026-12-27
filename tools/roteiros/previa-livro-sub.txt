@@ -8,7 +8,7 @@
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-byakuya
@@ -20,7 +20,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-rukia
@@ -32,7 +32,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-goku
@@ -44,7 +44,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-vegeta
@@ -56,7 +56,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-freeza
@@ -68,7 +68,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-piccolo
@@ -80,7 +80,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-kame
@@ -92,7 +92,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-kuririn
@@ -104,7 +104,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-naruto
@@ -116,7 +116,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-sasuke
@@ -128,7 +128,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-kakashi
@@ -140,7 +140,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-gaara
@@ -152,7 +152,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-shikamaru
@@ -164,7 +164,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-ino
@@ -176,7 +176,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-itadori
@@ -188,7 +188,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-choso
@@ -200,7 +200,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-nanami
@@ -212,7 +212,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-nobara
@@ -224,7 +224,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-todo
@@ -236,7 +236,7 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-inumaki
@@ -248,11 +248,11 @@ espera 12
 espera 50
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 50
 /devc print sub-miwa
-/devc alvo aba -7
+/devc alvo baixaTudo
 /devc clique
 espera 40
 /devc print sub-baixando
@@ -263,7 +263,7 @@ espera 12
 espera 900
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 40
 /devc print sub-tudo

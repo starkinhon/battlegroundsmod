@@ -9,7 +9,7 @@ espera 80
 /devc tecla u 2
 espera 90
 /devc print livro
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 40
 /devc gravar tocando 2
@@ -17,25 +17,25 @@ espera 60
 /devc gravar parar
 /devc print previa-z
 # Roxo (skill 2, primeiro clipe = 6), depois o Irrestrito (clipe 8)
-/devc alvo aba -206
+/devc alvo skill 2
 /devc clique
 espera 60
 /devc print previa-c
-/devc alvo aba -108
+/devc alvo clipe 8
 /devc clique
 espera 80
 /devc print previa-irrestrito
 # X (clipe 4): no teste o servidor manda esse arquivo estragado de propósito
-/devc alvo aba -204
+/devc alvo skill 1
 /devc clique
 espera 40
 /devc print previa-falhou
 # "Baixar essa prévia inteira" e "Baixar todas as prévias": contagem, parar com outro clique, continuar com o livro fechado
-/devc alvo aba -6
+/devc alvo baixaAlma
 /devc clique
 espera 60
 /devc print baixa-uma
-/devc alvo aba -7
+/devc alvo baixaTudo
 /devc clique
 espera 40
 /devc print baixa-todas
@@ -52,7 +52,7 @@ espera 700
 espera 80
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 60
 /devc print alma-sukuna
@@ -64,7 +64,7 @@ espera 20
 espera 80
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 60
 /devc print alma-jinwoo
@@ -76,7 +76,7 @@ espera 20
 espera 80
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 60
 /devc print alma-pain
@@ -88,7 +88,7 @@ espera 20
 espera 80
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 60
 /devc print alma-destruction_god
@@ -98,10 +98,10 @@ espera 10
 espera 20
 /devc tecla u 2
 espera 90
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 20
-/devc alvo aba -5
+/devc alvo previa
 /devc clique
 espera 20
 /devc print fechada

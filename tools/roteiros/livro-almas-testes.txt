@@ -1,0 +1,74 @@
+# Livro das Almas em português: absorver, folhas no ar, Divinas, janelas.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=livro-almas-testes   (lang:pt_br no options.txt)
+dev preparar
+gamerule soulsBlockDestruction false
+gamemode creative
+devc janela 1920 1080
+espera 20
+soul escolher goku
+espera 60
+devc tecla u 2
+espera 8
+devc print livro2/01-abrindo
+espera 6
+devc print livro2/02-abrindo
+espera 40
+devc alvo cap 0
+devc clique
+espera 7
+devc print livro2/03-folha
+espera 40
+devc alvo alma uchiha_ghost
+devc clique
+espera 40
+devc print livro2/04-madara
+devc alvo botao
+devc segurar
+espera 12
+devc print livro2/05-segurando
+espera 14
+devc print livro2/06-baque
+espera 6
+devc print livro2/07-absorvida
+devc soltar
+espera 40
+devc print livro2/08-vestida
+devc alvo pele
+devc clique
+espera 20
+devc print livro2/09-pele
+devc alvo alma pain
+devc clique
+espera 40
+devc print livro2/10-pain
+devc alvo alma gilgamesh
+devc clique
+espera 40
+devc print livro2/11-gilgamesh
+devc alvo alma sukuna
+devc clique
+espera 42
+devc print livro2/12-sukuna
+devc alvo alma makima
+devc clique
+espera 40
+devc print livro2/13-makima
+devc alvo alma one_punch
+devc clique
+espera 40
+devc print livro2/14-saitama
+devc tecla escape 2
+espera 40
+# janelas
+devc janela 1280 720
+espera 10
+devc tecla u 2
+espera 50
+devc print livro2/40-720
+devc janela 854 480
+espera 20
+devc print livro2/41-480
+devc janela 1920 1009
+espera 20
+devc print livro2/42-1009
+devc sair
