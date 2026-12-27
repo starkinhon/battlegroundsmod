@@ -1,0 +1,14 @@
+# Animações das almas divinas
+
+Folhas de poses aprovadas pelo Stark na prévia: `madara.js`, `bills.js` e `gojo.js` (26/12/2026). As poses que ele mesmo fez
+(`madara.katon`, `gojo.dominio`, `gojo.dominio_relampago`) não passam por aqui.
+
+- `<alma>.js`: as poses-chave de cada golpe, em ticks. Os ticks de dano são os do código.
+- `rig.js`: monta o boneco a partir das chaves.
+- `conferir.js <alma>`: acha pé que escorrega, braço dentro do corpo e giro brusco.
+- `exportar.js <alma>`: grava os JSON em `animations/`.
+
+Precisa do three (`npm i three@0.160.0` em outra pasta) e de `NODE_PATH` apontando pro `node_modules` dela.
+Para ver como o jogo desenha: `python3 tools/poses/sheet/sheet.py --anim bills.bop --passo 1`.
+
+Se os tempos de um golpe mudarem no código, mude as poses e exporte de novo.

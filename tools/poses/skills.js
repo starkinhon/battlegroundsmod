@@ -1,5 +1,5 @@
 // Skill poses (everything not made by Stark in his editor: his are madara.katon and gojo.dominio, never touched here).
-// bills.hakai and bills.destruction_energy keep their Forja poses (Stark liked them as they were, 2026-11-07).
+// bills.hakai keeps its Forja pose (Stark liked it as it was, 2026-11-07).
 // Same rig and rules as anims.js (the pose guide from the emote study): wind up the other way, hold the peak a
 // moment, strike in 2-3 ticks, overshoot, settle; the whole body moves and the head keeps on the target.
 // Each entry: { keys, soltar?: ticks } baked to <skill>.json. The time of the skill's spec (souls_skills/<skill>.json,
@@ -33,170 +33,10 @@ const wide = { rl: { pitch: -4, out: 9 }, ll: { pitch: 4, out: 9 }, drop: 1.6 };
 const S = {};
 
 // ===================== GOJO =====================
-// gojo.azul: W6 E16 back8. Gojo doesn't wind up: the hand comes up to the chest, two fingers out, and flicks ahead.
-// Feet stay put, the body barely turns; the left hand hangs loose.
-const azulFlick = { twist: -6, lean: 3, ...stance, ra: { yaw: 4, pitch: 6 }, la: { yaw: 6, pitch: -96 }, head: { yaw: 0, pitch: 2 } };
-S['gojo.azul'] = { keys: [
-  P(0, REST),
-  P(4, { twist: 8, ...stance, ra: { yaw: -24, pitch: -6 }, la: { yaw: 6, pitch: -94 }, head: { yaw: 0, pitch: 4 } }, 'out'),
-  P(5, { twist: 10, ...stance, ra: { yaw: -28, pitch: -2 }, la: { yaw: 6, pitch: -94 }, head: { yaw: 0, pitch: 4 } }, 'inout'),
-  P(6, azulFlick, 'snap'),
-  P(8, { ...azulFlick, ra: { yaw: 6, pitch: 12 } }, 'out'),
-  P(14, azulFlick, 'inout'),
-  P(24, REST, 'inout'),
-] };
-
-// gojo.azul_maximo: held (up to 600). Both hands out, feet wide and low, leaning into it.
-const azulMax = { twist: 4, lean: 12, ...wide, drop: 2.4, ra: { yaw: 12, pitch: 2 }, la: { yaw: 12, pitch: 2 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.azul_maximo'] = { keys: [
-  P(0, REST),
-  P(3, { lean: -4, drop: 1, ra: { yaw: 30, pitch: -30 }, la: { yaw: 30, pitch: -30 }, ...stance }, 'out'),
-  P(8, azulMax, 'snap'),
-  P(10, { ...azulMax, ra: { yaw: 14, pitch: 6 }, la: { yaw: 14, pitch: 6 } }, 'out'),
-] };
-
-// gojo.vermelho_segurando: held. Three-quarter stance with the Red's side forward (Stark, 2026-11-07): right shoulder
-// and right foot ahead, the chest on a diagonal, the right arm out in front at shoulder height with the Red on the
-// fingertip; the left side stays back, the left hand loose by the hip. Calm, no step.
-const vermHold = { twist: -38, lean: 3, drop: 1.4, ra: { yaw: 2, pitch: 6 }, la: { yaw: 14, pitch: -98 },
-  rl: { pitch: 14, out: 4 }, ll: { pitch: -16, out: 5 }, head: { yaw: 0, pitch: 2 } };
-S['gojo.vermelho_segurando'] = { keys: [
-  P(0, REST),
-  // a small turn the other way first, the hand coming up by the chest
-  P(2, { twist: 8, drop: 0.6, ra: { yaw: -10, pitch: -40 }, la: { yaw: 8, pitch: -92 }, ...stance }, 'out'),
-  P(6, { ...vermHold, twist: -42, ra: { yaw: 2, pitch: 9 } }, 'inout'),
-  P(9, vermHold, 'inout'),
-] };
-// gojo.vermelho: W1 E11 back8. Fires from the held pose without stepping: the arm kicks up with the recoil, the right
-// shoulder is pushed back a little and the body rocks onto the back foot, then settles into the diagonal again.
-const vermKick = { ...vermHold, twist: -26, lean: -8, fwd: -1, ra: { yaw: 2, pitch: 30 }, head: { yaw: 0, pitch: -2 } };
-S['gojo.vermelho'] = { keys: [
-  P(0, vermHold),
-  P(1, vermKick, 'snap'),
-  P(3, { ...vermKick, lean: -10, ra: { yaw: 2, pitch: 36 } }, 'out'),
-  P(7, { ...vermHold, lean: 0, ra: { yaw: 2, pitch: 12 } }, 'inout'),
-  P(11, vermHold, 'inout'),
-  P(19, REST, 'inout'),
-] };
-
-// gojo.roxo_segurando: W40 then held. Arms open wide (Blue on the left, Red on the right), then slowly brought
-// together in front until the hands meet.
-const roxoOpen = { twist: 0, lean: -6, drop: 1.2, ...wide, ra: { yaw: 80, pitch: 6 }, la: { yaw: 80, pitch: 6 }, head: { yaw: 0, pitch: -8 } };
-const roxoJoin = { twist: 16, lean: 10, ...wide, drop: 2.2, ra: { yaw: 4, pitch: 2 }, la: { yaw: -2, pitch: 2 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.roxo_segurando'] = { keys: [
-  P(0, REST),
-  P(4, { drop: 0.8, ra: { yaw: 20, pitch: -60 }, la: { yaw: 20, pitch: -60 }, ...stance }, 'out'),
-  P(12, roxoOpen, 'inout'),
-  P(20, { ...roxoOpen, ra: { yaw: 84, pitch: 10 }, la: { yaw: 84, pitch: 10 } }, 'inout'),
-  P(36, { ...roxoJoin, ra: { yaw: 10, pitch: 4 }, la: { yaw: 6, pitch: 4 } }, 'inout'),
-  P(40, roxoJoin, 'out'),
-] };
-// gojo.roxo: W1 E15 back12. Lets it go standing tall: the hands part, the right stays pointing ahead, the left drops
-// away; the release pushes the chest back and the chin up, feet planted.
-const roxoGo = { twist: 12, lean: -10, ...wide, drop: 1.2, ra: { yaw: 4, pitch: 6 }, la: { yaw: 40, pitch: -60 }, head: { yaw: 0, pitch: -6 } };
-S['gojo.roxo'] = { keys: [
-  P(0, roxoJoin),
-  P(1, roxoGo, 'snap'),
-  P(3, { ...roxoGo, lean: -14, ra: { yaw: 4, pitch: 12 }, la: { yaw: 50, pitch: -66 } }, 'out'),
-  P(9, { ...roxoGo, lean: -6, ra: { yaw: 4, pitch: 4 }, la: { yaw: 30, pitch: -76 } }, 'inout'),
-  P(15, { ...roxoGo, lean: -4, ra: { yaw: 4, pitch: 2 }, la: { yaw: 20, pitch: -84 } }, 'inout'),
-  P(27, REST, 'inout'),
-] };
-
-// gojo.azul_black_flash_segurando: held. The left palm pulls the target in with the Blue; the right fist is cocked.
-const bfHold = { twist: 40, lean: 8, drop: 1.8, ra: { yaw: 120, pitch: -40 }, la: { yaw: -4, pitch: 0 }, rl: { pitch: -20, out: 5 },
-  ll: { pitch: 26, out: 5 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.azul_black_flash_segurando'] = { keys: [
-  P(0, REST),
-  P(2, { twist: 10, drop: 0.6, ra: { yaw: 30, pitch: -60 }, la: { yaw: 30, pitch: -30 }, ...stance }, 'out'),
-  P(6, bfHold, 'inout'),
-  P(9, { ...bfHold, twist: 44, ra: { yaw: 126, pitch: -36 } }, 'inout'),
-] };
-// gojo.azul_black_flash: W1 E37 back12 (Black Flash v2, PR #158). The punch lands at 1 and stays IN the target for the
-// fit (encaixeTicks 34) while the black lightning goes off, the body leaning into it and grinding; at the end the
-// last burst throws the target far: the fist drives through, then back.
-const bfHit = { twist: -40, lean: 26, drop: 2.4, fwd: 3.5, ra: { yaw: 6, pitch: 2 }, la: { yaw: 10, pitch: -150 }, rl: { pitch: -36, out: 3 },
-  ll: { pitch: 40, out: 3 }, head: { yaw: 0, pitch: 4 } };
-const bfGrind = { ...bfHit, twist: -46, lean: 30, drop: 2.8, fwd: 4 };
-const bfThrow = { ...bfHit, twist: -58, lean: 34, drop: 2.6, fwd: 5, ra: { yaw: 2, pitch: 6 }, la: { yaw: 20, pitch: -160 } };
-S['gojo.azul_black_flash'] = { keys: [
-  P(0, bfHold),
-  P(1, bfHit, 'snap'),
-  P(3, { ...bfHit, twist: -50, lean: 30, fwd: 4 }, 'out'),
-  P(12, bfGrind, 'inout'),
-  P(24, { ...bfGrind, twist: -48, lean: 32, drop: 3 }, 'inout'),
-  P(33, { ...bfGrind, twist: -44, lean: 28 }, 'inout'),
-  P(35, bfThrow, 'snap'),
-  P(38, { ...bfThrow, twist: -62, lean: 36 }, 'out'),
-  P(49, REST, 'inout'),
-] };
+// (tools/poses/divinas/gojo.js, folha de poses 2026-12-26; the two domains are Stark's own)
 
 // ===================== BILLS =====================
-// bills.hakai_bola: W96 E106 back3. A god doesn't throw: the ball forms over the raised hand, then the hand just
-// tips down to point at the target and the ball goes; the left hand never leaves his back.
-const bolaUp = { twist: 10, lean: -4, ra: { yaw: 10, pitch: 80 }, la: BACK, ...stance, head: { yaw: 0, pitch: -22 } };
-const bolaSend = { twist: 8, lean: 2, ra: { yaw: 6, pitch: 10 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-S['bills.hakai_bola'] = { keys: [
-  P(0, REST),
-  P(12, bolaUp, 'inout'),
-  P(90, { ...bolaUp, head: { yaw: 0, pitch: -18 } }, 'inout'),
-  P(95, { ...bolaUp, ra: { yaw: 10, pitch: 86 }, head: { yaw: 0, pitch: -6 } }, 'inout'),
-  P(98, bolaSend, 'out'),
-  P(100, { ...bolaSend, ra: { yaw: 6, pitch: 4 } }, 'out'),
-  P(105, bolaSend, 'inout'),
-  P(114, REST, 'inout'),
-] };
-
-// bills.hakaizinho: W8 E16 back2. The small one: the hand to the mouth, then a flick ahead.
-const zinhoMouth = { twist: 14, ra: { yaw: -30, pitch: 34 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-const zinhoFlick = { twist: -10, lean: 8, fwd: 1, ra: { yaw: 6, pitch: 6 }, la: BACK, ...stance, head: { yaw: 0, pitch: 2 } };
-S['bills.hakaizinho'] = { keys: [
-  P(0, REST),
-  P(5, zinhoMouth, 'out'),
-  P(7, { ...zinhoMouth, twist: 18 }, 'inout'),
-  P(8, zinhoFlick, 'snap'),
-  P(10, { ...zinhoFlick, ra: { yaw: 10, pitch: 14 } }, 'out'),
-  P(15, zinhoFlick, 'inout'),
-  P(22, REST, 'inout'),
-] };
-
-// bills.destruction_energy_chuva: flying, arms spread up while it rains down; let go when the last shot is out.
-const chuva = { twist: 0, lean: -10, ra: { yaw: 70, pitch: 40 }, la: { yaw: 70, pitch: 40 }, rl: { pitch: -14, out: 4 },
-  ll: { pitch: 8, out: 4 }, head: { yaw: 0, pitch: -16 } };
-S['bills.destruction_energy_chuva'] = { soltar: 12, keys: [
-  P(0, REST),
-  P(3, { drop: 1.4, ra: { yaw: 20, pitch: -70 }, la: { yaw: 20, pitch: -70 }, rl: { pitch: 10, out: 2 }, ll: { pitch: 10, out: 2 } }, 'out'),
-  P(8, { ...chuva, ra: { yaw: 74, pitch: 48 }, la: { yaw: 74, pitch: 48 } }, 'snap'),
-  P(12, chuva, 'inout'),
-  P(22, REST, 'inout'),
-] };
-
-// bills.destruction_sphere: held (up to 200), let go = the arm sweeps up and the ball flies up.
-const sphHold = { twist: 16, lean: 4, ra: { yaw: 8, pitch: 6 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-const sphUp = { twist: 4, lean: -10, ra: { yaw: 6, pitch: 80 }, la: BACK, ...stance, head: { yaw: 0, pitch: -26 } };
-S['bills.destruction_sphere'] = { soltar: 8, keys: [
-  P(0, REST),
-  P(3, { drop: 0.8, ra: { yaw: 16, pitch: -40 }, la: BACK, ...stance }, 'out'),
-  P(8, sphHold, 'inout'),
-  P(9, { ...sphHold, ra: { yaw: 8, pitch: -4 }, lean: 6 }, 'out'),
-  P(11, sphUp, 'snap'),
-  P(13, { ...sphUp, ra: { yaw: 6, pitch: 88 }, lean: -12 }, 'out'),
-  P(20, sphUp, 'inout'),
-  P(30, REST, 'inout'),
-] };
-
-// bills.destruction_touch: W30 E44 back5. Looks down at it, the finger pulls back a little, then pokes it.
-const touchAim = { twist: 12, lean: 8, ra: { yaw: 6, pitch: -38 }, la: BACK, ...stance, head: { yaw: 0, pitch: 22 } };
-const touchHit = { twist: -6, lean: 20, fwd: 1.5, drop: 1, ra: { yaw: 4, pitch: -54 }, la: BACK, ...stance, head: { yaw: 0, pitch: 34 } };
-S['bills.destruction_touch'] = { keys: [
-  P(0, REST),
-  P(12, touchAim, 'inout'),
-  P(27, { ...touchAim, twist: 18, lean: 4, ra: { yaw: 10, pitch: -22 } }, 'inout'),
-  P(30, touchHit, 'snap'),
-  P(32, { ...touchHit, lean: 24, ra: { yaw: 4, pitch: -60 } }, 'out'),
-  P(43, touchHit, 'inout'),
-  P(50, REST, 'inout'),
-] };
+// (tools/poses/divinas/bills.js, folha de poses 2026-12-26; bills.hakai keeps its Forja pose)
 
 // ===================== AIZEN =====================
 // aizen.black_box: the hand rises at the target, waits while the box builds (soltar), and closes when it shuts.
@@ -357,51 +197,7 @@ S['aizen.dedo_atras'] = { keys: [
 ] };
 
 // ===================== MADARA =====================
-// madara.katon_gigante: W8 E88 back6. Hands together at the chest (the seal), then leaning back and blowing up and
-// ahead, the arms up and out.
-const kgSeal = { twist: 0, lean: 8, drop: 2, ...stance, ra: { yaw: -26, pitch: -10 }, la: { yaw: -26, pitch: -10 }, head: { yaw: 0, pitch: 10 } };
-const kgBlow = { lean: -16, ...wide, drop: 1.8, ra: { yaw: 36, pitch: 50 }, la: { yaw: 36, pitch: 50 }, head: { yaw: 0, pitch: -30 } };
-S['madara.katon_gigante'] = { keys: [
-  P(0, REST),
-  P(5, kgSeal, 'out'),
-  P(7, { ...kgSeal, lean: 12 }, 'inout'),
-  P(8, kgBlow, 'snap'),
-  P(10, { ...kgBlow, lean: -20 }, 'out'),
-  P(50, { ...kgBlow, lean: -14 }, 'inout'),
-  P(86, kgBlow, 'inout'),
-  P(96, REST, 'inout'),
-] };
-
-// madara.meteoro: preparo 20, queda 70, back6. Calls it: the arm straight up, looking up; then points where it falls.
-function meteoro(fall, both) {
-  const call = { lean: -6, ...stance, ra: { yaw: 10, pitch: 86 }, la: both ? { yaw: 10, pitch: 86 } : { yaw: 20, pitch: -80 }, head: { yaw: 0, pitch: -26 } };
-  const point = { twist: 16, lean: 4, ...stance, ra: { yaw: 8, pitch: 34 }, la: both ? { yaw: 8, pitch: 34 } : { yaw: 20, pitch: -80 }, head: { yaw: 0, pitch: -10 } };
-  return [
-    P(0, REST),
-    P(6, { drop: 1.2, lean: 6, ...stance, ra: { yaw: 10, pitch: -70 }, la: { yaw: 10, pitch: -80 } }, 'out'),
-    P(18, call, 'inout'),
-    P(20, { ...call, ra: { yaw: 10, pitch: 90 } }, 'inout'),
-    P(23, point, 'snap'),
-    P(26, { ...point, ra: { yaw: 8, pitch: 28 } }, 'out'),
-    P(20 + fall - 2, point, 'inout'),
-    P(20 + fall + 8, REST, 'inout'),
-  ];
-}
-S['madara.meteoro'] = { keys: meteoro(70, false) };
-S['madara.meteoro_duplo'] = { keys: meteoro(120, true) };
-
-// madara.susanoo_corte: W9 E19 back5. He commands the Susanoo's blade with one wide sweep of the arm, out to the
-// right and across, standing his ground (the Susanoo does the swinging).
-const scOut = { twist: 14, ra: { yaw: 74, pitch: 8 }, la: { yaw: 10, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 2 } };
-const scAcross = { twist: -16, lean: 4, drop: 0.8, ra: { yaw: -46, pitch: -6 }, la: { yaw: 10, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 4 } };
-S['madara.susanoo_corte'] = { keys: [
-  P(0, REST),
-  P(7, scOut, 'inout'),
-  P(9, scAcross, 'snap'),
-  P(11, { ...scAcross, ra: { yaw: -52, pitch: -8 } }, 'out'),
-  P(17, scAcross, 'inout'),
-  P(24, REST, 'inout'),
-] };
+// (tools/poses/divinas/madara.js, folha de poses 2026-12-26)
 
 // ===================== SUBALMAS (Rukia, Byakuya) =====================
 // sub.apontar: W4 E34 back8. Points the sword (or finger) at the target.

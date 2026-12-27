@@ -39,6 +39,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // and their skills locked. Values come from souls_skills/madara.mangekyo.json (with a "despertado" block).
 public final class Mangekyo {
     public static final String SKILL = "madara.mangekyo";
+    private static final String ANIM = "madara.mangekyo_olhar";
 
     // Used when the file has no "sons" list: the Forja's starting sounds.
     private static final List<Som> DEFAULT_SOUNDS = List.of(
@@ -63,6 +64,7 @@ public final class Mangekyo {
         int frozen = cutscene.ativa() ? Math.max(delay, cutscene.duracaoTicks()) : delay;
         data.busyTicks = frozen;
         Freeze.hold(player, frozen);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.PlaySkillAnimation(player.getId(), ANIM, data.awakened));
         for (LivingEntity target : targets) {
             Freeze.hold(target, frozen);
         }

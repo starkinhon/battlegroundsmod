@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +53,8 @@ public final class Vermelho {
     public static final String SKILL = VermelhoSpec.SKILL;
     // The finger raised for as long as it is held (a pose with a very long wind-up, stopped when it fires).
     public static final String HOLD_ANIMATION = "gojo.vermelho_segurando";
+    // Shift + X, from showing up to landing on his feet, the shot included (VermelhoRenderer turns the body upside down).
+    public static final String SHIFT_ANIMATION = "gojo.vermelho_costas";
     // The Ability's cooldown is the tap's (Stark 2026-11-09, balance against Sukuna: 7 s -> 5 s, so Gojo has an answer at
     // range); the held one keeps its 15 s (rebalance 2026-11-20), counted from the press as before (HELD_COOLDOWN, raised when it fires).
     public static final int COOLDOWN = 240, HELD_COOLDOWN = 300;
@@ -197,7 +198,7 @@ public final class Vermelho {
         caster.setNoGravity(true);
         caster.setDeltaMovement(Vec3.ZERO);
         caster.hurtMarked = true;
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SHIFT_ANIMATION, awakened));
         MoveSound.own(level, spot, () -> SoundEvents.ENDERMAN_TELEPORT);
         MoveSound.own(level, spot.add(0, 1, 0), ModSounds.GOJO_VERMELHO_PREPARA);
         Fx.effects(level, SKILL, awakened, "teleporte", spot.add(0, 1, 0), caster.getLookAngle());
@@ -262,8 +263,9 @@ public final class Vermelho {
             range = Math.max(1, azul.pos().subtract(from).dot(dir) - azul.radius() * 0.5);
         }
         double length = range;
-        caster.swing(InteractionHand.MAIN_HAND, true);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+        if (shift == null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+        }
         send(level, caster, id, FIRED, (float) c, shift != null);
         ModPayloads.VermelhoBlast blast = new ModPayloads.VermelhoBlast(from, dir, (float) length, (float) radius, (float) speed, (float) c);
         for (ServerPlayer player : level.players()) {

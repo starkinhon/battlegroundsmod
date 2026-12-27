@@ -74,6 +74,7 @@ public final class DestructionBop {
         Fx.effects(level, SKILL, awakened, "sumir", caster, 0);
         place(caster, spot, yaw(seen), 0);
         Freeze.hold(caster, TELL);
+        animation(caster, DestructionBopSpec.ANIM_TELL);
         data.busyTicks = TELL + 2;
         Fx.effects(level, SKILL, awakened, "aparecer", caster, 0);
         SkillSounds.play(level, spec.sons(), "aparecer", 0, 0, onde -> caster.position(), screens(caster, target));
@@ -163,8 +164,8 @@ public final class DestructionBop {
                 PacketDistributor.sendToPlayer(player, new ModPayloads.BopCutscene(caster.getId(), target.getId(), awakened, end));
             }
         }
-        animation(caster, "bills", awakened);
-        animation(target, "alvo", awakened);
+        animation(caster, DestructionBopSpec.ANIM);
+        animation(target, DestructionBopSpec.ANIM_VICTIM);
         Fx.effects(level, SKILL, awakened, "parar", target, flick);
         SkillSounds.play(level, spec.sons(), "parar", 0, flick, onde -> Combat.center(target), screens(caster, target));
 
@@ -387,8 +388,8 @@ public final class DestructionBop {
         }
     }
 
-    private static void animation(LivingEntity entity, String part, boolean awakened) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new ModPayloads.PlaySkillAnimation(entity.getId(), SKILL + "#" + part, awakened));
+    private static void animation(LivingEntity entity, String name) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new ModPayloads.PlaySkillAnimation(entity.getId(), name, false));
     }
 
     // The players whose screen this is about ("tela" sounds, the cutscene).

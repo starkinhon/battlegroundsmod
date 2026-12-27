@@ -10,8 +10,6 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import com.starkinhon.battlegroundsmod.client.cutscene.CutscenePlayer;
-import com.starkinhon.battlegroundsmod.skill.AgarraoSpec;
-import com.starkinhon.battlegroundsmod.skill.DestructionBopSpec;
 import com.starkinhon.battlegroundsmod.skill.EsferaSpec;
 import com.starkinhon.battlegroundsmod.skill.AnimationSpec;
 import com.starkinhon.battlegroundsmod.skill.PoseTimeline;
@@ -92,8 +90,7 @@ public final class SkillAnimations {
     private SkillAnimations() {
     }
 
-    // "skill#part" plays one part of a move with several steps, timed by the server (see AgarraoSpec.phase); the
-    // number after a second # is how long the part runs, when only the server knows (a dash until it reaches someone).
+    // "skill#part" plays one part of a move with several steps, timed by the server (see EsferaSpec.phase).
     // An empty skill stops whatever is playing (the move was cut off).
     public static void play(int entityId, String skill, boolean awakened) {
         if (com.starkinhon.battlegroundsmod.network.ModPayloads.PlaySkillAnimation.RELEASE.equals(skill)) {
@@ -137,7 +134,7 @@ public final class SkillAnimations {
         if (keyframes.isPresent() && who != null) {
             KEYFRAMED.put(entityId, new Keyframed(keyframes.get(), who.tickCount, keyframeEnd(skill, awakened), skill, -1));
             if (skill.startsWith(SWORD_PREFIX) || skill.startsWith(FIST_PREFIX) || skill.startsWith(NUVEM_PREFIX)
-                    || skill.startsWith(SUKUNA_PREFIX) || keyframes.get().followLook()) {
+                    || skill.startsWith(SUKUNA_PREFIX) || keyframes.get().squareBody()) {
                 // The cuts and punches are made facing ahead: the body turns with the aim, or they would go off to the side.
                 SQUARE.add(entityId);
                 return;
@@ -148,18 +145,8 @@ public final class SkillAnimations {
             }
         }
         String[] parts = skill.split("#");
-        if (parts.length > 1 && AgarraoSpec.SKILL.equals(parts[0])) {
-            int ticks = parts.length > 2 ? Integer.parseInt(parts[2]) : 0;
-            play(entityId, AgarraoSpec.get(awakened).phase(parts[1], ticks));
-            return;
-        }
         if (parts.length > 1 && EsferaSpec.SKILL.equals(parts[0])) {
             play(entityId, EsferaSpec.get(awakened).phase(parts[1]));
-            return;
-        }
-        if (parts.length > 1 && DestructionBopSpec.SKILL.equals(parts[0])) {
-            play(entityId, DestructionBopSpec.get(awakened).phase(parts[1]));
-            SQUARE.add(entityId);
             return;
         }
         play(entityId, SkillSpecs.get(skill, AnimationSpec.class, awakened));
@@ -325,6 +312,15 @@ public final class SkillAnimations {
         }
     }
 
+    // Ticks into a move from which walking off cuts its pose short (never, for most of them).
+    private static double freeAt(Keyframed keyframed) {
+        if (keyframed.skill().startsWith(MOON_FORM_PREFIX)) {
+            return MOON_FORM_FREE;
+        }
+        float free = keyframed.animation().free();
+        return free < 0 ? Double.MAX_VALUE : free * 20;
+    }
+
     // How long a hand-made animation runs, the last pose held to the end. Gojo's domain: until the tunnel is over.
     private static int keyframeEnd(String skill, boolean awakened) {
         if (skill.startsWith(SWORD_PREFIX) || skill.startsWith(FIST_PREFIX) || skill.startsWith(NUVEM_PREFIX) || skill.startsWith(SUKUNA_PREFIX)) {
@@ -486,7 +482,7 @@ public final class SkillAnimations {
         Keyframed keyframed = KEYFRAMED.get(entity.getId());
         if (keyframed != null && ageInTicks != 0) {
             double raw = raw(entity, keyframed, ageInTicks);
-            if (keyframed.skill().startsWith(MOON_FORM_PREFIX) && keyframed.releasedAt() < 0 && raw > MOON_FORM_FREE
+            if (keyframed.releasedAt() < 0 && raw > freeAt(keyframed)
                     && raw < keyframed.endTicks() && entity.walkAnimation.speed(ageInTicks - entity.tickCount) > 0.2f) {
                 keyframed = new Keyframed(keyframed.animation(), keyframed.startTick(), (int) raw, keyframed.skill(), -1);
                 KEYFRAMED.put(entity.getId(), keyframed);

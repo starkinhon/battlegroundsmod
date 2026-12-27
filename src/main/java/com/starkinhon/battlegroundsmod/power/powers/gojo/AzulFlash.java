@@ -27,7 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
@@ -47,8 +46,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // in the pull, floating in the slow motion, folded on the fist (a jolt each wave), tumbling in the throw, lying stunned.
 public final class AzulFlash {
     public static final String SKILL = BlackFlashSpec.SKILL;
-    // The pulling pose (the left arm out, the right fist cocked back), held until the punch.
+    // The pulling pose (the left arm out, the right fist at his side), held until the slow motion.
     public static final String HOLD_ANIMATION = "gojo.azul_black_flash_segurando";
+    // The fist going back while the target comes in slowly.
+    public static final String SLOW_ANIMATION = "gojo.azul_black_flash_lento";
     public static final int COOLDOWN = 260;
     public static final int SLOW = 0;
     public static final int PUNCH = 1;
@@ -152,6 +153,8 @@ public final class AzulFlash {
                         phase[0] = Phase.SLOW;
                         phaseStart[0] = age + 1;
                         limp(target, ModPayloads.Limp.SLOW, slowTicks, 0);
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
+                                new ModPayloads.PlaySkillAnimation(caster.getId(), SLOW_ANIMATION, awakened));
                         MoveSound.own(level, contact, ModSounds.GOJO_FLASH_LENTO);
                         Fx.effects(level, SKILL, awakened, "lento", contact, dir);
                         send(level, new ModPayloads.BlackFlash(SLOW, caster.getId(), contact, dir, (float) charge[0], slowTicks));
@@ -184,7 +187,6 @@ public final class AzulFlash {
             Vec3 contact, Vec3 dir, Vec3 end, Vec3[] hold, Vec3[] stopAt) {
         BlackFlashSpec.Golpe golpe = spec.golpe();
         int fit = Math.max(1, golpe.encaixeTicks());
-        caster.swing(InteractionHand.MAIN_HAND, true);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
         MoveSound.loose(level, contact, ModSounds.GOJO_FLASH_SOCO);
         Fx.effects(level, SKILL, awakened, "blackFlash", contact, dir);

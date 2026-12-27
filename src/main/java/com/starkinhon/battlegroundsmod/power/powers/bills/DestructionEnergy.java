@@ -30,7 +30,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -111,7 +110,6 @@ public final class DestructionEnergy {
             // Thrown: the hand comes down and the ball goes.
             now.busyTicks = 4;
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, false));
-            caster.swing(InteractionHand.MAIN_HAND, true);
             LivingEntity target = lock(caster, spec.alvo().alcance());
             Vec3 aim = target != null ? Combat.center(target) : aimPoint(caster, bola.alcance());
             Vec3 dir = aim.subtract(pos[0]);

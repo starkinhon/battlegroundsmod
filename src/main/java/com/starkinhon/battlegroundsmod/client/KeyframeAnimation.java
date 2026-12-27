@@ -34,7 +34,8 @@ import net.minecraft.util.Mth;
 // the hand's own frame, applied Z then Y then X, with nothing flipped (see SkillAnimations.wrist).
 // Optional, for the skill poses made with tools/poses: "soltar": s, where a held skill waits (the time stops there until
 // the server says the key was let go, then the rest plays: the throw); "segueMira": true, the head keeps following the
-// aim and the body turns with it while the animation plays.
+// aim and the body turns with it while the animation plays; "corpoReto": true, only the body turns (the head is the
+// animation's own); "livre": s, from when walking off cuts the rest short (the player is free again by then).
 public final class KeyframeAnimation {
     private record Keyframe(float time, float x, float y, float z, boolean smooth) {
     }
@@ -51,13 +52,18 @@ public final class KeyframeAnimation {
     private final float length;
     private final float release;
     private final boolean followLook;
+    private final boolean squareBody;
+    private final float free;
 
-    private KeyframeAnimation(List<Channel> channels, Keyframe[] wrist, float length, float release, boolean followLook) {
+    private KeyframeAnimation(List<Channel> channels, Keyframe[] wrist, float length, float release, boolean followLook,
+            boolean squareBody, float free) {
         this.channels = channels;
         this.wrist = wrist;
         this.length = length;
         this.release = release;
         this.followLook = followLook;
+        this.squareBody = squareBody;
+        this.free = free;
     }
 
     // Seconds where the animation waits for the key to be let go, or -1 when it doesn't.
@@ -68,6 +74,16 @@ public final class KeyframeAnimation {
     // True when the head follows the aim on top of the animation (and the body turns with it).
     public boolean followLook() {
         return followLook;
+    }
+
+    // True when the body is kept square with where the entity looks while it plays.
+    public boolean squareBody() {
+        return squareBody || followLook;
+    }
+
+    // Seconds from which walking cuts it short, or -1 when it never does.
+    public float free() {
+        return free;
     }
 
     // Seconds, from the file's "length" (or the last keyframe).
@@ -181,7 +197,9 @@ public final class KeyframeAnimation {
         float length = root.has("length") ? root.get("length").getAsFloat() : end;
         float release = root.has("soltar") ? root.get("soltar").getAsFloat() : -1;
         boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
-        return new KeyframeAnimation(channels, wrist, length, release, followLook);
+        boolean squareBody = root.has("corpoReto") && root.get("corpoReto").getAsBoolean();
+        float free = root.has("livre") ? root.get("livre").getAsFloat() : -1;
+        return new KeyframeAnimation(channels, wrist, length, release, followLook, squareBody, free);
     }
 
     // Dev only (the animation editor of the Souls Dev, never in the released game): this skill plays this animation

@@ -32,7 +32,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -58,7 +57,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // themselves), the launched one and the Unlimited one from one message each.
 public final class Roxo {
     public static final String SKILL = RoxoSpec.SKILL;
-    // Arms open while the spheres come round, then the hands brought together in front of the chest, held.
+    // His arms bring the spheres round from behind him, the hands meet as they get to the front, and it is held there.
     public static final String HOLD_ANIMATION = "gojo.roxo_segurando";
     public static final int COOLDOWN = 900;
     // The Unlimited Purple's own cooldown, a bit over the Roxo's (Stark 2026-11-25: Blue + Red made it faster than
@@ -181,7 +180,6 @@ public final class Roxo {
             }
         }
         double range = reach;
-        caster.swing(InteractionHand.MAIN_HAND, true);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
         ModPayloads.RoxoShot shot = new ModPayloads.RoxoShot(id, caster.getId(), from, dir, new Vec3(v0, accel, vMax), new Vec3(radius, range, c));
         for (ServerPlayer player : level.players()) {
