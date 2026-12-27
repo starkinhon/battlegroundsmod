@@ -1,0 +1,270 @@
+# "Ver prévia" no Livro das Almas em cada SubAlma: abre, baixa o primeiro vídeo e tira print; no fim baixa todas.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=previa-livro-sub
+/devc fechar
+/devc janela 1280 720
+/dev preparar
+/gamemode creative
+/soul escolher byakuya
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-byakuya
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher rukia
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-rukia
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher goku
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-goku
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher vegeta
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-vegeta
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher freeza
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-freeza
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher piccolo
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-piccolo
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher kame
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-kame
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher kuririn
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-kuririn
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher naruto
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-naruto
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher sasuke
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-sasuke
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher kakashi
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-kakashi
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher gaara
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-gaara
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher shikamaru
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-shikamaru
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher ino
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-ino
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher itadori
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-itadori
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher choso
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-choso
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher nanami
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-nanami
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher nobara
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-nobara
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher todo
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-todo
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher inumaki
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-inumaki
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+/soul escolher miwa
+espera 50
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 50
+/devc print sub-miwa
+/devc alvo aba -7
+/devc clique
+espera 40
+/devc print sub-baixando
+/devc tecla escape 2
+espera 8
+/devc tecla escape 2
+espera 12
+espera 900
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 40
+/devc print sub-tudo
+/devc sair
