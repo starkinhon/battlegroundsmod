@@ -40,7 +40,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // this class only times it, flies the arrow and does the damage and the blocks.
 public final class Fuga {
     public static final String SKILL = "sukuna.fuga";
-    // The preview's timeline in game ticks (track baked from the preview: bake.js in the preview's folder). The bow is
+    // The preview's timeline in game ticks (poses and track: tools/poses/divinas/sukuna.js). The bow is
     // drawn and ready at FIRE_TICK: from there it waits for the second press, HOLD_MAX at most.
     public static final int FIRE_TICK = 228;
     public static final int HOLD_MAX = 80;
@@ -55,7 +55,7 @@ public final class Fuga {
     private static final double CUT_COOLDOWN = 0.4;
     // Where the arrow's tip sits at the release, in the caster's own frame (facing +z, feet at 0): the right fist from the
     // baked pose, plus the preview's offsets along the aim (0.08 out of the fist, the arrow 1.35 past it).
-    private static final Vec3 TIP_LOCAL = new Vec3(-0.071, 1.093, 0.763 + 0.08 + 1.35);
+    private static final Vec3 TIP_LOCAL = new Vec3(-0.024, 1.142, 0.794 + 0.08 + 1.35);
     // The burst: full damage at the middle, EDGE at RADIUS (the v27 crater, 22 blocks); everyone within FIRE_RADIUS (the
     // dome, 26, and its tongues) catches fire, and whoever dies burning from it is charred like the Katon's.
     private static final double RADIUS = 22, FIRE_RADIUS = 30;
