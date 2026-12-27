@@ -60,9 +60,10 @@ public final class HsAssets {
             return;
         }
         Thread t = new Thread(() -> {
-            for (String n : new String[] {"buddha", "dragon", "forest", "flowers", "dome", "prison"}) {
+            for (String n : new String[] {"forest", "flowers", "dome", "prison"}) {
                 get(n);
             }
+            com.starkinhon.battlegroundsmod.client.fx.EscModel.preload("golem_madeira", "dragao_madeira", "buda");
         }, "souls-hashirama-preload");
         t.setDaemon(true);
         t.setPriority(Thread.MIN_PRIORITY);

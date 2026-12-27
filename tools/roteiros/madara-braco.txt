@@ -1,0 +1,64 @@
+# Braço do Susanoo do Madara: a lâmina do Shift+C e o escudo do C. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=madara-braco
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+/soul escolher uchiha_ghost
+/soul semcooldown
+espera 30
+/dev invocar minecraft:husk 14 solto
+/dev travar @e[type=minecraft:husk]
+/dev imortal @e[type=minecraft:husk]
+espera 15
+/devc camera frente 10 5
+/tick rate 4
+/dev acertar c shift @e[type=minecraft:husk,limit=1,sort=nearest]
+/devc camera frente 10 5
+espera 3
+/devc print braco/a0
+espera 3
+/devc print braco/a1
+espera 3
+/devc print braco/a2
+espera 3
+/devc print braco/a3
+espera 3
+/devc print braco/a4
+espera 3
+/devc print braco/a5
+espera 3
+/devc print braco/a6
+espera 3
+/devc print braco/a7
+/tick rate 20
+espera 60
+/tick rate 4
+/dev acertar c @e[type=minecraft:husk,limit=1,sort=nearest]
+/devc camera ponto 4003 -57 -7
+espera 6
+/devc print braco/b0
+espera 6
+/devc print braco/b1
+espera 6
+/devc print braco/b2
+espera 6
+/devc print braco/b3
+espera 6
+/devc print braco/b4
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+sair

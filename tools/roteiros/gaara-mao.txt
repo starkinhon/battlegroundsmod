@@ -1,0 +1,52 @@
+# Mão de areia do Gaara esculpida (27/12). Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=gaara-mao
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+/soul escolher gaara
+/soul semcooldown
+espera 30
+/dev invocar minecraft:husk 12 solto
+/dev travar @e[type=minecraft:husk]
+/dev imortal @e[type=minecraft:husk]
+espera 15
+/tick rate 4
+/dev acertar z @e[type=minecraft:husk,limit=1,sort=nearest]
+/devc camera fixa 4005 -57 -9 60 8
+espera 8
+/devc print mao/a
+espera 3
+/devc print mao/b
+espera 3
+/devc print mao/c
+espera 3
+/devc print mao/d
+espera 3
+/devc print mao/e
+espera 3
+/devc print mao/f
+espera 3
+/devc print mao/g
+espera 3
+/devc print mao/h
+espera 3
+/devc print mao/i
+espera 3
+/devc print mao/j
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+sair

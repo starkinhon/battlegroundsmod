@@ -1483,26 +1483,34 @@ public final class AizenKit {
     static final float[] STARTS = {0, 0.16f, 0.3f, 0.42f, 0.55f};
     static final float CHANT = 2.0f, ARRIVE = 2.4f;
 
+    // The passes and materials of previa/dragao_aizen.glsl, and the joints of its spine.
+    private static final int DRAGON_BODY = 0, DRAGON_INK = 1, DRAGON_SHELL = 2, DRAGON_TEETH = 3, DRAGON_THROAT = 4, DRAGON_EYES = 5, DRAGON_JOINTS = 17;
+
     static final class Dragon {
-        final int seed;
+        // seed = its shape in time; kind (0..4) = which horns and mane
+        final int seed, kind;
         final float size, len, jawOpen;
         final int ns = 130;
         final AizenGeo.Tube tube = new AizenGeo.Tube(130, 18, true);
         final Vector3f[] p = AizenGeo.pts(130);
-        final AizenGeo.Head head;
         final Energy halo;
         AizenGeo.Curve curve;
         float pathLen, speed;
         Vector3f spawn;
         boolean spawned;
         float alpha;
+        // 0 to 1: roaring at the top of its arc; falling on the target
+        float roar, dive;
 
-        Dragon(int seed) {
+        // the flat way it goes, from where it comes up to the target
+        final Vector3f heading = new Vector3f(0, 0, 1);
+
+        Dragon(int seed, int kind) {
             this.seed = seed;
+            this.kind = kind;
             size = 3.4f + 1.4f * r(1);
             len = 36 + 14 * r(2);
             jawOpen = 0.45f + 0.25f * r(3);
-            head = AizenGeo.head(seed);
             halo = new Energy(0xFFFFFF, 0xC44CFF, 0x3A1890, 0.45f * size);
             halo.fadeEnds = 1;
         }
@@ -1514,6 +1522,7 @@ public final class AizenKit {
         // rises from the ground, arcs and dives on the target (page coordinates round the target)
         void path(Vector3f sp, Vector3f target, float h) {
             Vector3f side = new Vector3f(sp).sub(target).normalize();
+            heading.set(-side.x, 0, -side.z).normalize();
             Vector3f perp = new Vector3f(-side.z, 0, side.x).mul(r(4) > 0.5f ? 1 : -1);
             Vector3f[] ctrl = {new Vector3f(sp.x, -12, sp.z), new Vector3f(sp.x, 4, sp.z), new Vector3f(sp).fma(4, side).add(0, h * 0.75f, 0).fma(6, perp),
                     new Vector3f(sp).lerp(target, 0.35f).add(0, h, 0).fma(8, perp), new Vector3f(sp).lerp(target, 0.75f).add(0, h * 0.7f, 0).fma(3, perp),
@@ -1547,7 +1556,7 @@ public final class AizenKit {
                     curve.tangentAt(1, tmp);
                     p[i].fma(d - pathLen, tmp);
                 }
-                float w = Mth.sin(s * 11 - time * 5 + seed) * 0.32f * size * smooth(s * 4);
+                float w = Mth.sin(s * 11 - time * 5 + seed) * 0.32f * size * smooth(s * 4) * (1 + 0.5f * roar - 0.55f * dive);
                 p[i].x += w * 0.7f;
                 p[i].z += w * 0.7f * Mth.cos(seed);
             }
@@ -1558,7 +1567,6 @@ public final class AizenKit {
                     o[0] += sz * 0.42f * (float) Math.pow(Math.max(0, Mth.sin(s * 95 + seed)), 3) * (1 - s) * (sn - 0.55f) * 2.2f;
                 }
             });
-            AizenGeo.whiskers(head, time);
         }
 
         void queue(Matrix4f base, float time) {
@@ -1569,44 +1577,54 @@ public final class AizenKit {
             // dragon's body painted the dragons white (Stark 2026-11-22: not like the page)
             halo.alpha = alpha * 0.9f;
             AizenMesh.queue(tube.geo, base, halo.piece(true));
-            AizenMesh.Piece body = new AizenMesh.Piece(AizenMesh.DRAG);
-            body.alpha = alpha;
-            body.seed = seed * 1.7f;
-            body.a(len, 0, 0, 0);
-            body.sides = AizenMesh.DOUBLE;
-            body.solid();
-            AizenMesh.queue(tube.geo, base, body);
-            if (alpha > 0.02f && p[0].y > -1.5f) {
-                Vector3f z = new Vector3f(tube.tg[0]);
-                Vector3f y = new Vector3f(0, 1, 0).fma(-z.y, z).normalize();
-                Vector3f x = new Vector3f(y).cross(z);
-                Vector3f hp = new Vector3f(p[0]).fma(-0.55f * size, z);
-                Matrix4f hm = new Matrix4f(base).translate(hp).mul(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1)).scale(size);
-                headPiece(head.skin, hm, 0);
-                headPiece(head.teeth, hm, 1);
-                headPiece(head.throat, hm, 2);
-                headPiece(head.eyes, hm, 3);
-                headPiece(head.whiskers[0].geo, hm, 0);
-                headPiece(head.whiskers[1].geo, hm, 0);
-                Matrix4f jm = new Matrix4f(hm).translate(0, -0.05f, 0.4f).rotateX(jawOpen * (0.85f + 0.15f * Mth.sin(time * 5 + seed)));
-                headPiece(head.jawSkin, jm, 0);
-                headPiece(head.jawTeeth, jm, 1);
+            Matrix4f model = new Matrix4f(base).scale(size);
+            EscModel.queue(glow -> sculpted(model, time, glow));
+        }
+
+        // The dragon itself, sculpted (EscModel "dragao_aizen", tools/escultura/dragao.py), laid on the same line as the
+        // halo. Each of the five has its own horns and mane.
+        void sculpted(Matrix4f model, float time, boolean glow) {
+            EscModel m = EscModel.get("dragao_aizen");
+            if (m == null) {
+                return;
+            }
+            try {
+                m.rest();
+                m.spine(DRAGON_JOINTS, this::along, new Vector3f(0, 1, 0).cross(heading));
+                m.bone("jaw").turn.rotationX(jawOpen * (0.55f + 0.10f * Mth.sin(time * 5 + seed)) + (0.62f + 0.04f * Mth.sin(time * 46 + seed)) * roar + 0.34f * dive);
+                m.bone("bE").turn.rotationXYZ(Mth.sin(time * 5.3f) * 0.14f, Mth.sin(time * 4.1f + seed) * 0.2f, Mth.sin(time * 6.1f) * 0.12f);
+                m.bone("bD").turn.rotationXYZ(Mth.sin(time * 4.7f + 1) * 0.14f, Mth.sin(time * 4.4f + seed + 2) * 0.2f, Mth.sin(time * 5.7f + 1) * 0.12f);
+                m.solve();
+                m.place(model);
+                m.set("Time", time);
+                m.set("A", 1);
+                m.set("Some", 1 - alpha);
+                m.set("Sem", seed * 1.7f % 40);
+                String horns = "h" + kind, mane = "j" + kind % 3;
+                EscModel.Pick own = (mat, bone) -> !(bone.charAt(0) == 'h' && !bone.equals(horns) || bone.length() == 2 && bone.charAt(0) == 'j' && !bone.equals(mane));
+                if (!glow) {
+                    m.set("GlowPass", 0);
+                    m.solid(DRAGON_BODY, DRAGON_INK, 0.022f, mat -> mat != DRAGON_THROAT && mat != DRAGON_EYES, own);
+                }
+                // in the glow only the shell of reiatsu: the body's own pink would bloom to white (Stark 2026-11-22)
+                m.shell(DRAGON_SHELL, 0.10f, (mat, bone) -> (mat < DRAGON_TEETH || mat > DRAGON_EYES) && own.test(mat, bone), glow);
+            } catch (RuntimeException e) {
+                m.fail(e);
             }
         }
 
-        void headPiece(AizenMesh.Geo g, Matrix4f m, int kind) {
-            AizenMesh.Piece p = new AizenMesh.Piece(AizenMesh.DHEAD);
-            p.alpha = alpha;
-            p.seed = seed * 1.7f;
-            p.a(kind, 0, 0, 0);
-            p.sides = AizenMesh.DOUBLE;
-            p.solid();
-            AizenMesh.queue(g, m, p);
+        // The point d units (times size) behind the head's middle, on the line of the tube, in units of size.
+        Vector3f along(float d) {
+            float at = (d - 0.35f) * size / len * ns;
+            if (at <= 0) {
+                return new Vector3f(p[1]).sub(p[0]).mul(at).add(p[0]).div(size);
+            }
+            int k = Math.min(ns - 1, (int) at);
+            return new Vector3f(p[k + 1]).sub(p[k]).mul(at - k).add(p[k]).div(size);
         }
 
         void close() {
             tube.geo.close();
-            head.close();
         }
     }
 
@@ -1628,7 +1646,7 @@ public final class AizenKit {
             pillarE.fadeEnds = 1;
             Vector3f tgt = new Vector3f();
             for (int i = 0; i < 5; i++) {
-                Dragon d = new Dragon(101 + i * 17);
+                Dragon d = new Dragon(101 + i * 17, i);
                 float a = Mth.PI / 2 + (i - 2) * 1.05f + (AizenGeo.hsh(i, 3, 3) - 0.5f) * 0.35f, rr = 28 + 8 * AizenGeo.hsh(i, 4, 4);
                 // page: TGT.x + cos(a) R 1.15, TGT.z - sin(a) R 0.75; here the target is the frame's origin
                 d.spawn = new Vector3f(Mth.cos(a) * rr * 1.15f, 0, -Mth.sin(a) * rr * 0.75f);
@@ -1676,7 +1694,12 @@ public final class AizenKit {
                         }
                     }
                     if (!boom) {
-                        d.update(tt * d.speed - 1.5f, clock, tt > -0.2f ? 1 : 0);
+                        // it bursts out, hangs at the top of the arc to roar, then drops faster and faster; it leaves and
+                        // arrives when it always did
+                        float way = clamp(tt / (ARRIVE - STARTS[i]), 0, 1);
+                        d.roar = smooth((way - 0.26f) / 0.12f) * (1 - smooth((way - 0.62f) / 0.14f));
+                        d.dive = smooth((way - 0.66f) / 0.2f);
+                        d.update((tt + 0.10f * Mth.sin(way * Mth.TWO_PI) * (ARRIVE - STARTS[i])) * d.speed - 1.5f, clock, tt > -0.2f ? 1 : 0);
                     }
                 }
                 if (!boom && t2 >= ARRIVE) {

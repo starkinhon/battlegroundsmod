@@ -90,58 +90,7 @@ public final class HsWood {
         }
     }
 
-    private record Cmd(WoodGeo.Geo g, Mat m, Matrix4f model, float grow, float dis, float bright, Rail rail, float bodyLen) {
-    }
-
-    // The dragon's trail on the GPU: a RailN x 3 float texture (points, normals, binormals) the skin is laid on.
-    public static final class Rail {
-        int tex = -1, n;
-        java.nio.FloatBuffer buf;
-
-        public void set(org.joml.Vector3d[] pts) {
-            RenderSystem.assertOnRenderThread();
-            int was = n;
-            n = pts.length;
-            org.joml.Vector3d[][] F = WoodGeo.tubeFrames(pts);
-            if (buf == null || buf.capacity() < n * 12) {
-                buf = org.lwjgl.BufferUtils.createFloatBuffer(n * 12);
-            }
-            buf.clear();
-            org.joml.Vector3d[][] rows = {pts, F[0], F[1]};
-            for (org.joml.Vector3d[] row : rows) {
-                for (org.joml.Vector3d p : row) {
-                    buf.put((float) p.x).put((float) p.y).put((float) p.z).put(1f);
-                }
-            }
-            buf.flip();
-            boolean fresh = tex < 0;
-            if (fresh) {
-                tex = com.mojang.blaze3d.platform.GlStateManager._genTexture();
-            }
-            com.mojang.blaze3d.platform.GlStateManager._bindTexture(tex);
-            if (fresh) {
-                com.mojang.blaze3d.platform.GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
-                com.mojang.blaze3d.platform.GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
-            }
-            com.mojang.blaze3d.platform.GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
-            com.mojang.blaze3d.platform.GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
-            com.mojang.blaze3d.platform.GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
-            com.mojang.blaze3d.platform.GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
-            // same size as last frame: only the texels change, the texture is not made again (#387)
-            if (fresh || was != n) {
-                GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL30.GL_RGBA32F, n, 3, 0, GL11.GL_RGBA, GL11.GL_FLOAT, buf);
-            } else {
-                GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, n, 3, GL11.GL_RGBA, GL11.GL_FLOAT, buf);
-            }
-        }
-
-        public void close() {
-            if (tex >= 0) {
-                int t = tex;
-                tex = -1;
-                RenderSystem.recordRenderCall(() -> com.mojang.blaze3d.platform.GlStateManager._deleteTexture(t));
-            }
-        }
+    private record Cmd(WoodGeo.Geo g, Mat m, Matrix4f model, float grow, float dis, float bright) {
     }
 
     // Geometry built this frame (splinters, ground warnings, motes): triangles, 12 floats a vertex
@@ -241,14 +190,7 @@ public final class HsWood {
     // Queue a piece: model maps its page-unit geometry to camera-relative blocks; grow = the page's uGrow (2 = all of it).
     public static void draw(WoodGeo.Geo g, Mat m, Matrix4f model, float grow, float dis, float bright) {
         if (!broken && g != null && dis < 1 && grow > 0) {
-            QUEUE.add(new Cmd(g, m, model, grow, dis, bright, null, 0));
-        }
-    }
-
-    // Queue a piece in the dragon's body space, laid on rail (body length bodyLen page units).
-    public static void drawSkin(WoodGeo.Geo g, Mat m, Matrix4f model, float grow, float dis, float bright, Rail rail, float bodyLen) {
-        if (!broken && g != null && dis < 1 && grow > 0 && rail != null && rail.tex >= 0) {
-            QUEUE.add(new Cmd(g, m, model, grow, dis, bright, rail, bodyLen));
+            QUEUE.add(new Cmd(g, m, model, grow, dis, bright));
         }
     }
 
@@ -359,13 +301,7 @@ public final class HsWood {
                 ws.safeGetUniform("Wood").set(m.wood[0], m.wood[1], m.wood[2]);
                 ws.safeGetUniform("Dark").set(m.dark[0], m.dark[1], m.dark[2]);
                 ws.safeGetUniform("Tint").set(m.tint[0], m.tint[1], m.tint[2]);
-                Rail r = c.rail();
-                ws.safeGetUniform("Skin").set(r != null ? 1f : 0f);
-                if (r != null) {
-                    ws.safeGetUniform("RailN").set((float) r.n);
-                    ws.safeGetUniform("BodyLen").set(c.bodyLen());
-                    RenderSystem.setShaderTexture(0, r.tex);
-                }
+                ws.safeGetUniform("Skin").set(0f);
                 vb.bind();
                 vb.drawWithShader(view, proj, ws);
                 VertexBuffer.unbind();

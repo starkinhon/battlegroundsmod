@@ -2,15 +2,12 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx.hs;
 
-import java.util.List;
-
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-import com.starkinhon.battlegroundsmod.client.fx.hs.HsAssets.Part;
-import com.starkinhon.battlegroundsmod.client.fx.hs.WoodGeo.Geo;
+import com.starkinhon.battlegroundsmod.client.fx.EscModel;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -22,17 +19,13 @@ import net.minecraft.world.phys.Vec3;
 // spiral rise play here on their own clock exactly like the page; the chase comes from the server tick by tick (a = 2:
 // head position, dir = heading); then a = 3 it missed and stuck its head in the ground, a = 4 it caught the target (pos =
 // target's feet: it coils and drinks chakra), a = 5 it lifts and slams, a = 7 it goes away early.
-// The body (core tube, braided bundles, arms) is one mesh in body space laid on the trail by the shader (HsWood.Rail).
+// The body is sculpted (drawBody).
 final class HsDragon extends HsFx.Fx {
     static final int NB = 64, NM = 70;
     static final double SP = 0.4, BK = 1.45, BL = (NB - 1) * SP;
     static final float PU = HsWood.PU;
 
-    private static Geo core;
-    private static HsWood.Mat coreMat;
-
     final Vector3d[] trail = new Vector3d[NB];
-    final HsWood.Rail rail = new HsWood.Rail();
     final Quaternionf q = new Quaternionf();
     final float[][] mseed = new float[NM][4];
     Vector3d head = new Vector3d(0, -3.2, 0), hp = new Vector3d(0, -3.2, 0), vel = new Vector3d(0, 1, 0), sA = new Vector3d(), dirT = new Vector3d(0, 0, -1), c;
@@ -59,20 +52,6 @@ final class HsDragon extends HsFx.Fx {
 
     static double radiusAt(double u) {
         return BK * (u < 0.06 ? 0.78 + 0.18 * u / 0.06 : 0.96 - 0.08 * Math.sin(u * 9.0) * 0.5) * (u > 0.6 ? Math.max(0.06, 1 - Math.pow((u - 0.6) / 0.4, 1.6) * 0.94) : 1);
-    }
-
-    private static void ensureCore() {
-        if (core != null) {
-            return;
-        }
-        Vector3d[] pts = new Vector3d[NB];
-        double[] r = new double[NB];
-        for (int i = 0; i < NB; i++) {
-            pts[i] = new Vector3d(0, 0, i * SP);
-            r[i] = i == NB - 1 ? 0 : radiusAt(i / (double) (NB - 1)) * 0.82;
-        }
-        core = WoodGeo.tubeGeo(pts, r, 18, 8.5);
-        coreMat = HsWood.Mat.tube(17, "#4d6352", "#28362c").gr(0.3).fine(30);
     }
 
     Vector3d page(Vec3 w) {
@@ -187,7 +166,6 @@ final class HsDragon extends HsFx.Fx {
         double dt = Math.max(0, Math.min(0.1, t - lastT));
         lastT = t;
         if (t > 25 || disAt >= 0 && t > disAt + disLen) {
-            rail.close();
             return false;
         }
         double tt = t - phaseAt;
@@ -272,9 +250,12 @@ final class HsDragon extends HsFx.Fx {
             orientHead(vel, 0.35f);
             jaw = -(0.32 + 0.14 * Math.sin(HsFx.now() * 12));
         } else if (phase == 3) {
-            // ---- missed: the head stuck in the ground
-            hp.fma(dt * Math.max(0, 1 - tt * 4), vel);
-            if (tt < 0.25) {
+            // ---- missed: the head bores straight down, dragging the body over the arch and into the hole after it, slower
+            // and slower, until only the tail is left out
+            double left = Math.max(0, 1 - tt / 1.9), sp = 19 * Math.pow(left, 1.5);
+            if (sp > 0) {
+                vel.normalize().lerp(new Vector3d(0, -1, 0), Math.min(1, dt * 3)).normalize().mul(17);
+                hp.fma(dt * sp / 17, vel);
                 pushTrail(hp);
             }
             orientHead(vel, 0.35f);
@@ -284,10 +265,11 @@ final class HsDragon extends HsFx.Fx {
                 double w = Math.min(1, tt / 0.5);
                 for (int i = 0; i < NB; i++) {
                     double u = i / (double) (NB - 1);
-                    Vector3d coil = new Vector3d(c.x + Math.cos(u * 10 + 1) * (2.0 + u * 0.6), c.y + 0.2 + u * 6.0, c.z + Math.sin(u * 10 + 1) * (2.0 + u * 0.6));
-                    trail[i].lerp(coil, w * (1 - WoodGeo.smooth((u - 0.65) / 0.35)));
+                    double a = 1 + u * BL / 3.3;
+                    Vector3d coil = new Vector3d(c.x + Math.cos(a) * 3.1, c.y + 0.9 + (1 - u) * 4.6, c.z + Math.sin(a) * 3.1);
+                    trail[i].lerp(coil, w * w);
                 }
-                Vector3d hd = new Vector3d(c).add(3.4, 6.9, 3.4);
+                Vector3d hd = new Vector3d(c).add(3.0, 7.0, 2.2);
                 head.lerp(hd, Math.min(1, dt * 6));
                 orientHead(new Vector3d(c.x, c.y + 1.4, c.z).sub(head), 0.2f);
                 trail[0].set(head);
@@ -310,37 +292,11 @@ final class HsDragon extends HsFx.Fx {
         if (phase < 4) {
             head.set(trail[0]);
         }
-        // ---- draw: body laid on the trail, head and jaw, eyes
-        ensureCore();
-        rail.set(trail);
         float dis = disAt >= 0 ? (float) WoodGeo.smooth((t - disAt) / disLen) : 0;
-        HsWood.drawSkin(core, coreMat, m, 2, dis, bright, rail, (float) BL);
-        List<Part> parts = HsAssets.get("dragon");
-        Part first = parts.get(0);
-        float js = first.f("js", 1.25f);
-        Matrix4f hm = new Matrix4f(m).translate((float) head.x, (float) head.y, (float) head.z).rotate(q).scale(js);
-        Matrix4f jm = new Matrix4f(hm).translate(first.f("jx", 0) / js, first.f("jy", 0) / js, first.f("jz", 0) / js).rotateX((float) jaw);
-        float pulse = (float) (1.05 + 0.08 * Math.sin(HsFx.now() * 3));
-        for (Part p : parts) {
-            String role = p.s("role");
-            switch (role) {
-                case "skin", "arms" -> HsWood.drawSkin(p.g(), p.m(), m, 2, dis, bright, rail, (float) BL);
-                case "jaw" -> HsWood.draw(p.g(), p.m(), jm, 2, dis, bright);
-                default -> {
-                    if (p.m().mode == 3) {
-                        p.m().tint = new float[] {pulse, 0, 0};
-                    }
-                    HsWood.draw(p.g(), p.m(), hm, 2, dis, bright);
-                }
-            }
-        }
+        drawBody(m, t, dt, tt, dis);
         if (dis < 1) {
             Vector3f[] ax = HsFx.camAxes();
             HsWood.Tris tr = new HsWood.Tris();
-            for (int sx = -1; sx <= 1; sx += 2) {
-                Vector3f e = hm.transformPosition(new Vector3f(sx * 0.74f, 0.44f, -0.7f));
-                tr.sprite(e.x, e.y, e.z, 0.5f * js * PU * (float) scale, ax[0].x, ax[0].y, ax[0].z, ax[1].x, ax[1].y, ax[1].z, 1f, 0.85f, 0.25f, 0.5f * (1 - dis));
-            }
             // the stolen chakra: each grain with its own curve and rhythm, from the target to the mouth
             if (phase == 4 && tt > 0.5) {
                 double now = HsFx.now();
@@ -361,5 +317,120 @@ final class HsDragon extends HsFx.Fx {
             });
         }
         return true;
+    }
+
+    // ---------- the sculpted dragon (EscModel "dragao_madeira", tools/escultura/dragao_madeira.py), posed as on the
+    // preview page (previa/dragao_madeira.js): the spine laid on the trail with a wave running down it, the trunk and the
+    // arms trailing the head ----------
+
+    // page units in one unit of the sculpture, and its spine's joints
+    private static final double U = 1.49;
+    private static final int JOINTS = 26;
+    // materials without an ink outline
+    private static final int EYE = 4, THROAT = 3;
+    private final Vector3f side = new Vector3f();
+    private double chase, hold;
+
+    // The point d sculpture units behind the head along the trail, in the sculpture's units.
+    private Vector3f along(double d, double t) {
+        double left = d * U;
+        int i = 0;
+        double len = trail[0].distance(trail[1]);
+        while (left > len && i < NB - 2) {
+            left -= len;
+            i++;
+            len = trail[i].distance(trail[i + 1]);
+        }
+        Vector3d p = new Vector3d(trail[i]).lerp(trail[i + 1], len < 1.0E-6 ? 0 : left / len).div(U);
+        double wave = (0.10 + 0.32 * chase) * (1 - hold) * WoodGeo.smooth(d / 3), w = d * 0.62 - t * (1.5 + 4.7 * chase);
+        double squeeze = 0.10 * hold * Math.sin(t * 5.5 - d * 0.9);
+        if (c != null) {
+            p.x -= (p.x - c.x / U) * squeeze;
+            p.z -= (p.z - c.z / U) * squeeze;
+        }
+        return new Vector3f((float) (p.x + Math.cos(w * 0.9 + 1) * wave * 0.8), (float) (p.y + Math.sin(w) * wave), (float) p.z);
+    }
+
+    private void drawBody(Matrix4f frame, double t, double dt, double tt, float dis) {
+        EscModel e = EscModel.get("dragao_madeira");
+        if (e == null) {
+            return;
+        }
+        try {
+            chase += ((phase == 2 ? 1 : 0) - chase) * Math.min(1, dt * 6);
+            hold += ((phase >= 4 ? 1 : 0) - hold) * Math.min(1, dt * 5);
+            float open = (float) Math.max(0, -jaw), roar = (float) WoodGeo.smooth((open - 0.45) / 0.4), shake = roar * (float) Math.sin(t * 47) * 0.03f;
+            Vector3f front = q.transform(new Vector3f(0, 0, -1));
+            front.y += shake;
+            front.normalize();
+            // the head stays upright; pointing straight up or down it keeps the side it had
+            Vector3f level = new Vector3f(0, 1, 0).cross(front);
+            if (side.lengthSquared() < 0.5f) {
+                side.set(level.lengthSquared() > 0.05f ? level : new Vector3f(1, 0, 0));
+            } else if (level.lengthSquared() > 0.12f) {
+                side.lerp(level.normalize(), (float) Math.min(1, dt * 7));
+            }
+            side.fma(-side.dot(front), front);
+            if (side.lengthSquared() < 1.0E-4f) {
+                side.set(1, 0, 0).fma(-front.x, front);
+            }
+            side.normalize();
+            e.rest();
+            Vector3f at = new Vector3f((float) (head.x / U), (float) (head.y / U), (float) (head.z / U)).fma(0.7f * roar, front);
+            e.bone("cab").frame(at, side, front);
+            Vector3f x = new Vector3f(side);
+            for (int i = 0; i < JOINTS; i++) {
+                double d = 0.55 + i * EscModel.SPINE_STEP;
+                Vector3f p = along(d, t), f = along(d - 0.35, t).sub(along(d + 0.35, t));
+                if (f.lengthSquared() < 1.0E-6f) {
+                    f.set(front);
+                }
+                f.normalize();
+                if (i < 5) {
+                    float w = 1 - i / 5f;
+                    p.lerp(new Vector3f(at).fma((float) -(d - 0.15), front), w * w);
+                }
+                if (i < 3) {
+                    f.lerp(front, (3 - i) / 4f).normalize();
+                }
+                x.fma(-x.dot(f), f);
+                if (x.lengthSquared() < 1.0E-4f) {
+                    x.set(side);
+                }
+                x.normalize();
+                e.bone("c" + i).frame(p, x, f);
+            }
+            e.bone("jaw").turn.rotationX(0.06f + 0.70f * open + shake + 0.10f * (float) (hold * Math.sin(t * 5.5)));
+            for (int i = 1; i <= 3; i++) {
+                float k = i == 1 ? 0.6f : i == 2 ? 1 : 1.5f, lag = (i - 1) * 0.8f;
+                float swing = (float) (Math.sin(t * (1.3 + 3.9 * chase) - lag) * (0.06 + 0.04 * chase)) - k * roar * (0.20f + 0.05f * (float) Math.sin(t * 21 - lag * 2));
+                e.bone("tr" + i).turn.rotationZYX(0, (float) Math.sin(t * 0.9 - lag * 0.9) * (0.03f + 0.02f * i), swing);
+            }
+            for (int s = 0; s < 2; s++) {
+                String n = s == 0 ? "E" : "D";
+                float g = s == 0 ? 1 : -1, w = (float) (Math.sin(t * (1.2 + 5 * chase) + s * 2) * (0.08 + 0.20 * chase)), grip = (float) Math.max(0.45 * hold, 0.5 * roar);
+                e.bone("p" + n).turn.rotationZYX(g * (0.10f + 0.2f * w), g * (w * 0.5f + 0.55f * (float) chase - grip * 0.6f), w * 0.8f);
+                e.bone("m" + n).turn.rotationZYX(0, -0.25f * g * grip, -0.5f * w - 0.5f * grip);
+                e.bone("g" + n).turn.rotationX(0.25f * w + 0.5f * (float) hold - 0.45f * roar);
+            }
+            e.solve();
+            e.place(new Matrix4f(frame).scale((float) U));
+            e.set("Time", (float) t);
+            e.set("A", 1);
+            e.set("GlowPass", 0);
+            // the frame's origin can be deep in the ground (the giant one is born 25 blocks down): the light comes from
+            // whichever part of the body is out in the open
+            float lit = bright;
+            for (int i = 0; i < NB; i += 21) {
+                lit = Math.max(lit, HsWood.bright(pos.add(new Vec3(trail[i].x, trail[i].y, trail[i].z).scale(PU * scale))));
+            }
+            e.set("Claro", lit);
+            e.set("Some", dis);
+            e.set("Sem", seed);
+            e.set("Suga", phase == 4 ? (float) WoodGeo.smooth((tt - 0.5) / 0.4) : 0);
+            e.solid(0, 1, 0.024f, mat -> mat != EYE && mat != THROAT);
+        } catch (RuntimeException ex) {
+            e.fail(ex);
+        }
     }
 }

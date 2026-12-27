@@ -1,0 +1,170 @@
+# Golem de Madeira do Hashirama esculpido (27/12): sai do chão, soca, agarra e bate. O alvo fica a 26 blocos, mais longe ele não ataca.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=hashirama-golem
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+/dev invocar soulsbattlegrounds:hashirama 26 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+espera 20
+/tick rate 5
+/dev skill c shift @e[type=soulsbattlegrounds:hashirama]
+/devc camera fixa 4040 -44 -10 90 4
+espera 50
+/devc print golem/0
+espera 3
+/devc print golem/1
+espera 3
+/devc print golem/2
+espera 3
+/devc print golem/3
+espera 3
+/devc print golem/4
+espera 3
+/devc print golem/5
+espera 3
+/devc print golem/6
+espera 3
+/devc print golem/7
+espera 3
+/devc print golem/8
+espera 3
+/devc print golem/9
+espera 3
+/devc print golem/10
+espera 3
+/devc print golem/11
+espera 3
+/devc print golem/12
+espera 3
+/devc print golem/13
+espera 3
+/devc print golem/14
+espera 3
+/devc print golem/15
+espera 3
+/devc print golem/16
+espera 3
+/devc print golem/17
+espera 3
+/devc print golem/18
+espera 3
+/devc print golem/19
+espera 3
+/devc print golem/20
+espera 3
+/devc print golem/21
+espera 3
+/devc print golem/22
+espera 3
+/devc print golem/23
+espera 3
+/devc print golem/24
+espera 3
+/devc print golem/25
+espera 3
+/devc print golem/26
+espera 3
+/devc print golem/27
+espera 3
+/devc print golem/28
+espera 3
+/devc print golem/29
+espera 3
+/devc print golem/30
+espera 3
+/devc print golem/31
+espera 3
+/devc print golem/32
+espera 3
+/devc print golem/33
+espera 3
+/devc print golem/34
+espera 3
+/devc print golem/35
+espera 3
+/devc print golem/36
+espera 3
+/devc print golem/37
+espera 3
+/devc print golem/38
+espera 3
+/devc print golem/39
+espera 3
+/devc print golem/40
+espera 3
+/devc print golem/41
+espera 3
+/devc print golem/42
+espera 3
+/devc print golem/43
+espera 3
+/devc print golem/44
+espera 3
+/devc print golem/45
+espera 3
+/devc print golem/46
+espera 3
+/devc print golem/47
+espera 3
+/devc print golem/48
+espera 3
+/devc print golem/49
+espera 3
+/devc print golem/50
+espera 3
+/devc print golem/51
+espera 3
+/devc print golem/52
+espera 3
+/devc print golem/53
+espera 3
+/devc print golem/54
+espera 3
+/devc print golem/55
+espera 3
+/devc print golem/56
+espera 3
+/devc print golem/57
+espera 3
+/devc print golem/58
+espera 3
+/devc print golem/59
+espera 3
+/devc print golem/60
+espera 3
+/devc print golem/61
+espera 3
+/devc print golem/62
+espera 3
+/devc print golem/63
+espera 3
+/devc print golem/64
+espera 3
+/devc print golem/65
+espera 3
+/devc print golem/66
+espera 3
+/devc print golem/67
+espera 3
+/devc print golem/68
+espera 3
+/devc print golem/69
+espera 3
+/tick rate 20
+espera 10
+sair

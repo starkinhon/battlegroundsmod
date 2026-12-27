@@ -697,7 +697,9 @@ public final class Kakashi {
                 float a = SubCommon.smooth((age - eye - 20) / 6f);
                 for (int i = 0; i < 2; i++) {
                     Vec3 p = KakashiRig.shurikenInHand(feet, yaw[0], i, armK, throwK);
-                    SubNet.send(level, SubNet.KK_SHURIKEN, sh[i], p, Vec3.ZERO, (float) (1.1 * PU), a, 0);
+                    // a hair of direction says which way the Susanoo faces (the shuriken stands upright towards the front)
+                    Vec3 front = new Vec3(-Math.sin(yaw[0]), 0, Math.cos(yaw[0])).scale(0.005);
+                    SubNet.send(level, SubNet.KK_SHURIKEN, sh[i], p, front, (float) (1.0 * PU), a, 0);
                 }
                 if (age >= aim) {
                     thrown[0] = age;

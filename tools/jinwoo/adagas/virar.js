@@ -3,7 +3,7 @@
 // Os clipes gravados da prévia antiga (Z, investida, troca, queima) têm o rastro das adagas na pegada invertida. Aqui o rastro é
 // refeito na pegada de agora, de frente, no mesmo lugar em que JwBody.inFist põe a lâmina. O corpo não muda.
 // Clipe já virado é reconhecido e fica como está. Os clipes das folhas (exportar.js) não passam por aqui.
-const fs = require('fs'), path = require('path'), T = require('three');
+const fs = require('fs'), path = require('path'), T = require('three'), leve = require('../port/leve.js');
 const DIR = path.join(__dirname, '../../../src/main/resources/assets/soulsbattlegrounds/fx/jw/clipes'), PX = .9375 / 16, PULSO = 25 * Math.PI / 180;
 const CLIPES = ['lam_dash', 'troca', 'queima', 'queima_grupo', 'z_final', 'z_freia', 'z_toque1', 'z_toque2', 'z_toque3', 'z_toque5'];
 const V = (x, y, z) => new T.Vector3(x, y, z), mover = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z), rot = (e, o) => new T.Matrix4().makeRotationFromEuler(new T.Euler(...e, o));
@@ -18,7 +18,7 @@ function lamina(J, f, direita, nova) {
   return m;
 }
 for (const nome of CLIPES) {
-  const arq = DIR + '/' + nome + '.jwc', b = fs.readFileSync(arq), d = new R(b); d.i32(); d.s(); d.u8(); d.f(); d.i32(); let J;
+  const arq = DIR + '/' + nome + '.jwc', b = leve.le(arq), d = new R(b); d.i32(); d.s(); d.u8(); d.f(); d.i32(); let J;
   for (let k = d.u8(); k > 0; k--) { const a = { nome: d.s(), de: d.v(), n: d.v(), c: [] }; for (let m = d.u8(); m > 0; m--) a.c.push(d.canal()); if (a.nome === 'J') J = a; }
   for (let k = d.v(); k > 0; k--) { d.v(); d.v(); d.s(); d.f(); d.v(); d.v(); for (let g = d.v(); g > 0; g--) { d.s(); if (d.u8() === 1) d.v(); else for (let m = d.v(); m > 0; m--) d.canal(); } }
   for (let k = d.v(); k > 0; k--) {
@@ -32,5 +32,5 @@ for (const nome of CLIPES) {
     if (meio(eA) > 2) { console.log('  não bate com a pegada antiga, fica como está'); continue; }
     for (const [f, o] of pts) { const troca = lamina(J, f, !vermelha, true).multiply(lamina(J, f, !vermelha, false).invert()); por(ler(o).applyMatrix4(troca), o); por(ler(o + 12).applyMatrix4(troca), o + 12); }
   }
-  if (!process.argv.includes('--conferir')) fs.writeFileSync(arq, b);
+  if (!process.argv.includes('--conferir')) leve.grava(arq, b);
 }

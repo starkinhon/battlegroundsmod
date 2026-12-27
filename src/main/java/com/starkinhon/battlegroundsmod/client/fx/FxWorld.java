@@ -297,6 +297,7 @@ public final class FxWorld {
             KiMesh.flush(false);
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
+            EscModel.flush(false, true);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.render(camera);
@@ -315,6 +316,7 @@ public final class FxWorld {
             KiMesh.flush(false);
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
+            EscModel.flush(false, false);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.render(camera);
@@ -332,6 +334,7 @@ public final class FxWorld {
             KiMesh.flush(true);
             OpmMesh.flush(true);
             LuffyMesh.flush(true);
+            EscModel.flush(true, true);
             KakashiSusanoo.flush(camera, now, true);
             AizenMesh.flush(true);
             if (!space) {

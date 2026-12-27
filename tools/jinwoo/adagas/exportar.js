@@ -5,7 +5,7 @@
 // Troca o corpo, os rastros, as linhas neon e as luzes das lâminas; o resto do clipe (anel, poeira, luas, acertos) fica. Pode rodar de novo à vontade.
 // Os deslocamentos do ator J (canais 28 em diante: quadril, cabeça, braços, pernas, em px) são lidos por JwBody.figure;
 // os dois últimos (46 e 47, em radianos) são o pulso direito e o esquerdo (JwBody.wrist).
-const fs = require('fs'), path = require('path'), T = require('three'), { fill, solve } = require('./rig.js'), FOLHAS = { combo: require('./combo.js'), forte: require('./forte.js'), barragem: require('./barragem.js') };
+const fs = require('fs'), path = require('path'), T = require('three'), leve = require('../port/leve.js'), { fill, solve } = require('./rig.js'), FOLHAS = { combo: require('./combo.js'), forte: require('./forte.js'), barragem: require('./barragem.js') };
 const DIR = path.join(__dirname, '../../../src/main/resources/assets/soulsbattlegrounds/fx/jw/clipes'), PX = .9375 / 16;
 const INI = [16, 22, 28, 35, 44], PROX = [6, 6, 7, 9, 20]; // tick da folha em que cada clique começa; Adagas.NEXT
 const PASSO = [.12, .15, .15, .1, .25], ATRITO = .546; // avanco de padrao.combo.json: o empurrãozinho que o jogo já dá em cada golpe
@@ -51,7 +51,7 @@ function jogo(c, f, lado) {
 }
 
 function clipe(i) {
-  const G = CLIPES[i][2], arq = DIR + '/' + CLIPES[i][0] + '.jwc', d = new R(fs.readFileSync(arq)), w = new W();
+  const G = CLIPES[i][2], arq = DIR + '/' + CLIPES[i][0] + '.jwc', d = new R(leve.le(arq)), w = new W();
   w.i32(d.i32()); w.s(d.s()); w.u8(d.u8()); w.f(d.f()); const n = d.i32(); w.i32(n);
   const atores = []; for (let k = d.u8(); k > 0; k--) { const a = { nome: d.s(), de: d.v(), n: d.v(), c: [] }; for (let m = d.u8(); m > 0; m--) a.c.push(d.canal()); atores.push(a); }
   const c = grava(i, n, G === null ? atores.find(a => a.nome === 'J').c : null), quem = G === null ? atores : [{}]; if (G === null) quem.find(a => a.nome === 'J').c = c; else quem[0] = { nome: 'J', de: 0, n, c };
@@ -81,6 +81,6 @@ for (let i = 0; i < CLIPES.length; i++) {
   const { arq, b, c, n } = clipe(i); let m = 0, h2 = 0, onde = '', des = 0;
   for (let f = 0; f <= n - 1; f += .5) { const s = solve(ks, tick(i, f)), z0 = J ? 0 : chao(i, 0), h = V(0, 0, z0); for (const l of ['R', 'L']) { const g = jogo(c, f, l), e = Math.max(g.tip.add(h).distanceTo(s['dag' + l].tip), g.base.add(h).distanceTo(s['dag' + l].base), g.pe.add(h).distanceTo(s['leg' + l].foot), g.cab.add(h).distanceTo(V(0, 4, 0).applyQuaternion(s.head.q).add(s.head.pos))); if (f % 1) h2 = Math.max(h2, e); else if (e > m) { m = e; onde = l + ' quadro ' + f; } } des = Math.max(des, Math.abs(s.H.z - (J ? em(c[2], f) / PX : chao(i, f)))); }
   pior = Math.max(pior, m); meio = Math.max(meio, h2); console.log(path.basename(arq), b.length + ' bytes', 'erro máximo', m.toFixed(2) + ' px (' + onde + '), entre quadros ' + h2.toFixed(1), 'quadril longe do corpo de verdade', des.toFixed(1) + ' px');
-  if (!process.argv.includes('--conferir')) fs.writeFileSync(arq, b);
+  if (!process.argv.includes('--conferir')) leve.grava(arq, b);
 }
 if (pior > .3 || meio > 12) { console.log('ERRO: o jogo não vai mostrar a mesma pose'); process.exit(1); }

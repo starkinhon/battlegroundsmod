@@ -1,0 +1,43 @@
+# Ratos da Makima. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=makima-ratos
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+/soul escolher makima
+/soul semcooldown
+espera 30
+/dev invocar minecraft:husk 8 solto
+/dev travar @e[type=minecraft:husk]
+/dev imortal @e[type=minecraft:husk]
+espera 15
+/dev acertar c shift @e[type=minecraft:husk,limit=1,sort=nearest]
+espera 215
+/devc camera fixa 4000.5 -56.5 -4 180 45
+espera 6
+/devc print ratos/a
+/devc camera fixa 4004.5 -57.5 -7.5 90 32
+espera 6
+/devc print ratos/b
+/devc camera fixa 4000.5 -57.5 -11.5 0 32
+espera 6
+/devc print ratos/c
+/devc camera fixa 3996.5 -57.5 -7.5 270 32
+espera 6
+/devc print ratos/d
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+sair

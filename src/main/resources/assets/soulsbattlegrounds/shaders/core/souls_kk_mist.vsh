@@ -3,7 +3,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 
 // The chakra mist round the Susanoo's feet (forja/kakashi-kit MIST_F): the box from BoxMin to BoxMax in the page's
-// world units, raymarched from the camera (CamObj, in those same units). Model as in souls_kk_sus.
+// world units, raymarched from the camera (CamObj, in those same units). Model takes them to the camera's.
 in vec3 Position;
 
 uniform mat4 ModelViewMat;

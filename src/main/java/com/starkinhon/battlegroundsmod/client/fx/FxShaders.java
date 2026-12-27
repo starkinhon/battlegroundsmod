@@ -61,7 +61,6 @@ public final class FxShaders {
     // Luffy's moves (LuffyMesh).
     static ShaderInstance luffy;
     // Kakashi's Perfect Susanoo (KakashiSusanoo): the body, its flames and outline, and the mist round its feet.
-    static ShaderInstance kkSus;
     static ShaderInstance kkMist;
     static ShaderInstance sand;
     public static ShaderInstance wood;
@@ -172,8 +171,15 @@ public final class FxShaders {
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Luffy's effect shader", e);
         }
+        // The sculpted models, one shader each (EscModel): one that fails only takes its own model down.
+        for (String name : EscModel.NAMES) {
+            try {
+                register(event, "souls_esc_" + name, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> EscModel.SHADERS.put(name, s));
+            } catch (Exception e) {
+                BattlegroundsMod.LOGGER.error("Could not load the shader of the sculpted model {}", name, e);
+            }
+        }
         try {
-            register(event, "souls_kk_sus", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, s -> kkSus = s);
             register(event, "souls_kk_mist", DefaultVertexFormat.POSITION, s -> kkMist = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load Kakashi's Susanoo shaders", e);

@@ -1,7 +1,7 @@
 // node empacotar.js <saida do jogo> <pasta gravada> [outra pasta...]
 // JUNTAR=1: so acrescenta clipes novos ao que o jogo ja tem, com as malhas e os materiais dele.
 // Junta as gravacoes em arquivos que o jogo le: malhas.bin, materiais.json, clipes/*.jwc, tex/*.png e roteiros.bin (servidor).
-const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), crypto = require('crypto'), leve = require('./leve.js');
 const { MeshoptSimplifier: SI, MeshoptEncoder: EN } = require(process.env.MESHOPT || '/tmp/mo/node_modules/meshoptimizer');
 const out = path.resolve(process.argv[2]), dirs = process.argv.slice(3).map(d => path.resolve(d));
 const sha = b => crypto.createHash('sha1').update(b).digest('hex');
@@ -28,7 +28,7 @@ const f32 = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b
   function junta() {
     const J = JSON.parse(fs.readFileSync(out + '/materiais.json')); J.mats.forEach((m, i) => matK.set(sha(m.vs + '\u0001' + m.fs + m.st.join()), i));
     // as trilhas de um clipe do jogo: so material e malha, na ordem
-    const trilhas = f => { const b = fs.readFileSync(f); let n = 4; const u8 = () => b[n++], v = () => { let x = 0, k = 0, q; do { q = b[n++]; x |= (q & 127) << k; k += 7; } while (q & 128); return x; }, s = () => { const l = v(); n += l; return b.toString('utf8', n - l, n); }, can = () => { if (!u8()) { n += 4; return; } let c = v(); n += 8; c *= 2; while (c--) v(); }; s(); u8(); n += 8; for (let a = u8(); a > 0; a--) { s(); v(); v(); for (let c = u8(); c > 0; c--) can(); } return Array.from({ length: v() }, () => { const t = { mat: v(), geo: v(), dono: s() }; n += 4; v(); v(); for (let g = v(); g > 0; g--) { s(); if (u8() === 1) v(); else for (let c = v(); c > 0; c--) can(); } return t; }); };
+    const trilhas = f => { const b = leve.le(f); let n = 4; const u8 = () => b[n++], v = () => { let x = 0, k = 0, q; do { q = b[n++]; x |= (q & 127) << k; k += 7; } while (q & 128); return x; }, s = () => { const l = v(); n += l; return b.toString('utf8', n - l, n); }, can = () => { if (!u8()) { n += 4; return; } let c = v(); n += 8; c *= 2; while (c--) v(); }; s(); u8(); n += 8; for (let a = u8(); a > 0; a--) { s(); v(); v(); for (let c = u8(); c > 0; c--) can(); } return Array.from({ length: v() }, () => { const t = { mat: v(), geo: v(), dono: s() }; n += 4; v(); v(); for (let g = v(); g > 0; g--) { s(); if (u8() === 1) v(); else for (let c = v(); c > 0; c--) can(); } return t; }); };
     for (const d of dirs) {
       const M = JSON.parse(fs.readFileSync(d + '/_malhas.json')), clipes = fs.readdirSync(d).filter(f => f.endsWith('.json') && f[0] !== '_').sort().map(f => JSON.parse(fs.readFileSync(d + '/' + f)));
       const mm = M.m.map(m => matK.get(sha(m.vs + '\u0001' + m.fs + m.st))), gm = {};
@@ -64,7 +64,7 @@ const f32 = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b
     w.v(deb.length); deb.forEach(e => { T16(e[0]); v3(rel(e[3], e[2]), 200); v3(rel(e[4], e[2], 1), 300); q16(e[5], 4000); q16(e[6], 2000); const s = Array.isArray(e[7]) && e[7][0] > .2 && e[7][1] < .06 && e[7][2] < .1; w.u8(s ? 1 : 0); });
     const out2 = []; E.forEach(e => { const k = e[1]; if (k === 'tremor') out2.push([0, e[0], e[2], e[3]]); else if (k === 'para') out2.push([1, e[0], e[2]]); else if (k === 'impacto') out2.push([2, e[0], ...(e[2] || [0, 0, 0]), e[3] ? e[3].length : 1, e[3] ? e[3][0][0] : 2]); else if (k === 'vulto') out2.push([3, e[0], e[2], ...(e[3] || [0, 0, 0])]); else if (k === 'bate' && e[2] != null) out2.push([4, e[0], e[2], ...e[3], ...e[4], e[5]]); });
     w.v(out2.length); out2.forEach(o => { w.u8(o[0]); w.u8(o.length - 1); for (let i = 1; i < o.length; i++) w.f(+o[i] || 0); });
-    const b = w.end(); fs.writeFileSync(out + '/clipes/' + c.nome + '.jwc', b); rot.push([c.nome, b.length]);
+    const b = w.end(); leve.grava(out + '/clipes/' + c.nome + '.jwc', b); rot.push([c.nome, b.length]);
   }
   // ---- o que o servidor precisa: por onde cada um anda, quando bate, quando joga, onde abre cratera
   function servidor(c) { const w = roteiros, fimC = c.corpo || 1e9; w.u8(1); w.s(c.nome); w.f(c.corpo || c.quadros / 60); w.f(c.quadros / 60); atores(w, c, k => k === 'J' || k === c.sombra || k[0] === 'F'); const E = []; const g = c.g0;
@@ -88,7 +88,7 @@ const f32 = s => { const b = Buffer.from(s, 'base64'); return new Float32Array(b
     w.s(nomeDe(gi)); w.v(m); w.v(A.length); w.u8(g.ix ? 1 : 0); A.forEach(([k, a]) => { w.s(k); w.u8(a.n); w.u8((a.inst ? 1 : 0) | (a.dyn ? 2 : 0)); if (a.dyn) return; const n = a.inst ? a.d.length / a.n : m; w.v(n); for (let j = 0; j < a.n; j++) { let lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { const x = a.d[(a.inst ? i : back[i]) * a.n + j]; lo = Math.min(lo, x); hi = Math.max(hi, x); } w.f(lo); w.f(hi - lo); const hb = Buffer.alloc(n), lb = Buffer.alloc(n); let p = 0; for (let i = 0; i < n; i++) { const u = Math.round((a.d[(a.inst ? i : back[i]) * a.n + j] - lo) / (hi - lo || 1) * 65535), dd = (u - p) & 65535; p = u; const zz = dd < 32768 ? dd * 2 : (65536 - dd) * 2 - 1; hb[i] = zz >> 8; lb[i] = zz & 255; } w.raw(hb); w.raw(lb); } });
     if (g.ix) { w.u8(L2.length); L2.forEach(l => { w.v(l.length); let p = 0; for (const x of l) { w.z(x - p); p = x; } }); tot += L2[0].length / 3; if (L2.length > 1) console.log('malha', gi, 'era', g.ix.length / 3 | 0, 'virou', L2.map(l => l.length / 3 | 0).join('/'), 'vertices', m); } });
   function nomeDe(i) { for (const k in nomes) if (nomes[k].geo === i) return k; return ''; }
-  fs.writeFileSync(out + '/malhas.bin', w.end());
+  leve.grava(out + '/malhas.bin', w.end());
   mats.forEach(m => { m.uni = Object.fromEntries(Object.entries(m.uni).filter(([k]) => new RegExp('\\b' + k + '\\b').test(m.vs + m.fs))); }); fs.writeFileSync(out + '/materiais.json', JSON.stringify({ mats, nomes, tex: texs.map(t => ({ near: t.near, flip: t.flip !== false, w: t.w, h: t.h })) }));
   texs.forEach((t, i) => { if (typeof t.url === 'string') fs.writeFileSync(out + '/tex/' + i + '.png', Buffer.from(t.url.split(',')[1], 'base64')); else fs.writeFileSync(out + '/tex/' + i + '.bin', Buffer.from(Uint8Array.from(t.url.raw))); });
   rot.sort((a, b) => b[1] - a[1]); console.log('mats', mats.length, 'geos', geos.length, 'tex', texs.length, 'malhas', fs.statSync(out + '/malhas.bin').size, 'mat.json', fs.statSync(out + '/materiais.json').size, 'roteiros', roteiros.n, 'clipes', rot.reduce((a, b) => a + b[1], 0), rot.slice(0, 12).map(r => r.join(':')).join(' '));
