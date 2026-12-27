@@ -2,9 +2,9 @@
 // O que as folhas das SubAlmas dividem. O boneco e a convenção dos campos são os de divinas/rig.js.
 (function (root) {
 const B = root.Boneco || require('../divinas/rig.js'), G = 180 / Math.PI;
-const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0, jo: 0 };
 const FIM = { ...PARADO, ease: 'inout' };
-const BASE = { yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const BASE = { yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0, jo: 0 };
 const PASSO = (h, z) => +(z + Math.sqrt(139 - h * h)).toFixed(1); // o pé onde a perna alcança esticada
 const CINTURA = { la: [-128, -52], le: .8 };                       // punho esquerdo fechado na cintura
 
@@ -25,6 +25,23 @@ function treme(p, de, ate, { passo = 2, forca = 1, nome } = {}) {
   for (let i = 1; i <= n; i++) {
     const d = i === n ? 0 : (i % 2 ? 1 : -1) * forca;
     l.push({ t: +(de + (ate - de) * i / n).toFixed(2), nome: i === 1 ? nome : undefined, ...p, lean: p.lean + .7 * d, hip: [p.hip[0], p.hip[1] - .1 * d, p.hip[2]], ra: [p.ra[0], p.ra[1] + .8 * d], la: [p.la[0], p.la[1] + .8 * d], ease: 'inout' });
+  }
+  return l;
+}
+// Corrida de verdade: passadas com as pernas, uma fora do chão enquanto a outra empurra. A primeira chave sai no tick "de"
+// com o pé direito largando o chão. pose(quique, balanço) = o corpo naquele momento, com o quadril na altura h.
+const PE_CORRE = [[0, 8.5, 0], [.15, 0, 0], [.3, -9, .6], [.46, -11, 6], [.64, -2, 4.4], [.82, 9.4, 4.2]]; // [parte da passada, z, y]
+function peCorre(u) {
+  u -= Math.floor(u); const n = PE_CORRE.length; let i = n - 1; while (PE_CORRE[i][0] > u) i--;
+  const q = j => { const m = ((j % n) + n) % n; return PE_CORRE[m]; }, b = q(i), c = q(i + 1), w = (u - b[0]) / ((i + 1 < n ? c[0] : 1) - b[0]);
+  const f = k => { const p0 = q(i - 1)[k], p1 = b[k], p2 = c[k], p3 = q(i + 2)[k]; return .5 * (2 * p1 + (p2 - p0) * w + (2 * p0 - 5 * p1 + 4 * p2 - p3) * w * w + (3 * p1 - p0 - 3 * p2 + p3) * w * w * w); };
+  return [Math.max(0, f(2)), f(1)];
+}
+function corrida(pose, { de = 2, ate = 15, passada = 5.5, h = 10.6, abre = 2.4, nomes = [] } = {}) {
+  const l = [], n = Math.round((ate - de) / (passada / 10));
+  for (let i = 0; i <= n; i++) {
+    const u = .3 + i / 10, [yr, zr] = peCorre(u), [yl, zl] = peCorre(u + .5), quique = -Math.cos((u - .12) * 4 * Math.PI), lado = Math.sin((u - .05) * 2 * Math.PI);
+    l.push({ t: +(de + i * passada / 10).toFixed(2), nome: nomes[i], ...pose(quique, lado), hip: [0, h + .5 * quique, 0], fr: [-abre, yr, zr], fl: [abre, yl, zl], ease: i ? 'linear' : 'out' });
   }
   return l;
 }
@@ -61,6 +78,6 @@ const tecnica = (alma, id, nome, tecla, partes, bate, mais = []) => {
 const depois = (k, em, pula = 1) => k.slice(pula).map(o => ({ ...o, t: +(o.t + em).toFixed(2) }));
 // Grava cada clipe do jogo. k = chaves; livre, soltar, segura, mira e reto como no grava do exportar.js.
 const exporta = C => grava => { for (const n in C) { const { k, ...o } = C[n]; grava(n, k, fimDe(C[n]), { enxuga: true, ...o }); } };
-const api = { B, PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, dispara, junta, depois, tecnica, fimDe, exporta };
+const api = { B, PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, corrida, dispara, junta, depois, tecnica, fimDe, exporta };
 if (typeof module !== 'undefined') module.exports = api; else root.Comum = api;
 })(typeof window !== 'undefined' ? window : globalThis);

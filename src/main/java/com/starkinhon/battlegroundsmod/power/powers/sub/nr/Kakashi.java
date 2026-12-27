@@ -92,11 +92,12 @@ public final class Kakashi {
         int form = 15;
         // Bots pick the hound when the target is far (it follows) and the run when it is close.
         boolean botHound = target != null && caster.distanceTo(target) > 12;
-        SubCommon.pose(caster, "nr.raikiri");
+        SubCommon.pose(caster, "kakashi.raikiri_carga");
         SubCommon.busy(caster, form + 2);
         SubCommon.sound(level, caster.position(), SoundEvents.BEEHIVE_WORK, 1f, 2f);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "kakashi.raikiri");
                 SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
                 return true;
             }
@@ -136,10 +137,11 @@ public final class Kakashi {
         Set<Integer> hit = new HashSet<>();
         SubCommon.setState(caster, NrCommon.UNTOUCHABLE, ticks + 2);
         SubCommon.busy(caster, ticks + 6);
-        SubCommon.pose(caster, "nr.investida");
+        SubCommon.pose(caster, "kakashi.raikiri_corre");
         SubCommon.sound(level, caster.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.8f);
         Tasks.add(age -> {
             if (guard.broken() || age > ticks) {
+                SubCommon.cutPose(caster, "kakashi.raikiri_corre");
                 caster.setDeltaMovement(caster.getDeltaMovement().scale(0.2));
                 caster.hurtMarked = true;
                 SubNet.send(level, SubNet.CHIDORI, ball, lowHand(caster), Vec3.ZERO, 0, 0, 1);
@@ -151,12 +153,17 @@ public final class Kakashi {
             caster.hurtMarked = true;
             caster.fallDistance = 0;
             Vec3 now = Combat.center(caster);
-            SubNet.send(level, SubNet.CHIDORI, ball, lowHand(caster).add(d.scale(0.4)), Vec3.ZERO, 0.4f, 0, 0);
+            // Low by the ground on the run; once it goes into someone the arm is straight out ahead.
+            Vec3 blade = hit.isEmpty() ? lowHand(caster).add(d.scale(0.4)) : DbCommon.hand(caster).add(d.scale(0.3));
+            SubNet.send(level, SubNet.CHIDORI, ball, blade, Vec3.ZERO, 0.4f, 0, 0);
             // The hand low by the ground opens a lit furrow (soulsBlockDestruction; never under his feet).
             DbScar.along(caster, level, last[0].add(0, -0.6, 0), now.add(0, -0.6, 0), 0.45, 0);
             for (LivingEntity t : Combat.alongLine(level, last[0], now.add(d.scale(0.9)), 1.0, caster)) {
                 if (!hit.add(t.getId())) {
                     continue;
+                }
+                if (hit.size() == 1) {
+                    SubCommon.pose(caster, "kakashi.raikiri_fura");
                 }
                 Combat.hurtMagic(caster, t, 17);
                 Stun.apply(t, JjCommon.control(caster, t, 32));
@@ -188,7 +195,7 @@ public final class Kakashi {
         int slam = 6;
         double speed = 0.75;
         double maxRun = 24;
-        SubCommon.pose(caster, "nr.mao_chao");
+        SubCommon.pose(caster, "kakashi.raiju");
         SubCommon.busy(caster, slam + 4);
         Vec3[] pos = {null};
         Vec3[] dir = {SubCommon.flat(caster.getLookAngle())};
@@ -298,7 +305,7 @@ public final class Kakashi {
             caught.put(aimed, aimed.isInvisible());
         }
         int[] gone = {24};
-        SubCommon.pose(caster, "nr.bandana");
+        SubCommon.pose(caster, "kakashi.kamui");
         SubCommon.busy(caster, open + 4);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, vanish + 20, 3, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.7f);
@@ -470,7 +477,7 @@ public final class Kakashi {
             return false;
         }
         SharinganMemory.forget(caster);
-        SubCommon.pose(caster, "nr.selo");
+        SubCommon.pose(caster, "kakashi.copia");
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
         // the Sharingan in close-up on his own screen, the tomoe spinning fast
         SubNet.send(level, SubNet.KK_EYE, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 1, 0, 0);
@@ -510,7 +517,7 @@ public final class Kakashi {
         int bite = 7;
         int slam = 10;
         int armed = 800;
-        SubCommon.pose(caster, "nr.mao_chao");
+        SubCommon.pose(caster, "kakashi.ninken");
         SubCommon.busy(caster, slam + 8);
         SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_WEAK, 1f, 1.4f);
         int[] lit = {-1};
@@ -624,7 +631,7 @@ public final class Kakashi {
         int[] fadeAt = {-1};
         Set<Integer> banished = new HashSet<>();
         List<LivingEntity> inside = new ArrayList<>();
-        SubCommon.pose(caster, "nr.bandana");
+        SubCommon.pose(caster, "kakashi.susanoo");
         SubCommon.busy(caster, aim + 4);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, aim + 60, 3, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.6f);
@@ -653,6 +660,7 @@ public final class Kakashi {
             boolean stop = guard.broken() && fadeAt[0] < 0;
             if (stop) {
                 fadeAt[0] = age;
+                SubCommon.cutPose(caster, "kakashi.susanoo");
             }
             // ---- the Susanoo itself ----
             float rise = age < eye ? 0 : 1.15f * SubCommon.smooth((age - eye) / 32f);
@@ -826,6 +834,7 @@ public final class Kakashi {
                         rkAt[0] = age;
                     } else {
                         fadeAt[0] = age;
+                        SubCommon.cutPose(caster, "kakashi.susanoo");
                     }
                 }
             } else if (thrown[0] < 0 && stop) {
@@ -866,6 +875,7 @@ public final class Kakashi {
             SubNet.send(level, SubNet.KAMUI, spiral, caster.position(), Vec3.ZERO, 0, 0, 1);
             SubNet.send(level, SubNet.KAMUI, spiral + 1, caster.position(), Vec3.ZERO, 0, 0, 1);
             SubNet.send(level, SubNet.KK_SUSANOO, caster.getId(), feet, new Vec3(yaw, 0, 0), 1.15f, 0, 1);
+            SubCommon.cutPose(caster, "kakashi.raikiri");
             caster.removeEffect(MobEffects.INVISIBILITY);
             unseat.run();
             unshield.run();
@@ -882,7 +892,7 @@ public final class Kakashi {
             SubNet.send(level, SubNet.KK_SUSANOO, caster.getId(), feet, new Vec3(yaw, 0, 0), 1.15f, alpha, 0);
         }
         if (r == 0) {
-            SubCommon.pose(caster, "nr.raikiri");
+            SubCommon.pose(caster, "kakashi.raikiri_carga");
             SubCommon.sound(level, caster.position(), SoundEvents.BEEHIVE_WORK, 1f, 2f);
         }
         if (r < RK_IN || (r >= RK_OUT && r < RK_HIT + 6)) {
@@ -939,7 +949,7 @@ public final class Kakashi {
             }
             caster.removeEffect(MobEffects.INVISIBILITY);
             hold[0] = Freeze.holdLookFree(caster, RK_END - RK_OUT, a -> behind[0]);
-            SubCommon.pose(caster, "nr.investida");
+            SubCommon.pose(caster, "kakashi.raikiri_kamui");
             SubCommon.sound(level, spot, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.9f);
             // the target stays dizzy until the blow
             Stun.apply(target, RK_HIT - RK_OUT + 4);
@@ -976,7 +986,6 @@ public final class Kakashi {
             if (hold[0] != null) {
                 hold[0].run();
             }
-            SubCommon.pose(caster, "");
             return true;
         }
         return false;
@@ -1008,7 +1017,7 @@ public final class Kakashi {
         int poke = appear + 34;
         int star = poke + 9 + 30;
         boolean wasInvisible = caster.isInvisible();
-        SubCommon.pose(caster, "nr.selo");
+        SubCommon.pose(caster, "kakashi.some");
         SubCommon.busy(caster, poke + 10);
         // the target doesn't notice: held where it is from the poof to the poke
         Freeze.hold(target, poke + 1);
@@ -1017,6 +1026,7 @@ public final class Kakashi {
         Tasks.add(age -> {
             if (age <= poke && (guard.broken() || !target.isAlive())) {
                 caster.setInvisible(wasInvisible);
+                SubCommon.cutPose(caster, "kakashi.sennen");
                 Freeze.free(target);
                 return true;
             }
@@ -1034,12 +1044,11 @@ public final class Kakashi {
                 NrCommon.teleport(caster, at, NrCommon.yawTo(at, target.position()));
                 caster.setInvisible(wasInvisible);
                 SubNet.send(level, SubNet.POOF, 0, at.add(0, 0.6, 0), Vec3.ZERO, 0.8f, 0, 0);
-                SubCommon.pose(caster, "nr.selo");
+                SubCommon.pose(caster, "kakashi.sennen");
                 SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
                 Freeze.hold(caster, poke - appear + 4);
             }
             if (age == poke) {
-                SubCommon.pose(caster, "nr.investida");
                 Combat.hurtMagic(caster, target, 5);
                 Freeze.free(target);
                 // 2.3 s held before the poke + 0.7 s after: 3 s, the ceiling of a SubAlma's control (rebalance 2026-11-20, it

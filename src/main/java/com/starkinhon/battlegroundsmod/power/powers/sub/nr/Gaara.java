@@ -183,10 +183,11 @@ public final class Gaara {
         Vec3[] wrist = {base};
         Vec3[] goal = {aim};
         float[] lastYaw = {yawOf(fwd)};
-        SubCommon.pose(caster, "nr.mao_aberta");
+        SubCommon.pose(caster, "gaara.mao");
         SubCommon.busy(caster, t2 + 2);
         Tasks.add(age -> {
             if (endAt[0] < 0 && age < t2 && guard.broken()) {
+                SubCommon.cutPose(caster, "gaara.mao");
                 SubNet.send(level, SubNet.GA_HAND, id, wrist[0], Vec3.ZERO, lastYaw[0], 0, 1);
                 return true;
             }
@@ -272,6 +273,9 @@ public final class Gaara {
                             -(rise + 1));
                     return false;
                 }
+                if (a == 0) {
+                    SubCommon.pose(caster, "gaara.agarra");
+                }
                 float k = SubCommon.smooth(Math.min(1, a / 6f));
                 wy = 2.0f - 0.6f * k;
                 lean = 0.5f + 0.6f * k;
@@ -345,7 +349,7 @@ public final class Gaara {
         for (Quick q : QUICKS.getOrDefault(caster.getUUID(), List.of())) {
             if (q.victim != null && !q.taken && q.victim.isAlive() && SubCommon.hasState(q.victim, SINKING)) {
                 q.taken = true;
-                SubCommon.pose(caster, "nr.mao_aberta");
+                SubCommon.pose(caster, "gaara.caixao");
                 coffinOn(caster, level, q.victim, null);
                 DbCommon.cooldown(caster, 1, 20);
                 return false;
@@ -356,7 +360,7 @@ public final class Gaara {
             SubCommon.warn(caster, "gaara.no_target");
             return false;
         }
-        SubCommon.pose(caster, "nr.mao_aberta");
+        SubCommon.pose(caster, "gaara.caixao");
         SubCommon.busy(caster, 6);
         Vec3 look = SubCommon.flat(target.position().subtract(caster.position()));
         coffinOn(caster, level, target, caster.position().add(look.scale(0.9 * PU)).add(SubCommon.flat(look.cross(new Vec3(0, 1, 0))).scale(0.3 * PU)));
@@ -425,7 +429,7 @@ public final class Gaara {
             float grow = SubCommon.smooth((age - run) / (float) rise);
             if (c.crush && crushAt[0] < 0 && age >= run + 4) {
                 crushAt[0] = age;
-                SubCommon.pose(caster, "nr.punho");
+                SubCommon.pose(caster, "gaara.esmaga");
                 SubCommon.sound(level, feet[0], SoundEvents.SAND_PLACE, 2f, 0.4f);
             }
             if (caster instanceof Mob && crushAt[0] < 0 && age == full + 20) {
@@ -504,7 +508,7 @@ public final class Gaara {
         int melt = 12;
         int mobTicks = 160;
         SubCommon.setState(caster, PLATFORM, 20 * 600);
-        SubCommon.pose(caster, "nr.bracos_cruzados");
+        SubCommon.pose(caster, "gaara.plataforma");
         DbCommon.cooldown(caster, 2, 10);
         SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.4f, 0.6f);
         SubCommon.sound(level, caster.position(), SoundEvents.SAND_PLACE, 1.2f, 0.5f);
@@ -548,7 +552,7 @@ public final class Gaara {
                 if (stop) {
                     landAt[0] = age;
                     SubCommon.clearState(caster, PLATFORM);
-                    SubCommon.pose(caster, "");
+                    SubCommon.cutPose(caster, "gaara.plataforma");
                     if (player != null) {
                         Abilities ab = player.getAbilities();
                         ab.flying = false;
@@ -665,7 +669,7 @@ public final class Gaara {
         int arm = touch + run;
         int armed = 800;
         float r = (float) (2.8 * PU * g);
-        SubCommon.pose(caster, "nr.mao_chao");
+        SubCommon.pose(caster, "gaara.toca");
         SubCommon.busy(caster, touch + 4);
         int[] sinkAt = {-1};
         int[] sinkFor = {0};
@@ -785,11 +789,12 @@ public final class Gaara {
         Runnable shield = Intangible.shield(caster, impact + 2);
         Map<LivingEntity, Runnable> held = new HashMap<>();
         Set<Integer> hit = new HashSet<>();
-        SubCommon.pose(caster, "nr.mao_alto");
+        SubCommon.pose(caster, "gaara.taiso");
         SubCommon.busy(caster, impact + 4);
         SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.6f, 0.4f);
         Tasks.add(age -> {
             if (age < impact && guard.broken()) {
+                SubCommon.cutPose(caster, "gaara.taiso");
                 shield.run();
                 held.values().forEach(Runnable::run);
                 SubNet.send(level, SubNet.GA_QUICK, quick, c, new Vec3(quickR, 0, 0), 0, 0, 1);
@@ -832,9 +837,6 @@ public final class Gaara {
                 float sy = 1;
                 if (age >= t3) {
                     sy = Math.max(0.05f, 1 - 0.95f * SubCommon.smooth((age - t3) / 4.4f));
-                    if (age == t3) {
-                        SubCommon.pose(caster, "nr.punho");
-                    }
                 }
                 SubNet.send(level, SubNet.GA_WAVE, wave, c, new Vec3(rPage, 0, sy), ext, phi, 0);
                 if (age % 5 == 0) {
@@ -869,9 +871,6 @@ public final class Gaara {
             if (age >= impact) {
                 float dis = SubCommon.smooth((age - t3 - 7) / 10f);
                 SubNet.send(level, SubNet.GA_WAVE, wave, c, new Vec3(rPage, dis, 0.05), 12.5f, 1.27f, age >= end ? 1 : 0);
-                if (age == impact + 8) {
-                    SubCommon.pose(caster, "");
-                }
                 return age >= end;
             }
             return false;
