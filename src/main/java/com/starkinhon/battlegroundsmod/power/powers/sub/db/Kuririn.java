@@ -329,6 +329,7 @@ public final class Kuririn {
             // The first rays go for whoever is in the area; the rest fall on the ground round them.
             List<LivingEntity> foes = new ArrayList<>(Combat.inRadius(level, mid.add(0, 1, 0), RAIN_AREA, caster));
             boolean[] framed = {false};
+            long[] heard = {0};
             for (int n = 0; n < RAYS; n++) {
                 int i = n;
                 LivingEntity foe = !foes.isEmpty() && i < 6 ? foes.get(i % foes.size()) : null;
@@ -338,7 +339,7 @@ public final class Kuririn {
                 int delay = (int) (Db.hash(i, 5, salt) * 4.4f);
                 float speed = 2.1f + Db.hash(i, 6, salt) * 0.8f;
                 float w = (0.14f + Db.hash(i, 7, salt) * 0.12f) / 0.55f;
-                ray(caster, level, apex, spot, foe, delay, speed, w, framed);
+                ray(caster, level, apex, spot, foe, delay, speed, w, framed, heard);
             }
             return true;
         });
@@ -346,7 +347,7 @@ public final class Kuririn {
     }
 
     // One of the Kakusan's rays: a thin 3D beam from the apex to its spot; where it lands, a small blast and a hole.
-    private static void ray(LivingEntity caster, ServerLevel level, Vec3 apex, Vec3 spot, LivingEntity foe, int delay, float speed, float w, boolean[] framed) {
+    private static void ray(LivingEntity caster, ServerLevel level, Vec3 apex, Vec3 spot, LivingEntity foe, int delay, float speed, float w, boolean[] framed, long[] heard) {
         int id = SubNet.newId();
         double full = apex.distanceTo(spot);
         Vec3 dir = spot.subtract(apex).normalize();
@@ -377,7 +378,11 @@ public final class Kuririn {
                 framed[0] = true;
                 DbCommon.screen(level, spot, 46);
             }
-            MoveSound.loose(level, spot, ModSounds.KURIRIN_CHUVA_CAI, 0.36f, MoveSound.vary());
+            // Several land on the same tick: one sound for them, or their lows add up into a single clipped thump.
+            if (heard[0] != level.getGameTime()) {
+                heard[0] = level.getGameTime();
+                MoveSound.loose(level, spot, ModSounds.KURIRIN_CHUVA_CAI, 0.5f, MoveSound.vary());
+            }
             return true;
         });
     }
