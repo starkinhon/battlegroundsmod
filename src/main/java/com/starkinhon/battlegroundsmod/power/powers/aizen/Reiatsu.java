@@ -38,6 +38,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Timeline: "carregar" while held (tremor "tremer", then "tremerForte" past half charge), "soltar" on the burst.
 public final class Reiatsu {
     public static final String SKILL = AizenSpecs.REIATSU;
+    private static final String BURST_ANIMATION = "aizen.reiatsu_explode";
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final int SHAKE_EVERY = 4;
 
@@ -117,10 +118,10 @@ public final class Reiatsu {
         }
         // The blast's crater: a divine soul's (22 blocks deep 9 at full charge).
         AizenHit.crater(level, AizenHit.ground(level, caster.position()), Math.max(4, radius * 0.88), 2 + 7 * charge, 10, 0, true, 0xC8B0FF);
-        // The pose waits at its "soltar" mark while it grows; let go, the arms fling out with the burst.
+        // The held pose grows with the pressure; let go, the arms fling out with the burst.
         if (caster.isAlive()) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
-                    new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, false));
+                    new ModPayloads.PlaySkillAnimation(caster.getId(), BURST_ANIMATION, awakened));
         }
     }
 
