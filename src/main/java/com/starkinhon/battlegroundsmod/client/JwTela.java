@@ -688,6 +688,9 @@ public final class JwTela extends Screen {
 
     // ---------- faces ----------
 
+    // the side of a shadow's picture, in texture pixels
+    private static final int PIC = 39;
+
     private static ResourceLocation picture(String who) {
         return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/jinwoo/" + who + ".png");
     }
@@ -717,15 +720,15 @@ public final class JwTela extends Screen {
     private void portrait(GuiGraphics g, int id, int x, int y, int w, int h, float light) {
         g.fill(x, y, x + w, y + h, 0xFF03102C);
         if (id < 0) {
-            // the middle of the picture, as wide as the place
-            int sw = Math.min(384, 216 * w / h), sh = Math.min(216, 384 * h / w);
+            // pixel art: the whole picture, square, in the middle of the place
+            int q = Math.min(w, h), px = x + (w - q) / 2, py = y + (h - q) / 2;
             RenderSystem.enableBlend();
             g.setColor(Math.min(1, light), Math.min(1, light), Math.min(1, light), 1);
-            g.blit(picture(art(id)), x, y, w, h, (384 - sw) / 2f, (216 - sh) / 2f, sw, sh, 384, 216);
+            g.blit(picture(art(id)), px, py, q, q, 0, 0, PIC, PIC, PIC, PIC);
             if (light > 1) {
                 RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
                 g.setColor(1, 1, 1, Math.min(1, (light - 1) * 1.6f));
-                g.blit(picture(art(id)), x, y, w, h, (384 - sw) / 2f, (216 - sh) / 2f, sw, sh, 384, 216);
+                g.blit(picture(art(id)), px, py, q, q, 0, 0, PIC, PIC, PIC, PIC);
                 RenderSystem.defaultBlendFunc();
             }
             g.setColor(1, 1, 1, 1);
@@ -873,7 +876,7 @@ public final class JwTela extends Screen {
             for (int i = 0; i < 40; i++) {
                 float a = i * Mth.TWO_PI / 40, b = (i + 1) * Mth.TWO_PI / 40;
                 for (float[] p : new float[][] {{0, 0}, {Mth.cos(a), Mth.sin(a)}, {Mth.cos(b), Mth.sin(b)}}) {
-                    float u = id < 0 ? .5f + p[0] * .5f * 216 / 384 : (12 + p[0] * 4) / 64, w = id < 0 ? .5f + p[1] * .5f : (12 + p[1] * 4) / 64;
+                    float u = id < 0 ? .5f + p[0] * .5f : (12 + p[0] * 4) / 64, w = id < 0 ? .5f + p[1] * .5f : (12 + p[1] * 4) / 64;
                     v.addVertex(m, x + p[0] * r, y + p[1] * r, 0).setUv(u, w);
                 }
             }
