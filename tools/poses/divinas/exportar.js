@@ -24,9 +24,16 @@ function segue(r, a0 = [0, 0, 0]) {
 }
 function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada } = {}) {
   const ks = B.fill(chaves), canais = {}, ant = {}, MEIA = new T.Quaternion(0, 1, 0, 0);
-  const tempos = [];
-  // corte rápido de espada ganha chaves no meio (uma a cada 12 graus da lâmina), senão ela entorta entre uma e outra
-  for (let t = 0; t <= fim + 1e-6; t += .5) { const n = espada && t ? Math.max(1, Math.ceil(B.solve(ks, quando(t - .5)).blade.q.angleTo(B.solve(ks, quando(t)).blade.q) * G / 12)) : 1; for (let i = n - 1; i >= 0; i--) tempos.push(t - .5 * i / n); }
+  const tempos = [], G3 = q => { const e = new T.Euler().setFromQuaternion(q, 'ZYX'); return [e.x * G, e.y * G, e.z * G]; };
+  // corte rápido de espada ganha chaves no meio (uma a cada 12 graus do braço ou da lâmina), senão ela entorta entre uma e outra
+  const vira = (t, u) => {
+    const a = B.solve(ks, quando(t)), b = B.solve(ks, quando(u)), ra = G3(a.armR.q), pa = segue(pulso(a));
+    return Math.max(a.blade.q.angleTo(b.blade.q) * G, ...segue(G3(b.armR.q), ra).map((x, i) => Math.abs(x - ra[i])), ...segue(pulso(b), pa).map((x, i) => Math.abs(x - pa[i])));
+  };
+  for (let t = 0; t <= fim + 1e-6; t += .5) {
+    const n = espada && t ? Math.min(8, Math.max(1, Math.ceil(vira(t - .5, t) / 12))) : 1;
+    for (let i = n - 1; i >= 0; i--) tempos.push(t - .5 * i / n);
+  }
   for (const t of tempos) {
     const s = B.solve(ks, quando(t)), tempo = +(t / 20).toFixed(espada ? 5 : 4);
     for (const n in OSSO) {
