@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -53,6 +52,9 @@ public final class Azul {
     public static final String SKILL = AzulSpec.SKILL;
     // The held one's body animation (both hands on the orb while it charges).
     public static final String HOLD_ANIMATION = "gojo.azul_maximo";
+    // Told what to do while it is out: shot (the arm sends it off) and circling him (the arm up to the sky).
+    public static final String SHOOT_ANIMATION = "gojo.azul_atira";
+    public static final String ORBIT_ANIMATION = "gojo.azul_orbita";
     private static final double VIEW_DISTANCE = 160;
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static int nextId;
@@ -341,7 +343,6 @@ public final class Azul {
                             flyFrom[0] = orb[0];
                             flyTo[0] = tapTarget(caster, clique.distancia(), baseRadius);
                             flyTicks[0] = Math.max(1, (int) Math.ceil(flyFrom[0].distanceTo(flyTo[0]) / Math.max(0.1, clique.velocidade())));
-                            caster.swing(InteractionHand.MAIN_HAND, true);
                             SkillSounds.play(level, spec.sons(), "lancar", 0, 0, where, screen);
                             Fx.effects(level, SKILL, awakened, "lancar", orb[0], flyTo[0].subtract(flyFrom[0]).normalize());
                         }
@@ -387,9 +388,8 @@ public final class Azul {
                             bossPlan[0] = orderedPlan != null ? orderedPlan : BossPlan.pick();
                             bossAt[0] = age + 1 + bossPlan[0].delay();
                         }
-                        caster.swing(InteractionHand.MAIN_HAND, true);
                         // The push of the hand that sends it out.
-                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, awakened));
                         SkillSounds.play(level, spec.sons(), "soltar", 0, Math.max(1, segurado.duracaoTicks()), where, screen);
                         Fx.effects(level, SKILL, awakened, "soltar", orb[0], caster.getLookAngle());
                     }
@@ -412,8 +412,7 @@ public final class Azul {
                             doing = BossPlan.PARK;
                         }
                         if (doing == BossPlan.SHOOT && phase[0] == Phase.FOLLOW) {
-                            caster.swing(InteractionHand.MAIN_HAND, true);
-                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SHOOT_ANIMATION, awakened));
                             phase[0] = Phase.SHOT;
                             phaseStart[0] = age;
                             chased[0] = caster instanceof Mob mob && mob.getTarget() != null && mob.getTarget().isAlive() ? mob.getTarget() : null;
@@ -434,8 +433,7 @@ public final class Azul {
                             SkillSounds.play(level, spec.sons(), "seguirDeNovo", 0, 0, where, screen);
                             Fx.effects(level, SKILL, awakened, "seguirDeNovo", orb[0], Vec3.ZERO);
                         } else if (doing == BossPlan.ORBIT && phase[0] == Phase.PARKED) {
-                            caster.swing(InteractionHand.MAIN_HAND, true);
-                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ORBIT_ANIMATION, awakened));
                             phase[0] = Phase.ORBIT;
                             Vec3 from = orb[0].subtract(caster.position());
                             orbitAngle[0] = Math.atan2(from.z, from.x);
@@ -468,8 +466,7 @@ public final class Azul {
                             }
                             control.holdStart = -1;
                         } else if (age - control.holdStart >= decide && phase[0] != Phase.ORBIT) {
-                            caster.swing(InteractionHand.MAIN_HAND, true);
-                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), phase[0] == Phase.FOLLOW ? SHOOT_ANIMATION : ORBIT_ANIMATION, awakened));
                             if (phase[0] == Phase.FOLLOW) {
                                 phase[0] = Phase.SHOT;
                                 phaseStart[0] = age;
@@ -530,7 +527,6 @@ public final class Azul {
                             send(level, id, IMPLODED, orb[0], radius[0], (float) c, style);
                             SkillSounds.play(level, spec.sons(), "explodir", 0, 0, where, screen);
                             Fx.effects(level, SKILL, awakened, "explodir", orb[0], Vec3.ZERO);
-                            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
                             return true;
                         }
                         break;

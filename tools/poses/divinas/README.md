@@ -1,6 +1,6 @@
 # Animações das almas divinas
 
-Folhas de poses aprovadas pelo Stark na prévia: `madara.js` e `bills.js` (26/12/2026). As poses que ele mesmo fez
+Folhas de poses aprovadas pelo Stark na prévia: `madara.js`, `bills.js` e `gojo.js` (26/12/2026). As poses que ele mesmo fez
 (`madara.katon`, `gojo.dominio`, `gojo.dominio_relampago`) não passam por aqui.
 
 - `<alma>.js`: as poses-chave de cada golpe, em ticks. Os ticks de dano são os do código.
