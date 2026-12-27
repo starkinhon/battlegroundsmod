@@ -17,7 +17,10 @@ Nada de chiado sintetico que sobe e nada de fala. Os tempos sao os do codigo (ti
 seguidos na hora por outro. As cargas e os lacos sao tocados com MoveSound.held: acabam antes, sumindo, quando o golpe acaba.
 """
 import os
+import subprocess
 import sys
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gilgamesh_sounds as g
@@ -301,10 +304,13 @@ def _():
     return sala(reforca(m, 2.6, bate=[0]), 1.4, .17)
 
 
-@som('sasuke/sha_abre', -16)
+@som('sasuke/sha_abre', -14)
 def _():
-    # os olhos abrem: um giro curto, o ar para e o coracao bate uma vez
-    return sala(mix(1.6, (0, 0, src(94165, .05, .7, 1.7, fo=.3)), (.42, 2, src(588575, 0, 1, .75, fo=.5)), (.42, -2, src(616335, 0, 1.4, 1.25, fo=1)), (0, -3, leva(568574, 2, 1.5, 1.2, [(0, 0), (.42, 1), (1.5, 0)])), (.42, 1, boom(.8, 80, 38, 8, 3.5, 2.6))), 1.5, .25)
+    # pedido do Stark: e o mesmo Sharingan do Madara (sounds/sharingan.ogg, dele), sem o silencio das pontas e em mono, para sair do corpo de
+    # quem abriu os olhos. A Copia do Kakashi (kakashi_cop_abre) toca este mesmo arquivo.
+    f = os.path.join(g.ROOT, 'src/main/resources/assets/soulsbattlegrounds/sounds/sharingan.ogg')
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(g.SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return g.fade(np.frombuffer(raw, np.float32).astype(np.float64)[int(.18 * g.SR):int(2.65 * g.SR)], .005, .5)
 
 
 @serie('sasuke/sha_desvia', -15, 3)
@@ -454,11 +460,6 @@ def _():
 def _():
     m = mix(1.4, (0, 1, dobra(567241, 1, .9, [(0, 1.6), (.9, .7)], [(0, .4), (.08, 1), (.9, 0)])), (0, 1, src('bate6', 0, .9, .85)), (.03, 0, src('cai', 0, 1.2, .95, fo=.5)), (0, 2, grave(.9, 48, 2.8, 3.2, .06)))
     return sala(reforca(m, 1.3, bate=[0]), 1.2, .2)
-
-
-@som('kakashi/cop_abre', -15.5)
-def _():
-    return sala(mix(1.2, (0, 0, src('manto', 0, .4, 1.25, fo=.2)), (.08, 1, src(94165, .05, .6, 1.5, fo=.3)), (.26, 0, src(561092, 0, .4, 1.1, fo=.2)), (.26, 1, boom(.7, 90, 42, 9, 4, 2.6)), (.2, -2, src(616335, 0, 1.2, 1.4, fo=.8))), 1.2, .22)
 
 
 @som('kakashi/cop_nega', -17)
