@@ -181,6 +181,11 @@ dependencies {
     // normal overworld next to the vanilla ones and other terrain mods (Stark 2026-11-11: universos viram biomas).
     implementation "curse.maven:terrablender-neoforge-940057:6054947"
 
+    // JCodec (FreeBSD License): pure Java H.264 decoder, plays the skill previews in the Livro das Almas (client/PreviaVideo).
+    // Goes inside the mod jar (about 2 MB).
+    jarJar(implementation("org.jcodec:jcodec:0.2.5"))
+    additionalRuntimeClasspath "org.jcodec:jcodec:0.2.5"
+
     // Customizable Player Models API: compile only. CPM is optional; with it installed, the bodies the mod draws itself
     // (first person arms of a move, clones) wear the player's CPM model (client/compat/CpmCompat).
     compileOnly "com.tom5454.cpm:CustomPlayerModels-API:0.6.27"

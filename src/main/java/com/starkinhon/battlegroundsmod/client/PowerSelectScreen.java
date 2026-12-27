@@ -79,6 +79,14 @@ public class PowerSelectScreen extends Screen {
         }
     }
 
+    // "Ver prévia" (Stark 2026-12-27): the recorded videos of the soul's skills (Previas), on the left side of the book.
+    // While it is open, a click on a skill of the card plays that skill instead of awakening it.
+    private static final int TAB_PREVIEW = -5, TAB_GET_SOUL = -6, TAB_GET_ALL = -7, TAB_CLIP = -100, TAB_SKILL = -200;
+    private boolean preview = false;
+    private int clip = 0;
+    private PreviaVideo video;
+    private Previas.Clip playing;
+
     // Soul positions this frame (orbit), by id.
     private final Map<String, float[]> pos = new java.util.HashMap<>();
 
@@ -661,7 +669,12 @@ public class PowerSelectScreen extends Screen {
 
         int cx = cx(), gy = gy();
         String ctip = null;
-        if (map) {
+        if (preview && (show == null || map || absorbing != null || warpT >= 0)) {
+            closePreview();
+        }
+        if (preview) {
+            hover = null; // the orbit is hidden behind the video
+        } else if (map) {
             ctip = constellations(g, alpha);
         } else {
             // platform
@@ -725,6 +738,9 @@ public class PowerSelectScreen extends Screen {
         Px.begin(g, mx, my);
         try {
             chrome(show != null ? show : cur, glowC);
+            if (preview) {
+                preview(show);
+            }
         } finally {
             Px.end();
         }
@@ -733,6 +749,9 @@ public class PowerSelectScreen extends Screen {
         List<Component> tip = null;
         if (show != null) {
             tip = card(g, show, mx, my);
+            if (preview) {
+                tip = null; // it would cover the video
+            }
         }
         g.setColor(1, 1, 1, 1);
         if (phase == Phase.IN && absorbing == null && warpT < 0) {
@@ -1042,6 +1061,130 @@ public class PowerSelectScreen extends Screen {
         return new Hit(Math.round(x / f), Math.round(y / f), Math.round(w / f), Math.round(h / f), null, 0, -1, null, false, seal, awaken);
     }
 
+    private Hit tabHit(float x, float y, float w, float h, int tab) {
+        float f = Px.toGrid(1);
+        return new Hit(Math.round(x / f), Math.round(y / f), Math.round(w / f), Math.round(h / f), null, 9, tab, null, false, false, -1);
+    }
+
+    // ---------- preview ----------
+    private void stopVideo() {
+        if (video != null) {
+            video.close();
+            video = null;
+        }
+        playing = null;
+    }
+
+    private void closePreview() {
+        preview = false;
+        clip = 0;
+        stopVideo();
+    }
+
+    private void preview(Power s) {
+        List<Previas.Clip> all = Previas.of(s.id());
+        if (all.isEmpty()) {
+            closePreview();
+            return;
+        }
+        clip = Mth.clamp(clip, 0, all.size() - 1);
+        Previas.Clip c = all.get(clip);
+        if (playing != c) {
+            stopVideo();
+            playing = c;
+        }
+        Previas.Status st = Previas.get(c);
+        if (video == null && st.state == Previas.State.READY) {
+            video = new PreviaVideo(st.path);
+        }
+
+        int[] R = SoulPlate.ramp(s.id());
+        float right = narrow() ? Px.GW : cardX() * Px.toGrid(1);
+        // the whole panel: 16:9 video, title above, variations and how to use it below
+        int vw = (int) Math.min(right - 28, narrow() ? (Px.GH * 0.45f - 104) * 16 / 9f : (Px.GH - 156) * 16 / 9f);
+        vw = Math.max(96, Math.min(vw, 480));
+        int vh = Math.round(vw * 9 / 16f), w = vw + 12, h = vh + 74;
+        float x = Math.round((right - w) / 2f), y = narrow() ? 28 : Math.max(50, Math.round((Px.GH - h) / 2f) + 10);
+        SoulPlate.glow(x, y, w, h, 10, R[4], 0.2f);
+        List<int[]> lit = SoulPlate.plate(x, y, w, h, 4, R);
+        Px.T(Px.fit(s.abilityName(slotOf(c.n())).getString().replaceAll("[\\u2E80-\\u9FFF]+", "").trim(), w - 16, 9), x + w / 2f, y + 6, Px.mix(R[5], WHITE, 0.4f), 9, true, 0, true, 1);
+        float vx = x + 6, vy = y + 19;
+        Px.R(vx - 1, vy - 1, vw + 2, vh + 2, R[0], 1);
+        Px.R(vx, vy, vw, vh, 0x08060E, 1);
+        if (video != null && video.update()) {
+            Px.g.blit(PreviaVideo.TEX, Math.round(vx), Math.round(vy), vw, vh, 0, 0, PreviaVideo.W, PreviaVideo.H, PreviaVideo.W, PreviaVideo.H);
+        } else {
+            boolean bad = st.state == Previas.State.FAILED || video != null && video.failed();
+            String msg = Component.translatable(bad ? "screen.soulsbattlegrounds.soul_book.preview_failed"
+                    : "screen.soulsbattlegrounds.soul_book.preview_loading").getString();
+            Px.T(Px.fit(msg, vw - 8, 7), vx + vw / 2f, vy + vh / 2f - 6, bad ? 0xFF6060 : 0xC8C2D8, 7, false, 0, true, 1);
+            if (!bad) {
+                int bw = vw / 2;
+                Px.R(vx + vw / 4f, vy + vh / 2f + 6, bw, 3, R[1], 1);
+                Px.R(vx + vw / 4f, vy + vh / 2f + 6, Math.round(bw * Mth.clamp(st.done / (float) c.bytes(), 0, 1)), 3, R[5], 1);
+            }
+        }
+        // the variations of this skill
+        List<Integer> same = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).n() == c.n()) {
+                same.add(i);
+            }
+        }
+        int gap = 3, cw = Math.min(90, (vw - gap * (same.size() - 1)) / same.size());
+        float tx = Math.round(x + w / 2f - (same.size() * (cw + gap) - gap) / 2f), ty = vy + vh + 5;
+        for (int i : same) {
+            boolean hot = Px.over(tx, ty, cw, 13);
+            chip(tx, ty, cw, 13, Px.fit(all.get(i).label(), cw - 6, 6), R, i == clip, hot, 6);
+            if (phase == Phase.IN && absorbing == null && warpT < 0) {
+                hits.add(tabHit(tx, ty, cw, 13, TAB_CLIP - i));
+            }
+            tx += cw + gap;
+        }
+        String how = c.how();
+        String[] names = {"{Z}", "{X}", "{C}", "{V}", "{B}"};
+        for (int i = 0; i < names.length; i++) {
+            how = how.replace(names[i], keyLabel(s, slotOf(i)));
+        }
+        Px.T(Px.fit(how, w - 14, 7), x + w / 2f, ty + 18, 0xE6E2DC, 7, false, 0, true, 1);
+        int half = (vw - 4) / 2;
+        getButton(vx, ty + 31, half, s.id(), R);
+        getButton(vx + vw - half, ty + 31, half, null, R);
+        SoulPlate.sweep(lit, Px.time, R[6], 1);
+    }
+
+    // Downloads every video of this soul (power) or of all of them (null). While it runs it shows the count, and a click stops it.
+    private void getButton(float x, float y, int w, String power, int[] R) {
+        Previas.Batch b = Previas.batch();
+        boolean mine = b != null && java.util.Objects.equals(b.power, power), run = mine && b.running;
+        long left = Previas.missingBytes(power);
+        String key = "screen.soulsbattlegrounds.soul_book.preview_get_" + (power == null ? "all" : "soul");
+        String mb = String.format(java.util.Locale.ROOT, "%.0f", Math.max(1, left / 1e6));
+        Component t = run ? Component.translatable("screen.soulsbattlegrounds.soul_book.preview_get_run", b.done, b.total)
+                : left == 0 ? Component.translatable(key + "_done")
+                : mine && b.failed ? Component.translatable("screen.soulsbattlegrounds.soul_book.preview_get_failed", mb)
+                : Component.translatable(key, mb);
+        chip(x, y, w, 13, Px.fit(t.getString(), w - 6, 6), R, run, (run || left > 0) && Px.over(x, y, w, 13), 6);
+        if ((run || left > 0) && phase == Phase.IN && absorbing == null && warpT < 0) {
+            hits.add(tabHit(x, y, w, 13, power == null ? TAB_GET_ALL : TAB_GET_SOUL));
+        }
+    }
+
+    // The slot of a skill's number (the other way of SkillIcons.index).
+    private static int slotOf(int n) {
+        return n == 4 ? PowerData.SLOT_EXTRA : n == 9 ? PowerData.SLOT_SHIFT_EXTRA : n >= 5 ? PowerData.SLOT_SHIFT + n - 5 : n;
+    }
+
+    private static int firstClip(Power s, int slot) {
+        List<Previas.Clip> all = Previas.of(s.id());
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i).n() == SkillIcons.index(slot)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static void pxLock(float x, float y, float a) {
         Px.R(x + 2, y, 4, 1, 0xAAAAB4, a);
         Px.R(x + 1, y + 1, 1, 3, 0xAAAAB4, a);
@@ -1077,7 +1220,8 @@ public class PowerSelectScreen extends Screen {
         }
         int per = Math.max(1, Math.min(5, skills.size()));
         int rows = (skills.size() + per - 1) / per;
-        int h = 62 + dl * 8 + rows * 30 + 42;
+        boolean film = !Previas.of(s.id()).isEmpty();
+        int h = 62 + dl * 8 + rows * 30 + 42 + (film ? 17 : 0);
         float y = narrow() ? Math.round(Px.GH * 0.45f) : Math.max(40, Math.min(Math.round(Px.GH * 0.16f), Px.GH - h - 26));
         float t = Px.time;
 
@@ -1215,12 +1359,24 @@ public class PowerSelectScreen extends Screen {
                 tip = skillTip(s, slot, c, awake, master, next, isCur);
             }
             if (phase == Phase.IN && absorbing == null && warpT < 0) {
-                hits.add(gridHit(sx - 2, sy - 2, 24, 32, next ? slot : -1, false));
+                int fc = preview ? firstClip(s, slot) : -1;
+                hits.add(fc >= 0 ? tabHit(sx - 2, sy - 2, 24, 32, TAB_SKILL - fc) : gridHit(sx - 2, sy - 2, 24, 32, next && !preview ? slot : -1, false));
             }
         }
         yy += rows * 30 + 1;
         Px.T(Component.translatable("screen.soulsbattlegrounds.soul_book.awake_count", awakeCount, s == Powers.INATA ? skills.size() : counted).getString(),
                 x + w / 2f, yy, dim, 6, false, 0, true, 1);
+
+        if (film) {
+            String pl = Component.translatable(preview ? "screen.soulsbattlegrounds.soul_book.preview_close"
+                    : "screen.soulsbattlegrounds.soul_book.preview").getString();
+            int pw = Math.min(w - 20, Px.tw(pl, 7, true) + 20);
+            float px = Math.round(x + (w - pw) / 2f), py = y + h - 41;
+            chip(px, py, pw, 13, Px.fit(pl, pw - 6, 7), R, preview, Px.over(px, py, pw, 13), 7);
+            if (phase == Phase.IN && absorbing == null && warpT < 0) {
+                hits.add(tabHit(px, py, pw, 13, TAB_PREVIEW));
+            }
+        }
 
         // the hold button: a lit plate with a soft glow, filling with a wave of light while held
         int bbw = w - 20, bh = 17;
@@ -1555,7 +1711,29 @@ public class PowerSelectScreen extends Screen {
             return false;
         }
         click();
-        if (best.tab == -4) {
+        if (best.tab == TAB_PREVIEW) {
+            if (preview) {
+                closePreview();
+            } else {
+                preview = true;
+                clip = 0;
+            }
+        } else if (best.tab == TAB_GET_SOUL || best.tab == TAB_GET_ALL) {
+            Power of = sel != null ? sel : currentPower();
+            String power = best.tab == TAB_GET_ALL || of == null ? null : of.id();
+            Previas.Batch b = Previas.batch();
+            if (b != null && b.running && java.util.Objects.equals(b.power, power)) {
+                Previas.stopBatch();
+            } else {
+                Previas.downloadAll(power);
+            }
+        } else if (best.tab <= TAB_CLIP) {
+            clip = best.tab <= TAB_SKILL ? TAB_SKILL - best.tab : TAB_CLIP - best.tab;
+            List<Previas.Clip> all = sel != null || currentPower() != null ? Previas.of((sel != null ? sel : currentPower()).id()) : List.of();
+            if (clip < all.size() && Previas.get(all.get(clip)).state == Previas.State.FAILED) {
+                Previas.retry(all.get(clip));
+            }
+        } else if (best.tab == -4) {
             Power rolled = once && !spent ? randomSoul() : null;
             if (rolled != null) {
                 sel = rolled;
@@ -1630,6 +1808,10 @@ public class PowerSelectScreen extends Screen {
             return true;
         }
         if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+            if (preview) {
+                closePreview();
+                return true;
+            }
             onClose();
             return true;
         }
@@ -1649,6 +1831,7 @@ public class PowerSelectScreen extends Screen {
 
     @Override
     public void removed() {
+        closePreview();
         com.starkinhon.battlegroundsmod.client.fx.DespertarFx.bookClosed();
         if (neb != null) {
             minecraft.getTextureManager().release(NEB);

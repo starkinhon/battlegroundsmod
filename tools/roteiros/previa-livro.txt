@@ -1,0 +1,109 @@
+# "Ver prévia" no Livro das Almas: abre, baixa o vídeo, troca de skill e de variação, fecha.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=previa-livro
+/devc fechar
+/devc janela 1280 720
+/dev preparar
+/gamemode creative
+/soul escolher strongest
+espera 80
+/devc tecla u 2
+espera 90
+/devc print livro
+/devc alvo aba -5
+/devc clique
+espera 40
+/devc gravar tocando 2
+espera 60
+/devc gravar parar
+/devc print previa-z
+# Roxo (skill 2, primeiro clipe = 6), depois o Irrestrito (clipe 8)
+/devc alvo aba -206
+/devc clique
+espera 60
+/devc print previa-c
+/devc alvo aba -108
+/devc clique
+espera 80
+/devc print previa-irrestrito
+# X (clipe 4): no teste o servidor manda esse arquivo estragado de propósito
+/devc alvo aba -204
+/devc clique
+espera 40
+/devc print previa-falhou
+# "Baixar essa prévia inteira" e "Baixar todas as prévias": contagem, parar com outro clique, continuar com o livro fechado
+/devc alvo aba -6
+/devc clique
+espera 60
+/devc print baixa-uma
+/devc alvo aba -7
+/devc clique
+espera 40
+/devc print baixa-todas
+/devc clique
+espera 20
+/devc print baixa-parada
+/devc clique
+espera 20
+/devc tecla escape 2
+espera 10
+/devc tecla escape 2
+espera 700
+/soul escolher sukuna
+espera 80
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 60
+/devc print alma-sukuna
+/devc tecla escape 2
+espera 10
+/devc tecla escape 2
+espera 20
+/soul escolher jinwoo
+espera 80
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 60
+/devc print alma-jinwoo
+/devc tecla escape 2
+espera 10
+/devc tecla escape 2
+espera 20
+/soul escolher pain
+espera 80
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 60
+/devc print alma-pain
+/devc tecla escape 2
+espera 10
+/devc tecla escape 2
+espera 20
+/soul escolher destruction_god
+espera 80
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 60
+/devc print alma-destruction_god
+/devc tecla escape 2
+espera 10
+/devc tecla escape 2
+espera 20
+/devc tecla u 2
+espera 90
+/devc alvo aba -5
+/devc clique
+espera 20
+/devc alvo aba -5
+/devc clique
+espera 20
+/devc print fechada
+espera 10
+/devc sair
