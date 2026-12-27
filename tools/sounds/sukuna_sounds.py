@@ -289,22 +289,21 @@ def _():
 
 
 def teia(k):
-    # cada volta mais larga, e ele esfrega o pe na cara: sola arrastando na pedra e osso rangendo
-    esfrega = [(0, [0, 1][k], src(398405, [.6, .3][k], .7, [.7, .62][k], fi=.02, fo=.4)), (.05, [-3, -1][k], src('aperta', 2.3, .8, [.75, .65][k], fo=.4)), (0, -2, src(124971, 2.36, .6, [1, .85][k], fo=.3))]
+    # cada volta mais larga
     c = [(.035 * i, -1 - i % 2, lamina(i + k, [.85, .7][k] + .05 * i, .3)) for i in range(4 + k)]
-    return sala(mix(1.5, *c, *esfrega, (0, 0, src(645349, [.5, .14][k], .8, [.85, .75][k], fo=.4)), (0, 0, src(222521, [.3, 2.4][k], 1.5, .9, fo=.8)), (0, 0, boom(.7, 130, [46, 42][k], 11, 5)), (.02, -5, fio([2, 0][k], .8))), 1.3, .17)
+    return sala(mix(1.5, *c, (0, 0, src(645349, [.5, .14][k], .8, [.85, .75][k], fo=.4)), (0, 0, src(222521, [.3, 2.4][k], 1.5, .9, fo=.8)), (0, 0, boom(.7, 130, [46, 42][k], 11, 5)), (.02, -5, fio([2, 0][k], .8))), 1.3, .17)
 
 
 for _k in range(2):
     som(f'cravada_teia_{_k + 1}', [-13, -12][_k])(lambda k=_k: teia(k))
 
 
-@som('cravada_corta', -10)
+@som('cravada_corta', -11)
 def _():
-    # pisa de novo e quatro cortes enormes saem junto; .35 s e o chao estoura
+    # quatro cortes enormes; .35 s e o chao estoura
     d = .4
     c = [(.03 * i, 0, lamina(i, .6 + .05 * i, .2)) for i in range(4)]
-    return sala(mix(d, (0, 3, src('chute', .44, .4, .62, fo=.15)), (0, 2, src('soco3', 0, .4, .7, fo=.15)), (0, 0, src(124971, 2.36, .4, .65, fo=.15)), *c, (0, 1, src('espadao', .06, .8, .7)), (0, 2, boom(.4, 150, 46, 13, 6, 3)), (.05, 0, leva(222521, .6, d, .8, [(0, .5), (.35, 1)]))), 1.3, .19)
+    return sala(mix(d, *c, (0, 1, src('espadao', .06, .8, .7)), (0, 1, boom(.4, 150, 50, 13, 6, 3)), (.05, 0, leva(222521, .6, d, .8, [(0, .5), (.35, 1)]))), 1.3, .19)
 
 
 @som('cravada_explode', -8.5)
