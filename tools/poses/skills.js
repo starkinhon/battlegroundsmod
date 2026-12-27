@@ -33,132 +33,13 @@ const wide = { rl: { pitch: -4, out: 9 }, ll: { pitch: 4, out: 9 }, drop: 1.6 };
 const S = {};
 
 // ===================== GOJO =====================
-// gojo.azul: W6 E16 back8. Gojo doesn't wind up: the hand comes up to the chest, two fingers out, and flicks ahead.
-// Feet stay put, the body barely turns; the left hand hangs loose.
-const azulFlick = { twist: -6, lean: 3, ...stance, ra: { yaw: 4, pitch: 6 }, la: { yaw: 6, pitch: -96 }, head: { yaw: 0, pitch: 2 } };
-S['gojo.azul'] = { keys: [
-  P(0, REST),
-  P(4, { twist: 8, ...stance, ra: { yaw: -24, pitch: -6 }, la: { yaw: 6, pitch: -94 }, head: { yaw: 0, pitch: 4 } }, 'out'),
-  P(5, { twist: 10, ...stance, ra: { yaw: -28, pitch: -2 }, la: { yaw: 6, pitch: -94 }, head: { yaw: 0, pitch: 4 } }, 'inout'),
-  P(6, azulFlick, 'snap'),
-  P(8, { ...azulFlick, ra: { yaw: 6, pitch: 12 } }, 'out'),
-  P(14, azulFlick, 'inout'),
-  P(24, REST, 'inout'),
-] };
-
-// gojo.azul_maximo: held (up to 600). Both hands out, feet wide and low, leaning into it.
-const azulMax = { twist: 4, lean: 12, ...wide, drop: 2.4, ra: { yaw: 12, pitch: 2 }, la: { yaw: 12, pitch: 2 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.azul_maximo'] = { keys: [
-  P(0, REST),
-  P(3, { lean: -4, drop: 1, ra: { yaw: 30, pitch: -30 }, la: { yaw: 30, pitch: -30 }, ...stance }, 'out'),
-  P(8, azulMax, 'snap'),
-  P(10, { ...azulMax, ra: { yaw: 14, pitch: 6 }, la: { yaw: 14, pitch: 6 } }, 'out'),
-] };
-
-// gojo.vermelho_segurando: held. Three-quarter stance with the Red's side forward (Stark, 2026-11-07): right shoulder
-// and right foot ahead, the chest on a diagonal, the right arm out in front at shoulder height with the Red on the
-// fingertip; the left side stays back, the left hand loose by the hip. Calm, no step.
-const vermHold = { twist: -38, lean: 3, drop: 1.4, ra: { yaw: 2, pitch: 6 }, la: { yaw: 14, pitch: -98 },
-  rl: { pitch: 14, out: 4 }, ll: { pitch: -16, out: 5 }, head: { yaw: 0, pitch: 2 } };
-S['gojo.vermelho_segurando'] = { keys: [
-  P(0, REST),
-  // a small turn the other way first, the hand coming up by the chest
-  P(2, { twist: 8, drop: 0.6, ra: { yaw: -10, pitch: -40 }, la: { yaw: 8, pitch: -92 }, ...stance }, 'out'),
-  P(6, { ...vermHold, twist: -42, ra: { yaw: 2, pitch: 9 } }, 'inout'),
-  P(9, vermHold, 'inout'),
-] };
-// gojo.vermelho: W1 E11 back8. Fires from the held pose without stepping: the arm kicks up with the recoil, the right
-// shoulder is pushed back a little and the body rocks onto the back foot, then settles into the diagonal again.
-const vermKick = { ...vermHold, twist: -26, lean: -8, fwd: -1, ra: { yaw: 2, pitch: 30 }, head: { yaw: 0, pitch: -2 } };
-S['gojo.vermelho'] = { keys: [
-  P(0, vermHold),
-  P(1, vermKick, 'snap'),
-  P(3, { ...vermKick, lean: -10, ra: { yaw: 2, pitch: 36 } }, 'out'),
-  P(7, { ...vermHold, lean: 0, ra: { yaw: 2, pitch: 12 } }, 'inout'),
-  P(11, vermHold, 'inout'),
-  P(19, REST, 'inout'),
-] };
-
-// gojo.roxo_segurando: W40 then held. Arms open wide (Blue on the left, Red on the right), then slowly brought
-// together in front until the hands meet.
-const roxoOpen = { twist: 0, lean: -6, drop: 1.2, ...wide, ra: { yaw: 80, pitch: 6 }, la: { yaw: 80, pitch: 6 }, head: { yaw: 0, pitch: -8 } };
-const roxoJoin = { twist: 16, lean: 10, ...wide, drop: 2.2, ra: { yaw: 4, pitch: 2 }, la: { yaw: -2, pitch: 2 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.roxo_segurando'] = { keys: [
-  P(0, REST),
-  P(4, { drop: 0.8, ra: { yaw: 20, pitch: -60 }, la: { yaw: 20, pitch: -60 }, ...stance }, 'out'),
-  P(12, roxoOpen, 'inout'),
-  P(20, { ...roxoOpen, ra: { yaw: 84, pitch: 10 }, la: { yaw: 84, pitch: 10 } }, 'inout'),
-  P(36, { ...roxoJoin, ra: { yaw: 10, pitch: 4 }, la: { yaw: 6, pitch: 4 } }, 'inout'),
-  P(40, roxoJoin, 'out'),
-] };
-// gojo.roxo: W1 E15 back12. Lets it go standing tall: the hands part, the right stays pointing ahead, the left drops
-// away; the release pushes the chest back and the chin up, feet planted.
-const roxoGo = { twist: 12, lean: -10, ...wide, drop: 1.2, ra: { yaw: 4, pitch: 6 }, la: { yaw: 40, pitch: -60 }, head: { yaw: 0, pitch: -6 } };
-S['gojo.roxo'] = { keys: [
-  P(0, roxoJoin),
-  P(1, roxoGo, 'snap'),
-  P(3, { ...roxoGo, lean: -14, ra: { yaw: 4, pitch: 12 }, la: { yaw: 50, pitch: -66 } }, 'out'),
-  P(9, { ...roxoGo, lean: -6, ra: { yaw: 4, pitch: 4 }, la: { yaw: 30, pitch: -76 } }, 'inout'),
-  P(15, { ...roxoGo, lean: -4, ra: { yaw: 4, pitch: 2 }, la: { yaw: 20, pitch: -84 } }, 'inout'),
-  P(27, REST, 'inout'),
-] };
-
-// gojo.azul_black_flash_segurando: held. The left palm pulls the target in with the Blue; the right fist is cocked.
-const bfHold = { twist: 40, lean: 8, drop: 1.8, ra: { yaw: 120, pitch: -40 }, la: { yaw: -4, pitch: 0 }, rl: { pitch: -20, out: 5 },
-  ll: { pitch: 26, out: 5 }, head: { yaw: 0, pitch: 4 } };
-S['gojo.azul_black_flash_segurando'] = { keys: [
-  P(0, REST),
-  P(2, { twist: 10, drop: 0.6, ra: { yaw: 30, pitch: -60 }, la: { yaw: 30, pitch: -30 }, ...stance }, 'out'),
-  P(6, bfHold, 'inout'),
-  P(9, { ...bfHold, twist: 44, ra: { yaw: 126, pitch: -36 } }, 'inout'),
-] };
-// gojo.azul_black_flash: W1 E37 back12 (Black Flash v2, PR #158). The punch lands at 1 and stays IN the target for the
-// fit (encaixeTicks 34) while the black lightning goes off, the body leaning into it and grinding; at the end the
-// last burst throws the target far: the fist drives through, then back.
-const bfHit = { twist: -40, lean: 26, drop: 2.4, fwd: 3.5, ra: { yaw: 6, pitch: 2 }, la: { yaw: 10, pitch: -150 }, rl: { pitch: -36, out: 3 },
-  ll: { pitch: 40, out: 3 }, head: { yaw: 0, pitch: 4 } };
-const bfGrind = { ...bfHit, twist: -46, lean: 30, drop: 2.8, fwd: 4 };
-const bfThrow = { ...bfHit, twist: -58, lean: 34, drop: 2.6, fwd: 5, ra: { yaw: 2, pitch: 6 }, la: { yaw: 20, pitch: -160 } };
-S['gojo.azul_black_flash'] = { keys: [
-  P(0, bfHold),
-  P(1, bfHit, 'snap'),
-  P(3, { ...bfHit, twist: -50, lean: 30, fwd: 4 }, 'out'),
-  P(12, bfGrind, 'inout'),
-  P(24, { ...bfGrind, twist: -48, lean: 32, drop: 3 }, 'inout'),
-  P(33, { ...bfGrind, twist: -44, lean: 28 }, 'inout'),
-  P(35, bfThrow, 'snap'),
-  P(38, { ...bfThrow, twist: -62, lean: 36 }, 'out'),
-  P(49, REST, 'inout'),
-] };
+// (tools/poses/divinas/gojo.js, folha de poses 2026-12-26; the two domains are Stark's own)
 
 // ===================== BILLS =====================
 // (tools/poses/divinas/bills.js, folha de poses 2026-12-26; bills.hakai keeps its Forja pose)
 
 // ===================== AIZEN =====================
-// aizen.black_box: the hand rises at the target, waits while the box builds (soltar), and closes when it shuts.
-const bbAim = { twist: 24, lean: 2, ra: { yaw: 8, pitch: 2 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 6 } };
-const bbShut = { twist: 14, lean: 6, ra: { yaw: -6, pitch: -8 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 8 } };
-S['aizen.black_box'] = { soltar: 10, keys: [
-  P(0, REST),
-  P(10, bbAim, 'inout'),
-  P(11, { ...bbAim, ra: { yaw: 10, pitch: 6 } }, 'out'),
-  P(13, bbShut, 'snap'),
-  P(18, bbShut, 'inout'),
-  P(28, REST, 'inout'),
-] };
-
-// aizen.hogyoku: W20 E140 back20. The evolution: chest out, chin up, arms opening down at his sides.
-const hogy = { twist: 0, lean: -8, drop: -0.5, ra: { yaw: 90, pitch: -48 }, la: { yaw: 90, pitch: -48 }, rl: { pitch: 0, out: 5 },
-  ll: { pitch: 0, out: 5 }, head: { yaw: 0, pitch: -20 } };
-S['aizen.hogyoku'] = { keys: [
-  P(0, REST),
-  P(8, { drop: 1.2, lean: 6, ra: { yaw: 10, pitch: -84 }, la: { yaw: 10, pitch: -84 }, head: { yaw: 0, pitch: 12 } }, 'out'),
-  P(20, hogy, 'inout'),
-  P(80, { ...hogy, ra: { yaw: 90, pitch: -38 }, la: { yaw: 90, pitch: -38 }, head: { yaw: 0, pitch: -26 } }, 'inout'),
-  P(138, { ...hogy, ra: { yaw: 90, pitch: -42 }, la: { yaw: 90, pitch: -42 } }, 'inout'),
-  P(160, REST, 'inout'),
-] };
-
+// (tools/poses/divinas/aizen.js, folha de poses 2026-12-26). As duas daqui não tocam em lugar nenhum hoje.
 // aizen.kyoka: W12 E18 back6. The sword up in front of the face, then let down: the illusion is cast.
 const kyUp = { twist: 18, lean: -2, ra: { yaw: -16, pitch: 26 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: -2 } };
 const kyDown = { twist: 6, lean: 8, ra: { yaw: 0, pitch: -40 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 6 } };
@@ -170,31 +51,6 @@ S['aizen.kyoka'] = { keys: [
   P(14, { ...kyDown, ra: { yaw: 0, pitch: -48 } }, 'out'),
   P(18, kyDown, 'inout'),
   P(26, REST, 'inout'),
-] };
-
-// aizen.reiatsu: held (Shift+B, up to 60). The pressure: shoulders drop, then chest out, chin up, hands open at his
-// sides while it grows (soltar); let go, the arms fling out and down with the burst, then he straightens up.
-const reia = { lean: -6, ...wide, drop: 1, ra: { yaw: 90, pitch: -66 }, la: { yaw: 90, pitch: -66 }, head: { yaw: 0, pitch: -10 } };
-const reiaBoom = { lean: -10, ...wide, drop: 1.8, ra: { yaw: 96, pitch: -40 }, la: { yaw: 96, pitch: -40 }, head: { yaw: 0, pitch: -18 } };
-S['aizen.reiatsu'] = { soltar: 8, keys: [
-  P(0, REST),
-  P(3, { drop: 0.8, lean: 6, ...stance, ra: { yaw: 6, pitch: -88 }, la: { yaw: 6, pitch: -88 }, head: { yaw: 0, pitch: 10 } }, 'out'),
-  P(6, reia, 'snap'),
-  P(8, { ...reia, ra: { yaw: 90, pitch: -62 }, la: { yaw: 90, pitch: -62 } }, 'inout'),
-  P(10, reiaBoom, 'snap'),
-  P(13, { ...reiaBoom, ra: { yaw: 98, pitch: -36 }, la: { yaw: 98, pitch: -36 } }, 'out'),
-  P(18, reia, 'inout'),
-  P(26, REST, 'inout'),
-] };
-
-// aizen.um_dedo: W3 E13 back6. One finger up, quick, the rest of him barely moves.
-const dedo = { twist: 12, lean: 0, ra: { yaw: -6, pitch: -4 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 4 } };
-S['aizen.um_dedo'] = { keys: [
-  P(0, REST),
-  P(2, { ...dedo, ra: { yaw: -4, pitch: -16 } }, 'out'),
-  P(3, dedo, 'snap'),
-  P(12, dedo, 'inout'),
-  P(19, REST, 'inout'),
 ] };
 
 // aizen.um_dedo_corte: W12 E32 back14. One clean cut, no effort: the blade comes up by the right shoulder, then
@@ -210,86 +66,6 @@ S['aizen.um_dedo_corte'] = { keys: [
   P(14, { ...udDown, ra: { yaw: -40, pitch: -44 } }, 'out'),
   P(30, udDown, 'inout'),
   P(46, REST, 'inout'),
-] };
-
-// aizen.raikoho (Hado 63, C): fires at 14 (Raikoho.CHARGE), busy 20. The right palm out at the target, the left hand
-// holding the right wrist while the lightning gathers; the shot kicks the arm up and pushes him back half a step.
-const rkAim = { twist: 16, lean: 6, drop: 1.2, ra: { yaw: 4, pitch: 2 }, la: { yaw: -30, pitch: -6 }, rl: { pitch: -10, out: 4 },
-  ll: { pitch: 12, out: 4 }, head: { yaw: 0, pitch: 4 } };
-const rkFire = { twist: 10, lean: -6, drop: 1.6, fwd: -1, ra: { yaw: 4, pitch: 16 }, la: { yaw: -26, pitch: 4 }, rl: { pitch: -14, out: 4 },
-  ll: { pitch: 14, out: 4 }, head: { yaw: 0, pitch: 0 } };
-S['aizen.raikoho'] = { keys: [
-  P(0, REST),
-  P(5, rkAim, 'out'),
-  P(13, { ...rkAim, lean: 8, drop: 1.4 }, 'inout'),
-  P(14, rkFire, 'snap'),
-  P(16, { ...rkFire, ra: { yaw: 4, pitch: 22 } }, 'out'),
-  P(22, rkAim, 'inout'),
-  P(32, REST, 'inout'),
-] };
-
-// aizen.sokatsui (Hado 33, Shift+X): the fire leaves at 7 (Sokatsui.LICK), busy 10. A quick push of the open palm,
-// no wind-up to speak of; the left hand stays down.
-const skPush = { twist: -10, lean: 10, drop: 0.8, fwd: 0.8, ra: { yaw: 0, pitch: 4 }, la: { yaw: 6, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 4 } };
-S['aizen.sokatsui'] = { keys: [
-  P(0, REST),
-  P(5, { twist: 18, lean: 0, ...stance, ra: { yaw: -20, pitch: -14 }, la: { yaw: 6, pitch: -90 }, head: { yaw: 0, pitch: 4 } }, 'out'),
-  P(7, skPush, 'snap'),
-  P(9, { ...skPush, ra: { yaw: 0, pitch: 8 } }, 'out'),
-  P(14, skPush, 'inout'),
-  P(24, REST, 'inout'),
-] };
-
-// aizen.fragor (V in the Hogyoku form): the star forms over the raised hand for 19 ticks (Fragor.FORM), then it is
-// thrown down at the target; busy 23.
-const frUp = { twist: 8, lean: -6, ra: { yaw: 10, pitch: 78 }, la: { yaw: 10, pitch: -88 }, ...stance, head: { yaw: 0, pitch: -6 } };
-const frThrow = { twist: -16, lean: 14, drop: 1.4, fwd: 1, ra: { yaw: 0, pitch: -6 }, la: { yaw: 14, pitch: -96 }, rl: { pitch: 10, out: 4 },
-  ll: { pitch: -8, out: 4 }, head: { yaw: 0, pitch: 6 } };
-S['aizen.fragor'] = { keys: [
-  P(0, REST),
-  P(6, frUp, 'out'),
-  P(17, { ...frUp, ra: { yaw: 12, pitch: 84 }, lean: -8 }, 'inout'),
-  P(19, frThrow, 'snap'),
-  P(21, { ...frThrow, ra: { yaw: 0, pitch: -14 } }, 'out'),
-  P(28, frThrow, 'inout'),
-  P(38, REST, 'inout'),
-] };
-
-// aizen.hado99 (Goryutenmetsu, Shift+V once per form): the chant (40 ticks, Hado99.CHANT), the left palm out at the
-// target and the right hand two fingers up at the chest, head down; at 40 both arms open out ahead and the dragons
-// go; he keeps them out until they land (88) and lowers them.
-const h9Chant = { twist: -8, lean: 4, drop: 0.6, ra: { yaw: -30, pitch: -20 }, la: { yaw: -2, pitch: 0 }, ...stance, head: { yaw: 0, pitch: 14 } };
-const h9Open = { twist: 0, lean: -4, ...wide, drop: 1.4, ra: { yaw: 34, pitch: 10 }, la: { yaw: 34, pitch: 10 }, head: { yaw: 0, pitch: -4 } };
-S['aizen.hado99'] = { keys: [
-  P(0, REST),
-  P(8, h9Chant, 'inout'),
-  P(38, { ...h9Chant, lean: 6, head: { yaw: 0, pitch: 18 } }, 'inout'),
-  P(40, h9Open, 'snap'),
-  P(43, { ...h9Open, ra: { yaw: 38, pitch: 14 }, la: { yaw: 38, pitch: 14 } }, 'out'),
-  P(86, h9Open, 'inout'),
-  P(100, REST, 'inout'),
-] };
-
-// aizen.danku (Bakudo 81, the B against a technique): the left palm up at the glass as it rises, busy 8.
-const dkUp = { twist: -14, lean: 2, la: { yaw: -6, pitch: 8 }, ra: { yaw: 0, pitch: -90 }, ...stance, head: { yaw: 0, pitch: 2 } };
-S['aizen.danku'] = { keys: [
-  P(0, REST),
-  P(2, dkUp, 'snap'),
-  P(4, { ...dkUp, la: { yaw: -6, pitch: 12 } }, 'out'),
-  P(10, dkUp, 'inout'),
-  P(20, REST, 'inout'),
-] };
-
-// aizen.dedo_atras: he shows up behind the attacker, back turned, the sword low at his right side; slowly back into
-// the scabbard at the left hip, the click at 13 (UmDedo REVEAL - 2 after APPEAR), and the cut shows up at 15.
-const daOut = { twist: 4, lean: 2, ra: { yaw: 26, pitch: -60 }, la: { yaw: 6, pitch: -96 }, ...stance, head: { yaw: 0, pitch: 4 } };
-const daIn = { twist: -6, lean: 0, ra: { yaw: -42, pitch: -66 }, la: { yaw: -20, pitch: -82 }, ...stance, head: { yaw: 0, pitch: 6 } };
-S['aizen.dedo_atras'] = { keys: [
-  P(0, daOut),
-  P(10, { ...daIn, ra: { yaw: -36, pitch: -60 } }, 'inout'),
-  P(13, daIn, 'snap'),
-  P(24, daIn, 'inout'),
-  P(34, REST, 'inout'),
 ] };
 
 // ===================== MADARA =====================
@@ -790,14 +566,9 @@ S['jj.line_cut'] = hold(jjLine, 1, 10, 8);
 // files moved only the body (found 2026-11-27 porting Itadori's domain sign). They get the same pass here.
 for (const k in S) if (k.startsWith('jj.')) S[k].keys = S[k].keys.map(fix);
 
-// ===================== SHIGARAKI (My Hero Academia) =====================
-// The approved preview's poses (forja/shigaraki-tentaculos, poseZ/poseX/poseC/poseB/poseRG/poseShig/poseFM), the same
-// functions sampled every tick: "JOGO = PRÉVIA". The preview's figure faces +z with its armR/legR on +x, the character's
-// LEFT, so armR drives la and legR drives ll (the arm that regrows in the Regeneração, the preview's armL, is the MC
-// right arm, as in client/fx/shig/RegenFx). Its rotations are chest-relative (radians), the group's rotation.x is the lean
-// and position.y the crouch (blocks).
+// ===================== PRÉVIAS EM RADIANOS (Itadori) =====================
+// As do Shigaraki saíram daqui: agora são folhas de poses em divinas/shigaraki.js.
 const shigSm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const shigEo = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 const SHIG_D = 180 / Math.PI;
 // One preview arm (rotation.x, rotation.z with + = out) to a world-relative arm of this file (yaw + = out, pitch + = up).
 function shigArm(rx, rz, lean) {
@@ -806,34 +577,6 @@ function shigArm(rx, rz, lean) {
   const pitch = Math.atan2(up, h) * SHIG_D;
   const yaw = h < 0.04 ? 0 : Math.atan2(out, fwd) * SHIG_D;
   return { yaw, pitch: pitch - lean };
-}
-// p: { g: {rx, y}, armR: [x, z], armL: [x, z], legR, legL, head } as the preview sets them.
-function shigKey(t, p) {
-  const lean = (p.g ? p.g.rx || 0 : 0) * SHIG_D;
-  const aR = p.armR || [0, 0.15], aL = p.armL || [0, -0.15];
-  return P(t, {
-    lean, drop: -(p.g ? p.g.y || 0 : 0) * 16,
-    la: shigArm(aR[0], aR[1], lean), ra: shigArm(aL[0], -aL[1], lean),
-    ll: { pitch: -(p.legR || 0) * SHIG_D, out: 2 }, rl: { pitch: -(p.legL || 0) * SHIG_D, out: 2 },
-    head: { yaw: 0, pitch: (p.head || 0) * SHIG_D },
-  }, 'linear');
-}
-function shigBake(len, fn) {
-  const keys = [];
-  for (let k = 0; k <= len; k++) keys.push(shigKey(k, fn(k / 20)));
-  keys.push(P(len + 1, REST, 'inout'));
-  return { keys };
-}
-// Z, the dash and the grab (Toque: CONTACT 11, LENGTH 48); missed, the palm comes down on the ground at 0.52 s.
-function shigZ(hit) {
-  return (t) => {
-    const wind = shigSm(t / 0.26), dash = shigEo((t - 0.26) / 0.3), rec = shigSm((t - 1.9) / 0.45);
-    let armX = 0.6 * wind - 2.2 * dash, lean = 0.25 * wind + 0.25 * dash, crouch = 0.1 * wind;
-    if (!hit) { const sl = shigSm((t - 0.52) / 0.1); armX += sl * 1.25; lean -= sl * 0.15; crouch += sl * 0.38; }
-    armX *= 1 - rec; lean *= 1 - rec; crouch *= 1 - rec;
-    return { g: { rx: lean, y: -crouch }, armR: [armX, 0.12 * (1 - dash)], armL: [-0.3 * dash * (1 - rec), -0.35 - 0.3 * wind * (1 - rec)],
-      legR: -0.5 * lean, legL: 0.4 * lean, head: 0.1 * lean - (hit ? 0.1 * shigSm((t - 0.55) / 0.2) * (1 - rec) : 0) };
-  };
 }
 // Itadori's previews (forja/itadori-kit shinjuku.js): the figure faces -z with armR on +x, the character's RIGHT, and a
 // positive rotation.x swings the arm forward (the opposite of the Shigaraki page), so rx flips and armR drives ra (+z
@@ -859,53 +602,4 @@ S['jj.scale_on'] = itBake(32, (t) => {
   const s = shigSm(t / 0.3) * (1 - shigSm((t - 1.3) / 0.3));
   return { armR: [1.25 * s, -0.75 * s], armL: [0.1 * s, -0.15 * s] };
 });
-S['shig.toque'] = shigBake(48, shigZ(true));
-S['shig.toque_erra'] = shigBake(48, shigZ(false));
-// X, the breath in and the scream (Onda: BREATH 6, the scream out at 0.3 s).
-S['shig.grito'] = shigBake(42, (t) => {
-  const inh = shigSm(t / 0.3) * (1 - shigSm((t - 0.3) / 0.06)), scr = shigSm((t - 0.3) / 0.08) * (1 - shigSm((t - 1.55) / 0.5));
-  return { g: { rx: 0.12 * inh - 0.14 * scr, y: -0.06 * inh }, head: 0.3 * inh - 0.42 * scr,
-    armR: [-0.35 * inh + 0.55 * scr, 0.1 + 0.6 * scr], armL: [-0.35 * inh + 0.55 * scr, -0.1 - 0.6 * scr], legR: -0.2 * scr, legL: 0.25 * scr };
-});
-// C, the slap on the ground (0.3 s); the palm stays down while the hands run along the ground after his aim (remake
-// 2026-11-26, preview maos-do-chao-v2: they run at most 1.86 s), then he gets up. Cut short (caught, or the run ended
-// early): shig.tapa_sai takes him up from the palm on the ground.
-function shigTapa(t, k) {
-  const wind = shigSm(t / 0.3), sl = shigSm((t - 0.3) / 0.08), push = Math.sin(t * 5.5) * 0.03 * shigSm((t - 0.45) / 0.2) * k;
-  return { g: { rx: (0.2 * wind + 0.45 * sl) * k, y: -(0.12 * wind + 0.3 * sl) * k }, armR: [(0.5 * wind - 2.3 * sl) * k + push, 0.1],
-    armL: [-0.2 * sl * k, -0.3 * sl * k], legR: -0.7 * sl * k, legL: 0.35 * sl * k, head: (-0.15 * sl - 0.12 * shigSm((t - 0.4) / 0.3)) * k };
-}
-S['shig.tapa'] = shigBake(44, (t) => shigTapa(t, 1 - shigSm((t - 1.86) / 0.35)));
-S['shig.tapa_sai'] = shigBake(8, (t) => shigTapa(1.0, 1 - shigSm(t / 0.35)));
-// B, the look, the dash and the hand on the head while the power drains (Absorver: LENGTH 50).
-S['shig.absorver'] = shigBake(50, (t) => {
-  const look = shigSm(t / 0.35), dash = shigEo((t - 0.4) / 0.25), rec = shigSm((t - 2.0) / 0.45);
-  return { g: { rx: 0.15 * dash * (1 - rec), y: 0 }, head: -0.12 * look * (1 - dash) + 0.1 * dash * (1 - rec),
-    armR: [-1.75 * dash * (1 - rec), 0.1], armL: [-0.4 * dash * (1 - rec), -0.25], legR: -0.3 * dash * (1 - rec), legL: 0.25 * dash * (1 - rec) };
-});
-// B again, the stolen power out of the hand: the arm comes up in 0.12 s and holds to 0.6 s.
-S['shig.usar'] = shigBake(18, (t) => ({ armR: [-1.6 * shigSm(t / 0.12) * (1 - shigSm((t - 0.6) / 0.3)), 0.1] }));
-// Shift+Z, hunched, the free hand holding the shoulder that remakes itself, the heartbeat in the body (LENGTH 88).
-S['shig.regen'] = shigBake(88, (t) => {
-  const hunch = shigSm(t / 0.3) * (1 - shigSm((t - 3.7) / 0.5));
-  const ph = (t * 1.55) % 1, hb = Math.exp(-ph * 18) + 0.6 * Math.exp(-Math.max(ph - 0.16, 0) * 22) * (ph > 0.16 ? 1 : 0);
-  return { g: { rx: 0.32 * hunch + 0.03 * hb * hunch, y: -0.14 * hunch }, legR: -0.5 * hunch, legL: 0.25 * hunch, head: 0.42 * hunch,
-    armR: [-1.25 * hunch, -0.85 * hunch], armL: [-0.15 * hunch, -0.18 * hunch + Math.sin(t * 31) * 0.03 * hunch * (1 - shigSm((t - 2.6) / 0.4))] };
-});
-// V, the arms open like in the anime while the hands sprout from his back (Tentaculos: LENGTH 184).
-S['shig.tentaculos'] = shigBake(184, (t) => {
-  const open = shigSm(t / 0.45) * (1 - shigSm((t - 7.6) / 0.8)), br = Math.sin(t * 2) * 0.03;
-  return { armR: [-open * 0.5, 0.15 + open * 1.25 + br], armL: [-open * 0.5, -0.15 - open * 1.25 - br], head: -open * 0.18 + Math.sin(t * 13) * 0.02 * open };
-});
-// Shift+V, down on one knee, the open hand raised over the head and slammed flat on the ground at 1.5 s (FimDoMundo:
-// TOUCH 30, LENGTH 230).
-S['shig.fim'] = shigBake(230, (t) => {
-  const T = 1.5, kneel = shigSm(t / 0.9) * (1 - shigSm((t - 9.6) / 1.0)), raise = shigSm((t - 0.35) / 0.7);
-  const slam = shigEo((t - (T - 0.16)) / 0.16), up = 1 - shigSm((t - 9.6) / 1.0), lean = (0.12 * kneel + 0.42 * slam) * up;
-  const armUp = -2.85 * raise * (1 - slam), armDown = (-lean - 0.32) * slam;
-  return { g: { rx: lean, y: -0.42 * kneel }, legR: 1.35 * kneel, legL: -1.05 * kneel,
-    armR: [(armUp + armDown) * up, 0.18 * (1 - slam) * raise], armL: [-0.2 * kneel, -0.55 * kneel],
-    head: (0.35 * kneel - 0.2 * raise * (1 - slam) + 0.25 * slam) * up };
-});
-
 module.exports = S;

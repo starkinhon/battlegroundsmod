@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -13,13 +14,13 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -196,7 +197,7 @@ public final class Luffy {
             } else {
                 turnOn(caster, level, cur - 1);
                 SubCommon.pose(caster, "luffy.carga" + cur);
-                SubCommon.sound(level, caster.position(), SoundEvents.FIRE_EXTINGUISH, 0.6f, 1.1f);
+                MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_DESCE);
             }
             return;
         }
@@ -240,7 +241,7 @@ public final class Luffy {
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TIRED_TICKS, 1, false, false));
             SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 2, TIRED_TICKS, 0);
         }
-        SubCommon.sound(level, caster.position(), SoundEvents.FIRE_EXTINGUISH, 0.8f, 0.7f);
+        MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_ACABA);
     }
 
     // V is each Gear's own big move, not the bar's: it never waits for the Tambores.
@@ -359,14 +360,17 @@ public final class Luffy {
     }
 
     private static void gearSound(ServerLevel level, LivingEntity caster, int gear) {
-        Vec3 p = caster.position();
         switch (gear) {
-            case 1 -> SubCommon.sound(level, p, SoundEvents.FIRE_EXTINGUISH, 0.9f, 1.5f);
-            case 2 -> SubCommon.sound(level, p, SoundEvents.HORSE_BREATHE, 1.2f, 0.6f);
-            case 3 -> SubCommon.sound(level, p, SoundEvents.SLIME_JUMP, 1.2f, 0.5f);
+            case 1 -> MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_2);
+            case 2 -> MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_3);
+            case 3 -> MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_4);
             default -> {
             }
         }
+    }
+
+    static Vec3 body(LivingEntity caster) {
+        return caster.position().add(0, caster.getBbHeight() * 0.5, 0);
     }
 
     // ---------- B: Gear 5 (the Tambores da Libertacao) ----------
@@ -400,10 +404,8 @@ public final class Luffy {
         }
         SubCommon.pose(caster, "luffy.carga5");
         SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, G5_TICKS, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2f, 0.6f);
-        Tasks.later(8, () -> SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2f, 0.6f));
-        Tasks.later(20, () -> SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2f, 0.6f));
-        Tasks.later(28, () -> SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 2f, 0.6f));
+        // dum, do-dum, do: the four beats of the start are in it
+        MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5);
         // The drums wake him up (a quarter of his life; a boss less, or its last phase would last as long as the rest).
         caster.heal(caster.getMaxHealth() * (caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss ? 0.12f : 0.25f));
         Stamina.refill(caster);
@@ -421,10 +423,9 @@ public final class Luffy {
             if (age % 10 == 0) {
                 haki(caster, level);
             }
-            // the drums keep beating
-            if (age % 40 == 0) {
-                SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1.2f, 0.6f);
-                Tasks.later(8, () -> SubCommon.sound(level, caster.position(), SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 1.2f, 0.6f));
+            // the drums keep beating (two beats, 8 ticks apart)
+            if (age > 0 && age % 40 == 0) {
+                MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5_BATE);
             }
             if (level.getGameTime() < until) {
                 return false;
@@ -473,7 +474,7 @@ public final class Luffy {
             player.getFoodData().setSaturation(0);
         }
         SubCommon.warn(caster, "luffy.fome_on");
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_BURP, 1f, 0.5f);
+        MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5_ACABA);
     }
 
     // ---------- after a move: G3 shrinks him, G4 tires him ----------

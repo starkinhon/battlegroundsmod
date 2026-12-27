@@ -11,5 +11,5 @@ O padrão pra animação nova de golpe (Stark, 26/12/2026): primeiro a folha com
 6. Aprovado: `node tools/poses/folha/para_json.js <pasta>/site/combo.js <skill> --parado` gera `animations/<skill>.json`.
    Conferir com `tools/poses/sheet/sheet.py --anim <skill> --passo 1`.
 
-Node precisa de `three@0.160.0` (o mesmo do `bake_skills.js`). Nunca passar `madara.katon`, `gojo.dominio` e `opm.soco_serio`
+Node precisa de `three@0.160.0` (o mesmo do `bake_skills.js`). Nunca passar `madara.katon` e `gojo.dominio`
 (poses do Stark). O `para_json.js` ainda não grava o giro da arma na mão (osso Item), e a folha só desenha a lâmina do Nanami.

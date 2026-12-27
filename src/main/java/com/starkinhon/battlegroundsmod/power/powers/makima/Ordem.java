@@ -2,16 +2,17 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.makima;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -75,7 +76,7 @@ public final class Ordem {
                 Makima.gray(level, caster.position(), 50, 0.8f);
                 Vec3 mouth = caster.getEyePosition().add(0, -0.1, 0);
                 MkNet.send(level, MkNet.VOICE, caster.getId(), mouth, target.getEyePosition().subtract(mouth), 0, 0, 0);
-                SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 0.35f, 1.9f);
+                MoveSound.loose(level, Combat.center(caster), ModSounds.MAKIMA_ORDEM_VOZ);
             }
             if (age == HIT) {
                 Makima.obeyEyes(target, kind.length - HIT);
@@ -114,16 +115,18 @@ public final class Ordem {
                 Vec3 goal = to.lengthSqr() < 1e-4 ? start : caster.position().subtract(to.normalize().scale(2.2));
                 Vec3 ground = SubCommon.ground(level, goal);
                 Vec3 end = new Vec3(goal.x, ground.y, goal.z);
-                hold[0] = Freeze.hold(target, left, age -> {
+                Runnable walk = Freeze.hold(target, left, age -> {
                     double q = Math.floor(Math.min(age, 64) / 2.5) * 2.5 / 60.0;
                     double s = SubCommon.smooth((float) Math.min(1, q));
                     return start.lerp(end, s);
                 });
+                hold[0] = with(level, walk, MoveSound.held(level, Combat.center(target), ModSounds.MAKIMA_ORDEM_ANDA, 1));
                 Stun.apply(target, boss ? 50 : left);
                 SubCommon.pose(target, "makima.venha");
                 Tasks.later(64, () -> {
                     if (target.isAlive()) {
                         SubCommon.pose(target, "makima.ajoelhado");
+                        MoveSound.loose(level, target.position(), ModSounds.MAKIMA_ORDEM_AJOELHA);
                     }
                 });
             }
@@ -136,8 +139,7 @@ public final class Ordem {
                     MkNet.send(level, MkNet.CRACK, target.getId(), target.position(), 1.6f, 1, target.getId() * 2.3f + 0.7f);
                     MkNet.send(level, MkNet.DUST, target.getId(), SubCommon.ground(level, target.position()), 3, 0, 0);
                     MkNet.send(level, MkNet.BITS, target.getId(), target.position(), new Vec3(0, 0.5, 0), 22, 0.6f, 0);
-                    SubCommon.sound(level, target.position(), SoundEvents.ANVIL_LAND, 0.6f, 0.5f);
-                    SubCommon.sound(level, target.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.2f, 0.6f);
+                    MoveSound.loose(level, target.position(), ModSounds.MAKIMA_ORDEM_AJOELHA);
                 });
             }
             case WOOF -> {
@@ -145,18 +147,20 @@ public final class Ordem {
                 hold[0] = Freeze.hold(target, left);
                 Stun.apply(target, boss ? 60 : left);
                 SubCommon.pose(target, "makima.woof");
-                Tasks.later(5, () -> MkNet.send(level, MkNet.BITS, target.getId(), target.position().add(target.getLookAngle().scale(0.5)),
-                        new Vec3(0, 0.3, 0), 10, 0.4f, 0));
+                Tasks.later(5, () -> {
+                    MkNet.send(level, MkNet.BITS, target.getId(), target.position().add(target.getLookAngle().scale(0.5)), new Vec3(0, 0.3, 0), 10, 0.4f, 0);
+                    MoveSound.loose(level, target.position(), ModSounds.MAKIMA_ORDEM_AJOELHA, 0.55f, 1.1f);
+                });
                 Tasks.later(11, () -> {
                     if (target.isAlive()) {
                         Makima.sayText(target, "fala.soulsbattlegrounds.makima.au", Makima.PUPPET_VOICE);
-                        SubCommon.sound(level, target.position(), SoundEvents.WOLF_AMBIENT, 1f, 0.9f);
+                        MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_ORDEM_LATE);
                     }
                 });
             }
             case MORRA -> {
                 // Silence, the color goes, the rings in their eyes go out and they fall.
-                hold[0] = Freeze.hold(target, left);
+                hold[0] = with(level, Freeze.hold(target, left), MoveSound.held(level, Combat.center(target), ModSounds.MAKIMA_ORDEM_APAGA, 1));
                 Stun.apply(target, 40);
                 Makima.gray(level, target.position(), 44, 0.85f);
                 SubCommon.pose(target, "makima.morra");
@@ -165,7 +169,7 @@ public final class Ordem {
                         return;
                     }
                     MkNet.send(level, MkNet.DUST, target.getId(), SubCommon.ground(level, target.position()), 3, 0, 0);
-                    SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1f, 0.5f);
+                    MoveSound.loose(level, target.position(), ModSounds.MAKIMA_ORDEM_CAI);
                     if (boss) {
                         Combat.hurt(caster, target, 110);
                         Stun.apply(target, 40);
@@ -176,5 +180,13 @@ public final class Ordem {
             }
         }
         Ritual.mark(caster, target);
+    }
+
+    // Let go: the body and what it was sounding like.
+    private static Runnable with(ServerLevel level, Runnable hold, int sound) {
+        return () -> {
+            hold.run();
+            MoveSound.release(level, sound);
+        };
     }
 }

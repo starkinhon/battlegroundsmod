@@ -62,6 +62,23 @@ public final class SkillStop {
         }
     }
 
+    // Sounds that end on their own terms (a charge let go early, a meteor shot down), apart from everything else their owner
+    // is doing: play them under a newKey() with sound(level, key, ...), then stopKey to fade just those out.
+    private static int lastKey = Integer.MIN_VALUE;
+
+    public static int newKey() {
+        // Far below any domainKey; wraps long before reaching them.
+        lastKey = lastKey > Integer.MIN_VALUE + 1_000_000 ? Integer.MIN_VALUE : lastKey + 1;
+        return lastKey;
+    }
+
+    public static void stopKey(ServerLevel level, int key) {
+        ModPayloads.StopOwnerFx payload = new ModPayloads.StopOwnerFx(key);
+        for (ServerPlayer player : level.players()) {
+            PacketDistributor.sendToPlayer(player, payload);
+        }
+    }
+
     public static void stop(LivingEntity owner) {
         if (!(owner.level() instanceof ServerLevel level)) {
             return;

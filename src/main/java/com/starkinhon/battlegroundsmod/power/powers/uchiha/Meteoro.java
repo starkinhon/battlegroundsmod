@@ -17,6 +17,7 @@ import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.MeteoroSpec;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
 
@@ -124,7 +125,7 @@ public final class Meteoro {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, prep, 2, false, false, false));
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ModPayloads.PlaySkillAnimation(player.getId(), skill, data.awakened));
         }
-        MeteoroFx.call(level, player);
+        MeteoroFx.call(level, player, skill);
         Fx.effects(level, skill, data.awakened, "uso", player.position(), fall.dir());
         int interrupts = data.interrupts;
         boolean[] cut = {false};
@@ -150,6 +151,7 @@ public final class Meteoro {
                 attack[0].move(center);
             }
             if (age == prep) {
+                hearFall(level, MeteoroFx.falling(level, fall), attack[0], fallTicks);
                 // The ball itself is drawn on the clients (client/fx/MeteorRenderer), following the same path.
                 for (ServerPlayer viewer : level.players()) {
                     if (viewer.distanceToSqr(target) < VIEW_DISTANCE * VIEW_DISTANCE) {
@@ -170,6 +172,17 @@ public final class Meteoro {
             }
         });
         return fall;
+    }
+
+    // Its roar fades out if it is erased or held up in a clash (this move's own task stands still then).
+    private static void hearFall(ServerLevel level, int sound, Destructible.Attack attack, int fallTicks) {
+        Tasks.addSystem(age -> {
+            if (attack.gone() || attack.held()) {
+                MoveSound.release(level, sound);
+                return true;
+            }
+            return age >= fallTicks;
+        });
     }
 
     private static void impact(String skill, LivingEntity player, ServerLevel level, MeteoroSpec spec, Vec3 pos, float damageMult) {
@@ -193,7 +206,7 @@ public final class Meteoro {
             }
         }
         shockwave(player, level, pos, impacto, damageMult);
-        MeteoroFx.impact(level, spec, pos);
+        MeteoroFx.impact(level, skill, spec, pos);
         Fx.effects(level, skill, player.getData(ModAttachments.POWER).awakened, "impacto", pos, new Vec3(0, 1, 0));
     }
 

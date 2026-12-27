@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.power.powers.uchiha;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -13,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
 import com.starkinhon.battlegroundsmod.skill.SusanooCorteSpec;
 
@@ -20,7 +22,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,8 +53,7 @@ public final class SusanooCorte {
         caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, data.busyTicks, 2, false, false, false));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
         Fx.effects(level, SKILL, awakened, "uso", caster, 0);
-        Fx.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.5f, 0.6f);
-        Fx.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 1.2f, 0.8f);
+        MoveSound.own(level, caster.position(), ModSounds.MADARA_CORTE_SACA);
         int interrupts = data.interrupts;
         Tasks.later(windUp, () -> {
             // Cut off during the swing (grabbed, sealed): no slash.
@@ -64,8 +64,7 @@ public final class SusanooCorte {
             SusanooCorteSpec.Corte corte = spec.corte();
             Vec3 origin = caster.position().add(0, corte.subir(), 0).add(Combat.flatLook(caster).scale(corte.frente()));
             Fx.effects(level, SKILL, awakened, "corte", origin, dir);
-            Fx.sound(level, origin, SoundEvents.PLAYER_ATTACK_SWEEP, 3f, 0.5f);
-            Fx.sound(level, origin, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.8f);
+            MoveSound.loose(level, origin, ModSounds.MADARA_CORTE_SOLTA);
             fly(caster, level, corte, origin, dir, awakened);
         });
         return true;
@@ -112,10 +111,10 @@ public final class SusanooCorte {
                 Combat.hurt(caster, target, corte.dano());
                 Combat.push(target, dir, corte.empurrao(), corte.altura());
                 Fx.effects(level, SKILL, awakened, "acerto", Combat.center(target), dir);
-                Fx.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 2f, 0.6f);
+                MoveSound.loose(level, target.position(), ModSounds.MADARA_CORTE_ACERTA, 1, MoveSound.vary());
             }
-            if (age % 4 == 0) {
-                Fx.sound(level, middle, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.4f);
+            if (age % 4 == 2) {
+                MoveSound.loose(level, middle, ModSounds.MADARA_CORTE_PASSA, 1, MoveSound.vary());
             }
             if (grief) {
                 cut(level, origin, dir, sideAxis, normal, from, to, half, bow, corte.espessura() / 2);

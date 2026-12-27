@@ -8,18 +8,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -75,12 +78,12 @@ public final class Corrente {
         SubCommon.pose(caster, "makima.corrente");
         Makima.eyes(caster, X_RELEASE + 24);
         SubCommon.busy(caster, X_ARRIVE + 2);
-        SubCommon.sound(level, caster.position(), SoundEvents.CHAIN_PLACE, 1.2f, 0.7f);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), 1.2f, 0.6f);
+        MoveSound.own(level, Makima.hand(caster), ModSounds.MAKIMA_CORRENTE_LANCA);
         if (target == null) {
             // Missed: the chain flies to where she pointed and goes back.
             Vec3 end = Combat.raycastPoint(caster, X_RANGE);
             MkNet.send(level, MkNet.X_CHAIN, caster.getId(), end, new Vec3(-1, 0, 0), 20, 0, 0);
+            Tasks.later(20, () -> MoveSound.loose(level, end, ModSounds.MAKIMA_CORRENTE_VOLTA));
             DbCommon.cooldown(caster, 1, 200);
             SubCommon.warn(caster, "makima.x_miss");
             return true;
@@ -90,9 +93,14 @@ public final class Corrente {
         DbCommon.cooldown(caster, 1, 1000);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Runnable[] hold = new Runnable[1];
+        int[] drain = {0};
         Tasks.add(age -> {
             boolean lost = !target.isAlive() || target.isRemoved() || target.level() != level || target.distanceTo(caster) > X_RANGE + 6;
             if (guard.broken() || lost) {
+                MoveSound.release(level, drain[0]);
+                if (age >= X_ARRIVE) {
+                    MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_VOLTA);
+                }
                 if (hold[0] != null) {
                     hold[0].run();
                 }
@@ -102,18 +110,20 @@ public final class Corrente {
             if (age == X_ARRIVE && com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(target, caster)) {
                 // Guarded from the front: the chain bounces off and she is the one left open.
                 MkNet.send(level, MkNet.X_CHAIN, caster.getId(), target.position(), new Vec3(target.getId(), 0, 0), 0, 0, 1);
-                SubCommon.sound(level, target.position(), SoundEvents.CHAIN_BREAK, 1.2f, 1.4f);
+                MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_REBATE);
                 return true;
             }
             if (age == X_ARRIVE) {
                 hold[0] = Freeze.hold(target, X_RELEASE - X_ARRIVE);
                 Combat.hurt(caster, target, X_DAMAGE);
-                SubCommon.sound(level, target.position(), SoundEvents.CHAIN_HIT, 1.4f, 0.6f);
+                MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_PRENDE);
             }
             if (age == X_WRAP) {
                 Stun.apply(target, 50);
                 SubCommon.pose(target, "makima.preso");
-                SubCommon.sound(level, target.position(), SoundEvents.CHAIN_BREAK, 0.8f, 0.5f);
+                MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_APERTA);
+                // The hearts and the pulses down the chain, until it lets go.
+                drain[0] = MoveSound.held(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_SUGA, 1);
             }
             if (age > X_WRAP && age < X_RELEASE) {
                 // The stamina runs out of them down the chain (80% over the hold); a mob without stamina bleeds a little.
@@ -125,6 +135,8 @@ public final class Corrente {
                 }
             }
             if (age >= X_RELEASE) {
+                MoveSound.release(level, drain[0]);
+                MoveSound.loose(level, Combat.center(target), ModSounds.MAKIMA_CORRENTE_VOLTA);
                 if (hold[0] != null) {
                     hold[0].run();
                 }
@@ -185,7 +197,7 @@ public final class Corrente {
         SubCommon.pose(caster, "makima.v_ergue");
         Makima.eyes(caster, V_RELEASE + 30);
         SubCommon.busy(caster, 30);
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_EMERGE, 0.8f, 1.3f);
+        MoveSound.own(level, caster.position(), ModSounds.MAKIMA_CHAO_ERGUE);
         for (int i = 0; i < g.targets.size(); i++) {
             LivingEntity t = g.targets.get(i);
             MkNet.send(level, MkNet.V_CHAINS, t.getId(), t.position(), caster.getId(), i, 0);
@@ -201,10 +213,7 @@ public final class Corrente {
                 return true;
             }
             if (age == 15) {
-                for (LivingEntity t : g.targets) {
-                    SubCommon.sound(level, t.position(), SoundEvents.CHAIN_PLACE, 1.4f, 0.5f);
-                    SubCommon.sound(level, t.position(), SoundEvents.ROOTED_DIRT_BREAK, 1.2f, 0.6f);
-                }
+                sayAll(level, g, ModSounds.MAKIMA_CHAO_ROMPE);
             }
             for (int i = 0; i < g.targets.size(); i++) {
                 LivingEntity t = g.targets.get(i);
@@ -213,7 +222,7 @@ public final class Corrente {
                     Stun.apply(t, 60);
                     Combat.hurt(caster, t, V_DAMAGE);
                     SubCommon.pose(t, "makima.amarrado");
-                    SubCommon.sound(level, t.position(), SoundEvents.CHAIN_HIT, 1.2f, 0.5f);
+                    MoveSound.loose(level, Combat.center(t), ModSounds.MAKIMA_CHAO_PRENDE, g.targets.size() > 3 ? 0.55f : 0.9f, MoveSound.vary());
                 }
             }
             if (age >= V_RELEASE && !g.morram) {
@@ -258,7 +267,9 @@ public final class Corrente {
         for (LivingEntity t : g.targets) {
             MkNet.send(level, MkNet.V_CHAINS, t.getId(), t.position(), caster.getId(), 0, 1);
         }
+        MoveSound.loose(level, caster.position(), ModSounds.MAKIMA_MORRAM_PUXA);
         Tasks.later(9, () -> {
+            sayAll(level, g, ModSounds.MAKIMA_MORRAM_ESMAGA);
             for (LivingEntity t : g.targets) {
                 if (!t.isAlive()) {
                     continue;
@@ -266,13 +277,22 @@ public final class Corrente {
                 Vec3 c = Combat.center(t);
                 MkNet.send(level, MkNet.BITS, t.getId(), c, Vec3.ZERO, 46, 1, 1);
                 MkNet.send(level, MkNet.MIST, t.getId(), c, new Vec3(0, 0.3, 0), 60, 0, 0);
-                SubCommon.sound(level, c, SoundEvents.SLIME_SQUISH, 1.5f, 0.5f);
-                SubCommon.sound(level, c, SoundEvents.CHAIN_BREAK, 1.4f, 0.4f);
                 kill(caster, t, MORRAM_DAMAGE);
             }
         });
         Tasks.later(15, () -> end(level, g));
         DbCommon.cooldown(caster, PowerData.SLOT_ULT, 2000);
+    }
+
+    // The same thing happens to all of them at the same instant: the nearest one full, two more under it, the rest silent.
+    private static void sayAll(ServerLevel level, Ground g, Supplier<SoundEvent> sound) {
+        int n = 0;
+        for (LivingEntity t : g.targets) {
+            if (t.isAlive() && n < 3) {
+                MoveSound.loose(level, Combat.center(t), sound, n == 0 ? 1 : 0.45f, n == 0 ? 1 : MoveSound.vary());
+                n++;
+            }
+        }
     }
 
     // A blow meant to kill: the common mobs just die; players and bosses take the damage.
@@ -289,6 +309,9 @@ public final class Corrente {
             return;
         }
         g.over = true;
+        if (!g.targets.isEmpty()) {
+            MoveSound.loose(level, g.targets.get(0).position(), ModSounds.MAKIMA_CHAO_VOLTA);
+        }
         for (Runnable r : g.releases) {
             r.run();
         }

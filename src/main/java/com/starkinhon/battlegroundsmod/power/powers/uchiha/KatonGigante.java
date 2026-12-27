@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.uchiha;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 
@@ -16,13 +17,13 @@ import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.KatonGiganteSpec;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -73,8 +74,9 @@ public final class KatonGigante {
         caster.setDeltaMovement(motion.x * 0.3, spec.pulo().forca(), motion.z * 0.3);
         caster.hurtMarked = true;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        Fx.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 2f, 0.5f);
-        Fx.sound(level, caster.position(), SoundEvents.ENDER_DRAGON_FLAP, 1.5f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.MADARA_KATON_PULA);
+        // The fire growing over his head: let go early, it stops there.
+        int[] burning = {0};
         Fx.effects(level, SKILL, awakened, "pulo", caster.position(), new Vec3(0, 1, 0));
 
         Tasks.add(age -> {
@@ -82,6 +84,7 @@ public final class KatonGigante {
                     || caster.getData(ModAttachments.POWER).interrupts != interrupts;
             if (cut) {
                 caster.setNoGravity(false);
+                MoveSound.release(level, burning[0]);
                 send(level, caster.position(), new ModPayloads.KatonBall(id, caster.getId(), 2, Vec3.ZERO, Vec3.ZERO, 0, 0, 0));
                 return true;
             }
@@ -92,6 +95,7 @@ public final class KatonGigante {
             if (charge == 0) {
                 // Stops up there and the ball starts to form over the head.
                 caster.setNoGravity(true);
+                burning[0] = MoveSound.held(level, caster.getEyePosition(), ModSounds.MADARA_KATON_CARGA, 1);
                 send(level, caster.position(), new ModPayloads.KatonBall(id, caster.getId(), 0, new Vec3(0, carga.acima(), 0), Vec3.ZERO, (float) carga.raioMin(),
                         (float) carga.raioMax(), full));
                 Fx.effects(level, SKILL, awakened, "carga", caster, full);
@@ -101,15 +105,11 @@ public final class KatonGigante {
             caster.setDeltaMovement(drift.x * 0.5, 0, drift.z * 0.5);
             caster.hurtMarked = true;
             caster.fallDistance = 0;
-            if (charge % 8 == 0) {
-                float k = charge / (float) full;
-                Fx.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 1.5f + k, 0.4f + k * 0.4f);
-                Fx.sound(level, caster.position(), SoundEvents.FIRE_AMBIENT, 2f, 0.5f + k * 0.5f);
-            }
             boolean letGo = caster instanceof Player ? !com.starkinhon.battlegroundsmod.combat.Stamina.holding(caster) : charge >= bossCharge;
             com.starkinhon.battlegroundsmod.combat.Charge.report(caster, charge / (double) full);
             if (charge >= full || letGo && charge >= carga.minTicks()) {
                 caster.setNoGravity(false);
+                MoveSound.release(level, burning[0]);
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, spec.planarTicks(), 0, false, false, false));
                 caster.getData(ModAttachments.POWER).busyTicks = 6;
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
@@ -136,8 +136,7 @@ public final class KatonGigante {
         int ticks = (int) Math.ceil(spec.voo().alcance() / speed);
         Vec3 velocity = dir.scale(speed);
         send(level, start, new ModPayloads.KatonBall(id, caster.getId(), 1, start, velocity, (float) radius, (float) radius, ticks));
-        Fx.sound(level, start, SoundEvents.GHAST_SHOOT, 3f, 0.4f);
-        Fx.sound(level, start, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.6f);
+        MoveSound.loose(level, start, ModSounds.MADARA_KATON_LANCA);
         Fx.effects(level, SKILL, awakened, "lancar", start, dir);
         // Touches ground a bit inside its radius, so it looks like it sinks in before it blows.
         double touch = radius * 0.6;
@@ -165,8 +164,8 @@ public final class KatonGigante {
             } else if (!Combat.inRadius(level, to, radius * HITBOX, caster).isEmpty()) {
                 hit = true;
             }
-            if (age % 6 == 0) {
-                Fx.sound(level, to, SoundEvents.FIRE_AMBIENT, 3f, 0.5f);
+            if (age % 8 == 4 && !hit) {
+                MoveSound.loose(level, to, ModSounds.MADARA_KATON_VOA, 1, MoveSound.vary());
             }
             if (hit) {
                 done[0] = true;
@@ -188,9 +187,7 @@ public final class KatonGigante {
             Combat.pushFrom(target, pos, explosao.empurrao() * (1 - 0.5 * edge), 0.6);
             target.igniteForSeconds(5);
         }
-        Fx.sound(level, pos, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.5f);
-        Fx.sound(level, pos, SoundEvents.BLAZE_SHOOT, 4f, 0.4f);
-        Fx.sound(level, pos, SoundEvents.FIRECHARGE_USE, 4f, 0.3f);
+        MoveSound.loose(level, pos, charge >= 0.5 ? ModSounds.MADARA_KATON_EXPLODE : ModSounds.MADARA_KATON_EXPLODE_MENOR);
         Fx.effects(level, SKILL, awakened, charge >= 0.5 ? "explosao" : "explosaoPequena", pos, new Vec3(0, 1, 0));
         for (ServerPlayer viewer : level.players()) {
             double distance = viewer.position().distanceTo(pos);

@@ -3,15 +3,13 @@
 package com.starkinhon.battlegroundsmod.power.powers.gojo;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -19,14 +17,15 @@ import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.skill.RoxoSpec;
 import com.starkinhon.battlegroundsmod.skill.VermelhoSpec;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,6 +53,8 @@ public final class Vermelho {
     public static final String SKILL = VermelhoSpec.SKILL;
     // The finger raised for as long as it is held (a pose with a very long wind-up, stopped when it fires).
     public static final String HOLD_ANIMATION = "gojo.vermelho_segurando";
+    // Shift + X, from showing up to landing on his feet, the shot included (VermelhoRenderer turns the body upside down).
+    public static final String SHIFT_ANIMATION = "gojo.vermelho_costas";
     // The Ability's cooldown is the tap's (Stark 2026-11-09, balance against Sukuna: 7 s -> 5 s, so Gojo has an answer at
     // range); the held one keeps its 15 s (rebalance 2026-11-20), counted from the press as before (HELD_COOLDOWN, raised when it fires).
     public static final int COOLDOWN = 240, HELD_COOLDOWN = 300;
@@ -85,15 +86,14 @@ public final class Vermelho {
         int bossCharge = order != null ? Math.max(1, (int) Math.ceil(chargeTicks * Mth.clamp(order.charge(), 0, 1)) + 1)
                 : Math.min(Math.max(chargeTicks, segurado.maxSegurarTicks()), chargeTicks / 3 + RANDOM.nextInt(chargeTicks + 1));
         boolean atBlue = order != null && order.aimAtBlue();
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : fingertip(caster);
 
         double[] charge = {0};
         boolean[] charging = {false};
         boolean[] tails = {false};
         int[] chargeStart = {0};
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
-        SkillSounds.play(level, spec.sons(), "uso", 0, 0, where, screen);
+        MoveSound.own(level, fingertip(caster), ModSounds.GOJO_VERMELHO_ACENDE);
+        int[] sound = {0};
         Fx.effects(level, SKILL, awakened, "uso", fingertip(caster), caster.getLookAngle());
         data.busyTicks = decide + 2;
         send(level, caster, id, ALIVE, 0);
@@ -102,6 +102,7 @@ public final class Vermelho {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
                 // Cut short: it fades without firing.
+                MoveSound.release(level, sound[0]);
                 send(level, caster, id, GONE, (float) charge[0]);
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
                 return true;
@@ -114,12 +115,12 @@ public final class Vermelho {
                     return false;
                 }
                 if (!held) {
-                    fire(level, caster, id, spec, awakened, 0, caster.getLookAngle(), null, screen);
+                    fire(level, caster, id, spec, awakened, 0, caster.getLookAngle(), null);
                     return true;
                 }
                 charging[0] = true;
                 chargeStart[0] = age + 1;
-                SkillSounds.play(level, spec.sons(), "carregar", 0, chargeTicks, where, screen);
+                sound[0] = MoveSound.held(level, fingertip(caster), ModSounds.GOJO_VERMELHO_CARGA, 50f / chargeTicks);
                 Fx.effects(level, SKILL, awakened, "carregar", fingertip(caster), caster.getLookAngle());
             }
             charge[0] = Math.min(1, (age + 1 - chargeStart[0]) / (double) chargeTicks);
@@ -128,8 +129,13 @@ public final class Vermelho {
             }
             if (!tails[0] && charge[0] >= segurado.cargaRabos()) {
                 tails[0] = true;
-                SkillSounds.play(level, spec.sons(), "rabos", 0, 0, where, screen);
+                MoveSound.own(level, fingertip(caster), ModSounds.GOJO_VERMELHO_RABOS);
                 Fx.effects(level, SKILL, awakened, "rabos", fingertip(caster), caster.getLookAngle());
+            }
+            int full = age - chargeStart[0] - chargeTicks + 6;
+            if (held && full >= 0 && full % 16 == 0) {
+                // Full and still held: it goes on humming on his finger.
+                MoveSound.own(level, fingertip(caster), ModSounds.GOJO_VERMELHO_SEGURA);
             }
             // Players let it go only when they let go of X, however long that is; bosses after their charge.
             if (!held) {
@@ -139,7 +145,8 @@ public final class Vermelho {
                         com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);
                     }
                 }
-                fire(level, caster, id, spec, awakened, charge[0], atBlue ? aimAtBlue(caster, awakened) : aim(caster), null, screen);
+                MoveSound.release(level, sound[0]);
+                fire(level, caster, id, spec, awakened, charge[0], atBlue ? aimAtBlue(caster, awakened) : aim(caster), null);
                 return true;
             }
             send(level, caster, id, ALIVE, (float) charge[0]);
@@ -175,8 +182,6 @@ public final class Vermelho {
         int id = nextId++;
         String power = data.power;
         int prep = Math.max(2, shift.preparoTicks());
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : fingertip(caster);
         // No trail, no smoke: he simply is somewhere else.
         Vec3 face = Combat.center(target).subtract(spot.add(0, caster.getEyeHeight(), 0));
         float yaw = (float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG);
@@ -193,8 +198,9 @@ public final class Vermelho {
         caster.setNoGravity(true);
         caster.setDeltaMovement(Vec3.ZERO);
         caster.hurtMarked = true;
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
-        SkillSounds.play(level, spec.sons(), "teleporte", 0, 0, where, screen);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SHIFT_ANIMATION, awakened));
+        MoveSound.own(level, spot, () -> SoundEvents.ENDERMAN_TELEPORT);
+        MoveSound.own(level, spot.add(0, 1, 0), ModSounds.GOJO_VERMELHO_PREPARA);
         Fx.effects(level, SKILL, awakened, "teleporte", spot.add(0, 1, 0), caster.getLookAngle());
         data.busyTicks = prep + 4;
         send(level, caster, id, ALIVE, 0, true);
@@ -216,7 +222,7 @@ public final class Vermelho {
             }
             caster.setNoGravity(gravity);
             Vec3 dir = target.isAlive() ? Combat.center(target).subtract(upsideDownTip(caster)).normalize() : caster.getLookAngle();
-            fire(level, caster, id, spec, awakened, shift.carga(), dir, shift, screen);
+            fire(level, caster, id, spec, awakened, shift.carga(), dir, shift);
             return true;
         });
         return true;
@@ -224,7 +230,7 @@ public final class Vermelho {
 
     // Fires: the orb bursts into the wall of repulsion, a tunnel growing from his fingertip along dir.
     private static void fire(ServerLevel level, LivingEntity caster, int id, VermelhoSpec spec, boolean awakened, double c, Vec3 dir,
-            VermelhoSpec.Shift shift, List<ServerPlayer> screen) {
+            VermelhoSpec.Shift shift) {
         VermelhoSpec.Tiro tiro = spec.tiro();
         // Shift: he hangs upside down, so it leaves his finger, low.
         Vec3 tip = shift != null ? upsideDownTip(caster) : fingertip(caster);
@@ -257,8 +263,9 @@ public final class Vermelho {
             range = Math.max(1, azul.pos().subtract(from).dot(dir) - azul.radius() * 0.5);
         }
         double length = range;
-        caster.swing(InteractionHand.MAIN_HAND, true);
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+        if (shift == null) {
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
+        }
         send(level, caster, id, FIRED, (float) c, shift != null);
         ModPayloads.VermelhoBlast blast = new ModPayloads.VermelhoBlast(from, dir, (float) length, (float) radius, (float) speed, (float) c);
         for (ServerPlayer player : level.players()) {
@@ -267,11 +274,10 @@ public final class Vermelho {
             }
         }
         Vec3 end = from.add(dir.scale(length));
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : "impacto".equals(onde) ? end : tip;
-        SkillSounds.play(level, spec.sons(), "disparo", 0, 0, where, screen);
+        MoveSound.loose(level, tip, shift != null ? ModSounds.GOJO_VERMELHO_QUEIMA_ROUPA
+                : c >= spec.segurado().cargaRabos() ? ModSounds.GOJO_VERMELHO_DISPARA_FORTE : ModSounds.GOJO_VERMELHO_DISPARA);
         Fx.effects(level, SKILL, awakened, "disparo", tip, dir);
         if (c >= spec.segurado().cargaRabos() || shift != null) {
-            SkillSounds.play(level, spec.sons(), "disparoForte", 0, 0, where, screen);
             Fx.effects(level, SKILL, awakened, "disparoForte", tip, dir);
         }
 
@@ -298,7 +304,9 @@ public final class Vermelho {
                 e.setDeltaMovement(v);
                 e.hurtMarked = true;
                 Fx.effects(level, SKILL, awakened, "acerto", Combat.center(e), dir);
-                SkillSounds.play(level, spec.sons(), "acerto", 0, 0, onde -> Combat.center(e), screen);
+                if (MoveSound.paced(level, caster, "vermelho_acerta", 2)) {
+                    MoveSound.loose(level, Combat.center(e), ModSounds.GOJO_VERMELHO_ACERTA, 1, MoveSound.vary());
+                }
             }
             // The repulsion throws everything around the path away from it too: whoever is just outside the tunnel is
             // shoved aside and forward, and loose things (items, debris, arrows) fly off with the front.
@@ -339,7 +347,7 @@ public final class Vermelho {
                 return true;
             }
             if (b >= length) {
-                SkillSounds.play(level, spec.sons(), "impacto", 0, 0, where, screen);
+                MoveSound.loose(level, end, ModSounds.GOJO_VERMELHO_IMPACTO);
                 Fx.effects(level, SKILL, awakened, "impacto", end, dir);
                 return true;
             }

@@ -1,0 +1,90 @@
+# Saitama: os sons do Soco Normal (Shift+Z) e do Pulo + Soco (Shift+C, longe, perto e com varios alvos). Os outros sao do Stark.
+# A primeira cena so aquece. Mesmo jeito de gravar do gojo-sons.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher one_punch
+espera 60
+
+/tp @s 61700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 61700 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM aquece
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 60
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 90
+
+/tp @s 62400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 62400 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM normal
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 80
+
+/tp @s 63100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 63100 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 63101 -60 14 {PersistenceRequired:1b,NoAI:1b}
+/summon husk 63100 -60 20 {PersistenceRequired:1b,NoAI:1b}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM normal_tres
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 80
+
+/tp @s 63800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 63800 -60 28 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM pulo_longe
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 150
+
+/tp @s 64500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 64500 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM pulo_perto
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 150
+
+/devc sair

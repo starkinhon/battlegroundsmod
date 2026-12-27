@@ -1,0 +1,311 @@
+# Luffy: os sons das 5 teclas em todos os Gears (toque, G2, G3, G4 pelo H, G5 pela barra cheia). Mesmo jeito de gravar do gojo-sons.
+# A primeira cena so aquece. Os 30 s do Gear sao um tempo so para
+# todos: cada Gear comeca com a alma trocada, que zera o tempo, e o alvo volta pro lugar antes de cada golpe.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher rubber_boy
+espera 60
+
+/tp @s 42400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 42400 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/tp @s 42400 -60 0 0 0
+/tp @e[tag=alvo] 42400 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM aquece
+/devc tecla z 2
+espera 30
+/tp @s 42400 -60 0 0 0
+/tp @e[tag=alvo] 42400 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM aquece
+/devc tecla x 2
+espera 50
+/tp @s 42400 -60 0 0 0
+/tp @e[tag=alvo] 42400 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM aquece
+/devc tecla v 2
+espera 50
+
+/tp @s 43100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 43100 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/tp @s 43100 -60 0 0 0
+/tp @e[tag=alvo] 43100 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g1_z
+/devc tecla z 2
+espera 45
+/tp @s 43100 -60 0 0 0
+/tp @e[tag=alvo] 43100 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g1_x
+/devc tecla x 2
+espera 60
+/tp @s 43100 -60 0 0 0
+/tp @e[tag=alvo] 43100 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g1_c
+/devc tecla c 2
+espera 45
+/tp @s 43100 -60 0 0 0
+/tp @e[tag=alvo] 43100 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g1_v
+/devc tecla v 2
+espera 45
+
+/tp @s 43800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 43800 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/soul limpar
+espera 5
+/soul escolher rubber_boy
+espera 20
+/devc marca SOM sobe_2
+/devc tecla h 2
+espera 40
+/tp @s 43800 -60 0 0 0
+/tp @e[tag=alvo] 43800 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g2_z
+/devc tecla z 2
+espera 65
+/tp @s 43800 -60 0 0 0
+/tp @e[tag=alvo] 43800 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g2_x
+/devc tecla x 2
+espera 65
+/tp @s 43800 -60 0 0 0
+/tp @e[tag=alvo] 43800 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g2_c
+/devc tecla c 2
+espera 65
+/tp @s 43800 -60 0 0 0
+/tp @e[tag=alvo] 43800 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g2_v
+/devc tecla v 2
+espera 70
+
+/tp @s 44500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 44500 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/soul limpar
+espera 5
+/soul escolher rubber_boy
+espera 20
+/devc marca SOM sobe_2
+/devc tecla h 2
+espera 40
+/devc marca SOM sobe_3
+/devc tecla h 2
+espera 40
+/tp @s 44500 -60 0 0 0
+/tp @e[tag=alvo] 44500 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g3_z
+/devc tecla z 2
+espera 65
+/tp @s 44500 -60 0 0 0
+/tp @e[tag=alvo] 44500 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g3_x
+/devc tecla x 2
+espera 65
+/tp @s 44500 -60 0 0 0
+/tp @e[tag=alvo] 44500 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g3_c
+/devc tecla c 2
+espera 65
+/tp @s 44500 -60 0 0 0
+/tp @e[tag=alvo] 44500 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g3_v
+/devc tecla v 2
+espera 70
+
+/tp @s 45200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 45200 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/soul limpar
+espera 5
+/soul escolher rubber_boy
+espera 20
+/devc marca SOM sobe_2
+/devc tecla h 2
+espera 40
+/devc marca SOM sobe_3
+/devc tecla h 2
+espera 40
+/devc marca SOM sobe_4
+/devc tecla h 2
+espera 40
+/tp @s 45200 -60 0 0 0
+/tp @e[tag=alvo] 45200 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g4_z
+/devc tecla z 2
+espera 65
+/tp @s 45200 -60 0 0 0
+/tp @e[tag=alvo] 45200 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g4_x
+/devc tecla x 2
+espera 65
+/tp @s 45200 -60 0 0 0
+/tp @e[tag=alvo] 45200 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g4_c
+/devc tecla c 2
+espera 65
+/tp @s 45200 -60 0 0 0
+/tp @e[tag=alvo] 45200 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g4_v
+/devc tecla v 2
+espera 70
+/devc marca SOM desce
+/devc tecla shift 12
+espera 3
+/devc tecla h 2
+espera 40
+/devc marca SOM fusen_bate
+/devc tecla v 2
+espera 14
+/effect clear @s minecraft:resistance
+/gamemode survival
+/damage @s 4 minecraft:mob_attack by @e[tag=alvo,limit=1]
+espera 50
+/gamemode creative
+/devc marca SOM acaba
+/devc tecla shift 40
+espera 3
+/devc tecla h 2
+espera 8
+/devc tecla h 2
+espera 60
+
+/tp @s 45900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 45900 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM g5
+/devc tecla b 2
+espera 130
+/tp @s 45900 -60 0 0 0
+/tp @e[tag=alvo] 45900 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g5_z
+/devc tecla z 2
+espera 90
+/tp @s 45900 -60 0 0 0
+/tp @e[tag=alvo] 45900 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g5_x
+/devc tecla x 2
+espera 80
+/tp @s 45900 -60 0 0 0
+/tp @e[tag=alvo] 45900 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g5_c
+/devc tecla c 2
+espera 90
+/tp @s 45900 -60 0 0 0
+/tp @e[tag=alvo] 45900 -60 8
+espera 6
+/devc mirar
+espera 4
+/devc marca SOM g5_v
+/devc tecla v 2
+espera 120
+
+# o G5 dura 60 s: espera a fome chegar
+espera 620
+/devc marca SOM g5_acaba
+espera 160
+
+/devc sair

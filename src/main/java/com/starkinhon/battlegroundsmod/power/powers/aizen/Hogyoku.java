@@ -5,18 +5,18 @@ package com.starkinhon.battlegroundsmod.power.powers.aizen;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.AizenSpecs;
 
 import net.minecraft.network.chat.Component;
@@ -88,8 +88,8 @@ public final class Hogyoku {
         Intangible.hold(caster, hatch);
         data.busyTicks = hatch;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        Function<String, Vec3> where = onde -> Combat.center(caster);
-        SkillSounds.play(level, spec.sons(), "despertar", 0, 0, where, List.of());
+        MoveSound.loose(level, chest(caster), ModSounds.AIZEN_HOGYOKU_DESPERTA);
+        int[] sound = {0};
         Fx.effects(level, SKILL, awakened, "despertar", chest(caster), Combat.flatLook(caster));
         AizenNet.send(level, AizenNet.HOGYOKU, caster.getId(), caster.position(), Vec3.ZERO, 0, total);
 
@@ -97,17 +97,19 @@ public final class Hogyoku {
             state.age = age;
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || age >= total) {
+                MoveSound.release(level, sound[0]);
                 end(caster, level, spec, state);
                 return true;
             }
             if (age == cocoon) {
-                SkillSounds.play(level, spec.sons(), "casulo", 0, hatch - cocoon, where, List.of());
+                sound[0] = MoveSound.held(level, Combat.center(caster), ModSounds.AIZEN_HOGYOKU_CASULO, 41f / Math.max(1, hatch - cocoon));
                 Fx.effects(level, SKILL, awakened, "casulo", caster.position().add(0, 0.05, 0), new Vec3(0, 1, 0));
             }
             if (age < hatch) {
                 now.busyTicks = Math.max(now.busyTicks, 2);
             }
             if (age == hatch) {
+                MoveSound.release(level, sound[0]);
                 hatch(caster, level, spec, awakened, total - hatch);
             }
             if (age % 20 == 10) {
@@ -118,13 +120,16 @@ public final class Hogyoku {
                 now.awakened = true;
             }
             return false;
-        }, () -> end(caster, level, spec, state));
+        }, () -> {
+            MoveSound.release(level, sound[0]);
+            end(caster, level, spec, state);
+        });
         return true;
     }
 
     private static void hatch(LivingEntity caster, ServerLevel level, AizenSpecs.Hogyoku spec, boolean awakened, int lasts) {
         Vec3 middle = Combat.center(caster);
-        SkillSounds.play(level, spec.sons(), "eclosao", 0, 0, onde -> middle, List.of());
+        MoveSound.loose(level, middle, ModSounds.AIZEN_HOGYOKU_ECLODE);
         Fx.effects(level, SKILL, awakened, "eclosao", middle, Combat.flatLook(caster));
         for (LivingEntity target : Combat.inRadius(level, middle, spec.ondaRaio(), caster)) {
             Combat.hurtMagic(caster, target, spec.ondaDano());
@@ -155,7 +160,7 @@ public final class Hogyoku {
             caster.removeEffect(MobEffects.DAMAGE_BOOST);
             caster.removeEffect(MobEffects.MOVEMENT_SPEED);
             caster.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-            SkillSounds.play(level, spec.sons(), "fim", 0, 0, onde -> Combat.center(caster), List.of());
+            MoveSound.loose(level, Combat.center(caster), ModSounds.AIZEN_HOGYOKU_FIM);
         }
     }
 

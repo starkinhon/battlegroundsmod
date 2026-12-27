@@ -74,6 +74,9 @@ public final class Teclas {
         Minecraft mc = Minecraft.getInstance();
         if (nova && mc.screen != null && key.getType() == InputConstants.Type.KEYSYM) {
             mc.screen.keyPressed(key.getValue(), 0, 0);      // com uma tela aberta a tecla é dela
+            if (nome.length() == 1 && mc.screen != null) {
+                mc.screen.charTyped(nome.charAt(0), 0);      // e a letra também, pra escrever em campo de texto
+            }
         } else if (nova) {
             KeyMapping.click(key);
         }

@@ -7,18 +7,19 @@ import java.util.List;
 import java.util.Map;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.AizenSpecs;
 
 import net.minecraft.server.level.ServerLevel;
@@ -74,7 +75,7 @@ public final class UmDedo {
         READY.put(caster, new Ready(data.interrupts, level.getGameTime() + window));
         data.busyTicks = window;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        SkillSounds.play(level, spec.sons(), "pronto", 0, 0, onde -> Combat.handPos(caster), List.of());
+        MoveSound.own(level, Combat.handPos(caster), ModSounds.AIZEN_DEDO_ERGUE);
         Ready mine = READY.get(caster);
         Tasks.later(window + 1, () -> READY.remove(caster, mine));
         return true;
@@ -145,14 +146,13 @@ public final class UmDedo {
         // The blow lands on the glass a moment later (where it came from, at the pane).
         Vec3 hit = foot.add(0, Math.max(0.6, Math.min(3.6, from.y - foot.y)), 0);
         AizenNet.send(level, AizenNet.DANKU, caster.getId(), hit, toward, 1, 0);
-        Fx.sound(level, foot, SoundEvents.AMETHYST_BLOCK_CHIME, 2f, 0.6f);
-        Fx.sound(level, hit, SoundEvents.GLASS_BREAK, 0.8f, 1.6f);
+        MoveSound.loose(level, hit, ModSounds.AIZEN_DANKU_ERGUE);
         // Whatever is still flying at him from that side stops on the pane.
         Destructible.holdAround(level, foot.add(0, 2, 0), 4.5, WALL_TICKS, caster);
         Vec3 face = toward;
         Tasks.later(WALL_TICKS - 5, () -> {
             AizenNet.send(level, AizenNet.DANKU, caster.getId(), foot, face, 2, 0);
-            Fx.sound(level, foot, SoundEvents.GLASS_BREAK, 2f, 0.8f);
+            MoveSound.loose(level, foot.add(0, 1.5, 0), ModSounds.AIZEN_DANKU_QUEBRA);
         });
         Tasks.later(WALL_TICKS, () -> WALLS.remove(caster));
     }
@@ -176,8 +176,7 @@ public final class UmDedo {
         com.starkinhon.battlegroundsmod.boss.BossFalas.say(caster, "fala.soulsbattlegrounds.aizen.dedo", 400);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.Hitstop(caster.getId(), STOP));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(attacker, new ModPayloads.Hitstop(attacker.getId(), STOP));
-        SkillSounds.play(level, spec.sons(), "bloqueio", 0, 0, onde -> finger, List.of());
-        Fx.sound(level, finger, SoundEvents.WARDEN_SONIC_BOOM, 0.8f, 1.6f);
+        MoveSound.loose(level, finger, ModSounds.AIZEN_DEDO_PARA);
         AizenNet.send(level, AizenNet.DEDO_STOP, caster.getId(), finger, dir, attacker.getId(), 0);
         // The pressure cracks the ground round them.
         Vec3 mid = AizenHit.ground(level, caster.position().add(dir.scale(0.9)));
@@ -190,7 +189,7 @@ public final class UmDedo {
             }
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.HideEntity(caster.getId(), APPEAR - VANISH));
             Intangible.hold(caster, APPEAR - VANISH);
-            Fx.sound(level, Combat.center(caster), SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1.6f);
+            MoveSound.loose(level, Combat.center(caster), () -> SoundEvents.ENDERMAN_TELEPORT, 0.7f, 1.2f);
         });
         Tasks.later(APPEAR, () -> {
             if (!caster.isAlive()) {
@@ -210,7 +209,7 @@ public final class UmDedo {
             AizenNet.send(level, AizenNet.DEDO_BEHIND, caster.getId(), start, behind, attacker.getId(), 0);
             Freeze.hold(caster, REVEAL - APPEAR);
         });
-        Tasks.later(REVEAL - 2, () -> Fx.sound(level, Combat.center(caster), SoundEvents.ARMOR_EQUIP_IRON.value(), 1.4f, 1.8f));
+        Tasks.later(REVEAL - 2, () -> MoveSound.loose(level, Combat.center(caster), ModSounds.AIZEN_DEDO_EMBAINHA));
         Tasks.later(REVEAL, () -> {
             Freeze.free(attacker);
             if (!caster.isAlive()) {
@@ -218,9 +217,7 @@ public final class UmDedo {
             }
             Vec3 at = Combat.center(attacker);
             AizenNet.send(level, AizenNet.DEDO_CUT, caster.getId(), at, flyDir, attacker.getId(), 0);
-            SkillSounds.play(level, spec.sons(), "corte", 0, 0, onde -> at, List.of());
-            Fx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 2.4f, 0.5f);
-            Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.8f);
+            MoveSound.loose(level, at, ModSounds.AIZEN_DEDO_CORTE);
             Vec3 floor = AizenHit.ground(level, attacker.position());
             AizenHit.crater(level, floor, 6.5, 3.6, 5, 0, true, 0xE8DCFF);
             AizenHit.furrow(level, floor.add(flyDir), floor.add(flyDir.scale(35)), 2.3, 5, 10);
@@ -231,7 +228,6 @@ public final class UmDedo {
                 Combat.hurtMagic(caster, attacker, spec.dano());
                 Stun.apply(attacker, spec.atordoarTicks());
                 Combat.push(attacker, flyDir, spec.empurrao(), spec.subida());
-                SkillSounds.play(level, spec.sons(), "acerto", 0, 0, onde -> at, List.of());
             }
         });
     }

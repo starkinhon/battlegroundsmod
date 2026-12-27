@@ -12,7 +12,7 @@
     "resistencia": 1,
     "tempo": {
         "atrasoTicks": 20,
-        "duracaoTicks": 120
+        "duracaoTicks": 64
     },
     "animacao": {
         "transicaoTicks": 10,
@@ -42,128 +42,6 @@
         },
         "retornoTicks": 20
     },
-    "sons": [
-        {
-            "nome": "Hōgyoku",
-            "som": "minecraft:block.beacon.activate",
-            "momento": "despertar",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.6,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Pulso",
-            "som": "minecraft:entity.warden.heartbeat",
-            "momento": "despertar",
-            "atrasoTicks": 10,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.4,
-            "pitch": 0.8,
-            "pitchFim": 0.8,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Fios",
-            "som": "minecraft:block.amethyst_block.resonate",
-            "momento": "casulo",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.4,
-            "pitch": 0.8,
-            "pitchFim": 0.8,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Fios 2",
-            "som": "minecraft:block.wool.place",
-            "momento": "casulo",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 8,
-            "vezes": 6,
-            "volume": 1.0,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Racha",
-            "som": "minecraft:block.glass.hit",
-            "momento": "casulo",
-            "atrasoTicks": 60,
-            "repetirACadaTicks": 8,
-            "vezes": 6,
-            "volume": 1.4,
-            "pitch": 0.6,
-            "pitchFim": 1.0,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Coração",
-            "som": "minecraft:entity.warden.heartbeat",
-            "momento": "casulo",
-            "atrasoTicks": 56,
-            "repetirACadaTicks": 10,
-            "vezes": 5,
-            "volume": 1.8,
-            "pitch": 0.6,
-            "pitchFim": 0.9,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Eclosão",
-            "som": "minecraft:block.glass.break",
-            "momento": "eclosao",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 2.0,
-            "pitch": 0.5,
-            "pitchFim": 0.5,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Eclosão onda",
-            "som": "minecraft:entity.warden.sonic_boom",
-            "momento": "eclosao",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 2.0,
-            "pitch": 0.5,
-            "pitchFim": 0.5,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Eclosão sino",
-            "som": "minecraft:block.bell.resonate",
-            "momento": "eclosao",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 2.0,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Fim",
-            "som": "minecraft:block.beacon.deactivate",
-            "momento": "fim",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.4,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        }
-    ],
     "vfx": [
         {
             "tipo": "tremor",

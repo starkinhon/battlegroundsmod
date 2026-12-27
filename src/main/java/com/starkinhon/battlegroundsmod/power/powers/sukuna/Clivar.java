@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Glide;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -22,13 +22,13 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaClivar;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -58,7 +58,7 @@ public final class Clivar {
     private static final int CLOSE_TICKS = 3;
     private static final double CLOSE_SHARE = 0.75;
     private static final double SPEED = 1.9, DISTANCE = 30, GRAB_REACH = 1.2, GRAB_RADIUS = 0.8, LOCK_RANGE = 34;
-    // Where his gripping hand is in the hold (sukuna.clivar_pega: right arm up at 132 degrees, tools/sukuna/bake_clivar.js),
+    // Where his gripping hand is in the hold (sukuna.clivar_pega, tools/poses/divinas/sukuna.js),
     // blocks on a 1.8-block body: ahead, up from his feet, to his right. The target hangs from it by the neck.
     private static final double HAND_FWD = 0.557, HAND_UP = 1.877, HAND_SIDE = 0.234;
     // How far ahead of him the held body is, how high a body pinned to a wall is lifted, how far a wall may be past it.
@@ -95,7 +95,7 @@ public final class Clivar {
         BUSY.put(caster, true);
         LivingEntity locked = lock(caster);
         anim(caster, "sukuna.clivar_corre");
-        Fx.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 0.9f, 0.6f);
+        MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_CLIVAR_CORRE);
         Vec3[] dir = {locked != null ? flatTo(caster, locked) : Combat.flatLook(caster)};
         double[] traveled = {0};
         Vec3[] last = {caster.position()};
@@ -114,7 +114,6 @@ public final class Clivar {
             if (t == 0) {
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaClivar(caster.getId(), SukunaClivar.TRAIL, DASH,
                         Vec3.ZERO, Vec3.ZERO, caster.getRandom().nextInt(0xFFFF)));
-                Fx.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.6f);
             } else {
                 Vec3 moved = caster.position().subtract(last[0]);
                 traveled[0] += Math.sqrt(moved.x * moved.x + moved.z * moved.z);
@@ -182,6 +181,7 @@ public final class Clivar {
         caster.hurtMarked = true;
         anim(caster, "");
         SubCommon.warn(caster, "sukuna.clivar_miss");
+        MoveSound.loose(Combat.level(caster), caster.position(), ModSounds.SUKUNA_CLIVAR_ERRA);
         cooldown(caster, MISS_COOLDOWN);
     }
 
@@ -251,13 +251,16 @@ public final class Clivar {
         Capture.grabbed(target, caster, thr + 2);
         anim(caster, "sukuna.clivar_pega");
         Combat.hurt(caster, target, GRAB_DAMAGE);
-        Fx.sound(level, chest, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.1f, 0.6f);
+        MoveSound.loose(level, chest, ModSounds.SUKUNA_CLIVAR_AGARRA);
         int interrupts = data.interrupts;
         int seed = caster.getRandom().nextInt(0xFFFF);
         boolean[] lethal = {false};
+        // the lines measuring the body, for as long as they run
+        int[] measuring = {0};
         Tasks.add(age -> {
             boolean broken = !caster.isAlive() || data.interrupts != interrupts;
             if (broken || age < snap && (!target.isAlive() || target.isRemoved())) {
+                MoveSound.release(level, measuring[0]);
                 freeCaster.run();
                 freeTarget.run();
                 BUSY.remove(caster);
@@ -280,15 +283,11 @@ public final class Clivar {
             if (wall && age == pin) {
                 anim(caster, "sukuna.clivar_prensa");
                 send(caster, target, SukunaClivar.PIN, 0, pressed.add(0, target.getBbHeight() * 0.7, 0).subtract(normal.scale(half)), normal, seed);
-                Fx.sound(level, pressed, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.5f);
-                Fx.sound(level, pressed, SoundEvents.STONE_HIT, 1.2f, 0.6f);
+                MoveSound.loose(level, pressed, ModSounds.SUKUNA_CLIVAR_PRENSA);
             }
             if (age == m0) {
                 send(caster, target, SukunaClivar.MEASURE, MEASURE, face, normal, seed);
-            }
-            if (age > m0 && age < snap && (age - m0) % 8 == 0) {
-                // the lines running over the body: a thin, rising whisper
-                Fx.sound(level, Combat.center(target), SoundEvents.AMETHYST_BLOCK_CHIME, 0.5f, 1.2f + 0.6f * (age - m0) / MEASURE);
+                measuring[0] = MoveSound.held(level, Combat.center(target), ModSounds.SUKUNA_CLIVAR_MEDE, 1);
             }
             if (age == snap) {
                 ModelBar.landed(caster, target, MODEL_WEIGHT);
@@ -297,9 +296,11 @@ public final class Clivar {
                 lethal[0] = !target.isAlive() || target.getHealth() <= 0;
                 send(caster, target, lethal[0] ? SukunaClivar.SNAP_LETHAL : SukunaClivar.SNAP, 0, Vec3.ZERO, facingDir(facing[0]), seed);
                 Vec3 c = Combat.center(target);
-                Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.5f);
-                Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.4f);
-                Fx.sound(level, c, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.2f, 0.7f);
+                MoveSound.release(level, measuring[0]);
+                MoveSound.loose(level, c, ModSounds.SUKUNA_CLIVAR_FECHA);
+                if (lethal[0]) {
+                    MoveSound.loose(level, c, ModSounds.SUKUNA_CLIVAR_DESMONTA);
+                }
                 String suffix = wall ? "_parede" : "";
                 if (lethal[0]) {
                     anim(caster, "sukuna.clivar_solta" + suffix);
@@ -320,7 +321,7 @@ public final class Clivar {
                 freeTarget.run();
                 Combat.push(target, wall ? fwd : facingDir(facing[0]), 1.5, 0.45);
                 Stun.apply(target, THROW_STUN, true);
-                Fx.sound(level, Combat.center(target), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.3f, 0.5f);
+                MoveSound.loose(level, Combat.center(target), ModSounds.SUKUNA_CLIVAR_JOGA);
             }
             if (age >= thr + 4) {
                 freeCaster.run();
@@ -390,8 +391,7 @@ public final class Clivar {
             }
             com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, pos, state, Block.UPDATE_ALL);
         }
-        Fx.sound(level, face, SoundEvents.STONE_BREAK, 1.6f, 0.6f);
-        Fx.sound(level, face, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.4f);
+        MoveSound.loose(level, face, ModSounds.SUKUNA_CLIVAR_PAREDE);
     }
 
     // Where he can stand at spot (same height, else a step up or down), or where he already is.

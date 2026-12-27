@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.aizen;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
@@ -10,9 +11,9 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,16 +39,17 @@ public final class Raikoho {
         data.busyTicks = CHARGE + 6;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         AizenNet.send(level, AizenNet.RAIKO, caster.getId(), Combat.handPos(caster), Combat.raycastPoint(caster, RANGE), 0, 0);
-        Fx.sound(level, Combat.handPos(caster), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.8f);
-        Fx.sound(level, Combat.handPos(caster), SoundEvents.TRIDENT_THUNDER.value(), 0.5f, 2f);
+        int sound = MoveSound.held(level, Combat.handPos(caster), ModSounds.AIZEN_RAIKO_CARGA, 1);
         Tasks.add(age -> {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
+                MoveSound.release(level, sound);
                 return true;
             }
             if (age < CHARGE) {
                 return false;
             }
+            MoveSound.release(level, sound);
             fire(caster, level);
             return true;
         });
@@ -58,9 +60,8 @@ public final class Raikoho {
         Vec3 hand = Combat.handPos(caster);
         Vec3 end = Combat.raycastPoint(caster, RANGE);
         AizenNet.send(level, AizenNet.RAIKO, caster.getId(), hand, end, 1, 0);
-        Fx.sound(level, hand, SoundEvents.LIGHTNING_BOLT_THUNDER, 2.2f, 1.4f);
-        Fx.sound(level, end, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.7f);
-        Fx.sound(level, end, SoundEvents.LIGHTNING_BOLT_IMPACT, 3f, 0.8f);
+        MoveSound.loose(level, hand, ModSounds.AIZEN_RAIKO_DISPARA);
+        MoveSound.loose(level, end, ModSounds.AIZEN_RAIKO_IMPACTO);
         // The bolt wipes out lesser attacks on its way (the clash keeps the big ones).
         Destructible.eraseAlong(level, hand, end, 1.5, caster);
         for (LivingEntity target : Combat.alongLine(level, hand, end, 1.6, caster)) {
