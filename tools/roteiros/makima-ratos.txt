@@ -21,16 +21,19 @@ espera 30
 /dev imortal @e[type=minecraft:husk]
 espera 15
 /dev acertar c shift @e[type=minecraft:husk,limit=1,sort=nearest]
-espera 30
-/devc camera frente 6 3
-espera 5
+espera 215
+/devc camera fixa 4000.5 -56.5 -4 180 45
+espera 6
 /devc print ratos/a
-/devc camera fixa 4003 -58.5 -3 45 15
-espera 5
+/devc camera fixa 4004.5 -57.5 -7.5 90 32
+espera 6
 /devc print ratos/b
-/devc camera fixa 4000.5 -57 -4 0 35
-espera 5
+/devc camera fixa 4000.5 -57.5 -11.5 0 32
+espera 6
 /devc print ratos/c
+/devc camera fixa 3996.5 -57.5 -7.5 270 32
+espera 6
+/devc print ratos/d
 /tick rate 20
 espera 60
 /kill @e[type=!player]

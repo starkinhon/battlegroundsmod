@@ -1810,8 +1810,10 @@ public final class NrFx {
             int k = Math.min(p.length - 2, i / n);
             float u = i / (float) n - k;
             Vector3f a = p[Math.max(0, k - 1)], b = p[k], c = p[k + 1], d = p[Math.min(p.length - 1, k + 2)];
-            Vector3f in = new Vector3f(c).sub(a).mul(0.5f), end = new Vector3f(d).sub(b).mul(0.5f);
-            out[i] = new Vector3f(b).hermite(in, c, end, u, new Vector3f());
+            // Catmull-Rom by hand: JOML 1.10.5's hermite takes the point where the tangent should go
+            float u2 = u * u, u3 = u2 * u;
+            out[i] = new Vector3f(a).mul(0.5f * (2 * u2 - u - u3)).fma(0.5f * (2 - 5 * u2 + 3 * u3), b).fma(0.5f * (u + 4 * u2 - 3 * u3), c)
+                    .fma(0.5f * (u3 - u2), d);
         }
         return out;
     }
