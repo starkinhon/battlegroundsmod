@@ -18,7 +18,7 @@ vec4 buda() {
     float tom = gn(o * .23 + 40.); c1 *= 1. + tom * .22; vec3 b = mix(c1, c2, clamp(anel * .45 + veio * .60 + .08, 0., 1.)); b = mix(b, c3, clamp(max(qu, 0.) * .90 + fib * .15, 0., 1.)); b = mix(b, c2 * .34, max(max(racha, trav * .8) * .78, smoothstep(.50, .05, fina) * .70)); b *= 1. - max(-qu, 0.) * .50;
     b = mix(b, vec3(.250, .275, .160) * (.8 + .5 * gn(o * 5.)), smoothstep(.12, .50, gn(o * .33 + 13.) + N.y * .34 - .12) * (m == 2 ? .15 : .38));   // limo por cima
     float bump = veio * .28 + fib * .12, d1 = clamp(dot(N, LZ) + bump * .35, -1., 1.), sol = smoothstep(-.12, .85, d1), d2 = max(dot(N, LB), 0.), ceu = N.y * .5 + .5; vec3 R = reflect(-V, N); float sp = pow(max(dot(R, LZ), 0.), 14.) * (.5 + veio);
-    vec3 luz = vec3(1.10, .99, .84) * sol * (.30 + .70 * occ) + mix(vec3(.15, .13, .12), vec3(.33, .39, .45), ceu) * occ + vec3(.38, .30, .20) * d2 * occ * .5; vec3 c = b * luz * 1.42 + vec3(.55, .48, .36) * max(sp, 0.) * .20 * occ;
+    vec3 luz = vec3(1.10, .99, .84) * sol * (.30 + .70 * occ) + mix(vec3(.25, .22, .19), vec3(.44, .47, .50), ceu) * (.30 + .70 * occ) + vec3(.38, .30, .20) * d2 * (.25 + .75 * occ) * .8; vec3 c = b * luz * 1.42 + vec3(.55, .48, .36) * max(sp, 0.) * .20 * occ;
     c += vec3(.46, .42, .33) * pow(1. - clamp(dot(N, V), 0., 1.), 4.) * .28 * occ;
     c += vec3(.75, .62, .35) * smoothstep(.06, .0, sm) * .6;
     return vec4(c * Claro, A);

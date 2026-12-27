@@ -1,0 +1,78 @@
+# Dragão de Madeira do Hashirama esculpido (27/12): sai do chão, ergue e se crava. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=hashirama-dragao
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 1280 720
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+/dev invocar soulsbattlegrounds:hashirama 40 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+espera 20
+/tick rate 4
+/dev skill v @e[type=soulsbattlegrounds:hashirama]
+/devc camera fixa 4085 -25 -30 90 3
+espera 22
+/devc print dragao/0
+espera 4
+/devc print dragao/1
+espera 4
+/devc print dragao/2
+espera 4
+/devc print dragao/3
+espera 4
+/devc print dragao/4
+espera 4
+/devc print dragao/5
+espera 4
+/devc print dragao/6
+espera 4
+/devc print dragao/7
+espera 4
+/devc print dragao/8
+espera 4
+/devc print dragao/9
+espera 4
+/devc print dragao/10
+espera 4
+/devc print dragao/11
+espera 4
+/devc print dragao/12
+espera 4
+/devc print dragao/13
+espera 4
+/devc print dragao/14
+espera 4
+/devc print dragao/15
+espera 4
+/devc print dragao/16
+espera 4
+/devc print dragao/17
+espera 4
+/devc print dragao/18
+espera 4
+/devc print dragao/19
+espera 4
+/devc print dragao/20
+espera 4
+/devc print dragao/21
+espera 4
+/devc print dragao/22
+espera 4
+/devc print dragao/23
+espera 4
+/tick rate 20
+espera 20
+sair

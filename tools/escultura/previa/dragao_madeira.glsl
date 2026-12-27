@@ -14,7 +14,7 @@ vec4 dragao() {
     c1 *= 1. + tom * .28; vec3 b = mix(c1, c2, clamp(anel * .40 + veio * .65 + .10, 0., 1.)); b = mix(b, c3, clamp(max(qu, 0.) * .95 + fib * .18, 0., 1.)); b = mix(b, c2 * .32, max(racha * .75, smoothstep(.50, .05, fina) * .70)); b *= 1. - max(-qu, 0.) * .50; if (m == 5) b *= mix(.60, 1.06, vC.z);
     b = mix(b, vec3(.430, .390, .240), smoothstep(.25, .65, gn(o * vec3(.55, .55, .25) + 13.)) * .30 * (m == 3 ? 0. : 1.));   // manchas de casca seca
     float bump = veio * .30 + fib * .15; float d1 = clamp(dot(N, LZ) + bump * .35, -1., 1.), sol = smoothstep(-.12, .85, d1), d2 = max(dot(N, LB), 0.), ceu = N.y * .5 + .5; vec3 R = reflect(-V, N); float sp = pow(max(dot(R, LZ), 0.), 16.) * (.5 + veio);
-    vec3 luz = vec3(1.10, 1.00, .85) * sol * (.35 + .65 * occ) + mix(vec3(.12, .13, .12), vec3(.34, .41, .46), ceu) * occ + vec3(.36, .36, .22) * d2 * occ * .5; vec3 c = b * luz * 1.45 + vec3(.50, .55, .42) * max(sp, 0.) * .26 * occ;
+    vec3 luz = vec3(1.10, 1.00, .85) * sol * (.35 + .65 * occ) + mix(vec3(.20, .21, .18), vec3(.44, .51, .54), ceu) * occ + vec3(.36, .36, .22) * d2 * occ * .5; vec3 c = b * luz * 1.62 + vec3(.50, .55, .42) * max(sp, 0.) * .26 * occ;
     c += vec3(.42, .52, .40) * pow(1. - clamp(dot(N, V), 0., 1.), 4.) * .30 * occ;
     if (m == 4) { float k = smoothstep(.25, .95, dot(N, V)); c = mix(vec3(.62, .36, .01), vec3(1.45, 1.22, .16), k); c += vec3(.5, .45, .3) * pow(max(dot(R, LZ), 0.), 40.); return vec4(c * mix(.5, 1., Claro), A); }
     if (Suga > 0.) { float p = smoothstep(.55, 1., sin(vO.z * 1.7 - Time * 7. + w * 2.) * .5 + .5); c += vec3(.10, .55, 1.1) * Suga * p * (racha * 1.4 + smoothstep(.55, .1, fina) + anel * .25); }   // o chakra roubado corre pelas frestas

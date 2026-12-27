@@ -1,0 +1,112 @@
+# Buda de Mil Mãos do Hashirama esculpido (27/12): ergue, chuva de mãos e palma gigante. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=hashirama-buda
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 1280 720
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+/dev invocar soulsbattlegrounds:hashirama 40 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+espera 20
+/tick rate 5
+/dev skill v shift @e[type=soulsbattlegrounds:hashirama]
+/devc camera fixa 4075 -15 -120 45 -3
+espera 24
+/devc print buda/0
+espera 8
+/devc print buda/1
+espera 8
+/devc print buda/2
+espera 8
+/devc print buda/3
+espera 8
+/devc print buda/4
+espera 8
+/devc print buda/5
+espera 8
+/devc print buda/6
+espera 8
+/devc print buda/7
+espera 8
+/devc print buda/8
+espera 8
+/devc print buda/9
+espera 8
+/devc print buda/10
+espera 8
+/devc print buda/11
+espera 8
+/devc camera fixa 4110 -20 -20 90 0
+espera 4
+/devc print buda/12
+espera 9
+/devc print buda/13
+espera 9
+/devc print buda/14
+espera 9
+/devc print buda/15
+espera 9
+/devc print buda/16
+espera 9
+/devc print buda/17
+espera 9
+/devc print buda/18
+espera 9
+/devc print buda/19
+espera 9
+/devc print buda/20
+espera 9
+/devc print buda/21
+espera 9
+/devc print buda/22
+espera 9
+/devc print buda/23
+espera 9
+/devc print buda/24
+espera 9
+/devc print buda/25
+espera 9
+/devc print buda/26
+espera 9
+/devc print buda/27
+espera 9
+/devc print buda/28
+espera 9
+/devc print buda/29
+espera 9
+/devc print buda/30
+espera 9
+/devc print buda/31
+espera 9
+/devc print buda/32
+espera 9
+/devc print buda/33
+espera 9
+/devc print buda/34
+espera 9
+/devc print buda/35
+espera 9
+/devc print buda/36
+espera 9
+/devc print buda/37
+espera 9
+/devc print buda/38
+espera 9
+/devc print buda/39
+espera 9
+/tick rate 20
+espera 10
+sair
