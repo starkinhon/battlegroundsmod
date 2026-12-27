@@ -1603,6 +1603,464 @@
       }
     ]
   },
+  "makima_bang_mira": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_bang_mira",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/bang_mira",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_bang_trava": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_bang_trava",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/bang_trava",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_bang_tiro": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_bang_tiro",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/bang_tiro_1",
+        "attenuation_distance": 192
+      },
+      {
+        "name": "soulsbattlegrounds:makima/bang_tiro_2",
+        "attenuation_distance": 192
+      },
+      {
+        "name": "soulsbattlegrounds:makima/bang_tiro_3",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "makima_bang_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_bang_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/bang_acerta_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:makima/bang_acerta_2",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_bang_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_bang_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/bang_estoura",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "makima_corrente_lanca": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_lanca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_lanca",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_corrente_prende": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_prende",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_prende",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_corrente_aperta": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_aperta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_aperta",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_corrente_suga": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_suga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_suga",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_corrente_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_volta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_corrente_rebate": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_corrente_rebate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/corrente_rebate",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_chao_ergue": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_chao_ergue",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/chao_ergue",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_chao_rompe": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_chao_rompe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/chao_rompe",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "makima_chao_prende": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_chao_prende",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/chao_prende_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:makima/chao_prende_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:makima/chao_prende_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_chao_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_chao_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/chao_volta",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_morram_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_morram_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/morram_puxa",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_morram_esmaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_morram_esmaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/morram_esmaga",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "makima_fantoche_sobe": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_fantoche_sobe",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/fantoche_sobe",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_fantoche_guarda": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_fantoche_guarda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/fantoche_guarda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_fantoche_afunda": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_fantoche_afunda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/fantoche_afunda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_fantoche_ordem": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_fantoche_ordem",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/fantoche_ordem",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_almas_ergue": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_almas_ergue",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/almas_ergue",
+        "attenuation_distance": 192
+      }
+    ]
+  },
+  "makima_almas_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_almas_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/almas_puxa_1",
+        "attenuation_distance": 128
+      },
+      {
+        "name": "soulsbattlegrounds:makima/almas_puxa_2",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "makima_almas_chega": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_almas_chega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/almas_chega",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "makima_almas_morram": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_almas_morram",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/almas_morram",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "makima_almas_executa": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_almas_executa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/almas_executa",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "makima_ritual_escreve": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_escreve",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_escreve",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "makima_ritual_sangue": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_sangue",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_sangue",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_ritual_diz": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_diz",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_diz",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "makima_ritual_repete": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_repete",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_repete_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:makima/ritual_repete_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:makima/ritual_repete_3",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ritual_boneco": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_boneco",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_boneco_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:makima/ritual_boneco_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:makima/ritual_boneco_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "makima_ritual_ajoelha": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_ajoelha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_ajoelha",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "makima_ritual_quatro": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_quatro",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_quatro",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "makima_ritual_esmaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ritual_esmaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ritual_esmaga",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "makima_ordem_voz": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_voz",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_voz",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_ordem_anda": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_anda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_anda",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_ordem_ajoelha": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_ajoelha",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_ajoelha",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "makima_ordem_late": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_late",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_late",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ordem_apaga": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_apaga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_apaga",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ordem_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ordem_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ordem_cai",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ratos_chama": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ratos_chama",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ratos_chama",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ratos_afunda": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ratos_afunda",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ratos_afunda",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_ratos_surge": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_ratos_surge",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/ratos_surge",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "makima_contrato_paga": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_contrato_paga",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/contrato_paga_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:makima/contrato_paga_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "makima_contrato_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_contrato_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/contrato_volta",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "makima_contrato_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.makima_contrato_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:makima/contrato_estoura",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "madara_susanoo_ergue": {
     "subtitle": "subtitles.soulsbattlegrounds.madara_susanoo_ergue",
     "sounds": [

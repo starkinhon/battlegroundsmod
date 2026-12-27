@@ -9,13 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -135,7 +136,9 @@ public final class Puppets {
         Vec3 at = SubCommon.ground(level, p.position());
         MkNet.send(level, MkNet.POOL, p.getId(), at, Math.max(1.1f, p.getBbWidth() * 1.6f), 50, 0);
         MkNet.send(level, MkNet.SINK, p.getId(), p.position(), 0, 20, 0);
-        SubCommon.sound(level, at, SoundEvents.SCULK_BLOCK_SPREAD, 1.2f, 0.6f);
+        if (MoveSound.paced(level, e.owner, "makima_afunda", 4)) {
+            MoveSound.loose(level, at, ModSounds.MAKIMA_FANTOCHE_AFUNDA);
+        }
         com.starkinhon.battlegroundsmod.combat.Freeze.hold(p, 22);
         com.starkinhon.battlegroundsmod.combat.Tasks.later(20, () -> {
             if (!p.isRemoved()) {
@@ -238,7 +241,7 @@ public final class Puppets {
                     mob.getNavigation().stop();
                 }
                 Makima.obeyEyes(p, 30);
-                SubCommon.sound(level, p.position(), SoundEvents.CHAIN_STEP, 1.0f, 0.7f);
+                MoveSound.loose(level, p.position(), ModSounds.MAKIMA_FANTOCHE_ORDEM, 1, MoveSound.vary());
             }
             default -> {
             }
@@ -266,7 +269,9 @@ public final class Puppets {
             aim(mob, target);
         }
         Makima.obeyEyes(e.puppet, 40);
-        SubCommon.sound(level, e.puppet.position(), SoundEvents.CHAIN_HIT, 0.9f, 0.7f);
+        if (MoveSound.paced(level, e.owner, "makima_ordem", 2)) {
+            MoveSound.loose(level, e.puppet.position(), ModSounds.MAKIMA_FANTOCHE_ORDEM, 1, MoveSound.vary());
+        }
     }
 
     private static void obeyed(ServerLevel level, LivingEntity owner, LivingEntity target) {

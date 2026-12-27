@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -13,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
@@ -21,7 +23,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -148,7 +149,7 @@ public final class Almas {
         Makima.eyes(caster, 110);
         Makima.gray(level, caster.position(), 66, 0.8f);
         SubCommon.busy(caster, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_EMERGE, 0.9f, 0.8f);
+        MoveSound.loose(level, caster.position(), ModSounds.MAKIMA_ALMAS_ERGUE);
         Vec3 look = SubCommon.flat(caster.getLookAngle());
         look = look.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : look.normalize();
         Vec3 side = new Vec3(-look.z, 0, look.x);
@@ -182,11 +183,10 @@ public final class Almas {
                 Puppets.add(caster, soul, Puppets.SOUL, type, LIFE);
                 MkNet.send(level, MkNet.SINK, soul.getId(), spot, 1, RISE, 1);
                 Freeze.hold(soul, RISE + 4);
-                SubCommon.sound(level, spot, SoundEvents.CHAIN_PLACE, 1.4f, 0.5f);
-                SubCommon.sound(level, spot, SoundEvents.ROOTED_DIRT_BREAK, 1.3f, 0.5f);
+                MoveSound.loose(level, spot, ModSounds.MAKIMA_ALMAS_PUXA);
                 Tasks.later(RISE, () -> {
                     MkNet.send(level, MkNet.DUST, soul.getId(), spot, 3, 0, 0);
-                    SubCommon.sound(level, spot, SoundEvents.CHAIN_HIT, 1.2f, 0.6f);
+                    MoveSound.loose(level, spot, ModSounds.MAKIMA_ALMAS_CHEGA);
                 });
             });
             made++;
@@ -214,6 +214,7 @@ public final class Almas {
         SubCommon.pose(caster, "makima.morram_almas");
         Makima.eyes(caster, 110);
         Makima.gray(level, caster.position(), 70, 0.9f);
+        MoveSound.loose(level, caster.position(), ModSounds.MAKIMA_ALMAS_MORRAM);
         for (LivingEntity soul : souls) {
             Puppets.Entry entry = Puppets.entry(soul);
             if (entry == null) {
@@ -239,7 +240,10 @@ public final class Almas {
                     MkNet.send(level, MkNet.SHELL, t.getId(), c, 2.3f, 0, t.getId() * 1.7f);
                     MkNet.send(level, MkNet.MIST, t.getId(), c, new Vec3(1, 0.2, 0), 50, 0, 0);
                     MkNet.send(level, MkNet.MIST, t.getId(), c, new Vec3(-1, 0.2, 0), 50, 0, 0);
-                    SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 0.7f);
+                    if (MoveSound.paced(level, caster, "makima_executa", 2)) {
+                        // Both at the same instant: one blow.
+                        MoveSound.loose(level, c, ModSounds.MAKIMA_ALMAS_EXECUTA);
+                    }
                     if (Makima.boss(t)) {
                         Combat.hurt(soul, t, EXECUTE_DAMAGE);
                         Stun.apply(t, 40);

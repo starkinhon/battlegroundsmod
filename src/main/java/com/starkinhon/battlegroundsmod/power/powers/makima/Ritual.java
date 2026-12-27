@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -17,13 +18,13 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -158,6 +159,7 @@ public final class Ritual {
         }
         OPEN.put(caster.getUUID(), level.getGameTime());
         SubCommon.pose(caster, "makima.escreve");
+        MoveSound.own(level, Combat.center(caster), ModSounds.MAKIMA_RITUAL_ESCREVE);
         PacketDistributor.sendToPlayer(player, new ModPayloads.MkOpen(1, puppets, entries));
         // The cost and the cooldown come when the names are written.
         return true;
@@ -260,7 +262,7 @@ public final class Ritual {
             // Signed with her own blood: a fifth of her life, never the last of it.
             MkNet.send(level, MkNet.DRIP, caster.getId(), caster.position(), 60, 0, 0);
             caster.setHealth(Math.max(1, caster.getHealth() - caster.getMaxHealth() * 0.2f));
-            SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, 0.8f, 0.7f);
+            MoveSound.own(level, Combat.center(caster), ModSounds.MAKIMA_RITUAL_SANGUE);
         }
         // Each target's blows: how many lines name it, in order (1: one at level 2; 2: levels 1, 2; 3: levels 1, 2, 3).
         Map<LivingEntity, Integer> count = new HashMap<>();
@@ -280,7 +282,7 @@ public final class Ritual {
                 for (LivingEntity t : count.keySet()) {
                     MkNet.send(level, MkNet.MARK, t.getId(), t.position(), end - T_SAY + 30, 1, 0);
                 }
-                SubCommon.sound(level, caster.position(), SoundEvents.SCULK_SHRIEKER_SHRIEK, 0.4f, 1.6f);
+                MoveSound.loose(level, Combat.center(caster), ModSounds.MAKIMA_RITUAL_DIZ);
             }
             if (age == T_FIRST - 4) {
                 for (LivingEntity t : count.keySet()) {
@@ -295,6 +297,7 @@ public final class Ritual {
                     LivingEntity p = puppets.get(i);
                     if (p.isAlive()) {
                         Makima.sayText(p, realOf(t), Makima.PUPPET_VOICE);
+                        MoveSound.loose(level, Combat.center(p), ModSounds.MAKIMA_RITUAL_REPETE);
                         MkNet.send(level, MkNet.PULSE, p.getId(), p.position(), caster.getId(), 1, 0);
                     }
                 }
@@ -332,8 +335,7 @@ public final class Ritual {
         MkNet.send(level, MkNet.MIST, p.getId(), at.add(0, 0.3, 0), Vec3.ZERO, 60, 0, 0);
         MkNet.send(level, MkNet.POOL, p.getId(), at, 2.4f, 300, 1);
         MkNet.send(level, MkNet.CRACK, p.getId(), at, 2.6f, 2, 20 + i * 5);
-        SubCommon.sound(level, at, SoundEvents.SLIME_SQUISH, 1.4f, 0.5f);
-        SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 0.5f);
+        MoveSound.loose(level, at, ModSounds.MAKIMA_RITUAL_BONECO);
         p.discard();
     }
 
@@ -346,8 +348,7 @@ public final class Ritual {
         MkNet.send(level, MkNet.CRACK, t.getId(), at, 2.4f + lvl * 1.6f, 2, t.getId() * 1.3f + lvl);
         MkNet.send(level, MkNet.DUST, t.getId(), at, 2 + lvl, 0, 0);
         MkNet.send(level, MkNet.CRUSH, t.getId(), t.position(), lvl, 0, 0);
-        SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 1.0f, 0.4f + lvl * 0.05f);
-        SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.5f + lvl * 0.2f, 0.5f);
+        MoveSound.loose(level, at, lvl == 1 ? ModSounds.MAKIMA_RITUAL_AJOELHA : lvl == 2 ? ModSounds.MAKIMA_RITUAL_QUATRO : ModSounds.MAKIMA_RITUAL_ESMAGA);
         boolean boss = Makima.boss(t);
         Stun.apply(t, 40);
         if (lvl == 1) {

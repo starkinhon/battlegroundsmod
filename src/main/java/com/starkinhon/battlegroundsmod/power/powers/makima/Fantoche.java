@@ -5,9 +5,11 @@ package com.starkinhon.battlegroundsmod.power.powers.makima;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
@@ -18,7 +20,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -82,7 +83,9 @@ public final class Fantoche {
         list.add(new Stored(key.toString(), dead.getName().getString()));
         save(owner, list);
         MkNet.send(level, MkNet.STORE, dead.getId(), dead.position(), owner.getId(), list.size(), 0);
-        Tasks.later(12, () -> SubCommon.sound(level, owner.position(), SoundEvents.SCULK_BLOCK_SPREAD, 1.0f, 0.6f));
+        if (MoveSound.paced(level, owner, "makima_guarda", 6)) {
+            MoveSound.loose(level, owner.position(), ModSounds.MAKIMA_FANTOCHE_GUARDA);
+        }
     }
 
     // The Makima boss comes with her own puppets kept (Stark 2026-11-12: she starts with 3), once per body.
@@ -266,11 +269,9 @@ public final class Fantoche {
         Freeze.hold(puppet, RISE + 4);
         SubCommon.pose(caster, "makima.fantoche");
         Makima.eyes(caster, 70);
-        SubCommon.sound(level, at, SoundEvents.SCULK_BLOCK_SPREAD, 1.3f, 0.5f);
-        SubCommon.sound(level, at, SoundEvents.CHAIN_PLACE, 1.0f, 0.6f);
+        MoveSound.loose(level, at, ModSounds.MAKIMA_FANTOCHE_SOBE);
         Tasks.later(RISE, () -> {
             MkNet.send(level, MkNet.DUST, puppet.getId(), at, 2.4f, 0, 0);
-            SubCommon.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.0f, 0.7f);
         });
         DbCommon.cooldown(caster, 2, 30);
         return true;

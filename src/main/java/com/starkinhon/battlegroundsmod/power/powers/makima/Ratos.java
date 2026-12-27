@@ -8,16 +8,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -90,7 +91,7 @@ public final class Ratos {
         }
         SubCommon.pose(caster, "makima.ratos");
         Makima.eyes(caster, VISION);
-        SubCommon.sound(level, caster.position(), SoundEvents.SILVERFISH_AMBIENT, 0.8f, 0.6f);
+        MoveSound.own(level, Combat.center(caster), ModSounds.MAKIMA_RATOS_CHAMA);
         DbCommon.cooldown(caster, SLOT, 500);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Tasks.add(age -> {
@@ -193,8 +194,7 @@ public final class Ratos {
         MkNet.send(level, MkNet.POOL, caster.getId(), SubCommon.ground(level, from), 1.7f, 36, 0);
         MkNet.send(level, MkNet.RATS_FLEE, caster.getId(), from, 5, 0, caster.getId() * 1.9f + level.getGameTime() % 97);
         MkNet.send(level, MkNet.SINK, caster.getId(), from, 0, SINK, 0);
-        SubCommon.sound(level, from, SoundEvents.SCULK_BLOCK_SPREAD, 1.3f, 0.5f);
-        SubCommon.sound(level, from, SoundEvents.SILVERFISH_AMBIENT, 1.0f, 0.8f);
+        MoveSound.loose(level, from, ModSounds.MAKIMA_RATOS_AFUNDA);
         SubCommon.busy(caster, SINK + RISE + 2);
         Runnable[] hold = {Freeze.hold(caster, SINK + 1)};
         Tasks.later(SINK + 1, () -> {
@@ -213,8 +213,7 @@ public final class Ratos {
             MkNet.send(level, MkNet.POOL, caster.getId(), dest, 1.7f, 40, 0);
             MkNet.send(level, MkNet.SINK, caster.getId(), dest, 1, RISE, 0);
             MkNet.send(level, MkNet.RAT, caster.getId(), rat, 0, -1, picked);
-            SubCommon.sound(level, dest, SoundEvents.SCULK_BLOCK_SPREAD, 1.3f, 0.6f);
-            SubCommon.sound(level, dest, SoundEvents.SILVERFISH_STEP, 1.0f, 1.2f);
+            MoveSound.loose(level, dest, ModSounds.MAKIMA_RATOS_SURGE);
             SubCommon.pose(caster, "makima.sobe");
             Tasks.later(RISE + 6, () -> end(level, caster, pack));
         });
