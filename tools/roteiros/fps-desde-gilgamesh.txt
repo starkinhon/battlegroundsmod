@@ -1,0 +1,811 @@
+# Gerado por gera_fps.py: FPS de cada técnica nova, do Gilgamesh aos modelos esculpidos.
+/devc fechar
+/dev preparar
+/devc janela 1920 1080
+/devc fov 80
+/devc fps livre
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/gamerule doMobSpawning false
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/soul semcooldown true
+/tp @s 30400 -60 0 0 0
+espera 60
+/summon husk 30397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 30400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 30403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+espera 100
+/devc fps parado
+espera 100
+/devc fps parar
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 30800 -60 0 0 0
+espera 60
+/summon husk 30797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 30800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 30803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh z
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 90
+/devc fps parar
+espera 20
+/soul carregar
+/devc fps gilgamesh z de novo
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 90
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 31200 -60 0 0 0
+espera 60
+/summon husk 31197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 31200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 31203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh x
+/dev acertar x @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 31600 -60 0 0 0
+espera 60
+/summon husk 31597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 31600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 31603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh c
+/dev acertar c @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 32000 -60 0 0 0
+espera 60
+/summon husk 31997 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 160
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 32400 -60 0 0 0
+espera 60
+/summon husk 32397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh b
+/dev acertar b @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 32800 -60 0 0 0
+espera 60
+/summon husk 32797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 32803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh shift+z
+/dev acertar z shift @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 33200 -60 0 0 0
+espera 60
+/summon husk 33197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 33200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 33203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh shift+x
+/dev acertar x shift @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 33600 -60 0 0 0
+espera 60
+/summon husk 33597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 33600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 33603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh shift+v
+/dev acertar v shift @e[type=husk,limit=1,sort=nearest]
+espera 160
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/soul semcooldown true
+/tp @s 34000 -60 0 0 0
+espera 60
+/summon husk 33997 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34000 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34003 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gilgamesh shift+c
+/dev acertar c shift @e[type=husk,limit=1,sort=nearest]
+espera 420
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 34400 -60 0 0 0
+espera 60
+/summon husk 34397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain z
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 34800 -60 0 0 0
+espera 60
+/summon husk 34797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 34803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain x
+/dev acertar x @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 35200 -60 0 0 0
+espera 60
+/summon husk 35197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 35200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 35203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain c
+/dev acertar c @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 35600 -60 0 0 0
+espera 60
+/summon husk 35597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 35600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 35603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 180
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 36000 -60 0 0 0
+espera 60
+/summon husk 35997 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain b
+/dev acertar b @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 36400 -60 0 0 0
+espera 60
+/summon husk 36397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain shift+c
+/dev acertar c shift @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher pain
+/soul semcooldown true
+/tp @s 36800 -60 0 0 0
+espera 60
+/summon husk 36797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 36803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps pain shift+v
+/dev acertar v shift @e[type=husk,limit=1,sort=nearest]
+espera 220
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 37200 -60 0 0 0
+espera 60
+/summon husk 37197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 37200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 37203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra z
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 37600 -60 0 0 0
+espera 60
+/summon husk 37597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 37600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 37603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra x
+/dev acertar x @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 38000 -60 0 0 0
+espera 60
+/summon husk 37997 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra c
+/dev acertar c @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 38400 -60 0 0 0
+espera 60
+/summon husk 38397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 180
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 38800 -60 0 0 0
+espera 60
+/summon husk 38797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 38803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra b
+/dev acertar b @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 39200 -60 0 0 0
+espera 60
+/summon husk 39197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 39200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 39203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra shift+c
+/dev acertar c shift @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher barbanegra
+/soul semcooldown true
+/tp @s 39600 -60 0 0 0
+espera 60
+/summon husk 39597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 39600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 39603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps barbanegra shift+v
+/dev acertar v shift @e[type=husk,limit=1,sort=nearest]
+espera 220
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 40000 -60 0 0 0
+espera 60
+/summon husk 39997 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo z
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/soul carregar
+/devc fps jinwoo z de novo
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 40400 -60 0 0 0
+espera 60
+/summon husk 40397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo x
+/dev acertar x @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 40800 -60 0 0 0
+espera 60
+/summon husk 40797 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 40803 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo c
+/dev acertar c @e[type=husk,limit=1,sort=nearest]
+espera 160
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 41200 -60 0 0 0
+espera 60
+/summon husk 41197 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 41200 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 41203 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo b
+/dev acertar b @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 41600 -60 0 0 0
+espera 60
+/summon husk 41597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 41600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 41603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo shift+z
+/dev acertar z shift @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 42000 -60 0 0 0
+espera 60
+/summon husk 41997 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 42000 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 42003 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo shift+x
+/dev acertar x shift @e[type=husk,limit=1,sort=nearest]
+espera 100
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 42400 -60 0 0 0
+espera 60
+/summon husk 42397 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 42400 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 42403 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps jinwoo shift+c
+/dev acertar c shift @e[type=husk,limit=1,sort=nearest]
+espera 160
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 42800 -60 0 0 0
+espera 60
+/summon husk 42800 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/devc fps jinwoo 8 sombras lutando
+/dev sombras 255 0 0
+espera 200
+/devc fps parar
+/dev sombras 0 0 0
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher jinwoo
+/soul semcooldown true
+/tp @s 43200 -60 0 0 0
+espera 60
+/summon husk 43197 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 43200 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 43203 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/dev sombras 255 20 10
+espera 40
+/devc camera fixa 43200 -50 -20 0 20
+/devc fps jinwoo v legiao
+/devc tecla v 2
+espera 200
+/devc fps parar
+/devc fps jinwoo legiao parada
+espera 80
+/devc fps parar
+/devc fps jinwoo shift+v dominio
+/devc tecla shift 8
+espera 2
+/devc tecla v 2
+espera 160
+/devc fps parar
+/dev sombras 0 0 0
+espera 40
+/dev soltar
+/kill @e[type=!player]
+/soul escolher kakashi
+/soul semcooldown true
+/tp @s 43600 -60 0 0 0
+espera 60
+/summon husk 43597 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 43600 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 43603 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps kakashi v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 160
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher manipulator
+/soul semcooldown true
+/tp @s 44000 -60 0 0 0
+espera 60
+/summon husk 43997 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44000 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44003 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps aizen v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 200
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher manipulator
+/soul semcooldown true
+/tp @s 44400 -60 0 0 0
+espera 60
+/summon husk 44397 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44400 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44403 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps aizen shift+v
+/dev acertar v shift @e[type=husk,limit=1,sort=nearest]
+espera 200
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher sasuke
+/soul semcooldown true
+/tp @s 44800 -60 0 0 0
+espera 60
+/summon husk 44797 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44800 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 44803 -60 16 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps sasuke v
+/dev acertar v @e[type=husk,limit=1,sort=nearest]
+espera 120
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gaara
+/soul semcooldown true
+/tp @s 45200 -60 0 0 0
+espera 60
+/summon husk 45197 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 45200 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 45203 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/soul carregar
+/devc fps gaara z
+/dev acertar z @e[type=husk,limit=1,sort=nearest]
+espera 80
+/devc fps parar
+espera 20
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/soul semcooldown true
+/tp @s 45600 -60 0 0 0
+espera 60
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+/dev invocar soulsbattlegrounds:hashirama 26 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+espera 20
+/devc fps hashirama golem
+/dev skill c shift @e[type=soulsbattlegrounds:hashirama]
+espera 200
+/devc fps parar
+/gamemode creative
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/soul semcooldown true
+/tp @s 46000 -60 0 0 0
+espera 60
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+/dev invocar soulsbattlegrounds:hashirama 40 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+espera 20
+/devc fps hashirama dragao
+/dev skill v @e[type=soulsbattlegrounds:hashirama]
+espera 160
+/devc fps parar
+/gamemode creative
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/soul semcooldown true
+/tp @s 46400 -60 0 0 0
+espera 60
+/devc camera tras 9 3
+/soul carregar
+espera 15
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+/dev invocar soulsbattlegrounds:hashirama 40 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+espera 20
+/devc fps hashirama buda
+/dev skill v shift @e[type=soulsbattlegrounds:hashirama]
+espera 260
+/devc fps parar
+/gamemode creative
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/devc camera jogador
+/devc fps arena gilgamesh entrada
+/soul desafios ir gilgamesh
+espera arena gilgamesh 3600
+espera 60
+/devc fps arena gilgamesh luta
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+espera 500
+/devc fps parar
+/gamemode creative
+/soul desafios sair
+espera 60
+/dev soltar
+/kill @e[type=!player]
+/soul escolher goku
+/devc camera jogador
+/devc fps arena jinwoo entrada
+/soul desafios ir jinwoo
+espera arena jinwoo 3600
+espera 60
+/devc fps arena jinwoo luta
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+espera 500
+/devc fps parar
+/gamemode creative
+/soul desafios sair
+espera 60
+sair
