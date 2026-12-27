@@ -22,6 +22,9 @@ techniques belong to their respective owners.
   [Orbital Laser](https://github.com/Stink-O/orbital-laser) de Stink-O (MIT License, Copyright (c) 2026 Stink-O).
   Nenhum arquivo dele foi copiado; o código daqui foi escrito do zero pra GLSL/NeoForge.
 
+- Tocador das prévias em vídeo: [JCodec](https://github.com/jcodec/jcodec) (FreeBSD License, Copyright 2008-2019 JCodec), vai dentro
+  do jar sem mudanças. Texto da licença em `META-INF/JCODEC-LICENSE.txt`.
+
 Licença do mod: ver [`LICENSE`](LICENSE) (All Rights Reserved, PT/EN). A licença também vai dentro do jar,
 em `META-INF/LICENSE`, junto com `META-INF/TDM-RESERVATION.txt` (reserva contra mineração de dados e treino de IA).
 
