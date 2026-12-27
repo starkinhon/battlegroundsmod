@@ -206,7 +206,7 @@ public final class Shikamaru {
         int stretch = (int) Math.max(8, Math.min(30, 6 + target.distanceTo(caster) * 0.55));
         int chokeMax = 80;
         Budget budget = new Budget();
-        SubCommon.pose(caster, "nr.rato");
+        SubCommon.pose(caster, "shikamaru.sombra");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 0, 20);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8f, 0.6f);
@@ -242,7 +242,7 @@ public final class Shikamaru {
                 hold.release = Freeze.hold(target, 40, a -> mirror(level, caster, target, casterStart[0], targetStart[0], lastSpot));
                 hold.caught = true;
                 SubCommon.sound(level, target.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.5f);
-                SubCommon.pose(caster, "");
+                SubCommon.letGo(caster, "shikamaru.sombra");
             }
             if (lost || !Freeze.isFrozen(target)) {
                 stop(level, caster, hold, id, 200);
@@ -282,7 +282,7 @@ public final class Shikamaru {
             }
             if (hold.choke && chokeAt[0] < 0) {
                 chokeAt[0] = age;
-                SubCommon.pose(caster, "nr.rato");
+                SubCommon.pose(caster, "shikamaru.enforca");
                 SubCommon.sound(level, target.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1f, 0.4f);
             }
             if (chokeAt[0] < 0) {
@@ -349,7 +349,8 @@ public final class Shikamaru {
         SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.NECK_HAND, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
         if (caster.isAlive()) {
-            SubCommon.pose(caster, "");
+            SubCommon.cutPose(caster, "shikamaru.sombra");
+            SubCommon.letGo(caster, "shikamaru.enforca");
             DbCommon.cooldown(caster, 0, cooldown);
         }
     }
@@ -395,7 +396,7 @@ public final class Shikamaru {
         }
         Budget budget = new Budget();
         int[] relAt = {-1};
-        SubCommon.pose(caster, "nr.rato");
+        SubCommon.pose(caster, "shikamaru.nui");
         SubCommon.busy(caster, run + 4);
         DbCommon.cooldown(caster, 1, 20);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8f, 0.7f);
@@ -415,7 +416,6 @@ public final class Shikamaru {
                     SubCommon.sound(level, t.position(), SoundEvents.TRIDENT_THROW.value(), 1f, 0.5f);
                     SubCommon.sound(level, t.position(), SoundEvents.PLAYER_HURT_FREEZE, 0.8f, 0.5f);
                 }
-                SubCommon.pose(caster, "");
             }
             int held = age - run;
             if (age >= run && relAt[0] < 0) {
@@ -605,7 +605,8 @@ public final class Shikamaru {
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 hand = DbCommon.hand(caster);
         int fly = 4 + (int) (hand.distanceTo(aim) * 0.22);
-        SubCommon.pose(caster, "db.arremesso");
+        // One hand and then the other.
+        SubCommon.pose(caster, tags.size() % 2 == 0 ? "shikamaru.kunai2" : "shikamaru.kunai");
         SubNet.send(level, SubNet.KUNAI, 0, hand, aim.subtract(hand), fly, 0, 0);
         SubCommon.sound(level, hand, SoundEvents.TRIDENT_THROW.value(), 0.7f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.2f);
         Tasks.add(age -> {
@@ -667,7 +668,7 @@ public final class Shikamaru {
         for (int i = 0; i < armed.size(); i++) {
             light(level, armed.get(i), 2 + (int) Math.round(i * 1.4));
         }
-        SubCommon.pose(caster, "nr.rato");
+        SubCommon.pose(caster, "shikamaru.detona");
         return true;
     }
 
@@ -747,7 +748,7 @@ public final class Shikamaru {
         int rise = 12;
         int gap = 4;
         int sea = SubNet.newId();
-        SubCommon.pose(caster, "db.ajoelhado");
+        SubCommon.pose(caster, "shikamaru.xeque");
         SubCommon.busy(caster, kneel + 6);
         Freeze.holdLookFree(caster, kneel);
         // Not crushed while he kneels (a boss can't break it in that second).
@@ -759,6 +760,7 @@ public final class Shikamaru {
         int[] lastAt = {Integer.MAX_VALUE};
         Tasks.add(age -> {
             if (guard.broken() && caught.isEmpty()) {
+                SubCommon.cutPose(caster, "shikamaru.xeque");
                 SubNet.send(level, SubNet.SHADOW_SEA, sea, c, Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -779,7 +781,6 @@ public final class Shikamaru {
                 }
                 // Nearest first.
                 caught.sort(Comparator.comparingDouble(t -> t.position().distanceToSqr(c)));
-                SubCommon.pose(caster, "");
                 SubCommon.sound(level, c, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2f, 0.4f);
                 lastAt[0] = kneel + rise + gap * Math.max(0, caught.size() - 1);
             }
@@ -852,7 +853,7 @@ public final class Shikamaru {
         int stretch = SubNet.newId();
         Vec3 behind = SubCommon.flat(caster.getLookAngle()).scale(-5);
         Vec3 sky = caster.position().add(behind).add(0, 9.5, 0);
-        SubCommon.pose(caster, "db.arremesso");
+        SubCommon.pose(caster, "shikamaru.clarao");
         SubCommon.sound(level, caster.position(), SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.2f, 0.8f);
         Tasks.add(age -> {
             boolean end = age >= FLARE_TICKS || guard.broken();
