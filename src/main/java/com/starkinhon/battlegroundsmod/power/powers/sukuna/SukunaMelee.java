@@ -35,7 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //     one thrown away in the air (sukuna.barragem_final).
 //   - Dash Attack: the left hand slashes flat on the way out; the cut gets there first (sukuna.dash).
 // The cuts do damage only: no stun and no knockback of their own, so they never lock anyone (the punches still do what
-// they always did). Poses and the hand's place and slash below come from tools/sukuna/bake_combo.js.
+// they always did). Poses and the hand's place and slash below come from tools/poses/divinas/sukuna.js (exportar.js prints them).
 public final class SukunaMelee {
     // Ticks added to each combo hit for the slash before the punch.
     public static final int RAISE = 3;
@@ -60,14 +60,14 @@ public final class SukunaMelee {
     }
 
     private static final Slash[] COMBO = {
-            new Slash(1, 0.029, 1.053, 0.655, -0.582, -0.783, 0.218),
-            new Slash(1, 0.005, 1.189, 0.416, 0.983, -0.033, 0.180),
-            new Slash(1, 0.055, 1.372, 0.700, -0.590, 0.794, 0.145),
-            new Slash(1, -0.753, 1.207, 0.318, -0.979, -0.004, -0.201),
-            new Slash(1, -0.165, 1.023, 0.405, 0.150, -0.933, 0.327)};
-    private static final Slash FORTE = new Slash(1, -0.254, 0.921, 0.855, -0.333, -0.901, 0.276);
-    private static final Slash BARRAGE = new Slash(3, 0.881, 0.996, 0.587, 0.982, -0.016, -0.189);
-    private static final Slash DASH = new Slash(1, -0.154, 0.989, 1.016, -0.984, 0.040, 0.173);
+            new Slash(1, 0.117, 1.242, 0.690, -0.488, -0.873, -0.008),
+            new Slash(1, -0.145, 1.236, 0.702, 0.996, -0.083, -0.039),
+            new Slash(1, 0.138, 1.360, 0.565, -0.391, 0.918, -0.069),
+            new Slash(1, -0.746, 1.268, 0.291, -0.963, -0.024, -0.268),
+            new Slash(1, -0.238, 1.255, 0.737, 0.032, -0.996, 0.078)};
+    private static final Slash FORTE = new Slash(1, -0.159, 1.132, 0.662, -0.175, -0.983, -0.056);
+    private static final Slash BARRAGE = new Slash(3, 0.694, 1.179, 0.539, 0.966, 0.105, -0.237);
+    private static final Slash DASH = new Slash(1, 0.062, 1.158, 0.899, -0.999, -0.034, -0.026);
 
     // One cut's flight: size (1 = a combo cut, the preview's), speed (blocks a tick), how far past the target it goes,
     // and how much of the aim's height it follows (the combo's cuts fly nearly level, as in the preview).

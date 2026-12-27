@@ -58,7 +58,7 @@ public final class Clivar {
     private static final int CLOSE_TICKS = 3;
     private static final double CLOSE_SHARE = 0.75;
     private static final double SPEED = 1.9, DISTANCE = 30, GRAB_REACH = 1.2, GRAB_RADIUS = 0.8, LOCK_RANGE = 34;
-    // Where his gripping hand is in the hold (sukuna.clivar_pega: right arm up at 132 degrees, tools/sukuna/bake_clivar.js),
+    // Where his gripping hand is in the hold (sukuna.clivar_pega, tools/poses/divinas/sukuna.js),
     // blocks on a 1.8-block body: ahead, up from his feet, to his right. The target hangs from it by the neck.
     private static final double HAND_FWD = 0.557, HAND_UP = 1.877, HAND_SIDE = 0.234;
     // How far ahead of him the held body is, how high a body pinned to a wall is lifted, how far a wall may be past it.
