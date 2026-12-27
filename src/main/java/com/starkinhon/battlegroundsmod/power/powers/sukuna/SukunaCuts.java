@@ -5,14 +5,14 @@ package com.starkinhon.battlegroundsmod.power.powers.sukuna;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +33,7 @@ public final class SukunaCuts {
     private SukunaCuts() {
     }
 
-    // One throw. unit: the crescent's unit in blocks (a Z standing is 1.75); reach: how far its front flies; knock: how
+    // One throw (whoever throws it makes its sound: Desmantelar). unit: the crescent's unit in blocks (a Z standing is 1.75); reach: how far its front flies; knock: how
     // hard it throws whoever it cuts (blocks a tick, horizontal and up); stun: ticks of stun on a hit; flags: the
     // renderer's (GROOVE for a standing cut on the ground).
     public record Throw(Vec3 origin, Vec3 dir, Vec3 across, double unit, double speed, double reach, float damage, double knock, double knockUp,
@@ -50,8 +50,6 @@ public final class SukunaCuts {
         double ground = caster.getY();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaSlash(t.origin(), dir, across, (float) t.unit(),
                 (float) t.speed(), (float) t.reach(), seed, t.flags(), (float) ground));
-        Fx.sound(level, t.origin(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.75f + caster.getRandom().nextFloat() * 0.2f);
-        Fx.sound(level, t.origin(), SoundEvents.TRIDENT_THROW.value(), 0.8f, 1.6f);
         Set<Integer> hit = new HashSet<>();
         double span = TIP * t.unit() * 1.05;
         Vec3 way = dir, side = across, face = normal;
@@ -98,7 +96,10 @@ public final class SukunaCuts {
             }
             Vec3 c = Combat.center(target);
             star(caster, c.subtract(way.scale(0.3)), (float) t.starSize());
-            Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.8f + caster.getRandom().nextFloat() * 0.2f);
+            // The third tap lands up to six cuts on the same body in a couple of ticks: one voice for them.
+            if (MoveSound.paced(level, target, "sukuna_corte", 3)) {
+                MoveSound.loose(level, c, ModSounds.SUKUNA_DESM_ACERTA, 1, MoveSound.vary());
+            }
         }
     }
 
