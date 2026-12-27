@@ -153,12 +153,20 @@ public final class SusanooArm {
         Vector3f hand;
         float grip;
         float bend = 0.2f;
+        float wave = 0;
+        // how far the shoulder goes with the blow
+        float weight = 0;
         float hit = 0;
         Vector3f pole = fr.dir(-1, -0.6f, 0);
         Vector3f facing = fr.dir(0, 0.1f, 1);
         if (c.grabStart < 0) {
             // Guard: the shield across the front, rising out of the ground behind him while it forms.
-            hand = lerp(fr.at(-1.6f, 0.8f, 0.4f), guard, smooth(sinceGuard / 12f));
+            // It comes up in an arc, thrusts out and locks.
+            float k = smooth(sinceGuard / 9f);
+            float lock = sinceGuard > 9 ? (float) Math.exp(-0.28f * (sinceGuard - 9)) * Mth.sin((sinceGuard - 9) * 0.75f) : 0;
+            float breath = Mth.sin((float) now * 0.06f) * 0.04f * k;
+            hand = lerp(fr.at(-1.6f, 0.8f, 0.4f), guard, k).add(fr.dir(0, 0.9f * Mth.sin(k * Mth.PI) - 0.10f * lock + breath, 0.42f * lock));
+            facing = fr.dir(-0.9f * (1 - k), 0.1f + 0.5f * (1 - k), 1);
             grip = 0.85f;
         } else {
             float g = (float) (now - c.grabStart);
@@ -170,15 +178,18 @@ public final class SusanooArm {
             pole = fr.dir(-1, -0.6f, -0.5f);
             bend = -0.2f;
             float throwAt = c.reach + c.crush;
+            Vector3f cocked = fr.at(-1.5f, 4.3f, 0.7f);
             if (c.throwStart >= 0) {
-                // Wound back, then flung forward with the hand opening.
+                // Wound back, then flung forward with the whole shoulder, the claw snapping open.
                 float t = (float) (now - c.throwStart);
-                hand = lerp(fr.at(-0.9f, 4.0f, 1.6f), fr.at(0.4f, 3.2f, 5.6f), smooth(t / 4f));
-                hand = lerp(hand, fr.at(0.2f, 2.8f, 4.6f), smooth((t - 6) / 20f));
-                grip = t < 2 ? 1 : 0.1f;
+                hand = lerp(cocked, fr.at(0.4f, 3.0f, 6.0f), smooth(t / 4f));
+                hand = lerp(hand, fr.at(0.2f, 2.6f, 4.6f), smooth((t - 6) / 20f));
+                grip = t < 2 ? 1.15f : -0.25f * (1 - smooth((t - 6) / 12f)) + 0.15f * smooth((t - 6) / 12f);
+                weight = -0.5f * (1 - smooth(t / 3f)) + 0.7f * smooth(t / 3f) * (1 - smooth((t - 8) / 14f));
             } else if (g > throwAt - 6) {
-                hand = lerp(held, fr.at(-0.9f, 4.0f, 1.6f), smooth((g - (throwAt - 6)) / 5f));
-                grip = 1;
+                hand = lerp(held, cocked, smooth((g - (throwAt - 6)) / 6f));
+                grip = 1.15f;
+                weight = -0.5f * smooth((g - (throwAt - 6)) / 6f);
             } else {
                 // Reaching: the open hand shoots out to the attacker, then closes around them and holds them up.
                 hand = g < 1 ? lerp(guard, held, 0.5f) : held;
@@ -188,14 +199,19 @@ public final class SusanooArm {
                 if (pulse > 0) {
                     hand.add(fr.dir(hash(c.caster, (int) now, 1) - 0.5f, hash(c.caster, (int) now, 2) - 0.5f, 0).mul(0.25f * pulse));
                 }
-                grip = g < c.reach ? 0 : 1 + 0.35f * pulse;
+                // the claw opens wide on the way, then the fingers close one by one, harder than they need to
+                float shut = g - c.reach;
+                grip = shut < 0 ? -0.22f * smooth(g / 2) : -0.22f * (1 - smooth(shut / 1.5f)) + 1.5f * smooth(shut / 4) - 0.5f * smooth((shut - 4) / 3) + 0.35f * pulse;
+                wave = 1 - smooth((shut - 3) / 4) + 0.8f * pulse;
+                weight = 0.45f * smooth(g / 3) * (1 - smooth((g - 8) / 8));
                 if (pulse > 0) {
                     FxDraw.billboard(held, 2.2f + pulse, 0, FxDraw.SOFT, 0.4f, COR, (0.35f + 0.3f * pulse) * form, true);
                 }
             }
         }
         float opacity = FxAnchor.firstPersonSelf(c.caster) ? 0.35f : 1;
-        Pose p = pose(shoulder, hand, pole, s, grip, bend);
+        shoulder.add(fr.dir(0, 0, weight));
+        Pose p = pose(shoulder, hand, pole, s, grip, bend, wave);
         Shield sh = shield(p, facing, s);
         queue(p, sh, form, opacity, hit, (float) now);
         flames(points(p, sh), (float) now, s, form * opacity, c.caster * 31 + 9);
@@ -215,6 +231,9 @@ public final class SusanooArm {
         Vector3f left = new Vector3f(f.z, 0, -f.x);
         float s = 1.2f * scale;
         Vector3f shoulder = new Vector3f(feet).add(0, 4.2f * s, 0).add(new Vector3f(f).mul(-0.6f * s)).add(new Vector3f(left).mul(-1.6f * s));
+        // the shoulder draws back with the blade, then goes in with it
+        float weight = -0.45f * smooth(age / golpe) * (1 - smooth((age - golpe) / 1.5f)) + 0.75f * smooth((age - golpe) / 2.5f) * (1 - 0.5f * smooth((age - golpe - 7) / 10));
+        shoulder.add(new Vector3f(f).mul(weight * s));
         float th = swordAngle(age, golpe);
         float form = smooth(age / 5) * (1 - smooth((age - life + 6) / 10)) * opacity;
         if (form <= 0.001f) {
@@ -251,12 +270,18 @@ public final class SusanooArm {
         mist(feet, age, form);
     }
 
+    // Back over the shoulder with a last pull before the blow, across in 4 ticks, a little past the end and back.
     private static float swordAngle(float a, float golpe) {
-        return a < golpe ? Mth.lerp(FxWorld.easeOut(a / golpe), -1.0f, -2.1f) : Mth.lerp(FxWorld.easeOut(Math.min(1, (a - golpe) / 4)), -2.1f, 1.4f);
+        if (a < golpe) {
+            return Mth.lerp(FxWorld.easeOut(a / golpe), -1.0f, -2.1f) - 0.16f * smooth((a - golpe + 4) / 4);
+        }
+        return Mth.lerp(FxWorld.easeOut(Math.min(1, (a - golpe) / 4)), -2.26f, 1.4f) + 0.12f * Mth.sin(Mth.PI * smooth((a - golpe - 4) / 7));
     }
 
+    // The cut comes down across: high behind the shoulder, level in front, low at the end.
     private static Vector3f swordHand(Vector3f shoulder, Vector3f f, Vector3f left, float th, float s) {
-        Vector3f d = new Vector3f(f).mul(Mth.cos(th)).add(new Vector3f(left).mul(Mth.sin(th)));
+        float el = th < 0 ? -0.30f * th : -0.20f * th;
+        Vector3f d = new Vector3f(f).mul(Mth.cos(th) * Mth.cos(el)).add(new Vector3f(left).mul(Mth.sin(th) * Mth.cos(el))).add(0, Mth.sin(el), 0);
         return d.mul(3.85f * s).add(shoulder).add(0, -0.5f, 0);
     }
 
@@ -278,7 +303,7 @@ public final class SusanooArm {
     }
 
     // turn: the whole arm; a1, flex, wrist: the shoulder's, elbow's and wrist's turns round x.
-    private record Pose(Matrix4f turn, float a1, float flex, float wristBend, float grip, Vector3f shoulder, Vector3f elbow, Vector3f wrist, Vector3f bladeBase,
+    private record Pose(Matrix4f turn, float a1, float flex, float wristBend, float grip, float wave, Vector3f shoulder, Vector3f elbow, Vector3f wrist, Vector3f bladeBase,
             Vector3f tip, float scale) {
     }
 
@@ -288,6 +313,11 @@ public final class SusanooArm {
     // Shoulder at shoulder, hand reaching for hand (two bones), the elbow bent toward pole. grip 0 = open hand,
     // 1 = fist (more squeezes harder).
     private static Pose pose(Vector3f shoulder, Vector3f hand, Vector3f pole, float scale, float grip, float wristBend) {
+        return pose(shoulder, hand, pole, scale, grip, wristBend, 0);
+    }
+
+    // wave: the fingers close one after the other; grip below 0 opens the claw past straight.
+    private static Pose pose(Vector3f shoulder, Vector3f hand, Vector3f pole, float scale, float grip, float wristBend, float wave) {
         Vector3f to = new Vector3f(hand).sub(shoulder);
         Vector3f d = new Vector3f(to).normalize();
         float dist = Mth.clamp(to.length() / scale, 0.6f, (L1 + L2) * 0.995f);
@@ -305,7 +335,7 @@ public final class SusanooArm {
         float flex = -(Mth.PI - inner);
         Matrix4f elbow = new Matrix4f(upper).translate(0, -L1, 0).rotateX(flex);
         Matrix4f wrist = new Matrix4f(elbow).translate(0, -L2, 0).rotateX(wristBend);
-        return new Pose(turn, a1, flex, wristBend, grip, new Vector3f(shoulder), elbow.transformPosition(new Vector3f()), wrist.transformPosition(new Vector3f()),
+        return new Pose(turn, a1, flex, wristBend, grip, wave, new Vector3f(shoulder), elbow.transformPosition(new Vector3f()), wrist.transformPosition(new Vector3f()),
                 wrist.transformPosition(new Vector3f(0, -1.05f, 0)), wrist.transformPosition(new Vector3f(0, -10.45f, 0)), scale);
     }
 
@@ -358,8 +388,9 @@ public final class SusanooArm {
         m.bone("co").turn.rotationX(p.flex);
         m.bone("pu").turn.rotationX(p.wristBend);
         for (int k = 0; k < 4; k++) {
-            m.bone("n" + k).turn.rotationX(0.15f + p.grip * (1.35f + 0.05f * k));
-            m.bone("j" + k).turn.rotationX(0.1f + p.grip * 1.5f);
+            float g = p.grip < 0 ? p.grip : Math.max(0, p.grip - p.wave * 0.16f * k);
+            m.bone("n" + k).turn.rotationX(0.15f + g * (1.35f + 0.05f * k));
+            m.bone("j" + k).turn.rotationX(0.1f + Math.max(g, g * 0.3f) * 1.5f);
         }
         m.bone("po").turn.rotationXYZ(p.grip * 0.9f, 0, 0.5f - p.grip * 0.9f);
         boolean shield = q.sh != null;

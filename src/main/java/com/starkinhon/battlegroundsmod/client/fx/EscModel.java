@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -40,8 +41,11 @@ import net.minecraft.resources.ResourceLocation;
 public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
-    private static final Map<String, EscModel> MODELS = new HashMap<>();
+    private static final Map<String, EscModel> MODELS = new ConcurrentHashMap<>();
     static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken", "dragao_aizen", "kirin", "mao_areia", "rato", "dragao_madeira", "buda"};
+
+    // Files already unpacked, waiting for the first draw.
+    private static final Map<String, byte[]> READ = new ConcurrentHashMap<>();
 
     private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
@@ -104,6 +108,26 @@ public final class EscModel {
         return m.broken ? null : m;
     }
 
+    // Unpacks the files of big models before they are first drawn; safe off the render thread (no GL).
+    public static void preload(String... names) {
+        for (String n : names) {
+            try {
+                if (!MODELS.containsKey(n)) {
+                    READ.put(n, read(n));
+                }
+            } catch (IOException e) {
+                BattlegroundsMod.LOGGER.warn("Sculpted model {} could not be read early", n, e);
+            }
+        }
+    }
+
+    private static byte[] read(String name) throws IOException {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
+        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
+            return gz.readAllBytes();
+        }
+    }
+
     public void fail(Exception e) {
         broken = true;
         BattlegroundsMod.LOGGER.error("Sculpted model {} is off until restart", name, e);
@@ -112,10 +136,9 @@ public final class EscModel {
     // The ESC1 file (tools/escultura/esc.py, grava): gzip, big-endian; bones {name, parent, pivot}, then pieces {name,
     // material, bone a, bone b, center, vertices {3 floats, 3 bytes normal, light, crevice, edge, ink, weight, 0}, indices}.
     private void load() throws IOException {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
-        byte[] all;
-        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
-            all = gz.readAllBytes();
+        byte[] all = READ.remove(name);
+        if (all == null) {
+            all = read(name);
         }
         DataInputStream in = new DataInputStream(new ByteArrayInputStream(all));
         in.readInt();

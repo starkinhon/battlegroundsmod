@@ -1320,7 +1320,9 @@ public final class NrFx {
         // It stays there until the falling one is really in the world, so a late message leaves no empty clouds between them.
         if (!DbFx.pass && comes > 0 && comes < KIRIN_SHOWS + KIRIN_FALL && SHOTS.stream().noneMatch(o -> o.kind == SubNet.KIRIN && o.pos.distanceToSqr(f.pos) < 1)) {
             float k = smooth(comes / (KIRIN_SHOWS * 0.7f));
-            kirinBody(sky, add(sky, 0, -22, 0), -KIRIN_HIDE * (1 - k), t, k, 0.18f + 0.5f * smooth((comes - KIRIN_SHOWS * 0.5f) / 5));
+            // it roars at them, then draws its neck back into the clouds before it falls
+            float roar = smooth((comes - KIRIN_SHOWS * 0.38f) / 4) * (1 - smooth((comes - KIRIN_SHOWS * 0.78f) / 4)), pull = smooth((comes - KIRIN_SHOWS + 6) / 6);
+            kirinBody(sky, add(sky, 0, -22, 0), -KIRIN_HIDE * (1 - k) + 1.2f * roar - KIRIN_PULL * pull, t, k, 0.18f + (0.72f + 0.05f * Mth.sin(t * 2.6f)) * roar + 0.12f * pull, -pull);
         }
         if (t > 30 && t < strike && hash(tk, 1, 7) > 0.8f) {
             Vector3f a = add(sky, (hash(tk, 2, 1) - 0.5f) * 14, -1, (hash(tk, 2, 2) - 0.5f) * 10);
@@ -1331,12 +1333,13 @@ public final class NrFx {
 
     // The Kirin sculpted out of lightning (EscModel "kirin", tools/escultura/dragao.py): blocks per unit, the ticks it falls,
     // the ticks it shows its head out of the clouds before, how far back in them it starts, where its head waits under them.
-    private static final float KIRIN_SIZE = 1.7f, KIRIN_FALL = 6, KIRIN_SHOWS = 22, KIRIN_HIDE = 9, KIRIN_WAITS = 4;
+    private static final float KIRIN_SIZE = 1.7f, KIRIN_FALL = 6, KIRIN_SHOWS = 22, KIRIN_HIDE = 9, KIRIN_WAITS = 4, KIRIN_PULL = 2.6f;
     private static final int KIRIN_JOINTS = 21;
 
     // Its body on the way from the clouds to the target: coiled in them, then straight down. go = blocks its head went past
-    // the place where it waits (negative = still inside), op = opacity, jaw = how open its mouth is.
-    private static void kirinBody(Vector3f sky, Vector3f tgt, float go, float t, float op, float jaw) {
+    // the place where it waits (negative = still inside), op = opacity, jaw = how open its mouth is, fall = -1 gathered to
+    // fall, 1 falling (stretched out, claws first).
+    private static void kirinBody(Vector3f sky, Vector3f tgt, float go, float t, float op, float jaw, float fall) {
         EscModel.queue(glow -> {
             EscModel m = EscModel.get("kirin");
             if (m == null) {
@@ -1358,7 +1361,7 @@ public final class NrFx {
                         float an = (-u - KIRIN_WAITS) / turn;
                         p = add(from, turn * (0.12f + 1 - Mth.cos(an)), KIRIN_WAITS * 0.85f + 0.6f * Mth.sin(an * 1.3f), turn * Mth.sin(an));
                     }
-                    float w = Mth.sin(d * 0.9f - t * 0.55f) * 0.55f * smooth(d / 3);
+                    float w = Mth.sin(d * 0.9f - t * 0.55f) * 0.55f * smooth(d / 3) * (1 - 0.6f * Math.max(0, fall));
                     return p.add(w, 0, w * 0.6f).div(KIRIN_SIZE);
                 };
                 m.rest();
@@ -1366,8 +1369,8 @@ public final class NrFx {
                 m.bone("jaw").turn.rotationX(jaw + Mth.sin(t * 2.1f) * 0.04f);
                 for (int s = -1; s <= 1; s += 2) {
                     String n = s > 0 ? "E" : "D";
-                    m.bone("p" + n).turn.rotationXYZ(0.55f + 0.25f * Mth.sin(t * 0.5f + s), 0, s * 0.1f);
-                    m.bone("m" + n).turn.rotationX(-0.5f);
+                    m.bone("p" + n).turn.rotationXYZ(0.55f + 0.25f * Mth.sin(t * 0.5f + s) * (1 - Math.abs(fall)) + 0.35f * Math.max(0, -fall) - 1.25f * Math.max(0, fall), 0, s * (0.1f + 0.25f * Math.max(0, fall)));
+                    m.bone("m" + n).turn.rotationX(-0.5f - 0.5f * Math.max(0, -fall) + 0.75f * Math.max(0, fall));
                     m.bone("b" + n).turn.rotationXYZ(Mth.sin(t * 0.37f + s) * 0.15f, Mth.sin(t * 0.29f + s) * 0.2f, 0);
                 }
                 m.solve();
@@ -1393,7 +1396,7 @@ public final class NrFx {
         // it goes on into the ground at the speed it fell, while the light swallows it
         float dive = a / KIRIN_FALL * (new Vector3f(tgt).sub(sky).length() - KIRIN_WAITS), gone = smooth((a - KIRIN_FALL - 1) / 7);
         if (!DbFx.pass && gone < 1) {
-            kirinBody(sky, tgt, dive, f.a + a, 1 - gone, 0.75f);
+            kirinBody(sky, tgt, dive - KIRIN_PULL * (1 - smooth(a / 3)), f.a + a, 1 - gone, 0.3f + 0.6f * smooth(a / 3), -1 + 2 * smooth(a / 2.5f));
         }
         if (a < KIRIN_FALL) {
             float k = a / KIRIN_FALL;
@@ -1755,7 +1758,7 @@ public final class NrFx {
 
     // The hand sculpted out of sand (EscModel "mao_areia"): wrist at height wy, leaning forward, fingers closing, and the
     // forearm lying on a curve down to the mound it comes out of. Shown up to the height rise, crumbled by dis.
-    private static void sandHand(Matrix4f frame, float t, float wy, float lean, float curl, float rise, float dis, float bright) {
+    private static void sandHand(Matrix4f frame, float t, float wy, float lean, float[] curls, float rise, float dis, float bright) {
         EscModel m = EscModel.get("mao_areia");
         if (m == null) {
             return;
@@ -1767,10 +1770,12 @@ public final class NrFx {
             hand.move.set(0, wy, 0);
             hand.turn.set(tilt);
             for (int i = 0; i < 4; i++) {
+                float curl = curls[i];
                 for (int k = 0; k < 3; k++) {
                     m.bone("d" + i + k).turn.rotationXYZ((curl * KNUCKLES[k] + 0.1f) * (0.92f + 0.08f * i), 0, -(i - 1.5f) * 0.06f * (1 - curl) * (k == 0 ? 1 : 0.3f));
                 }
             }
+            float curl = curls[4];
             for (int k = 0; k < 3; k++) {
                 m.bone("p" + k).turn.rotationXYZ(curl * (k == 0 ? 0.45f : 0.75f), k == 0 ? curl * 0.75f : 0, 0);
             }
@@ -1832,6 +1837,44 @@ public final class NrFx {
         return new Vector3f(line[line.length - 1]);
     }
 
+    // The hand between the server's ticks (previa/mao_areia.js, same numbers): the wrist follows what it says, and each
+    // finger is a spring of its own, so they drag behind the swing, open with it and hit the ground one after the other.
+    private static final class SandHand {
+        float wy, lean, last = -1;
+        final float[] finger = new float[5];
+        final float[] speed = new float[5];
+
+        void step(float t, float wantWy, float wantLean, float wantCurl, float rise) {
+            if (last < 0 || t < last) {
+                wy = wantWy;
+                lean = wantLean;
+                java.util.Arrays.fill(finger, Math.max(wantCurl, 0.9f));
+                last = t;
+            }
+            int n = Math.min(40, (int) Math.ceil((t - last) / 20 * 120));
+            float h = n == 0 ? 0 : Math.min(0.02f, (t - last) / 20 / n);
+            for (int s = 0; s < n; s++) {
+                float follow = Math.min(1, h * 34), before = lean;
+                lean += (wantLean - lean) * follow;
+                wy += (wantWy - wy) * follow;
+                float swing = (lean - before) / Math.max(h, 1.0E-4f);
+                for (int i = 0; i < 5; i++) {
+                    float rest = wantCurl + 0.05f * Mth.sin(t * 0.07f + i * 0.9f) - 0.055f * swing;
+                    speed[i] += ((rest - finger[i]) * (300 - 38 * i) - speed[i] * 15) * h;
+                    finger[i] = Mth.clamp(finger[i] + speed[i] * h, -0.32f, 1.15f);
+                }
+            }
+            last = t;
+        }
+    }
+
+    private static final Map<Integer, SandHand> SAND_HANDS = new java.util.LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, SandHand> eldest) {
+            return size() > 16;
+        }
+    };
+
     // Z Sand Hand: palm, four fingers of three joints each its own size, the thumb, held to the ground by a forearm of sand
     // (the page's makeSandHand + place). pos = the ground under the wrist, dir = (lean, curl, wrist height in page units),
     // a = facing, b = crumble, c = -(how high it has come up + 1) or 1 gone.
@@ -1846,7 +1889,9 @@ public final class NrFx {
         float dis = Math.max(f.b, 1 - out);
         Matrix4f F = GaaraSand.frame(g, fwd);
         if (dis < 1) {
-            sandHand(F, t, wy, lean, curl, rise, dis, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 1, 0)));
+            SandHand h = SAND_HANDS.computeIfAbsent(f.id, id -> new SandHand());
+            h.step(t, wy, lean, curl, rise);
+            sandHand(F, t, h.wy, h.lean, h.finger, rise, dis, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 1, 0)));
         }
         // sand pouring off it all the time
         double floor = f.pos.y;
@@ -2698,7 +2743,6 @@ public final class NrFx {
         Vector3f tp = rel(f.pos);
         Vector3f seal = rel(f.dir);
         float sec = t / 20f;
-        boolean hold = sec > 0.75f;
         m.rest();
         for (int i = 0; i < DOG_SIZE.length; i++) {
             EscModel.Bone root = m.bone("r" + i);
@@ -2712,26 +2756,41 @@ public final class NrFx {
             // Pakkun (the first, small in his vest) climbs onto the target's head and chews its hair (b = its height)
             boolean head = bite == Bite.HEAD;
             Vector3f goal = head ? v(tp.x, tp.y + (f.b > 0.1f ? f.b : 1.8f) + 0.02f, tp.z) : v(tp.x + Mth.cos(a) * r, tp.y, tp.z + Mth.sin(a) * r);
-            float k = smooth(lt / 0.35f);
-            Vector3f p = hold ? goal : lerp(from, goal, k);
-            float hop = hold ? 0 : Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI) * 0.9f - 1.2f * (1 - smooth(lt / 0.12f));
+            // out of the ground crouched, stretched in the leap, soaking up the landing, then biting and pulling with the paws
+            // planted, each at its own rhythm (previa/ninken.js, same numbers)
+            float x = Math.min(1, lt / 0.35f), k = smooth(x), bites = smooth((sec - 0.68f) / 0.14f), stretch = Mth.sin(x * Mth.PI);
+            float land = Mth.sin(Mth.PI * Math.min(1, Math.max(0, (lt - 0.33f) / 0.30f)));
+            float pull = head ? 0 : bites * (float) Math.pow(Math.max(0, Mth.sin(sec * (5 + i * 0.7f) + i * 2)), 3), worry = bites * (0.05f + 0.22f * pull);
+            boolean low = bite == Bite.LEG;
+            Vector3f p = lerp(from, goal, k);
+            p.x += Mth.cos(a) * 0.13f * pull * PU;
+            p.z += Mth.sin(a) * 0.13f * pull * PU;
+            float hop = (1 - bites) * (stretch * 0.9f - 1.2f * (1 - smooth(lt / 0.12f)));
             p.y += (head ? hop * 0.5f : hop + (bite == Bite.ARM ? 0.35f * k : 0)) * PU;
             float yaw = (float) Math.atan2(tp.x - p.x, tp.z - p.z);
-            float up = hold ? (bite == Bite.LEG ? 0.15f : -0.35f) + Mth.sin(sec * 30 + i) * 0.05f : -0.4f * Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI);
-            if (head && hold) {
+            float up = (1 - bites) * (0.88f * Mth.cos(x * Mth.PI) * stretch - 0.16f * land) + bites * (low ? -0.10f : 0.30f - 0.10f * pull);
+            if (head && bites > 0) {
                 // on the head he faces the way the target faces, flat, chewing
                 Entity who = FxAnchor.entity(f.id);
-                yaw = who instanceof net.minecraft.world.entity.LivingEntity le ? -le.yBodyRot * Mth.DEG_TO_RAD : yaw;
-                up = Mth.sin(sec * 30) * 0.04f;
+                float front = who instanceof net.minecraft.world.entity.LivingEntity le ? -le.yBodyRot * Mth.DEG_TO_RAD : yaw;
+                yaw += (float) Math.IEEEremainder(front - yaw, Mth.TWO_PI) * bites;
+                up = Mth.lerp(bites, up, Mth.sin(sec * 30) * 0.04f);
             }
             root.move.set(p).div(PU).sub(DOG_GAP * i, 0, 0);
             root.turn.rotationYXZ(yaw, -up, 0);
             root.scale = Math.max(1.0E-4f, out);
-            float jaw = head && hold ? 0.25f + 0.1f * Mth.sin(sec * 20) : hold ? 0.10f + 0.06f * Mth.sin(sec * 30 + i) : 0.55f * (1 - k);
-            dogGait(m, i, sec * 18 + i, hold ? 0.12f : 1 - k, jaw);
+            float jaw = Mth.lerp(bites, 0.60f * (1 - k * k), head ? 0.25f + 0.1f * Mth.sin(sec * 20) : 0.10f + 0.05f * Mth.sin(sec * 30 + i));
+            dogGait(m, i, sec * 18 + i, head ? 0.12f * bites : 0.10f * bites * (1 - pull), jaw);
+            m.bone("c" + i).move.y -= 0.10f * land + (head ? 0 : bites * (0.05f + 0.05f * pull) * (low ? 1.4f : 1));
+            float air = 1 - bites, on = head ? 0 : bites;
+            float front = air * (-1.15f * stretch - 0.40f * land) + on * (low ? -0.45f - 0.12f * pull : -0.85f + 0.25f * Mth.sin(sec * 13 + i * 2));
+            float back = air * (stretch - 0.30f * land) + on * (-0.42f - 0.14f * pull);
+            dogBrace(m, "f", i, front, air * (0.25f * stretch + 0.55f * land) + on * (low ? 0.10f : 0.70f));
+            dogBrace(m, "b", i, back, air * (-0.20f * stretch - 0.55f * land) - on * 0.30f);
             // biting: the head worries what it holds
-            m.bone("h" + i).turn.rotationXYZ(hold ? Mth.sin(sec * 30 + i) * 0.06f : -0.2f, 0, hold ? Mth.sin(sec * 17 + i * 2) * 0.12f : 0);
-            m.bone("t" + i).turn.rotationY(Mth.sin(sec * 22 + i * 1.7f) * 0.3f);
+            m.bone("h" + i).turn.rotationXYZ(-0.25f * stretch * air + Mth.sin(sec * 30 + i) * 0.05f * bites - 0.10f * pull, Mth.sin(sec * (15 + i % 3 * 2) + i * 2) * worry,
+                    Mth.sin(sec * (17 + i % 4) + i * 2) * worry * 1.3f);
+            m.bone("t" + i).turn.rotationXYZ(-0.4f * stretch * air + 0.3f * bites, Mth.sin(sec * 22 + i * 1.7f) * 0.3f, 0);
         }
         try {
             m.solve();
@@ -2757,6 +2816,14 @@ public final class NrFx {
         body.turn.rotationX(Mth.sin(step + 1.2f) * 0.10f * k);
         body.move.y = Math.abs(Mth.sin(step)) * 0.07f * k;
         m.bone("q" + i).turn.rotationX(jaw);
+    }
+
+    // Both front or both back legs held a certain way, over the gait: the thigh and the knee, one leg a little ahead.
+    private static void dogBrace(EscModel m, String pair, int i, float thigh, float knee) {
+        m.bone(pair + "E" + i).turn.rotateX(thigh + 0.06f);
+        m.bone(pair + "D" + i).turn.rotateX(thigh - 0.06f);
+        m.bone(pair + "E2" + i).turn.rotateX(knee);
+        m.bone(pair + "D2" + i).turn.rotateX(knee);
     }
 
     // The thigh swings; the knee folds while the leg comes forward (fold: +1 front legs, -1 back legs).

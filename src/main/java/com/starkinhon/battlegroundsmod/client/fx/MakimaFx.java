@@ -859,22 +859,32 @@ public final class MakimaFx {
         try {
             m.rest();
             boolean runs = run > 0;
-            float f = now * 1.6f + ph;
+            float f = now * 1.6f + ph, sec = now / 20;
+            // still, it lives in stretches of 2.2 s: turns sharply to look elsewhere, sniffs in bursts, sometimes stands up
+            // (previa/rato.js, same numbers)
+            float beat = sec / 2.2f + ph;
+            int n = Mth.floor(beat);
+            float in = (beat - n) * 2.2f, from = (hash(seed, n - 1, 41) - 0.5f) * 1.5f, to = (hash(seed, n, 41) - 0.5f) * 1.5f;
+            float look = runs ? 0 : from + (to - from) * smooth(in / 0.16f);
+            float stand = !runs && hash(seed, n, 42) > 0.62f ? smooth((in - 0.35f) / 0.18f) * (1 - smooth((in - 1.75f) / 0.22f)) : 0;
+            float sniff = !runs && (stand > 0 || hash(seed, n, 43) > 0.3f) ? Mth.sin(sec * 34 + ph) * smooth((in - 0.5f) / 0.1f) * (1 - smooth((in - 1.5f) / 0.2f)) : 0;
+            float hop = runs ? 0 : Mth.sin(Mth.PI * Math.min(1, in / 0.16f)) * Math.abs(to - from);
+            yaw += runs ? Mth.sin(f * 0.5f) * 0.05f : -look * 0.55f;
             EscModel.Bone trunk = m.bone("c" + body);
-            trunk.move.y = runs ? Math.abs(Mth.sin(f)) * 0.03f : 0;
-            trunk.turn.rotationX(runs ? Mth.sin(f + 0.8f) * 0.12f : Mth.sin(now * 0.12f + ph) * 0.015f);
-            // still: it sniffs in bursts and looks round
-            float sniff = Mth.sin(now * 0.045f + ph) > 0 ? Mth.sin(now * 0.9f + ph) * 0.04f : 0;
-            m.bone("h" + body).turn.rotationYXZ(runs ? 0 : Mth.sin(now * 0.04f + ph) * 0.35f, runs ? -0.06f : sniff, 0);
-            if (runs) {
-                m.bone("fE" + body).turn.rotationX(Mth.sin(f));
-                m.bone("fD" + body).turn.rotationX(Mth.sin(f + 0.6f));
-                m.bone("bE" + body).turn.rotationX(Mth.sin(f + 3.1f));
-                m.bone("bD" + body).turn.rotationX(Mth.sin(f + 3.6f));
+            trunk.move.y = runs ? Math.max(0, Mth.sin(f)) * 0.045f : stand * 0.055f + hop * 0.012f;
+            trunk.turn.rotationX(runs ? Mth.sin(f + 0.8f) * 0.17f : -0.62f * stand + Mth.sin(now * 0.12f + ph) * 0.015f);
+            m.bone("h" + body).turn.rotationZYX(0, runs ? 0 : look * 0.35f + Mth.sin(now * 0.04f + ph) * 0.08f, runs ? -0.06f - Mth.sin(f + 0.8f) * 0.10f : 0.35f * stand + sniff * 0.045f);
+            float[] lag = {0, 0.45f, 3.1f, 3.5f};
+            String[] legs = {"fE", "fD", "bE", "bD"};
+            for (int i = 0; i < 4; i++) {
+                boolean front = i < 2;
+                m.bone(legs[i] + body).turn.rotationX(runs ? Mth.sin(f + lag[i]) * 1.15f
+                        : stand * (front ? 0.25f + Mth.sin(sec * 11 + lag[i] * 4) * 0.15f : 0.62f) + hop * (front ? -0.3f : 0.25f));
             }
-            float curl = (hash(seed, 15, 1) - 0.5f) * 0.4f;
+            float curl = (hash(seed, 15, 1) - 0.5f) * 0.4f - look * 0.10f;
             for (int i = 0; i < RAT_TAIL; i++) {
-                m.bone("t" + i + body).turn.rotationY(curl + Mth.sin(now * (runs ? 0.9f : 0.09f) + ph - i * 0.7f) * 0.14f);
+                m.bone("t" + i + body).turn.rotationZYX(0, curl + Mth.sin(now * (runs ? 0.45f : 0.085f) + ph - i * 0.7f) * (runs ? 0.16f : 0.13f),
+                        (i == 0 ? 0.62f * stand : 0) + (runs ? Mth.sin(f - i * 0.6f) * 0.07f : 0));
             }
             m.solve();
             m.place(new Matrix4f().translation(at).rotateY(-yaw).scale(s).translate(-body, 0, 0));
@@ -904,7 +914,7 @@ public final class MakimaFx {
             float t = (float) (now - r.born);
             Vec3 at = r.pos;
             float run = 0;
-            float yaw = r.yaw + Mth.sin((float) now * 0.05f + r.seed) * 0.3f;
+            float yaw = r.yaw;
             if (r.run >= 0) {
                 run = (float) (now - r.run);
                 at = at.add(r.away.scale(run * 0.32));

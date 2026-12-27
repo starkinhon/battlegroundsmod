@@ -1499,6 +1499,8 @@ public final class AizenKit {
         Vector3f spawn;
         boolean spawned;
         float alpha;
+        // 0 to 1: roaring at the top of its arc; falling on the target
+        float roar, dive;
 
         // the flat way it goes, from where it comes up to the target
         final Vector3f heading = new Vector3f(0, 0, 1);
@@ -1554,7 +1556,7 @@ public final class AizenKit {
                     curve.tangentAt(1, tmp);
                     p[i].fma(d - pathLen, tmp);
                 }
-                float w = Mth.sin(s * 11 - time * 5 + seed) * 0.32f * size * smooth(s * 4);
+                float w = Mth.sin(s * 11 - time * 5 + seed) * 0.32f * size * smooth(s * 4) * (1 + 0.5f * roar - 0.55f * dive);
                 p[i].x += w * 0.7f;
                 p[i].z += w * 0.7f * Mth.cos(seed);
             }
@@ -1589,7 +1591,7 @@ public final class AizenKit {
             try {
                 m.rest();
                 m.spine(DRAGON_JOINTS, this::along, new Vector3f(0, 1, 0).cross(heading));
-                m.bone("jaw").turn.rotationX(jawOpen * (0.85f + 0.15f * Mth.sin(time * 5 + seed)));
+                m.bone("jaw").turn.rotationX(jawOpen * (0.55f + 0.10f * Mth.sin(time * 5 + seed)) + (0.62f + 0.04f * Mth.sin(time * 46 + seed)) * roar + 0.34f * dive);
                 m.bone("bE").turn.rotationXYZ(Mth.sin(time * 5.3f) * 0.14f, Mth.sin(time * 4.1f + seed) * 0.2f, Mth.sin(time * 6.1f) * 0.12f);
                 m.bone("bD").turn.rotationXYZ(Mth.sin(time * 4.7f + 1) * 0.14f, Mth.sin(time * 4.4f + seed + 2) * 0.2f, Mth.sin(time * 5.7f + 1) * 0.12f);
                 m.solve();
@@ -1692,7 +1694,12 @@ public final class AizenKit {
                         }
                     }
                     if (!boom) {
-                        d.update(tt * d.speed - 1.5f, clock, tt > -0.2f ? 1 : 0);
+                        // it bursts out, hangs at the top of the arc to roar, then drops faster and faster; it leaves and
+                        // arrives when it always did
+                        float way = clamp(tt / (ARRIVE - STARTS[i]), 0, 1);
+                        d.roar = smooth((way - 0.26f) / 0.12f) * (1 - smooth((way - 0.62f) / 0.14f));
+                        d.dive = smooth((way - 0.66f) / 0.2f);
+                        d.update((tt + 0.10f * Mth.sin(way * Mth.TWO_PI) * (ARRIVE - STARTS[i])) * d.speed - 1.5f, clock, tt > -0.2f ? 1 : 0);
                     }
                 }
                 if (!boom && t2 >= ARRIVE) {
