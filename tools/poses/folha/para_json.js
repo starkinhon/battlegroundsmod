@@ -31,7 +31,7 @@ function converte(keys, fim, parado, passo = .5) {
 }
 if (require.main === module) {
   const a = process.argv.slice(2), parado = a.includes('--parado'), [arq, skill, saida] = a.filter(x => x !== '--parado');
-  if (['madara.katon', 'gojo.dominio', 'opm.soco_serio'].includes(skill)) throw new Error(skill + ' é pose do Stark');
+  if (['madara.katon', 'gojo.dominio'].includes(skill)) throw new Error(skill + ' é pose do Stark');
   const m = require(path.resolve(arq)), out = saida || path.join(__dirname, '../../../src/main/resources/assets/soulsbattlegrounds/animations', skill + '.json');
   fs.writeFileSync(out, JSON.stringify(converte(m.POSES || m.NANAMI, m.FIM, parado))); console.log(out);
 }
