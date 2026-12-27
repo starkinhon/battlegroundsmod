@@ -45,7 +45,7 @@ public record AgarraoSpec(String skill, String nome, Tempo tempo, Dash dash, Ras
     }
 
     public static final String SKILL = "madara.agarrao";
-    // The body animations (animations/*.json, made with tools/poses/madara): the dash waits at its "soltar" mark until he
+    // The body animations (animations/*.json, made with tools/poses/divinas): the dash waits at its "soltar" mark until he
     // grabs or misses; the grab and the victim's start on the grab tick, the slam landing on their tick 33 (slamTick).
     public static final String ANIM_DASH = "madara.agarrao_dash";
     public static final String ANIM_GRAB = "madara.agarrao_pega";

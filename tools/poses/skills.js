@@ -1,5 +1,5 @@
 // Skill poses (everything not made by Stark in his editor: his are madara.katon and gojo.dominio, never touched here).
-// bills.hakai and bills.destruction_energy keep their Forja poses (Stark liked them as they were, 2026-11-07).
+// bills.hakai keeps its Forja pose (Stark liked it as it was, 2026-11-07).
 // Same rig and rules as anims.js (the pose guide from the emote study): wind up the other way, hold the peak a
 // moment, strike in 2-3 ticks, overshoot, settle; the whole body moves and the head keeps on the target.
 // Each entry: { keys, soltar?: ticks } baked to <skill>.json. The time of the skill's spec (souls_skills/<skill>.json,
@@ -132,71 +132,7 @@ S['gojo.azul_black_flash'] = { keys: [
 ] };
 
 // ===================== BILLS =====================
-// bills.hakai_bola: W96 E106 back3. A god doesn't throw: the ball forms over the raised hand, then the hand just
-// tips down to point at the target and the ball goes; the left hand never leaves his back.
-const bolaUp = { twist: 10, lean: -4, ra: { yaw: 10, pitch: 80 }, la: BACK, ...stance, head: { yaw: 0, pitch: -22 } };
-const bolaSend = { twist: 8, lean: 2, ra: { yaw: 6, pitch: 10 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-S['bills.hakai_bola'] = { keys: [
-  P(0, REST),
-  P(12, bolaUp, 'inout'),
-  P(90, { ...bolaUp, head: { yaw: 0, pitch: -18 } }, 'inout'),
-  P(95, { ...bolaUp, ra: { yaw: 10, pitch: 86 }, head: { yaw: 0, pitch: -6 } }, 'inout'),
-  P(98, bolaSend, 'out'),
-  P(100, { ...bolaSend, ra: { yaw: 6, pitch: 4 } }, 'out'),
-  P(105, bolaSend, 'inout'),
-  P(114, REST, 'inout'),
-] };
-
-// bills.hakaizinho: W8 E16 back2. The small one: the hand to the mouth, then a flick ahead.
-const zinhoMouth = { twist: 14, ra: { yaw: -30, pitch: 34 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-const zinhoFlick = { twist: -10, lean: 8, fwd: 1, ra: { yaw: 6, pitch: 6 }, la: BACK, ...stance, head: { yaw: 0, pitch: 2 } };
-S['bills.hakaizinho'] = { keys: [
-  P(0, REST),
-  P(5, zinhoMouth, 'out'),
-  P(7, { ...zinhoMouth, twist: 18 }, 'inout'),
-  P(8, zinhoFlick, 'snap'),
-  P(10, { ...zinhoFlick, ra: { yaw: 10, pitch: 14 } }, 'out'),
-  P(15, zinhoFlick, 'inout'),
-  P(22, REST, 'inout'),
-] };
-
-// bills.destruction_energy_chuva: flying, arms spread up while it rains down; let go when the last shot is out.
-const chuva = { twist: 0, lean: -10, ra: { yaw: 70, pitch: 40 }, la: { yaw: 70, pitch: 40 }, rl: { pitch: -14, out: 4 },
-  ll: { pitch: 8, out: 4 }, head: { yaw: 0, pitch: -16 } };
-S['bills.destruction_energy_chuva'] = { soltar: 12, keys: [
-  P(0, REST),
-  P(3, { drop: 1.4, ra: { yaw: 20, pitch: -70 }, la: { yaw: 20, pitch: -70 }, rl: { pitch: 10, out: 2 }, ll: { pitch: 10, out: 2 } }, 'out'),
-  P(8, { ...chuva, ra: { yaw: 74, pitch: 48 }, la: { yaw: 74, pitch: 48 } }, 'snap'),
-  P(12, chuva, 'inout'),
-  P(22, REST, 'inout'),
-] };
-
-// bills.destruction_sphere: held (up to 200), let go = the arm sweeps up and the ball flies up.
-const sphHold = { twist: 16, lean: 4, ra: { yaw: 8, pitch: 6 }, la: BACK, ...stance, head: { yaw: 0, pitch: 4 } };
-const sphUp = { twist: 4, lean: -10, ra: { yaw: 6, pitch: 80 }, la: BACK, ...stance, head: { yaw: 0, pitch: -26 } };
-S['bills.destruction_sphere'] = { soltar: 8, keys: [
-  P(0, REST),
-  P(3, { drop: 0.8, ra: { yaw: 16, pitch: -40 }, la: BACK, ...stance }, 'out'),
-  P(8, sphHold, 'inout'),
-  P(9, { ...sphHold, ra: { yaw: 8, pitch: -4 }, lean: 6 }, 'out'),
-  P(11, sphUp, 'snap'),
-  P(13, { ...sphUp, ra: { yaw: 6, pitch: 88 }, lean: -12 }, 'out'),
-  P(20, sphUp, 'inout'),
-  P(30, REST, 'inout'),
-] };
-
-// bills.destruction_touch: W30 E44 back5. Looks down at it, the finger pulls back a little, then pokes it.
-const touchAim = { twist: 12, lean: 8, ra: { yaw: 6, pitch: -38 }, la: BACK, ...stance, head: { yaw: 0, pitch: 22 } };
-const touchHit = { twist: -6, lean: 20, fwd: 1.5, drop: 1, ra: { yaw: 4, pitch: -54 }, la: BACK, ...stance, head: { yaw: 0, pitch: 34 } };
-S['bills.destruction_touch'] = { keys: [
-  P(0, REST),
-  P(12, touchAim, 'inout'),
-  P(27, { ...touchAim, twist: 18, lean: 4, ra: { yaw: 10, pitch: -22 } }, 'inout'),
-  P(30, touchHit, 'snap'),
-  P(32, { ...touchHit, lean: 24, ra: { yaw: 4, pitch: -60 } }, 'out'),
-  P(43, touchHit, 'inout'),
-  P(50, REST, 'inout'),
-] };
+// (tools/poses/divinas/bills.js, folha de poses 2026-12-26; bills.hakai keeps its Forja pose)
 
 // ===================== AIZEN =====================
 // aizen.black_box: the hand rises at the target, waits while the box builds (soltar), and closes when it shuts.
@@ -357,7 +293,7 @@ S['aizen.dedo_atras'] = { keys: [
 ] };
 
 // ===================== MADARA =====================
-// (tools/poses/madara: poses.js and exportar.js, folha de poses 2026-12-26)
+// (tools/poses/divinas/madara.js, folha de poses 2026-12-26)
 
 // ===================== SUBALMAS (Rukia, Byakuya) =====================
 // sub.apontar: W4 E34 back8. Points the sword (or finger) at the target.

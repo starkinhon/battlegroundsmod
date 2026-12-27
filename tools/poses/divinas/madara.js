@@ -201,5 +201,19 @@ const SKILLS = [
     })() },
 ];
 SKILLS.unshift(SKILLS.pop()); // o Agarrão abre a página
-const api = { SKILLS }; if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;
+// O Agarrão vira três clipes: a investida (espera no "soltar" até pegar ou errar), a pega (começa no tick em que a mão
+// fecha) e o alvo (contado a partir de onde o servidor segura quem foi pego).
+function EXPORTA(grava, B, T) {
+  const A = SKILLS.find(k => k.id === 'madara.agarrao'), PEGA = 16, BATE = 49, ALT = 7.7, LONGE = 11.1;
+  // investida: arma, some no tick 4 e já espera com o braço armado de quem vai surgir; errou, volta a ficar em pé
+  const surge = A.chaves.find(c => c.t === 15), antes = A.chaves.filter(c => c.t <= 6);
+  grava('madara.agarrao_dash', [...antes, { ...surge, t: 10, nome: undefined }, { t: 17, ease: 'linear' }, { t: 26, ...A.chaves[A.chaves.length - 1], hip: [0, 12, 0], fr: [-2, 0, 0], fl: [2, 0, 0], t: 26 }], 26, { soltar: 17 });
+  const quando = t => t < .5 ? PEGA - .5 + t * 2 : PEGA + t;
+  grava('madara.agarrao_pega', A.chaves, A.fim - PEGA, { quando, livre: A.livre - PEGA });
+  // quem foi pego: o servidor segura os pés a 0,45 bloco, desce em 3 ticks e deixa preso no chão mais 50
+  const raiz = t => new T.Vector3(0, t < BATE - 3 ? ALT : ALT * (1 - Math.min(1, (t - BATE + 3) / 3) ** 2), LONGE);
+  grava('madara.agarrao_alvo', A.vitima, 83, { quando, raiz, mira: false, reto: true });
+  return ['madara.agarrao'];
+}
+const api = { EXPORTA, SKILLS }; if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;
 })(typeof window !== 'undefined' ? window : globalThis);

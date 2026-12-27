@@ -12,7 +12,7 @@ import java.util.List;
 // target freezes), "peteleco" (the flick), "subir" (the target flying up), "aproximar" (the close shot of the hand
 // starts), "tapa" (the slap), "chao" (the target hits the ground), "pousar" (he is back on the ground).
 public record DestructionBopSpec(String skill, String nome, Alvo alvo, Tempo tempo, Peteleco peteleco, Tapa tapa, Chao chao,
-        Rastro rastro, Cutscene cutscene, Animacao animacao, List<Som> sons) {
+        Rastro rastro, Cutscene cutscene, List<Som> sons) {
 
     // alcance: how far he can pick a target. distancia: how far in front of them he appears.
     public record Alvo(double alcance, double distancia) {
@@ -48,14 +48,12 @@ public record DestructionBopSpec(String skill, String nome, Alvo alvo, Tempo tem
     public record Cutscene(boolean ativa, int depoisTicks, int voltarTicks, boolean barrasPretas, boolean intangivel) {
     }
 
-    // Bills: preparo (finger ready), peteleco (the flick), olhar (watching them go up), tapaPreparo (back in the air,
-    // hand low), encostar (hand on the shoulder, reached slowly over the close shot), tapa (the slap). The target:
-    // alvoSubir (thrown up) and alvoCair (falling).
-    public record Animacao(int transicaoTicks, SkillSpec.Pose preparo, SkillSpec.Pose peteleco, SkillSpec.Pose olhar, SkillSpec.Pose tapaPreparo,
-            SkillSpec.Pose encostar, SkillSpec.Pose tapa, SkillSpec.Pose alvoSubir, SkillSpec.Pose alvoCair) {
-    }
-
     public static final String SKILL = "bills.destruction_bop";
+    // The body animations (animations/*.json, made with tools/poses/divinas on these same ticks): showing up in front of
+    // the target, the move from the moment it freezes, and the target's own until it is out of the hole.
+    public static final String ANIM_TELL = "bills.bop_surge";
+    public static final String ANIM = "bills.bop";
+    public static final String ANIM_VICTIM = "bills.bop_alvo";
 
     public static DestructionBopSpec get(boolean awakened) {
         return SkillSpecs.get(SKILL, DestructionBopSpec.class, awakened);
@@ -93,58 +91,5 @@ public record DestructionBopSpec(String skill, String nome, Alvo alvo, Tempo tem
 
     public int landTick() {
         return Math.max(groundTick(), slapTick() + Math.max(0, tempo.depoisTapaTicks()));
-    }
-
-    // "bills" is his whole move; "alvo" is what the target's body does.
-    public PoseTimeline phase(String name) {
-        double tr = Math.max(1, animacao.transicaoTicks());
-        int flick = flickTick();
-        int vanish = vanishTick();
-        int appear = appearTick();
-        int close = closeTick();
-        int slap = slapTick();
-        int land = landTick();
-        if ("alvo".equals(name)) {
-            int ground = groundTick();
-            double free = ground + Math.max(0, chao.presoTicks());
-            return PoseTimeline.of(free + tr * 4, t -> {
-                if (t < flick) {
-                    return SkillSpec.Pose.ZERO;
-                }
-                if (t < slap) {
-                    return SkillSpec.Pose.ZERO.lerp(animacao.alvoSubir(), smooth((t - flick) / tr));
-                }
-                if (t < free) {
-                    return animacao.alvoSubir().lerp(animacao.alvoCair(), smooth((t - slap) / tr));
-                }
-                return animacao.alvoCair().lerp(SkillSpec.Pose.ZERO, smooth((t - free) / (tr * 4)));
-            });
-        }
-        return PoseTimeline.of(land + tr * 4, t -> {
-            if (t < flick) {
-                return SkillSpec.Pose.ZERO.lerp(animacao.preparo(), smooth(t / Math.min(flick, tr * 3)));
-            }
-            if (t < vanish) {
-                SkillSpec.Pose hit = animacao.preparo().lerp(animacao.peteleco(), smooth((t - flick) / tr));
-                double after = flick + tr + 3;
-                return t < after ? hit : animacao.peteleco().lerp(animacao.olhar(), smooth((t - after) / (tr * 2)));
-            }
-            if (t < close) {
-                // Hidden until he comes back, then waiting behind them.
-                return t < appear ? animacao.olhar() : animacao.tapaPreparo();
-            }
-            if (t < slap) {
-                return animacao.tapaPreparo().lerp(animacao.encostar(), smooth((t - close) / Math.max(1, slap - close)));
-            }
-            if (t < land) {
-                return animacao.encostar().lerp(animacao.tapa(), smooth((t - slap) / tr));
-            }
-            return animacao.tapa().lerp(SkillSpec.Pose.ZERO, smooth((t - land) / (tr * 4)));
-        });
-    }
-
-    private static double smooth(double x) {
-        x = Math.max(0, Math.min(1, x));
-        return x * x * (3 - 2 * x);
     }
 }
