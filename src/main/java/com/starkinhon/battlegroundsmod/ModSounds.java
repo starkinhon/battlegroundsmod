@@ -260,6 +260,59 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> MAKIMA_CONTRATO_PAGA = register("makima_contrato_paga", 48);
     public static final Supplier<SoundEvent> MAKIMA_CONTRATO_VOLTA = register("makima_contrato_volta", 40);
     public static final Supplier<SoundEvent> MAKIMA_CONTRATO_ESTOURA = register("makima_contrato_estoura", 96);
+    // Luffy, in every Gear (tools/sounds/luffy_sounds.py).
+    public static final Supplier<SoundEvent> LUFFY_GEAR_2 = register("luffy_gear_2", 80);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_3 = register("luffy_gear_3", 80);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_4 = register("luffy_gear_4", 128);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_DESCE = register("luffy_gear_desce", 48);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_ACABA = register("luffy_gear_acaba", 64);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_5 = register("luffy_gear_5", 256);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_5_BATE = register("luffy_gear_5_bate", 64);
+    public static final Supplier<SoundEvent> LUFFY_GEAR_5_ACABA = register("luffy_gear_5_acaba", 80);
+    public static final Supplier<SoundEvent> LUFFY_PISTOL_SOLTA = register("luffy_pistol_solta", 64);
+    public static final Supplier<SoundEvent> LUFFY_PISTOL_ACERTA = register("luffy_pistol_acerta", 80);
+    public static final Supplier<SoundEvent> LUFFY_JET_SOLTA = register("luffy_jet_solta", 80);
+    public static final Supplier<SoundEvent> LUFFY_JET_ACERTA = register("luffy_jet_acerta", 128);
+    public static final Supplier<SoundEvent> LUFFY_GIGANT_SOLTA = register("luffy_gigant_solta", 96);
+    public static final Supplier<SoundEvent> LUFFY_GIGANT_ACERTA = register("luffy_gigant_acerta", 224);
+    public static final Supplier<SoundEvent> LUFFY_KONG_SOLTA = register("luffy_kong_solta", 96);
+    public static final Supplier<SoundEvent> LUFFY_KONG_ACERTA = register("luffy_kong_acerta", 288);
+    public static final Supplier<SoundEvent> LUFFY_BAJRANG_SOLTA = register("luffy_bajrang_solta", 128);
+    public static final Supplier<SoundEvent> LUFFY_BAJRANG_ACERTA = register("luffy_bajrang_acerta", 320);
+    public static final Supplier<SoundEvent> LUFFY_GATLING = register("luffy_gatling", 64);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_JET = register("luffy_gatling_jet", 80);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_ELEFANTE = register("luffy_gatling_elefante", 96);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_KONG = register("luffy_gatling_kong", 96);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_NIKA = register("luffy_gatling_nika", 96);
+    public static final Supplier<SoundEvent> LUFFY_BATE = register("luffy_bate", 64);
+    public static final Supplier<SoundEvent> LUFFY_BATE_FORTE = register("luffy_bate_forte", 96);
+    public static final Supplier<SoundEvent> LUFFY_BATE_MOLA = register("luffy_bate_mola", 96);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_FIM = register("luffy_gatling_fim", 80);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_JET_FIM = register("luffy_gatling_jet_fim", 128);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_ELEFANTE_FIM = register("luffy_gatling_elefante_fim", 224);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_KONG_FIM = register("luffy_gatling_kong_fim", 256);
+    public static final Supplier<SoundEvent> LUFFY_GATLING_NIKA_FIM = register("luffy_gatling_nika_fim", 256);
+    public static final Supplier<SoundEvent> LUFFY_BAZOOKA_SOLTA = register("luffy_bazooka_solta", 64);
+    public static final Supplier<SoundEvent> LUFFY_BAZOOKA_ACERTA = register("luffy_bazooka_acerta", 96);
+    public static final Supplier<SoundEvent> LUFFY_BAZOOKA_JET_SOLTA = register("luffy_bazooka_jet_solta", 80);
+    public static final Supplier<SoundEvent> LUFFY_BAZOOKA_JET_ACERTA = register("luffy_bazooka_jet_acerta", 144);
+    public static final Supplier<SoundEvent> LUFFY_GRIZZLY_SOLTA = register("luffy_grizzly_solta", 96);
+    public static final Supplier<SoundEvent> LUFFY_GRIZZLY_ACERTA = register("luffy_grizzly_acerta", 224);
+    public static final Supplier<SoundEvent> LUFFY_LEO_SOLTA = register("luffy_leo_solta", 96);
+    public static final Supplier<SoundEvent> LUFFY_LEO_ACERTA = register("luffy_leo_acerta", 288);
+    public static final Supplier<SoundEvent> LUFFY_PALMA_SOLTA = register("luffy_palma_solta", 128);
+    public static final Supplier<SoundEvent> LUFFY_PALMA_ACERTA = register("luffy_palma_acerta", 320);
+    public static final Supplier<SoundEvent> LUFFY_RIFLE_SOLTA = register("luffy_rifle_solta", 64);
+    public static final Supplier<SoundEvent> LUFFY_RIFLE_ACERTA = register("luffy_rifle_acerta", 112);
+    public static final Supplier<SoundEvent> LUFFY_MERGULHO_SOME = register("luffy_mergulho_some", 80);
+    public static final Supplier<SoundEvent> LUFFY_MERGULHO_ACERTA = register("luffy_mergulho_acerta", 224);
+    public static final Supplier<SoundEvent> LUFFY_MERGULHO_VOLTA = register("luffy_mergulho_volta", 48);
+    public static final Supplier<SoundEvent> LUFFY_FUSEN_ENCHE = register("luffy_fusen_enche", 96);
+    public static final Supplier<SoundEvent> LUFFY_FUSEN_DEVOLVE = register("luffy_fusen_devolve", 112);
+    public static final Supplier<SoundEvent> LUFFY_KING_SOLTA = register("luffy_king_solta", 128);
+    public static final Supplier<SoundEvent> LUFFY_KING_ACERTA = register("luffy_king_acerta", 480);
+    public static final Supplier<SoundEvent> LUFFY_RAIO_PEGA = register("luffy_raio_pega", 160);
+    public static final Supplier<SoundEvent> LUFFY_RAIO_ACERTA = register("luffy_raio_acerta", 448);
     // Sukuna, all but the Shrine, Stark's (tools/sounds/sukuna_sounds.py).
     public static final Supplier<SoundEvent> SUKUNA_DESM_CORTE = register("sukuna_desm_corte", 96);
     public static final Supplier<SoundEvent> SUKUNA_DESM_RAJADA = register("sukuna_desm_rajada", 128);
@@ -590,6 +643,14 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SAITAMA_C_SERIO = register("saitama_c_serio");
     public static final Supplier<SoundEvent> SAITAMA_X_SERIO = register("saitama_x_serio");
     public static final Supplier<SoundEvent> SAITAMA_V_SERIO = register("saitama_v_serio");
+    // Saitama's Soco Normal and Pulo + Soco (tools/sounds/saitama_sounds.py).
+    public static final Supplier<SoundEvent> SAITAMA_NORMAL_ARMA = register("saitama_normal_arma", 48);
+    public static final Supplier<SoundEvent> SAITAMA_NORMAL_SOLTA = register("saitama_normal_solta", 224);
+    public static final Supplier<SoundEvent> SAITAMA_NORMAL_ACERTA = register("saitama_normal_acerta", 128);
+    public static final Supplier<SoundEvent> SAITAMA_PULO_ARMA = register("saitama_pulo_arma", 48);
+    public static final Supplier<SoundEvent> SAITAMA_PULO_SALTA = register("saitama_pulo_salta", 128);
+    public static final Supplier<SoundEvent> SAITAMA_PULO_CAI = register("saitama_pulo_cai", 224);
+    public static final Supplier<SoundEvent> SAITAMA_PULO_ESTOURA = register("saitama_pulo_estoura", 448);
 
     private ModSounds() {
     }

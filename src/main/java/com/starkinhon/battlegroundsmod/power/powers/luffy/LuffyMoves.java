@@ -5,8 +5,10 @@ package com.starkinhon.battlegroundsmod.power.powers.luffy;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -15,12 +17,12 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmSerious;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -166,9 +168,15 @@ public final class LuffyMoves {
         }
     }
 
-    private static void sound(ServerLevel level, Vec3 p, SoundEvent s, float v, float pitch) {
-        SubCommon.sound(level, p, s, v, pitch);
-    }
+    // ---------- the sounds, one per Gear (toque, G2, G3, G4, G5): the arm on his side, the blow where it lands ----------
+
+    private static final List<Supplier<SoundEvent>> PISTOL_GO = List.of(ModSounds.LUFFY_PISTOL_SOLTA, ModSounds.LUFFY_JET_SOLTA, ModSounds.LUFFY_GIGANT_SOLTA, ModSounds.LUFFY_KONG_SOLTA, ModSounds.LUFFY_BAJRANG_SOLTA);
+    private static final List<Supplier<SoundEvent>> PISTOL_HIT = List.of(ModSounds.LUFFY_PISTOL_ACERTA, ModSounds.LUFFY_JET_ACERTA, ModSounds.LUFFY_GIGANT_ACERTA, ModSounds.LUFFY_KONG_ACERTA, ModSounds.LUFFY_BAJRANG_ACERTA);
+    private static final List<Supplier<SoundEvent>> GATLING_GO = List.of(ModSounds.LUFFY_GATLING, ModSounds.LUFFY_GATLING_JET, ModSounds.LUFFY_GATLING_ELEFANTE, ModSounds.LUFFY_GATLING_KONG, ModSounds.LUFFY_GATLING_NIKA);
+    private static final List<Supplier<SoundEvent>> GATLING_BLOW = List.of(ModSounds.LUFFY_BATE, ModSounds.LUFFY_BATE, ModSounds.LUFFY_BATE_FORTE, ModSounds.LUFFY_BATE_FORTE, ModSounds.LUFFY_BATE_MOLA);
+    private static final List<Supplier<SoundEvent>> GATLING_END = List.of(ModSounds.LUFFY_GATLING_FIM, ModSounds.LUFFY_GATLING_JET_FIM, ModSounds.LUFFY_GATLING_ELEFANTE_FIM, ModSounds.LUFFY_GATLING_KONG_FIM, ModSounds.LUFFY_GATLING_NIKA_FIM);
+    private static final List<Supplier<SoundEvent>> BAZOOKA_GO = List.of(ModSounds.LUFFY_BAZOOKA_SOLTA, ModSounds.LUFFY_BAZOOKA_JET_SOLTA, ModSounds.LUFFY_GRIZZLY_SOLTA, ModSounds.LUFFY_LEO_SOLTA, ModSounds.LUFFY_PALMA_SOLTA);
+    private static final List<Supplier<SoundEvent>> BAZOOKA_HIT = List.of(ModSounds.LUFFY_BAZOOKA_ACERTA, ModSounds.LUFFY_BAZOOKA_JET_ACERTA, ModSounds.LUFFY_GRIZZLY_ACERTA, ModSounds.LUFFY_LEO_ACERTA, ModSounds.LUFFY_PALMA_ACERTA);
 
     // ---------- a move goes off ----------
 
@@ -229,26 +237,25 @@ public final class LuffyMoves {
         int[] hitAt = {at(0.12), 0, at(0.42), at(0.07), at(0.3)};
         SubCommon.busy(caster, hitAt[gear] + 6);
         Freeze.holdLookFree(caster, hitAt[gear] + 3);
-        sound(level, caster.position(), gear == 1 ? SoundEvents.FIREWORK_ROCKET_LAUNCH : SoundEvents.FISHING_BOBBER_THROW, 1.2f, gear >= 2 ? 0.5f : 0.8f);
+        MoveSound.own(level, Luffy.body(caster), PISTOL_GO.get(gear));
         Tasks.later(hitAt[gear], () -> {
             if (guard.broken()) {
                 return;
             }
             Vec3 p = target != null && target.isAlive() ? Combat.center(target) : aim;
+            MoveSound.loose(level, p, PISTOL_HIT.get(gear));
             switch (gear) {
                 case 0 -> {
                     for (LivingEntity e : struck(caster, level, target, aim, 0.9)) {
                         hit(caster, e, 12f, 12);
                         launch(level, caster, e, dir.scale(0.9).add(0, 0.3, 0));
                     }
-                    sound(level, p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f);
                 }
                 case 1 -> {
                     for (LivingEntity e : struck(caster, level, target, aim, 1.2)) {
                         hit(caster, e, 22f, 22);
                         launch(level, caster, e, dir.scale(2.6).add(0, 0.5, 0));
                     }
-                    sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.6f);
                 }
                 case 2 -> {
                     for (LivingEntity e : struck(caster, level, target, aim, 3.4)) {
@@ -256,7 +263,6 @@ public final class LuffyMoves {
                         Freeze.hold(e, 18);
                     }
                     dent(caster, level, new Vec3(p.x, p.y, p.z), 3.4, 2.2, 380, 0);
-                    sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.6f);
                 }
                 case 3 -> {
                     for (LivingEntity e : struck(caster, level, target, aim, 1.8)) {
@@ -269,7 +275,6 @@ public final class LuffyMoves {
                     for (int i = 0; i < 6; i++) {
                         dent(caster, level, o.add(dir.scale(2 + i * 2.2)), 0.6 + i * 0.12 + 0.6, 1, i == 0 ? 260 : 0, 0);
                     }
-                    sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.7f);
                 }
                 default -> {
                     Set<LivingEntity> hitSet = new HashSet<>();
@@ -286,8 +291,6 @@ public final class LuffyMoves {
                     rubber(caster, level, p, 1);
                     dent(caster, level, p, 6, 0, 300, 1);
                     reverb(level, caster, p, 14, 8f, hitSet);
-                    sound(level, p, SoundEvents.SLIME_BLOCK_FALL, 2f, 0.5f);
-                    sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.9f);
                 }
             }
         });
@@ -303,6 +306,8 @@ public final class LuffyMoves {
         SubCommon.busy(caster, end + 6);
         Freeze.holdLookFree(caster, end + 4);
         double reach = REACH[1][gear];
+        // the arms, for as long as they last
+        MoveSound.own(level, Luffy.body(caster), GATLING_GO.get(gear));
         // The small punches' damage lands in blows every 4 ticks (the Escudo de tier takes a flat part off every blow, so
         // a dozen 1-2 damage punches did nothing against a higher tier; armor also eats small blows more).
         java.util.Map<LivingEntity, Float> owed = new java.util.HashMap<>();
@@ -317,6 +322,10 @@ public final class LuffyMoves {
                         hit(caster, e, amount, 0);
                     }
                 });
+                if (age < end && !owed.isEmpty()) {
+                    // one voice for everyone in front of the fists
+                    MoveSound.loose(level, Combat.center(t != null ? t : owed.keySet().iterator().next()), GATLING_BLOW.get(gear), 1, MoveSound.vary());
+                }
                 owed.clear();
             }
             if (age < end) {
@@ -339,8 +348,6 @@ public final class LuffyMoves {
                         rubber(caster, level, t.position(), 0.55 + SubCommon.RANDOM.nextDouble() * 0.25);
                         dent(caster, level, t.position(), 4, 0, 14, 1);
                     }
-                    sound(level, caster.getEyePosition().add(dir.scale(2)), gear == 2 ? SoundEvents.GENERIC_EXPLODE.value() : SoundEvents.PLAYER_ATTACK_WEAK,
-                            gear == 2 ? 0.6f : 0.5f, 1.1f + 0.3f * SubCommon.RANDOM.nextFloat());
                 }
                 return false;
             }
@@ -365,7 +372,7 @@ public final class LuffyMoves {
                 rubber(caster, level, p, 1);
                 reverb(level, caster, p, 12, 6f, hitSet);
             }
-            sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 1f + 0.2f * gear, 1.4f - 0.15f * gear);
+            MoveSound.loose(level, p, GATLING_END.get(gear));
             return true;
         });
     }
@@ -376,7 +383,7 @@ public final class LuffyMoves {
         int[] hitAt = {at(0.32), at(0.14), at(0.67), at(0.5), at(0.46)};
         SubCommon.busy(caster, hitAt[gear] + 8);
         Freeze.holdLookFree(caster, hitAt[gear] + 4);
-        sound(level, caster.position(), SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.6f);
+        MoveSound.own(level, Luffy.body(caster), BAZOOKA_GO.get(gear));
         Tasks.later(hitAt[gear], () -> {
             if (guard.broken()) {
                 return;
@@ -435,7 +442,7 @@ public final class LuffyMoves {
                 default -> {
                 }
             }
-            sound(level, p, gear == 4 ? SoundEvents.SLIME_BLOCK_FALL : SoundEvents.GENERIC_EXPLODE.value(), 1.2f + 0.2f * gear, gear == 4 ? 0.6f : 1.4f - 0.15f * gear);
+            MoveSound.loose(level, p, BAZOOKA_HIT.get(gear));
         });
     }
 
@@ -455,6 +462,7 @@ public final class LuffyMoves {
     private static void rifle(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 aim, Vec3 dir, SubCommon.Guard guard) {
         SubCommon.busy(caster, 10);
         Freeze.holdLookFree(caster, 6);
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_RIFLE_SOLTA);
         Tasks.later(at(0.13), () -> {
             if (guard.broken()) {
                 return;
@@ -464,8 +472,7 @@ public final class LuffyMoves {
                 hit(caster, e, 30f, 30);
                 launch(level, caster, e, dir.scale(1.6).add(0, 0.4, 0));
             }
-            sound(level, aim, SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.4f, 1.2f);
-            sound(level, aim, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.8f);
+            MoveSound.loose(level, target != null && target.isAlive() ? Combat.center(target) : aim, ModSounds.LUFFY_RIFLE_ACERTA);
         });
     }
 
@@ -473,7 +480,7 @@ public final class LuffyMoves {
     private static void mergulho(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 aim, Vec3 dir, SubCommon.Guard guard) {
         Vec3 ground = target != null ? target.position() : SubCommon.ground(level, aim);
         SubCommon.busy(caster, at(1.3));
-        sound(level, caster.position(), SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 1.6f);
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_MERGULHO_SOME);
         if (target != null) {
             Freeze.hold(target, at(0.35));
         }
@@ -495,7 +502,10 @@ public final class LuffyMoves {
                     Freeze.hold(e, 20);
                 }
                 dent(caster, level, c, 3.4, 2.4, 340, 0);
-                sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.8f);
+                MoveSound.loose(level, c, ModSounds.LUFFY_MERGULHO_ACERTA);
+            }
+            if (age == land + at(0.45)) {
+                MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_MERGULHO_VOLTA);
             }
             if (age > land && age < endT) {
                 // a flip back, onto his feet beside the crater
@@ -515,7 +525,7 @@ public final class LuffyMoves {
     private static void fusen(LivingEntity caster, ServerLevel level, SubCommon.Guard guard) {
         SubCommon.busy(caster, FUSEN_TICKS);
         SubCommon.setState(caster, Luffy.FUSEN, FUSEN_TICKS);
-        sound(level, caster.position(), SoundEvents.PUFFER_FISH_BLOW_UP, 2f, 0.5f);
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_FUSEN_ENCHE);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.clearState(caster, Luffy.FUSEN);
@@ -532,7 +542,7 @@ public final class LuffyMoves {
                 p.setDeltaMovement(v.scale(-2));
                 p.hurtMarked = true;
                 p.setOwner(caster);
-                sound(level, p.position(), SoundEvents.SLIME_JUMP, 1.6f, 0.6f);
+                bounceBack(level, caster);
                 SubNet.send(level, SubNet.LUFFY_DENT, 0, p.position(), v.normalize().scale(-1), 0, 0, 2);
             }
             if (age >= FUSEN_TICKS) {
@@ -541,6 +551,13 @@ public final class LuffyMoves {
             }
             return false;
         });
+    }
+
+    // What sank into the balloon goes back (a hail of arrows is one voice).
+    private static void bounceBack(ServerLevel level, LivingEntity balloon) {
+        if (MoveSound.paced(level, balloon, "luffy_fusen", 3)) {
+            MoveSound.loose(level, Luffy.body(balloon), ModSounds.LUFFY_FUSEN_DEVOLVE, 1, MoveSound.vary());
+        }
     }
 
     // Blows taken in the balloon come back (LivingIncomingDamageEvent, before the defenses).
@@ -557,7 +574,7 @@ public final class LuffyMoves {
             Stun.apply(enemy, 30);
             launch(level, target, enemy, dir.scale(2.4).add(0, 0.5, 0));
             SubNet.send(level, SubNet.LUFFY_DENT, 0, Combat.center(enemy), dir, 0, 0, 2);
-            SubCommon.sound(level, target.position(), SoundEvents.SLIME_JUMP, 2f, 0.5f);
+            bounceBack(level, target);
         }
     }
 
@@ -565,6 +582,7 @@ public final class LuffyMoves {
     private static void kingKong(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 aim, Vec3 dir, SubCommon.Guard guard) {
         SubCommon.busy(caster, 12);
         Freeze.holdLookFree(caster, 6);
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_KING_SOLTA);
         Tasks.later(at(0.07), () -> {
             if (guard.broken()) {
                 return;
@@ -580,8 +598,7 @@ public final class LuffyMoves {
             for (int i = 0; i < 10; i++) {
                 dent(caster, level, o.add(dir.scale(3 + i * 3)), 1 + i * 0.15 + 0.5, 1.6, i == 0 ? 420 : 0, 0);
             }
-            sound(level, aim, SoundEvents.GENERIC_EXPLODE.value(), 2.4f, 0.5f);
-            sound(level, aim, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.6f);
+            MoveSound.loose(level, target != null && target.isAlive() ? Combat.center(target) : aim, ModSounds.LUFFY_KING_ACERTA);
         });
     }
 
@@ -590,8 +607,7 @@ public final class LuffyMoves {
         int hitT = at(1.13);
         SubCommon.busy(caster, hitT + 6);
         Freeze.holdLookFree(caster, hitT + 2);
-        sound(level, caster.position(), SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, 1f);
-        Tasks.later(at(0.4), () -> sound(level, caster.position(), SoundEvents.SLIME_JUMP, 1.6f, 0.5f));
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_RAIO_PEGA);
         Tasks.later(hitT, () -> {
             if (guard.broken()) {
                 return;
@@ -617,8 +633,7 @@ public final class LuffyMoves {
             }
             rubber(caster, level, p, 1.3);
             dent(caster, level, p, 7, 0, 260, 1);
-            sound(level, p, SoundEvents.LIGHTNING_BOLT_IMPACT, 2.4f, 0.8f);
-            sound(level, p, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, 0.7f);
+            MoveSound.loose(level, p, ModSounds.LUFFY_RAIO_ACERTA);
         });
     }
 }

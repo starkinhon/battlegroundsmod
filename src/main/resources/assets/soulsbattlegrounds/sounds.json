@@ -2061,6 +2061,506 @@
       }
     ]
   },
+  "luffy_gear_2": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_2",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_2",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_gear_3": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_3",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_3",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_gear_4": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_4",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_4",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_gear_desce": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_desce",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_desce",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "luffy_gear_acaba": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_acaba",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_acaba",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_gear_5": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_5",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_5",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "luffy_gear_5_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_5_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_5_bate",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_gear_5_acaba": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_5_acaba",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gear_5_acaba",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_pistol_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_pistol_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/pistol_solta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_pistol_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_pistol_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/pistol_acerta",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_jet_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_jet_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/jet_solta",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_jet_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_jet_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/jet_acerta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_gigant_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gigant_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gigant_solta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_gigant_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gigant_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gigant_acerta",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "luffy_kong_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_kong_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/kong_solta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_kong_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_kong_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/kong_acerta",
+        "attenuation_distance": 288
+      }
+    ]
+  },
+  "luffy_bajrang_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bajrang_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bajrang_solta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_bajrang_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bajrang_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bajrang_acerta",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "luffy_gatling": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_gatling_jet": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_jet",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_jet",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_gatling_elefante": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_elefante",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_elefante",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_gatling_kong": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_kong",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_kong",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_gatling_nika": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_nika",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_nika",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_bate": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bate",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bate_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_4",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_bate_forte": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bate_forte",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bate_forte_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_forte_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_forte_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_bate_mola": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bate_mola",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bate_mola_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_mola_2",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/bate_mola_3",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_gatling_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_fim",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_gatling_jet_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_jet_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_jet_fim",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_gatling_elefante_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_elefante_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_elefante_fim",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "luffy_gatling_kong_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_kong_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_kong_fim",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "luffy_gatling_nika_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_gatling_nika_fim",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/gatling_nika_fim",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "luffy_bazooka_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bazooka_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bazooka_solta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_bazooka_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bazooka_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bazooka_acerta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_bazooka_jet_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bazooka_jet_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bazooka_jet_solta",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_bazooka_jet_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_bazooka_jet_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/bazooka_jet_acerta",
+        "attenuation_distance": 144
+      }
+    ]
+  },
+  "luffy_grizzly_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_grizzly_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/grizzly_solta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_grizzly_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_grizzly_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/grizzly_acerta",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "luffy_leo_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_leo_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/leo_solta",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_leo_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_leo_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/leo_acerta",
+        "attenuation_distance": 288
+      }
+    ]
+  },
+  "luffy_palma_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_palma_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/palma_solta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_palma_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_palma_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/palma_acerta",
+        "attenuation_distance": 320
+      }
+    ]
+  },
+  "luffy_rifle_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_rifle_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/rifle_solta",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "luffy_rifle_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_rifle_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/rifle_acerta",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "luffy_mergulho_some": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_mergulho_some",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/mergulho_some",
+        "attenuation_distance": 80
+      }
+    ]
+  },
+  "luffy_mergulho_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_mergulho_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/mergulho_acerta",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "luffy_mergulho_volta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_mergulho_volta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/mergulho_volta",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "luffy_fusen_enche": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_fusen_enche",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/fusen_enche",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "luffy_fusen_devolve": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_fusen_devolve",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/fusen_devolve_1",
+        "attenuation_distance": 112
+      },
+      {
+        "name": "soulsbattlegrounds:luffy/fusen_devolve_2",
+        "attenuation_distance": 112
+      }
+    ]
+  },
+  "luffy_king_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_king_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/king_solta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "luffy_king_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_king_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/king_acerta",
+        "attenuation_distance": 480
+      }
+    ]
+  },
+  "luffy_raio_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_raio_pega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/raio_pega",
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "luffy_raio_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_raio_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/raio_acerta",
+        "attenuation_distance": 448
+      }
+    ]
+  },
   "sukuna_desm_corte": {
     "subtitle": "subtitles.soulsbattlegrounds.sukuna_desm_corte",
     "sounds": [
@@ -5237,6 +5737,69 @@
       {
         "name": "soulsbattlegrounds:sukuna/dominio_cortes",
         "stream": true
+      }
+    ]
+  },
+  "saitama_normal_arma": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_normal_arma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/normal_arma",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_normal_solta": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_normal_solta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/normal_solta",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "saitama_normal_acerta": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_normal_acerta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/normal_acerta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "saitama_pulo_arma": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_pulo_arma",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/pulo_arma",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "saitama_pulo_salta": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_pulo_salta",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/pulo_salta",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "saitama_pulo_cai": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_pulo_cai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/pulo_cai",
+        "attenuation_distance": 224
+      }
+    ]
+  },
+  "saitama_pulo_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.saitama_pulo_estoura",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:saitama/pulo_estoura",
+        "attenuation_distance": 448
       }
     ]
   },
