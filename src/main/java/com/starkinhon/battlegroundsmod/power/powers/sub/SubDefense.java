@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
@@ -67,6 +68,23 @@ public final class SubDefense {
         return s;
     }
 
+    // An arrow only hurts when it is already on the body, past the wall: what counts is the way it came, from who shot it
+    // (or straight back along its flight, when nobody did) to the target. Whoever shoots from inside the wall still hits.
+    private static boolean flewThrough(Shield s, Entity source, Entity attacker, Vec3 hit) {
+        if (!(source instanceof Projectile)) {
+            return false;
+        }
+        Vec3 origin = attacker != null && attacker != source ? attacker.getEyePosition()
+                : hit.subtract(source.getDeltaMovement().normalize().scale(16));
+        double before = origin.subtract(s.center).dot(s.facing);
+        double after = hit.subtract(s.center).dot(s.facing);
+        if (before <= 0 || after >= before) {
+            return false;
+        }
+        Vec3 crossing = origin.lerp(hit, Math.min(1, before / (before - after)));
+        return crossing.distanceTo(s.center) <= s.size * 0.9 + 1;
+    }
+
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
         Entity source = event.getSource().getDirectEntity();
@@ -90,7 +108,7 @@ public final class SubDefense {
                 if (behind < -0.6 || behind > 5 || rel.subtract(s.facing.scale(-behind)).length() > s.size * 0.9 + 1) {
                     continue;
                 }
-                if (from.subtract(s.center).dot(s.facing) <= 0) {
+                if (from.subtract(s.center).dot(s.facing) <= 0 && !flewThrough(s, source, attacker, Combat.center(target))) {
                     continue;
                 }
                 event.setCanceled(true);
