@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -19,13 +20,13 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -158,7 +159,7 @@ public final class Miwa {
 
     private static void click(ServerLevel level, LivingEntity caster, float size) {
         SubNet.send(level, SubNet.MW_GLINT, 0, scabbard(caster), Vec3.ZERO, size, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.TRIPWIRE_CLICK_ON, 1.2f, 1.8f);
+        MoveSound.loose(level, caster.position(), ModSounds.MIWA_CLIQUE);
     }
 
     // The draw's arc round her (style 0 a draw, 1 the ult's ring, 2 its inner ring); width < 0 sweeps the other way.
@@ -176,8 +177,10 @@ public final class Miwa {
         if (stun > 0) {
             Stun.apply(t, stun, full);
         }
-        SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.6f);
-        SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, 1.4f);
+        // (one per tick: the perfect draw and the ult have their own)
+        if (MoveSound.paced(level, caster, "miwa_corta", 1)) {
+            MoveSound.loose(level, t.position(), ModSounds.MIWA_CORTA);
+        }
     }
 
     // ---------- Z: Batto ----------
@@ -192,13 +195,14 @@ public final class Miwa {
         int ring = SubNet.newId(), inner = SubNet.newId();
         SubCommon.pose(caster, "miwa.postura");
         SubCommon.busy(caster, most + 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.6f);
+        int voice = MoveSound.held(level, caster.position(), ModSounds.MIWA_POSTURA, 1);
         if (at == PERFECT_AT_DOMAIN) {
             SubCommon.warn(caster, "miwa.fast_ring");
         }
         Tasks.add(age -> {
             boolean win = Math.abs(age - at) <= PERFECT_WIN;
             if (guard.broken()) {
+                MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "miwa.postura");
                 rings(level, caster, ring, inner, 0, win, true);
                 return true;
@@ -207,7 +211,7 @@ public final class Miwa {
                 // The moment to let go: a big glint on the scabbard, the click and a bell only she hears.
                 click(level, caster, 1.4f);
                 if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
-                    player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.9f);
+                    player.playNotifySound(ModSounds.MIWA_SINO.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 1);
                 }
             } else if (win && age % 3 == 0) {
                 SubNet.send(level, SubNet.MW_GLINT, 0, scabbard(caster), Vec3.ZERO, 0.9f, 0, 0);
@@ -219,6 +223,7 @@ public final class Miwa {
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
                 return false;
             }
+            MoveSound.release(level, voice);
             rings(level, caster, ring, inner, 1, win, true);
             draw(caster, level, win);
             return true;
@@ -268,7 +273,7 @@ public final class Miwa {
         if (path.length() > 0.5) {
             SubNet.send(level, SubNet.MW_STREAK, 0, start.add(0, 1.1, 0), path, perfect ? 0.32f : 0.24f, 0.45f, 0);
         }
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.8f);
+        MoveSound.own(level, caster.position(), perfect ? ModSounds.MIWA_SAQUE_P : ModSounds.MIWA_SAQUE);
         float mult = spend(caster);
         if (perfect) {
             // Batto Perfeito: no cooldown, and 3 s off the others (X, C, V, B).
@@ -314,6 +319,9 @@ public final class Miwa {
                     }
                     cutLine(level, t, 0.9, 1.12, 1, perfect ? 1.5f : 1f, perfect ? 1.9f : 1.4f, 0.04f);
                     if (perfect) {
+                        if (MoveSound.paced(level, caster, "miwa_corta", 1)) {
+                            MoveSound.loose(level, t.position(), ModSounds.MIWA_CORTA_P);
+                        }
                         hurt(caster, level, t, 30 * mult, JjCommon.tierStun(caster, t, 30), true);
                         Combat.push(t, dir, 1.4, 0.3);
                     } else {
@@ -376,8 +384,7 @@ public final class Miwa {
         SubCommon.Guard guard = SubCommon.guard(caster);
         // At once and without locking her: no stance, no busy.
         DbCommon.cooldown(caster, 1, 10);
-        SubCommon.sound(level, center0, SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
-        SubCommon.sound(level, center0, SoundEvents.TRIPWIRE_CLICK_ON, 1.2f, 1.8f);
+        MoveSound.loose(level, center0, ModSounds.MIWA_DOM_ABRE);
         boolean mob = !(caster instanceof Player);
         int mobTicks = 120;
         if (mob) {
@@ -406,7 +413,7 @@ public final class Miwa {
                 }
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
                 SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, 1, (float) RADIUS, 1);
-                SubCommon.sound(level, center, SoundEvents.BEACON_DEACTIVATE, 1f, 1.6f);
+                MoveSound.loose(level, center, ModSounds.MIWA_DOM_FECHA);
                 // Stark 2026-11-29: 20 s of cooldown
                 DbCommon.cooldown(caster, 1, 400);
                 return true;
@@ -433,6 +440,7 @@ public final class Miwa {
                     flashes[0]++;
                     SubCommon.pose(caster, flashes[0] % 2 == 0 ? "miwa.volta" : "miwa.corte");
                     arc(level, chest(caster), to, 2.4f, 2.0f, flashes[0] % 2 == 0 ? 0.14f : -0.14f, 0);
+                    MoveSound.loose(level, caster.position(), ModSounds.MIWA_SAQUE, 0.8f, MoveSound.vary());
                     cutLine(level, e, -0.61, 1.175, 1, 1, 1.4f, 0.08f);
                     hurt(caster, level, e, 7, JjCommon.control(caster, e, 15), false);
                     Combat.push(e, flash[0], 1.2, 0.3);
@@ -465,7 +473,7 @@ public final class Miwa {
         Vec3 to = SubCommon.flat(at.subtract(caster.position()));
         arc(level, chest(caster), to, 2.2f, 1.6f, 0.1f, 0);
         SubNet.send(level, SubNet.MW_GLINT, 0, at, Vec3.ZERO, 0.9f, 0, 0);
-        SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 2f);
+        MoveSound.loose(level, at, ModSounds.MIWA_TIRO_CORTA);
     }
 
     // A technique on her from outside her circle while she stands in it (JjCommon.onIncomingDamage). Returns the damage left:
@@ -498,7 +506,7 @@ public final class Miwa {
         Vec3 to = SubCommon.flat(enemy.position().subtract(miwa.position()));
         arc(level, chest(miwa), to, 1.8f, 2.6f, 0.12f, 0);
         arc(level, chest(miwa), to, 1.8f, 2.6f, -0.12f, 0);
-        SubCommon.sound(level, from, SoundEvents.ANVIL_LAND, 0.4f, 1.8f);
+        MoveSound.loose(level, from, ModSounds.MIWA_FEIXE_ABRE);
         return amount * 0.5f;
     }
 
@@ -525,7 +533,7 @@ public final class Miwa {
         SubCommon.pose(caster, "miwa.linha");
         SubCommon.busy(caster, dash + 12);
         JjCommon.carry(caster, dash, at);
-        SubCommon.sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.9f);
+        MoveSound.own(level, start, ModSounds.MIWA_LINHA);
         List<LivingEntity> hit = Combat.alongLine(level, start.add(0, 1, 0), end.add(0, 1, 0), 0.9, caster);
         Vec3 path = end.subtract(start);
         SubNet.send(level, SubNet.MW_STREAK, 0, start.add(0, 1.1, 0).subtract(dir.scale(0.3)), path.add(dir.scale(0.6)), 0.32f, 0.6f, 0);
@@ -579,7 +587,7 @@ public final class Miwa {
         SubCommon.pose(caster, "miwa.contra");
         SubCommon.busy(caster, COUNTER_TICKS);
         SubCommon.setState(caster, COUNTER, COUNTER_TICKS);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.9f);
+        MoveSound.own(level, caster.position(), ModSounds.MIWA_CONTRA_POSE);
         int id = SubNet.newId();
         Vec3 center = caster.position();
         Tasks.add(age -> {
@@ -607,7 +615,7 @@ public final class Miwa {
         SubCommon.clearState(miwa, COUNTER);
         Vec3 hitAt = chest(miwa).add(SubCommon.flat(enemy.position().subtract(miwa.position())).scale(0.35));
         SubNet.send(level, SubNet.MW_GLINT, 0, hitAt, Vec3.ZERO, 1.1f, 0, 0);
-        SubCommon.sound(level, hitAt, SoundEvents.ANVIL_LAND, 0.5f, 2f);
+        MoveSound.loose(level, hitAt, ModSounds.MIWA_CONTRA_APARA);
         Vec3 away = SubCommon.flat(enemy.position().subtract(miwa.position()));
         if (away.lengthSqr() < 1.0E-4) {
             away = SubCommon.flat(enemy.getLookAngle()).scale(-1);
@@ -629,7 +637,7 @@ public final class Miwa {
             miwa.yBodyRot = yaw;
             SubCommon.pose(miwa, "miwa.contra_saque");
             arc(level, chest(miwa), face, 2.6f, 2.4f, 0.15f, 0);
-            SubCommon.sound(level, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.8f);
+            MoveSound.own(level, to, ModSounds.MIWA_SAQUE);
             float mult = spend(miwa);
             Tasks.later(2, () -> click(level, miwa));
             Tasks.later(4, () -> {
@@ -673,7 +681,7 @@ public final class Miwa {
             // a player walks with the circle on her feet (Stark 2026-11-29); mobs keep still in it
             Freeze.holdLookFree(caster, ticks + 6);
         }
-        SubCommon.sound(level, at[0], SoundEvents.BEACON_ACTIVATE, 1.4f, 0.9f);
+        int voice = MoveSound.held(level, at[0], ModSounds.MIWA_LUA_ABRE, 1);
         Set<LivingEntity> marked = new LinkedHashSet<>();
         Vec3[] flash = {new Vec3(0, 0, -1)};
         int[] flashes = {0};
@@ -685,6 +693,7 @@ public final class Miwa {
             Vec3 center = at[0];
             Vec3 fl = new Vec3(flash[0].x, flashes[0], flash[0].z);
             if (guard.broken() || !caster.isAlive() || Stun.is(caster)) {
+                MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "miwa.lua");
                 LUA.remove(caster.getUUID());
                 Freeze.free(caster);
@@ -701,7 +710,9 @@ public final class Miwa {
                     if (Math.abs(e.getY() - center.y) < 3 && marked.add(e)) {
                         flash[0] = SubCommon.flat(e.position().subtract(center));
                         flashes[0]++;
-                        SubCommon.sound(level, e.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1f, 1.6f);
+                        if (MoveSound.paced(level, caster, "miwa_marca", 2)) {
+                            MoveSound.loose(level, e.position(), ModSounds.MIWA_LUA_MARCA);
+                        }
                     }
                 }
                 marked.removeIf(e -> !e.isAlive());
@@ -720,12 +731,14 @@ public final class Miwa {
             arc(level, ring, fwd, (float) R, Mth.TWO_PI, -0.05f, 1);
             arc(level, ring.add(0, 0.02, 0), fwd, (float) R * 0.55f, Mth.TWO_PI, -0.09f, 2);
             DbCommon.screen(level, ring, 59);
-            SubCommon.sound(level, center, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.7f);
-            SubCommon.sound(level, center, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.2f, 1.4f);
+            MoveSound.release(level, voice);
+            MoveSound.loose(level, center, ModSounds.MIWA_LUA_SAQUE);
             float mult = spend(caster);
             List<LivingEntity> cut = new ArrayList<>(marked);
             Tasks.later(3, () -> click(level, caster));
             Tasks.later(4, () -> {
+                MoveSound.paced(level, caster, "miwa_corta", 1);
+                MoveSound.loose(level, center, ModSounds.MIWA_LUA_CORTA);
                 int i = 0;
                 for (LivingEntity e : cut) {
                     if (!e.isAlive()) {

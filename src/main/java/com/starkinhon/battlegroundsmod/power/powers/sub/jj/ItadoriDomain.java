@@ -12,6 +12,7 @@ import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -22,6 +23,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.powers.DomainEscape;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
@@ -30,8 +32,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -138,6 +138,9 @@ public final class ItadoriDomain {
         int openAt = -1;
         int closeAt = -1;
         int deadAt = -1;
+        // The sign rumbling and each train going by (MoveSound.held).
+        int voice;
+        final int[] trainVoice = {0, 0};
 
         Active(LivingEntity caster, ServerLevel level, Vec3 center) {
             this.caster = caster;
@@ -174,7 +177,7 @@ public final class ItadoriDomain {
             // Opened on Gojo's or Sukuna's (in it, or caught by it): his breaks in his hands.
             SubNet.send(level, Jj2Net.ITA_DOMAIN, caster.getId(), caster.position(), new Vec3(caster.getYRot(), M_FAIL, 0), 0, 0, 0);
             Stun.apply(caster, BROKEN_HOLD);
-            SubCommon.sound(level, caster.position(), SoundEvents.GLASS_BREAK, 1.2f, 0.6f);
+            MoveSound.loose(level, caster.position(), ModSounds.ITADORI_DOM_QUEBRA, 0.8f, 1.15f);
             SubCommon.warn(caster, "itadori.dominio_quebra");
             return true;
         }
@@ -185,7 +188,7 @@ public final class ItadoriDomain {
         holdCasterFor(active, still);
         SubCommon.pose(caster, SKILL);
         send(active, M_SIGN, 0);
-        level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.4f, 0.7f);
+        active.voice = MoveSound.held(level, caster.position(), ModSounds.ITADORI_DOM_SINAL, 1);
         run(active);
         return true;
     }
@@ -396,7 +399,8 @@ public final class ItadoriDomain {
         int seed = active.level.random.nextInt(1 << 23);
         active.trains = new ItadoriTrains(seed);
         send(active, M_OPEN, seed);
-        active.level.playSound(null, active.arena.x, active.arena.y, active.arena.z, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2f, 0.6f);
+        MoveSound.release(active.level, active.voice);
+        MoveSound.loose(active.level, active.arena, ModSounds.ITADORI_DOM_ABRE);
     }
 
     private static void inside(Active active) {
@@ -447,6 +451,11 @@ public final class ItadoriDomain {
             return;
         }
         active.trains.advanceTo(active.age - active.openAt - ItadoriTrains.START);
+        for (int i = 0; i < 2; i++) {
+            if (active.trains.leaving(i)) {
+                active.trainVoice[i] = MoveSound.held(active.level, active.arena, ModSounds.ITADORI_DOM_TREM_PASSA, i == 0 ? 1 : 1.08f);
+            }
+        }
         for (Map.Entry<LivingEntity, Integer> e : active.runOver.entrySet()) {
             LivingEntity v = e.getKey();
             if (active.age == e.getValue() + TRAIN_BACK && v.isAlive() && !v.isRemoved() && active.back.containsKey(v)) {
@@ -482,8 +491,7 @@ public final class ItadoriDomain {
             Itadori.hitstop(v, 4);
             Vec3 c = Combat.center(v);
             Itadori.shock(active.level, c, 0.9f, 0xFFF6D8, 1.3f);
-            SubCommon.sound(active.level, c, SoundEvents.ANVIL_LAND, 1.4f, 0.6f);
-            SubCommon.sound(active.level, c, SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 1.3f);
+            MoveSound.loose(active.level, c, ModSounds.ITADORI_DOM_TREM_BATE);
         }
     }
 
@@ -505,8 +513,9 @@ public final class ItadoriDomain {
         // Both cuts of the X at once, on the chest (the Corte de Tesoura's own, a = 2).
         SubNet.send(active.level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), 2, 0, 0);
         SubNet.send(active.level, Jj2Net.ITA_RIP, v.getId(), v.position(), dir, 1, 0, 0);
-        SubCommon.sound(active.level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
-        SubCommon.sound(active.level, c, SoundEvents.SOUL_ESCAPE.value(), 1.4f, 0.9f);
+        if (MoveSound.paced(active.level, caster, "itadori_dom_corte", 1)) {
+            MoveSound.loose(active.level, c, ModSounds.ITADORI_DOM_CORTE);
+        }
     }
 
     // A blow of his on someone caught, inside: it lands on the soul. Called from Itadori.onHit.
@@ -526,7 +535,7 @@ public final class ItadoriDomain {
         Itadori.soulDamage(caster, target, SOUL_BLOW_DAMAGE);
         if (n < SOUL_BLOWS) {
             SubNet.send(level, Jj2Net.ITA_RIP, target.getId(), target.position(), dir, 1, 0, 0);
-            SubCommon.sound(level, c, SoundEvents.SOUL_ESCAPE.value(), 1.6f, 0.7f);
+            MoveSound.loose(level, c, ModSounds.ITADORI_DOM_ALMA);
             return;
         }
         // The last one: the soul comes out of the body and it drops.
@@ -539,9 +548,7 @@ public final class ItadoriDomain {
             PowerLogic.interrupt(target);
         }
         Combat.push(target, dir, 0.5, 0.15);
-        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.5f);
-        SubCommon.sound(level, c, SoundEvents.SOUL_ESCAPE.value(), 2f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_HEARTBEAT, 1.6f, 0.9f);
+        MoveSound.loose(level, c, ModSounds.ITADORI_ALMA_ARRANCA);
         if (caster instanceof Player player) {
             SubCommon.warn(player, "itadori.alma", Math.round(ticks / 20f));
         }
@@ -664,9 +671,19 @@ public final class ItadoriDomain {
         }
     }
 
+    private static void hush(Active active) {
+        MoveSound.release(active.level, active.voice);
+        MoveSound.release(active.level, active.trainVoice[0]);
+        MoveSound.release(active.level, active.trainVoice[1]);
+    }
+
     private static void close(Active active) {
         active.closing = true;
         active.closeAt = active.age;
+        if (active.inside) {
+            MoveSound.loose(active.level, active.arena, ModSounds.ITADORI_DOM_FECHA);
+        }
+        hush(active);
         release(active);
         LivingEntity caster = active.caster;
         if (caster.isAlive()) {
@@ -773,6 +790,7 @@ public final class ItadoriDomain {
 
     private static void shatter(Active active) {
         active.closing = true;
+        hush(active);
         release(active);
         LivingEntity caster = active.caster;
         send(active, M_BREAK, 0);
@@ -783,7 +801,7 @@ public final class ItadoriDomain {
             caster.getData(ModAttachments.POWER).busyTicks = 0;
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
             Stun.apply(caster, BROKEN_HOLD);
-            active.level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1.6f, 0.5f);
+            // (the glass is heard on each client as it cracks: ItadoriDomainScene)
         }
         burnout(active);
         com.starkinhon.battlegroundsmod.combat.SkillStop.stop(caster);

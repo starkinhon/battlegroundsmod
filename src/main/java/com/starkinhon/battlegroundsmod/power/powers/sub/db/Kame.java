@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
@@ -18,13 +19,13 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -97,7 +98,7 @@ public final class Kame {
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.setState(caster, DbCommon.SUIKEN, SUIKEN_TICKS);
-        SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_DRINK, 1f, 0.8f);
+        MoveSound.own(level, caster.position(), ModSounds.KAME_BEBE);
         LivingEntity foe = SubCommon.aimed(caster, 7);
         if (foe != null) {
             SubCommon.pose(caster, "kame.suiken");
@@ -161,7 +162,7 @@ public final class Kame {
                 caster.hurtMarked = true;
             }
             if (age == 6) {
-                SubCommon.sound(level, caster.position(), SoundEvents.VILLAGER_AMBIENT, 0.8f, 1.6f);
+                MoveSound.own(level, caster.position(), ModSounds.KAME_SOLUCO);
             }
             int[] h = DRUNK[next[0]];
             if (age < h[0]) {
@@ -183,7 +184,7 @@ public final class Kame {
             if (last) {
                 DbCommon.screen(level, at, 50);
             }
-            SubCommon.sound(level, foe.position(), last ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_WEAK, 1.2f, last ? 0.8f : 1.2f);
+            MoveSound.loose(level, foe.position(), last ? ModSounds.KAME_EMPURRAO : ModSounds.KAME_TAPA, 1, MoveSound.vary());
             return last;
         });
     }
@@ -197,7 +198,7 @@ public final class Kame {
         Combat.push(enemy, enemy.position().subtract(kame.position()), 0.6, 0.15);
         DbCommon.hit(level, Combat.center(enemy), 0.5f, Db.WHITE);
         DbCommon.screen(level, Combat.center(enemy), 4);
-        SubCommon.sound(level, enemy.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 1.3f);
+        MoveSound.loose(level, enemy.position(), ModSounds.KAME_PALMA, 1, MoveSound.vary());
     }
 
     // ---------- X: Max Power ----------
@@ -221,8 +222,7 @@ public final class Kame {
         // the swell and his body throbbing (CargaNet.KAME_MAX, drawn by CargaKame); the FLEX keeps only the shirt (b = 1).
         SubNet.send(level, SubNet.FLEX, 0, caster.position(), Vec3.ZERO, 0, 1, 0);
         DbCommon.screen(level, Combat.center(caster), 8);
-        SubCommon.sound(level, caster.position(), SoundEvents.RAVAGER_ROAR, 1.2f, 1.1f);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.5f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.KAME_INFLA);
         Tasks.add(age -> {
             boolean on = SubCommon.hasState(caster, DbCommon.MAX_POWER) && !guard.broken();
             // He swells over a second and goes back the same way.
@@ -233,6 +233,9 @@ public final class Kame {
                 // the swell's three pumps, then a weaker one every 1.3 s while he waits
                 pumpNow = age == 1 ? 0.7f : age == 8 ? 0.85f : age == 15 ? 1f : age > 15 && (age - 15) % 26 == 0 ? 0.45f : 0;
                 if (pumpNow > 0) {
+                    if (age > 15) {
+                        MoveSound.own(level, caster.position(), ModSounds.KAME_PULSA);
+                    }
                     DbCommon.screen(level, caster.position(), 4);
                 }
             }
@@ -285,10 +288,13 @@ public final class Kame {
         SubCommon.pose(caster, "kame.kamehameha");
         SubCommon.busy(caster, cup + beamTicks + 4);
         Map<Integer, Integer> hitAt = new HashMap<>();
+        MoveSound.own(level, DbCommon.hands(caster), ModSounds.KAME_MAX_CARGA);
+        int[] hum = {0};
         Tasks.add(age -> {
             Vec3 hm = DbCommon.hands(caster);
             Vec3 cupAt = DbCommon.cupped(caster, age, false);
             if (guard.broken()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "kame.kamehameha");
                 SubNet.send(level, SubNet.KI_BALL, ball, cupAt, Vec3.ZERO, 0, Db.KAME, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
@@ -304,9 +310,6 @@ public final class Kame {
                 SubNet.send(level, SubNet.KI_BALL, ball, cupAt, Vec3.ZERO, 0.1f + 0.32f * SubCommon.smooth(age / 22f) + 0.03f * Mth.sin(age * 2f), Db.KAME + 48, 0);
                 // Goku's charge, thinner and shorter (Stark 2026-11-29: "pra parecer mais fraca")
                 SubNet.send(level, GokuNet.CHARGE, ball, cupAt, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 0);
-                if (age % 10 == 0) {
-                    SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1.2f, 0.7f + age / 40f);
-                }
                 return false;
             }
             int t = age - cup;
@@ -318,8 +321,8 @@ public final class Kame {
                     shot[1] = true;
                 }
                 DbCommon.screen(level, hm, 45);
-                SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 1.0f);
-                SubCommon.sound(level, hm, SoundEvents.BEACON_POWER_SELECT, 1.6f, 0.6f);
+                MoveSound.loose(level, hm, ModSounds.KAME_MAX_SOLTA);
+                hum[0] = MoveSound.held(level, hm, ModSounds.KAME_MAX_FEIXE, 1);
             }
             boolean end = t >= beamTicks;
             Vec3 dir = caster.getLookAngle();
@@ -327,6 +330,7 @@ public final class Kame {
             Vec3 to = hm.add(reach.subtract(hm).scale(Math.min(1, t / 5.0)));
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "kame.kamehameha");
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
                 return true;
@@ -337,14 +341,13 @@ public final class Kame {
             }
             SubNet.send(level, SubNet.KI_BEAM, beam, hm, to.subtract(hm), 1.27f + 0.11f * Mth.sin(t * 0.4f), Db.KAME, end ? 1 : 0);
             DbCommon.hurtAlong(caster, level, hm, to, 1.1, 3, age, 4, hitAt, dir.scale(0.4));
-            if (t % 8 == 0) {
-                SubCommon.sound(level, to, SoundEvents.FIREWORK_ROCKET_BLAST, 1.4f, 0.5f);
-            }
+            hum[0] = MoveSound.renew(level, hm, ModSounds.KAME_MAX_FEIXE, 1, hum[0], t, 46);
             if (end) {
+                MoveSound.release(level, hum[0]);
                 // Breaks more than the first port (Stark, 2026-11-09), like the other beams: a bigger blast and crater.
                 Clash.forget(beam);
                 SubCommon.letGo(caster, "kame.kamehameha");
-                DbCommon.boom(level, to, 4.6f, Db.KAME, 5);
+                DbCommon.boom(level, to, 4.6f, Db.KAME, 5, ModSounds.KAME_MAX_FIM);
                 double ground = DbCommon.groundY(level, to);
                 if (to.y - ground < 4) {
                     JjCommon.crater(level, new Vec3(to.x, ground, to.z), 4.6, 2.4, 36);
@@ -372,6 +375,7 @@ public final class Kame {
         int hold = 40;
         SubCommon.pose(caster, "kame.choque");
         SubCommon.busy(caster, aim + hold + 4);
+        int[] hum = {0};
         Tasks.add(age -> {
             if (age < aim) {
                 if (guard.broken()) {
@@ -393,9 +397,11 @@ public final class Kame {
                 Stun.apply(target, hold + 6);
                 Vec3 at = target.position();
                 Freeze.hold(target, hold, a -> at.add((SubCommon.RANDOM.nextDouble() - 0.5) * 0.08, 0, (SubCommon.RANDOM.nextDouble() - 0.5) * 0.08));
-                SubCommon.sound(level, body, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.6f);
+                MoveSound.loose(level, body, ModSounds.KAME_CHOQUE_PEGA);
+                hum[0] = MoveSound.held(level, body, ModSounds.KAME_CHOQUE_RONDA, 1);
             }
             if (guard.broken() || !target.isAlive()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "kame.choque");
                 SubNet.send(level, SubNet.SCREEN, caster.getId(), body, new Vec3(0, 0, 0), 54, target.getId(), 0);
                 Freeze.free(target);
@@ -404,9 +410,6 @@ public final class Kame {
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 4, false, false));
             if (t % 5 == 0) {
                 Combat.hurtMagic(caster, target, 1);
-            }
-            if (t % 3 == 0) {
-                SubCommon.sound(level, body, SoundEvents.BEE_STING, 0.6f, 0.6f + SubCommon.RANDOM.nextFloat() * 0.8f);
             }
             if (t < hold) {
                 return false;
@@ -426,7 +429,8 @@ public final class Kame {
             DbCommon.screen(level, body, 46);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new ModPayloads.Hitstop(target.getId(), 3));
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.Hitstop(caster.getId(), 3));
-            SubCommon.sound(level, body, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.8f);
+            MoveSound.release(level, hum[0]);
+            MoveSound.loose(level, body, ModSounds.KAME_CHOQUE_ESTOURA);
             return true;
         });
         return true;
@@ -514,7 +518,7 @@ public final class Kame {
         SubCommon.busy(caster, shut);
         Freeze.holdLookFree(caster, shut);
         SubNet.send(level, SubNet.JAR, jarId, jar, Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, jar, SoundEvents.DECORATED_POT_PLACE, 1.2f, 0.8f);
+        MoveSound.own(level, jar, ModSounds.KAME_MAFUBA_POTE);
         Stun.apply(target, shut + 4);
         PowerLogic.seal(target, shut + sealTicks);
         Freeze.hold(target, shut, a -> {
@@ -556,7 +560,7 @@ public final class Kame {
             Vec3 hm = DbCommon.hands(caster);
             Vec3 c = target.position().add(0, target.getBbHeight() * 0.5, 0);
             if (age == stance) {
-                SubCommon.sound(level, hm, SoundEvents.ELYTRA_FLYING, 1.2f, 1.2f);
+                MoveSound.own(level, hm, ModSounds.KAME_MAFUBA_VENTO);
             }
             // The white flash between the cuts, as in the reference.
             if (age == lift || age == pot) {
@@ -566,9 +570,6 @@ public final class Kame {
             if (age >= stance && age <= pot) {
                 float aw = SubCommon.smooth((age - stance) / 6f);
                 SubNet.send(level, SubNet.GALE, gustId, hm, c, aw, 0, age >= pot ? 1 : 0);
-                if (age % 6 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.ELYTRA_FLYING, 0.8f, 1.4f);
-                }
             }
             // The tornado round the target: it grows, stays while it spins in the air, then runs over to the jar.
             if (age >= stance + 8 && age <= shut) {
@@ -608,11 +609,10 @@ public final class Kame {
             shrink(target, 0);
             boolean dies = target.getHealth() <= target.getMaxHealth() * EXECUTE_SHARE;
             SubNet.send(level, SubNet.JAR, jarId, jar, Vec3.ZERO, sealTicks, dies ? 0 : 1, 1);
-            SubCommon.sound(level, jar, SoundEvents.DECORATED_POT_INSERT, 1.5f, 0.7f);
+            // The lid now, the talisman 8 ticks later: one recording.
+            MoveSound.loose(level, jar, ModSounds.KAME_MAFUBA_TAMPA);
             Tasks.later(8, () -> {
                 DbCommon.screen(level, mouth, 53);
-                SubCommon.sound(level, jar, SoundEvents.ENCHANTMENT_TABLE_USE, 1.5f, 0.8f);
-                SubCommon.sound(level, jar, SoundEvents.DECORATED_POT_HIT, 1.5f, 0.6f);
             });
             seal(caster, level, target, jar, sealTicks, dies);
             // The cost: on his knees with no stamina.
@@ -639,7 +639,7 @@ public final class Kame {
             }
             if (dies) {
                 target.hurt(level.damageSources().indirectMagic(caster, caster), Float.MAX_VALUE);
-                SubCommon.sound(level, jar, SoundEvents.BEACON_DEACTIVATE, 1.5f, 0.6f);
+                MoveSound.loose(level, jar, ModSounds.KAME_MAFUBA_APAGA);
                 return;
             }
             // It breaks the jar and comes out hurt: a normal blow of the mod now (tier, Escudo and the like count), not 15%
@@ -649,8 +649,7 @@ public final class Kame {
             Combat.push(target, target.position().subtract(caster.position()), 0.9, 0.5);
             Stun.apply(target, 14);
             DbCommon.screen(level, jar, 20);
-            SubCommon.sound(level, jar, SoundEvents.DECORATED_POT_SHATTER, 2f, 0.7f);
-            SubCommon.sound(level, jar, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
+            MoveSound.loose(level, jar, ModSounds.KAME_MAFUBA_QUEBRA);
         });
         if (target instanceof Player) {
             SubCommon.warn(target, "kame.sealed");

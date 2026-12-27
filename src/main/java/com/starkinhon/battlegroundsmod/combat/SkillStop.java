@@ -72,6 +72,20 @@ public final class SkillStop {
         return lastKey;
     }
 
+    // Same, for what goes away by itself (a disc flying off): it takes longer to fade out (SkillAudio).
+    private static final int FIRST_SLOW = Integer.MIN_VALUE + 2_000_000;
+    private static final int LAST_SLOW = Integer.MIN_VALUE + 3_000_000;
+    private static int lastSlow = FIRST_SLOW;
+
+    public static int newSlowKey() {
+        lastSlow = lastSlow < LAST_SLOW ? lastSlow + 1 : FIRST_SLOW;
+        return lastSlow;
+    }
+
+    public static boolean slow(int key) {
+        return key >= FIRST_SLOW && key <= LAST_SLOW;
+    }
+
     public static void stopKey(ServerLevel level, int key) {
         ModPayloads.StopOwnerFx payload = new ModPayloads.StopOwnerFx(key);
         for (ServerPlayer player : level.players()) {

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Blood;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -19,13 +20,13 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -115,8 +116,8 @@ public final class Inumaki {
         if (caster.getHealth() > 3) {
             caster.setHealth(caster.getHealth() - 2);
         }
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_BREATH, 1.4f, 0.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.SKELETON_HURT, 0.8f, 0.6f);
+        // after the word that broke it, not under it
+        Tasks.later(10, () -> MoveSound.loose(level, caster.position(), ModSounds.INUMAKI_TOSSE));
     }
 
     // The stun of a word: full on someone of his tier or weaker (bosses too); on stronger ones a little less, never
@@ -131,10 +132,19 @@ public final class Inumaki {
 
     // Collar down, the mark lit, the word in the air and the voice flying to `end`. r1: the cone's radius at the end.
     private static void voice(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 end, float r1, int style, int word) {
+        voice(caster, level, from, end, r1, style, word, 1);
+    }
+
+    // volume: a word held on is said again lower.
+    private static void voice(LivingEntity caster, ServerLevel level, Vec3 from, Vec3 end, float r1, int style, int word, float volume) {
         SubNet.send(level, SubNet.VOICE, caster.getId(), from, end.subtract(from), r1, style, word);
         SubNet.send(level, SubNet.SEAL_MARKS, caster.getId(), caster.position(), Vec3.ZERO, 30, 0, 0);
-        SubCommon.sound(level, from, SoundEvents.WARDEN_SONIC_CHARGE, 0.6f, 1.8f);
-        SubCommon.sound(level, from, SoundEvents.ILLUSIONER_CAST_SPELL, 1f, 0.7f);
+        var said = style == V_MEGA || style == V_MEGA_SLEEP ? ModSounds.INUMAKI_MEGA_VOZ
+                : word == W_STOP ? ModSounds.INUMAKI_PARA
+                : word == W_CRUSH ? ModSounds.INUMAKI_ESMAGA_DIZ
+                : word == W_SLEEP ? ModSounds.INUMAKI_DORME_DIZ
+                : word == W_EXPLODE ? ModSounds.INUMAKI_EXPLODE_DIZ : ModSounds.INUMAKI_GRITA;
+        MoveSound.loose(level, from, said, volume, style == V_MEGA_SLEEP ? 0.84f : 1);
     }
 
     // The sound rings flying out of the mouth along the voice (n rings, how wide they open).
@@ -207,6 +217,9 @@ public final class Inumaki {
                 if (!t.isAlive()) {
                     return;
                 }
+                if (MoveSound.paced(level, caster, "inumaki_prende", 1)) {
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_PRENDE);
+                }
                 hold(level, t, ticks);
                 body(level, t, B_TREMBLE, 10);
                 DbCommon.screen(level, Combat.center(t), 41);
@@ -233,7 +246,7 @@ public final class Inumaki {
             }
             if (age % 10 == 0) {
                 Vec3 m = mouth(caster);
-                voice(caster, level, m, Combat.center(t), 1.1f, V_ORDER, W_STOP);
+                voice(caster, level, m, Combat.center(t), 1.1f, V_ORDER, W_STOP, 0.55f);
             }
             return false;
         });
@@ -286,8 +299,8 @@ public final class Inumaki {
                     body(level, t, B_PAPER, 40);
                     Tasks.later(2, () -> body(level, t, B_GONE, 40));
                     DbCommon.screen(level, Combat.center(t), 42);
-                    SubCommon.sound(level, t.position(), SoundEvents.ANVIL_LAND, 1.2f, 0.5f);
-                    SubCommon.sound(level, t.position(), SoundEvents.SLIME_SQUISH, 1.4f, 0.6f);
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_ESMAGA_CAI, 0.7f, 1);
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_ESMAGA_SANGUE, 0.8f, 1);
                     return;
                 }
                 int down = wordStun(caster, t, 26);
@@ -315,8 +328,9 @@ public final class Inumaki {
                     JjCommon.crater(level, at.add(fw.scale(0.5)), 1.0, 0.8, 3);
                 });
                 DbCommon.screen(level, Combat.center(t), 42);
-                SubCommon.sound(level, t.position(), SoundEvents.ANVIL_LAND, 1.2f, 0.5f);
-                SubCommon.sound(level, t.position(), SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 0.6f);
+                if (MoveSound.paced(level, caster, "inumaki_cai", 1)) {
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_ESMAGA_CAI);
+                }
             });
         }
         return true;
@@ -356,7 +370,9 @@ public final class Inumaki {
                 t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 1, false, false));
                 body(level, t, B_DROWSY, ticks);
                 SubNet.send(level, SubNet.SLEEP, t.getId(), t.position(), Vec3.ZERO, ticks, 0, 0);
-                SubCommon.sound(level, t.position(), SoundEvents.ENCHANTMENT_TABLE_USE, 1f, 0.6f);
+                if (MoveSound.paced(level, caster, "inumaki_dorme", 2)) {
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_DORME_PEGA);
+                }
             });
         }
         return true;
@@ -369,7 +385,7 @@ public final class Inumaki {
         SubCommon.busy(caster, 6);
         SubCommon.setState(caster, MEGA, 120);
         SubNet.send(level, SubNet.MEGAPHONE, caster.getId(), caster.position(), Vec3.ZERO, 1, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 1f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.INUMAKI_MEGA_LIGA);
         Tasks.add(age -> {
             boolean on = SubCommon.hasState(caster, MEGA) && caster.isAlive();
             SubNet.send(level, SubNet.MEGAPHONE, caster.getId(), caster.position(), Vec3.ZERO, on ? 1 : 0, 0, on ? 0 : 1);
@@ -391,7 +407,7 @@ public final class Inumaki {
         Freeze.holdLookFree(caster, inhale);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, inhale + 4, 2, false, false));
         SubNet.send(level, SubNet.SEAL_MARKS, caster.getId(), caster.position(), Vec3.ZERO, inhale + 20, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_BREATH, 1.4f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.INUMAKI_INSPIRA);
         List<LivingEntity> hit = new ArrayList<>();
         Vec3[] aim = new Vec3[2];
         Tasks.add(age -> {
@@ -412,8 +428,6 @@ public final class Inumaki {
                 voice(caster, level, m, m.add(dir.scale(len)), 9, V_BLOW, W_BLOW);
                 ripples(level, m, m.add(dir.scale(len)), 9, 1.6f);
                 DbCommon.screen(level, m.add(dir.scale(2)), 33);
-                SubCommon.sound(level, m, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.6f);
-                SubCommon.sound(level, m, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.5f);
                 if (empty) {
                     THROAT.computeIfAbsent(caster.getUUID(), k -> new float[] {0, level.getGameTime()})[0] = 95;
                 } else {
@@ -571,7 +585,6 @@ public final class Inumaki {
         } else {
             sayTo(caster, level, Combat.center(ts.get(0)), 1.4f, V_EXPLODE, W_EXPLODE, 8, 1.3f);
         }
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_BOOM, 1f, 0.8f);
         int swell = 11;
         for (LivingEntity t : ts) {
             int delay = Math.max(1, (int) (t.distanceTo(caster) / 2.75));
@@ -584,7 +597,9 @@ public final class Inumaki {
                 Tasks.later(1, () -> body(level, t, B_TREMBLE, swell - 1));
                 Freeze.hold(t, swell + 2);
                 Stun.apply(t, swell + 4, true);
-                SubCommon.sound(level, t.position(), SoundEvents.PUFFER_FISH_BLOW_UP, 1.4f, 0.6f);
+                if (MoveSound.paced(level, caster, "inumaki_incha", 1)) {
+                    MoveSound.loose(level, t.position(), ModSounds.INUMAKI_INCHA);
+                }
                 Tasks.later(swell, () -> {
                     if (!t.isAlive()) {
                         return;
@@ -592,8 +607,9 @@ public final class Inumaki {
                     Combat.hurtMagic(caster, t, 45);
                     Blood.mark(t, Blood.BURST, 1.8f, caster);
                     DbCommon.screen(level, Combat.center(t), 42);
-                    SubCommon.sound(level, t.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.2f);
-                    SubCommon.sound(level, t.position(), SoundEvents.SLIME_SQUISH, 1.4f, 0.5f);
+                    if (MoveSound.paced(level, caster, "inumaki_explode", 1)) {
+                        MoveSound.loose(level, t.position(), ModSounds.INUMAKI_EXPLODE);
+                    }
                     if (!t.isAlive()) {
                         body(level, t, B_GONE, 40);
                     } else {

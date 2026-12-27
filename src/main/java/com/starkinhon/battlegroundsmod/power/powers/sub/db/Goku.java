@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
@@ -27,7 +29,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -123,8 +124,12 @@ public final class Goku {
         float[] charge = {0};
         Map<Integer, Integer> hitAt = new HashMap<>();
         Vec3[] lastEnd = {null};
+        // In the Kaioken the same voice, deeper.
+        float voice = kaioken ? 0.86f : 1;
+        int[] hum = {MoveSound.held(level, DbCommon.hands(caster), ModSounds.GOKU_KAME_CARGA, voice)};
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "goku.kame");
                 SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.cupped(caster, age, false), Vec3.ZERO, 0, color, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
@@ -147,9 +152,6 @@ public final class Goku {
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 3, false, false));
                 SubNet.send(level, SubNet.KI_BALL, ball, cup, Vec3.ZERO, (0.06f + 0.16f * k) * big, color + 16, 0);
                 SubNet.send(level, GokuNet.CHARGE, ball, cup, DbCommon.aim(caster), k, color, 0);
-                if (age % 12 == 0) {
-                    SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1f, 0.8f + k);
-                }
                 if ((held || age < 10) && age < most) {
                     return false;
                 }
@@ -158,8 +160,9 @@ public final class Goku {
                 SubNet.send(level, GokuNet.CHARGE, ball, cup, DbCommon.aim(caster), charge[0], color, 1);
                 SubCommon.pose(caster, "goku.kame");
                 DbCommon.screen(level, hm, 45);
-                SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.4f, 1.3f);
-                SubCommon.sound(level, hm, SoundEvents.BEACON_POWER_SELECT, 1.5f, 0.7f);
+                MoveSound.release(level, hum[0]);
+                MoveSound.loose(level, hm, ModSounds.GOKU_KAME_SOLTA, 1, voice);
+                hum[0] = MoveSound.held(level, hm, ModSounds.GOKU_KAME_FEIXE, voice);
             }
             int t = age - fired[0];
             boolean held = SubCommon.held(caster, age, fired[0] + bossBeam);
@@ -172,6 +175,7 @@ public final class Goku {
             Vec3 to = hm.add(reachEnd.subtract(hm).scale(Math.min(1, t / 5.0)));
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "goku.kame");
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, color, 1);
                 return true;
@@ -201,15 +205,15 @@ public final class Goku {
             if (first) {
                 hitstop(caster, 2);
             }
-            if (t % 8 == 0) {
-                SubCommon.sound(level, to, SoundEvents.FIREWORK_ROCKET_BLAST, 1.2f, 0.6f);
-            }
+            hum[0] = MoveSound.renew(level, hm, ModSounds.GOKU_KAME_FEIXE, voice, hum[0], t, 66);
             if (end) {
+                MoveSound.release(level, hum[0]);
                 Clash.forget(beam);
                 SubCommon.letGo(caster, "goku.kame");
                 // The blast at the end (Stark, 2026-11-09: a bit bigger), growing with how thick the beam got.
                 float blast = (3.6f + 0.9f * thick) * (kaioken ? 1.4f : 1);
-                DbCommon.boom(level, to, blast, color, 4);
+                DbCommon.boom(level, to, blast, color, 4, null);
+                MoveSound.loose(level, to, ModSounds.GOKU_KAME_FIM, 1, voice);
                 // The ground under the end is torn up: a bowl of blocks, some thrown out.
                 double ground = DbCommon.groundY(level, to);
                 if (to.y - ground < 4) {
@@ -254,7 +258,7 @@ public final class Goku {
             behind = target.position().add(SubCommon.flat(target.position().subtract(from)).scale(1.2));
         }
         SubNet.send(level, SubNet.VANISH, 0, from.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, from, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.8f);
+        MoveSound.loose(level, behind, ModSounds.GOKU_TELE_SOME);
         Vec3 face = target.position().subtract(behind);
         float yaw = (float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG);
         if (caster instanceof ServerPlayer player) {
@@ -286,10 +290,8 @@ public final class Goku {
             });
             Vec3 c = Combat.center(target);
             DbCommon.hit(level, c, 1.6f, Db.KAME_W);
-            DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4);
+            DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4, ModSounds.GOKU_TELE_SOCO);
             DbCommon.screen(level, c, 56);
-            SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
-            SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.7f);
         });
         return true;
     }
@@ -312,8 +314,7 @@ public final class Goku {
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), RUSH_KAIOKEN_TICKS, Db.RED, 1);
         outline(level, caster, RUSH_KAIOKEN_TICKS);
         DbCommon.screen(level, Combat.center(caster), 2);
-        SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 1.4f, 0.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.4f, 0.5f);
+        MoveSound.loose(level, caster.position(), ModSounds.GOKU_KAIO_ACENDE);
         Tasks.add(age -> {
             if (kaiokenLevel(caster) > 0) {
                 // B raised it mid-rush: that loop owns the Kaioken (and its aura) now.
@@ -391,7 +392,7 @@ public final class Goku {
                 }
                 SubNet.send(level, SubNet.STREAK, 0, prev[0], spot.add(0, 1, 0).subtract(prev[0]), 0.9f, Db.RED, 4);
                 prev[0] = spot.add(0, 1, 0);
-                SubCommon.sound(level, spot, SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.6f);
+                MoveSound.loose(level, spot, ModSounds.GOKU_KAIO_PISCA, 1, MoveSound.vary());
             });
             Tasks.later(at + 3, () -> {
                 if (!tgt.isAlive() || !caster.isAlive()) {
@@ -405,7 +406,7 @@ public final class Goku {
                     hitstop(tgt, k == 3 ? 3 : 2);
                     DbCommon.hit(level, Combat.center(tgt), 0.7f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 4);
-                    SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 1.1f);
+                    MoveSound.loose(level, tgt.position(), ModSounds.GOKU_KAIO_SOCO, 1, MoveSound.vary());
                 } else {
                     Combat.hurt(caster, tgt, 8);
                     // The kick: a longer stop on the foot, then the launch.
@@ -419,7 +420,7 @@ public final class Goku {
                     });
                     DbCommon.hit(level, Combat.center(tgt), 1.2f, Db.RED);
                     DbCommon.screen(level, Combat.center(tgt), 3);
-                    SubCommon.sound(level, tgt.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
+                    MoveSound.loose(level, tgt.position(), ModSounds.GOKU_KAIO_CHUTE);
                     SubCommon.clearState(caster, DbCommon.KAIOKEN);
                 }
             });
@@ -436,7 +437,8 @@ public final class Goku {
         int bossHold = 140 + SubCommon.RANDOM.nextInt(60);
         Vec3 feet = caster.position();
         SubCommon.pose(caster, "goku.genki");
-        SubCommon.sound(level, feet, SoundEvents.BEACON_ACTIVATE, 2f, 0.7f);
+        // The first 7 s it grows; held longer, the hum goes on over and over until the throw.
+        int[] hum = {MoveSound.held(level, feet, ModSounds.GOKU_GENKI_JUNTA, 1), 0};
         com.starkinhon.battlegroundsmod.combat.Hover hover = com.starkinhon.battlegroundsmod.combat.Hover.lift(caster, level, GENKI_HEIGHT);
         int[] thrown = {-1};
         Vec3[] at = {null};
@@ -451,7 +453,9 @@ public final class Goku {
                     hover.release(GENKI_GLIDE);
                     SubCommon.cutPose(caster, "goku.genki");
                     SubNet.send(level, SubNet.GENKI, id, caster.position(), feet, size[0], 0, 1);
-                    SubCommon.sound(level, caster.position(), SoundEvents.BEACON_DEACTIVATE, 1.5f, 0.8f);
+                    MoveSound.release(level, hum[0]);
+                    MoveSound.release(level, hum[1]);
+                    MoveSound.loose(level, caster.position(), ModSounds.GOKU_GENKI_PERDE);
                     return true;
                 }
                 // Rising first (his own speed, the view glides up), then held still up there with the camera free.
@@ -473,11 +477,13 @@ public final class Goku {
                 if (held) {
                     Charge.report(caster, age / (double) GENKI_FULL);
                 }
-                if (age % 20 == 0) {
-                    SubCommon.sound(level, top, SoundEvents.BEACON_AMBIENT, 2f, 0.6f + grow * 0.6f);
+                if (age >= 120 && (age - 120) % 100 == 0) {
+                    // one comes in as the one before goes out
+                    hum[1] = hum[0];
+                    hum[0] = MoveSound.held(level, top, ModSounds.GOKU_GENKI_RONDA, 1);
                 }
                 if (age == GENKI_FULL) {
-                    SubCommon.sound(level, top, SoundEvents.TOTEM_USE, 1.4f, 1.4f);
+                    MoveSound.own(level, top, ModSounds.GOKU_GENKI_CHEIA);
                 }
                 if ((held || age < least) && age < GENKI_FULL + 200) {
                     SubNet.send(level, SubNet.GENKI, id, top, caster.position(), r, 1, 0);
@@ -517,7 +523,10 @@ public final class Goku {
                         .hakai().clash(Clash.ULT, 0x7FD8FF, 16 + 14 * Math.min(1, thrown[0] / (float) GENKI_FULL))
                         .clashDraw(p -> SubNet.send(level, SubNet.GENKI, id, p, caster.position(), (float) ball[0].radius(), 0, 0));
                 SubCommon.pose(caster, "goku.genki_lanca");
-                SubCommon.sound(level, top, SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.8f);
+                MoveSound.release(level, hum[0]);
+                MoveSound.release(level, hum[1]);
+                MoveSound.loose(level, top, ModSounds.GOKU_GENKI_LANCA);
+                hum[0] = MoveSound.held(level, top, ModSounds.GOKU_GENKI_VOO, 1);
             }
             int t = age - thrown[0];
             // Up there for the throw, then he glides down while the ball flies.
@@ -528,6 +537,7 @@ public final class Goku {
             }
             if (ball[0] != null && ball[0].gone()) {
                 // Taken by a clash (it made the blast) or erased: nothing more here.
+                MoveSound.release(level, hum[0]);
                 hover.release(GENKI_GLIDE);
                 return true;
             }
@@ -555,19 +565,20 @@ public final class Goku {
             }
             if (!touch && !wall && !arrived && t < 240) {
                 SubNet.send(level, SubNet.GENKI, id, next, caster.position(), r, 0, 0);
-                if (t % 10 == 0) {
-                    SubCommon.sound(level, next, SoundEvents.BEACON_AMBIENT, 2f, 0.5f);
-                }
                 return false;
             }
             if (ball[0] != null) {
                 ball[0].end();
             }
+            MoveSound.release(level, hum[0]);
             SubNet.send(level, SubNet.GENKI, id, next, caster.position(), r, 0, 1);
             hover.release(GENKI_GLIDE);
             genkiBlast(caster, level, next, Math.min(1, thrown[0] / (float) GENKI_FULL), thrown[0] >= GENKI_FULL);
             return true;
-        }, () -> hover.release(GENKI_GLIDE));
+        }, () -> {
+            hover.release(GENKI_GLIDE);
+            MoveSound.release(level, hum[0]);
+        });
         return true;
     }
 
@@ -589,11 +600,7 @@ public final class Goku {
         Vec3 c = low ? new Vec3(at.x, Math.min(at.y, ground + 1.5), at.z) : at;
         SubNet.send(level, SubNet.GENKI_BOOM, 0, c, new Vec3(low ? ground : c.y - 1, 0, 0), (float) (radius / 7), 0, 0);
         DbCommon.screen(level, c, charge >= 0.25f ? 57 : 47);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f + (float) radius * 0.1f, 0.5f);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 3f + (float) radius * 0.08f, 0.6f);
-        if (charge >= 0.25f) {
-            SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 4f + (float) radius * 0.1f, 0.6f);
-        }
+        MoveSound.loose(level, c, charge >= 0.6f ? ModSounds.GOKU_GENKI_ESTOURA_G : charge >= 0.12f ? ModSounds.GOKU_GENKI_ESTOURA_M : ModSounds.GOKU_GENKI_ESTOURA_P);
         float dmg0 = (float) (15 + 85 * Math.pow(charge, 0.8));
         // Hitstop: from 4 ticks (2 s of charge) to 10 (the full minute) on whoever it catches, and half on Goku.
         int stop = Math.round(4 + 6 * charge);
@@ -643,11 +650,7 @@ public final class Goku {
         Vec3 c = Combat.center(caster);
         DbCommon.screen(level, c, 2);
         DbCommon.hit(level, c, 0.8f + 0.4f * lv, Db.RED);
-        SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 1.2f + 0.3f * lv, 0.75f - 0.1f * lv);
-        SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.2f + 0.3f * lv, 0.6f - 0.05f * lv);
-        if (lv == 3) {
-            SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 0.7f);
-        }
+        MoveSound.loose(level, caster.position(), lv == 1 ? ModSounds.GOKU_KAIOX_1 : lv == 2 ? ModSounds.GOKU_KAIOX_2 : ModSounds.GOKU_KAIOX_3);
         if (caster instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.goku.kaioken_x", TIMES[lv])
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD), true);
@@ -691,7 +694,7 @@ public final class Goku {
                 }
             }
             if (age % 40 == 20) {
-                SubCommon.sound(level, caster.position(), SoundEvents.FIRE_AMBIENT, 1f, 0.7f - 0.08f * lv);
+                MoveSound.own(level, caster.position(), ModSounds.GOKU_KAIOX_RONDA);
             }
             if (!(caster instanceof Player) && age >= 30 && age % 10 == 0 && SubCommon.aimed(caster, 7) != null) {
                 rush(caster, level);
@@ -711,6 +714,9 @@ public final class Goku {
         if (!caster.isAlive()) {
             return;
         }
+        if (peak < 3) {
+            MoveSound.loose(level, caster.position(), ModSounds.GOKU_KAIOX_APAGA);
+        }
         if (peak >= 2) {
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, peak >= 3 ? 100 : 60, peak >= 3 ? 2 : 1, false, true));
             caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, peak >= 3 ? 100 : 60, 0, false, true));
@@ -718,7 +724,7 @@ public final class Goku {
         if (peak >= 3) {
             Stun.apply(caster, 30);
             SubCommon.warn(caster, "goku.kaioken_x20_fim");
-            SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_HURT, 1f, 0.6f);
+            MoveSound.loose(level, caster.position(), ModSounds.GOKU_KAIOX_COBRA);
         }
     }
 
@@ -729,7 +735,7 @@ public final class Goku {
         int id = SubNet.newId();
         int bossHold = 24 + SubCommon.RANDOM.nextInt(20);
         SubCommon.pose(caster, "goku.mini");
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 1.3f);
+        int[] hum = {MoveSound.held(level, caster.position(), ModSounds.GOKU_MINI_CARGA, 1)};
         int[] thrown = {-1};
         Vec3[] at = {null};
         Vec3[] from = {null};
@@ -746,7 +752,8 @@ public final class Goku {
                     // Hit while charging: it is lost.
                     SubCommon.cutPose(caster, "goku.mini");
                     SubNet.send(level, KaiohNet.MINI_GENKI, id, hand, ground, size[0], 2, 0);
-                    SubCommon.sound(level, hand, SoundEvents.BEACON_DEACTIVATE, 1f, 1.4f);
+                    MoveSound.release(level, hum[0]);
+                    MoveSound.loose(level, hand, ModSounds.GOKU_GENKI_PERDE, 0.7f, 1.4f);
                     return true;
                 }
                 SubCommon.busy(caster, 3);
@@ -759,11 +766,8 @@ public final class Goku {
                 if (held) {
                     Charge.report(caster, k);
                 }
-                if (age % 8 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.BEACON_AMBIENT, 1f, 1.1f + 0.6f * k);
-                }
                 if (age == MINI_CHARGE) {
-                    SubCommon.sound(level, hand, SoundEvents.BEACON_POWER_SELECT, 1f, 1.6f);
+                    MoveSound.own(level, hand, ModSounds.GOKU_MINI_CHEIA);
                 }
                 // Full, it can be held 3 s more before it goes on its own.
                 if ((held || age < 10) && age < MINI_CHARGE + 60) {
@@ -781,11 +785,13 @@ public final class Goku {
                         .hakai().clash(Clash.ESPECIAL, 0x9FE4FF, 8 + 6 * charge[0])
                         .clashDraw(p -> SubNet.send(level, KaiohNet.MINI_GENKI, id, p, caster.position(), (float) ball[0].radius(), 1, 0));
                 SubCommon.pose(caster, "goku.mini_lanca");
-                SubCommon.sound(level, hand, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.4f, 0.7f);
-                SubCommon.sound(level, hand, SoundEvents.BLAZE_SHOOT, 1f, 1.4f);
+                MoveSound.release(level, hum[0]);
+                MoveSound.loose(level, hand, ModSounds.GOKU_MINI_LANCA);
+                hum[0] = MoveSound.held(level, hand, ModSounds.GOKU_MINI_VOO, 1);
             }
             int t = age - thrown[0];
             if (ball[0] != null && ball[0].gone()) {
+                MoveSound.release(level, hum[0]);
                 return true;
             }
             // Guided (Stark 2026-11-19: "continua teleguiada"): it leaves towards where the target was and bends after
@@ -813,14 +819,12 @@ public final class Goku {
             }
             if (!touch && !wall && !arrived && !far && t < 100) {
                 SubNet.send(level, KaiohNet.MINI_GENKI, id, next, caster.position(), r, 1, 0);
-                if (t % 6 == 0) {
-                    SubCommon.sound(level, next, SoundEvents.BEACON_AMBIENT, 1.2f, 1.2f);
-                }
                 return false;
             }
             if (ball[0] != null) {
                 ball[0].end();
             }
+            MoveSound.release(level, hum[0]);
             SubNet.send(level, KaiohNet.MINI_GENKI, id, next, caster.position(), r, 2, 0);
             miniBlast(caster, level, next, charge[0]);
             return true;
@@ -861,7 +865,7 @@ public final class Goku {
         Vec3 c = low ? new Vec3(at.x, ground, at.z) : at;
         float size = 0.7f + 0.5f * charge;
         SubNet.send(level, KaiohNet.MINI_GENKI_BOOM, 0, c, new Vec3(low ? ground : at.y - 1, at.y, 0), size, SubCommon.RANDOM.nextInt(1000), 0);
-        SubCommon.sound(level, at, SoundEvents.BEACON_DEACTIVATE, 1.4f, 0.6f);
+        MoveSound.loose(level, at, ModSounds.GOKU_MINI_SUGA);
         for (LivingEntity e : Combat.inRadius(level, at, 2.5, caster)) {
             Stun.apply(e, 30);
         }
@@ -871,9 +875,7 @@ public final class Goku {
             double top = c.y + 14 * size;
             float dmg = 10 + 22 * charge;
             DbCommon.screen(level, c, 60);
-            SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.6f, 0.7f);
-            SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 1.8f, 1.1f);
-            SubCommon.sound(level, c, SoundEvents.BEACON_POWER_SELECT, 2f, 0.6f);
+            MoveSound.loose(level, c, ModSounds.GOKU_MINI_ESTOURA);
             java.util.Set<LivingEntity> hit = new java.util.HashSet<>(Combat.inRadius(level, at, radius, caster));
             // The column hits whoever is in it, up to its top (a flier over the blast too).
             for (LivingEntity e : Combat.inRadius(level, new Vec3(c.x, (c.y + top) / 2, c.z), (top - c.y) / 2 + column, caster)) {

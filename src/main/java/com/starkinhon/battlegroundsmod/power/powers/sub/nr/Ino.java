@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -18,13 +19,13 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -205,7 +206,7 @@ public final class Ino {
             Combat.hurt(t, victim, 4);
             Stun.apply(victim, 8);
             SubNet.send(level, SubNet.INO_HIT, 0, Combat.center(victim), Vec3.ZERO, 18, 0, 0);
-            SubCommon.sound(level, victim.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 1f);
+            MoveSound.loose(level, victim.position(), ModSounds.INO_CORPO_SOCO);
         }
     }
 
@@ -225,7 +226,7 @@ public final class Ino {
             t.swing(InteractionHand.MAIN_HAND, true);
             Combat.hurtMagic(ino, t, 4);
             SubNet.send(level, SubNet.INO_HIT, 0, Combat.center(t), Vec3.ZERO, 18, 0, 0);
-            SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.8f);
+            MoveSound.loose(level, t.position(), ModSounds.INO_CORPO_SOCO);
         }
     }
 
@@ -271,7 +272,7 @@ public final class Ino {
         SubCommon.pose(caster, "ino.losango");
         SubCommon.busy(caster, SEAL_TICKS + 2);
         DbCommon.cooldown(caster, 0, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 1.3f);
+        MoveSound.own(level, caster.position(), ModSounds.INO_SELO);
         SubNet.send(level, SubNet.INO_SEAL, caster.getId(), caster.position().add(0, 1.32, 0).add(look.scale(0.62)), look.scale(-1), 0.275f, 0, 0);
         // The pollen's mark: the spirit homes in on him.
         LivingEntity homing = marked(level, caster);
@@ -279,6 +280,7 @@ public final class Ino {
         int[] state = {0};
         int[] mark = {0};
         int[] control = {0};
+        int[] voice = {0};
         boolean[] miss = {false};
         boolean[] bodyHit = {false};
         float[] lastHealth = {caster.getHealth()};
@@ -302,7 +304,7 @@ public final class Ino {
                 spirit[0] = body[0];
                 lastHealth[0] = caster.getHealth();
                 SubCommon.pose(caster, "ino.caida");
-                SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.4f);
+                MoveSound.loose(level, caster.position(), ModSounds.INO_ESP_SAI);
             }
             // Her body lies there, still and defenseless; any hit on it (or a stun) brings the spirit straight back.
             if (!dead) {
@@ -312,6 +314,11 @@ public final class Ino {
                     bodyHit[0] = true;
                 }
                 lastHealth[0] = caster.getHealth();
+            }
+            if (voice[0] < 0 && (dead || state[0] != 2)) {
+                // Caught someone, missed or was called back: the flight is over.
+                MoveSound.release(level, voice[0]);
+                voice[0] = 0;
             }
             if (dead) {
                 end(level, caster, s, id, spirit[0]);
@@ -327,6 +334,7 @@ public final class Ino {
                     from[0] = spirit[0];
                 } else if (age - mark[0] >= RISE_TICKS) {
                     state[0] = 2;
+                    voice[0] = MoveSound.held(level, spirit[0].add(dir[0].scale(5)), ModSounds.INO_ESP_VOO, 1);
                 }
                 return false;
             }
@@ -370,7 +378,7 @@ public final class Ino {
                     from[0] = spirit[0];
                     clearMark(hit);
                     SubNet.send(level, SubNet.INO_HIT, 1, Combat.center(hit), Vec3.ZERO, 70, 1, 0);
-                    SubCommon.sound(level, hit.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1.2f, 1.2f);
+                    MoveSound.loose(level, hit.position(), ModSounds.INO_ESP_ENTRA);
                     return false;
                 }
                 if (wall || spirit[0].distanceTo(body[0]) >= SPIRIT_RANGE) {
@@ -428,7 +436,7 @@ public final class Ino {
                     Stun.apply(t, 20);
                     SubNet.send(level, SubNet.INO_SPIRAL, t.getId(), t.position(), Vec3.ZERO, 20, 0, 0);
                     SubNet.send(level, SubNet.INO_HIT, 2, t.getEyePosition(), Vec3.ZERO, 90, 2, 0);
-                    SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1f, 0.7f);
+                    MoveSound.loose(level, t.position(), ModSounds.INO_SHI_PEGA);
                 }
                 if (!s.exit) {
                     DbCommon.cooldown(caster, 0, 260);
@@ -450,6 +458,7 @@ public final class Ino {
             }
             SPIRITS.remove(caster.getId());
             SubCommon.pose(caster, "ino.acorda");
+            MoveSound.loose(level, caster.position(), ModSounds.INO_ESP_VOLTA);
             if (miss[0] || bodyHit[0]) {
                 Stun.apply(caster, 20);
                 SubNet.send(level, SubNet.INO_SPIRAL, caster.getId(), caster.position(), Vec3.ZERO, 20, 0, 0);
@@ -532,7 +541,7 @@ public final class Ino {
         Combat.hurt(t, best, 6);
         Stun.apply(best, 8);
         SubNet.send(level, SubNet.INO_HIT, 0, Combat.center(best), Vec3.ZERO, 18, 0, 0);
-        SubCommon.sound(level, best.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 1f);
+        MoveSound.loose(level, best.position(), ModSounds.INO_CORPO_SOCO);
     }
 
     // Nobody in front (Stark 2026-11-26: "tem que ter opção de se machucar", or landing it is worth nothing in a 1v1): the
@@ -551,9 +560,9 @@ public final class Ino {
         if (blade) {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
                     net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 14, 0.2, 0.3, 0.2, 0.1);
-            SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
+            MoveSound.loose(level, t.position(), ModSounds.INO_CORPO_CORTA);
         } else {
-            SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.75f);
+            MoveSound.loose(level, t.position(), ModSounds.INO_CORPO_SOCO);
         }
     }
 
@@ -601,7 +610,7 @@ public final class Ino {
             }
             Vec3 head = forehead(caster);
             SubNet.send(level, SubNet.INO_WAVE, caster.getId(), head, caster.getLookAngle(), 0, 0, 0);
-            SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1.2f, 1.6f);
+            MoveSound.loose(level, caster.position(), ModSounds.INO_SHI_ONDA);
             List<LivingEntity> caught = Combat.inCone(caster, 12, 0.8);
             if (caught.isEmpty()) {
                 SubCommon.warn(caster, "ino.wave_miss");
@@ -622,6 +631,9 @@ public final class Ino {
             return;
         }
         int ticks = boss(t) ? INVERT_BOSS : INVERT_TICKS;
+        if (MoveSound.paced(level, caster, "shi_pega", 2)) {
+            MoveSound.loose(level, t.position(), ModSounds.INO_SHI_PEGA);
+        }
         SubNet.send(level, SubNet.INO_SPIRAL, t.getId(), t.position(), Vec3.ZERO, ticks, 0, 0);
         SubNet.send(level, SubNet.EYES, t.getId(), t.getEyePosition(), Vec3.ZERO, ticks, 2, 0);
         SubNet.send(level, SubNet.INO_HIT, 0, t.getEyePosition(), Vec3.ZERO, 45, 0, 0);
@@ -657,7 +669,7 @@ public final class Ino {
         NrCommon.Link link = NrCommon.link(caster, members, ticks + 30);
         SubCommon.pose(caster, "ino.fios");
         SubCommon.busy(caster, 10);
-        SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.INO_LIG_PUXA);
         List<LivingEntity> all = new ArrayList<>(members);
         int n = all.size();
         int[] toIno = new int[n];
@@ -688,6 +700,7 @@ public final class Ino {
                 boolean snap = !m.isAlive() || !next.isAlive() || m.distanceTo(next) > 12;
                 if (snap && age >= 8) {
                     snapped[i] = true;
+                    MoveSound.loose(level, head.lerp(nh, 0.5), ModSounds.INO_LIG_SOLTA);
                     SubNet.send(level, SubNet.INO_SNAP, between[i], head, nh.subtract(head), 0, 0, 0);
                     SubNet.send(level, SubNet.INO_HIT, 0, head.lerp(nh, 0.5), Vec3.ZERO, 50, 0, 0);
                     SubNet.send(level, SubNet.INO_THREAD, between[i], head, nh.subtract(head), 1, 1, 1);
@@ -719,6 +732,7 @@ public final class Ino {
             }
             if (over) {
                 NrCommon.unlink(link);
+                MoveSound.loose(level, me, ModSounds.INO_LIG_SOLTA);
                 return true;
             }
             return false;
@@ -740,7 +754,7 @@ public final class Ino {
         }
         SubCommon.pose(caster, "ino.sementes");
         SubCommon.busy(caster, 8);
-        SubCommon.sound(level, caster.position(), SoundEvents.CROP_PLANTED, 1.2f, 1.1f);
+        MoveSound.own(level, caster.position(), ModSounds.INO_FLO_JOGA);
         Vec3 hand = Combat.handPos(caster);
         SubNet.send(level, SubNet.INO_SEEDS, caster.getId(), hand, aim.subtract(hand), 0, 0, 0);
         Field f = new Field();
@@ -752,7 +766,7 @@ public final class Ino {
             }
             f.until = level.getGameTime() + FIELD_TICKS;
             mine.add(f);
-            SubCommon.sound(level, aim, SoundEvents.FLOWERING_AZALEA_PLACE, 1.4f, 1.2f);
+            MoveSound.loose(level, aim, ModSounds.INO_FLO_NASCE);
             Tasks.add(age -> fieldTick(level, caster, f, mine));
         });
         return true;
@@ -770,7 +784,7 @@ public final class Ino {
                     // Stark 2026-11-26: the pollen slows whoever it covers, bots and players alike, as long as the mark.
                     e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, MARK_TICKS, 1, false, true));
                     SubNet.send(level, SubNet.INO_POLLEN, f.id, e.position().add(0, 0.6, 0), Vec3.ZERO, 0, 0, 0);
-                    SubCommon.sound(level, e.position(), SoundEvents.AZALEA_LEAVES_BREAK, 1.6f, 1.3f);
+                    MoveSound.loose(level, e.position(), ModSounds.INO_FLO_POLEN);
                     break;
                 }
             }
@@ -854,7 +868,7 @@ public final class Ino {
         Vec3 look = SubCommon.flat(caster.getLookAngle());
         SubCommon.pose(caster, "ino.teatro");
         SubCommon.busy(caster, endAt);
-        SubCommon.sound(level, center, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1.4f, 0.8f);
+        MoveSound.own(level, center, ModSounds.INO_TEA_JUNTA);
         SubNet.send(level, SubNet.INO_SEAL, caster.getId(), center.add(0, 1.0, 0).add(look.scale(0.62)), look.scale(-1), 0.4f, 1, 0);
         List<LivingEntity> caught = new ArrayList<>();
         float[] lastHealth = {caster.getHealth()};
@@ -897,7 +911,7 @@ public final class Ino {
             int t = age - seal;
             if (t == 0) {
                 SubNet.send(level, SubNet.INO_HIT, 3, center.add(0, 1, 0), Vec3.ZERO, 0, 3, 0);
-                SubCommon.sound(level, center, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.4f);
+                MoveSound.own(level, center, ModSounds.INO_TEA_ABRE);
             }
             float radius = 0.5f + 19.5f * SubCommon.easeOutCubic(t / 14f);
             float sky = SubCommon.smooth(t / 18f);
@@ -914,6 +928,9 @@ public final class Ino {
                 }
             }
             int s = age - seal - expand;
+            if (!caught.isEmpty() && (s == 0 || age == fightAt || age == pullAt)) {
+                MoveSound.own(level, center, s == 0 ? ModSounds.INO_TEA_FIOS : age == fightAt ? ModSounds.INO_TEA_LUTA : ModSounds.INO_TEA_PUXA);
+            }
             if (age >= seal + expand) {
                 for (int i = 0; i < caught.size(); i++) {
                     LivingEntity e = caught.get(i);
@@ -944,7 +961,7 @@ public final class Ino {
                 }
             }
             if (age == boomAt) {
-                SubCommon.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 1.5f);
+                MoveSound.loose(level, center, ModSounds.INO_TEA_ESTOURA);
                 SubNet.send(level, SubNet.INO_HIT, 3, center.add(0, 1.5, 0), Vec3.ZERO, 0, 4, 0);
                 for (LivingEntity e : caught) {
                     if (!e.isAlive()) {

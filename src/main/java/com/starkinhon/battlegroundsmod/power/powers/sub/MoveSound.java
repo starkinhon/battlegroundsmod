@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.SkillStop;
 
 import net.minecraft.server.level.ServerLevel;
@@ -46,10 +47,26 @@ public final class MoveSound {
         return key;
     }
 
+    // Held too, but slower to fade out when released: a disc that flies away, with nothing loud covering its end.
+    public static int flying(ServerLevel level, Vec3 at, Supplier<SoundEvent> sound, float pitch) {
+        int key = SkillStop.newSlowKey();
+        SkillStop.sound(level, key, at, sound.get(), 1, pitch);
+        return key;
+    }
+
     public static void release(ServerLevel level, int key) {
         if (key < 0) {    // 0 = it never started
             SkillStop.stopKey(level, key);
         }
+    }
+
+    // What can go on longer than its recording (a beam locked in a clash, a ball held for a minute): every some ticks a
+    // fresh one starts while the old one is on its last breath (it ends on its own). Gives back the key to keep.
+    public static int renew(ServerLevel level, Vec3 at, Supplier<SoundEvent> sound, float pitch, int key, int age, int every) {
+        if (age <= 0 || age % every != 0) {
+            return key;
+        }
+        return held(level, at, sound, pitch);
     }
 
     // A slightly different pitch each time, for what repeats.

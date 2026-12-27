@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -27,7 +29,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -98,8 +99,10 @@ public final class Nanami {
     private static void critFx(ServerLevel level, LivingEntity t, Vec3 dir, boolean big) {
         Vec3 c = Combat.center(t);
         SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, c, dir, big ? 1 : 0, 0, 0);
-        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.ANVIL_LAND, 0.6f, 1.6f);
+        // (once per blow: the blade's cuts have their own sound)
+        if (MoveSound.paced(level, t, "nanami_critico", 2)) {
+            MoveSound.loose(level, c, ModSounds.NANAMI_CRITICO);
+        }
     }
 
     // The ruler on someone (ticks; 0 takes it off).
@@ -124,7 +127,7 @@ public final class Nanami {
         SubCommon.busy(caster, 6);
         DbCommon.cooldown(caster, 0, 10);
         mark(caster, level, t, false);
-        SubCommon.sound(level, caster.position(), SoundEvents.BOOK_PAGE_TURN, 1f, 1.2f);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_MEDE);
         return false;
     }
 
@@ -147,7 +150,7 @@ public final class Nanami {
             BY_BLADE.remove(caster.getUUID());
         }
         ruler(level, t, MARK);
-        SubCommon.sound(level, t.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
+        MoveSound.loose(level, t.position(), ModSounds.NANAMI_MARCA);
         watch(caster, level, t, blade);
     }
 
@@ -206,6 +209,7 @@ public final class Nanami {
         SubCommon.pose(caster, "nanami.critico");
         SubCommon.busy(caster, step + 8);
         JjCommon.carry(caster, step, at);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_AVANCA);
         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), from, Vec3.ZERO, 2, 0, 0);
         Tasks.add(age -> {
             if (guard.broken() || !t.isAlive()) {
@@ -280,6 +284,7 @@ public final class Nanami {
         SubCommon.pose(caster, "jj.nanami_chao");
         SubCommon.busy(caster, punch + 8);
         Freeze.holdLookFree(caster, punch + 2);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_COL_ERGUE);
         Tasks.add(age -> {
             if (guard.broken() && age < punch) {
                 Freeze.free(caster);
@@ -289,13 +294,16 @@ public final class Nanami {
                 Freeze.free(caster);
                 SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, g0.add(0, 0.3, 0), dir, 1, 0, 0);
                 SubNet.send(level, Jj2Net.NANAMI_CRACK, SubNet.newId(), g0.add(0, 0.03, 0), dir.scale(length), Direction.UP.get3DDataValue(), 1, crackStays(level));
-                SubCommon.sound(level, g0, SoundEvents.ANVIL_LAND, 0.9f, 0.6f);
-                SubCommon.sound(level, g0, SoundEvents.STONE_BREAK, 1.6f, 0.6f);
+                MoveSound.loose(level, g0, ModSounds.NANAMI_COL_SOCO);
                 hitstop(caster, 2);
             }
             int k = age - chain;
             if (k >= 0 && k < length) {
                 // one step of the chain each tick (preview: 0.055 s)
+                if (k == 0) {
+                    // the whole run is one sound, from the middle of its first half
+                    MoveSound.loose(level, g0.add(dir.scale(7)), ModSounds.NANAMI_COL_RACHA);
+                }
                 Vec3 at = SubCommon.ground(level, g0.add(dir.scale(0.6 + k)));
                 // the shock first, on the ground as it was (the crater sinks it right after)
                 for (LivingEntity e : Combat.inRadius(level, at.add(0, 0.5, 0), 2.6, caster)) {
@@ -308,11 +316,12 @@ public final class Nanami {
                     e.setDeltaMovement(side.scale(0.35).add(0, 0.55, 0));
                     e.hurtMarked = true;
                     hitstop(e, 2);
-                    SubCommon.sound(level, e.position(), SoundEvents.STONE_BREAK, 1.4f, 0.5f);
+                    if (MoveSound.paced(level, caster, "nanami_sobe", 3)) {
+                        MoveSound.loose(level, e.position(), ModSounds.NANAMI_COL_SOBE);
+                    }
                 }
                 JjCommon.crater(level, at, 1.35 + 0.25 * SubCommon.RANDOM.nextDouble(), 1.3 + 0.3 * SubCommon.RANDOM.nextDouble(), 3);
                 if (k % 3 == 0) {
-                    SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.9f, 0.8f);
                     DbCommon.screen(level, at, 24);
                 }
             }
@@ -336,7 +345,7 @@ public final class Nanami {
         Freeze.holdLookFree(caster, punch + 2);
         SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 2_000_000, SubCommon.ground(level, caster.position()).add(0, 0.04, 0),
                 new Vec3(0, 1, 0), punch + 2, 2.6f, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.BOOK_PAGE_TURN, 1.2f, 1f);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_COL_ERGUE);
         Tasks.add(age -> {
             if (guard.broken() && age < punch) {
                 Freeze.free(caster);
@@ -352,8 +361,7 @@ public final class Nanami {
                 Vec3 c = c0[0];
                 SubNet.send(level, Jj2Net.NANAMI_CRIT, 0, c.add(0, 0.4, 0), dir, 1, 0, 0);
                 DbCommon.screen(level, c, 24);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 0.55f);
-                SubCommon.sound(level, c, SoundEvents.ANVIL_LAND, 1f, 0.5f);
+                MoveSound.loose(level, c, ModSounds.NANAMI_COL_ABRE);
                 hitstop(caster, 3);
                 // the middle goes first, under him
                 JjCommon.crater(level, c, 2.6, BURST_DEEP, 6);
@@ -368,9 +376,6 @@ public final class Nanami {
                 double a = spin + i * Math.PI * 2 / pits;
                 Vec3 p = SubCommon.ground(level, c.add(Math.cos(a) * r1, 1.5, Math.sin(a) * r1));
                 JjCommon.crater(level, p, 1.5 + 0.3 * SubCommon.RANDOM.nextDouble(), BURST_DEEP * (1 - 0.35 * r1 / BURST_R), i % 6 == 0 ? 1 : 0);
-            }
-            if (w % 2 == 0) {
-                SubCommon.sound(level, c, SoundEvents.STONE_BREAK, 1.5f, 0.5f + 0.05f * w);
             }
             // the shock wave with it
             for (LivingEntity e : Combat.inRadius(level, c.add(0, 0.5, 0), r1 + 0.8, caster)) {
@@ -421,12 +426,12 @@ public final class Nanami {
                 Defense.breakGuard(t, caster);
             }
             // Every cut lands on the point: a critical each.
+            MoveSound.paced(level, t, "nanami_critico", 2);
             Combat.hurt(caster, t, 5 * 2);
             critFx(level, t, dir, n == 3);
             // The cloth snaps (and comes loose whole on the last).
             SubNet.send(level, Jj2Net.NANAMI_CLOTH, caster.getId(), DbCommon.hand(caster), dir, n == 3 ? 1 : 0, 0, 0);
-            SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f + 0.15f * n);
-            SubCommon.sound(level, caster.position(), SoundEvents.WOOL_BREAK, 1f, n == 3 ? 0.7f : 1.3f);
+            MoveSound.loose(level, t.position(), n == 1 ? ModSounds.NANAMI_LAMINA_1 : n == 2 ? ModSounds.NANAMI_LAMINA_2 : ModSounds.NANAMI_LAMINA_3);
             if (n < 3) {
                 Stun.apply(t, 8);
                 return false;
@@ -448,7 +453,7 @@ public final class Nanami {
         SubCommon.busy(caster, 24);
         SubCommon.setState(caster, COUNTER, 24);
         SubNet.send(level, SubNet.GUARD, caster.getId(), caster.position(), Vec3.ZERO, 1, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 1f, 0.8f);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_GUARDA);
         SubCommon.Guard guard = SubCommon.guard(caster);
         Tasks.add(age -> {
             boolean on = SubCommon.hasState(caster, COUNTER) && !guard.broken();
@@ -469,7 +474,7 @@ public final class Nanami {
         SubCommon.clearState(nanami, COUNTER);
         Vec3 c = Combat.center(nanami).add(SubCommon.flat(enemy.position().subtract(nanami.position())).normalize().scale(0.6));
         DbCommon.hit(level, c, 0.9f, Db.WHITE);
-        SubCommon.sound(level, c, SoundEvents.ANVIL_PLACE, 0.6f, 1.8f);
+        MoveSound.loose(level, c, ModSounds.NANAMI_BLOQUEIA);
         SubCommon.pose(nanami, "nanami.resposta");
         Tasks.later(3, () -> {
             if (!enemy.isAlive() || enemy.distanceTo(nanami) > 7) {
@@ -513,8 +518,7 @@ public final class Nanami {
         Freeze.holdLookFree(caster, life, x -> at[0]);
         SubNet.send(level, Jj2Net.NANAMI_TIE, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
         SubNet.send(level, Jj2Net.NANAMI_WARM, caster.getId(), caster.position(), Vec3.ZERO, life, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.WOOL_BREAK, 1f, 0.7f);
-        SubCommon.sound(level, caster.position(), SoundEvents.BELL_BLOCK, 1.4f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.NANAMI_HORA_LIGA);
         // the ones he strikes, nearest first and then each the nearest to the last (the preview's chain), and their marks
         List<LivingEntity> foes = new java.util.ArrayList<>();
         // [0] the one being struck (index), [1] the tick its dash began, [2] the leap's first tick (-1 not yet)
@@ -541,7 +545,6 @@ public final class Nanami {
                     foes.add(best);
                     p = best.position();
                 }
-                SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f, 0.8f);
             }
             // the marks pop on one after the other (preview: 0.95 s, then every 0.1 s)
             for (int i = 0; i < foes.size(); i++) {
@@ -551,7 +554,7 @@ public final class Nanami {
                     MARKED_ALL.get(id).add(e);
                     ruler(level, e, life - age);
                     shock(level, Combat.center(e), 0xFFE7A0);
-                    SubCommon.sound(level, e.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
+                    MoveSound.loose(level, e.position(), ModSounds.NANAMI_MARCA, 0.85f, 1);
                 }
             }
             if (age < OT_TIE) {
@@ -570,12 +573,13 @@ public final class Nanami {
                         SubCommon.pose(caster, "nanami.hora_salto");
                         SubNet.send(level, Jj2Net.NANAMI_RULER, caster.getId() + 1_000_000, SubCommon.ground(level, start).add(0, 0.04, 0),
                                 new Vec3(0, 1, 0), OT_AIR + 4, 2.6f, 0);
-                        SubCommon.sound(level, at[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.6f);
+                        MoveSound.own(level, at[0], ModSounds.NANAMI_HORA_SALTO);
                     } else {
                         st[1] = age;
                         from[0] = at[0];
                         // one cut going, the next one coming back
                         SubCommon.pose(caster, st[0] % 2 == 0 ? "nanami.hora_vai" : "nanami.hora_vem");
+                        MoveSound.own(level, at[0], ModSounds.NANAMI_AVANCA);
                         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), at[0], Vec3.ZERO, 2, 0, 0);
                     }
                 }
@@ -631,8 +635,7 @@ public final class Nanami {
                 Combat.pushFrom(e, spot, 0.5, 0.65 + 0.1 * kk);
                 hitstop(e, 4);
             }
-            SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 0.55f);
-            SubCommon.sound(level, spot, SoundEvents.ANVIL_LAND, 1f, 0.5f);
+            MoveSound.loose(level, spot, ModSounds.NANAMI_HORA_CAI);
             endOvertime(caster, level);
             return true;
         });
@@ -680,7 +683,7 @@ public final class Nanami {
         SubCommon.clearState(caster, OVERTIME_FIRST);
         Vec3 g = SubCommon.ground(level, target.position());
         JjCommon.crater(level, g, 1.6, 0.8, 8);
-        SubCommon.sound(level, g, SoundEvents.STONE_BREAK, 1.6f, 0.5f);
+        MoveSound.loose(level, g, ModSounds.NANAMI_COL_SOBE);
     }
 
     static void clear() {

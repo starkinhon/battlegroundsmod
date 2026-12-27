@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.universe.NarutoGear;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -20,6 +21,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -28,7 +30,6 @@ import com.starkinhon.battlegroundsmod.universe.Flight;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -195,8 +196,7 @@ public final class Gaara {
                 return false;
             }
             if (age == t0) {
-                SubCommon.sound(level, base, SoundEvents.SAND_BREAK, 1.6f, 0.6f);
-                SubCommon.sound(level, base, SoundEvents.ROOTED_DIRT_BREAK, 1.4f, 0.6f);
+                MoveSound.loose(level, base, ModSounds.GAARA_MAO_NASCE);
                 JjCommon.crater(level, base, 0.9 * PU, 0.5, 3);
                 grains(level, base.add(0, 0.1, 0), new Vec3(0, 5 * PU, 0), 120, 0.5f);
             }
@@ -235,9 +235,8 @@ public final class Gaara {
                 if (age % 2 == 0) {
                     JjCommon.crater(level, w.add(dir.scale(2.4 * PU)), 0.55 * PU, 0.3, 0);
                 }
-                if (age == t1 || age == t1 + 6) {
-                    SubCommon.sound(level, w, SoundEvents.SAND_PLACE, 1.6f, 0.5f);
-                    SubCommon.sound(level, w, SoundEvents.GRINDSTONE_USE, 0.5f, 0.4f);
+                if (age == t1) {
+                    MoveSound.own(level, w.add(dir.scale(3)), ModSounds.GAARA_MAO_CORRE);
                 }
                 if (age == t2 - 2) {
                     grab[0] = caster instanceof Player ? SubCommon.held(caster, age, 0) : botGrab;
@@ -275,6 +274,8 @@ public final class Gaara {
                 }
                 if (a == 0) {
                     SubCommon.pose(caster, "gaara.agarra");
+                    // It closes on the grab, 6 ticks from here.
+                    MoveSound.own(level, stop, ModSounds.GAARA_MAO_FECHA);
                 }
                 float k = SubCommon.smooth(Math.min(1, a / 6f));
                 wy = 2.0f - 0.6f * k;
@@ -297,7 +298,6 @@ public final class Gaara {
                     }
                     if (caught != null) {
                         DbCommon.cooldown(caster, 1, 20);
-                        SubCommon.sound(level, palmAt, SoundEvents.SAND_PLACE, 2f, 0.5f);
                     } else if (!blocked) {
                         // (blocked: the guard's own effect already shows what happened)
                         SubCommon.warn(caster, "gaara.grab_miss");
@@ -332,9 +332,7 @@ public final class Gaara {
         JjCommon.crater(level, SubCommon.ground(level, palm), 1.4 * PU, 0.8, 6);
         grains(level, palm.add(0, 0.6, 0), dir.add(0, 0.6, 0).normalize().scale(7 * PU), 160, 0.9f);
         SubNet.send(level, SubNet.DUST, 0, SubCommon.ground(level, palm), Vec3.ZERO, 1.2f, 0, 0);
-        SubCommon.sound(level, palm, SoundEvents.SAND_BREAK, 2f, 0.5f);
-        SubCommon.sound(level, palm, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.6f);
-        SubCommon.sound(level, palm, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.5f);
+        MoveSound.loose(level, palm, ModSounds.GAARA_MAO_TAPA);
     }
 
     // ---------- X: Sabaku Kyu / X again: Sabaku Soso ----------
@@ -388,9 +386,7 @@ public final class Gaara {
         float scale = Math.max(0.6f, target.getBbHeight() / 1.8f) * (NarutoGear.gourdBoost(caster) > 1 ? 1.25f : 1f);
         Quick sunk = SINKS.get(target.getId());
         SubCommon.setState(caster, SAND_BUSY, hold + 20);
-        if (from != null) {
-            SubCommon.sound(level, from, SoundEvents.SAND_BREAK, 1.4f, 0.7f);
-        }
+        int[] voice = {from != null ? MoveSound.held(level, from, ModSounds.GAARA_CAI_CORRE, 1) : 0};
         int[] crushAt = {-1};
         Vec3[] feet = {null};
         Runnable[] release = {null};
@@ -403,13 +399,11 @@ public final class Gaara {
                     if (!lost) {
                         SubCommon.warn(caster, "gaara.no_target");
                     }
+                    MoveSound.release(level, voice[0]);
                     end(caster, c);
                     return true;
                 }
                 SubNet.send(level, SubNet.GA_STREAM, stream, from, to.subtract(from), SubCommon.smooth((age + 1) / (float) run), 0, 0.38f);
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, from.lerp(to, age / (float) run), SoundEvents.SAND_STEP, 1.2f, 0.6f);
-                }
                 return false;
             }
             if (feet[0] == null) {
@@ -420,8 +414,8 @@ public final class Gaara {
                 if (sunk != null) {
                     endSink(sunk, level);
                 }
-                SubCommon.sound(level, feet[0], SoundEvents.SAND_PLACE, 1.6f, 0.6f);
-                SubCommon.sound(level, feet[0], SoundEvents.SAND_BREAK, 1.2f, 0.5f);
+                MoveSound.release(level, voice[0]);
+                voice[0] = MoveSound.held(level, feet[0], ModSounds.GAARA_CAI_SOBE, 1);
             }
             if (from != null && age <= full + 12) {
                 SubNet.send(level, SubNet.GA_STREAM, stream, from, feet[0].subtract(from), 1, SubCommon.smooth((age - full) / 12f), age >= full + 12 ? 1 : 0.38f);
@@ -430,7 +424,8 @@ public final class Gaara {
             if (c.crush && crushAt[0] < 0 && age >= run + 4) {
                 crushAt[0] = age;
                 SubCommon.pose(caster, "gaara.esmaga");
-                SubCommon.sound(level, feet[0], SoundEvents.SAND_PLACE, 2f, 0.4f);
+                MoveSound.release(level, voice[0]);
+                MoveSound.own(level, feet[0], ModSounds.GAARA_CAI_APERTA);
             }
             if (caster instanceof Mob && crushAt[0] < 0 && age == full + 20) {
                 c.crush = true;
@@ -454,8 +449,7 @@ public final class Gaara {
                 SubNet.send(level, SubNet.DUST, 0, feet[0], Vec3.ZERO, 2f, 0, 0);
                 JjCommon.crater(level, feet[0], 1.3 * PU, 0.6, 8);
                 DbCommon.screen(level, mid, 0);
-                SubCommon.sound(level, mid, SoundEvents.SAND_BREAK, 2.5f, 0.4f);
-                SubCommon.sound(level, mid, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.4f);
+                MoveSound.loose(level, mid, ModSounds.GAARA_CAI_ESTOURA);
                 end(caster, c);
                 if (caster.isAlive()) {
                     DbCommon.cooldown(caster, 1, 300);
@@ -464,6 +458,8 @@ public final class Gaara {
             }
             if (lost || age >= hold) {
                 // Not crushed: it crumbles and lets go.
+                MoveSound.release(level, voice[0]);
+                MoveSound.loose(level, feet[0], ModSounds.GAARA_SOLTA);
                 SubNet.send(level, SubNet.GA_COFFIN, c.id, feet[0], new Vec3(scale, 0, 0), grow, 0, 1);
                 grains(level, feet[0].add(0, 1, 0), new Vec3(0, 1.5, 0), 120, 2f);
                 release[0].run();
@@ -474,8 +470,8 @@ public final class Gaara {
                 return true;
             }
             SubNet.send(level, SubNet.GA_COFFIN, c.id, feet[0], new Vec3(scale, grow >= 1 ? 0.04f * Mth.sin(age * 0.45f) : 0, 0), grow, 0, 0);
-            if (age % 10 == 0) {
-                SubCommon.sound(level, feet[0], SoundEvents.SAND_PLACE, 0.8f, 0.5f);
+            if (age == full) {
+                voice[0] = MoveSound.held(level, feet[0], ModSounds.GAARA_CAI_SEGURA, 1);
             }
             return false;
         });
@@ -510,8 +506,8 @@ public final class Gaara {
         SubCommon.setState(caster, PLATFORM, 20 * 600);
         SubCommon.pose(caster, "gaara.plataforma");
         DbCommon.cooldown(caster, 2, 10);
-        SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.4f, 0.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.SAND_PLACE, 1.2f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.GAARA_PLA_SOBE);
+        int[] voice = {0};
         boolean wasMayfly = player != null && player.getAbilities().mayfly;
         if (player != null && !wasMayfly) {
             player.addTag(LENT_FLY);
@@ -576,7 +572,8 @@ public final class Gaara {
                         });
                     }
                     caster.fallDistance = 0;
-                    SubCommon.sound(level, at, SoundEvents.SAND_BREAK, 1.4f, 0.6f);
+                    MoveSound.release(level, voice[0]);
+                    MoveSound.loose(level, at, ModSounds.GAARA_SOLTA);
                 }
             }
             if (landAt[0] < 0) {
@@ -633,8 +630,9 @@ public final class Gaara {
                 return false;
             }
             SubNet.send(level, SubNet.GA_PLAT, caster.getId(), at, new Vec3(yaw[0], pitch, bank[0]), form, 0, 0);
-            if (age % 14 == 0) {
-                SubCommon.sound(level, at, SoundEvents.SAND_STEP, 0.6f, 0.5f + (float) Math.min(0.6, v * 0.02));
+            if (age >= gather && (age - gather) % 36 == 0) {
+                // Each piece plays where the platform is headed (the last one is fading out by then).
+                voice[0] = MoveSound.held(level, at.add(vel.scale(18)), ModSounds.GAARA_PLA_VOO, 0.96f + (float) Math.min(0.2, v * 0.008));
             }
             return false;
         });
@@ -673,6 +671,7 @@ public final class Gaara {
         SubCommon.busy(caster, touch + 4);
         int[] sinkAt = {-1};
         int[] sinkFor = {0};
+        int[] voice = {0};
         Tasks.add(age -> {
             if (q.gone && sinkAt[0] < 0 || age < arm && guard.broken() || !caster.isAlive() || age > armed && sinkAt[0] < 0) {
                 SubNet.send(level, SubNet.GA_QUICK, q.id, at, new Vec3(r, 0, 0), 0, 0, 1);
@@ -687,22 +686,19 @@ public final class Gaara {
                 return false;
             }
             if (age == touch) {
-                SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.2f, 0.6f);
+                MoveSound.own(level, caster.position(), ModSounds.GAARA_TOCA);
                 JjCommon.crater(level, from.add(0, 0.11, 0), 0.5, 0.3, 0);
             }
             if (age <= arm + 6) {
                 float pr = SubCommon.smooth((age - touch + 1) / (float) run);
                 float dis = SubCommon.smooth((age - arm) / 6f);
                 SubNet.send(level, SubNet.GA_STREAM, stream, from, at.subtract(from), pr, dis, age >= arm + 6 ? 1 : 0.3f);
-                if (age % 3 == 0 && age < arm) {
-                    SubCommon.sound(level, from.lerp(at, pr), SoundEvents.SAND_STEP, 1f, 0.5f);
-                }
             }
             if (age < arm) {
                 return false;
             }
             if (age == arm) {
-                SubCommon.sound(level, at, SoundEvents.SAND_PLACE, 1.4f, 0.4f);
+                MoveSound.loose(level, at, ModSounds.GAARA_ARMA);
             }
             if (sinkAt[0] < 0) {
                 SubNet.send(level, SubNet.GA_QUICK, q.id, at, new Vec3(r, 0, 0), 0.55f * SubCommon.smooth((age - arm) / 8f), 0, 0);
@@ -715,8 +711,8 @@ public final class Gaara {
                         SubCommon.setState(t, SINKING, sinkFor[0] + 2);
                         SINKS.put(t.getId(), q);
                         Combat.hurtMagic(caster, t, 3);
-                        SubCommon.sound(level, at, SoundEvents.SAND_BREAK, 1.8f, 0.4f);
-                        SubCommon.sound(level, at, SoundEvents.MUD_STEP, 1.6f, 0.5f);
+                        MoveSound.loose(level, at, ModSounds.GAARA_ENGOLE);
+                        voice[0] = MoveSound.held(level, at, ModSounds.GAARA_AFUNDA, 1);
                         break;
                     }
                 }
@@ -726,6 +722,9 @@ public final class Gaara {
             LivingEntity t = q.victim;
             float sink = SubCommon.smooth(Math.min(1, b / 14f));
             boolean over = b >= sinkFor[0] || !t.isAlive() || q.taken && b > 0 && !SubCommon.hasState(t, SINKING);
+            if (over || q.taken) {
+                MoveSound.release(level, voice[0]);
+            }
             if (over) {
                 if (!q.taken) {
                     endSink(q, level);
@@ -738,9 +737,6 @@ public final class Gaara {
             SubNet.send(level, SubNet.GA_QUICK, q.id, at, new Vec3(r, 0, 0), q.taken ? 0.55f + 0.45f * sink : 0.55f + 0.45f * sink, sink, 0);
             if (!q.taken) {
                 holdIn(t, at, 0.12);
-                if (b % 8 == 0) {
-                    SubCommon.sound(level, at, SoundEvents.SAND_STEP, 1.2f, 0.4f);
-                }
             }
             return false;
         });
@@ -791,7 +787,7 @@ public final class Gaara {
         Set<Integer> hit = new HashSet<>();
         SubCommon.pose(caster, "gaara.taiso");
         SubCommon.busy(caster, impact + 4);
-        SubCommon.sound(level, caster.position(), SoundEvents.SAND_BREAK, 1.6f, 0.4f);
+        MoveSound.own(level, c, ModSounds.GAARA_TAI_ACORDA);
         Tasks.add(age -> {
             if (age < impact && guard.broken()) {
                 SubCommon.cutPose(caster, "gaara.taiso");
@@ -814,9 +810,6 @@ public final class Gaara {
                         }
                     }
                 }
-                if (age % 6 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.SAND_STEP, 2f, 0.4f);
-                }
             }
             if (age >= t1 && age < impact) {
                 float ext;
@@ -826,8 +819,7 @@ public final class Gaara {
                     ext = 0.5f + 8.5f * k;
                     phi = 0.12f * k;
                     if (age == t1) {
-                        SubCommon.sound(level, c, SoundEvents.SAND_BREAK, 3f, 0.3f);
-                        SubCommon.sound(level, c, SoundEvents.GRINDSTONE_USE, 1f, 0.3f);
+                        MoveSound.own(level, c, ModSounds.GAARA_TAI_ONDA);
                     }
                 } else {
                     float k = SubCommon.smooth((age - t2) / 22f);
@@ -839,9 +831,6 @@ public final class Gaara {
                     sy = Math.max(0.05f, 1 - 0.95f * SubCommon.smooth((age - t3) / 4.4f));
                 }
                 SubNet.send(level, SubNet.GA_WAVE, wave, c, new Vec3(rPage, 0, sy), ext, phi, 0);
-                if (age % 5 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.SAND_PLACE, 2.5f, 0.3f);
-                }
                 return false;
             }
             if (age == impact) {
@@ -864,9 +853,7 @@ public final class Gaara {
                 SubNet.send(level, SubNet.GA_GRAINS, 0, c, Vec3.ZERO, 900, (float) radius, 1);
                 SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 6f, 0, 0);
                 DbCommon.screen(level, c.add(0, 2, 0), 0);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
-                SubCommon.sound(level, c, SoundEvents.SAND_BREAK, 3f, 0.3f);
-                SubCommon.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 3f, 0.4f);
+                MoveSound.loose(level, c, ModSounds.GAARA_TAI_CAI);
             }
             if (age >= impact) {
                 float dis = SubCommon.smooth((age - t3 - 7) / 10f);

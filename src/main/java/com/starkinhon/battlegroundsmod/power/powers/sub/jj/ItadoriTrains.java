@@ -26,6 +26,8 @@ public final class ItadoriTrains {
     private final double[] prev = {PARK, -PARK - NC * SP};
     private long seed;
     private int ticks;
+    // the tick each one last set off
+    private final int[] left = {-1, -1};
 
     public ItadoriTrains(long seed) {
         this.seed = seed;
@@ -36,6 +38,11 @@ public final class ItadoriTrains {
         while (ticks < tick) {
             step();
         }
+    }
+
+    // Train i sets off on this very tick (its sound: ItadoriDomain).
+    public boolean leaving(int i) {
+        return left[i] == ticks && ticks > 0;
     }
 
     public int ticks() {
@@ -49,6 +56,9 @@ public final class ItadoriTrains {
             prev[i] = tr[0];
             if (tr[2] > 0) {
                 tr[2] -= 1 / 20.0;
+                if (tr[2] <= 0) {
+                    left[i] = ticks;
+                }
                 continue;
             }
             tr[0] += tr[1] / 20.0;

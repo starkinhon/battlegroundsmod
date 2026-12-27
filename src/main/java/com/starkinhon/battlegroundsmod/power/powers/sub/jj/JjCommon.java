@@ -7,19 +7,20 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -291,13 +292,13 @@ public final class JjCommon {
             event.setAmount(event.getAmount() * 1.8f);
             SubNet.send(level, SubNet.SLEEP, target.getId(), target.position(), Vec3.ZERO, 0, 0, 0);
             DbCommon.hit(level, Combat.center(target), 1, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
-            SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.8f);
+            MoveSound.loose(level, target.position(), ModSounds.INUMAKI_ACORDA);
         }
         // Turned round by the fake clap: the hit is a critical.
         if (attacker != null && SubCommon.hasState(target, OPEN)) {
             SubCommon.clearState(target, OPEN);
             event.setAmount(event.getAmount() * 1.6f);
-            SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.7f);
+            MoveSound.loose(level, target.position(), ModSounds.TODO_ABERTO);
         }
         // Nanami's first hit in Overtime cracks the ground.
         if (attacker instanceof LivingEntity enemy && SubCommon.hasState(enemy, Nanami.OVERTIME_FIRST)) {

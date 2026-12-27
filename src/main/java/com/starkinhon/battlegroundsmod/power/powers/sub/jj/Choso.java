@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.jj;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,12 +23,12 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -110,8 +111,9 @@ public final class Choso {
             t.hurtMarked = true;
             SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), new Vec3(0, 1, 0), 0.9f, 0, 0);
         }
-        SubCommon.sound(level, p.pos(), SoundEvents.HONEY_BLOCK_BREAK, 1.4f, 0.6f);
-        SubCommon.sound(level, p.pos(), SoundEvents.TRIDENT_HIT, 1f, 0.8f);
+        if (MoveSound.paced(level, caster, "choso_poca", 2)) {
+            MoveSound.loose(level, p.pos(), ModSounds.CHOSO_POCA);
+        }
     }
 
     // His live pools within range of a point (removed from the list: they are used).
@@ -142,7 +144,7 @@ public final class Choso {
         int id = SubNet.newId();
         SubCommon.pose(caster, "choso.carga");
         SubCommon.busy(caster, FULL + 30);
-        SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1f, 0.6f);
+        int[] voice = {MoveSound.held(level, caster.position(), ModSounds.CHOSO_SAN_CARGA, 1)};
         float[] k = {0};
         int[] fired = {-1};
         int[] pour = {0};
@@ -150,6 +152,7 @@ public final class Choso {
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
+                MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "choso.");
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
@@ -164,9 +167,6 @@ public final class Choso {
                 if (age < min || (held && age < FULL)) {
                     caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
                     SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.32f - 0.18f * k[0], k[0], 0);
-                    if (age % 8 == 0) {
-                        SubCommon.sound(level, hands, SoundEvents.HONEY_BLOCK_SLIDE, 0.6f, 0.6f + k[0]);
-                    }
                     return false;
                 }
                 fired[0] = age;
@@ -177,7 +177,8 @@ public final class Choso {
                 SubCommon.pose(caster, "choso.jato");
                 SubCommon.busy(caster, pour[0] + 4);
                 DbCommon.screen(level, hands, 29);
-                SubCommon.sound(level, hands, SoundEvents.TRIDENT_THROW.value(), 1.4f, 1.6f);
+                MoveSound.release(level, voice[0]);
+                voice[0] = MoveSound.held(level, hands, ModSounds.CHOSO_SAN_JATO, 1);
             }
             int t = age - fired[0];
             // While it pours, the line follows his aim (the sweep).
@@ -199,6 +200,9 @@ public final class Choso {
                     }
                     continue;
                 }
+                if (MoveSound.paced(level, caster, "choso_fura", 3)) {
+                    MoveSound.loose(level, Combat.center(e), ModSounds.CHOSO_FURA);
+                }
                 Combat.hurtMagic(caster, e, dmg);
                 Stun.apply(e, 10 + (int) (16 * k[0]));
                 Combat.push(e, dir, 0.4 + 0.5 * k[0], 0.1);
@@ -206,9 +210,12 @@ public final class Choso {
                 pool(caster, level, e.position());
             }
             if (t % 3 == 0) {
-                SubCommon.sound(level, end, SoundEvents.HONEY_BLOCK_BREAK, 0.9f, 0.7f);
+                if (MoveSound.paced(level, caster, "choso_respinga", 6)) {
+                    MoveSound.loose(level, end, ModSounds.CHOSO_RESPINGA);
+                }
             }
             if (last) {
+                MoveSound.release(level, voice[0]);
                 SubCommon.letGo(caster, "choso.jato");
             }
             return last;
@@ -230,7 +237,7 @@ public final class Choso {
         SubCommon.pose(caster, "choso.nova");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 1, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_PLACE, 1.4f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.CHOSO_NOVA_NASCE);
         Tasks.add(age -> {
             long[] o = ORBS.get(caster.getUUID());
             boolean mine = o != null && o[1] == start;
@@ -282,8 +289,7 @@ public final class Choso {
             SubNet.send(level, SubNet.BLOOD_SPLASH, 0, Combat.center(t), Combat.center(t).subtract(c), 0.9f, 0, 0);
             pool(caster, level, t.position());
         }
-        SubCommon.sound(level, c, SoundEvents.HONEY_BLOCK_BREAK, 1.6f, 0.5f);
-        SubCommon.sound(level, c, SoundEvents.TRIDENT_RIPTIDE_1.value(), 1f, 1.4f);
+        MoveSound.loose(level, c, ModSounds.CHOSO_NOVA_ESTOURA);
         DbCommon.cooldown(caster, 1, 360);
         // The pools near by are orbs too: they burst into needles.
         for (Pool p : takePools(caster, level, c, 14)) {
@@ -301,7 +307,7 @@ public final class Choso {
         o[0] &= ~(1L << i);
         Vec3 at = orbAt(target, i, level.getGameTime() - o[1]);
         SubNet.send(level, SubNet.ORB_POP, 0, at, Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, at, SoundEvents.HONEY_BLOCK_BREAK, 1.2f, 1.2f);
+        MoveSound.loose(level, at, ModSounds.CHOSO_NOVA_ORBE);
         return true;
     }
 
@@ -322,7 +328,7 @@ public final class Choso {
         SubCommon.pose(caster, "choso.laco");
         SubCommon.busy(caster, 10);
         DbCommon.cooldown(caster, 2, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.CHOSO_LACO_VOA);
         double[] out = {0};
         int[] bound = {-1};
         int hold = target != null ? JjCommon.control(caster, target, 50) : 0;
@@ -366,7 +372,7 @@ public final class Choso {
                 PowerLogic.seal(target, hold);
                 Stun.apply(target, Math.min(hold, 20));
                 BOUND.put(caster.getUUID(), target);
-                SubCommon.sound(level, target.position(), SoundEvents.HONEY_BLOCK_STEP, 1.4f, 0.6f);
+                MoveSound.loose(level, target.position(), ModSounds.CHOSO_LACO_PRENDE);
                 SubCommon.warn(caster, "choso.rope_bound");
                 return false;
             }
@@ -401,7 +407,7 @@ public final class Choso {
         Vec3[] at = {from};
         Freeze.free(target);
         JjCommon.carry(target, 7, at);
-        SubCommon.sound(level, from, SoundEvents.FISHING_BOBBER_RETRIEVE, 1.4f, 0.6f);
+        MoveSound.own(level, from, ModSounds.CHOSO_LACO_PUXA);
         Tasks.add(age -> {
             Vec3 hand = DbCommon.hand(caster);
             if (!target.isAlive() || !caster.isAlive()) {
@@ -425,7 +431,7 @@ public final class Choso {
             SubNet.send(level, SubNet.BLOOD_SPLASH, 0, c, new Vec3(0, -1, 0), 1.2f, 0, 0);
             SubNet.send(level, SubNet.CRACKS, 0, SubCommon.ground(level, feet), Vec3.ZERO, 1.6f, 5, cracks(level));
             pool(caster, level, target.position());
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
+            MoveSound.loose(level, c, ModSounds.CHOSO_LACO_BATE);
             return true;
         });
     }
@@ -446,7 +452,7 @@ public final class Choso {
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, charge + sweep, 2, false, false));
         SubNet.send(level, SubNet.SCALE, caster.getId(), caster.position(), Vec3.ZERO, charge + sweep + 20, 0, 0);
         DbCommon.screen(level, Combat.center(caster), 29);
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 2f, 1.2f);
+        MoveSound.own(level, caster.position(), ModSounds.CHOSO_MAX_CARGA);
         float[] aim = {0, 0};
         Set<Integer> hit = new HashSet<>();
         List<Vec3> trail = new ArrayList<>();
@@ -465,10 +471,6 @@ public final class Choso {
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, k, 0, 0);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.55f - 0.25f * k, k, 0);
                 Charge.report(caster, k);
-                if (age % 10 == 0) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6f, 1.2f + 0.4f * k);
-                    SubCommon.sound(level, hands, SoundEvents.HONEY_BLOCK_SLIDE, 1f, 0.5f + k);
-                }
                 return false;
             }
             int t = age - charge;
@@ -485,8 +487,7 @@ public final class Choso {
                     aim[0] = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
                     aim[1] = 0;
                 }
-                SubCommon.sound(level, hands, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.6f);
-                SubCommon.sound(level, hands, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.6f, 0.7f);
+                MoveSound.own(level, hands, ModSounds.CHOSO_MAX_JATO);
             }
             if (t <= sweep) {
                 // The fan: from one side of his aim to the other.
@@ -502,6 +503,9 @@ public final class Choso {
                         continue;
                     }
                     Defense.breakGuard(e, caster);
+                    if (MoveSound.paced(level, caster, "choso_fura", 3)) {
+                        MoveSound.loose(level, Combat.center(e), ModSounds.CHOSO_FURA);
+                    }
                     Combat.hurtMagic(caster, e, 34);
                     Stun.apply(e, JjCommon.isBoss(e) ? 52 : 30);
                     Combat.push(e, dir, 1.4, 0.4);
@@ -509,8 +513,9 @@ public final class Choso {
                     pool(caster, level, e.position());
                 }
                 if (t % 4 == 0) {
-                    SubCommon.sound(level, end, SoundEvents.HONEY_BLOCK_BREAK, 1.4f, 0.5f);
-                    SubCommon.sound(level, hands, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.8f, 0.6f);
+                    if (MoveSound.paced(level, caster, "choso_respinga", 8)) {
+                        MoveSound.loose(level, hands.add(dir.scale(10)), ModSounds.CHOSO_RESPINGA);
+                    }
                 }
                 return false;
             }
@@ -571,8 +576,7 @@ public final class Choso {
         if (!done.isEmpty()) {
             Vec3 mid = done.get(done.size() / 2);
             DbCommon.screen(level, mid, 30);
-            SubCommon.sound(level, mid, SoundEvents.TRIDENT_HIT, 2f, 0.6f);
-            SubCommon.sound(level, mid, SoundEvents.HONEY_BLOCK_BREAK, 2f, 0.5f);
+            MoveSound.loose(level, mid, ModSounds.CHOSO_MAX_ESPINHOS);
         }
     }
 
@@ -586,10 +590,11 @@ public final class Choso {
         int windup = 7;
         SubCommon.pose(caster, "choso.meteoro");
         SubCommon.busy(caster, windup + 4);
-        SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_PLACE, 1.4f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.CHOSO_MET_MOLDA);
         Vec3[] from = {null};
         int[] flight = {0};
         double[] peak = {0};
+        int[] voice = {0};
         Destructible.Attack[] ball = {null};
         Tasks.add(age -> {
             if (age < windup) {
@@ -610,9 +615,10 @@ public final class Choso {
                         () -> SubNet.send(level, SubNet.METEOR, id, ball[0].pos(), Vec3.ZERO, 0.7f, 0, 1))
                         .hakai().clash(Clash.ESPECIAL, 0xC0141E, 10f)
                         .clashDraw(p -> SubNet.send(level, SubNet.METEOR, id, p, Vec3.ZERO, 0.7f, 0, 0));
-                SubCommon.sound(level, from[0], SoundEvents.TRIDENT_THROW.value(), 1.2f, 0.5f);
+                voice[0] = MoveSound.flying(level, from[0].lerp(goal[0], 0.5), ModSounds.CHOSO_MET_VOO, 1);
             }
             if (ball[0].gone()) {
+                MoveSound.release(level, voice[0]);
                 return true;
             }
             int f = age - windup;
@@ -627,6 +633,7 @@ public final class Choso {
             if (u < 1) {
                 return false;
             }
+            MoveSound.release(level, voice[0]);
             ball[0].end();
             crash(caster, level, goal[0]);
             return true;
@@ -657,8 +664,7 @@ public final class Choso {
             Stun.apply(e, 25);
             Combat.pushFrom(e, at, 0.9, 0.5);
         }
-        SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.7f);
-        SubCommon.sound(level, at, SoundEvents.HONEY_BLOCK_BREAK, 1.6f, 0.4f);
+        MoveSound.loose(level, at, ModSounds.CHOSO_MET_CAI);
         // On a pool: the pool bursts into needles.
         for (Pool p : takePools(caster, level, at, 3)) {
             poolBurst(caster, level, p, 10);

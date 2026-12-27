@@ -1,0 +1,619 @@
+# Naruto: os sons de todos os golpes das seis SubAlmas. Gerado por naruto-sons.py. Mesmo jeito de gravar do gojo-sons.
+# A primeira cena de cada alma so aquece.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+
+/soul escolher naruto
+espera 40
+/tp @s 60300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60300 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 60600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60600 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_rasengan
+/devc tecla z 2
+espera 132
+
+/tp @s 60900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60900 -60 5 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_clones
+/devc tecla x 2
+espera 45
+/devc tecla x 2
+espera 169
+
+/tp @s 61200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61200 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_oodama
+/devc tecla x 2
+espera 50
+/devc tecla z 2
+espera 204
+
+/tp @s 61500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61500 -60 5 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_rendan
+/devc tecla c 2
+espera 142
+
+/tp @s 61800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61800 -60 16 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_sabio
+/devc tecla v 2
+espera 95
+/devc tecla v 2
+espera 359
+
+/tp @s 62100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62100 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_henge
+/devc tecla b 2
+espera 122
+
+/tp @s 62400 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62400 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM naruto_fuuma
+/devc tecla shift 8
+espera 3
+/devc tecla b 2
+espera 132
+
+/soul escolher sasuke
+espera 40
+/tp @s 62700 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62700 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 63000 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63000 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_katon
+/devc tecla z 2
+espera 152
+
+/tp @s 63300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63300 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_chidori
+/devc tecla x 40
+espera 150
+
+/tp @s 63600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63600 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_senbon
+/devc tecla c 2
+espera 92
+
+/tp @s 63900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63900 -60 3 {PersistenceRequired:1b,NoAI:0b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode survival
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_leitura
+/devc tecla b 2
+espera 50
+/devc tecla b 2
+espera 50
+/devc tecla b 2
+espera 206
+
+/tp @s 64200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 64200 -60 14 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM sasuke_kirin
+/devc tecla v 2
+espera 262
+
+/soul escolher kakashi
+espera 40
+/tp @s 64500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 64500 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 64800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 64800 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_raikiri
+/devc tecla z 2
+espera 102
+
+/tp @s 65100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 65100 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_raiju
+/devc tecla z 40
+espera 150
+
+/tp @s 65400 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 65400 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_kamui
+/devc tecla x 2
+espera 132
+
+/tp @s 65700 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 65700 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_ninken
+/devc tecla b 2
+espera 152
+
+/tp @s 66000 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 66000 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_sennen
+/devc tecla shift 8
+espera 3
+/devc tecla v 2
+espera 192
+
+/tp @s 66300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 66300 -60 16 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM kakashi_susanoo
+/devc tecla v 2
+espera 302
+
+/soul escolher shikamaru
+espera 40
+/tp @s 66600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 66600 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_aquece
+/devc tecla z 2
+espera 40
+/devc tecla z 40
+espera 182
+
+/tp @s 66900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 66900 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_kagemane
+/devc tecla z 2
+espera 40
+/devc tecla z 40
+espera 172
+
+/tp @s 67200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 67200 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_nui
+/devc tecla x 2
+espera 142
+
+/tp @s 67500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 67500 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_bombas
+/devc tecla c 24
+espera 24
+/devc tecla shift 8
+espera 3
+/devc tecla c 2
+espera 180
+
+/tp @s 67800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 67800 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_poco
+/devc tecla c 14
+espera 20
+/devc tecla z 2
+espera 45
+/devc tecla shift 8
+espera 3
+/devc tecla c 2
+espera 233
+
+/tp @s 68100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 68100 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_xeque
+/devc tecla v 2
+espera 132
+
+/tp @s 68400 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 68400 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM shikamaru_clarao
+/devc tecla b 2
+espera 122
+
+/soul escolher ino
+espera 40
+/tp @s 68700 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 68700 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 69000 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 69000 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_shintenshin
+/devc tecla z 2
+espera 262
+
+/tp @s 69300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 69300 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_shinranshin
+/devc tecla x 2
+espera 92
+
+/tp @s 69600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 69600 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_fios
+/devc tecla c 2
+espera 40
+/devc tecla x 2
+espera 204
+
+/tp @s 69900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 69900 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_flores
+/devc tecla b 2
+espera 102
+
+/tp @s 70200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 70200 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM ino_teatro
+/devc tecla v 2
+espera 232
+
+/soul escolher gaara
+espera 40
+/tp @s 70500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 70500 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 70800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 70800 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_mao
+/devc tecla z 2
+espera 102
+
+/tp @s 71100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 71100 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_agarra
+/devc tecla z 34
+espera 164
+
+/tp @s 71400 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 71400 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_caixao
+/devc tecla x 2
+espera 40
+/devc tecla x 2
+espera 174
+
+/tp @s 71700 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 71700 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_caixao_solta
+/devc tecla x 2
+espera 132
+
+/tp @s 72000 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 72000 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_plataforma
+/devc tecla c 2
+espera 90
+/devc tecla c 2
+espera 194
+
+/tp @s 72300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 72300 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_movedica
+/devc tecla b 2
+espera 152
+
+/tp @s 72600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 72600 -60 2 {PersistenceRequired:1b,NoAI:0b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode survival
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_escudo
+espera 2
+espera 162
+
+/tp @s 72900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 72900 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM gaara_taiso
+/devc tecla v 2
+espera 262
+
+/devc marca SOM fim
+espera 20
+/devc sair

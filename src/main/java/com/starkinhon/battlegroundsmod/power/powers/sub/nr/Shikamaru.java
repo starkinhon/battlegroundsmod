@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Tiers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubHud;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
@@ -26,7 +28,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,6 +90,7 @@ public final class Shikamaru {
     private static final class Hold {
         boolean choke;
         boolean caught;
+        int voice;    // what the shadow is sounding now (MoveSound.held)
         boolean done;
         LivingEntity target;
         Runnable release;
@@ -209,7 +211,7 @@ public final class Shikamaru {
         SubCommon.pose(caster, "shikamaru.sombra");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 0, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8f, 0.6f);
+        hold.voice = MoveSound.held(level, caster.position(), ModSounds.SHIKAMARU_SOM_CORRE, 1);
         Vec3[] casterStart = {null};
         Vec3[] targetStart = {null};
         Vec3[] lastSpot = {null};
@@ -241,7 +243,9 @@ public final class Shikamaru {
                 targetStart[0] = target.position();
                 hold.release = Freeze.hold(target, 40, a -> mirror(level, caster, target, casterStart[0], targetStart[0], lastSpot));
                 hold.caught = true;
-                SubCommon.sound(level, target.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.5f);
+                MoveSound.release(level, hold.voice);
+                MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_PEGA);
+                hold.voice = MoveSound.held(level, target.position(), ModSounds.SHIKAMARU_SOM_SEGURA, 1);
                 SubCommon.letGo(caster, "shikamaru.sombra");
             }
             if (lost || !Freeze.isFrozen(target)) {
@@ -283,7 +287,7 @@ public final class Shikamaru {
             if (hold.choke && chokeAt[0] < 0) {
                 chokeAt[0] = age;
                 SubCommon.pose(caster, "shikamaru.enforca");
-                SubCommon.sound(level, target.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 1f, 0.4f);
+                MoveSound.own(level, target.position(), ModSounds.SHIKAMARU_SOM_SOBE);
             }
             if (chokeAt[0] < 0) {
                 // b = 1: the Kagemane's catch, the shadow fingers climb the legs (alive shadows, 1st update)
@@ -297,7 +301,7 @@ public final class Shikamaru {
             }
             if (a >= 26 && a % 10 == 6) {
                 Combat.hurtMagic(caster, target, 1.6f);
-                SubCommon.sound(level, target.position(), SoundEvents.PLAYER_HURT_FREEZE, 0.6f, 0.6f);
+                MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_APERTA);
             }
             // Letting go of the key ends the choke and the hold with it.
             if (a > 6 && !keyHeld(caster, a, chokeMax)) {
@@ -345,6 +349,10 @@ public final class Shikamaru {
             hold.release.run();
         }
         LivingEntity target = hold.target;
+        MoveSound.release(level, hold.voice);
+        if (hold.caught) {
+            MoveSound.loose(level, target.position(), ModSounds.SHIKAMARU_SOM_SOLTA);
+        }
         SubNet.send(level, SubNet.SHADOW, id, caster.position(), Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.BODY_SHADOW, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.NECK_HAND, target.getId(), target.position(), Vec3.ZERO, 0, 0, 1);
@@ -399,7 +407,7 @@ public final class Shikamaru {
         SubCommon.pose(caster, "shikamaru.nui");
         SubCommon.busy(caster, run + 4);
         DbCommon.cooldown(caster, 1, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_NUI_CORRE);
         Tasks.add(age -> {
             Vec3 from = caster.position();
             if (age == run) {
@@ -413,8 +421,9 @@ public final class Shikamaru {
                     releases[i] = Freeze.hold(t, 40);
                     PowerLogic.seal(t, 30);
                     pinned[i] = true;
-                    SubCommon.sound(level, t.position(), SoundEvents.TRIDENT_THROW.value(), 1f, 0.5f);
-                    SubCommon.sound(level, t.position(), SoundEvents.PLAYER_HURT_FREEZE, 0.8f, 0.5f);
+                    if (MoveSound.paced(level, caster, "nui", 1)) {
+                        MoveSound.loose(level, t.position(), ModSounds.SHIKAMARU_NUI_ESPETA);
+                    }
                 }
             }
             int held = age - run;
@@ -443,6 +452,9 @@ public final class Shikamaru {
                 }
                 if (nui.release || out || d == 0 || guard.broken() || held >= HOLD_MAX) {
                     relAt[0] = age;
+                    if (d > 0) {
+                        MoveSound.loose(level, picked.get(0).position(), ModSounds.SHIKAMARU_SOM_SOLTA);
+                    }
                     for (int i = 0; i < n; i++) {
                         if (releases[i] != null) {
                             releases[i].run();
@@ -608,7 +620,7 @@ public final class Shikamaru {
         // One hand and then the other.
         SubCommon.pose(caster, tags.size() % 2 == 0 ? "shikamaru.kunai2" : "shikamaru.kunai");
         SubNet.send(level, SubNet.KUNAI, 0, hand, aim.subtract(hand), fly, 0, 0);
-        SubCommon.sound(level, hand, SoundEvents.TRIDENT_THROW.value(), 0.7f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.2f);
+        MoveSound.loose(level, hand, ModSounds.SHIKAMARU_KUNAI);
         Tasks.add(age -> {
             if (tag.gone) {
                 return true;
@@ -618,7 +630,7 @@ public final class Shikamaru {
             }
             if (age == fly) {
                 tag.set = true;
-                SubCommon.sound(level, aim, SoundEvents.ARROW_HIT, 0.9f, 0.8f);
+                MoveSound.loose(level, aim, ModSounds.SHIKAMARU_CRAVA);
             }
             // No timer: a planted paper stays until it goes off. Only his death or another soul takes it (not a stun,
             // which bumps the interrupts the guard watches).
@@ -653,7 +665,7 @@ public final class Shikamaru {
         }
         tag.fuse = ticks;
         tag.fuse0 = Math.max(1, ticks);
-        SubCommon.sound(level, tag.pos, SoundEvents.TNT_PRIMED, 0.5f, 1.6f);
+        MoveSound.loose(level, tag.pos, ModSounds.SHIKAMARU_PAVIO, 0.8f, MoveSound.vary());
     }
 
     // Shift+C: all of them, nearest first, one after the other.
@@ -669,6 +681,7 @@ public final class Shikamaru {
             light(level, armed.get(i), 2 + (int) Math.round(i * 1.4));
         }
         SubCommon.pose(caster, "shikamaru.detona");
+        MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_SELO);
         return true;
     }
 
@@ -687,8 +700,10 @@ public final class Shikamaru {
             SCREEN.put(caster.getId(), now);
             DbCommon.screen(level, at, 58);
         }
-        SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 0.85f + SubCommon.RANDOM.nextFloat() * 0.2f);
-        SubCommon.sound(level, at, SoundEvents.FIRECHARGE_USE, 1.2f, 0.6f);
+        // A chain sets off several within a few ticks: only so many at once, or it is one long clipped noise.
+        if (MoveSound.paced(level, caster, "bomba", 2)) {
+            MoveSound.loose(level, at, ModSounds.SHIKAMARU_BOMBA, 0.85f, MoveSound.vary());
+        }
         JjCommon.crater(level, at, 1.2, 0.6, 3);
         // The chain: the neighbours light, the nearer the sooner.
         for (Tag o : tags(caster)) {
@@ -729,8 +744,7 @@ public final class Shikamaru {
         Stun.apply(target, PIT_STUN);
         PowerLogic.seal(target, PIT_STUN);
         DbCommon.screen(level, feet, 22);
-        SubCommon.sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 2.4f, 0.6f);
-        SubCommon.sound(level, feet, SoundEvents.ANVIL_LAND, 1f, 0.5f);
+        MoveSound.loose(level, feet, ModSounds.SHIKAMARU_POCO);
     }
 
     // ---------- V: Xeque-mate ----------
@@ -753,7 +767,7 @@ public final class Shikamaru {
         Freeze.holdLookFree(caster, kneel);
         // Not crushed while he kneels (a boss can't break it in that second).
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, kneel + 4, 2, false, false));
-        SubCommon.sound(level, c, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1f, 0.5f);
+        MoveSound.own(level, c, ModSounds.SHIKAMARU_XEQ_JUNTA);
         List<LivingEntity> caught = new ArrayList<>();
         Map<LivingEntity, Runnable> releases = new HashMap<>();
         List<Integer> tagIds = new ArrayList<>();
@@ -781,7 +795,7 @@ public final class Shikamaru {
                 }
                 // Nearest first.
                 caught.sort(Comparator.comparingDouble(t -> t.position().distanceToSqr(c)));
-                SubCommon.sound(level, c, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2f, 0.4f);
+                MoveSound.own(level, c, ModSounds.SHIKAMARU_XEQ_ABRE);
                 lastAt[0] = kneel + rise + gap * Math.max(0, caught.size() - 1);
             }
             if (age > kneel && age <= kneel + rise) {
@@ -808,7 +822,7 @@ public final class Shikamaru {
                     SubNet.send(level, SubNet.BODY_SHADOW, t.getId(), at, Vec3.ZERO, 0, 0, 1);
                     SubNet.send(level, SubNet.KATON_BOOM, 0, at, new Vec3(at.y, 0, 0), (float) r, 0, (t.getId() * 13) % 40);
                     DbCommon.screen(level, at, i == 0 || i == caught.size() - 1 ? 22 : 58);
-                    SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 2.2f, 0.75f);
+                    MoveSound.loose(level, at, ModSounds.SHIKAMARU_BOMBA, 1, 0.88f);
                     JjCommon.crater(level, at, 2.4, 1.1, 18);
                     for (LivingEntity e : Combat.inRadius(level, at.add(0, 0.8, 0), r, caster)) {
                         double k = 1 - 0.4 * Math.min(1, Combat.center(e).distanceTo(at) / r);
@@ -854,11 +868,11 @@ public final class Shikamaru {
         Vec3 behind = SubCommon.flat(caster.getLookAngle()).scale(-5);
         Vec3 sky = caster.position().add(behind).add(0, 9.5, 0);
         SubCommon.pose(caster, "shikamaru.clarao");
-        SubCommon.sound(level, caster.position(), SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.2f, 0.8f);
+        MoveSound.own(level, caster.position(), ModSounds.SHIKAMARU_FLA_SOBE);
         Tasks.add(age -> {
             boolean end = age >= FLARE_TICKS || guard.broken();
             if (age == 8) {
-                SubCommon.sound(level, sky, SoundEvents.FIREWORK_ROCKET_BLAST, 2f, 0.7f);
+                MoveSound.loose(level, sky, ModSounds.SHIKAMARU_FLA_ABRE);
             }
             float on = Math.min(SubCommon.smooth((age - 6) / 6f), 1 - SubCommon.smooth((age - FLARE_TICKS + 20) / 20f));
             Vec3 at = age < 8 ? caster.position().add(behind.scale(age / 8.0)).add(0, 1.5 + 8 * SubCommon.smooth(age / 8f), 0) : sky.add(0, -age * 0.012, 0);

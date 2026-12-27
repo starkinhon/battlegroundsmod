@@ -7,12 +7,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
@@ -204,8 +206,16 @@ public final class DbCommon {
         }
     }
 
-    public static void boom(ServerLevel level, Vec3 at, float radius, int color, int seed) {
+    // The same blast with a sound of its own (null: the move already plays it).
+    public static void boom(ServerLevel level, Vec3 at, float radius, int color, int seed, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound) {
         SubNet.send(level, SubNet.KI_BOOM, 0, at, new Vec3(groundY(level, at), 0, 0), radius, color, seed);
+        if (sound != null) {
+            MoveSound.loose(level, at, sound);
+        }
+    }
+
+    public static void boom(ServerLevel level, Vec3 at, float radius, int color, int seed) {
+        boom(level, at, radius, color, seed, null);
         SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1f + radius * 0.2f, 1.2f - Math.min(0.5f, radius * 0.08f));
     }
 
@@ -357,9 +367,8 @@ public final class DbCommon {
             Vec3 c = Combat.center(target);
             SubNet.send(level, SubNet.STREAK, 0, c.add(side.scale(0.5)).add(target.position().subtract(attacker.position()).normalize().scale(-1)),
                     target.position().subtract(attacker.position()).normalize().scale(1.4), 0.25f, Db.WHITE, 6);
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1f, 1.4f);
             // Both see it was a dodge (test with friends, 2026-11-25: the 60% was invisible, the blow just "did nothing").
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 2f);
+            MoveSound.loose(level, c, ModSounds.KAME_ESQUIVA, 1, MoveSound.vary());
             SubCommon.warn(target, "kame.suiken_dodge");
             if (attacker instanceof net.minecraft.server.level.ServerPlayer p) {
                 p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.soulsbattlegrounds.kame.suiken_dodged")
