@@ -119,6 +119,9 @@ public final class LuffyFx {
         Move move;
         // what the last frame drew on him (for his body, drawn by the game before the effects)
         boolean armOn, hideArms, hidden;
+        // his real shoulders (right, left) as last drawn, from his feet, and when (keepJoints)
+        final Vec3[] joints = {Vec3.ZERO, Vec3.ZERO};
+        double jointsAt = -100;
         double flip = -1, spin, lift, balloon;
         int lookLv;
         double lookK;
@@ -293,7 +296,38 @@ public final class LuffyFx {
     }
 
     private static Vec3 shoulder() {
-        return UP(0.375, 0.68, 0);
+        Vec3 p = realShoulder(false);
+        return p != null ? p.add(0, 0.05, 0) : UP(0.375, 0.68, 0);
+    }
+
+    // where a rubber arm leaves his body (side 1 = his right, -1 = his left)
+    private static Vec3 shoulderOf(int side) {
+        Vec3 p = realShoulder(side < 0);
+        return p != null ? p.add(0, 0.03, 0) : UP(side * 0.37, 0.66, 0.05);
+    }
+
+    // The shoulder of the body as it was drawn this frame, with the animation on it (Stark 2026-12-26, the new poses: the
+    // trunk turns into the punch, and the rubber arm stayed on the shoulder of a standing man). Null when his body is not
+    // drawn (first person): then the page's fixed shoulder.
+    private static Vec3 realShoulder(boolean left) {
+        if (B == null || NOW - B.jointsAt > 2 || NOW < B.jointsAt) {
+            return null;
+        }
+        return FEET.add(B.joints[left ? 1 : 0].scale(1 / GS));
+    }
+
+    // Called while the body is drawn (Layer): m0 = the model's frame, camera-relative.
+    private static void keepJoints(Body bd, PoseStack pose, PlayerModel<?> m, LivingEntity e, float partial) {
+        if (com.starkinhon.battlegroundsmod.client.compat.IrisCompat.inShadowPass() || RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z) {
+            return;
+        }
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), feet = e.getPosition(partial);
+        ModelPart[] arms = {m.rightArm, m.leftArm};
+        for (int i = 0; i < 2; i++) {
+            Vector3f p = pose.last().pose().transformPosition(new Vector3f(arms[i].x / 16f, arms[i].y / 16f, arms[i].z / 16f));
+            bd.joints[i] = new Vec3(p.x + cam.x - feet.x, p.y + cam.y - feet.y, p.z + cam.z - feet.z);
+        }
+        bd.jointsAt = ScreenFx.now();
     }
 
     private static Vec3 tAim() {
@@ -629,7 +663,9 @@ public final class LuffyFx {
         if (a.from == null || a.aim == null) {
             return;
         }
-        boolean left = F != null && a.from.subtract(F.origin()).dot(F.left()) > 0;
+        Vec3 realR = realShoulder(false), realL = realShoulder(true);
+        // the nearest of his real shoulders (a turned trunk brings one across the middle), or the side it is on
+        boolean left = realR != null ? a.from.distanceTo(realL) < a.from.distanceTo(realR) : F != null && a.from.subtract(F.origin()).dot(F.left()) > 0;
         // Stark 2026-12-03 (first test): the arm looked like an extra piece, off his body and too thin. In his skin the
         // arm that leaves a shoulder is his real arm (forja/luffy-braco-skin's arm()): it starts at the top of his
         // real arm (the model's shoulder, on his torso's yaw, not his head's), leaves it the way the arm hangs and
@@ -712,6 +748,10 @@ public final class LuffyFx {
 
     // the pivot of his real arm (the model's shoulder joint, 2 pixels under the arm's top), on his torso's yaw
     private static Vec3 pivot(boolean left) {
+        Vec3 real = realShoulder(left);
+        if (real != null) {
+            return real;
+        }
         double sx = (SKIN_SLIM ? 5.5 : 6) / 16.0 * MS * SX * (left ? 1 : -1);
         // facing (-sin yaw, 0, cos yaw), his left is (cos yaw, 0, sin yaw)
         Vec3 l = new Vec3(Math.cos(BYAW), 0, Math.sin(BYAW));
@@ -1291,7 +1331,7 @@ public final class LuffyFx {
             Arm a = look(lv, 1);
             a.mesh = LuffyMesh.Mesh.ARM48;
             a.thumb = false;
-            a.from = UP(g.sh.x, g.sh.y, g.sh.z);
+            a.from = shoulderOf(g.side).add(D((g.sh.x - g.side * 0.37) * MS, (g.sh.y - 0.66) * MS, (g.sh.z - 0.05) * MS));
             a.aim = g.aim;
             double full = Math.max(0.6, a.from.distanceTo(g.aim) - 0.15 * g.fs), ext = k < 0.42 ? smooth(k / 0.42) : 1 - smooth((k - 0.42) / 0.58);
             a.L = Math.max(0.35, full * ext);
@@ -1433,7 +1473,7 @@ public final class LuffyFx {
         Vec3 c = C;
         boolean any = false;
         for (int side = -1; side <= 1; side += 2) {
-            Vec3 sh = UP(side * 0.37, 0.66, 0.05);
+            Vec3 sh = shoulderOf(side);
             Vec3 backAim = UP(side * (0.9 + 0.3 * lv), 0.7, -6), hitAim = c.add(D(side * 0.22 * Math.max(1, P[4] * 0.35), 0, 0));
             double full = sh.distanceTo(hitAim) - 0.06 * P[4], wob = 0.15;
             Arm a;
@@ -1524,7 +1564,7 @@ public final class LuffyFx {
             B.hideArms = true;
             for (int ai = 0; ai < 2; ai++) {
                 int side = ai == 0 ? -1 : 1;
-                Vec3 sh = UP(side * 0.37, 0.66, 0.05);
+                Vec3 sh = shoulderOf(side);
                 double sw = Math.sin(u * 9 + ai * 2) * 0.6;
                 Vec3[] pts = {sh, sh.add(D(side * 3.0, 1.4 + sw * 0.3, -1.6)), sh.add(D(side * (6.2 + sw), 5.2, 1.4)), sh.add(D(side * (3.6 - sw), 7.6, 6.4)),
                         c.add(D(side * 0.5, 0.25, -0.65))};
@@ -1589,7 +1629,7 @@ public final class LuffyFx {
         if (u < T2 + 0.95) {
             B.hideArms = true;
             for (int side = -1; side <= 1; side += 2) {
-                Vec3 sh = UP(side * 0.37, 0.66, 0.05);
+                Vec3 sh = shoulderOf(side);
                 double back = u >= T2 + 0.5 ? smooth((u - T2 - 0.5) / 0.45) : 0;
                 Vec3 aim = lerp(c.add(D(side * sx, lift, 0)), sh.add(D(side * 0.6, 0, 0.6)), back * back);
                 double L = Math.max(0.6, sh.distanceTo(aim) - 0.3), pf = fs * (1 - 0.8 * back);
@@ -2204,6 +2244,9 @@ public final class LuffyFx {
         public void render(PoseStack pose, MultiBufferSource buffer, int light, T player, float limbSwing, float limbSwingAmount,
                 float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             Body bd = BODIES.get(player.getId());
+            if (bd != null) {
+                keepJoints(bd, pose, getParentModel(), player, partialTick);
+            }
             if (bd == null || bd.lookLv == 0 || bd.lookLv == 2 || bd.lookK <= 0.01) {
                 return;
             }
@@ -2350,6 +2393,20 @@ public final class LuffyFx {
             d.haki(0, -8.4f, 1.6f, 6.3f, 2.6f, 9.4f, s * 5.7f);
             pose.popPose();
         }
+        // the trunk turns and leans with the pose about his waist (Stark 2026-12-26, the new poses: his G4 punches moved
+        // only the legs); the model's turns, in the page's frame
+        Quaternionf trunk = new Quaternionf().rotationZYX(-m.body.zRot, -m.body.yRot, m.body.xRot);
+        pose.pushPose();
+        pose.translate(0, 13, 0);
+        pose.mulPose(trunk);
+        pose.translate(0, -13, 0);
+        if (!com.starkinhon.battlegroundsmod.client.compat.IrisCompat.inShadowPass() && RenderSystem.getVertexSorting() != VertexSorting.ORTHOGRAPHIC_Z) {
+            // his shoulders are Boundman's, not the model's: the rubber arm leaves from these
+            Vec3 feet = player.getPosition(partial);
+            bd.joints[0] = d.at(-10.5f, 27.5f, 0).subtract(feet);
+            bd.joints[1] = d.at(10.5f, 27.5f, 0).subtract(feet);
+            bd.jointsAt = ScreenFx.now();
+        }
         // barrel trunk: the belly (the skin's lower rows) and a huge chest (the upper rows)
         d.skin(BoundmanSkin.BODY, 0, 15.6f, 0.3f, 15, 5.5f, 10.5f, 7, 12);
         d.skin(BoundmanSkin.BODY, 0, 24.5f, 0, 20, 13, 12.5f, 0, 9);
@@ -2370,6 +2427,7 @@ public final class LuffyFx {
         // it used to pivot at 28.4 and sank 2.6 px into the chest (Stark 2026-11-26)
         pose.pushPose();
         pose.translate(0, 31f, 1.6f);
+        pose.mulPose(new Quaternionf(trunk).invert());
         pose.mulPose(Axis.YP.rotation(-m.head.yRot));
         pose.mulPose(Axis.XP.rotation(m.head.xRot));
         d.skin(BoundmanSkin.HEAD, 0, 4, 0, 8, 8, 8, 0, 8);
@@ -2414,6 +2472,7 @@ public final class LuffyFx {
             // a tail stays behind most at its tip
             d.cloud(c, 2.1f, c[4]);
         }
+        pose.popPose();
         pose.popPose();
     }
 
