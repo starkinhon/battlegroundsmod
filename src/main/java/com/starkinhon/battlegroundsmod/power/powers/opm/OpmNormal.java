@@ -525,6 +525,8 @@ public final class OpmNormal {
     public static final int PJ_UP = 5, PJ_LAND = 26, PJ_BLOW_AFTER = 11;
     public static final double PJ_MIN = 4, PJ_DIST = 34, PJ_R = 18;
     private static final int PJ_STOP = 3, PJ_WAVE_T = 8;
+    // opm.pulo_bate: the tick of the clip the fist touches the ground.
+    private static final int PJ_FIST = 2;
     private static final double PJ_CRATER_R = 4.5, PJ_CRATER_D = 3;
 
     static boolean pulo(LivingEntity caster, ServerLevel level) {
@@ -567,6 +569,7 @@ public final class OpmNormal {
         Vec3[] at = {from};
         Vec3[] land = {land0};
         int[] down = {-1};
+        boolean[] struck = {false};
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.teleport(caster, from,
                 com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.yawTo(from, goal));
         SubCommon.pose(caster, "opm.pulo");
@@ -595,6 +598,11 @@ public final class OpmNormal {
                 wind[0] = MoveSound.held(level, from, ModSounds.SAITAMA_PULO_SALTA, 1);
             }
             if (down[0] < 0) {
+                if (age == landAt - 1 - PJ_FIST) {
+                    // the flight's length changes with the distance: the blow is its own clip, so the fist lands with the damage
+                    SubCommon.pose(caster, "opm.pulo_bate");
+                    struck[0] = true;
+                }
                 double k = (age - PJ_UP + 1) / (double) fly;
                 Vec3 next = from.lerp(land[0], k).add(0, h * Math.sin(Math.PI * k), 0);
                 // a wall on the way: he comes down where he is
@@ -610,6 +618,10 @@ public final class OpmNormal {
                 at[0] = land[0];
                 down[0] = age;
                 MoveSound.release(level, wind[0]);
+                if (!struck[0]) {
+                    // a wall cut the flight short
+                    SubCommon.pose(caster, "opm.pulo_bate");
+                }
                 landing(caster, level, land[0], dir);
                 return false;
             }
