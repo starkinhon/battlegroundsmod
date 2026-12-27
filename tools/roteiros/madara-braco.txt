@@ -1,4 +1,4 @@
-# Braço do Susanoo do Madara esculpido (27/12): a lâmina do Shift+C e o escudo do C. Tick lento, pra nuvem dar conta.
+# Braço do Susanoo do Madara: a lâmina do Shift+C e o escudo do C. Tick lento, pra nuvem dar conta.
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=madara-braco
 /devc fechar
 /dev soltar

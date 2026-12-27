@@ -1,4 +1,4 @@
-# Ratos da Makima esculpidos (27/12). Tick lento, pra nuvem dar conta.
+# Ratos da Makima. Tick lento, pra nuvem dar conta.
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=makima-ratos
 /devc fechar
 /dev soltar

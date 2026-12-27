@@ -39,6 +39,7 @@ public final class FxShaders {
     static ShaderInstance ice;
     static ShaderInstance aura;
     static ShaderInstance auraOutline;
+    static ShaderInstance susanoo;
     static ShaderInstance realismo;
     static ShaderInstance moon;
     static ShaderInstance moon3d;
@@ -401,6 +402,7 @@ public final class FxShaders {
         register(event, "souls_ice", DefaultVertexFormat.NEW_ENTITY, s -> ice = s);
         register(event, "souls_aura", DefaultVertexFormat.NEW_ENTITY, s -> aura = s);
         register(event, "fx_aura_outline", DefaultVertexFormat.POSITION, s -> auraOutline = s);
+        register(event, "souls_susanoo", DefaultVertexFormat.POSITION_COLOR_NORMAL, s -> susanoo = s);
         register(event, "fx_realismo", DefaultVertexFormat.POSITION, s -> realismo = s);
         register(event, "souls_moon", DefaultVertexFormat.PARTICLE, s -> moon = s);
         register(event, "souls_moon3d", DefaultVertexFormat.PARTICLE, s -> moon3d = s);

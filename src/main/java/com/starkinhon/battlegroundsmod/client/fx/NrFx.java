@@ -2713,22 +2713,31 @@ public final class NrFx {
         KiMesh.queue(KiMesh.Mesh.QUAD, KiMesh.flat(add(rel(f.pos), 0, 0.03f, 0), 1.6f * PU), k, KiMesh.BOTH, 8);
     }
 
-    // The eight ninken, sculpted from the anime (EscModel "ninken", tools/escultura/ninken.py): how big each one is and
-    // where it bites. In order: Pakkun, Bull, Urushi, Shiba, Bisuke, Akino, Uhei, Guruko.
-    private enum Bite {
-        HEAD, ARM, LEG, BODY
+    // The eight ninken, each its own (Pakkun small in his vest, Bull huge...): scale, length, height, coat, second color,
+    // snout, ears up or down, tail, curled tail, vest.
+    private record Ninken(float s, float len, float h, float[] c, float[] c2, float snout, boolean earUp, float tail, boolean curl, boolean vest, String part) {
     }
 
-    private static final float[] DOG_SIZE = {0.55f, 1.25f, 0.85f, 0.8f, 0.82f, 0.9f, 0.88f, 0.86f};
-    private static final Bite[] DOG_BITE = {Bite.HEAD, Bite.LEG, Bite.ARM, Bite.LEG, Bite.ARM, Bite.BODY, Bite.LEG, Bite.ARM};
-    // Each dog is sculpted this far from the one before it, along x.
-    private static final float DOG_GAP = 3;
-    // Materials with an ink outline: the coats and the vest (tools/escultura/ninken.py).
-    private static final int DOG_COAT = 0, DOG_VEST = 1, DOG_MANE = 11;
+    private static final Ninken[] NINKEN = {
+            new Ninken(0.55f, 0.75f, 0.42f, FxDraw.rgb(0xB98A52), FxDraw.rgb(0x3A4F8A), 0.12f, false, 0.15f, false, true, "arm"),
+            new Ninken(1.25f, 0.95f, 0.62f, FxDraw.rgb(0x6B5A4C), FxDraw.rgb(0xD8D0C4), 0.16f, false, 0.12f, false, false, "leg"),
+            new Ninken(0.85f, 1.0f, 0.52f, FxDraw.rgb(0x3C3A3A), FxDraw.rgb(0xE8E2D8), 0.3f, true, 0.4f, false, false, "arm"),
+            new Ninken(0.8f, 0.95f, 0.5f, FxDraw.rgb(0xD6A35A), FxDraw.rgb(0xF2E8D8), 0.24f, true, 0.3f, true, false, "leg"),
+            new Ninken(0.82f, 1.0f, 0.5f, FxDraw.rgb(0x8A6A4A), FxDraw.rgb(0xC9B49A), 0.26f, false, 0.35f, false, false, "arm"),
+            new Ninken(0.9f, 1.05f, 0.55f, FxDraw.rgb(0x2C2B30), FxDraw.rgb(0xA8A4B4), 0.28f, true, 0.38f, false, false, "body"),
+            new Ninken(0.88f, 1.0f, 0.56f, FxDraw.rgb(0x5E4A36), FxDraw.rgb(0xD2B896), 0.22f, true, 0.42f, false, false, "leg"),
+            new Ninken(0.86f, 1.1f, 0.5f, FxDraw.rgb(0x9A9590), FxDraw.rgb(0x4A4744), 0.3f, true, 0.45f, false, false, "arm")};
+    private static final float[] NOSE = FxDraw.rgb(0x151515);
 
     // Where ninken i stands round the target and where it came out of the ground (blocks, from the target's feet / the seal).
     public static float slotAngle(int i) {
         return i / 8f * Mth.TWO_PI + 0.3f;
+    }
+
+    private static void ldBox(Matrix4f m, float x, float y, float z, float w, float h, float d, float[] col, float op) {
+        Vector3f c = m.transformPosition(new Vector3f(x, y, z));
+        obox(c, m.transformDirection(new Vector3f(w / 2, 0, 0)), m.transformDirection(new Vector3f(0, h / 2, 0)), m.transformDirection(new Vector3f(0, 0, d / 2)), col,
+                op);
     }
 
     // B Cães Ninja: they come out of the ground round the seal, leap and bite arms, legs and body (a = ticks since).
@@ -2736,100 +2745,65 @@ public final class NrFx {
         if (DbFx.pass) {
             return;
         }
-        EscModel m = EscModel.get("ninken");
-        if (m == null) {
-            return;
-        }
         Vector3f tp = rel(f.pos);
         Vector3f seal = rel(f.dir);
         float sec = t / 20f;
-        m.rest();
-        for (int i = 0; i < DOG_SIZE.length; i++) {
-            EscModel.Bone root = m.bone("r" + i);
-            Bite bite = DOG_BITE[i];
-            float a = slotAngle(i), r = (1.0f + 0.25f * DOG_SIZE[i]) * PU, delay = 0.04f * i + 0.02f * ((i * 5) % 3), lt = sec - delay;
+        boolean hold = sec > 0.75f;
+        for (int i = 0; i < NINKEN.length; i++) {
+            Ninken o = NINKEN[i];
+            float a = slotAngle(i), r = (1.0f + 0.25f * o.s) * PU, delay = 0.04f * i + 0.02f * ((i * 5) % 3), lt = sec - delay;
             if (lt < 0) {
-                root.scale = 1.0E-4f;
                 continue;
             }
             Vector3f from = v(seal.x + Mth.cos(a) * 2.6f * PU, seal.y, seal.z + Mth.sin(a) * 2.6f * PU);
             // Pakkun (the first, small in his vest) climbs onto the target's head and chews its hair (b = its height)
-            boolean head = bite == Bite.HEAD;
+            boolean head = i == 0;
             Vector3f goal = head ? v(tp.x, tp.y + (f.b > 0.1f ? f.b : 1.8f) + 0.02f, tp.z) : v(tp.x + Mth.cos(a) * r, tp.y, tp.z + Mth.sin(a) * r);
-            // out of the ground crouched, stretched in the leap, soaking up the landing, then biting and pulling with the paws
-            // planted, each at its own rhythm (previa/ninken.js, same numbers)
-            float x = Math.min(1, lt / 0.35f), k = smooth(x), bites = smooth((sec - 0.68f) / 0.14f), stretch = Mth.sin(x * Mth.PI);
-            float land = Mth.sin(Mth.PI * Math.min(1, Math.max(0, (lt - 0.33f) / 0.30f)));
-            float pull = head ? 0 : bites * (float) Math.pow(Math.max(0, Mth.sin(sec * (5 + i * 0.7f) + i * 2)), 3), worry = bites * (0.05f + 0.22f * pull);
-            boolean low = bite == Bite.LEG;
-            Vector3f p = lerp(from, goal, k);
-            p.x += Mth.cos(a) * 0.13f * pull * PU;
-            p.z += Mth.sin(a) * 0.13f * pull * PU;
-            float hop = (1 - bites) * (stretch * 0.9f - 1.2f * (1 - smooth(lt / 0.12f)));
-            p.y += (head ? hop * 0.5f : hop + (bite == Bite.ARM ? 0.35f * k : 0)) * PU;
-            float yaw = (float) Math.atan2(tp.x - p.x, tp.z - p.z);
-            float up = (1 - bites) * (0.88f * Mth.cos(x * Mth.PI) * stretch - 0.16f * land) + bites * (low ? -0.10f : 0.30f - 0.10f * pull);
-            if (head && bites > 0) {
+            float k = smooth(lt / 0.35f);
+            Vector3f p = hold ? goal : lerp(from, goal, k);
+            float hop = hold ? 0 : Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI) * 0.9f - 1.2f * (1 - smooth(lt / 0.12f));
+            boolean high = o.part.equals("arm") && !head;
+            p.y += (head ? hop * 0.5f : hop + (high ? 0.35f * k : 0)) * PU;
+            float yaw = (float) Math.atan2(-(tp.x - p.x), -(tp.z - p.z));
+            float pitch = hold ? (o.part.equals("leg") ? 0.15f : -0.35f) + Mth.sin(sec * 30 + i) * 0.05f : -0.4f * Mth.sin(Math.min(1, lt / 0.35f) * Mth.PI);
+            if (head && hold) {
                 // on the head he faces the way the target faces, flat, chewing
                 Entity who = FxAnchor.entity(f.id);
-                float front = who instanceof net.minecraft.world.entity.LivingEntity le ? -le.yBodyRot * Mth.DEG_TO_RAD : yaw;
-                yaw += (float) Math.IEEEremainder(front - yaw, Mth.TWO_PI) * bites;
-                up = Mth.lerp(bites, up, Mth.sin(sec * 30) * 0.04f);
+                yaw = who instanceof net.minecraft.world.entity.LivingEntity le ? Mth.PI - le.yBodyRot * Mth.DEG_TO_RAD : yaw;
+                pitch = Mth.sin(sec * 30) * 0.04f;
             }
-            root.move.set(p).div(PU).sub(DOG_GAP * i, 0, 0);
-            root.turn.rotationYXZ(yaw, -up, 0);
-            root.scale = Math.max(1.0E-4f, out);
-            float jaw = Mth.lerp(bites, 0.60f * (1 - k * k), head ? 0.25f + 0.1f * Mth.sin(sec * 20) : 0.10f + 0.05f * Mth.sin(sec * 30 + i));
-            dogGait(m, i, sec * 18 + i, head ? 0.12f * bites : 0.10f * bites * (1 - pull), jaw);
-            m.bone("c" + i).move.y -= 0.10f * land + (head ? 0 : bites * (0.05f + 0.05f * pull) * (low ? 1.4f : 1));
-            float air = 1 - bites, on = head ? 0 : bites;
-            float front = air * (-1.15f * stretch - 0.40f * land) + on * (low ? -0.45f - 0.12f * pull : -0.85f + 0.25f * Mth.sin(sec * 13 + i * 2));
-            float back = air * (stretch - 0.30f * land) + on * (-0.42f - 0.14f * pull);
-            dogBrace(m, "f", i, front, air * (0.25f * stretch + 0.55f * land) + on * (low ? 0.10f : 0.70f));
-            dogBrace(m, "b", i, back, air * (-0.20f * stretch - 0.55f * land) - on * 0.30f);
-            // biting: the head worries what it holds
-            m.bone("h" + i).turn.rotationXYZ(-0.25f * stretch * air + Mth.sin(sec * 30 + i) * 0.05f * bites - 0.10f * pull, Mth.sin(sec * (15 + i % 3 * 2) + i * 2) * worry,
-                    Mth.sin(sec * (17 + i % 4) + i * 2) * worry * 1.3f);
-            m.bone("t" + i).turn.rotationXYZ(-0.4f * stretch * air + 0.3f * bites, Mth.sin(sec * 22 + i * 1.7f) * 0.3f, 0);
+            float gait = sec * 18 + i, gk = hold ? 0.15f : 1 - k;
+            Matrix4f m = new Matrix4f().translation(p).rotateY(yaw).scale(o.s * PU).rotateX(pitch);
+            float L = o.len, H = o.h;
+            ldBox(m, 0, H, 0, 0.34f, 0.3f, L, o.c, out);
+            if (o.vest) {
+                ldBox(m, 0, H + 0.01f, -0.05f, 0.38f, 0.32f, L * 0.5f, o.c2, out);
+            } else {
+                ldBox(m, 0, H - 0.15f, 0.05f, 0.3f, 0.06f, L * 0.7f, o.c2, out);
+            }
+            Matrix4f hd = new Matrix4f(m).translate(0, H + 0.2f, -L / 2 - 0.08f);
+            ldBox(hd, 0, 0, 0, 0.32f, 0.3f, 0.3f, o.c, out);
+            ldBox(hd, 0, -0.06f, -0.15f - o.snout / 2, 0.2f, 0.15f, o.snout, o.c2, out);
+            ldBox(hd, 0, -0.01f, -0.15f - o.snout, 0.08f, 0.06f, 0.05f, NOSE, out);
+            Matrix4f jw = new Matrix4f(hd).translate(0, -0.16f, -0.14f).rotateX(head && hold ? 0.25f + 0.1f * Mth.sin(sec * 20) : hold ? 0.05f : 0.5f * (1 - k));
+            ldBox(jw, 0, 0, -o.snout / 2, 0.18f, 0.05f, o.snout * 0.9f, o.c2, out);
+            for (int s = -1; s <= 1; s += 2) {
+                if (o.earUp) {
+                    ldBox(hd, 0.11f * s, 0.22f, 0.06f, 0.09f, 0.16f, 0.05f, o.c, out);
+                } else {
+                    ldBox(new Matrix4f(hd).translate(0.17f * s, 0.08f, 0.06f).rotateZ(0.5f * s), 0, 0, 0, 0.09f, 0.12f, 0.05f, o.c, out);
+                }
+                ldBox(hd, 0.08f * s, 0.05f, -0.155f, 0.06f, 0.04f, 0.01f, NOSE, out);
+            }
+            for (int l = 0; l < 4; l++) {
+                int sx = l % 2 == 0 ? -1 : 1, sz = l < 2 ? -1 : 1;
+                float swing = Mth.sin(gait + (l < 2 ? 0 : Mth.PI) + (l % 2) * 0.4f) * 0.8f * gk;
+                Matrix4f lg = new Matrix4f(m).translate(0.11f * sx, H - 0.1f, sz * (L / 2 - 0.1f)).rotateX(swing);
+                ldBox(lg, 0, -(H - 0.05f) / 2, 0, 0.1f, H - 0.05f, 0.1f, o.c, out);
+            }
+            Matrix4f tl = new Matrix4f(m).translate(0, H + 0.08f, L / 2).rotateY(Mth.sin(gait * 1.3f) * 0.4f).rotateX(o.curl ? 1.4f : 0.6f);
+            ldBox(tl, 0, 0, o.tail / 2, 0.06f, 0.06f, o.tail, o.c, out);
         }
-        try {
-            m.solve();
-            m.place(new Matrix4f().scale(PU));
-            m.set("Time", sec);
-            m.set("A", 1);
-            m.set("Op", 1);
-            m.set("GlowPass", 0);
-            m.set("Claro", com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 0.5, 0)));
-            m.solid(0, 1, 0.0045f, mat -> mat == DOG_COAT || mat == DOG_VEST || mat == DOG_MANE);
-        } catch (RuntimeException e) {
-            m.fail(e);
-        }
-    }
-
-    // One dog's gallop (step = its phase, k = how wide it runs) and how open its jaw is.
-    private static void dogGait(EscModel m, int i, float step, float k, float jaw) {
-        dogLeg(m, "fE", i, step, k, 1);
-        dogLeg(m, "fD", i, step + 0.7f, k, 1);
-        dogLeg(m, "bE", i, step + 3.3f, k, -1);
-        dogLeg(m, "bD", i, step + 3.9f, k, -1);
-        EscModel.Bone body = m.bone("c" + i);
-        body.turn.rotationX(Mth.sin(step + 1.2f) * 0.10f * k);
-        body.move.y = Math.abs(Mth.sin(step)) * 0.07f * k;
-        m.bone("q" + i).turn.rotationX(jaw);
-    }
-
-    // Both front or both back legs held a certain way, over the gait: the thigh and the knee, one leg a little ahead.
-    private static void dogBrace(EscModel m, String pair, int i, float thigh, float knee) {
-        m.bone(pair + "E" + i).turn.rotateX(thigh + 0.06f);
-        m.bone(pair + "D" + i).turn.rotateX(thigh - 0.06f);
-        m.bone(pair + "E2" + i).turn.rotateX(knee);
-        m.bone(pair + "D2" + i).turn.rotateX(knee);
-    }
-
-    // The thigh swings; the knee folds while the leg comes forward (fold: +1 front legs, -1 back legs).
-    private static void dogLeg(EscModel m, String leg, int i, float step, float k, int fold) {
-        m.bone(leg + i).turn.rotationX(-Mth.sin(step) * 0.85f * k);
-        m.bone(leg + "2" + i).turn.rotationX(fold * Math.max(0, Mth.cos(step)) * 0.9f * k);
     }
 
     // Z Raikiri's cut (the approved page, kakashi4.js "raikiri2"): one thick zigzag bolt splitting the target across, from

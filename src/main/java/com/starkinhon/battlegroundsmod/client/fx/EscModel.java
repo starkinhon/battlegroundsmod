@@ -2,15 +2,13 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
-import java.io.ByteArrayInputStream;
-import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntPredicate;
@@ -42,10 +40,10 @@ public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static final Map<String, EscModel> MODELS = new ConcurrentHashMap<>();
-    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken", "dragao_aizen", "kirin", "mao_areia", "rato", "dragao_madeira", "buda"};
+    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "dragao_aizen", "kirin", "mao_areia", "dragao_madeira", "buda"};
 
-    // Files already unpacked, waiting for the first draw.
-    private static final Map<String, byte[]> READ = new ConcurrentHashMap<>();
+    // Models already unpacked, waiting for the first draw.
+    private static final Map<String, EscMesh> READ = new ConcurrentHashMap<>();
 
     private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
@@ -115,16 +113,16 @@ public final class EscModel {
                 if (!MODELS.containsKey(n)) {
                     READ.put(n, read(n));
                 }
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
                 BattlegroundsMod.LOGGER.warn("Sculpted model {} could not be read early", n, e);
             }
         }
     }
 
-    private static byte[] read(String name) throws IOException {
+    private static EscMesh read(String name) throws IOException {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
         try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
-            return gz.readAllBytes();
+            return new EscMesh(gz.readAllBytes());
         }
     }
 
@@ -133,59 +131,36 @@ public final class EscModel {
         BattlegroundsMod.LOGGER.error("Sculpted model {} is off until restart", name, e);
     }
 
-    // The ESC1 file (tools/escultura/esc.py, grava): gzip, big-endian; bones {name, parent, pivot}, then pieces {name,
-    // material, bone a, bone b, center, vertices {3 floats, 3 bytes normal, light, crevice, edge, ink, weight, 0}, indices}.
     private void load() throws IOException {
-        byte[] all = READ.remove(name);
-        if (all == null) {
-            all = read(name);
+        EscMesh mesh = READ.remove(name);
+        if (mesh == null) {
+            mesh = read(name);
         }
-        DataInputStream in = new DataInputStream(new ByteArrayInputStream(all));
-        in.readInt();
-        int n = in.readInt();
-        for (int i = 0; i < n; i++) {
-            String bone = in.readUTF();
-            Bone b = new Bone(in.readInt(), new Vector3f(in.readFloat(), in.readFloat(), in.readFloat()));
+        List<String> names = new ArrayList<>();
+        for (EscMesh.Joint j : mesh.joints) {
+            Bone b = new Bone(j.parent(), new Vector3f(j.x(), j.y(), j.z()));
             bones.add(b);
-            byName.put(bone, b);
+            byName.put(j.name(), b);
+            names.add(j.name());
         }
-        n = in.readInt();
-        List<String> names = new ArrayList<>(byName.size());
-        for (Bone b : bones) {
-            names.add(byName.entrySet().stream().filter(e -> e.getValue() == b).findFirst().orElseThrow().getKey());
-        }
-        for (int p = 0; p < n; p++) {
-            in.readUTF();
-            int mat = in.readInt();
-            int a = in.readInt();
-            int b = in.readInt();
-            Vector3f center = new Vector3f(in.readFloat(), in.readFloat(), in.readFloat());
-            int nv = in.readInt();
-            float[] pos = new float[nv * 3];
-            byte[] rest = new byte[nv * 9];
-            for (int i = 0; i < nv; i++) {
-                for (int k = 0; k < 3; k++) {
-                    pos[i * 3 + k] = in.readFloat();
-                }
-                in.readFully(rest, i * 9, 9);
-            }
-            int ni = in.readInt();
+        for (EscMesh.Part q : mesh.parts) {
+            float[] pos = q.pos();
+            byte[] normal = q.normal(), mask = q.masks();
             VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
             // its own memory, given back at once: the shared one would stay as big as the biggest model
-            try (ByteBufferBuilder mem = new ByteBufferBuilder(Math.max(256, ni * DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL.getVertexSize()))) {
+            try (ByteBufferBuilder mem = new ByteBufferBuilder(Math.max(256, q.tris().length * DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL.getVertexSize()))) {
                 BufferBuilder out = new BufferBuilder(mem, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-                for (int i = 0; i < ni; i++) {
-                    int v = in.readInt();
-                    int o = v * 9;
-                    out.addVertex(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).setUv((rest[o + 4] & 255) / 255f, 0)
-                            .setColor(rest[o + 3] & 255, rest[o + 5] & 255, rest[o + 6] & 255, rest[o + 7] & 255)
-                            .setNormal(rest[o] / 127f, rest[o + 1] / 127f, rest[o + 2] / 127f);
+                for (int v : q.tris()) {
+                    int o = v * 5;
+                    out.addVertex(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).setUv((mask[o + 1] & 255) / 255f, 0)
+                            .setColor(mask[o] & 255, mask[o + 2] & 255, mask[o + 3] & 255, mask[o + 4] & 255)
+                            .setNormal(normal[v * 3] / 127f, normal[v * 3 + 1] / 127f, normal[v * 3 + 2] / 127f);
                 }
                 vbo.bind();
                 vbo.upload(out.buildOrThrow());
                 VertexBuffer.unbind();
             }
-            pieces.add(new Piece(mat, names.get(a), a, b, center, vbo));
+            pieces.add(new Piece(q.mat(), names.get(q.a()), q.a(), q.b(), new Vector3f(q.cx(), q.cy(), q.cz()), vbo));
         }
     }
 

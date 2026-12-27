@@ -1,4 +1,4 @@
-# Os 8 cães do Kakashi esculpidos (27/12): saem do chão, pulam e mordem. Tick lento, pra nuvem dar conta.
+# Os 8 cães do Kakashi: saem do chão, pulam e mordem. Tick lento, pra nuvem dar conta.
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=kakashi-ninken
 /devc fechar
 /dev soltar

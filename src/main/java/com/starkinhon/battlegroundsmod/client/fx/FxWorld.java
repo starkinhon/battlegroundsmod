@@ -44,6 +44,7 @@ public final class FxWorld {
     static MultiBufferSource.BufferSource buffers() {
         if (buffers == null) {
             for (RenderType type : List.of(FxRenderTypes.SOLID, FxRenderTypes.VFX_ALPHA, FxRenderTypes.VFX_ADD, FxRenderTypes.FLAT_ALPHA, FxRenderTypes.FLAT_ADD,
+                    FxRenderTypes.SUS_DEPTH, FxRenderTypes.SUS_COLOR, FxRenderTypes.SUS_GLOW, FxRenderTypes.SUS_FLAT,
                     MoonSlashRenderer.Types.BODY, MoonSlashRenderer.Types.GLOW, MoonFormsRenderer.Types.BODY)) {
                 FIXED.put(type, new ByteBufferBuilder(type.bufferSize()));
             }
@@ -276,7 +277,7 @@ public final class FxWorld {
             // The Sincronia's moments: crystals, crowns of crystal, motes (power/SoulSync.MOMENT_*).
             DespertarFx.render(source, camera, now, partial);
             SphereRenderer.render(camera, now, partial);
-            SusanooArm.render(camera, now, partial);
+            SusanooArm.render(source, flat, camera, now, partial);
             DomainScene.render(camera, now, partial);
             // Itadori's domain breaking like glass (the cracks, then the pieces).
             ItadoriDomainScene.glass(camera);
@@ -287,6 +288,7 @@ public final class FxWorld {
         }
         if (flat) {
             source.endBatch(FxRenderTypes.SOLID);
+            source.endBatch(FxRenderTypes.SUS_FLAT);
             source.endBatch(MoonSlashRenderer.Types.BODY);
             source.endBatch(MoonFormsRenderer.Types.BODY);
             source.endBatch(FxRenderTypes.FLAT_ALPHA);
@@ -296,7 +298,6 @@ public final class FxWorld {
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
             EscModel.flush(false, true);
-            SusanooArm.flush(false, true);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.render(camera);
@@ -304,6 +305,9 @@ public final class FxWorld {
             BleachMesh.flush(false);
             AizenMesh.flush(false);
         } else {
+            // The Susanoo arm's depth goes in first, so its color only lands on the front surface.
+            source.endBatch(FxRenderTypes.SUS_DEPTH);
+            source.endBatch(FxRenderTypes.SUS_COLOR);
             source.endBatch(FxRenderTypes.SOLID);
             source.endBatch(FxRenderTypes.VFX_ALPHA);
             source.endBatch(MoonSlashRenderer.Types.BODY);
@@ -313,7 +317,6 @@ public final class FxWorld {
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
             EscModel.flush(false, false);
-            SusanooArm.flush(false, false);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
             com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.render(camera);
@@ -325,13 +328,13 @@ public final class FxWorld {
             if (outline) {
                 Aura.outline(now);
             }
+            source.endBatch(FxRenderTypes.SUS_GLOW);
             source.endBatch(FxRenderTypes.VFX_ADD);
             source.endBatch(MoonSlashRenderer.Types.GLOW);
             KiMesh.flush(true);
             OpmMesh.flush(true);
             LuffyMesh.flush(true);
             EscModel.flush(true, true);
-            SusanooArm.flush(true, true);
             KakashiSusanoo.flush(camera, now, true);
             AizenMesh.flush(true);
             if (!space) {
@@ -655,7 +658,7 @@ public final class FxWorld {
                 FxDraw.disk(decalGlow(e), new Vector3f(floor).add(0, 0.006f, 0), up, size, -spin, FxDraw.SOLID, 0, glow, hold * 0.6f * breathe);
             }
             case "olho" -> FxDraw.billboard(decal(e), at, size, spin, new float[] {1, 1, 1}, hold);
-            case "bracoEspada" -> SusanooArm.sword(at, dir, age, p.life(), i(e.golpeTicks(), 9), (float) d(e.tamanho(), 1),
+            case "bracoEspada" -> SusanooArm.sword(buffers(), FxShaders.flat(), at, dir, age, p.life(), i(e.golpeTicks(), 9), (float) d(e.tamanho(), 1),
                     opacity, p.seed());
             case "corte" -> slash(e, at, dir, age, t, cor, cor2, size, opacity);
             case "bolinha" -> DestructionFx.ball(e, at, dir, age, cor, cor2, size, opacity);

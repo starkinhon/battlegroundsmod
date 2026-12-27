@@ -1,8 +1,9 @@
 """leva um modelo esculpido pro jogo: python3 porta.py arquivo.esc nome [Uniforme,Uniforme] [peças que o jogo não usa]
-- models/mesh/esc_<nome>.bin: a malha com as peças de mesmo material e mesmos ossos juntas (menos desenhos por quadro)
+- models/mesh/esc_<nome>.bin: a malha com as peças de mesmo material e mesmos ossos juntas (menos desenhos por quadro), no formato leve de leve.py
 - shaders/core/souls_esc_<nome>.fsh e .json: o mesmo GLSL da prévia (previa/comum.glsl + previa/<nome>.glsl), com um passe por função"""
 import sys, os, re, gzip, struct, json
 import numpy as np
+import leve
 A = os.path.dirname(os.path.abspath(__file__)); R = A + '/../../src/main/resources/assets/soulsbattlegrounds/'; esc, nome = sys.argv[1:3]; PULA = sys.argv[4].split(',') if len(sys.argv) > 4 else []; extra = [u for u in (sys.argv[3] if len(sys.argv) > 3 else '').split(',') if u]
 b = gzip.decompress(open(esc, 'rb').read()); o = 4
 def I():
@@ -16,12 +17,7 @@ for _ in range(I()):
     n, m, x, y, c = S(), I(), I(), I(), F3(); nv = I(); a = np.frombuffer(b, T, nv, o); o += nv * T.itemsize; ni = I(); t = np.frombuffer(b, '>i4', ni, o); o += ni * 4
     if n in PULA: continue
     q = g.setdefault((m, x, y), [n, [], [], 0]); q[1].append(a); q[2].append(t + q[3]); q[3] += nv
-w = bytearray(b'ESC1'); i4 = lambda x: w.extend(struct.pack('>i', x)); st = lambda s: w.extend(struct.pack('>H', len(s.encode())) + s.encode()); i4(len(ossos))
-for n, p, c in ossos: st(n); i4(p); w.extend(struct.pack('>3f', *c))
-i4(len(g)); tt = 0
-for (m, x, y), (n, vs, ts, nv) in g.items():
-    a = np.concatenate(vs).astype(T); t = np.concatenate(ts).astype('>i4'); st(n); i4(m); i4(x); i4(y); w.extend(struct.pack('>3f', *a['p'].mean(0))); i4(nv); w.extend(a.tobytes()); i4(len(t)); w.extend(t.tobytes()); tt += len(t) // 3
-os.makedirs(R + 'models/mesh', exist_ok=True); open(R + f'models/mesh/esc_{nome}.bin', 'wb').write(gzip.compress(bytes(w), 9))
+os.makedirs(R + 'models/mesh', exist_ok=True); L = [(n, m, x, y, np.concatenate(vs).astype(T), np.concatenate(ts)) for (m, x, y), (n, vs, ts, nv) in g.items()]; tt = sum(len(q[5]) for q in L) // 3; leve.grava(R + f'models/mesh/esc_{nome}.bin', ossos, L)
 src = open(f'{A}/previa/{nome}.glsl').read(); com = open(f'{A}/previa/comum.glsl').read(); fs = re.findall(r'^vec4 (\w+)\(\)', src, re.M)
 un = ['Mat', 'Pass', 'GlowPass', 'Time', 'A'] + extra
 open(R + f'shaders/core/souls_esc_{nome}.fsh', 'w').write(f"""#version 150
