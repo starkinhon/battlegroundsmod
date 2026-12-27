@@ -801,6 +801,150 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> KAME_MAFUBA_QUEBRA = register("kame_mafuba_quebra", 128);
     public static final Supplier<SoundEvent> KAME_MAFUBA_APAGA = register("kame_mafuba_apaga", 80);
 
+    // Naruto (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> NARUTO_FUMACA = register("naruto_fumaca", 48);
+    public static final Supplier<SoundEvent> NARUTO_RAS_MOLDA = register("naruto_ras_molda", 56);
+    public static final Supplier<SoundEvent> NARUTO_RAS_CORRE = register("naruto_ras_corre", 64);
+    public static final Supplier<SoundEvent> NARUTO_RAS_BATE = register("naruto_ras_bate", 80);
+    public static final Supplier<SoundEvent> NARUTO_RAS_MOI = register("naruto_ras_moi", 72);
+    public static final Supplier<SoundEvent> NARUTO_RAS_SOLTA = register("naruto_ras_solta", 144);
+    public static final Supplier<SoundEvent> NARUTO_SELO = register("naruto_selo", 32);
+    public static final Supplier<SoundEvent> NARUTO_CLONES = register("naruto_clones", 80);
+    public static final Supplier<SoundEvent> NARUTO_TROCA_SOCO = register("naruto_troca_soco", 72);
+    public static final Supplier<SoundEvent> NARUTO_UZUMAKI_1 = register("naruto_uzumaki_1", 64);
+    public static final Supplier<SoundEvent> NARUTO_UZUMAKI_2 = register("naruto_uzumaki_2", 64);
+    public static final Supplier<SoundEvent> NARUTO_UZUMAKI_3 = register("naruto_uzumaki_3", 64);
+    public static final Supplier<SoundEvent> NARUTO_UZUMAKI_4 = register("naruto_uzumaki_4", 64);
+    public static final Supplier<SoundEvent> NARUTO_RENDAN_PULA = register("naruto_rendan_pula", 48);
+    public static final Supplier<SoundEvent> NARUTO_RENDAN_CAI = register("naruto_rendan_cai", 128);
+    public static final Supplier<SoundEvent> NARUTO_SABIO_MEDITA = register("naruto_sabio_medita", 48);
+    public static final Supplier<SoundEvent> NARUTO_SABIO_OLHO = register("naruto_sabio_olho", 48);
+    public static final Supplier<SoundEvent> NARUTO_SABIO_ABRE = register("naruto_sabio_abre", 128);
+    public static final Supplier<SoundEvent> NARUTO_SABIO_QUEBRA = register("naruto_sabio_quebra", 48);
+    public static final Supplier<SoundEvent> NARUTO_RS_CARGA = register("naruto_rs_carga", 96);
+    public static final Supplier<SoundEvent> NARUTO_RS_LANCA = register("naruto_rs_lanca", 128);
+    public static final Supplier<SoundEvent> NARUTO_RS_ESTOURA = register("naruto_rs_estoura", 320);
+    public static final Supplier<SoundEvent> NARUTO_RS_AGULHAS = register("naruto_rs_agulhas", 192);
+    public static final Supplier<SoundEvent> NARUTO_FUUMA_LANCA = register("naruto_fuuma_lanca", 64);
+    public static final Supplier<SoundEvent> NARUTO_FUUMA_VOO = register("naruto_fuuma_voo", 64);
+    public static final Supplier<SoundEvent> NARUTO_FUUMA_CORTA = register("naruto_fuuma_corta", 72);
+    public static final Supplier<SoundEvent> NARUTO_EMBOSCA = register("naruto_embosca", 72);
+
+    // Sasuke (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> SASUKE_KAT_CARGA = register("sasuke_kat_carga", 48);
+    public static final Supplier<SoundEvent> SASUKE_KAT_SOPRA = register("sasuke_kat_sopra", 112);
+    public static final Supplier<SoundEvent> SASUKE_KAT_VOO = register("sasuke_kat_voo", 112);
+    public static final Supplier<SoundEvent> SASUKE_KAT_ESTOURA = register("sasuke_kat_estoura", 256);
+    public static final Supplier<SoundEvent> SASUKE_CHI_CARGA = register("sasuke_chi_carga", 80);
+    public static final Supplier<SoundEvent> SASUKE_CHI_CORRE = register("sasuke_chi_corre", 96);
+    public static final Supplier<SoundEvent> SASUKE_CHI_FURA = register("sasuke_chi_fura", 144);
+    public static final Supplier<SoundEvent> SASUKE_SHA_ABRE = register("sasuke_sha_abre", 40);
+    public static final Supplier<SoundEvent> SASUKE_SHA_DESVIA = register("sasuke_sha_desvia", 48);
+    public static final Supplier<SoundEvent> SASUKE_SHA_SOME = register("sasuke_sha_some", 48);
+    public static final Supplier<SoundEvent> SASUKE_SHA_CHUTE = register("sasuke_sha_chute", 80);
+    public static final Supplier<SoundEvent> SASUKE_SEN_JUNTA = register("sasuke_sen_junta", 40);
+    public static final Supplier<SoundEvent> SASUKE_SEN_LANCA = register("sasuke_sen_lanca", 80);
+    public static final Supplier<SoundEvent> SASUKE_KIR_CHAMA = register("sasuke_kir_chama", 160);
+    public static final Supplier<SoundEvent> SASUKE_KIR_NUVEM = register("sasuke_kir_nuvem", 192);
+    public static final Supplier<SoundEvent> SASUKE_KIR_DESCE = register("sasuke_kir_desce", 256);
+    public static final Supplier<SoundEvent> SASUKE_KIR_CAI = register("sasuke_kir_cai", 448);
+
+    // Kakashi (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> KAKASHI_RAI_CARGA = register("kakashi_rai_carga", 72);
+    public static final Supplier<SoundEvent> KAKASHI_RAI_CORRE = register("kakashi_rai_corre", 96);
+    public static final Supplier<SoundEvent> KAKASHI_RAI_FURA = register("kakashi_rai_fura", 144);
+    public static final Supplier<SoundEvent> KAKASHI_CAO_NASCE = register("kakashi_cao_nasce", 96);
+    public static final Supplier<SoundEvent> KAKASHI_CAO_CORRE = register("kakashi_cao_corre", 80);
+    public static final Supplier<SoundEvent> KAKASHI_CAO_MORDE = register("kakashi_cao_morde", 112);
+    public static final Supplier<SoundEvent> KAKASHI_PARALISA = register("kakashi_paralisa", 48);
+    public static final Supplier<SoundEvent> KAKASHI_KAM_ABRE = register("kakashi_kam_abre", 48);
+    public static final Supplier<SoundEvent> KAKASHI_KAM_SUGA = register("kakashi_kam_suga", 96);
+    public static final Supplier<SoundEvent> KAKASHI_KAM_FECHA = register("kakashi_kam_fecha", 96);
+    public static final Supplier<SoundEvent> KAKASHI_KAM_COSPE = register("kakashi_kam_cospe", 80);
+    public static final Supplier<SoundEvent> KAKASHI_COP_ABRE = register("kakashi_cop_abre", 40);
+    public static final Supplier<SoundEvent> KAKASHI_COP_NEGA = register("kakashi_cop_nega", 32);
+    public static final Supplier<SoundEvent> KAKASHI_NIN_MORDE = register("kakashi_nin_morde", 32);
+    public static final Supplier<SoundEvent> KAKASHI_NIN_SELO = register("kakashi_nin_selo", 64);
+    public static final Supplier<SoundEvent> KAKASHI_NIN_PEGA = register("kakashi_nin_pega", 96);
+    public static final Supplier<SoundEvent> KAKASHI_NIN_ROSNA = register("kakashi_nin_rosna", 64);
+    public static final Supplier<SoundEvent> KAKASHI_PUF = register("kakashi_puf", 48);
+    public static final Supplier<SoundEvent> KAKASHI_SUS_OLHO = register("kakashi_sus_olho", 64);
+    public static final Supplier<SoundEvent> KAKASHI_SUS_ERGUE = register("kakashi_sus_ergue", 256);
+    public static final Supplier<SoundEvent> KAKASHI_SUS_LANCA = register("kakashi_sus_lanca", 192);
+    public static final Supplier<SoundEvent> KAKASHI_SUS_VOO = register("kakashi_sus_voo", 128);
+    public static final Supplier<SoundEvent> KAKASHI_SUS_KAMUI = register("kakashi_sus_kamui", 256);
+    public static final Supplier<SoundEvent> KAKASHI_RK_SOME = register("kakashi_rk_some", 80);
+    public static final Supplier<SoundEvent> KAKASHI_RK_FURA = register("kakashi_rk_fura", 224);
+    public static final Supplier<SoundEvent> KAKASHI_SENNEN = register("kakashi_sennen", 80);
+    public static final Supplier<SoundEvent> KAKASHI_SENNEN_VOA = register("kakashi_sennen_voa", 112);
+    public static final Supplier<SoundEvent> KAKASHI_ESTRELA = register("kakashi_estrela", 96);
+
+    // Shikamaru (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_CORRE = register("shikamaru_som_corre", 64);
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_PEGA = register("shikamaru_som_pega", 72);
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_SEGURA = register("shikamaru_som_segura", 40);
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_SOBE = register("shikamaru_som_sobe", 64);
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_APERTA = register("shikamaru_som_aperta", 56);
+    public static final Supplier<SoundEvent> SHIKAMARU_SOM_SOLTA = register("shikamaru_som_solta", 40);
+    public static final Supplier<SoundEvent> SHIKAMARU_NUI_CORRE = register("shikamaru_nui_corre", 64);
+    public static final Supplier<SoundEvent> SHIKAMARU_NUI_ESPETA = register("shikamaru_nui_espeta", 80);
+    public static final Supplier<SoundEvent> SHIKAMARU_KUNAI = register("shikamaru_kunai", 40);
+    public static final Supplier<SoundEvent> SHIKAMARU_CRAVA = register("shikamaru_crava", 40);
+    public static final Supplier<SoundEvent> SHIKAMARU_PAVIO = register("shikamaru_pavio", 40);
+    public static final Supplier<SoundEvent> SHIKAMARU_BOMBA = register("shikamaru_bomba", 160);
+    public static final Supplier<SoundEvent> SHIKAMARU_POCO = register("shikamaru_poco", 224);
+    public static final Supplier<SoundEvent> SHIKAMARU_SELO = register("shikamaru_selo", 32);
+    public static final Supplier<SoundEvent> SHIKAMARU_XEQ_JUNTA = register("shikamaru_xeq_junta", 64);
+    public static final Supplier<SoundEvent> SHIKAMARU_XEQ_ABRE = register("shikamaru_xeq_abre", 144);
+    public static final Supplier<SoundEvent> SHIKAMARU_FLA_SOBE = register("shikamaru_fla_sobe", 80);
+    public static final Supplier<SoundEvent> SHIKAMARU_FLA_ABRE = register("shikamaru_fla_abre", 160);
+
+    // Ino (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> INO_SELO = register("ino_selo", 32);
+    public static final Supplier<SoundEvent> INO_ESP_SAI = register("ino_esp_sai", 64);
+    public static final Supplier<SoundEvent> INO_ESP_VOO = register("ino_esp_voo", 64);
+    public static final Supplier<SoundEvent> INO_ESP_ENTRA = register("ino_esp_entra", 80);
+    public static final Supplier<SoundEvent> INO_ESP_VOLTA = register("ino_esp_volta", 48);
+    public static final Supplier<SoundEvent> INO_CORPO_SOCO = register("ino_corpo_soco", 56);
+    public static final Supplier<SoundEvent> INO_CORPO_CORTA = register("ino_corpo_corta", 56);
+    public static final Supplier<SoundEvent> INO_SHI_ONDA = register("ino_shi_onda", 80);
+    public static final Supplier<SoundEvent> INO_SHI_PEGA = register("ino_shi_pega", 56);
+    public static final Supplier<SoundEvent> INO_LIG_PUXA = register("ino_lig_puxa", 64);
+    public static final Supplier<SoundEvent> INO_LIG_ECO = register("ino_lig_eco", 48);
+    public static final Supplier<SoundEvent> INO_LIG_SOLTA = register("ino_lig_solta", 40);
+    public static final Supplier<SoundEvent> INO_FLO_JOGA = register("ino_flo_joga", 32);
+    public static final Supplier<SoundEvent> INO_FLO_NASCE = register("ino_flo_nasce", 64);
+    public static final Supplier<SoundEvent> INO_FLO_POLEN = register("ino_flo_polen", 56);
+    public static final Supplier<SoundEvent> INO_TEA_JUNTA = register("ino_tea_junta", 64);
+    public static final Supplier<SoundEvent> INO_TEA_ABRE = register("ino_tea_abre", 192);
+    public static final Supplier<SoundEvent> INO_TEA_FIOS = register("ino_tea_fios", 96);
+    public static final Supplier<SoundEvent> INO_TEA_LUTA = register("ino_tea_luta", 80);
+    public static final Supplier<SoundEvent> INO_TEA_PUXA = register("ino_tea_puxa", 96);
+    public static final Supplier<SoundEvent> INO_TEA_ESTOURA = register("ino_tea_estoura", 256);
+
+    // Gaara (tools/sounds/naruto_sounds.py).
+    public static final Supplier<SoundEvent> GAARA_MAO_NASCE = register("gaara_mao_nasce", 80);
+    public static final Supplier<SoundEvent> GAARA_MAO_CORRE = register("gaara_mao_corre", 80);
+    public static final Supplier<SoundEvent> GAARA_MAO_TAPA = register("gaara_mao_tapa", 144);
+    public static final Supplier<SoundEvent> GAARA_MAO_FECHA = register("gaara_mao_fecha", 80);
+    public static final Supplier<SoundEvent> GAARA_CAI_CORRE = register("gaara_cai_corre", 64);
+    public static final Supplier<SoundEvent> GAARA_CAI_SOBE = register("gaara_cai_sobe", 80);
+    public static final Supplier<SoundEvent> GAARA_CAI_SEGURA = register("gaara_cai_segura", 40);
+    public static final Supplier<SoundEvent> GAARA_CAI_APERTA = register("gaara_cai_aperta", 80);
+    public static final Supplier<SoundEvent> GAARA_CAI_ESTOURA = register("gaara_cai_estoura", 144);
+    public static final Supplier<SoundEvent> GAARA_SOLTA = register("gaara_solta", 48);
+    public static final Supplier<SoundEvent> GAARA_PLA_SOBE = register("gaara_pla_sobe", 64);
+    public static final Supplier<SoundEvent> GAARA_PLA_VOO = register("gaara_pla_voo", 64);
+    public static final Supplier<SoundEvent> GAARA_TOCA = register("gaara_toca", 56);
+    public static final Supplier<SoundEvent> GAARA_ARMA = register("gaara_arma", 48);
+    public static final Supplier<SoundEvent> GAARA_ENGOLE = register("gaara_engole", 80);
+    public static final Supplier<SoundEvent> GAARA_AFUNDA = register("gaara_afunda", 48);
+    public static final Supplier<SoundEvent> GAARA_TAI_ACORDA = register("gaara_tai_acorda", 160);
+    public static final Supplier<SoundEvent> GAARA_TAI_ONDA = register("gaara_tai_onda", 256);
+    public static final Supplier<SoundEvent> GAARA_TAI_CAI = register("gaara_tai_cai", 448);
+    public static final Supplier<SoundEvent> GAARA_ESCUDO = register("gaara_escudo", 56);
+    public static final Supplier<SoundEvent> GAARA_ESCUDO_QUEBRA = register("gaara_escudo_quebra", 80);
+
     private ModSounds() {
     }
 

@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sub.nr;
 
 import java.util.HashMap;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -26,7 +28,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -81,12 +82,12 @@ public final class Sasuke {
         int id = SubNet.newId();
         // Seal (6), breath in (6), blow: the ball swells at the mouth (6). Under 1 s, and only a real stun cuts it
         // (Stark, 2026-11-09: the bosses beat him up while he uses a skill).
-        int seal = 6;
         int blow = 12;
         int out = 18;
         SubCommon.pose(caster, "sasuke.katon");
         SubCommon.busy(caster, out + 3);
         Freeze.holdLookFree(caster, out);
+        MoveSound.own(level, caster.getEyePosition(), ModSounds.SASUKE_KAT_CARGA);
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
                 Freeze.free(caster);
@@ -96,9 +97,6 @@ public final class Sasuke {
             }
             Vec3 look = caster.getLookAngle();
             Vec3 mouth = caster.getEyePosition().add(look.scale(0.3)).add(0, -0.15, 0);
-            if (age == seal) {
-                SubCommon.sound(level, mouth, SoundEvents.BLAZE_AMBIENT, 0.8f, 1.6f);
-            }
             if (age < blow) {
                 return false;
             }
@@ -106,8 +104,7 @@ public final class Sasuke {
             double r = 0.25 + (KATON_BALL - 0.25) * k;
             Vec3 ball = mouth.add(look.scale(0.4 + r * 1.05));
             if (age == blow) {
-                SubCommon.sound(level, mouth, SoundEvents.BLAZE_SHOOT, 1.2f, 0.7f);
-                SubCommon.sound(level, mouth, SoundEvents.FIRECHARGE_USE, 1f, 0.6f);
+                MoveSound.loose(level, mouth, ModSounds.SASUKE_KAT_SOPRA);
             }
             if (age < out) {
                 // The tail joins the ball to his mouth while he blows.
@@ -137,7 +134,7 @@ public final class Sasuke {
         int ticks = (int) Math.ceil(KATON_RANGE / KATON_SPEED);
         Vec3 velocity = dir.scale(KATON_SPEED);
         Vec3 tail = dir.scale(-1);
-        SubCommon.sound(level, start, SoundEvents.GHAST_SHOOT, 1.4f, 0.8f);
+        int voice = MoveSound.held(level, start.add(dir.scale(6)), ModSounds.SASUKE_KAT_VOO, 1);
         boolean[] done = {false};
         // Erased in flight (the hakaizinho): the ball is gone with no explosion.
         Vec3[] held = {start};
@@ -150,6 +147,7 @@ public final class Sasuke {
                 });
         Tasks.repeat(ticks + 1, age -> {
             if (done[0] || attack.gone()) {
+                MoveSound.release(level, voice);
                 return;
             }
             Vec3 from = start.add(velocity.scale(age));
@@ -166,12 +164,10 @@ public final class Sasuke {
             } else if (!Combat.alongLine(level, from, to, KATON_BALL, caster).isEmpty()) {
                 hit = true;
             }
-            if (age % 5 == 0) {
-                SubCommon.sound(level, to, SoundEvents.FIRE_AMBIENT, 1.5f, 0.7f);
-            }
             if (hit) {
                 done[0] = true;
                 attack.end();
+                MoveSound.release(level, voice);
                 SubNet.send(level, SubNet.KATON, id, at, tail, (float) KATON_BALL, 2.6f, 1);
                 katonBlast(caster, level, at);
             }
@@ -195,9 +191,7 @@ public final class Sasuke {
         }
         SubNet.send(level, SubNet.KATON_BOOM, 0, floor, new Vec3(floor.y, 0, 0), (float) KATON_R, 0, SubCommon.RANDOM.nextInt(40));
         DbCommon.screen(level, at, 58);
-        SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.9f);
-        SubCommon.sound(level, at, SoundEvents.BLAZE_SHOOT, 1.6f, 0.5f);
-        SubCommon.sound(level, at, SoundEvents.FIRECHARGE_USE, 1.6f, 0.5f);
+        MoveSound.loose(level, at, ModSounds.SASUKE_KAT_ESTOURA);
     }
 
     // ---------- X: Chidori ----------
@@ -216,9 +210,11 @@ public final class Sasuke {
         Map<Integer, Boolean> hit = new HashMap<>();
         Vec3[] last = {null};
         int[] dashTicks = {8};
+        int[] voice = {MoveSound.held(level, caster.position(), ModSounds.SASUKE_CHI_CARGA, 1)};
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "sasuke.chidori");
+                MoveSound.release(level, voice[0]);
                 SubNet.send(level, SubNet.CHIDORI, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -228,10 +224,6 @@ public final class Sasuke {
                 Vec3 scratch = SubCommon.ground(level, hand.add(SubCommon.flat(caster.getLookAngle()).scale(0.6)));
                 SubNet.send(level, SubNet.CHIDORI, id, hand, scratch.subtract(hand), (0.28f + 0.1f * SubCommon.smooth(age / 40f)) * Math.max(0.3f, k), 0, 0);
                 Charge.report(caster, Math.min(1, (age + 1) / (double) full));
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.BEEHIVE_WORK, 0.9f, 2f);
-                    SubCommon.sound(level, hand, SoundEvents.REDSTONE_TORCH_BURNOUT, 0.3f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.4f);
-                }
                 if (age >= 8 && (age >= full || !SubCommon.held(caster, age, bossHold))) {
                     release[0] = age;
                     // Long reach (Stark, 2026-11-09): 8 blocks tapped, 22 held in full.
@@ -262,7 +254,8 @@ public final class Sasuke {
                     dir[0] = look;
                     last[0] = Combat.center(caster);
                     SubCommon.pose(caster, "sasuke.chidori_corre");
-                    SubCommon.sound(level, caster.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.8f);
+                    MoveSound.release(level, voice[0]);
+                    voice[0] = MoveSound.flying(level, caster.position().add(look.scale(dist[0] * 0.5)), ModSounds.SASUKE_CHI_CORRE, 1);
                 }
                 return false;
             }
@@ -297,13 +290,18 @@ public final class Sasuke {
                     Vec3 c = Combat.center(t);
                     SubNet.send(level, SubNet.PIERCE, 0, c, dir[0], crit ? 1 : 0, 0, 0);
                     DbCommon.screen(level, c, 0);
-                    SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4f, 1.4f);
-                    SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+                    if (hit.size() == 1) {
+                        MoveSound.release(level, voice[0]);
+                    }
+                    if (hit.size() == 1 || MoveSound.paced(level, caster, "chi_fura", 3)) {
+                        MoveSound.loose(level, c, ModSounds.SASUKE_CHI_FURA, hit.size() == 1 ? 1 : 0.7f, crit ? 0.9f : 1);
+                    }
                 }
                 last[0] = now;
                 return false;
             }
             SubCommon.cutPose(caster, "sasuke.chidori_corre");
+            MoveSound.release(level, voice[0]);
             caster.setDeltaMovement(caster.getDeltaMovement().scale(0.2));
             caster.hurtMarked = true;
             SubNet.send(level, SubNet.CHIDORI, id, lowHand(caster), Vec3.ZERO, 0, 0, 1);
@@ -331,7 +329,7 @@ public final class Sasuke {
         SubCommon.setState(caster, NrCommon.READ, READ_TICKS);
         SubCommon.pose(caster, "sasuke.leitura");
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, READ_TICKS, 1, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.SASUKE_SHA_ABRE);
         int id = caster.getId();
         cooldown(caster, READ_TICKS + 10);
         Tasks.later(READ_TICKS, () -> {
@@ -396,8 +394,7 @@ public final class Sasuke {
         Vec3 left = sasuke.position();
         SubNet.send(level, SubNet.AFTERIMAGE, sasuke.getId(), left, to.subtract(left), sasuke.getBbHeight(), 1, 0);
         SubCommon.warn(sasuke, "sasuke.read_dodge");
-        SubCommon.sound(level, left, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1.9f);
-        SubCommon.sound(level, left, SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 1.6f);
+        MoveSound.loose(level, left, ModSounds.SASUKE_SHA_DESVIA);
         NrCommon.teleport(sasuke, to, NrCommon.yawTo(to, enemy.position()));
         SubCommon.pose(sasuke, "sasuke.desvio");
         sasuke.setDeltaMovement(Vec3.ZERO);
@@ -417,7 +414,7 @@ public final class Sasuke {
         Vec3 left = sasuke.position();
         SubNet.send(level, SubNet.AFTERIMAGE, sasuke.getId(), left, behind.subtract(left), sasuke.getBbHeight(), 1, 0);
         SubCommon.warn(sasuke, "sasuke.read_counter");
-        SubCommon.sound(level, left, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.6f);
+        MoveSound.loose(level, left, ModSounds.SASUKE_SHA_SOME);
         NrCommon.teleport(sasuke, behind, NrCommon.yawTo(behind, enemy.position()));
         SubNet.send(level, SubNet.EYES, sasuke.getId(), sasuke.getEyePosition(), Vec3.ZERO, 30, 1, 0);
         SubCommon.pose(sasuke, "sasuke.contra");
@@ -431,7 +428,7 @@ public final class Sasuke {
             Vec3 c = Combat.center(enemy);
             DbCommon.hit(level, c, 0.8f, Db.RED);
             DbCommon.screen(level, c, 3);
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.3f, 0.8f);
+            MoveSound.loose(level, c, ModSounds.SASUKE_SHA_CHUTE);
         });
     }
 
@@ -443,6 +440,7 @@ public final class Sasuke {
         // Half the first port's wind-up: it has to land before a boss closes in.
         int out = 10;
         SubCommon.pose(caster, "sasuke.senbon");
+        MoveSound.own(level, caster.position(), ModSounds.SASUKE_SEN_JUNTA);
         SubCommon.busy(caster, out + 4);
         Tasks.add(age -> {
             if (guard.broken()) {
@@ -452,14 +450,10 @@ public final class Sasuke {
             Vec3 hand = DbCommon.hand(caster);
             if (age < out) {
                 SubNet.send(level, SubNet.CHIDORI, id, hand, Vec3.ZERO, 0.18f * SubCommon.smooth((age - 1) / 7f), 0, 0);
-                if (age % 4 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.BEEHIVE_WORK, 0.6f, 2f);
-                }
                 return false;
             }
             SubNet.send(level, SubNet.CHIDORI, id, hand, Vec3.ZERO, 0, 0, 1);
-            SubCommon.sound(level, hand, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6f, 2f);
-            SubCommon.sound(level, hand, SoundEvents.ARROW_SHOOT, 1f, 1.8f);
+            MoveSound.loose(level, hand, ModSounds.SASUKE_SEN_LANCA);
             Vec3 look = caster.getLookAngle();
             Map<LivingEntity, Integer> count = new HashMap<>();
             for (int i = 0; i < 9; i++) {
@@ -518,6 +512,7 @@ public final class Sasuke {
         int seal = 16;
         int strike = 100;
         Vec3[] at = {point};
+        int[] voice = {0};
         SubCommon.pose(caster, "sasuke.kirin");
         SubCommon.busy(caster, seal + 2);
         Freeze.holdLookFree(caster, seal);
@@ -529,6 +524,7 @@ public final class Sasuke {
                 return true;
             }
             if (!caster.isAlive()) {
+                MoveSound.release(level, voice[0]);
                 return true;
             }
             if (target != null && target.isAlive()) {
@@ -536,11 +532,8 @@ public final class Sasuke {
             }
             if (age == seal) {
                 SubNet.send(level, SubNet.STORM, 0, point.add(0, 22, 0), Vec3.ZERO, strike - seal, 12, 0);
-                SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.8f);
-                SubCommon.sound(level, point, SoundEvents.LIGHTNING_BOLT_THUNDER, 2f, 0.6f);
-            }
-            if (age > seal + 10 && age < strike && SubCommon.RANDOM.nextFloat() < 0.08f) {
-                SubCommon.sound(level, point.add(0, 20, 0), SoundEvents.LIGHTNING_BOLT_THUNDER, 1.4f, 0.8f + SubCommon.RANDOM.nextFloat() * 0.4f);
+                MoveSound.loose(level, caster.position(), ModSounds.SASUKE_KIR_CHAMA);
+                voice[0] = MoveSound.held(level, point, ModSounds.SASUKE_KIR_NUVEM, 1);
             }
             if (age < strike - 6) {
                 return false;
@@ -550,6 +543,7 @@ public final class Sasuke {
                 if (caster.getData(ModAttachments.POWER).busyTicks <= 0) {
                     SubCommon.pose(caster, "sasuke.kirin_desce");
                 }
+                MoveSound.loose(level, at[0], ModSounds.SASUKE_KIR_DESCE);
                 // The dragon comes down where the target is now: it can't be dodged, only blocked.
                 SubNet.send(level, SubNet.KIRIN, 0, point.add(0, 22, 0), at[0].add(0, 0.9, 0).subtract(point.add(0, 22, 0)), (float) KIRIN_R, 0, 0);
                 return false;
@@ -584,9 +578,8 @@ public final class Sasuke {
             }
             SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 3.6f, 0, 0);
             DbCommon.screen(level, c, 34);
-            SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_THUNDER, 3f, 0.7f);
-            SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_IMPACT, 2.5f, 0.8f);
-            SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 1.2f);
+            MoveSound.release(level, voice[0]);
+            MoveSound.loose(level, c, ModSounds.SASUKE_KIR_CAI);
             return true;
         });
         return true;

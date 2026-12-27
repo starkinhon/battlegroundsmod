@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.universe.NarutoGear;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -26,12 +27,12 @@ import com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Makima;
 import com.starkinhon.battlegroundsmod.power.powers.shigaraki.Shigaraki;
 import com.starkinhon.battlegroundsmod.power.powers.toji.Toji;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -171,7 +172,7 @@ public final class NrCommon {
         // stun-only moves.
         Stun.apply(t, ticks, true);
         SubNet.send(level, SubNet.PARALYZE, t.getId(), t.position(), Vec3.ZERO, ticks, 0, 0);
-        SubCommon.sound(level, t.position(), SoundEvents.BEEHIVE_WORK, 1f, 2f);
+        MoveSound.loose(level, t.position(), ModSounds.KAKASHI_PARALISA);
     }
 
     // ---------- Kakashi's Sharingan: what was used near him ----------
@@ -334,6 +335,9 @@ public final class NrCommon {
                         SubNet.send(level, SubNet.INO_PULSE, 0, src, other.getEyePosition().add(0, 0.3, 0).subtract(src), 0, 0, 0);
                         Tasks.later(8, () -> {
                             if (other.isAlive()) {
+                                if (MoveSound.paced(level, l.owner, "lig_eco", 4)) {
+                                    MoveSound.loose(level, other.position(), ModSounds.INO_LIG_ECO);
+                                }
                                 sharing = true;
                                 try {
                                     other.invulnerableTime = 0;
@@ -382,8 +386,7 @@ public final class NrCommon {
             Vec3 at = target.position().add(0, 1, 0).add(toFrom.normalize().scale(0.8));
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
                     net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), at.x, at.y, at.z, 40, 0.6, 0.7, 0.6, 0.15);
-            SubCommon.sound(level, at, SoundEvents.SAND_BREAK, 2.0f, 0.5f);
-            SubCommon.sound(level, at, SoundEvents.GRAVEL_BREAK, 1.6f, 0.6f);
+            MoveSound.loose(level, at, ModSounds.GAARA_ESCUDO_QUEBRA);
             SubCommon.warn(target, "gaara.shield_broken", SAND_DOWN_TICKS / 20);
         }
         return true;
@@ -391,8 +394,7 @@ public final class NrCommon {
 
     private static void sandWall(ServerLevel level, LivingEntity target, Vec3 toFrom) {
         SubNet.send(level, SubNet.SAND_WALL, target.getId(), target.position(), toFrom, 0, 0, 0);
-        SubCommon.sound(level, target.position(), SoundEvents.SAND_BREAK, 1.6f, 0.7f);
-        SubCommon.sound(level, target.position(), SoundEvents.SAND_PLACE, 1.4f, 0.6f);
+        MoveSound.loose(level, target.position(), ModSounds.GAARA_ESCUDO, 1, MoveSound.vary());
     }
 
     public static void clear() {

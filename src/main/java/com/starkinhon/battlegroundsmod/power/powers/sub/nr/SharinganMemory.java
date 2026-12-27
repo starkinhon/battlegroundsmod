@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Power;
@@ -18,7 +19,6 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -104,7 +104,7 @@ public final class SharinganMemory {
                 Component name = p != null ? p.abilityName(cast.slot()) : Component.literal("?");
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.kakashi.seen", name)
                         .withStyle(ChatFormatting.RED), true);
-                player.playNotifySound(SoundEvents.ENDER_EYE_DEATH, SoundSource.PLAYERS, 0.5f, 1.8f);
+                player.playNotifySound(ModSounds.KAKASHI_COP_ABRE.get(), SoundSource.PLAYERS, 0.4f, 1.2f);
                 PacketDistributor.sendToPlayer(player, new ModPayloads.SharinganSeen(cast.power(), cast.slot(), KEEP));
             }
         }

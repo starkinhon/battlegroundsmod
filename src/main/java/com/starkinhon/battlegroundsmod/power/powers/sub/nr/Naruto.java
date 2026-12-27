@@ -8,7 +8,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -18,6 +20,7 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -31,7 +34,7 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
@@ -95,7 +98,7 @@ public final class Naruto {
         c.setYBodyRot(yaw);
         level.addFreshEntity(c);
         SubNet.send(level, SubNet.POOF, 0, at.add(0, 0.9, 0), Vec3.ZERO, 1, 0, 0);
-        SubCommon.sound(level, at, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.5f);
+        MoveSound.loose(level, at, ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
         return c;
     }
 
@@ -105,6 +108,10 @@ public final class Naruto {
         Vec3 r = f.cross(new Vec3(0, 1, 0));
         return caster.position().add(r.scale(x)).add(f.scale(z));
     }
+
+    // U, ZU, MA, KI: each kick of the Rendan has its own.
+    private static final List<Supplier<SoundEvent>> KICKS = List.of(ModSounds.NARUTO_UZUMAKI_1, ModSounds.NARUTO_UZUMAKI_2,
+            ModSounds.NARUTO_UZUMAKI_3, ModSounds.NARUTO_UZUMAKI_4);
 
     // ---------- Z: Rasengan ----------
 
@@ -120,13 +127,17 @@ public final class Naruto {
         SubCommon.busy(caster, form + 4);
         if (big) {
             // A clone helps mold it: the Oodama Rasengan.
-            SubCommon.sound(level, caster.position(), SoundEvents.FIRE_EXTINGUISH, 0.6f, 1.7f);
+            MoveSound.loose(level, caster.position(), ModSounds.NARUTO_FUMACA, 0.7f, MoveSound.vary());
         }
+        // The Oodama has the same voice, deeper.
+        float pitch = big ? 0.86f : 1;
+        int[] voice = {MoveSound.held(level, caster.position(), ModSounds.NARUTO_RAS_MOLDA, pitch)};
         LivingEntity[] hit = {null};
         int[] contact = {-1};
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "naruto.rasengan");
+                MoveSound.release(level, voice[0]);
                 SubNet.send(level, SubNet.RASENGAN, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -136,18 +147,13 @@ public final class Naruto {
                 float k = SubCommon.smooth((age - 6) / 28f);
                 SubNet.send(level, SubNet.RASENGAN, id, hand.add(0, 0.22, 0).add(look.scale(0.05)), Vec3.ZERO, (0.04f + 0.17f * k) * r / 0.21f,
                         SubCommon.smooth((age - 6) / 6f), 2);
-                if (age == 6 || age == 20) {
-                    SubCommon.sound(level, hand, SoundEvents.BREEZE_CHARGE, 0.9f, 1.4f + age * 0.02f);
-                }
-                if (age % 6 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.ELYTRA_FLYING, 0.25f, 2f);
-                }
                 return false;
             }
             if (contact[0] < 0) {
                 if (age == form) {
                     SubCommon.pose(caster, "naruto.rasengan_corre");
-                    SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.7f);
+                    MoveSound.release(level, voice[0]);
+                    voice[0] = MoveSound.held(level, caster.position(), ModSounds.NARUTO_RAS_CORRE, pitch);
                 }
                 Vec3 ball = hand.add(look.scale(0.18)).add(0, 0.05, 0);
                 SubNet.send(level, SubNet.RASENGAN, id, ball, Vec3.ZERO, r, 1, 0);
@@ -173,11 +179,15 @@ public final class Naruto {
                     SubCommon.busy(caster, 22);
                     SubCommon.pose(caster, "naruto.rasengan_bate");
                     DbCommon.screen(level, Combat.center(best), 0);
-                    SubCommon.sound(level, best.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f);
+                    MoveSound.release(level, voice[0]);
+                    MoveSound.loose(level, best.position(), ModSounds.NARUTO_RAS_BATE, 1, pitch);
+                    MoveSound.own(level, best.position(), ModSounds.NARUTO_RAS_MOI);
                     return false;
                 }
                 if (age >= dashEnd) {
                     SubCommon.cutPose(caster, "naruto.rasengan");
+                    MoveSound.release(level, voice[0]);
+                    MoveSound.loose(level, ball, ModSounds.NARUTO_FUMACA, 0.6f, MoveSound.vary());
                     SubNet.send(level, SubNet.RASENGAN, id, ball, Vec3.ZERO, r, 1, 1);
                     SubNet.send(level, SubNet.POOF, 0, ball, Vec3.ZERO, 0.6f, 0, 0);
                     SubCommon.warn(caster, "naruto.rasengan_miss");
@@ -199,7 +209,6 @@ public final class Naruto {
             SubNet.send(level, SubNet.RASENGAN, id, cp, look, r + 0.12f * SubCommon.smooth(a / 4f), 1, 0);
             if (a % 2 == 0) {
                 Combat.hurtMagic(owner, t, big ? 2.6f : 1.8f);
-                SubCommon.sound(level, cp, SoundEvents.GRINDSTONE_USE, 1.2f, 1.4f);
             }
             return false;
         }
@@ -211,8 +220,7 @@ public final class Naruto {
         Combat.push(t, look, big ? 2.0 : 1.6, 0.6);
         DbCommon.hit(level, cp, 1.6f, Db.KAME);
         DbCommon.screen(level, cp, 18);
-        SubCommon.sound(level, cp, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.5f);
-        SubCommon.sound(level, cp, SoundEvents.BREEZE_CHARGE, 1.5f, 0.6f);
+        MoveSound.loose(level, cp, ModSounds.NARUTO_RAS_SOLTA, 1, big ? 0.86f : 1);
         drill(level, t, 32);
         return true;
     }
@@ -266,7 +274,7 @@ public final class Naruto {
                     mine.add(c);
                 }
                 if (i / 2 == 0) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.2f);
+                    MoveSound.own(level, caster.position(), ModSounds.NARUTO_CLONES);
                 }
                 return false;
             }
@@ -311,8 +319,7 @@ public final class Naruto {
         float yaw = target != null ? NrCommon.yawTo(theirs, target.position()) : best.getYRot();
         SubNet.send(level, SubNet.POOF, 0, mine.add(0, 0.9, 0), Vec3.ZERO, 1, 0, 0);
         SubNet.send(level, SubNet.POOF, 0, theirs.add(0, 0.9, 0), Vec3.ZERO, 1, 0, 0);
-        SubCommon.sound(level, mine, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.4f);
-        SubCommon.sound(level, theirs, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.4f);
+        MoveSound.loose(level, mine, ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
         best.moveTo(mine.x, mine.y, mine.z, caster.getYRot(), 0);
         NrCommon.teleport(caster, theirs, yaw);
         SubCommon.pose(caster, "naruto.troca");
@@ -327,7 +334,7 @@ public final class Naruto {
                 Combat.push(t, t.position().subtract(caster.position()), 1.4, 0.35);
                 DbCommon.hit(level, Combat.center(t), 0.8f, Db.WHITE);
                 DbCommon.screen(level, Combat.center(t), 15);
-                SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.9f);
+                MoveSound.loose(level, t.position(), ModSounds.NARUTO_TROCA_SOCO);
             });
         }
         return true;
@@ -414,11 +421,11 @@ public final class Naruto {
                     Stun.apply(target, 12);
                     DbCommon.hit(level, target.position().add(0, 0.6, 0), 0.6f, Db.WHITE);
                     DbCommon.screen(level, target.position(), 4);
-                    SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.1f, 0.9f + i * 0.1f);
+                    MoveSound.loose(level, target.position(), KICKS.get(i));
                 }
             }
             if (age == jump) {
-                SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
+                MoveSound.own(level, caster.position(), ModSounds.NARUTO_RENDAN_PULA);
             }
             if (age == heel) {
                 DbCommon.hit(level, target.position().add(0, 1.8, 0), 1, Db.WHITE);
@@ -428,8 +435,7 @@ public final class Naruto {
                 Stun.apply(target, 8);
                 SubNet.send(level, SubNet.DUST, 0, base, Vec3.ZERO, 1.3f, 0, 0);
                 DbCommon.screen(level, base, 20);
-                SubCommon.sound(level, base, SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
-                SubCommon.sound(level, base, SoundEvents.ANVIL_LAND, 0.6f, 0.6f);
+                MoveSound.loose(level, base, ModSounds.NARUTO_RENDAN_CAI);
             }
             if (age == land + 10) {
                 for (NarutoClone c : puppets) {
@@ -485,7 +491,7 @@ public final class Naruto {
         SubCommon.clearState(caster, NrCommon.MEDITATE_BROKEN);
         Freeze.holdLookFree(caster, burst, age -> start.lerp(seat, SubCommon.smooth(age / 5f)));
         DbCommon.cooldown(caster, 3, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_AMBIENT, 1f, 1.4f);
+        int voice = MoveSound.held(level, caster.position(), ModSounds.NARUTO_SABIO_MEDITA, 1);
         boolean[] thrown = {false};
         Tasks.add(age -> {
             if (age < burst) {
@@ -498,6 +504,8 @@ public final class Naruto {
                         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 0, 0, 0);
                     }
                     Freeze.free(caster);
+                    MoveSound.release(level, voice);
+                    MoveSound.loose(level, caster.position(), ModSounds.NARUTO_SABIO_QUEBRA);
                     SubCommon.clearState(caster, NrCommon.MEDITATE);
                     if (caster.isAlive()) {
                         SubCommon.cutPose(caster, "naruto.sabio");
@@ -511,12 +519,9 @@ public final class Naruto {
                 if (age % 4 == 0) {
                     sageBar(caster, age / (float) burst);
                 }
-                if (age % 20 == 10) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 0.6f, 0.8f + age * 0.01f);
-                }
                 if (age == open) {
                     SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, SAGE_TICKS + burst - open, 0, 0);
-                    SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 1f, 1.2f);
+                    MoveSound.own(level, caster.position(), ModSounds.NARUTO_SABIO_OLHO);
                 }
                 return false;
             }
@@ -527,7 +532,8 @@ public final class Naruto {
                 SubNet.send(level, SubNet.SAGE_BURST, 0, caster.position(), Vec3.ZERO, 0, 0, 0);
                 sageTitle(caster);
                 DbCommon.screen(level, caster.position(), 21);
-                SubCommon.sound(level, caster.position(), SoundEvents.BREEZE_CHARGE, 1.5f, 0.7f);
+                MoveSound.release(level, voice);
+                MoveSound.loose(level, caster.position(), ModSounds.NARUTO_SABIO_ABRE);
                 for (LivingEntity t : Combat.inRadius(level, Combat.center(caster), 5, caster)) {
                     Combat.pushFrom(t, caster.position(), 1.2, 0.3);
                 }
@@ -602,12 +608,14 @@ public final class Naruto {
         // Thrown, a hakaizinho erases it in flight before it opens (Stark 2026-12-03).
         Destructible.Attack[] ball = {null};
         Vec3[] at = {null};
+        int voice = MoveSound.held(level, caster.position(), ModSounds.NARUTO_RS_CARGA, 1);
         Tasks.add(age -> {
             if (ball[0] != null && ball[0].gone()) {
                 return true;
             }
             if (guard.broken() && age < throwAt) {
                 SubCommon.cutPose(caster, "naruto.rasenshuriken");
+                MoveSound.release(level, voice);
                 SubNet.send(level, SubNet.RASENSHURIKEN, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -616,10 +624,6 @@ public final class Naruto {
             if (age < throwAt) {
                 float k = SubCommon.smooth((age - 18) / 30f);
                 SubNet.send(level, SubNet.RASENSHURIKEN, id, over, Vec3.ZERO, Math.max(0.01f, k), 1.2f, 0);
-                if (age % 5 == 0) {
-                    SubCommon.sound(level, over, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 1.8f + k * 0.2f);
-                    SubCommon.sound(level, over, SoundEvents.ELYTRA_FLYING, 0.3f, 2f);
-                }
                 if (target != null && target.isAlive()) {
                     to[0] = Combat.center(target);
                 }
@@ -627,7 +631,8 @@ public final class Naruto {
             }
             if (age == throwAt) {
                 from[0] = over;
-                SubCommon.sound(level, over, SoundEvents.TRIDENT_THROW.value(), 1.4f, 0.8f);
+                MoveSound.release(level, voice);
+                MoveSound.loose(level, over, ModSounds.NARUTO_RS_LANCA);
                 SubCommon.clearState(caster, NrCommon.SAGE);
                 at[0] = over;
                 ball[0] = Destructible.trackLoose(level, caster, over, 1.2,
@@ -659,9 +664,8 @@ public final class Naruto {
         Vec3 ground = SubCommon.ground(level, c);
         SubNet.send(level, SubNet.WIND_SPHERE, 0, c, new Vec3(ground.y, 0, 0), (float) SPHERE_R, lasts, 0);
         DbCommon.screen(level, c, 5);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.BREEZE_CHARGE, 2f, 0.5f);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.6f);
+        MoveSound.loose(level, c, ModSounds.NARUTO_RS_ESTOURA);
+        MoveSound.loose(level, c, ModSounds.NARUTO_RS_AGULHAS);
         Tasks.later(4, () -> JjCommon.crater(level, ground, 7, 3.4, 40));
         Tasks.add(age -> {
             float grow = SubCommon.easeOutCubic(age / 9f);
@@ -674,9 +678,6 @@ public final class Naruto {
                     t.setDeltaMovement(in.x, 0.06, in.z);
                     t.hurtMarked = true;
                 }
-            }
-            if (age % 8 == 0) {
-                SubCommon.sound(level, c, SoundEvents.ELYTRA_FLYING, 1.5f, 1.8f);
             }
             if (age >= lasts) {
                 for (LivingEntity t : Combat.inRadius(level, c, SPHERE_R + 1.5, caster)) {
@@ -718,7 +719,7 @@ public final class Naruto {
             if (age == 6) {
                 // The clone goes out in a puff and is a rock when the smoke opens.
                 SubNet.send(level, SubNet.POOF, 0, spot.add(0, 0.8, 0), Vec3.ZERO, 1.25f, 0, 0);
-                SubCommon.sound(level, spot, SoundEvents.FIRE_EXTINGUISH, 0.8f, 1.5f);
+                MoveSound.loose(level, spot, ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
             }
             if (age >= 6 + TRAP_TICKS || !caster.isAlive() || caster.level() != level) {
                 SubNet.send(level, SubNet.HENGE, id, spot, Vec3.ZERO, 0, 1, 1);
@@ -756,6 +757,7 @@ public final class Naruto {
         SubCommon.busy(caster, 12);
         Vec3[] p = {null};
         Vec3[] v = {null};
+        int[] voice = {0};
         Tasks.add(age -> {
             if (age < 6) {
                 return guard.broken();
@@ -766,15 +768,13 @@ public final class Naruto {
                 Vec3 aim = lock != null && lock.isAlive() ? Combat.center(lock) : SubCommon.aimPoint(caster, 32).add(0, 1, 0);
                 v[0] = aim.subtract(p[0]).normalize().scale(0.95);
                 SubNet.send(level, SubNet.POOF, 0, p[0], Vec3.ZERO, 0.9f, 0, 0);
-                SubCommon.sound(level, p[0], SoundEvents.TRIDENT_THROW.value(), 1.3f, 0.7f);
+                MoveSound.loose(level, p[0], ModSounds.NARUTO_FUUMA_LANCA);
+                voice[0] = MoveSound.flying(level, p[0].add(v[0].scale(8)), ModSounds.NARUTO_FUUMA_VOO, 1);
                 return false;
             }
             int a = age - 6;
             p[0] = p[0].add(v[0]);
             SubNet.send(level, SubNet.HENGE, id, p[0], v[0], 1, 0.9f, 0);
-            if (a % 3 == 0) {
-                SubCommon.sound(level, p[0], SoundEvents.PLAYER_ATTACK_SWEEP, 0.6f, 1.6f);
-            }
             for (LivingEntity t : Combat.inRadius(level, p[0], 1.15, caster)) {
                 if (t instanceof NarutoClone) {
                     continue;
@@ -783,7 +783,8 @@ public final class Naruto {
                 Combat.hurt(caster, t, 6);
                 Stun.apply(t, 12);
                 DbCommon.hit(level, p[0], 0.7f, Db.WHITE);
-                SubCommon.sound(level, p[0], SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+                MoveSound.release(level, voice[0]);
+                MoveSound.loose(level, p[0], ModSounds.NARUTO_FUUMA_CORTA);
                 SubNet.send(level, SubNet.HENGE, id, p[0], v[0], 1, 0.9f, 1);
                 Vec3 at = SubCommon.ground(level, Combat.center(t).subtract(SubCommon.flat(v[0]).normalize().scale(1.2)));
                 ambush(caster, level, at, p[0], t, 4);
@@ -794,6 +795,7 @@ public final class Naruto {
                 Vec3 rel = p[0].subtract(Combat.center(lock));
                 if (rel.dot(v[0]) > 0 && rel.length() > 1.4 && rel.length() < 3.6) {
                     SubNet.send(level, SubNet.HENGE, id, p[0], v[0], 1, 0.9f, 1);
+                    MoveSound.release(level, voice[0]);
                     ambush(caster, level, SubCommon.ground(level, p[0]), p[0], lock, 6);
                     return true;
                 }
@@ -801,6 +803,8 @@ public final class Naruto {
             if (a > 34 || SubCommon.solid(level, p[0]) || !caster.isAlive()) {
                 SubNet.send(level, SubNet.HENGE, id, p[0], v[0], 1, 0.9f, 1);
                 SubNet.send(level, SubNet.POOF, 0, p[0], Vec3.ZERO, 0.9f, 0, 0);
+                MoveSound.release(level, voice[0]);
+                MoveSound.loose(level, p[0], ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
                 SubCommon.warn(caster, "naruto.fuuma_miss");
                 return true;
             }
@@ -813,7 +817,7 @@ public final class Naruto {
     // The surprise holds them the moment it takes (they turn too late).
     private static void ambush(LivingEntity owner, ServerLevel level, Vec3 at, Vec3 smoke, LivingEntity t, int form) {
         SubNet.send(level, SubNet.POOF, 0, smoke.add(0, 0.8, 0), Vec3.ZERO, 1.3f, 0, 0);
-        SubCommon.sound(level, smoke, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.3f);
+        MoveSound.loose(level, smoke, ModSounds.NARUTO_EMBOSCA);
         NarutoClone c = spawnClone(owner, level, at, NrCommon.yawTo(at, t.position()), 80, true);
         if (c == null) {
             return;
@@ -837,16 +841,14 @@ public final class Naruto {
             if (age < form) {
                 float k = SubCommon.smooth(age / (float) form);
                 SubNet.send(level, SubNet.RASENGAN, id, DbCommon.hand(c).add(look.scale(0.15)), Vec3.ZERO, 0.04f + 0.17f * k, 1, 2);
-                if (age == 0) {
-                    SubCommon.sound(level, c.position(), SoundEvents.BREEZE_CHARGE, 0.9f, 1.6f);
-                }
                 return false;
             }
             if (age == form) {
                 SubCommon.pose(c, "naruto.rasengan_bate");
                 Freeze.hold(t, 12);
                 DbCommon.screen(level, Combat.center(t), 0);
-                SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f);
+                MoveSound.loose(level, t.position(), ModSounds.NARUTO_RAS_BATE);
+                MoveSound.own(level, t.position(), ModSounds.NARUTO_RAS_MOI);
             }
             if (grind(owner, t, level, id, false, 0.21f, look, age - form)) {
                 Tasks.later(6, c::poof);

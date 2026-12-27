@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
@@ -16,7 +18,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -134,7 +135,11 @@ public class NarutoClone extends PathfinderMob {
     public void poof() {
         if (level() instanceof ServerLevel server && !isRemoved()) {
             SubNet.send(server, SubNet.POOF, 0, position().add(0, 0.9, 0), Vec3.ZERO, 1, 0, 0);
-            SubCommon.sound(server, position(), SoundEvents.FIRE_EXTINGUISH, 0.7f, 1.6f);
+            // Several go out on the same tick when a move ends: one puff is enough.
+            Entity who = ownerEntity() != null ? ownerEntity() : this;
+            if (MoveSound.paced(server, who, "naruto_poof", 1)) {
+                MoveSound.loose(server, position(), ModSounds.NARUTO_FUMACA, 0.8f, MoveSound.vary());
+            }
             discard();
         }
     }

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -21,6 +22,7 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -30,7 +32,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -94,10 +95,11 @@ public final class Kakashi {
         boolean botHound = target != null && caster.distanceTo(target) > 12;
         SubCommon.pose(caster, "kakashi.raikiri_carga");
         SubCommon.busy(caster, form + 2);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEEHIVE_WORK, 1f, 2f);
+        int voice = MoveSound.held(level, caster.position(), ModSounds.KAKASHI_RAI_CARGA, 1);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kakashi.raikiri");
+                MoveSound.release(level, voice);
                 SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
                 return true;
             }
@@ -106,11 +108,9 @@ public final class Kakashi {
                 // It grows in four steps (the page: 25, 50, 75, 100%).
                 float size = Math.max(0.25f, (float) Math.ceil(Math.max(0, Math.min(1, (age / 20f - 0.1f) / 0.5f)) * 4) / 4f);
                 SubNet.send(level, SubNet.CHIDORI, ball, hand, Vec3.ZERO, 0.3f * size, 1, 0);
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, hand, SoundEvents.BEEHIVE_WORK, 0.8f, 2f);
-                }
                 return false;
             }
+            MoveSound.release(level, voice);
             if (SubCommon.held(caster, age, botHound ? 99 : 0)) {
                 raiju(caster, level, guard, ball, target);
             } else {
@@ -138,10 +138,11 @@ public final class Kakashi {
         SubCommon.setState(caster, NrCommon.UNTOUCHABLE, ticks + 2);
         SubCommon.busy(caster, ticks + 6);
         SubCommon.pose(caster, "kakashi.raikiri_corre");
-        SubCommon.sound(level, caster.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.8f);
+        int voice = MoveSound.flying(level, caster.position().add(SubCommon.flat(caster.getLookAngle()).scale(6)), ModSounds.KAKASHI_RAI_CORRE, 1);
         Tasks.add(age -> {
             if (guard.broken() || age > ticks) {
                 SubCommon.cutPose(caster, "kakashi.raikiri_corre");
+                MoveSound.release(level, voice);
                 caster.setDeltaMovement(caster.getDeltaMovement().scale(0.2));
                 caster.hurtMarked = true;
                 SubNet.send(level, SubNet.CHIDORI, ball, lowHand(caster), Vec3.ZERO, 0, 0, 1);
@@ -182,8 +183,12 @@ public final class Kakashi {
                 DbCommon.screen(level, c, 38);
                 DbCommon.screen(level, c, 26);
                 JjCommon.crater(level, t.position().add(d.scale(0.6)), 1.6, 0.8, 6);
-                SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.4f, 1.4f);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+                if (hit.size() == 1) {
+                    MoveSound.release(level, voice);
+                }
+                if (hit.size() == 1 || MoveSound.paced(level, caster, "rai_fura", 3)) {
+                    MoveSound.loose(level, c, ModSounds.KAKASHI_RAI_FURA, hit.size() == 1 ? 1 : 0.7f, 1);
+                }
             }
             last[0] = now;
             return false;
@@ -197,6 +202,7 @@ public final class Kakashi {
         double maxRun = 24;
         SubCommon.pose(caster, "kakashi.raiju");
         SubCommon.busy(caster, slam + 4);
+        int[] voice = {0};
         Vec3[] pos = {null};
         Vec3[] dir = {SubCommon.flat(caster.getLookAngle())};
         double[] ran = {0};
@@ -215,14 +221,17 @@ public final class Kakashi {
             if (pos[0] == null) {
                 SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
                 pos[0] = SubCommon.ground(level, caster.position().add(dir[0].scale(1.2)));
-                SubCommon.sound(level, pos[0], SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.6f);
-                SubCommon.sound(level, pos[0], SoundEvents.WOLF_GROWL, 1.4f, 1.6f);
+                MoveSound.loose(level, pos[0], ModSounds.KAKASHI_CAO_NASCE);
+                voice[0] = MoveSound.flying(level, pos[0].add(dir[0].scale(8)), ModSounds.KAKASHI_CAO_CORRE, 1);
                 JjCommon.crater(level, pos[0], 1.2, 0.5, 4);
                 DbCommon.hit(level, pos[0].add(0, 0.3, 0), 1, Db.BLUE);
             }
             if (bite[0] >= 0) {
                 // The bite: the jaw opens, snaps, the hound fades in steps.
                 int b = age - bite[0];
+                if (b == 1) {
+                    MoveSound.release(level, voice[0]);
+                }
                 float jaw = b < 3 ? SubCommon.smooth(b / 2.4f) : 1 - SubCommon.smooth((b - 2.4f) / 1.2f);
                 float k = b < 6 ? 1 : Math.max(0, 1 - (b - 6) / 7f);
                 pos[0] = pos[0].add(dir[0].scale(b < 3 ? 0.3 : 0));
@@ -258,8 +267,7 @@ public final class Kakashi {
                 NrCommon.paralyze(level, t, JjCommon.control(caster, t, 40));
                 DbCommon.hit(level, Combat.center(t), 1, Db.BLUE);
                 DbCommon.screen(level, Combat.center(t), 0);
-                SubCommon.sound(level, t.position(), SoundEvents.WOLF_GROWL, 1.2f, 1.2f);
-                SubCommon.sound(level, t.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 1.2f, 1.6f);
+                MoveSound.loose(level, t.position(), ModSounds.KAKASHI_CAO_MORDE);
                 bite[0] = age;
                 break;
             }
@@ -267,9 +275,6 @@ public final class Kakashi {
                 bite[0] = age;
             }
             SubNet.send(level, SubNet.KK_HOUND, dog, next, dir[0], gait[0], 0, 0);
-            if (age % 4 == 0) {
-                SubCommon.sound(level, next, SoundEvents.BEEHIVE_WORK, 0.8f, 1.8f);
-            }
             return false;
         });
     }
@@ -308,10 +313,12 @@ public final class Kakashi {
         SubCommon.pose(caster, "kakashi.kamui");
         SubCommon.busy(caster, open + 4);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, vanish + 20, 3, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.7f);
+        MoveSound.own(level, caster.position(), ModSounds.KAKASHI_KAM_ABRE);
+        int[] voice = {0};
         Tasks.add(age -> {
             Vec3 axis = caster.getEyePosition().subtract(c).normalize();
             if (age < vanish && guard.broken()) {
+                MoveSound.release(level, voice[0]);
                 SubNet.send(level, SubNet.KAMUI, id, c, Vec3.ZERO, 0, 0, 1);
                 caught.keySet().forEach(Freeze::free);
                 return true;
@@ -321,7 +328,7 @@ public final class Kakashi {
                 float k = SubCommon.smooth(t / 8f) * (1 - SubCommon.smooth((t - 25) / 5f));
                 SubNet.send(level, SubNet.KAMUI, id, c, axis, k * KAMUI_LOOK, Math.min(1, t / 26f), 0);
                 if (t == 0) {
-                    SubCommon.sound(level, c, SoundEvents.PORTAL_TRAVEL, 0.5f, 1.8f);
+                    voice[0] = MoveSound.held(level, c, ModSounds.KAKASHI_KAM_SUGA, 1);
                 }
                 // everyone in reach is caught (once) and dragged to the middle, faster as it closes
                 for (LivingEntity e : Combat.inRadius(level, c, KAMUI_PULL, caster)) {
@@ -377,7 +384,8 @@ public final class Kakashi {
                 if (!caught.isEmpty()) {
                     SubNet.send(level, SubNet.SELF_SCREEN, caster.getId(), caster.position(), Vec3.ZERO, 23, 0, 0);
                 }
-                SubCommon.sound(level, c, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
+                MoveSound.release(level, voice[0]);
+                MoveSound.loose(level, c, ModSounds.KAKASHI_KAM_FECHA);
                 return caught.isEmpty();
             }
             int back = vanish + gone[0];
@@ -450,7 +458,9 @@ public final class Kakashi {
             DbCommon.screen(level, at, 38);
             DbCommon.screen(level, at, 4);
         }
-        SubCommon.sound(level, at, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.7f);
+        if (MoveSound.paced(level, caster, "kam_cospe", 2)) {
+            MoveSound.loose(level, at, ModSounds.KAKASHI_KAM_COSPE);
+        }
     }
 
     private static void limp(LivingEntity target, int phase, int ticks, float strength) {
@@ -473,7 +483,7 @@ public final class Kakashi {
         if (NrCommon.uncopyable(cast)) {
             SharinganMemory.forget(caster);
             SubCommon.warn(caster, "kakashi.copy_blocked", name);
-            SubCommon.sound(level, caster.position(), SoundEvents.ENDER_EYE_DEATH, 0.8f, 0.7f);
+            MoveSound.own(level, caster.position(), ModSounds.KAKASHI_COP_NEGA);
             return false;
         }
         SharinganMemory.forget(caster);
@@ -482,7 +492,7 @@ public final class Kakashi {
         // the Sharingan in close-up on his own screen, the tomoe spinning fast
         SubNet.send(level, SubNet.KK_EYE, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 1, 0, 0);
         SubCommon.warn(caster, "kakashi.copied", name);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.6f);
+        MoveSound.own(level, caster.position(), ModSounds.KAKASHI_COP_ABRE);
         SubCommon.setState(caster, NrCommon.COPY, 200);
         Tasks.later(6, () -> {
             if (!caster.isAlive()) {
@@ -519,7 +529,7 @@ public final class Kakashi {
         int armed = 800;
         SubCommon.pose(caster, "kakashi.ninken");
         SubCommon.busy(caster, slam + 8);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_WEAK, 1f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.KAKASHI_NIN_MORDE);
         int[] lit = {-1};
         LivingEntity[] caught = {null};
         Tasks.add(age -> {
@@ -533,8 +543,7 @@ public final class Kakashi {
             }
             if (age == bite + slam) {
                 // The scroll hits the ground and the seal runs to where he aimed.
-                SubCommon.sound(level, caster.position(), SoundEvents.BOOK_PUT, 1.2f, 0.7f);
-                SubCommon.sound(level, at, SoundEvents.SCULK_BLOCK_SPREAD, 1.2f, 0.6f);
+                MoveSound.loose(level, caster.position(), ModSounds.KAKASHI_NIN_SELO);
             }
             if (age < bite + slam) {
                 return false;
@@ -565,8 +574,7 @@ public final class Kakashi {
                 Combat.hurtMagic(caster, t, 6);
                 DbCommon.screen(level, Combat.center(t), 38);
                 DbCommon.screen(level, Combat.center(t), 4);
-                SubCommon.sound(level, at, SoundEvents.WOLF_GROWL, 1.6f, 0.9f);
-                SubCommon.sound(level, at, SoundEvents.ROOTED_DIRT_BREAK, 1.6f, 0.8f);
+                MoveSound.loose(level, at, ModSounds.KAKASHI_NIN_PEGA);
                 for (int i = 0; i < 8; i++) {
                     double a = i / 8.0 * Math.PI * 2 + 0.3;
                     JjCommon.crater(level, at.add(Math.cos(a) * 2.6 * PU, 0, Math.sin(a) * 2.6 * PU), 0.6, 0.4, 2);
@@ -590,7 +598,7 @@ public final class Kakashi {
             }
             if (b > 0 && b % 10 == 0 && !gone) {
                 Combat.hurtMagic(caster, t, 2);
-                SubCommon.sound(level, t.position(), SoundEvents.WOLF_GROWL, 1f, 0.8f + 0.1f * (b / 10));
+                MoveSound.loose(level, t.position(), ModSounds.KAKASHI_NIN_ROSNA, 1, MoveSound.vary());
             }
             if (gone) {
                 // the dogs vanish in their poofs
@@ -598,7 +606,7 @@ public final class Kakashi {
                     double a = i / 8.0 * Math.PI * 2 + 0.3;
                     SubNet.send(level, SubNet.POOF, 0, t.position().add(Math.cos(a) * 1.25 * PU, 0.5, Math.sin(a) * 1.25 * PU), Vec3.ZERO, 0.6f, 0, 0);
                 }
-                SubCommon.sound(level, t.position(), SoundEvents.CHICKEN_EGG, 1.2f, 0.5f);
+                MoveSound.loose(level, t.position(), ModSounds.KAKASHI_PUF);
                 if (SEALS.get(caster.getUUID()) == mine) {
                     SEALS.remove(caster.getUUID());
                 }
@@ -634,7 +642,8 @@ public final class Kakashi {
         SubCommon.pose(caster, "kakashi.susanoo");
         SubCommon.busy(caster, aim + 4);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, aim + 60, 3, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.KAKASHI_SUS_OLHO);
+        int[] voice = {0};
         // He stands at its head (the page: y 13.5), looking free; the Susanoo is the shield: nothing gets to him.
         int[] seatAge = {0};
         Runnable unseat = Freeze.holdLookFree(caster, 400, a -> feet.add(0, seat * riseSeat(seatAge[0], eye, fadeAt[0]), 0));
@@ -681,8 +690,7 @@ public final class Kakashi {
                 SubNet.send(level, SubNet.KK_SUSANOO, caster.getId(), feet, new Vec3(yaw[0], armK, throwK), rise, alpha, alpha <= 0 ? 1 : 0);
             }
             if (age == eye) {
-                SubCommon.sound(level, feet, SoundEvents.WARDEN_EMERGE, 2f, 0.7f);
-                SubCommon.sound(level, feet, SoundEvents.BEACON_ACTIVATE, 2f, 0.5f);
+                MoveSound.own(level, feet, ModSounds.KAKASHI_SUS_ERGUE);
             }
             // ---- the shurikens: in its hands, then thrown where he aims ----
             if (fadeAt[0] < 0 && age >= eye + 20 && thrown[0] < 0) {
@@ -722,8 +730,8 @@ public final class Kakashi {
                         Vec3 to = goal.add(right.scale(i == 0 ? PU : -PU)).add(0, PU, 0);
                         vel[i] = to.subtract(fly[i]).normalize().scale(2.0);
                     }
-                    SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 2f, 0.5f);
-                    SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 2f, 0.5f);
+                    MoveSound.loose(level, caster.position(), ModSounds.KAKASHI_SUS_LANCA);
+                    voice[0] = MoveSound.held(level, feet.lerp(goal, 0.5), ModSounds.KAKASHI_SUS_VOO, 1);
                 }
             }
             if (thrown[0] >= 0 && hitAt[0] < 0) {
@@ -762,8 +770,8 @@ public final class Kakashi {
                         Combat.hurtMagic(caster, e, 10);
                         Stun.apply(e, JjCommon.control(caster, e, 20));
                     }
-                    SubCommon.sound(level, center[0], SoundEvents.ENDERMAN_TELEPORT, 2.5f, 0.4f);
-                    SubCommon.sound(level, center[0], SoundEvents.PORTAL_TRIGGER, 1.5f, 1.4f);
+                    MoveSound.release(level, voice[0]);
+                    MoveSound.loose(level, center[0], ModSounds.KAKASHI_SUS_KAMUI);
                 }
             }
             // ---- the Kamui where they hit: 2.6 s, grows in 0.5 s, closes at 1.9 s ----
@@ -812,9 +820,6 @@ public final class Kakashi {
                             Tasks.later(gone, () -> spitOut(caster, level, e, c, was, !e.isAlive(), 30, Combat.center(e).subtract(feet)));
                         }
                     }
-                }
-                if (t == 40) {
-                    SubCommon.sound(level, c, SoundEvents.ENDERMAN_TELEPORT, 2f, 0.3f);
                 }
                 if (t == 50 && fadeAt[0] < 0) {
                     // Spat out dizzy: now the Raikiri goes for the one he locked (or the nearest one it caught). Nobody
@@ -893,15 +898,12 @@ public final class Kakashi {
         }
         if (r == 0) {
             SubCommon.pose(caster, "kakashi.raikiri_carga");
-            SubCommon.sound(level, caster.position(), SoundEvents.BEEHIVE_WORK, 1f, 2f);
+            MoveSound.own(level, caster.position(), ModSounds.KAKASHI_RAI_CARGA);
         }
         if (r < RK_IN || (r >= RK_OUT && r < RK_HIT + 6)) {
             // The Raikiri in his hand (it grows in four steps, like Z's).
             float size = r < RK_CHARGE ? Math.max(0.25f, (float) Math.ceil(Math.min(1, r / 14f) * 4) / 4f) : r >= RK_HIT ? 1 - (r - RK_HIT) / 6f : 1;
             SubNet.send(level, SubNet.CHIDORI, ball, DbCommon.hand(caster), Vec3.ZERO, 0.3f * size, 1, 0);
-            if (r % 3 == 0) {
-                SubCommon.sound(level, DbCommon.hand(caster), SoundEvents.BEEHIVE_WORK, 0.8f, 2f);
-            }
         }
         if (r >= RK_CHARGE && r < RK_IN) {
             // He twists into the spiral.
@@ -910,7 +912,7 @@ public final class Kakashi {
             float k = SubCommon.smooth(t / 6f);
             SubNet.send(level, SubNet.KAMUI, spiral, c, new Vec3(0, 1, 0), k * 1.2f, Math.min(1, t / 10f), 0);
             if (t == 0) {
-                SubCommon.sound(level, c, SoundEvents.PORTAL_TRAVEL, 0.5f, 1.8f);
+                MoveSound.loose(level, c, ModSounds.KAKASHI_RK_SOME);
                 SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 30, 3, 0);
             }
         }
@@ -919,7 +921,6 @@ public final class Kakashi {
             SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 0);
             SubNet.send(level, SubNet.KK_SUSANOO, caster.getId(), feet, new Vec3(yaw, 0, 0), 1.15f, 0, 1);
             caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 3, 0, false, false));
-            SubCommon.sound(level, caster.position(), SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
             unseat.run();
             unshield.run();
             SubCommon.clearState(caster, NrCommon.SUSANOO_UP);
@@ -950,7 +951,6 @@ public final class Kakashi {
             caster.removeEffect(MobEffects.INVISIBILITY);
             hold[0] = Freeze.holdLookFree(caster, RK_END - RK_OUT, a -> behind[0]);
             SubCommon.pose(caster, "kakashi.raikiri_kamui");
-            SubCommon.sound(level, spot, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.9f);
             // the target stays dizzy until the blow
             Stun.apply(target, RK_HIT - RK_OUT + 4);
         }
@@ -978,8 +978,7 @@ public final class Kakashi {
             SubNet.send(level, SubNet.PARALYZE, target.getId(), target.position(), Vec3.ZERO, 32, 0, 0);
             // A normal knockback and the 1.5 s stun: no rag doll, no long flight (Stark 2026-11-27).
             Combat.push(target, fwd, 1, 0.4);
-            SubCommon.sound(level, c, SoundEvents.LIGHTNING_BOLT_IMPACT, 1.6f, 1.3f);
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.7f);
+            MoveSound.loose(level, c, ModSounds.KAKASHI_RK_FURA);
         }
         if (r >= RK_END) {
             SubNet.send(level, SubNet.CHIDORI, ball, caster.position(), Vec3.ZERO, 0, 1, 1);
@@ -1032,7 +1031,7 @@ public final class Kakashi {
             }
             if (age == vanish) {
                 SubNet.send(level, SubNet.POOF, 0, caster.position().add(0, 0.9, 0), Vec3.ZERO, 1.1f, 0, 0);
-                SubCommon.sound(level, caster.position(), SoundEvents.CHICKEN_EGG, 1f, 0.7f);
+                MoveSound.loose(level, caster.position(), ModSounds.KAKASHI_PUF);
                 caster.setInvisible(true);
             }
             if (age == appear) {
@@ -1044,6 +1043,7 @@ public final class Kakashi {
                 NrCommon.teleport(caster, at, NrCommon.yawTo(at, target.position()));
                 caster.setInvisible(wasInvisible);
                 SubNet.send(level, SubNet.POOF, 0, at.add(0, 0.6, 0), Vec3.ZERO, 0.8f, 0, 0);
+                MoveSound.loose(level, at, ModSounds.KAKASHI_PUF, 0.7f, 1.12f);
                 SubCommon.pose(caster, "kakashi.sennen");
                 SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, 40, 3, 0);
                 Freeze.hold(caster, poke - appear + 4);
@@ -1058,8 +1058,8 @@ public final class Kakashi {
                 Vec3 c = Combat.center(target);
                 DbCommon.screen(level, c, 0);
                 SubNet.send(level, SubNet.KK_SENNEN, target.getId(), c, Vec3.ZERO, 0, 0, 0);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 1.6f);
-                SubCommon.sound(level, c, SoundEvents.FIREWORK_ROCKET_LAUNCH, 1.6f, 0.8f);
+                MoveSound.loose(level, c, ModSounds.KAKASHI_SENNEN);
+                MoveSound.loose(level, c, ModSounds.KAKASHI_SENNEN_VOA);
                 Vec3 up = new Vec3(0, 2.3, 0).add(SubCommon.flat(target.getLookAngle()).scale(0.15));
                 target.setDeltaMovement(up);
                 target.hurtMarked = true;
@@ -1077,7 +1077,7 @@ public final class Kakashi {
             }
             if (age == star) {
                 SubNet.send(level, SubNet.KK_SENNEN, target.getId(), Combat.center(target), Vec3.ZERO, 1, 0, 0);
-                SubCommon.sound(level, target.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 2f, 2f);
+                MoveSound.loose(level, target.position(), ModSounds.KAKASHI_ESTRELA);
             }
             return age > poke + 80 || (age > star && target.onGround());
         });
