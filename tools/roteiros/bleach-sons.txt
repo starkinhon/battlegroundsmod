@@ -1,0 +1,271 @@
+# Bleach: os sons de todos os golpes do Byakuya e da Rukia. Gerado por bleach-sons.py. Mesmo jeito de gravar do gojo-sons.
+# A primeira cena de cada alma so aquece.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+
+/soul escolher byakuya
+espera 40
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:senbonzakura
+/tp @s 60300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60300 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_aquece
+/devc tecla z 70
+espera 170
+
+/tp @s 60600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60600 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 60597 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 60603 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 60601 -60 13 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_senbon
+/devc tecla z 70
+espera 160
+
+/tp @s 60900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 60900 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_senbon_toque
+/devc tecla z 2
+espera 112
+
+/tp @s 61200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61200 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_gokei
+/devc tecla x 60
+espera 160
+
+/tp @s 61500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61500 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_gokei_toque
+/devc tecla x 2
+espera 92
+
+/tp @s 61800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 61800 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_senka
+/devc tecla c 2
+espera 92
+
+/tp @s 62100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62100 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_byakurai
+/devc tecla b 2
+espera 82
+
+/tp @s 62400 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62400 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode survival
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_danku
+/devc tecla b 14
+espera 24
+/damage @s 2 minecraft:arrow at ~ ~1 ~8
+espera 20
+/damage @s 2 minecraft:arrow at ~ ~1 ~8
+espera 158
+
+/tp @s 62700 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 62700 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 62697 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 62703 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 62701 -60 11 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM byakuya_bankai
+/devc tecla v 2
+espera 110
+/devc mirar
+espera 3
+/devc tecla v 2
+espera 110
+/devc mirar
+espera 3
+/devc tecla shift 8
+espera 3
+/devc tecla v 2
+espera 486
+
+/soul escolher rukia
+espera 40
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:sode_no_shirayuki
+/tp @s 63000 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63000 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_aquece
+/devc tecla z 2
+espera 102
+
+/tp @s 63300 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63300 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63297 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63303 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63301 -60 11 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_tsukishiro
+/devc tecla z 2
+espera 132
+
+/tp @s 63600 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63600 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63597 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63603 -60 7 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 63601 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_hakuren
+/devc tecla x 2
+espera 142
+
+/tp @s 63900 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 63900 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_shirafune
+/devc tecla c 2
+espera 122
+
+/tp @s 64200 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/fill 64197 -60 14 64203 -55 14 minecraft:stone
+/gamemode creative
+/soul carregar
+espera 25
+/devc marca SOM rukia_shirafune_muro
+/devc tecla c 2
+espera 112
+
+/tp @s 64500 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 64500 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_rikujokoro
+/devc tecla b 2
+espera 112
+
+/tp @s 64800 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 64800 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 64797 -60 13 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 64803 -60 13 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 64801 -60 16 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_soren
+/devc tecla b 14
+espera 134
+
+/tp @s 65100 -60 0 0 0
+/kill @e[type=!player]
+espera 30
+/summon husk 65100 -60 5 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 65097 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 65103 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/summon husk 65101 -60 9 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/gamemode creative
+/soul carregar
+espera 25
+/devc mirar
+espera 4
+/devc marca SOM rukia_bankai
+/devc tecla v 2
+espera 332
+
+/devc marca SOM fim
+espera 20
+/devc sair

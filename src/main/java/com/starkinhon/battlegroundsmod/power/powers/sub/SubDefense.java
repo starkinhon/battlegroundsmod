@@ -94,11 +94,12 @@ public final class SubDefense {
                     continue;
                 }
                 event.setCanceled(true);
+                // silent: the wall has its own look and its own sound (onBlock)
                 if (!s.silent) {
                     SubNet.send(s.level, SubNet.SHIELD_HIT, s.owner.getId(), s.center, s.facing, 0, 0, 0);
+                    SubCommon.sound(s.level, s.center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
+                    SubCommon.sound(s.level, s.center, SoundEvents.SHIELD_BLOCK, 1f, 1.2f);
                 }
-                SubCommon.sound(s.level, s.center, SoundEvents.AMETHYST_BLOCK_CHIME, 1.4f, 0.7f);
-                SubCommon.sound(s.level, s.center, SoundEvents.SHIELD_BLOCK, 1f, 1.2f);
                 if (s.onBlock != null) {
                     s.onBlock.accept(s, attacker);
                 }

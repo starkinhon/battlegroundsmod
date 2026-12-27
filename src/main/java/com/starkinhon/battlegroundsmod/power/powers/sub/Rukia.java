@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -13,7 +14,6 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -91,11 +91,15 @@ public final class Rukia {
         Freeze.hold(target, ticks);
         target.setTicksFrozen(Math.max(target.getTicksFrozen(), 140));
         SubNet.send(level, SubNet.BL_ICE, target.getId(), from, new Vec3(speed, 0, 0), h, mode + 2 * style, 0);
-        SubCommon.sound(level, target.position(), SoundEvents.PLAYER_HURT_FREEZE, 1f, 0.8f);
+        if (MoveSound.paced(level, caster, "rukia_gelo_prende", 4)) {
+            MoveSound.loose(level, target.position(), ModSounds.RUKIA_GELO_PRENDE);
+        }
         Tasks.later(ticks, () -> {
             SubNet.send(level, SubNet.BL_ICE, target.getId(), target.position(), Vec3.ZERO, 0, style, 1);
             if (target.isAlive()) {
-                SubCommon.sound(level, target.position(), SoundEvents.GLASS_BREAK, 1.2f, 0.9f);
+                if (MoveSound.paced(level, caster, "rukia_gelo_quebra", 4)) {
+                    MoveSound.loose(level, target.position(), ModSounds.RUKIA_GELO_QUEBRA);
+                }
                 if (shatterDamage > 0 && caster.isAlive()) {
                     target.invulnerableTime = 0;
                     Combat.hurtMagic(caster, target, shatterDamage);
@@ -113,14 +117,15 @@ public final class Rukia {
         SubCommon.pose(caster, "rukia.tsukishiro");
         SubCommon.busy(caster, 12);
         SubNet.send(level, SubNet.BL_TSUKI, 0, center, Vec3.ZERO, radius, 0, 0);
-        SubCommon.sound(level, center, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.6f);
+        MoveSound.own(level, center, ModSounds.RUKIA_TSUKI_RISCA);
         Tasks.later(8, () -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "rukia.tsukishiro");
                 return;
             }
-            SubCommon.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.8f);
-            SubCommon.sound(level, center, SoundEvents.GLASS_BREAK, 1.5f, 0.6f);
+            MoveSound.loose(level, center, ModSounds.RUKIA_TSUKI_COLUNA);
+            // the pillar already is the sound of whoever freezes in it
+            MoveSound.paced(level, caster, "rukia_gelo_prende", 2);
             AABB column = new AABB(center.x - radius, center.y - 1, center.z - radius, center.x + radius, center.y + 12, center.z + radius);
             for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, column, e -> Combat.isTarget(e, caster))) {
                 double dx = t.getX() - center.x;
@@ -133,7 +138,7 @@ public final class Rukia {
                 freeze(caster, level, t, 49, t.position(), 0, 2.1f, 7, SubNet.ICE_TSUKI, 6);
             }
         });
-        Tasks.later(37, () -> SubCommon.sound(level, center, SoundEvents.GLASS_BREAK, 1.6f, 0.7f));
+        Tasks.later(37, () -> MoveSound.loose(level, center, ModSounds.RUKIA_TSUKI_QUEBRA));
         return true;
     }
 
@@ -147,19 +152,15 @@ public final class Rukia {
         Vec3 dir = SubCommon.flat(caster.getLookAngle());
         Vec3 right = dir.cross(new Vec3(0, 1, 0));
         SubNet.send(level, SubNet.BL_HAKUREN, caster.getId(), feet, dir, 0, 0, 0);
-        int[] stabs = {0, 3, 5, 8};
-        for (int i = 0; i < 4; i++) {
-            int k = i;
-            Tasks.later(stabs[i], () -> SubCommon.sound(level, feet.add(dir.scale(1.6)), SoundEvents.POWDER_SNOW_BREAK, 1f, 0.8f + k * 0.15f));
-        }
+        // (the four stabs, at 0.6, 2.6, 5.2 and 7.8 ticks, are in it)
+        MoveSound.own(level, feet.add(dir.scale(1.6)), ModSounds.RUKIA_HAK_FURA);
         Set<Integer> hit = new HashSet<>();
         Tasks.later(13, () -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "rukia.hakuren");
                 return;
             }
-            SubCommon.sound(level, feet, SoundEvents.WARDEN_SONIC_BOOM, 0.7f, 1.8f);
-            SubCommon.sound(level, feet, SoundEvents.ELDER_GUARDIAN_CURSE, 0.6f, 1.8f);
+            MoveSound.loose(level, feet.add(dir.scale(3)), ModSounds.RUKIA_HAK_AVALANCHE);
             Tasks.add(age -> {
                 // the page: s from the avalanche's start, its front 0.6 + 18 * easeOut3(s / 0.55) ahead, as wide as 1.2 + 2.6 * reach
                 float s = (age + 0.2f) / 20f;
@@ -181,7 +182,11 @@ public final class Rukia {
                 return s > 0.68f;
             });
         });
-        Tasks.later(58, () -> SubCommon.sound(level, feet.add(dir.scale(8)), SoundEvents.GLASS_BREAK, 1.6f, 0.6f));
+        Tasks.later(58, () -> {
+            MoveSound.loose(level, feet.add(dir.scale(8)), ModSounds.RUKIA_HAK_QUEBRA);
+            // the statues go with the trail: one sound
+            MoveSound.paced(level, caster, "rukia_gelo_quebra", 4);
+        });
         return true;
     }
 
@@ -210,7 +215,7 @@ public final class Rukia {
         int mode = first != null ? 0 : wall < SHIRA_MAX ? 1 : 2;
         double stop = first != null ? best : wall;
         SubNet.send(level, SubNet.BL_SHIRAFUNE, caster.getId(), base, dir, (float) stop, mode, 0);
-        SubCommon.sound(level, base, SoundEvents.AMETHYST_BLOCK_RESONATE, 1f, 1.8f);
+        MoveSound.own(level, base, ModSounds.RUKIA_SHIRA_JUNTA);
         // the lance shoots at 0.35 s and reaches `stop` when easeOut3(s / 0.13) * 17 = stop
         float s = (float) (0.13 * (1 - Math.cbrt(Math.max(0, 1 - stop / SHIRA_MAX))));
         int at = Math.round((0.35f + s) * 20);
@@ -218,9 +223,10 @@ public final class Rukia {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "rukia.shirafune");
             }
-            SubCommon.sound(level, base, SoundEvents.GLASS_BREAK, 1f, 1.8f);
-            SubCommon.sound(level, base, SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.4f);
+            MoveSound.loose(level, base, ModSounds.RUKIA_SHIRA_LANCA);
         });
+        // the lance breaks
+        Tasks.later(22, () -> MoveSound.loose(level, base.add(dir.scale(Math.min(stop, 6))), ModSounds.RUKIA_SHIRA_PARTE));
         if (first != null) {
             LivingEntity target = first;
             Vec3 wound = base.add(dir.scale(stop));
@@ -237,7 +243,7 @@ public final class Rukia {
             Set<Integer> caught = new HashSet<>();
             // the stake stands from 1.11 s (when the lance breaks) for 8 s: whoever touches it freezes
             Tasks.later(22, () -> {
-                SubCommon.sound(level, stake, SoundEvents.GLASS_PLACE, 1.2f, 0.7f);
+                MoveSound.loose(level, stake, ModSounds.RUKIA_SHIRA_ESTACA);
                 Tasks.add(age -> {
                     for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(stake, stake).inflate(1.3, 2.5, 1.3),
                             e -> Combat.isTarget(e, caster))) {
@@ -286,13 +292,13 @@ public final class Rukia {
         SubCommon.pose(caster, "rukia.rikujokoro");
         SubCommon.busy(caster, 8);
         SubNet.send(level, SubNet.BL_RIKU, target.getId(), target.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, target.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.6f);
+        MoveSound.own(level, target.position(), ModSounds.RUKIA_RIKU_LANCA);
         // the bars slam shut at 0.5 s: held 2.5 s, no walking, no skills (3.5 s before the rebalance of 2026-11-20)
         Tasks.later(10, () -> {
             if (guard.broken() || !target.isAlive()) {
                 return;
             }
-            SubCommon.sound(level, target.position(), SoundEvents.ANVIL_LAND, 0.8f, 1.8f);
+            MoveSound.loose(level, target.position(), ModSounds.RUKIA_RIKU_PRENDE);
             Combat.hurtMagic(caster, target, 4);
             Freeze.hold(target, RIKUJO_TICKS);
             SubCommon.busy(target, RIKUJO_TICKS);
@@ -303,7 +309,7 @@ public final class Rukia {
         SubCommon.pose(caster, "rukia.soren");
         SubCommon.busy(caster, 20);
         SubNet.send(level, SubNet.BL_SOREN, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.BLAZE_SHOOT, 0.8f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.RUKIA_SOREN_CANTA);
         // the chant: 0.75 s
         Tasks.later(15, () -> {
             if (guard.broken()) {
@@ -314,10 +320,10 @@ public final class Rukia {
             LivingEntity target = SubCommon.aimed(caster, 30);
             Vec3 at = target != null ? Combat.center(target) : Combat.raycastPoint(caster, 30);
             SubNet.send(level, SubNet.BL_SOREN, caster.getId(), at, Vec3.ZERO, 0, 0, 1);
-            SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.4f, 0.6f);
+            MoveSound.own(level, caster.position(), ModSounds.RUKIA_SOREN_SOLTA);
             // the fire reaches it in 0.2 s
             Tasks.later(4, () -> {
-                SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 1.3f);
+                MoveSound.loose(level, at, ModSounds.RUKIA_SOREN_ESTOURA);
                 for (LivingEntity t : Combat.inRadius(level, at, 3, caster)) {
                     Combat.hurtMagic(caster, t, t == target ? 16 : 8);
                     Combat.pushFrom(t, caster.position(), 1.4, 0.55);
@@ -336,8 +342,7 @@ public final class Rukia {
         Freeze.hold(caster, CLIMB);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, CLIMB + ON, 1, false, false));
         SubNet.send(level, SubNet.BL_BANKAI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.5f, 1.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_HURT_FREEZE, 1.5f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.RUKIA_BANKAI_SOBE);
         Set<Integer> flowers = new HashSet<>();
         Tasks.later(CLIMB, () -> {
             if (guard.broken()) {
@@ -345,10 +350,12 @@ public final class Rukia {
                 SubNet.send(level, SubNet.BL_BANKAI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return;
             }
-            SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_BOOM, 0.8f, 1.7f);
-            SubCommon.sound(level, caster.position(), SoundEvents.GLASS_BREAK, 1.6f, 0.5f);
+            MoveSound.loose(level, caster.position(), ModSounds.RUKIA_BANKAI_ZERO);
+            // the cold that stays until it ends
+            int cold = MoveSound.held(level, caster.position(), ModSounds.RUKIA_BANKAI_FRIO, 1);
             Tasks.add(age -> {
                 if (guard.broken()) {
+                    MoveSound.release(level, cold);
                     end(caster, level);
                     return true;
                 }
@@ -361,6 +368,7 @@ public final class Rukia {
                     }
                 }
                 if (age >= ON) {
+                    MoveSound.release(level, cold);
                     end(caster, level);
                     if (caster.isAlive()) {
                         SubCommon.pose(caster, "rukia.degelo");
@@ -376,13 +384,17 @@ public final class Rukia {
     // Crystal, then a flower of ice, then it all shatters 2.15 s later.
     private static void flower(LivingEntity caster, ServerLevel level, LivingEntity t) {
         SubNet.send(level, SubNet.BL_FLOWER, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, t.position(), SoundEvents.PLAYER_HURT_FREEZE, 1.2f, 0.7f);
+        if (MoveSound.paced(level, caster, "rukia_bankai_flor", 2)) {
+            MoveSound.loose(level, t.position(), ModSounds.RUKIA_BANKAI_FLOR);
+        }
         Freeze.hold(t, 43);
         t.setTicksFrozen(Math.max(t.getTicksFrozen(), 140));
         Combat.hurtMagic(caster, t, 4);
         Tasks.later(43, () -> {
             SubNet.send(level, SubNet.BL_ICE, t.getId(), t.position(), Vec3.ZERO, 0, SubNet.ICE_FLOWER, 1);
-            SubCommon.sound(level, t.position(), SoundEvents.GLASS_BREAK, 1.6f, 0.6f);
+            if (MoveSound.paced(level, caster, "rukia_bankai_flor_quebra", 2)) {
+                MoveSound.loose(level, t.position(), ModSounds.RUKIA_BANKAI_FLOR_QUEBRA);
+            }
             if (t.isAlive() && caster.isAlive()) {
                 t.invulnerableTime = 0;
                 Combat.hurtMagic(caster, t, 15);
@@ -394,7 +406,7 @@ public final class Rukia {
     private static void end(LivingEntity caster, ServerLevel level) {
         SubCommon.clearState(caster, "rukia_bankai");
         SubNet.send(level, SubNet.BL_BANKAI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
-        SubCommon.sound(level, caster.position(), SoundEvents.POWDER_SNOW_BREAK, 1.2f, 0.7f);
+        MoveSound.loose(level, caster.position(), ModSounds.RUKIA_BANKAI_FIM);
         caster.removeEffect(MobEffects.DAMAGE_RESISTANCE);
         if (caster.isAlive()) {
             Freeze.hold(caster, 26);

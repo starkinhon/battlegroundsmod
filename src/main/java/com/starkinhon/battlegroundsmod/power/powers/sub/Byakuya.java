@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -16,7 +17,6 @@ import com.starkinhon.battlegroundsmod.power.Power;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -123,7 +123,8 @@ public final class Byakuya {
         int most = big ? SENBON_TICKS_BANKAI : SENBON_TICKS;
         int bossHold = 20 + SubCommon.RANDOM.nextInt(30);
         SubCommon.pose(caster, "byakuya.senbonzakura");
-        SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_SENBON_SOLTA);
+        int river = MoveSound.held(level, caster.position(), ModSounds.BYAKUYA_SENBON_RIO, 1);
         SubNet.send(level, SubNet.BL_SENBON, caster.getId(), hand(caster), Vec3.ZERO, 0, 0, 0);
         int[] back = {-1};
         Map<Integer, Integer> lastHit = new HashMap<>();
@@ -134,6 +135,7 @@ public final class Byakuya {
         float[] coil = {0};
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, river);
                 SubCommon.cutPose(caster, "byakuya.senbonzakura");
                 SubNet.send(level, SubNet.BL_SENBON, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -144,6 +146,8 @@ public final class Byakuya {
             // ticks, the petals came back before they ever cut)
             if (back[0] < 0 && (age >= most || (age >= SENBON_MIN && !held))) {
                 back[0] = age;
+                MoveSound.release(level, river);
+                MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_SENBON_VOLTA);
                 SubCommon.letGo(caster, "byakuya.senbonzakura");
                 SubNet.send(level, SubNet.BL_SENBON, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
             }
@@ -190,10 +194,10 @@ public final class Byakuya {
                         t.invulnerableTime = 0;
                         Combat.hurt(caster, t, damage * 0.5f);
                         SubNet.send(level, SubNet.BL_CUT, 0, Combat.center(t), Vec3.ZERO, 0, 0, 0);
+                        if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
+                            MoveSound.loose(level, Combat.center(t), ModSounds.BYAKUYA_SENBON_CORTA, 0.7f, MoveSound.vary());
+                        }
                     }
-                }
-                if (age % 3 == 0) {
-                    SubCommon.sound(level, lag[0], SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.4f);
                 }
                 return back[0] >= 0 && age - back[0] >= 10;
             }
@@ -218,10 +222,10 @@ public final class Byakuya {
                     Combat.hurt(caster, t, damage * 0.5f);
                     t.setDeltaMovement(t.getDeltaMovement().add(aim.scale(0.03)));
                     SubNet.send(level, SubNet.BL_CUT, 0, c, Vec3.ZERO, 0, 0, 0);
+                    if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
+                        MoveSound.loose(level, c, ModSounds.BYAKUYA_SENBON_CORTA, 0.7f, MoveSound.vary());
+                    }
                 }
-            }
-            if (age % 3 == 0) {
-                SubCommon.sound(level, h.add(aim.scale(len * 0.6)), SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.4f);
             }
             return back[0] >= 0 && age - back[0] >= 10;
         });
@@ -243,10 +247,11 @@ public final class Byakuya {
         Vec3 center = target.position().add(0, 1, 0);
         Vec3 spot = target.position();
         SubCommon.pose(caster, "byakuya.gokei");
-        SubCommon.sound(level, center, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, 0.8f);
+        int closing = MoveSound.held(level, center, ModSounds.BYAKUYA_GOKEI_FECHA, 1);
         SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, closing);
                 SubCommon.cutPose(caster, "byakuya.gokei");
                 SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -260,9 +265,6 @@ public final class Byakuya {
             if (held) {
                 com.starkinhon.battlegroundsmod.combat.Charge.report(caster, closed);
             }
-            if (age % 6 == 0) {
-                SubCommon.sound(level, center, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 1.2f + closed);
-            }
             if ((held || age < 6) && age < GOKEI_CLOSE) {
                 return false;
             }
@@ -271,8 +273,8 @@ public final class Byakuya {
             // the crush lands 0.16 s after letting go: 40% to 100% of the damage as it closed
             float damage = (8 + 14 * closed) * (big ? 1.35f : 1);
             Tasks.later(3, () -> {
-                SubCommon.sound(level, center, SoundEvents.PLAYER_ATTACK_SWEEP, 1.5f, 0.6f);
-                SubCommon.sound(level, center, SoundEvents.GLASS_BREAK, 1.2f, 1.5f);
+                MoveSound.release(level, closing);
+                MoveSound.loose(level, center, ModSounds.BYAKUYA_GOKEI_ESMAGA);
                 if (target.isAlive() && caster.isAlive()) {
                     target.invulnerableTime = 0;
                     Combat.hurt(caster, target, damage);
@@ -318,7 +320,7 @@ public final class Byakuya {
                 caster.teleportTo(spot.x, spot.y, spot.z);
                 caster.setYRot(yaw);
             }
-            SubCommon.sound(level, spot, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.4f);
+            MoveSound.loose(level, spot, ModSounds.BYAKUYA_SENKA_SOME);
             SubCommon.pose(caster, "byakuya.senka");
         });
         int[] at = {2, 4};
@@ -330,7 +332,7 @@ public final class Byakuya {
                 }
                 target.invulnerableTime = 0;
                 Combat.hurt(caster, target, 6f);
-                SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.3f);
+                MoveSound.loose(level, target.position(), k == 0 ? ModSounds.BYAKUYA_SENKA_CORTA_1 : ModSounds.BYAKUYA_SENKA_CORTA_2);
                 if (k == 1) {
                     // a strong stun: 1.5 s (bosses still keep at least 25 ticks after the halving)
                     Stun.apply(target, 52);
@@ -369,11 +371,12 @@ public final class Byakuya {
         SubCommon.pose(caster, "byakuya.byakurai");
         SubCommon.busy(caster, 8);
         SubNet.send(level, SubNet.BL_BYAKURAI, caster.getId(), at, Vec3.ZERO, 0, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 0.9f, 2.0f);
+        // (the bolt leaving at 4 is in it)
+        MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_BYAKURAI);
         // the bolt leaves his finger at 0.15 s and is there in 0.04 s
         Tasks.later(4, () -> {
-            SubCommon.sound(level, caster.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.7f, 1.9f);
             if (target != null && target.isAlive() && caster.isAlive()) {
+                MoveSound.loose(level, at, ModSounds.BYAKUYA_BYAKURAI_BATE);
                 Combat.hurtMagic(caster, target, 9);
                 Vec3 d = at.subtract(caster.getEyePosition()).normalize();
                 target.setDeltaMovement(target.getDeltaMovement().add(d.scale(0.6)).add(0, 0.25, 0));
@@ -389,11 +392,14 @@ public final class Byakuya {
         Vec3 face = SubCommon.flat(caster.getLookAngle());
         Vec3 center = feet.add(face.scale(3.2)).add(0, 1.6, 0);
         SubNet.send(level, SubNet.BL_DANKU, caster.getId(), feet, face, 0, 0, 0);
-        SubCommon.sound(level, center, SoundEvents.BEACON_ACTIVATE, 1.2f, 1.8f);
+        MoveSound.own(level, center, ModSounds.BYAKUYA_DANKU_ERGUE);
         SubDefense.shield(caster, level, center, face, 2.8, 88, -1, (s, attacker) -> {
             Vec3 hitAt = attacker == null ? center : center.add(SubCommon.flat(attacker.position().subtract(center)).scale(0.2))
                     .add(0, Mth.clamp(attacker.getEyeY() - 0.4 - center.y, -1.4, 1.4), 0);
             SubNet.send(level, SubNet.BL_DANKU, caster.getId(), hitAt, face, 0, 0, 1);
+            if (MoveSound.paced(level, caster, "byakuya_danku", 2)) {
+                MoveSound.loose(level, hitAt, ModSounds.BYAKUYA_DANKU_BATE);
+            }
         });
     }
 
@@ -414,7 +420,8 @@ public final class Byakuya {
         SubCommon.busy(caster, 30);
         // not crushed while the blades rise (the page: 0.45 s to 1.5 s)
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 32, 2, false, false));
-        SubCommon.sound(level, feet, SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
+        // (the sword going into the ground at 4 and the blades rising from 9 are in it)
+        MoveSound.own(level, feet, ModSounds.BYAKUYA_BANKAI_ERGUE);
         SubNet.send(level, SubNet.BL_KAGEYOSHI, caster.getId(), feet, Vec3.ZERO, 0, 0, 0);
         Map<Integer, Integer> lastHit = new HashMap<>();
         Tasks.add(age -> {
@@ -422,17 +429,11 @@ public final class Byakuya {
                 SubCommon.clearState(caster, BANKAI);
                 SubCommon.setState(caster, REST, REST_TICKS);
                 SubNet.send(level, SubNet.BL_KAGEYOSHI, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
-                SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 0.7f);
+                MoveSound.loose(level, caster.position(), ModSounds.BYAKUYA_BANKAI_FIM);
                 return true;
             }
-            if (age == 4) {
-                SubCommon.sound(level, feet, SoundEvents.AMETHYST_BLOCK_BREAK, 1.4f, 0.5f);
-            }
-            if (age == 9) {
-                SubCommon.sound(level, feet, SoundEvents.ANVIL_LAND, 1f, 0.5f);
-            }
             if (age == 42) {
-                SubCommon.sound(level, feet, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.6f);
+                MoveSound.loose(level, feet, ModSounds.BYAKUYA_BANKAI_PETALAS);
             }
             // the storm (from 2.1 s, 4.2 blocks round him) cuts whoever comes into it
             if (age > 42 && age % 10 == 0) {
@@ -448,6 +449,9 @@ public final class Byakuya {
                     t.invulnerableTime = 0;
                     Combat.hurt(caster, t, 1.5f);
                     SubNet.send(level, SubNet.BL_CUT, 0, Combat.center(t), Vec3.ZERO, 0, 0, 0);
+                    if (MoveSound.paced(level, caster, "byakuya_corta", 3)) {
+                        MoveSound.loose(level, Combat.center(t), ModSounds.BYAKUYA_SENBON_CORTA, 0.6f, MoveSound.vary());
+                    }
                 }
             }
             return false;
@@ -476,13 +480,12 @@ public final class Byakuya {
         SubCommon.pose(caster, "byakuya.senkei");
         SubCommon.busy(caster, 12);
         SubNet.send(level, SubNet.BL_SENKEI, caster.getId(), spot, Vec3.ZERO, target.getId(), 0, 0);
-        SubCommon.sound(level, spot, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.5f);
+        MoveSound.own(level, spot, ModSounds.BYAKUYA_SENKEI_CERCA);
         // fenced in: it can't leave until the swords land
         Freeze.hold(target, 37, a -> spot);
-        Tasks.later(26, () -> SubCommon.sound(level, spot, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f));
+        Tasks.later(26, () -> MoveSound.loose(level, spot, ModSounds.BYAKUYA_SENKEI_VOA));
         Tasks.later(37, () -> {
-            SubCommon.sound(level, spot, SoundEvents.GLASS_BREAK, 2f, 0.5f);
-            SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.4f);
+            MoveSound.loose(level, spot, ModSounds.BYAKUYA_SENKEI_CRAVA);
             if (!guard.broken() && target.isAlive()) {
                 target.invulnerableTime = 0;
                 Combat.hurt(caster, target, 30);
@@ -513,7 +516,7 @@ public final class Byakuya {
         SubCommon.pose(caster, "byakuya.hakuteiken");
         SubCommon.busy(caster, 30);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 3, false, false));
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 2f, 0.8f);
+        MoveSound.own(level, caster.position(), ModSounds.BYAKUYA_HAKU_ASAS);
         Vec3 start = caster.position();
         Vec3 spot = target.position();
         Freeze.hold(target, 24, a -> spot);
@@ -542,11 +545,10 @@ public final class Byakuya {
                 caster.teleportTo(p.x, p.y, p.z);
             }
             if (age == 18) {
-                SubCommon.sound(level, p, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.4f, 1.2f);
+                MoveSound.own(level, p, ModSounds.BYAKUYA_HAKU_VOA);
             }
             if (age == 23) {
-                SubCommon.sound(level, spot, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.4f);
-                SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 1.2f);
+                MoveSound.loose(level, spot, ModSounds.BYAKUYA_HAKU_CORTA);
                 if (target.isAlive()) {
                     target.invulnerableTime = 0;
                     Combat.hurt(caster, target, 42);

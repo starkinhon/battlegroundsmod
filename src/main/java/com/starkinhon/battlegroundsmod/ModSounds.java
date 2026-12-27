@@ -1097,6 +1097,55 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> INUMAKI_EXPLODE = register("inumaki_explode", 224);
     public static final Supplier<SoundEvent> INUMAKI_TOSSE = register("inumaki_tosse", 32);
 
+    // Byakuya (tools/sounds/bleach_sounds.py).
+    public static final Supplier<SoundEvent> BYAKUYA_SENBON_SOLTA = register("byakuya_senbon_solta", 48);
+    public static final Supplier<SoundEvent> BYAKUYA_SENBON_RIO = register("byakuya_senbon_rio", 72);
+    public static final Supplier<SoundEvent> BYAKUYA_SENBON_CORTA = register("byakuya_senbon_corta", 40);
+    public static final Supplier<SoundEvent> BYAKUYA_SENBON_VOLTA = register("byakuya_senbon_volta", 40);
+    public static final Supplier<SoundEvent> BYAKUYA_GOKEI_FECHA = register("byakuya_gokei_fecha", 72);
+    public static final Supplier<SoundEvent> BYAKUYA_GOKEI_ESMAGA = register("byakuya_gokei_esmaga", 160);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKA_SOME = register("byakuya_senka_some", 40);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKA_CORTA_1 = register("byakuya_senka_corta_1", 56);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKA_CORTA_2 = register("byakuya_senka_corta_2", 80);
+    public static final Supplier<SoundEvent> BYAKUYA_BYAKURAI = register("byakuya_byakurai", 96);
+    public static final Supplier<SoundEvent> BYAKUYA_BYAKURAI_BATE = register("byakuya_byakurai_bate", 64);
+    public static final Supplier<SoundEvent> BYAKUYA_DANKU_ERGUE = register("byakuya_danku_ergue", 64);
+    public static final Supplier<SoundEvent> BYAKUYA_DANKU_BATE = register("byakuya_danku_bate", 80);
+    public static final Supplier<SoundEvent> BYAKUYA_BANKAI_ERGUE = register("byakuya_bankai_ergue", 256);
+    public static final Supplier<SoundEvent> BYAKUYA_BANKAI_PETALAS = register("byakuya_bankai_petalas", 320);
+    public static final Supplier<SoundEvent> BYAKUYA_BANKAI_FIM = register("byakuya_bankai_fim", 64);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKEI_CERCA = register("byakuya_senkei_cerca", 128);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKEI_VOA = register("byakuya_senkei_voa", 128);
+    public static final Supplier<SoundEvent> BYAKUYA_SENKEI_CRAVA = register("byakuya_senkei_crava", 224);
+    public static final Supplier<SoundEvent> BYAKUYA_HAKU_ASAS = register("byakuya_haku_asas", 128);
+    public static final Supplier<SoundEvent> BYAKUYA_HAKU_VOA = register("byakuya_haku_voa", 96);
+    public static final Supplier<SoundEvent> BYAKUYA_HAKU_CORTA = register("byakuya_haku_corta", 320);
+
+    // Rukia (tools/sounds/bleach_sounds.py).
+    public static final Supplier<SoundEvent> RUKIA_GELO_PRENDE = register("rukia_gelo_prende", 56);
+    public static final Supplier<SoundEvent> RUKIA_GELO_QUEBRA = register("rukia_gelo_quebra", 80);
+    public static final Supplier<SoundEvent> RUKIA_TSUKI_RISCA = register("rukia_tsuki_risca", 48);
+    public static final Supplier<SoundEvent> RUKIA_TSUKI_COLUNA = register("rukia_tsuki_coluna", 192);
+    public static final Supplier<SoundEvent> RUKIA_TSUKI_QUEBRA = register("rukia_tsuki_quebra", 128);
+    public static final Supplier<SoundEvent> RUKIA_HAK_FURA = register("rukia_hak_fura", 48);
+    public static final Supplier<SoundEvent> RUKIA_HAK_AVALANCHE = register("rukia_hak_avalanche", 256);
+    public static final Supplier<SoundEvent> RUKIA_HAK_QUEBRA = register("rukia_hak_quebra", 160);
+    public static final Supplier<SoundEvent> RUKIA_SHIRA_JUNTA = register("rukia_shira_junta", 32);
+    public static final Supplier<SoundEvent> RUKIA_SHIRA_LANCA = register("rukia_shira_lanca", 96);
+    public static final Supplier<SoundEvent> RUKIA_SHIRA_PARTE = register("rukia_shira_parte", 48);
+    public static final Supplier<SoundEvent> RUKIA_SHIRA_ESTACA = register("rukia_shira_estaca", 56);
+    public static final Supplier<SoundEvent> RUKIA_RIKU_LANCA = register("rukia_riku_lanca", 56);
+    public static final Supplier<SoundEvent> RUKIA_RIKU_PRENDE = register("rukia_riku_prende", 96);
+    public static final Supplier<SoundEvent> RUKIA_SOREN_CANTA = register("rukia_soren_canta", 56);
+    public static final Supplier<SoundEvent> RUKIA_SOREN_SOLTA = register("rukia_soren_solta", 112);
+    public static final Supplier<SoundEvent> RUKIA_SOREN_ESTOURA = register("rukia_soren_estoura", 224);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_SOBE = register("rukia_bankai_sobe", 80);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_ZERO = register("rukia_bankai_zero", 320);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_FRIO = register("rukia_bankai_frio", 40);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_FLOR = register("rukia_bankai_flor", 80);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_FLOR_QUEBRA = register("rukia_bankai_flor_quebra", 144);
+    public static final Supplier<SoundEvent> RUKIA_BANKAI_FIM = register("rukia_bankai_fim", 56);
+
     private ModSounds() {
     }
 
