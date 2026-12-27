@@ -1107,7 +1107,7 @@ public class PowerSelectScreen extends Screen {
         float x = Math.round((right - w) / 2f), y = narrow() ? 28 : Math.max(50, Math.round((Px.GH - h) / 2f) + 10);
         SoulPlate.glow(x, y, w, h, 10, R[4], 0.2f);
         List<int[]> lit = SoulPlate.plate(x, y, w, h, 4, R);
-        Px.T(Px.fit(s.abilityName(slotOf(c.n())).getString().replaceAll("[\\u2E80-\\u9FFF]+", "").trim(), w - 16, 9), x + w / 2f, y + 6, Px.mix(R[5], WHITE, 0.4f), 9, true, 0, true, 1);
+        Px.T(Px.fit(s.abilityName(slotOf(c.n())).getString().replaceAll("[\\u25A0\\u2E80-\\u9FFF]+", "").trim(), w - 16, 9), x + w / 2f, y + 6, Px.mix(R[5], WHITE, 0.4f), 9, true, 0, true, 1);
         float vx = x + 6, vy = y + 19;
         Px.R(vx - 1, vy - 1, vw + 2, vh + 2, R[0], 1);
         Px.R(vx, vy, vw, vh, 0x08060E, 1);
