@@ -1,0 +1,218 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+package com.starkinhon.battlegroundsmod.client.fx;
+
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntPredicate;
+import java.util.zip.GZIPInputStream;
+
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexBuffer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+
+// The big sculpted models (tools/escultura): a mesh made of pieces, each with a material and two bones, and its own
+// shader generated from the preview page's GLSL. Loaded the first time it is asked for. A model that fails to load or
+// draw goes off until restart and says why in the log; it never takes the game down.
+public final class EscModel {
+    // Filled by FxShaders: souls_esc_<name>.
+    static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
+    private static final Map<String, EscModel> MODELS = new HashMap<>();
+    static final String[] NAMES = {"kakashi_susanoo"};
+
+    private record Piece(int mat, int a, int b, Vector3f center, VertexBuffer vbo) {
+    }
+
+    // One bone of a pose: turned and scaled round its own pivot, then moved.
+    public static final class Bone {
+        public final Quaternionf turn = new Quaternionf();
+        public final Vector3f move = new Vector3f();
+        public float scale = 1;
+        private final int parent;
+        private final Vector3f pivot;
+        private final Matrix4f m = new Matrix4f();
+
+        private Bone(int parent, Vector3f pivot) {
+            this.parent = parent;
+            this.pivot = pivot;
+        }
+
+        public Matrix4f matrix() {
+            return m;
+        }
+    }
+
+    private final String name;
+    private final List<Piece> pieces = new ArrayList<>();
+    private final List<Bone> bones = new ArrayList<>();
+    private final Map<String, Bone> byName = new HashMap<>();
+    private boolean broken;
+
+    private EscModel(String name) {
+        this.name = name;
+    }
+
+    // Null while its shader is missing or the model is broken.
+    static EscModel get(String name) {
+        if (!SHADERS.containsKey(name)) {
+            return null;
+        }
+        EscModel m = MODELS.computeIfAbsent(name, n -> {
+            EscModel made = new EscModel(n);
+            try {
+                made.load();
+            } catch (RuntimeException | IOException e) {
+                made.fail(e);
+            }
+            return made;
+        });
+        return m.broken ? null : m;
+    }
+
+    void fail(Exception e) {
+        broken = true;
+        BattlegroundsMod.LOGGER.error("Sculpted model {} is off until restart", name, e);
+    }
+
+    // The ESC1 file (tools/escultura/esc.py, grava): gzip, big-endian; bones {name, parent, pivot}, then pieces {name,
+    // material, bone a, bone b, center, vertices {3 floats, 3 bytes normal, light, crevice, edge, ink, weight, 0}, indices}.
+    private void load() throws IOException {
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
+        byte[] all;
+        try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
+            all = gz.readAllBytes();
+        }
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(all));
+        in.readInt();
+        int n = in.readInt();
+        for (int i = 0; i < n; i++) {
+            String bone = in.readUTF();
+            Bone b = new Bone(in.readInt(), new Vector3f(in.readFloat(), in.readFloat(), in.readFloat()));
+            bones.add(b);
+            byName.put(bone, b);
+        }
+        n = in.readInt();
+        for (int p = 0; p < n; p++) {
+            in.readUTF();
+            int mat = in.readInt();
+            int a = in.readInt();
+            int b = in.readInt();
+            Vector3f center = new Vector3f(in.readFloat(), in.readFloat(), in.readFloat());
+            int nv = in.readInt();
+            float[] pos = new float[nv * 3];
+            byte[] rest = new byte[nv * 9];
+            for (int i = 0; i < nv; i++) {
+                for (int k = 0; k < 3; k++) {
+                    pos[i * 3 + k] = in.readFloat();
+                }
+                in.readFully(rest, i * 9, 9);
+            }
+            int ni = in.readInt();
+            VertexBuffer vbo = new VertexBuffer(VertexBuffer.Usage.STATIC);
+            // its own memory, given back at once: the shared one would stay as big as the biggest model
+            try (ByteBufferBuilder mem = new ByteBufferBuilder(Math.max(256, ni * DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL.getVertexSize()))) {
+                BufferBuilder out = new BufferBuilder(mem, VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+                for (int i = 0; i < ni; i++) {
+                    int v = in.readInt();
+                    int o = v * 9;
+                    out.addVertex(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]).setUv((rest[o + 4] & 255) / 255f, 0)
+                            .setColor(rest[o + 3] & 255, rest[o + 5] & 255, rest[o + 6] & 255, rest[o + 7] & 255)
+                            .setNormal(rest[o] / 127f, rest[o + 1] / 127f, rest[o + 2] / 127f);
+                }
+                vbo.bind();
+                vbo.upload(out.buildOrThrow());
+                VertexBuffer.unbind();
+            }
+            pieces.add(new Piece(mat, a, b, center, vbo));
+        }
+    }
+
+    // ---------- the pose ----------
+
+    // Back to rest; then turn the bones wanted and call solve().
+    EscModel rest() {
+        for (Bone b : bones) {
+            b.turn.identity();
+            b.move.zero();
+            b.scale = 1;
+        }
+        return this;
+    }
+
+    Bone bone(String bone) {
+        return byName.get(bone);
+    }
+
+    void solve() {
+        for (Bone b : bones) {
+            b.m.translation(b.pivot.x + b.move.x, b.pivot.y + b.move.y, b.pivot.z + b.move.z).rotate(b.turn).scale(b.scale)
+                    .translate(-b.pivot.x, -b.pivot.y, -b.pivot.z);
+            if (b.parent >= 0) {
+                b.m.mulLocal(bones.get(b.parent).m);
+            }
+        }
+    }
+
+    // ---------- drawing ----------
+
+    ShaderInstance shader() {
+        return SHADERS.get(name);
+    }
+
+    // The matrix that takes the model's units (front +z) to the camera's: set once before the passes.
+    void place(Matrix4f model) {
+        ShaderInstance sh = shader();
+        sh.safeGetUniform("Model").set(model);
+        Vector3f eye = new Matrix4f(model).invert().transformPosition(new Vector3f());
+        sh.safeGetUniform("Eye").set(eye.x, eye.y, eye.z);
+    }
+
+    void set(String uniform, float v) {
+        shader().safeGetUniform(uniform).set(v);
+    }
+
+    // The pieces whose material is taken, with the shader's pass (the order of the functions in previa/<name>.glsl),
+    // pushed out by fat along their normals.
+    void draw(int pass, float fat, IntPredicate mats) {
+        ShaderInstance sh = shader();
+        Matrix4f view = RenderSystem.getModelViewMatrix();
+        Matrix4f proj = RenderSystem.getProjectionMatrix();
+        sh.safeGetUniform("Pass").set((float) pass);
+        sh.safeGetUniform("Fat").set(fat);
+        for (Piece p : pieces) {
+            if (!mats.test(p.mat)) {
+                continue;
+            }
+            sh.safeGetUniform("Mat").set((float) p.mat);
+            sh.safeGetUniform("BoneA").set(bones.get(p.a).m);
+            sh.safeGetUniform("BoneB").set(bones.get(p.b).m);
+            p.vbo.bind();
+            p.vbo.drawWithShader(view, proj, sh);
+        }
+        VertexBuffer.unbind();
+    }
+
+    static void premul() {
+        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+    }
+}
