@@ -7,21 +7,21 @@ import java.util.WeakHashMap;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.BossFalas;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.powers.Sukuna;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -81,6 +81,8 @@ public final class Desmantelar {
         int autoTaps;
         // A boss's World Cutting Slash this time (plan MUNDO with the bar full): hits it still takes before the chant breaks.
         boolean bossWorld;
+        // The hum of the chant (MoveSound.held), let go with it.
+        int hum;
         int armor;
     }
 
@@ -126,6 +128,7 @@ public final class Desmantelar {
                     chant[0] = age;
                     chant[1] = caster.hurtTime;
                     anim(caster, "sukuna.canto");
+                    st.hum = MoveSound.held(level, Combat.center(caster), ModSounds.SUKUNA_CANTO_SEGURA, 1);
                     return false;
                 }
                 if (age >= SPAWN && (!held || step == 2)) {
@@ -178,19 +181,18 @@ public final class Desmantelar {
             if (ct == 3 * WORD && ModelBar.full(caster)) {
                 gesture[0] = true;
                 anim(caster, "sukuna.canto_gesto");
-                Fx.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 1.2f, 0.5f);
+                MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_CANTO_GESTO);
             }
             if (gesture[0] && ct == 3 * WORD + GESTURE) {
                 gesture[1] = true;
                 SukunaCuts.star(caster, hand(caster, 0.15, 1.3, 0.45), 2.6f);
-                Fx.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 0.6f);
-                Fx.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.4f, 0.5f);
             }
             double total = gesture[0] ? 3 * WORD + GESTURE : 3 * WORD;
             Charge.report(caster, Math.min(1, ct / total));
             if (held && ct < MAX_HOLD) {
                 return false;
             }
+            quiet(level, st);
             if (gesture[1]) {
                 world(caster, st, interrupts);
             } else {
@@ -237,13 +239,18 @@ public final class Desmantelar {
         ServerLevel level = Combat.level(caster);
         BossFalas.line(caster, "fala.soulsbattlegrounds.sukuna." + WORDS[k], BossFalas.colors(Sukuna.ID));
         SukunaCuts.star(caster, hand(caster, -0.25, 1.55 + 0.08 * k, 0.45), (float) (0.8 + 0.35 * k));
-        Fx.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.6f + 0.15f * k);
-        Fx.sound(level, caster.position(), SoundEvents.TRIDENT_RETURN, 0.8f, 0.6f + 0.1f * k);
+        MoveSound.own(level, Combat.center(caster), k == 0 ? ModSounds.SUKUNA_CANTO_1 : k == 1 ? ModSounds.SUKUNA_CANTO_2 : ModSounds.SUKUNA_CANTO_3);
     }
 
     // A combo tap's cut(s).
     private static void tap(LivingEntity caster, int step) {
         LivingEntity target = target(caster);
+        ServerLevel level = Combat.level(caster);
+        if (step < 2) {
+            MoveSound.loose(level, Combat.center(caster), ModSounds.SUKUNA_DESM_CORTE, 1, MoveSound.vary());
+        } else {
+            MoveSound.loose(level, Combat.center(caster), ModSounds.SUKUNA_DESM_RAJADA);
+        }
         if (step == 0) {
             cut(caster, target, false, 0, 0, 1, 0, DAMAGE, 0.25, 0.05, 14, 1f);
         } else if (step == 1) {
@@ -287,6 +294,8 @@ public final class Desmantelar {
             double sc = SCALE[stage];
             double knock = 0.95 * THROW[stage], up = 0.35 + 0.1 * THROW[stage];
             int stun = stage >= 2 ? 26 : 14;
+            MoveSound.loose(Combat.level(caster), Combat.center(caster), stage == 0 ? ModSounds.SUKUNA_DESM_CORTE : stage == 1 ? ModSounds.SUKUNA_DESM_GRANDE_1
+                    : stage == 2 ? ModSounds.SUKUNA_DESM_GRANDE_2 : ModSounds.SUKUNA_DESM_GRANDE_3);
             if (stage == 3) {
                 // Paired Falling Stars: two crescents crossed in an X
                 cut(caster, target, false, 0, 0.42, sc, 0, DAMAGE * (float) sc / 2, knock, up, stun, 1f);
@@ -303,6 +312,7 @@ public final class Desmantelar {
         PowerData data = caster.getData(ModAttachments.POWER);
         boolean crouched = caster.isCrouching();
         anim(caster, crouched ? "sukuna.waffle" : "sukuna.corte_mundo");
+        MoveSound.own(Combat.level(caster), Combat.center(caster), ModSounds.SUKUNA_MUNDO_ARMA);
         data.busyTicks = Math.max(data.busyTicks, WORLD_RELEASE + 4);
         st.windowUntil = -1;
         int[] hurt = {caster.hurtTime};
@@ -348,15 +358,22 @@ public final class Desmantelar {
         return true;
     }
 
+    private static void quiet(ServerLevel level, State st) {
+        MoveSound.release(level, st.hum);
+        st.hum = 0;
+    }
+
     // Cut off (hit, stunned, frozen): no cut; with the bar full and the chant going, the bar drops to half.
     private static void broken(LivingEntity caster, State st, boolean chanting) {
         st.busy = false;
+        quiet(Combat.level(caster), st);
         st.autoTaps = 0;
         st.windowUntil = -1;
         st.bossWorld = false;
         st.armor = 0;
         caster.removeEffect(ModEffects.ENRAIZADO);
         if (chanting) {
+            MoveSound.loose(Combat.level(caster), Combat.center(caster), ModSounds.SUKUNA_CANTO_QUEBRA);
             if (ModelBar.full(caster)) {
                 ModelBar.set(caster, ModelBar.get(caster) / 2);
             }

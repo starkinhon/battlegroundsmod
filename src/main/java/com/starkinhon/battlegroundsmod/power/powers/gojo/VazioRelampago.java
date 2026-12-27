@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -21,12 +22,11 @@ import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.uchiha.Katon;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -103,7 +103,7 @@ public final class VazioRelampago {
                 PacketDistributor.sendToPlayer(player, payload);
             }
         }
-        sound(level, caster, SoundEvents.BEACON_ACTIVATE, 1.4f, 1.9f);
+        MoveSound.own(level, center.add(0, 1, 0), ModSounds.GOJO_VAZIO_SINAL);
         Tasks.later(SNAP, () -> {
             if (!caster.isAlive() || caster.level() != level || inDomain(caster)) {
                 return;
@@ -111,14 +111,13 @@ public final class VazioRelampago {
             snap(level, caster, busy);
         });
         // The X closing.
-        Tasks.later(30, () -> sound(level, caster, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.8f, 0.7f));
+        Tasks.later(30, () -> MoveSound.own(level, caster.position().add(0, 1, 0), ModSounds.GOJO_VAZIO_FECHA));
         return true;
     }
 
     private static void snap(ServerLevel level, LivingEntity caster, Set<LivingEntity> busy) {
         Vec3 center = caster.position();
-        sound(level, caster, SoundEvents.WARDEN_SONIC_BOOM, 2.2f, 1.7f);
-        sound(level, caster, SoundEvents.BEACON_DEACTIVATE, 2.0f, 0.6f);
+        MoveSound.own(level, center.add(0, 1, 0), ModSounds.GOJO_VAZIO_ESTALA);
         // Everything in the air inside it is gone (only Gojo's own attacks stay).
         Destructible.eraseAlong(level, center, center, radius(caster), caster);
         for (LivingEntity target : targets(level, caster)) {
@@ -239,9 +238,5 @@ public final class VazioRelampago {
                         && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.insideAny(e)
                         && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.insideAny(e))
                 .toList();
-    }
-
-    private static void sound(ServerLevel level, LivingEntity caster, SoundEvent sound, float volume, float pitch) {
-        SkillStop.sound(level, caster, caster.position().add(0, 1, 0), sound, volume, pitch);
     }
 }

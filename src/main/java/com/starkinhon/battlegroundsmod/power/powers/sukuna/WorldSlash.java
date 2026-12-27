@@ -5,17 +5,17 @@ package com.starkinhon.battlegroundsmod.power.powers.sukuna;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -79,7 +79,7 @@ public final class WorldSlash {
         double feet = caster.getY();
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaSlash(origin, way, up, (float) unit, (float) SPEED,
                 (float) REACH, seed, SukunaCuts.WORLD | (groove ? SukunaCuts.GROOVE : 0), (float) feet));
-        sounds(level, origin);
+        MoveSound.loose(level, origin, ModSounds.SUKUNA_MUNDO_CORTA);
         boolean cut = BlockRules.canBreak(level);
         Set<Integer> hit = new HashSet<>();
         LongOpenHashSet done = new LongOpenHashSet();
@@ -166,7 +166,7 @@ public final class WorldSlash {
         int seed = caster.getRandom().nextInt(0xFFFF);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaWaffle(origin, way, up, (float) W_SIZE, (float) above,
                 (float) W_SPEED, (float) W_REACH, seed));
-        sounds(level, origin);
+        MoveSound.loose(level, origin, ModSounds.SUKUNA_MUNDO_GRADE);
         // the lines, as the renderer lays them out (grid units of 110, bottom line just over the ground)
         double sc = W_SIZE / 110;
         float fs = seed / 6553.6f;
@@ -241,7 +241,7 @@ public final class WorldSlash {
         }
         Vec3 c = Combat.center(target);
         SukunaCuts.star(caster, c.subtract(way.scale(0.4)), (float) Math.max(2.2, Math.min(starSize, 9)));
-        Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
+        MoveSound.loose(level, c, ModSounds.SUKUNA_MUNDO_ACERTA);
     }
 
     // One block of the slit, loaded and not air. It cuts everything but bedrock (Stark 2026-12-03: "faz cortar tudo, tudo
@@ -266,12 +266,6 @@ public final class WorldSlash {
         if (!com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, pos, state)) {
             com.starkinhon.battlegroundsmod.combat.BlockBreakFx.erase(level, pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
-    }
-
-    private static void sounds(ServerLevel level, Vec3 at) {
-        Fx.sound(level, at, SoundEvents.TRIDENT_THUNDER.value(), 3f, 0.5f);
-        Fx.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 3f, 0.45f);
-        Fx.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 2f, 0.7f);
     }
 
     private static double hash(double n) {

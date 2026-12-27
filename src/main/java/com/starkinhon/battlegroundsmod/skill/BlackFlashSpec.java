@@ -16,7 +16,7 @@ import java.util.List;
 // Timeline: "uso" (pressed), "puxar" (the pull starts, on the target), "lento" (slow motion, at the fist), "blackFlash"
 // (the punch, at the contact point), "onda" (each wave), "arremesso" (the throw), "impacto" (where the thrown target
 // stops). The "tempo" and "animacao" blocks are also read as an AnimationSpec (the punch, held through the encaixe).
-public record BlackFlashSpec(String skill, String nome, Puxar puxar, Segurado segurado, Golpe golpe, List<Som> sons) {
+public record BlackFlashSpec(String skill, String nome, Puxar puxar, Segurado segurado, Golpe golpe) {
 
     // alcanceAlvo: how far the target can be; velocidade: blocks per tick at the end of the pull (it starts slow and
     // speeds up); minTicks/maxTicks: the pull never takes less or more than this; distanciaFrente: blocks between the two

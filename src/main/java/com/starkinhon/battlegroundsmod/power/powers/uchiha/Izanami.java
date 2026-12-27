@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
@@ -18,6 +19,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.CutsceneSpec;
 import com.starkinhon.battlegroundsmod.skill.IzanamiSpec;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
@@ -28,7 +30,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -189,8 +190,7 @@ public final class Izanami {
         animation(caster, ANIM_USE, awakened);
         Fx.effects(level, SKILL, awakened, "uso", caster, 0);
         Fx.effects(level, SKILL, awakened, "gravando", caster, recordTicks);
-        Fx.sound(level, caster.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.5f);
-        Fx.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 1.5f, 0.6f);
+        MoveSound.loose(level, caster.position(), ModSounds.MADARA_IZANAMI_ABRE);
 
         Tasks.addSystem(age -> {
             if (r.dropped) {
@@ -311,7 +311,7 @@ public final class Izanami {
                 if (age >= cutscene.particlesTick()) {
                     if (r.caster.isAlive()) {
                         Fx.effects(r.level, SKILL, awakened, "olhos", r.caster, 0);
-                        Fx.sound(r.level, r.caster.getEyePosition(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.4f);
+                        MoveSound.loose(r.level, r.caster.getEyePosition(), ModSounds.MADARA_IZANAMI_OLHOS);
                     }
                     return true;
                 }
@@ -321,7 +321,7 @@ public final class Izanami {
                 PacketDistributor.sendToPlayer(viewer, new ModPayloads.FaceCutscene(r.caster.getId(), SKILL, awakened));
             }
         }
-        Fx.sound(r.level, r.center, SoundEvents.BELL_RESONATE, 3f, 0.5f);
+        MoveSound.loose(r.level, r.center, ModSounds.MADARA_IZANAMI_PARA);
     }
 
     private static void rewindStart(Recording r, int back, boolean awakened) {
@@ -329,8 +329,8 @@ public final class Izanami {
             PacketDistributor.sendToPlayer(viewer, new ModPayloads.Rewind());
         }
         Fx.effects(r.level, SKILL, awakened, "voltar", r.caster, back);
-        Fx.sound(r.level, r.center, SoundEvents.BEACON_DEACTIVATE, 3f, 0.4f);
-        Fx.sound(r.level, r.center, SoundEvents.PORTAL_TRAVEL, 0.6f, 2f);
+        // The whole fight heard backwards, as long as the way back (60 ticks at its normal pitch).
+        MoveSound.loose(r.level, r.center, ModSounds.MADARA_IZANAMI_VOLTA, 1, Mth.clamp(60f / back, 0.5f, 2));
         // Whatever appeared in the meantime never existed.
         for (Entity entity : r.spawned) {
             if (!entity.isRemoved() && !(entity instanceof Player)) {
@@ -355,9 +355,6 @@ public final class Izanami {
             if (!track.entity.isRemoved() && track.entity.isAlive() && r.helps(track.entity)) {
                 track.entity.setHealth(Math.max(1, Mth.lerp((float) eased, track.healthAtStop, track.health)));
             }
-        }
-        if (step % 6 == 0) {
-            Fx.sound(r.level, r.center, SoundEvents.AMETHYST_BLOCK_CHIME, 3f, 0.5f + (float) eased);
         }
     }
 
@@ -431,7 +428,7 @@ public final class Izanami {
             PowerLogic.sync(player);
         }
         Fx.effects(r.level, SKILL, awakened, "fim", r.center, new Vec3(0, 1, 0));
-        Fx.sound(r.level, r.center, SoundEvents.ENDER_EYE_DEATH, 3f, 0.5f);
+        MoveSound.loose(r.level, r.center, ModSounds.MADARA_IZANAMI_FIM);
     }
 
     private static List<ServerPlayer> viewers(Recording r) {
@@ -541,7 +538,7 @@ public final class Izanami {
         if (r.caster instanceof ServerPlayer player) {
             player.displayClientMessage(Component.literal("Izanami 5s").withStyle(ChatFormatting.DARK_RED), true);
         }
-        Fx.sound(r.level, r.caster.position(), SoundEvents.ELDER_GUARDIAN_CURSE, 1.5f, 0.4f);
+        MoveSound.loose(r.level, r.caster.position(), ModSounds.MADARA_IZANAMI_MORRE);
     }
 
     // Someone is being sent somewhere else on purpose (into a Dungeon/arena fight, back home from one): whatever Izanami

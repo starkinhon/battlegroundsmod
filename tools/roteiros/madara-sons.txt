@@ -1,0 +1,127 @@
+# Madara: os sons das 7 tecnicas refeitas (Susanoo, Meteoro, Agarrao, Katon gigante, Izanami, Corte, Meteoro Duplo). Os
+# "marca" dizem no log em que tick cada tecla foi apertada. Para gravar o audio: ALSOFT_DRIVERS=wave e ALSOFT_CONF com
+# [wave] file = saida.wav.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher uchiha_ghost
+espera 60
+
+/tp @s 30700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 30700 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM agarrao
+/devc tecla b 2
+espera 150
+
+/tp @s 31400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 0
+espera 5
+/devc marca SOM agarrao_erra
+/devc tecla b 2
+espera 80
+
+/tp @s 32100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 32100 -60 30 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM corte
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 120
+
+/tp @s 32800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 20
+espera 5
+/devc marca SOM katon_cheio
+/devc tecla shift 110
+espera 3
+/devc tecla z 100
+espera 230
+
+/tp @s 33500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 20
+espera 5
+/devc marca SOM katon_curto
+/devc tecla shift 30
+espera 3
+/devc tecla z 22
+espera 130
+
+/tp @s 34200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 5
+espera 5
+/devc marca SOM meteoro
+/devc tecla v 2
+espera 230
+
+/tp @s 34900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 5
+espera 5
+/devc marca SOM meteoro_duplo
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 330
+
+/tp @s 35600 -60 0 0 0
+/kill @e[type=!player]
+/gamemode survival
+espera 40
+/summon zombie 35600 -60 2 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000},{id:"minecraft:generic.movement_speed",base:0.3}],Health:1000f,IsBaby:0b}
+/soul carregar
+espera 10
+/devc mirar
+/devc marca SOM susanoo
+/devc tecla c 2
+espera 140
+/gamemode creative
+
+/tp @s 36300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc marca SOM izanami
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 780
+/devc marca SOM fim
+espera 20
+/devc sair

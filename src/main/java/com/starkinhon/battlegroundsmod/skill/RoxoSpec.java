@@ -2,7 +2,6 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.skill;
 
-import java.util.List;
 
 // Purple (gojo.roxo.json), Gojo's C, the Visualizer's "Gojo · Roxo" tab as Stark approved it. Held: the Red (on his right)
 // and the Blue (on his left) appear behind him at the height of his chest, come round to the front and press together
@@ -16,7 +15,7 @@ import java.util.List;
 // "lancar" (launched, at the orb), "apagarAlvo" (on each one it erases), "sumir" (where it ends); the Unlimited Purple:
 // "colidir" (the Red reaches the Blue), "nascer" (the Purple is born), "explodir". The "tempo" and "animacao" blocks are
 // also read as an AnimationSpec (the launch: hands together, then pointing).
-public record RoxoSpec(String skill, String nome, Orbe orbe, Formar formar, Segurado segurado, Tiro tiro, Irrestrito irrestrito, List<Som> sons) {
+public record RoxoSpec(String skill, String nome, Orbe orbe, Formar formar, Segurado segurado, Tiro tiro, Irrestrito irrestrito) {
 
     // raio: each sphere and the formed Purple's base (blocks; formed it is 10% bigger); escalaMax: how many times bigger
     // fully grown.

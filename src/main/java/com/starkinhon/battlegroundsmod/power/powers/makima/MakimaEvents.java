@@ -3,15 +3,16 @@
 package com.starkinhon.battlegroundsmod.power.powers.makima;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.CombatMode;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -105,7 +106,9 @@ public final class MakimaEvents {
         mend(victim, felt - kept);
         Makima.eyes(victim, MEND_TICKS + 20);
         MkNet.send(level, MkNet.MEND, victim.getId(), victim.position(), MEND_TICKS, 0, 0);
-        SubCommon.sound(level, victim.position(), SoundEvents.CHAIN_HIT, 0.5f, 0.6f);
+        if (MoveSound.paced(level, victim, "makima_volta", 8)) {
+            MoveSound.loose(level, Combat.center(victim), ModSounds.MAKIMA_CONTRATO_VOLTA, 1, MoveSound.vary());
+        }
     }
 
     // How long a paid blow takes to close (Stark: "se recupera rápido, uns 1 s").
@@ -206,7 +209,9 @@ public final class MakimaEvents {
             } else {
                 p.setHealth(life - take);
                 MkNet.send(level, MkNet.MIST, p.getId(), c, new Vec3(0, 0.2, 0), 10, 0, 0);
-                SubCommon.sound(level, c, SoundEvents.SLIME_SQUISH_SMALL, 0.7f, 0.7f);
+                if (MoveSound.paced(level, makima, "makima_paga", 4)) {
+                    MoveSound.loose(level, c, ModSounds.MAKIMA_CONTRATO_PAGA, 1, MoveSound.vary());
+                }
             }
         }
         long now = level.getGameTime();
@@ -256,7 +261,7 @@ public final class MakimaEvents {
                 it.remove();
                 if (Makima.is(player)) {
                     notice(player, "pm_ready");
-                    SubCommon.sound((ServerLevel) player.level(), player.position(), SoundEvents.CHAIN_PLACE, 0.6f, 0.8f);
+                    MoveSound.loose((ServerLevel) player.level(), player.position(), ModSounds.MAKIMA_CONTRATO_VOLTA);
                 }
             }
         }
@@ -269,7 +274,7 @@ public final class MakimaEvents {
         Puppets.forgetPuppet(puppet);
         MkNet.send(level, MkNet.BITS, puppet.getId(), c, Vec3.ZERO, 34, 0.9f, 1);
         MkNet.send(level, MkNet.MIST, puppet.getId(), c, new Vec3(0, 0.3, 0), 70, 0, 0);
-        SubCommon.sound(level, c, SoundEvents.SLIME_SQUISH, 1.4f, 0.5f);
+        MoveSound.loose(level, c, ModSounds.MAKIMA_CONTRATO_ESTOURA);
         puppet.kill();
     }
 

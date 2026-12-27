@@ -43,68 +43,6 @@
         },
         "retornoTicks": 8
     },
-    "sons": [
-        {
-            "nome": "Pressão começa",
-            "som": "minecraft:entity.warden.sonic_charge",
-            "momento": "uso",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.4,
-            "pitch": 0.8,
-            "pitchFim": 0.8,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Pressão grave",
-            "som": "minecraft:entity.warden.heartbeat",
-            "momento": "carregar",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.6,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Estouro",
-            "som": "minecraft:entity.warden.sonic_boom",
-            "momento": "soltar",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.8,
-            "pitch": 0.6,
-            "pitchFim": 0.6,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Estouro chão",
-            "som": "minecraft:entity.generic.explode",
-            "momento": "soltar",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.2,
-            "pitch": 0.5,
-            "pitchFim": 0.5,
-            "onde": "usuario"
-        },
-        {
-            "nome": "Pressão",
-            "som": "minecraft:block.beacon.ambient",
-            "momento": "uso",
-            "atrasoTicks": 0,
-            "repetirACadaTicks": 0,
-            "vezes": 1,
-            "volume": 1.6,
-            "pitch": 0.5,
-            "pitchFim": 0.5,
-            "onde": "usuario"
-        }
-    ],
     "vfx": [
         {
             "tipo": "tremor",

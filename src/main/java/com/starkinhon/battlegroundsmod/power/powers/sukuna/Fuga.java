@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.sukuna;
 
 import java.util.HashSet;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.Set;
 
@@ -11,14 +12,13 @@ import com.starkinhon.battlegroundsmod.ModEffects;
 import com.starkinhon.battlegroundsmod.combat.AshKill;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -132,7 +132,10 @@ public final class Fuga {
         caster.addEffect(new MobEffectInstance(ModEffects.ENRAIZADO, longest + 4, 0, false, false, false));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, false));
         send(caster, START, caster.position(), caster.getLookAngle());
-        Fx.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 1.2f, 0.6f);
+        MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_ABRE);
+        // The fire's voice while it forms: the ribbons, the ball taking them in, the bow being drawn, the wait. It dies away
+        // with the release or the cut.
+        int voice = MoveSound.held(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_CARGA, 1);
         Hold hold = new Hold();
         HOLDS.put(caster, hold);
         java.util.ArrayDeque<Vec3> track = new java.util.ArrayDeque<>();
@@ -140,6 +143,7 @@ public final class Fuga {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
                 HOLDS.remove(caster);
+                MoveSound.release(level, voice);
                 caster.removeEffect(ModEffects.ENRAIZADO);
                 send(caster, STOP, caster.position(), Vec3.ZERO);
                 if (caster.isAlive() && power.equals(now.power) && now.interrupts != interrupts) {
@@ -151,7 +155,6 @@ public final class Fuga {
                 com.starkinhon.battlegroundsmod.boss.BossFalas.line(answer, "fala.soulsbattlegrounds.sukuna.fuga_resposta",
                         com.starkinhon.battlegroundsmod.boss.BossFalas.colors(answer.getData(ModAttachments.POWER).power));
             }
-            sounds(level, caster, tick);
             if (bot && answer != null && answer.isAlive() && !answer.isRemoved()) {
                 // a bot keeps turned to its target while it charges (the arrow is drawn the way it faces) and keeps
                 // track of how it moves, to shoot where it will be
@@ -172,6 +175,7 @@ public final class Fuga {
                 return false;
             }
             HOLDS.remove(caster);
+            MoveSound.release(level, voice);
             caster.removeEffect(ModEffects.ENRAIZADO);
             now.busyTicks = Math.min(now.busyTicks, 6);
             if (!bot) {
@@ -238,27 +242,6 @@ public final class Fuga {
         }
     }
 
-    // The fire's voice while it forms: crackling as the ribbons whip out, a roar as the ball takes them in, the hiss of
-    // the bow being drawn.
-    private static void sounds(ServerLevel level, LivingEntity caster, int tick) {
-        Vec3 at = caster.position().add(0, 1, 0);
-        if (tick % 9 == 0 && tick < FIRE_TICK) {
-            Fx.sound(level, at, SoundEvents.FIRE_AMBIENT, 1.6f, 0.7f + 0.3f * tick / FIRE_TICK);
-        }
-        if (tick == 24 || tick == 68) {
-            Fx.sound(level, at, SoundEvents.BLAZE_SHOOT, 1.4f, 0.5f);
-        }
-        if (tick == 88) {
-            Fx.sound(level, at, SoundEvents.FIRECHARGE_USE, 1.6f, 0.45f);
-        }
-        if (tick == 108) {
-            Fx.sound(level, at, SoundEvents.BLAZE_AMBIENT, 1.2f, 0.4f);
-        }
-        if (tick == 140) {
-            Fx.sound(level, at, SoundEvents.FIRECHARGE_USE, 1.3f, 0.35f);
-        }
-    }
-
     // The release: the arrow flies where he aims (a bot: at its target), stopped by the first body or block on its way.
     // Where it flies close to the ground it tears a furrow under it (real blocks, opened with its tip).
     private static void shoot(LivingEntity caster, ServerLevel level, Vec3 botAim) {
@@ -272,8 +255,7 @@ public final class Fuga {
         dir = dir.lengthSqr() < 1.0E-4 ? caster.getLookAngle() : dir.normalize();
         Vec3 way = dir;
         send(caster, SHOT, tip, way);
-        Fx.sound(level, tip, SoundEvents.BLAZE_SHOOT, 2f, 0.4f);
-        Fx.sound(level, tip, SoundEvents.FIRECHARGE_USE, 2f, 0.7f);
+        MoveSound.loose(level, tip, ModSounds.SUKUNA_FUGA_SOLTA);
         // Clash de poderes (Stark 2026-11-21): the clients fly the arrow, so they also stop it and move it with the
         // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own. Pulverized by a hakaizinho
         // (Stark 2026-12-03), the clients drop the arrow and its darkness fades.
@@ -343,8 +325,7 @@ public final class Fuga {
         boolean grounded = floor.getType() != HitResult.Type.MISS;
         Vec3 center = grounded ? floor.getLocation().add(0, 0.2, 0) : at;
         send(caster, HIT, center, way);
-        Fx.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.55f);
-        Fx.sound(level, center, SoundEvents.BLAZE_SHOOT, 3f, 0.3f);
+        MoveSound.loose(level, center, ModSounds.SUKUNA_FUGA_EXPLODE);
         Set<LivingEntity> hit = new HashSet<>(Combat.inRadius(level, center, RADIUS, caster));
         // Everyone near enough catches fire, inside the blast or not.
         long burnUntil = level.getGameTime() + BURN_SECONDS * 20L + 40;
@@ -371,6 +352,7 @@ public final class Fuga {
         } else {
             JjCommon.crater(level, center, 9, 4.5, 50);
         }
+        Tasks.later(TORNADO_FROM, () -> MoveSound.loose(level, center, ModSounds.SUKUNA_FUGA_TORNADO));
         // The tornado: whoever stays in the crater while it turns keeps burning.
         Tasks.add(tick -> {
             if (tick < TORNADO_FROM || tick % 20 != 0) {

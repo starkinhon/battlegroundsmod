@@ -5,14 +5,15 @@ package com.starkinhon.battlegroundsmod.power.powers.makima;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,6 +38,7 @@ public final class Bang {
         LivingEntity first = Corrente.aimed(caster, level, RANGE);
         SubCommon.pose(caster, "makima.bang");
         Makima.eyes(caster, 40);
+        MoveSound.own(level, Makima.hand(caster), ModSounds.MAKIMA_BANG_MIRA);
         SubCommon.Guard guard = SubCommon.guard(caster);
         List<LivingEntity> locked = new ArrayList<>();
         int[] lastLock = {-100};
@@ -62,7 +64,7 @@ public final class Bang {
                     locked.add(next);
                     lastLock[0] = age;
                     MkNet.send(level, MkNet.MARK, next.getId(), next.position(), 200, 0, 0);
-                    SubCommon.sound(level, caster.position(), SoundEvents.UI_BUTTON_CLICK.value(), 0.5f, 1.8f);
+                    MoveSound.own(level, Makima.hand(caster), ModSounds.MAKIMA_BANG_TRAVA);
                     Makima.eyes(caster, 40);
                 }
             }
@@ -142,8 +144,7 @@ public final class Bang {
         Vec3 hit = alive ? Combat.center(t).add(0, t.getBbHeight() * 0.12, 0) : Combat.raycastPoint(caster, RANGE);
         boolean finish = alive && t.getHealth() <= t.getMaxHealth() * FINISH_LIFE;
         MkNet.send(level, MkNet.BANG, caster.getId(), tip, hit.subtract(tip), finish ? 2 : 1, index, alive ? t.getId() : -1);
-        SubCommon.sound(level, tip, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.9f);
-        SubCommon.sound(level, tip, SoundEvents.FIREWORK_ROCKET_BLAST, 1.5f, 0.6f);
+        MoveSound.loose(level, tip, ModSounds.MAKIMA_BANG_TIRO);
         if (!alive) {
             return;
         }
@@ -156,8 +157,7 @@ public final class Bang {
             MkNet.send(level, MkNet.BITS, t.getId(), hit, dir.scale(4), 38, 1, 1);
             MkNet.send(level, MkNet.MIST, t.getId(), hit, dir, 150, 0, 0);
             MkNet.send(level, MkNet.MIST, t.getId(), hit, dir.scale(-1), 60, 0, 0);
-            SubCommon.sound(level, hit, SoundEvents.SLIME_SQUISH, 1.6f, 0.5f);
-            SubCommon.sound(level, hit, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 1.2f);
+            MoveSound.loose(level, hit, ModSounds.MAKIMA_BANG_ESTOURA);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.BANG, 1.3f, dir, Vec3.ZERO);
             if (Makima.boss(t)) {
                 Combat.hurt(caster, t, 120);
@@ -168,6 +168,7 @@ public final class Bang {
             return;
         }
         MkNet.send(level, MkNet.MIST, t.getId(), hit.add(dir.scale(0.15)), dir, 70, 0, 0);
+        MoveSound.loose(level, hit, ModSounds.MAKIMA_BANG_ACERTA, 1, MoveSound.vary());
         Combat.hurt(caster, t, total > 1 ? DAMAGE_LOCKED : DAMAGE);
         com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.BANG, 1f, dir, Vec3.ZERO);
         Stun.apply(t, 20);

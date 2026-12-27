@@ -40,56 +40,6 @@
     },
     "retornoTicks": 6
   },
-  "sons": [
-    {
-      "nome": "Racha",
-      "som": "minecraft:block.glass.hit",
-      "momento": "rachar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.4,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "alvo"
-    },
-    {
-      "nome": "Espelho quebra",
-      "som": "minecraft:block.glass.break",
-      "momento": "quebrar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 2.0,
-      "pitch": 0.7,
-      "pitchFim": 0.7,
-      "onde": "alvo"
-    },
-    {
-      "nome": "Espelho quebra 2",
-      "som": "minecraft:entity.illusioner.cast_spell",
-      "momento": "quebrar",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.2,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "alvo"
-    },
-    {
-      "nome": "Aparece",
-      "som": "minecraft:entity.enderman.teleport",
-      "momento": "aparecer",
-      "atrasoTicks": 0,
-      "repetirACadaTicks": 0,
-      "vezes": 1,
-      "volume": 1.0,
-      "pitch": 0.6,
-      "pitchFim": 0.6,
-      "onde": "usuario"
-    }
-  ],
   "vfx": [
     {
       "tipo": "impactFrame",

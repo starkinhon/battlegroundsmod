@@ -2,7 +2,11 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.aizen;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
@@ -11,9 +15,10 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -31,6 +36,10 @@ public final class Hado99 {
     static final double R = 32;
     static final float CENTER = 260, EDGE = 90, DRAGON = 60;
 
+    // One throat for each of the five.
+    private static final List<Supplier<SoundEvent>> DRAGONS = List.of(ModSounds.AIZEN_HADO_DRAGAO_1, ModSounds.AIZEN_HADO_DRAGAO_2,
+            ModSounds.AIZEN_HADO_DRAGAO_3, ModSounds.AIZEN_HADO_DRAGAO_4, ModSounds.AIZEN_HADO_DRAGAO_5);
+
     private Hado99() {
     }
 
@@ -45,8 +54,8 @@ public final class Hado99 {
         data.busyTicks = ARRIVE + 6;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         AizenNet.send(level, AizenNet.HADO99, caster.getId(), caster.position(), target, (float) r, 0);
-        Fx.sound(level, caster.position(), SoundEvents.ENDER_DRAGON_GROWL, 3f, 0.5f);
-        Fx.sound(level, target, SoundEvents.BEACON_ACTIVATE, 3f, 0.5f);
+        MoveSound.loose(level, caster.position().add(0, 1, 0), ModSounds.AIZEN_HADO_CANTO);
+        int[] sound = {0};
         // The golden cracks run out where they will land.
         Ruin.fissures(level, target.x, target.z, 3, r * 1.5, 1.6, 4, 3, Ruin.opts().width(0.07).seed(99));
         RuinNet.tremor(level, target, 0.6, 20, r * 1.6);
@@ -54,19 +63,25 @@ public final class Hado99 {
         int[] starts = {0, 3, 6, 8, 11};
         for (int i = 0; i < 5; i++) {
             int k = i;
-            Tasks.later(CHANT + starts[i], () -> Fx.sound(level, caster.position(), SoundEvents.ENDER_DRAGON_SHOOT, 2f, 0.6f + 0.1f * k));
+            Tasks.later(CHANT + starts[i], () -> MoveSound.loose(level, caster.position().lerp(target, 0.15 * k), DRAGONS.get(k)));
         }
         Tasks.add(age -> {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power)) {
+                MoveSound.release(level, sound[0]);
                 done.run();
                 return true;
             }
             now.busyTicks = Math.max(now.busyTicks, 2);
+            if (age == CHANT) {
+                // The five of them up in the air until they come down together.
+                sound[0] = MoveSound.held(level, target.add(0, 8, 0), ModSounds.AIZEN_HADO_VOO, 1);
+            }
             if (age < ARRIVE) {
                 return false;
             }
             done.run();
+            MoveSound.release(level, sound[0]);
             // the dragons burst from the ground in a ring round the crater and sweep in: whoever stands there, past the
             // blast's edge, is hit on their way
             for (LivingEntity t : Combat.inRadius(level, target, r * 1.35, caster)) {
@@ -75,9 +90,7 @@ public final class Hado99 {
                     Stun.apply(t, 25);
                 }
             }
-            Fx.sound(level, target, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.4f);
-            Fx.sound(level, target, SoundEvents.WARDEN_SONIC_BOOM, 4f, 0.5f);
-            Fx.sound(level, target, SoundEvents.LIGHTNING_BOLT_THUNDER, 4f, 0.5f);
+            MoveSound.loose(level, target.add(0, 1, 0), ModSounds.AIZEN_HADO_IMPACTO);
             AizenHit.blast(caster, level, target, r, CENTER, EDGE, 2.6, 1.2, 0);
             AizenHit.crater(level, target, r, r * 0.53, 20, 0.2, true, 0xFF7AE0);
             return true;

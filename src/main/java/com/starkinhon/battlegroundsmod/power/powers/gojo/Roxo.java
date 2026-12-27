@@ -3,19 +3,18 @@
 package com.starkinhon.battlegroundsmod.power.powers.gojo;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
@@ -25,6 +24,7 @@ import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.power.SoulSync;
 import com.starkinhon.battlegroundsmod.skill.AzulSpec;
 import com.starkinhon.battlegroundsmod.skill.RoxoSpec;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -92,15 +92,13 @@ public final class Roxo {
         BossOrder.Order order = BossOrder.take(caster);
         int bossGrow = order != null ? (order.hold() ? (int) Math.round(grow * Mth.clamp(order.charge(), 0, 1)) : 0)
                 : RANDOM.nextBoolean() ? 0 : grow / 3 + RANDOM.nextInt(Math.max(1, Math.max(grow, spec.segurado().maxSegurarTicks()) - grow / 3 + 1));
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
         double[] charge = {0};
         boolean[] released = {false};
         boolean[] growing = {false};
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : heldAt(caster, spec, charge[0]);
 
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
-        SkillSounds.play(level, spec.sons(), "uso", 0, 0, where, screen);
-        SkillSounds.play(level, spec.sons(), "surgir", 0, 0, where, screen);
+        // The whole forming in one sound (100 ticks), then the growing: whichever is sounding stops with it.
+        int[] sound = {MoveSound.held(level, heldAt(caster, spec, 0), ModSounds.GOJO_ROXO_FORMA, 100f / s2)};
         Fx.effects(level, SKILL, awakened, "uso", heldAt(caster, spec, 0), caster.getLookAngle());
         Fx.effects(level, SKILL, awakened, "surgirVermelho", local(caster, -0.95, 1.2, -0.85), Combat.flatLook(caster));
         Fx.effects(level, SKILL, awakened, "surgirAzul", local(caster, 0.95, 1.2, -0.85), Combat.flatLook(caster));
@@ -111,6 +109,7 @@ public final class Roxo {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
                 // Cut short: it fades without leaving.
+                MoveSound.release(level, sound[0]);
                 send(level, caster, id, GONE, age, (float) charge[0]);
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
                 return true;
@@ -122,7 +121,7 @@ public final class Roxo {
                 released[0] = true;
             }
             if (age == touch) {
-                SkillSounds.play(level, spec.sons(), "tocar", 0, 0, where, screen);
+                MoveSound.own(level, heldAt(caster, spec, 0), ModSounds.GOJO_ROXO_TOCA);
                 Fx.effects(level, SKILL, awakened, "tocar", heldAt(caster, spec, 0), Combat.flatLook(caster));
             }
             if (age < s2) {
@@ -130,19 +129,28 @@ public final class Roxo {
                 return false;
             }
             if (age == s2) {
-                SkillSounds.play(level, spec.sons(), "formar", 0, 0, where, screen);
+                MoveSound.release(level, sound[0]);
+                if (!released[0]) {
+                    MoveSound.own(level, heldAt(caster, spec, 0), ModSounds.GOJO_ROXO_NASCE);
+                }
                 Fx.effects(level, SKILL, awakened, "formar", heldAt(caster, spec, 0), Combat.flatLook(caster));
             }
             if (released[0]) {
-                launch(level, caster, id, spec, awakened, charge[0], aim(caster, heldAt(caster, spec, charge[0]), spec.tiro().alcance()), screen);
+                MoveSound.release(level, sound[0]);
+                launch(level, caster, id, spec, awakened, charge[0], aim(caster, heldAt(caster, spec, charge[0]), spec.tiro().alcance()));
                 return true;
             }
             if (!growing[0]) {
                 growing[0] = true;
-                SkillSounds.play(level, spec.sons(), "carregar", 0, grow, where, screen);
+                sound[0] = MoveSound.held(level, heldAt(caster, spec, 0), ModSounds.GOJO_ROXO_CRESCE, 60f / grow);
                 Fx.effects(level, SKILL, awakened, "carregar", heldAt(caster, spec, 0), Combat.flatLook(caster));
             }
             charge[0] = Math.min(1, (age - s2 + 1) / (double) grow);
+            int full = age - s2 - grow + 6;
+            if (full >= 0 && full % 16 == 0) {
+                // As big as it gets and still held.
+                MoveSound.own(level, heldAt(caster, spec, charge[0]), ModSounds.GOJO_ROXO_SEGURA);
+            }
             com.starkinhon.battlegroundsmod.combat.Charge.report(caster, charge[0]);
             send(level, caster, id, ALIVE, age, (float) charge[0]);
             return false;
@@ -151,8 +159,7 @@ public final class Roxo {
     }
 
     // Launched: straight along dir from where it was held, speeding up, erasing everything within its radius.
-    private static void launch(ServerLevel level, LivingEntity caster, int id, RoxoSpec spec, boolean awakened, double c, Vec3 dir,
-            List<ServerPlayer> screen) {
+    private static void launch(ServerLevel level, LivingEntity caster, int id, RoxoSpec spec, boolean awakened, double c, Vec3 dir) {
         RoxoSpec.Tiro tiro = spec.tiro();
         double radius = radiusAt(spec, c);
         Vec3 from = heldAt(caster, spec, c);
@@ -181,8 +188,7 @@ public final class Roxo {
             }
         }
         double[] flown = {0};
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : from.add(dir.scale(flown[0]));
-        SkillSounds.play(level, spec.sons(), "lancar", 0, 0, where, screen);
+        MoveSound.loose(level, from, ModSounds.GOJO_ROXO_LANCA);
         Fx.effects(level, SKILL, awakened, "lancar", from, dir);
         Set<Integer> hitIds = new HashSet<>();
         // Clash de poderes (Stark 2026-11-21): the clients fly it, so they also stop it and move it with the clash
@@ -202,6 +208,9 @@ public final class Roxo {
             Vec3 pa = from.add(dir.scale(a));
             Vec3 pb = from.add(dir.scale(b));
             ball.move(pb);
+            if (age % 8 == 2) {
+                MoveSound.loose(level, pb, ModSounds.GOJO_ROXO_VOA, 1, MoveSound.vary());
+            }
             for (LivingEntity e : Combat.alongLine(level, pa, pb, erase, caster)) {
                 // The same cone as the tunnel near where it was launched.
                 Vec3 rel = Combat.center(e).subtract(from);
@@ -213,14 +222,16 @@ public final class Roxo {
                 e.setDeltaMovement(dir.scale(0.6).add(0, 0.2, 0));
                 e.hurtMarked = true;
                 Fx.effects(level, SKILL, awakened, "apagarAlvo", Combat.center(e), dir);
-                SkillSounds.play(level, spec.sons(), "apagarAlvo", 0, 0, onde -> Combat.center(e), screen);
+                if (MoveSound.paced(level, caster, "roxo_apaga", 3)) {
+                    MoveSound.loose(level, Combat.center(e), ModSounds.GOJO_ROXO_APAGA, 1, MoveSound.vary());
+                }
             }
             if (breaks) {
                 eraseSweep(level, pa, pb, erase, Math.max(1, tiro.blocosPorTick()), from, dir, start);
             }
             if (b >= range) {
                 ball.end();
-                SkillSounds.play(level, spec.sons(), "sumir", 0, 0, where, screen);
+                MoveSound.loose(level, pb, ModSounds.GOJO_ROXO_SOME);
                 Fx.effects(level, SKILL, awakened, "sumir", pb, dir);
                 return true;
             }
@@ -276,8 +287,6 @@ public final class Roxo {
         double reach = Math.max(raio, irr.raioExplosao());
         double azulR = azulRadius(awakened);
         boolean breaks = BlockRules.canBreak(level);
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : center;
 
         ModPayloads.RoxoIrrestrito payload = new ModPayloads.RoxoIrrestrito(center, new Vec3(raio, reach, azulR),
                 new Vec3(implode, growTicks, boom - big), blastTicks);
@@ -286,7 +295,7 @@ public final class Roxo {
                 PacketDistributor.sendToPlayer(player, payload);
             }
         }
-        SkillSounds.play(level, spec.sons(), "colidir", 0, 0, where, screen);
+        MoveSound.loose(level, center, ModSounds.GOJO_ROXO_COLIDE);
         Fx.effects(level, SKILL, awakened, "colidir", center, new Vec3(0, 0, 1));
 
         Set<Integer> swallowed = new HashSet<>();
@@ -310,7 +319,7 @@ public final class Roxo {
                 return false;
             }
             if (age == born) {
-                SkillSounds.play(level, spec.sons(), "nascer", 0, 0, where, screen);
+                MoveSound.loose(level, center, ModSounds.GOJO_ROXO_NASCE_GIGANTE);
                 Fx.effects(level, SKILL, awakened, "nascer", center, new Vec3(0, 0, 1));
             }
             if (age <= big) {
@@ -332,7 +341,7 @@ public final class Roxo {
             }
             int t = age - boom;
             if (t == 0) {
-                SkillSounds.play(level, spec.sons(), "explodir", 0, 0, where, screen);
+                MoveSound.loose(level, center, ModSounds.GOJO_ROXO_EXPLODE);
                 Fx.effects(level, SKILL, awakened, "explodir", center, new Vec3(0, 1, 0));
                 if (breaks) {
                     craterColumns(center, reach, columns);

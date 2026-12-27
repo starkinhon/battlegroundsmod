@@ -1,0 +1,196 @@
+# Gojo: os sons das 6 tecnicas refeitas (Azul, Azul com Black Flash, Vermelho, Vermelho a queima-roupa, Roxo com o
+# irrestrito, Expansao relampago). Mesmo jeito de gravar do madara-sons.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher strongest
+espera 60
+
+/tp @s 30700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 30700 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM aquece
+/devc tecla z 2
+espera 60
+/devc tecla x 2
+espera 100
+
+/tp @s 31400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 31400 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM azul_toque
+/devc tecla z 2
+espera 210
+
+/tp @s 32100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 32100 -60 14 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc olhar 0 25
+espera 5
+/devc marca SOM azul_cheio_fim
+/devc tecla z 62
+espera 250
+
+/tp @s 32800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 32800 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM azul_para_segue_atira
+/devc tecla z 50
+espera 75
+/devc marca SOM para
+/devc tecla z 2
+espera 20
+/devc marca SOM segue
+/devc tecla z 2
+espera 20
+/devc marca SOM atira
+/devc tecla z 10
+espera 130
+
+/tp @s 33500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 0
+espera 5
+/devc marca SOM azul_orbita
+/devc tecla z 50
+espera 70
+/devc tecla z 2
+espera 15
+/devc marca SOM orbita
+/devc tecla z 10
+espera 170
+
+/tp @s 34200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 34200 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM black_flash
+/devc tecla shift 12
+espera 3
+/devc tecla z 2
+espera 170
+
+/tp @s 34900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 34900 -60 12 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM vermelho_toque
+/devc tecla x 2
+espera 100
+
+/tp @s 35600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 35600 -60 30 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM vermelho_cheio
+/devc tecla x 90
+espera 200
+
+/tp @s 36300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 36300 -60 20 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM vermelho_queima_roupa
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 120
+
+/tp @s 37000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 37000 -60 30 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM roxo_toque
+/devc tecla c 2
+espera 300
+
+/tp @s 37700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 37700 -60 40 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM roxo_cheio
+/devc tecla c 205
+espera 420
+
+/tp @s 38400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc olhar 0 -10
+espera 5
+/devc marca SOM irrestrito
+/devc tecla z 62
+espera 80
+/devc tecla z 2
+espera 4
+/devc marca SOM vermelho no azul
+/devc tecla x 66
+espera 420
+
+/tp @s 39100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 39100 -60 8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM expansao_relampago
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 120
+/devc marca SOM fim
+espera 20
+/devc sair

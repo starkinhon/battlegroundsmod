@@ -1,0 +1,315 @@
+# Makima: os sons das 7 tecnicas e do Contrato (Bang, Corrente, correntes do chao e Morram, Fantoche, Ritual, Ordem, Ratos,
+# Almas). Mesmo jeito de gravar do gojo-sons. A primeira cena so aquece. As almas sao tomadas matando os dois chefes ate 5 s
+# depois do Bang, por isso as Almas ficam no fim: com alma guardada o V deixa de ser as correntes do chao.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher makima
+espera 60
+
+/tp @s 41700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 41700 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM aquece
+/devc tecla z 2
+espera 60
+/devc tecla x 2
+espera 140
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 110
+
+/tp @s 42400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 42400 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bang_toque
+/devc tecla z 2
+espera 70
+
+/tp @s 43100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 43100 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 43102 -60 13 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 43098 -60 13 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bang_tres
+/devc tecla z 40
+espera 110
+
+/tp @s 43800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 43800 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:300f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM bang_estoura
+/devc tecla z 2
+espera 80
+
+/tp @s 44500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 44500 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM corrente
+/devc tecla x 2
+espera 180
+
+/tp @s 45200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM corrente_erra
+/devc tecla x 2
+espera 80
+
+/tp @s 45900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 45900 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 45903 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 45897 -60 6 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM chao
+/devc tecla v 2
+espera 80
+/devc marca SOM morram
+/devc tecla v 2
+espera 110
+
+/tp @s 46600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 46600 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM chao_volta
+/devc tecla v 2
+espera 220
+
+/tp @s 47300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 47300 -60 12 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc tecla z 2
+espera 60
+/devc marca SOM ritual_sangue
+/devc tecla b 2
+espera 20
+/devc tecla h 2
+espera 5
+/devc tecla enter 2
+espera 5
+/devc tecla enter 2
+/devc marca SOM assina
+espera 110
+
+/tp @s 48000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 48000 -60 10 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM fantoche
+/devc tecla c 2
+espera 60
+/devc marca SOM contrato
+/effect clear @s minecraft:resistance
+/gamemode survival
+espera 5
+/damage @s 6 minecraft:mob_attack by @e[tag=alvo,limit=1]
+espera 40
+/damage @s 25 minecraft:mob_attack by @e[tag=alvo,limit=1]
+espera 50
+/gamemode creative
+/effect give @s minecraft:resistance infinite 4 true
+espera 10
+/devc tecla c 2
+espera 40
+/devc tecla c 2
+espera 40
+/devc tecla c 2
+espera 60
+/devc tecla z 2
+espera 50
+/devc marca SOM ritual
+/devc tecla b 2
+espera 20
+/devc tecla h 2
+espera 5
+/devc tecla enter 2
+espera 5
+/devc tecla enter 2
+espera 5
+/devc tecla enter 2
+espera 5
+/devc tecla enter 2
+/devc marca SOM assina3
+espera 150
+
+/tp @s 48700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 48700 -60 15 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM venha
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 120
+
+/tp @s 49400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 49400 -60 4 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM ajoelhe
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 110
+
+/tp @s 50100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 50100 -60 4 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:2000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM woof
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 120
+
+/tp @s 50800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 50800 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:900f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM morra
+/devc tecla x 2
+espera 45
+/devc mirar
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 100
+
+/tp @s 51500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 51500 -60 15 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM ratos
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 70
+/devc marca SOM pula
+/devc tecla shift 12
+espera 3
+/devc tecla c 2
+espera 70
+
+/tp @s 52200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/summon soulsbattlegrounds:gojo ~ ~ ~8 {NoAI:1b}
+espera 20
+/devc mirar
+espera 3
+/devc tecla z 2
+espera 16
+/kill @e[type=soulsbattlegrounds:gojo]
+espera 100
+
+/tp @s 52900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/summon soulsbattlegrounds:sukuna ~ ~ ~8 {NoAI:1b}
+espera 20
+/devc mirar
+espera 3
+/devc tecla z 2
+espera 16
+/kill @e[type=soulsbattlegrounds:sukuna]
+espera 100
+
+/tp @s 53600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 53600 -60 8 {PersistenceRequired:1b,NoAI:1b,Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM almas
+/devc tecla v 2
+espera 130
+/devc marca SOM almas_morram
+/devc tecla v 2
+espera 150
+/devc marca SOM fim
+espera 20
+/devc sair

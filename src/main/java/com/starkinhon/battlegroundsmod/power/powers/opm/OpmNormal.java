@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -17,6 +18,7 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
@@ -464,6 +466,7 @@ public final class OpmNormal {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.pose(caster, "opm.soco_normal");
         SubCommon.busy(caster, SN_PUNCH + 6);
+        MoveSound.own(level, Combat.center(caster), ModSounds.SAITAMA_NORMAL_ARMA);
         Set<LivingEntity> done = new HashSet<>();
         Vec3[] start = {null}, dir = {null};
         double[] dug = {0};
@@ -481,8 +484,7 @@ public final class OpmNormal {
                 dir[0] = aimed != null ? Combat.center(aimed).subtract(eye).normalize() : caster.getLookAngle();
                 start[0] = eye.add(dir[0].scale(1.0));
                 SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), start[0], dir[0], 5, 0, 0);
-                SubCommon.sound(level, start[0], SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f);
-                SubCommon.sound(level, start[0], SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.2f, 0.7f);
+                MoveSound.loose(level, start[0], ModSounds.SAITAMA_NORMAL_SOLTA);
             }
             double front = Math.min(SN_LEN, (age - SN_PUNCH + 1) * SN_SPEED);
             Vec3 a = start[0].add(dir[0].scale(Math.max(0, front - SN_SPEED))), b = start[0].add(dir[0].scale(front));
@@ -492,6 +494,9 @@ public final class OpmNormal {
                     Stun.apply(e, 25);
                     Vec3 push = SubCommon.flat(dir[0]);
                     launch(level, caster, e, push.scale(boss(e) ? 0.6 : 1.4).add(0, 0.3, 0));
+                    if (MoveSound.paced(level, caster, "saitama_normal", 3)) {
+                        MoveSound.loose(level, Combat.center(e), ModSounds.SAITAMA_NORMAL_ACERTA, 1, MoveSound.vary());
+                    }
                     SubNet.send(level, SubNet.OPM_FLASH, e.getId(), Combat.center(e), dir[0], 0.9f, 1, 0);
                 }
             }
@@ -572,10 +577,14 @@ public final class OpmNormal {
         caster.getData(ModAttachments.POWER).noFallTicks = Math.max(caster.getData(ModAttachments.POWER).noFallTicks, landAt + 30);
         Runnable release = Freeze.hold(caster, landAt + PJ_STOP + 2, x -> at[0]);
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), land0, land0.subtract(from), 6, landAt, 0);
+        MoveSound.own(level, Combat.center(caster), ModSounds.SAITAMA_PULO_ARMA);
+        // the leap and the wind of it: dies away when he comes down
+        int[] wind = {0};
         Tasks.add(age -> {
             caster.fallDistance = 0;
             if (guard.broken() && down[0] < 0) {
                 release.run();
+                MoveSound.release(level, wind[0]);
                 return true;
             }
             if (age < PJ_UP) {
@@ -586,8 +595,7 @@ public final class OpmNormal {
                 if (BlockRules.canBreak(level)) {
                     dentClean(level, from, 1.6, 1);
                 }
-                SubCommon.sound(level, from, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.5f);
-                SubCommon.sound(level, from, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.5f);
+                wind[0] = MoveSound.held(level, from, ModSounds.SAITAMA_PULO_SALTA, 1);
             }
             if (down[0] < 0) {
                 if (age == landAt - 1 - PJ_FIST) {
@@ -609,6 +617,7 @@ public final class OpmNormal {
                 }
                 at[0] = land[0];
                 down[0] = age;
+                MoveSound.release(level, wind[0]);
                 if (!struck[0]) {
                     // a wall cut the flight short
                     SubCommon.pose(caster, "opm.pulo_bate");
@@ -632,8 +641,8 @@ public final class OpmNormal {
     private static void landing(LivingEntity caster, ServerLevel level, Vec3 land, Vec3 dir) {
         Vec3 c = land.add(dir.scale(1.1));
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 7, 0, 0);
-        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 1.6f, 0.55f);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.9f);
+        // the fist, and the wave cracking the ground out to PJ_R
+        MoveSound.loose(level, c, ModSounds.SAITAMA_PULO_CAI);
         boolean breaks = BlockRules.canBreak(level);
         if (breaks) {
             dentClean(level, c, PJ_CRATER_R, PJ_CRATER_D);
@@ -659,9 +668,6 @@ public final class OpmNormal {
                     clearLoose(level, c, PJ_R + 1);
                 }
             }
-            if (age % 2 == 0) {
-                SubCommon.sound(level, c, SoundEvents.STONE_BREAK, 1.5f, 0.45f + 0.05f * age);
-            }
             for (LivingEntity e : Combat.inRadius(level, c.add(0, 0.5, 0), r1 + 0.8, caster)) {
                 double dd = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
                 if (dd < r0 - 1.5 || Math.abs(e.getY() - c.y) > 4 || !hit.add(e)) {
@@ -680,8 +686,7 @@ public final class OpmNormal {
     // The cracked ground blows up: the ring sunk, everyone inside thrown up and out.
     private static void blowUp(LivingEntity caster, ServerLevel level, Vec3 c, Vec3 dir) {
         SubNet.send(level, SubNet.OPM_NORMAL, caster.getId(), c, dir, 8, 0, 0);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 1.4f, 0.55f);
+        MoveSound.loose(level, c, ModSounds.SAITAMA_PULO_ESTOURA);
         if (BlockRules.canBreak(level)) {
             OpmSerious.sink(level, c, new double[] {PJ_R, 2.2}, false);
         }

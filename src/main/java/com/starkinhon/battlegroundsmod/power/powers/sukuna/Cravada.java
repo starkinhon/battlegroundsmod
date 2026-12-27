@@ -9,11 +9,11 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.movement.Movement;
@@ -21,12 +21,12 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaCravada;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -100,7 +100,7 @@ public final class Cravada {
             int t = age - PREP;
             if (t == 0) {
                 send(caster, SukunaCravada.RUN, DASH, caster.position(), dir[0], seed);
-                Fx.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_STRONG, 1f, 0.55f);
+                MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_CRAVADA_CORRE);
             } else {
                 Vec3 moved = caster.position().subtract(last[0]);
                 traveled[0] += Math.sqrt(moved.x * moved.x + moved.z * moved.z);
@@ -241,16 +241,15 @@ public final class Cravada {
                     Combat.hurt(caster, target, UPPERCUT);
                 }
                 send(caster, SukunaCravada.HIT, target.getId(), tc.subtract(fwd.scale(0.2)), fwd, seed);
-                Fx.sound(level, tc, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
-                Fx.sound(level, tc, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.5f);
+                MoveSound.loose(level, tc, ModSounds.SUKUNA_CRAVADA_SOCO);
                 shake(caster, tc, 0.35f, 6);
             }
             if (age == BTrack.CATCH) {
-                Fx.sound(level, tc, SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.6f);
+                MoveSound.own(level, tc, ModSounds.SUKUNA_CRAVADA_PEGA);
             }
             if (age == BTrack.RELEASE) {
                 send(caster, SukunaCravada.RELEASE, BTrack.IMPACT - BTrack.RELEASE, tc, fwd, seed);
-                Fx.sound(level, tc, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.5f);
+                MoveSound.own(level, tc, ModSounds.SUKUNA_CRAVADA_DESCE);
                 shake(caster, tc, 0.3f, 5);
             }
             if (age == BTrack.IMPACT) {
@@ -259,8 +258,7 @@ public final class Cravada {
                     Combat.hurt(caster, target, SLAM);
                 }
                 send(caster, SukunaCravada.IMPACT, 0, at, fwd, seed);
-                Fx.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.6f);
-                Fx.sound(level, at, SoundEvents.ANVIL_LAND, 1f, 0.5f);
+                MoveSound.loose(level, at, ModSounds.SUKUNA_CRAVADA_CRAVA);
                 shake(caster, at, 1f, 16);
             }
             if (age == BTrack.LAND) {
@@ -269,15 +267,14 @@ public final class Cravada {
                     Combat.hurt(caster, target, STOMP);
                 }
                 send(caster, SukunaCravada.LAND, 0, chest, fwd, seed);
-                Fx.sound(level, chest, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.5f);
-                Fx.sound(level, chest, SoundEvents.TRIDENT_THUNDER.value(), 0.6f, 1.6f);
+                MoveSound.loose(level, chest, ModSounds.SUKUNA_CRAVADA_PISA);
                 shake(caster, chest, 0.8f, 14);
                 web(caster, target, level, chest, WEB_R[0], WEB, false);
             }
             if (age == BTrack.WEB2 || age == BTrack.WEB3) {
                 Vec3 chest = target.position();
                 web(caster, target, level, chest, age == BTrack.WEB2 ? WEB_R[1] : WEB_R[2], WEB, false);
-                Fx.sound(level, chest, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.4f);
+                MoveSound.loose(level, chest, age == BTrack.WEB2 ? ModSounds.SUKUNA_CRAVADA_TEIA_1 : ModSounds.SUKUNA_CRAVADA_TEIA_2);
                 shake(caster, chest, age == BTrack.WEB2 ? 0.25f : 0.35f, 6);
             }
             if (age == BTrack.BOOM) {
@@ -286,8 +283,7 @@ public final class Cravada {
                     Combat.hurt(caster, target, BOOM);
                 }
                 web(caster, target, level, chest, BURST_R, BOOM, false);
-                Fx.sound(level, chest, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 0.7f);
-                Fx.sound(level, chest, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.4f);
+                MoveSound.own(level, chest, ModSounds.SUKUNA_CRAVADA_CORTA);
                 shake(caster, chest, 0.8f, 8);
             }
             if (age == BTrack.BURST) {
@@ -301,8 +297,7 @@ public final class Cravada {
                     target.hurtMarked = true;
                 }
                 web(caster, target, level, chest, BURST_R, BURST, true);
-                Fx.sound(level, chest, SoundEvents.GENERIC_EXPLODE.value(), 2.2f, 0.5f);
-                Fx.sound(level, chest, SoundEvents.STONE_BREAK, 2f, 0.6f);
+                MoveSound.loose(level, chest, ModSounds.SUKUNA_CRAVADA_EXPLODE);
                 shake(caster, chest, 1.4f, 20);
                 anim(target, "");
             }

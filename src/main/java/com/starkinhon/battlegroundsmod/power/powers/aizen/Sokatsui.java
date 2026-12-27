@@ -3,15 +3,16 @@
 package com.starkinhon.battlegroundsmod.power.powers.aizen;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -54,8 +55,7 @@ public final class Sokatsui {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         Vec3[] a0 = aim(caster, level);
         AizenNet.send(level, AizenNet.SOKA, caster.getId(), a0[0], a0[1], (float) a0[2].x, (float) a0[2].y);
-        Fx.sound(level, a0[0], SoundEvents.BLAZE_SHOOT, 1.6f, 0.6f);
-        Fx.sound(level, a0[0], SoundEvents.FIRECHARGE_USE, 1.4f, 0.7f);
+        MoveSound.loose(level, a0[0], ModSounds.AIZEN_SOKATSUI_LANCA);
         java.util.Set<LivingEntity> burned = new java.util.HashSet<>();
         Tasks.repeat(STREAM + 1, age -> {
             if (age < 1 || !caster.isAlive() || caster.level() != level) {
@@ -81,7 +81,7 @@ public final class Sokatsui {
                 }
             }
             if (hitNow) {
-                Fx.sound(level, hand.add(d.scale(reach)), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.5f);
+                MoveSound.loose(level, hand.add(d.scale(reach)), ModSounds.AIZEN_SOKATSUI_ESTOURA, 1, MoveSound.vary());
             }
             if (age == STREAM) {
                 Vec3 flat = new Vec3(d.x, 0, d.z);
@@ -95,7 +95,7 @@ public final class Sokatsui {
                     com.starkinhon.battlegroundsmod.combat.RuinNet.debris(level, b, 2.5, 10, 0.6, 18, 0.7);
                 }
                 if (burned.isEmpty()) {
-                    Fx.sound(level, hand.add(d.scale(reach)), SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.5f);
+                    MoveSound.loose(level, hand.add(d.scale(reach)), ModSounds.AIZEN_SOKATSUI_ESTOURA, 1, MoveSound.vary());
                 }
             }
         });

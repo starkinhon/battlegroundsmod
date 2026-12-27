@@ -7,16 +7,16 @@ import java.util.List;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
-import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -59,7 +59,7 @@ public final class DesmantelarShift {
         int interrupts = data.interrupts;
         data.busyTicks = Math.max(data.busyTicks, BUSY);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "soco.forte_golpe", false));
-        Fx.sound(level, caster.position(), SoundEvents.TRIDENT_RETURN, 1f, 0.55f);
+        MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_ALVO_ABRE);
         int seed = caster.getRandom().nextInt(0x7FFF);
         Tasks.add(age -> {
             if (!caster.isAlive() || data.interrupts != interrupts) {
@@ -100,7 +100,11 @@ public final class DesmantelarShift {
             send(caster, bc, bd, bl, b.thick(), 0, 1, s.rough(), 0.5f, 1, seed + b.k(), b.k());
             SukunaCarve.line(level, caster, bc, bd, bl, carved);
         }
-        Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.3f + caster.getRandom().nextFloat() * 0.4f);
+        if (s.last()) {
+            MoveSound.loose(level, c, ModSounds.SUKUNA_ALVO_ULTIMO);
+        } else {
+            MoveSound.loose(level, c, ModSounds.SUKUNA_ALVO_CORTA, 1, MoveSound.vary());
+        }
         if (!Combat.isTarget(target, caster)) {
             return;
         }
@@ -110,7 +114,6 @@ public final class DesmantelarShift {
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(target, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 1.3f, away, Vec3.ZERO);
                 Combat.push(target, away, 1.2, 0.5);
                 Stun.apply(target, LAST_STUN);
-                Fx.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.7f);
             }
         } else if (Combat.hurt(caster, target, DAMAGE)) {
             com.starkinhon.battlegroundsmod.combat.Blood.mark(target, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 1f, away, Vec3.ZERO);

@@ -7,19 +7,19 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.List;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.skill.AzulSpec;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -57,6 +57,8 @@ public final class Azul {
     public static final String ORBIT_ANIMATION = "gojo.azul_orbita";
     private static final double VIEW_DISTANCE = 160;
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
+    // How often the turning sound of the big one starts again (each runs into the next).
+    private static final int SPIN = 16;
     private static int nextId;
 
     public static final int ALIVE = 0;
@@ -255,7 +257,6 @@ public final class Azul {
         int bossCharge = order != null ? Math.max(4, (int) Math.round(chargeTicks * Mth.clamp(order.charge(), 0, 1)))
                 : Math.max(4, chargeTicks / 3 + RANDOM.nextInt(Math.max(1, chargeTicks)));
         BossPlan orderedPlan = order != null ? BossPlan.named(order.plan()) : null;
-        List<ServerPlayer> screen = caster instanceof ServerPlayer player ? List.of(player) : List.<ServerPlayer>of();
 
         // What changes from tick to tick.
         Phase[] phase = {Phase.DECIDE};
@@ -292,9 +293,10 @@ public final class Azul {
         int[] bossAt = {0};
         int[] eaten = {0};
 
-        Function<String, Vec3> where = onde -> "usuario".equals(onde) ? caster.position().add(0, 1, 0) : orb[0];
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        SkillSounds.play(level, spec.sons(), "uso", 0, 0, where, screen);
+        MoveSound.own(level, orb[0], ModSounds.GOJO_AZUL_JUNTA);
+        // What is sounding and stops with it: the charge in his hands, then the pull of the one from the tap.
+        int[] sound = {0};
         Fx.effects(level, SKILL, awakened, "uso", orb[0], caster.getLookAngle());
         data.busyTicks = decide + 2;
 
@@ -303,6 +305,9 @@ public final class Azul {
             PowerData now = caster.getData(ModAttachments.POWER);
             boolean casterGone = !caster.isAlive() || caster.isRemoved() || !power.equals(now.power);
             boolean cut = now.interrupts != interrupts;
+            if (live.consumed || casterGone || cut && (phase[0] == Phase.DECIDE || phase[0] == Phase.CHARGE)) {
+                MoveSound.release(level, sound[0]);
+            }
             if (live.consumed) {
                 // Swallowed by the Unlimited Purple (the Red hit it, both implode, drawn by RoxoRenderer), dispelled or
                 // pulverized by a hakaizinho.
@@ -336,14 +341,14 @@ public final class Azul {
                             phase[0] = Phase.CHARGE;
                             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster,
                                     new ModPayloads.PlaySkillAnimation(caster.getId(), HOLD_ANIMATION, awakened));
-                            SkillSounds.play(level, spec.sons(), "carregar", 0, chargeTicks, where, screen);
+                            sound[0] = MoveSound.held(level, orb[0], ModSounds.GOJO_AZUL_CARGA, 40f / chargeTicks);
                             Fx.effects(level, SKILL, awakened, "carregar", orb[0], caster.getLookAngle());
                         } else {
                             phase[0] = Phase.FLY;
                             flyFrom[0] = orb[0];
                             flyTo[0] = tapTarget(caster, clique.distancia(), baseRadius);
                             flyTicks[0] = Math.max(1, (int) Math.ceil(flyFrom[0].distanceTo(flyTo[0]) / Math.max(0.1, clique.velocidade())));
-                            SkillSounds.play(level, spec.sons(), "lancar", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_LANCA);
                             Fx.effects(level, SKILL, awakened, "lancar", orb[0], flyTo[0].subtract(flyFrom[0]).normalize());
                         }
                     }
@@ -354,16 +359,19 @@ public final class Azul {
                     if (k >= 1) {
                         phase[0] = Phase.LOCKED;
                         phaseStart[0] = age + 1;
-                        int left = Math.max(1, clique.duracaoTicks() - flyTicks[0]);
-                        SkillSounds.play(level, spec.sons(), "travar", 0, left, where, screen);
+                        sound[0] = MoveSound.held(level, orb[0], ModSounds.GOJO_AZUL_SUGA, 1);
                         Fx.effects(level, SKILL, awakened, "travar", orb[0], Vec3.ZERO);
                     }
                 }
                 case LOCKED -> {
                     pullTap(level, caster, orb[0], baseRadius, clique, age);
+                    if (t > 0 && t % 112 == 0 && clique.duracaoTicks() - flyTicks[0] - t > 20) {
+                        sound[0] = MoveSound.held(level, orb[0], ModSounds.GOJO_AZUL_SUGA, 1);
+                    }
                     if (flyTicks[0] + t + 1 >= clique.duracaoTicks()) {
                         send(level, id, GONE, orb[0], radius[0], 0, style);
-                        SkillSounds.play(level, spec.sons(), "fim", 0, 0, where, screen);
+                        MoveSound.release(level, sound[0]);
+                        MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_SOME);
                         Fx.effects(level, SKILL, awakened, "fim", orb[0], Vec3.ZERO);
                         return true;
                     }
@@ -376,6 +384,10 @@ public final class Azul {
                     radius[0] = baseRadius * (1 + (scaleMax - 1) * smooth(charge[0]));
                     orb[0] = holdAt(caster, smooth(charge[0]), radius[0]);
                     now.busyTicks = Math.max(now.busyTicks, 2);
+                    if (t >= chargeTicks - 6 && (t - chargeTicks + 6) % SPIN == 0) {
+                        // Full and still held: it goes on turning in his hands.
+                        MoveSound.own(level, orb[0], ModSounds.GOJO_AZUL_GIRA);
+                    }
                     // Players let it go only when they let go of Z, however long that is; bosses after their charge.
                     if (!held || !(caster instanceof Player) && t + 1 >= maxHold) {
                         phase[0] = Phase.FOLLOW;
@@ -390,12 +402,17 @@ public final class Azul {
                         }
                         // The push of the hand that sends it out.
                         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ModPayloads.PlaySkillAnimation.RELEASE, awakened));
-                        SkillSounds.play(level, spec.sons(), "soltar", 0, Math.max(1, segurado.duracaoTicks()), where, screen);
+                        MoveSound.release(level, sound[0]);
+                        MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_SOLTA);
                         Fx.effects(level, SKILL, awakened, "soltar", orb[0], caster.getLookAngle());
                     }
                 }
                 case FOLLOW, PARKED, ORBIT, SHOT -> {
                     double c = charge[0];
+                    if ((age - lifeStart[0]) % SPIN == 4 && lifeStart[0] + segurado.duracaoTicks() - age > 8) {
+                        // Its pull, always from where it is now.
+                        MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_GIRA, 1, (float) Mth.lerp(c, 1.15, 0.95));
+                    }
                     if (cut && phase[0] == Phase.FOLLOW) {
                         // Stunned while it follows: it stays where it is.
                         phase[0] = Phase.PARKED;
@@ -421,23 +438,23 @@ public final class Azul {
                             shotDir[0] = to.lengthSqr() > 1.0E-4 ? to.normalize() : caster.getLookAngle();
                             shotSpeed[0] = tiro.velocidade();
                             shotFlown[0] = 0;
-                            SkillSounds.play(level, spec.sons(), "atirar", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ATIRA);
                             Fx.effects(level, SKILL, awakened, "atirar", orb[0], shotDir[0]);
                         } else if (doing == BossPlan.PARK && phase[0] == Phase.FOLLOW) {
                             phase[0] = Phase.PARKED;
                             velocity[0] = Vec3.ZERO;
-                            SkillSounds.play(level, spec.sons(), "travarControle", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_PARA);
                             Fx.effects(level, SKILL, awakened, "travarControle", orb[0], Vec3.ZERO);
                         } else if (doing == BossPlan.UNPARK && phase[0] == Phase.PARKED) {
                             phase[0] = Phase.FOLLOW;
-                            SkillSounds.play(level, spec.sons(), "seguirDeNovo", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_SEGUE);
                             Fx.effects(level, SKILL, awakened, "seguirDeNovo", orb[0], Vec3.ZERO);
                         } else if (doing == BossPlan.ORBIT && phase[0] == Phase.PARKED) {
                             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), ORBIT_ANIMATION, awakened));
                             phase[0] = Phase.ORBIT;
                             Vec3 from = orb[0].subtract(caster.position());
                             orbitAngle[0] = Math.atan2(from.z, from.x);
-                            SkillSounds.play(level, spec.sons(), "orbitar", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ORBITA);
                             Fx.effects(level, SKILL, awakened, "orbitar", caster.position().add(0, 0.05, 0), Vec3.ZERO);
                         }
                     }
@@ -461,7 +478,7 @@ public final class Azul {
                                 phase[0] = park ? Phase.PARKED : Phase.FOLLOW;
                                 velocity[0] = Vec3.ZERO;
                                 String momento = park ? "travarControle" : "seguirDeNovo";
-                                SkillSounds.play(level, spec.sons(), momento, 0, 0, where, screen);
+                                MoveSound.loose(level, orb[0], park ? ModSounds.GOJO_AZUL_PARA : ModSounds.GOJO_AZUL_SEGUE);
                                 Fx.effects(level, SKILL, awakened, momento, orb[0], Vec3.ZERO);
                             }
                             control.holdStart = -1;
@@ -478,13 +495,13 @@ public final class Azul {
                                 shotFlown[0] = 0;
                                 control.holdStart = -1;
                                 endControl(caster, control);
-                                SkillSounds.play(level, spec.sons(), "atirar", 0, 0, where, screen);
+                                MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ATIRA);
                                 Fx.effects(level, SKILL, awakened, "atirar", orb[0], shotDir[0]);
                             } else {
                                 phase[0] = Phase.ORBIT;
                                 Vec3 from = orb[0].subtract(caster.position());
                                 orbitAngle[0] = Math.atan2(from.z, from.x);
-                                SkillSounds.play(level, spec.sons(), "orbitar", 0, 0, where, screen);
+                                MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ORBITA);
                                 Fx.effects(level, SKILL, awakened, "orbitar", caster.position().add(0, 0.05, 0), Vec3.ZERO);
                             }
                         }
@@ -498,7 +515,9 @@ public final class Azul {
                             control.reach = Mth.clamp(control.reach + steps * controle.passoScroll(), controle.alcanceMin(), controle.alcanceMax());
                             if (control.reach != before) {
                                 String momento = steps > 0 ? "afastar" : "aproximar";
-                                SkillSounds.play(level, spec.sons(), momento, 0, 0, where, screen);
+                                if (MoveSound.paced(level, caster, "azul_move", 3)) {
+                                    MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_MOVE, 1, steps > 0 ? 1.12f : 0.9f);
+                                }
                                 Fx.effects(level, SKILL, awakened, momento, orb[0], caster.getLookAngle().scale(steps > 0 ? 1 : -1));
                             }
                         }
@@ -525,7 +544,7 @@ public final class Azul {
                         if (wall || reached || shotFlown[0] >= tiro.alcance() || age - phaseStart[0] >= Math.max(1, tiro.maxTicks())) {
                             explode(caster, level, orb[0], radius[0], c, tiro, torn);
                             send(level, id, IMPLODED, orb[0], radius[0], (float) c, style);
-                            SkillSounds.play(level, spec.sons(), "explodir", 0, 0, where, screen);
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_EXPLODE);
                             Fx.effects(level, SKILL, awakened, "explodir", orb[0], Vec3.ZERO);
                             return true;
                         }
@@ -561,13 +580,17 @@ public final class Azul {
                     tearBlocks(level, orb[0], radius[0], c, segurado, torn, tornCount);
                     if (eatGround(level, orb[0], radius[0], c, spec.singularidade(), eaten) && age - lastEatFx[0] >= 4) {
                         lastEatFx[0] = age;
-                        SkillSounds.play(level, spec.sons(), "singularidade", 0, 0, where, screen);
+                        if (MoveSound.paced(level, caster, "azul_engole", 12)) {
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ENGOLE, 1, MoveSound.vary());
+                        }
                         Fx.effects(level, SKILL, awakened, "singularidade", orb[0], Vec3.ZERO);
                     }
                     int crushed = steerBlocks(orb[0], radius[0], torn);
                     if (crushed > 0 && age - lastCrushFx[0] >= 3) {
                         lastCrushFx[0] = age;
-                        SkillSounds.play(level, spec.sons(), "esmagar", 0, 0, where, screen);
+                        if (MoveSound.paced(level, caster, "azul_esmaga", 6)) {
+                            MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_ESMAGA, 1, MoveSound.vary());
+                        }
                         Fx.effects(level, SKILL, awakened, "esmagar", orb[0], Vec3.ZERO);
                     }
                     if (age - lifeStart[0] + 1 >= Math.max(1, segurado.duracaoTicks())) {
@@ -579,7 +602,7 @@ public final class Azul {
                         release(torn);
                         endControl(caster, control);
                         send(level, id, IMPLODED, orb[0], radius[0], (float) c, style);
-                        SkillSounds.play(level, spec.sons(), "fimForte", 0, 0, where, screen);
+                        MoveSound.loose(level, orb[0], ModSounds.GOJO_AZUL_IMPLODE);
                         Fx.effects(level, SKILL, awakened, "fimForte", orb[0], Vec3.ZERO);
                         return true;
                     }
