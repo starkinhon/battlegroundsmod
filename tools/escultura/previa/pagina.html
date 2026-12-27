@@ -9,9 +9,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 nav{position:fixed;left:0;right:0;display:flex;gap:6px;overflow-x:auto;padding:0 14px;scrollbar-width:none}#ms{bottom:14px}#as{bottom:68px}#vs{bottom:122px}
 button{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:4px;background:#1c2935e6;color:#d9e8f0;font:600 15px "Exo 2",system-ui,sans-serif;cursor:pointer}button:hover{background:#2a3c4b}button.on{background:#48c8f2;color:#04202c}button:focus-visible{outline:2px solid #fff;outline-offset:-3px}#ms button{font-size:16px}
 #vs button:not(.on){background:#1c293590;font-weight:500}#e{position:fixed;inset:auto 18px 180px;color:#ff9d8a}
+#b3{position:fixed;right:14px;top:14px;z-index:3}[hidden]{display:none!important}
+#cp{display:none;position:fixed;inset:0;background:#0d141b;padding:84px 14px 128px;gap:10px}.cmp #cp{display:flex}.cmp #as,.cmp #vs,.cmp #d{display:none}.cmp #t,.cmp #ms{z-index:2}
+#cp figure{margin:0;min-width:0;min-height:0;flex:1;display:flex;flex-direction:column;gap:6px}#cp img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:top}#cp figcaption{font-weight:700;font-size:18px}#fs{bottom:68px;z-index:2;display:none}.cmp #fs{display:flex}
+@media (max-width:760px){#cp{flex-direction:column}#cp img{object-position:left top}h1{max-width:52vw}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&display=swap"></head><body>
 <canvas id="c"></canvas><div id="t"><h1 id="n">Carregando</h1><p id="d">Arraste pra girar, role pra aproximar.</p></div><div id="e"></div>
+<div id="cp"><figure><figcaption>Antigo</figcaption><img id="antigo" alt=""></figure><figure><figcaption>Novo</figcaption><img id="novo" alt=""></figure></div><button id="b3" hidden></button><nav id="fs" aria-label="Momentos"></nav>
 <nav id="vs" aria-label="Vistas"></nav><nav id="as" aria-label="Ações"></nav><nav id="ms" aria-label="Modelos"></nav>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="nucleo.js"></script>
 <!--MODELOS-->
-<script src="palco.js"></script></body></html>
+<!--FOTOS--><script src="compara.js"></script><script src="palco.js"></script></body></html>

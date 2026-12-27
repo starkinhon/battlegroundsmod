@@ -1317,7 +1317,8 @@ public final class NrFx {
         }
         // The Kirin takes shape in the clouds and looks down on them before it falls (NrFx.kirin takes over from the same place).
         float comes = t - (strike - KIRIN_FALL - KIRIN_SHOWS);
-        if (!DbFx.pass && comes > 0 && comes < KIRIN_SHOWS) {
+        // It stays there until the falling one is really in the world, so a late message leaves no empty clouds between them.
+        if (!DbFx.pass && comes > 0 && comes < KIRIN_SHOWS + KIRIN_FALL && SHOTS.stream().noneMatch(o -> o.kind == SubNet.KIRIN && o.pos.distanceToSqr(f.pos) < 1)) {
             float k = smooth(comes / (KIRIN_SHOWS * 0.7f));
             kirinBody(sky, add(sky, 0, -22, 0), -KIRIN_HIDE * (1 - k), t, k, 0.18f + 0.5f * smooth((comes - KIRIN_SHOWS * 0.5f) / 5));
         }
