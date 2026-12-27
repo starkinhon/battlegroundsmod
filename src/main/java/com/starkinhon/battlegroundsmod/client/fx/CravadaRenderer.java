@@ -51,8 +51,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 //     Stark 2026-11-09: no blocks thrown around, the world's own blocks cut in the web's shape).
 //   - the flight, smooth and with the camera free (Stark 2026-11-09): the one who casts it is moved along BTrack here, on
 //     his own client, every tick (the server only puts him back when far off), so his view glides instead of jumping 20
-//     times a second; both bodies stay turned the way the move goes whatever their cameras do, and the target's whole
-//     body tumbles, hangs, is thrown head first and lies on its back as in the preview (bones alone can't lay it down).
+//     times a second; both bodies stay turned the way the move goes whatever their cameras do, and both turn whole
+//     as in the preview, from BTrack's own table (bones alone can't): he grabs its wrist, spins with it stretched out,
+//     hurls it over his shoulder and flips down; it tumbles, swings from his fist and ends on its back.
 public final class CravadaRenderer {
     // The preview's timings (ticks): the web's stages, the flash (SX_BOOM), the cut before the burst (SX_CUT).
     private static final double SX_BOOM = BTrack.BOOM - BTrack.LAND, SX_CUT = BTrack.BURST - BTrack.BOOM, FORM = 1.0;
@@ -459,7 +460,7 @@ public final class CravadaRenderer {
         Entity target = r.targetId >= 0 ? FxAnchor.entity(r.targetId) : null;
         if ((up || down) && target != null) {
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            Vec3 tc = target.getPosition(partial).add(0, target.getBbHeight() * 0.5, 0);
+            Vec3 tc = r.trackAt >= 0 ? centre(r, BTrack.TARGET, now - r.trackAt) : target.getPosition(partial).add(0, target.getBbHeight() * 0.5, 0);
             for (int k = 0; k < 16; k++) {
                 double h1 = hash(k * 1.9), h2 = hash(k * 4.4), h3 = hash(k * 7.7);
                 double an = h1 * 6.28, rr = 0.45 + 0.5 * h2, ph = fract(now * 0.35 + h3);
@@ -604,7 +605,7 @@ public final class CravadaRenderer {
         return r.at(r.chest, w.midX(), 0, w.midZ());
     }
 
-    // ---------- the flight: his own client moves him (smooth), both bodies keep their facing, the target tumbles ----------
+    // ---------- the flight: his own client moves him (smooth), both bodies turn as BTrack says ----------
 
     // The run this client's player is flying in, if any.
     private static Run driving() {
@@ -659,29 +660,41 @@ public final class CravadaRenderer {
         input.shiftKeyDown = false;
     }
 
-    // The target's whole-body turn about its middle (radians, about its own side: negative tips its head back toward
-    // where he faces), at this age of the flight: the preview's tilt (thrown up tumbling, hanging from his hand, swung over
-    // his head, thrown head first, bounced over onto its back).
-    private static double tilt(double a) {
-        double launch = BTrack.LAUNCH, meet = BTrack.CATCH, wind = BTrack.WIND, rel = BTrack.RELEASE, imp = BTrack.IMPACT;
-        if (a < launch) {
-            return -0.25 * out(cl((a - BTrack.HIT) / 1.5, 0, 1));
+    // Where a body's middle is on the track: a curve through the ticks while he spins with the target in his hand (a
+    // straight line between ticks cuts the corners of the circle and pulls the wrist off his fist), straight elsewhere.
+    private static Vec3 centre(Run r, double[][] path, double age) {
+        double[] p = path[Mth.clamp((int) Math.floor(age), 0, BTrack.LENGTH)];
+        Vec3 at;
+        if (age > BTrack.CATCH && age < BTrack.RELEASE) {
+            int i = (int) Math.floor(age);
+            double u = age - i;
+            double[] a = path[Math.max(BTrack.CATCH, i - 1)], c = path[i + 1], d = path[Math.min(BTrack.RELEASE, i + 2)];
+            double[] o = new double[3];
+            for (int k = 0; k < 3; k++) {
+                o[k] = 0.5 * (2 * p[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * p[k] + 4 * c[k] - d[k]) * u * u + (3 * p[k] - a[k] - 3 * c[k] + d[k]) * u * u * u);
+            }
+            at = r.at(r.origin, o[0], o[1], o[2]);
+        } else {
+            at = track(r, path, age);
         }
-        if (a < meet) {
-            return -0.25 - 1.3 * cl((a - launch) / (meet - launch), 0, 1.2);
+        if (age < BTrack.IMPACT - 2) {
+            return at;
         }
-        double caught = -0.25 - 1.3 * cl((meet - launch) / (meet - launch), 0, 1.2);
-        if (a < wind) {
-            return Mth.lerp(out(cl((a - meet) / 2, 0, 1)), caught, -0.3);
-        }
-        if (a < rel) {
-            return Mth.lerp(cl((a - wind) / (rel - wind), 0, 1), -0.3, -Math.PI * 0.95);
-        }
-        if (a < imp) {
-            return -Math.PI * (0.95 + 0.55 * cl((a - rel) / (imp - rel), 0, 1));
-        }
-        // the bounce rolls it the rest of the way over onto its back (-1.5 pi to -2.5 pi: head away from him, face up)
-        return -Math.PI * (1.5 + out(cl((a - imp) / 5, 0, 1)));
+        // never in the floor (the server's own rule): the lying body's middle, or his feet
+        return new Vec3(at.x, Math.max(at.y, groundUnder(at, 3) + (path == BTrack.TARGET ? LYING : 0)), at.z);
+    }
+
+    // The middle of a body on its back, over the ground (the end of BTrack.TARGET).
+    private static final double LYING = 0.08;
+
+    // How the whole body is turned at this age, from standing and facing as the move starts, in the world's axes.
+    private static Quaternionf turn(Run r, float[][] path, double age) {
+        double a = Mth.clamp(age, 0, BTrack.LENGTH);
+        int i = (int) Math.floor(a);
+        float[] p = path[i], q = path[Math.min(i + 1, BTrack.LENGTH)];
+        Quaternionf frame = new Quaternionf().rotationY((float) Math.atan2(r.fwd.x, r.fwd.z));
+        Quaternionf t = new Quaternionf(p[0], p[1], p[2], p[3]).slerp(new Quaternionf(q[0], q[1], q[2], q[3]), (float) (a - i));
+        return new Quaternionf(frame).mul(t).mul(frame.conjugate(new Quaternionf()));
     }
 
     private static final java.util.Set<Integer> TURNED = new java.util.HashSet<>();
@@ -697,40 +710,38 @@ public final class CravadaRenderer {
                 continue;
             }
             double age = now() - r.trackAt;
-            if (age < 0 || age > BTrack.BURST + 14) {
+            boolean his = e.getId() == r.id;
+            if (age < 0 || age > BTrack.BURST + (his ? 12 : 16) || !his && e.getId() != r.targetId) {
                 continue;
             }
+            // each faces the way the move set, whatever its camera does; the rest of the turn is BTrack's
             float yaw = (float) (Mth.atan2(-r.fwd.x, r.fwd.z) * Mth.RAD_TO_DEG);
-            if (e.getId() == r.id) {
-                // he faces the way he flies, whatever his camera does
-                e.yBodyRot = e.yBodyRotO = yaw;
-                return;
+            e.yBodyRot = e.yBodyRotO = his ? yaw : yaw + 180;
+            // the model's middle (16 px up), the point both turn about
+            double h = e.getBbHeight() / 1.8 * 0.9375;
+            // drawn where the track has it: the entity itself trails behind (the network's own smoothing), and the wrist
+            // would be out of his hand. It eases in from where it stood, and the blown up target flies on its own.
+            Vec3 is = e.getPosition(partial), off = Vec3.ZERO;
+            double squash = 0;
+            if (his) {
+                // once he stands on the ground he is where his entity is
+                off = centre(r, BTrack.SUKUNA, age).subtract(is).scale(1 - cl((age - BTrack.LAND - 6) / 6, 0, 1));
+            } else if (age <= BTrack.BURST) {
+                off = centre(r, BTrack.TARGET, age).subtract(is).subtract(0, h, 0);
+                // the blows land in the body: flattened for a moment at the slam, the stomp and each web that cuts under it
+                squash = Math.max(Math.max(hitPulse(age - BTrack.IMPACT, 5) * 0.35, hitPulse(age - BTrack.LAND, 6) * 0.3),
+                        Math.max(Math.max(hitPulse(age - BTrack.WEB2, 4), hitPulse(age - BTrack.WEB3, 4)) * 0.12, hitPulse(age - BTrack.BOOM, 4) * 0.18));
+            } else {
+                off = new Vec3(0, (LYING - h) * (1 - out(cl((age - BTrack.BURST) / 6, 0, 1))), 0);
             }
-            if (e.getId() != r.targetId) {
-                continue;
-            }
-            e.yBodyRot = e.yBodyRotO = yaw + 180;
-            double t = tilt(Math.min(age, BTrack.BURST));
-            // after the burst throws it, it tumbles over once and a half in the air and comes out upright (-2.5 pi to -4 pi)
-            if (age > BTrack.BURST) {
-                t = -Math.PI * (2.5 + 1.5 * out(cl((age - BTrack.BURST) / 16, 0, 1)));
-            }
-            // the blows land in the body: flattened for a moment at the slam, the stomp and each web that cuts under it
-            double squash = Math.max(Math.max(hitPulse(age - BTrack.IMPACT, 5) * 0.35, hitPulse(age - BTrack.LAND, 6) * 0.3),
-                    Math.max(Math.max(hitPulse(age - BTrack.WEB2, 4), hitPulse(age - BTrack.WEB3, 4)) * 0.12, hitPulse(age - BTrack.BOOM, 4) * 0.18));
-            double h = e.getBbHeight() / 2;
-            double feet = Mth.lerp(partial, e.yo, e.getY());
-            // the body's middle where the track has it (lying, it is lower than standing feet allow), never in the floor
-            double centre = track(r, BTrack.TARGET, Math.min(age, BTrack.BURST)).y;
-            double want = Math.max(centre, feet + 0.15);
-            double dy = age < BTrack.IMPACT - 1 || age > BTrack.BURST ? 0 : Math.min(0, want - (feet + h));
+            off = off.scale(cl(age / 3, 0, 1));
             var pose = event.getPoseStack();
             pose.pushPose();
-            pose.translate(0, h + dy - squash * 0.25, 0);
+            pose.translate(off.x, off.y + h - squash * 0.05, off.z);
             if (squash > 0) {
                 pose.scale((float) (1 + squash * 0.35), (float) (1 - squash), (float) (1 + squash * 0.35));
             }
-            pose.mulPose(new Quaternionf().rotateAxis((float) -t, (float) r.left.x, 0, (float) r.left.z));
+            pose.mulPose(turn(r, his ? BTrack.SUKUNA_TURN : BTrack.TARGET_TURN, age));
             pose.translate(0, -h, 0);
             TURNED.add(e.getId());
             return;

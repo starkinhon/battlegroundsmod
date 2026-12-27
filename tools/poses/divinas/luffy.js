@@ -37,14 +37,21 @@ const bazuca = (T1, T2, sai, fim, y = 0, extra = 0) => [
 // gargalhada do Nika: a mão na testa, a barriga pra cima, uma perna no ar
 const RI = (t, d) => ({ t, ...BASE, hip: [0, 11.6 + .4 * d, -.6], fr: [-2.6, 0, .4], fl: [3.2, 3.4 + 1.6 * d, 7.6], cy: 6, lean: -20 - 3 * d, tilt: 3 * d, ra: [-24, 62], re: .75, la: [-58, -30 + 8 * d], le: .3, hp: -24 - 4 * d, ease: 'inout' });
 
+// Gear 2: agachado com o punho no chão
+const G2 = { ...BASE, hip: [1.4, 8.4, -5], fr: [-10.4, 0, .4], fl: [11, 0, .4], cy: 20, lean: 62, ra: [80, -82], sr: [1.4, 0, 0], la: [-190, -56], le: .4, sl: [2.4, 2.4, -1], hp: 50 };
+
 const CLIPES = {
   // ---- entrar no Gear (segurando ou no H): a pose fecha até o tick 4 e o corpo volta sozinho ----
   'luffy.carga1': [{ t: 0, ...PARADO }, { t: 4, nome: 'O braço pra trás', ...ARMA(), ease: 'out' }, { t: 24, cy: -48, lean: -12, ease: 'linear' }, { t: 34, ...FIM }, { t: 64, ease: 'linear' }],
+  // referência clara (anime, contra o Blueno): pernas muito abertas, o punho direito reto no chão entre os pés, a mão
+  // esquerda no joelho com o cotovelo pra fora e a cabeça pendurada; depois ele levanta com a palma na frente e o punho atrás
   'luffy.carga2': [
-    { t: 0, ...PARADO }, { t: 3, nome: 'Abre a base', ...BASE, hip: [0, 9, -1], fr: [-6, 0, 1.4], fl: [6, 0, 1.4], cy: 10, lean: 20, ra: [60, -40], la: [-10, 40], hp: -8, ease: 'out' },
-    { t: 5, nome: 'Punho no chão', hip: [0, 6.4, -3], fr: [-7.4, 0, 2.6], fl: [7.4, 0, 2.6], cy: 22, lean: 50, tilt: 4, la: [30, -80], xl: 1.06, ra: [36, -36], re: .5, hp: -34, ease: 'in' },
-    ...[8, 12, 16, 20].map((t, i) => ({ t, hip: [0, 6.4 - (i % 2 ? 0 : .6), -3], lean: 50 + (i % 2 ? 0 : 3), hp: -34 - (i % 2 ? 0 : 3), ease: 'inout' })),
-    { t: 26, nome: 'Levanta soltando vapor', hip: [0, 10, -1], fr: [-5, 0, 0], fl: [5, 0, 1], cy: -6, lean: 14, tilt: 0, ra: [40, -56], re: .2, la: [-34, -60], xl: 1, hp: -8, ease: 'inout' }, { t: 36, ...FIM }, { t: 64, ease: 'linear' }],
+    { t: 0, ...PARADO }, { t: 2.6, nome: 'Ergue o punho', ...BASE, hip: [0, 11.4, -1], fr: [-6, 0, .6], fl: [6, 0, .6], cy: -14, lean: -8, ra: [20, 96], la: [-50, -20], hp: -14, ease: 'out' },
+    { t: 5, nome: 'Punho no chão', ...G2, hip: [1.4, 7.6, -5], lean: 67, hp: 40, ease: 'in' }, { t: 6.6, ...G2, ease: 'out' },
+    ...[9, 13, 17, 21].flatMap((t, i) => [{ t: t - .2, ...G2, ease: 'linear' }, { t: t + .8, nome: i ? undefined : 'O sangue bombeia', ...G2, hip: [1.4, 7.5 - .15 * i, -5], lean: 67 + i, sl: [2.4, 3.8, -1], hp: 60, ease: 'out' }, { t: t + 2.8, ...G2, ease: 'inout' }]),
+    { t: 26, nome: 'Levanta o rosto', ...G2, hip: [1.4, 8.4, -5.2], lean: 56, cy: 16, hp: -26, ease: 'inout' }, { t: 28.4, lean: 59, hp: -30, ease: 'linear' },
+    { t: 31, nome: 'Explode o vapor', ...BASE, hip: [0, 9.6, -1.6], fr: [-5.6, 0, -5.4], fl: [5, 0, 5], cy: -44, lean: 8, tilt: 3, ra: [118, -28], re: .4, la: [-44, 8], xl: 1.12, hp: -6, ease: 'in' },
+    { t: 32.4, xl: 1, lean: 5, ease: 'out' }, { t: 40, nome: 'Pronto pro Jet', hip: [0, 9.3, -1.6], cy: -47, lean: 7, ease: 'inout' }, { t: 52, ...FIM }, { t: 64, ease: 'linear' }],
   'luffy.carga3': [
     { t: 0, ...PARADO }, { t: 2.4, nome: 'Morde o polegar', ...BASE, hip: [0, 10.8, -.6], fr: [-3.4, 0, -2.4], fl: [3.4, 0, 2.6], cy: 14, lean: 12, ra: [-28, 34], re: .6, la: [-52, -40], hp: 10, ease: 'out' }, { t: 4, lean: 16, hp: 16, ease: 'linear' },
     { t: 7, nome: 'Sopra', hip: [0, 9.8, -1.4], fr: [-4.6, 0, -3.4], fl: [4.6, 0, 3], cy: 6, lean: -16, ra: [-24, 40], la: [-80, -10], hp: -18, ease: 'inout' },
@@ -119,7 +126,7 @@ const SKILLS = [
   L('gatling1', 'Gatling', 'X', [[20, 'último soco']], [[2, 'começa']]), L('gatling2', 'Jet Gatling', 'X', [[18, 'último soco']], [[2, 'começa']]), L('gatling3', 'Elephant Gatling', 'X', [[26, 'último soco']], [[2, 'começa']]), L('gatling4', 'Kong Organ', 'X', [[22, 'último soco']], [[2, 'começa']]), L('gatling5', 'Gatling do Nika', 'X', [[24, 'último soco']], [[2, 'começa']]),
   L('bazooka1', 'Bazooka', 'C', [[6.4, 'as palmas']]), L('bazooka2', 'Jet Bazooka', 'C', [[2.8, 'as palmas']]), L('bazooka3', 'Grizzly Magnum', 'C', [[13.4, 'as palmas']]), L('bazooka4', 'Leo Bazooka', 'C', [[10, 'as palmas']], [[3, 'os braços sobem']]), L('bazooka5', 'Bazooka do Nika', 'C', [[9.2, 'CLAP']]),
   L('v1', 'Rifle', 'V', [[2.6, 'fura']]), L('v2', 'Jet Mergulho', 'V', [[6, 'soco no chão']], [[1, 'some'], [15, 'mortal']]), L('v3', 'Fusen', 'V', [], [[5, 'cheio'], [25, 'esvazia']]), L('v4', 'King Kong Gun', 'V', [[1.4, 'soco']]), L('v5', 'Kaminari', 'V', [[22.6, 'o raio bate']], [[3, 'pega o raio'], [12, 'vira borracha']]),
-  { id: 'luffy.carga2', nome: 'Entra no Gear 2', tecla: 'H', ...SO('luffy.carga2'), marcas: [{ t: 5, n: 'punho no chão' }] }, { id: 'luffy.carga3', nome: 'Entra no Gear 3', tecla: 'H', ...SO('luffy.carga3'), marcas: [{ t: 5, n: 'sopra' }] }, { id: 'luffy.carga4', nome: 'Entra no Gear 4', tecla: 'H', ...SO('luffy.carga4'), marcas: [{ t: 5, n: 'estufa' }] }, { id: 'luffy.carga5', nome: 'Entra no Gear 5', tecla: 'B, barra cheia', ...SO('luffy.carga5'), marcas: [{ t: 0, n: 'tambor' }, { t: 8, n: 'tambor' }, { t: 20, n: 'tambor' }] },
+  { id: 'luffy.carga2', nome: 'Entra no Gear 2', tecla: 'H', ...SO('luffy.carga2'), marcas: [{ t: 2.6, n: 'ergue o punho' }, { t: 5, n: 'punho no chão', hit: 1 }, { t: 9, n: 'bombeia' }, { t: 13, n: 'bombeia' }, { t: 17, n: 'bombeia' }, { t: 21, n: 'bombeia' }, { t: 31, n: 'levanta soltando vapor' }] }, { id: 'luffy.carga3', nome: 'Entra no Gear 3', tecla: 'H', ...SO('luffy.carga3'), marcas: [{ t: 5, n: 'sopra' }] }, { id: 'luffy.carga4', nome: 'Entra no Gear 4', tecla: 'H', ...SO('luffy.carga4'), marcas: [{ t: 5, n: 'estufa' }] }, { id: 'luffy.carga5', nome: 'Entra no Gear 5', tecla: 'B, barra cheia', ...SO('luffy.carga5'), marcas: [{ t: 0, n: 'tambor' }, { t: 8, n: 'tambor' }, { t: 20, n: 'tambor' }] },
   { id: 'luffy.carga1', nome: 'Volta do Gear 2', tecla: 'Shift+H', ...SO('luffy.carga1'), marcas: [{ t: 4, n: 'braço pra trás' }] },
 ];
 // tick em que andar já corta a pose (quando o golpe solta o corpo)
