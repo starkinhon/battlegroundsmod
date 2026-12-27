@@ -13,10 +13,11 @@ const PIVO = { head: [0, 0, 0], body: [0, 0, 0], armR: [-5, 2, 0], armL: [5, 2, 
 // segura: a última pose fica parada até este tick (tecla ainda apertada).
 // espada: grava também o osso Item, o giro do que está na mão direita, pra lâmina apontar pra onde "bl" e "ed" mandam.
 // No quadro da mão (x = direita dele, y = frente, z = pro ombro) a espada parada aponta pra frente, 1.46 graus pra cima (tools/espada/rig.js).
-const EM_PE = 1.46 * Math.PI / 180, BN = new T.Matrix4().makeBasis(new T.Vector3(0, Math.cos(EM_PE), Math.sin(EM_PE)), new T.Vector3(0, -Math.sin(EM_PE), Math.cos(EM_PE)), new T.Vector3(1, 0, 0)).transpose();
-function pulso(s) {
+// Arma segurada em outro ângulo: espada: -8 (graus) no lugar de true. Os das armas das SubAlmas estão em ../subalmas/README.md.
+const BN = {}, repouso = g => { const a = (g === true ? 1.46 : g) * Math.PI / 180; return BN[g] ||= new T.Matrix4().makeBasis(new T.Vector3(0, Math.cos(a), Math.sin(a)), new T.Vector3(0, -Math.sin(a), Math.cos(a)), new T.Vector3(1, 0, 0)).transpose(); };
+function pulso(s, espada) {
   const iv = s.armR.q.clone().invert().multiply(s.blade.q), m = v => { v.applyQuaternion(iv); return new T.Vector3(-v.x, v.z, v.y); };
-  const M = new T.Matrix4().makeBasis(m(new T.Vector3(1, 0, 0)), m(new T.Vector3(0, 1, 0)), m(new T.Vector3(0, 0, 1))).multiply(BN), e = new T.Euler().setFromRotationMatrix(M, 'ZYX');
+  const M = new T.Matrix4().makeBasis(m(new T.Vector3(1, 0, 0)), m(new T.Vector3(0, 1, 0)), m(new T.Vector3(0, 0, 1))).multiply(repouso(espada)), e = new T.Euler().setFromRotationMatrix(M, 'ZYX');
   return [e.x * G, e.y * G, e.z * G];
 }
 // o mesmo giro tem duas escritas: fica a mais perto da chave anterior (na primeira, a mais perto de parado)
@@ -29,8 +30,8 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
   const tempos = [], G3 = q => { const e = new T.Euler().setFromQuaternion(q, 'ZYX'); return [e.x * G, e.y * G, e.z * G]; };
   // corte rápido de espada ganha chaves no meio (uma a cada 12 graus do braço ou da lâmina), senão ela entorta entre uma e outra
   const vira = (t, u) => {
-    const a = B.solve(ks, quando(t)), b = B.solve(ks, quando(u)), ra = G3(a.armR.q), pa = segue(pulso(a));
-    return Math.max(a.blade.q.angleTo(b.blade.q) * G, ...segue(G3(b.armR.q), ra).map((x, i) => Math.abs(x - ra[i])), ...segue(pulso(b), pa).map((x, i) => Math.abs(x - pa[i])));
+    const a = B.solve(ks, quando(t)), b = B.solve(ks, quando(u)), ra = G3(a.armR.q), pa = segue(pulso(a, espada));
+    return Math.max(a.blade.q.angleTo(b.blade.q) * G, ...segue(G3(b.armR.q), ra).map((x, i) => Math.abs(x - ra[i])), ...segue(pulso(b, espada), pa).map((x, i) => Math.abs(x - pa[i])));
   };
   for (let t = 0; t <= fim + 1e-6; t += .5) {
     const n = espada && t ? Math.min(8, Math.max(1, Math.ceil(vira(t - .5, t) / 12))) : 1;
@@ -49,7 +50,7 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
       por('rotation', r, 2); por('position', [-(m[0] - d[0]), -(m[1] - d[1]), m[2] - d[2]], 3);
       if (n[0] === 'a') por('scale', [1, s[n].x, 1], 3);
     }
-    if (espada) (canais['item:rotation'] ||= []).push({ timestamp: tempo, target: (ant.item = segue(pulso(s), ant.item)).map(x => +x.toFixed(2)), interpolation: 'linear' });
+    if (espada) (canais['item:rotation'] ||= []).push({ timestamp: tempo, target: (ant.item = segue(pulso(s, espada), ant.item)).map(x => +x.toFixed(2)), interpolation: 'linear' });
   }
   for (const k in canais) {
     // braço que nunca estica não precisa do canal; chaves repetidas no meio também saem

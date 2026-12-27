@@ -140,7 +140,7 @@ public final class Choso {
         int bossHold = 14 + SubCommon.RANDOM.nextInt(24);
         int min = 8;
         int id = SubNet.newId();
-        SubCommon.pose(caster, "jj.blood_charge");
+        SubCommon.pose(caster, "choso.carga");
         SubCommon.busy(caster, FULL + 30);
         SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1f, 0.6f);
         float[] k = {0};
@@ -150,6 +150,7 @@ public final class Choso {
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "choso.");
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -173,7 +174,7 @@ public final class Choso {
                 // now 0.75 s tapped up to 2 s fully charged.
                 pour[0] = 15 + Math.round(25 * k[0]);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
-                SubCommon.pose(caster, "jj.blood_shoot");
+                SubCommon.pose(caster, "choso.jato");
                 SubCommon.busy(caster, pour[0] + 4);
                 DbCommon.screen(level, hands, 29);
                 SubCommon.sound(level, hands, SoundEvents.TRIDENT_THROW.value(), 1.4f, 1.6f);
@@ -207,6 +208,9 @@ public final class Choso {
             if (t % 3 == 0) {
                 SubCommon.sound(level, end, SoundEvents.HONEY_BLOCK_BREAK, 0.9f, 0.7f);
             }
+            if (last) {
+                SubCommon.letGo(caster, "choso.jato");
+            }
             return last;
         });
         return true;
@@ -223,7 +227,7 @@ public final class Choso {
         SubCommon.Guard guard = SubCommon.guard(caster);
         long start = level.getGameTime();
         ORBS.put(caster.getUUID(), new long[] {31, start});
-        SubCommon.pose(caster, "jj.supernova");
+        SubCommon.pose(caster, "choso.nova");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 1, 12);
         SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_PLACE, 1.4f, 0.6f);
@@ -270,7 +274,7 @@ public final class Choso {
         SubNet.send(level, SubNet.BLOOD_ORBS, caster.getId(), c, Vec3.ZERO, 0, 0, 1);
         SubNet.send(level, SubNet.SUPERNOVA_BURST, 0, c, Vec3.ZERO, mask, angle(age), 0);
         DbCommon.screen(level, c, 30);
-        SubCommon.pose(caster, "jj.supernova_burst");
+        SubCommon.pose(caster, "choso.estoura");
         for (LivingEntity t : Combat.inRadius(level, c, 4.5, caster)) {
             Combat.hurtMagic(caster, t, 3.6f * count);
             Stun.apply(t, 10 + 3 * count);
@@ -315,7 +319,7 @@ public final class Choso {
         double speed = 1.6;
         LivingEntity target = JjCommon.target(caster, range);
         Vec3 aim = target != null ? null : SubCommon.aimPoint(caster, range);
-        SubCommon.pose(caster, "jj.rope_throw");
+        SubCommon.pose(caster, "choso.laco");
         SubCommon.busy(caster, 10);
         DbCommon.cooldown(caster, 2, 12);
         SubCommon.sound(level, caster.position(), SoundEvents.FISHING_BOBBER_THROW, 1.2f, 0.7f);
@@ -388,7 +392,7 @@ public final class Choso {
     private static void pull(LivingEntity caster, ServerLevel level, LivingEntity target) {
         BOUND.remove(caster.getUUID());
         SubCommon.clearState(target, JjCommon.BOUND);
-        SubCommon.pose(caster, "jj.rope_pull");
+        SubCommon.pose(caster, "choso.puxa");
         SubCommon.busy(caster, 12);
         DbCommon.cooldown(caster, 2, 260);
         int id = SubNet.newId();
@@ -435,7 +439,7 @@ public final class Choso {
         int after = 8;
         double len = 40;
         int id = SubNet.newId();
-        SubCommon.pose(caster, "jj.blood_charge");
+        SubCommon.pose(caster, "choso.carga");
         SubCommon.busy(caster, charge + sweep + 6);
         Freeze.holdLookFree(caster, charge + sweep);
         // Not crushed while he charges: his blood hardens round him.
@@ -449,6 +453,7 @@ public final class Choso {
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "choso.");
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
@@ -470,7 +475,7 @@ public final class Choso {
             if (t == 0) {
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
-                SubCommon.pose(caster, "jj.blood_shoot");
+                SubCommon.pose(caster, "choso.maximo");
                 DbCommon.screen(level, hands, 30);
                 aim[0] = caster.getYRot();
                 aim[1] = Mth.clamp(caster.getXRot(), -30, 20);
@@ -579,7 +584,7 @@ public final class Choso {
         Vec3[] goal = {SubCommon.ground(level, t != null ? t.position() : SubCommon.aimPoint(caster, 22))};
         int id = SubNet.newId();
         int windup = 7;
-        SubCommon.pose(caster, "jj.block_throw");
+        SubCommon.pose(caster, "choso.meteoro");
         SubCommon.busy(caster, windup + 4);
         SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_PLACE, 1.4f, 0.5f);
         Vec3[] from = {null};

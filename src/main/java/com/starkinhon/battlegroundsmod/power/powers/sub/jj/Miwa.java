@@ -190,7 +190,7 @@ public final class Miwa {
         // Bosses let go in the window now and then (a Batto Perfeito), otherwise early.
         int bossHold = SubCommon.RANDOM.nextFloat() < 0.4f ? at : 3 + SubCommon.RANDOM.nextInt(Math.max(1, at - PERFECT_WIN - 3));
         int ring = SubNet.newId(), inner = SubNet.newId();
-        SubCommon.pose(caster, "jj.batto_stance");
+        SubCommon.pose(caster, "miwa.postura");
         SubCommon.busy(caster, most + 12);
         SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.6f);
         if (at == PERFECT_AT_DOMAIN) {
@@ -199,6 +199,7 @@ public final class Miwa {
         Tasks.add(age -> {
             boolean win = Math.abs(age - at) <= PERFECT_WIN;
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "miwa.postura");
                 rings(level, caster, ring, inner, 0, win, true);
                 return true;
             }
@@ -254,7 +255,7 @@ public final class Miwa {
         }
         Vec3 end = goal;
         Vec3[] at = {start};
-        SubCommon.pose(caster, "jj.batto_draw");
+        SubCommon.pose(caster, "miwa.saque");
         SubCommon.busy(caster, dash + 8);
         JjCommon.carry(caster, dash, at);
         Vec3 c = chest(caster);
@@ -285,6 +286,7 @@ public final class Miwa {
         }
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "miwa.saque");
                 Freeze.free(caster);
                 return true;
             }
@@ -429,7 +431,7 @@ public final class Miwa {
                     Vec3 to = SubCommon.flat(e.position().subtract(caster.position()));
                     flash[0] = SubCommon.flat(e.position().subtract(center));
                     flashes[0]++;
-                    SubCommon.pose(caster, "jj.batto_draw");
+                    SubCommon.pose(caster, flashes[0] % 2 == 0 ? "miwa.volta" : "miwa.corte");
                     arc(level, chest(caster), to, 2.4f, 2.0f, flashes[0] % 2 == 0 ? 0.14f : -0.14f, 0);
                     cutLine(level, e, -0.61, 1.175, 1, 1, 1.4f, 0.08f);
                     hurt(caster, level, e, 7, JjCommon.control(caster, e, 15), false);
@@ -520,7 +522,7 @@ public final class Miwa {
         }
         Vec3 end = goal;
         Vec3[] at = {start};
-        SubCommon.pose(caster, "jj.line_cut");
+        SubCommon.pose(caster, "miwa.linha");
         SubCommon.busy(caster, dash + 12);
         JjCommon.carry(caster, dash, at);
         SubCommon.sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.9f);
@@ -533,6 +535,7 @@ public final class Miwa {
         float mult = spend(caster);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "miwa.linha");
                 Freeze.free(caster);
                 return true;
             }
@@ -573,7 +576,7 @@ public final class Miwa {
     // ---------- B: New Shadow Counter ----------
 
     private static boolean counterStance(LivingEntity caster, ServerLevel level) {
-        SubCommon.pose(caster, "jj.miwa_counter");
+        SubCommon.pose(caster, "miwa.contra");
         SubCommon.busy(caster, COUNTER_TICKS);
         SubCommon.setState(caster, COUNTER, COUNTER_TICKS);
         SubCommon.sound(level, caster.position(), SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1.9f);
@@ -624,7 +627,7 @@ public final class Miwa {
             miwa.setYRot(yaw);
             miwa.setYHeadRot(yaw);
             miwa.yBodyRot = yaw;
-            SubCommon.pose(miwa, "jj.batto_draw");
+            SubCommon.pose(miwa, "miwa.contra_saque");
             arc(level, chest(miwa), face, 2.6f, 2.4f, 0.15f, 0);
             SubCommon.sound(level, to, SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 1.8f);
             float mult = spend(miwa);
@@ -663,7 +666,7 @@ public final class Miwa {
         LUA.add(caster.getUUID());
         boolean mob = !(caster instanceof Player);
         int ticks = mob ? 60 : LUA_TICKS;
-        SubCommon.pose(caster, "jj.miwa_lua");
+        SubCommon.pose(caster, "miwa.lua");
         SubCommon.busy(caster, ticks + 10);
         DbCommon.cooldown(caster, 3, 20);
         if (mob) {
@@ -682,6 +685,7 @@ public final class Miwa {
             Vec3 center = at[0];
             Vec3 fl = new Vec3(flash[0].x, flashes[0], flash[0].z);
             if (guard.broken() || !caster.isAlive() || Stun.is(caster)) {
+                SubCommon.cutPose(caster, "miwa.lua");
                 LUA.remove(caster.getUUID());
                 Freeze.free(caster);
                 SubCommon.clearState(caster, JjCommon.SIMPLE_DOMAIN);
@@ -710,7 +714,7 @@ public final class Miwa {
             LUA.remove(caster.getUUID());
             Freeze.free(caster);
             SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, 1, (float) R, 1);
-            SubCommon.pose(caster, "jj.batto_draw");
+            SubCommon.pose(caster, "miwa.lua_saque");
             Vec3 fwd = SubCommon.flat(caster.getLookAngle());
             Vec3 ring = center.add(0, 1.0, 0);
             arc(level, ring, fwd, (float) R, Mth.TWO_PI, -0.05f, 1);

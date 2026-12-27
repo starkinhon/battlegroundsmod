@@ -183,7 +183,7 @@ public final class Inumaki {
     private static boolean stop(LivingEntity caster, ServerLevel level) {
         boolean mega = SubCommon.hasState(caster, MEGA);
         List<LivingEntity> ts = takers(caster, level, 15, mega);
-        SubCommon.pose(caster, "jj.speak");
+        SubCommon.pose(caster, "inumaki.fala");
         SubCommon.busy(caster, 8);
         if (mega) {
             megaVoice(caster, level, V_MEGA, W_STOP);
@@ -257,7 +257,7 @@ public final class Inumaki {
             JjCommon.shorten(caster, 1, 40);
             return false;
         }
-        SubCommon.pose(caster, "jj.speak_hard");
+        SubCommon.pose(caster, "inumaki.esmaga");
         SubCommon.busy(caster, 12);
         if (mega) {
             megaVoice(caster, level, V_MEGA, W_CRUSH);
@@ -327,7 +327,7 @@ public final class Inumaki {
     private static boolean sleep(LivingEntity caster, ServerLevel level) {
         boolean mega = SubCommon.hasState(caster, MEGA);
         List<LivingEntity> ts = takers(caster, level, 8, mega);
-        SubCommon.pose(caster, "jj.speak");
+        SubCommon.pose(caster, "inumaki.fala");
         SubCommon.busy(caster, 8);
         if (mega) {
             megaVoice(caster, level, V_MEGA_SLEEP, W_SLEEP);
@@ -365,7 +365,7 @@ public final class Inumaki {
     // ---------- B: Megaphone ----------
 
     private static boolean megaphone(LivingEntity caster, ServerLevel level) {
-        SubCommon.pose(caster, "jj.megaphone");
+        SubCommon.pose(caster, "inumaki.megafone");
         SubCommon.busy(caster, 6);
         SubCommon.setState(caster, MEGA, 120);
         SubNet.send(level, SubNet.MEGAPHONE, caster.getId(), caster.position(), Vec3.ZERO, 1, 0, 0);
@@ -386,7 +386,7 @@ public final class Inumaki {
         boolean empty = throat(caster) < 1;
         int inhale = 12;
         float len = 30, speed = 1.6f;
-        SubCommon.pose(caster, "jj.inhale");
+        SubCommon.pose(caster, "inumaki.inspira");
         SubCommon.busy(caster, inhale + 24);
         Freeze.holdLookFree(caster, inhale);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, inhale + 4, 2, false, false));
@@ -396,6 +396,7 @@ public final class Inumaki {
         Vec3[] aim = new Vec3[2];
         Tasks.add(age -> {
             if (guard[0].broken() || !caster.isAlive()) {
+                SubCommon.cutPose(caster, "inumaki.");
                 Freeze.free(caster);
                 return true;
             }
@@ -407,7 +408,7 @@ public final class Inumaki {
                 Vec3 dir = caster.getLookAngle();
                 aim[0] = m;
                 aim[1] = dir;
-                SubCommon.pose(caster, "jj.shout");
+                SubCommon.pose(caster, "inumaki.grita");
                 voice(caster, level, m, m.add(dir.scale(len)), 9, V_BLOW, W_BLOW);
                 ripples(level, m, m.add(dir.scale(len)), 9, 1.6f);
                 DbCommon.screen(level, m.add(dir.scale(2)), 33);
@@ -563,7 +564,7 @@ public final class Inumaki {
             SubCommon.warn(caster, "inumaki.no_target");
             return false;
         }
-        SubCommon.pose(caster, "jj.shout");
+        SubCommon.pose(caster, "inumaki.grita");
         SubCommon.busy(caster, 16);
         if (mega) {
             megaVoice(caster, level, V_EXPLODE, W_EXPLODE);

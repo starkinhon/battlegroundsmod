@@ -434,24 +434,11 @@ S['nr.bandana'] = hold(nrBand, 4, 62, 8);
 
 for (const k in S) S[k].keys = S[k].keys.map(fix);
 
-// ===================== SUBALMAS DE JUJUTSU (Itadori, Choso, Nanami, Nobara, Todo, Inumaki, Miwa) =====================
+// ===================== SUBALMAS DE JUJUTSU =====================
+// Quase tudo daqui foi refeito em subalmas/ (27/12/2026). Ficou o que ainda é usado: a investida e o salto
+// (Toji, Toji Divino), o domínio do Itadori e o soco no chão do Nanami.
 // Each one follows the character: Itadori all body and energy, Choso calm and exact, Nanami formal (no wasted motion),
 // Nobara cocky with the hammer, Todo huge and brash, Inumaki one hand always at the collar, Miwa the iaido stance.
-// jj.div_punch: W5 E12 back8. Itadori's straight right, pulled back first, the whole body behind it.
-const jjPunch = { twist: -26, lean: 14, ...wide, ra: { yaw: -4, pitch: 2 }, la: { yaw: 20, pitch: -70 }, head: { yaw: 0, pitch: 0 } };
-S['jj.div_punch'] = hold(jjPunch, 5, 12, 8, { ...jjPunch, twist: 30, lean: 4, ra: { yaw: 30, pitch: -70 }, la: { yaw: -20, pitch: -30 } });
-// jj.bf_ready: W3 E18 back6. The fist cocked at the hip, knees bent, eyes on the target: waiting for the ring to close.
-const jjCock = { twist: 30, lean: 8, ...wide, ra: { yaw: 34, pitch: -74 }, la: { yaw: -26, pitch: -24 }, head: { yaw: -14, pitch: 4 } };
-S['jj.bf_ready'] = hold(jjCock, 3, 18, 6);
-// jj.bf_punch: W1 E18 back8. The Black Flash: the arm all the way out and held there through the lightning.
-const jjBlack = { twist: -34, lean: 18, ...wide, drop: 2.2, ra: { yaw: -2, pitch: 6 }, la: { yaw: 30, pitch: -64 }, head: { yaw: 6, pitch: -2 } };
-S['jj.bf_punch'] = hold(jjBlack, 1, 18, 8);
-// jj.manji_guard: W2 E20 back6. Forearms crossed high in front of the face, weight on the back foot.
-const jjGuard = { lean: -4, ...stance, ra: { yaw: -46, pitch: 24 }, la: { yaw: -46, pitch: 30 }, head: { yaw: 0, pitch: 8 } };
-S['jj.manji_guard'] = hold(jjGuard, 2, 20, 6);
-// jj.manji_kick: W2 E8 back8. The high kick out of the guard, the leg straight up, arms flung out for balance.
-const jjKick = { twist: -20, lean: -20, rl: { pitch: 120, out: 4 }, ll: { pitch: -6, out: 3 }, ra: { yaw: 50, pitch: -40 }, la: { yaw: 50, pitch: -30 }, head: { yaw: 0, pitch: -6 } };
-S['jj.manji_kick'] = hold(jjKick, 2, 8, 8, { ...jjKick, lean: 0, rl: { pitch: 40, out: 3 } });
 // jj.dash_charge: W3 E14 back4. Down like a sprinter in the blocks, one hand nearly on the ground.
 const jjSet = { twist: 10, lean: 40, drop: 6, rl: { pitch: -40, out: 4 }, ll: { pitch: 50, out: 4 }, ra: { yaw: 10, pitch: -110 }, la: { yaw: 6, pitch: -40 }, head: { yaw: 0, pitch: -30 } };
 S['jj.dash_charge'] = hold(jjSet, 3, 14, 4);
@@ -461,44 +448,14 @@ S['jj.dash_run'] = hold(jjRun, 1, 14, 4);
 // jj.dash_knee: W1 E8 back10. The flying knee: the knee driven up into the target, both arms thrown back.
 const jjKnee = { lean: 10, rl: { pitch: 104, out: 2 }, ll: { pitch: -20, out: 3 }, ra: { yaw: 20, pitch: -140 }, la: { yaw: 20, pitch: -140 }, head: { yaw: 0, pitch: 6 } };
 S['jj.dash_knee'] = hold(jjKnee, 1, 8, 10);
-// jj.blood_charge: W4 E62 back8. Choso's palms pressed together in front of the chest, still, the blood compressing.
-const jjPalms = { lean: 2, ...stance, ra: { yaw: -40, pitch: -14 }, la: { yaw: -40, pitch: -14 }, head: { yaw: 0, pitch: 6 } };
-S['jj.blood_charge'] = hold(jjPalms, 4, 62, 8);
-// jj.blood_shoot: W1 E10 back8. The palms open forward, the line already gone.
-const jjShoot = { lean: -4, ...stance, ra: { yaw: -16, pitch: 4 }, la: { yaw: -16, pitch: 2 }, head: { yaw: 0, pitch: 0 } };
-S['jj.blood_shoot'] = hold(jjShoot, 1, 10, 8);
-// jj.supernova: W3 E12 back6. The hands part slowly from the chest and the orbs leave them.
-const jjOrbs = { lean: -2, ...stance, ra: { yaw: 40, pitch: -30 }, la: { yaw: 40, pitch: -30 }, head: { yaw: 0, pitch: 4 } };
-S['jj.supernova'] = hold(jjOrbs, 3, 12, 6, jjPalms);
-// jj.supernova_burst: W1 E8 back8. Both arms flung wide: the orbs burst.
-const jjBurst = { lean: -6, ...wide, ra: { yaw: 80, pitch: -10 }, la: { yaw: 80, pitch: -10 }, head: { yaw: 0, pitch: -6 } };
-S['jj.supernova_burst'] = hold(jjBurst, 1, 8, 8);
-// jj.rope_throw: W2 E10 back8. The right arm whipped forward and across, letting the rope go.
-const jjWhip = { twist: -24, lean: 8, ...stance, ra: { yaw: -30, pitch: -6 }, la: { yaw: 20, pitch: -80 }, head: { yaw: 0, pitch: 0 } };
-S['jj.rope_throw'] = hold(jjWhip, 2, 10, 8, { ...jjWhip, twist: 20, ra: { yaw: 40, pitch: 30 } });
-// jj.rope_pull: W1 E8 back8. The rope yanked back with both hands, leaning away from it.
-const jjYank = { twist: 20, lean: -16, ...wide, ra: { yaw: 10, pitch: -60 }, la: { yaw: -10, pitch: -40 }, head: { yaw: 0, pitch: -4 } };
-S['jj.rope_pull'] = hold(jjYank, 1, 8, 8);
 // jj.scale_punch / jj.scale_punch_l: W1 E4 back3. Short, exact punches, right and left.
 const jjJabR = { twist: -18, lean: 10, ...stance, ra: { yaw: -6, pitch: 0 }, la: { yaw: -30, pitch: -40 }, head: { yaw: 0, pitch: 0 } };
 S['jj.scale_punch'] = hold(jjJabR, 1, 4, 3);
 const jjJabL = { twist: 18, lean: 10, ...stance, ra: { yaw: -30, pitch: -40 }, la: { yaw: -6, pitch: 0 }, head: { yaw: 0, pitch: 0 } };
 S['jj.scale_punch_l'] = hold(jjJabL, 1, 4, 3);
-// jj.uppercut: W1 E6 back8. The right fist up past the head, rising onto the toes.
-const jjUpper = { twist: -20, lean: -14, ...stance, ra: { yaw: -10, pitch: 80 }, la: { yaw: 10, pitch: -70 }, head: { yaw: 0, pitch: -20 } };
-S['jj.uppercut'] = hold(jjUpper, 1, 6, 8, { ...jjUpper, lean: 12, drop: 3, ra: { yaw: 20, pitch: -80 } });
-// jj.ratio_cut: W2 E6 back8. Nanami's blade swept across from right to left, nothing more than needed.
-const jjCut = { twist: -30, lean: 8, ...stance, ra: { yaw: -40, pitch: -10 }, la: { yaw: 10, pitch: -80 }, head: { yaw: 0, pitch: 0 } };
-S['jj.ratio_cut'] = hold(jjCut, 2, 6, 8, { ...jjCut, twist: 30, ra: { yaw: 70, pitch: 10 } });
-// jj.ratio_crit: W3 E6 back10. The blade driven straight into the 7:3 point, the arm locked.
-const jjThrust = { twist: -20, lean: 18, ...wide, ra: { yaw: -4, pitch: -2 }, la: { yaw: 16, pitch: -84 }, head: { yaw: 0, pitch: -2 } };
-S['jj.ratio_crit'] = hold(jjThrust, 3, 6, 10);
 // jj.slam_leap: W2 E8 back4. Up in the air, the right fist raised over the head, knees bent.
 const jjLeap = { lean: -4, rl: { pitch: 50, out: 4 }, ll: { pitch: 40, out: 4 }, ra: { yaw: 10, pitch: 120 }, la: { yaw: 30, pitch: -40 }, head: { yaw: 0, pitch: 20 } };
 S['jj.slam_leap'] = hold(jjLeap, 2, 8, 4);
-// jj.slam_fist: W3 E10 back10. The fist driven into the ground, body bent over it, one knee down.
-const jjSlam = { lean: 44, drop: 6, rl: { pitch: -30, out: 4 }, ll: { pitch: 70, out: 4 }, ra: { yaw: 0, pitch: -150 }, la: { yaw: 30, pitch: -60 }, head: { yaw: 0, pitch: -20 } };
-S['jj.slam_fist'] = hold(jjSlam, 3, 10, 10, jjLeap);
 // jj.nanami_chao: Nanami's own punch into the ground (his X on the ground: groundLine and groundBurst, both go off at
 // tick 7). He finds the 7:3 point with the left hand, draws the fist back and holds it, and it lands on tick 7 with the
 // effect; he stays down until 15. jj.slam_fist was down on tick 2, waiting for it (2026-12-26).
@@ -516,90 +473,15 @@ S['jj.nanami_chao'] = { keys: [
   P(15, nnPunch),
   P(23, REST, 'inout'),
 ] };
-// jj.overtime: W4 E14 back8. The left hand pulls the tie loose, the head tilts: the clock has stopped.
-const jjTie = { lean: -2, ...stance, ra: { yaw: 10, pitch: -84 }, la: { yaw: -30, pitch: 50 }, head: { yaw: 10, pitch: 10 } };
-S['jj.overtime'] = hold(jjTie, 4, 14, 8);
-// jj.nail_throw: W2 E8 back8. Nobara tosses the nails with the left hand and hits them out of the air with the hammer.
-const jjHit = { twist: -26, lean: 10, ...stance, ra: { yaw: -10, pitch: 4 }, la: { yaw: 10, pitch: 10 }, head: { yaw: 0, pitch: 0 } };
-S['jj.nail_throw'] = hold(jjHit, 2, 8, 8, { ...jjHit, twist: 20, ra: { yaw: 20, pitch: 100 }, la: { yaw: -10, pitch: -20 } });
-// jj.hairpin: W1 E8 back8. The hammer raised beside the head, a cocky snap: "Hairpin".
-const jjPin = { lean: -6, ...stance, ra: { yaw: 30, pitch: 60 }, la: { yaw: 14, pitch: -80 }, head: { yaw: -16, pitch: -8 } };
-S['jj.hairpin'] = hold(jjPin, 1, 8, 8);
-// jj.resonance: W4 E20 back8. The doll held out in the left hand, the hammer brought down on the nail in it.
-const jjDoll = { lean: 8, ...stance, ra: { yaw: -26, pitch: -16 }, la: { yaw: -14, pitch: -20 }, head: { yaw: 0, pitch: 16 } };
-S['jj.resonance'] = hold(jjDoll, 4, 20, 8, { ...jjDoll, ra: { yaw: -10, pitch: 80 } });
-// jj.point_blank: W2 E8 back8. The hammer swung straight into the chest of whoever is touching her.
-const jjPoint = { twist: -24, lean: 16, ...wide, ra: { yaw: -10, pitch: -8 }, la: { yaw: -30, pitch: -10 }, head: { yaw: 0, pitch: 0 } };
-S['jj.point_blank'] = hold(jjPoint, 2, 8, 8, { ...jjPoint, twist: 20, ra: { yaw: 20, pitch: 60 } });
-// jj.clap: W2 E6 back6. Todo's clap: the hands come together hard in front of the chest.
-const jjClap = { lean: 4, ...wide, ra: { yaw: -40, pitch: -6 }, la: { yaw: -40, pitch: -6 }, head: { yaw: 0, pitch: 0 } };
-S['jj.clap'] = hold(jjClap, 2, 6, 6, { ...jjClap, ra: { yaw: 60, pitch: -6 }, la: { yaw: 60, pitch: -6 } });
 // jj.dominio: W5 E300 back8. Itadori's Expansão de Domínio sign (preview SCENES.dominio, approved 2026-11-27): both hands
 // mirrored up in front of his chin, elbows in; held through the dome and the escape (the server ends it when it opens).
 const jjDomain = { lean: -2, ...stance, ra: { yaw: -40, pitch: 22 }, la: { yaw: -40, pitch: 22 }, head: { yaw: 0, pitch: 4 } };
 S['jj.dominio'] = hold(jjDomain, 5, 300, 8, { ...jjDomain, ra: { yaw: -20, pitch: 10 }, la: { yaw: -20, pitch: 10 } });
-// jj.block_rip: W3 E8 back2. Bent down, both hands under the block, tearing it out of the ground.
-const jjRip = { lean: 50, drop: 6, ...wide, ra: { yaw: -10, pitch: -140 }, la: { yaw: -10, pitch: -140 }, head: { yaw: 0, pitch: -20 } };
-S['jj.block_rip'] = hold(jjRip, 3, 8, 2);
-// jj.block_throw: W2 E10 back8. The block heaved over the head and thrown forward high.
-const jjHeave = { lean: -10, ...wide, ra: { yaw: -10, pitch: 120 }, la: { yaw: -10, pitch: 120 }, head: { yaw: 0, pitch: -24 } };
-S['jj.block_throw'] = hold(jjHeave, 2, 10, 8, { ...jjHeave, lean: 20, ra: { yaw: -10, pitch: 30 }, la: { yaw: -10, pitch: 30 } });
 // jj.hammer_punch: W2 E8 back8. Both fists brought down together from over the head.
 const jjHammer = { lean: 30, ...wide, ra: { yaw: -24, pitch: -60 }, la: { yaw: -24, pitch: -60 }, head: { yaw: 0, pitch: -24 } };
 S['jj.hammer_punch'] = hold(jjHammer, 2, 8, 8, { ...jjHammer, lean: -10, ra: { yaw: -20, pitch: 150 }, la: { yaw: -20, pitch: 150 } });
-// jj.speak: W2 E10 back8. Inumaki pulls the collar down off his mouth with the left hand, the right hangs loose.
-const jjCollar = { lean: 4, ...stance, ra: { yaw: 10, pitch: -84 }, la: { yaw: -44, pitch: 24 }, head: { yaw: 0, pitch: -2 } };
-S['jj.speak'] = hold(jjCollar, 2, 10, 8);
-// jj.speak_hard: W2 E14 back10. The collar down, leaning into the word, the right arm thrust down and back.
-const jjShout = { lean: 18, ...wide, ra: { yaw: 30, pitch: -120 }, la: { yaw: -44, pitch: 30 }, head: { yaw: 0, pitch: -10 } };
-S['jj.speak_hard'] = hold(jjShout, 2, 14, 10);
-// jj.batto_stance: W3 E60 back6. Miwa's iaido stance: low, the left hand on the scabbard, the right on the grip across.
-const jjBatto = { twist: 24, lean: 12, drop: 4, rl: { pitch: -24, out: 6 }, ll: { pitch: 30, out: 6 }, ra: { yaw: -50, pitch: -60 }, la: { yaw: -20, pitch: -70 }, head: { yaw: -20, pitch: 4 } };
-S['jj.batto_stance'] = hold(jjBatto, 3, 60, 6);
-// jj.batto_draw: W1 E6 back8. Drawn and swept in one tick: the sword arm out to the right, the body turned through.
-const jjDraw = { twist: -40, lean: 10, drop: 3, rl: { pitch: -24, out: 6 }, ll: { pitch: 30, out: 6 }, ra: { yaw: 60, pitch: -6 }, la: { yaw: -10, pitch: -76 }, head: { yaw: 10, pitch: 2 } };
-S['jj.batto_draw'] = hold(jjDraw, 1, 6, 8);
-// jj.line_cut: W1 E10 back8. Past the target in a low lunge, the blade held out behind.
-const jjLine = { twist: -30, lean: 26, drop: 5, rl: { pitch: 50, out: 4 }, ll: { pitch: -40, out: 4 }, ra: { yaw: 50, pitch: -30 }, la: { yaw: 20, pitch: -90 }, head: { yaw: 0, pitch: -6 } };
-S['jj.line_cut'] = hold(jjLine, 1, 10, 8);
 // The Jujutsu poses came after the fix() pass above, so their arms were never turned into the rig's terms and the baked
 // files moved only the body (found 2026-11-27 porting Itadori's domain sign). They get the same pass here.
 for (const k in S) if (k.startsWith('jj.')) S[k].keys = S[k].keys.map(fix);
 
-// ===================== PRÉVIAS EM RADIANOS (Itadori) =====================
-// As do Shigaraki saíram daqui: agora são folhas de poses em divinas/shigaraki.js.
-const shigSm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const SHIG_D = 180 / Math.PI;
-// One preview arm (rotation.x, rotation.z with + = out) to a world-relative arm of this file (yaw + = out, pitch + = up).
-function shigArm(rx, rz, lean) {
-  const out = Math.sin(rz), up = -Math.cos(rz) * Math.cos(rx), fwd = -Math.cos(rz) * Math.sin(rx);
-  const h = Math.hypot(out, fwd);
-  const pitch = Math.atan2(up, h) * SHIG_D;
-  const yaw = h < 0.04 ? 0 : Math.atan2(out, fwd) * SHIG_D;
-  return { yaw, pitch: pitch - lean };
-}
-// Itadori's previews (forja/itadori-kit shinjuku.js): the figure faces -z with armR on +x, the character's RIGHT, and a
-// positive rotation.x swings the arm forward (the opposite of the Shigaraki page), so rx flips and armR drives ra (+z
-// rotation swings the +x arm out, as there).
-function itKey(t, p) {
-  const lean = (p.g ? p.g.rx || 0 : 0) * SHIG_D;
-  const aR = p.armR || [0, -0.15], aL = p.armL || [0, 0.15];
-  return P(t, {
-    lean, drop: -(p.g ? p.g.y || 0 : 0) * 16,
-    ra: shigArm(-aR[0], aR[1], lean), la: shigArm(-aL[0], -aL[1], lean),
-    ...stance, head: { yaw: 0, pitch: (p.head || 0) * SHIG_D },
-  }, 'linear');
-}
-function itBake(len, fn) {
-  const keys = [];
-  for (let k = 0; k <= len; k++) keys.push(fix(itKey(k, fn(k / 20))));
-  keys.push(fix(P(len + 1, REST, 'inout')));
-  return { keys };
-}
-// jj.scale_on (Shift+Z Escama Vermelha, SCENES.escama 'ativa'): the right fist comes up onto the chest in 0.3 s, standing;
-// the blood speeds up at 0.35 s (Itadori.escama: beat 7); held to 1.3 s, back down by 1.6 s.
-S['jj.scale_on'] = itBake(32, (t) => {
-  const s = shigSm(t / 0.3) * (1 - shigSm((t - 1.3) / 0.3));
-  return { armR: [1.25 * s, -0.75 * s], armL: [0.1 * s, -0.15 * s] };
-});
 module.exports = S;
