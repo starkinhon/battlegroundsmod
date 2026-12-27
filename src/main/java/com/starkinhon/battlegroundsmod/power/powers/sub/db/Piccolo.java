@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -17,13 +18,13 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -88,9 +89,11 @@ public final class Piccolo {
         Map<Integer, Integer> hitAt = new HashMap<>();
         Vec3[] origin = {null};
         SubCommon.pose(caster, "piccolo.masenko");
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
+        MoveSound.own(level, caster.position(), ModSounds.PICCOLO_MAS_CARGA);
+        int[] hum = {0};
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "piccolo.masenko");
                 SubNet.send(level, SubNet.KI_BALL, ball, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 if (origin[0] != null) {
@@ -107,9 +110,6 @@ public final class Piccolo {
                 float r = 0.08f + 0.36f * k + 0.04f * Mth.sin(age * 2.05f) + 0.02f * Mth.sin(age * 3.35f);
                 SubNet.send(level, SubNet.KI_BALL, ball, p, Vec3.ZERO, r * 0.8f, Db.GOLD + 48, 0);
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 2, false, false));
-                if (age % 4 == 0) {
-                    SubCommon.sound(level, p, SoundEvents.REDSTONE_TORCH_BURNOUT, 0.5f, 1.3f + k * 0.6f);
-                }
                 return false;
             }
             int t = age - charge;
@@ -117,8 +117,8 @@ public final class Piccolo {
             if (t == 0) {
                 SubNet.send(level, SubNet.KI_BALL, ball, o, Vec3.ZERO, 0, Db.GOLD, 1);
                 DbCommon.screen(level, o, 45);
-                SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
-                SubCommon.sound(level, o, SoundEvents.BEACON_POWER_SELECT, 1.4f, 1.1f);
+                MoveSound.loose(level, o, ModSounds.PICCOLO_MAS_SOLTA);
+                hum[0] = MoveSound.held(level, o, ModSounds.PICCOLO_MAS_FEIXE, 1);
             }
             origin[0] = o;
             Vec3 reach = DbCommon.beamEnd(caster, level, o, look, 24, 0.8, false);
@@ -127,6 +127,7 @@ public final class Piccolo {
             boolean end = t >= fire;
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "piccolo.masenko");
                 SubNet.send(level, SubNet.KI_BEAM, beam, o, Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
@@ -137,14 +138,13 @@ public final class Piccolo {
             }
             SubNet.send(level, SubNet.KI_BEAM, beam, o, to.subtract(o), 1.13f + 0.11f * Mth.sin(t * 0.45f), Db.GOLD, end ? 1 : 0);
             DbCommon.hurtAlong(caster, level, o, to, 0.8, 1.6f, age, 4, hitAt, look.scale(0.45));
-            if (t % 7 == 0) {
-                SubCommon.sound(level, to, SoundEvents.FIREWORK_ROCKET_BLAST, 1f, 0.8f);
-            }
+            hum[0] = MoveSound.renew(level, o, ModSounds.PICCOLO_MAS_FEIXE, 1, hum[0], t, 30);
             if (end) {
+                MoveSound.release(level, hum[0]);
                 // Twice the first port's blast (Stark, 2026-11-09): dome, crater and reach.
                 Clash.forget(beam);
                 SubCommon.letGo(caster, "piccolo.masenko");
-                DbCommon.boom(level, to, 5.4f, Db.GOLD, 5);
+                DbCommon.boom(level, to, 5.4f, Db.GOLD, 5, ModSounds.PICCOLO_MAS_FIM);
                 DbCommon.screen(level, to, 46);
                 double ground = DbCommon.groundY(level, to);
                 if (to.y - ground < 5) {
@@ -168,7 +168,7 @@ public final class Piccolo {
         int pull = 10;
         SubCommon.pose(caster, "piccolo.braco");
         SubCommon.busy(caster, 36);
-        SubCommon.sound(level, caster.position(), SoundEvents.SLIME_SQUISH, 1.2f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.PICCOLO_BRACO_ESTICA);
         LivingEntity[] caught = {null};
         int[] grabAt = {-1};
         Vec3[] from = {null};
@@ -197,6 +197,7 @@ public final class Piccolo {
                     grabAt[0] = age;
                     caught[0] = null;
                     from[0] = tip;
+                    MoveSound.own(level, caster.position(), ModSounds.PICCOLO_BRACO_VOLTA);
                     SubCommon.letGo(caster, "piccolo.braco");
                     return false;
                 }
@@ -205,7 +206,8 @@ public final class Piccolo {
                     from[0] = caught[0].position();
                     // The pull and the knee are one move from here, the knee landing on tick pull + 4.
                     SubCommon.pose(caster, "piccolo.puxa");
-                    SubCommon.sound(level, caught[0].position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f);
+                    MoveSound.loose(level, caught[0].position(), ModSounds.PICCOLO_BRACO_PEGA);
+                    MoveSound.own(level, caster.position(), ModSounds.PICCOLO_BRACO_PUXA);
                     Stun.apply(caught[0], 30);
                     LivingEntity t = caught[0];
                     Vec3 start = from[0];
@@ -220,6 +222,7 @@ public final class Piccolo {
                     grabAt[0] = age;
                     caught[0] = null;
                     from[0] = tip;
+                    MoveSound.own(level, caster.position(), ModSounds.PICCOLO_BRACO_VOLTA);
                     SubCommon.letGo(caster, "piccolo.braco");
                 }
                 return false;
@@ -257,7 +260,7 @@ public final class Piccolo {
                     DbCommon.screen(level, c, 50);
                     hitstop(caster, 3);
                     hitstop(target, 3);
-                    SubCommon.sound(level, target.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.5f, 0.7f);
+                    MoveSound.loose(level, target.position(), ModSounds.PICCOLO_JOELHO);
                 }
                 return true;
             }
@@ -353,11 +356,13 @@ public final class Piccolo {
         Vec3[] center = {Combat.center(target)};
         Vec3[] cage = {Combat.center(target)};
         int[] lastHurt = {-100};
+        int[] hum = {0};
         Tasks.add(age -> {
             if (target.isAlive()) {
                 center[0] = Combat.center(target);
             }
             if (guard.broken() && closeAt[0] < 0) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "piccolo.hellzone");
                 for (int i = 0; i < ids.size(); i++) {
                     SubNet.send(level, SubNet.KI_BALL, ids.get(i), last.get(i), Vec3.ZERO, 0, Db.ORANGE + 64, 1);
@@ -379,7 +384,7 @@ public final class Piccolo {
                     }
                     if (!SubCommon.solid(level, at.add(0, 0.5, 0)) && !SubCommon.solid(level, at.add(0, 1.5, 0))) {
                         SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-                        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.5f);
+                        MoveSound.loose(level, at, ModSounds.PICCOLO_CERCA_PISCA, 1, MoveSound.vary());
                         teleport(caster, level, at, target.position().subtract(at));
                         Vec3 hold = caster.position();
                         Freeze.hold(caster, HZ_SPOT, a -> hold);
@@ -391,6 +396,7 @@ public final class Piccolo {
                     SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                     teleport(caster, level, home, target.position().subtract(home));
                     SubNet.send(level, SubNet.VANISH, 0, home.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                    MoveSound.loose(level, home, ModSounds.PICCOLO_CERCA_PISCA, 1, MoveSound.vary());
                 }
                 int inSpot = age % HZ_SPOT;
                 int perSpot = age / HZ_SPOT < 3 ? 5 : HZ_BALLS - ids.size();
@@ -404,7 +410,10 @@ public final class Piccolo {
                     mid.add(hand.lerp(to, 0.5).add((Db.hash(i, 4, 9) - 0.5) * 3, 1 + Db.hash(i, 5, 9) * 1.5, (Db.hash(i, 6, 9) - 0.5) * 3));
                     born.add(age);
                     last.add(hand);
-                    SubCommon.sound(level, hand, SoundEvents.FIRECHARGE_USE, 0.7f, 1.4f + Db.hash(i, 7, 9) * 0.4f);
+                    MoveSound.loose(level, hand, ModSounds.PICCOLO_CERCA_BOLA, 0.65f, MoveSound.vary());
+                    if (i == 0) {
+                        hum[0] = MoveSound.held(level, center[0], ModSounds.PICCOLO_CERCA_RONDA, 1);
+                    }
                 }
             }
             if (!throwing && !home0[0] && closeAt[0] < 0) {
@@ -414,6 +423,7 @@ public final class Piccolo {
                     SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                     teleport(caster, level, home, target.position().subtract(home));
                     SubNet.send(level, SubNet.VANISH, 0, home.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                    MoveSound.loose(level, home, ModSounds.PICCOLO_CERCA_PISCA, 1, MoveSound.vary());
                 }
             }
             if (closeAt[0] < 0) {
@@ -423,7 +433,8 @@ public final class Piccolo {
                     cage[0] = center[0];
                     SubCommon.clearState(caster, HELLZONE);
                     SubCommon.pose(caster, "piccolo.hellzone_fecha");
-                    SubCommon.sound(level, center[0], SoundEvents.BEACON_POWER_SELECT, 1.5f, 1.4f);
+                    MoveSound.release(level, hum[0]);
+                    MoveSound.loose(level, center[0], ModSounds.PICCOLO_CERCA_FECHA);
                 } else if (close) {
                     SubCommon.cutPose(caster, "piccolo.hellzone");
                     SubCommon.clearState(caster, HELLZONE);
@@ -482,8 +493,7 @@ public final class Piccolo {
                 int n = ids.size();
                 // One big blast (radius 6.5): the orange dome, a golden one inside, the deep crater.
                 SubNet.send(level, SubNet.KI_BOOM, 0, c, new Vec3(DbCommon.groundY(level, c), 0, 0), 6.5f, Db.ORANGE, 3000 + SubCommon.RANDOM.nextInt(500));
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.7f);
-                SubCommon.sound(level, c, SoundEvents.DRAGON_FIREBALL_EXPLODE, 2f, 0.8f);
+                MoveSound.loose(level, c, ModSounds.PICCOLO_CERCA_ESTOURA);
                 DbCommon.screen(level, c, 51);
                 double ground = DbCommon.groundY(level, c);
                 if (c.y - ground < 5) {
@@ -513,8 +523,10 @@ public final class Piccolo {
         int aura = caster.getId();
         SubCommon.pose(caster, "piccolo.makanko");
         SubCommon.busy(caster, gear + 4);
+        int[] hum = {0};
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "piccolo.makanko");
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, 0, Db.GOLD + 16, 1);
                 SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, 0, 0, 2);
@@ -527,13 +539,13 @@ public final class Piccolo {
                     // Off with the weight: the cape, the turban and the pads fall like a ton each.
                     Vec3 feet = caster.position();
                     SubNet.send(level, SubNet.SCREEN, caster.getId(), feet, new Vec3(DbCommon.groundY(level, feet), caster.getYRot() * Mth.DEG_TO_RAD, 0), 52, 0, 0);
-                    SubCommon.sound(level, feet, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f, 0.6f);
+                    MoveSound.own(level, feet, ModSounds.PICCOLO_CAPA);
                 }
                 if (age == 11 || age == 14) {
                     Vec3 behind = caster.position().subtract(SubCommon.flat(caster.getLookAngle()).scale(age == 11 ? 1.2 : 0.4));
                     double ground = DbCommon.groundY(level, behind);
                     Vec3 at = new Vec3(behind.x, ground, behind.z);
-                    SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 1.1f, 0.5f);
+                    MoveSound.loose(level, at, ModSounds.PICCOLO_PESO, 1, MoveSound.vary());
                     SubNet.send(level, SubNet.KI_BOOM, 0, at.add(0, 0.2, 0), new Vec3(ground, 0, 0), 0.35f, Db.WHITE, 1000 + age);
                     if (age == 11) {
                         JjCommon.crater(level, at, 0.9, 0.4, 3);
@@ -542,6 +554,9 @@ public final class Piccolo {
                 return false;
             }
             int c = age - gear;
+            if (c == 0) {
+                hum[0] = MoveSound.held(level, caster.position(), ModSounds.PICCOLO_MAK_CARGA, 1);
+            }
             float k = SubCommon.smooth((c - 4) / 50f);
             boolean held = SubCommon.held(caster, c, bossHold);
             if ((held || c < least) && c < most) {
@@ -553,9 +568,6 @@ public final class Piccolo {
                 // No white aura any more (Stark 2026-11-29, preview approved): blue lightning over the body, a star of
                 // yellow points at the fingertips, the place turning magenta (CargaNet.PICCOLO, drawn by CargaPiccolo).
                 SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, k, 0, 0);
-                if (c % 3 == 0) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.REDSTONE_TORCH_BURNOUT, 0.6f, 1.4f + k);
-                }
                 return false;
             }
             SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 1);
@@ -577,8 +589,8 @@ public final class Piccolo {
             SubNet.send(level, SubNet.MAKANKO, 0, tip, end.subtract(tip), reach, (float) ground, 1);
             SubNet.send(level, CargaNet.PICCOLO, aura, tip, end.subtract(tip), k, 0, 1);
             DbCommon.screen(level, tip, 45);
-            SubCommon.sound(level, tip, SoundEvents.WARDEN_SONIC_BOOM, 1f, 1.8f);
-            SubCommon.sound(level, tip, SoundEvents.TRIDENT_RIPTIDE_3.value(), 1.4f, 1.4f);
+            MoveSound.release(level, hum[0]);
+            MoveSound.loose(level, tip, ModSounds.PICCOLO_MAK_SOLTA);
             float damage = 8 + 16 * k;
             // Pierces everyone on the line, each one when the ray gets there, with a hitstop on each hole.
             for (LivingEntity t : Combat.alongLine(level, tip, end, 0.6, caster)) {
@@ -595,7 +607,7 @@ public final class Piccolo {
                     DbCommon.screen(level, hole, 53);
                     hitstop(t, 2);
                     hitstop(caster, 2);
-                    SubCommon.sound(level, hole, SoundEvents.TRIDENT_HIT, 1.4f, 0.8f);
+                    MoveSound.loose(level, hole, ModSounds.PICCOLO_MAK_FURA);
                 });
             }
             // The thin ray tears a narrow furrow where it runs low, as it gets there.
@@ -606,7 +618,7 @@ public final class Piccolo {
                 Tasks.later(i, () -> DbScar.along(caster, level, a, b, 0.5, skip));
             }
             Tasks.later(reach, () -> {
-                SubCommon.sound(level, end, SoundEvents.GENERIC_EXPLODE.value(), 1.8f, 1.1f);
+                MoveSound.loose(level, end, ModSounds.PICCOLO_MAK_FIM);
                 if (end.y - ground < 3) {
                     JjCommon.crater(level, new Vec3(end.x, ground, end.z), 2.6, 2, 11);
                 }

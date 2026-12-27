@@ -652,6 +652,155 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SAITAMA_PULO_CAI = register("saitama_pulo_cai", 224);
     public static final Supplier<SoundEvent> SAITAMA_PULO_ESTOURA = register("saitama_pulo_estoura", 448);
 
+    // Goku (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> GOKU_KAME_CARGA = register("goku_kame_carga", 64);
+    public static final Supplier<SoundEvent> GOKU_KAME_SOLTA = register("goku_kame_solta", 128);
+    public static final Supplier<SoundEvent> GOKU_KAME_FEIXE = register("goku_kame_feixe", 112);
+    public static final Supplier<SoundEvent> GOKU_KAME_FIM = register("goku_kame_fim", 192);
+    public static final Supplier<SoundEvent> GOKU_TELE_SOME = register("goku_tele_some", 48);
+    public static final Supplier<SoundEvent> GOKU_TELE_SOCO = register("goku_tele_soco", 112);
+    public static final Supplier<SoundEvent> GOKU_KAIO_ACENDE = register("goku_kaio_acende", 80);
+    public static final Supplier<SoundEvent> GOKU_KAIO_PISCA = register("goku_kaio_pisca", 40);
+    public static final Supplier<SoundEvent> GOKU_KAIO_SOCO = register("goku_kaio_soco", 64);
+    public static final Supplier<SoundEvent> GOKU_KAIO_CHUTE = register("goku_kaio_chute", 96);
+    public static final Supplier<SoundEvent> GOKU_GENKI_JUNTA = register("goku_genki_junta", 144);
+    public static final Supplier<SoundEvent> GOKU_GENKI_RONDA = register("goku_genki_ronda", 144);
+    public static final Supplier<SoundEvent> GOKU_GENKI_CHEIA = register("goku_genki_cheia", 224);
+    public static final Supplier<SoundEvent> GOKU_GENKI_PERDE = register("goku_genki_perde", 80);
+    public static final Supplier<SoundEvent> GOKU_GENKI_LANCA = register("goku_genki_lanca", 192);
+    public static final Supplier<SoundEvent> GOKU_GENKI_VOO = register("goku_genki_voo", 192);
+    public static final Supplier<SoundEvent> GOKU_GENKI_ESTOURA_P = register("goku_genki_estoura_p", 224);
+    public static final Supplier<SoundEvent> GOKU_GENKI_ESTOURA_M = register("goku_genki_estoura_m", 352);
+    public static final Supplier<SoundEvent> GOKU_GENKI_ESTOURA_G = register("goku_genki_estoura_g", 512);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_1 = register("goku_kaiox_1", 80);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_2 = register("goku_kaiox_2", 112);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_3 = register("goku_kaiox_3", 160);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_RONDA = register("goku_kaiox_ronda", 40);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_APAGA = register("goku_kaiox_apaga", 48);
+    public static final Supplier<SoundEvent> GOKU_KAIOX_COBRA = register("goku_kaiox_cobra", 64);
+    public static final Supplier<SoundEvent> GOKU_MINI_CARGA = register("goku_mini_carga", 64);
+    public static final Supplier<SoundEvent> GOKU_MINI_CHEIA = register("goku_mini_cheia", 64);
+    public static final Supplier<SoundEvent> GOKU_MINI_LANCA = register("goku_mini_lanca", 96);
+    public static final Supplier<SoundEvent> GOKU_MINI_VOO = register("goku_mini_voo", 96);
+    public static final Supplier<SoundEvent> GOKU_MINI_SUGA = register("goku_mini_suga", 96);
+    public static final Supplier<SoundEvent> GOKU_MINI_ESTOURA = register("goku_mini_estoura", 224);
+
+    // Vegeta (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> VEGETA_ZENKAI = register("vegeta_zenkai", 96);
+    public static final Supplier<SoundEvent> VEGETA_RAJ_TIRO = register("vegeta_raj_tiro", 64);
+    public static final Supplier<SoundEvent> VEGETA_RAJ_BATE = register("vegeta_raj_bate", 80);
+    public static final Supplier<SoundEvent> VEGETA_BB_CARGA = register("vegeta_bb_carga", 80);
+    public static final Supplier<SoundEvent> VEGETA_BB_SOLTA = register("vegeta_bb_solta", 128);
+    public static final Supplier<SoundEvent> VEGETA_BB_ESTOURA = register("vegeta_bb_estoura", 288);
+    public static final Supplier<SoundEvent> VEGETA_GG_CARGA = register("vegeta_gg_carga", 64);
+    public static final Supplier<SoundEvent> VEGETA_GG_SOLTA_P = register("vegeta_gg_solta_p", 96);
+    public static final Supplier<SoundEvent> VEGETA_GG_SOLTA = register("vegeta_gg_solta", 128);
+    public static final Supplier<SoundEvent> VEGETA_GG_FEIXE = register("vegeta_gg_feixe", 112);
+    public static final Supplier<SoundEvent> VEGETA_GG_FIM = register("vegeta_gg_fim", 192);
+    public static final Supplier<SoundEvent> VEGETA_IP_AVANCA = register("vegeta_ip_avanca", 48);
+    public static final Supplier<SoundEvent> VEGETA_IP_BARRIGA = register("vegeta_ip_barriga", 80);
+    public static final Supplier<SoundEvent> VEGETA_IP_SOCO = register("vegeta_ip_soco", 64);
+    public static final Supplier<SoundEvent> VEGETA_IP_SOBE = register("vegeta_ip_sobe", 80);
+    public static final Supplier<SoundEvent> VEGETA_IP_SOME = register("vegeta_ip_some", 48);
+    public static final Supplier<SoundEvent> VEGETA_IP_MARTELO = register("vegeta_ip_martelo", 96);
+    public static final Supplier<SoundEvent> VEGETA_IP_CAI = register("vegeta_ip_cai", 80);
+    public static final Supplier<SoundEvent> VEGETA_IP_CHAO = register("vegeta_ip_chao", 144);
+    public static final Supplier<SoundEvent> VEGETA_IP_BOLA = register("vegeta_ip_bola", 64);
+    public static final Supplier<SoundEvent> VEGETA_IP_ESTOURA = register("vegeta_ip_estoura", 192);
+    public static final Supplier<SoundEvent> VEGETA_FF_CARGA = register("vegeta_ff_carga", 144);
+    public static final Supplier<SoundEvent> VEGETA_FF_SOLTA = register("vegeta_ff_solta", 256);
+    public static final Supplier<SoundEvent> VEGETA_FF_FEIXE = register("vegeta_ff_feixe", 192);
+    public static final Supplier<SoundEvent> VEGETA_FF_FIM = register("vegeta_ff_fim", 352);
+    public static final Supplier<SoundEvent> VEGETA_EF_CARGA = register("vegeta_ef_carga", 160);
+    public static final Supplier<SoundEvent> VEGETA_EF_ESTOURA = register("vegeta_ef_estoura", 480);
+    public static final Supplier<SoundEvent> VEGETA_EF_PEDRA = register("vegeta_ef_pedra", 64);
+    public static final Supplier<SoundEvent> VEGETA_EF_QUEBRA = register("vegeta_ef_quebra", 64);
+
+    // Freeza (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> FREEZA_RAIO = register("freeza_raio", 80);
+    public static final Supplier<SoundEvent> FREEZA_RAIO_FIM = register("freeza_raio_fim", 96);
+    public static final Supplier<SoundEvent> FREEZA_TELE_PEGA = register("freeza_tele_pega", 64);
+    public static final Supplier<SoundEvent> FREEZA_TELE_RONDA = register("freeza_tele_ronda", 48);
+    public static final Supplier<SoundEvent> FREEZA_TELE_PAREDE = register("freeza_tele_parede", 80);
+    public static final Supplier<SoundEvent> FREEZA_TELE_FURA = register("freeza_tele_fura", 80);
+    public static final Supplier<SoundEvent> FREEZA_TELE_ARRASTA = register("freeza_tele_arrasta", 48);
+    public static final Supplier<SoundEvent> FREEZA_TELE_ESMAGA = register("freeza_tele_esmaga", 128);
+    public static final Supplier<SoundEvent> FREEZA_TELE_SOLTA = register("freeza_tele_solta", 48);
+    public static final Supplier<SoundEvent> FREEZA_BOMBA_PRENDE = register("freeza_bomba_prende", 64);
+    public static final Supplier<SoundEvent> FREEZA_BOMBA_SOBE = register("freeza_bomba_sobe", 80);
+    public static final Supplier<SoundEvent> FREEZA_BOMBA_FECHA = register("freeza_bomba_fecha", 80);
+    public static final Supplier<SoundEvent> FREEZA_BOMBA_ESTOURA = register("freeza_bomba_estoura", 192);
+    public static final Supplier<SoundEvent> FREEZA_BOMBA_ESTOURA_G = register("freeza_bomba_estoura_g", 320);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_FORMA = register("freeza_disco_forma", 64);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_LANCA = register("freeza_disco_lanca", 64);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_VOO = register("freeza_disco_voo", 80);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_VOLTA = register("freeza_disco_volta", 80);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_CORTA = register("freeza_disco_corta", 80);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_PEDRA = register("freeza_disco_pedra", 64);
+    public static final Supplier<SoundEvent> FREEZA_DISCO_POP = register("freeza_disco_pop", 96);
+    public static final Supplier<SoundEvent> FREEZA_NOVA_CARGA = register("freeza_nova_carga", 192);
+    public static final Supplier<SoundEvent> FREEZA_NOVA_LANCA = register("freeza_nova_lanca", 192);
+    public static final Supplier<SoundEvent> FREEZA_NOVA_VOO = register("freeza_nova_voo", 192);
+    public static final Supplier<SoundEvent> FREEZA_NOVA_ESTOURA = register("freeza_nova_estoura", 480);
+
+    // Piccolo (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> PICCOLO_MAS_CARGA = register("piccolo_mas_carga", 64);
+    public static final Supplier<SoundEvent> PICCOLO_MAS_SOLTA = register("piccolo_mas_solta", 112);
+    public static final Supplier<SoundEvent> PICCOLO_MAS_FEIXE = register("piccolo_mas_feixe", 96);
+    public static final Supplier<SoundEvent> PICCOLO_MAS_FIM = register("piccolo_mas_fim", 192);
+    public static final Supplier<SoundEvent> PICCOLO_BRACO_ESTICA = register("piccolo_braco_estica", 56);
+    public static final Supplier<SoundEvent> PICCOLO_BRACO_PEGA = register("piccolo_braco_pega", 56);
+    public static final Supplier<SoundEvent> PICCOLO_BRACO_PUXA = register("piccolo_braco_puxa", 56);
+    public static final Supplier<SoundEvent> PICCOLO_BRACO_VOLTA = register("piccolo_braco_volta", 48);
+    public static final Supplier<SoundEvent> PICCOLO_JOELHO = register("piccolo_joelho", 96);
+    public static final Supplier<SoundEvent> PICCOLO_CERCA_PISCA = register("piccolo_cerca_pisca", 48);
+    public static final Supplier<SoundEvent> PICCOLO_CERCA_BOLA = register("piccolo_cerca_bola", 64);
+    public static final Supplier<SoundEvent> PICCOLO_CERCA_RONDA = register("piccolo_cerca_ronda", 64);
+    public static final Supplier<SoundEvent> PICCOLO_CERCA_FECHA = register("piccolo_cerca_fecha", 96);
+    public static final Supplier<SoundEvent> PICCOLO_CERCA_ESTOURA = register("piccolo_cerca_estoura", 256);
+    public static final Supplier<SoundEvent> PICCOLO_CAPA = register("piccolo_capa", 48);
+    public static final Supplier<SoundEvent> PICCOLO_PESO = register("piccolo_peso", 96);
+    public static final Supplier<SoundEvent> PICCOLO_MAK_CARGA = register("piccolo_mak_carga", 80);
+    public static final Supplier<SoundEvent> PICCOLO_MAK_SOLTA = register("piccolo_mak_solta", 160);
+    public static final Supplier<SoundEvent> PICCOLO_MAK_FURA = register("piccolo_mak_fura", 96);
+    public static final Supplier<SoundEvent> PICCOLO_MAK_FIM = register("piccolo_mak_fim", 160);
+
+    // Kuririn (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_FORMA = register("kuririn_disco_forma", 64);
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_LANCA = register("kuririn_disco_lanca", 64);
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_VOO = register("kuririn_disco_voo", 80);
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_GUIA = register("kuririn_disco_guia", 80);
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_CORTA = register("kuririn_disco_corta", 80);
+    public static final Supplier<SoundEvent> KURIRIN_DISCO_GRANDE = register("kuririn_disco_grande", 64);
+    public static final Supplier<SoundEvent> KURIRIN_SOL_JUNTA = register("kuririn_sol_junta", 48);
+    public static final Supplier<SoundEvent> KURIRIN_SOL_CLARAO = register("kuririn_sol_clarao", 112);
+    public static final Supplier<SoundEvent> KURIRIN_SOL_TONTO = register("kuririn_sol_tonto", 24);
+    public static final Supplier<SoundEvent> KURIRIN_CHUVA_SOBE = register("kuririn_chuva_sobe", 80);
+    public static final Supplier<SoundEvent> KURIRIN_CHUVA_ABRE = register("kuririn_chuva_abre", 112);
+    public static final Supplier<SoundEvent> KURIRIN_CHUVA_CAI = register("kuririn_chuva_cai", 80);
+
+    // Mestre Kame (tools/sounds/dragonball_sounds.py).
+    public static final Supplier<SoundEvent> KAME_BEBE = register("kame_bebe", 40);
+    public static final Supplier<SoundEvent> KAME_SOLUCO = register("kame_soluco", 32);
+    public static final Supplier<SoundEvent> KAME_TAPA = register("kame_tapa", 56);
+    public static final Supplier<SoundEvent> KAME_EMPURRAO = register("kame_empurrao", 80);
+    public static final Supplier<SoundEvent> KAME_PALMA = register("kame_palma", 64);
+    public static final Supplier<SoundEvent> KAME_ESQUIVA = register("kame_esquiva", 48);
+    public static final Supplier<SoundEvent> KAME_INFLA = register("kame_infla", 96);
+    public static final Supplier<SoundEvent> KAME_PULSA = register("kame_pulsa", 40);
+    public static final Supplier<SoundEvent> KAME_MAX_CARGA = register("kame_max_carga", 96);
+    public static final Supplier<SoundEvent> KAME_MAX_SOLTA = register("kame_max_solta", 192);
+    public static final Supplier<SoundEvent> KAME_MAX_FEIXE = register("kame_max_feixe", 144);
+    public static final Supplier<SoundEvent> KAME_MAX_FIM = register("kame_max_fim", 256);
+    public static final Supplier<SoundEvent> KAME_CHOQUE_PEGA = register("kame_choque_pega", 64);
+    public static final Supplier<SoundEvent> KAME_CHOQUE_RONDA = register("kame_choque_ronda", 64);
+    public static final Supplier<SoundEvent> KAME_CHOQUE_ESTOURA = register("kame_choque_estoura", 112);
+    public static final Supplier<SoundEvent> KAME_MAFUBA_POTE = register("kame_mafuba_pote", 48);
+    public static final Supplier<SoundEvent> KAME_MAFUBA_VENTO = register("kame_mafuba_vento", 112);
+    public static final Supplier<SoundEvent> KAME_MAFUBA_TAMPA = register("kame_mafuba_tampa", 96);
+    public static final Supplier<SoundEvent> KAME_MAFUBA_QUEBRA = register("kame_mafuba_quebra", 128);
+    public static final Supplier<SoundEvent> KAME_MAFUBA_APAGA = register("kame_mafuba_apaga", 80);
+
     private ModSounds() {
     }
 

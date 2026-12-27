@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
+import com.starkinhon.battlegroundsmod.combat.SkillStop;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,11 +51,14 @@ public final class SkillAudio {
     // How long a cut-off sound takes to fade away: short enough to read as a cut, long enough not to click (Stark
     // 2026-12-02: the domain's sounds had to stop clean when it is closed or broken).
     private static final int FADE_TICKS = 4;
+    // One that goes away by itself (SkillStop.newSlowKey): no cut to be heard.
+    private static final int SLOW_FADE_TICKS = 14;
 
     // A move's sound that can fade out instead of stopping dead.
     private static final class Fading extends AbstractTickableSoundInstance {
         private final float full;
         private int fade = -1;
+        private int fadeTicks = FADE_TICKS;
 
         Fading(ResourceLocation id, float volume, float pitch, long seed, Vec3 pos) {
             super(SoundEvent.createVariableRangeEvent(id), SoundSource.PLAYERS, RandomSource.create(seed));
@@ -75,9 +79,10 @@ public final class SkillAudio {
             this.looping = on;
         }
 
-        void fadeOut() {
+        void fadeOut(int ticks) {
             if (fade < 0) {
                 fade = 0;
+                fadeTicks = ticks;
             }
         }
 
@@ -87,11 +92,11 @@ public final class SkillAudio {
                 return;
             }
             fade++;
-            if (fade >= FADE_TICKS) {
+            if (fade >= fadeTicks) {
                 volume = 0;
                 stop();
             } else {
-                volume = full * (1 - fade / (float) FADE_TICKS);
+                volume = full * (1 - fade / (float) fadeTicks);
             }
         }
     }
@@ -109,7 +114,7 @@ public final class SkillAudio {
         var manager = Minecraft.getInstance().getSoundManager();
         for (Playing p : list) {
             if (p.sound() instanceof Fading fading && manager.isActive(fading)) {
-                fading.fadeOut();
+                fading.fadeOut(owner instanceof Integer key && SkillStop.slow(key) ? SLOW_FADE_TICKS : FADE_TICKS);
             } else {
                 manager.stop(p.sound());
             }

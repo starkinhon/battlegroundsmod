@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
@@ -14,13 +15,13 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -79,6 +80,7 @@ public final class Kuririn {
         boolean[] two = {false, false};
         SubCommon.pose(caster, "kuririn.kienzan");
         SubCommon.busy(caster, FORM + 6);
+        MoveSound.own(level, caster.position(), ModSounds.KURIRIN_DISCO_FORMA);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kuririn.kienzan");
@@ -108,14 +110,11 @@ public final class Kuririn {
             if (both) {
                 SubNet.send(level, SubNet.SAW, left, overLeft, new Vec3(0, 1, 0), r, Db.GOLD, 0);
             }
-            if (age % 4 == 0) {
-                SubCommon.sound(level, caster.position(), SoundEvents.GRINDSTONE_USE, 0.5f, 1.6f + k * 0.4f);
-            }
             if (age < FORM) {
                 return false;
             }
             SubCommon.letGo(caster, "kuririn.kienzan_um");
-            SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.3f);
+            MoveSound.loose(level, caster.position(), ModSounds.KURIRIN_DISCO_LANCA);
             Vec3 dir = caster.getLookAngle();
             Vec3 side = SubCommon.flat(dir).cross(new Vec3(0, 1, 0));
             if (both) {
@@ -138,14 +137,17 @@ public final class Kuririn {
         int[] slid = {0};
         Destructible.Attack disc = Destructible.trackLoose(level, caster, start, DISC_RADIUS,
                 () -> SubNet.send(level, SubNet.SAW, id, last[0], new Vec3(0, 1, 0), DISC_RADIUS, Db.GOLD, 1));
+        int hum = MoveSound.flying(level, start, ModSounds.KURIRIN_DISCO_VOO, MoveSound.vary());
         Tasks.add(age -> {
             if (disc.gone()) {
+                MoveSound.release(level, hum);
                 return true;
             }
             Vec3 p = start.add(dir.scale(age * DISC_SPEED));
             boolean end = age >= life;
             disc.move(p);
             if (end) {
+                MoveSound.release(level, hum);
                 disc.end();
             }
             SubNet.send(level, SubNet.SAW, id, p, new Vec3(0, 1, 0), DISC_RADIUS, Db.GOLD, end ? 1 : 0);
@@ -155,9 +157,6 @@ public final class Kuririn {
                 }
             }
             cutBlocks(level, last[0], p, DISC_RADIUS, dir, slid, 24);
-            if (age % 5 == 0) {
-                SubCommon.sound(level, p, SoundEvents.GRINDSTONE_USE, 0.6f, 1.8f);
-            }
             last[0] = p;
             return end;
         });
@@ -173,7 +172,7 @@ public final class Kuririn {
         DbCommon.screen(level, c, big ? 13 : 12);
         hitstop(t, big ? 3 : 2);
         hitstop(caster, big ? 3 : 2);
-        SubCommon.sound(level, t.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.4f);
+        MoveSound.loose(level, t.position(), ModSounds.KURIRIN_DISCO_CORTA, 1, big ? 0.88f : MoveSound.vary());
     }
 
     // The blocks the disc's edge passed through from a to b, in its own flat plane (a thin slice, like cutting a pillar
@@ -230,6 +229,7 @@ public final class Kuririn {
         int flash = 9;
         SubCommon.pose(caster, "kuririn.taiyoken");
         SubCommon.busy(caster, flash + 8);
+        MoveSound.own(level, caster.position(), ModSounds.KURIRIN_SOL_JUNTA);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kuririn.taiyoken");
@@ -241,8 +241,7 @@ public final class Kuririn {
             Vec3 head = caster.getEyePosition().add(caster.getLookAngle().scale(0.3)).add(0, 0.1, 0);
             Vec3 look = caster.getLookAngle();
             SubNet.send(level, SubNet.SOLAR, 0, head, look, 0, 0, 0);
-            SubCommon.sound(level, head, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.8f);
-            SubCommon.sound(level, head, SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.5f, 1.2f);
+            MoveSound.loose(level, head, ModSounds.KURIRIN_SOL_CLARAO);
             int caught = 0;
             int escaped = 0;
             // A wider cone (test with friends, 2026-11-25: it missed too often and nobody knew why).
@@ -273,15 +272,13 @@ public final class Kuririn {
         t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS, 0, false, false));
         SubNet.send(level, SubNet.DIZZY, t.getId(), t.position(), Vec3.ZERO, BLIND_TICKS, 0, 0);
         DbCommon.loseTarget(t);
+        MoveSound.loose(level, t.position(), ModSounds.KURIRIN_SOL_TONTO);
         // Mobs and bosses keep looking for a target; while blind they can't hold one.
         Tasks.add(age -> {
             if (!t.isAlive() || !SubCommon.hasState(t, DbCommon.BLIND)) {
                 return true;
             }
             DbCommon.loseTarget(t);
-            if (age % 10 == 0) {
-                SubCommon.sound(level, t.position(), SoundEvents.PLAYER_BREATH, 0.5f, 0.8f);
-            }
             return false;
         });
     }
@@ -312,7 +309,7 @@ public final class Kuririn {
             }
             if (from[0] == null) {
                 from[0] = DbCommon.hands(caster);
-                SubCommon.sound(level, from[0], SoundEvents.FIRECHARGE_USE, 1.2f, 1.5f);
+                MoveSound.loose(level, from[0], ModSounds.KURIRIN_CHUVA_SOBE);
                 SubNet.send(level, SubNet.KI_BOOM, 0, from[0], new Vec3(DbCommon.groundY(level, from[0]), 0, 0), 0.3f, Db.GOLD_W, 1000 + salt % 100);
             }
             int t = age - push;
@@ -328,7 +325,7 @@ public final class Kuririn {
             }
             SubNet.send(level, SubNet.KI_BALL, ball, apex, Vec3.ZERO, 0, Db.GOLD, 1);
             SubNet.send(level, SubNet.KI_BOOM, 0, apex, new Vec3(DbCommon.groundY(level, apex), 0, 0), 0.6f, Db.GOLD_W, 1000 + salt % 100);
-            SubCommon.sound(level, apex, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 2f, 1.4f);
+            MoveSound.loose(level, apex, ModSounds.KURIRIN_CHUVA_ABRE);
             // The first rays go for whoever is in the area; the rest fall on the ground round them.
             List<LivingEntity> foes = new ArrayList<>(Combat.inRadius(level, mid.add(0, 1, 0), RAIN_AREA, caster));
             boolean[] framed = {false};
@@ -380,7 +377,7 @@ public final class Kuririn {
                 framed[0] = true;
                 DbCommon.screen(level, spot, 46);
             }
-            SubCommon.sound(level, spot, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.6f + SubCommon.RANDOM.nextFloat() * 0.3f);
+            MoveSound.loose(level, spot, ModSounds.KURIRIN_CHUVA_CAI, 0.36f, MoveSound.vary());
             return true;
         });
     }
@@ -403,12 +400,16 @@ public final class Kuririn {
         Destructible.Attack[] disc = {null};
         boolean[] pointing = {true};
         SubCommon.pose(caster, "kuririn.guiado");
+        MoveSound.own(level, caster.position(), ModSounds.KURIRIN_DISCO_GRANDE);
+        int[] hum = {0};
         Tasks.add(age -> {
             if (disc[0] != null && disc[0].gone()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "kuririn.guiado");
                 return true;
             }
             if (guard.broken()) {
+                MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "kuririn.guiado");
                 SubNet.send(level, SubNet.SAW, id, pos[0] == null ? DbCommon.raised(caster) : pos[0], new Vec3(0, 1, 0), 0, Db.GOLD_W, 1);
                 if (disc[0] != null) {
@@ -422,15 +423,13 @@ public final class Kuririn {
                 float k = SubCommon.smooth(age / 22f);
                 Vec3 p = DbCommon.hand(caster).add(0, 0.7, 0);
                 SubNet.send(level, SubNet.SAW, id, p, new Vec3(0, 1, 0), BIG_RADIUS * k * (1 + 0.03f * Mth.sin(age * 1.85f)), Db.GOLD_W, 0);
-                if (age % 4 == 0) {
-                    SubCommon.sound(level, p, SoundEvents.GRINDSTONE_USE, 0.6f, 1.3f + k * 0.4f);
-                }
                 pos[0] = p;
                 return false;
             }
             int t = age - form;
             if (t == 0) {
-                SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 1.3f, 1.1f);
+                MoveSound.loose(level, caster.position(), ModSounds.KURIRIN_DISCO_LANCA, 1, 0.85f);
+                hum[0] = MoveSound.flying(level, pos[0], ModSounds.KURIRIN_DISCO_GUIA, 1);
                 vel[0] = caster.getLookAngle();
                 disc[0] = Destructible.trackLoose(level, caster, pos[0], BIG_RADIUS,
                         () -> SubNet.send(level, SubNet.SAW, id, pos[0], new Vec3(0, 1, 0), BIG_RADIUS, Db.GOLD_W, 1));
@@ -462,6 +461,7 @@ public final class Kuririn {
             boolean end = t >= flight;
             disc[0].move(p);
             if (end) {
+                MoveSound.release(level, hum[0]);
                 disc[0].end();
             }
             // Tilted a little into its turns.
@@ -474,9 +474,6 @@ public final class Kuririn {
                 }
             }
             cutBlocks(level, before, p, BIG_RADIUS, vel[0], slid, 40);
-            if (t % 4 == 0) {
-                SubCommon.sound(level, p, SoundEvents.GRINDSTONE_USE, 0.7f, 1.6f);
-            }
             return end;
         });
         return true;
