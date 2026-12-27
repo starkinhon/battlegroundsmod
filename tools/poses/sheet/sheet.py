@@ -33,7 +33,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 ANIMS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'soulsbattlegrounds', 'animations')
 
 # Animacoes que o Stark posou ele mesmo (Blockbench / editor dele). Marcadas na sheet; nunca mexer nelas.
-STARK = {'madara.katon', 'gojo.dominio', 'opm.soco_serio'}
+STARK = {'madara.katon', 'gojo.dominio'}
 
 # Grupos: prefixo do arquivo -> nome na sheet. "pose.bills.andar" entra no grupo do bills.
 GRUPOS = OrderedDict([
