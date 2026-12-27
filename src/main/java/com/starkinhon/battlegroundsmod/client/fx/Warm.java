@@ -132,13 +132,14 @@ public final class Warm {
     // The code itself is a file per class too, and the first use of a technique read dozens of them from the disk in one frame.
     // They are only read here, nothing in them runs.
     private static void classes() {
-        Path root = ModList.get().getModFileById(BattlegroundsMod.MODID).getFile().findResource("com", "starkinhon", "battlegroundsmod");
+        String home = BattlegroundsMod.class.getPackageName();
+        Path root = ModList.get().getModFileById(BattlegroundsMod.MODID).getFile().findResource(home.split("\\."));
         List<String> names = new ArrayList<>();
         try (Stream<Path> all = Files.walk(root)) {
             all.forEach(p -> {
                 String name = root.relativize(p).toString().replace('\\', '/');
                 if (name.endsWith(".class") && !name.startsWith("mixin/")) {
-                    names.add("com.starkinhon.battlegroundsmod." + name.substring(0, name.length() - ".class".length()).replace('/', '.'));
+                    names.add(home + "." + name.substring(0, name.length() - ".class".length()).replace('/', '.'));
                 }
             });
         } catch (IOException e) {
