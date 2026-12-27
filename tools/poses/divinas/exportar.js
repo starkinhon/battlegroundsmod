@@ -24,8 +24,11 @@ function segue(r, a0 = [0, 0, 0]) {
 }
 function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada } = {}) {
   const ks = B.fill(chaves), canais = {}, ant = {}, MEIA = new T.Quaternion(0, 1, 0, 0);
-  for (let t = 0; t <= fim + 1e-6; t += .5) {
-    const s = B.solve(ks, quando(t)), tempo = +(t / 20).toFixed(4);
+  const tempos = [];
+  // corte rápido de espada ganha chaves no meio (uma a cada 12 graus da lâmina), senão ela entorta entre uma e outra
+  for (let t = 0; t <= fim + 1e-6; t += .5) { const n = espada && t ? Math.max(1, Math.ceil(B.solve(ks, quando(t - .5)).blade.q.angleTo(B.solve(ks, quando(t)).blade.q) * G / 12)) : 1; for (let i = n - 1; i >= 0; i--) tempos.push(t - .5 * i / n); }
+  for (const t of tempos) {
+    const s = B.solve(ks, quando(t)), tempo = +(t / 20).toFixed(espada ? 5 : 4);
     for (const n in OSSO) {
       const p = s[n].pos.clone(); let q = s[n].q.clone();
       if (raiz) { p.sub(raiz(quando(t))).applyQuaternion(MEIA); q.premultiply(MEIA); }
@@ -47,7 +50,7 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
   const o = { length: +(fim / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
   fs.writeFileSync(path.join(SAI, nome + '.json'), JSON.stringify(o)); console.log(nome, fim + ' ticks');
 }
-const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen'];
+const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo'];
 for (const n of nomes) {
   const M = require('./' + n + '.js'), feitas = M.EXPORTA ? M.EXPORTA(grava, B, T) : [];
   // técnica segurada: depois do "soltar" o corte por andar não vale, então não leva "livre"
