@@ -1,0 +1,60 @@
+# Golem de Madeira do Hashirama esculpido (27/12): sai do chão, soca, varre. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=hashirama-golem
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+/dev invocar soulsbattlegrounds:hashirama 40 solto
+/dev travar @e[type=soulsbattlegrounds:hashirama]
+/dev imortal @e[type=soulsbattlegrounds:hashirama]
+/gamemode survival
+/effect give @s resistance infinite 9 true
+/effect give @s regeneration infinite 9 true
+espera 20
+/devc camera frente 42 14
+espera 5
+/tick rate 5
+/dev skill c shift @e[type=soulsbattlegrounds:hashirama]
+/devc camera duelo 30 16
+espera 120
+/devc print golem/a
+/devc camera frente 42 14
+espera 80
+/devc print golem/b
+/devc camera ponto 4000.5 -44 4
+espera 40
+/devc print golem/c
+/devc camera ponto 4000.5 -44 4
+espera 30
+/devc print golem/d
+/devc camera duelo 36 18
+espera 30
+/devc print golem/e
+/devc camera duelo 36 18
+espera 30
+/devc print golem/f
+/devc camera duelo 36 18
+espera 60
+/devc print golem/g
+/devc camera duelo 36 18
+espera 60
+/devc print golem/h
+/devc camera duelo 36 18
+espera 40
+/devc print golem/i
+/devc camera duelo 36 18
+espera 40
+/devc print golem/j
+/tick rate 20
+espera 20
+sair

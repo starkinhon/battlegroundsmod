@@ -20,7 +20,7 @@ w = bytearray(b'ESC1'); i4 = lambda x: w.extend(struct.pack('>i', x)); st = lamb
 for n, p, c in ossos: st(n); i4(p); w.extend(struct.pack('>3f', *c))
 i4(len(g)); tt = 0
 for (m, x, y), (n, vs, ts, nv) in g.items():
-    a = np.concatenate(vs); t = np.concatenate(ts).astype('>i4'); st(n); i4(m); i4(x); i4(y); w.extend(struct.pack('>3f', *a['p'].mean(0))); i4(nv); w.extend(a.tobytes()); i4(len(t)); w.extend(t.tobytes()); tt += len(t) // 3
+    a = np.concatenate(vs).astype(T); t = np.concatenate(ts).astype('>i4'); st(n); i4(m); i4(x); i4(y); w.extend(struct.pack('>3f', *a['p'].mean(0))); i4(nv); w.extend(a.tobytes()); i4(len(t)); w.extend(t.tobytes()); tt += len(t) // 3
 os.makedirs(R + 'models/mesh', exist_ok=True); open(R + f'models/mesh/esc_{nome}.bin', 'wb').write(gzip.compress(bytes(w), 9))
 src = open(f'{A}/previa/{nome}.glsl').read(); com = open(f'{A}/previa/comum.glsl').read(); fs = re.findall(r'^vec4 (\w+)\(\)', src, re.M)
 un = ['Mat', 'Pass', 'GlowPass', 'Time', 'A'] + extra

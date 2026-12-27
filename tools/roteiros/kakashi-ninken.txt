@@ -1,0 +1,53 @@
+# Os 8 cães do Kakashi esculpidos (27/12): saem do chão, pulam e mordem. Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=kakashi-ninken
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+/soul escolher kakashi
+/soul semcooldown
+espera 30
+/dev invocar minecraft:husk 8 solto
+/dev travar @e[type=minecraft:husk]
+/dev imortal @e[type=minecraft:husk]
+espera 15
+/tick rate 4
+/dev acertar b @e[type=minecraft:husk,limit=1,sort=nearest]
+/devc camera fixa 4003.5 -57.6 -12.5 40 18
+espera 27
+/devc print ninken/a
+espera 3
+/devc print ninken/b
+espera 3
+/devc print ninken/c
+espera 3
+/devc print ninken/d
+espera 3
+/devc print ninken/e
+espera 3
+/devc print ninken/f
+/devc camera fixa 3997.5 -57.8 -11 -45 18
+espera 5
+/devc print ninken/g
+/devc camera fixa 4000.5 -57 -12.2 0 25
+espera 8
+/devc print ninken/h
+/devc camera fixa 4003.5 -57.6 -5 145 18
+espera 8
+/devc print ninken/i
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+sair

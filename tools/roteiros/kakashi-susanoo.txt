@@ -1,4 +1,4 @@
-# Susanoo do Kakashi esculpido (27/12): sobe, cruza os braços, lança as shurikens. Câmeras paradas de frente e de lado.
+# Susanoo do Kakashi esculpido (27/12): sobe, cruza os braços, lança as shurikens. Tick lento, pra nuvem dar conta.
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=kakashi-susanoo
 /devc fechar
 /dev soltar
@@ -9,7 +9,7 @@
 /gamerule soulsBlockDestruction false
 /devc hud off
 /devc chat off
-/devc janela 1280 720
+/devc janela 800 450
 /devc fov 70
 /devc vista terceira
 /tp @s 4000.5 -60 0.5 180 0
@@ -20,30 +20,32 @@ espera 30
 /dev travar @e[type=minecraft:husk]
 /dev imortal @e[type=minecraft:husk]
 espera 15
-/devc camera frente 30 12
-espera 5
+/tick rate 4
 /dev acertar v @e[type=minecraft:husk,limit=1,sort=nearest]
-espera 24
-/devc print susanoo/a_sobe
+/devc camera fixa 4000.5 -50 -26 0 0
+espera 26
+/devc print susanoo/a
 espera 14
-/devc print susanoo/b_cruza
-/devc camera ponto 4000.5 -46 -16
-espera 3
-/devc print susanoo/c_rosto
-espera 6
-/devc print susanoo/d_joga
-/devc camera lado 34 14
-espera 8
-/devc print susanoo/e_voo
-/devc camera tras 30 14
+/devc print susanoo/b
 espera 10
-/devc print susanoo/f_costas
-espera 200
-/time set midnight
-/devc camera frente 30 12
+/devc print susanoo/c
+/devc camera fixa 4022 -48 -12 55 3
+espera 6
+/devc print susanoo/d
+/devc camera fixa 4003 -45 -13 10 2
+espera 5
+/devc print susanoo/e
+/devc camera fixa 4000.5 -50 -26 0 0
+espera 5
+/devc print susanoo/f
+espera 6
+/devc print susanoo/g
+espera 8
+/devc print susanoo/h
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
 espera 20
-/dev acertar v @e[type=minecraft:husk,limit=1,sort=nearest]
-espera 40
-/devc print susanoo/g_noite
-espera 100
 sair

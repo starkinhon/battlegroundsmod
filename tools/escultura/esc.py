@@ -124,6 +124,7 @@ def malha(f, box, c, tris=None):
     perto = np.argwhere(np.abs(d0) < B * c * 1.15); o = np.arange(B)
     for q in range(0, len(perto), 1500):
         b = perto[q:q + 1500]; I = (b[:, None, :] * B + np.stack(np.meshgrid(o, o, o, indexing='ij'), -1).reshape(1, -1, 3)).reshape(-1, 3); P = (lo + I * c).astype(F); G[I[:, 0], I[:, 1], I[:, 2]] = f(P[:, 0], P[:, 1], P[:, 2])
+    if G.min() >= 0 or G.max() <= 0: raise ValueError('forma fora da caixa')
     G = np.pad(G, 1, constant_values=c * 2); v, t, _, _ = marching_cubes(G, 0.); v = lo + (v - 1) * c; t = t[:, ::-1]
     if tris and len(t) > tris: v, t = fast_simplification.simplify(v.astype(F), t.astype(np.int32), target_reduction=1 - tris / len(t), agg=4)
     a, b, d = v[t[:, 0]], v[t[:, 1]], v[t[:, 2]]; ar = np.linalg.norm(np.cross(b - a, d - a), axis=1); t = t[ar > 1e-9]
@@ -161,7 +162,10 @@ class Obra:
         import time
         for q in s.p:
             if so and q['nome'] not in so: continue
-            t0 = time.time(); f = q['f']; v, t = malha(f, q['box'], q['c'] * esc, q['tris']); h = q['h'] or q['c'] * 1.2; n = normal(f, v, h * .6)
+            t0 = time.time(); f = q['f']
+            try: v, t = malha(f, q['box'], q['c'] * esc, q['tris'])
+            except ValueError as e: print('!!', q['nome'], e); continue
+            h = q['h'] or q['c'] * 1.2; n = normal(f, v, h * .6)
             # luz que entra: aberta (1) ou fresta (0), em duas escalas
             ab = np.zeros(len(v), F); wt = 0
             for hh in np.array((.10, .22, .45, .8)) * s.k: ab += np.minimum(s.cena((v + n * hh).astype(F)), hh) / hh; wt += 1

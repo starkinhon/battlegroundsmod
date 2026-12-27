@@ -16,6 +16,7 @@ import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -37,9 +38,9 @@ public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static final Map<String, EscModel> MODELS = new HashMap<>();
-    static final String[] NAMES = {"kakashi_susanoo"};
+    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken"};
 
-    private record Piece(int mat, int a, int b, Vector3f center, VertexBuffer vbo) {
+    private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
 
     // One bone of a pose: turned and scaled round its own pivot, then moved.
@@ -72,7 +73,7 @@ public final class EscModel {
     }
 
     // Null while its shader is missing or the model is broken.
-    static EscModel get(String name) {
+    public static EscModel get(String name) {
         if (!SHADERS.containsKey(name)) {
             return null;
         }
@@ -88,7 +89,7 @@ public final class EscModel {
         return m.broken ? null : m;
     }
 
-    void fail(Exception e) {
+    public void fail(Exception e) {
         broken = true;
         BattlegroundsMod.LOGGER.error("Sculpted model {} is off until restart", name, e);
     }
@@ -111,6 +112,10 @@ public final class EscModel {
             byName.put(bone, b);
         }
         n = in.readInt();
+        List<String> names = new ArrayList<>(byName.size());
+        for (Bone b : bones) {
+            names.add(byName.entrySet().stream().filter(e -> e.getValue() == b).findFirst().orElseThrow().getKey());
+        }
         for (int p = 0; p < n; p++) {
             in.readUTF();
             int mat = in.readInt();
@@ -142,14 +147,14 @@ public final class EscModel {
                 vbo.upload(out.buildOrThrow());
                 VertexBuffer.unbind();
             }
-            pieces.add(new Piece(mat, a, b, center, vbo));
+            pieces.add(new Piece(mat, names.get(a), a, b, center, vbo));
         }
     }
 
     // ---------- the pose ----------
 
     // Back to rest; then turn the bones wanted and call solve().
-    EscModel rest() {
+    public EscModel rest() {
         for (Bone b : bones) {
             b.turn.identity();
             b.move.zero();
@@ -158,11 +163,11 @@ public final class EscModel {
         return this;
     }
 
-    Bone bone(String bone) {
+    public Bone bone(String bone) {
         return byName.get(bone);
     }
 
-    void solve() {
+    public void solve() {
         for (Bone b : bones) {
             b.m.translation(b.pivot.x + b.move.x, b.pivot.y + b.move.y, b.pivot.z + b.move.z).rotate(b.turn).scale(b.scale)
                     .translate(-b.pivot.x, -b.pivot.y, -b.pivot.z);
@@ -179,27 +184,36 @@ public final class EscModel {
     }
 
     // The matrix that takes the model's units (front +z) to the camera's: set once before the passes.
-    void place(Matrix4f model) {
+    public void place(Matrix4f model) {
         ShaderInstance sh = shader();
         sh.safeGetUniform("Model").set(model);
         Vector3f eye = new Matrix4f(model).invert().transformPosition(new Vector3f());
         sh.safeGetUniform("Eye").set(eye.x, eye.y, eye.z);
     }
 
-    void set(String uniform, float v) {
+    public void set(String uniform, float v) {
         shader().safeGetUniform(uniform).set(v);
     }
 
     // The pieces whose material is taken, with the shader's pass (the order of the functions in previa/<name>.glsl),
     // pushed out by fat along their normals.
-    void draw(int pass, float fat, IntPredicate mats) {
+    public void draw(int pass, float fat, IntPredicate mats) {
+        draw(pass, fat, (mat, bone) -> mats.test(mat));
+    }
+
+    // Picks pieces by material and by the name of their first bone.
+    public interface Pick {
+        boolean test(int mat, String bone);
+    }
+
+    public void draw(int pass, float fat, Pick mats) {
         ShaderInstance sh = shader();
         Matrix4f view = RenderSystem.getModelViewMatrix();
         Matrix4f proj = RenderSystem.getProjectionMatrix();
         sh.safeGetUniform("Pass").set((float) pass);
         sh.safeGetUniform("Fat").set(fat);
         for (Piece p : pieces) {
-            if (!mats.test(p.mat)) {
+            if (!mats.test(p.mat, p.bone)) {
                 continue;
             }
             sh.safeGetUniform("Mat").set((float) p.mat);
@@ -211,8 +225,64 @@ public final class EscModel {
         VertexBuffer.unbind();
     }
 
-    static void premul() {
+    public static void premul() {
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+    }
+
+    // An opaque model whole: its ink outline (the hull turned inside out), then its body, writing depth. The outline goes
+    // first so that the body covers it everywhere but the rim. Leaves the state as it found it.
+    public void solid(int body, int ink, float fat, IntPredicate inked) {
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(true);
+        RenderSystem.enableCull();
+        RenderSystem.enableBlend();
+        premul();
+        try {
+            GL11.glCullFace(GL11.GL_FRONT);
+            draw(ink, fat, inked);
+            GL11.glCullFace(GL11.GL_BACK);
+            draw(body, 0, mat -> true);
+        } finally {
+            GL11.glCullFace(GL11.GL_BACK);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+        }
+    }
+
+    // A see-through model of chakra: its depth first, so it never shows its own insides, the ink outline, the body, and
+    // the flame round it (the pieces of material aura). In the glow layer only the body and the flame.
+    public void ghost(int body, int ink, int flame, float fat, int aura, IntPredicate inked, Pick shown, boolean glow) {
+        set("GlowPass", glow ? 1 : 0);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.enableBlend();
+        premul();
+        try {
+            RenderSystem.disableCull();
+            if (!glow) {
+                RenderSystem.depthMask(true);
+                RenderSystem.colorMask(false, false, false, false);
+                draw(body, 0, (mat, bone) -> mat != aura && shown.test(mat, bone));
+                RenderSystem.colorMask(true, true, true, true);
+                RenderSystem.enableCull();
+                GL11.glCullFace(GL11.GL_FRONT);
+                draw(ink, fat, (mat, bone) -> mat != aura && inked.test(mat) && shown.test(mat, bone));
+                GL11.glCullFace(GL11.GL_BACK);
+                RenderSystem.disableCull();
+            }
+            RenderSystem.depthMask(false);
+            draw(body, 0, (mat, bone) -> mat != aura && shown.test(mat, bone));
+            RenderSystem.enableCull();
+            draw(flame, 0, (mat, bone) -> mat == aura && shown.test(mat, bone));
+        } finally {
+            GL11.glCullFace(GL11.GL_BACK);
+            RenderSystem.enableCull();
+            RenderSystem.colorMask(true, true, true, true);
+            RenderSystem.depthMask(true);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+        }
     }
 }
