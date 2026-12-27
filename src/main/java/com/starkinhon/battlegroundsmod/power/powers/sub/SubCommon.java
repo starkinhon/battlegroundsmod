@@ -94,6 +94,16 @@ public final class SubCommon {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), skill, false));
     }
 
+    // Lets go of the animation waiting at its "soltar" mark (the arms come down), if it is still that one.
+    public static void letGo(LivingEntity caster, String skill) {
+        pose(caster, ModPayloads.PlaySkillAnimation.RELEASE + skill);
+    }
+
+    // The move was cut off: its animation (any whose name starts like this) fades from where it is.
+    public static void cutPose(LivingEntity caster, String skill) {
+        pose(caster, ModPayloads.PlaySkillAnimation.STOP + skill);
+    }
+
     public static void sound(ServerLevel level, Vec3 pos, SoundEvent sound, float volume, float pitch) {
         com.starkinhon.battlegroundsmod.combat.Fx.sound(level, pos, sound, volume, pitch);
     }

@@ -75,6 +75,21 @@ public final class DbCommon {
         return caster.position().add(0, caster.getBbHeight() * 0.58, 0).add(look.scale(0.55));
     }
 
+    // A point of the body in pixels of the model (16 to its 0.9375 blocks), as on the pose sheets of tools/poses/subalmas:
+    // to his right, up from the feet and ahead.
+    private static Vec3 bodyPoint(LivingEntity caster, double right, double up, double ahead) {
+        Vec3 flat = SubCommon.flat(caster.getLookAngle());
+        double px = 0.9375 / 16 * caster.getBbHeight() / 1.8;
+        return caster.position().add(0, up * px, 0).add(flat.cross(new Vec3(0, 1, 0)).scale(right * px)).add(flat.scale(ahead * px));
+    }
+
+    // Where the hands hold the ball while a beam charges: they meet in front and go back to his side (the poses CONCHA of
+    // the Kamehameha, on the right hip, and LADO of the Galick Gun, at the left of the chest).
+    public static Vec3 cupped(LivingEntity caster, int age, boolean galick) {
+        Vec3 side = galick ? bodyPoint(caster, -8, 18, 1.4) : bodyPoint(caster, 8.8, 12.6, -1.6);
+        return hands(caster).lerp(side, SubCommon.smooth((age - 3) / 5f));
+    }
+
     // The right hand held out.
     public static Vec3 hand(LivingEntity caster) {
         Vec3 look = caster.getLookAngle();

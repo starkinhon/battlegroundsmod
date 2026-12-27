@@ -76,10 +76,12 @@ public final class Kuririn {
         int left = SubNet.newId();
         int bossDouble = SubCommon.RANDOM.nextInt(3);
         boolean[] twin = {true};
-        SubCommon.pose(caster, "db.disco_alto");
+        boolean[] two = {false, false};
+        SubCommon.pose(caster, "kuririn.kienzan");
         SubCommon.busy(caster, FORM + 6);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "kuririn.kienzan");
                 SubNet.send(level, SubNet.SAW, right, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.SAW, left, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.GOLD, 1);
                 return true;
@@ -93,6 +95,15 @@ public final class Kuririn {
             Vec3 overRight = DbCommon.hand(caster).add(0, 0.6, 0);
             Vec3 overLeft = DbCommon.handLeft(caster).add(0, 0.6, 0);
             boolean both = twin[0] && age > 10;
+            if (both && !two[0]) {
+                // One disc over each hand (its own animation throws both on the same tick as the single one).
+                two[0] = true;
+                SubCommon.pose(caster, "kuririn.kienzan_dois");
+            } else if (!both && two[0] && !two[1]) {
+                // Let go with the two already there: back to one.
+                two[1] = true;
+                SubCommon.pose(caster, "kuririn.kienzan_um");
+            }
             SubNet.send(level, SubNet.SAW, right, both ? overRight : DbCommon.raised(caster).add(0, 0.35, 0), new Vec3(0, 1, 0), r, Db.GOLD, 0);
             if (both) {
                 SubNet.send(level, SubNet.SAW, left, overLeft, new Vec3(0, 1, 0), r, Db.GOLD, 0);
@@ -103,7 +114,7 @@ public final class Kuririn {
             if (age < FORM) {
                 return false;
             }
-            SubCommon.pose(caster, "db.arremesso");
+            SubCommon.letGo(caster, "kuririn.kienzan_um");
             SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.3f);
             Vec3 dir = caster.getLookAngle();
             Vec3 side = SubCommon.flat(dir).cross(new Vec3(0, 1, 0));
@@ -217,10 +228,11 @@ public final class Kuririn {
     private static boolean taiyoken(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int flash = 9;
-        SubCommon.pose(caster, "db.rosto");
+        SubCommon.pose(caster, "kuririn.taiyoken");
         SubCommon.busy(caster, flash + 8);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "kuririn.taiyoken");
                 return true;
             }
             if (age < flash) {
@@ -286,11 +298,12 @@ public final class Kuririn {
         int hang = 9;
         int ball = SubNet.newId();
         int salt = SubCommon.RANDOM.nextInt(1000);
-        SubCommon.pose(caster, "db.empurra");
+        SubCommon.pose(caster, "kuririn.kakusan");
         SubCommon.busy(caster, push + rise + 4);
         Vec3[] from = {null};
         Tasks.add(age -> {
             if (guard.broken() && age < push + rise) {
+                SubCommon.cutPose(caster, "kuririn.kakusan");
                 SubNet.send(level, SubNet.KI_BALL, ball, from[0] == null ? caster.position() : from[0], Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
@@ -310,9 +323,6 @@ public final class Kuririn {
                 return false;
             }
             if (t < rise + hang) {
-                if (t == rise) {
-                    SubCommon.pose(caster, "db.dedo_ceu");
-                }
                 SubNet.send(level, SubNet.KI_BALL, ball, apex, Vec3.ZERO, 0.52f + 0.06f * Mth.sin(t * 1.3f), Db.GOLD + 48, 0);
                 return false;
             }
@@ -391,12 +401,15 @@ public final class Kuririn {
         int bossSteer = 30 + SubCommon.RANDOM.nextInt(40);
         // Thrown, a hakaizinho erases it in flight (Stark 2026-12-03).
         Destructible.Attack[] disc = {null};
-        SubCommon.pose(caster, "db.disco_alto");
+        boolean[] pointing = {true};
+        SubCommon.pose(caster, "kuririn.guiado");
         Tasks.add(age -> {
             if (disc[0] != null && disc[0].gone()) {
+                SubCommon.letGo(caster, "kuririn.guiado");
                 return true;
             }
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "kuririn.guiado");
                 SubNet.send(level, SubNet.SAW, id, pos[0] == null ? DbCommon.raised(caster) : pos[0], new Vec3(0, 1, 0), 0, Db.GOLD_W, 1);
                 if (disc[0] != null) {
                     disc[0].end();
@@ -417,17 +430,18 @@ public final class Kuririn {
             }
             int t = age - form;
             if (t == 0) {
-                SubCommon.pose(caster, "db.arremesso");
                 SubCommon.sound(level, caster.position(), SoundEvents.TRIDENT_THROW.value(), 1.3f, 1.1f);
                 vel[0] = caster.getLookAngle();
                 disc[0] = Destructible.trackLoose(level, caster, pos[0], BIG_RADIUS,
                         () -> SubNet.send(level, SubNet.SAW, id, pos[0], new Vec3(0, 1, 0), BIG_RADIUS, Db.GOLD_W, 1));
             }
-            if (t == 4) {
-                SubCommon.pose(caster, "db.apontar");
-            }
             // The finger guides it: held, the disc turns toward where he looks (bosses: toward their target).
             boolean steer = caster instanceof Player ? SubCommon.held(caster, t, 0) : t < bossSteer;
+            if (pointing[0] && t >= 5 && (!steer || t >= flight)) {
+                // Nothing left to guide: the finger comes down (never before the throw is over).
+                pointing[0] = false;
+                SubCommon.letGo(caster, "kuririn.guiado");
+            }
             if (steer && t > 2) {
                 Vec3 goal;
                 LivingEntity foe = caster instanceof Player ? null : SubCommon.aimed(caster, 40);

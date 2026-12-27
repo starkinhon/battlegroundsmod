@@ -1217,6 +1217,10 @@ public final class ModPayloads {
         // Sent as the skill when a held skill is let go: an animation waiting at its "soltar" mark plays the rest (the
         // throw); anything else just stops, like "".
         public static final String RELEASE = ">";
+        // Before the name of an animation (">goku.kame", "<goku.kame"), only that one hears it, so a move that ends late
+        // never lets go of the pose of whatever came after it. STOP: cut off, it blends out from where it is; it takes
+        // every animation whose name starts like that.
+        public static final String STOP = "<";
         public static final StreamCodec<ByteBuf, PlaySkillAnimation> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, PlaySkillAnimation::entityId,
                 ByteBufCodecs.STRING_UTF8, PlaySkillAnimation::skill,

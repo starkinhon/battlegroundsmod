@@ -97,25 +97,37 @@ public final class Kame {
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.setState(caster, DbCommon.SUIKEN, SUIKEN_TICKS);
-        SubCommon.pose(caster, "db.bebado");
         SubCommon.sound(level, caster.position(), SoundEvents.GENERIC_DRINK, 1f, 0.8f);
         LivingEntity foe = SubCommon.aimed(caster, 7);
         if (foe != null) {
+            SubCommon.pose(caster, "kame.suiken");
             drunkCombo(caster, level, foe, guard);
         }
+        boolean[] swaying = {false};
         Tasks.add(age -> {
             if (guard.broken() || !SubCommon.hasState(caster, DbCommon.SUIKEN)) {
+                if (guard.broken()) {
+                    SubCommon.cutPose(caster, "kame.bebado");
+                } else {
+                    SubCommon.letGo(caster, "kame.bebado");
+                }
                 SubCommon.clearState(caster, DbCommon.SUIKEN);
                 DbCommon.cooldown(caster, 0, 200);
                 return true;
             }
+            // The stagger is one long animation (his legs walk under it), out of the way of the combo, the palm and any
+            // other technique, and back on after them.
+            boolean other = SubCommon.hasState(caster, MOVING) || caster.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).busyTicks > 0;
+            if (!other && !swaying[0]) {
+                SubCommon.pose(caster, "kame.bebado");
+            }
+            swaying[0] = !other;
             // Walks crooked and changes direction on his own: hard to aim at.
             if (age % 12 == 0) {
                 Vec3 side = SubCommon.flat(caster.getLookAngle()).cross(new Vec3(0, 1, 0));
                 double s = SubCommon.RANDOM.nextBoolean() ? 0.32 : -0.32;
                 caster.setDeltaMovement(caster.getDeltaMovement().add(side.scale(s)));
                 caster.hurtMarked = true;
-                SubCommon.pose(caster, "db.bebado");
             }
             return false;
         });
@@ -126,13 +138,17 @@ public final class Kame {
     // Each blow with its own time, side, height and push (the irregular rhythm is the trick): two crooked punches, the
     // "almost fell" spin, the low sweep, and both palms with the manga frame.
     private static final int[][] DRUNK = {{19, 0, 25}, {22, 1, 20}, {38, 2, 45}, {41, 3, 30}, {55, 4, 100}};
-    private static final String[] DRUNK_POSE = {"soco.forte_golpe", "soco.barragem_final", "db.palma_torta", "db.gesto_baixo", "db.empurra"};
+    // The combo or the palm still on the body: the stagger waits for it.
+    private static final String MOVING = "db_suiken_moving";
 
     private static void drunkCombo(LivingEntity caster, ServerLevel level, LivingEntity foe, SubCommon.Guard guard) {
         int[] next = {0};
         SubCommon.busy(caster, 60);
+        SubCommon.setState(caster, MOVING, 66);
         Tasks.add(age -> {
             if (guard.broken() || !foe.isAlive() || next[0] >= DRUNK.length) {
+                SubCommon.cutPose(caster, "kame.suiken");
+                SubCommon.setState(caster, MOVING, 6);
                 return true;
             }
             // Staggering in: closes the gap swaying side to side.
@@ -152,7 +168,6 @@ public final class Kame {
                 return false;
             }
             next[0]++;
-            SubCommon.pose(caster, DRUNK_POSE[h[1]]);
             if (foe.distanceTo(caster) > 3.2) {
                 return false;
             }
@@ -175,7 +190,8 @@ public final class Kame {
 
     // The crooked palm (Z again, or every dodge of the Suiken).
     public static void palm(LivingEntity kame, ServerLevel level, LivingEntity enemy) {
-        SubCommon.pose(kame, "db.palma_torta");
+        SubCommon.pose(kame, "kame.palma");
+        SubCommon.setState(kame, MOVING, 11);
         Combat.hurt(kame, enemy, 4);
         Stun.apply(enemy, 10);
         Combat.push(enemy, enemy.position().subtract(kame.position()), 0.6, 0.15);
@@ -199,7 +215,7 @@ public final class Kame {
         boolean[] fired = {false, false};
         SubCommon.setState(caster, DbCommon.MAX_POWER, MAX_TICKS);
         MAX_SHOT.put(caster.getId(), fired);
-        SubCommon.pose(caster, "db.flex");
+        SubCommon.pose(caster, "kame.max");
         SubCommon.busy(caster, 14);
         // No blue aura any more (Stark 2026-11-29, preview approved): steam rising from him, a ring of dust at each pump of
         // the swell and his body throbbing (CargaNet.KAME_MAX, drawn by CargaKame); the FLEX keeps only the shirt (b = 1).
@@ -223,6 +239,7 @@ public final class Kame {
             SubNet.send(level, CargaNet.KAME_MAX, caster.getId(), caster.position(), new Vec3(DbCommon.groundY(level, caster.position()), 0, 0),
                     firing ? (fired[1] ? 2 : 1) : 0, pumpNow, on ? 0 : 2);
             if (!on) {
+                SubCommon.cutPose(caster, "kame.max");
                 MAX_SHOT.remove(caster.getId());
                 SubCommon.clearState(caster, DbCommon.MAX_POWER);
                 DbCommon.cooldown(caster, 1, 300);
@@ -265,16 +282,18 @@ public final class Kame {
         int ball = SubNet.newId();
         int beam = SubNet.newId();
         SubCommon.setState(caster, MAX_FIRING, cup + beamTicks + 6);
-        SubCommon.pose(caster, "db.concha");
+        SubCommon.pose(caster, "kame.kamehameha");
         SubCommon.busy(caster, cup + beamTicks + 4);
         Map<Integer, Integer> hitAt = new HashMap<>();
         Tasks.add(age -> {
             Vec3 hm = DbCommon.hands(caster);
+            Vec3 cupAt = DbCommon.cupped(caster, age, false);
             if (guard.broken()) {
-                SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, Db.KAME, 1);
+                SubCommon.cutPose(caster, "kame.kamehameha");
+                SubNet.send(level, SubNet.KI_BALL, ball, cupAt, Vec3.ZERO, 0, Db.KAME, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
                 if (age < cup) {
-                    SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 2);
+                    SubNet.send(level, GokuNet.CHARGE, ball, cupAt, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 2);
                 }
                 SubCommon.clearState(caster, DbCommon.MAX_POWER);
                 return true;
@@ -282,9 +301,9 @@ public final class Kame {
             SubCommon.busy(caster, 3);
             if (age < cup) {
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 4, false, false));
-                SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0.1f + 0.32f * SubCommon.smooth(age / 22f) + 0.03f * Mth.sin(age * 2f), Db.KAME + 48, 0);
+                SubNet.send(level, SubNet.KI_BALL, ball, cupAt, Vec3.ZERO, 0.1f + 0.32f * SubCommon.smooth(age / 22f) + 0.03f * Mth.sin(age * 2f), Db.KAME + 48, 0);
                 // Goku's charge, thinner and shorter (Stark 2026-11-29: "pra parecer mais fraca")
-                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 0);
+                SubNet.send(level, GokuNet.CHARGE, ball, cupAt, DbCommon.aim(caster), age / (float) cup, THIN_KAME, 0);
                 if (age % 10 == 0) {
                     SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1.2f, 0.7f + age / 40f);
                 }
@@ -292,13 +311,12 @@ public final class Kame {
             }
             int t = age - cup;
             if (t == 0) {
-                SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, Db.KAME, 1);
-                SubNet.send(level, GokuNet.CHARGE, ball, hm, DbCommon.aim(caster), 1, THIN_KAME, 1);
+                SubNet.send(level, SubNet.KI_BALL, ball, cupAt, Vec3.ZERO, 0, Db.KAME, 1);
+                SubNet.send(level, GokuNet.CHARGE, ball, cupAt, DbCommon.aim(caster), 1, THIN_KAME, 1);
                 boolean[] shot = MAX_SHOT.get(caster.getId());
                 if (shot != null) {
                     shot[1] = true;
                 }
-                SubCommon.pose(caster, "db.empurra");
                 DbCommon.screen(level, hm, 45);
                 SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 1.0f);
                 SubCommon.sound(level, hm, SoundEvents.BEACON_POWER_SELECT, 1.6f, 0.6f);
@@ -309,6 +327,7 @@ public final class Kame {
             Vec3 to = hm.add(reach.subtract(hm).scale(Math.min(1, t / 5.0)));
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
+                SubCommon.letGo(caster, "kame.kamehameha");
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.KAME, 1);
                 return true;
             }
@@ -324,6 +343,7 @@ public final class Kame {
             if (end) {
                 // Breaks more than the first port (Stark, 2026-11-09), like the other beams: a bigger blast and crater.
                 Clash.forget(beam);
+                SubCommon.letGo(caster, "kame.kamehameha");
                 DbCommon.boom(level, to, 4.6f, Db.KAME, 5);
                 double ground = DbCommon.groundY(level, to);
                 if (to.y - ground < 4) {
@@ -350,10 +370,13 @@ public final class Kame {
         int aim = 6;
         // 2 s of shock + 1 s of stun: 3 s, the ceiling of a SubAlma's control (rebalance 2026-11-20, it was 5 s)
         int hold = 40;
-        SubCommon.pose(caster, "db.empurra");
+        SubCommon.pose(caster, "kame.choque");
         SubCommon.busy(caster, aim + hold + 4);
         Tasks.add(age -> {
             if (age < aim) {
+                if (guard.broken()) {
+                    SubCommon.cutPose(caster, "kame.choque");
+                }
                 return guard.broken();
             }
             int t = age - aim;
@@ -361,6 +384,7 @@ public final class Kame {
             // The shock comes at you from the front: a guard stops it and Kame is stunned (rebalance 2026-11-20, the
             // divines' rule).
             if (t == 0 && com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(target, caster)) {
+                SubCommon.cutPose(caster, "kame.choque");
                 return true;
             }
             if (t == 0) {
@@ -372,6 +396,7 @@ public final class Kame {
                 SubCommon.sound(level, body, SoundEvents.LIGHTNING_BOLT_IMPACT, 0.8f, 1.6f);
             }
             if (guard.broken() || !target.isAlive()) {
+                SubCommon.cutPose(caster, "kame.choque");
                 SubNet.send(level, SubNet.SCREEN, caster.getId(), body, new Vec3(0, 0, 0), 54, target.getId(), 0);
                 Freeze.free(target);
                 return true;
@@ -485,7 +510,7 @@ public final class Kame {
         int streamId = SubNet.newId();
         int swirlId = SubNet.newId();
         int funnelId = SubNet.newId();
-        SubCommon.pose(caster, "db.mafuba");
+        SubCommon.pose(caster, "kame.mafuba");
         SubCommon.busy(caster, shut);
         Freeze.holdLookFree(caster, shut);
         SubNet.send(level, SubNet.JAR, jarId, jar, Vec3.ZERO, 0, 0, 0);
@@ -511,6 +536,7 @@ public final class Kame {
                 return true;
             }
             if (guard.broken() && age < shut) {
+                SubCommon.cutPose(caster, "kame.mafuba");
                 // Kame was cut off before the lid shut: the target drops free.
                 SubNet.send(level, SubNet.GALE, gustId, DbCommon.hands(caster), Combat.center(target), 0, 0, 1);
                 SubNet.send(level, SubNet.GALE, streamId, mouth, Combat.center(target), 0, 1, 1);
@@ -522,6 +548,7 @@ public final class Kame {
                 return true;
             }
             if (!target.isAlive()) {
+                SubCommon.cutPose(caster, "kame.mafuba");
                 SubNet.send(level, SubNet.JAR, jarId, jar, Vec3.ZERO, 1, 0, 1);
                 shrink(target, 0);
                 return true;
@@ -589,7 +616,7 @@ public final class Kame {
             });
             seal(caster, level, target, jar, sealTicks, dies);
             // The cost: on his knees with no stamina.
-            SubCommon.pose(caster, "db.ajoelhado");
+            SubCommon.pose(caster, "kame.ajoelhado");
             Freeze.hold(caster, kneel);
             Stamina.exhaust(caster);
             return true;

@@ -66,9 +66,10 @@ public final class Freeza {
     private static boolean deathBeam(LivingEntity caster, ServerLevel level) {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int bossShots = 1 + SubCommon.RANDOM.nextInt(8);
-        SubCommon.pose(caster, "db.apontar");
+        SubCommon.pose(caster, "freeza.beam");
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "freeza.beam");
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -80,11 +81,13 @@ public final class Freeza {
             boolean held = caster instanceof Player ? SubCommon.held(caster, age, 0) : shot < bossShots;
             if ((age - 2) % 3 == 0) {
                 if (shot > 0 && !held) {
+                    SubCommon.letGo(caster, "freeza.beam");
                     return true;
                 }
                 boolean last = shot >= 7 || (shot > 0 && !(caster instanceof Player) && shot + 1 >= bossShots);
                 fire(caster, level, shot, last);
                 if (last) {
+                    SubCommon.letGo(caster, "freeza.beam");
                     return true;
                 }
             }
@@ -180,7 +183,7 @@ public final class Freeza {
         Vec3 start = target.position();
         double half = target.getBbHeight() * 0.5;
         SubCommon.setState(caster, TELE, most + 2);
-        SubCommon.pose(caster, "db.mao_alto");
+        SubCommon.pose(caster, "freeza.telecinese");
         SubCommon.sound(level, start, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2f, 0.7f);
         Vec3[] feet = {start};
         Vec3[] vel = {Vec3.ZERO};
@@ -202,7 +205,11 @@ public final class Freeza {
                 release.run();
                 target.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).sealedUntil = 0;
                 SubNet.send(level, SubNet.TELEKINESIS, target.getId(), Combat.center(target), DbCommon.hand(caster), 0, 2, 1);
-                SubCommon.pose(caster, "");
+                if (guard.broken()) {
+                    SubCommon.cutPose(caster, "freeza.telecinese");
+                } else {
+                    SubCommon.letGo(caster, "freeza.telecinese");
+                }
                 if (target.isAlive()) {
                     // It falls like a doll from where it is, keeping the speed it had.
                     Vec3 v = vel[0].length() > 2.2 ? vel[0].normalize().scale(2.2) : vel[0];
@@ -396,13 +403,14 @@ public final class Freeza {
         int ballId = SubNet.newId();
         Vec3 start = target.position();
         double half = target.getBbHeight() * 0.5;
-        SubCommon.pose(caster, "db.apontar");
+        SubCommon.pose(caster, "freeza.psycho");
         SubCommon.busy(caster, swell + 4);
         Runnable[] hold = {null};
         Vec3[] at = {start};
         Tasks.add(age -> {
             boolean gripped = age >= point;
             if (guard.broken() || !target.isAlive() || target.isRemoved()) {
+                SubCommon.cutPose(caster, "freeza.psycho");
                 if (hold[0] != null) {
                     hold[0].run();
                     target.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).sealedUntil = 0;
@@ -420,9 +428,6 @@ public final class Freeza {
                 SubCommon.sound(level, start, SoundEvents.ILLUSIONER_PREPARE_MIRROR, 1.2f, 1.1f);
             }
             if (age >= grip && age < rise) {
-                if (age == grip) {
-                    SubCommon.pose(caster, "db.mao_alto");
-                }
                 // Up, trembling and struggling.
                 float k = SubCommon.smooth((age - grip) / (float) (rise - grip));
                 Vec3 up = start.add(Math.sin(age * 2.6) * 0.04, lift * k, Math.cos(age * 2.3) * 0.04);
@@ -436,7 +441,7 @@ public final class Freeza {
             if (age >= swell - 9 && age < swell) {
                 // He closes the hand: it swells with light from inside.
                 if (age == swell - 9) {
-                    SubCommon.pose(caster, "db.gesto");
+                    SubCommon.letGo(caster, "freeza.psycho");
                     SubCommon.sound(level, at[0], SoundEvents.BEACON_POWER_SELECT, 1.5f, 1.6f);
                 }
                 float k = (age - (swell - 9)) / 9f;
@@ -482,7 +487,6 @@ public final class Freeza {
                 Combat.push(target, target.position().subtract(caster.position()), 1, 0.2);
                 Stun.apply(target, 45);
             }
-            SubCommon.pose(caster, "");
             return true;
         });
         return true;
@@ -500,7 +504,7 @@ public final class Freeza {
         int id = SubNet.newId();
         LivingEntity target = SubCommon.aimed(caster, SAUCER_RANGE);
         SubCommon.setState(caster, SAUCER, 200);
-        SubCommon.pose(caster, "db.dedo_ceu");
+        SubCommon.pose(caster, "freeza.disco");
         SubCommon.busy(caster, form);
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.8f);
         Set<Integer> cutOut = DbCommon.once();
@@ -523,6 +527,7 @@ public final class Freeza {
             boolean popped = !SubCommon.hasState(caster, SAUCER) && age > form;
             if (age < form) {
                 if (guard.broken()) {
+                    SubCommon.cutPose(caster, "freeza.disco");
                     SubCommon.clearState(caster, SAUCER);
                     SubNet.send(level, SubNet.SAW, id, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.PINK, 1);
                     DbCommon.cooldown(caster, 2, 130);
@@ -536,7 +541,6 @@ public final class Freeza {
                 return false;
             }
             if (age == form) {
-                SubCommon.pose(caster, "db.arremesso");
                 p[0] = DbCommon.raised(caster).add(0, 0.45, 0);
                 goal[0] = target != null ? Combat.center(target) : SubCommon.aimPoint(caster, SAUCER_RANGE).add(0, 1, 0);
                 SubCommon.sound(level, p[0], SoundEvents.TRIDENT_THROW.value(), 1.2f, 1.2f);
@@ -675,7 +679,7 @@ public final class Freeza {
         int id = SubNet.newId();
         int grow = 110;
         float R = 3.48f;
-        SubCommon.pose(caster, "db.dedo_ceu_longo");
+        SubCommon.pose(caster, "freeza.supernova");
         // No pink aura any more (Stark 2026-11-29, preview approved): the sun lights the world red, arcs of fire leave its
         // rim, the air shimmers under it and embers rise from the ground to it (CargaNet.SUPERNOVA, drawn by CargaFreeza).
         int sun = caster.getId();
@@ -711,6 +715,7 @@ public final class Freeza {
         Tasks.add(age -> {
             if (age < grow) {
                 if (guard.broken() || !caster.isAlive() || caster.isRemoved()) {
+                    SubCommon.cutPose(caster, "freeza.supernova");
                     SubNet.send(level, SubNet.DEATH_BALL, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                     SubNet.send(level, CargaNet.SUPERNOVA, sun, caster.position(), feet, 0, 0, 2);
                     hoverHold[0].run();
@@ -754,7 +759,6 @@ public final class Freeza {
                             SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0);
                             SubNet.send(level, CargaNet.SUPERNOVA, sun, p, feet, R, 1, 1);
                         });
-                SubCommon.pose(caster, "db.gesto");
                 SubCommon.sound(level, pos[0], SoundEvents.WARDEN_SONIC_CHARGE, 2f, 0.5f);
             }
             int t = age - grow;

@@ -41,6 +41,8 @@ public final class SkillAnimations {
     }
 
     private static final double BLEND_TICKS = 1.5;
+    private static final String RELEASE = com.starkinhon.battlegroundsmod.network.ModPayloads.PlaySkillAnimation.RELEASE;
+    private static final String STOP = com.starkinhon.battlegroundsmod.network.ModPayloads.PlaySkillAnimation.STOP;
     // Entities holding their guard up (Defense); they stand in the guard pose when no move is playing.
     private static final Set<Integer> GUARDING = new HashSet<>();
 
@@ -90,10 +92,30 @@ public final class SkillAnimations {
     private SkillAnimations() {
     }
 
+    // A signal meant for one animation (PlaySkillAnimation.STOP and RELEASE with a name): nothing happens when another one
+    // is playing by now.
+    private static void signal(int entityId, String name, boolean stop) {
+        Keyframed held = KEYFRAMED.get(entityId);
+        Entity who = entity(entityId);
+        if (held == null || who == null || !(stop ? held.skill().startsWith(name) : held.skill().equals(name)) || held.releasedAt() >= 0) {
+            return;
+        }
+        if (!stop && held.animation().release() >= 0) {
+            KEYFRAMED.put(entityId, new Keyframed(held.animation(), held.startTick(), held.endTicks(), held.skill(), who.tickCount));
+        } else if (!PINNED.contains(entityId)) {
+            int now = Math.max(0, who.tickCount - held.startTick());
+            KEYFRAMED.put(entityId, new Keyframed(held.animation(), held.startTick(), Math.min(held.endTicks(), now), held.skill(), -1));
+        }
+    }
+
     // "skill#part" plays one part of a move with several steps, timed by the server (see EsferaSpec.phase).
     // An empty skill stops whatever is playing (the move was cut off).
     public static void play(int entityId, String skill, boolean awakened) {
-        if (com.starkinhon.battlegroundsmod.network.ModPayloads.PlaySkillAnimation.RELEASE.equals(skill)) {
+        if (skill.startsWith(STOP) || skill.length() > 1 && skill.startsWith(RELEASE)) {
+            signal(entityId, skill.substring(1), skill.startsWith(STOP));
+            return;
+        }
+        if (RELEASE.equals(skill)) {
             // Let go: an animation waiting at its "soltar" mark plays the rest; anything else stops.
             Keyframed held = KEYFRAMED.get(entityId);
             Entity who = entity(entityId);
@@ -496,6 +518,9 @@ public final class SkillAnimations {
                 // Where vanilla points the head (the aim), for animations that keep following it.
                 float lookX = model.head.xRot;
                 float lookY = model.head.yRot;
+                // Where walking has the legs, for the moves made on the go (KeyframeAnimation.freeLegs).
+                float stepR = model.rightLeg.xRot;
+                float stepL = model.leftLeg.xRot;
                 standStill(model);
                 if (SQUARE.contains(entity.getId())) {
                     entity.yBodyRot = entity.yBodyRotO = entity.getYHeadRot();
@@ -503,6 +528,11 @@ public final class SkillAnimations {
                 float weight = (float) (raw <= end ? 1 : 1 - (raw - end) / KEYFRAME_OUT);
                 float seconds = (float) seconds(keyframed, raw);
                 keyframed.animation().apply(model, seconds, weight);
+                if (keyframed.animation().freeLegs()) {
+                    float walk = Math.min(1, entity.walkAnimation.speed(ageInTicks - entity.tickCount) * 2.5f);
+                    step(model.rightLeg, stepR, walk);
+                    step(model.leftLeg, stepL, walk);
+                }
                 // As the move blends out, blend smoothly back into StancePoses or Playful Cloud's two-handed hold.
                 if (weight < 1 && StancePoses.wants(entity, model, ageInTicks)) {
                     StancePoses.pose(entity, model, ageInTicks, 1 - weight);
@@ -621,6 +651,14 @@ public final class SkillAnimations {
         }
         model.hat.copyFrom(model.head);
         SHIFTED.add(model);
+    }
+
+    // The leg goes from the move's stance to Minecraft's walk as he picks up speed, hanging from where the hips are.
+    private static void step(ModelPart leg, float walking, float walk) {
+        leg.xRot += (walking - leg.xRot) * walk;
+        leg.yRot *= 1 - walk;
+        leg.zRot *= 1 - walk;
+        leg.y += (12 - leg.y) * walk;
     }
 
     // While a move plays, the vanilla pose underneath (walking, punching, sneaking, looking around) is cleared, so the

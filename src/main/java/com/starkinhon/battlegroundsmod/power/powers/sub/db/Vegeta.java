@@ -115,7 +115,7 @@ public final class Vegeta {
         int least = 20;
         int most = 82;
         int bossHold = 30 + SubCommon.RANDOM.nextInt(40);
-        SubCommon.pose(caster, "soco.barragem");
+        SubCommon.pose(caster, "vegeta.lucora");
         Map<Integer, Float> cover = new HashMap<>();
         Map<Integer, LivingEntity> covered = new HashMap<>();
         int[] stop = {-1};
@@ -125,18 +125,17 @@ public final class Vegeta {
                 boolean held = SubCommon.held(caster, age, bossHold);
                 if (broken || age >= most || (age >= least && !held)) {
                     stop[0] = age;
-                    // The punching pose loops on its own: it stops with the shots.
-                    if (caster.isAlive()) {
-                        SubCommon.pose(caster, "");
+                    // The hands come down with the last shot (cut off: they stop where they are).
+                    if (broken) {
+                        SubCommon.cutPose(caster, "vegeta.lucora");
+                    } else {
+                        SubCommon.letGo(caster, "vegeta.lucora");
                     }
                 } else {
                     if (held) {
                         Charge.report(caster, age / (double) most);
                     }
                     SubCommon.busy(caster, 3);
-                    if (age % 8 == 0) {
-                        SubCommon.pose(caster, "soco.barragem");
-                    }
                     caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 2, false, false));
                     LivingEntity target = SubCommon.aimed(caster, 32);
                     Vec3 aim = target != null ? Combat.center(target) : Combat.raycastPoint(caster, 32);
@@ -288,7 +287,7 @@ public final class Vegeta {
         int id = SubNet.newId();
         // The charge, twice as fast as the old 32 ticks (Stark 2026-11-27).
         int form = 16;
-        SubCommon.pose(caster, "db.palma_dir");
+        SubCommon.pose(caster, "vegeta.bigbang");
         SubCommon.busy(caster, form + 6);
         caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, form, 3, false, false));
         // No purple aura any more (Stark 2026-11-29, preview approved): the ball born tiny and growing, wisps of aura
@@ -301,6 +300,7 @@ public final class Vegeta {
         Destructible.Attack[] ball = {null};
         Tasks.add(age -> {
             if (age < form && guard.broken()) {
+                SubCommon.cutPose(caster, "vegeta.bigbang");
                 SubNet.send(level, SubNet.BIG_BANG, id, DbCommon.hand(caster), Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, CargaNet.BIG_BANG, caster.getId(), DbCommon.hand(caster), Vec3.ZERO, 0, 0, 2);
                 return true;
@@ -433,7 +433,7 @@ public final class Vegeta {
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 start = caster.position();
-        SubCommon.pose(caster, "db.bracos_abertos");
+        SubCommon.pose(caster, "vegeta.explosao");
         // No aura any more (Stark 2026-11-29, preview approved): the yellow liquid outline, stars rising off him, trails
         // circling him, beats getting closer and the world going dark (CargaNet.FINAL_EXPLOSION, drawn by CargaVegeta).
         int[] nextBeat = {4};
@@ -443,6 +443,7 @@ public final class Vegeta {
             if (age < FINAL_CHARGE) {
                 if (guard.broken()) {
                     lift[0].run();
+                    SubCommon.cutPose(caster, "vegeta.explosao");
                     SubNet.send(level, CargaNet.FINAL_EXPLOSION, caster.getId(), Combat.center(caster), Vec3.ZERO, 0, 0, 2);
                     return true;
                 }
@@ -512,6 +513,8 @@ public final class Vegeta {
             PowerLogic.seal(caster, stoneTicks);
             SubNet.send(level, SubNet.SCREEN, caster.getId(), caster.position(), Vec3.ZERO, 48, stoneTicks, 0);
             Tasks.later(stoneTicks, () -> {
+                // the statue's pose goes with the stone
+                SubCommon.cutPose(caster, "vegeta.explosao");
                 if (caster.isAlive()) {
                     SubCommon.sound(level, caster.position(), SoundEvents.STONE_BREAK, 1.6f, 0.7f);
                     SubCommon.sound(level, caster.position(), SoundEvents.DEEPSLATE_BREAK, 1.6f, 0.8f);
@@ -543,7 +546,7 @@ public final class Vegeta {
         int beam = SubNet.newId();
         int bossCharge = 6 + SubCommon.RANDOM.nextInt(GALICK_FULL);
         // Sideways, the two hands pulled back at the chest (the cupped pose) while the purple ki gathers between them.
-        SubCommon.pose(caster, "db.concha");
+        SubCommon.pose(caster, "vegeta.galick_carga");
         // No aura any more (Stark 2026-11-29, preview approved): purple lightning over him, the dome of energy round him
         // and a strong purple on the place (CargaNet.GALICK, drawn by CargaVegeta).
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.2f, 1.3f);
@@ -555,10 +558,11 @@ public final class Vegeta {
         LivingEntity[] caught = {null};
         Tasks.add(age -> {
             if (guard.broken()) {
-                SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.hands(caster), Vec3.ZERO, 0, Db.PURPLE, 1);
+                SubCommon.cutPose(caster, "vegeta.galick");
+                SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.cupped(caster, age, true), Vec3.ZERO, 0, Db.PURPLE, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, Db.PURPLE, 1);
                 if (fired[0] < 0) {
-                    SubNet.send(level, CargaNet.GALICK, caster.getId(), DbCommon.hands(caster), DbCommon.aim(caster), charge[0], 0, 2);
+                    SubNet.send(level, CargaNet.GALICK, caster.getId(), DbCommon.cupped(caster, age, true), DbCommon.aim(caster), charge[0], 0, 2);
                 }
                 return true;
             }
@@ -566,6 +570,7 @@ public final class Vegeta {
             Vec3 hm = DbCommon.hands(caster);
             if (fired[0] < 0) {
                 float k = Math.min(1, age / (float) GALICK_FULL);
+                Vec3 cup = DbCommon.cupped(caster, age, true);
                 charge[0] = k;
                 boolean held = SubCommon.held(caster, age, bossCharge);
                 if (held) {
@@ -574,8 +579,8 @@ public final class Vegeta {
                 // He walks slowly while it charges.
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 4, 2, false, false));
                 // the purple ki between the palms: seen even on a quick one (the preview's 0.5 s quick charge)
-                SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0.26f + 0.3f * SubCommon.smooth(k) + 0.03f * (float) Math.sin(age * 1.6), Db.PURPLE + 16 * 5, 0);
-                SubNet.send(level, CargaNet.GALICK, caster.getId(), hm, DbCommon.aim(caster), k, 0, 0);
+                SubNet.send(level, SubNet.KI_BALL, ball, cup, Vec3.ZERO, 0.26f + 0.3f * SubCommon.smooth(k) + 0.03f * (float) Math.sin(age * 1.6), Db.PURPLE + 16 * 5, 0);
+                SubNet.send(level, CargaNet.GALICK, caster.getId(), cup, DbCommon.aim(caster), k, 0, 0);
                 if (age % 8 == 0) {
                     SubCommon.sound(level, hm, SoundEvents.BEACON_AMBIENT, 1f, 0.9f + k);
                 }
@@ -588,9 +593,9 @@ public final class Vegeta {
                 // GALICK... GUN! He turns back to the target pushing the hands forward.
                 fired[0] = age;
                 big[0] = age >= GALICK_QUICK + 12;
-                SubNet.send(level, SubNet.KI_BALL, ball, hm, Vec3.ZERO, 0, Db.PURPLE, 1);
-                SubNet.send(level, CargaNet.GALICK, caster.getId(), hm, DbCommon.aim(caster), charge[0], big[0] ? 1 : 0, 1);
-                SubCommon.pose(caster, "db.empurra");
+                SubNet.send(level, SubNet.KI_BALL, ball, cup, Vec3.ZERO, 0, Db.PURPLE, 1);
+                SubNet.send(level, CargaNet.GALICK, caster.getId(), cup, DbCommon.aim(caster), charge[0], big[0] ? 1 : 0, 1);
+                SubCommon.pose(caster, "vegeta.galick");
                 DbCommon.screen(level, hm, big[0] ? 9 : 4);
                 SubCommon.sound(level, hm, SoundEvents.WARDEN_SONIC_BOOM, big[0] ? 1.6f : 1f, big[0] ? 1.1f : 1.6f);
                 SubCommon.sound(level, hm, SoundEvents.BEACON_POWER_SELECT, 1.3f, 1.2f);
@@ -624,6 +629,7 @@ public final class Vegeta {
             }
             Vec3 to = hm.add(reachEnd.subtract(hm).scale(Math.min(1, t / (big[0] ? 4.0 : 2.0))));
             if (Clash.done(beam)) {
+                SubCommon.letGo(caster, "vegeta.galick");
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.PURPLE, 1);
                 return true;
             }
@@ -649,6 +655,7 @@ public final class Vegeta {
             }
             if (end) {
                 Clash.forget(beam);
+                SubCommon.letGo(caster, "vegeta.galick");
                 // The end of the charged one blows up (radius 4.4) on the one it held; the quick one only pops.
                 float blast = big[0] ? 4.4f : 1.8f;
                 if (caught[0] != null && caught[0].isAlive()) {
@@ -1050,7 +1057,7 @@ public final class Vegeta {
         int right = SubNet.newId();
         int left = SubNet.newId();
         int beam = SubNet.newId();
-        SubCommon.pose(caster, "db.bracos_abertos");
+        SubCommon.pose(caster, "vegeta.flash");
         // No aura any more (Stark 2026-11-29, preview approved): thick yellow lightning from the balls, rocks rising round
         // him; fired, a yellow flash and blue lightning round the beam (CargaNet.FINAL_FLASH, drawn by CargaVegeta).
         int me = caster.getId();
@@ -1059,6 +1066,7 @@ public final class Vegeta {
         Vec3[] start = {null};
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "vegeta.flash");
                 SubNet.send(level, SubNet.KI_BALL, right, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.KI_BALL, left, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
@@ -1083,9 +1091,6 @@ public final class Vegeta {
                     SubNet.send(level, SubNet.KI_BALL, left, chest, Vec3.ZERO, 0, Db.GOLD, 1);
                     SubNet.send(level, SubNet.KI_BALL, right, pr, Vec3.ZERO, 0.6f, Db.GOLD, 0);
                     SubNet.send(level, CargaNet.FINAL_FLASH, me, pr, Vec3.ZERO, k, 1, 0);
-                }
-                if (age == join) {
-                    SubCommon.pose(caster, "db.empurra");
                 }
                 if (age % 15 == 0) {
                     SubCommon.sound(level, caster.position(), SoundEvents.BEACON_AMBIENT, 2f, 0.6f + k);
