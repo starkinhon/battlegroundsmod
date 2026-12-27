@@ -701,6 +701,10 @@ public final class Vegeta {
     private static final int STOP_BOOM = 2;
     // Long enough for the whole rush with its stops; the holds are let go when it ends.
     private static final int IP_HOLD = 140;
+    // Where his open palm is while it aims (from vegeta.rush_palma), in blocks from his feet: the ball grows there.
+    private static final double PALM_FWD = 0.91;
+    private static final double PALM_UP = 0.9;
+    private static final double PALM_RIGHT = 0.1;
 
     private static boolean galickImpact(LivingEntity caster, ServerLevel level) {
         LivingEntity found = SubCommon.aimed(caster, IMPACT_RANGE);
@@ -732,12 +736,17 @@ public final class Vegeta {
         // The rush's own clock (stands still during a hit stop) and the ticks of stop still to wait.
         int[] clock = {0};
         int[] stop = {0};
+        // Where he left the ground, for the blue copy left there while he is gone.
+        Vec3[] left = {null};
         // When the dive reaches the ground (worked out on the hammer), and from it the aim, the throw, the blast, the end.
         int[] landAt = {Integer.MAX_VALUE};
         int[] diveEnd = {Integer.MAX_VALUE};
         Vec3[] diveStep = {Vec3.ZERO};
         SubCommon.busy(caster, 3);
-        SubCommon.pose(caster, "soco.dash");
+        // The whole rush is one animation of his and one of whoever takes it (tools/poses/rush, Stark's approved preview of
+        // 2026-12-26), with this clock's hit stops inside; both have a second one from the landing on, since the fall lasts
+        // as long as the ground is far.
+        SubCommon.pose(caster, "vegeta.rush");
         SubCommon.sound(level, start, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.6f);
         Vec3 front = t0.subtract(fwd.scale(1.1));
         // The dash: blue copies of him left on the way (the preview's afterimages) and the speed lines.
@@ -762,6 +771,9 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.KI_BALL, ballId, cp[0], Vec3.ZERO, 0, Db.GOLD, 1);
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
                 SubCommon.pose(caster, "");
+                if (holds[1] != null) {
+                    SubCommon.pose(target, "");
+                }
                 return true;
             }
             SubCommon.busy(caster, 3);
@@ -791,7 +803,9 @@ public final class Vegeta {
                 }
                 holds[1] = Freeze.hold(target, IP_HOLD, a -> tp[0]);
                 com.starkinhon.battlegroundsmod.combat.Stun.apply(target, 30);
-                SubCommon.pose(caster, "soco.forte_golpe");
+                // Turned to him: its animation is made facing the blows.
+                Freeze.face(target, (float) (Math.atan2(fwd.x, -fwd.z) * 180 / Math.PI), 0);
+                SubCommon.pose(target, "vegeta.rush_alvo");
                 blow(caster, level, target, 4, 0.9f, 12);
                 stop[0] = STOP_STOMACH;
             }
@@ -801,12 +815,11 @@ public final class Vegeta {
             }
             for (int i = 0; i < IP_PUNCHES.length; i++) {
                 if (age == IP_PUNCHES[i]) {
-                    SubCommon.pose(caster, i % 2 == 0 ? "soco.combo1" : "soco.combo2");
                     blow(caster, level, target, 2.5f, 0.55f, i % 2 == 0 ? 15 : 8);
                     stop[0] = STOP_PUNCH;
                 }
                 if (age > IP_PUNCHES[i] && age <= IP_PUNCHES[i] + 2) {
-                    tp[0] = tp[0].add(fwd.scale(0.18));
+                    tp[0] = tp[0].add(fwd.scale(0.08));
                 }
             }
             if (age >= IP_STOMACH && age < IP_UPPER + 2) {
@@ -815,7 +828,6 @@ public final class Vegeta {
                 face(caster, tp[0]);
             }
             if (age == IP_UPPER) {
-                SubCommon.pose(caster, "jj.uppercut");
                 blow(caster, level, target, 5, 1f, 14);
                 SubCommon.sound(level, tp[0], SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.7f);
                 apex[0] = tp[0].add(fwd.scale(1.2)).add(0, 10, 0);
@@ -835,16 +847,24 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
                 SubCommon.sound(level, cp[0], SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.8f);
             }
+            if (age > IP_VANISH && age <= IP_ABOVE) {
+                // Unseen (his animation hides him) he is already taken up there, so nobody sees the way up.
+                if (left[0] == null) {
+                    left[0] = cp[0];
+                }
+                cp[0] = overTarget(level, caster, tp[0], fwd);
+                face(caster, tp[0]);
+            }
             if (age == IP_ABOVE) {
                 // Out of nowhere above it, a little behind (on his own side): the hammer goes FORWARD.
-                above[0] = overTarget(level, caster, tp[0], fwd);
-                SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), cp[0], above[0].subtract(cp[0]), caster.getBbHeight(), 2, 0);
-                cp[0] = above[0];
+                above[0] = cp[0];
+                SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), left[0], above[0].subtract(left[0]), caster.getBbHeight(), 2, 0);
                 SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
-                SubCommon.pose(caster, "voo.martelo");
             }
-            if (age > IP_ABOVE && age < IP_HAMMER) {
-                cp[0] = overTarget(level, caster, tp[0], fwd);
+            if (age > IP_ABOVE && age <= IP_HAMMER) {
+                // Down onto it with the hammer: on the blow his feet are level with it and both fists reach its belly.
+                Vec3 up = overTarget(level, caster, tp[0], fwd);
+                cp[0] = new Vec3(up.x, tp[0].y + (up.y - tp[0].y) * (IP_HAMMER - age) / (IP_HAMMER - IP_ABOVE), up.z);
                 face(caster, tp[0]);
             }
             if (age == IP_HAMMER) {
@@ -878,7 +898,7 @@ public final class Vegeta {
                     tp[0] = next;
                 }
                 // He stays where he struck, coming down to 3.4 blocks over the ground.
-                cp[0] = new Vec3(above[0].x, Math.max(land[0].y + 3.4, above[0].y - 0.7 * (age - IP_HAMMER)), above[0].z);
+                cp[0] = new Vec3(above[0].x, Math.max(land[0].y + 3.4, above[0].y - 0.4 * (age - IP_HAMMER)), above[0].z);
                 face(caster, tp[0]);
             }
             if (age == landAt[0]) {
@@ -888,6 +908,8 @@ public final class Vegeta {
                 DbCommon.screen(level, land[0], 10);
                 SubCommon.sound(level, land[0], SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.8f);
                 SubCommon.sound(level, land[0], SoundEvents.ANVIL_LAND, 1.2f, 0.6f);
+                SubCommon.pose(caster, "vegeta.rush_palma");
+                SubCommon.pose(target, "vegeta.rush_alvo_chao");
                 stop[0] = STOP_LAND;
             }
             // Not landed yet: none of it comes. Far off, but never near Integer.MAX_VALUE: boomAt + IP_AFTER overflowed to a
@@ -895,15 +917,18 @@ public final class Vegeta {
             int never = 1 << 20;
             int throwAt = landAt[0] == Integer.MAX_VALUE ? never : landAt[0] + 1 + IP_AIM;
             int boomAt = landAt[0] == Integer.MAX_VALUE ? never : throwAt + IP_FLIGHT;
-            if (age == landAt[0] + 1) {
-                SubCommon.pose(caster, "db.palma_dir");
+            if (age > landAt[0]) {
+                // Lying on the bottom of the crater the landing dug, not on the ground that was there.
+                double bottom = Math.max(land[0].y - 3, Math.min(land[0].y, floorBelow(level, tp[0])));
+                tp[0] = new Vec3(tp[0].x, Math.max(bottom, tp[0].y - 0.5), tp[0].z);
             }
             if (age > landAt[0] && age < throwAt) {
                 // Lying in the crater, still; the palm aimed at it from where he struck, the yellow ball swells in it.
                 cp[0] = new Vec3(above[0].x, Math.max(land[0].y + 3.2, cp[0].y - 0.35), above[0].z);
                 face(caster, tp[0]);
                 float k = SubCommon.smooth((age - landAt[0]) / (float) IP_AIM);
-                ballFrom[0] = DbCommon.hand(caster).add(tp[0].add(0, 0.4, 0).subtract(DbCommon.hand(caster)).normalize().scale(0.5));
+                Vec3 palm = cp[0].add(fwd.scale(PALM_FWD)).add(0, PALM_UP, 0).add(fwd.cross(new Vec3(0, 1, 0)).scale(PALM_RIGHT));
+                ballFrom[0] = palm.add(tp[0].add(0, 0.4, 0).subtract(palm).normalize().scale(0.3));
                 SubNet.send(level, SubNet.KI_BALL, ballId, ballFrom[0], Vec3.ZERO, 0.1f + 0.3f * k, Db.GOLD, 0);
                 if (age == landAt[0] + 3) {
                     SubCommon.sound(level, ballFrom[0], SoundEvents.BEACON_ACTIVATE, 1.2f, 1.6f);
@@ -936,7 +961,7 @@ public final class Vegeta {
                 com.starkinhon.battlegroundsmod.combat.Stun.apply(target, 25);
                 // Down from the air without hurting himself.
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
-                SubCommon.pose(caster, "");
+                // (their animations run on: he comes down, the target lies there and gets up as the stun ends)
                 return true;
             }
             return false;
@@ -953,12 +978,12 @@ public final class Vegeta {
         SubCommon.sound(level, c, size > 1 ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.8f + 0.3f * SubCommon.RANDOM.nextFloat());
     }
 
-    // Where he comes out above the target (a little behind it, 2.2 blocks up), never through a ceiling: the hold carries
+    // Where he comes out above the target (a little behind it, 2.7 blocks up), never through a ceiling: the hold carries
     // him without collisions, so in a low place (the metro platform, ceiling 8 blocks up) he was put on the other side of
     // it, over the arena's barrier ceiling, and stayed up there when the rush ended (Stark 2026-12-02, Dungeon Caos).
     // Under a roof he comes out as high as fits under it, never below the target.
     private static Vec3 overTarget(ServerLevel level, LivingEntity caster, Vec3 target, Vec3 fwd) {
-        Vec3 want = target.subtract(fwd.scale(1.0)).add(0, 2.2, 0);
+        Vec3 want = target.subtract(fwd.scale(0.6)).add(0, 2.7, 0);
         double tall = caster.getBbHeight() + 0.1;
         var hit = level.clip(new net.minecraft.world.level.ClipContext(target.add(0, 0.9, 0), want.add(0, tall, 0),
                 net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
