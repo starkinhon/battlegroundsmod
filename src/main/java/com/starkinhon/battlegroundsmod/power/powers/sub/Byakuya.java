@@ -122,7 +122,7 @@ public final class Byakuya {
         float damage = big ? 2.4f : 2f;
         int most = big ? SENBON_TICKS_BANKAI : SENBON_TICKS;
         int bossHold = 20 + SubCommon.RANDOM.nextInt(30);
-        SubCommon.pose(caster, "sub.apontar");
+        SubCommon.pose(caster, "byakuya.senbonzakura");
         SubCommon.sound(level, caster.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.4f);
         SubNet.send(level, SubNet.BL_SENBON, caster.getId(), hand(caster), Vec3.ZERO, 0, 0, 0);
         int[] back = {-1};
@@ -134,6 +134,7 @@ public final class Byakuya {
         float[] coil = {0};
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "byakuya.senbonzakura");
                 SubNet.send(level, SubNet.BL_SENBON, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -143,6 +144,7 @@ public final class Byakuya {
             // ticks, the petals came back before they ever cut)
             if (back[0] < 0 && (age >= most || (age >= SENBON_MIN && !held))) {
                 back[0] = age;
+                SubCommon.letGo(caster, "byakuya.senbonzakura");
                 SubNet.send(level, SubNet.BL_SENBON, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
             }
             if (back[0] < 0 && held) {
@@ -240,11 +242,12 @@ public final class Byakuya {
         int bossHold = 20 + SubCommon.RANDOM.nextInt(40);
         Vec3 center = target.position().add(0, 1, 0);
         Vec3 spot = target.position();
-        SubCommon.pose(caster, "sub.palma");
+        SubCommon.pose(caster, "byakuya.gokei");
         SubCommon.sound(level, center, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.5f, 0.8f);
         SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "byakuya.gokei");
                 SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -263,6 +266,7 @@ public final class Byakuya {
             if ((held || age < 6) && age < GOKEI_CLOSE) {
                 return false;
             }
+            SubCommon.letGo(caster, "byakuya.gokei");
             SubNet.send(level, SubNet.BL_GOKEI, id, center, Vec3.ZERO, 0, 0, 1);
             // the crush lands 0.16 s after letting go: 40% to 100% of the damage as it closed
             float damage = (8 + 14 * closed) * (big ? 1.35f : 1);
@@ -315,7 +319,7 @@ public final class Byakuya {
                 caster.setYRot(yaw);
             }
             SubCommon.sound(level, spot, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1f, 1.4f);
-            SubCommon.pose(caster, "sub.corte");
+            SubCommon.pose(caster, "byakuya.senka");
         });
         int[] at = {2, 4};
         for (int hit = 0; hit < 2; hit++) {
@@ -362,7 +366,7 @@ public final class Byakuya {
     private static void byakurai(LivingEntity caster, ServerLevel level) {
         LivingEntity target = target(caster, 30);
         Vec3 at = target != null ? Combat.center(target) : Combat.raycastPoint(caster, 30);
-        SubCommon.pose(caster, "sub.apontar");
+        SubCommon.pose(caster, "byakuya.byakurai");
         SubCommon.busy(caster, 8);
         SubNet.send(level, SubNet.BL_BYAKURAI, caster.getId(), at, Vec3.ZERO, 0, 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 0.9f, 2.0f);
@@ -379,7 +383,7 @@ public final class Byakuya {
     }
 
     private static void danku(LivingEntity caster, ServerLevel level) {
-        SubCommon.pose(caster, "sub.defender");
+        SubCommon.pose(caster, "byakuya.danku");
         SubCommon.busy(caster, 6);
         Vec3 feet = caster.position();
         Vec3 face = SubCommon.flat(caster.getLookAngle());
@@ -406,7 +410,7 @@ public final class Byakuya {
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 feet = caster.position();
         SubCommon.setState(caster, BANKAI, BANKAI_TICKS);
-        SubCommon.pose(caster, "sub.soltar");
+        SubCommon.pose(caster, "byakuya.bankai");
         SubCommon.busy(caster, 30);
         // not crushed while the blades rise (the page: 0.45 s to 1.5 s)
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 32, 2, false, false));
@@ -469,7 +473,7 @@ public final class Byakuya {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.setState(caster, SENKEI, SENKEI_WAIT);
         Vec3 spot = target.position();
-        SubCommon.pose(caster, "sub.erguer");
+        SubCommon.pose(caster, "byakuya.senkei");
         SubCommon.busy(caster, 12);
         SubNet.send(level, SubNet.BL_SENKEI, caster.getId(), spot, Vec3.ZERO, target.getId(), 0, 0);
         SubCommon.sound(level, spot, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.5f);
@@ -506,7 +510,7 @@ public final class Byakuya {
         }
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubNet.send(level, SubNet.BL_HAKUTEI, caster.getId(), caster.position(), Vec3.ZERO, target.getId(), 0, 0);
-        SubCommon.pose(caster, "sub.erguer");
+        SubCommon.pose(caster, "byakuya.hakuteiken");
         SubCommon.busy(caster, 30);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 30, 3, false, false));
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 2f, 0.8f);
@@ -517,6 +521,7 @@ public final class Byakuya {
         Vec3 end = spot.subtract(way.scale(1.6)).add(0, 0.9, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "byakuya.hakuteiken");
                 return true;
             }
             // the page: he rises 1.6 (0.4 s to 0.9 s), flies to the target (to 1.15 s), cuts, comes down

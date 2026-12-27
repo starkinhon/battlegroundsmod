@@ -71,18 +71,7 @@ S['aizen.um_dedo_corte'] = { keys: [
 // ===================== MADARA =====================
 // (tools/poses/divinas/madara.js, folha de poses 2026-12-26)
 
-// ===================== SUBALMAS (Rukia, Byakuya) =====================
-// sub.apontar: W4 E34 back8. Points the sword (or finger) at the target.
-const apont = { twist: 30, lean: 4, ...stance, ra: { yaw: 6, pitch: 2 }, la: { yaw: 10, pitch: -88 }, head: { yaw: 0, pitch: 4 } };
-S['sub.apontar'] = { keys: [
-  P(0, REST),
-  P(3, { ...apont, twist: 36, ra: { yaw: 24, pitch: -20 } }, 'out'),
-  P(4, apont, 'snap'),
-  P(6, { ...apont, ra: { yaw: 6, pitch: 4 } }, 'out'),
-  P(32, apont, 'inout'),
-  P(42, REST, 'inout'),
-] };
-
+// ===================== SUBALMAS (Rukia; Byakuya em subalmas/byakuya.js) =====================
 // sub.apontar_baixo: W4 E20 back8. Raises the blade, then points it down at the ground in front.
 const apBaixo = { twist: 10, lean: 14, drop: 1.6, ...stance, ra: { yaw: 4, pitch: -48 }, la: { yaw: 12, pitch: -84 }, head: { yaw: 0, pitch: 18 } };
 S['sub.apontar_baixo'] = { keys: [
@@ -107,20 +96,6 @@ S['sub.arco'] = { keys: [
   P(30, REST, 'inout'),
 ] };
 
-// sub.corte: W5 E13 back8. A rising cut: the blade low on the left, then up across to high on the right.
-const ctLow = { twist: -24, lean: 10, drop: 1.6, ra: { yaw: -40, pitch: -58 }, la: { yaw: 20, pitch: -80 }, rl: { pitch: -10, out: 4 },
-  ll: { pitch: 14, out: 4 }, head: { yaw: 0, pitch: 6 } };
-const ctHigh = { twist: 26, lean: -4, drop: 0.6, ra: { yaw: 52, pitch: 44 }, la: { yaw: 30, pitch: -70 }, rl: { pitch: 8, out: 4 },
-  ll: { pitch: -6, out: 4 }, head: { yaw: 0, pitch: -2 } };
-S['sub.corte'] = { keys: [
-  P(0, REST),
-  P(4, ctLow, 'out'),
-  P(5, ctHigh, 'snap'),
-  P(7, { ...ctHigh, twist: 30, ra: { yaw: 58, pitch: 50 } }, 'out'),
-  P(12, ctHigh, 'inout'),
-  P(21, REST, 'inout'),
-] };
-
 // sub.cravar: W6 E16 back8. Both hands up over the head on the hilt, then drives it down into the ground.
 const cravUp = { lean: -10, drop: -0.5, ...stance, ra: { yaw: -6, pitch: 84 }, la: { yaw: -6, pitch: 84 }, head: { yaw: 0, pitch: -14 } };
 const cravDown = { lean: 30, drop: 3.4, fwd: 1, rl: { pitch: -18, out: 4 }, ll: { pitch: 30, out: 4 }, ra: { yaw: -8, pitch: -64 },
@@ -132,16 +107,6 @@ S['sub.cravar'] = { keys: [
   P(8, { ...cravDown, drop: 3.8, lean: 34 }, 'out'),
   P(15, cravDown, 'inout'),
   P(24, REST, 'inout'),
-] };
-
-// sub.defender: W3 E27 back8. The blade held across in front, both hands, feet set.
-const defP = { twist: 10, lean: 6, ...wide, ra: { yaw: -26, pitch: 24 }, la: { yaw: -30, pitch: 22 }, head: { yaw: 0, pitch: 6 } };
-S['sub.defender'] = { keys: [
-  P(0, REST),
-  P(3, defP, 'snap'),
-  P(5, { ...defP, drop: 2 }, 'out'),
-  P(26, defP, 'inout'),
-  P(35, REST, 'inout'),
 ] };
 
 // sub.erguer: W6 E26 back8. Lifts the blade straight up over the head, chest out.
@@ -217,17 +182,6 @@ S['sub.sinal'] = { keys: [
   P(6, sinalP, 'snap'),
   P(34, { ...sinalP, head: { yaw: 0, pitch: 2 } }, 'inout'),
   P(44, REST, 'inout'),
-] };
-
-// sub.soltar: W8 E32 back8. The blade held out pointing down, then let go of (it scatters into petals).
-const soltHold = { twist: 16, lean: 2, ...stance, ra: { yaw: 6, pitch: -12 }, la: { yaw: 10, pitch: -88 }, head: { yaw: 0, pitch: 8 } };
-const soltGo = { twist: 12, lean: 4, ...stance, ra: { yaw: 8, pitch: -24 }, la: { yaw: 10, pitch: -88 }, head: { yaw: 0, pitch: 16 } };
-S['sub.soltar'] = { keys: [
-  P(0, REST),
-  P(6, soltHold, 'inout'),
-  P(8, soltGo, 'snap'),
-  P(30, soltGo, 'inout'),
-  P(40, REST, 'inout'),
 ] };
 
 // sub.varrer: W3 E13 back8. The open hand sweeps across the air from right to left.
