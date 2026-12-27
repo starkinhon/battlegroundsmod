@@ -1,0 +1,204 @@
+# Aizen: os sons das 9 tecnicas (Black Box, Kyoka Suigetsu, Raikoho, Hogyoku, Um Dedo e Danku, Sokatsui, Reiatsu, Fragor,
+# Hado 99). Mesmo jeito de gravar do gojo-sons. A primeira cena so aquece.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher manipulator
+# Kyoka e Sokatsui so saem com a espada dele na mao.
+/item replace entity @s weapon.mainhand with soulsbattlegrounds:aizen_sword
+espera 60
+
+/tp @s 30700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 30700 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM aquece
+/devc tecla c 2
+espera 60
+/devc tecla z 8
+espera 90
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 60
+
+/tp @s 31400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 31400 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM box_toque
+/devc tecla z 8
+espera 130
+
+/tp @s 32100 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 32100 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM box_cheia
+/devc tecla z 75
+espera 190
+
+/tp @s 32800 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 32800 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM kyoka
+/devc tecla x 2
+espera 50
+/devc marca SOM quebra
+/devc tecla x 2
+espera 90
+
+/tp @s 33500 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 33500 -60 25 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM raikoho
+/devc tecla c 2
+espera 120
+
+/tp @s 34200 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 34200 -60 8 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM sokatsui
+/devc tecla shift 12
+espera 3
+/devc tecla x 2
+espera 90
+
+/tp @s 34900 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 34900 -60 6 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM reiatsu_toque
+/devc tecla shift 12
+espera 3
+/devc tecla b 2
+espera 90
+
+/tp @s 35600 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 35600 -60 6 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM reiatsu_cheio
+/devc tecla shift 12
+espera 3
+/devc tecla b 65
+espera 200
+
+/tp @s 36300 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 36300 -60 3 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM dedo
+/gamemode survival
+espera 5
+/devc marca SOM dedo
+/devc tecla b 2
+espera 6
+/damage @s 1 minecraft:mob_attack by @e[type=husk,limit=1]
+espera 150
+/gamemode creative
+
+/tp @s 37000 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 37000 -60 10 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM danku
+/gamemode survival
+espera 5
+/devc marca SOM danku
+/devc tecla b 2
+espera 6
+/damage @s 1 minecraft:mob_attack by @e[type=husk,limit=1]
+espera 100
+/gamemode creative
+
+/tp @s 37700 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 37700 -60 30 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM hogyoku_fragor
+/devc tecla v 2
+espera 170
+/devc mirar
+espera 5
+/devc marca SOM fragor
+/devc tecla v 2
+espera 230
+/soul escolher strongest
+espera 60
+/soul escolher manipulator
+espera 40
+
+/tp @s 38400 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 38400 -60 35 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/soul carregar
+espera 30
+/devc mirar
+espera 5
+/devc marca SOM hogyoku_hado
+/devc tecla v 2
+espera 170
+/devc mirar
+espera 5
+/devc marca SOM hado
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 320
+/devc marca SOM fim
+espera 20
+/devc sair

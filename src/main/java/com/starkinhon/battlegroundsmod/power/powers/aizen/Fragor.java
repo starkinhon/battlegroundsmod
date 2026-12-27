@@ -3,11 +3,13 @@
 package com.starkinhon.battlegroundsmod.power.powers.aizen;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 
 import java.util.Comparator;
 
@@ -15,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -46,15 +47,13 @@ public final class Fragor {
         data.busyTicks = FORM + 4;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         AizenNet.send(level, AizenNet.FRAGOR, caster.getId(), hand, end, (float) r, 0);
-        Fx.sound(level, hand, SoundEvents.BEACON_ACTIVATE, 1.4f, 1.6f);
-        Fx.sound(level, hand, SoundEvents.AMETHYST_CLUSTER_BREAK, 1.6f, 0.6f);
-        Tasks.later(FORM, () -> Fx.sound(level, hand, SoundEvents.WITHER_SHOOT, 1.6f, 0.7f));
+        MoveSound.loose(level, hand, ModSounds.AIZEN_FRAGOR_FORMA);
+        Tasks.later(FORM, () -> MoveSound.loose(level, hand, ModSounds.AIZEN_FRAGOR_VOA));
         Tasks.later(FORM + FLIGHT, () -> {
             if (!caster.isAlive()) {
                 return;
             }
-            Fx.sound(level, end, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.5f);
-            Fx.sound(level, end, SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.6f);
+            MoveSound.loose(level, end, ModSounds.AIZEN_FRAGOR_EXPLODE);
             // The damage is the sphere the client draws (its middle at floorAt, see client/fx/AizenKit.Fragor), and whoever's
             // body is in it, not only whose middle is (Stark 2026-12-03: inside the ball, no damage).
             AizenHit.blastBody(caster, level, floorAt(level, end), r, CENTER, EDGE, 2.2, 1.0, 0);

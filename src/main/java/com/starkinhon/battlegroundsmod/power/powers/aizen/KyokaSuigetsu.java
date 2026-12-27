@@ -5,17 +5,17 @@ package com.starkinhon.battlegroundsmod.power.powers.aizen;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.AizenSpecs;
 
 import net.minecraft.server.level.ServerLevel;
@@ -65,7 +65,6 @@ public final class KyokaSuigetsu {
         ACTIVE.put(caster, state);
         String power = data.power;
         int limit = Math.max(20, spec.limiteTicks());
-        Function<String, Vec3> where = onde -> "alvo".equals(onde) && state.clone != null ? Combat.center(state.clone) : Combat.center(caster);
         // No pose, no sound, no light: the clone takes his place right where he stands, exactly as he stands, so no one
         // can tell when he used it.
         swapIn(caster, level, state, limit);
@@ -80,7 +79,7 @@ public final class KyokaSuigetsu {
                 return true;
             }
             if (gone) {
-                end(caster, level, state, spec, awakened, where, 0);
+                end(caster, level, state, spec, awakened, 0);
                 return true;
             }
             state.unseenFor++;
@@ -168,8 +167,7 @@ public final class KyokaSuigetsu {
         boolean awakened = data.awakened;
         AizenSpecs.Kyoka spec = AizenSpecs.Kyoka.get(awakened);
         ServerLevel level = Combat.level(caster);
-        Function<String, Vec3> where = onde -> "alvo".equals(onde) ? Combat.center(state.clone) : Combat.center(caster);
-        end(caster, level, state, spec, awakened, where, Math.max(1, spec.quebrarTicks()));
+        end(caster, level, state, spec, awakened, Math.max(1, spec.quebrarTicks()));
         return true;
     }
 
@@ -182,21 +180,20 @@ public final class KyokaSuigetsu {
         }
     }
 
-    private static void end(LivingEntity caster, ServerLevel level, State state, AizenSpecs.Kyoka spec, boolean awakened,
-            Function<String, Vec3> where, int crack) {
+    private static void end(LivingEntity caster, ServerLevel level, State state, AizenSpecs.Kyoka spec, boolean awakened, int crack) {
         state.breaking = true;
         AizenIllusion clone = state.clone;
         Vec3 feet = clone.position();
         Vec3 facing = Combat.flatLook(clone);
         AizenNet.send(level, AizenNet.MIRROR_CRACK, clone.getId(), feet, facing, crack, 0);
-        SkillSounds.play(level, spec.sons(), "rachar", 0, 0, where, List.of());
+        MoveSound.loose(level, feet.add(0, 1.1, 0), ModSounds.AIZEN_KYOKA_RACHA);
         Tasks.add(age -> {
             if (age < crack) {
                 return false;
             }
             Vec3 middle = feet.add(0, 1.1, 0);
             AizenNet.send(level, AizenNet.MIRROR_BREAK, clone.getId(), feet, facing, 0, 0);
-            SkillSounds.play(level, spec.sons(), "quebrar", 0, 0, onde -> "alvo".equals(onde) ? middle : Combat.center(caster), List.of());
+            MoveSound.loose(level, middle, ModSounds.AIZEN_KYOKA_QUEBRA);
             Fx.effects(level, SKILL, awakened, "quebrar", middle, facing);
             clone.discard();
             ACTIVE.remove(caster);
@@ -204,7 +201,7 @@ public final class KyokaSuigetsu {
             if (caster.isAlive()) {
                 hide(caster, 0);
                 caster.removeEffect(MobEffects.INVISIBILITY);
-                SkillSounds.play(level, spec.sons(), "aparecer", 0, 0, onde -> Combat.center(caster), List.of());
+                MoveSound.loose(level, Combat.center(caster), ModSounds.AIZEN_KYOKA_SURGE);
                 Fx.effects(level, SKILL, awakened, "aparecer", Combat.center(caster), new Vec3(0, 1, 0));
                 Fx.effects(level, SKILL, awakened, "aparecer", caster.position().add(0, 0.05, 0), new Vec3(0, 1, 0));
                 PowerData data = caster.getData(ModAttachments.POWER);

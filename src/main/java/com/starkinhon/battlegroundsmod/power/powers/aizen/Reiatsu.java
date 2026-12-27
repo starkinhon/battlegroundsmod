@@ -3,18 +3,18 @@
 package com.starkinhon.battlegroundsmod.power.powers.aizen;
 
 import java.util.List;
-import java.util.function.Function;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
-import com.starkinhon.battlegroundsmod.combat.SkillSounds;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.skill.AizenSpecs;
 
 import net.minecraft.server.level.ServerLevel;
@@ -57,14 +57,14 @@ public final class Reiatsu {
         int bossHold = RANDOM.nextBoolean() ? least : least + 20 + RANDOM.nextInt(grow);
         data.busyTicks = least + 1;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, awakened));
-        Function<String, Vec3> where = onde -> Combat.center(caster);
-        SkillSounds.play(level, spec.sons(), "uso", 0, 0, where, List.of());
+        int sound = MoveSound.held(level, Combat.center(caster), ModSounds.AIZEN_REIATSU_DESCE, 1);
         Vec3 feet = AizenHit.ground(level, caster.position());
         int[] sunk = {0};
 
         Tasks.add(age -> {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
+                MoveSound.release(level, sound);
                 AizenNet.send(level, AizenNet.PRESS_BOOM, caster.getId(), caster.position(), Vec3.ZERO, 0, 0);
                 stopPose(caster);
                 return true;
@@ -82,6 +82,7 @@ public final class Reiatsu {
             if (sunk[0] == 0 && charge >= 0.3f || sunk[0] == 1 && charge >= 0.8f) {
                 double r = sunk[0] == 0 ? radius * 1.05 : radius;
                 Ruin.bowl(level, feet.x, feet.z, r, sunk[0] == 0 ? 1 : 3, 6, 0, Ruin.opts().rim(0.05).seed(11 + sunk[0]));
+                MoveSound.loose(level, feet, sunk[0] == 0 ? ModSounds.AIZEN_REIATSU_AFUNDA : ModSounds.AIZEN_REIATSU_AFUNDA_FORTE);
                 RuinNet.tremor(level, feet, 0.5, 30, r * 1.5);
                 RuinNet.quake(level, feet, 0.6, false, 0xC8B0FF);
                 sunk[0]++;
@@ -89,25 +90,23 @@ public final class Reiatsu {
             for (LivingEntity target : Combat.inRadius(level, caster.position(), radius, caster)) {
                 crush(target, 3, strength);
             }
-            if (age % 10 == 0) {
-                SkillSounds.play(level, spec.sons(), "carregar", 0, 0, where, List.of());
-            }
             if (age % SHAKE_EVERY == 0) {
                 Fx.effects(level, SKILL, awakened, charge < 0.5f ? "tremer" : "tremerForte", caster.position(), new Vec3(0, 1, 0));
             }
             if ((held || age < least) && age < most) {
                 return false;
             }
-            burst(caster, level, spec, awakened, where, radius, charge);
+            MoveSound.release(level, sound);
+            burst(caster, level, spec, awakened, radius, charge);
             return true;
         });
         return true;
     }
 
-    private static void burst(LivingEntity caster, ServerLevel level, AizenSpecs.Reiatsu spec, boolean awakened, Function<String, Vec3> where,
+    private static void burst(LivingEntity caster, ServerLevel level, AizenSpecs.Reiatsu spec, boolean awakened,
             float radius, float charge) {
         AizenNet.send(level, AizenNet.PRESS_BOOM, caster.getId(), caster.position(), Vec3.ZERO, radius, charge);
-        SkillSounds.play(level, spec.sons(), "soltar", 0, 0, where, List.of());
+        MoveSound.loose(level, Combat.center(caster), charge < 0.5f ? ModSounds.AIZEN_REIATSU_SOLTA : ModSounds.AIZEN_REIATSU_SOLTA_FORTE);
         Fx.effects(level, SKILL, awakened, "soltar", caster.position().add(0, 0.05, 0), new Vec3(0, 1, 0));
         float damage = Mth.lerp(charge, spec.danoMin(), spec.danoMax());
         for (LivingEntity target : Combat.inRadius(level, caster.position(), radius * 1.1, caster)) {
