@@ -5,7 +5,7 @@
 // braço pro céu e a mão que desce trazendo o dragão; Sharingan = parado, frio, desvia de lado e responde com um chute girando.
 // Chidori Senbon: só o gesto de lançar em leque (melhorado de leve). O raio fica na mão direita, como no jogo.
 (function (root) {
-const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, tecnica } = K;
+const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, corrida, tecnica } = K;
 
 // ---- Z: Katon: selo até o 6, puxa o ar até o 12, sopra até o 18 ----
 const TIGRE = maos({ ...BASE, hip: [0, 10.4, 0], fr: [-3.4, 0, -3.4], fl: [3.4, 0, 3.4], lean: 6, re: .3, le: .3, hp: -2 }, { r: [-.9, 20, 8.4], l: [.9, 20, 8.4] });
@@ -18,7 +18,7 @@ const katon = [{ t: 0, ...PARADO }, { t: 2, ...maos({ ...TIGRE, lean: 4 }, { r: 
 const RAIO = maos({ ...BASE, hip: [0, 7.8, -1], fr: [-5, 0, -5.6], fl: [3.8, 0, 5.4], cy: -8, lean: 40, tilt: -6, hp: -30 }, { r: [-8, 8.8, 4.4], l: [-5.6, 12.6, 6] });
 const carga = [{ t: 0, ...PARADO }, { t: 3, ...BASE, hip: [0, 9.4, 0], fr: [-4.4, 0, -4], fl: [3.4, 0, 4], cy: -4, lean: 22, ra: [30, -30], la: [10, -40], hp: -12, ease: 'out' }, { t: 7, nome: 'Segura o pulso', ...RAIO, ease: 'inout' }, ...treme(RAIO, 7, 24, { forca: .6 }), ...treme({ ...RAIO, hip: [0, 7.4, -1.4], lean: 43, hp: -34 }, 24, 66, { forca: 1.2, passo: 1.6, nome: 'Os mil pássaros' })];
 const BAIXO = { ...BASE, hip: [0, 8.8, 0], fr: [-2.6, 0, -6], fl: [2.6, 0, 5], cy: -20, lean: 46, hp: -40, ra: [46, -56], xr: 1.1, la: [-140, -14] };
-const corre = [{ t: 0, ...RAIO }, { t: 1.6, nome: 'Dispara rente ao chão', ...BAIXO, ease: 'out' }, { t: 5, ...BAIXO, lean: 49, ease: 'inout' }, { t: 9, ...BAIXO, ease: 'inout' }, { t: 14, ...BAIXO, lean: 49, ease: 'inout' }, { t: 22, ...FIM }];
+const corre = [{ t: 0, ...RAIO }, ...corrida((q, l) => ({ ...BAIXO, cy: BAIXO.cy + 5 * l, lean: BAIXO.lean + 2 * q, tilt: 2 * l, ra: [BAIXO.ra[0], BAIXO.ra[1] + 2 * q], la: [BAIXO.la[0] - 6 * l, BAIXO.la[1] + 4 * q] }), { de: 1.6, h: 9.8, nomes: { 0: 'Dispara rente ao chão', 5: 'A passada baixa' } }), { t: 23, ...FIM }];
 const FURA = { ...BASE, hip: [0, 9, 2.4], fr: [-3, 0, -6.4], fl: [3, 0, PASSO(9, 2.4)], cy: 52, lean: 24, tilt: -4, ra: [54, 2], xr: 1.22, la: [-130, -20], hp: -16 };
 const fura = [{ t: 0, ...BAIXO }, { t: 1.4, nome: 'A mão atravessa', ...FURA, ease: 'in' }, { t: 6, ...FURA, xr: 1.1, ease: 'out' }, { t: 10, nome: 'Já passou', ...BASE, hip: [0, 8.6, 1], fr: [-4, 0, -6], fl: [3.4, 0, 5.4], cy: 40, lean: 26, ra: [70, -30], la: [-100, -40], hp: -2, ease: 'inout' }, { t: 15, ease: 'linear' }, { t: 24, ...FIM }];
 
@@ -40,7 +40,7 @@ const kirin = [{ t: 0, ...PARADO }, { t: 4, nome: 'Selo', ...TIGRE, ease: 'out' 
 const desce = [{ t: 0, nome: 'A mão no céu', ...CHAMA }, { t: 3, ...CHAMA, lean: -12, xr: 1.18, ease: 'out' }, { t: 6, nome: 'Suma com o trovão', ...BASE, hip: [0, 9.4, 1.4], fr: [-3.6, 0, -5], fl: [3.4, 0, 5.8], cy: 36, lean: 26, ra: [36, -34], xr: 1.16, la: [-90, -50], hp: -14, ease: 'in' }, { t: 12, ease: 'linear' }, { t: 22, ...FIM }];
 
 const CLIPES = {
-  'sasuke.katon': { k: katon, livre: 21 }, 'sasuke.chidori_carga': { k: carga, pernas: true }, 'sasuke.chidori_corre': { k: corre, pernas: true }, 'sasuke.chidori_fura': { k: fura, livre: 12 },
+  'sasuke.katon': { k: katon, livre: 21 }, 'sasuke.chidori_carga': { k: carga, pernas: true }, 'sasuke.chidori_corre': { k: corre }, 'sasuke.chidori_fura': { k: fura, livre: 12 },
   'sasuke.leitura': { k: leitura, pernas: true }, 'sasuke.desvio': { k: desvio, livre: 6 }, 'sasuke.contra': { k: contra, livre: 14 },
   'sasuke.senbon': { k: senbon, livre: 15 }, 'sasuke.kirin': { k: kirin, livre: 24 }, 'sasuke.kirin_desce': { k: desce, livre: 10 },
 };

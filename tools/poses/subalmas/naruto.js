@@ -5,7 +5,7 @@
 // de clones pra cima e o calcanhar vindo do alto; Modo Sábio = sentado de pernas cruzadas, imóvel, as mãos no colo;
 // Rasenshuriken = o braço direito pro céu e o arremesso com o corpo todo. Fuuma Shuriken = arremesso de lado, largo (Zabuza).
 (function (root) {
-const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, tecnica } = K;
+const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, corrida, tecnica } = K;
 
 // ---- Z: Rasengan. A bola fica em cima da palma direita; pronta no 40, corre até 14 ticks, mói 10 e empurra ----
 const PALMA = { ...BASE, hip: [0, 9.8, -.6], fr: [-3.8, 0, -5], fl: [3.4, 0, 4.6], cy: -30, lean: 12, hp: 8 };
@@ -14,7 +14,7 @@ const molda = [{ t: 0, ...PARADO }, { t: 3, ...BASE, hip: [0, 10.8, 0], fr: [-3.
 for (let t = 8, i = 1; t <= 36; t += 2, i++) molda.push({ t, nome: t === 14 ? 'A outra mão gira o chakra' : undefined, ...gira(i * 1.57, { hip: [0, 9.8 - .02 * t, -.6 - .02 * t] }), ease: 'linear' });
 molda.push({ t: 40, nome: 'Rasengan pronto', ...maos({ ...PALMA, hip: [0, 8.8, -1.4], fr: [-3.8, 0, -7], cy: -24, lean: 22, hp: -14 }, { r: [-7, 18.6, 7] }), la: [-20, -30], ease: 'inout' }, { t: 48, ease: 'linear' }, { t: 56, ...FIM });
 const CORRE = { ...maos({ ...BASE, hip: [0, 10.4, 0], fr: [-2.2, 0, -3.4], fl: [2.2, 0, 4], cy: 12, lean: 30, hp: -26 }, { r: [-6.4, 19.4, 12] }), la: [-150, -26] };
-const corre = [{ t: 0, ...CORRE, cy: -10, lean: 22 }, { t: 2, nome: 'Corre com a bola na frente', ...CORRE, ease: 'out' }, { t: 6, ...CORRE, hip: [0, 10.8, 0], lean: 32, ease: 'inout' }, { t: 10, ...CORRE, ease: 'inout' }, { t: 14, ...CORRE, hip: [0, 10.8, 0], ease: 'inout' }, { t: 22, ...FIM }];
+const corre = [{ t: 0, ...CORRE, cy: -10, lean: 22 }, ...corrida((q, l) => ({ ...maos({ ...CORRE, hip: [0, 10.6 + .5 * q, 0], cy: 12 + 7 * l, lean: 35 + 2 * q, tilt: 2 * l, hp: -30 }, { r: [-6.4, 19 + .4 * q, 12.4] }), la: [-152 - 8 * l, -18 + 5 * q] }), { nomes: { 0: 'Dispara correndo', 5: 'Passada com a bola na frente' } }), { t: 23, ...FIM }];
 const MOI = { ...BASE, hip: [0, 8.8, 2.2], fr: [-3.6, 0, -8.4], fl: [3.4, 0, PASSO(8.8, 2.2)], cy: 40, lean: 24, tilt: -3, ra: [42, -6], xr: 1.12, ...CINTURA, hp: -16 };
 const EMPURRA = { ...MOI, hip: [0, 9.2, 3.2], fr: [-3.4, 0, -5], cy: 54, lean: 30, ra: [54, 2], xr: 1.22, la: [-140, -20], le: .3 };
 const bate = [{ t: 0, ...CORRE }, { t: 1.6, nome: 'Enfia no peito', ...MOI, ease: 'in' }, ...treme(MOI, 1.6, 8.6, { passo: 1, forca: 1.6, nome: 'A bola mói' }),
@@ -66,7 +66,7 @@ const fuuma = [{ t: 0, ...PARADO }, { t: 1.6, nome: 'Selo', ...CRUZ, ease: 'out'
 const emboscada = [{ t: 0, nome: 'Sai da fumaça agachado', ...maos({ ...PALMA, hip: [0, 7.8, -2], fr: [-3.8, 0, -7], cy: -30, lean: 24, hp: -14 }, { r: [-6.8, 17.4, 5] }), la: [-20, -10] }, { t: 3, ...gira(1, { hip: [0, 8.2, -1.6], cy: -26, lean: 24, hp: -14 }), ease: 'out' }, { t: 6, ...CORRE, cy: -6, ease: 'inout' }, { t: 12, ease: 'linear' }, { t: 18, ...FIM }];
 
 const CLIPES = {
-  'naruto.rasengan_molda': { k: molda, pernas: true }, 'naruto.rasengan_corre': { k: corre, pernas: true }, 'naruto.rasengan_bate': { k: bate, livre: 22 },
+  'naruto.rasengan_molda': { k: molda, pernas: true }, 'naruto.rasengan_corre': { k: corre }, 'naruto.rasengan_bate': { k: bate, livre: 22 },
   'naruto.clones': { k: clones, livre: 22 }, 'naruto.troca': { k: troca, livre: 13 }, 'naruto.rendan': { k: rendan, livre: 71, mira: false, reto: true }, 'naruto.rendan_clone': { k: chute, mira: false, reto: true }, 'naruto.rendan_alvo': { k: alvo, livre: 62, mira: false, reto: true },
   'naruto.sabio': { k: sabio, livre: 65, mira: false }, 'naruto.rasenshuriken': { k: shuriken, livre: 66 }, 'naruto.henge': { k: henge, livre: 9 }, 'naruto.fuuma': { k: fuuma, livre: 12 }, 'naruto.emboscada': { k: emboscada },
 };

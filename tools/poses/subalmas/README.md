@@ -5,7 +5,7 @@ Folhas de poses das SubAlmas, um universo por vez. Dragon Ball (27/12/2026): `go
 O B do Goku não tem pose porque o Stark quis assim. Naruto (27/12/2026): `naruto.js`, `sasuke.js`, `kakashi.js`, `shikamaru.js`,
 `ino.js` e `gaara.js`.
 
-- `comum.js`: poses de pé, IK das mãos, tremor de quem segura, disparo de feixe e a emenda dos clipes na folha.
+- `comum.js`: poses de pé, IK das mãos, `corrida` (passadas de quem corre até o alvo: o Stark não quer ninguém deslizando), tremor de quem segura, disparo de feixe e a emenda dos clipes na folha.
 - `<alma>.js`: `CLIPES` = cada JSON do jogo; `SKILLS` = a técnica inteira, como ela aparece na prévia. Os ticks são os do código.
 - O boneco (`rig.js`), o `conferir.js` e o `exportar.js` são os de `tools/poses/divinas`: `exportar.js goku` acha o nome aqui.
 

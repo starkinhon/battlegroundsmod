@@ -5,13 +5,13 @@
 // dedão, os selos, a palma no chão; Susanoo = parado na cabeça dele, os dois braços jogando as shurikens; Sennen Goroshi =
 // agachado atrás, as mãos no selo do tigre, e a estocada pra cima.
 (function (root) {
-const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, tecnica } = K;
+const K = root.Comum || require('./comum.js'), { PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, corrida, tecnica } = K;
 
 // ---- Z: Raikiri: cresce até o 15; a corrida dura de 5 a 13; a mão enfia ao passar ----
 const PULSO = maos({ ...BASE, hip: [0, 8.2, -1], fr: [-4.6, 0, -5.6], fl: [3.8, 0, 5], cy: -12, lean: 30, tilt: -3, hp: -22 }, { r: [-6.8, 14.6, 8.6], l: [-4.6, 17, 7] });
 const carga = [{ t: 0, ...PARADO }, { t: 3, ...BASE, hip: [0, 9.6, 0], fr: [-4, 0, -4], fl: [3.4, 0, 3.6], lean: 16, ra: [30, -20], la: [4, -30], hp: -10, ease: 'out' }, { t: 6, nome: 'Segura o pulso', ...PULSO, ease: 'inout' }, ...treme(PULSO, 6, 15, { passo: 1.5, forca: 1 }), ...treme(PULSO, 15, 36, { passo: 1.5, forca: 1.2 }), { t: 44, ...FIM }];
 const BAIXO = { ...BASE, hip: [0, 9, 0], fr: [-2.6, 0, -6], fl: [2.6, 0, 5], cy: -26, lean: 42, hp: -36, ra: [50, -50], xr: 1.12, la: [-40, -40], le: .3 };
-const corre = [{ t: 0, ...PULSO }, { t: 1.6, nome: 'Corre abrindo o chão', ...BAIXO, ease: 'out' }, { t: 5, ...BAIXO, lean: 45, ease: 'inout' }, { t: 9, ...BAIXO, ease: 'inout' }, { t: 13, ...BAIXO, lean: 45, ease: 'inout' }, { t: 21, ...FIM }];
+const corre = [{ t: 0, ...PULSO }, ...corrida((q, l) => ({ ...BAIXO, cy: BAIXO.cy + 5 * l, lean: BAIXO.lean + 2 * q, tilt: 2 * l, ra: [BAIXO.ra[0], BAIXO.ra[1] + 2 * q], la: [BAIXO.la[0] - 6 * l, BAIXO.la[1] + 4 * q] }), { de: 1.6, h: 9.8, nomes: { 0: 'Corre abrindo o chão', 5: 'A passada baixa' } }), { t: 23, ...FIM }];
 const FURA = { ...BASE, hip: [0, 9, 2.4], fr: [-3, 0, -6.4], fl: [3, 0, PASSO(9, 2.4)], cy: 54, lean: 22, tilt: -4, ra: [56, 4], xr: 1.22, ...CINTURA, hp: -14 };
 const fura = [{ t: 0, ...BAIXO }, { t: 1.4, nome: 'Raikiri!', ...FURA, ease: 'in' }, { t: 7, ...FURA, xr: 1.1, ease: 'out' }, { t: 12, ...BASE, hip: [0, 9.4, .6], fr: [-3.6, 0, -5], fl: [3.4, 0, 5], cy: 30, lean: 20, ra: [60, -40], la: [-90, -50], hp: -2, ease: 'inout' }, { t: 22, ...FIM }];
 // ---- segurar Z: a mão bate no chão no 6 e o cão sai ----
@@ -49,7 +49,7 @@ const ESTOCA = maos({ ...BASE, hip: [0, 7.6, 2.4], fr: [-4.2, 0, -7.4], fl: [4, 
 const sennen = [{ t: 0, nome: 'Aparece agachado', ...TOCAIA, hip: [0, 7.4, -2.4], lean: 28 }, { t: 3, ...TOCAIA, ease: 'out' }, { t: 16, nome: 'Silêncio...', ...TOCAIA, hip: [0, 6.6, -2.8], ease: 'inout' }, { t: 26, ...TOCAIA, ease: 'inout' }, { t: 31.4, ...TOCAIA, hip: [0, 6.4, -4], lean: 38, ease: 'inout' }, { t: 34, nome: 'Mil Anos de Dor!', ...ESTOCA, ease: 'in' }, { t: 36, ...ESTOCA, hip: [0, 7.6, 2], ease: 'out' }, { t: 43, ease: 'linear' }, { t: 54, ...FIM }];
 
 const CLIPES = {
-  'kakashi.raikiri_carga': { k: carga, pernas: true }, 'kakashi.raikiri_corre': { k: corre, pernas: true }, 'kakashi.raikiri_fura': { k: fura, livre: 11 }, 'kakashi.raiju': { k: raiju, livre: 14 },
+  'kakashi.raikiri_carga': { k: carga, pernas: true }, 'kakashi.raikiri_corre': { k: corre }, 'kakashi.raikiri_fura': { k: fura, livre: 11 }, 'kakashi.raiju': { k: raiju, livre: 14 },
   'kakashi.kamui': { k: kamui, livre: 13, pernas: true }, 'kakashi.copia': { k: copia, pernas: true }, 'kakashi.ninken': { k: ninken, livre: 24 },
   'kakashi.susanoo': { k: susanoo, segura: 220, mira: false }, 'kakashi.raikiri_kamui': { k: saida, livre: 18 }, 'kakashi.some': { k: some }, 'kakashi.sennen': { k: sennen, livre: 40 },
 };
