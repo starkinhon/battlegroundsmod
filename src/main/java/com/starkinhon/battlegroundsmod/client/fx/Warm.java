@@ -2,13 +2,18 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
+import java.util.stream.Stream;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModAttachments;
@@ -24,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.fml.ModList;
 
 // Big techniques get ready before they are used: as soon as somebody with that soul is around, its files are read on another
 // thread and its meshes and shaders go to the graphics card a little in each frame. Without this the first use of each one did it
@@ -68,13 +74,16 @@ public final class Warm {
     }
 
     public static void tick(ClientLevel level) {
-        if (level == null) {
-            return;
-        }
-        if (!common) {
+        if (!common && Minecraft.getInstance().getOverlay() == null) {
+            // at the title screen already
             common = true;
             read(ArenaTemplate::meta);
+            read(SkillSpecs::warm);
             animations(List.of("soco", "voo", "pose"));
+            read(Warm::classes);
+        }
+        if (level == null) {
+            return;
         }
         for (Entity e : level.entitiesForRendering()) {
             if (e instanceof LivingEntity l && l.hasData(ModAttachments.POWER)) {
@@ -118,6 +127,36 @@ public final class Warm {
             default -> {
             }
         }
+    }
+
+    // The code itself is a file per class too, and the first use of a technique read dozens of them from the disk in one frame.
+    // They are only read here, nothing in them runs.
+    private static void classes() {
+        Path root = ModList.get().getModFileById(BattlegroundsMod.MODID).getFile().findResource("com", "starkinhon", "battlegroundsmod");
+        List<String> names = new ArrayList<>();
+        try (Stream<Path> all = Files.walk(root)) {
+            all.forEach(p -> {
+                String name = root.relativize(p).toString().replace('\\', '/');
+                if (name.endsWith(".class") && !name.startsWith("mixin/")) {
+                    names.add("com.starkinhon.battlegroundsmod." + name.substring(0, name.length() - ".class".length()).replace('/', '.'));
+                }
+            });
+        } catch (IOException e) {
+            BattlegroundsMod.LOGGER.warn("Could not list the mod's code", e);
+            return;
+        }
+        long from = System.nanoTime();
+        int n = 0;
+        for (String name : names) {
+            try {
+                Class.forName(name, false, Warm.class.getClassLoader());
+                n++;
+            } catch (ClassNotFoundException | LinkageError | RuntimeException e) {
+                // for a mod that is not here: nobody will ask for it
+                BattlegroundsMod.LOGGER.debug("Left for later: {}", name);
+            }
+        }
+        BattlegroundsMod.LOGGER.info("{} of {} classes read ahead in {} ms", n, names.size(), (System.nanoTime() - from) / 1_000_000);
     }
 
     // The poses whose names begin with these, and the effects that go with them.

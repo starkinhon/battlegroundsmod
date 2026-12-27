@@ -5,8 +5,12 @@ package com.starkinhon.battlegroundsmod.skill;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -18,16 +22,44 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 // A skill can have a "despertado" block with only the values that change in awakened mode; it is laid over the rest.
 public final class SkillSpecs {
     private static final Gson GSON = new Gson();
-    private static final Map<String, Object> CACHE = new HashMap<>();
+    private static final Map<String, Object> CACHE = new ConcurrentHashMap<>();
+    // the files as they are, read ahead of time (warm)
+    private static final Map<String, JsonObject> RAW = new ConcurrentHashMap<>();
 
     private SkillSpecs() {
     }
 
     // The key includes the type: in singleplayer the server and the client share this cache and read
     // the same file as different records (e.g. MangekyoSpec on the server, CutsceneSpec.Holder on the client).
-    public static synchronized <T> T get(String id, Class<T> type, boolean awakened) {
+    // (no lock: one thread reading a file must not hold the others, the HUD asks here every frame)
+    public static <T> T get(String id, Class<T> type, boolean awakened) {
         String key = type.getName() + ":" + id + (awakened ? "#despertado" : "");
-        return type.cast(CACHE.computeIfAbsent(key, k -> GSON.fromJson(json(id, awakened), type)));
+        Object have = CACHE.get(key);
+        if (have == null) {
+            T made = GSON.fromJson(json(id, awakened), type);
+            Object first = CACHE.putIfAbsent(key, made);
+            have = first == null ? made : first;
+        }
+        return type.cast(have);
+    }
+
+    // Reads every skill file, from a thread where the wait doesn't show.
+    public static void warm() {
+        Path dir = net.neoforged.fml.ModList.get().getModFileById(BattlegroundsMod.MODID).getFile().findResource("data", BattlegroundsMod.MODID, "souls_skills");
+        List<Path> files;
+        try (Stream<Path> all = Files.list(dir)) {
+            files = all.toList();
+        } catch (java.io.IOException e) {
+            BattlegroundsMod.LOGGER.warn("Could not list the skill files", e);
+            return;
+        }
+        for (Path f : files) {
+            String name = f.getFileName().toString();
+            if (name.endsWith(".json")) {
+                String id = name.substring(0, name.length() - ".json".length());
+                RAW.putIfAbsent(id, load(id));
+            }
+        }
     }
 
     private static JsonObject json(String id, boolean awakened) {
@@ -57,6 +89,11 @@ public final class SkillSpecs {
     }
 
     private static JsonObject read(String id) {
+        JsonObject raw = RAW.get(id);
+        return raw != null ? raw.deepCopy() : load(id);
+    }
+
+    private static JsonObject load(String id) {
         String path = "/data/" + BattlegroundsMod.MODID + "/souls_skills/" + id + ".json";
         try (InputStream in = SkillSpecs.class.getResourceAsStream(path)) {
             if (in == null) {
