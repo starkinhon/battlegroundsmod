@@ -58,7 +58,7 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
   const o = { length: +((segura || fim) / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
   fs.writeFileSync(path.join(SAI, nome + '.json'), JSON.stringify(o)); console.log(nome, fim + ' ticks');
 }
-const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo', 'makima', 'sukuna'];
+const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo', 'makima', 'sukuna', 'shigaraki'];
 for (const n of nomes) {
   const M = require('./' + n + '.js'), feitas = M.EXPORTA ? M.EXPORTA(grava, B, T) : [];
   // técnica segurada: depois do "soltar" o corte por andar não vale, então não leva "livre"
