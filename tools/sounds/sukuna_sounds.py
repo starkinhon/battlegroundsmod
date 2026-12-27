@@ -256,20 +256,23 @@ def _():
 
 @som('cravada_soco', -10.5)
 def _():
-    # o gancho: os dois sobem, 1.1 s de ar ate ele pegar o pescoco
-    m = mix(2.0, (0, 1, src('socao', 0, 1.3, .75)), (0, 1, src('soco1', .28, .7, .75)), (0, 0, src(652660, .1, .8, .7)), (0, 2, grave(1.4, 43, 3, 3.2, .06)), (.03, -1, src(711657, 0, 1.6, .8, fo=.9)), (.1, -4, leva(361487, 8, 1.7, .9, [(0, .3), (.8, 1), (1.7, 0)])), (.05, -2, src('joga2', .2, 1.6, .9, fo=.9)))
+    # o gancho: os dois sobem, .8 s de ar ate ele pegar o pulso
+    m = mix(2.0, (0, 1, src('socao', 0, 1.3, .75)), (0, 1, src('soco1', .28, .7, .75)), (0, 0, src(652660, .1, .8, .7)), (0, 2, grave(1.4, 43, 3, 3.2, .06)), (.03, -1, src(711657, 0, 1.6, .8, fo=.9)), (.1, -4, leva(361487, 8, 1.3, .9, [(0, .3), (.6, 1), (1.3, 0)])), (.05, -2, src('joga2', .2, 1.6, .9, fo=.9)))
     return sala(reforca(m, 2.5, bate=[0]), 1.5, .19)
 
 
-@som('cravada_pega', -13)
+@som('cravada_pega', -11.5)
 def _():
-    return sala(mix(.9, (0, 1, src('soco_m', 0, .7, .7)), (0, 1, src('aperta', 2.3, .9, .85, fo=.4)), (0, 0, boom(.4, 140, 50, 14, 8)), (.03, -3, src('manto', 0, .8, 1))), 1, .16)
+    # a mao fecha no pulso e da o tranco (0); ele gira com o cara esticado, uma volta que acelera (.1 a .45); por cima do ombro (.45 a .55)
+    # e solta em .65. O ar e do corpo inteiro passando, cada passada mais perto da outra.
+    volta = [(.1, -5, src('joga2', .2, .5, .7, fi=.04, fo=.25)), (.26, -3, src('soco_ar2', 0, .5, .62, fo=.2)), (.38, -1, src('joga1', .45, .5, .75, fo=.2)), (.47, 1, src('launch', .2, .7, .85, fo=.35))]
+    return sala(mix(1.2, (0, 2, src('soco_m', 0, .7, .75)), (0, 1, src('aperta', 2.3, .6, .95, fo=.3)), (0, 0, boom(.4, 150, 52, 14, 8)), (.02, -4, src(574752, 4.6, .4, .95, fo=.2)), (.08, -2, src('manto', 0, .8, .9)), (.36, -2, src('manto', 0, .8, 1.15)), *volta), 1, .16)
 
 
-@som('cravada_desce', -13)
+@som('cravada_desce', -12)
 def _():
-    # .45 s ate o chao
-    return sala(mix(.55, (0, 1, src('joga1', .45, .7, 1)), (0, 0, src('soco_ar2', 0, .7, .75)), (.02, 0, leva(506313, .6, .5, 1.1, [(0, .4), (.43, 1), (.5, .2)], hi=3000))), 1, .16)
+    # solta com o corpo todo: .3 s ate o chao
+    return sala(mix(.45, (0, 2, src('joga1', .45, .6, .85)), (0, 1, src('soco_ar2', 0, .6, .7)), (0, -1, boom(.3, 130, 55, 16, 7)), (0, 0, leva(506313, .6, .38, 1.15, [(0, .5), (.29, 1), (.38, .2)], hi=3000))), 1, .16)
 
 
 @som('cravada_crava', -9.5)
@@ -278,29 +281,30 @@ def _():
     return sala(reforca(m, 3.5, bate=[0]), 1.6, .19)
 
 
-@som('cravada_pisa', -10)
+@som('cravada_pisa', -9.5)
 def _():
-    # os dois pes no peito e a primeira teia risca o chao
-    m = mix(2.2, (0, 1, src('chute', .44, .8, .7)), (0, 1, src('bate2', .1, .9, .65)), (0, 0, src(124971, 2.36, .9, .75, fo=.4)), (0, 2, grave(1.6, 42, 3, 3.2, .06)), (.03, 1, lamina(2, .75)), (.05, 0, src('racha', .02, 2.2, .95, fo=1.2)), (.05, -4, fio(1, .8)))
+    # o pe na cara: sola seca, osso, a nuca racha a pedra, e a primeira teia risca o chao
+    m = mix(2.3, (0, 2, src('chute', .44, .8, .7)), (0, 2, src('soco3', 0, .8, .8, fo=.4)), (0, 2, src(124971, 2.36, .9, .75, fo=.4)), (.03, -2, src(574752, 4.6, .7, .8, fo=.3)), (0, 2, grave(1.6, 42, 3, 3.2, .06)), (.03, 1, src('terra1', 1.7, 1.4, 1, fo=.9)), (.05, 0, lamina(2, .75)), (.05, 0, src('racha', .02, 2.2, .95, fo=1.2)), (.05, -5, fio(1, .8)))
     return sala(reforca(m, 2.5, bate=[0]), 1.5, .18)
 
 
 def teia(k):
-    # cada volta mais larga
+    # cada volta mais larga, e ele esfrega o pe na cara: sola arrastando na pedra e osso rangendo
+    esfrega = [(0, [0, 1][k], src(398405, [.6, .3][k], .7, [.7, .62][k], fi=.02, fo=.4)), (.05, [-3, -1][k], src('aperta', 2.3, .8, [.75, .65][k], fo=.4)), (0, -2, src(124971, 2.36, .6, [1, .85][k], fo=.3))]
     c = [(.035 * i, -1 - i % 2, lamina(i + k, [.85, .7][k] + .05 * i, .3)) for i in range(4 + k)]
-    return sala(mix(1.5, *c, (0, 0, src(645349, [.5, .14][k], .8, [.85, .75][k], fo=.4)), (0, 0, src(222521, [.3, 2.4][k], 1.5, .9, fo=.8)), (0, 0, boom(.7, 130, [46, 42][k], 11, 5)), (.02, -5, fio([2, 0][k], .8))), 1.3, .17)
+    return sala(mix(1.5, *c, *esfrega, (0, 0, src(645349, [.5, .14][k], .8, [.85, .75][k], fo=.4)), (0, 0, src(222521, [.3, 2.4][k], 1.5, .9, fo=.8)), (0, 0, boom(.7, 130, [46, 42][k], 11, 5)), (.02, -5, fio([2, 0][k], .8))), 1.3, .17)
 
 
 for _k in range(2):
     som(f'cravada_teia_{_k + 1}', [-13, -12][_k])(lambda k=_k: teia(k))
 
 
-@som('cravada_corta', -11)
+@som('cravada_corta', -10)
 def _():
-    # quatro cortes enormes; .35 s e o chao estoura
+    # pisa de novo e quatro cortes enormes saem junto; .35 s e o chao estoura
     d = .4
     c = [(.03 * i, 0, lamina(i, .6 + .05 * i, .2)) for i in range(4)]
-    return sala(mix(d, *c, (0, 1, src('espadao', .06, .8, .7)), (0, 1, boom(.4, 150, 50, 13, 6, 3)), (.05, 0, leva(222521, .6, d, .8, [(0, .5), (.35, 1)]))), 1.3, .19)
+    return sala(mix(d, (0, 3, src('chute', .44, .4, .62, fo=.15)), (0, 2, src('soco3', 0, .4, .7, fo=.15)), (0, 0, src(124971, 2.36, .4, .65, fo=.15)), *c, (0, 1, src('espadao', .06, .8, .7)), (0, 2, boom(.4, 150, 46, 13, 6, 3)), (.05, 0, leva(222521, .6, d, .8, [(0, .5), (.35, 1)]))), 1.3, .19)
 
 
 @som('cravada_explode', -8.5)
