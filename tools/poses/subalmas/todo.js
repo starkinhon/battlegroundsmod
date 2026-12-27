@@ -1,7 +1,7 @@
 // Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 // Todo: as técnicas em poses-chave (t em ticks do clipe, 20 = 1 s). "nome" = entra na folha. Os ticks são os de Todo.java.
 // Referências (anime e mangá), CLARAS: Boogie Woogie = uma palma só, na frente do peito ou do lado do rosto, dedos pra cima,
-// cotovelos abertos e o queixo erguido; Black Flash = soco com o corpo inteiro. O resto é o jeito dele: enorme, base larga, tudo
+// cotovelos abertos e o queixo erguido; Black Flash garantido = a cena do anime, quadro a quadro (notas no clipe). O resto é o jeito dele: enorme, base larga, tudo
 // exagerado. Bloco Bala, Quebra-Chão e a pedra: sem pose clara no mangá (melhorados em cima da prévia aprovada).
 // A palma troca no próprio tick 0, por isso o clipe já começa com as mãos batidas.
 (function (root) {
@@ -35,11 +35,16 @@ const chute = [{ t: 0, ...BASE, hip: [0, 10.2, 0], fr: [-3.4, 1, -6], fl: [2.6, 
   { t: 3, nome: 'Bloco Bala', ...BASE, hip: [0, 11.4, 1], fr: [-1.6, 9, 12.4], fl: [2.2, 0, 1.4], cy: -34, lean: -20, ra: [70, 10], la: [-100, -6], hp: 2, ease: 'in' }, { t: 5, fr: [-.8, 13, 11.6], cy: -40, lean: -24, ease: 'out' }, { t: 9, nome: 'Baixa a perna', ...BASE, hip: [0, 9.8, .4], fr: [-3.8, 0, 5], fl: [4, 0, -4.4], cy: -20, lean: 12, ra: [50, -40], la: [-60, -40], hp: -14, ease: 'inout' }, { t: 13, ease: 'linear' }, { t: 22, ...FIM }];
 const VOA = { ...BASE, hip: [0, 13, 0], fr: [-3, 5, -10], fl: [3.4, 7, -6], cy: -40, lean: 40, ra: [120, 6], re: .5, la: [-44, 10], hp: -34 };
 const voador = [{ t: 0, ...JUNTAS, hip: [0, 13, 0], fr: [-3.4, 3, -5], fl: [3.6, 5, 1] }, { t: 2.4, nome: 'Voa com o punho armado', ...VOA, ease: 'inout' }, { t: 3.4, ease: 'linear' }, { t: 5, nome: 'Soco voando', ...VOA, cy: 50, lean: 46, ra: [54, 22], xr: 1.2, re: 0, ...CINTURA, ease: 'in' }, { t: 12, ease: 'linear' }, { t: 21, ...FIM }];
-// ---- Shift+V: garantido: carrega 8, corre com a mira e o contato segura 14 ----
-const carga = [{ t: 0, ...PARADO }, { t: 3, nome: 'Finca o pé', ...RECUA, hip: [0, 8.4, -2], lean: 22, hp: -20, ease: 'out' }, ...treme({ ...RECUA, hip: [0, 8.2, -2.2], lean: 25, hp: -22 }, 3, 12, { passo: 1.2, forca: 1.3, nome: 'Queima' }), { t: 20, ...FIM }];
-const RUSH = { ...BASE, cy: -30, lean: 44, ra: [140, -30], re: .7, la: [-52, -10], hp: -38 };
-const rush = [{ t: 0, ...RECUA, hip: [0, 8.4, -2], lean: 24 }, ...corrida((q, l) => ({ ...RUSH, cy: RUSH.cy + 7 * l, lean: RUSH.lean + 2 * q, tilt: 2 * l, la: [RUSH.la[0] - 8 * l, RUSH.la[1] + 8 * q] }), { de: 1.4, ate: 34, passada: 5, h: 10, abre: 3, nomes: { 1: 'Corre com o soco armado' } }), { t: 42, ...FIM }];
-const flash = [{ t: 0, nome: 'O punho encosta', ...SOCAO, xr: 1.1 }, ...treme({ ...SOCAO, hip: [0, 9.7, 2.7], xr: 1.06, lean: 27 }, 0, 12.8, { passo: 1.1, forca: .9 }), { t: 14.4, nome: 'Black Flash!', ...SOCAO, hip: [0, 9.5, 3.2], cy: 62, lean: 29, ra: [62, 4], xr: 1.26, la: [-138, -28], hp: -20, ease: 'in' }, { t: 18, xr: 1.08, ease: 'out' }, { t: 23, ease: 'linear' }, { t: 33, ...FIM }];
+// ---- Shift+V: garantido, a cena do anime (s2 ep. 20, "Plus Ultra"): ele NÃO corre. Solta do chão na luz, com um braço caído
+// e a cabeça baixa; abre os dois braços pra trás e voa assim, parado na pose, erguendo o rosto; o soco sai com o ombro na
+// frente do queixo e o corpo inteiro no ar. O servidor: carrega 8, voa com a mira e o contato segura 14.
+const LUZ = { ...BASE, hip: [0, 14.6, 0], fr: [-1.7, 5.4, -4.6], fl: [1.9, 2.8, .6], cy: 16, lean: 6, tilt: 5, ra: [104, -20], la: [-46, -50], hp: 20, hy: 14, hr: -8 };
+const carga = [{ t: 0, ...PARADO }, { t: 1.4, ...BASE, hip: [0, 10.6, 0], fr: [-2.6, 0, -1], fl: [2.6, 0, .8], lean: 12, ra: [50, -62], la: [-50, -62], hp: 22, ease: 'out' }, { t: 4.2, nome: 'Solta do chão', ...LUZ, ease: 'inout' }, { t: 8, ...LUZ, hip: [0, 15.2, 0], cy: 19, lean: 4, la: [-49, -46], ease: 'linear' }, { t: 12, ...LUZ, hip: [0, 15.4, 0], cy: 20, lean: 4, ease: 'linear' }, { t: 20, ...FIM }];
+const ASAS = { ...BASE, hip: [0, 13.6, -2], fr: [-1.7, 5, -10.4], fl: [1.7, 3.4, -10.8], lean: 28, ra: [98, -36], xr: 1.08, la: [-98, -36], xl: 1.08, sr: [-.5, .5, 0], sl: [.5, .5, 0], hp: 28 };
+const VOO = { ...ASAS, lean: 33, ra: [102, -28], la: [-102, -28], hp: -10 };
+const rush = [{ t: 0, ...LUZ, hip: [0, 15.2, 0], cy: 19, lean: 4 }, { t: 2, nome: 'Abre os braços', ...ASAS, ease: 'out' }, { t: 3.6, ...ASAS, lean: 30, ease: 'linear' }, { t: 6.4, nome: 'Ergue o rosto', ...VOO, ease: 'inout' }, { t: 34, ...VOO, lean: 38, ra: [106, -24], la: [-106, -24], hp: -14, ease: 'linear' }, { t: 42, ...FIM }];
+const MERGULHO = { ...BASE, hip: [0, 15.4, .4], fr: [-2.2, 7.6, -8.4], fl: [2.4, 11, -6.8], cy: 58, lean: 42, tilt: -8, ra: [57, -10], xr: 1.16, sr: [0, .8, 1.4], la: [-96, -8], le: .4, hp: 4 };
+const flash = [{ t: 0, nome: 'O punho encosta', ...MERGULHO, cy: 50, xr: 1.06 }, { t: 1.4, ...MERGULHO, ease: 'out' }, ...treme(MERGULHO, 1.4, 12.8, { passo: 1.1, forca: .9 }), { t: 14.4, nome: 'Black Flash!', ...MERGULHO, hip: [0, 15, 1.4], cy: 70, lean: 46, ra: [70, -12], xr: 1.26, la: [-110, -4], hp: -2, ease: 'in' }, { t: 18, xr: 1.12, ease: 'out' }, { t: 21, ease: 'linear' }, { t: 26, nome: 'Cai de pé', ...BASE, hip: [0, 8.8, 0], fr: [-4.8, 0, -4], fl: [4.6, 0, 3.4], cy: 16, lean: 24, ra: [44, -50], la: [-56, -40], hp: -12, ease: 'inout' }, { t: 34, ...FIM }];
 
 const CLIPES = {
   'todo.palma': { k: palma, livre: 4, pernas: true }, 'todo.salto': { k: salto }, 'todo.soco_chao': { k: soco, livre: 11 }, 'todo.pedra_corre': { k: pedraCorre }, 'todo.pedra_bate': { k: pedraBate, livre: 12 },
@@ -53,7 +58,7 @@ const SKILLS = [
   T('pedra', 'Soco na Pedra', 'C na pedra', [[c('pedra_corre'), 0], [c('pedra_bate'), 7]], [[12, 'soco']], [[9, 'palma: o alvo vira a pedra']]),
   T('bala', 'Bloco Bala', 'X na pedra', [[c('chute'), 0], [c('palma'), 11], [c('voador'), 13]], [[18, 'soco voando']], [[3, 'chute'], [11, 'palma: ele vira a pedra']]),
   T('ult', 'Black Flash', 'V e V', [[c('arranca'), 0], [c('palma'), 30], [c('mola'), 34], [c('gancho'), 40]], [[45, 'gancho'], [57, 'estoura']], [[6, 'a pedra sobe'], [30, 'palma: a pedra vira o alvo']]),
-  T('garantido', 'Black Flash garantido', 'Shift+V', [[c('carga'), 0], [c('rush'), 8], [c('black_flash'), 20]], [[20, 'encosta'], [34, 'estoura']], [[8, 'dispara']]),
+  T('garantido', 'Black Flash garantido', 'Shift+V', [[c('carga'), 0], [c('rush'), 8], [c('black_flash'), 24]], [[24, 'encosta'], [38, 'estoura']], [[8, 'dispara']]),
 ];
 const api = { SKILLS, CLIPES, EXPORTA: K.exporta(CLIPES) };
 if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;
