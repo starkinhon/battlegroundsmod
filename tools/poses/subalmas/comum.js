@@ -1,0 +1,66 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// O que as folhas das SubAlmas dividem. O boneco e a convenção dos campos são os de divinas/rig.js.
+(function (root) {
+const B = root.Boneco || require('../divinas/rig.js'), G = 180 / Math.PI;
+const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const FIM = { ...PARADO, ease: 'inout' };
+const BASE = { yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const PASSO = (h, z) => +(z + Math.sqrt(139 - h * h)).toFixed(1); // o pé onde a perna alcança esticada
+const CINTURA = { la: [-128, -52], le: .8 };                       // punho esquerdo fechado na cintura
+
+// Põe as mãos em pontos do mundo (px da folha): vira o braço e estica ou encolhe o que faltar.
+function maos(p, { r, l }) {
+  const o = { ...p };
+  for (const [alvo, osso, a, x] of [[r, 'armR', 'ra', 'xr'], [l, 'armL', 'la', 'xl']]) {
+    if (!alvo) continue;
+    const s = B.solve(B.fill([{ t: 0, ...o }, { t: 9, ...o }]), 5), v = s.body.pos.clone().set(...alvo).sub(s[osso].pos), n = v.length();
+    const c = (o.yaw + o.cy) / G, X = v.x * Math.cos(c) - v.z * Math.sin(c), Z = v.x * Math.sin(c) + v.z * Math.cos(c);
+    o[a] = [+(Math.atan2(-X, Z) * G).toFixed(1), +(Math.asin(v.y / n) * G).toFixed(1)]; o[x] = +Math.max(.8, Math.min(1.24, n / 10)).toFixed(3);
+  }
+  return o;
+}
+// Uma pose segurada, com um tremor pequeno pra não virar estátua. A última chave é a pose exata.
+function treme(p, de, ate, { passo = 2, forca = 1, nome } = {}) {
+  const l = [], n = Math.max(1, Math.round((ate - de) / passo));
+  for (let i = 1; i <= n; i++) {
+    const d = i === n ? 0 : (i % 2 ? 1 : -1) * forca;
+    l.push({ t: +(de + (ate - de) * i / n).toFixed(2), nome: i === 1 ? nome : undefined, ...p, lean: p.lean + .7 * d, hip: [p.hip[0], p.hip[1] - .1 * d, p.hip[2]], ra: [p.ra[0], p.ra[1] + .8 * d], la: [p.la[0], p.la[1] + .8 * d], ease: 'inout' });
+  }
+  return l;
+}
+// O disparo de um feixe: sai da pose de carga, estica no tick 2, dá o tranco pra trás e segura até a marca "soltar" (o
+// servidor manda soltar quando o feixe acaba, em qualquer tick), daí baixa os braços.
+function dispara(carga, golpe, segura, { nome, meio, forca = .8, passo = 2.5, baixa = {}, nomeSegura = 'Segura o feixe' }) {
+  return [{ t: 0, ...carga }, ...(meio ? [{ t: 1, ...meio, ease: 'in' }] : []), { t: 2, nome, ...golpe, xr: 1.2, xl: 1.2, ease: meio ? 'linear' : 'in' },
+    { t: 5, ...golpe, hip: [golpe.hip[0], golpe.hip[1] - .2, golpe.hip[2] - .9], lean: golpe.lean - 3, ease: 'out' }, { t: 9, ...golpe, ease: 'inout' },
+    ...treme(golpe, 9, segura, { passo, forca, nome: nomeSegura }),
+    { t: segura + 6, nome: 'Baixa os braços', ...BASE, hip: [0, 10.4, 0], fr: golpe.fr.map((x, i) => i === 2 ? x * .5 : x * .9), fl: golpe.fl.map((x, i) => i === 2 ? x * .5 : x * .9), cy: -4, lean: 10, ra: [14, -48], la: [-14, -48], hp: -4, ease: 'inout', ...baixa }, { t: segura + 14, ...FIM }];
+}
+const fimDe = c => c.k[c.k.length - 1].t;
+// Emenda clipes pra folha: [clipe, tick em que o servidor manda, até que tick segura na marca "soltar"].
+function junta(partes) {
+  const r = [];
+  partes.forEach(([c, em, solta], i) => {
+    const prox = partes[i + 1]?.[1] ?? 1e9, pula = c.soltar != null && solta != null ? solta - em - c.soltar : 0;
+    if (i) while (r.length && r[r.length - 1].t >= em) r.pop();
+    c.k.forEach((k, j) => {
+      const s = k.t > (c.soltar ?? 1e9), t = +(k.t + em + (s ? pula : 0)).toFixed(2); if (t >= prox) return;
+      if (pula < 0 && !s && k.t > c.soltar + pula) return; // soltou antes da marca: o jogo pula o resto da espera
+      r.push(j ? { ...k, t } : { ease: 'linear', ...k, t: i ? t + .01 : t });
+    });
+    if (pula > 0 && prox > solta) { const m = [...c.k].reverse().find(k => k.t <= c.soltar); r.push({ ...m, nome: undefined, t: solta, ease: 'linear' }); r.sort((a, b) => a.t - b.t); }
+  });
+  return r;
+}
+// Uma técnica da folha. bate = [[tick, nome]] do dano; mais = outros momentos.
+const tecnica = (alma, id, nome, tecla, partes, bate, mais = []) => {
+  const chaves = junta(partes);
+  return { id: alma + '.' + id, nome, tecla, chaves, fim: chaves[chaves.length - 1].t, marcas: [...bate.map(([t, n]) => ({ t, n, hit: 1 })), ...mais.map(([t, n]) => ({ t, n }))].sort((a, b) => a.t - b.t) };
+};
+// Cola uma sequência mais tarde na mesma linha do tempo, sem a primeira chave (que repete a pose de antes).
+const depois = (k, em, pula = 1) => k.slice(pula).map(o => ({ ...o, t: +(o.t + em).toFixed(2) }));
+// Grava cada clipe do jogo. k = chaves; livre, soltar, segura, mira e reto como no grava do exportar.js.
+const exporta = C => grava => { for (const n in C) { const { k, ...o } = C[n]; grava(n, k, fimDe(C[n]), { enxuga: true, ...o }); } };
+const api = { B, PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, dispara, junta, depois, tecnica, fimDe, exporta };
+if (typeof module !== 'undefined') module.exports = api; else root.Comum = api;
+})(typeof window !== 'undefined' ? window : globalThis);

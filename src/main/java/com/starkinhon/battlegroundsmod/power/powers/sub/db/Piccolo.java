@@ -87,10 +87,11 @@ public final class Piccolo {
         int fire = 26;
         Map<Integer, Integer> hitAt = new HashMap<>();
         Vec3[] origin = {null};
-        SubCommon.pose(caster, "db.ceu");
+        SubCommon.pose(caster, "piccolo.masenko");
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1f, 1.6f);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "piccolo.masenko");
                 SubNet.send(level, SubNet.KI_BALL, ball, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 if (origin[0] != null) {
                     SubNet.send(level, SubNet.KI_BEAM, beam, origin[0], Vec3.ZERO, 0, Db.GOLD, 1);
@@ -115,7 +116,6 @@ public final class Piccolo {
             Vec3 o = DbCommon.hands(caster).add(look.scale(0.4));
             if (t == 0) {
                 SubNet.send(level, SubNet.KI_BALL, ball, o, Vec3.ZERO, 0, Db.GOLD, 1);
-                SubCommon.pose(caster, "db.empurra");
                 DbCommon.screen(level, o, 45);
                 SubCommon.sound(level, o, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.5f);
                 SubCommon.sound(level, o, SoundEvents.BEACON_POWER_SELECT, 1.4f, 1.1f);
@@ -127,6 +127,7 @@ public final class Piccolo {
             boolean end = t >= fire;
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
+                SubCommon.letGo(caster, "piccolo.masenko");
                 SubNet.send(level, SubNet.KI_BEAM, beam, o, Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
@@ -142,6 +143,7 @@ public final class Piccolo {
             if (end) {
                 // Twice the first port's blast (Stark, 2026-11-09): dome, crater and reach.
                 Clash.forget(beam);
+                SubCommon.letGo(caster, "piccolo.masenko");
                 DbCommon.boom(level, to, 5.4f, Db.GOLD, 5);
                 DbCommon.screen(level, to, 46);
                 double ground = DbCommon.groundY(level, to);
@@ -164,7 +166,7 @@ public final class Piccolo {
         int stretch = 11;
         double reach = 17;
         int pull = 10;
-        SubCommon.pose(caster, "db.palma_dir");
+        SubCommon.pose(caster, "piccolo.braco");
         SubCommon.busy(caster, 36);
         SubCommon.sound(level, caster.position(), SoundEvents.SLIME_SQUISH, 1.2f, 0.6f);
         LivingEntity[] caught = {null};
@@ -172,6 +174,7 @@ public final class Piccolo {
         Vec3[] from = {null};
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "piccolo.");
                 SubNet.send(level, SubNet.ARM, caster.getId(), DbCommon.hand(caster), Vec3.ZERO, 0, 0, 1);
                 if (caught[0] != null) {
                     Freeze.free(caught[0]);
@@ -194,11 +197,14 @@ public final class Piccolo {
                     grabAt[0] = age;
                     caught[0] = null;
                     from[0] = tip;
+                    SubCommon.letGo(caster, "piccolo.braco");
                     return false;
                 }
                 if (caught[0] != null) {
                     grabAt[0] = age;
                     from[0] = caught[0].position();
+                    // The pull and the knee are one move from here, the knee landing on tick pull + 4.
+                    SubCommon.pose(caster, "piccolo.puxa");
                     SubCommon.sound(level, caught[0].position(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2f, 0.7f);
                     Stun.apply(caught[0], 30);
                     LivingEntity t = caught[0];
@@ -214,6 +220,7 @@ public final class Piccolo {
                     grabAt[0] = age;
                     caught[0] = null;
                     from[0] = tip;
+                    SubCommon.letGo(caster, "piccolo.braco");
                 }
                 return false;
             }
@@ -228,9 +235,6 @@ public final class Piccolo {
             if (t <= pull) {
                 SubNet.send(level, SubNet.ARM, caster.getId(), Combat.center(target), Vec3.ZERO, 0, 0, t == pull ? 1 : 0);
                 return false;
-            }
-            if (t == pull + 2) {
-                SubCommon.pose(caster, "db.joelhada");
             }
             if (t == pull + 4) {
                 // The knee in the stomach: hitstop, the manga frame, the shock and it flies up spinning.
@@ -328,6 +332,8 @@ public final class Piccolo {
         int bossClose = throwEnd + 30 + SubCommon.RANDOM.nextInt(30);
         SubCommon.setState(caster, HELLZONE, auto + 10);
         Stun.apply(target, throwEnd + 10, true);
+        // Twenty throws on the ticks the balls leave, one hand and then the other, across the four spots.
+        SubCommon.pose(caster, "piccolo.hellzone");
         Vec3 home = caster.position();
         // The three spots round the target (left, far left, far right), seen from where Piccolo stands.
         Vec3 toMe = SubCommon.flat(home.subtract(target.position()));
@@ -352,6 +358,7 @@ public final class Piccolo {
                 center[0] = Combat.center(target);
             }
             if (guard.broken() && closeAt[0] < 0) {
+                SubCommon.cutPose(caster, "piccolo.hellzone");
                 for (int i = 0; i < ids.size(); i++) {
                     SubNet.send(level, SubNet.KI_BALL, ids.get(i), last.get(i), Vec3.ZERO, 0, Db.ORANGE + 64, 1);
                 }
@@ -397,7 +404,6 @@ public final class Piccolo {
                     mid.add(hand.lerp(to, 0.5).add((Db.hash(i, 4, 9) - 0.5) * 3, 1 + Db.hash(i, 5, 9) * 1.5, (Db.hash(i, 6, 9) - 0.5) * 3));
                     born.add(age);
                     last.add(hand);
-                    SubCommon.pose(caster, i % 2 == 0 ? "soco.forte_golpe" : "soco.barragem_final");
                     SubCommon.sound(level, hand, SoundEvents.FIRECHARGE_USE, 0.7f, 1.4f + Db.hash(i, 7, 9) * 0.4f);
                 }
             }
@@ -416,9 +422,10 @@ public final class Piccolo {
                     closeAt[0] = age;
                     cage[0] = center[0];
                     SubCommon.clearState(caster, HELLZONE);
-                    SubCommon.pose(caster, "db.bracos_abertos_curto");
+                    SubCommon.pose(caster, "piccolo.hellzone_fecha");
                     SubCommon.sound(level, center[0], SoundEvents.BEACON_POWER_SELECT, 1.5f, 1.4f);
                 } else if (close) {
+                    SubCommon.cutPose(caster, "piccolo.hellzone");
                     SubCommon.clearState(caster, HELLZONE);
                     DbCommon.cooldown(caster, 2, 40);
                     return true;
@@ -504,10 +511,11 @@ public final class Piccolo {
         int bossHold = 24 + SubCommon.RANDOM.nextInt(38);
         int id = SubNet.newId();
         int aura = caster.getId();
-        SubCommon.pose(caster, "db.bracos_abertos_curto");
+        SubCommon.pose(caster, "piccolo.makanko");
         SubCommon.busy(caster, gear + 4);
         Tasks.add(age -> {
             if (guard.broken()) {
+                SubCommon.cutPose(caster, "piccolo.makanko");
                 SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, 0, Db.GOLD + 16, 1);
                 SubNet.send(level, CargaNet.PICCOLO, aura, DbCommon.forehead(caster), Vec3.ZERO, 0, 0, 2);
                 return true;
@@ -536,9 +544,6 @@ public final class Piccolo {
             int c = age - gear;
             float k = SubCommon.smooth((c - 4) / 50f);
             boolean held = SubCommon.held(caster, c, bossHold);
-            if (c == 0) {
-                SubCommon.pose(caster, "db.testa");
-            }
             if ((held || c < least) && c < most) {
                 if (held) {
                     Charge.report(caster, c / (double) most);
@@ -554,8 +559,8 @@ public final class Piccolo {
                 return false;
             }
             SubNet.send(level, SubNet.SPARKS, id, DbCommon.forehead(caster), Vec3.ZERO, k, Db.GOLD + 16, 1);
-            SubCommon.pose(caster, "db.apontar");
-            // From the pointing fingers (Stark 2026-11-29: the beam came out under the arm). The db.apontar pose holds
+            SubCommon.letGo(caster, "piccolo.makanko");
+            // From the pointing fingers (Stark 2026-11-29: the beam came out under the arm). The pose holds
             // the right arm level at the shoulder (22 px up, 5 px out, 5 degrees in), the fingers 10 px ahead of it.
             Vec3 flat = SubCommon.flat(caster.getLookAngle());
             Vec3 right = flat.cross(new Vec3(0, 1, 0));

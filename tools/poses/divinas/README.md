@@ -16,4 +16,6 @@ a mão esquerda pro cabo.
 Precisa do three (`npm i three@0.160.0` em outra pasta) e de `NODE_PATH` apontando pro `node_modules` dela.
 Para ver como o jogo desenha: `python3 tools/poses/sheet/sheet.py --anim bills.bop --passo 1`.
 
+As SubAlmas ficam em `tools/poses/subalmas`, com o mesmo boneco e o mesmo exportador.
+
 Se os tempos de um golpe mudarem no código, mude as poses e exporte de novo.

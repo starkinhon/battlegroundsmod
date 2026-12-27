@@ -35,7 +35,8 @@ import net.minecraft.util.Mth;
 // Optional, for the skill poses made with tools/poses: "soltar": s, where a held skill waits (the time stops there until
 // the server says the key was let go, then the rest plays: the throw); "segueMira": true, the head keeps following the
 // aim and the body turns with it while the animation plays; "corpoReto": true, only the body turns (the head is the
-// animation's own); "livre": s, from when walking off cuts the rest short (the player is free again by then).
+// animation's own); "livre": s, from when walking off cuts the rest short (the player is free again by then);
+// "pernasLivres": true, the legs walk under the move while he moves (a drunk stagger, a finger steering a disc).
 public final class KeyframeAnimation {
     private record Keyframe(float time, float x, float y, float z, boolean smooth) {
     }
@@ -54,9 +55,10 @@ public final class KeyframeAnimation {
     private final boolean followLook;
     private final boolean squareBody;
     private final float free;
+    private final boolean freeLegs;
 
     private KeyframeAnimation(List<Channel> channels, Keyframe[] wrist, float length, float release, boolean followLook,
-            boolean squareBody, float free) {
+            boolean squareBody, float free, boolean freeLegs) {
         this.channels = channels;
         this.wrist = wrist;
         this.length = length;
@@ -64,6 +66,7 @@ public final class KeyframeAnimation {
         this.followLook = followLook;
         this.squareBody = squareBody;
         this.free = free;
+        this.freeLegs = freeLegs;
     }
 
     // Seconds where the animation waits for the key to be let go, or -1 when it doesn't.
@@ -84,6 +87,11 @@ public final class KeyframeAnimation {
     // Seconds from which walking cuts it short, or -1 when it never does.
     public float free() {
         return free;
+    }
+
+    // True when the legs walk under the move while he moves.
+    public boolean freeLegs() {
+        return freeLegs;
     }
 
     // Seconds, from the file's "length" (or the last keyframe).
@@ -199,7 +207,8 @@ public final class KeyframeAnimation {
         boolean followLook = root.has("segueMira") && root.get("segueMira").getAsBoolean();
         boolean squareBody = root.has("corpoReto") && root.get("corpoReto").getAsBoolean();
         float free = root.has("livre") ? root.get("livre").getAsFloat() : -1;
-        return new KeyframeAnimation(channels, wrist, length, release, followLook, squareBody, free);
+        boolean freeLegs = root.has("pernasLivres") && root.get("pernasLivres").getAsBoolean();
+        return new KeyframeAnimation(channels, wrist, length, release, followLook, squareBody, free, freeLegs);
     }
 
     // Dev only (the animation editor of the Souls Dev, never in the released game): this skill plays this animation

@@ -1,6 +1,7 @@
 // Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 // Acha pé que escorrega, braço dentro do corpo e giro brusco nas poses de uma alma: node tools/poses/divinas/conferir.js bills
-const B=require('./rig.js'),{SKILLS}=require('./'+process.argv[2]+'.js');
+// Nome que não está nesta pasta é procurado em ../subalmas.
+const B=require('./rig.js'),N=process.argv[2],{SKILLS}=require(require('fs').existsSync(__dirname+'/'+N+'.js')?'./'+N+'.js':'../subalmas/'+N+'.js');
 const A=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.q.dot(b.q))))*57.3;
 for(const k of SKILLS){const ks=B.fill(k.chaves);let pv=null;const w={};const add=(m,t)=>(w[m]||=[]).push(t);let pico=0;
  for(let i=1;i<ks.length;i++)if(ks[i].t<=ks[i-1].t)console.log('ORDEM',k.id,ks[i].t);

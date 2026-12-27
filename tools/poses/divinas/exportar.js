@@ -1,6 +1,7 @@
 // Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 // Grava as animações das almas divinas (uma por arquivo: madara.js, bills.js...) em animations/*.json, meio tick por chave:
-//   NODE_PATH=<pasta com three@0.160.0> node tools/poses/divinas/exportar.js bills     (sem nome: todas)
+//   NODE_PATH=<pasta com three@0.160.0> node tools/poses/divinas/exportar.js bills     (sem nome: todas as divinas)
+// Nome que não está aqui é procurado em ../subalmas (goku, vegeta...).
 // Cada arquivo tem as poses aprovadas pelo Stark na prévia (SKILLS) e, se precisar, EXPORTA: as técnicas que viram mais
 // de um clipe. "livre" de cada técnica = tick em que ele já pode andar (andar dali em diante corta o resto da pose).
 const fs = require('fs'), path = require('path'), T = require('three'), B = require('./rig.js');
@@ -23,7 +24,7 @@ function segue(r, a0 = [0, 0, 0]) {
   const perto = v => v.map((x, i) => x - 360 * Math.round((x - a0[i]) / 360)), dist = v => v.reduce((a, x, i) => a + Math.abs(x - a0[i]), 0);
   const a = perto(r), b = perto([r[0] + 180, 180 - r[1], r[2] + 180]); return dist(a) <= dist(b) ? a : b;
 }
-function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada, segura } = {}) {
+function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada, segura, enxuga, pernas } = {}) {
   const ks = B.fill(chaves), canais = {}, ant = {}, MEIA = new T.Quaternion(0, 1, 0, 0);
   const tempos = [], G3 = q => { const e = new T.Euler().setFromQuaternion(q, 'ZYX'); return [e.x * G, e.y * G, e.z * G]; };
   // corte rápido de espada ganha chaves no meio (uma a cada 12 graus do braço ou da lâmina), senão ela entorta entre uma e outra
@@ -55,12 +56,22 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
     if (k.endsWith('scale') && canais[k].every(c => c.target[1] === 1)) { delete canais[k]; continue; }
     canais[k] = canais[k].filter((c, i, l) => !i || i === l.length - 1 || '' + c.target !== '' + l[i - 1].target || '' + c.target !== '' + l[i + 1].target);
   }
-  const o = { length: +((segura || fim) / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
+  // enxuga: tira as chaves que a reta entre as vizinhas já dá (o clipe longo de carga fica várias vezes menor)
+  if (enxuga) for (const k in canais) {
+    const l = canais[k], tol = k.endsWith('rotation') ? .12 : .012, fica = new Set([0, l.length - 1]), p = [[0, l.length - 1]];
+    while (p.length) {
+      const [a, b] = p.pop(); let pior = tol, i0 = -1;
+      for (let i = a + 1; i < b; i++) { const u = (l[i].timestamp - l[a].timestamp) / (l[b].timestamp - l[a].timestamp), e = Math.max(...l[i].target.map((x, j) => Math.abs(x - l[a].target[j] - (l[b].target[j] - l[a].target[j]) * u))); if (e > pior) { pior = e; i0 = i; } }
+      if (i0 > 0) { fica.add(i0); p.push([a, i0], [i0, b]); }
+    }
+    canais[k] = l.filter((_, i) => fica.has(i));
+  }
+  const o = { length: +((segura || fim) / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), ...(pernas && { pernasLivres: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
   fs.writeFileSync(path.join(SAI, nome + '.json'), JSON.stringify(o)); console.log(nome, fim + ' ticks');
 }
 const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo', 'makima', 'sukuna', 'shigaraki', 'luffy', 'saitama'];
 for (const n of nomes) {
-  const M = require('./' + n + '.js'), feitas = M.EXPORTA ? M.EXPORTA(grava, B, T) : [];
+  const M = require(fs.existsSync(path.join(__dirname, n + '.js')) ? './' + n + '.js' : '../subalmas/' + n + '.js'), feitas = M.EXPORTA ? M.EXPORTA(grava, B, T) || M.SKILLS.map(k => k.id) : [];
   // técnica segurada: depois do "soltar" o corte por andar não vale, então não leva "livre"
   for (const k of M.SKILLS) if (!feitas.includes(k.id)) grava(k.id, k.chaves, k.fim, { soltar: k.solta, livre: k.solta == null ? k.livre : undefined });
 }
