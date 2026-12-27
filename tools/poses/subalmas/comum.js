@@ -19,6 +19,15 @@ function maos(p, { r, l }) {
   }
   return o;
 }
+// Arma na mão direita, no jeito natural: atravessada no punho, 90 graus acima do braço. lag = graus que ela fica pra trás no
+// giro (martelo que arma por cima do ombro) ou à frente dele (negativo).
+function pega(p, lag = 0) {
+  const [y, x] = p.ra, d = B.dir(y, x + lag); return { ...p, bl: [y, x + 90 + lag], ed: [d.x, d.y, d.z].map(v => +v.toFixed(3)) };
+}
+// PARADO e FIM de quem anda armado. ang = o ângulo de repouso da arma (o mesmo do "espada" no CLIPES).
+const armado = ang => { const P = pega({ ...PARADO, ra: [6, -84], la: [-6, -84] }, ang); return { PARADO: P, FIM: { ...P, ease: 'inout' } }; };
+// Fio de um corte deitado com a lâmina apontada pra y: E = indo pra esquerda dele, D = indo pra direita.
+const E = y => [Math.cos(y / G), 0, Math.sin(y / G)], D = y => [-Math.cos(y / G), 0, -Math.sin(y / G)];
 // Uma pose segurada, com um tremor pequeno pra não virar estátua. A última chave é a pose exata.
 function treme(p, de, ate, { passo = 2, forca = 1, nome } = {}) {
   const l = [], n = Math.max(1, Math.round((ate - de) / passo));
@@ -78,6 +87,6 @@ const tecnica = (alma, id, nome, tecla, partes, bate, mais = []) => {
 const depois = (k, em, pula = 1) => k.slice(pula).map(o => ({ ...o, t: +(o.t + em).toFixed(2) }));
 // Grava cada clipe do jogo. k = chaves; livre, soltar, segura, mira e reto como no grava do exportar.js.
 const exporta = C => grava => { for (const n in C) { const { k, ...o } = C[n]; grava(n, k, fimDe(C[n]), { enxuga: true, ...o }); } };
-const api = { B, PARADO, FIM, BASE, PASSO, CINTURA, maos, treme, corrida, dispara, junta, depois, tecnica, fimDe, exporta };
+const api = { B, PARADO, FIM, BASE, PASSO, CINTURA, maos, pega, armado, E, D, treme, corrida, dispara, junta, depois, tecnica, fimDe, exporta };
 if (typeof module !== 'undefined') module.exports = api; else root.Comum = api;
 })(typeof window !== 'undefined' ? window : globalThis);
