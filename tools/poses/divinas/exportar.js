@@ -9,6 +9,7 @@ const OSSO = { head: 'Head', body: 'Body', armR: 'Right Arm', armL: 'Left Arm', 
 const PIVO = { head: [0, 0, 0], body: [0, 0, 0], armR: [-5, 2, 0], armL: [5, 2, 0], legR: [-1.9, 12, 0], legL: [1.9, 12, 0] };
 // quando(t): o tick da folha mostrado no tick t do arquivo. raiz(t): onde está a entidade na folha, se não for na origem
 // (virada 180 graus, de frente pra quem ataca). mira: a cabeça segue a mira. reto: o corpo vira com ela, sem mexer na cabeça.
+// segura: a última pose fica parada até este tick (tecla ainda apertada).
 // espada: grava também o osso Item, o giro do que está na mão direita, pra lâmina apontar pra onde "bl" e "ed" mandam.
 // No quadro da mão (x = direita dele, y = frente, z = pro ombro) a espada parada aponta pra frente, 1.46 graus pra cima (tools/espada/rig.js).
 const EM_PE = 1.46 * Math.PI / 180, BN = new T.Matrix4().makeBasis(new T.Vector3(0, Math.cos(EM_PE), Math.sin(EM_PE)), new T.Vector3(0, -Math.sin(EM_PE), Math.cos(EM_PE)), new T.Vector3(1, 0, 0)).transpose();
@@ -22,7 +23,7 @@ function segue(r, a0 = [0, 0, 0]) {
   const perto = v => v.map((x, i) => x - 360 * Math.round((x - a0[i]) / 360)), dist = v => v.reduce((a, x, i) => a + Math.abs(x - a0[i]), 0);
   const a = perto(r), b = perto([r[0] + 180, 180 - r[1], r[2] + 180]); return dist(a) <= dist(b) ? a : b;
 }
-function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada } = {}) {
+function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira = true, reto, espada, segura } = {}) {
   const ks = B.fill(chaves), canais = {}, ant = {}, MEIA = new T.Quaternion(0, 1, 0, 0);
   const tempos = [], G3 = q => { const e = new T.Euler().setFromQuaternion(q, 'ZYX'); return [e.x * G, e.y * G, e.z * G]; };
   // corte rápido de espada ganha chaves no meio (uma a cada 12 graus do braço ou da lâmina), senão ela entorta entre uma e outra
@@ -54,10 +55,10 @@ function grava(nome, chaves, fim, { quando = t => t, raiz, soltar, livre, mira =
     if (k.endsWith('scale') && canais[k].every(c => c.target[1] === 1)) { delete canais[k]; continue; }
     canais[k] = canais[k].filter((c, i, l) => !i || i === l.length - 1 || '' + c.target !== '' + l[i - 1].target || '' + c.target !== '' + l[i + 1].target);
   }
-  const o = { length: +(fim / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
+  const o = { length: +((segura || fim) / 20).toFixed(4), ...(soltar != null && { soltar: soltar / 20 }), ...(livre != null && { livre: livre / 20 }), ...(mira && { segueMira: true }), ...(reto && { corpoReto: true }), animations: Object.entries(canais).map(([k, keyframes]) => ({ bone: OSSO[k.split(':')[0]] || 'Item', target: k.split(':')[1], keyframes })) };
   fs.writeFileSync(path.join(SAI, nome + '.json'), JSON.stringify(o)); console.log(nome, fim + ' ticks');
 }
-const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo', 'makima'];
+const nomes = process.argv.slice(2).length ? process.argv.slice(2) : ['madara', 'bills', 'gojo', 'aizen', 'kokushibo', 'makima', 'sukuna'];
 for (const n of nomes) {
   const M = require('./' + n + '.js'), feitas = M.EXPORTA ? M.EXPORTA(grava, B, T) : [];
   // técnica segurada: depois do "soltar" o corte por andar não vale, então não leva "livre"

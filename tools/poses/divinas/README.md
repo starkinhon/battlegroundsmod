@@ -1,7 +1,8 @@
 # Animações das almas divinas
 
-Folhas de poses aprovadas pelo Stark na prévia: `madara.js`, `bills.js`, `gojo.js`, `aizen.js` e `kokushibo.js` (26/12/2026). `makima.js`: feita na mesma página, sem passar
-pela aprovação dele antes, a pedido dele. As poses que ele mesmo fez
+Folhas de poses aprovadas pelo Stark na prévia: `madara.js`, `bills.js`, `gojo.js`, `aizen.js` e `kokushibo.js` (26/12/2026). `makima.js` e `sukuna.js`: feitas na mesma página, sem
+passar pela aprovação dele antes, a pedido dele. O `sukuna.js` também grava as mãos da Fuga (`fx/sukuna_fuga_track.json`) e mostra os
+números de `SukunaMelee` e `Fuga.TIP_LOCAL`: se mudarem, copie pro Java. As poses que ele mesmo fez
 (`madara.katon`, `gojo.dominio`, `gojo.dominio_relampago`) não passam por aqui.
 
 - `<alma>.js`: as poses-chave de cada golpe, em ticks. Os ticks de dano são os do código.
