@@ -10,9 +10,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.IntPredicate;
 import java.util.zip.GZIPInputStream;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -38,7 +41,7 @@ public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static final Map<String, EscModel> MODELS = new HashMap<>();
-    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken"};
+    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken", "dragao_aizen", "kirin", "mao_areia", "rato"};
 
     private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
@@ -59,6 +62,13 @@ public final class EscModel {
 
         public Matrix4f matrix() {
             return m;
+        }
+
+        // A bone hung from the root, put at a point with its own axes: z looks along front, x stays as near side as it can.
+        public void frame(Vector3f at, Vector3f side, Vector3f front) {
+            Vector3f z = new Vector3f(front).normalize(), x = new Vector3f(side).fma(-side.dot(z), z).normalize(), y = new Vector3f(z).cross(x);
+            turn.setFromNormalized(new Matrix3f(x, y, z));
+            move.set(at).sub(pivot);
         }
     }
 
@@ -177,6 +187,42 @@ public final class EscModel {
         }
     }
 
+    // A long body (tools/escultura/dragao.py) laid on a line: at(d) = the point d units behind the head's middle, in the
+    // model's units; side = the head's left. The frame is carried down the spine without twisting.
+    public void spine(int joints, Function<Float, Vector3f> at, Vector3f side) {
+        Vector3f x = new Vector3f(side);
+        for (int i = -1; i < joints; i++) {
+            float d = i < 0 ? 0.2f : 0.35f + i * SPINE_STEP;
+            Vector3f front = at.apply(d - 0.3f).sub(at.apply(d + 0.3f), new Vector3f());
+            if (front.lengthSquared() < 1.0E-8f) {
+                front.set(0, 0, 1);
+            }
+            front.normalize();
+            x.fma(-x.dot(front), front).normalize();
+            (i < 0 ? bone("cab") : bone("c" + i)).frame(at.apply(d), x, front);
+        }
+    }
+
+    public static final float SPINE_STEP = 0.65f;
+
+    // ---------- the frame's queue: models asked for while the other effects are being gathered ----------
+
+    private static final List<Consumer<Boolean>> QUEUE = new ArrayList<>();
+
+    // draw is told whether this is the glow layer; it may run once or twice in the frame.
+    public static void queue(Consumer<Boolean> draw) {
+        QUEUE.add(draw);
+    }
+
+    public static void flush(boolean glow, boolean last) {
+        for (Consumer<Boolean> q : QUEUE) {
+            q.accept(glow);
+        }
+        if (last) {
+            QUEUE.clear();
+        }
+    }
+
     // ---------- drawing ----------
 
     ShaderInstance shader() {
@@ -233,6 +279,10 @@ public final class EscModel {
     // An opaque model whole: its ink outline (the hull turned inside out), then its body, writing depth. The outline goes
     // first so that the body covers it everywhere but the rim. Leaves the state as it found it.
     public void solid(int body, int ink, float fat, IntPredicate inked) {
+        solid(body, ink, fat, inked, (mat, bone) -> true);
+    }
+
+    public void solid(int body, int ink, float fat, IntPredicate inked, Pick shown) {
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.depthMask(true);
@@ -241,11 +291,29 @@ public final class EscModel {
         premul();
         try {
             GL11.glCullFace(GL11.GL_FRONT);
-            draw(ink, fat, inked);
+            draw(ink, fat, (mat, bone) -> inked.test(mat) && shown.test(mat, bone));
             GL11.glCullFace(GL11.GL_BACK);
-            draw(body, 0, mat -> true);
+            draw(body, 0, shown);
         } finally {
             GL11.glCullFace(GL11.GL_BACK);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableBlend();
+        }
+    }
+
+    // The additive shell round a model: its pieces pushed out by fat, over what is already drawn, writing no depth.
+    public void shell(int pass, float fat, Pick shown, boolean glow) {
+        set("GlowPass", glow ? 1 : 0);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(false);
+        RenderSystem.enableCull();
+        RenderSystem.enableBlend();
+        premul();
+        try {
+            draw(pass, fat, shown);
+        } finally {
+            RenderSystem.depthMask(true);
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableBlend();
         }

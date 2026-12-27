@@ -1,0 +1,16 @@
+(() => {
+const uni = { Time: { value: 0 }, A: { value: 1 }, Op: { value: 1 }, Sem: { value: 1 } }, V3 = (x, y, z) => new THREE.Vector3(x, y, z), sua = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), PASSO = .65, NB = 21, CIMA = V3(0, 1, 0);
+// a espinha segue uma linha: um quadro por osso, sem torcer (o mesmo que o jogo faz)
+const enrolado = new THREE.CatmullRomCurve3([[0, 3.5, 2.4], [0, 3.55, 1.2], [.15, 3.3, -.3], [1.5, 2.6, -1.7], [2.9, 1.7, -.6], [2.0, 1.1, 1.0], [-.4, .95, 1.3], [-2.6, 1.0, .1], [-2.7, 1.1, -2.0], [-.6, 1.2, -3.1], [2.2, 1.4, -2.9], [4.0, 2.0, -1.2], [4.3, 2.6, .8]].map(p => V3(...p))), voo = new THREE.CatmullRomCurve3([[0, 1.2, 6.5], [4.6, 3.4, 4.4], [6.2, 5.2, 0], [3.4, 3.2, -4.6], [-1.2, 1.6, -5.2], [-5.2, 3.6, -3.4], [-6.2, 5.4, .8], [-3.6, 2.6, 4.8]].map(p => V3(...p)), true); enrolado.arcLengthDivisions = voo.arcLengthDivisions = 600; const CE = enrolado.getLength(), CV = voo.getLength();
+function quadro(o, p, z) { const x = CIMA.clone().cross(z).normalize(), y = z.clone().cross(x); o.q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); o.t.set(p.x - o.p[0], p.y - o.p[1], p.z - o.p[2]); }
+function anima(M, t, o) {
+  const b = M.m, vai = o.ato == 'voar'; M.g.scale.setScalar(1); M.g.position.z = vai ? 0 : -2; const P = d => { const p = vai ? voo.getPointAt((((t * 6.5 - d) / CV) % 1 + 1) % 1) : enrolado.getPointAt(Math.min(1, Math.max(0, (d + .3) / CE))), w = Math.sin(d * 1.1 - t * (vai ? 5 : 1.6)) * .16 * sua(d / 2); p.y += w; p.x += w * .5; return p; };
+  const fr = d => P(d - .35).sub(P(d + .35)).normalize(); quadro(b.cab, P(.35), vai ? fr(.35) : V3(Math.sin(t * .7) * .20, -.06 + Math.sin(t * 1.1) * .05, 1).normalize()); for (let i = 0; i < NB; i++) { const d = .5 + i * PASSO; quadro(b['c' + i], P(d), fr(d)); }
+  const ruge = o.ato == 'rugir' ? sua(o.s / .35) * (1 - sua((o.s - 1.9) / .5)) : 0; b.jaw.r.x = .16 + .06 * Math.sin(t * 2) + (vai ? .30 : 0) + .52 * ruge + .03 * ruge * Math.sin(t * 40);
+  b.bE.r.set(Math.sin(t * 1.7) * .10, .14 * Math.sin(t * 1.3), .10 * Math.sin(t * 2.1)); b.bD.r.set(Math.sin(t * 1.5 + 1) * .10, .14 * Math.sin(t * 1.4 + 2), .10 * Math.sin(t * 1.9 + 1));
+  for (const [n, s] of [['E', 1], ['D', -1]]) { b['p' + n].r.set(vai ? .55 + .25 * Math.sin(t * 5 + s) : -.10 + .06 * Math.sin(t * 1.4 + s), 0, s * .08); b['m' + n].r.x = vai ? -.5 : -.12 + .08 * Math.sin(t * 1.9 + s * 2); }
+  M.pose();
+}
+MODELOS.push({ id: 'kirin', nome: 'Kirin do Sasuke', esc: 'kirin.bin', glsl: 'kirin.txt', uni, passes: [{ f: 'raio', ordem: 1, fundo: 1 }, { f: 'contorno', ordem: 2, gorda: .020, lado: THREE.BackSide, so: q => q.mat != 5 && q.mat != 4 }, { f: 'raio', ordem: 3 }, { f: 'descarga', ordem: 4, soma: 1, gorda: .11, lado: THREE.FrontSide, so: q => ![3, 4, 5].includes(q.mat) }], anima, atos: { parado: ['Parado', 0], voar: ['Voar', 0], rugir: ['Rugir', 3] }, vistas: { corpo: [15, .45, .20, 2.6], cabeca: [5.2, .55, .05, 3.5, 0], perfil: [5.6, 1.45, .06, 3.4, 0], costas: [13, 2.8, .3, 2.2] }, nomes: { cabeca: 'Cabeça', perfil: 'Perfil' }, bloco: 1, contra: '#0c1a3a', luz: '#2f63c8',
+  vistasTeste: { corpo: [4, 5, 9.5, 0, 2.2], cab: [2.4, 4.0, 6.2, 0, 3.5, 0, 1.6], perf: [5.2, 3.8, 1.2, 0, 3.4, 0, 1.0], cima: [1.5, 7.2, 4.6, 0, 3.4, 0, .4], costas: [-4, 6, -9, 0, 2], frente: [0, 3.4, 6.8, 0, 3.4, 0, 1] } });
+})();

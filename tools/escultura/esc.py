@@ -165,7 +165,12 @@ class Obra:
             t0 = time.time(); f = q['f']
             try: v, t = malha(f, q['box'], q['c'] * esc, q['tris'])
             except ValueError as e: print('!!', q['nome'], e); continue
-            h = q['h'] or q['c'] * 1.2; n = normal(f, v, h * .6)
+            
+            if 'tampas' in q:   # pedaço de uma forma maior: tira as tampas do corte, que virariam riscos de contorno
+                tp = np.zeros(len(t), bool)
+                for zz in q['tampas']: tp |= (np.abs(v[t][:, :, q.get('eixo', 2)] - zz) < q['c'] * .25).all(1)
+                t = t[~tp]; us, iv = np.unique(t, return_inverse=True); v = v[us]; t = iv.reshape(-1, 3)
+            h = q['h'] or q['c'] * 1.2; f = q.get('liso') or f; n = normal(f, v, h * .6)   # liso = a forma inteira, quando a peça é um pedaço cortado dela
             # luz que entra: aberta (1) ou fresta (0), em duas escalas
             ab = np.zeros(len(v), F); wt = 0
             for hh in np.array((.10, .22, .45, .8)) * s.k: ab += np.minimum(s.cena((v + n * hh).astype(F)), hh) / hh; wt += 1

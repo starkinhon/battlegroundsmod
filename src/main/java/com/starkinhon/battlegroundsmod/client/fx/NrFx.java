@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -1314,6 +1315,12 @@ public final class NrFx {
             bb(add(sky, Mth.cos(a) * rr, (hash(i, 5, 4) - 0.5f) * 2, Mth.sin(a) * rr), 9 + hash(i, 5, 5) * 6, i + t * 0.002f, FxDraw.SMOKE, 0.3f, STORM,
                     0.85f * smooth((t - 6 - i) / 30) * fade, false);
         }
+        // The Kirin takes shape in the clouds and looks down on them before it falls (NrFx.kirin takes over from the same place).
+        float comes = t - (strike - KIRIN_FALL - KIRIN_SHOWS);
+        if (!DbFx.pass && comes > 0 && comes < KIRIN_SHOWS) {
+            float k = smooth(comes / (KIRIN_SHOWS * 0.7f));
+            kirinBody(sky, add(sky, 0, -22, 0), -KIRIN_HIDE * (1 - k), t, k, 0.18f + 0.5f * smooth((comes - KIRIN_SHOWS * 0.5f) / 5));
+        }
         if (t > 30 && t < strike && hash(tk, 1, 7) > 0.8f) {
             Vector3f a = add(sky, (hash(tk, 2, 1) - 0.5f) * 14, -1, (hash(tk, 2, 2) - 0.5f) * 10);
             nrBolt(a, add(a, (hash(tk, 2, 3) - 0.5f) * 8, -1 - hash(tk, 2, 4) * 2, (hash(tk, 2, 5) - 0.5f) * 6), tk, 0.06f, BOLT, 0.9f, 0.3f, 7, 2);
@@ -1321,20 +1328,76 @@ public final class NrFx {
         }
     }
 
-    // The Kirin: the dragon's head comes down in 6 ticks, then the bolt from the sky, the flash, the scorch and the dust.
+    // The Kirin sculpted out of lightning (EscModel "kirin", tools/escultura/dragao.py): blocks per unit, the ticks it falls,
+    // the ticks it shows its head out of the clouds before, how far back in them it starts, where its head waits under them.
+    private static final float KIRIN_SIZE = 1.7f, KIRIN_FALL = 6, KIRIN_SHOWS = 22, KIRIN_HIDE = 9, KIRIN_WAITS = 4;
+    private static final int KIRIN_JOINTS = 21;
+
+    // Its body on the way from the clouds to the target: coiled in them, then straight down. go = blocks its head went past
+    // the place where it waits (negative = still inside), op = opacity, jaw = how open its mouth is.
+    private static void kirinBody(Vector3f sky, Vector3f tgt, float go, float t, float op, float jaw) {
+        EscModel.queue(glow -> {
+            EscModel m = EscModel.get("kirin");
+            if (m == null) {
+                return;
+            }
+            try {
+                Vector3f from = add(sky, 0, -KIRIN_WAITS, 0), way = new Vector3f(tgt).sub(from).normalize();
+                float time = t / 20f, turn = 5.5f;
+                java.util.function.Function<Float, Vector3f> at = d -> {
+                    float u = go - d * KIRIN_SIZE;
+                    Vector3f p;
+                    if (u >= 0) {
+                        p = at(from, way, u);
+                    } else if (u > -KIRIN_WAITS) {
+                        // bending out of the ring it makes in the clouds
+                        float q = smooth(-u / KIRIN_WAITS);
+                        p = at(from, UP, -u * 0.85f).add(turn * 0.12f * q * q, 0, 0);
+                    } else {
+                        float an = (-u - KIRIN_WAITS) / turn;
+                        p = add(from, turn * (0.12f + 1 - Mth.cos(an)), KIRIN_WAITS * 0.85f + 0.6f * Mth.sin(an * 1.3f), turn * Mth.sin(an));
+                    }
+                    float w = Mth.sin(d * 0.9f - t * 0.55f) * 0.55f * smooth(d / 3);
+                    return p.add(w, 0, w * 0.6f).div(KIRIN_SIZE);
+                };
+                m.rest();
+                m.spine(KIRIN_JOINTS, at, v(1, 0, 0));
+                m.bone("jaw").turn.rotationX(jaw + Mth.sin(t * 2.1f) * 0.04f);
+                for (int s = -1; s <= 1; s += 2) {
+                    String n = s > 0 ? "E" : "D";
+                    m.bone("p" + n).turn.rotationXYZ(0.55f + 0.25f * Mth.sin(t * 0.5f + s), 0, s * 0.1f);
+                    m.bone("m" + n).turn.rotationX(-0.5f);
+                    m.bone("b" + n).turn.rotationXYZ(Mth.sin(t * 0.37f + s) * 0.15f, Mth.sin(t * 0.29f + s) * 0.2f, 0);
+                }
+                m.solve();
+                m.place(new Matrix4f().scale(KIRIN_SIZE));
+                m.set("Time", time);
+                m.set("A", 1);
+                m.set("Op", op);
+                m.set("Sem", (float) Math.floor(t / 2) % 17);
+                m.ghost(0, 1, 2, 0.020f, -1, mat -> mat != 4 && mat != 5, (mat, bone) -> true, glow);
+                m.shell(2, 0.11f, (mat, bone) -> mat < 3 || mat > 5, glow);
+            } catch (RuntimeException e) {
+                m.fail(e);
+            }
+        });
+    }
+
+    // The Kirin: the dragon comes down in 6 ticks, then the bolt from the sky, the flash, the scorch and the dust.
     private static void kirin(Fx f, float a) {
         Vector3f sky = rel(f.pos);
         Vector3f tgt = rel(f.pos.add(f.dir));
         Vector3f floor = add(tgt, 0, -0.9f, 0);
         int tk = (int) Math.floor(a);
-        if (a < 6) {
-            float k = a / 6;
+        // it goes on into the ground at the speed it fell, while the light swallows it
+        float dive = a / KIRIN_FALL * (new Vector3f(tgt).sub(sky).length() - KIRIN_WAITS), gone = smooth((a - KIRIN_FALL - 1) / 7);
+        if (!DbFx.pass && gone < 1) {
+            kirinBody(sky, tgt, dive, f.a + a, 1 - gone, 0.75f);
+        }
+        if (a < KIRIN_FALL) {
+            float k = a / KIRIN_FALL;
             Vector3f head = lerp(sky, tgt, k);
             nrBolt(sky, head, tk * 3, 0.25f, BOLT, 1, 0.12f, 14, 4);
-            bb(head, 3.5f, a * 0.2f, FxDraw.FLARE, 6 / 32f, BOLT_HOT, 1, true);
-            for (int s = -1; s <= 1; s += 2) {
-                nrBolt(head, add(head, s * 1.2f, 1.6f, 0), tk + s, 0.08f, BOLT_HOT, 0.9f, 0.3f, 5, 0);
-            }
             return;
         }
         float h = a - 6;
@@ -1684,8 +1747,87 @@ public final class NrFx {
         return v(Mth.sin(yaw), 0, Mth.cos(yaw));
     }
 
-    private static final float[][] FINGERS = {{-0.72f, 0.9f, 0.82f}, {-0.25f, 1.12f, 1.0f}, {0.24f, 1.08f, 0.94f}, {0.7f, 0.86f, 0.74f}};
-    private static final float[] SEGS = {0.44f, 0.33f, 0.26f};
+    // How far each knuckle of the sand hand folds when it closes, and the joints of its forearm (tools/escultura/mao_areia.py).
+    private static final float[] KNUCKLES = {1.15f, 1.35f, 1.2f};
+    private static final int ARM_JOINTS = 9;
+    private static final float ARM_STEP = 0.62f;
+
+    // The hand sculpted out of sand (EscModel "mao_areia"): wrist at height wy, leaning forward, fingers closing, and the
+    // forearm lying on a curve down to the mound it comes out of. Shown up to the height rise, crumbled by dis.
+    private static void sandHand(Matrix4f frame, float t, float wy, float lean, float curl, float rise, float dis, float bright) {
+        EscModel m = EscModel.get("mao_areia");
+        if (m == null) {
+            return;
+        }
+        try {
+            m.rest();
+            Quaternionf tilt = new Quaternionf().rotationX(lean);
+            EscModel.Bone hand = m.bone("ma");
+            hand.move.set(0, wy, 0);
+            hand.turn.set(tilt);
+            for (int i = 0; i < 4; i++) {
+                for (int k = 0; k < 3; k++) {
+                    m.bone("d" + i + k).turn.rotationXYZ((curl * KNUCKLES[k] + 0.1f) * (0.92f + 0.08f * i), 0, -(i - 1.5f) * 0.06f * (1 - curl) * (k == 0 ? 1 : 0.3f));
+                }
+            }
+            for (int k = 0; k < 3; k++) {
+                m.bone("p" + k).turn.rotationXYZ(curl * (k == 0 ? 0.45f : 0.75f), k == 0 ? curl * 0.75f : 0, 0);
+            }
+            Vector3f wrist = v(0, wy, 0);
+            Vector3f[] arm = {tilt.transform(v(0, 0.3f, 0)).add(wrist), tilt.transform(v(0, -0.55f, 0)).add(wrist), v(0, wy - 1.35f, -0.62f - 0.15f * lean),
+                    v(0, Math.min(0.5f, wy - 1.7f), -1.45f), v(0, -0.7f, -1.95f - 0.3f * (1 - lean)), v(0, -3.5f, -2.3f), v(0, -6.5f, -2.4f)};
+            Vector3f[] line = curve(arm, 60);
+            for (int i = 0; i < ARM_JOINTS; i++) {
+                float d = 0.85f + i * ARM_STEP;
+                // the arm is sculpted along y: its front is the curve's normal
+                Vector3f up = along(line, d - 0.3f).sub(along(line, d + 0.3f)).normalize();
+                m.bone("b" + i).frame(along(line, d), v(1, 0, 0), v(1, 0, 0).cross(up));
+            }
+            m.bone("mo").move.set(0, 0, -1.85f);
+            m.solve();
+            // the frame's front is -z, the sculpture's +z
+            Matrix4f model = new Matrix4f(frame).rotateY(Mth.PI);
+            m.place(model);
+            m.set("Time", t / 20f);
+            m.set("A", 1);
+            m.set("GlowPass", 0);
+            // heights in the model's units, measured from the ground; a third more than the technique says, for the claws
+            m.set("OlhoY", new Matrix4f(model).invert().transformPosition(v(0, 0, 0)).y);
+            m.set("Sobe", rise * 1.35f);
+            m.set("Desfaz", dis);
+            m.set("Corre", 0.8f);
+            m.set("Claro", bright);
+            m.solid(0, 1, 0.020f, mat -> true);
+        } catch (RuntimeException e) {
+            m.fail(e);
+        }
+    }
+
+    // A smooth line through the points, n steps from one to the next.
+    private static Vector3f[] curve(Vector3f[] p, int n) {
+        Vector3f[] out = new Vector3f[(p.length - 1) * n + 1];
+        for (int i = 0; i < out.length; i++) {
+            int k = Math.min(p.length - 2, i / n);
+            float u = i / (float) n - k;
+            Vector3f a = p[Math.max(0, k - 1)], b = p[k], c = p[k + 1], d = p[Math.min(p.length - 1, k + 2)];
+            Vector3f in = new Vector3f(c).sub(a).mul(0.5f), end = new Vector3f(d).sub(b).mul(0.5f);
+            out[i] = new Vector3f(b).hermite(in, c, end, u, new Vector3f());
+        }
+        return out;
+    }
+
+    // The point d units down a line made by curve().
+    private static Vector3f along(Vector3f[] line, float d) {
+        float left = Math.max(0, d);
+        for (int i = 0; i < line.length - 1; i++) {
+            float step = line[i].distance(line[i + 1]);
+            if (left <= step) {
+                return new Vector3f(line[i]).lerp(line[i + 1], step < 1.0E-6f ? 0 : left / step);
+            }
+            left -= step;
+        }
+        return new Vector3f(line[line.length - 1]);
+    }
 
     // Z Sand Hand: palm, four fingers of three joints each its own size, the thumb, held to the ground by a forearm of sand
     // (the page's makeSandHand + place). pos = the ground under the wrist, dir = (lean, curl, wrist height in page units),
@@ -1700,39 +1842,9 @@ public final class NrFx {
         float rise = f.c < 0 ? -f.c - 1 : 4;
         float dis = Math.max(f.b, 1 - out);
         Matrix4f F = GaaraSand.frame(g, fwd);
-        float riseY = g.y + rise * PU;
-        GaaraSand.piece(0.14f, 0.8f, 1, dis, riseY, 9, m -> {
-            Matrix4f hand = new Matrix4f(F).translate(0, wy, 0).rotateX(-lean);
-            m.sphere(new Matrix4f(hand).scale(1.05f, 1.2f, 0.45f), 32, 24);
-            for (int fi = 0; fi < 4; fi++) {
-                float[] fg = FINGERS[fi];
-                Matrix4f j = new Matrix4f(hand);
-                for (int k = 0; k < 3; k++) {
-                    j.translate(k == 0 ? fg[0] : 0, k == 0 ? fg[1] : fg[2] * SEGS[k - 1], 0);
-                    j.rotateX(-curl * new float[] {1.15f, 1.35f, 1.2f}[k] * (0.92f + 0.08f * fi)).rotateZ((fi - 1.5f) * 0.06f * (1 - curl));
-                    float len = fg[2] * SEGS[k], r = 0.21f - 0.035f * k + (fi == 1 ? 0.02f : 0);
-                    m.cylinder(new Matrix4f(j).translate(0, len / 2, 0), r * 0.88f, r, len, 14, 2, false, 0, Mth.TWO_PI);
-                    m.sphere(new Matrix4f(j).scale(r * 1.05f), 12, 9);
-                    if (k == 2) {
-                        m.sphere(new Matrix4f(j).translate(0, len, 0).scale(r * 0.9f, r * 1.17f, r * 0.9f), 12, 9);
-                    }
-                }
-            }
-            Matrix4f th = new Matrix4f(hand);
-            float[][] tj = {{1.0f, -0.15f}, {0, 0.42f}, {0, 0.34f}};
-            for (int k = 0; k < 3; k++) {
-                th.translate(tj[k][0], tj[k][1], 0);
-                th.rotateX(-curl * (k == 0 ? 0.6f : 0.9f));
-                if (k == 0) {
-                    th.rotateZ(-0.75f);
-                }
-                float len = new float[] {0.42f, 0.34f, 0.28f}[k], r = 0.22f - 0.035f * k;
-                m.cylinder(new Matrix4f(th).translate(0, len / 2, 0), r * 0.9f, r, len, 14, 2, false, 0, Mth.TWO_PI);
-                m.sphere(new Matrix4f(th).scale(r * 1.05f), 12, 9);
-            }
-            Vector3f[] arm = {v(0, -0.3f, 2.6f + 0.8f * (1 - lean)), v(0, 0.5f, 1.7f), v(0, wy - 1.5f, 0.7f), v(0, wy - 0.95f, 0.2f)};
-            m.tube(F, arm, s -> 0.95 - 0.45 * s + 0.4 * Math.pow(1 - s, 3), 30, 16, 1);
-        });
+        if (dis < 1) {
+            sandHand(F, t, wy, lean, curl, rise, dis, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 1, 0)));
+        }
         // sand pouring off it all the time
         double floor = f.pos.y;
         if (dis < 1) {

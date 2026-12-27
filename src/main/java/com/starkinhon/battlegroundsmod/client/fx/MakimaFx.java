@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.joml.Matrix4fStack;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -401,7 +402,7 @@ public final class MakimaFx {
         eyes(cam, now, partial);
         mends(cam, now, partial);
         marks(cam, now, partial);
-        rats(solid, cam, now, partial);
+        rats(cam, now, partial);
         for (Fx f : SHOTS) {
             float age = (float) (now - f.born);
             if (age < 0) {
@@ -418,7 +419,7 @@ public final class MakimaFx {
                 case MkNet.COLUMN -> column(f, cam, age);
                 case MkNet.VOICE -> voice(f, cam, age);
                 case MkNet.STORE -> store(solid, f, cam, age, partial);
-                case MkNet.RATS_FLEE -> flee(solid, f, cam, age);
+                case MkNet.RATS_FLEE -> flee(f, cam, age);
                 case MkNet.DRIP -> drip(f, cam, age, partial);
                 case MkNet.SOUL_KILL -> soulKill(f, cam, age, partial);
                 default -> {
@@ -842,54 +843,57 @@ public final class MakimaFx {
         out.addVertex(p.x, p.y, p.z).setColor(r, g, b, 1f);
     }
 
-    // One rat, built from its seed as the preview's makeRat: proportions, fur, ears and a tail of its own.
-    private static void drawRat(VertexConsumer out, int seed, Vector3f at, float yaw, float scale, float run, float now) {
-        float l0 = (0.3f + hash(seed, 1, 1) * 0.18f) * scale, w = (0.15f + hash(seed, 2, 1) * 0.08f) * scale, h = (0.12f + hash(seed, 3, 1) * 0.07f) * scale;
-        float[] fur = hsl(0.06f + hash(seed, 4, 1) * 0.05f, 0.12f + hash(seed, 5, 1) * 0.2f, 0.22f + hash(seed, 6, 1) * 0.2f);
-        float[] belly = {Math.min(1, fur[0] + 0.12f), Math.min(1, fur[1] + 0.11f), Math.min(1, fur[2] + 0.1f)};
-        float[] pink = {0.85f, 0.54f, 0.59f};
-        float[] tailCol = {0.72f, 0.54f, 0.54f};
-        Vector3f fw = new Vector3f(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vector3f up = new Vector3f(0, 1, 0);
-        Vector3f rt = new Vector3f(fw).cross(up);
-        float ph = hash(seed, 7, 1) * 6.28f;
-        float bob = run > 0 ? Math.abs(Mth.sin(now * 1.6f + ph)) * 0.04f * scale : 0;
-        Vector3f body = new Vector3f(at).add(0, h / 2 + 0.02f * scale + bob, 0);
-        box(out, body, rt, up, fw, w / 2, h / 2, l0 / 2, fur);
-        box(out, new Vector3f(at).add(0, 0.025f * scale, 0), rt, up, fw, w * 0.4f, 0.01f * scale, l0 * 0.4f, belly);
-        float hs = w * (0.75f + hash(seed, 8, 1) * 0.15f);
-        float sniff = run > 0 ? 0 : Mth.sin(now * 0.9f + ph) * 0.02f * scale;
-        Vector3f head = new Vector3f(at).add(new Vector3f(fw).mul(l0 / 2 + hs * 0.35f + sniff)).add(0, h * 0.7f + bob, 0);
-        box(out, head, rt, up, fw, hs / 2, hs * 0.4f, hs * 0.55f, fur);
-        Vector3f snout = new Vector3f(head).add(new Vector3f(fw).mul(hs * 0.7f)).add(0, -hs * 0.12f, 0);
-        box(out, snout, rt, up, fw, hs * 0.22f, hs * 0.2f, hs * 0.25f, fur);
-        box(out, new Vector3f(head).add(new Vector3f(fw).mul(hs * 0.96f)).add(0, -hs * 0.06f, 0), rt, up, fw, hs * 0.09f, hs * 0.07f, 0.01f * scale, pink);
-        for (int s = -1; s <= 1; s += 2) {
-            float ew = hs * (0.32f + hash(seed, 9 + s, 1) * 0.15f), eh = hs * (0.35f + hash(seed, 11 + s, 1) * 0.2f);
-            Vector3f ear = new Vector3f(head).add(new Vector3f(rt).mul(s * hs * 0.4f)).add(0, hs * 0.5f, 0).add(new Vector3f(fw).mul(-hs * 0.1f));
-            box(out, ear, rt, up, fw, ew / 2, eh / 2, 0.01f * scale, pink);
-            Vector3f eye = new Vector3f(head).add(new Vector3f(rt).mul(s * hs * 0.3f)).add(0, hs * 0.12f, 0).add(new Vector3f(fw).mul(hs * 0.56f));
-            box(out, eye, rt, up, fw, 0.0125f * scale, 0.0125f * scale, 0.006f * scale, new float[] {0.04f, 0.04f, 0.04f});
+    // One rat, sculpted (EscModel "rato", tools/escultura/rato.py). Its seed picks one of the three bodies (the fat one, the
+    // lean one, the young one), how big it is and the brown of its coat. run > 0 = it runs, for that long.
+    private static final int RATS_SCULPTED = 3, RAT_TAIL = 6;
+
+    private static void drawRat(int seed, Vector3f at, float yaw, float scale, float run, float now, float bright) {
+        EscModel m = EscModel.get("rato");
+        if (m == null) {
+            return;
         }
-        // The tail: segments thinning out, its own curl, swaying.
-        int seg = 7 + (int) (hash(seed, 13, 1) * 4);
-        float tl = (0.4f + hash(seed, 14, 1) * 0.3f) / seg * scale;
-        float curl = (hash(seed, 15, 1) - 0.5f) * 0.5f;
-        float tw = (0.04f + hash(seed, 16, 1) * 0.02f) * scale;
-        Vector3f p = new Vector3f(at).add(new Vector3f(fw).mul(-l0 / 2)).add(0, h * 0.4f + bob, 0);
-        float dir = yaw + Mth.PI;
-        for (int i = 0; i < seg; i++) {
-            dir += curl + (hash(seed, 20 + i, 1) - 0.5f) * 0.2f + Mth.sin(now * (run > 0 ? 0.9f : 0.25f) + ph + i * 0.6f) * 0.12f;
-            Vector3f d = new Vector3f(-Mth.sin(dir), -0.08f, Mth.cos(dir)).normalize();
-            Vector3f c = new Vector3f(p).add(new Vector3f(d).mul(tl / 2));
-            Vector3f r2 = new Vector3f(d).cross(up).normalize();
-            float wi = tw * (1 - i / (float) seg * 0.8f);
-            box(out, c, r2, up, d, wi / 2, wi / 2, tl / 2, tailCol);
-            p.add(new Vector3f(d).mul(tl));
+        int body = Math.min(RATS_SCULPTED - 1, (int) (hash(seed, 1, 1) * RATS_SCULPTED));
+        char mine = (char) ('0' + body);
+        float ph = hash(seed, 7, 1) * 6.28f, s = scale * (0.88f + 0.26f * hash(seed, 2, 1));
+        float[] fur = hsl(0.055f + hash(seed, 4, 1) * 0.045f, 0.22f + hash(seed, 5, 1) * 0.2f, 0.115f + hash(seed, 6, 1) * 0.12f);
+        try {
+            m.rest();
+            boolean runs = run > 0;
+            float f = now * 1.6f + ph;
+            EscModel.Bone trunk = m.bone("c" + body);
+            trunk.move.y = runs ? Math.abs(Mth.sin(f)) * 0.03f : 0;
+            trunk.turn.rotationX(runs ? Mth.sin(f + 0.8f) * 0.12f : Mth.sin(now * 0.12f + ph) * 0.015f);
+            // still: it sniffs in bursts and looks round
+            float sniff = Mth.sin(now * 0.045f + ph) > 0 ? Mth.sin(now * 0.9f + ph) * 0.04f : 0;
+            m.bone("h" + body).turn.rotationYXZ(runs ? 0 : Mth.sin(now * 0.04f + ph) * 0.35f, runs ? -0.06f : sniff, 0);
+            if (runs) {
+                m.bone("fE" + body).turn.rotationX(Mth.sin(f));
+                m.bone("fD" + body).turn.rotationX(Mth.sin(f + 0.6f));
+                m.bone("bE" + body).turn.rotationX(Mth.sin(f + 3.1f));
+                m.bone("bD" + body).turn.rotationX(Mth.sin(f + 3.6f));
+            }
+            float curl = (hash(seed, 15, 1) - 0.5f) * 0.4f;
+            for (int i = 0; i < RAT_TAIL; i++) {
+                m.bone("t" + i + body).turn.rotationY(curl + Mth.sin(now * (runs ? 0.9f : 0.09f) + ph - i * 0.7f) * 0.14f);
+            }
+            m.solve();
+            m.place(new Matrix4f().translation(at).rotateY(-yaw).scale(s).translate(-body, 0, 0));
+            m.set("Time", now / 20);
+            m.set("A", 1);
+            m.set("GlowPass", 0);
+            m.set("Tom", fur[0]);
+            m.set("Tom2", fur[1]);
+            m.set("Tom3", fur[2]);
+            m.set("Claro", bright);
+            // far away the outline is thinner than a pixel
+            boolean ink = at.lengthSquared() < 24 * 24;
+            m.solid(0, 1, 0.0022f, mat -> ink && mat < 2, (mat, bone) -> bone.charAt(bone.length() - 1) == mine);
+        } catch (RuntimeException e) {
+            m.fail(e);
         }
     }
 
-    private static void rats(VertexConsumer solid, Vec3 cam, double now, float partial) {
+    private static void rats(Vec3 cam, double now, float partial) {
         var mc = Minecraft.getInstance();
         float vis = vision(now);
         boolean mine = mc.player != null && mc.player.getId() == visionCaster;
@@ -915,7 +919,7 @@ public final class MakimaFx {
             if (scale < 0.02f) {
                 continue;
             }
-            drawRat(solid, r.seed, rel(at, cam), yaw, scale * 1.15f, run, (float) now);
+            drawRat(r.seed, rel(at, cam), yaw, scale * 1.15f, run, (float) now, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(at.add(0, 0.3, 0)));
             if (mine && r.caster == visionCaster && vis > 0.01f && run <= 0) {
                 // Her rings over each rat, lit from the nearest out; the one picked for the jump grows and pulses.
                 float on = smooth((float) (now - visionStart - 7 - r.rank * 1.5f) / 2.4f) * vis;
@@ -934,7 +938,7 @@ public final class MakimaFx {
         }
     }
 
-    private static void flee(VertexConsumer solid, Fx f, Vec3 cam, float age) {
+    private static void flee(Fx f, Vec3 cam, float age) {
         int n = (int) f.a;
         int base = (int) f.c;
         for (int i = 0; i < n; i++) {
@@ -945,7 +949,7 @@ public final class MakimaFx {
             Vec3 at = f.pos.add(Math.cos(an) * (0.3 + t * sp), 0, Math.sin(an) * (0.3 + t * sp));
             float s = 0.8f * smooth(t / 3) * (1 - smooth((age - 18) / 6));
             if (s > 0.02f) {
-                drawRat(solid, seed, rel(at, cam), (float) Math.atan2(-Math.cos(an), Math.sin(an)) * 0 + an - Mth.HALF_PI, s, 1, age);
+                drawRat(seed, rel(at, cam), an - Mth.HALF_PI, s, 1, age, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(at.add(0, 0.3, 0)));
             }
         }
     }

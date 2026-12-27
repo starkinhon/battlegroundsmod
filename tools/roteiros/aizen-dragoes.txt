@@ -1,0 +1,67 @@
+# Os cinco dragões do Hado 99 do Aizen esculpidos (27/12). Tick lento, pra nuvem dar conta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=aizen-dragoes
+/devc fechar
+/dev soltar
+/kill @e[type=!player]
+/dev preparar
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/devc hud off
+/devc chat off
+/devc janela 800 450
+/devc fov 70
+/devc vista terceira
+/tp @s 4000.5 -60 0.5 180 0
+/soul escolher manipulator
+/soul semcooldown
+espera 30
+/dev invocar minecraft:husk 24 solto
+/dev travar @e[type=minecraft:husk]
+/dev imortal @e[type=minecraft:husk]
+espera 15
+/dev acertar v @e[type=minecraft:husk,limit=1,sort=nearest]
+espera 260
+/dev acertar v shift @e[type=minecraft:husk,limit=1,sort=nearest]
+espera 40
+/tick rate 4
+/devc camera fixa 4030 -45 14 130 5
+espera 5
+/devc print dragoes/a0
+espera 5
+/devc print dragoes/a1
+espera 5
+/devc print dragoes/a2
+espera 5
+/devc print dragoes/a3
+espera 5
+/devc print dragoes/a4
+espera 5
+/devc print dragoes/a5
+espera 5
+/devc print dragoes/a6
+espera 5
+/devc print dragoes/a7
+espera 5
+/devc print dragoes/a8
+espera 5
+/devc print dragoes/a9
+espera 5
+/devc print dragoes/a10
+espera 5
+/devc print dragoes/a11
+espera 5
+/devc print dragoes/a12
+espera 5
+/devc print dragoes/a13
+espera 5
+/devc print dragoes/a14
+espera 5
+/devc print dragoes/a15
+/tick rate 20
+espera 60
+/kill @e[type=!player]
+/dev soltar
+/tp @s 4000.5 -60 0.5 180 0
+espera 20
+sair
