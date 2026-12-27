@@ -15,3 +15,5 @@ Golpe cortado no meio: `SubCommon.cutPose`. Os dois só mexem na animação com 
 
 As poses `db.*` antigas continuam em uso por Freeza Divino, Freeza Poder Total e outros: não apagar.
 As `nr.*` também: Hashirama, Toji e Toji Divino usam.
+
+De joelhos: `jo: 1` na pose deita as pernas no chão e senta o quadril em cima delas (`hip` y perto de 4.4). Não use os dois pés jogados pra trás com o quadril baixo: o corpo fica parecendo uma cobra.

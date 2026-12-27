@@ -2,9 +2,9 @@
 // O que as folhas das SubAlmas dividem. O boneco e a convenção dos campos são os de divinas/rig.js.
 (function (root) {
 const B = root.Boneco || require('../divinas/rig.js'), G = 180 / Math.PI;
-const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0, jo: 0 };
 const FIM = { ...PARADO, ease: 'inout' };
-const BASE = { yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
+const BASE = { yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0, jo: 0 };
 const PASSO = (h, z) => +(z + Math.sqrt(139 - h * h)).toFixed(1); // o pé onde a perna alcança esticada
 const CINTURA = { la: [-128, -52], le: .8 };                       // punho esquerdo fechado na cintura
 

@@ -9,8 +9,8 @@ const qE = (x, y, z, o) => new T.Quaternion().setFromEuler(new T.Euler(x * D, y 
 const dir = (y, p) => V(-Math.sin(y * D) * Math.cos(p * D), Math.sin(p * D), Math.cos(y * D) * Math.cos(p * D));
 const EASE = { linear: u => u, in: u => Math.pow(u, 1.8), out: u => 1 - Math.pow(1 - u, 3), inout: u => u * u * (3 - 2 * u) };
 // quem puxa e quem segue, em ticks: quadril e peito saem antes, a mão esquerda chega depois. Braço e lâmina no tempo exato.
-const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, bl: 0, ed: 0, la: 0, le: 0, hp: -0.6, hy: -0.6, hr: -0.6, fr: 0, fl: 0, sr: 0, sl: 0, xr: 0, xl: 0, g2: 0 };
-const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, bl: [0, -40], ed: [0, -1, 0], la: [0, -86], le: 0, hp: 0, hy: 0, hr: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], sr: [0, 0, 0], sl: [0, 0, 0], xr: 1, xl: 1, g2: 0, face: 0 };
+const LAG = { hip: -0.5, yaw: -0.3, cy: -0.5, lean: -0.3, tilt: -0.3, ra: 0, re: 0, bl: 0, ed: 0, la: 0, le: 0, hp: -0.6, hy: -0.6, hr: -0.6, fr: 0, fl: 0, sr: 0, sl: 0, xr: 0, xl: 0, g2: 0, jo: 0 };
+const BASE = { hip: [0, 12, 0], yaw: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, bl: [0, -40], ed: [0, -1, 0], la: [0, -86], le: 0, hp: 0, hy: 0, hr: 0, fr: [-2.2, 0, 0], fl: [2.2, 0, 0], sr: [0, 0, 0], sl: [0, 0, 0], xr: 1, xl: 1, g2: 0, jo: 0, face: 0 };
 function fill(keys) { let p = BASE; return keys.map(k => p = { ...p, ease: 'inout', nome: undefined, ...k }); }
 const mix = (a, b, u) => Array.isArray(a) ? a.map((x, i) => x + (b[i] - x) * u) : a + (b - a) * u;
 function chan(ks, c, t) {
@@ -41,7 +41,9 @@ function solve(ks, t) {
     // pé no ar perto demais do quadril: o bloco não encolhe, então desce até ficar preso no quadril e, se passar do chão, abre
     const g = top.clone().sub(j), gl = g.length(), MAX = f.y < .05 ? 5.5 : 3.4;
     if (gl > MAX) { top.addScaledVector(g, -(gl - MAX) / gl); if (top.y + d.y * 12 < 0 && top.y < 12) { const h = V(d.x, 0, d.z); if (h.length() < .15) h.copy(fw).multiplyScalar(-1); h.normalize(); const y = -top.y / 12; d = h.multiplyScalar(Math.sqrt(1 - y * y)).setY(y); } f.copy(top).addScaledVector(d, 12); }
-    out[n] = limb(top, d, fw); out[n].foot = f; out[n].hip = j; out[n].gap = out[n].pos.distanceTo(j);
+    // jo (0 a 1) = de joelhos, sentado nos calcanhares: a perna deita no chão, com o joelho na frente do quadril
+    if (p.jo > 0) { top.lerp(V(j.x, 2.1, j.z).addScaledVector(fw, 4.6), p.jo); d.lerp(fw.clone().negate(), p.jo).normalize(); const baixo = 2 - 2 * Math.abs(d.y), y = -(top.y - baixo) / 12; if (d.y < y) { const h = V(d.x, 0, d.z).normalize(); d = h.multiplyScalar(Math.sqrt(1 - y * y)).setY(y); } f.copy(top).addScaledVector(d, 12); }
+    out[n] = limb(top, d, p.jo > 0 ? fw.clone().setY(-p.jo) : fw); out[n].foot = f; out[n].hip = j; out[n].gap = out[n].pos.distanceTo(j) * (1 - p.jo); // de joelhos a folga é de propósito
     out[n].knee = j.clone().lerp(f, .5).addScaledVector(fw, 5 * bend);
   }
   const bx = dir(...p.bl).applyQuaternion(Y);
