@@ -3,194 +3,60 @@
 package com.starkinhon.battlegroundsmod.client.fx.hs;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
-import org.joml.Vector3d;
 import org.joml.Vector3f;
 
-import com.starkinhon.battlegroundsmod.client.fx.hs.HsAssets.Part;
-import com.starkinhon.battlegroundsmod.client.fx.hs.WoodGeo.Geo;
-import com.starkinhon.battlegroundsmod.client.fx.hs.WoodGeo.Rng;
+import com.starkinhon.battlegroundsmod.client.fx.EscModel;
 import com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet;
 
 import net.minecraft.world.phys.Vec3;
 
-// Mokuton Hijutsu: Shinsūsenju, the approved page's buda scene (forja/hashirama-boss/hashirama.js SCENES.buda, fan.js).
-// The page's frame sits where Hashirama clapped the ground, page -z towards his target; the Buddha stands BZ behind him.
-// a = 0: rises out of the ground (the fan opens row by row); then SLAM events (pos = the ground point, a = 1 the Top
-// Strike's giant palm) send one of the fan's own arms: it lifts out of its row, stretches (thickening) round the statue's
-// shoulder, its shadow closes on the ground, it slams, holds, and goes back into its place. a = 2: it dissolves.
+// Mokuton Hijutsu: Shinsūsenju, sculpted (EscModel "buda", tools/escultura/buda.py) and moved as on the preview page
+// (previa/buda.js, same numbers). The frame sits where Hashirama clapped the ground, -z towards his target; the Buddha
+// stands BZ behind him.
+// a = 0: rises out of the ground while the fan opens row by row and its hands close in prayer; then SLAM events (pos = the
+// ground point, a = 1 the Top Strike's giant palm) send one of the fan's own arms: it leaves its row, swells and rears up
+// with the palm open, its shadow closes on the ground, it slams, holds, and goes back into its place. a = 2: it dissolves.
 final class HsBuddha extends HsFx.Fx {
     static final double BZ = 6.5, RISE = 3.2;
-    static final String[] ROWC = {"#ad8659", "#9a734a", "#a77f52", "#94704a", "#a47c51", "#8f6b45", "#9e784e"};
+    // the fan: rows of arms, each hung from bones k<row>_<knot> spread over an arc of 148 degrees each side
+    private static final int ROWS = 7, KNOTS = 9;
+    // the attack arm's spine (c0 = wrist), the slots it can leave from, and the length its hand was sculpted with
+    private static final int JOINTS = 16, SLOTS = 10;
+    private static final float HAND = 2.65f;
+    // materials: the attack arm, its right and left hands, and the first of the fan's slots
+    private static final int ARM = 6, HAND_D = 7, HAND_E = 8, SLOT = 10;
 
-    // one row of the fan: its pose this frame
-    static final class Row {
-        int k;
-        double cx, cy, cz, sx, rx, rz;
-        boolean visible;
-        final Matrix4f m = new Matrix4f();
-        final Quaternionf q = new Quaternionf();
+    private static final class Slam {
+        int slot;
+        Vector3f to;
+        double at;
+        boolean big, landed;
+        float seed;
     }
 
-    // one attack arm (a fan arm taken out of its row)
-    static final class Arm {
-        Part hand;
-        Row row;
-        double th, hs;
-        Vector3d[] local, idleCurve = new Vector3d[16], pts = new Vector3d[16];
-        double[] rad, radT = new double[16];
-        Vector3d hPos;
-        Quaternionf hQ, iq = new Quaternionf(), handQ = new Quaternionf();
-        Vector3d anchor = new Vector3d(), idle = new Vector3d(), from = new Vector3d(), to = new Vector3d(), handPos = new Vector3d();
-        double scale = 1, rs = 1, t, handNow = 1;
-        String state = "idle";
-        boolean big;
-        Geo geo;
-        HsWood.Mat mat;
-    }
-
-    final List<Row> rows = new ArrayList<>();
-    final List<Arm> arms = new ArrayList<>();
-    int[] order;
-    double y = -27, fanU, lastT, finalAt = -1, disAt = -1;
-    double top = 17.2, headZ = -0.65;
+    private final List<Slam> slams = new ArrayList<>();
+    double finalAt = -1, disAt = -1;
     // the end-game size (HsBuddha.SB on the server, sent with the rise): the whole frame scales
     double size = 1;
     final float seed = HsFx.RNG.nextFloat() * 30;
 
-    HsBuddha() {
-        List<Part> parts = HsAssets.get("buddha");
-        top = parts.get(0).f("topY", 17.2f);
-        headZ = parts.get(0).f("headZ", -0.65f);
-        for (int k = 0; k < 7; k++) {
-            Row r = new Row();
-            r.k = k;
-            rows.add(r);
-        }
-        for (Part p : parts) {
-            String role = p.s("role");
-            if ("row".equals(role)) {
-                Row r = rows.get((int) p.f("k", 0));
-                r.cx = p.f("cx", 0);
-                r.cy = p.f("cy", 10);
-                r.cz = p.f("cz", 0.4f);
-            } else if ("hand".equals(role)) {
-                Arm a = new Arm();
-                a.hand = p;
-                a.row = rows.get((int) p.f("k", 0));
-                a.th = p.f("th", 0);
-                a.hs = p.f("hs", 2);
-                float[] pts = p.arr("pts"), rad = p.arr("rad"), hp = p.arr("hp"), hq = p.arr("hq");
-                a.local = new Vector3d[16];
-                a.rad = new double[16];
-                for (int i = 0; i < 16; i++) {
-                    a.local[i] = new Vector3d(pts[i * 3], pts[i * 3 + 1], pts[i * 3 + 2]);
-                    a.idleCurve[i] = new Vector3d(a.local[i]);
-                    a.pts[i] = new Vector3d(a.local[i]);
-                    a.rad[i] = rad[i];
-                    a.radT[i] = rad[i];
-                }
-                a.hPos = new Vector3d(hp[0], hp[1], hp[2]);
-                a.hQ = new Quaternionf(hq[0], hq[1], hq[2], hq[3]);
-                a.geo = WoodGeo.tubeGeo(a.pts, a.rad, 8, 1);
-                a.geo.surf = true;
-                a.geo.ao = new float[a.geo.nv];
-                for (int i = 0; i < a.geo.nv; i++) {
-                    a.geo.ao[i] = (float) (0.5 + 0.5 * WoodGeo.smooth(Math.floor(i / 9.0) / 15 * 1.3));
-                }
-                a.mat = HsWood.Mat.surf(300 + a.row.k, ROWC[a.row.k], "#2c1a0b", 5);
-                arms.add(a);
-            }
-        }
-        // the page's startRain order: arms shuffled by the seed 5150
-        Rng r = new Rng(5150);
-        List<Integer> o = new ArrayList<>();
-        for (int i = 0; i < arms.size(); i++) {
-            o.add(i);
-        }
-        double[] keys = new double[arms.size()];
-        for (int i = 0; i < keys.length; i++) {
-            keys[i] = r.next();
-        }
-        o.sort((x, z) -> Double.compare(keys[x], keys[z]));
-        order = o.stream().mapToInt(Integer::intValue).toArray();
-        setFan(0, 0);
-        for (Arm a : arms) {
-            refreshIdle(a);
-            a.handQ.set(a.iq);
-            layArm(a, a.idle);
-        }
+    private static float smooth(double x) {
+        return (float) WoodGeo.smooth(x);
     }
 
-    // fan opening row by row, from inside out
-    void setFan(double u, double tm) {
-        fanU = u;
-        for (Row r : rows) {
-            double v = WoodGeo.smooth((u - r.k * 0.13) / 0.48), sd = r.k % 2 == 1 ? 1 : -1;
-            r.visible = v > 0.01;
-            r.sx = 0.06 + 0.94 * WoodGeo.easeOut3(v);
-            r.rz = (1 - v) * 0.5 * sd + (tm != 0 ? Math.sin(tm * 0.6 + r.k * 1.3) * 0.012 * v : 0);
-            r.rx = (1 - v) * 0.6;
-            r.m.identity().translate((float) r.cx, (float) r.cy, (float) r.cz).rotateXYZ((float) r.rx, 0, (float) r.rz).scale((float) r.sx);
-            r.q.identity().rotateXYZ((float) r.rx, 0, (float) r.rz);
-        }
+    private static float part(double a, double b, double x) {
+        return smooth((x - a) / (b - a));
     }
 
-    void refreshIdle(Arm a) {
-        Matrix4f m = a.row.m;
-        for (int k = 0; k < 16; k++) {
-            Vector3f p = m.transformPosition(new Vector3f((float) a.local[k].x, (float) a.local[k].y, (float) a.local[k].z));
-            a.idleCurve[k].set(p.x, p.y, p.z);
-        }
-        a.anchor.set(a.idleCurve[0]);
-        Vector3f h = m.transformPosition(new Vector3f((float) a.hPos.x, (float) a.hPos.y, (float) a.hPos.z));
-        a.idle.set(h.x, h.y, h.z);
-        a.iq.set(a.row.q).mul(a.hQ);
-        a.rs = a.row.sx;
-    }
-
-    // the page's layArm: near its rest the fan's own shape moved; far away an arc out round the statue's shoulder
-    void layArm(Arm a, Vector3d wrist) {
-        Vector3d A = a.anchor, mid = new Vector3d(A).lerp(wrist, 0.5);
-        mid.y += 3.5 + A.distance(wrist) * 0.15;
-        mid.z -= 0.6;
-        mid.x += Math.signum(A.x == 0 ? 1 : A.x) * (2.5 + Math.abs(A.x) * 0.3);
-        Vector3d off = new Vector3d(wrist).sub(a.idle);
-        double e = WoodGeo.smooth(off.length() / 5);
-        for (int k = 0; k < 16; k++) {
-            double u = k / 15.0;
-            Vector3d arc = new Vector3d(A).lerp(mid, u).lerp(new Vector3d(mid).lerp(wrist, u), u);
-            Vector3d fanP = new Vector3d(a.idleCurve[k]).fma(Math.pow(u, 1.5), off);
-            a.pts[k].set(fanP.lerp(arc, e));
-        }
-        double th = (1 + 0.55 * e) * ("idle".equals(a.state) ? 1 : a.big ? 3.4 : 1.6);
-        for (int k = 0; k < 16; k++) {
-            a.radT[k] = a.rad[k] * th;
-        }
-        WoodGeo.updateTube(a.geo, a.pts, a.radT);
-        a.handPos.set(wrist);
-    }
-
-    Arm pick(int n, boolean big) {
-        if (big) {
-            Arm best = arms.get(0);
-            for (Arm a : arms) {
-                if (Math.abs(a.th) < Math.abs(best.th)) {
-                    best = a;
-                }
-            }
-            return best;
-        }
-        for (int i = 0; i < arms.size(); i++) {
-            Arm a = arms.get(order[(n + i) % arms.size()]);
-            if ("idle".equals(a.state)) {
-                return a;
-            }
-        }
-        return null;
+    // From the frame's units to the sculpture's (it faces +z, the technique -z).
+    private static Vector3f local(double x, double y, double z) {
+        return new Vector3f((float) -x, (float) y, (float) (BZ - z));
     }
 
     @Override
@@ -206,126 +72,251 @@ final class HsBuddha extends HsFx.Fx {
             return;
         }
         if (kind == HsNet.SLAM) {
-            boolean big = a > 0.5f;
-            Arm ar = pick((int) b, big);
-            if (ar == null) {
+            double u = HsWood.PU * size;
+            double x = (p.x - pos.x) / u, y = (p.y - pos.y) / u, z = (p.z - pos.z) / u;
+            double cs = Math.cos(-yaw), sn = Math.sin(-yaw);
+            Slam s = new Slam();
+            s.to = local(x * cs + z * sn, Math.max(0, y), -x * sn + z * cs);
+            s.big = a > 0.5f;
+            s.slot = pick((int) b, s.big, s.to.x);
+            if (s.slot < 0) {
                 return;
             }
-            double u = HsWood.PU * size;
-            Vector3d at = new Vector3d((p.x - pos.x) / u, (p.y - pos.y) / u, (p.z - pos.z) / u);
-            // into the page frame (turned by yaw)
-            double cs = Math.cos(-yaw), sn = Math.sin(-yaw);
-            ar.to.set(at.x * cs + at.z * sn, Math.max(0, at.y), -at.x * sn + at.z * cs);
-            ar.state = "warn";
-            ar.t = 0;
-            ar.big = big;
-            // the page's hands: ~11 blocks for the rain, ~50 for the Top Strike
-            ar.scale = big ? 8.0 : 2.2;
-            if (big) {
+            s.at = t;
+            s.seed = HsFx.RNG.nextFloat() * 30;
+            slams.add(s);
+            if (s.big) {
                 finalAt = t;
             }
         }
     }
 
+    // A free arm on the side it has to strike, so that it does not cross the statue; the giant palm keeps its own two.
+    private int pick(int n, boolean big, float x) {
+        EscModel m = EscModel.get("buda");
+        if (m == null) {
+            return -1;
+        }
+        int best = -1;
+        float score = Float.MAX_VALUE;
+        for (int i = 0; i < SLOTS; i++) {
+            int slot = i;
+            boolean giant = i == 3 || i == 6;
+            if (slams.stream().anyMatch(s -> s.slot == slot) || big && !giant) {
+                continue;
+            }
+            float tip = m.bone("v" + i + "_7").pivot().x;
+            float q = (tip * x < 0 ? 100 : 0) + (giant && !big ? 20 : 0) + (i * 7 + n * 3) % SLOTS;
+            if (q < score) {
+                score = q;
+                best = i;
+            }
+        }
+        return best;
+    }
+
     @Override
     boolean draw(double t, Vec3 cam) {
-        double dt = Math.max(0, Math.min(0.1, t - lastT));
-        lastT = t;
         if (disAt >= 0 && t > disAt + 1.6 || t > 90) {
             return false;
         }
-        double now = HsFx.now();
-        double rise = WoodGeo.easeOut3(t / RISE);
-        y = -27 + 27 * rise;
-        setFan(WoodGeo.clamp((t - 1.2) / 2.4, 0, 1), now);
-        Matrix4f m = frame(cam).scale((float) size);
-        Matrix4f bm = new Matrix4f(m).translate(0, (float) y, (float) BZ);
-        float dis = disAt >= 0 ? (float) WoodGeo.smooth((t - disAt) / 1.5) : 0;
-        List<Part> parts = HsAssets.get("buddha");
-        for (Part p : parts) {
-            String role = p.s("role");
-            if ("statue".equals(role)) {
-                HsWood.draw(p.g(), p.m(), bm, 2, dis, bright);
-            } else if ("row".equals(role)) {
-                Row r = rows.get((int) p.f("k", 0));
-                if (r.visible) {
-                    HsWood.draw(p.g(), p.m(), new Matrix4f(bm).mul(r.m), 2, dis, bright);
+        EscModel m = EscModel.get("buda");
+        if (m == null) {
+            return true;
+        }
+        try {
+            Matrix4f frame = frame(cam).scale((float) size);
+            pose(m, t);
+            m.place(new Matrix4f(frame).translate(0, 0, (float) BZ).rotateY((float) Math.PI));
+            m.set("Time", (float) t);
+            m.set("A", 1);
+            m.set("GlowPass", 0);
+            m.set("Claro", Math.max(bright, HsWood.bright(pos.add(0, 17 * HsWood.PU * size, 0))));
+            m.set("Some", disAt >= 0 ? smooth((t - disAt) / 1.5) : 0);
+            m.solid(0, 1, 0.05f, mat -> true, (mat, bone) -> mat < ARM || mat >= SLOT && slams.stream().noneMatch(s -> s.slot == mat - SLOT));
+            for (Iterator<Slam> it = slams.iterator(); it.hasNext();) {
+                Slam s = it.next();
+                pose(m, t);
+                float grown = strike(m, s, t - s.at, t);
+                if (grown < 0) {
+                    it.remove();
+                    continue;
+                }
+                int hand = m.bone("v" + s.slot + "_r").pivot().z > 0 ? HAND_E : HAND_D;
+                m.solid(0, 1, 0.05f * (1 + 0.25f * (grown - 1)) / grown, mat -> true, (mat, bone) -> mat == ARM || mat == hand);
+                double warn = s.big ? 1.6 : 0.75, k = (t - s.at) / warn;
+                if (k < 1) {
+                    // the shadow: 9 and 30 blocks wide in the world, in this frame's units
+                    double r = (s.big ? 30 : 9) / (HsWood.PU * size);
+                    HsFx.shadow(frame, -s.to.x, (float) BZ - s.to.z, (float) r, (float) k, s.seed);
+                } else if (!s.landed && t - s.at >= warn + (s.big ? 0.26 : 0.15)) {
+                    s.landed = true;
+                    Vec3 at = toWorld(-s.to.x * size, (s.to.y + 0.2) * size, (BZ - s.to.z) * size);
+                    HsFx.Debris.splinters(at, new Vec3(0, (s.big ? 20 : 9) * HsWood.PU, 0), s.big ? 40 : 12);
                 }
             }
-        }
-        for (Arm a : arms) {
-            refreshIdle(a);
-            if (!a.row.visible) {
-                continue;
-            }
-            stepArm(a, dt, now, t, m);
-            // the hand grows out of the fan as it leaves and shrinks back into it at rest
-            a.handNow += (("idle".equals(a.state) ? a.rs : a.scale) - a.handNow) * ("idle".equals(a.state) ? 0.15 : 0.35);
-            Matrix4f hm = new Matrix4f(bm).translate((float) a.handPos.x, (float) a.handPos.y, (float) a.handPos.z).rotate(a.handQ).scale((float) a.handNow);
-            HsWood.draw(a.geo, a.mat, bm, 2, dis, bright);
-            HsWood.draw(a.hand.g(), a.hand.m(), hm, 2, dis, bright);
+        } catch (RuntimeException e) {
+            m.fail(e);
         }
         return true;
     }
 
-    void stepArm(Arm a, double dt, double now, double t, Matrix4f m) {
-        Quaternionf idleQ = a.iq;
-        if ("idle".equals(a.state)) {
-            Vector3d w = new Vector3d(a.idle).add(Math.sin(now * 0.9 + a.th * 3) * 0.15, Math.cos(now * 0.7 + a.th * 5) * 0.15, 0);
-            if (finalAt >= 0) {
-                double ft = t - finalAt;
-                w.y += 2.5 * WoodGeo.smooth(ft / 0.6) * (1 - WoodGeo.smooth((ft - 2) / 0.8));
-            }
-            layArm(a, w);
-            a.handQ.slerp(idleQ, 0.1f);
-            return;
-        }
-        a.t += dt;
-        Vector3d W2 = new Vector3d(a.to).sub(0, y, BZ);
-        double warnT = a.big ? 1.6 : 0.75;
-        if ("warn".equals(a.state)) {
-            // the shadow: 9 and 30 blocks wide in the world, in this frame's units
-            double k = WoodGeo.clamp(a.t / warnT, 0, 1), R = (a.big ? 30 : 9) / (HsWood.PU * size);
-            HsFx.shadow(m, (float) a.to.x, (float) a.to.z, (float) R, (float) k, (float) (seed + a.th * 10));
-            Vector3d lift = new Vector3d(a.idle).lerp(new Vector3d(W2.x, W2.y + (a.big ? 16 : 8), W2.z), WoodGeo.smooth(k));
-            layArm(a, lift);
-            Vector3d dir = new Vector3d(W2).sub(a.anchor).setComponent(1, 0);
-            if (dir.lengthSquared() > 1.0E-6) {
-                dir.normalize();
-                a.handQ.slerp(new Quaternionf().rotationTo(0, 0, -1, (float) dir.x, 0, (float) dir.z), 0.15f);
-            }
-            if (k >= 1) {
-                a.state = "drop";
-                a.t = 0;
-                a.from.set(lift);
-            }
-        } else if ("drop".equals(a.state)) {
-            double D = a.big ? 0.26 : 0.15, k = WoodGeo.clamp(a.t / D, 0, 1);
-            Vector3d w = new Vector3d(a.from).lerp(new Vector3d(W2.x, W2.y + 0.45 * a.handNow / 1.8, W2.z), k * k);
-            layArm(a, w);
-            if (k >= 1) {
-                a.state = "hold";
-                a.t = 0;
-                Vec3 at = toWorld(a.to.x * size, (a.to.y + 0.2) * size, a.to.z * size);
-                HsFx.Debris.splinters(at, new Vec3(0, (a.big ? 20 : 9) * HsWood.PU, 0), a.big ? 40 : 12);
-            }
-        } else if ("hold".equals(a.state)) {
-            if (a.t > (a.big ? 3 : 0.6)) {
-                a.state = "back";
-                a.t = 0;
-                a.from.set(a.handPos);
-            }
-        } else if ("back".equals(a.state)) {
-            double k = WoodGeo.smooth(a.t / 0.9);
-            layArm(a, new Vector3d(a.from).lerp(a.idle, k).add(0, Math.sin(k * Math.PI) * 3, 0));
-            a.handQ.slerp(idleQ, 0.08f);
-            if (k >= 1) {
-                a.state = "idle";
-                if (a.big) {
-                    a.big = false;
-                    a.scale = 1;
-                }
+    // The statue and the fan: rising, opening, breathing, rearing back and leaning into the giant palm.
+    private void pose(EscModel m, double t) {
+        m.rest();
+        double g = finalAt < 0 ? -1 : t - finalAt, clap = t - RISE;
+        float up = (float) WoodGeo.easeOut3(t / RISE);
+        float back = g < 0 ? 0 : part(0.2, 1.4, g) * (1 - part(1.6, 1.86, g)), lean = g < 0 ? 0 : part(1.6, 1.86, g) * (1 - part(2.4, 4.4, g));
+        float echo = g < 1.86 ? 0 : (float) (Math.exp(-2.2 * (g - 1.86)) * Math.sin((g - 1.86) * 13));
+        float palm = clap < 0 ? 0 : (float) (Math.exp(-3 * clap) * Math.sin(clap * 15));
+        m.bone("raiz").move.y = -27 * (1 - up);
+        m.bone("raiz").turn.rotationX((float) Math.sin(t * 31) * 0.004f * (1 - up));
+        // the hands close in prayer as the fan finishes opening
+        float apart = 1 - part(2.75, 3.2, t);
+        m.bone("anE").turn.rotationZYX(0, 0.42f * apart - 0.03f * palm, 0.10f * apart);
+        m.bone("anD").turn.rotationZYX(0, -0.42f * apart + 0.03f * palm, 0.10f * apart);
+        m.bone("cab").turn.rotationX(0.16f * (1 - part(1.6, 3, t)));
+        double open = (t - 1.0) / 2.2;
+        for (int k = 0; k < ROWS; k++) {
+            for (int j = 0; j < KNOTS; j++) {
+                float f = (float) Math.toRadians(-148 + 37 * j), a = Math.abs(f) / 2.583f;
+                double x = (open - k * 0.09 - a * 0.22) / 0.48;
+                float v = smooth(x), spring = x > 1 ? (float) (Math.exp(-4 * (x - 1)) * Math.sin((x - 1) * 9)) : 0, late = k * 0.05f + a * 0.12f;
+                EscModel.Bone b = m.bone("k" + k + "_" + j);
+                b.scale = (0.10f + 0.90f * v) * (1 + 0.035f * spring + 0.02f * palm);
+                float rz = f * (1 - v) * 0.85f - f * 0.035f * spring + (float) Math.sin(t * 0.7 - a * 3 + k * 0.9) * 0.010f * v - f * 0.05f * back + f * 0.045f * echo;
+                float rx = -(1 - v) * 0.45f + (float) Math.sin(t * 0.9 + f * 2 + k * 0.6) * 0.012f * v - 0.10f * back + 0.13f * lean * (1 - late) + 0.05f * echo * (1 + k * 0.15f) + 0.03f * palm;
+                b.turn.rotationZYX(rz, 0, rx);
             }
         }
+        m.solve();
+    }
+
+    private static Quaternionf hand(Vector3f fingers, Vector3f palm) {
+        Vector3f z = new Vector3f(fingers).normalize(), y = new Vector3f(palm).negate();
+        y.fma(-y.dot(z), z).normalize();
+        return new Quaternionf().setFromNormalized(new Matrix3f(new Vector3f(y).cross(z), y, z));
+    }
+
+    private static Vector3f curve(Vector3f[] p, float u) {
+        float x = Math.max(0, Math.min(1, u)) * (p.length - 1);
+        int i = Math.min((int) x, p.length - 2);
+        float f = x - i, f2 = f * f, f3 = f2 * f;
+        Vector3f b = p[i], c = p[i + 1];
+        Vector3f a = i > 0 ? p[i - 1] : new Vector3f(b).mul(2).sub(c), d = i + 2 < p.length ? p[i + 2] : new Vector3f(c).mul(2).sub(b);
+        return new Vector3f().fma(0.5f * (-f3 + 2 * f2 - f), a).fma(0.5f * (3 * f3 - 5 * f2 + 2), b).fma(0.5f * (-3 * f3 + 4 * f2 + f), c).fma(0.5f * (f3 - f2), d);
+    }
+
+    // One arm, s seconds after its warning began: from its place in the fan (the points v<slot>_0..7, carried by the fan's
+    // own bones), swelling and rearing up over the target, down in the drop, held, and back. Returns how much the hand has
+    // grown, or -1 once it is back in its place.
+    private static float strike(EscModel m, Slam hit, double s, double t) {
+        boolean big = hit.big;
+        double warn = big ? 1.6 : 0.75, drop = big ? 0.26 : 0.15, hold = big ? 3 : 0.6, back = 0.9;
+        if (s >= warn + drop + hold + back) {
+            return -1;
+        }
+        String v = "v" + hit.slot + "_";
+        Vector3f where = m.bone(v + "m").pivot(), look = m.bone(v + "r").pivot();
+        int row = Math.round(where.x), knot = Math.round(where.z);
+        Matrix4f ma = m.bone("k" + row + "_" + knot).matrix(), mb = m.bone("k" + row + "_" + (knot + 1)).matrix();
+        Vector3f[] p = new Vector3f[8];
+        for (int i = 0; i < 8; i++) {
+            Vector3f r = m.bone(v + i).pivot();
+            p[i] = ma.transformPosition(new Vector3f(r)).lerp(mb.transformPosition(new Vector3f(r)), where.y);
+        }
+        Vector3f root = p[0], home = p[7];
+        Quaternionf q0 = hand(new Vector3f(p[7]).sub(p[6]), new Vector3f(0, 0, 1));
+        float grown = (big ? 19 : 4.6f) / HAND, len = HAND * grown, out = Math.signum(root.x != 0 ? root.x : home.x);
+        Vector3f to = hit.to, way = new Vector3f(to).sub(root);
+        way.y = 0;
+        way.normalize();
+        // where the wrist ends with the palm over the target, the height it falls from, and that height reared further back
+        Vector3f down = new Vector3f(to).fma(-len * 0.42f, way);
+        down.y = to.y + len * 0.075f;
+        Vector3f high = new Vector3f(down).fma(-len * 0.55f, way);
+        high.y = to.y + (big ? 21 : 10);
+        Vector3f reared = new Vector3f(high).fma(big ? -5 : -2.2f, way).add(0, big ? 5 : 2.2f, 0);
+        Quaternionf qUp = hand(new Vector3f(way).mul(0.45f).add(0, 0.9f, 0), new Vector3f(way).add(0, -0.35f, 0)), qDown = hand(way, new Vector3f(0, -1, 0));
+        Quaternionf q;
+        Vector3f w;
+        float swell, bend, splay, wave = 0, loose = 0, far;
+        if (s < warn) {
+            double k = s / warn;
+            float e = part(0, 0.62, k), f = part(0.55, 1, k), arc = (float) Math.sin(e * Math.PI), tremble = f * 0.01f * len;
+            w = new Vector3f(home).lerp(high, e).add(out * arc * (big ? 5 : 2.5f), arc * 2.5f, 0).lerp(reared, f);
+            w.add((float) Math.sin(t * 43) * tremble, (float) Math.sin(t * 37 + 2) * tremble, 0);
+            q = new Quaternionf(q0).slerp(qUp, part(0.12, 0.8, k));
+            swell = part(0.05, 0.75, k);
+            far = e;
+            bend = 0.28f * (float) Math.sin(Math.PI * part(0.1, 0.7, k)) - 0.30f * f;
+            splay = f;
+        } else if (s < warn + drop) {
+            float e = (float) ((s - warn) / drop), k = e * e;
+            w = new Vector3f(reared).lerp(down, k).fma((float) Math.sin(k * Math.PI) * len * 0.14f, way);
+            q = new Quaternionf(qUp).slerp(qDown, (float) Math.pow(e, 1.3));
+            swell = far = splay = 1;
+            bend = -0.30f - 0.25f * (float) Math.sin(e * Math.PI) + 0.30f * k;
+        } else if (s < warn + drop + hold) {
+            double e = s - warn - drop;
+            float k = (float) Math.exp(-7 * e);
+            w = new Vector3f(down).add(0, -len * 0.018f * k * (float) Math.cos(e * 26), 0);
+            q = new Quaternionf(qDown);
+            swell = far = 1;
+            bend = -0.20f * k * (float) Math.cos(e * 24) + 0.10f * smooth((e - 0.15) / 0.3);
+            splay = 1 - 0.6f * smooth(e / 0.3);
+            wave = k * (float) Math.cos(e * 22) * 0.22f;
+        } else {
+            double e = (s - warn - drop - hold) / back;
+            float k = smooth(e);
+            loose = (float) Math.sin(k * Math.PI);
+            w = new Vector3f(down).lerp(home, k).add(0, loose * (big ? 9 : 4), 0);
+            q = new Quaternionf(qDown).slerp(q0, smooth((e - 0.12) / 0.88));
+            swell = 1 - k;
+            far = 1 - smooth((e - 0.3) / 0.7);
+            bend = 0.55f * (float) Math.sin(Math.PI * Math.min(1, e * 1.15));
+            splay = 0.4f * (1 - k);
+        }
+        float size = look.x / HAND * (1 - swell) + grown * swell, reach = root.distance(w);
+        Vector3f front = q.transform(new Vector3f(0, 0, 1)), side = q.transform(new Vector3f(1, 0, 0));
+        // near the fan it keeps the shape it has there; away from it, an arc out round the statue's shoulder that comes into
+        // the wrist along the hand
+        Vector3f c1 = new Vector3f(p[2]).sub(p[0]).normalize().mul(Math.max(11, reach * 0.42f)).add(root).add(out * reach * 0.10f, reach * 0.12f, reach * 0.10f);
+        Vector3f c2 = new Vector3f(w).fma(-reach * 0.22f, front).add(0, reach * (0.16f - 0.08f * loose), 0);
+        Vector3f off = new Vector3f(w).sub(home);
+        Vector3f[] line = new Vector3f[JOINTS];
+        for (int i = 0; i < JOINTS; i++) {
+            float u = 1 - i / (float) (JOINTS - 1), n = 1 - u;
+            Vector3f arc = new Vector3f().fma(n * n * n, root).fma(3 * u * n * n, c1).fma(3 * u * u * n, c2).fma(u * u * u, w);
+            line[i] = curve(p, u).fma((float) Math.pow(u, 1.5), off).lerp(arc, far).add(0, wave * (float) Math.sin(u * 9) * n * u * 4 * size, 0);
+        }
+        Vector3f x = new Vector3f(side);
+        float thick = look.y * (1 + 0.03f * (row - 3)) * (1 + (big ? 2.0f : 0.60f) * swell);
+        for (int i = 0; i < JOINTS; i++) {
+            float u = 1 - i / (float) (JOINTS - 1);
+            Vector3f f = i == 0 ? new Vector3f(front) : new Vector3f(line[i - 1]).sub(line[Math.min(JOINTS - 1, i + 1)]).normalize();
+            if (i == 1) {
+                f.lerp(front, 0.5f).normalize();
+            }
+            x.fma(-x.dot(f), f).normalize();
+            EscModel.Bone b = m.bone("c" + i);
+            b.scale = thick * (1 - u) + size * u;
+            b.frame(line[i], x, f);
+        }
+        EscModel.Bone palm = m.bone("mao");
+        palm.scale = size;
+        palm.frame(w, side, front);
+        for (int n = 0; n < 2; n++) {
+            String which = n == 0 ? "E" : "D";
+            float g = n == 0 ? 1 : -1;
+            for (int i = 0; i < 4; i++) {
+                float a = bend * (1 + 0.12f * i);
+                m.bone("d" + which + i + "a").turn.rotationZYX(0, g * (1.5f - i) * 0.11f * splay, a * 0.8f + 0.03f * (float) Math.sin(t * 2 + i));
+                m.bone("d" + which + i + "b").turn.rotationX(a * 0.9f);
+            }
+            m.bone("p" + which).turn.rotationY(g * 0.35f * splay);
+        }
+        m.solve();
+        return size;
     }
 }

@@ -28,7 +28,7 @@ function pose(M, t, nasce, k, th, dep) {
 }
 function anima(M, t, o) {
   const b = M.m; let k = 0, th = 0, dep = -1, n = 99; UNI.Rise.value = 2; UNI.A.value = 1;
-  if (o.ato == 'erguer') { n = o.s; UNI.Rise.value = 1.15 * sua(o.s / 1.6); k = sua((o.s - .8) / .5 - .6); }
+  if (o.ato == 'erguer') { n = o.s; UNI.Rise.value = 1.15 * sua(o.s / 1.6); k = sua((o.s - .8) / .5); }
   if (o.ato == 'cruzar') k = sua((o.s - .2) / .5);
   if (o.ato == 'lancar') { k = sua((o.s - .2) / .5); th = Math.min(1, Math.max(0, (o.s - 1.4) / .45)); if (o.s > 1.9) { dep = o.s - 1.9; k = 0; th = 0; } }
   pose(M, t, n, k, th, dep); M.pose();

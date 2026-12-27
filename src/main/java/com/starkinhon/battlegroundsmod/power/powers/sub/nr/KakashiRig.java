@@ -25,6 +25,10 @@ public final class KakashiRig {
     private static final float[][] CROSSED = {{-.46f, -.62f, .66f}, {.9f, -.35f, .1f}, {-.95f, .20f, .16f}, {.2f, -.45f, .85f}, {-.62f, .74f, .20f}, {-.55f, -.70f, .35f}};
     private static final float[][] THROWN = {{.12f, .10f, 1}, {1, 0, -.1f}, {-.05f, .05f, 1}, {1, .2f, 0}, {0, .25f, 1}, {.5f, .9f, 0}};
 
+    // Drawn back to throw, and the follow-through after the shurikens leave.
+    private static final float[][] BACK = {{.42f, -.62f, -.66f}, {1, .30f, .1f}, {-.10f, .42f, .90f}, {.95f, .1f, .1f}, {0, .85f, .52f}, {.6f, .5f, -.4f}};
+    private static final float[][] AFTER = {{-.05f, -.42f, .92f}, {1, 0, 0}, {-.42f, -.42f, .80f}, {.9f, .1f, .4f}, {-.38f, -.85f, .35f}, {.8f, .1f, .5f}};
+
     private KakashiRig() {
     }
 
@@ -45,6 +49,38 @@ public final class KakashiRig {
             Quaternionf w = axis(LOOSE[j * 2], LOOSE[j * 2 + 1], s).slerp(axis(CROSSED[j * 2], CROSSED[j * 2 + 1], s), k)
                     .slerp(axis(THROWN[j * 2], THROWN[j * 2 + 1], s), throwK);
             out[j] = new Quaternionf(up).conjugate().mul(w);
+            up = w;
+        }
+        return out;
+    }
+
+    private static float part(float x, float a, float b) {
+        x = Math.max(0, Math.min(1, (x - a) / (b - a)));
+        return x * x * (3 - 2 * x);
+    }
+
+    // The arm as it is drawn (previa/kakashi_susanoo.js, pose): crossed by k, winding up and throwing along wind (0 to 1,
+    // steady), then after seconds since the throw (-1 = not yet). Each length arrives a little later than the one before.
+    // With wind at 1 it is arm(i, k, 1), where the server lets the shurikens go.
+    public static Quaternionf[] swing(int i, float k, float wind, float after, float sway) {
+        float s = i == 0 ? 1 : -1;
+        Quaternionf[] out = new Quaternionf[3];
+        Quaternionf up = new Quaternionf();
+        for (int j = 0; j < 3; j++) {
+            Quaternionf w;
+            Quaternionf thrown = axis(THROWN[j * 2], THROWN[j * 2 + 1], s);
+            if (after >= 0) {
+                w = thrown.slerp(axis(AFTER[j * 2], AFTER[j * 2 + 1], s), part(after, 0, 0.10f + 0.05f * j))
+                        .slerp(axis(LOOSE[j * 2], LOOSE[j * 2 + 1], s), part(after, 0.28f + 0.07f * j, 0.95f + 0.1f * j));
+            } else {
+                float c = Math.max(0, Math.min(1, k * (1 + j * 0.25f) - j * 0.25f));
+                w = axis(LOOSE[j * 2], LOOSE[j * 2 + 1], s).slerp(axis(CROSSED[j * 2], CROSSED[j * 2 + 1], s), c);
+                if (wind > 0) {
+                    w.slerp(axis(BACK[j * 2], BACK[j * 2 + 1], s), part(wind, 0, 0.42f))
+                            .slerp(thrown, (float) Math.pow(part(wind, 0.46f, 0.96f), 1 + j * 0.5f));
+                }
+            }
+            out[j] = new Quaternionf(up).conjugate().mul(w).rotateX(sway);
             up = w;
         }
         return out;

@@ -41,7 +41,7 @@ public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static final Map<String, EscModel> MODELS = new HashMap<>();
-    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken", "dragao_aizen", "kirin", "mao_areia", "rato"};
+    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "braco_madara", "ninken", "dragao_aizen", "kirin", "mao_areia", "rato", "dragao_madeira", "buda"};
 
     private record Piece(int mat, String bone, int a, int b, Vector3f center, VertexBuffer vbo) {
     }
@@ -62,6 +62,11 @@ public final class EscModel {
 
         public Matrix4f matrix() {
             return m;
+        }
+
+        // Where it rests in the sculpture.
+        public Vector3f pivot() {
+            return new Vector3f(pivot);
         }
 
         // A bone hung from the root, put at a point with its own axes: z looks along front, x stays as near side as it can.

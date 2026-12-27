@@ -14,7 +14,7 @@ const VS = `precision highp float; uniform mat4 projectionMatrix, viewMatrix, mo
 void main() { mat4 M = Oa * (1. - cor.w) + Ob * cor.w; vec3 N = normalize(normal); vec4 w = modelMatrix * (M * vec4(position + N * Gorda, 1.)); vO = position; vN = mat3(modelMatrix) * (mat3(M) * N); vW = w.xyz; vV = cameraPosition - w.xyz; vC = cor; vF = fin; gl_Position = projectionMatrix * viewMatrix * w; }`;
 class Modelo {
   constructor(d, comum, glsl, unif, passes) {
-    this.d = d; this.g = new THREE.Group(); this.u = unif; this.m = {}; d.ossos.forEach(o => { o.r = new THREE.Euler(0, 0, 0, 'ZYX'); o.t = new THREE.Vector3(); o.s = 1; o.M = new THREE.Matrix4(); this.m[o.nome] = o; }); this.mats = [];
+    this.d = d; this.comum = comum; this.glsl = glsl; this.passes = passes; this.g = new THREE.Group(); this.u = unif; this.m = {}; d.ossos.forEach(o => { o.r = new THREE.Euler(0, 0, 0, 'ZYX'); o.t = new THREE.Vector3(); o.s = 1; o.M = new THREE.Matrix4(); this.m[o.nome] = o; }); this.mats = [];
     const U = Object.keys(unif).map(k => 'uniform ' + (unif[k].value.isVector3 ? 'vec3 ' : 'float ') + k + ';').join('');
     for (const q of d.pecas) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(q.n, 3, true)); g.setAttribute('cor', new THREE.BufferAttribute(q.k, 4, true)); g.setAttribute('fin', new THREE.BufferAttribute(q.f, 2, true)); g.setIndex(new THREE.BufferAttribute(q.i, 1));
       for (const ps of passes) { if (ps.so && !ps.so(q)) continue;
