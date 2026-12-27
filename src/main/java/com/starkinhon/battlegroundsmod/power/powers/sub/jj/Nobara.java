@@ -10,18 +10,19 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -281,8 +282,7 @@ public final class Nobara {
             Vec3 hand = DbCommon.hand(caster).add(0, 0.3, 0);
             Vec3 dir = aimed != null && !(caster instanceof Player) ? Combat.center(aimed).subtract(hand).normalize() : caster.getLookAngle();
             burst(level, hand, 0.16f, 0.25f, false);
-            SubCommon.sound(level, hand, SoundEvents.ANVIL_LAND, 0.5f, 2f);
-            SubCommon.sound(level, hand, SoundEvents.ARROW_SHOOT, 1f, 1.4f);
+            MoveSound.loose(level, hand, ModSounds.NOBARA_PREGO_BATE);
             int[] done = {0};
             Vec3 side = dir.cross(new Vec3(0, 1, 0));
             side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
@@ -337,8 +337,7 @@ public final class Nobara {
         Vec3 dir = aim.subtract(hand);
         dir = dir.lengthSqr() < 1.0E-4 ? look : dir.normalize();
         burst(level, hand, 0.1f, 0.2f, false);
-        SubCommon.sound(level, hand, SoundEvents.ARROW_SHOOT, 0.9f, 1.6f);
-        SubCommon.sound(level, hand, SoundEvents.ANVIL_LAND, 0.25f, 2f);
+        MoveSound.loose(level, hand, ModSounds.NOBARA_PREGO_JOGA);
         fly(caster, level, new Nail(caster, hand, dir), () -> {
         });
         return true;
@@ -387,14 +386,18 @@ public final class Nobara {
                     burst(level, n.pos, n.dir, 0.22f, 0.4f, false);
                     Combat.hurt(caster, hit, 4);
                     Stun.apply(hit, 5);
-                    SubCommon.sound(level, n.pos, SoundEvents.ARROW_HIT, 1f, 1.2f);
+                    if (MoveSound.paced(level, hit, "nobara_crava", 1)) {
+                        MoveSound.loose(level, n.pos, ModSounds.NOBARA_PREGO_CRAVA);
+                    }
                     onDone.run();
                 } else if (block.getType() != HitResult.Type.MISS) {
                     // A nail that missed stays where it went in, loose, and counts for the B (Trilha de Pregos).
                     n.pos = block.getLocation();
                     layLoose(caster, n);
                     burst(level, n.pos, n.dir, 0.12f, 0.25f, false);
-                    SubCommon.sound(level, n.pos, SoundEvents.ARROW_HIT, 0.8f, 1.6f);
+                    if (MoveSound.paced(level, caster, "nobara_chao", 1)) {
+                        MoveSound.loose(level, n.pos, ModSounds.NOBARA_PREGO_CHAO);
+                    }
                     onDone.run();
                 } else {
                     n.pos = next;
@@ -450,7 +453,7 @@ public final class Nobara {
         SubCommon.pose(caster, "nobara.grampo");
         SubCommon.busy(caster, 8);
         DbCommon.cooldown(caster, 0, 160);
-        SubCommon.sound(level, caster.position(), SoundEvents.ANVIL_LAND, 0.4f, 2f);
+        MoveSound.own(level, caster.position(), ModSounds.NOBARA_GRAMPO);
         // The preview: one burst after another, 0.07 s apart, each its own size.
         Map<LivingEntity, Integer> took = new LinkedHashMap<>();
         boolean[] screen = {false};
@@ -465,7 +468,9 @@ public final class Nobara {
             float life = 0.6f + 0.08f * (i % 3);
             Tasks.later(delay, () -> {
                 burst(level, at, r, life, false);
-                SubCommon.sound(level, at, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 1.6f);
+                if (MoveSound.paced(level, caster, "nobara_grampo", 2)) {
+                    MoveSound.loose(level, at, ModSounds.NOBARA_GRAMPO_ESTOURA);
+                }
                 List<LivingEntity> hit = new ArrayList<>();
                 if (in != null && in.isAlive()) {
                     hit.add(in);
@@ -506,7 +511,8 @@ public final class Nobara {
         hammer(caster, level, hammer - 2, hammer + 8);
         SubCommon.busy(caster, hammer + 8);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, hammer + 4, 1, false, false));
-        SubCommon.sound(level, caster.position(), SoundEvents.GRINDSTONE_USE, 0.6f, 1.6f);
+        // (the hammer at 13 is in it)
+        MoveSound.own(level, caster.position(), ModSounds.NOBARA_RES_PREPARA);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "nobara.ressonancia");
@@ -516,7 +522,6 @@ public final class Nobara {
             SubNet.send(level, SubNet.DOLL, caster.getId(), caster.position(), Vec3.ZERO, age >= hammer ? 1 : 0, 0, age >= hammer + 8 ? 1 : 0);
             if (age == hammer) {
                 burst(level, DbCommon.handLeft(caster).add(caster.getLookAngle().scale(0.15)), 0.11f, 0.3f, false);
-                SubCommon.sound(level, caster.position(), SoundEvents.ANVIL_LAND, 0.8f, 1.4f);
             }
             if (age == hammer + 2) {
                 boolean screen = false;
@@ -533,8 +538,9 @@ public final class Nobara {
                     Stun.apply(t, JjCommon.tierStun(caster, t, 40), true);
                     dropNailsIn(caster, t);
                     SubCommon.clearState(t, JjCommon.NOBARA_BLOOD);
-                    SubCommon.sound(level, c, SoundEvents.AMETHYST_BLOCK_RESONATE, 2f, 0.6f);
-                    SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
+                    if (MoveSound.paced(level, caster, "nobara_ressonancia", 1)) {
+                        MoveSound.loose(level, c, ModSounds.NOBARA_RES_ESPINHOS);
+                    }
                 }
                 // It costs her too.
                 if (caster.getHealth() > 3) {
@@ -575,8 +581,7 @@ public final class Nobara {
             burst(level, at, 0.28f, 0.4f, false);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.8f, dir, Vec3.ZERO);
             DbCommon.screen(level, at, 37);
-            SubCommon.sound(level, at, SoundEvents.ANVIL_LAND, 0.7f, 1.8f);
-            SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 1f);
+            MoveSound.loose(level, at, ModSounds.NOBARA_MARTELADA);
             Nail n = new Nail(caster, at, dir);
             stickIn(caster, level, n, t);
             fly(caster, level, n, () -> {
@@ -623,8 +628,7 @@ public final class Nobara {
             fwd = fwd.normalize();
             Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
             burst(level, hand, 0.16f, 0.25f, false);
-            SubCommon.sound(level, hand, SoundEvents.ANVIL_LAND, 0.5f, 2f);
-            SubCommon.sound(level, hand, SoundEvents.CHAIN_FALL, 1f, 1.4f);
+            MoveSound.loose(level, hand, ModSounds.NOBARA_TRI_JOGA);
             for (int i = 0; i < TRAIL_N; i++) {
                 double d = 2.2 + 11.5 * i / (TRAIL_N - 1);
                 double side = (SubCommon.RANDOM.nextDouble() - 0.5) * 1.3 + Math.sin(d * 0.35) * 0.6;
@@ -663,7 +667,9 @@ public final class Nobara {
             n.pos = land.add(0, 0.12, 0);
             layLoose(caster, n);
             burst(level, land.add(0, 0.05, 0), 0.11f, 0.22f, false);
-            SubCommon.sound(level, land, SoundEvents.ARROW_HIT, 0.5f, 1.8f);
+            if (MoveSound.paced(level, caster, "nobara_chao", 1)) {
+                MoveSound.loose(level, land, ModSounds.NOBARA_PREGO_CHAO);
+            }
             fly(caster, level, n, () -> {
             });
             return true;
@@ -674,8 +680,7 @@ public final class Nobara {
     private static void recall(LivingEntity caster, ServerLevel level, List<Nail> nails, LivingEntity t) {
         SubCommon.pose(caster, "nobara.recolhe");
         SubCommon.busy(caster, 6);
-        SubCommon.sound(level, caster.position(), SoundEvents.CHAIN_BREAK, 1f, 1.6f);
-        SubCommon.sound(level, t.position(), SoundEvents.TRIDENT_RETURN, 1.2f, 1.5f);
+        MoveSound.own(level, caster.position(), ModSounds.NOBARA_REC_CHAMA);
         for (int i = 0; i < nails.size(); i++) {
             Nail old = nails.get(i);
             old.gone = true;
@@ -722,7 +727,9 @@ public final class Nobara {
                 burst(level, n.pos, n.dir, 0.14f, 0.2f, false);
                 Combat.hurt(caster, t, 1);
                 Stun.apply(t, 5);
-                SubCommon.sound(level, n.pos, SoundEvents.ARROW_HIT, 0.9f, 1.3f);
+                if (MoveSound.paced(level, t, "nobara_crava", 1)) {
+                    MoveSound.loose(level, n.pos, ModSounds.NOBARA_PREGO_CRAVA);
+                }
                 fly(caster, level, n, () -> {
                 });
                 return true;
@@ -746,7 +753,9 @@ public final class Nobara {
                 e.hurtMarked = true;
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 2, false, false));
                 Stun.apply(e, 5);
-                SubCommon.sound(level, n.pos, SoundEvents.ARROW_HIT, 1f, 1.1f);
+                if (MoveSound.paced(level, e, "nobara_crava", 1)) {
+                    MoveSound.loose(level, n.pos, ModSounds.NOBARA_PREGO_CRAVA);
+                }
                 return;
             }
         }
@@ -774,8 +783,7 @@ public final class Nobara {
             }
             burst(level, palm, 0.14f, 0.4f, true);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(caster, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, 0.6f, new Vec3(0, 0.6, 0).add(caster.getLookAngle().scale(0.4)), Vec3.ZERO);
-            SubCommon.sound(level, palm, SoundEvents.ANVIL_LAND, 0.7f, 1.6f);
-            SubCommon.sound(level, palm, SoundEvents.PLAYER_HURT, 1f, 1.2f);
+            MoveSound.loose(level, palm, ModSounds.NOBARA_COM_CRAVA);
             SubCommon.setState(caster, SHARED, SHARED_TICKS + 20);
             Map<LivingEntity, int[]> links = new LinkedHashMap<>();
             LINKS.put(caster.getUUID(), links);
@@ -850,10 +858,8 @@ public final class Nobara {
                 Stun.apply(t, JjCommon.tierStun(caster, t, 60), true);
                 dropNailsIn(caster, t);
                 SubCommon.clearState(t, JjCommon.NOBARA_BLOOD);
-                SubCommon.sound(level, t.position(), SoundEvents.AMETHYST_BLOCK_RESONATE, 2.5f, 0.5f);
-                SubCommon.sound(level, t.position(), SoundEvents.GENERIC_EXPLODE.value(), 1f, 1.3f);
             }
-            SubCommon.sound(level, palm, SoundEvents.ANVIL_LAND, 1f, 1.2f);
+            MoveSound.loose(level, palm, ModSounds.NOBARA_COM_FINAL);
         });
     }
 
@@ -893,7 +899,9 @@ public final class Nobara {
                 Vec3 dir = SubCommon.flat(t.position().subtract(nobara.position()));
                 SubNet.send(level, SubNet.THORNS, SubNet.newId(), at, dir.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : dir, 0.25f, 0, 0);
                 Stun.apply(t, 6);
-                SubCommon.sound(level, at, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.1f);
+                if (MoveSound.paced(level, nobara, "nobara_volta", 2)) {
+                    MoveSound.loose(level, at, ModSounds.NOBARA_COM_VOLTA);
+                }
             });
         }
     }

@@ -945,6 +945,158 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GAARA_ESCUDO = register("gaara_escudo", 56);
     public static final Supplier<SoundEvent> GAARA_ESCUDO_QUEBRA = register("gaara_escudo_quebra", 80);
 
+    // Itadori (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> ITADORI_PUNHO_LIGA = register("itadori_punho_liga", 48);
+    public static final Supplier<SoundEvent> ITADORI_ECO = register("itadori_eco", 64);
+    public static final Supplier<SoundEvent> ITADORI_ANEL = register("itadori_anel", 48);
+    public static final Supplier<SoundEvent> ITADORI_BF_BATE = register("itadori_bf_bate", 80);
+    public static final Supplier<SoundEvent> ITADORI_BF_SOLTA = register("itadori_bf_solta", 256);
+    public static final Supplier<SoundEvent> ITADORI_TEIA_PALMA = register("itadori_teia_palma", 80);
+    public static final Supplier<SoundEvent> ITADORI_TEIA_ESTOURA = register("itadori_teia_estoura", 192);
+    public static final Supplier<SoundEvent> ITADORI_CORTE_ARMA = register("itadori_corte_arma", 32);
+    public static final Supplier<SoundEvent> ITADORI_CORTE = register("itadori_corte", 72);
+    public static final Supplier<SoundEvent> ITADORI_CORTE_X = register("itadori_corte_x", 80);
+    public static final Supplier<SoundEvent> ITADORI_CLIV_CARGA = register("itadori_cliv_carga", 48);
+    public static final Supplier<SoundEvent> ITADORI_CLIV_CORRE = register("itadori_cliv_corre", 48);
+    public static final Supplier<SoundEvent> ITADORI_CLIV_PRENDE = register("itadori_cliv_prende", 56);
+    public static final Supplier<SoundEvent> ITADORI_CLIV_CORTA = register("itadori_cliv_corta", 176);
+    public static final Supplier<SoundEvent> ITADORI_SAN_APERTA = register("itadori_san_aperta", 48);
+    public static final Supplier<SoundEvent> ITADORI_SAN_TIRO = register("itadori_san_tiro", 96);
+    public static final Supplier<SoundEvent> ITADORI_SAN_JATO = register("itadori_san_jato", 144);
+    public static final Supplier<SoundEvent> ITADORI_SAN_RESPINGA = register("itadori_san_respinga", 40);
+    public static final Supplier<SoundEvent> ITADORI_SAN_FURA = register("itadori_san_fura", 72);
+    public static final Supplier<SoundEvent> ITADORI_ALMA_OLHO = register("itadori_alma_olho", 40);
+    public static final Supplier<SoundEvent> ITADORI_ALMA_MARCA = register("itadori_alma_marca", 48);
+    public static final Supplier<SoundEvent> ITADORI_ALMA_ARRANCA = register("itadori_alma_arranca", 128);
+    public static final Supplier<SoundEvent> ITADORI_ESCAMA = register("itadori_escama", 80);
+    public static final Supplier<SoundEvent> ITADORI_DOM_SINAL = register("itadori_dom_sinal", 96);
+    public static final Supplier<SoundEvent> ITADORI_DOM_ABRE = register("itadori_dom_abre", 192);
+    public static final Supplier<SoundEvent> ITADORI_DOM_FECHA = register("itadori_dom_fecha", 96);
+    public static final Supplier<SoundEvent> ITADORI_DOM_TREM_PASSA = register("itadori_dom_trem_passa", 160);
+    public static final Supplier<SoundEvent> ITADORI_DOM_TREM_BATE = register("itadori_dom_trem_bate", 128);
+    public static final Supplier<SoundEvent> ITADORI_DOM_CORTE = register("itadori_dom_corte", 80);
+    public static final Supplier<SoundEvent> ITADORI_DOM_ALMA = register("itadori_dom_alma", 64);
+    public static final Supplier<SoundEvent> ITADORI_DOM_RACHA = register("itadori_dom_racha", 80);
+    public static final Supplier<SoundEvent> ITADORI_DOM_QUEBRA = register("itadori_dom_quebra", 192);
+
+    // Nanami (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> NANAMI_MEDE = register("nanami_mede", 32);
+    public static final Supplier<SoundEvent> NANAMI_MARCA = register("nanami_marca", 40);
+    public static final Supplier<SoundEvent> NANAMI_CRITICO = register("nanami_critico", 80);
+    public static final Supplier<SoundEvent> NANAMI_AVANCA = register("nanami_avanca", 32);
+    public static final Supplier<SoundEvent> NANAMI_COL_ERGUE = register("nanami_col_ergue", 40);
+    public static final Supplier<SoundEvent> NANAMI_COL_SOCO = register("nanami_col_soco", 96);
+    public static final Supplier<SoundEvent> NANAMI_COL_RACHA = register("nanami_col_racha", 128);
+    public static final Supplier<SoundEvent> NANAMI_COL_SOBE = register("nanami_col_sobe", 64);
+    public static final Supplier<SoundEvent> NANAMI_COL_ABRE = register("nanami_col_abre", 224);
+    public static final Supplier<SoundEvent> NANAMI_LAMINA_1 = register("nanami_lamina_1", 72);
+    public static final Supplier<SoundEvent> NANAMI_LAMINA_2 = register("nanami_lamina_2", 72);
+    public static final Supplier<SoundEvent> NANAMI_LAMINA_3 = register("nanami_lamina_3", 72);
+    public static final Supplier<SoundEvent> NANAMI_GUARDA = register("nanami_guarda", 40);
+    public static final Supplier<SoundEvent> NANAMI_BLOQUEIA = register("nanami_bloqueia", 64);
+    public static final Supplier<SoundEvent> NANAMI_HORA_LIGA = register("nanami_hora_liga", 72);
+    public static final Supplier<SoundEvent> NANAMI_HORA_SALTO = register("nanami_hora_salto", 40);
+    public static final Supplier<SoundEvent> NANAMI_HORA_CAI = register("nanami_hora_cai", 320);
+
+    // Choso (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> CHOSO_SAN_CARGA = register("choso_san_carga", 56);
+    public static final Supplier<SoundEvent> CHOSO_SAN_JATO = register("choso_san_jato", 128);
+    public static final Supplier<SoundEvent> CHOSO_RESPINGA = register("choso_respinga", 40);
+    public static final Supplier<SoundEvent> CHOSO_FURA = register("choso_fura", 72);
+    public static final Supplier<SoundEvent> CHOSO_NOVA_NASCE = register("choso_nova_nasce", 48);
+    public static final Supplier<SoundEvent> CHOSO_NOVA_ESTOURA = register("choso_nova_estoura", 176);
+    public static final Supplier<SoundEvent> CHOSO_NOVA_ORBE = register("choso_nova_orbe", 64);
+    public static final Supplier<SoundEvent> CHOSO_POCA = register("choso_poca", 72);
+    public static final Supplier<SoundEvent> CHOSO_LACO_VOA = register("choso_laco_voa", 56);
+    public static final Supplier<SoundEvent> CHOSO_LACO_PRENDE = register("choso_laco_prende", 64);
+    public static final Supplier<SoundEvent> CHOSO_LACO_PUXA = register("choso_laco_puxa", 56);
+    public static final Supplier<SoundEvent> CHOSO_LACO_BATE = register("choso_laco_bate", 88);
+    public static final Supplier<SoundEvent> CHOSO_MAX_CARGA = register("choso_max_carga", 96);
+    public static final Supplier<SoundEvent> CHOSO_MAX_JATO = register("choso_max_jato", 224);
+    public static final Supplier<SoundEvent> CHOSO_MAX_ESPINHOS = register("choso_max_espinhos", 192);
+    public static final Supplier<SoundEvent> CHOSO_MET_MOLDA = register("choso_met_molda", 40);
+    public static final Supplier<SoundEvent> CHOSO_MET_VOO = register("choso_met_voo", 72);
+    public static final Supplier<SoundEvent> CHOSO_MET_CAI = register("choso_met_cai", 192);
+
+    // Todo (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> TODO_PALMA = register("todo_palma", 72);
+    public static final Supplier<SoundEvent> TODO_PALMA_GRANDE = register("todo_palma_grande", 128);
+    public static final Supplier<SoundEvent> TODO_PALMA_FALSA = register("todo_palma_falsa", 72);
+    public static final Supplier<SoundEvent> TODO_SEGURA = register("todo_segura", 32);
+    public static final Supplier<SoundEvent> TODO_ABERTO = register("todo_aberto", 72);
+    public static final Supplier<SoundEvent> TODO_QC_SALTA = register("todo_qc_salta", 40);
+    public static final Supplier<SoundEvent> TODO_QC_SOCO = register("todo_qc_soco", 192);
+    public static final Supplier<SoundEvent> TODO_SALTO_VOA = register("todo_salto_voa", 56);
+    public static final Supplier<SoundEvent> TODO_SALTO_CAI = register("todo_salto_cai", 256);
+    public static final Supplier<SoundEvent> TODO_PED_CORRE = register("todo_ped_corre", 40);
+    public static final Supplier<SoundEvent> TODO_SOCO = register("todo_soco", 96);
+    public static final Supplier<SoundEvent> TODO_BF_ARRANCA = register("todo_bf_arranca", 64);
+    public static final Supplier<SoundEvent> TODO_BF_PULA = register("todo_bf_pula", 56);
+    public static final Supplier<SoundEvent> TODO_BF_TOCA = register("todo_bf_toca", 72);
+    public static final Supplier<SoundEvent> TODO_BF_SOLTA = register("todo_bf_solta", 320);
+    public static final Supplier<SoundEvent> TODO_BB_CHUTA = register("todo_bb_chuta", 88);
+    public static final Supplier<SoundEvent> TODO_BB_VOO = register("todo_bb_voo", 64);
+    public static final Supplier<SoundEvent> TODO_BFG_CARGA = register("todo_bfg_carga", 56);
+    public static final Supplier<SoundEvent> TODO_BFG_CORRE = register("todo_bfg_corre", 128);
+    public static final Supplier<SoundEvent> TODO_BFG_BATE = register("todo_bfg_bate", 112);
+    public static final Supplier<SoundEvent> TODO_BFG_SOLTA = register("todo_bfg_solta", 320);
+    public static final Supplier<SoundEvent> TODO_PEDRA_CAI = register("todo_pedra_cai", 48);
+    public static final Supplier<SoundEvent> TODO_PEDRA_QUEBRA = register("todo_pedra_quebra", 64);
+
+    // Nobara (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> NOBARA_PREGO_BATE = register("nobara_prego_bate", 64);
+    public static final Supplier<SoundEvent> NOBARA_PREGO_JOGA = register("nobara_prego_joga", 32);
+    public static final Supplier<SoundEvent> NOBARA_PREGO_CRAVA = register("nobara_prego_crava", 56);
+    public static final Supplier<SoundEvent> NOBARA_PREGO_CHAO = register("nobara_prego_chao", 40);
+    public static final Supplier<SoundEvent> NOBARA_GRAMPO = register("nobara_grampo", 40);
+    public static final Supplier<SoundEvent> NOBARA_GRAMPO_ESTOURA = register("nobara_grampo_estoura", 88);
+    public static final Supplier<SoundEvent> NOBARA_RES_PREPARA = register("nobara_res_prepara", 56);
+    public static final Supplier<SoundEvent> NOBARA_RES_ESPINHOS = register("nobara_res_espinhos", 144);
+    public static final Supplier<SoundEvent> NOBARA_MARTELADA = register("nobara_martelada", 80);
+    public static final Supplier<SoundEvent> NOBARA_TRI_JOGA = register("nobara_tri_joga", 56);
+    public static final Supplier<SoundEvent> NOBARA_REC_CHAMA = register("nobara_rec_chama", 56);
+    public static final Supplier<SoundEvent> NOBARA_COM_CRAVA = register("nobara_com_crava", 64);
+    public static final Supplier<SoundEvent> NOBARA_COM_VOLTA = register("nobara_com_volta", 64);
+    public static final Supplier<SoundEvent> NOBARA_COM_FINAL = register("nobara_com_final", 224);
+
+    // Miwa (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> MIWA_POSTURA = register("miwa_postura", 32);
+    public static final Supplier<SoundEvent> MIWA_SINO = register("miwa_sino", 16);
+    public static final Supplier<SoundEvent> MIWA_CLIQUE = register("miwa_clique", 32);
+    public static final Supplier<SoundEvent> MIWA_SAQUE = register("miwa_saque", 64);
+    public static final Supplier<SoundEvent> MIWA_SAQUE_P = register("miwa_saque_p", 112);
+    public static final Supplier<SoundEvent> MIWA_CORTA = register("miwa_corta", 64);
+    public static final Supplier<SoundEvent> MIWA_CORTA_P = register("miwa_corta_p", 96);
+    public static final Supplier<SoundEvent> MIWA_DOM_ABRE = register("miwa_dom_abre", 56);
+    public static final Supplier<SoundEvent> MIWA_DOM_FECHA = register("miwa_dom_fecha", 40);
+    public static final Supplier<SoundEvent> MIWA_TIRO_CORTA = register("miwa_tiro_corta", 56);
+    public static final Supplier<SoundEvent> MIWA_FEIXE_ABRE = register("miwa_feixe_abre", 80);
+    public static final Supplier<SoundEvent> MIWA_LINHA = register("miwa_linha", 56);
+    public static final Supplier<SoundEvent> MIWA_CONTRA_POSE = register("miwa_contra_pose", 32);
+    public static final Supplier<SoundEvent> MIWA_CONTRA_APARA = register("miwa_contra_apara", 64);
+    public static final Supplier<SoundEvent> MIWA_LUA_ABRE = register("miwa_lua_abre", 96);
+    public static final Supplier<SoundEvent> MIWA_LUA_MARCA = register("miwa_lua_marca", 40);
+    public static final Supplier<SoundEvent> MIWA_LUA_SAQUE = register("miwa_lua_saque", 128);
+    public static final Supplier<SoundEvent> MIWA_LUA_CORTA = register("miwa_lua_corta", 192);
+
+    // Inumaki (tools/sounds/jujutsu_sounds.py).
+    public static final Supplier<SoundEvent> INUMAKI_PARA = register("inumaki_para", 72);
+    public static final Supplier<SoundEvent> INUMAKI_PRENDE = register("inumaki_prende", 56);
+    public static final Supplier<SoundEvent> INUMAKI_ESMAGA_DIZ = register("inumaki_esmaga_diz", 72);
+    public static final Supplier<SoundEvent> INUMAKI_ESMAGA_CAI = register("inumaki_esmaga_cai", 176);
+    public static final Supplier<SoundEvent> INUMAKI_ESMAGA_SANGUE = register("inumaki_esmaga_sangue", 80);
+    public static final Supplier<SoundEvent> INUMAKI_DORME_DIZ = register("inumaki_dorme_diz", 56);
+    public static final Supplier<SoundEvent> INUMAKI_DORME_PEGA = register("inumaki_dorme_pega", 40);
+    public static final Supplier<SoundEvent> INUMAKI_ACORDA = register("inumaki_acorda", 64);
+    public static final Supplier<SoundEvent> INUMAKI_MEGA_LIGA = register("inumaki_mega_liga", 40);
+    public static final Supplier<SoundEvent> INUMAKI_MEGA_VOZ = register("inumaki_mega_voz", 144);
+    public static final Supplier<SoundEvent> INUMAKI_INSPIRA = register("inumaki_inspira", 40);
+    public static final Supplier<SoundEvent> INUMAKI_GRITA = register("inumaki_grita", 320);
+    public static final Supplier<SoundEvent> INUMAKI_EXPLODE_DIZ = register("inumaki_explode_diz", 112);
+    public static final Supplier<SoundEvent> INUMAKI_INCHA = register("inumaki_incha", 40);
+    public static final Supplier<SoundEvent> INUMAKI_EXPLODE = register("inumaki_explode", 224);
+    public static final Supplier<SoundEvent> INUMAKI_TOSSE = register("inumaki_tosse", 32);
+
     private ModSounds() {
     }
 

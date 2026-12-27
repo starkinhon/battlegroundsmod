@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -21,6 +22,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -28,7 +30,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -85,6 +86,8 @@ public final class Itadori {
         int casterId;
         long ringStart = -1;
         boolean done;
+        // the ring closing (MoveSound.held)
+        int voice;
     }
 
     private static final Map<UUID, Mode> MODES = new HashMap<>();
@@ -197,8 +200,7 @@ public final class Itadori {
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.pose(caster, "itadori.punho");
         SubCommon.busy(caster, 6);
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 0.7f, 1.6f);
-        SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 0.5f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.ITADORI_PUNHO_LIGA);
         SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, MODE_TICKS + RING + 20, 0, 0);
         // no cooldown while the mode lasts (it was set by the press itself: taken back next tick)
         Tasks.later(1, () -> {
@@ -241,8 +243,7 @@ public final class Itadori {
         }
         Combat.push(t, dir, big ? 0.6 : 0.35, 0.1);
         SubNet.send(level, Jj2Net.ITA_ECHO, 0, c, dir, big ? 1 : 0, 0, 0);
-        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1f, 1.3f);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 0.25f, 1.9f);
+        MoveSound.loose(level, c, ModSounds.ITADORI_ECO);
     }
 
     // Damage on the soul (his domain): magic, and not counted again as a blow of his.
@@ -264,7 +265,7 @@ public final class Itadori {
         m.casterId = caster.getId();
         // dir.x carries the target: the ring is drawn round them (on the fist it jumped about with a barrage)
         SubNet.send(level, Jj2Net.ITA_RING, caster.getId(), Combat.center(t), new Vec3(t.getId(), 0, 0), RING, WINDOW, 0);
-        SubCommon.sound(level, t.position(), SoundEvents.BEACON_POWER_SELECT, 0.8f, 1.9f);
+        m.voice = MoveSound.held(level, t.position(), ModSounds.ITADORI_ANEL, 1);
         boolean mob = !(caster instanceof Player);
         int mobPress = RING + (SubCommon.RANDOM.nextFloat() < 0.65f ? 0 : (SubCommon.RANDOM.nextBoolean() ? -5 : 5));
         Tasks.add(age -> {
@@ -290,6 +291,8 @@ public final class Itadori {
         if (m.ringOn != null) {
             SubNet.send(level, Jj2Net.ITA_RING, m.casterId, Combat.center(m.ringOn), new Vec3(m.ringOn.getId(), 0, 0), 0, 0, how);
         }
+        MoveSound.release(level, m.voice);
+        m.voice = 0;
         m.ringOn = null;
         m.ringStart = -1;
         m.done = true;
@@ -344,8 +347,7 @@ public final class Itadori {
         } finally {
             echoing = false;
         }
-        SubCommon.sound(level, contact, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.8f, 1.6f);
-        SubCommon.sound(level, contact, SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.6f);
+        MoveSound.loose(level, contact, ModSounds.ITADORI_BF_BATE);
         Tasks.add(a -> {
             if (!target.isAlive() || guard.broken()) {
                 Freeze.free(target);
@@ -366,7 +368,7 @@ public final class Itadori {
                 target.setDeltaMovement(dir.scale(2.8).add(0, 0.6, 0));
                 target.hurtMarked = true;
                 JjCommon.crater(level, SubCommon.ground(level, contact), 2.4, 1.4, 14);
-                SubCommon.sound(level, contact, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
+                MoveSound.loose(level, contact, ModSounds.ITADORI_BF_SOLTA);
                 return true;
             }
             return false;
@@ -446,11 +448,8 @@ public final class Itadori {
             if (age == PALM) {
                 SubNet.send(level, Jj2Net.ITA_WEB, seed, center, Vec3.ZERO, big ? 1 : 0, 0, 0);
                 DbCommon.screen(level, center, 24);
-                SubCommon.sound(level, center, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.4f, 0.6f);
-                SubCommon.sound(level, center, SoundEvents.SHEEP_SHEAR, 1.2f, 0.7f);
-            }
-            if (age > PALM && age < BURST && (age - PALM) % 3 == 0 && age - PALM >= 8) {
-                SubCommon.sound(level, center, SoundEvents.SHEEP_SHEAR, 1f, 1.2f + 0.1f * (age - PALM));
+                // (the scissors running along the threads until the burst are in it)
+                MoveSound.own(level, center, ModSounds.ITADORI_TEIA_PALMA);
             }
             if (age == BURST) {
                 Freeze.free(caster);
@@ -468,8 +467,7 @@ public final class Itadori {
         // the cuts bursting: a shock ring on the screen and a shake, bigger for the held (big) web (Stark 2026-11-28: "tá
         // muito sem impacto")
         shock(level, center.add(0, 0.6, 0), big ? 1.0f : 0.6f, 0x9CC6FF, big ? 1.4f : 0.8f);
-        SubCommon.sound(level, center, SoundEvents.GENERIC_EXPLODE.value(), 1.3f, 0.8f);
-        SubCommon.sound(level, center, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.6f);
+        MoveSound.loose(level, center, ModSounds.ITADORI_TEIA_ESTOURA, big ? 1 : 0.85f, big ? 0.92f : 1.06f);
         for (LivingEntity e : Combat.inRadius(level, center.add(0, 0.5, 0), ItadoriWeb.radius(big) + 1.2, caster)) {
             if (Math.abs(e.getY() - center.y) > 2.5) {
                 continue;
@@ -571,7 +569,7 @@ public final class Itadori {
         }
         SubCommon.pose(caster, "itadori.cortes");
         SubCommon.busy(caster, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 1.5f);
+        MoveSound.own(level, caster.position(), ModSounds.ITADORI_CORTE_ARMA);
         Tasks.add(age -> {
             if (guard.broken() || !t.isAlive()) {
                 return true;
@@ -585,8 +583,7 @@ public final class Itadori {
                 // each cut landing: a small shock and a light shake, the body caught for a tick
                 shock(level, c, 0.3f, 0xFFFFFF, 0.35f);
                 hitstop(t, 1);
-                SubCommon.sound(level, c, SoundEvents.SHEEP_SHEAR, 1.3f, 0.8f + 0.2f * (age / 4));
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 0.7f);
+                MoveSound.loose(level, c, ModSounds.ITADORI_CORTE);
             }
             if (age == 10) {
                 Vec3 c = Combat.center(t);
@@ -598,7 +595,7 @@ public final class Itadori {
                 DbCommon.screen(level, c, 24);
                 shock(level, c, 0.5f, 0xFFFFFF, 0.55f);
                 hitstop(t, 2);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+                MoveSound.loose(level, c, ModSounds.ITADORI_CORTE_X);
                 return true;
             }
             return false;
@@ -615,7 +612,7 @@ public final class Itadori {
         SubCommon.pose(caster, "itadori.clivar_carga");
         SubCommon.busy(caster, charge + dash + close + 6);
         SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, charge + 2, 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.SHEEP_SHEAR, 1f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.ITADORI_CLIV_CARGA);
         int loopId = SubNet.newId();
         LivingEntity[] t = {null};
         Vec3[] at = {caster.position()};
@@ -634,9 +631,6 @@ public final class Itadori {
             if (age < charge) {
                 Charge.report(caster, age / (float) charge);
                 caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
-                if (age % 4 == 0) {
-                    SubCommon.sound(level, caster.position(), SoundEvents.SHEEP_SHEAR, 0.6f, 1.5f + age * 0.03f);
-                }
                 return false;
             }
             if (age == charge) {
@@ -652,7 +646,7 @@ public final class Itadori {
                 from[0] = caster.position();
                 SubCommon.pose(caster, "itadori.clivar_corre");
                 JjCommon.carry(caster, dash, at);
-                SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1f, 0.8f);
+                MoveSound.own(level, caster.position(), ModSounds.ITADORI_CLIV_CORRE);
             }
             LivingEntity target = t[0];
             int d = age - charge;
@@ -666,7 +660,8 @@ public final class Itadori {
                 Freeze.free(caster);
                 SubCommon.pose(caster, "itadori.clivar");
                 Freeze.hold(target, JjCommon.control(caster, target, close + 2));
-                SubCommon.sound(level, target.position(), SoundEvents.BOOK_PAGE_TURN, 1.2f, 1.2f);
+                // (the scissors closing at 6 are in it)
+                MoveSound.own(level, target.position(), ModSounds.ITADORI_CLIV_PRENDE);
                 DbCommon.hit(level, JjCommon.contact(caster, target), 0.6f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
                 // the preview's contact: speed lines on the screen (no trail behind the dash, it never had one)
                 DbCommon.screen(level, JjCommon.contact(caster, target), 61);
@@ -674,9 +669,6 @@ public final class Itadori {
             int c = d - dash;
             float k = c < 6 ? 0 : Math.min(1, (c - 6) / 4f);
             SubNet.send(level, SubNet.CUT_LOOP, loopId, target.position(), new Vec3(loopR(target), 1, target.getId()), k, 0, 0);
-            if (c == 6) {
-                SubCommon.sound(level, target.position(), SoundEvents.SHEEP_SHEAR, 1.4f, 0.7f);
-            }
             if (c < close) {
                 return false;
             }
@@ -695,9 +687,7 @@ public final class Itadori {
             shock(level, tc, 0.9f, 0x6FA8FF, 1.2f);
             hitstop(caster, 3);
             hitstop(target, 3);
-            SubCommon.sound(level, tc, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
-            SubCommon.sound(level, tc, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
-            SubCommon.sound(level, tc, SoundEvents.GENERIC_EXPLODE.value(), 0.8f, 1.2f);
+            MoveSound.loose(level, tc, ModSounds.ITADORI_CLIV_CORTA);
             groundCut(caster, level, target.position(), dir, reach);
             return true;
         });
@@ -737,7 +727,7 @@ public final class Itadori {
         int id = SubNet.newId();
         SubCommon.pose(caster, "itadori.sangue_carga");
         SubCommon.busy(caster, press + full + 30);
-        SubCommon.sound(level, caster.position(), SoundEvents.HONEY_BLOCK_SLIDE, 1f, 0.6f);
+        int voice = MoveSound.held(level, caster.position(), ModSounds.ITADORI_SAN_APERTA, 1);
         float[] k = {0};
         int[] fired = {-1};
         int[] pour = {0};
@@ -748,6 +738,7 @@ public final class Itadori {
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
+                MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "itadori.sangue");
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
@@ -770,9 +761,6 @@ public final class Itadori {
                     SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, k[0], 0, 0);
                     SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.3f + 0.25f * k[0], k[0], 0);
                     caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
-                    if (age % 8 == 0) {
-                        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.4f, 1.2f + 0.4f * k[0]);
-                    }
                     return false;
                 }
                 fired[0] = age;
@@ -783,7 +771,8 @@ public final class Itadori {
                 SubCommon.pose(caster, "itadori.sangue_jato");
                 SubCommon.busy(caster, pour[0] + 4);
                 DbCommon.screen(level, hands, thick[0] ? 30 : 29);
-                SubCommon.sound(level, hands, thick[0] ? SoundEvents.TRIDENT_RIPTIDE_3.value() : SoundEvents.TRIDENT_THROW.value(), 1.4f, thick[0] ? 0.7f : 1.7f);
+                MoveSound.release(level, voice);
+                MoveSound.own(level, hands, thick[0] ? ModSounds.ITADORI_SAN_JATO : ModSounds.ITADORI_SAN_TIRO);
                 aim[0] = caster.getYRot();
                 aim[1] = caster.getXRot();
             }
@@ -831,6 +820,9 @@ public final class Itadori {
                     continue;
                 }
                 Defense.breakGuard(e, caster);
+                if (MoveSound.paced(level, caster, "itadori_fura", 3)) {
+                    MoveSound.loose(level, Combat.center(e), ModSounds.ITADORI_SAN_FURA);
+                }
                 Combat.hurtMagic(caster, e, thick[0] ? 26 : 12);
                 Stun.apply(e, thick[0] ? 30 : 25);
                 Combat.push(e, dir, thick[0] ? 1.4 : 0.3, thick[0] ? 0.4 : 0.05);
@@ -838,7 +830,9 @@ public final class Itadori {
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(e, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, thick[0] ? 1f : 0.6f, dir, Vec3.ZERO);
             }
             if (t % 3 == 0) {
-                SubCommon.sound(level, end, SoundEvents.HONEY_BLOCK_BREAK, 0.9f, 0.7f);
+                if (MoveSound.paced(level, caster, "itadori_respinga", 6)) {
+                    MoveSound.loose(level, end, ModSounds.ITADORI_SAN_RESPINGA);
+                }
             }
             if (last) {
                 SubCommon.letGo(caster, "itadori.sangue_jato");
@@ -874,7 +868,7 @@ public final class Itadori {
             SubCommon.setState(t, SOUL_MARK, SOUL_TICKS);
             MARKED.put(id, t);
             SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, SOUL_TICKS, 0, 0);
-            SubCommon.sound(level, t.position(), SoundEvents.SOUL_ESCAPE.value(), 1.4f, 0.7f);
+            MoveSound.loose(level, t.position(), ModSounds.ITADORI_ALMA_MARCA);
             Tasks.add(age -> {
                 if (MARKED.get(id) != t) {
                     return true;
@@ -887,7 +881,7 @@ public final class Itadori {
                 return false;
             });
         });
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.6f);
+        MoveSound.own(level, caster.position(), ModSounds.ITADORI_ALMA_OLHO);
         return true;
     }
 
@@ -902,9 +896,7 @@ public final class Itadori {
         PowerLogic.seal(t, ticks);
         Vec3 c = Combat.center(t);
         DbCommon.hit(level, c, 1.2f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
-        SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.4f, 0.6f);
-        SubCommon.sound(level, c, SoundEvents.SOUL_ESCAPE.value(), 2f, 0.8f);
-        SubCommon.sound(level, c, SoundEvents.WARDEN_HEARTBEAT, 1.4f, 1.2f);
+        MoveSound.loose(level, c, ModSounds.ITADORI_ALMA_ARRANCA);
         if (caster instanceof Player player) {
             SubCommon.warn(player, "itadori.alma", Math.round(ticks / 20f));
         }
@@ -918,7 +910,8 @@ public final class Itadori {
         SubCommon.pose(caster, "itadori.escama");
         SubCommon.busy(caster, 26);
         SubCommon.Guard guard = SubCommon.guard(caster);
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6f, 1f);
+        // (the second beat, the blood let loose at 7, is in it)
+        MoveSound.own(level, caster.position(), ModSounds.ITADORI_ESCAMA);
         Tasks.later(beat, () -> {
             if (guard.broken() || !caster.isAlive()) {
                 return;
@@ -929,8 +922,6 @@ public final class Itadori {
             caster.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, ticks, 2, false, false));
             // the forced blood: 8% of his life
             caster.setHealth(Math.max(1, caster.getHealth() - caster.getMaxHealth() * 0.08f));
-            SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_HEARTBEAT, 2f, 1.3f);
-            SubCommon.sound(level, caster.position(), SoundEvents.FIRECHARGE_USE, 0.6f, 0.5f);
         });
         return true;
     }

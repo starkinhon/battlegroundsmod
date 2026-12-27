@@ -578,8 +578,8 @@ public final class ItadoriDomainScene {
         Minecraft mc = Minecraft.getInstance();
         while (g.played < 4 && t >= g.crack * g.played / 4.0) {
             if (near) {
-                mc.level.playLocalSound(hub.x, hub.y, hub.z, net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS,
-                        0.7f + 0.15f * g.played, 1.5f - 0.15f * g.played, false);
+                mc.level.playLocalSound(hub.x, hub.y, hub.z, com.starkinhon.battlegroundsmod.ModSounds.ITADORI_DOM_RACHA.get(),
+                        net.minecraft.sounds.SoundSource.PLAYERS, 0.5f + 0.12f * g.played, 1.12f - 0.07f * g.played, false);
             }
             g.played++;
         }
@@ -587,8 +587,7 @@ public final class ItadoriDomainScene {
             g.played++;
             if (near) {
                 Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
-                mc.level.playLocalSound(eye.x, eye.y, eye.z, net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 2f, 0.5f, false);
-                mc.level.playLocalSound(eye.x, eye.y, eye.z, net.minecraft.sounds.SoundEvents.GLASS_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.6f, 0.8f, false);
+                mc.level.playLocalSound(eye.x, eye.y, eye.z, com.starkinhon.battlegroundsmod.ModSounds.ITADORI_DOM_QUEBRA.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 1, false);
                 boolean in = eye.distanceTo(hub) < g.radius;
                 ScreenFx.fovKick(in ? 12 : 5, 16);
                 ScreenFx.warp(hub, (float) g.radius * 1.4f, 0.4f, 30, 0, new Vec3(0, 1, 0), 0xFFFFFF, 0.05f, 16, -1, null, 0);

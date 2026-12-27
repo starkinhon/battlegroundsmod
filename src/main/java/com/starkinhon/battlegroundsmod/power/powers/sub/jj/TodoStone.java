@@ -5,8 +5,10 @@ package com.starkinhon.battlegroundsmod.power.powers.sub.jj;
 import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 
 import net.minecraft.core.particles.BlockParticleOption;
@@ -16,7 +18,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -91,6 +92,12 @@ public class TodoStone extends Entity {
 
     public boolean ownedBy(Entity e) {
         return owner != null && e != null && owner.equals(e.getUUID());
+    }
+
+    // Who its sounds are spaced by.
+    private Entity thrower(ServerLevel level) {
+        Entity who = owner == null ? null : level.getEntity(owner);
+        return who == null ? this : who;
     }
 
     public UUID owner() {
@@ -207,7 +214,10 @@ public class TodoStone extends Entity {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState()), getX(), getY() + 0.05, getZ(), n,
                     size() * 0.4, 0.05, size() * 0.4, 0.15);
             float vol = (float) Math.min(1.2, 0.2 + hard * 0.05) * Math.max(0.4f, size());
-            level.playSound(null, getX(), getY(), getZ(), blockState().getSoundType().getBreakSound(), SoundSource.PLAYERS, vol, 0.6f);
+            // a dozen landing together are only noise, and louder than the punch that threw them
+            if (MoveSound.paced(level, thrower(level), "todo_pedra", 2)) {
+                MoveSound.loose(level, position(), ModSounds.TODO_PEDRA_CAI, 0.6f * Math.min(1, vol), 1.15f - 0.2f * Math.min(1.5f, size()));
+            }
             // a big one coming down hard: a small dust shock and a little shake (the pebbles only thud)
             if (hard > 9 && size() > 0.9f) {
                 SubNet.send(level, TodoNet.SHOCK, 0, position(), Vec3.ZERO, (float) Math.min(0.5, hard * 0.03), 0xD9CDB8, 0.25f);
@@ -245,8 +255,9 @@ public class TodoStone extends Entity {
             int n = (int) (10 + 22 * size());
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockState()), c.x, c.y, c.z, n,
                     size() * 0.35, size() * 0.35, size() * 0.35, 0.2);
-            level.playSound(null, c.x, c.y, c.z, blockState().getSoundType().getBreakSound(), SoundSource.PLAYERS,
-                    0.6f + 0.6f * Math.min(1.5f, size()), 0.8f);
+            if (MoveSound.paced(level, thrower(level), "todo_quebra", 1)) {
+                MoveSound.loose(level, c, ModSounds.TODO_PEDRA_QUEBRA, Math.min(1, 0.5f + 0.4f * size()), 1.15f - 0.15f * Math.min(1.5f, size()));
+            }
         }
         discard();
     }

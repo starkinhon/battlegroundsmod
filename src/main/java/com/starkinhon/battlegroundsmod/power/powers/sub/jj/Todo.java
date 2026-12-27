@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Defense;
@@ -20,6 +21,7 @@ import com.starkinhon.battlegroundsmod.fx.Smoke;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -28,7 +30,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -197,8 +198,7 @@ public final class Todo {
     // The same clap when the animation playing already has it (the stone move claps and punches in one).
     private static void clapFx(LivingEntity caster, ServerLevel level, boolean big, boolean fake) {
         SubNet.send(level, TodoNet.CLAP, caster.getId(), DbCommon.hands(caster), caster.getLookAngle(), big ? 1 : 0, fake ? 1 : 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 1.8f);
-        SubCommon.sound(level, caster.position(), SoundEvents.SLIME_SQUISH, 1.2f, 1.6f);
+        MoveSound.loose(level, caster.position(), fake ? ModSounds.TODO_PALMA_FALSA : big ? ModSounds.TODO_PALMA_GRANDE : ModSounds.TODO_PALMA);
     }
 
     // ---------- his stones ----------
@@ -290,8 +290,10 @@ public final class Todo {
         int max = 60;
         // what letting go swaps A with now (its marker turns the other way, the preview's B)
         Entity[] cand = {null};
+        int[] voice = {0};
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, voice[0]);
                 unmark(level, a);
                 unmark(level, cand[0]);
                 return true;
@@ -299,6 +301,9 @@ public final class Todo {
             boolean holding = SubCommon.held(caster, age, 0) && age < max && a.isAlive();
             if (holding) {
                 if (age >= tap) {
+                    if (age == tap) {
+                        voice[0] = MoveSound.held(level, caster.position(), ModSounds.TODO_SEGURA, 1);
+                    }
                     mark(level, a, 4, 1, false);
                     if ((age - tap) % 4 == 0) {
                         // Says what letting go does now (test with friends, 2026-11-25: nobody knew the hold existed).
@@ -322,6 +327,7 @@ public final class Todo {
                 }
                 return false;
             }
+            MoveSound.release(level, voice[0]);
             unmark(level, a);
             unmark(level, cand[0]);
             if (!a.isAlive() || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(caster, a.position())) {
@@ -358,6 +364,7 @@ public final class Todo {
         int stop = 2;
         Vec3[] at = {start};
         SubCommon.pose(caster, "todo.salto");
+        MoveSound.own(level, caster.position(), ModSounds.TODO_QC_SALTA);
         SubCommon.busy(caster, jump + stop + 8);
         JjCommon.carry(caster, jump + stop, at);
         Tasks.add(age -> {
@@ -402,9 +409,8 @@ public final class Todo {
         // the preview: hitFx big, shake 1.2, the white manga frame and the speed lines; the dust rolling out on the ground
         hit(level, c0.add(0, 0.3, 0), true, 1.2f, 1);
         Smoke.groundWave(level, c0, Smoke.groundColor(level, c0), 0.45);
-        SubCommon.sound(level, c0, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
-        SubCommon.sound(level, c0, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.5f);
-        SubCommon.sound(level, c0, SoundEvents.STONE_BREAK, 1.6f, 0.6f);
+        // hitR 0: the leap's, with the ring breaking open after it.
+        MoveSound.loose(level, c0, hitR <= 0 ? ModSounds.TODO_SALTO_CAI : ModSounds.TODO_QC_SOCO);
         JjCommon.crater(level, c0, r, deep, 0);
         for (LivingEntity e : hitR <= 0 ? List.<LivingEntity>of() : Combat.inRadius(level, c0.add(0, 0.5, 0), hitR, caster)) {
             double d = e.position().distanceTo(c0);
@@ -545,8 +551,7 @@ public final class Todo {
         // the push off: dust kicked back and a small dust shock under him
         Smoke.kick(level, start, dir.scale(-1), color, 1.3, 1.1, 1.3, 14);
         shock(level, start, 0.3f, DUST, 0.3f);
-        SubCommon.sound(level, start, SoundEvents.PLAYER_ATTACK_SWEEP, 1.3f, 0.6f);
-        SubCommon.sound(level, start, SoundEvents.GENERIC_SMALL_FALL, 1.2f, 0.6f);
+        MoveSound.own(level, start, ModSounds.TODO_SALTO_VOA);
         Tasks.add(age -> {
             caster.fallDistance = 0;
             if (guard.broken()) {
@@ -611,9 +616,6 @@ public final class Todo {
                 double a = spin + i * Math.PI * 2 / pits;
                 Vec3 p = SubCommon.ground(level, c0.add(Math.cos(a) * r1, 1.5, Math.sin(a) * r1));
                 JjCommon.crater(level, p, 1.0 + 0.4 * SubCommon.RANDOM.nextDouble(), 0.7 + 0.8 * (1 - r1 / WAVE_R), age % 2 == 0 ? 1 : 0);
-            }
-            if (age % 2 == 0) {
-                SubCommon.sound(level, c0, SoundEvents.STONE_BREAK, 1.4f, 0.5f + 0.06f * age);
             }
             for (LivingEntity e : Combat.inRadius(level, c0.add(0, 0.5, 0), r1 + 0.8, caster)) {
                 double d = flatLen(e.position().subtract(c0));
@@ -690,6 +692,7 @@ public final class Todo {
         int color = Smoke.groundColor(level, start);
         NrCommon.teleport(caster, start, NrCommon.yawTo(start, stone.position()));
         SubCommon.pose(caster, "todo.pedra_corre");
+        MoveSound.own(level, caster.position(), ModSounds.TODO_PED_CORRE);
         SubCommon.busy(caster, punchAt + stop + 4);
         Freeze.hold(caster, punchAt + stop + 2, x -> at[0]);
         Vec3 from = runTo;
@@ -739,8 +742,7 @@ public final class Todo {
                 hit(level, c, true, 1.4f, 1);
                 hitstop(caster, stop);
                 hitstop(target, stop);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
-                SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.8f);
+                MoveSound.loose(level, c, ModSounds.TODO_SOCO);
                 return false;
             }
             if (age < punchAt + stop) {
@@ -783,6 +785,8 @@ public final class Todo {
         SubCommon.pose(caster, "todo.arranca");
         SubCommon.busy(caster, toss + 4);
         Freeze.holdLookFree(caster, toss + 2);
+        // (the throw at 6 is in it)
+        MoveSound.own(level, caster.position(), ModSounds.TODO_BF_ARRANCA);
         Flash flash = new Flash(stone, guard);
         FLASH.put(caster.getUUID(), flash);
         boolean mob = !(caster instanceof Player);
@@ -805,8 +809,6 @@ public final class Todo {
                 stone.launch(new Vec3(off.x / flight, vy, off.z / flight), false);
                 // the preview: shake 0.4, a dust shock 0.3
                 shock(level, stone.position(), 0.3f, DUST, 0.4f);
-                SubCommon.sound(level, stone.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
-                SubCommon.sound(level, stone.position(), SoundEvents.STONE_BREAK, 1.2f, 0.7f);
                 return false;
             }
             if (age < toss + 2 || flash.swapped) {
@@ -919,7 +921,7 @@ public final class Todo {
                     Vec3 to = tAt[0].subtract(cAt[0]);
                     cVel[0] = new Vec3(Mth.clamp(to.x * 0.25, -0.2, 0.2), 0.55, Mth.clamp(to.z * 0.25, -0.2, 0.2));
                     SubCommon.pose(caster, "todo.gancho");
-                    SubCommon.sound(level, cAt[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.7f);
+                    MoveSound.own(level, cAt[0], ModSounds.TODO_BF_PULA);
                     phase[0] = 1;
                     mark[0] = age;
                 }
@@ -951,8 +953,7 @@ public final class Todo {
                 hitstop(t, slow);
                 Defense.breakGuard(t, caster);
                 Combat.hurt(caster, t, 10);
-                SubCommon.sound(level, hitP[0], SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.5f);
-                SubCommon.sound(level, hitP[0], SoundEvents.WARDEN_HEARTBEAT, 1.6f, 0.7f);
+                MoveSound.own(level, hitP[0], ModSounds.TODO_BF_TOCA);
                 return false;
             }
             int k = age - mark[0];
@@ -981,8 +982,7 @@ public final class Todo {
                 Smoke.groundWave(level, g, Smoke.groundColor(level, g), 0.6);
                 hitstop(caster, stop);
                 hitstop(t, stop);
-                SubCommon.sound(level, hitP[0], SoundEvents.LIGHTNING_BOLT_THUNDER, 1f, 1.5f);
-                SubCommon.sound(level, hitP[0], SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.6f);
+                MoveSound.loose(level, hitP[0], ModSounds.TODO_BF_SOLTA);
                 return false;
             }
             if (k < slow + stop) {
@@ -1031,6 +1031,7 @@ public final class Todo {
         Vec3[] knock = {null};
         int[] swapAt = {-1};
         int[] punchAt = {-1};
+        int[] voice = {0};
         SubCommon.pose(caster, "todo.chute");
         SubCommon.busy(caster, 14);
         Freeze.holdLookFree(caster, kick + 2);
@@ -1052,6 +1053,7 @@ public final class Todo {
                 return true;
             }
             if (guard.broken() || !t.isAlive() || age > max) {
+                MoveSound.release(level, voice[0]);
                 Freeze.free(caster);
                 return true;
             }
@@ -1068,12 +1070,13 @@ public final class Todo {
                 // the preview: hs 0.07, shake 0.6, a dust shock 0.35
                 shock(level, stone.position(), 0.35f, DUST, 0.6f);
                 hitstop(caster, 1);
-                SubCommon.sound(level, stone.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.6f, 0.6f);
-                SubCommon.sound(level, stone.position(), SoundEvents.STONE_BREAK, 1.2f, 0.8f);
+                MoveSound.loose(level, stone.position(), ModSounds.TODO_BB_CHUTA);
+                voice[0] = MoveSound.flying(level, stone.position().add(dir.scale(8)), ModSounds.TODO_BB_VOO, 1);
                 return false;
             }
             if (swapAt[0] < 0) {
                 if (!stone.isAlive()) {
+                    MoveSound.release(level, voice[0]);
                     return true;
                 }
                 // its trail while it flies, so it reads from far (Stark 29/11)
@@ -1121,6 +1124,7 @@ public final class Todo {
                 return false;
             }
             if (to.length() > reach + 1.2) {
+                MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "todo.");
                 Freeze.free(caster);
                 caster.setDeltaMovement(SubCommon.flat(cVel[0]).scale(0.1).add(0, 0.1, 0));
@@ -1141,8 +1145,8 @@ public final class Todo {
             Smoke.kick(level, t.position(), dir, Smoke.groundColor(level, t.position()), 1.2, 1.0, 1.2, 12);
             hitstop(caster, stop);
             hitstop(t, stop);
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.8f, 0.6f);
-            SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_CRIT, 1.3f, 0.8f);
+            MoveSound.release(level, voice[0]);
+            MoveSound.loose(level, c, ModSounds.TODO_SOCO);
             punchAt[0] = age;
             return false;
         });
@@ -1194,13 +1198,15 @@ public final class Todo {
         LivingEntity[] locked = {null};
         Vec3[] contact = {null};
         int[] hitAt = {-1};
+        int[] voice = {0};
         SubCommon.pose(caster, "todo.carga");
         SubCommon.busy(caster, windup + 40);
         Freeze.holdLookFree(caster, windup);
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, windup + 30, 3, false, false));
-        SubCommon.sound(level, caster.position(), SoundEvents.WARDEN_SONIC_CHARGE, 0.9f, 1.4f);
+        MoveSound.own(level, caster.position(), ModSounds.TODO_BFG_CARGA);
         Tasks.add(age -> {
             if (guard.broken()) {
+                MoveSound.release(level, voice[0]);
                 SubCommon.cutPose(caster, "todo.");
                 SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                 unmark(level, locked[0]);
@@ -1213,7 +1219,7 @@ public final class Todo {
             if (hit[0] == null) {
                 if (age == windup) {
                     SubCommon.pose(caster, "todo.rush");
-                    SubCommon.sound(level, caster.position(), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
+                    voice[0] = MoveSound.held(level, caster.position().add(dir[0].scale(12)), ModSounds.TODO_BFG_CORRE, 1);
                     // the push off: dust kicked back, the speed lines and a shake (no flash, no ring)
                     Smoke.kick(level, caster.position(), dir[0].scale(-1), Smoke.groundColor(level, caster.position()), 1.4, 1.2, 1.5, 16);
                     hit(level, Combat.center(caster), false, 0.4f, 1 | 8 | 16);
@@ -1250,6 +1256,7 @@ public final class Todo {
                         caster.hurtMarked = true;
                         SubNet.send(level, SubNet.TODO_FLAME, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                         SubNet.send(level, SubNet.DASH_TRAIL, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
+                        MoveSound.release(level, voice[0]);
                         unmark(level, locked[0]);
                         SubCommon.cutPose(caster, "todo.");
                         SubCommon.warn(caster, "todo.dash_miss");
@@ -1259,6 +1266,7 @@ public final class Todo {
                 }
                 // He touched someone: he stops dead and the punch is a Black Flash.
                 LivingEntity t = hit[0];
+                MoveSound.release(level, voice[0]);
                 unmark(level, locked[0]);
                 hitAt[0] = age;
                 caster.setDeltaMovement(Vec3.ZERO);
@@ -1279,8 +1287,7 @@ public final class Todo {
                 hitstop(t, 8);
                 Defense.breakGuard(t, caster);
                 Combat.hurt(caster, t, 12);
-                SubCommon.sound(level, contact[0], SoundEvents.LIGHTNING_BOLT_THUNDER, 0.9f, 1.5f);
-                SubCommon.sound(level, contact[0], SoundEvents.PLAYER_ATTACK_CRIT, 1.6f, 0.6f);
+                MoveSound.own(level, contact[0], ModSounds.TODO_BFG_BATE);
                 return false;
             }
             LivingEntity t = hit[0];
@@ -1291,7 +1298,6 @@ public final class Todo {
             if (a == 5 || a == 10) {
                 Combat.hurtMagic(caster, t, 3);
                 JjCommon.crater(level, SubCommon.ground(level, contact[0]), 1.4 + a * 0.1, 0.9, 8);
-                SubCommon.sound(level, contact[0], SoundEvents.LIGHTNING_BOLT_IMPACT, 1f, 1.4f);
             }
             if (a >= fit || !t.isAlive()) {
                 Freeze.free(t);
@@ -1306,7 +1312,7 @@ public final class Todo {
                 t.setDeltaMovement(dir[0].scale(2.6).add(0, 0.6, 0));
                 t.hurtMarked = true;
                 JjCommon.crater(level, SubCommon.ground(level, contact[0]), 4.2, 2.4, 34);
-                SubCommon.sound(level, contact[0], SoundEvents.GENERIC_EXPLODE.value(), 1.5f, 0.55f);
+                MoveSound.loose(level, contact[0], ModSounds.TODO_BFG_SOLTA);
                 return true;
             }
             return false;
