@@ -673,12 +673,23 @@ public final class X1 {
     }
 
     // Whatever a fighter was doing, or was caught in, is over.
+    // Whoever is up in an expansion comes back down, and it closes.
+    private static void closeDomains(Match m) {
+        for (int side = 0; side < 2; side++) {
+            LivingEntity f = m.fighter(side);
+            if (f != null && !f.isRemoved()) {
+                DomainSpace.release(f, true);
+            }
+        }
+    }
+
     private static void settle(LivingEntity fighter) {
         if (fighter == null || fighter.isRemoved()) {
             return;
         }
         Izanami.release(fighter);
         DomainSpace.release(fighter, true);
+        DomainSpace.end(fighter);
         Sombras.recall(fighter);
         PowerLogic.interrupt(fighter);
         Tasks.cancelOwned(fighter);
@@ -716,10 +727,19 @@ public final class X1 {
         }
     }
 
+    private static final int BOT_ULT = 25 * 20;
+
     private static boolean spawnBot(Match m) {
         m.botBody = ChallengeArenas.x1Bot(m, m.pick[1]);
         if (m.botBody instanceof SoulBoss boss) {
             boss.x1Fight();
+            // the player comes in with the ult bar empty: the bot doesn't open the round with an expansion either
+            int[] waits = boss.powerData().cooldowns;
+            for (int slot = 0; slot < waits.length; slot++) {
+                if (PowerData.isUlt(slot)) {
+                    waits[slot] = Math.max(waits[slot], BOT_ULT);
+                }
+            }
         }
         return m.botBody != null;
     }
@@ -812,6 +832,7 @@ public final class X1 {
 
     private static void finish(Match m) {
         m.score[m.winner]++;
+        closeDomains(m);
         for (int side = 0; side < 2; side++) {
             LivingEntity f = m.fighter(side);
             settle(f);
@@ -1011,6 +1032,9 @@ public final class X1 {
                 if (m.t == 12 && m.bot && m.winner == 1) {
                     hold(m, 1);             // the bot stands over the loser
                 }
+                if (m.t == 20) {
+                    closeDomains(m);        // (its own closing scene, over before the ink)
+                }
                 if (m.t >= KO_TICKS) {
                     if (m.winner >= 0 && m.wins[m.winner] >= WINS) {
                         finish(m);
@@ -1023,6 +1047,7 @@ public final class X1 {
             case CHANGE -> {
                 if (m.t == WIPE) {
                     // the ink covers the screens: the arena goes back to how it was, everyone to their spot
+                    closeDomains(m);
                     for (int side = 0; side < 2; side++) {
                         settle(m.fighter(side));
                     }

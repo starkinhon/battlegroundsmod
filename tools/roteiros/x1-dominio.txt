@@ -1,0 +1,34 @@
+# Modo X1: mundo no Pacífico e round que acaba no meio da expansão de domínio.
+espera 40
+devc janela 1280 720
+difficulty peaceful
+soul x1 bot gojo sukuna gojo
+espera fase 5 900
+espera 10
+dev info @e[type=soulsbattlegrounds:sukuna]
+dev skill v
+espera 60
+devc print x1d/01-dominio
+damage @e[type=soulsbattlegrounds:sukuna,limit=1] 5000 minecraft:player_attack by @s
+espera 20
+devc print x1d/02-ko
+espera fase 5 600
+espera 5
+devc print x1d/03-round2
+dev info @s
+dev info @e[type=soulsbattlegrounds:sukuna]
+espera 40
+damage @s 5000 minecraft:generic
+espera 10
+devc print x1d/04-perdi
+espera fase 5 600
+dev info @s
+devc print x1d/05-round3
+soul x1 sair
+espera fase 0 400
+espera 60
+devc print x1d/06-casa
+dev info @s
+difficulty normal
+espera 10
+sair

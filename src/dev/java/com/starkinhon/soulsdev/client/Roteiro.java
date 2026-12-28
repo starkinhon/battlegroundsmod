@@ -94,6 +94,29 @@ public final class Roteiro {
         pendenteAuto = true;
     }
 
+    private static boolean menu;
+
+    static void noMenu() {
+        menu = true;
+        pendenteAuto = false;
+        try {
+            iniciar(System.getProperty("soulsdev.roteiro"), 60);
+        } catch (IOException e) {
+            SoulsDev.LOGGER.error("[soulsdev] {}", e.getMessage());
+        }
+    }
+
+    // Os comandos que valem sem mundo aberto.
+    private static void semMundo(String comando) {
+        String[] p = comando.split("\\s+");
+        SoulsDev.log(switch (p[1]) {
+            case "print" -> "print " + Gravador.print(p[2]);
+            case "alvo" -> TelaMouse.alvo(p[2], p.length > 3 ? p[3] : "");
+            case "clique" -> TelaMouse.clicar(true, true);
+            default -> "ERRO sem mundo: " + comando;
+        });
+    }
+
     @SubscribeEvent
     public static void entrou(ClientPlayerNetworkEvent.LoggingIn event) {
         String auto = System.getProperty("soulsdev.roteiro");
@@ -110,7 +133,7 @@ public final class Roteiro {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (nome == null || mc.player == null) {
+        if (nome == null || mc.player == null && !menu) {
             return;
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
@@ -212,6 +235,10 @@ public final class Roteiro {
                 return;
             }
             String comando = linha.startsWith("/") ? linha.substring(1) : linha;
+            if (mc.player == null) {
+                semMundo(comando);
+                continue;
+            }
             try {
                 mc.player.connection.sendCommand(comando);
             } catch (RuntimeException e) {
@@ -220,7 +247,7 @@ public final class Roteiro {
         }
         if (nome != null) {
             SoulsDev.log("roteiro fim " + nome);
-            mc.player.displayClientMessage(Component.literal("[devc] roteiro " + nome + " terminou"), false);
+            if (mc.player != null) mc.player.displayClientMessage(Component.literal("[devc] roteiro " + nome + " terminou"), false);
             nome = null;
         }
     }

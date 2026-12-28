@@ -115,8 +115,8 @@ final class X1Menu {
             topo = Math.min(topo, w.getY());
         }
         // as tall as there is room for; in a small window the whole column goes up a little too
-        int teto = pausa ? 52 : topo, livre = s.height - 4 - fundo + Math.max(0, topo - teto), h = lutando ? 20 : Math.clamp(livre - 4, 20, 52);
-        int sobe = Math.clamp(fundo + h + 4 - (s.height - 4), 0, Math.max(0, topo - teto));
+        int teto = pausa ? 52 : 80, base = s.height - (pausa ? 4 : 12), livre = base - fundo + Math.max(0, topo - teto), h = lutando ? 20 : Math.clamp(livre - 4, 20, 52);
+        int sobe = Math.clamp(fundo + h + 4 - base, 0, Math.max(0, topo - teto));
         for (AbstractWidget w : coluna) {
             w.setY(w.getY() - sobe + (w.getY() >= em ? h + 4 : 0));
         }

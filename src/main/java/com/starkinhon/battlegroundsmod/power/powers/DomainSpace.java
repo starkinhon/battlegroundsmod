@@ -49,6 +49,15 @@ public final class DomainSpace {
         return ShrineDomain.release(entity, putBack) | gojo | itadori;
     }
 
+    // The expansion caster opened is over this instant, with no closing scene, and the screens let go of it: release only asks
+    // it to close, and its own tasks do that over the next second. For when those tasks are about to be dropped (Modo X1,
+    // between rounds: Sukuna's dark stayed on the screen in the next one).
+    public static void end(LivingEntity caster) {
+        InfiniteVoid.abortFor(caster);
+        com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.end(caster);
+        ShrineDomain.end(caster);
+    }
+
     // spot is on the floor of the expansion entity is up in (a blink lands there as on the ground).
     public static boolean onFloor(LivingEntity entity, Vec3 spot) {
         double y = floorY(entity);
