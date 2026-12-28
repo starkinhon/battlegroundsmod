@@ -1770,7 +1770,7 @@ public class ChallengeScreen extends Screen {
             return;
         }
         String s = tr("convite", de), sim = tr("aceitar"), nao = tr("recusar");
-        float ws = p.larg(sim) + 12, wn = p.larg(nao) + 12, w = Math.max(p.larg(s) + 16, ws + wn + 20), x = Math.round(CX - w / 2), y = 8;
+        float ws = p.larg(sim) + 12, wn = p.larg(nao) + 12, w = Math.max(p.larg(s) + 16, ws + wn + 20), x = Math.round(CX - w / 2), y = 26;
         p.caixa(TINTA, x + 2, y + 3, w, 36, .4f);
         p.caixa(c[0], x, y, w, 36);
         p.caixa(c[5], x, y, w, 1);
