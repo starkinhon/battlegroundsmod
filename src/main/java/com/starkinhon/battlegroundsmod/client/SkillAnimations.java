@@ -125,6 +125,9 @@ public final class SkillAnimations {
             }
             skill = "";
         }
+        if (!replaying) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.pose(entityId, skill);
+        }
         if (PINNED.contains(entityId) && !replaying) {
             // Mid clash nothing else poses the body, not a move ending by itself nor a new one (Stark 2026-11-21: the
             // pose let go on the Shift): the attack's pose stays until the clash is over.

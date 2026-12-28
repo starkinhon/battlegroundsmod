@@ -14,6 +14,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 
@@ -259,6 +260,9 @@ public final class DbFx {
         if (kind == SubNet.GENKI) {
             // Goku's approved extras round the ball (motes, blue light, wide soft rays) ride on the same stream.
             GokuFx.genki(id, pos, dir, a, b, c);
+        }
+        if (kind == SubNet.GENKI_BOOM) {
+            UltCena.genkiBoom(pos, dir.x, a * 7);
         }
         if (stream(kind)) {
             Fx f = TRACKED.get(key(kind, id));
@@ -1477,6 +1481,9 @@ public final class DbFx {
     private static final float[] GENKI_FLASH = FxDraw.rgb(0xBFE6FF);
 
     private static void genki(Fx f, float age, float out) {
+        if (UltCena.cobre("goku.genki")) {
+            return;
+        }
         Vector3f p = rel(f.pos);
         float r = f.a;
         float a = smooth(age / 10) * out;
@@ -1526,6 +1533,9 @@ public final class DbFx {
     }
 
     private static void genkiBoom(Fx f, float a) {
+        if (UltCena.cobre("goku.genki")) {
+            return;
+        }
         float s = f.a;
         Vector3f c = rel(f.pos);
         float ground = groundY(f);

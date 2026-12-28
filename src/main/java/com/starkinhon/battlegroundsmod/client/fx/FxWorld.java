@@ -55,6 +55,7 @@ public final class FxWorld {
 
     public static void spawn(String skill, Efeito e, Vec3 pos, Vec3 dir, int life, int follow) {
         life = Math.max(1, life);
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.peca(skill, e.tipo(), pos, dir, life);
         int total = life;
         if ("jatoFogo".equals(e.tipo())) {
             // Flames already in the air keep flying after the breath stops.
@@ -96,6 +97,7 @@ public final class FxWorld {
 
     // Every moving piece of this skill (a slash in flight) is gone at once: the attack was pulverized.
     public static void erase(String skill) {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.apaga(skill);
         PIECES.removeIf(p -> p.skill().equals(skill) && ("corte".equals(p.e().tipo()) || "bolinha".equals(p.e().tipo())));
     }
 
@@ -113,6 +115,7 @@ public final class FxWorld {
     }
 
     public static void clear() {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.clear();
         PIECES.clear();
         CLOCKS.clear();
         BIRTHS.clear();
@@ -148,7 +151,7 @@ public final class FxWorld {
         FxPost.newFrame();
         Warm.frame();
         ScreenFx.capture(event);
-        boolean world = !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
+        boolean world = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
@@ -181,6 +184,8 @@ public final class FxWorld {
         boolean flat = FxShaders.flat();
         if (!flat) {
             FxPost.captureScene();
+            // the big ults' sky, light and smoke go under everything else
+            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event);
             // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
             // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.
@@ -234,6 +239,9 @@ public final class FxWorld {
         // In the Esfera's outer space only the scene's own effects show: nothing from the world below follows him there.
         boolean space = SpaceScene.active();
         for (Piece piece : PIECES) {
+            if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.esconde(piece.skill(), piece.e().tipo())) {
+                continue;
+            }
             double age = flying(piece, now - piece.start());
             if (space && !SpaceScene.owns(piece.skill())) {
                 continue;

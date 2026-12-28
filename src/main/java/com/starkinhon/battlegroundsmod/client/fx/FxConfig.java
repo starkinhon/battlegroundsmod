@@ -74,6 +74,11 @@ public final class FxConfig {
     public static final ModConfigSpec.BooleanValue ATTACK_LIGHT = BUILDER
             .comment("Charging attacks light up the place round them (the Kamehameha and the Genki Dama turn it blue). Always off with a shader pack.")
             .define("attackLight", true);
+    // The light camera of the big ults (client/fx/ult/UltCena): it opens and tilts up while yours is on, and comes back at once
+    // when you are hit. Only for whoever used the attack.
+    public static final ModConfigSpec.BooleanValue ULT_CAMERA = BUILDER
+            .comment("Your third person camera opens up during your biggest attacks (Meteor, Purple, Planetary Destruction...). Aim and controls stay the same.")
+            .define("ultCamera", true);
     // Night vision by itself when the light at the player's eyes is zero or nearly (client/fx/NightSight, Stark 2026-12-03).
     public static final ModConfigSpec.BooleanValue AUTO_NIGHT_VISION = BUILDER
             .comment("Night vision by itself in pitch black places (deep caves dug in a fight). Only on your screen, no effect icon.")

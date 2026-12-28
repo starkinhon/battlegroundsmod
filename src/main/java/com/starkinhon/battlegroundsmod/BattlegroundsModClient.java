@@ -84,6 +84,7 @@ public class BattlegroundsModClient {
         modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) ->
                 e.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> {
                     com.starkinhon.battlegroundsmod.client.SoulsPanorama.reset();
+                    com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.reload();
                 }));
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
@@ -118,6 +119,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.ShoulderCam::onLogin);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::tick);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.ShoulderCam::onRenderLiving);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov.class, com.starkinhon.battlegroundsmod.client.fx.ult.UltCena::onFov);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov.class,
                 com.starkinhon.battlegroundsmod.client.ShoulderCam::onFov);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {

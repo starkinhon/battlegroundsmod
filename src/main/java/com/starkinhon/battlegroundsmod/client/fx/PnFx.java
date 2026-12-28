@@ -415,7 +415,8 @@ public final class PnFx {
     private static void shellDust(Level level, double t) {
         for (Shell sh : SHELLS) {
             double k = Mth.clamp((t - sh.born) / sh.dur, 0, 1);
-            if (k >= 0.9 || near(sh.o) <= 0) {
+            // (the big one has a whole wall of dust instead: fx/ult/AtoVila)
+            if (k >= 0.9 || near(sh.o) <= 0 || sh.style == 1 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("pain.vila")) {
                 continue;
             }
             float R = (float) (0.4 + sh.R * easeOut(k, sh.style == 1 ? 2.2 : 3));
@@ -502,6 +503,9 @@ public final class PnFx {
         switch (kind) {
             case PnNet.SHELL -> {
                 int style = Math.round(c);
+                if (style == 1) {
+                    com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.vila(id, true, pos, a, b);
+                }
                 if (style >= 0) {
                     Vec3 axis = dir.lengthSqr() > 1.0E-4 ? dir.normalize() : new Vec3(0, 1, 0);
                     SHELLS.add(new Shell(pos, a, Math.max(1, Math.round(b)), style, t, axis));
@@ -513,6 +517,9 @@ public final class PnFx {
                 }
             }
             case PnNet.RING -> {
+                if (a == 30) {
+                    com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.vila(id, false, pos, a, b);
+                }
                 Vec3 n = dir.lengthSqr() > 1.0E-4 ? dir.subtract(pos).normalize() : new Vec3(0, 1, 0);
                 Vec3 at = dir.lengthSqr() > 1.0E-4 ? pos : pos.add(0, 0.05, 0);
                 float[] col = a <= 2 ? RING_S : dir.lengthSqr() > 1.0E-4 ? RING_H : RING_C;

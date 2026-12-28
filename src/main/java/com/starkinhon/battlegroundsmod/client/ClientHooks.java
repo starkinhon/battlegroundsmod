@@ -252,6 +252,7 @@ public final class ClientHooks {
 
     // The Izanami turned time back: whatever skill effects were still showing never happened.
     public static void rewind() {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.clear();
         SkillEffects.clear();
         MeteorRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.KatonBallRenderer.clear();

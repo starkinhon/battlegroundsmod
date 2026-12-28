@@ -10,6 +10,7 @@ import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.skill.MeteoroSpec;
 import com.starkinhon.battlegroundsmod.skill.SkillSpecs;
 
@@ -27,7 +28,68 @@ public final class MeteorRenderer {
     private static final int SEGMENTS = 40;
     private static final int CIRCLE = 64;
 
-    private record Falling(MeteoroSpec spec, Vec3 start, Vec3 end, Vec3 dir, long startTick, int ticks, AttackClock clock) {
+    private record Falling(MeteoroSpec spec, Vec3 start, Vec3 end, Vec3 dir, long startTick, int ticks, AttackClock clock,
+            String skill) implements UltCena.Pedra {
+        @Override
+        public Vec3 inicio() {
+            return start;
+        }
+
+        @Override
+        public Vec3 fim() {
+            return end;
+        }
+
+        @Override
+        public Vec3 chao() {
+            return end.subtract(0, spec.meteoro().raio() * (1 - spec.meteoro().afundar()), 0);
+        }
+
+        @Override
+        public double idade(float partial) {
+            var level = Minecraft.getInstance().level;
+            return level == null ? 0 : clock.peek(level.getGameTime() - startTick + partial);
+        }
+
+        @Override
+        public Vec3 empurrada(float partial) {
+            return clock.moved(partial);
+        }
+
+        @Override
+        public boolean viva() {
+            return !clock.dead() && FALLING.contains(this);
+        }
+
+        @Override
+        public float raio() {
+            return (float) spec.meteoro().raio();
+        }
+
+        @Override
+        public float cratera() {
+            return (float) spec.impacto().raioCratera();
+        }
+
+        @Override
+        public float fundo() {
+            return (float) spec.impacto().profundidadeCratera();
+        }
+
+        @Override
+        public float onda() {
+            return (float) spec.impacto().onda().alcance();
+        }
+
+        @Override
+        public float dano() {
+            return (float) spec.impacto().raio();
+        }
+
+        @Override
+        public float acelera() {
+            return (float) spec.meteoro().aceleracao();
+        }
     }
 
     private static final List<Falling> FALLING = new ArrayList<>();
@@ -41,7 +103,9 @@ public final class MeteorRenderer {
             return;
         }
         MeteoroSpec spec = SkillSpecs.get(skill, MeteoroSpec.class, awakened);
-        FALLING.add(new Falling(spec, start, end, end.subtract(start).normalize(), level.getGameTime() + delay, Math.max(1, fallTicks), new AttackClock()));
+        Falling falling = new Falling(spec, start, end, end.subtract(start).normalize(), level.getGameTime() + delay, Math.max(1, fallTicks), new AttackClock(), skill);
+        FALLING.add(falling);
+        UltCena.meteoro(falling);
     }
 
     public static void clear() {
@@ -78,7 +142,8 @@ public final class MeteorRenderer {
             // Stopped in the air by Gojo's shockwave, like on the server.
             double age = falling.clock().age(now - falling.startTick() + partial, a -> at(falling, a));
             int ticks = falling.ticks();
-            if (age < 0 || age > ticks) {
+            if (age < 0 || age > ticks || UltCena.cobre(falling.skill())) {
+                // (the new scene draws the rock, its fire and the warning: fx/ult/AtoMeteoro)
                 continue;
             }
             MeteoroSpec.Corpo corpo = falling.spec().meteoro();
@@ -136,7 +201,7 @@ public final class MeteorRenderer {
         double now = level.getGameTime() + partial;
         for (Falling falling : FALLING) {
             MeteoroSpec.Rabeta rabeta = falling.spec().rabeta();
-            if (rabeta == null || !rabeta.ativa()) {
+            if (rabeta == null || !rabeta.ativa() || UltCena.cobre(falling.skill())) {
                 continue;
             }
             double age = falling.clock().peek(now - falling.startTick());

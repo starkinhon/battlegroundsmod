@@ -78,6 +78,11 @@ public final class FxPost {
         return depthThisFrame && scene != null ? scene.getDepthTextureId() : 0;
     }
 
+    // The world as it was when this frame's effects began (UltCena repaints it).
+    public static int sceneColor() {
+        return depthThisFrame && scene != null ? scene.getColorTextureId() : 0;
+    }
+
     private static void copyColor() {
         RenderTarget main = main();
         scene = fit(scene, main.width, main.height, true);

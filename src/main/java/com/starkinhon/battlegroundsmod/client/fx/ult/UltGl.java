@@ -1,0 +1,725 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+package com.starkinhon.battlegroundsmod.client.fx.ult;
+
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL20;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL31;
+import org.lwjgl.opengl.GL33;
+import org.lwjgl.opengl.ARBInstancedArrays;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
+
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
+
+// The little engine under UltCena: the shaders of the approved ult previews (assets/.../fx/ult, taken from the web pages by
+// forja/ults-camera/extrair.js) compiled as they are, with the previews' own uniform and attribute names. The game's
+// ShaderInstance can't take them: they need 3D noise, arrays of vec4 and instanced matrices. Everything it changes in the
+// graphics state it puts back in end().
+final class UltGl {
+    // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over
+    static final int SOLIDA = 0, SOMA = 1, ALFA = 2;
+
+    private static final String[] PASSES = {"mistura", "desce", "sobe", "sai"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki"};
+    private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
+            "genki_bola", "genki_halo", "genki_fio", "genki_cort"};
+    // Attributes sit at the same place in every shader, so one mesh works with any of them.
+    private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"},
+            {4, "aV"}, {4, "aT"}, {4, "aM"}, {5, "aH"}, {6, "aK"}, {8, "instanceMatrix"}};
+    // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
+    private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7);
+
+    private static final Map<String, Program> PROGRAMS = new HashMap<>();
+    private static final Map<String, Integer> TEXTURES = new HashMap<>();
+    private static boolean broken;
+    private static int noise;
+    private static Mesh triangle;
+
+    private record Uniform(String name, int location, int type, int size) {
+    }
+
+    private record Program(int id, List<Uniform> uniforms) {
+    }
+
+    // Values by the preview's names. Ints too: they are turned back when they are sent.
+    static final class Vals {
+        private final Map<String, float[]> values = new HashMap<>();
+
+        Vals set(String name, float... v) {
+            values.put(name, v);
+            return this;
+        }
+
+        Vals mat(String name, Matrix4f m) {
+            float[] v = values.get(name);
+            if (v == null || v.length != 16) {
+                v = new float[16];
+                values.put(name, v);
+            }
+            m.get(v);
+            return this;
+        }
+
+        float get(String name) {
+            float[] v = values.get(name);
+            return v == null ? 0 : v[0];
+        }
+
+        float[] all(String name) {
+            return values.get(name);
+        }
+    }
+
+    private UltGl() {
+    }
+
+    // ---------- shaders ----------
+
+    static boolean ok() {
+        return !broken;
+    }
+
+    static void falhou() {
+        broken = true;
+    }
+
+    // Reads and compiles what is still missing, one shader per frame, before anybody needs it.
+    static void warm() {
+        List<String[]> all = new ArrayList<>();
+        for (String p : PASSES) {
+            all.add(new String[] {"tela", p});
+        }
+        for (String c : CENAS) {
+            all.add(new String[] {"tela", "cena_" + c});
+            all.add(new String[] {"tela", "vol_" + c});
+        }
+        for (String p : PECAS) {
+            all.add(new String[] {p, p});
+        }
+        for (String[] s : all) {
+            Warm.add(() -> {
+                program(s[0], s[1]);
+                return true;
+            });
+        }
+        Warm.add(() -> {
+            noise();
+            return true;
+        });
+    }
+
+    // F3+T: read them again.
+    static void reload() {
+        for (Program p : PROGRAMS.values()) {
+            if (p != null) {
+                GlStateManager.glDeleteProgram(p.id());
+            }
+        }
+        PROGRAMS.clear();
+        broken = false;
+    }
+
+    private static Program program(String vert, String frag) {
+        if (PROGRAMS.containsKey(frag)) {
+            return PROGRAMS.get(frag);
+        }
+        Program made = null;
+        try {
+            made = build(vert, frag);
+        } catch (Exception e) {
+            // one that doesn't compile on this card turns the new look off: the attacks go back to the effects they had
+            broken = true;
+            BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
+        }
+        PROGRAMS.put(frag, made);
+        return made;
+    }
+
+    private static Program build(String vert, String frag) throws Exception {
+        int v = compile(GL20.GL_VERTEX_SHADER, vert + ".vsh"), f = compile(GL20.GL_FRAGMENT_SHADER, frag + ".fsh");
+        int id = GL20.glCreateProgram();
+        GL20.glAttachShader(id, v);
+        GL20.glAttachShader(id, f);
+        for (Object[] a : ATTRIBUTES) {
+            GL20.glBindAttribLocation(id, (Integer) a[0], (String) a[1]);
+        }
+        GL20.glLinkProgram(id);
+        GL20.glDeleteShader(v);
+        GL20.glDeleteShader(f);
+        if (GL20.glGetProgrami(id, GL20.GL_LINK_STATUS) == 0) {
+            String log = GL20.glGetProgramInfoLog(id);
+            GL20.glDeleteProgram(id);
+            throw new IllegalStateException(log);
+        }
+        List<Uniform> uniforms = new ArrayList<>();
+        int count = GL20.glGetProgrami(id, GL20.GL_ACTIVE_UNIFORMS);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer size = stack.mallocInt(1), type = stack.mallocInt(1);
+            for (int i = 0; i < count; i++) {
+                String name = GL20.glGetActiveUniform(id, i, size, type);
+                int at = GL20.glGetUniformLocation(id, name);
+                if (at >= 0) {
+                    uniforms.add(new Uniform(name.endsWith("[0]") ? name.substring(0, name.length() - 3) : name, at, type.get(0), size.get(0)));
+                }
+            }
+        }
+        return new Program(id, uniforms);
+    }
+
+    private static int compile(int kind, String file) throws Exception {
+        ResourceLocation at = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/ult/" + file);
+        String source;
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(at)) {
+            source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        int id = GL20.glCreateShader(kind);
+        GL20.glShaderSource(id, source);
+        GL20.glCompileShader(id);
+        if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == 0) {
+            String log = GL20.glGetShaderInfoLog(id);
+            GL20.glDeleteShader(id);
+            throw new IllegalStateException(file + ": " + log);
+        }
+        return id;
+    }
+
+    // ---------- drawing ----------
+
+    // A picture for a sampler, by name, until it is changed.
+    static void texture(String name, int id) {
+        TEXTURES.put(name, id);
+    }
+
+    private static boolean use(String vert, String frag, Vals common, Vals own) {
+        Program p = program(vert, frag);
+        if (p == null) {
+            return false;
+        }
+        GlStateManager._glUseProgram(p.id());
+        for (Uniform u : p.uniforms()) {
+            if (u.type() == GL20.GL_SAMPLER_2D || u.type() == GL20.GL_SAMPLER_3D) {
+                int unit = UNITS.getOrDefault(u.name(), 0);
+                GL20.glUniform1i(u.location(), unit);
+                RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
+                if (u.type() == GL20.GL_SAMPLER_3D) {
+                    GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise());
+                } else {
+                    GlStateManager._bindTexture(TEXTURES.getOrDefault(u.name(), 0));
+                }
+                continue;
+            }
+            float[] v = own == null ? null : own.all(u.name());
+            if (v == null) {
+                v = common.all(u.name());
+            }
+            send(u, v);
+        }
+        return true;
+    }
+
+    private static final float[] ZERO = new float[64];
+
+    private static void send(Uniform u, float[] v) {
+        int n = switch (u.type()) {
+            case GL20.GL_FLOAT_VEC2 -> 2;
+            case GL20.GL_FLOAT_VEC3 -> 3;
+            case GL20.GL_FLOAT_VEC4 -> 4;
+            case GL20.GL_FLOAT_MAT4 -> 16;
+            default -> 1;
+        };
+        if (v == null || v.length < n) {
+            v = ZERO;
+        }
+        if (u.type() == GL11.GL_INT) {
+            GL20.glUniform1i(u.location(), Math.round(v[0]));
+            return;
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            int many = Math.max(1, Math.min(u.size(), v.length / n));
+            FloatBuffer b = stack.mallocFloat(many * n);
+            b.put(v, 0, many * n).flip();
+            switch (u.type()) {
+                case GL20.GL_FLOAT_VEC2 -> GL20.glUniform2fv(u.location(), b);
+                case GL20.GL_FLOAT_VEC3 -> GL20.glUniform3fv(u.location(), b);
+                case GL20.GL_FLOAT_VEC4 -> GL20.glUniform4fv(u.location(), b);
+                case GL20.GL_FLOAT_MAT4 -> GL20.glUniformMatrix4fv(u.location(), false, b);
+                default -> GL20.glUniform1fv(u.location(), b);
+            }
+        }
+    }
+
+    // One pass over the whole of the target that is bound now.
+    static void screen(String frag, Vals common, Vals own, boolean blend) {
+        if (!use("tela", frag, common, own)) {
+            return;
+        }
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        if (blend) {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        } else {
+            RenderSystem.disableBlend();
+        }
+        if (triangle == null) {
+            triangle = new Mesh(new int[] {0, 1, 2}).data(0, 3, -1, -1, 0, 3, -1, 0, -1, 3, 0);
+        }
+        triangle.draw(0);
+    }
+
+    // A mesh in the world. count: how many copies of it (0 = it has no instances).
+    static void mesh(String shader, Mesh mesh, int count, int mode, Vals common, Vals own) {
+        if (!use(shader, shader, common, own)) {
+            return;
+        }
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthMask(mode == SOLIDA);
+        if (mode == SOLIDA) {
+            RenderSystem.disableBlend();
+        } else {
+            RenderSystem.enableBlend();
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
+                    mode == SOMA ? GlStateManager.DestFactor.ONE : GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+        }
+        mesh.draw(count);
+    }
+
+    static void begin() {
+        RenderSystem.assertOnRenderThread();
+        RenderSystem.disableCull();
+    }
+
+    static void end() {
+        GlStateManager._glUseProgram(0);
+        GlStateManager._glBindVertexArray(0);
+        GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
+        RenderSystem.activeTexture(GL13.GL_TEXTURE0 + UNITS.get("uN3"));
+        GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
+        for (int unit = 0; unit < 7; unit++) {
+            RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
+            GlStateManager._bindTexture(0);
+        }
+        RenderSystem.activeTexture(GL13.GL_TEXTURE0);
+        BufferUploader.invalidate();
+        // the game remembers which shader was on: this makes it ask for its own again
+        net.minecraft.client.renderer.ShaderInstance used = RenderSystem.getShader();
+        if (used != null) {
+            used.clear();
+        }
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
+    }
+
+    // ---------- pictures to draw on ----------
+
+    // A target with half-float color, so light over 1 isn't lost before the glow.
+    static TextureTarget fit(TextureTarget target, int w, int h, boolean depth) {
+        w = Math.max(2, w);
+        h = Math.max(2, h);
+        if (target != null && target.width == w && target.height == h) {
+            return target;
+        }
+        if (target == null) {
+            target = new TextureTarget(w, h, depth, Minecraft.ON_OSX);
+        } else {
+            target.resize(w, h, Minecraft.ON_OSX);
+        }
+        target.setFilterMode(GL11.GL_LINEAR);
+        GlStateManager._bindTexture(target.getColorTextureId());
+        GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F, w, h, 0, GL11.GL_RGBA, GL11.GL_FLOAT, null);
+        GlStateManager._bindTexture(0);
+        return target;
+    }
+
+    // One number per pixel, exact (the height map).
+    static int floats(int size) {
+        int id = GlStateManager._genTexture();
+        GlStateManager._bindTexture(id);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_NEAREST);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_NEAREST);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, 0);
+        GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_R32F, size, size, 0, GL11.GL_RED, GL11.GL_FLOAT, null);
+        GlStateManager._bindTexture(0);
+        return id;
+    }
+
+    static void rows(int texture, int size, int from, int many, float[] data) {
+        GlStateManager._bindTexture(texture);
+        unpack();
+        FloatBuffer b = MemoryUtil.memAllocFloat(size * many);
+        b.put(data, from * size, size * many).flip();
+        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, from, size, many, GL11.GL_RED, GL11.GL_FLOAT, b);
+        MemoryUtil.memFree(b);
+        GlStateManager._bindTexture(0);
+    }
+
+    // the game leaves these as its last upload wanted them
+    private static void unpack() {
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
+    }
+
+    // The previews' noise (fx.js ruido3): 48 cubed, 8 cells a turn, four independent channels, no seam.
+    private static int noise() {
+        if (noise != 0) {
+            return noise;
+        }
+        int n = 48, c = 8;
+        Sorte r = new Sorte(4242);
+        float[][][] g = new float[4][c * c * c][];
+        for (int q = 0; q < 4; q++) {
+            for (int i = 0; i < c * c * c; i++) {
+                double y = r.d() * 2 - 1, a = r.d() * 6.283, s = Math.sqrt(1 - y * y);
+                g[q][i] = new float[] {(float) (Math.cos(a) * s), (float) y, (float) (Math.sin(a) * s)};
+            }
+        }
+        int[] a = new int[n], b = new int[n];
+        float[] d = new float[n], f = new float[n];
+        for (int i = 0; i < n; i++) {
+            float x = i * c / (float) n;
+            a[i] = (int) x;
+            b[i] = (a[i] + 1) % c;
+            d[i] = x - a[i];
+            f[i] = d[i] * d[i] * d[i] * (d[i] * (d[i] * 6 - 15) + 10);
+        }
+        ByteBuffer out = MemoryUtil.memAlloc(n * n * n * 4);
+        float[] v = new float[8];
+        for (int k = 0; k < n; k++) {
+            for (int j = 0; j < n; j++) {
+                for (int i = 0; i < n; i++) {
+                    for (int q = 0; q < 4; q++) {
+                        for (int o = 0; o < 8; o++) {
+                            int ox = o & 1, oy = o >> 1 & 1, oz = o >> 2;
+                            float[] h = g[q][(ox == 0 ? a[i] : b[i]) + c * ((oy == 0 ? a[j] : b[j]) + c * (oz == 0 ? a[k] : b[k]))];
+                            v[o] = h[0] * (d[i] - ox) + h[1] * (d[j] - oy) + h[2] * (d[k] - oz);
+                        }
+                        float x0 = v[0] + (v[1] - v[0]) * f[i], x1 = v[2] + (v[3] - v[2]) * f[i], x2 = v[4] + (v[5] - v[4]) * f[i], x3 = v[6] + (v[7] - v[6]) * f[i];
+                        float y0 = x0 + (x1 - x0) * f[j], y1 = x2 + (x3 - x2) * f[j];
+                        out.put((byte) (int) Math.max(0, Math.min(255, 127.5f + (y0 + (y1 - y0) * f[k]) * 165)));
+                    }
+                }
+            }
+        }
+        out.flip();
+        noise = GL11.glGenTextures();
+        GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise);
+        for (int p : new int[] {GL11.GL_TEXTURE_WRAP_S, GL11.GL_TEXTURE_WRAP_T, GL12.GL_TEXTURE_WRAP_R}) {
+            GL11.glTexParameteri(GL12.GL_TEXTURE_3D, p, GL11.GL_REPEAT);
+        }
+        GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GL11.glTexParameteri(GL12.GL_TEXTURE_3D, GL12.GL_TEXTURE_MAX_LEVEL, 0);
+        unpack();
+        GlStateManager._pixelStore(GL12.GL_UNPACK_SKIP_IMAGES, 0);
+        GlStateManager._pixelStore(GL12.GL_UNPACK_IMAGE_HEIGHT, 0);
+        GL12.glTexImage3D(GL12.GL_TEXTURE_3D, 0, GL11.GL_RGBA8, n, n, n, 0, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, out);
+        MemoryUtil.memFree(out);
+        return noise;
+    }
+
+    // The previews' dice (mundo.js semente): the same seed gives the same throw on the page and here.
+    static final class Sorte {
+        private int s;
+
+        Sorte(int seed) {
+            s = seed;
+        }
+
+        double d() {
+            s += 0x6D2B79F5;
+            int t = (s ^ s >>> 15) * (1 | s);
+            t = t + (t ^ t >>> 7) * (61 | t) ^ t;
+            return ((t ^ t >>> 14) & 0xFFFFFFFFL) / 4294967296.0;
+        }
+
+        float f() {
+            return (float) d();
+        }
+    }
+
+    // ---------- meshes ----------
+
+    static final class Mesh {
+        private final int[] index;
+        private final Map<Integer, Buffer> buffers = new HashMap<>();
+        private int vao, ibo;
+
+        private static final class Buffer {
+            int size, id;
+            boolean instance, dirty, dynamic;
+            float[] data;
+            int floats;
+        }
+
+        Mesh(int[] index) {
+            this.index = index;
+        }
+
+        Mesh data(int location, int size, float... values) {
+            Buffer b = buffers.computeIfAbsent(location, k -> new Buffer());
+            b.size = size;
+            b.data = values;
+            b.floats = values.length;
+            b.dirty = true;
+            return this;
+        }
+
+        // One value per copy instead of per vertex. size 16 = a matrix.
+        Mesh each(int location, int size, float... values) {
+            data(location, size, values);
+            buffers.get(location).instance = true;
+            return this;
+        }
+
+        // The same array with new numbers in it, the first floats of them.
+        void change(int location, int floats) {
+            Buffer b = buffers.get(location);
+            b.dynamic = true;
+            b.dirty = true;
+            b.floats = floats;
+        }
+
+        void draw(int count) {
+            if (vao == 0) {
+                vao = GlStateManager._glGenVertexArrays();
+                ibo = GlStateManager._glGenBuffers();
+                GlStateManager._glBindVertexArray(vao);
+                GlStateManager._glBindBuffer(GL15.GL_ELEMENT_ARRAY_BUFFER, ibo);
+                IntBuffer ib = MemoryUtil.memAllocInt(index.length);
+                ib.put(index).flip();
+                GL15.glBufferData(GL15.GL_ELEMENT_ARRAY_BUFFER, ib, GL15.GL_STATIC_DRAW);
+                MemoryUtil.memFree(ib);
+            } else {
+                GlStateManager._glBindVertexArray(vao);
+            }
+            for (Map.Entry<Integer, Buffer> e : buffers.entrySet()) {
+                Buffer b = e.getValue();
+                if (!b.dirty) {
+                    continue;
+                }
+                boolean fresh = b.id == 0;
+                if (fresh) {
+                    b.id = GlStateManager._glGenBuffers();
+                }
+                GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, b.id);
+                FloatBuffer f = MemoryUtil.memAllocFloat(Math.max(1, b.floats));
+                f.put(b.data, 0, b.floats).flip();
+                GL15.glBufferData(GL15.GL_ARRAY_BUFFER, f, b.dynamic ? GL15.GL_STREAM_DRAW : GL15.GL_STATIC_DRAW);
+                MemoryUtil.memFree(f);
+                b.dirty = false;
+                if (fresh) {
+                    int parts = b.size == 16 ? 4 : 1, each = b.size / parts;
+                    for (int i = 0; i < parts; i++) {
+                        int at = e.getKey() + i;
+                        GL20.glEnableVertexAttribArray(at);
+                        GL20.glVertexAttribPointer(at, each, GL11.GL_FLOAT, false, b.size * 4, i * each * 4L);
+                        if (b.instance) {
+                            divisor(at);
+                        }
+                    }
+                }
+            }
+            if (count > 0) {
+                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, index.length, GL11.GL_UNSIGNED_INT, 0L, count);
+            } else {
+                GL11.glDrawElements(GL11.GL_TRIANGLES, index.length, GL11.GL_UNSIGNED_INT, 0L);
+            }
+        }
+
+        private static void divisor(int at) {
+            if (GL.getCapabilities().OpenGL33) {
+                GL33.glVertexAttribDivisor(at, 1);
+            } else {
+                ARBInstancedArrays.glVertexAttribDivisorARB(at, 1);
+            }
+        }
+
+        // An attack that is over gives its buffers back.
+        void free() {
+            for (Buffer b : buffers.values()) {
+                if (b.id != 0) {
+                    GlStateManager._glDeleteBuffers(b.id);
+                    b.id = 0;
+                    b.dirty = true;
+                }
+            }
+            if (vao != 0) {
+                GlStateManager._glDeleteBuffers(ibo);
+                GlStateManager._glDeleteVertexArrays(vao);
+                vao = 0;
+            }
+        }
+    }
+
+    static Mesh quad() {
+        return new Mesh(new int[] {0, 1, 2, 0, 2, 3}).data(0, 3, -1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0).data(2, 2, 0, 0, 1, 0, 1, 1, 0, 1);
+    }
+
+    static Mesh cube() {
+        float[] p = new float[24];
+        for (int i = 0; i < 8; i++) {
+            p[i * 3] = (i & 1) - .5f;
+            p[i * 3 + 1] = (i >> 1 & 1) - .5f;
+            p[i * 3 + 2] = (i >> 2) - .5f;
+        }
+        return new Mesh(new int[] {0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5}).data(0, 3, p);
+    }
+
+    static Mesh sphere(int w, int h) {
+        float[] p = new float[(w + 1) * (h + 1) * 3];
+        int[] ix = new int[w * h * 6];
+        int o = 0, q = 0;
+        for (int j = 0; j <= h; j++) {
+            for (int i = 0; i <= w; i++) {
+                double u = i / (double) w * Math.PI * 2, v = j / (double) h * Math.PI;
+                p[o++] = (float) (-Math.cos(u) * Math.sin(v));
+                p[o++] = (float) Math.cos(v);
+                p[o++] = (float) (Math.sin(u) * Math.sin(v));
+                if (i < w && j < h) {
+                    int a = j * (w + 1) + i, b = a + w + 1;
+                    ix[q++] = a;
+                    ix[q++] = b;
+                    ix[q++] = a + 1;
+                    ix[q++] = b;
+                    ix[q++] = b + 1;
+                    ix[q++] = a + 1;
+                }
+            }
+        }
+        return new Mesh(ix).data(0, 3, p);
+    }
+
+    // A flat disk on the ground.
+    static Mesh disk(int n) {
+        float[] p = new float[(n + 2) * 3];
+        int[] ix = new int[n * 3];
+        for (int i = 0; i <= n; i++) {
+            double a = i / (double) n * Math.PI * 2;
+            p[i * 3 + 3] = (float) Math.cos(a);
+            p[i * 3 + 5] = (float) Math.sin(a);
+            if (i < n) {
+                ix[i * 3 + 1] = i + 1;
+                ix[i * 3 + 2] = i + 2;
+            }
+        }
+        return new Mesh(ix).data(0, 3, p);
+    }
+
+    // An open cylinder of radius 1 and height 1, v going up.
+    static Mesh tube(int w, int h) {
+        float[] p = new float[(w + 1) * (h + 1) * 3], uv = new float[(w + 1) * (h + 1) * 2];
+        int[] ix = new int[w * h * 6];
+        int q = 0;
+        for (int j = 0; j <= h; j++) {
+            for (int i = 0; i <= w; i++) {
+                int o = j * (w + 1) + i;
+                double a = i / (double) w * Math.PI * 2;
+                p[o * 3] = (float) Math.sin(a);
+                p[o * 3 + 1] = j / (float) h - .5f;
+                p[o * 3 + 2] = (float) Math.cos(a);
+                uv[o * 2] = i / (float) w;
+                uv[o * 2 + 1] = j / (float) h;
+                if (i < w && j < h) {
+                    ix[q++] = o;
+                    ix[q++] = o + 1;
+                    ix[q++] = o + w + 1;
+                    ix[q++] = o + 1;
+                    ix[q++] = o + w + 2;
+                    ix[q++] = o + w + 1;
+                }
+            }
+        }
+        return new Mesh(ix).data(0, 3, p).data(2, 2, uv);
+    }
+
+    // A round ball of even triangles. rock: dented like the previews' meteor.
+    static Mesh ball(int detail, boolean rock) {
+        double t = (1 + Math.sqrt(5)) / 2;
+        double[][] v = {{-1, t, 0}, {1, t, 0}, {-1, -t, 0}, {1, -t, 0}, {0, -1, t}, {0, 1, t}, {0, -1, -t}, {0, 1, -t}, {t, 0, -1}, {t, 0, 1}, {-t, 0, -1}, {-t, 0, 1}};
+        int[] faces = {0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9,
+                4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1};
+        int n = detail + 1, per = (n + 1) * (n + 2) / 2, o = 0, q = 0;
+        float[] p = new float[20 * per * 3];
+        int[] ix = new int[20 * n * n * 3];
+        for (int f = 0; f < 20; f++) {
+            double[] a = v[faces[f * 3]], b = v[faces[f * 3 + 1]], c = v[faces[f * 3 + 2]];
+            int base = f * per;
+            for (int i = 0; i <= n; i++) {
+                for (int j = 0; j <= n - i; j++) {
+                    double wb = i / (double) n, wc = j / (double) n, wa = 1 - wb - wc;
+                    double x = a[0] * wa + b[0] * wb + c[0] * wc, y = a[1] * wa + b[1] * wb + c[1] * wc, z = a[2] * wa + b[2] * wb + c[2] * wc, l = Math.sqrt(x * x + y * y + z * z);
+                    x /= l;
+                    y /= l;
+                    z /= l;
+                    double k = rock ? 1 + .1 * (fbm(x * 2.2 + 5, y * 2.2 + z * 1.7) - .5) + .05 * (fbm(z * 6 + 9, x * 6 - y * 5) - .5) : 1;
+                    p[o++] = (float) (x * k);
+                    p[o++] = (float) (y * k);
+                    p[o++] = (float) (z * k);
+                    if (i < n && j < n - i) {
+                        int row = n - i + 1, at = base + i * (n + 1) - i * (i - 1) / 2 + j;
+                        ix[q++] = at;
+                        ix[q++] = at + row;
+                        ix[q++] = at + 1;
+                        if (j < n - i - 1) {
+                            ix[q++] = at + 1;
+                            ix[q++] = at + row;
+                            ix[q++] = at + row + 1;
+                        }
+                    }
+                }
+            }
+        }
+        return new Mesh(ix).data(0, 3, p).data(1, 3, p.clone());
+    }
+
+    static double hash(double x, double z) {
+        double v = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+        return v - Math.floor(v);
+    }
+
+    private static double value(double x, double z) {
+        double a = Math.floor(x), b = Math.floor(z), u = x - a, w = z - b;
+        u = u * u * (3 - 2 * u);
+        w = w * w * (3 - 2 * w);
+        double h0 = hash(a, b), h1 = hash(a + 1, b), h2 = hash(a, b + 1), h3 = hash(a + 1, b + 1);
+        return h0 + (h1 - h0) * u + (h2 - h0) * w + (h0 - h1 - h2 + h3) * u * w;
+    }
+
+    static double fbm(double x, double z) {
+        return value(x, z) * .55 + value(x * 2.1 + 9, z * 2.1) * .3 + value(x * 4.3, z * 4.3 + 5) * .15;
+    }
+}
