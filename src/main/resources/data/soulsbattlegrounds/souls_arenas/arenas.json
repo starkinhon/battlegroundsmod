@@ -39,7 +39,7 @@
    440
   ],
   "noite": false,
-  "minY": -47,
+  "minY": -52,
   "maxY": 135,
   "nome": "Marineford"
  },
@@ -149,7 +149,7 @@
    220
   ],
   "noite": false,
-  "minY": -34,
+  "minY": -37,
   "maxY": 54,
   "nome": "Deserto de Suna"
  },
@@ -194,7 +194,7 @@
    220
   ],
   "noite": false,
-  "minY": -42,
+  "minY": -59,
   "maxY": 65,
   "nome": "Shinjuku"
  },
@@ -282,7 +282,7 @@
    190
   ],
   "noite": true,
-  "minY": -42,
+  "minY": -59,
   "maxY": 81,
   "nome": "Cruzamento de Shibuya"
  },
@@ -335,7 +335,8 @@
   "noite": false,
   "minY": -106,
   "maxY": 86,
-  "nome": "Telhado do Domo da Caveira"
+  "nome": "Telhado do Domo da Caveira",
+  "queda": -49
  },
  "kakashi": {
   "R": 57,
@@ -355,7 +356,7 @@
    220
   ],
   "noite": false,
-  "minY": -35,
+  "minY": -36,
   "maxY": 45,
   "nome": "Campo de treino 3"
  },
@@ -401,7 +402,8 @@
   "noite": true,
   "minY": -95,
   "maxY": 96,
-  "nome": "Castelo Infinito"
+  "nome": "Castelo Infinito",
+  "queda": -42
  },
  "kuririn": {
   "R": 54,
@@ -467,7 +469,8 @@
   "noite": false,
   "minY": -83,
   "maxY": 99,
-  "nome": "Telhado da Segurança Pública"
+  "nome": "Telhado da Segurança Pública",
+  "queda": -36
  },
  "miwa": {
   "R": 54,
@@ -575,7 +578,7 @@
    430
   ],
   "noite": false,
-  "minY": -35,
+  "minY": -40,
   "maxY": 145,
   "nome": "Vila da Folha devastada"
  },
@@ -597,7 +600,7 @@
    230
   ],
   "noite": false,
-  "minY": -36,
+  "minY": -37,
   "maxY": 57,
   "nome": "Planalto rochoso"
  },
@@ -619,7 +622,7 @@
    260
   ],
   "noite": false,
-  "minY": -34,
+  "minY": -37,
   "maxY": 134,
   "nome": "Las Noches"
  },
@@ -729,7 +732,7 @@
    180
   ],
   "noite": true,
-  "minY": -42,
+  "minY": -59,
   "maxY": 64,
   "nome": "Shibuya destruída"
  },

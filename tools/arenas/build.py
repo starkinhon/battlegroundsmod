@@ -47,12 +47,13 @@ def make(aid):
     """The arena exactly as it goes into the game: builder plus every pass. Returns (Vox, meta, counts for the log)."""
     v, m = ARENAS[aid]()
     grow(aid, v, m)
-    from lib import support_gravity, safe_spawn, underlay, dark_interiors
+    from lib import support_gravity, safe_spawn, underlay, solid_ground, dark_interiors
     support_gravity(v)
     from lib import ground_floaters
     ground_floaters(v)
     if not m.get('vazio') and not m.get('fundo'):          # fundo: the builder made its own depths, bedrock included
         underlay(v, m['R'])          # the Torneio do Poder floats in the void on purpose: falling off is the ring-out
+        solid_ground(v, m['R'], m.get('salas'), m.get('salao'))
     # aberto: torn open houses everywhere, their rooms are seen from outside and must not read as black blocks
     dark = 0 if m.get('vazio') or m.get('aberto') else dark_interiors(v, m['R'])
     from lib import settle

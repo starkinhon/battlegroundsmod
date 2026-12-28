@@ -116,7 +116,13 @@ public final class ChallengeArenas {
     private static final int EXTRACTED = 40;
     // Arena regen (Stark 2026-11-20): at most once every 15 s, at most this many blocks kept per fight, this much server time per tick.
     private static final int REGEN_COOLDOWN = 300;
-    private static final int REGEN_MAX_BLOCKS = 250_000;
+    private static final int REGEN_MAX_BLOCKS = 400_000;
+    // How much of the arena has to be destroyed for it to be put back (Stark 2026-12-28: by how much is destroyed, not
+    // because someone fell): this share of the fight circle, a spot counting as destroyed once DUG blocks of its column are
+    // gone; or this many blocks in all, so the ones to put back never pass what is kept.
+    private static final double REGEN_DESTROYED = 0.5;
+    private static final int DUG = 4;
+    private static final int REGEN_BLOCKS = 200_000;
     private static final long REGEN_NANOS = 25_000_000L;
 
     private enum State { BUILDING, COUNTDOWN, FIGHT, DONE, X1 }
@@ -154,16 +160,18 @@ public final class ChallengeArenas {
         // everyone inside it.
         X1.Match x1;
         State state = State.COUNTDOWN;
-        // Every block the fight changed, with what it was (first change only), to put the arena back when someone falls
-        // into the void; the regen running now (null = none) and when the next one may start.
+        // Every block the fight changed, with what it was (first change only), to put the arena back once too much of it is
+        // destroyed; the regen running now (null = none) and when the next one may start.
         Map<Long, Saved> changed = new HashMap<>();
         List<Map.Entry<Long, Saved>> regen;
         int regenAt;
         long regenReady;
-        // The fight broke through the bottom of the arena's floor: when the blocks stop changing
-        // the arena is put back and everyone, the challenger too, goes back to their spots (Stark 2026-11-23: "assim que os
-        // limites da arena forem estourados", not every few minutes). -1 = not broken through; lastChange = the last
-        // block the fight changed.
+        // Blocks gone from each column of the fight circle, how many columns count as destroyed and how many there are.
+        byte[] dug;
+        int dugColumns;
+        int floorColumns;
+        // Enough of the arena is destroyed: when the blocks stop changing it is put back and everyone, the challenger too,
+        // goes back to their spots. -1 = not yet; lastChange = the last block the fight changed.
         long breachAt = -1;
         long lastChange;
         // The soul crystals this fight's win gave (each one seen lying in the arena, by entity), so every player of the group
@@ -205,9 +213,9 @@ public final class ChallengeArenas {
     // Stark 2026-11-20: further on in the progression the techniques blow the arena apart (and it should: it looks good),
     // but then the player, the friend and the challenger fell, came back on their spot over the hole and fell again, in
     // a loop. Now the arena keeps breaking, and the first change of every block during the fight is kept here (LevelMixin,
-    // before every setBlock); when someone falls into the void the arena is put back as it was and everyone goes back
-    // up (startRegen).
-    public static void beforeSetBlock(Level level, BlockPos pos) {
+    // before every setBlock); when half of the arena is destroyed it is put back as it was and everyone goes back to their
+    // spots (checkBreach, startRegen).
+    public static void beforeSetBlock(Level level, BlockPos pos, BlockState state) {
         if (placing > 0 || SESSIONS.isEmpty() || level.isClientSide() || !isArena(level.dimension())) {
             return;
         }
@@ -218,34 +226,70 @@ public final class ChallengeArenas {
             int y = pos.getY() - s.center.getY();
             double dx = pos.getX() - s.center.getX(), dz = pos.getZ() - s.center.getZ();
             double r = s.meta.raio() + 2.5;
-            if (y < -40 || y > s.meta.altura() + 20 || dx * dx + dz * dz > r * r) {
+            if (y < s.meta.minY() || y > s.meta.altura() + 20 || dx * dx + dz * dz > r * r) {
                 continue;
             }
-            if (s.state == State.FIGHT && !s.dungeon || s.state == State.X1 && s.x1.fighting()) {
-                long now = level.getGameTime();
-                s.lastChange = now;
-                // only the bottom of the floor counts: the boss can beat someone back to the ring's edge and break it
-                // there, and that is not a reason to pull everyone back mid-fight (Stark 2026-11-23)
-                if (s.breachAt < 0 && y <= s.meta.minY() + 1) {
-                    s.breachAt = now;
-                }
+            boolean fighting = s.state == State.FIGHT || s.state == State.X1 && s.x1.fighting();
+            if (fighting) {
+                s.lastChange = level.getGameTime();
             }
             long key = pos.asLong();
             if (s.changed.size() < REGEN_MAX_BLOCKS && !s.changed.containsKey(key)) {
                 BlockState old = level.getBlockState(pos);
                 net.minecraft.world.level.block.entity.BlockEntity be = old.hasBlockEntity() ? level.getBlockEntity(pos) : null;
                 s.changed.put(key, new Saved(old, be == null ? null : be.saveWithFullMetadata(level.registryAccess())));
+                if (old.blocksMotion() && !state.blocksMotion()) {
+                    dig(s, pos.getX() - s.center.getX(), pos.getZ() - s.center.getZ());
+                }
+                if (fighting && s.breachAt < 0 && (destroyed(s) >= REGEN_DESTROYED || s.changed.size() >= REGEN_BLOCKS)) {
+                    s.breachAt = s.lastChange;
+                }
             }
             return;
         }
     }
 
-    // Someone fell into the void: the arena starts going back to how it was (a few ticks at most, see stepRegen), unless
-    // it did less than 15 s ago (then the one who fell only goes back to a spot with ground, safeSpot).
-    private static void startRegen(ServerLevel arena, Session session) {
-        startRegen(arena, session, "alguém caiu no void");
+    // One more block gone from a column of the fight circle.
+    private static void dig(Session s, int dx, int dz) {
+        int r = s.meta.raio();
+        if (dx * dx + dz * dz > r * r) {
+            return;
+        }
+        int size = 2 * r + 1;
+        if (s.dug == null) {
+            s.dug = new byte[size * size];
+            s.floorColumns = floorColumns(s.id, r);
+        }
+        int i = (dx + r) * size + dz + r;
+        if (s.dug[i] < DUG && ++s.dug[i] == DUG) {
+            s.dugColumns++;
+        }
     }
 
+    // How much of the fight circle is destroyed, 0 to 1.
+    private static double destroyed(Session s) {
+        return s.floorColumns <= 0 ? 0 : (double) s.dugColumns / s.floorColumns;
+    }
+
+    // The columns of the fight circle that have ground (the void round the Infinity Castle's hall is not floor to destroy).
+    private static int floorColumns(String id, int r) {
+        ArenaTemplate t = ArenaTemplate.get(id);
+        int n = 0;
+        for (int c = 0; t != null && c < t.columns; c++) {
+            if (t.colX[c] * t.colX[c] + t.colZ[c] * t.colZ[c] > r * r) {
+                continue;
+            }
+            for (int k = t.runStart[c]; k < t.runStart[c + 1]; k++) {
+                if (t.runY[k] <= 2 && t.runY[k] + t.runLen[k] > -30) {
+                    n++;
+                    break;
+                }
+            }
+        }
+        return n > 0 ? n : (int) (Math.PI * r * r);
+    }
+
+    // The arena starts going back to how it was (a few ticks at most, see stepRegen), unless it did less than 15 s ago.
     private static void startRegen(ServerLevel arena, Session session, String why) {
         long now = arena.getGameTime();
         if (session.regen != null || now < session.regenReady || session.state == State.BUILDING) {
@@ -255,10 +299,12 @@ public final class ChallengeArenas {
         session.regenAt = 0;
         session.changed = new HashMap<>();
         session.breachAt = -1;
+        session.dug = null;
+        session.dugColumns = 0;
         BattlegroundsMod.LOGGER.info("[arena] {}: {}, refazendo {} blocos", session.id, why, session.regen.size());
     }
 
-    // The limits broken through (beforeSetBlock): once the blast is over (1.5 s with no block changing, 6 s at most) the
+    // Too much of the arena destroyed (beforeSetBlock): once the blast is over (1.5 s with no block changing, 6 s at most) the
     // arena is put back; within 15 s of the last regen it waits for that to pass.
     private static void checkBreach(ServerLevel arena, Session session) {
         if (session.breachAt < 0 || session.regen != null) {
@@ -268,7 +314,7 @@ public final class ChallengeArenas {
         if (now < session.regenReady || (now - session.lastChange < 30 && now - session.breachAt < 120)) {
             return;
         }
-        startRegen(arena, session, "a luta estourou os limites da arena");
+        startRegen(arena, session, Math.round(destroyed(session) * 100) + "% da arena destruída");
     }
 
     // Puts back the blocks with a time budget per tick; when it is done everyone of the fight (and the challenger) goes
@@ -367,7 +413,7 @@ public final class ChallengeArenas {
                 continue;
             }
             int y = pos.getY() - s.center.getY();
-            if (y < -40 || y > s.meta.altura() + 1) {
+            if (y < s.meta.minY() || y > s.meta.altura() + 1) {
                 continue;
             }
             double dx = pos.getX() - s.center.getX(), dz = pos.getZ() - s.center.getZ();
@@ -438,7 +484,7 @@ public final class ChallengeArenas {
     // What an arena without a generated file falls back to: the old round arena of its universe's blocks.
     private static ArenaTemplate.Meta discMeta(String id, ChallengeSpec spec) {
         int r = spec.raio();
-        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true, false, null, false);
+        return new ArenaTemplate.Meta(id, r, spec.altura(), new int[] {0, 1, -r / 2}, new int[] {0, 1, r / 2}, null, false, -3, 0, id, true, false, null, false, -4);
     }
 
     public static void register() {
@@ -1489,11 +1535,9 @@ public final class ChallengeArenas {
         double dx = boss.getX() - (session.center.getX() + 0.5);
         double dz = boss.getZ() - (session.center.getZ() + 0.5);
         double y = boss.getY() - session.center.getY();
-        boolean out = dx * dx + dz * dz > (radius - 1.0) * (radius - 1.0) || y < -40 || y > meta.altura() + 20;   // the floor is 32 deep now
+        boolean out = dx * dx + dz * dz > (radius - 1.0) * (radius - 1.0) || y > meta.altura() + 20
+                || boss.level() instanceof ServerLevel arena && fell(arena, session, boss);
         if (out) {
-            if (y < -40 && boss.level() instanceof ServerLevel level) {
-                startRegen(level, session);   // the challenger fell into the void: the arena comes back too
-            }
             BlockPos at = boss.level() instanceof ServerLevel level ? safeSpot(level, session, spawnPos(session)) : spawnPos(session);
             boss.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
             boss.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
@@ -1592,10 +1636,9 @@ public final class ChallengeArenas {
     // Fell through the scenery into the void under it (Stark's PC test 2026-11-13: the Todo forest and the Infinity
     // Castle, right after arriving): back to the player's spawn, no fall damage. Logged to find the hole.
     private static void catchFall(ServerPlayer player, ServerLevel arena, Session session) {
-        if (player.getY() >= session.center.getY() - 16 || player.isSpectator() || groundUnder(arena, session, player)) {
+        if (player.isSpectator() || !fell(arena, session, player)) {
             return;
         }
-        startRegen(arena, session);
         int[] j = spotOf(session, player);
         BlockPos want = session.center.offset(j[0], j[1], j[2]);
         BlockPos spawn = safeSpot(arena, session, want);
@@ -1608,11 +1651,17 @@ public final class ChallengeArenas {
         player.fallDistance = 0;
     }
 
-    // Whether there is still ground under a player this deep: the bottom of a crater, not the void. The floor is 32 deep and
+    // Out of the arena by its bottom: nothing under them any more, or down where the arena's ground is not (Meta.queda).
+    private static boolean fell(ServerLevel arena, Session session, Entity who) {
+        double y = who.getY() - session.center.getY();
+        return y < -16 && (y < session.meta.queda() || !groundUnder(arena, session, who));
+    }
+
+    // Whether there is still ground under someone this deep: the bottom of a crater, not the void. The floor is 32 deep and
     // the Pain's and the Barba Negra's holes go past 16, which put the whole arena back in the middle of their fights.
-    private static boolean groundUnder(ServerLevel arena, Session session, ServerPlayer player) {
+    private static boolean groundUnder(ServerLevel arena, Session session, Entity who) {
         int bottom = session.center.getY() + session.meta.minY();
-        BlockPos.MutableBlockPos pos = player.blockPosition().mutable();
+        BlockPos.MutableBlockPos pos = who.blockPosition().mutable();
         for (int y = pos.getY(); y >= bottom; y--) {
             pos.setY(y);
             if (!arena.getBlockState(pos).getCollisionShape(arena, pos).isEmpty()) {

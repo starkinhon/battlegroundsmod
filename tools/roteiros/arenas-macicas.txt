@@ -1,0 +1,168 @@
+# Arenas maciças (28/12): por cima iguais, cratera até a bedrock; cair fora não refaz a arena, metade destruída refaz.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-macicas ; conferir no log "[arena] ...: NN% da arena destruída"
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+
+/soul desafios livre bills
+espera arena bills 2400
+espera 60
+/devc vista primeira
+/devc print macicas/bills-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/bills-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/bills-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+/soul desafios livre joy_boy
+espera arena joy_boy 2400
+espera 60
+/devc vista primeira
+/devc print macicas/joy_boy-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/joy_boy-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/joy_boy-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+/soul desafios livre makima
+espera arena makima 2400
+espera 60
+/devc vista primeira
+/devc print macicas/makima-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/makima-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/makima-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+/soul desafios livre madara
+espera arena madara 2400
+espera 60
+/devc vista primeira
+/devc print macicas/madara-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/madara-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/madara-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+/soul desafios livre rukia
+espera arena rukia 2400
+espera 60
+/devc vista primeira
+/devc print macicas/rukia-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/rukia-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/rukia-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+/soul desafios livre kokushibo
+espera arena kokushibo 2400
+espera 60
+/devc vista primeira
+/devc print macicas/kokushibo-1
+/devc camera lado 60 35
+espera 25
+/devc print macicas/kokushibo-2
+/devc camera jogador
+/execute at @s run fill ~-6 ~-20 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-21 ~6 air
+espera 20
+/devc camera cima 30
+espera 25
+/devc print macicas/kokushibo-3
+/devc camera jogador
+/gamemode survival
+/effect give @s resistance 60 4 true
+espera 50
+/dev info @s
+/gamemode creative
+
+# luta: cair do salão não refaz; metade do chão refaz
+/soul desafios ir kokushibo
+espera arena kokushibo 2400
+/effect give @s resistance 600 4 true
+espera 120
+/gamemode survival
+/devc marca antes da queda
+/execute at @s run tp @s ~55 ~ ~-26
+espera 60
+/dev info @s
+/devc marca depois da queda, sem refazer
+/tp @s ~ ~ ~
+/execute at @e[type=soulsbattlegrounds:kokushibo,limit=1] run fill ~-8 ~-4 ~-8 ~8 ~-1 ~8 air
+espera 100
+/devc marca cratera pequena, sem refazer
+/execute at @s run fill ~-40 ~-4 ~-60 ~40 ~-1 ~10 air
+/execute at @s run fill ~-40 ~-8 ~-60 ~40 ~-5 ~10 air
+espera 30
+/devc print macicas/luta-destruida
+espera 200
+/devc print macicas/luta-refeita
+/dev info @s
+/soul desafios sair
+espera 40
+sair

@@ -551,6 +551,87 @@ def underlay(v, R, depth=32, reach=6):
         v.b[(x, top - depth - 1, z)] = 'minecraft:bedrock'
     return n
 
+def _outside(full):
+    """The air of a boolean grid (x, y, z) that the open sky or the sides reach; the rest of the air is inside something."""
+    air = ~full
+    out = np.zeros_like(full)
+    out[:, -1, :] = air[:, -1, :]
+    for s in (0, -1):
+        out[s] = air[s]; out[:, :, s] = air[:, :, s]
+    n = -1
+    while n != (n := int(out.sum())):
+        for axis in (1, 0, 2):                    # sweep both ways along each axis until nothing changes
+            o = np.moveaxis(out, axis, 0); w = np.moveaxis(air, axis, 0)
+            for i in range(1, o.shape[0]):
+                o[i] |= o[i - 1] & w[i]
+            for i in range(o.shape[0] - 2, -1, -1):
+                o[i] |= o[i + 1] & w[i]
+    return out
+
+def solid_ground(v, R, salas=None, half=None, depth=33, reach=6):
+    """Stark 2026-12-28: the fight floor was a thin skin wherever underlay gives up (hills over y = 2, roofs, streets over
+    a station, brick floors): one technique and everybody was in the void. Every column of the fight circle that still has
+    no bedrock gets ground under its lowest block, `depth` below the fight floor, and bedrock under it; what is seen from
+    above stays as it was, and so do the rooms under the ground.
+    salas = (keep, solid, low, block): a building or a dome that is hollow far down (Makima's tower, Onigashima). Each room
+    keeps the `keep` blocks under its own ceiling; the rest of it, and every room under y = solid, is filled with `block`
+    down to y = low, the bedrock.
+    half: only the square of that half side round the centre (the hall of the Infinity Castle; the void round it is the place).
+    In the end the bedrock of neighbour columns overlaps, so there is no gap between two heights to slip through.
+    Returns the number of blocks put in."""
+    n0 = len(v.b)
+    lim = R + reach
+    if salas:
+        keep, solid, low, block = salas
+        top = max(k[1] for k in v.b) + 2
+        W = lim + 30
+        full = np.zeros((2 * W + 1, top - low + 2, 2 * W + 1), bool)
+        for (x, y, z), b in v.b.items():
+            if abs(x) <= W and abs(z) <= W and low - 1 <= y <= top and _name(b) != 'air':
+                full[x + W, y - low + 1, z + W] = True
+        out = _outside(full)
+        for x in range(-lim, lim + 1):
+            for z in range(-lim, lim + 1):
+                if x * x + z * z > lim * lim or out[x + W, 1, z + W]:
+                    continue
+                room = 0
+                for y in range(top, low, -1):
+                    if full[x + W, y - low + 1, z + W] or out[x + W, y - low + 1, z + W]:
+                        room = 0
+                        continue
+                    room += 1
+                    if room > keep or y < solid:
+                        v.b[(x, y, z)] = block
+                i, k = x + W, z + W
+                if not (out[i - 1, 1, k] or out[i + 1, 1, k] or out[i, 1, k - 1] or out[i, 1, k + 1]):
+                    v.b[(x, low, z)] = 'minecraft:bedrock'         # (not in the outer wall, where it would show)
+    cols = {}
+    for (x, y, z), b in v.b.items():
+        if x * x + z * z <= lim * lim and _name(b) != 'air' and (half is None or max(abs(x), abs(z)) <= half):
+            cols.setdefault((x, z), {})[y] = b
+    beds = {}
+    for (x, z), c in cols.items():
+        bed = [y for y, b in c.items() if _name(b) == 'bedrock']
+        if not bed:
+            if all(y in c and _solid(c[y]) for y in range(-depth, -1)):
+                y = -depth                        # ground all the way already
+            else:
+                b = min(c)
+                y = min(b, 0) - depth
+                mat = _fill_block(c[b]) if _ground(v, x, b, z) else 'minecraft:stone'
+                for k in range(y + 1, b):
+                    v.b[(x, k, z)] = mat
+            v.b[(x, y, z)] = 'minecraft:bedrock'
+            bed = [y]
+        beds[(x, z)] = max(bed)
+    for (x, z), y in beds.items():
+        low = min([beds.get((x + dx, z + dz), y) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))])
+        if y - low > 30:
+            continue                              # the foot of a building, not a slope: past its wall is the outside
+        for k in range(low, y):
+            v.b[(x, k, z)] = 'minecraft:bedrock'
+    return len(v.b) - n0
+
 def illuminate(v, R, altura, target=11, level=14, step=6, reach=12, open_sky=False):
     """Stark 2026-11-13: the closed arenas (Ino's hall, Nanami's sewer, the Infinity Castle, the hideout, the metro) came
     out pitch black in the game. Invisible light blocks on a grid fill the covered air of the fight (and the scenery just
