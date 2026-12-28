@@ -24,7 +24,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //                                   pra lá), no máximo <max> ticks
 //   espera bioma <id> <max>       - espera o jogador estar no bioma <id> (ex.: soulsbattlegrounds:vale_do_fim; o /dev irbioma
 //                                   leva vários segundos achando o lugar), no máximo <max> ticks
-//   espera alvo <tipo> <valor|-> <max> - espera a área aparecer na tela aberta (a do /devc alvo, com o mouse já nela),
+//   espera area <tipo> <valor|-> <max> - espera a área aparecer na tela aberta (a do /devc alvo, com o mouse já nela),
 //                                   no máximo <max> ticks; sem placa de vídeo a tela anda devagar
 //   sair                          - fecha o jogo (salva o mundo)
 //   qualquer outra coisa          - comando, com ou sem "/" (/dev..., /devc..., /soul..., /tp, /tick rate 5...)
@@ -40,8 +40,9 @@ public final class Roteiro {
     private static int proxima;
     private static int espera;
     private static String esperaArena;
+    private static String esperaAlvo;
     private static String esperaBioma;
-    private static String[] esperaAlvo;
+    private static String[] esperaArea;
     private static String nome;
     private static boolean pendenteAuto;
 
@@ -96,6 +97,29 @@ public final class Roteiro {
         pendenteAuto = true;
     }
 
+    private static boolean menu;
+
+    static void noMenu() {
+        menu = true;
+        pendenteAuto = false;
+        try {
+            iniciar(System.getProperty("soulsdev.roteiro"), 60);
+        } catch (IOException e) {
+            SoulsDev.LOGGER.error("[soulsdev] {}", e.getMessage());
+        }
+    }
+
+    // Os comandos que valem sem mundo aberto.
+    private static void semMundo(String comando) {
+        String[] p = comando.split("\\s+");
+        SoulsDev.log(switch (p[1]) {
+            case "print" -> "print " + Gravador.print(p[2]);
+            case "alvo" -> TelaMouse.alvo(p[2], p.length > 3 ? p[3] : "");
+            case "clique" -> TelaMouse.clicar(true, true);
+            default -> "ERRO sem mundo: " + comando;
+        });
+    }
+
     @SubscribeEvent
     public static void entrou(ClientPlayerNetworkEvent.LoggingIn event) {
         String auto = System.getProperty("soulsdev.roteiro");
@@ -112,7 +136,7 @@ public final class Roteiro {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (nome == null || mc.player == null) {
+        if (nome == null || mc.player == null && !menu) {
             return;
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
@@ -125,11 +149,11 @@ public final class Roteiro {
         }
         if (espera > 0) {
             espera--;
-            if (esperaAlvo != null) {
-                boolean chegou = !TelaMouse.alvo(esperaAlvo[0], esperaAlvo[1].equals("-") ? "" : esperaAlvo[1]).startsWith("ERRO");
+            if (esperaArea != null) {
+                boolean chegou = !TelaMouse.alvo(esperaArea[0], esperaArea[1].equals("-") ? "" : esperaArea[1]).startsWith("ERRO");
                 if (chegou || espera == 0) {
-                    SoulsDev.log("roteiro " + nome + ": alvo " + esperaAlvo[0] + " " + esperaAlvo[1] + (chegou ? " na tela" : " NAO apareceu a tempo"));
-                    esperaAlvo = null;
+                    SoulsDev.log("roteiro " + nome + ": area " + esperaArea[0] + " " + esperaArea[1] + (chegou ? " na tela" : " NAO apareceu a tempo"));
+                    esperaArea = null;
                     espera = 0;
                 }
             }
@@ -143,6 +167,18 @@ public final class Roteiro {
                 } else if (espera == 0) {
                     SoulsDev.log("roteiro " + nome + ": bioma " + esperaBioma + " NAO alcançado a tempo");
                     esperaBioma = null;
+                }
+            }
+            if (esperaAlvo != null) {
+                boolean chegou = esperaAlvo.startsWith("fase:") ? TelaMouse.faseX1() == Integer.parseInt(esperaAlvo.substring(5)) : TelaMouse.tem(esperaAlvo);
+                if (chegou || espera == 0) {
+                    SoulsDev.log("roteiro " + nome + ": " + esperaAlvo + (chegou ? " chegou" : " NAO chegou a tempo"));
+                    esperaAlvo = null;
+                    espera = 0;
+                    if (!chegou) {      // o resto não faria sentido (e o outro cliente espera por este)
+                        linhas = List.of("devc print naochegou", "espera 5", "sair");
+                        proxima = 0;
+                    }
                 }
             }
             if (esperaArena != null) {
@@ -176,14 +212,21 @@ public final class Roteiro {
                 }
                 return;
             }
-            if (linha.startsWith("espera alvo ")) {
+            if (linha.startsWith("espera area ")) {
                 String[] p = linha.substring(12).trim().split("\\s+");
                 try {
                     espera = Integer.parseInt(p[2]);
-                    esperaAlvo = p;
+                    esperaArea = p;
                 } catch (RuntimeException e) {
-                    erro(numero, "espera alvo <tipo> <valor|-> <max>: " + linha);
+                    erro(numero, "espera area <tipo> <valor|-> <max>: " + linha);
                 }
+                return;
+            }
+            // espera alvo <id de um botão da tela, ou convite> <max>; espera fase <n do X1> <max>
+            if (linha.startsWith("espera alvo ") || linha.startsWith("espera fase ")) {
+                String[] p = linha.substring(12).trim().split("\\s+");
+                esperaAlvo = (linha.startsWith("espera fase ") ? "fase:" : "") + p[0];
+                espera = Integer.parseInt(p[1]);
                 return;
             }
             if (linha.startsWith("espera bioma ")) {
@@ -213,6 +256,10 @@ public final class Roteiro {
                 return;
             }
             String comando = linha.startsWith("/") ? linha.substring(1) : linha;
+            if (mc.player == null) {
+                semMundo(comando);
+                continue;
+            }
             try {
                 mc.player.connection.sendCommand(comando);
             } catch (RuntimeException e) {
@@ -221,7 +268,7 @@ public final class Roteiro {
         }
         if (nome != null) {
             SoulsDev.log("roteiro fim " + nome);
-            mc.player.displayClientMessage(Component.literal("[devc] roteiro " + nome + " terminou"), false);
+            if (mc.player != null) mc.player.displayClientMessage(Component.literal("[devc] roteiro " + nome + " terminou"), false);
             nome = null;
         }
     }

@@ -189,7 +189,8 @@ public final class ArenaParty {
             return false;
         }
         List<UUID> group = GROUPS.get(a.getUUID());
-        return group != null && group.contains(b.getUUID());
+        // (friends of a group who are fighting each other in an X1 are no mates there)
+        return group != null && group.contains(b.getUUID()) && !X1.rivals(a, b);
     }
 
     // No friendly fire in a group (Stark 2026-11-26, playing with friends: "seus golpes n acertam eles sem querer").
@@ -228,7 +229,8 @@ public final class ArenaParty {
 
     // Same check on the client, from the synced names of the group (never reads GROUPS, which is the server's).
     public static boolean clientMate(net.minecraft.world.entity.Entity e) {
-        return e instanceof net.minecraft.world.entity.player.Player p && clientParty.contains(p.getGameProfile().getName());
+        return e instanceof net.minecraft.world.entity.player.Player p && clientParty.contains(p.getGameProfile().getName())
+                && !X1.clientRival(p);
     }
 
     private static List<String> names(ServerPlayer player) {

@@ -20,22 +20,22 @@ espera 8
 devc print desafios/02-abre
 espera 60
 devc print desafios/03-kuririn
-espera alvo s 1 900
+espera area s 1 900
 espera 12
 devc print desafios/04-golpe
-espera alvo r 1 900
+espera area r 1 900
 espera 8
 devc print desafios/05-premio
-espera alvo m 0 900
+espera area m 0 900
 espera 8
 devc print desafios/06-medalha
-espera alvo d 1 900
+espera area d 1 900
 devc clique
 espera 10
 devc print desafios/07-dificil
-espera alvo d 0 900
+espera area d 0 900
 devc clique
-espera alvo grupo - 900
+espera area grupo - 900
 devc clique
 espera 6
 devc print desafios/08-grupo
@@ -48,8 +48,8 @@ espera 6
 devc print desafios/10-troca
 espera 40
 devc print desafios/11-universo
-espera alvo i ino 900
-espera alvo u 11 900
+espera area i ino 900
+espera area u 11 900
 devc clique
 espera 160
 devc print desafios/12-dungeons

@@ -106,6 +106,14 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<java.util.List<String>>> SKILL_SWAPS = ATTACHMENT_TYPES.register("dungeon_skill_swaps",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
 
+    // Modo X1 (challenge/X1): the real character while the chosen soul is lent, put back when they leave or, if the game closed in
+    // the middle, at the next login. X1_EXTRA: what the Backup does not carry (game mode, potion effects, hunger, the Arsenal).
+    public static final Supplier<AttachmentType<com.starkinhon.battlegroundsmod.challenge.Dungeon.Backup>> X1_BACKUP = ATTACHMENT_TYPES.register("x1_backup",
+            () -> AttachmentType.builder(() -> com.starkinhon.battlegroundsmod.challenge.Dungeon.Backup.EMPTY)
+                    .serialize(com.starkinhon.battlegroundsmod.challenge.Dungeon.Backup.CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<net.minecraft.nbt.CompoundTag>> X1_EXTRA = ATTACHMENT_TYPES.register("x1_extra",
+            () -> AttachmentType.builder(() -> new net.minecraft.nbt.CompoundTag()).serialize(net.minecraft.nbt.CompoundTag.CODEC).copyOnDeath().build());
+
     private ModAttachments() {
     }
 }

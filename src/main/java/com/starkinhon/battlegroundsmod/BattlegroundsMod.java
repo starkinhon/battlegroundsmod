@@ -121,6 +121,7 @@ public class BattlegroundsMod {
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.power.Progression::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.power.SoulSync::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.ChallengeArenas::command);
+        SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.challenge.X1::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::command);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.universe.DragonBallWorld::ballsCommand);
         SoulCommand.addSubcommand(com.starkinhon.battlegroundsmod.command.StaminaCommand::build);

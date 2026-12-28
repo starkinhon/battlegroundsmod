@@ -15,7 +15,7 @@ espera 20
 devc fechar
 devc tecla usar 2
 espera 60
-espera alvo botao - 900
+espera area botao - 900
 devc segurar
 espera 10
 devc print luta/10-segura
@@ -41,13 +41,13 @@ devc print luta/18-venceu
 # a arena manda o jogador de volta 12 s depois da vitória
 espera 160
 devc tecla usar 2
-espera alvo m 0 900
+espera area m 0 900
 espera 60
 devc print luta/19-recorde
-espera alvo u 11 900
+espera area u 11 900
 devc clique
 espera 60
-espera alvo botao - 900
+espera area botao - 900
 devc segurar
 espera 60
 devc print luta/20-dungeons

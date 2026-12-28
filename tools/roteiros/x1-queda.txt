@@ -1,0 +1,13 @@
+# Modo X1: sair do mundo no meio da luta. Depois, no mesmo mundo: x1-queda-volta (tudo tem que estar de volta).
+espera 20
+clear @s
+give @s diamond 7
+xp set @s 12 levels
+effect give @s minecraft:speed 600 1
+soul escolher madara
+espera 5
+data get entity @s Pos
+soul x1 bot gojo sukuna madara
+espera fase 5 900
+espera 20
+sair

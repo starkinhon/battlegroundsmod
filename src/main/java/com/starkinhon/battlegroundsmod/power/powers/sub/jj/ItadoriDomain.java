@@ -709,6 +709,17 @@ public final class ItadoriDomain {
         ACTIVE.remove(active);
     }
 
+    // Gone right now, whatever point it was at (DomainSpace.end).
+    public static void end(LivingEntity caster) {
+        for (Active active : List.copyOf(ACTIVE)) {
+            if (active.caster == caster) {
+                hush(active);
+                release(active);
+                finish(active, false);
+            }
+        }
+    }
+
     private static void comeBack(Active active) {
         if (!active.inside) {
             return;

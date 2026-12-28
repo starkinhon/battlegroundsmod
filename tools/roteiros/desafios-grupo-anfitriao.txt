@@ -12,23 +12,23 @@ devc lan
 espera 20
 devc fechar
 devc tecla usar 2
-espera alvo grupo - 900
+espera area grupo - 900
 devc clique
 espera 20
 devc print grupo/a0-sozinho
-espera alvo g Convidado 4000
+espera area g Convidado 4000
 devc print grupo/a1-lista
 devc clique
 espera 10
 devc print grupo/a2-chamando
-espera alvo sai - 3000
+espera area sai - 3000
 espera 10
 devc print grupo/a3-no-grupo
-espera alvo grupo - 900
+espera area grupo - 900
 devc clique
 espera 10
 devc print grupo/a4-botao
-espera alvo botao - 900
+espera area botao - 900
 devc segurar
 espera 24
 devc print grupo/a5-vs

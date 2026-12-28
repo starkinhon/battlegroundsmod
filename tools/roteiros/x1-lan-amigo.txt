@@ -1,0 +1,61 @@
+# Modo X1 contra um amigo, quem é chamado. No outro cliente: x1-lan-host.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=x1-lan-amigo
+espera 20
+devc janela 1280 720
+clear @s
+give @s gold_ingot 5
+espera alvo chamada 1500
+espera 15
+devc print x1g/01-toast
+devc pausa
+espera 8
+devc print x1g/02-toast-menu
+devc alvo convite 0
+espera 3
+devc clique
+espera fase 1 200
+espera 40
+devc print x1g/03-escolha
+devc alvo alma madara
+devc clique
+espera 20
+devc alvo pronto
+devc clique
+espera fase 2 900
+espera 40
+devc print x1g/04-ele-escolhe
+espera fase 3 900
+espera 20
+devc print x1g/05-roleta
+espera 50
+devc print x1g/06-vs
+espera fase 5 600
+devc print x1g/07-luta
+espera fase 6 600
+espera 8
+devc print x1g/08-ko
+espera fase 5 600
+damage Anfitriao 5000 minecraft:player_attack by @s
+espera 40
+devc print x1g/09-ganhei
+espera fase 8 1200
+espera 50
+devc print x1g/10-derrota
+espera 30
+devc alvo revanche
+devc clique
+espera fase 5 900
+espera 10
+devc pausa
+espera 5
+devc alvo botao desistir
+devc clique
+espera 60
+devc print x1g/11-desisti
+espera fase 0 600
+espera 60
+devc print x1g/12-casa
+data get entity @s Inventory
+data get entity @s Pos
+espera 40
+sair

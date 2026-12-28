@@ -196,8 +196,10 @@ public final class Dungeon {
         return !RUNS.isEmpty() && ChallengeArenas.isArena(level.dimension());
     }
 
+    // Fighting with a borrowed character: in a run, or in an X1 (challenge/X1), where the same rules hold (nothing of it counts for the
+    // real one).
     public static boolean inRun(ServerPlayer player) {
-        return RUNS.containsKey(player.getUUID());
+        return RUNS.containsKey(player.getUUID()) || X1.lent(player);
     }
 
     // ---- start and end
@@ -212,7 +214,7 @@ public final class Dungeon {
         if (!player.isAlive() || player.isSpectator()) {
             return;
         }
-        if (ChallengeArenas.isArena(player.level().dimension()) || ChallengeArenas.inFight(player)
+        if (ChallengeArenas.isArena(player.level().dimension()) || ChallengeArenas.inFight(player) || X1.busy(player)
                 || com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
             say(player, "saia_arena");
             return;
@@ -221,7 +223,7 @@ public final class Dungeon {
         team.add(player);
         for (ServerPlayer mate : ArenaParty.others(player)) {
             if (RUNS.containsKey(mate.getUUID()) || !mate.isAlive() || mate.isSpectator()
-                    || ChallengeArenas.isArena(mate.level().dimension()) || ChallengeArenas.inFight(mate)
+                    || ChallengeArenas.isArena(mate.level().dimension()) || ChallengeArenas.inFight(mate) || X1.busy(mate)
                     || com.starkinhon.battlegroundsmod.intro.Intro.active(mate)) {
                 say(player, "ocupado", mate.getDisplayName());
                 continue;

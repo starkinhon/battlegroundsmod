@@ -1,0 +1,11 @@
+# Depois de x1-queda.
+espera 20
+devc print x1q/volta
+data get entity @s Inventory
+data get entity @s XpLevel
+data get entity @s Pos
+data get entity @s active_effects
+data get entity @s Health
+dev info @s
+espera 20
+sair

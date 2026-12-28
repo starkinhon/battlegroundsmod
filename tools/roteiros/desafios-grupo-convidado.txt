@@ -4,7 +4,7 @@ item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
 espera 20
 devc fechar
 devc tecla usar 2
-espera alvo aceita - 3000
+espera area aceita - 3000
 espera 6
 devc print grupo/b0-convite
 devc clique

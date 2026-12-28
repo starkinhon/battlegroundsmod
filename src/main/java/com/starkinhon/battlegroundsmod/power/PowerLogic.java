@@ -517,6 +517,17 @@ public final class PowerLogic {
         }
     }
 
+    // The soul of a borrowed character (challenge/X1), put on without the moment of choosing one.
+    public static void lend(ServerPlayer player, Power power) {
+        PowerData data = player.getData(ModAttachments.POWER);
+        data.power = power.id();
+        giveSoulWeapon(player, power.id());
+        data.ult = 0;
+        data.resetCombat();
+        PacketDistributor.sendToPlayer(player, new ModPayloads.SyncCharge(-1));
+        sync(player);
+    }
+
     public static void select(ServerPlayer player, Power power) {
         PowerData data = player.getData(ModAttachments.POWER);
         data.power = power.id();

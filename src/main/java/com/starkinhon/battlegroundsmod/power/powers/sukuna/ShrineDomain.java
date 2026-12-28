@@ -292,6 +292,20 @@ public final class ShrineDomain {
         }
     }
 
+    // Gone right now, whatever point it was at (DomainSpace.end).
+    public static void end(LivingEntity caster) {
+        for (Active active : List.copyOf(ACTIVE)) {
+            if (active.caster == caster && !active.yielded) {
+                active.yielded = true;
+                release(active);
+                comeBack(active);
+                com.starkinhon.battlegroundsmod.combat.SkillStop.stop(caster);
+                send(active, M_GONE, 0, -1);
+                ACTIVE.remove(active);
+            }
+        }
+    }
+
     private static void run(Active active, ServerLevel level) {
         LivingEntity caster = active.caster;
         Tasks.add(raw -> {

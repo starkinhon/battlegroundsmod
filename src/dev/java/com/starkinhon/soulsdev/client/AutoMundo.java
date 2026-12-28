@@ -63,6 +63,11 @@ public final class AutoMundo {
         if (roteiro != null) {
             Roteiro.agendarAuto();
         }
+        if ("menu".equals(mundo)) {
+            // -Pmundo=menu: o roteiro começa no menu inicial, sem mundo (só espera, janela, alvo, clique e print)
+            Roteiro.noMenu();
+            return;
+        }
         if (mundo == null) {
             mundo = "SoulsDev";
         }

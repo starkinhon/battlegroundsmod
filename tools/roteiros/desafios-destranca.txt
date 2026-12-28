@@ -16,11 +16,11 @@ espera 20
 devc fechar
 devc tecla usar 2
 espera 120
-espera alvo i bills 900
+espera area i bills 900
 devc clique
 espera 80
 devc print destranca/00-trancado
-espera alvo preso - 900
+espera area preso - 900
 devc clique
 espera 3
 devc print destranca/01-nega

@@ -11,88 +11,88 @@ espera 20
 devc fechar
 devc tecla usar 2
 espera 60
-espera alvo u 0 900
+espera area u 0 900
 devc clique
 espera 10
-espera alvo i bills 900
+espera area i bills 900
 devc clique
 espera 60
 devc print chefes/bills
-espera alvo u 1 900
+espera area u 1 900
 devc clique
 espera 10
-espera alvo i madara 900
+espera area i madara 900
 devc clique
 espera 60
 devc print chefes/madara
-espera alvo u 1 900
+espera area u 1 900
 devc clique
 espera 10
-espera alvo i pain 900
+espera area i pain 900
 devc clique
 espera 60
 devc print chefes/pain
-espera alvo u 2 900
+espera area u 2 900
 devc clique
 espera 10
-espera alvo i gojo 900
+espera area i gojo 900
 devc clique
 espera 60
 devc print chefes/gojo
-espera alvo u 2 900
+espera area u 2 900
 devc clique
 espera 10
-espera alvo i sukuna 900
+espera area i sukuna 900
 devc clique
 espera 60
 devc print chefes/sukuna
-espera alvo u 3 900
+espera area u 3 900
 devc clique
 espera 10
-espera alvo i aizen 900
+espera area i aizen 900
 devc clique
 espera 60
 devc print chefes/aizen
-espera alvo u 4 900
+espera area u 4 900
 devc clique
 espera 10
 espera 60
 devc print chefes/kokushibo
-espera alvo u 5 900
+espera area u 5 900
 devc clique
 espera 10
 espera 60
 devc print chefes/shigaraki
-espera alvo u 6 900
+espera area u 6 900
 devc clique
 espera 10
-espera alvo i joy_boy 900
+espera area i joy_boy 900
 devc clique
 espera 60
 devc print chefes/joy_boy
-espera alvo u 6 900
+espera area u 6 900
 devc clique
 espera 10
-espera alvo i barbanegra 900
+espera area i barbanegra 900
 devc clique
 espera 60
 devc print chefes/barbanegra
-espera alvo u 7 900
+espera area u 7 900
 devc clique
 espera 10
 espera 60
 devc print chefes/makima
-espera alvo u 8 900
+espera area u 8 900
 devc clique
 espera 10
 espera 60
 devc print chefes/saitama
-espera alvo u 9 900
+espera area u 9 900
 devc clique
 espera 10
 espera 60
 devc print chefes/gilgamesh
-espera alvo u 10 900
+espera area u 10 900
 devc clique
 espera 10
 espera 60
