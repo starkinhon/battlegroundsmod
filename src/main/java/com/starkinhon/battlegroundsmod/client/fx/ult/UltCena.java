@@ -9,20 +9,26 @@ import java.util.List;
 import java.util.Map;
 
 import org.joml.Matrix4f;
+import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
+import com.starkinhon.battlegroundsmod.client.fx.BnFx;
 import com.starkinhon.battlegroundsmod.client.fx.DomainScene;
 import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
 import com.starkinhon.battlegroundsmod.client.fx.FxPost;
 import com.starkinhon.battlegroundsmod.client.fx.FxShaders;
 import com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.OpmBlocks;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.SpaceScene;
 import com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltAto.Lente;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Vals;
 
@@ -55,14 +61,26 @@ public final class UltCena {
     private static final int MAX = 8, MAP = 256, NIVEIS = 6;
     private static final List<UltAto> ATOS = new ArrayList<>();
     private static UltAto palco;
+    // over a moment ago: what the old effects still had to fade stays out too, or their sky would blink in after ours
+    private static final Map<UltAto, Double> FINDOS = new HashMap<>();
+    private static final double SOBRA = 4;
 
-    private static TextureTarget hdr, fumaca;
+    private static TextureTarget hdr, outro, segundo, fumaca;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
     private static int alturas;
     private static UltAto alturasDe;
     private static final float[] ALTURA = new float[MAP * MAP];
     private static float topo;
     private static int linha;
+    // the next one to paint the sky, while it takes over from palco, and how far that is
+    private static UltAto vem;
+    private static float virada;
+    // Two people with an ult up at once (Stark 2026-12-28): the sky and the ground are split between palco and par, each on
+    // the side of who used it. divisa: 1 = all palco's, -1 = all par's. When one of them ends the line runs over their side.
+    private static UltAto par, perde;
+    private static float nasce, cai, caiEm, divisa, choque, empurra, escuro;
+    private static float eixo, relogio;
+    private static final float[] PA = new float[2], PB = new float[2];
     private static float parcial, aberto = 1;
     // nothing of it reached the last frame (too far, inside an expansion): the old effects are the ones that show
     private static boolean apagado;
@@ -84,12 +102,21 @@ public final class UltCena {
 
     // Is the new scene showing this one now? (Then the old pieces it takes the place of stay out.)
     public static boolean cobre(String skill) {
-        if (ATOS.isEmpty() || apagado || skill == null || !on()) {
+        if (ATOS.isEmpty() && FINDOS.isEmpty() || apagado || skill == null || !on()) {
             return false;
         }
         for (UltAto a : ATOS) {
             if (a.cobre(skill)) {
                 return true;
+            }
+        }
+        if (!FINDOS.isEmpty()) {
+            double now = agora();
+            FINDOS.values().removeIf(quando -> now - quando > SOBRA || now < quando - 1);
+            for (UltAto a : FINDOS.keySet()) {
+                if (a.cobre(skill)) {
+                    return true;
+                }
             }
         }
         return false;
@@ -114,7 +141,11 @@ public final class UltCena {
     public static void clear() {
         ATOS.forEach(UltAto::livra);
         ATOS.clear();
+        FINDOS.clear();
         palco = null;
+        vem = null;
+        par = null;
+        perde = null;
         alturasDe = null;
         aberto = 1;
     }
@@ -156,6 +187,8 @@ public final class UltCena {
             case "pain.vila" -> new AtoVila(id, embaixo(level, p), now);
             case "goku.genki" -> new AtoGenki(id, embaixo(level, p), now);
             case "shig.fim" -> new AtoFim(id, embaixo(level, p), now);
+            case "barbanegra.terremoto" -> new AtoTerremoto(id, embaixo(level, p), now);
+            case "gilgamesh.enuma" -> new AtoEnuma(id, p, now);
             default -> null;
         };
         if (novo != null) {
@@ -223,6 +256,94 @@ public final class UltCena {
                 }
                 return;
             }
+        }
+    }
+
+    // The newest one of a kind this person is still in the middle of.
+    private static <T extends UltAto> T acha(Class<T> tipo, int id) {
+        for (int i = ATOS.size() - 1; i >= 0; i--) {
+            if (ATOS.get(i).dono == id && tipo.isInstance(ATOS.get(i)) && !ATOS.get(i).cortado()) {
+                return tipo.cast(ATOS.get(i));
+            }
+        }
+        return null;
+    }
+
+    // Is a round wave of the server's at this place one that a scene here already runs by itself?
+    public static boolean anel(Vec3 pos) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a.semAnel() && a.ancora.distanceToSqr(pos) < 140 * 140) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Barba Negra's hole, dome and wave, as they come (BnFx.receive).
+    public static void terremoto(int id, int qual, Vec3 pos) {
+        AtoTerremoto a = ATOS.isEmpty() ? null : acha(AtoTerremoto.class, id);
+        if (a != null) {
+            a.marca(qual, pos, agora());
+        }
+    }
+
+    // Hadō 99 (AizenKit.Goryu): who, from where, where they land and how wide.
+    public static void hado(int id, Vec3 pes, Vec3 alvo, float raio) {
+        poe(new AtoHado(id, pes, alvo, raio, agora()));
+    }
+
+    // Soco Sério (OpmFx.receive): 0 he winds up, 1 the fist lands, 2 he was stopped.
+    public static void soco(int id, int qual, Vec3 pos, Vec3 frente) {
+        AtoSoco a = acha(AtoSoco.class, id);
+        if (qual == 0 || qual == 1 && a == null) {
+            a = new AtoSoco(id, pos, frente, agora());
+            poe(a);
+        }
+        if (a != null && qual == 1) {
+            a.soca(pos, frente, agora());
+        } else if (a != null && qual == 2) {
+            a.corta(agora());
+        }
+    }
+
+    // King Kong Gun (LuffyFx): the arm goes, then the fist gets there (pos = where).
+    public static void kong(int id, boolean bateu, Vec3 pos, Vec3 frente) {
+        if (!bateu) {
+            poe(new AtoKong(id, pos, frente, agora()));
+            return;
+        }
+        AtoKong a = acha(AtoKong.class, id);
+        if (a != null) {
+            a.bate(pos, agora());
+        }
+    }
+
+    // The Domínio do Monarca (JwDominio.receive), t seconds old.
+    public static void dominio(int id, Vec3 pos, float t) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoDominio d && d.dono == id && !d.cortado() && d.ancora.distanceToSqr(pos) < 4) {
+                return;
+            }
+        }
+        AtoDominio d = new AtoDominio(id, pos, agora());
+        d.acerta(agora(), UltAto.INI + t);
+        poe(d);
+    }
+
+    // Kokushibo's 16th Form (MoonFormsRenderer.receive).
+    public static void lua(int id, Vec3 pes, Vec3 frente, com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonForms.Form forma,
+            com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonForms.Basis base) {
+        poe(new AtoLua(id, pes, frente, forma, base, agora()));
+    }
+
+    // Enuma Elish's turning points (GgFx.receive): 3 the beam got there, 4 the space tears, 5 it closes.
+    public static void enuma(int id, int qual, Vec3 pos) {
+        AtoEnuma a = acha(AtoEnuma.class, id);
+        if (a != null) {
+            a.marca(qual, pos, agora());
         }
     }
 
@@ -335,9 +456,25 @@ public final class UltCena {
         while (ATOS.size() > MAX) {
             UltAto velho = ATOS.remove(0);
             velho.livra();
-            if (velho == palco) {
-                palco = null;
+            larga(velho);
+        }
+    }
+
+    // It is over: who was coming in is the one now.
+    private static void larga(UltAto a) {
+        if (a == palco) {
+            palco = par != null ? par : vem;
+            par = null;
+            perde = null;
+            vem = null;
+            if (palco != null) {
+                palco.foco = 1;
             }
+        } else if (a == vem) {
+            vem = null;
+        } else if (a == par) {
+            par = null;
+            perde = null;
         }
     }
 
@@ -425,13 +562,15 @@ public final class UltCena {
             a.tempo(now);
             if (a.acabou()) {
                 a.livra();
-                if (a == palco) {
-                    palco = null;
-                }
+                larga(a);
                 it.remove();
+                FINDOS.put(a, now);
             }
         }
-        if (ATOS.isEmpty() || !on() || escondido(camera)) {
+        if (ATOS.isEmpty()) {
+            return;
+        }
+        if (!on() || escondido(camera)) {
             apagado = true;
             return;
         }
@@ -451,13 +590,23 @@ public final class UltCena {
         }
     }
 
-    // Only one repaints the sky and the light: the strongest near, and it hands over with a fade.
+    private static float nota(UltAto a, Vec3 cam) {
+        double d = a.centro().distanceTo(cam);
+        return a.fora || d > 320 ? 0 : (float) (a.peso() * a.vale() * (1 + (a == palco ? .4 : 0)) / (60 + d));
+    }
+
+    // It was cut, or what is left of it is just enough for the line to run over it.
+    private static boolean acabando(UltAto a) {
+        return a.cortado() || a.t > a.fim() - 1.9f || !a.ceuFica() && a.pico > .5f && a.escuro < .4f * a.pico;
+    }
+
+    // The strongest near repaints the sky and the light. With another person's up as well the two share it; a second one of
+    // the same person takes over with a fade.
     private static void escolhe(Vec3 cam, float dt) {
         UltAto melhor = null;
         double nota = 0;
         for (UltAto a : ATOS) {
-            double d = a.centro().distanceTo(cam);
-            double n = d > 320 ? 0 : a.peso() * (1 + (a == palco ? .4 : 0)) / (60 + d);
+            double n = nota(a, cam);
             if (n > nota) {
                 nota = n;
                 melhor = a;
@@ -470,11 +619,129 @@ public final class UltCena {
             }
         }
         if (palco != null) {
-            palco.foco = Mth.clamp(palco.foco + (palco == melhor ? dt : -dt) * 2.2f, 0, 1);
-            if (palco != melhor && palco.foco <= 0) {
-                palco = melhor;
+            if (par != null) {
+                divide(cam, dt);
+                return;
+            }
+            if (vem == null && !acabando(palco)) {
+                float forte = 0;
+                for (UltAto a : ATOS) {
+                    float n = a.dono == palco.dono || a.pico < .04f || acabando(a) || a.t > a.fim() - 3 ? 0 : nota(a, cam);
+                    if (n > forte) {
+                        forte = n;
+                        par = a;
+                    }
+                }
+                if (par != null && palco.pico < .04f) {
+                    // nothing of the first one is up there yet: the sky is the other's
+                    palco = par;
+                    par = null;
+                }
+                if (par != null) {
+                    par.foco = 1;
+                    perde = null;
+                    nasce = cai = empurra = 0;
+                    onde(palco, PA, 1);
+                    onde(par, PB, 1);
+                    eixo = (float) Math.atan2(PB[1] - PA[1], PB[0] - PA[0]);
+                    divide(cam, dt);
+                    return;
+                }
+            }
+            // another one near is the strong one now: its sky comes in over this one, and the real sky never shows between them
+            if (vem == null && melhor != null && melhor != palco && melhor.pico >= .04f) {
+                vem = melhor;
+                vem.foco = 1;
+                virada = 0;
+            }
+            if (vem != null && (virada += dt * 1.7f) >= 1) {
+                palco = vem;
+                palco.foco = 1;
+                vem = null;
+            } else {
+                palco.foco = Mth.clamp(palco.foco + (melhor != null ? dt : -dt) * 2.2f, 0, 1);
+                if (melhor == null && palco.foco <= 0) {
+                    palco = null;
+                }
             }
         }
+    }
+
+    // Where the line between the two skies is now.
+    private static void divide(Vec3 cam, float dt) {
+        relogio = (relogio + dt) % 3600;
+        palco.foco = Math.min(1, palco.foco + dt * 2.2f);
+        nasce += dt / 1.5f;
+        if (perde == null && (acabando(palco) || acabando(par))) {
+            // both at once: the one with less left of it goes
+            boolean primeiro = acabando(palco) && (!acabando(par) || par.fim() - par.t > palco.fim() - palco.t || par.cortado());
+            perde = primeiro ? palco : par;
+            escuro = perde.v.get("uDark");
+        }
+        // whoever burns brighter pushes the line; the smoothing keeps it a shove, never a jump
+        empurra += (forca(palco) - forca(par) - empurra) * (1 - (float) Math.exp(-dt * 2.6f));
+        float k = UltAto.mx(1, .05f * Mth.sin(relogio * 2.3f) + .03f * Mth.sin(relogio * 5.1f + 1) + .3f * empurra, UltAto.lento(nasce));
+        if (perde != null) {
+            cai += dt / 1.5f;
+            caiEm = UltAto.lento(cai);
+            k = UltAto.mx(k, perde == par ? 1.12f : -1.12f, caiEm);
+        } else {
+            caiEm = 0;
+        }
+        divisa = k;
+        choque = UltAto.cl(UltAto.lento(nasce) * 1.6f, 0, 1) * (1 - UltAto.cl((caiEm - .9f) / .1f, 0, 1));
+        // the line follows the two of them, slow to turn when they are in each other's face
+        float anda = 1 - (float) Math.exp(-dt * 3);
+        onde(palco, PA, anda);
+        onde(par, PB, anda);
+        double dx = PB[0] - PA[0], dz = PB[1] - PA[1], longe = Math.sqrt(dx * dx + dz * dz);
+        if (longe > .5) {
+            float vira = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(dz, dx)) - (float) Math.toDegrees(eixo));
+            float ate = (float) Math.min(1.2, .12 + longe * .035) * dt;
+            eixo += UltAto.cl((float) Math.toRadians(vira) * anda, -ate, ate);
+        }
+        if (cai >= 1) {
+            perde.fora = true;
+            palco = perde == palco ? par : palco;
+            palco.foco = 1;
+            par = null;
+            perde = null;
+        }
+    }
+
+    private static float forca(UltAto a) {
+        return .6f * Math.min(1, a.v.get("uDark")) + .4f * Math.min(1, a.v.get("uLuz"));
+    }
+
+    // Who used it, in the world, or where they were last seen.
+    private static void onde(UltAto a, float[] p, float anda) {
+        Entity e = a.entidade();
+        if (e == null && anda < 1) {
+            return;
+        }
+        Vec3 q = e == null ? a.centro() : e.getPosition(parcial);
+        p[0] += ((float) q.x - p[0]) * anda;
+        p[1] += ((float) q.z - p[1]) * anda;
+    }
+
+    // The colour each one's cloud and lightning take where the two skies meet.
+    private static float[] cor(UltAto a) {
+        return switch (a.nome) {
+            case "terremoto" -> new float[] {.56f, .24f, 1.05f};
+            case "hado" -> new float[] {1.1f, .66f, .3f};
+            case "enuma" -> new float[] {1.15f, .16f, .14f};
+            case "meteoro" -> new float[] {1.15f, .5f, .16f};
+            case "roxo" -> new float[] {.74f, .3f, 1.15f};
+            case "bills" -> new float[] {1.05f, .28f, .85f};
+            case "vila" -> new float[] {.72f, .74f, 1.05f};
+            case "fim" -> new float[] {.78f, .68f, .55f};
+            case "genki" -> new float[] {.28f, .68f, 1.15f};
+            case "soco" -> new float[] {.95f, .97f, 1};
+            case "kong" -> new float[] {1.15f, .3f, .2f};
+            case "dominio" -> new float[] {.16f, .5f, 1.15f};
+            case "lua" -> new float[] {.6f, .5f, 1.1f};
+            default -> new float[] {1, 1, 1};
+        };
     }
 
     // What the weight of the scene in front takes down.
@@ -489,34 +756,101 @@ public final class UltCena {
         // from inside a cave the sky's dark doesn't reach
         float quer = teto ? UltAto.su(level.getBrightness(LightLayer.SKY, BlockPos.containing(cam)) / 6f) : 1;
         aberto += (quer - aberto) * (1 - (float) Math.exp(-dt * 4));
-        float longe = 1 - UltAto.su(((float) a.centro().distanceTo(cam) - 230) / 80);
         for (UltAto x : ATOS) {
             x.noite = 1 - dia;
             x.quadro(now);
+            x.escuro = x.v.get("uDark");
+            x.pico = Math.max(x.pico, x.escuro);
             comuns(x, event, level, camera, cam, now, dia, mc);
         }
         Vals v = a.v;
-        float foco = UltAto.su(a.foco) * longe;
-        for (String s : PESAM) {
-            v.set(s, v.get(s) * foco * (s.equals("uDark") ? aberto : 1));
+        if (par != null) {
+            // near one of them is near the fight: neither side gives in to the distance alone
+            float perto = (float) Math.min(a.centro().distanceTo(cam), par.centro().distanceTo(cam));
+            pesa(a, perto);
+            pesa(par, perto);
+            if (perde != null) {
+                // its sky stays as it was until the line gets there
+                perde.v.set("uDark", Math.max(perde.v.get("uDark"), escuro * choque));
+            }
+        } else {
+            pesa(a, (float) a.centro().distanceTo(cam));
         }
-        a.pesa(foco * aberto);
+        if (vem != null) {
+            pesa(vem, (float) vem.centro().distanceTo(cam));
+        }
         mapa(level, a);
-        v.set("uAltR", mapaX - (float) a.ancora.x, mapaZ - (float) a.ancora.z, MAP, topo);
+        v.set("uAltR", mapaX - (float) a.ancora.x, mapaZ - (float) a.ancora.z, MAP, topo).set("uAltY", 0);
         for (UltAto x : ATOS) {
             if (x != a) {
-                x.v.set("uAltR", v.all("uAltR"));
+                float dy = (float) (a.ancora.y - x.ancora.y);
+                x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
             }
         }
 
+        // loose blocks go in before the repaint, so the scene lights them like the ground they came from
+        boolean mexeu = false;
+        Matrix4fStack vista = RenderSystem.getModelViewStack();
+        vista.pushMatrix();
+        vista.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+        try {
+            main.bindWrite(true);
+            mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam);
+            for (UltAto x : ATOS) {
+                if (x.centro().distanceTo(cam) < 260) {
+                    main.bindWrite(true);
+                    mexeu |= x.blocos(cam);
+                }
+            }
+        } finally {
+            RenderSystem.restoreProjectionMatrix();
+            vista.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
         UltGl.begin();
+        for (UltAto x : ATOS) {
+            if (x.centro().distanceTo(cam) < 260) {
+                main.bindWrite(true);
+                mexeu |= x.terra();
+            }
+        }
+        if (mexeu) {
+            FxPost.captureScene();
+        }
         hdr = UltGl.fit(hdr, w, h, true);
         hdr.copyDepthFrom(main);
         hdr.bindWrite(true);
         UltGl.texture("uCena", FxPost.sceneColor());
         UltGl.texture("uProf", FxPost.sceneDepth());
         UltGl.texture("uAlt", alturas);
-        UltGl.screen("cena_" + a.nome, v, null, false);
+        if (par != null) {
+            outro = UltGl.fit(outro, w, h, false);
+            outro.bindWrite(true);
+            UltGl.screen("cena_" + a.nome, v, null, false);
+            segundo = UltGl.fit(segundo, w, h, false);
+            segundo.bindWrite(true);
+            UltGl.screen("cena_" + par.nome, par.v, null, false);
+            hdr.bindWrite(true);
+            UltGl.texture("uA", outro.getColorTextureId());
+            UltGl.texture("uB", segundo.getColorTextureId());
+            float mx = (PA[0] + PB[0]) / 2 - (float) a.ancora.x, mz = (PA[1] + PB[1]) / 2 - (float) a.ancora.z;
+            float meia = Math.max(.5f, (float) Math.hypot(PB[0] - PA[0], PB[1] - PA[1]) / 2), ex = Mth.cos(eixo) * meia, ez = Mth.sin(eixo) * meia;
+            UltGl.screen("divide", v, new Vals().set("uPA", mx - ex, 0, mz - ez).set("uPB", mx + ex, 0, mz + ez).set("uCor1", cor(a)).set("uCor2", cor(par))
+                    .set("uDiv", divisa).set("uChoque", choque * aberto).set("uT", relogio), false);
+        } else {
+            UltGl.screen("cena_" + a.nome, v, null, false);
+        }
+        if (vem != null) {
+            outro = UltGl.fit(outro, w, h, false);
+            outro.bindWrite(true);
+            UltGl.screen("cena_" + vem.nome, vem.v, null, false);
+            hdr.bindWrite(true);
+            UltGl.texture("uA", outro.getColorTextureId());
+            UltGl.screen("troca", v, new Vals().set("uK", UltAto.su(virada)), true);
+        }
         boolean solidas = false;
         for (UltAto x : ATOS) {
             x.solidas = false;
@@ -550,11 +884,19 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             peso = Math.max(peso, x.peso());
         }
-        UltGl.screen("sai", v, new Vals().set("uK", brilha ? a.bloom : 0).set("uForca", peso), false);
+        UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso), false);
         if (solidas) {
             main.copyDepthFrom(hdr);
             FxPost.refreshDepth();
         }
+    }
+
+    private static void pesa(UltAto a, float longe) {
+        float foco = UltAto.su(a.foco) * (1 - UltAto.su((longe - 230) / 80));
+        for (String s : PESAM) {
+            a.v.set(s, a.v.get(s) * foco * (s.equals("uDark") ? aberto : 1));
+        }
+        a.pesa(foco * aberto);
     }
 
     private static void brilho(int w, int h, Vals v, float limite) {

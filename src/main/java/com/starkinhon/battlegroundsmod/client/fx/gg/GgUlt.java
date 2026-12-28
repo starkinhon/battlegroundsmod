@@ -15,6 +15,7 @@ import org.joml.Vector3f;
 import com.starkinhon.battlegroundsmod.client.fx.BnFx;
 import com.starkinhon.battlegroundsmod.client.fx.HandTrack;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.GgNet;
 
 import net.minecraft.util.Mth;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 // V, Enuma Elish, as in the preview (7skills.js, SCENES.enuma): Ea slides out of its portal, the hand takes it, the three
 // cylinders spin up, the whirl grows out of the blade to the clouds and is sucked back into it, the beam cuts, the space
 // tears and closes. Times are seconds since Ea was called; the server's cut (GgNet.EA_CUT) sets the beam's own clock.
-final class GgUlt {
+public final class GgUlt {
     static final float PX = .0586f;
     private static final float BLADE = 28 * PX;
     // the last moments: Ea goes back into the Treasury
@@ -70,6 +71,27 @@ final class GgUlt {
     }
 
     private GgUlt() {
+    }
+
+    // What the ult's scene (ult/AtoEnuma) follows: seconds since the call, where the sword is, and the cut.
+    public record Espada(double t, Vec3 pe, float yaw, Vec3 guarda, Vec3 ponta, Vector3f dir, double corte, Vec3 de, Vector3f rumo, float longe, boolean parou, Vec3 portal) {
+    }
+
+    public static Espada espada(int owner) {
+        Ea e = ALL.get(owner);
+        if (e == null) {
+            return null;
+        }
+        double T = GgFx.clock();
+        boolean tem = e.pos != null;
+        Vec3 meio = e.w(.4, .4, 1.5);
+        return new Espada(T - e.t0, e.foot, e.yaw, tem ? e.along(6 * PX) : meio, tem ? e.along(34 * PX) : meio, tem ? e.rot.transform(new Vector3f(0, 1, 0)) : new Vector3f(0, 1, 0),
+                e.cutAt < 0 ? -1 : T - e.cutAt, e.cutFrom, e.cutDir, e.cutLength, e.stopAt >= 0, e.gate.p);
+    }
+
+    // the whole scene is the ult's own (UltCena): the old sky, whirl and lamps stay out
+    private static boolean cena() {
+        return UltCena.cobre("gilgamesh.enuma");
     }
 
     static boolean active() {
@@ -196,7 +218,7 @@ final class GgUlt {
             }
         }
         storm = closed ? Math.min(1, storm + dt * .42f) : Math.max(0, storm - dt * .32f);
-        if (storm > 0) {
+        if (storm > 0 && !cena()) {
             spin += dt * storm * .9f;
             Vec3 up = eye.add(0, 110, 0).subtract(cam);
             float h = Math.max(.12f, (float) (up.normalize().y) + .12f);
@@ -322,6 +344,9 @@ final class GgUlt {
     }
 
     private static void vortex(Vec3 o, Vector3f dir, float L, float R, Vec3 cam, float head, float tail, float spin, float flow, float fade, int mode, float heat) {
+        if (cena()) {
+            return;
+        }
         Vector3f z = new Vector3f(dir).normalize(), x = new Vector3f(0, 1, 0).cross(z);
         if (x.lengthSquared() < 1e-3f) {
             x.set(1, 0, 0);
@@ -424,10 +449,13 @@ final class GgUlt {
 
     // how far the storm has closed the sky
     static float dark() {
-        return GgFx.smooth(storm);
+        return cena() ? 0 : GgFx.smooth(storm);
     }
 
     static void lamps(GgLamps.Sink out) {
+        if (cena()) {
+            return;
+        }
         for (Ea e : ALL.values()) {
             if (e.seen && e.pos != null && e.hot > .04f) {
                 Vec3 q = e.along(34 * PX);

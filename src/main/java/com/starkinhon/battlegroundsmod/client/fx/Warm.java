@@ -96,6 +96,10 @@ public final class Warm {
         }
     }
 
+    // Whose ults have the scene of their own (client/fx/ult).
+    private static final java.util.Set<String> ULTS = java.util.Set.of("uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku", "gilgamesh", "barbanegra",
+            "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon");
+
     private static void start(String power) {
         switch (power) {
             case "uchiha_ghost" -> animations(List.of("madara"));
@@ -124,9 +128,11 @@ public final class Warm {
             case "manipulator" -> EscModel.warm("dragao_aizen");
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");
-            case "uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku" -> com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.warm();
             default -> {
             }
+        }
+        if (ULTS.contains(power)) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.warm();
         }
     }
 

@@ -122,6 +122,12 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov.class, com.starkinhon.battlegroundsmod.client.fx.ult.UltCena::onFov);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov.class,
                 com.starkinhon.battlegroundsmod.client.ShoulderCam::onFov);
+        // The big attacks' light camera over Shoulder Surfing's (only with that mod installed).
+        if (com.starkinhon.battlegroundsmod.client.ShoulderCam.shoulderSurfingLoaded()) {
+            NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt::onFrameEnd);
+            NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre.class,
+                    com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt::onLayer);
+        }
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.clear();
             com.starkinhon.battlegroundsmod.client.TalkScreen.clear();

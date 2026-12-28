@@ -148,6 +148,10 @@ public final class EpicFx {
                 add(v);
             }
             case RuinNet.RING -> {
+                if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.anel(pos)) {
+                    // the ult's scene runs its own wave over the ground
+                    return;
+                }
                 Vol v = new Vol();
                 v.at = pos;
                 v.R = (float) dir.x;
@@ -419,8 +423,25 @@ public final class EpicFx {
             return done;
         });
         ships(level, camera, now);
-        blocks(level, camera, now);
+        if (!cedo) {
+            blocks(level, camera, now);
+        }
+        cedo = false;
         volumes(camera, now);
+    }
+
+    // drawn already this frame, under the big ults' scene
+    private static boolean cedo;
+
+    // The same blocks, before the big ults repaint the world (UltCena): drawn after it they stayed in plain daylight. True = drew.
+    public static boolean blocosCedo(Vec3 camera) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || DEBRIS.isEmpty() && WAVES.isEmpty()) {
+            return false;
+        }
+        cedo = true;
+        blocks(level, camera, now());
+        return true;
     }
 
     // The flying blocks and the ground lifting under the tremors: copies of the real blocks.

@@ -58,6 +58,21 @@ public final class MoonForms {
     public record Frame(List<Ribbon> ribbons, List<Moon> moons, List<Spark> sparks, double flash, double shake) {
     }
 
+    // One cut of the 16th Form: when it leaves, when it lands, where (feet, in the form's own axes) and the side it goes to.
+    public record Corte(double sai, double bate, double[] onde, double[] lado) {
+    }
+
+    // The 16th's cuts as they are now, in order (none for the other forms).
+    public static java.util.List<Corte> cortes(Form f) {
+        java.util.List<Corte> out = new java.util.ArrayList<>();
+        if ((f instanceof Linger pousa ? pousa.base() : f) instanceof MoonFormsAwakened.Form16 l) {
+            for (MoonFormsAwakened.Form16.Cut c : l.cuts) {
+                out.add(new Corte(c.o.t0, c.hit, c.g, c.o.e1));
+            }
+        }
+        return out;
+    }
+
     public abstract static class Form {
         public double end;
         // Drawn in the awakened colours (lilac cuts with a black edge, blue moons): the forms of the stretched sword.

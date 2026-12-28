@@ -19,6 +19,7 @@ import com.starkinhon.battlegroundsmod.power.powers.opm.OpmOmni;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape.Frame;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -173,9 +174,15 @@ public final class OpmFx {
                         drop(m);
                         MOVES.remove(m);
                     }
+                    if (kind == SubNet.OPM_SOCO) {
+                        UltCena.soco(id, 2, pos, dir);
+                    }
                     return;
                 }
                 Frame f = Frame.of(pos, dir);
+                if (kind == SubNet.OPM_SOCO) {
+                    UltCena.soco(id, b > 0.5f ? 1 : 0, f.origin(), f.forward());
+                }
                 if (m == null) {
                     m = new Move(kind, id, seed, now, f);
                     MOVES.add(m);
@@ -569,7 +576,7 @@ public final class OpmFx {
             return;
         }
         double s = t < silEnd ? smooth((t - OpmShape.T_FACE) / 0.5) : 1 - smooth((t - silEnd) / 0.35);
-        if (s > sil) {
+        if (s > sil && !(m.kind == SubNet.OPM_SOCO && UltCena.cobre("opm.soco_serio"))) {
             sil = (float) s;
             silAt = o;
         }
@@ -586,13 +593,15 @@ public final class OpmFx {
 
     private static void soco(Move m, double t, double prev, double dt, double now, double time, Vec3 cam) {
         Frame f = m.f;
+        // the scene of the ults does the sky, the air and the dust (ult/AtoSoco)
+        boolean cena = UltCena.cobre("opm.soco_serio");
         silence(m, t, OpmShape.T_P + OpmShape.HSTOP, OpmShape.T_P - 0.15, "マジ殴り", "caption.soulsbattlegrounds.opm.soco");
         Vec3 fist = f.world(-0.12, 1.42, 0.95);
         if (t > OpmShape.T_WIND && t < OpmShape.T_P) {
             double k = (t - OpmShape.T_WIND) / (OpmShape.T_P - OpmShape.T_WIND);
             // the ground's little stones come up and float
-            if (m.pebbles.size() < 46 && rnd() < dt * 60) {
-                double a = -1.2 + rnd() * 2.6, r = 1.1 + rnd() * 3.4;
+            if (m.pebbles.size() < (cena ? 70 : 46) && rnd() < dt * (cena ? 90 : 60)) {
+                double a = cena ? rnd() * 6.283 : -1.2 + rnd() * 2.6, r = cena ? 1.3 + Math.sqrt(rnd()) * 6.5 : 1.1 + rnd() * 3.4;
                 Vec3 p = f.world(Math.cos(a) * r, 0.05, Math.sin(a) * r + 0.6);
                 OpmBlocks.Deb d = OpmBlocks.spawn(OpmBlocks.stateAt(p.x, p.z, false), p, new Vec3(0, 0.6 + rnd() * 1.6, 0),
                         0.06 + Math.pow(rnd(), 2.5) * 0.16, true, 0);
@@ -627,7 +636,7 @@ public final class OpmFx {
         double F = OpmShape.frontAt(tp);
         Matrix4f M = frame(f, cam);
         // the tube, its halo, its core
-        if (tp < 2.9) {
+        if (tp < 2.9 && !cena) {
             float alpha = (float) (1 - smooth((tp - 2.2) / 0.6));
             OpmMesh.P p = OpmMesh.p(OpmMesh.TUBE);
             p.len = (float) Math.max(1, F);
@@ -647,7 +656,7 @@ public final class OpmFx {
             OpmMesh.queue(OpmMesh.Mesh.TUBE, M, p, OpmMesh.FRONT, 23);
         }
         // the Mach disc at its front
-        if (tp < OpmShape.TFRONT + 0.35) {
+        if (tp < OpmShape.TFRONT + 0.35 && !cena) {
             float R = (float) (OpmShape.rad(F) * 2.3);
             OpmMesh.P p = OpmMesh.p(OpmMesh.MACH);
             p.alpha = (float) (1 - smooth((tp - OpmShape.TFRONT) / 0.35));
@@ -657,9 +666,11 @@ public final class OpmFx {
             OpmMesh.queue(OpmMesh.Mesh.QUAD, q, p, OpmMesh.BOTH, 20);
         }
         // the steam cone at the fist
-        cone(M, new Vector3f(-0.12f, 1.42f, 0.95f), tp, 0.5, 0.4, 3.1, 0.7, 1.6, 0.35, 0.5, m.seedTube);
+        if (!cena) {
+            cone(M, new Vector3f(-0.12f, 1.42f, 0.95f), tp, 0.5, 0.4, 3.1, 0.7, 1.6, 0.35, 0.5, m.seedTube);
+        }
         // the dust walls along the trench
-        if (tp < 7.5) {
+        if (tp < 7.5 && !cena) {
             OpmMesh.P p = OpmMesh.p(OpmMesh.DUST);
             p.len = (float) OpmShape.LMAX;
             p.tp = (float) tp;
@@ -670,8 +681,10 @@ public final class OpmFx {
             p.glow = false;
             OpmMesh.queue(OpmMesh.Mesh.HALF, M, p, OpmMesh.BOTH, 18);
         }
-        dustRing(f.origin(), tp, 42, 2.6, m.seedDust, cam);
-        clouds(f, 0, 110, 170 * (1 - Math.pow(1 - clamp((tp - 0.35) / 3.2, 0, 1), 2.6)) * (1 - smooth((tp - 9) / 4)), time, cam);
+        if (!cena) {
+            dustRing(f.origin(), tp, 42, 2.6, m.seedDust, cam);
+            clouds(f, 0, 110, 170 * (1 - Math.pow(1 - clamp((tp - 0.35) / 3.2, 0, 1), 2.6)) * (1 - smooth((tp - 9) / 4)), time, cam);
+        }
         // the ground torn out of the trench as the front passes
         double to = Math.min(F, 182);
         if (F > m.fPrev) {

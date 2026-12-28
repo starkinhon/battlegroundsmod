@@ -315,7 +315,24 @@ public final class OpmBlocks {
         }
     }
 
+    // drawn already this frame, under the big ults' scene
+    private static boolean cedo;
+
+    // The same pieces, before the big ults repaint the world (UltCena), so its light falls on them too. True = drew.
+    public static boolean blocosCedo(Vec3 cam) {
+        if (DEB.isEmpty()) {
+            return false;
+        }
+        render(cam);
+        cedo = true;
+        return true;
+    }
+
     static void render(Vec3 cam) {
+        if (cedo) {
+            cedo = false;
+            return;
+        }
         if (DEB.isEmpty()) {
             return;
         }
