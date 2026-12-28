@@ -160,7 +160,7 @@ public final class ShoulderCam {
         // the point the player's own look hits (from the real eyes, the ones the game aims from, not the smoothed ones
         // the camera rides on): the crosshair is drawn there
         Vec3 aimEye = player.getEyePosition(partialTick);
-        aimPoint = aimEye.add(look.scale(aimed(mc, player, aimEye, look)));
+        aimPoint = aimEye.add(look.scale(aimed(mc, player, aimEye, look, AIM_RANGE)));
         camPosition = position;
         camLook = view;
         camLeft = left;
@@ -177,7 +177,7 @@ public final class ShoulderCam {
     }
 
     // How much of offset (0 to 1) is clear of blocks, tested from 8 corners round origin like vanilla's third person.
-    private static double freeFraction(Minecraft mc, Entity player, Vec3 origin, Vec3 offset) {
+    static double freeFraction(Minecraft mc, Entity player, Vec3 origin, Vec3 offset) {
         double length = offset.length();
         if (length < 1.0E-4) {
             return 1;
@@ -196,14 +196,14 @@ public final class ShoulderCam {
         return Mth.clamp(best / length, 0, 1);
     }
 
-    // How far along the look the first block or body is (AIM_RANGE when nothing).
-    private static double aimed(Minecraft mc, LocalPlayer player, Vec3 eye, Vec3 look) {
-        Vec3 end = eye.add(look.scale(AIM_RANGE));
+    // How far along the look the first block or body is (range when nothing).
+    static double aimed(Minecraft mc, LocalPlayer player, Vec3 eye, Vec3 look, double range) {
+        Vec3 end = eye.add(look.scale(range));
         HitResult block = mc.level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        double distance = block.getType() == HitResult.Type.MISS ? AIM_RANGE : block.getLocation().distanceTo(eye);
+        double distance = block.getType() == HitResult.Type.MISS ? range : block.getLocation().distanceTo(eye);
         double bodies = Math.min(distance, ENTITY_RANGE);
         Vec3 stop = eye.add(look.scale(bodies));
-        AABB box = player.getBoundingBox().expandTowards(look.scale(bodies)).inflate(1);
+        AABB box = new AABB(eye, stop).minmax(player.getBoundingBox()).inflate(1);
         EntityHitResult body = ProjectileUtil.getEntityHitResult(player, eye, stop, box,
                 e -> !e.isSpectator() && e.isPickable() && !e.isInvisibleTo(player), bodies * bodies);
         return body == null ? distance : body.getLocation().distanceTo(eye);
@@ -237,18 +237,27 @@ public final class ShoulderCam {
                 || mc.getDebugOverlay().showDebugScreen() || mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) {
             return;
         }
+        drawCrosshair(graphics, aimPoint, camPosition, camLook, camLeft, camUp);
+    }
+
+    // The same crosshair for another camera (ShoulderSurfingUlt).
+    static void drawCrosshair(GuiGraphics graphics, Camera camera, Vec3 point) {
+        drawCrosshair(graphics, point, camera.getPosition(), new Vec3(camera.getLookVector()), new Vec3(camera.getLeftVector()), new Vec3(camera.getUpVector()));
+    }
+
+    private static void drawCrosshair(GuiGraphics graphics, Vec3 point, Vec3 from, Vec3 look, Vec3 left, Vec3 up) {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
                 GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
         // the aimed point on the screen (the same projection as the world: the camera's frame and field of view)
-        Vec3 d = aimPoint.subtract(camPosition);
-        double ahead = d.dot(camLook);
+        Vec3 d = point.subtract(from);
+        double ahead = d.dot(look);
         int w = graphics.guiWidth(), h = graphics.guiHeight();
         double x = w / 2.0, y = h / 2.0;
         if (ahead > 0.05) {
             double scale = (h / 2.0) / Math.tan(Math.toRadians(fov) / 2.0);
-            x -= d.dot(camLeft) / ahead * scale;
-            y -= d.dot(camUp) / ahead * scale;
+            x -= d.dot(left) / ahead * scale;
+            y -= d.dot(up) / ahead * scale;
         }
         int cx = Mth.clamp((int) Math.round(x), 8, w - 8);
         int cy = Mth.clamp((int) Math.round(y), 8, h - 8);

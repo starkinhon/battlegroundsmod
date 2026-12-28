@@ -346,7 +346,8 @@ public final class BiomeAmbience {
     // Returns how many loops it started (0 or 1).
     private static int tickBed(Minecraft mc, Scene s, Bed b, int playing) {
         if (when(b.when) * b.part <= 0.01f) {
-            if (b.loop != null && b.loop.getVolume() < 0.01f) {
+            // (a loop the game never took, as on a PC with no sound device, has no sound to ask the volume of)
+            if (b.loop != null && (b.loop.getSound() == null || b.loop.getVolume() < 0.01f)) {
                 b.loop.end();
                 b.loop = null;
             }

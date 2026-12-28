@@ -44,15 +44,15 @@ final class UltGl {
     // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over
     static final int SOLIDA = 0, SOMA = 1, ALFA = 2;
 
-    private static final String[] PASSES = {"mistura", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki"};
+    private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua"};
     private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
-            "genki_bola", "genki_halo", "genki_fio", "genki_cort"};
+            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"},
-            {4, "aV"}, {4, "aT"}, {4, "aM"}, {5, "aH"}, {6, "aK"}, {8, "instanceMatrix"}};
+            {4, "aV"}, {4, "aT"}, {4, "aM"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {8, "instanceMatrix"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
-    private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7);
+    private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7, "uAtlas", 8, "uLuzes", 9);
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -321,7 +321,7 @@ final class UltGl {
         GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
         RenderSystem.activeTexture(GL13.GL_TEXTURE0 + UNITS.get("uN3"));
         GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
-        for (int unit = 0; unit < 7; unit++) {
+        for (int unit = 0; unit < 10; unit++) {
             RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
             GlStateManager._bindTexture(0);
         }

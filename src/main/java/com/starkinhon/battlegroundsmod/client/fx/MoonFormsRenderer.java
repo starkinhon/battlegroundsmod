@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonForms;
 import com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonTime;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -81,6 +82,9 @@ public final class MoonFormsRenderer {
         double born = ScreenFx.now();
         MoonTime clock = MoonTime.plain(shape.end);
         CASTS.add(new Cast(shape, basis, born, clock));
+        if (form == 16) {
+            UltCena.lua(casterId, feet, look, shape, basis);
+        }
         while (CASTS.size() > MAX) {
             CASTS.remove(0);
         }

@@ -10,6 +10,7 @@ import java.util.Map;
 import com.starkinhon.battlegroundsmod.client.fx.BnFx;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -90,6 +91,9 @@ public final class JwDominio {
         }
         d.lasts = f[4];
         d.seen = 0;
+        if (d.t < 9) {
+            UltCena.dominio(id, pos, d.t);
+        }
     }
 
     static void decree(int lord, Vec3 pos, float[] f) {
@@ -169,8 +173,18 @@ public final class JwDominio {
         }
     }
 
+    // His circle as it is now, for the sky over it (ult/AtoDominio): how old, when it is gone (seconds), if the army came, how
+    // wide. Null = there is none.
+    public record Estado(float t, float ate, boolean tropa, float raio) {
+    }
+
+    public static Estado estado(int lord) {
+        Dom d = DOMS.get(lord);
+        return d == null ? null : new Estado(d.t, d.until, d.army, d.R);
+    }
+
     public static float dark() {
-        return dark;
+        return UltCena.cobre("jinwoo.dominio") ? 0 : dark;
     }
 
     static void acting(JwPlay p) {

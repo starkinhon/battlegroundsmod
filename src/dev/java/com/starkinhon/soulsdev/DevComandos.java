@@ -118,6 +118,13 @@ public final class DevComandos {
                                         .executes(c -> skill(c, true, EntityArgument.getEntities(c, "quem")))))
                         .then(Commands.argument("quem", EntityArgument.entities())
                                 .executes(c -> skill(c, false, EntityArgument.getEntities(c, "quem"))))));
+        // uma ult direto, sem precisar da forma, da arma ou da barra (pra testar o visual): /dev ult <nome> [quem]
+        root.then(Commands.literal("ult")
+                .then(Commands.argument("nome", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(ULTS, b))
+                        .executes(c -> ult(c, List.of(c.getSource().getEntityOrException())))
+                        .then(Commands.argument("quem", EntityArgument.entities())
+                                .executes(c -> ult(c, EntityArgument.getEntities(c, "quem"))))));
         // o próximo Shift+C destes (chefe Gilgamesh, que não tem barra) é a Porta dos Deuses: /dev porta <quem> e /dev skill c shift <quem>
         root.then(Commands.literal("porta")
                 .then(Commands.argument("quem", EntityArgument.entities())
@@ -420,6 +427,49 @@ public final class DevComandos {
         dizer(source, "invocar: " + e.getName().getString() + " id=" + e.getId() + (travar ? " (travado)" : " (solto)")
                 + String.format(" em %.1f %.1f %.1f", pos.x, pos.y, pos.z));
         return e.getId();
+    }
+
+    private static final List<String> ULTS = List.of("enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua");
+
+    private static int ult(CommandContext<CommandSourceStack> c, Collection<? extends Entity> quem) {
+        String nome = StringArgumentType.getString(c, "nome");
+        String base = "com.starkinhon.battlegroundsmod.power.powers.";
+        int n = 0;
+        for (Entity e : quem) {
+            if (!(e instanceof LivingEntity vivo) || !(e.level() instanceof ServerLevel level)) {
+                continue;
+            }
+            try {
+                switch (nome) {
+                    case "enuma" -> chama(base + "gilgamesh.Enuma", "use", vivo, level);
+                    case "terremoto" -> chama(base + "barbanegra.Terremoto", "use", vivo, level);
+                    case "hado" -> com.starkinhon.battlegroundsmod.power.powers.aizen.Hado99.use(vivo, level, () -> {
+                    });
+                    case "soco" -> chama(base + "opm.OpmSerious", "soco", vivo, level);
+                    case "kong" -> {
+                        java.lang.reflect.Method m = Class.forName(base + "luffy.LuffyMoves").getDeclaredMethod("fire", LivingEntity.class, ServerLevel.class, int.class, int.class);
+                        m.setAccessible(true);
+                        m.invoke(null, vivo, level, 3, 3);
+                    }
+                    case "dominio" -> chama(base + "jinwoo.Dominio", "use", vivo, level);
+                    case "lua" -> com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonFormSkill.sixteenth(vivo, level);
+                    default -> {
+                        falhar(c.getSource(), "ult desconhecida: " + nome);
+                        return 0;
+                    }
+                }
+                n++;
+            } catch (ReflectiveOperationException erro) {
+                falhar(c.getSource(), nome + ": " + (erro.getCause() == null ? erro : erro.getCause()));
+            }
+        }
+        return n;
+    }
+
+    private static void chama(String classe, String metodo, LivingEntity quem, ServerLevel level) throws ReflectiveOperationException {
+        java.lang.reflect.Method m = Class.forName(classe).getDeclaredMethod(metodo, LivingEntity.class, ServerLevel.class);
+        m.setAccessible(true);
+        m.invoke(null, quem, level);
     }
 
     private static int skill(CommandContext<CommandSourceStack> c, boolean shift, Collection<? extends Entity> quem) throws CommandSyntaxException {

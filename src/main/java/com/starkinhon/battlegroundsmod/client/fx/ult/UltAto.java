@@ -29,6 +29,10 @@ abstract class UltAto {
     // It writes depth over the game's (a rock, ash): the picture's depth has to go back to the game.
     boolean solidas;
     float foco;
+    // its sky already lost to another one: it never paints it again, only its pieces are left
+    boolean fora;
+    // how dark its sky has got so far: two skies only meet once both are there
+    float pico, escuro;
 
     private double nasceu;
     float t, th = -1, tc, corta = 1, cc = 1;
@@ -98,6 +102,26 @@ abstract class UltAto {
         return false;
     }
 
+    // Draws into the finished world itself, before it is repainted (the ground that moves). True = it did.
+    boolean terra() {
+        return false;
+    }
+
+    // Blocks of its own in the finished world, before it is repainted. True = it drew.
+    boolean blocos(Vec3 cam) {
+        return false;
+    }
+
+    // Its sky is still a sight after its dark is gone (clouds torn open): it keeps its side to the end.
+    boolean ceuFica() {
+        return false;
+    }
+
+    // How much it counts against another attack for the sky (1 = as any).
+    float vale() {
+        return 1;
+    }
+
     // Its solid and glowing pieces.
     void malhas() {
     }
@@ -131,6 +155,47 @@ abstract class UltAto {
     // How much the whole scene shows: rises in half a second, dies at the end. It weighs over the picture, not over each light.
     float peso() {
         return su((t - INI + .1f) / .4f) * (cortado >= 0 ? 1 - su((th - 1.1f) / .5f) : 1 - su((t - fim() + .6f) / .6f));
+    }
+
+    // The server's round waves on the ground stay out: this scene has its own.
+    boolean semAnel() {
+        return false;
+    }
+
+    // ---------- the way it goes ----------
+
+    // Forward on the ground (the preview's +z) and where it was used, from the anchor.
+    float rx, rz = 1;
+    Vector3f pe = new Vector3f();
+
+    void rumo(double x, double z) {
+        double l = Math.hypot(x, z);
+        if (l > 1.0e-4) {
+            rx = (float) (x / l);
+            rz = (float) (z / l);
+        }
+        v.set("uRumo", rx, rz);
+    }
+
+    void rumoDe(Entity e) {
+        float yaw = e == null ? 0 : (float) Math.toRadians(e.getYRot());
+        rumo(-Math.sin(yaw), Math.cos(yaw));
+    }
+
+    // A point of the preview (x to the side, y up, z forward) in this place.
+    Vector3f la(float x, float y, float z) {
+        return new Vector3f(pe.x + x * rz + z * rx, pe.y + y, pe.z - x * rx + z * rz);
+    }
+
+    void poe(String nome, Vector3f p) {
+        v.set(nome, p.x, p.y, p.z);
+    }
+
+    // Did the block really go? (With block damage off nothing opens, and nothing may glow as if it had.)
+    boolean solido(Vector3f p) {
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        net.minecraft.core.BlockPos b = net.minecraft.core.BlockPos.containing(ancora.x + p.x, ancora.y + p.y, ancora.z + p.z);
+        return level != null && level.isLoaded(b) && level.getBlockState(b).isSolidRender(level, b);
     }
 
     // ---------- small tools ----------

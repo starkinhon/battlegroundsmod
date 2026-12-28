@@ -20,6 +20,7 @@ import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.client.fx.shig.ShigDraw;
 import com.starkinhon.battlegroundsmod.power.powers.barbanegra.BnNet;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -177,6 +178,24 @@ public final class BnFx {
     private BnFx() {
     }
 
+    // The ult's own scene is on (ult/AtoTerremoto): the hole, the dome, the stains, the grey and the wave are its.
+    private static boolean cena() {
+        return UltCena.cobre("barbanegra.terremoto");
+    }
+
+    // Where the black hole over him is now, and its size (null = none).
+    public record Furo(Vec3 pos, float r) {
+    }
+
+    public static Furo furo(int id) {
+        Core c = CORES.get(id);
+        if (c == null || c.pos == null || c.endAt >= 0) {
+            return null;
+        }
+        float k = (float) Mth.clamp(now() + partial - c.updated, 0, 1);
+        return new Furo(c.prev.lerp(c.pos, k), c.size);
+    }
+
     public static void register(RegisterShadersEvent event) {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "souls_bn"),
@@ -276,6 +295,7 @@ public final class BnFx {
             }
             case BnNet.EAT -> eat(id, pos, dir, Math.round(a), b, c);
             case BnNet.CORE -> {
+                UltCena.terremoto(id, a > 0 ? 0 : 1, pos);
                 if (a > 0) {
                     Core core = CORES.computeIfAbsent(id, k -> new Core());
                     if (core.pos == null || core.endAt >= 0) {
@@ -303,6 +323,7 @@ public final class BnFx {
                 }
             }
             case BnNet.BUBBLE -> {
+                UltCena.terremoto(-id, 2, pos);
                 if (a <= 0) {
                     BUBBLES.remove(id);
                 } else {
@@ -315,7 +336,11 @@ public final class BnFx {
                     bu.updated = t;
                 }
             }
-            case BnNet.CRACK -> crack(pos, dir, a, Math.max(1, b));
+            case BnNet.CRACK -> {
+                if (!cena()) {
+                    crack(pos, dir, a, Math.max(1, b));
+                }
+            }
             case BnNet.QUAKE -> quake(pos, dir, a > 0.5f, Math.round(b), c);
             case BnNet.DARK_HIT -> darkHit(pos, a > 0.5f);
             case BnNet.POOL -> {
@@ -343,6 +368,9 @@ public final class BnFx {
                 gradePos = pos;
             }
             case BnNet.WAVE -> {
+                if (a >= 0) {
+                    UltCena.terremoto(id, 3, pos);
+                }
                 if (a < 0) {
                     WAVES.remove(id);
                 } else {
@@ -351,6 +379,9 @@ public final class BnFx {
                     w.rf = a;
                     w.amp = b;
                     w.updated = t;
+                    if (cena()) {
+                        return;
+                    }
                     // the dust rolling out on the wave's front (preview: min(90, rf * 0.9) a frame)
                     int nd = Math.min(90, (int) (a * 0.9)) * 3 / 2;
                     for (int i = 0; i < nd; i++) {
@@ -374,7 +405,11 @@ public final class BnFx {
                     BEAMS.remove(id);
                 }
             }
-            case BnNet.SHARDS -> shardBurst(pos, dir, Math.round(a), b);
+            case BnNet.SHARDS -> {
+                if (!cena()) {
+                    shardBurst(pos, dir, Math.round(a), b);
+                }
+            }
             case BnNet.HALO -> HALOS.add(new Halo(pos, a, b, Math.max(1, c) / 20f, 0.45f, clock()));
             case BnNet.TREMOR -> {
                 if (c > 0.5f) {
@@ -395,7 +430,7 @@ public final class BnFx {
                 FANS.add(f);
             }
             case BnNet.STAIN -> {
-                if (STAINS.size() < STAIN_MAX) {
+                if (STAINS.size() < STAIN_MAX && !cena()) {
                     STAINS.add(new Stain(pos, a, Math.max(20, b) / 20f, rr(0, 50), clock()));
                 }
             }
@@ -527,6 +562,10 @@ public final class BnFx {
 
     // the preview's ink(p, n, spread, size, up): dark smoke rising slowly (each piece a Reticula particle)
     private static void ink(Vec3 p, int n, float spread, float size, float up) {
+        if (cena()) {
+            // the scene's own darkness and dust
+            return;
+        }
         for (int i = 0; i < n; i++) {
             Vec3 at = new Vec3(p.x + rr(-spread, spread), p.y + rr(-spread, spread) * 0.6, p.z + rr(-spread, spread));
             Vec3 v = new Vec3(rr(-0.6, 0.6), rr(0.2, 1) * up, rr(-0.6, 0.6)).scale(0.7);
@@ -536,6 +575,10 @@ public final class BnFx {
 
     // inkStream(from, to, n, spread, speed, swirl): darkness pouring into a point, turning
     private static void inkStream(Vec3 from, Supplier<Vec3> to, int n, float spread, float speed, float swirl) {
+        if (cena()) {
+            // the scene's own darkness and dust
+            return;
+        }
         for (int i = 0; i < n; i++) {
             Vec3 at = new Vec3(from.x + rr(-spread, spread), from.y + rr(-spread, spread), from.z + rr(-spread, spread));
             dot(at, Vec3.ZERO, rr(0.5, 1.0) * 2, 2.5f, 1, 1.2f, to, speed * rr(0.8, 1.2), swirl * (RND.nextBoolean() ? 1 : -1));
@@ -544,6 +587,10 @@ public final class BnFx {
 
     // burst(at, n, 'ink', spd, size, life)
     private static void inkBurst(Vec3 at, int n, float spd, float size, float life) {
+        if (cena()) {
+            // the scene's own darkness and dust
+            return;
+        }
         for (int i = 0; i < n; i++) {
             Vec3 d = new Vec3(rr(-1, 1), rr(-0.2, 1), rr(-1, 1)).normalize().scale(rr(0.4, 1) * spd * 0.7);
             dot(at, d, size * rr(0.7, 1.3) * 2, life * rr(0.7, 1.2), 1, 1.2f, null, 0, 0);
@@ -828,7 +875,7 @@ public final class BnFx {
         float dt = 0.05f;
         grey += (greyTo - grey) * Math.min(1, dt * 5);
         night += (nightTo - night) * Math.min(1, dt * 2.2f);
-        if ((grey > 0.004f || night > 0.004f) && near(gradePos) > 0) {
+        if ((grey > 0.004f || night > 0.004f) && !cena() && near(gradePos) > 0) {
             ScreenFx.sustainGrade(30, 1, grey, night, 0, gradePos);
         }
     }
@@ -968,7 +1015,10 @@ public final class BnFx {
             return;
         }
         simulate(dt);
-        renderBlocks(camera, level);
+        if (!cedo) {
+            renderBlocks(camera, level);
+        }
+        cedo = false;
         if (shader == null) {
             return;
         }
@@ -996,6 +1046,9 @@ public final class BnFx {
         // the dark cores (alpha, back faces culled)
         double tt = now() + partialTick;
         for (Core core : CORES.values()) {
+            if (core.style == 2 && cena()) {
+                continue;
+            }
             drawCore(core, camera, tt, time);
         }
         // the shards (alpha, lit)
@@ -1012,6 +1065,9 @@ public final class BnFx {
         particles(1, camera, left, up, time);
         // the light: bubbles, the fans' walls, the disks, the halos (additive), the cracked plates (alpha) on top
         for (Bubble bu : BUBBLES.values()) {
+            if (bu.sq != 1 && cena()) {
+                continue;
+            }
             Vec3 p = bu.prev.lerp(bu.pos, Mth.clamp(tt - bu.updated, 0, 1));
             glow(p.subtract(camera), bu.r, bu.r * bu.sq, bu.r, 0, bu.a, time);
             if (bu.r < 3) {
@@ -1306,6 +1362,20 @@ public final class BnFx {
 
     // ---------- the block copies ----------
 
+    // drawn already this frame, under the big ults' scene
+    private static boolean cedo;
+
+    // The same blocks, before the big ults repaint the world (UltCena), so its light falls on them too. True = drew.
+    public static boolean blocosCedo(Vec3 camera) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || PIECES.isEmpty() && SPITS.isEmpty()) {
+            return false;
+        }
+        cedo = true;
+        renderBlocks(camera, level);
+        return true;
+    }
+
     private static void renderBlocks(Vec3 camera, Level level) {
         if (PIECES.isEmpty() && SPITS.isEmpty() && WAVES.isEmpty()) {
             return;
@@ -1331,7 +1401,7 @@ public final class BnFx {
             int light = LevelRenderer.getLightColor(level, BlockPos.containing(sp.p));
             block(pose, blocks, source, sp.state, sp.p, camera, sp.rot, 1, light);
         }
-        for (Wave w : WAVES.values()) {
+        for (Wave w : cena() ? List.<Wave>of() : WAVES.values()) {
             wave(w, pose, blocks, source, camera, level);
         }
         source.endBatch();
