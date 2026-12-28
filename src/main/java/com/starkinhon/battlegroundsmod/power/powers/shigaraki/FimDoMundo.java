@@ -78,6 +78,7 @@ public final class FimDoMundo {
                 return false;
             }
             if (age == TOUCH) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 touchTick[0] = level.getGameTime();
                 SubNet.send(level, Shigaraki.END, caster.getId(), hand, new Vec3(face.x, breaks ? 1 : 0, face.z), 1, SPEED, REACH);
                 SubCommon.sound(level, hand, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.4f);

@@ -498,7 +498,14 @@ public final class Kakashi {
             if (!caster.isAlive()) {
                 return;
             }
+            boolean ult = com.starkinhon.battlegroundsmod.power.PowerData.isUlt(cast.slot());
+            if (ult) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
+            }
             if (!cast.ability().action().use(caster, level)) {
+                if (ult) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.refused(caster);
+                }
                 // It could not go off here (no target, no ground): the copy is not lost and C comes back at once.
                 SubCommon.warn(caster, "kakashi.copy_failed", name);
                 SubCommon.clearState(caster, NrCommon.COPY);

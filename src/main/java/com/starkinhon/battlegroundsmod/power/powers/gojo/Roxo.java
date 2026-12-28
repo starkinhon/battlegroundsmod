@@ -103,6 +103,8 @@ public final class Roxo {
         Fx.effects(level, SKILL, awakened, "surgirVermelho", local(caster, -0.95, 1.2, -0.85), Combat.flatLook(caster));
         Fx.effects(level, SKILL, awakened, "surgirAzul", local(caster, 0.95, 1.2, -0.85), Combat.flatLook(caster));
         data.busyTicks = s2 + 2;
+        // An ult, though it is on C (Stark 2026-12-28): from the two spheres until it is launched.
+        com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
         send(level, caster, id, ALIVE, 0, 0);
 
         Tasks.add(age -> {
@@ -137,6 +139,7 @@ public final class Roxo {
             }
             if (released[0]) {
                 MoveSound.release(level, sound[0]);
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 launch(level, caster, id, spec, awakened, charge[0], aim(caster, heldAt(caster, spec, charge[0]), spec.tiro().alcance()));
                 return true;
             }

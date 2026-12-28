@@ -63,6 +63,7 @@ public final class Enuma {
                 whirl(level, foot, age);
             }
             if (age == CUT) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 way[0] = Combat.flatLook(caster);
                 way[1] = foot;
                 cut(level, foot, way[0], caster);

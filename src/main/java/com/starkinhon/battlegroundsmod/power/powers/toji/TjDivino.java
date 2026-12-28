@@ -576,6 +576,7 @@ public final class TjDivino {
         SubCommon.sound(level, from, SoundEvents.ENDERMAN_TELEPORT, 1.5f, 0.5f);
         Toji.send(level, TjNet.GHOST, caster.getId(), from, Vec3.ZERO, caster.getYRot(), 0, 0);
         SubCommon.pose(caster, "jj.dash_charge");
+        com.starkinhon.battlegroundsmod.combat.UltPrep.hold(caster, 16);
         Vec3[] jump = {null};
         Vec3[] land = {null};
         Vec3[] runDir = {null};
@@ -599,6 +600,7 @@ public final class TjDivino {
                 return false;
             }
             if (age == 16) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 Vec3 tg = target.position();
                 runDir[0] = Toji.flatDir(S, tg, caster);
                 double L = Math.max(8, Math.hypot(tg.x - S.x, tg.z - S.z) - 6);

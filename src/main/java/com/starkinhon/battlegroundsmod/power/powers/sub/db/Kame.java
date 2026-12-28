@@ -560,6 +560,7 @@ public final class Kame {
             Vec3 hm = DbCommon.hands(caster);
             Vec3 c = target.position().add(0, target.getBbHeight() * 0.5, 0);
             if (age == stance) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 MoveSound.own(level, hm, ModSounds.KAME_MAFUBA_VENTO);
             }
             // The white flash between the cuts, as in the reference.

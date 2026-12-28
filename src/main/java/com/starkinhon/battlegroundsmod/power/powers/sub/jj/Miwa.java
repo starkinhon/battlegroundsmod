@@ -722,6 +722,7 @@ public final class Miwa {
                 return false;
             }
             // The one draw.
+            com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
             LUA.remove(caster.getUUID());
             Freeze.free(caster);
             SubNet.send(level, SubNet.SIMPLE_DOMAIN, id, center, fl, 1, (float) R, 1);

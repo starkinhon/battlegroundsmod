@@ -55,6 +55,7 @@ public final class ShinraVila {
                 Pain.eyes(level, caster, 1.4f, 30);
             }
             if (age == RELEASE) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 Vec3 o = caster.position().add(0, 0.6, 0);
                 Pain.hit(level, o, true);
                 MoveSound.loose(level, o, ModSounds.PAIN_VILA_SOLTA);

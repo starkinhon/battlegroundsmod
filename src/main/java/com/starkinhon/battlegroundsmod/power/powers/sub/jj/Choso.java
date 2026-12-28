@@ -475,6 +475,7 @@ public final class Choso {
             }
             int t = age - charge;
             if (t == 0) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
                 SubCommon.pose(caster, "choso.maximo");

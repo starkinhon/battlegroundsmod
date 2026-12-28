@@ -274,9 +274,8 @@ public final class Movement {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_domain"), true);
             return;
         }
-        if (com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.charging(target)) {
-            // Stark (2026-12-06): no popping up at Sukuna's back while he charges the Fuga (cut it off from range instead).
-            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.teleport_fuga"), true);
+        if (com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(player, target)) {
+            // Stark (2026-12-06 for the Fuga, 2026-12-28 for every ult): no popping up at their back while they charge it.
             return;
         }
         if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(player, target.position())) {

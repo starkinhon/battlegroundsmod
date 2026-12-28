@@ -764,6 +764,7 @@ public final class Itadori {
                     return false;
                 }
                 fired[0] = age;
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 thick[0] = thick[0] && k[0] > 0.3f;
                 pour[0] = thick[0] ? 18 : 6;
                 SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
