@@ -1,29 +1,28 @@
-# Modo X1: mundo no Pacífico e round que acaba no meio da expansão de domínio.
+# Modo X1: mundo no Pacífico e rounds que acabam no meio da expansão do bot (no começo dela e já lá dentro).
 espera 40
 devc janela 1280 720
 difficulty peaceful
+gamemode creative
 soul x1 bot gojo sukuna gojo
 espera fase 5 900
-espera 10
-dev info @e[type=soulsbattlegrounds:sukuna]
-dev skill v
-espera 60
-devc print x1d/01-dominio
-damage @e[type=soulsbattlegrounds:sukuna,limit=1] 5000 minecraft:player_attack by @s
-espera 20
-devc print x1d/02-ko
-espera fase 5 600
-espera 5
-devc print x1d/03-round2
-dev info @s
-dev info @e[type=soulsbattlegrounds:sukuna]
+# (o Fuga do bot abre o round e escurece tudo)
 espera 40
+devc print x1d/01-dominio
 damage @s 5000 minecraft:generic
-espera 10
-devc print x1d/04-perdi
 espera fase 5 600
-dev info @s
+espera 2
+devc print x1d/02-round2
+espera 20
+# (o Fuga do bot abre o round e escurece tudo)
+espera 170
+devc print x1d/03-dentro
+damage @e[type=soulsbattlegrounds:sukuna,limit=1] 5000 minecraft:player_attack by @s
+espera 45
+devc print x1d/04-ko
+espera fase 5 600
+espera 2
 devc print x1d/05-round3
+dev info @s
 soul x1 sair
 espera fase 0 400
 espera 60

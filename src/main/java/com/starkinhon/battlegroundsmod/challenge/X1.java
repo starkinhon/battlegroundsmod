@@ -692,7 +692,9 @@ public final class X1 {
         DomainSpace.end(fighter);
         Sombras.recall(fighter);
         PowerLogic.interrupt(fighter);
-        Tasks.cancelOwned(fighter);
+        // an interrupted move sees it on its next tick and takes its own scene off the screens (the dark of the Fuga stayed
+        // into the next round when its task was dropped right here); whatever is left after that goes
+        Tasks.as(null, () -> Tasks.later(2, () -> Tasks.cancelOwned(fighter)));
         Freeze.freeAll(fighter);
         Intangible.free(fighter);
         fighter.stopUsingItem();
