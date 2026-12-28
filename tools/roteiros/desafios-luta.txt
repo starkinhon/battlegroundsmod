@@ -1,0 +1,59 @@
+# Livro dos Desafios: segurar Lutar, VS até a arena, vitória, volta pra casa, recorde na ficha e Modo Dungeons.
+# gradlew runClient -Pmundo=SoulsLuta -PmundoTipo=plano -Proteiro=desafios-luta
+dev preparar
+soul intro pular
+espera 60
+gamerule soulsProgressao true
+gamerule soulsBlockDestruction false
+soul desafios zerar
+effect give @s minecraft:resistance infinite 10 true
+effect give @s minecraft:saturation infinite 10 true
+# janela pequena de propósito: sem placa de vídeo a tela grande roda devagar e o relógio da tela atrasa
+devc janela 640 360
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc fechar
+devc tecla usar 2
+espera 60
+espera area botao - 900
+devc segurar
+espera 10
+devc print luta/10-segura
+espera 10
+devc print luta/11-vs
+espera 6
+devc print luta/12-vs
+espera 6
+devc print luta/13-vs
+espera 8
+devc print luta/14-vs
+espera 20
+devc print luta/15-espera
+espera arena kuririn 1200
+devc print luta/16-arena
+devc soltar
+espera 200
+devc print luta/17-arena
+espera 100
+damage @e[type=!player,type=!item,sort=nearest,distance=..200,limit=1] 100000 minecraft:player_attack by @s
+espera 200
+devc print luta/18-venceu
+# a arena manda o jogador de volta 12 s depois da vitória
+espera 160
+devc tecla usar 2
+espera area m 0 900
+espera 60
+devc print luta/19-recorde
+espera area u 11 900
+devc clique
+espera 60
+espera area botao - 900
+devc segurar
+espera 60
+devc print luta/20-dungeons
+espera 40
+devc print luta/21-dungeons
+devc soltar
+espera 200
+devc print luta/22-dungeons
+devc sair

@@ -129,7 +129,7 @@ final class X1Arte {
     // ---------------------------------------------------------------- frame
 
     final Pincel p = new Pincel();
-    final Sons sons = new Sons();
+    final Sons sons = new Sons("livro");
     private Poses poses;
     private Pincel.Alvo corpo, vulto;
     private Pincel.Alvo[] lados = new Pincel.Alvo[2];

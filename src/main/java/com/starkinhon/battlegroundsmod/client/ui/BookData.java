@@ -199,7 +199,7 @@ public final class BookData {
         return !com.starkinhon.battlegroundsmod.power.Progression.clientOn ? false : c.boss() && subsBeaten(c.uni()) < subsNeeded(c.uni());
     }
 
-    // The player's record against a challenger: {wins, best time in seconds} or null.
+    // The player's record against a challenger: {wins, best on Normal, best on Difícil}, in seconds, or null.
     public static int[] record(String id) {
         Map<String, int[]> recs = ChallengeArenas.clientRecords;
         return recs == null ? null : recs.get(id);

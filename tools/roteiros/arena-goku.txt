@@ -1,0 +1,36 @@
+# Arena do Goku (planeta do Senhor Kaioh) maciça: por fora igual, crateras fundas mostram terra e pedra, nunca o vazio.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-goku
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 200
+/soul desafios livre goku
+espera arena goku 2400
+espera 200
+/devc vista primeira
+/devc print arena-goku/entrada
+/devc camera lado 60 30
+espera 40
+/devc print arena-goku/lado
+/devc camera jogador
+# cratera de 30 blocos de fundura onde o jogador nasce e outra na encosta, ate a bedrock
+/execute at @s run fill ~-6 ~-15 ~-6 ~6 ~-1 ~6 air
+/execute at @s run fill ~-6 ~-30 ~-6 ~6 ~-16 ~6 air
+/execute at @s run fill ~-6 ~-40 ~-6 ~6 ~-31 ~6 air
+/execute at @s run fill ~26 ~-32 ~-6 ~34 ~2 ~6 air
+espera 60
+/devc camera cima 40
+espera 40
+/devc print arena-goku/cratera-cima
+/devc camera jogador
+/gamemode survival
+espera 100
+/dev info @s
+/devc print arena-goku/cratera-fundo
+/soul desafios sair
+espera 60
+sair

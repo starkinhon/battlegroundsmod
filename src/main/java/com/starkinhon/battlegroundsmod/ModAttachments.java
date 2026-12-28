@@ -59,8 +59,9 @@ public final class ModAttachments {
 
     // The characters this player beat in their challenge arenas (challenge/ChallengeArenas): their cards are stamped and
     // they spawn in the world. Saved and kept on death.
-    // The player's record in each arena, "id:wins:best seconds" (the Livro dos Desafios' best time and medals, Stark
-    // 2026-11-13). Saved and kept on death.
+    // The player's record in each arena, "id:wins:best on Normal:best on Difícil", in seconds, 0 = never (the Livro dos
+    // Desafios' best times and medals, Stark 2026-11-13; one time for each mode since 2026-12-27). Old saves have three
+    // parts, with the best time counted as Normal. Saved and kept on death.
     public static final Supplier<AttachmentType<java.util.List<String>>> ARENA_RECORDS = ATTACHMENT_TYPES.register("arena_records",
             () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
 
@@ -82,6 +83,11 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<java.util.Map<String, com.starkinhon.battlegroundsmod.power.SoulSync.Entry>>> SOUL_SYNC = ATTACHMENT_TYPES.register("soul_sync",
             () -> AttachmentType.<java.util.Map<String, com.starkinhon.battlegroundsmod.power.SoulSync.Entry>>builder(() -> java.util.Map.of())
                     .serialize(com.starkinhon.battlegroundsmod.power.SoulSync.MAP_CODEC).copyOnDeath().build());
+
+    // Bosses of the Livro dos Desafios opened by the last SubAlma beaten and not yet shown: the book plays the scene of each
+    // one the next time it opens (client/ChallengeScreen, Stark 2026-12-27). Saved and kept on death.
+    public static final Supplier<AttachmentType<java.util.List<String>>> OPENED_BOSSES = ATTACHMENT_TYPES.register("opened_bosses",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
 
     // Souls won and not yet seen in the Livro das Almas: the next time it opens, each one's page is discovered
     // (client/livro/Descoberta). Saved and kept on death.

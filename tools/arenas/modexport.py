@@ -64,6 +64,8 @@ def export(res, aid, v, m):
                      nome=m['nome'])
     if m.get('parede') is False:
         meta[aid]['parede'] = False        # no invisible wall nor ceiling (the Torneio do Poder: falling off is the ring-out)
+    if m.get('queda'):
+        meta[aid]['queda'] = m['queda']    # under this height someone fell off the building (default: under every block)
     if m.get('clara'):
         meta[aid]['clara'] = True          # night with the preview's own sky and light (client/ArenaClient)
     if m.get('clara') and m.get('skyLight') == 0:

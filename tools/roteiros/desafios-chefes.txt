@@ -1,0 +1,100 @@
+# Livro dos Desafios: todos os chefes liberados, um por um. Cada universo abre no primeiro ainda não vencido.
+# gradlew runClient -Pmundo=SoulsChefes -PmundoTipo=plano -Proteiro=desafios-chefes
+dev preparar
+soul intro pular
+espera 60
+gamerule soulsProgressao false
+effect give @s minecraft:resistance infinite 10 true
+devc janela 640 360
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc fechar
+devc tecla usar 2
+espera 60
+espera area u 0 900
+devc clique
+espera 10
+espera area i bills 900
+devc clique
+espera 60
+devc print chefes/bills
+espera area u 1 900
+devc clique
+espera 10
+espera area i madara 900
+devc clique
+espera 60
+devc print chefes/madara
+espera area u 1 900
+devc clique
+espera 10
+espera area i pain 900
+devc clique
+espera 60
+devc print chefes/pain
+espera area u 2 900
+devc clique
+espera 10
+espera area i gojo 900
+devc clique
+espera 60
+devc print chefes/gojo
+espera area u 2 900
+devc clique
+espera 10
+espera area i sukuna 900
+devc clique
+espera 60
+devc print chefes/sukuna
+espera area u 3 900
+devc clique
+espera 10
+espera area i aizen 900
+devc clique
+espera 60
+devc print chefes/aizen
+espera area u 4 900
+devc clique
+espera 10
+espera 60
+devc print chefes/kokushibo
+espera area u 5 900
+devc clique
+espera 10
+espera 60
+devc print chefes/shigaraki
+espera area u 6 900
+devc clique
+espera 10
+espera area i joy_boy 900
+devc clique
+espera 60
+devc print chefes/joy_boy
+espera area u 6 900
+devc clique
+espera 10
+espera area i barbanegra 900
+devc clique
+espera 60
+devc print chefes/barbanegra
+espera area u 7 900
+devc clique
+espera 10
+espera 60
+devc print chefes/makima
+espera area u 8 900
+devc clique
+espera 10
+espera 60
+devc print chefes/saitama
+espera area u 9 900
+devc clique
+espera 10
+espera 60
+devc print chefes/gilgamesh
+espera area u 10 900
+devc clique
+espera 10
+espera 60
+devc print chefes/jinwoo
+devc sair

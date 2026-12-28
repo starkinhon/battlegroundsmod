@@ -2,80 +2,176 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client;
 
-import static com.starkinhon.battlegroundsmod.client.ui.Px.GH;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.GOLD;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.GW;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.MUTED;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.P;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.R;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.RED;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.T;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.TEXT;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.WHITE;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.c;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.clamp;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.diamond;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.ink;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.lerp;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.mix;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.rgb;
-import static com.starkinhon.battlegroundsmod.client.ui.Px.tw;
-
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.lwjgl.glfw.GLFW;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.challenge.ArenaParty;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
+import com.starkinhon.battlegroundsmod.client.livro.Alma;
+import com.starkinhon.battlegroundsmod.client.livro.Boneco;
+import com.starkinhon.battlegroundsmod.client.livro.Ceu;
+import com.starkinhon.battlegroundsmod.client.livro.Chefe;
+import com.starkinhon.battlegroundsmod.client.livro.Correntes;
+import com.starkinhon.battlegroundsmod.client.livro.Ilhas;
+import com.starkinhon.battlegroundsmod.client.livro.Palco;
+import com.starkinhon.battlegroundsmod.client.livro.Pincel;
+import com.starkinhon.battlegroundsmod.client.livro.Poses;
+import com.starkinhon.battlegroundsmod.client.livro.Sons;
 import com.starkinhon.battlegroundsmod.client.ui.BookData;
 import com.starkinhon.battlegroundsmod.client.ui.BookData.Ch;
 import com.starkinhon.battlegroundsmod.client.ui.BookData.Uni;
-import com.starkinhon.battlegroundsmod.client.ui.IdlePoses;
-import com.starkinhon.battlegroundsmod.client.ui.Art;
-import com.starkinhon.battlegroundsmod.client.ui.Px;
-import com.starkinhon.battlegroundsmod.client.ui.SkinDraw;
-import com.starkinhon.battlegroundsmod.client.ui.UiIcons;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-// The Livro dos Desafios as a fight select screen (approved in the preview, Stark 2026-11-13: "você pegou perfeitamente a
-// vibe", the Souls look: every challenger carries its soul, beating it = taking the soul). One tab per universe (its boss's
-// head and how many were beaten), the ladder of challengers at the bottom (weak to boss, the bosses behind a chain until
-// enough SubAlmas are beaten), the challenger in 3D in the middle over a gradient of its color, standing in its own still
-// pose with its little moves (Dragon Ball for now, client/ui/IdlePoses), its soul floating over its head, and the panel on
-// the right: name, tier, the place of its arena, what its power is about, its skills (Z X C V B), the rewards, the best time
-// with the medals, and TOMAR A ALMA, held down. Holding it plays the VS (the screen split on a diagonal, you against it,
-// the arena's name, a white flash) and the flash takes you to the arena (challenge/ChallengeArenas). Inside the arenas the
-// book also offers the way back. Drawn on the preview's pixel grid (client/ui/Px), same numbers as the preview.
+// The Livro dos Desafios (item/ChallengeBookItem), as in the web preview approved by Stark on 2026-12-27: every challenge is a
+// flying island in miniature, made of its own arena's blocks, with the challenger standing on it. Universes on the left, the
+// trail of islands of the open one at the bottom, and on the right a wall of earth in the challenger's color with who it is,
+// its moves, what beating it gives, the best times and Lutar, held down. Holding it plays the VS, which stays on while the
+// arena loads. A boss is only a shadow in chains until its SubAlmas are beaten; the first time the book opens after that, the
+// chains break in front of the player. The last universe is the Modo Dungeons, a tower of arenas.
+// Drawn in units of one pixel at interface size 3 whatever the GUI scale is (livro/Pincel), and every pose comes from the
+// clock t, in ms.
 public class ChallengeScreen extends Screen {
-    private static final int SOUL_C = rgb(200, 170, 255);
-    private static final String[] KEYS = {"Z", "X", "C", "V", "B"};
+    private static final String K = "screen.soulsbattlegrounds.desafios.";
+    private static final float TAU = Mth.TWO_PI;
+    private static final int BRANCO = Pincel.BRANCO, TINTA = 0x0C0A12, VERM = 0xE82C2C, OURO = 0xFFCE4A;
+    private static final String[] TECLAS = {"Z", "X", "C", "V", "B"};
+    private static final int[] CINZA = Correntes.CINZA, NOITE = Alma.rampa(356, .62f);
+    // width of the card on the right, and the opening: start, length and step between pieces of each part, in ms
+    private static final int TW = 155;
+    private static final float[] CAI = {0, 1150, 0}, PAR = {1050, 460, 0}, TEX = {1330, 280, 60}, UNI = {1180, 220, 24}, TRI = {1330, 240, 35};
+    private static final float CRISTAL = 1250, FIM = 1950;
+    // the VS: when the server is asked for the arena, where the clock waits for it, when the screen is all white, the end
+    private static final float PEDE = 1600, ESPERA = 1840, CHEIO = 2560, LUTA = 3000;
+    // where each player of the group lands, beside the challenger
+    private static final float[][] LUG = {{30, -1}, {58, -13}, {66, 0}, {88, -7}};
+    private static final String[] TORRE = {"kuririn", "shikamaru", "nanami", "gaara", "itadori", "madara", "gilgamesh"};
+    private static final int[] DEGRAU = {0, 3, 1, 6, 4, 7, 2, 5, 1, 4, 6, 2, 0, 3, 5, 1, 4, 2, 6, 3, 1, 5};
+
+    // A challenger as the screen shows it. i = its number in the whole book, u and pos = its universe and place in it.
+    private record Des(int i, int u, int pos, Ch c, String nome, int[] r, String pose, ResourceLocation pele, boolean slim, ResourceLocation cristal, List<Golpe> golpes) {
+        String id() {
+            return c.id();
+        }
+
+        boolean chefe() {
+            return c.boss();
+        }
+    }
+
+    private record Golpe(String tecla, String nome, String desc, ResourceLocation icone) {
+    }
+
+    private record Premio(String nome, String desc, ResourceLocation cristal, ItemStack item, boolean ja) {
+    }
+
+    private record Nome(List<String> linhas, int k, float h) {
+    }
+
+    // What the mouse can hit: here in units, and in GUI units for the dev scripts (soulsdev TelaMouse).
+    private record Area(String id, float x, float y, float w, float h) {
+    }
+
+    private record Hit(String id, int x, int y, int w, int h) {
+    }
+
+    // Where an island of the row is and how much the distance hides it.
+    private record Lugar(float x, float y, float s, float h) {
+    }
+
+    // What the VS does to the picture right now.
+    private record Forca(float abre, float zoom, float branco, float treme, float luz, float meio, float txt) {
+    }
+
+    private static final Forca PARADO = new Forca(0, 1, 0, 0, 0, 0, 0);
+
+    // the challenger the player last chose, to open the book on it again
+    private static String ultimo = "";
 
     private final String universeId;
-    private int uIdx;
-    private Ch sel, hov, shownFor, prevThumb;
-    private float shownT, prevT = 1, bgT, fightHold;
-    private boolean down;
-    // the challenger turned by dragging the mouse sideways (Stark 2026-11-22)
-    private float dragYaw;
-    private boolean dragging;
-    private float[] stageBox = new float[4];
-    private float frameDt;
-    private long last;
-    // the VS playing (null = the book)
+    private final Pincel p = new Pincel();
+    private final Ilhas ilhas = new Ilhas();
+    private Ceu ceu;
+    private Chefe chefe;
+    private Correntes correntes;
+    private Poses poses;
+    private Pincel.Alvo corpo, vulto, mundo;
+    private final List<Des> todos = new ArrayList<>();
+    private final List<Uni> unis = new ArrayList<>();
+    private final Map<String, Nome> nomes = new HashMap<>();
+    private final List<Area> areas = new ArrayList<>();
+    private final List<Hit> hits = new ArrayList<>();
+    // drawn over everything else at the end of the frame: what the mouse is on
+    private final List<Runnable> depois = new ArrayList<>();
+    private String lingua = "";
+
+    // the layout: the screen in units, the middle of the island and its feet, its size, the gap between universes
+    private int S = 3, GW = 640, GH = 360, CX, PE, VU;
+    private float Z, LX;
+    // the card: how far each part goes down
+    private int dT, dG, dR, dB, PX0, TX;
+    private int[] FA = new int[5];
+
+    // clock and state
+    private long antes = -1;
+    private float t, T;
+    private boolean fechando;
+    private int u, sel, NU;
+    private int[] guarda;
+    private float cu;
+    private float[] cp;
+    private float hold, giro, mx, my, sx, sy, nota, pousa, txt = 1, arrX, arrG;
+    private int txS;
+    // holding: 0 no, 1 mouse, 2 key
+    private int seg;
+    private boolean presa, arrasta, lista;
+    private int rola;
+    private String hov;
+    private String[] notaS;
+    private final float[][] tons = new float[7][];
+    private int[] c = new int[7];
+    // the last challenger the boss's presence was for
+    private int cq = -9;
+    // bosses just opened whose scene still has to play, who is on it, and who is kept locked until the chains break
+    private final List<Integer> fila = new ArrayList<>();
+    private int desI = -1, trava = -1;
+    private float espera;
+    // scenes played since the book opened: the 10th SubAlma opens many at once, and from the third on they go faster
+    private int cenas;
+    // invited just now: name -> when
+    private final Map<String, Float> chama = new HashMap<>();
+
+    // the VS (-1 = none); vs = the challenger, null in the Modo Dungeons
+    private float luta = -1;
     private Ch vs;
-    private float vsT;
     private boolean vsSent;
+    // The arena is ready (the player is in it) or was refused (ChallengeArenas.start). Stark 2026-11-13: the VS stays on
+    // while the arena loads and opens straight onto it, instead of closing into the world with "Arena carregando".
+    private int vsReady;
+    private long vsStart, vsReadyFirst = -1;
+    private boolean vsWhite;
 
     public ChallengeScreen(String universe) {
         super(Component.translatable("screen.soulsbattlegrounds.challenges"));
@@ -83,1030 +179,625 @@ public class ChallengeScreen extends Screen {
     }
 
     private static String tr(String key, Object... args) {
-        return Component.translatable("screen.soulsbattlegrounds.livro." + key, args).getString();
+        return I18n.get(K + key, args);
     }
 
     private boolean inArena() {
-        Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && ChallengeArenas.isArena(mc.player.level().dimension());
+        return minecraft.player != null && ChallengeArenas.isArena(minecraft.player.level().dimension());
     }
+
+    // ---------------------------------------------------------------- arithmetic
+
+    private static float lim(float v) {
+        return Mth.clamp(v, 0, 1);
+    }
+
+    private static float mix(float a, float b, float t) {
+        return a + (b - a) * t;
+    }
+
+    private static float sai(float t) {
+        t = 1 - lim(t);
+        return 1 - t * t * t;
+    }
+
+    private static float entra(float t) {
+        t = lim(t);
+        return t * t * t;
+    }
+
+    private static float vai(float t) {
+        t = lim(t);
+        return t * t * (3 - 2 * t);
+    }
+
+    private static float passa(float t, float k) {
+        t = lim(t) - 1;
+        return 1 + (k + 1) * t * t * t + k * t * t;
+    }
+
+    private static float sin(double v) {
+        return (float) Math.sin(v);
+    }
+
+    private static float cos(double v) {
+        return (float) Math.cos(v);
+    }
+
+    private static float exp(float v) {
+        return (float) Math.exp(v);
+    }
+
+    private static float hash(int x, int y) {
+        return Palco.hash(x, y);
+    }
+
+    private static int mist(int a, int b, float t) {
+        return Pincel.mist(a, b, t);
+    }
+
+    private float tempo(float[] par, int i) {
+        return (T - par[0] - par[2] * i) / par[1];
+    }
+
+    private static String relogio(int s) {
+        return s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+    }
+
+    // ---------------------------------------------------------------- setup
 
     @Override
     protected void init() {
-        List<Uni> unis = BookData.unis();
-        if (sel == null && !unis.isEmpty()) {
-            int start = 0;
-            for (int i = 0; i < unis.size(); i++) {
-                if (unis.get(i).id.equals(universeId)) {
-                    start = i;
-                }
-            }
-            pickUni(start);
+        String l = minecraft.getLanguageManager().getSelected();
+        if (todos.isEmpty() || !lingua.equals(l)) {
+            lingua = l;
+            monta();
         }
-        last = System.nanoTime();
+        nomes.clear();
+        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
+        int s = Math.max(1, Math.min(w.getWidth() / 620, w.getHeight() / 336));
+        if (s != S || corpo == null) {
+            S = s;
+            p.S = S;
+            soltaAlvos();
+            corpo = new Pincel.Alvo(300, 300, S);
+            vulto = new Pincel.Alvo(300, 300, S);
+        }
+        if (mundo != null) {
+            mundo.apaga();
+            mundo = null;
+        }
+        if (ceu == null) {
+            ceu = new Ceu(p);
+            chefe = new Chefe(p);
+            correntes = new Correntes(p, chefe);
+            poses = new Poses(p);
+        }
+        mede(Mth.ceil(w.getWidth() / (float) S), Mth.ceil(w.getHeight() / (float) S));
     }
 
-    private void pickUni(int i) {
-        uIdx = i;
-        Uni u = BookData.unis().get(i);
-        sel = u.desafios.get(0);
-        for (Ch c : u.desafios) {
-            if (!BookData.won(c.id()) && !BookData.locked(c)) {
-                sel = c;
-                break;
+    // The preview's 640 x 360, stretched or tightened to this window: pieces keep their size, the space between them changes.
+    private void mede(int w, int h) {
+        GW = w;
+        GH = h;
+        CX = GW / 2 - 84;
+        PE = 212 + (GH - 360) / 2;
+        float z = Mth.clamp(Math.min(GW / 640f, GH / 360f), .93f, 1.7f);
+        Z = 1.22f * z;
+        LX = 214 * z;
+        VU = Math.max(440, Math.round(GH * 1.23f));
+        PX0 = GW - 176;
+        TX = GW - 163;
+        int e = Mth.clamp(GH - 360, -24, 60), m = Math.max(0, GH - 420) / 2;
+        dT = Math.round(8 + e * .2f) + m;
+        dG = Math.round(35 + e * .45f) + m;
+        dR = Math.round(55 + e * .7f) + m;
+        dB = 83 + e + m;
+        FA = new int[] {0, 115 + dG, 152 + dR, 201 + dB, GH};
+    }
+
+    private static String primeira(String s) {
+        return Alma.limpa(s.split(" \\(| / ")[0]);
+    }
+
+    private void monta() {
+        String antigo = todos.isEmpty() ? "" : sel >= 0 && sel < todos.size() ? todos.get(sel).id() : "";
+        todos.clear();
+        unis.clear();
+        unis.addAll(BookData.unis());
+        NU = unis.size();
+        for (int k = 0; k < NU; k++) {
+            List<Ch> cs = unis.get(k).desafios;
+            for (int q = 0; q < cs.size(); q++) {
+                Ch ch = cs.get(q);
+                Power pw = Powers.get(ch.power());
+                List<Golpe> gs = new ArrayList<>();
+                for (BookData.Skill sk : ch.skills().stream().sorted(java.util.Comparator.comparingInt(BookData.Skill::key)).toList()) {
+                    if (!sk.name().equals("???") && gs.size() < 5) {
+                        gs.add(new Golpe(TECLAS[sk.key()], primeira(sk.name()), Alma.limpa(sk.desc().split("\n\n")[0]), pw == null ? null : SkillIcons.icon(pw, sk.slot())));
+                    }
+                }
+                boolean tem = SoulSkins.exists(ch.power());
+                todos.add(new Des(todos.size(), k, q, ch, Alma.limpa(ch.nome()), Alma.cores(ch.power()), Alma.pose(ch.power()),
+                        tem ? SoulSkins.texture(ch.power()) : DefaultPlayerSkin.getDefaultTexture(), tem && SoulSkins.slim(ch.power()),
+                        ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/item/soul_" + ch.power() + ".png"), gs));
             }
         }
+        if (todos.isEmpty()) {
+            return;
+        }
+        if (guarda != null) {
+            // only the language changed: stay where it was
+            todos.stream().filter(d -> d.id().equals(antigo)).findFirst().ifPresent(d -> sel = d.i);
+            return;
+        }
+        guarda = new int[NU];
+        cp = new float[NU];
+        for (int k = 0; k < NU; k++) {
+            int f = 0;
+            List<Ch> cs = unis.get(k).desafios;
+            for (int q = cs.size() - 1; q >= 0; q--) {
+                if (!BookData.won(cs.get(q).id()) && !BookData.locked(cs.get(q))) {
+                    f = q;
+                }
+            }
+            guarda[k] = f;
+        }
+        for (String id : ChallengeArenas.clientOpened) {
+            todos.stream().filter(d -> d.id().equals(id) && !BookData.locked(d.c)).findFirst().ifPresent(d -> fila.add(d.i));
+        }
+        espera = 350;
+        int comeca = -1;
+        for (Des d : todos) {
+            if (d.id().equals(ultimo) || comeca < 0 && d.c.uni().id.equals(universeId) && d.pos == guarda[d.u]) {
+                comeca = d.i;
+            }
+        }
+        if (!fila.isEmpty()) {
+            comeca = fila.get(0);
+        }
+        Des d = todos.get(comeca < 0 ? unis.get(0).desafios.isEmpty() ? 0 : guarda[0] : comeca);
+        u = d.u;
+        cu = u;
+        guarda[u] = d.pos;
+        sel = txS = d.i;
+        for (int k = 0; k < NU; k++) {
+            cp[k] = guarda[k];
+        }
+        int[] a = cores(alma());
+        for (int i = 0; i < 7; i++) {
+            tons[i] = new float[] {a[i] >> 16 & 255, a[i] >> 8 & 255, a[i] & 255};
+        }
+    }
+
+    private void soltaAlvos() {
+        for (Pincel.Alvo a : new Pincel.Alvo[] {corpo, vulto, mundo}) {
+            if (a != null) {
+                a.apaga();
+            }
+        }
+        corpo = vulto = mundo = null;
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // the book draws its own background
+    public void removed() {
+        soltaAlvos();
+        aura = corta(aura, 1);
+        som.fecha();
+        ilhas.fecha();
+        if (ceu != null) {
+            ceu.fecha();
+            chefe.fecha();
+            poses.fecha();
+            ceu = null;
+        }
+        super.removed();
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        long now = System.nanoTime();
-        float dt = Math.min(0.05f, (now - last) / 1e9f);
-        last = now;
-        frameDt = dt;
-        if (BookData.unis().isEmpty()) {
-            return;
-        }
-        Px.begin(graphics, mouseX, mouseY);
-        Px.hits.clear();
-        try {
-            if (vsWhite) {
-                R(0, 0, GW, GH, WHITE, 1);
-            } else if (vs != null) {
-                drawVS(dt);
-            } else {
-                drawLivro(dt);
-                Px.drawTip();
-            }
-        } finally {
-            Px.end();
-        }
+    // ---------------------------------------------------------------- what the player did
+
+    // The challenger open, or -1 in the Modo Dungeons.
+    private int alma() {
+        return u == NU ? -1 : sel;
     }
 
-    // ------------------------------------------------------------------------------------------------ the book
-
-    private void drawLivro(float dt) {
-        List<Uni> unis = BookData.unis();
-        Uni u = unis.get(uIdx);
-        Ch show = hov != null ? hov : sel;
-        if (show != shownFor) {
-            dragYaw = 0;
-            prevThumb = shownFor;
-            prevT = 0;
-            shownFor = show;
-            shownT = 0;
-        }
-        prevT += dt * 3;
-        shownT += dt;
-        bgT += dt;
-        R(0, 0, GW, GH, rgb(7, 6, 12), 1);
-        // the gradient of the character's color: light around it, almost black at the edges (changes softly)
-        {
-            int pw0 = Math.min(196, Math.round(GW * 0.4f)), px0 = GW - pw0 - 10, fy0 = Math.round(GH - 60 - 46);
-            float k0 = Math.min((fy0 - 40 - 30) / 33f, (px0 - 20) / 20f);
-            float cx0 = Math.round((px0 - 10) * 0.5f) + 8, cy0 = fy0 - 17 * k0;
-            int col = prevThumb != null && prevT < 1 ? mix(prevThumb.cor(), show.cor(), clamp(prevT, 0, 1)) : show.cor();
-            float pulse = 1 + 0.03f * (float) Math.sin(bgT * 1.1f), r1 = Math.max(GW, GH) * 0.62f * pulse;
-            R(0, 0, GW, GH, rgb(4, 3, 8), 1);
-            Px.glow(cx0, cy0, r1 * 1.25f, mix(col, Px.BLACK, 0.78f), 1);
-            Px.glow(cx0, cy0, r1 * 0.75f, mix(col, Px.BLACK, 0.45f), 0.9f);
-            Px.glow(cx0, cy0, r1 * 0.36f, mix(col, Px.BLACK, 0.18f), 0.8f);
-            // the floor: an ellipse of light under the feet
-            var pose = Px.g.pose();
-            pose.pushPose();
-            pose.translate(cx0, fy0, 0);
-            pose.scale(1, 0.25f, 1);
-            Px.glow(0, 0, 30 * k0, mix(col, WHITE, 0.25f), 0.35f);
-            pose.popPose();
-            for (int i = 0; i < GH; i += 2) {
-                float kk = i / (float) GH;
-                R(0, i, GW, 2, rgb(5, 4, 10), 0.35f * (float) Math.pow(Math.abs(kk - 0.45f) * 1.8f, 2));
-            }
-        }
-        for (int i = 0; i < GW * 0.5f; i += 2) {
-            R(GW - i - 2, 0, 2, GH, rgb(5, 4, 10), 0.6f * (float) Math.pow(1 - i / (GW * 0.5f), 1.4));
-        }
-        // ---- top: title and tabs (one line; the open tab shows its name) ----
-        String title = tr("titulo");
-        T(title, 10, 6, mix(GOLD, WHITE, 0.25f), 12, true);
-        List<Ch> all = new ArrayList<>();
-        for (Uni un : unis) {
-            all.addAll(un.desafios);
-        }
-        int won = 0;
-        for (Ch c : all) {
-            if (BookData.won(c.id())) {
-                won++;
-            }
-        }
-        UiIcons.crystal(null, rgb(0xb0, 0x7a, 0xff), 14, 24, 7, 1, false, false, 0);
-        String taken = tr("almas", won, all.size());
-        T(taken, 22, 20, SOUL_C, 7);
-        drawMode(10, 34);
-        if (!inArena()) {
-            drawDungeon(10, 52);
-        }
-        float segW = Math.min(140, GW * 0.28f);
-        for (int i = 0; i < all.size(); i++) {
-            float sx = 10 + (float) Math.floor(i * segW / all.size());
-            R(sx, 29, Math.max(1, (float) Math.floor(segW / all.size()) - 1), 2, BookData.won(all.get(i).id()) ? c(GOLD, 1) : c(WHITE, 0.12f));
-        }
-        int[] widths = new int[unis.size()];
-        int tot = 0;
-        for (int i = 0; i < unis.size(); i++) {
-            widths[i] = i == uIdx ? Math.max(tw(unis.get(i).nome, 8, true), tw(tr("derrotados", 0, 0), 6)) + 32 : 24;
-            tot += widths[i] + 3;
-        }
-        float tx = Math.max(10 + tw(title, 12, true) + 14, GW - 10 - tot);
-        int ty = 6;
-        for (int i = 0; i < unis.size(); i++) {
-            Uni un = unis.get(i);
-            int col = un.cor, w = widths[i], hh = 24;
-            boolean act = i == uIdx, over = Px.over(tx, ty, w, hh);
-            Ch boss = un.desafios.get(un.desafios.size() - 1);
-            for (Ch d : un.desafios) {
-                if (d.boss()) {
-                    boss = d;
-                    break;
-                }
-            }
-            int b = 0;
-            for (Ch d : un.desafios) {
-                if (BookData.won(d.id())) {
-                    b++;
-                }
-            }
-            boolean full = b == un.desafios.size();
-            if (act) {
-                // the open universe: a chip in its own material (scroll paper, Capsule screen, dossier folder)
-                String cnt = tr("derrotados", b, un.desafios.size());
-                switch (Art.theme(un.id)) {
-                    case SCROLL -> {
-                        Art.paperSlip(tx, ty, w, hh, 41);
-                        Art.brush(tx + 24, ty + 13, Math.min(w - 28, tw(un.nome, 8, true)), 2, Art.N_RED, 4, 0.7f, 0.6f);
-                        T(un.nome, tx + 24, ty + 4, Art.N_INK, 8, true);
-                        T(cnt, tx + 24, ty + 15, full ? Art.N_RED : Art.N_GREY, 6);
-                    }
-                    case DEVICE -> {
-                        Art.roundRect(tx, ty + 1, w, hh, 4, Art.D_OUT, 1);
-                        Art.roundRect(tx, ty, w, hh - 1, 4, Art.D_SHELL, 1);
-                        R(tx + 22, ty + 3, w - 25, hh - 7, Art.D_SCR, 1);
-                        for (int j = 1; j < hh - 7; j += 2) {
-                            R(tx + 22, ty + 3 + j, w - 25, 1, Px.BLACK, 0.15f);
-                        }
-                        T(un.nome, tx + 25, ty + 4, Art.D_TXT, 8, true);
-                        T(cnt, tx + 25, ty + 13, full ? Art.D_AMB : Art.D_DIM, 6);
-                    }
-                    default -> {
-                        R(tx, ty + 3, w, hh - 3, Art.J_FOLDER, 1);
-                        R(tx, ty + 3, w, 1, Px.mix(Art.J_FOLDER, WHITE, 0.3f), 1);
-                        R(tx, ty + hh - 1, w, 1, Art.J_F2, 1);
-                        R(tx + w - 30, ty, 26, 4, Art.J_FOLDER, 1);
-                        R(tx + 22, ty + 4, w - 25, hh - 7, Art.J_PAPER, 1);
-                        T(un.nome, tx + 25, ty + 5, Art.J_TYPE, 8, true);
-                        T(cnt, tx + 25, ty + 14, Art.J_STAMP, 6);
-                    }
-                }
-                R(tx + 3, ty + 3, 17, 17, Px.BLACK, 0.5f);
-                SkinDraw.head(boss.skin(), tx + 12, ty + 11, 1.25f, 0xFFFFFFFF);
-            } else {
-                // the others: just the boss's head in glass of the universe's color, and how many were beaten
-                int[] ur = SoulPlate.rampOf(col, 0.5f);
-                SoulPlate.glass(tx + 3, ty + 1 - (over ? 1 : 0), 18, 16, over ? SoulPlate.lit(ur, 0.4f) : ur);
-                SkinDraw.head(boss.skin(), tx + 12, ty + 9 - (over ? 1 : 0), 1.1f, over ? 0xFFFFFFFF : 0xFFB0B0B0);
-                T(b + "/" + un.desafios.size(), tx + 12, ty + 19, full ? ur[6] : over ? WHITE : MUTED, 5, false, 0, true, 1);
-            }
-            final int idx = i;
-            Px.hit(tx, ty, w, hh, () -> {
-                pickUni(idx);
-                click();
-            }, act ? null : List.of(un.nome, tr("de_derrotados", b, un.desafios.size())), List.of(WHITE, MUTED));
-            tx += w + 3;
-        }
-        // ---- the panel on the right: the challenger ----
-        int top = 38, ladderY = GH - 60;
-        int pw = Math.min(196, Math.round(GW * 0.4f)), px = GW - pw - 10, py = top + 6;
-        // the longest ladder of all the universes sets the layout, so the squares are the same size in every tab
-        int nL = 1;
-        for (Uni other : BookData.unis()) {
-            nL = Math.max(nL, other.desafios.size());
-        }
-        int availL = px - 36 - 14 - 38, fitL = availL / nL - 4;
-        boolean under = fitL < 24;
-        int ladW = under ? GW - 60 : Math.min(availL, nL * 46), ph = ladderY - py - (under ? 20 : 8);
-        drawDetail(show, px, py, pw, ph);
-        SoulPlate.sweep(panelLit, Px.time, panelRamp[6], 1);
-        SoulPlate.twinkle(panelLit, Px.time, show.id().hashCode(), panelRamp, 5);
-        // ---- the challenger in 3D in the middle ----
-        float lx = Math.round((px - 10) * 0.5f) + 8, fy = Math.round(ladderY - 46f);
-        stageBox = new float[] {10, top + 20, px - 20, ladderY - 4};
-        drawStage(show, lx, fy, Math.min((fy - top - 2 - 30) / 33f, (px - 20) / 20f));
-        drawWisps(show.cor(), 0.9f);
-        // ---- the ladder (bottom) ----
-        drawLadder(u, 36, ladderY, ladW);
-        // ---- outside the arenas: the group corner (challenge/ArenaParty, #316) ----
-        if (!inArena()) {
-            drawGroup();
-        }
-        // ---- inside the arenas: the way back ----
-        if (inArena()) {
-            String back = tr("voltar");
-            int w = tw(back, 8) + 20;
-            float bx = GW - w - 10, by = GH - 22;
-            boolean over = Px.over(bx, by, w, 14);
-            int[] br = SoulPlate.rampOf(rgb(140, 150, 170), 0.2f);
-            SoulPlate.plate(bx, by, w, 14, 2, over ? SoulPlate.lit(br, 0.4f) : br);
-            T(back, bx + w / 2f, by + 3, over ? WHITE : TEXT, 8, false, 0, true, 1);
-            Px.hit(bx, by, w, 14, () -> {
-                PacketDistributor.sendToServer(new ModPayloads.ChallengeLeave());
-                onClose();
-            });
-        }
+    private static boolean venceu(Des d) {
+        return BookData.won(d.id());
     }
 
-    // The group corner (bottom right, outside the arenas; Stark 2026-11-13: "eu e um amigo fazer uma arena junto"):
-    // Convidar opens the list of the world's players upwards; the group and an invite received show above the button,
-    // the invite with Aceitar / Recusar.
-    private boolean inviteOpen;
-
-    private static String trc(String key, Object... args) {
-        return Component.translatable("screen.soulsbattlegrounds.challenges." + key, args).getString();
+    private boolean preso(Des d) {
+        return trava == d.i || fila.contains(d.i) || BookData.locked(d.c);
     }
 
-    private List<String> worldPlayers() {
-        List<String> names = new ArrayList<>();
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.getConnection() == null || mc.player == null) {
-            return names;
-        }
-        String me = mc.player.getGameProfile().getName();
-        for (net.minecraft.client.multiplayer.PlayerInfo info : mc.getConnection().getOnlinePlayers()) {
-            String name = info.getProfile().getName();
-            if (!name.equals(me)) {
-                names.add(name);
-            }
-        }
-        names.sort(String.CASE_INSENSITIVE_ORDER);
-        return names;
+    private int[] cores(int i) {
+        return i < 0 ? NOITE : preso(todos.get(i)) ? CINZA : todos.get(i).r;
     }
 
-    private void partyAction(int action, String name) {
-        PacketDistributor.sendToServer(new ModPayloads.ArenaPartyAction(action, name));
-        if (action != 0) {
-            com.starkinhon.battlegroundsmod.challenge.ArenaParty.clientInvite = "";
-        }
-        click();
-    }
-
-    // A small button; returns its width.
-    private int groupButton(String text, float x, float y, int col, Runnable run) {
-        int w = tw(text, 7) + 14;
-        boolean over = Px.over(x, y, w, 13);
-        int[] gr = SoulPlate.rampOf(col, 0.5f);
-        SoulPlate.plate(x, y, w, 13, 2, over ? SoulPlate.lit(gr, 0.4f) : gr);
-        T(text, x + w / 2f, y + 3, over ? WHITE : TEXT, 7, false, 0, true, 1);
-        Px.hit(x, y, w, 13, run);
-        return w;
-    }
-
-    private void drawGroup() {
-        List<String> party = com.starkinhon.battlegroundsmod.challenge.ArenaParty.clientParty;
-        String invite = com.starkinhon.battlegroundsmod.challenge.ArenaParty.clientInvite;
-        int col = rgb(216, 180, 113);
-        String label = trc("invite") + (inviteOpen ? " \u25B4" : " \u25BE");
-        int bw = tw(label, 7) + 14;
-        float bx = GW - bw - 10, by = GH - 20;
-        groupButton(label, bx, by, col, () -> {
-            inviteOpen = !inviteOpen;
-            click();
-        });
-        float y = by - 4;
-        if (!invite.isEmpty()) {
-            String aceitar = trc("accept"), recusar = trc("decline");
-            int wa = tw(aceitar, 7) + 14, wr = tw(recusar, 7) + 14;
-            y -= 13;
-            groupButton(recusar, GW - 10 - wr, y, rgb(216, 53, 42), () -> partyAction(2, invite));
-            groupButton(aceitar, GW - 10 - wr - 4 - wa, y, rgb(91, 209, 106), () -> partyAction(1, invite));
-            y -= 11;
-            String line = trc("invite_from", invite);
-            R(GW - 10 - tw(line, 7) - 8, y - 2, tw(line, 7) + 8, 11, rgb(16, 10, 22), 0.8f);
-            T(line, GW - 14, y, GOLD, 7, false, 1, true, 1);
-            y -= 4;
-        }
-        if (!party.isEmpty()) {
-            y -= 11;
-            String line = trc("party", String.join(", ", party));
-            R(GW - 10 - tw(line, 7) - 8, y - 2, tw(line, 7) + 8, 11, rgb(16, 10, 22), 0.8f);
-            T(line, GW - 14, y, rgb(127, 224, 138), 7, false, 1, true, 1);
-            y -= 4;
-        }
-        if (!inviteOpen) {
-            return;
-        }
-        List<String> players = worldPlayers();
-        int w = 150, rowH = 13;
-        List<String> none = players.isEmpty() ? Px.wrap(trc("invite_none"), w - 10, 6) : List.of();
-        int rows = players.size() + (party.isEmpty() ? 0 : 1);
-        float h = 6 + rows * rowH + none.size() * 8;
-        float x = GW - 10 - w, top = y - h;
-        // a click anywhere else closes the list (added first, so the rows above win)
-        Px.hit(0, 0, GW, GH, () -> inviteOpen = false);
-        SoulPlate.plate(x, top, w, Math.round(h), 2, SoulPlate.rampOf(col, 0.35f));
-        float ry = top + 3;
-        for (String n : none) {
-            T(n, x + 5, ry, MUTED, 6);
-            ry += 8;
-        }
-        for (String name : players) {
-            boolean in = party.contains(name);
-            boolean over = !in && Px.over(x + 2, ry, w - 4, rowH);
-            if (over) {
-                R(x + 2, ry, w - 4, rowH, col, 0.25f);
-            }
-            T(Px.fit(name, w - 60, 7), x + 6, ry + 3, TEXT, 7);
-            T(trc(in ? "invite_in" : "invite_send"), x + w - 6, ry + 4, in ? rgb(127, 224, 138) : over ? col : MUTED, 6, false, 1, true, 1);
-            if (!in) {
-                Px.hit(x + 2, ry, w - 4, rowH, () -> partyAction(0, name));
-            }
-            ry += rowH;
-        }
-        if (!party.isEmpty()) {
-            boolean over = Px.over(x + 2, ry, w - 4, rowH);
-            T(trc("invite_leave"), x + 6, ry + 3, over ? rgb(255, 112, 96) : rgb(176, 80, 90), 7);
-            Px.hit(x + 2, ry, w - 4, rowH, () -> partyAction(3, ""));
-        }
-    }
-
-    // Soul wisps rising over the screen (the color of the soul in focus).
-    private void drawWisps(int col, float a) {
-        for (int i = 0; i < 70; i++) {
-            long s0 = i * 7L + 1;
-            float[] r = rng(s0, 5);
-            float x0 = r[0], sp = 0.3f + r[1] * 0.7f, off = r[2], w = r[3] * 6.28f, z = r[4];
-            float t = (Px.time * 0.05f * sp + off) % 1;
-            float x = x0 * GW + (float) Math.sin(Px.time * sp + w) * 8, y = GH * (1.05f - t * 1.1f);
-            float al = (float) Math.sin(t * Math.PI) * (0.25f + z * 0.45f) * a;
-            int cc = mix(col, WHITE, 0.4f + z * 0.4f);
-            P(x, y, cc, al);
-            if (z > 0.5f) {
-                P(x, y + 1, cc, al * 0.6f);
-                P(x, y + 2, cc, al * 0.3f);
-            }
-        }
-    }
-
-    // The preview's small xorshift random (same numbers for the same seed).
-    private static float[] rng(long seed, int n) {
-        int s = (int) (seed == 0 ? 1 : seed);
-        float[] out = new float[n];
-        for (int i = 0; i < n; i++) {
-            s ^= s << 13;
-            s ^= s >>> 17;
-            s ^= s << 5;
-            out[i] = (Integer.toUnsignedLong(s) % 100000) / 100000f;
-        }
-        return out;
-    }
-
-    private void drawStage(Ch c, float cx, float fy, float k) {
-        int col = c.cor();
-        boolean lk = BookData.locked(c);
-        float t = shownT;
-        // the base: rings of light on the floor in the character's color
-        for (int i = 0; i < 3; i++) {
-            float r = (8 + i * 2.2f) * k + (float) Math.sin(Px.time * 2 + i) * 1.5f;
-            for (int a = 0; a < 96; a++) {
-                double an = a / 96.0 * Math.PI * 2;
-                P(cx + (float) Math.cos(an) * r, fy + (float) Math.sin(an) * r * 0.28f, mix(col, WHITE, 0.3f), 0.5f - i * 0.15f);
-            }
-        }
-        R(cx - 6 * k, fy - 1, 12 * k, 3, Px.BLACK, 0.45f);
-        float intro = Px.easeBack(t / 0.35f);
-        float breathe = (float) Math.sin(Px.time * 2.2f) * 0.04f;
-        SkinDraw.Pose ip = lk ? null : IdlePoses.pose(c.id(), Px.time);
-        SkinDraw.Pose pose;
-        float lift = 0;
-        if (ip != null) {
-            pose = ip.copy();
-            pose.yaw = -0.55f + ip.yaw + dragYaw;
-            pose.pitch = 0.12f;
-            lift = ip.lift;
-            pose.lift = 0;
-        } else {
-            pose = new SkinDraw.Pose(-0.55f + dragYaw + (dragging ? 0 : (float) Math.sin(Px.time * 0.5f) * 0.08f), 0.12f);
-            pose.rarm = new float[] {-0.15f + breathe, -0.12f};
-            pose.larm = new float[] {0.12f - breathe, 0.12f};
-            pose.head = (float) Math.sin(Px.time * 0.7f) * 0.04f;
-        }
-        float kk = k * clamp(intro, 0.6f, 1);
-        SkinDraw.draw(c.skin(), cx, fy - (1 - intro) * 10 - lift * kk, kk, pose, SkinDraw.ALL, lk ? 0xF5080610 : 0xFFFFFFFF);
-        if (!lk) {
-            // its soul floating over its head; taken = it is yours
-            boolean wonS = BookData.won(c.id());
-            float ax = cx, ay = fy - 34 * k - 14 + (float) Math.sin(Px.time * 1.6f) * 2;
-            float sz = Math.round(clamp(k * 6, 14, 26));
-            if (!wonS) {
-                for (int i = 0; i < 5; i++) {
-                    float an = Px.time * 1.4f + i * 1.256f, rr = sz * 0.95f;
-                    P(ax + (float) Math.cos(an) * rr, ay + (float) Math.sin(an) * rr * 0.4f, mix(col, WHITE, 0.6f), 0.8f);
-                }
-            }
-            UiIcons.crystal(c.soul(), col, ax, ay, sz, wonS ? 0.35f : 1, !wonS, false, c.id().length());
-            T(wonS ? tr("alma_tomada") : tr("alma"), ax, ay - sz / 2 - 10, wonS ? rgb(150, 140, 170)
-                    : mix(ink(col), WHITE, 0.45f), 6, false, 0, true, 1);
-        } else {
-            // two crossed chains over the silhouette, link by link, and the padlock in the middle
-            for (int dir : new int[] {1, -1}) {
-                float x0 = cx - 15 * k * dir, y0 = fy - 29 * k, x1 = cx + 15 * k * dir, y1 = fy - 5 * k;
-                float len = (float) Math.hypot(x1 - x0, y1 - y0);
-                int n = (int) Math.floor(len / 4.5f);
-                for (int i = 0; i <= n; i++) {
-                    float p = i / (float) n, x = lerp(x0, x1, p), y = lerp(y0, y1, p) + (float) Math.sin(Px.time * 1.5f + i * 0.7f) * 0.4f;
-                    boolean big = i % 2 == 0;
-                    R(x - (big ? 3 : 1), y - 2, big ? 6 : 2, big ? 4 : 3, big ? rgb(0xa4, 0xa4, 0xb2) : rgb(0x70, 0x70, 0x7c), 1);
-                    if (big) {
-                        R(x - 1, y - 1, 2, 2, rgb(0x24, 0x22, 0x2e), 1);
-                        P(x - 3, y - 2, rgb(0xe0, 0xe0, 0xec), 1);
-                    }
-                }
-            }
-            padlock(Math.round(cx - 6), Math.round(fy - 21 * k));
-        }
-        String nm = lk ? "???" : c.nome();
-        T(nm, cx, fy + 6, lk ? MUTED : ink(col), 14, true, 0, true, 1);
-        T(lk ? tr("chefe_trancado") : (c.boss() ? tr("chefe") : tr("subalma")) + " · " + c.nome(), cx, fy + 22, lk ? rgb(255, 120, 110) : MUTED, 7,
-                false, 0, true, 1);
-    }
-
-    private static void padlock(int lx, int ly) {
-        int gold = rgb(0xc9, 0xa2, 0x4a);
-        R(lx + 2, ly - 6, 8, 2, gold, 1);
-        R(lx + 1, ly - 5, 2, 6, gold, 1);
-        R(lx + 9, ly - 5, 2, 6, gold, 1);
-        R(lx - 1, ly, 14, 11, gold, 1);
-        R(lx, ly + 1, 12, 9, rgb(0x8a, 0x6a, 0x2a), 1);
-        R(lx + 5, ly + 3, 2, 4, rgb(0x1a, 0x14, 0x08), 1);
-        P(lx, ly + 1, rgb(0xff, 0xe9, 0xa8), 1);
-    }
-
-    // ---- the panel's pieces (new look, Stark 2026-11-22: the souls' plate and glass, the universe on the header)
-    private int[] panelRamp = SoulPlate.gray();
-    private List<int[]> panelLit = new ArrayList<>();
-
-    // A groove across the plate: a dark line over a lit one.
-    private static void groove(float x, float y, float w, int[] r) {
-        R(x, y, w, 1, r[0], 1);
-        R(x, y + 1, w, 1, r[2], 1);
-    }
-
-    // The key in a tiny plate (same as the skill column's).
-    private static void keyChip(String key, float x, float y, int s, int[] r, boolean hot) {
-        SoulPlate.plate(x, y, s, s, 1, hot ? SoulPlate.lit(r, 0.45f) : r);
-        T(key, x + s / 2f + 0.5f, y + (s - 7) / 2f, hot ? WHITE : r[6], 7, true, 0, false, 1);
-    }
-
-    // The skill's own icon when it has one, else the soul's crystal, faint (Stark is drawing the icons).
-    private static void skillIcon(Ch c, BookData.Skill sk, float x, float y, int s) {
-        com.starkinhon.battlegroundsmod.power.Power power = com.starkinhon.battlegroundsmod.power.Powers.get(c.power());
-        ResourceLocation icon = power == null ? null : SkillIcons.icon(power, sk.slot());
-        if (icon != null) {
-            RenderSystem.enableBlend();
-            Px.g.blit(icon, Math.round(x), Math.round(y), s, s, 0, 0, 1, 1, 1, 1);
-        } else {
-            UiIcons.crystal(c.soul(), c.cor(), x + s / 2f, y + s / 2f, s * 0.7f, 0.4f, false, false, 0);
-        }
-    }
-
-    // A reward in a glass slot: the soul's crystal, the Power orb or the item, with its count.
-    private static void rewardSlot(float x, float y, String special, ItemStack stack, int n, boolean dim, int[] r) {
-        SoulPlate.glass(x + 1, y + 1, 16, r);
-        if (UiIcons.special(special)) {
-            UiIcons.icon(special, x + 1, y + 1);
-        } else {
-            UiIcons.item(stack, x + 1, y + 1, 1);
-        }
-        if (dim) {
-            Px.g.pose().pushPose();
-            Px.g.pose().translate(0, 0, 250);
-            R(x + 1, y + 1, 16, 16, rgb(40, 40, 40), 0.62f);
-            Px.g.pose().popPose();
-        }
-        UiIcons.count(n, x, y);
-    }
-
-    // The top of the card in the universe's material: Naruto a strip of scroll paper with the tier on a red hanko,
-    // Dragon Ball a scouter screen with the power gauge, Jujutsu (and the universes with no theme yet) a talisman card
-    // with a red stamp.
-    private static void header(Ch c, boolean lk, float x, float y, int w, int h, int tier) {
-        String nome = lk ? "???" : c.nome();
-        String sub = c.uni().nome + " · " + (c.boss() ? tr("chefe") : tr("subalma"));
-        int seed = c.id().length() * 7 + 3;
-        switch (Art.theme(c.uni().id)) {
-            case SCROLL -> {
-                Art.paperSlip(x, y, w, h, seed);
-                String n = Px.fit(nome, w - 36, 9);
-                Art.brush(x + 6, y + 15, Math.min(w - 40, tw(n, 9, true)) + 6, 3, Art.N_RED, seed, 0.75f, 0.55f);
-                T(n, x + 6, y + 5, Art.N_INK, 9, true);
-                T(Px.fit(sub, w - 36, 7), x + 6, y + 21, Art.N_GREY, 7);
-                float hx = x + w - 24, hy = y + 5;
-                R(hx, hy, 19, 22, Art.N_RED, 1);
-                for (int j = 0; j < 22; j++) {
-                    for (int i = 0; i < 19; i++) {
-                        if (com.starkinhon.battlegroundsmod.client.ui.Canvas.hash(i, j, seed) < 0.07f) {
-                            P(hx + i, hy + j, mix(Art.N_RED, Art.N_PAPER, 0.6f), 1);
-                        }
-                    }
-                }
-                R(hx + 2, hy + 2, 15, 1, Art.N_PAPER, 0.5f);
-                R(hx + 2, hy + 19, 15, 1, Art.N_PAPER, 0.5f);
-                T("TIER", hx + 10, hy + 4, Art.N_PAPER, 5, true, 0, false, 1);
-                T(String.valueOf(tier), hx + 10, hy + 10, Art.N_PAPER, 10, true, 0, false, 1);
-            }
-            case DEVICE -> {
-                R(x, y, w, h, Art.D_OUT, 1);
-                R(x + 1, y + 1, w - 2, h - 2, Art.D_SH2, 1);
-                int sw = w - 8, sh = h - 8;
-                Art.blit("bookscreen|" + sw + "|" + sh, x + 4, y + 4, () -> {
-                    com.starkinhon.battlegroundsmod.client.ui.Canvas g = new com.starkinhon.battlegroundsmod.client.ui.Canvas(sw, sh);
-                    Art.screen(g, 0, 0, sw, sh);
-                    return g;
-                });
-                Art.scan(x + 4, y + 4, sw, sh, Px.time);
-                T(Px.fit(nome, w - 30, 9), x + 8, y + 7, Art.D_TXT, 9, true);
-                T(tr("poder").toUpperCase(), x + 8, y + 20, Art.D_DIM, 6, true);
-                Art.segBar(x + 33, y + 21, 9, Math.max(1, 10 - tier), 5);
-                float bx = x + w - 15, by = y + h / 2f, rr = (Px.time * 0.8f % 1) * 7;
-                for (int a = 0; a < 40; a++) {
-                    double an = a / 40.0 * Math.PI * 2;
-                    P(bx + (float) Math.cos(an) * rr, by + (float) Math.sin(an) * rr, Art.D_TXT, 0.8f * (1 - rr / 7));
-                }
-                R(bx - 1, by - 1, 2, 2, Art.D_TXT, 1);
-            }
-            default -> {
-                Art.blit("booktalisman|" + w + "|" + h, x, y, () -> {
-                    com.starkinhon.battlegroundsmod.client.ui.Canvas g = new com.starkinhon.battlegroundsmod.client.ui.Canvas(w + 2, h + 2);
-                    g.R(2, 2, w, h, 0x000000, 0.3f);
-                    for (int j = 0; j < h; j++) {
-                        for (int i = 0; i < w; i++) {
-                            g.P(i, j, com.starkinhon.battlegroundsmod.client.ui.Canvas.hash(i, j, 99) < 0.06f ? rgb(226, 218, 196) : rgb(242, 236, 218));
-                        }
-                    }
-                    g.R(2, 2, w - 4, 1, Art.J_STAMP);
-                    g.R(2, h - 3, w - 4, 1, Art.J_STAMP);
-                    g.R(2, 2, 1, h - 4, Art.J_STAMP);
-                    g.R(w - 3, 2, 1, h - 4, Art.J_STAMP);
-                    g.R(4, 4, w - 8, 1, Art.J_STAMP, 0.4f);
-                    g.R(4, h - 5, w - 8, 1, Art.J_STAMP, 0.4f);
-                    return g;
-                });
-                Art.clip(x + 8, y - 2, 8);
-                T(Px.fit(nome, w - 50, 9), x + 16, y + 7, Art.J_TYPE, 9, true);
-                T(Px.fit(sub, w - 50, 7), x + 16, y + 19, Art.J_GREY, 7);
-                int sw = 26;
-                float sx = x + w - sw - 6, sy = y + 5;
-                for (int a = 0; a <= 2; a += 2) {
-                    R(sx + a, sy + a, sw - 2 * a, 1, Art.J_STAMP, 0.85f);
-                    R(sx + a, sy + 21 - a, sw - 2 * a, 1, Art.J_STAMP, 0.85f);
-                    R(sx + a, sy + a, 1, 22 - 2 * a, Art.J_STAMP, 0.85f);
-                    R(sx + sw - 1 - a, sy + a, 1, 22 - 2 * a, Art.J_STAMP, 0.85f);
-                }
-                T("TIER", sx + sw / 2f, sy + 4, Art.J_STAMP, 5, true, 0, false, 1);
-                T(String.valueOf(tier), sx + sw / 2f + 0.5f, sy + 10, Art.J_STAMP, 9, true, 0, false, 1);
-            }
-        }
-    }
-
-    private static String fmt(int secs) {
-        return secs / 60 + ":" + String.format("%02d", secs % 60);
-    }
-
-    private void drawDetail(Ch c, int x, int y, int w, int h) {
-        int col = c.cor();
-        boolean lk = BookData.locked(c), won = BookData.won(c.id());
-        Uni u = c.uni();
-        // the plate in the challenger's soul colors (gray for a locked boss: nothing of it shows), the light running on its edge
-        int[] r = lk ? SoulPlate.gray() : SoulPlate.ramp(c.power());
-        panelRamp = r;
-        panelLit = SoulPlate.plate(x, y, w, h, 4, r);
-        int ct = fightTier(c);
-        header(c, lk, x + 6, y + 6, w - 12, 32, ct);
-        float yy = y + 44;
-        int soft = mix(r[5], WHITE, 0.25f), dim = mix(r[5], rgb(150, 150, 150), 0.45f);
-        T("Tier " + ct + " · " + BookData.tierName(ct), x + 8, yy, soft, 7, true, -1, true, 1);
-        yy += 10;
-        {
-            String place = lk ? tr("arena_escondida") : c.lugar().isEmpty() ? tr("arena") : c.lugar();
-            Px.sight(x + 8, yy, dim, 1);
-            T(Px.fit(place, w - 30, 7), x + 20, yy, dim, 7, false, -1, true, 1);
-        }
-        yy += 11;
-        groove(x + 6, yy, w - 12, r);
-        yy += 5;
-        // what the character is about: loses lines before the skills and the rewards go under the button (big GUI)
-        int nSk0 = lk ? 0 : c.skills().size();
-        float minNeed = 22 + (nSk0 > 0 ? (float) Math.ceil(nSk0 / 2f) * 11 + 3 + 11 : 0) + 12;
-        List<String> fl = new ArrayList<>(Px.wrap(lk ? tr("chefe_espera") : c.foco(), w - 16, 7));
-        while (fl.size() > 4) {
-            fl.remove(fl.size() - 1);
-        }
-        while (!fl.isEmpty() && (y + h - 26) - (yy + fl.size() * 9 + 2) < minNeed) {
-            if (fl.size() > 1) {
-                fl.set(fl.size() - 2, fl.get(fl.size() - 2).replaceAll("[.,]?$", "…"));
-            }
-            fl.remove(fl.size() - 1);
-        }
-        for (String l : fl) {
-            T(l, x + 8, yy, mix(r[6], rgb(230, 226, 220), 0.5f), 7, false, -1, true, 1);
-            yy += 9;
-        }
-        yy += 2;
-        // the space left decides how the record, the rewards and the skills are laid out
-        int nSk = lk ? 0 : c.skills().size();
-        int nRw = 2 + c.itens().size();
-        float avail = (y + h - 26) - yy - (nSk > 0 ? 11 : 0) - 10 - 8;
-        String[] lay = {"line", "slots", "grid"};
-        String[][] tries = {{"0", "big"}, {"1", "rows"}, {"2", "list"}, {"2", "desc"}};
-        for (String[] tryv : tries) {
-            int idx = Integer.parseInt(tryv[0]);
-            String old = lay[idx];
-            lay[idx] = tryv[1];
-            if (need(lay, nRw, nSk) > avail) {
-                lay[idx] = old;
-            }
-        }
-        if (!lk && nSk > 0) {
-            T(tr("golpes"), x + 8, yy, r[5], 7, true, -1, true, 1);
-            yy += 11;
-            boolean withDesc = lay[2].equals("desc"), list = !lay[2].equals("grid");
-            if (!list) {
-                int colW = (w - 16) / 2;
-                for (int i = 0; i < c.skills().size(); i++) {
-                    BookData.Skill sk = c.skills().get(i);
-                    float kx = x + 8 + (i % 2) * colW, ky = yy + (i / 2) * 11;
-                    keyChip(KEYS[sk.key()], kx, ky, 10, r, Px.over(kx, ky, colW - 2, 10));
-                    // the skill's icon next to the key here too (Stark 2026-12-03: the compact grid showed only the keys)
-                    SoulPlate.glass(kx + 12, ky, 10, r);
-                    skillIcon(c, sk, kx + 12, ky, 10);
-                    T(Px.fit(sk.name(), colW - 28, 7), kx + 25, ky + 1, mix(r[6], rgb(230, 226, 220), 0.6f), 7, false, -1, true, 1);
-                    skillTip(sk, col, kx, ky, colW - 2, 10);
-                }
-                yy += (float) Math.ceil(nSk / 2f) * 11 + 3;
-            } else {
-                for (BookData.Skill sk : c.skills()) {
-                    int rh = withDesc ? 18 : 11;
-                    boolean hot = Px.over(x + 6, yy - 1, w - 12, rh + 1);
-                    if (hot) {
-                        R(x + 5, yy - 1, w - 10, rh + 2, r[4], 0.14f);
-                    }
-                    keyChip(KEYS[sk.key()], x + 8, yy, 11, r, hot);
-                    SoulPlate.glass(x + 23, yy, 11, r);
-                    skillIcon(c, sk, x + 23, yy, 11);
-                    T(Px.fit(sk.name(), w - 46, 8), x + 38, yy + 2, hot ? WHITE : mix(r[6], rgb(230, 226, 220), 0.6f), 8, false, -1, true, 1);
-                    if (withDesc) {
-                        T(Px.fit(sk.desc(), w - 46, 6), x + 38, yy + 11, dim, 6);
-                    }
-                    skillTip(sk, col, x + 8, yy, w - 16, rh);
-                    yy += rh + 2;
-                }
-            }
-            yy += 2;
-        }
-        groove(x + 6, yy, w - 12, r);
-        yy += 5;
-        // rewards: one per row with the name when it fits, else just the slots
-        T(tr("recompensa"), x + 8, yy, r[5], 7, true, -1, true, 1);
-        yy += 10;
-        boolean rowsFit = lay[1].equals("rows");
-        List<Object[]> rewards = new ArrayList<>();
-        rewards.add(new Object[] {null, c.soul(), 0, tr("alma_de_nome", c.nome()), won ? tr("alma_sua") : tr("alma_derrote"), SOUL_C, Boolean.TRUE});
-        rewards.add(new Object[] {UiIcons.PODER, ItemStack.EMPTY, 0, tr("poder"), tr("poder_sub"), rgb(128, 255, 32), Boolean.FALSE});
-        for (ItemStack it : c.itens()) {
-            rewards.add(new Object[] {null, it, it.getCount(), it.getHoverName().getString(), won ? tr("item_ja") : tr("item_primeira"), WHITE, Boolean.FALSE});
-        }
-        for (int i = 0; i < rewards.size(); i++) {
-            Object[] rw = rewards.get(i);
-            float rx = rowsFit ? x + 8 : x + 8 + i * 20, ry = rowsFit ? yy + i * 20 : yy;
-            boolean soulRow = (Boolean) rw[6];
-            int n = (Integer) rw[2];
-            ItemStack st = (ItemStack) rw[1];
-            rewardSlot(rx, ry, (String) rw[0], soulRow ? ItemStack.EMPTY : st, n, lk, r);
-            if (soulRow) {
-                UiIcons.crystal(st, c.cor(), rx + 9, ry + 9, 16, won ? 0.5f : 1, false, lk, 0);
-            }
-            Px.hit(rx, ry, 18, 18, null, List.of((String) rw[3], (String) rw[4]), List.of((Integer) rw[5], MUTED));
-            if (rowsFit) {
-                T((String) rw[3] + (n > 1 ? " x" + n : ""), rx + 22, ry + 1, lk ? MUTED : (Integer) rw[5], 8);
-                T((String) rw[4], rx + 22, ry + 10, MUTED, 6);
-            }
-        }
-        yy += rowsFit ? rewards.size() * 20 + 2 : 22;
-        // BEST TIME: the best time big, medals for the time (bronze/silver/gold) for those who like to chase it
-        int[] rec = BookData.record(c.id());
-        boolean has = rec != null && rec[0] > 0 && rec[1] > 0;
-        float bottom = y + h - 26;
-        if (lk) {
-            T(BookData.opensByAll(u) ? tr("trancado_falta_geral", BookData.subsNeeded(u), BookData.subsBeaten(u), BookData.subsNeeded(u))
-                    : tr("trancado_falta", BookData.subsNeeded(u), u.nome, BookData.subsBeaten(u), BookData.subsNeeded(u)), x + 8, yy, rgb(255, 130, 120), 7);
-        } else if (lay[0].equals("line")) {
-            float ry = rowsFit ? Math.max(yy, bottom - 12) : yy - 17;
-            T(has ? tr("melhor") : tr("ainda_nao"), x + w - 8, ry, MUTED, 6, false, 1, true, 1);
-            T(has ? fmt(rec[1]) : tr("derrotado"), x + w - 8, ry + 7, has ? WHITE : MUTED, has ? 10 : 6, true, 1, true, 1);
-        } else {
-            float ry = Math.max(yy + 2, bottom - 64);
-            groove(x + 6, ry - 4, w - 12, r);
-            int gold = 40 + (10 - c.tier()) * 9;
-            int[] medT = {gold, Math.round(gold * 1.6f), Math.round(gold * 2.4f)};
-            String[] medN = {tr("ouro"), tr("prata"), tr("bronze")};
-            int[] medC = {rgb(255, 210, 80), rgb(200, 210, 225), rgb(205, 130, 70)};
-            int secs = has ? rec[1] : -1;
-            T(tr("melhor_tempo"), x + 8, ry, r[5], 7, true, -1, true, 1);
-            T(has ? fmt(secs) : "--:--", x + 8, ry + 9, has ? WHITE : MUTED, 18, true);
-            T(has ? tr(rec[0] > 1 ? "vitorias" : "vitoria", rec[0]) : tr("ainda_nao_derrotado"), x + 8, ry + 29, has ? rgb(150, 230, 150) : MUTED, 6);
-            float mx0 = x + w - 8 - 3 * 26;
-            for (int i = 0; i < 3; i++) {
-                boolean got = secs >= 0 && secs <= medT[i];
-                float cx2 = mx0 + i * 26 + 12, cy2 = ry + 14;
-                int mc = medC[i];
-                for (int a = 0; a < 16; a++) {
-                    for (int b = 0; b < 16; b++) {
-                        float d = (float) Math.hypot(a - 7.5, b - 7.5);
-                        if (d < 7.5f) {
-                            P(cx2 - 8 + a, cy2 - 8 + b, d > 6.3f ? mix(mc, Px.BLACK, got ? 0.35f : 0.75f)
-                                    : got ? mix(mc, WHITE, (7.5f - d) / 12) : mix(mc, rgb(20, 18, 26), 0.8f), 1);
-                        }
-                    }
-                }
-                if (got) {
-                    P(cx2 - 3, cy2 - 4, WHITE, 1);
-                    P(cx2 - 4, cy2 - 3, WHITE, 1);
-                }
-                R(cx2 - 5, cy2 + 7, 3, 5, got ? rgb(200, 50, 50) : rgb(70, 40, 40), 1);
-                R(cx2 + 2, cy2 + 7, 3, 5, got ? rgb(60, 90, 200) : rgb(40, 40, 70), 1);
-                T(fmt(medT[i]), cx2, cy2 + 14, got ? mc : MUTED, 6, false, 0, true, 1);
-                Px.hit(cx2 - 9, cy2 - 9, 18, 28, null, List.of(tr("medalha_de", medN[i].toLowerCase()), tr("venca_ate", fmt(medT[i])),
-                        got ? tr("conquistada") : tr("ainda_nao_m")), List.of(mc, MUTED, got ? rgb(120, 230, 120) : rgb(255, 130, 120)));
-            }
-            int nextI = -1;
-            for (int i = 2; i >= 0; i--) {
-                if (secs < 0 || secs > medT[i]) {
-                    nextI = i;
-                    break;
-                }
-            }
-            if (nextI >= 0) {
-                String line = secs < 0 ? tr("bronze_venca", fmt(medT[2]))
-                        : tr("tire_mais", medN[nextI], fmt(secs - medT[nextI]));
-                T(line, x + 8, ry + 38, medC[nextI], 6);
-            } else {
-                T(tr("todas_medalhas"), x + 8, ry + 38, rgb(255, 210, 80), 6);
-            }
-        }
-        // TOMAR A ALMA (hold), the ornate gold button
-        float bx = x + 8, by = y + h - 22, bw = w - 16, bh = 16;
-        boolean over = !lk && Px.over(bx, by, bw, bh);
-        if (over && down && vs == null) {
-            fightHold += frameDt;
-            if (fightHold >= 0.7f) {
-                startVS(c);
-                fightHold = 0;
-            }
-        } else if (vs == null) {
-            fightHold = Math.max(0, fightHold - frameDt * 3);
-        }
-        // TOMAR A ALMA / LUTAR: a lit plate in the soul's color with a soft breathing glow; held, light fills it with a wave
-        boolean pressed = over && down;
-        if (!lk) {
-            SoulPlate.glow(bx, by, Math.round(bw), Math.round(bh), 5, r[6], 0.45f + 0.2f * (float) Math.sin(Px.time * 2.4f));
-        }
-        List<int[]> bl = SoulPlate.plate(bx, by + (pressed ? 1 : 0), Math.round(bw), Math.round(bh), 2, lk ? r : SoulPlate.lit(r, over ? 0.5f : 0.25f));
-        if (!lk) {
-            panelLit.addAll(bl);
-        }
-        if (fightHold > 0) {
-            float f = Math.min(1, fightHold / 0.7f), fill = f * (bw - 4);
-            R(bx + 2, by + 2 + (pressed ? 1 : 0), fill, bh - 4, r[5], 0.45f);
-            for (int j = 2; j < bh - 2; j++) {
-                P(bx + 2 + fill + (float) Math.sin(j * 0.9f + Px.time * 10) * 1.2f, by + j + (pressed ? 1 : 0), r[6], 0.95f);
-            }
-        }
-        T(lk ? tr("trancado") : won ? tr("lutar_de_novo") : tr("tomar_alma"), bx + bw / 2, by + 4 + (pressed ? 1 : 0), lk ? MUTED : WHITE, 8, true, 0,
-                true, 1);
-        if (!lk) {
-            Px.hit(bx, by, bw, bh, null, List.of(tr("segure")), List.of(r[6]));
-            return;
-        }
-        Px.hit(bx, by, bw, bh, null);
-    }
-
-    private static float need(String[] lay, int nRw, int nSk) {
-        return (lay[0].equals("big") ? 66 : 0) + (lay[1].equals("rows") ? nRw * 20 + 2 : 22)
-                + (lay[2].equals("desc") ? nSk * 20 : lay[2].equals("list") ? nSk * 13 : (float) Math.ceil(nSk / 2f) * 11 + 3);
-    }
-
-    private static void skillTip(BookData.Skill sk, int col, float x, float y, float w, float h) {
-        List<String> tip = new ArrayList<>();
-        List<Integer> cs = new ArrayList<>();
-        tip.add(sk.name());
-        cs.add(mix(ink(col), WHITE, 0.3f));
-        for (String l : Px.wrap(sk.desc(), 150, 8)) {
-            tip.add(l);
-            cs.add(MUTED);
-        }
-        Px.hit(x, y, w, h, null, tip, cs);
-    }
-
-    private void drawLadder(Uni u, float x, float y, float w) {
-        List<Ch> list = u.desafios;
-        int n = list.size(), need = BookData.subsNeeded(u), got = BookData.subsBeaten(u);
-        boolean hasBoss = false;
-        for (Ch ch : list) {
-            hasBoss |= ch.boss();
-        }
-        // the same square size in every universe (Stark 2026-11-13: Jujutsu's came out bigger than Dragon Ball's): the
-        // longest ladder of all decides it, counting the chain's gap before the bosses
-        int most = n;
-        for (Uni other : BookData.unis()) {
-            most = Math.max(most, other.desafios.size());
-        }
-        int cell = (int) Math.min(42, Math.floor((w - 14) / most) - 4);
-        float cx = x;
-        boolean firstBoss = true;
-        hov = null;
-        int[] ur = SoulPlate.rampOf(u.cor, 0.5f);
-        for (Ch c : list) {
-            if (c.boss() && firstBoss) {
-                firstBoss = false;
-                // the chain that keeps the bosses apart
-                boolean lk = got < need && com.starkinhon.battlegroundsmod.power.Progression.clientOn;
-                for (int j = 0; j < 6; j++) {
-                    float yy = y + 4 + j * 8;
-                    R(cx + 3, yy, 6, 5, lk ? rgb(0x8a, 0x8a, 0x96) : ur[5], 1);
-                    R(cx + 5, yy + 1, 2, 3, rgb(0x1a, 0x18, 0x20), 1);
-                }
-                if (lk) {
-                    T(got + "/" + need, cx + 6, y + 52, rgb(255, 130, 120), 6, false, 0, true, 1);
-                } else {
-                    Px.check(cx + 3, y + 52, ur[6], 1);
-                }
-                cx += 14;
-            }
-            int col = c.cor();
-            boolean lk = BookData.locked(c), won = BookData.won(c.id()), isSel = sel == c;
-            boolean over = Px.over(cx, y, cell, cell + 8);
-            if (over) {
-                hov = c;
-            }
-            float lift = isSel ? -3 : over ? -2 : 0;
-            int[] cr = lk ? SoulPlate.gray() : SoulPlate.ramp(c.power());
-            int[] fr = isSel || over ? SoulPlate.lit(cr, 0.4f) : won ? SoulPlate.gray() : cr;
-            R(cx - 2, y + lift - 2, cell + 4, cell + 12, fr[4], isSel ? 0.9f : 0.5f);
-            R(cx - 1, y + lift - 1, cell + 2, cell + 10, fr[0], 1);
-            R(cx, y + lift, cell, cell + 8, mix(cr[1], cr[0], 0.4f), 1);
-            // the portrait's background: its arena
-            Px.scissor(Math.round(cx + 1), Math.round(y + lift + 1), Math.round(cx + cell - 1), Math.round(y + lift + cell + 7));
-            arenaBg(c, cx - cell * 0.4f, y + lift - 2, cell * 1.8f, cell * 1.1f, lk ? 0.15f : 0.45f, won);
-            // head and chest framed in the square: the head's top 3 px under the edge, the waist at the name bar
-            SkinDraw.Pose bp = new SkinDraw.Pose(-0.45f, 0.18f);
-            float bk = cell / 22f;
-            SkinDraw.draw(c.skin(), cx + cell / 2f, y + lift + 4 + 32 * bk, bk, bp, SkinDraw.BUST, lk ? 0xF2080610 : won ? 0xFF6E6E72 : 0xFFFFFFFF);
-            Px.endScissor();
-            if (won) {
-                // defeated: gray (the mob and its background)
-                R(cx, y + lift, cell, cell + 8, rgb(46, 46, 50), 0.5f);
-            }
-            if (lk) {
-                T("?", cx + cell / 2f, y + lift + cell / 2f - 6, rgb(190, 180, 210), 12, true, 0, true, 1);
-            }
-            R(cx + 1, y + lift + cell - 2, cell - 2, 9, Px.BLACK, 0.6f);
-            // the short title; a long one shrinks a little to stay inside the square
-            String curto = lk ? "???" : c.curto();
-            float curtoPx = 6;
-            while (curtoPx > 4 && com.starkinhon.battlegroundsmod.client.ui.Px.tw(curto, curtoPx) > cell - 3) {
-                curtoPx -= 0.5f;
-            }
-            T(curto, cx + cell / 2f, y + lift + cell - 1 + (6 - curtoPx) * 0.5f, lk || won ? MUTED : isSel ? WHITE : mix(cr[5], WHITE, 0.2f), curtoPx, false, 0, true, 1);
-            R(cx, y + lift + cell + 7, cell, 1, isSel ? cr[6] : cr[4], isSel ? 0.9f : 0.6f);
-            if (won) {
-                // a small red X in the corner, where the soul was (Stark 2026-11-22)
-                float xx = cx + cell - 9, xy = y + lift + 2;
-                R(xx - 1, xy - 1, 9, 9, rgb(20, 4, 4), 0.6f);
-                for (int i = 0; i < 7; i++) {
-                    R(xx + i, xy + i, 1.5f, 1, rgb(230, 36, 36), 1);
-                    R(xx + 6 - i, xy + i, 1.5f, 1, rgb(230, 36, 36), 1);
-                }
-            }
-            if (!lk && !won) {
-                UiIcons.crystal(c.soul(), col, cx + cell - 6, y + lift + 7, 9, 1, true, false, c.id().length());
-            }
-            if (isSel) {
-                SoulPlate.outline(cx - 2, y + lift - 2, cell + 4, cell + 12, cr[6]);
-            }
-            final Ch pick = c;
-            Px.hit(cx, y, cell, cell + 8, () -> {
-                sel = pick;
-                click();
-            });
-            cx += cell + 4;
-        }
-    }
-
-    // The arena's picture (textures/gui/arenas/<id>.png), stretched without filtering like the preview.
-    private static void arenaBg(Ch c, float x, float y, float w, float h, float a, boolean gray) {
-        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/arenas/" + c.id() + ".png");
-        if (Minecraft.getInstance().getResourceManager().getResource(tex).isEmpty()) {
-            Px.vgrad(x, y, w, h, rgb(0x20, 0x30, 0x50), a, rgb(0x50, 0x60, 0x80), a);
-            return;
-        }
-        float sc = Math.max(w / 160f, h / 90f), dw = 160 * sc, dh = 90 * sc;
-        Px.g.flush();
-        RenderSystem.enableBlend();
-        float v = gray ? 0.55f : 1;
-        RenderSystem.setShaderColor(v, v, v, a);
-        Px.g.blit(tex, Math.round(x + (w - dw) / 2), Math.round(y + (h - dh) / 2), Math.round(dw), Math.round(dh), 0, 0, 320, 180, 320, 180);
-        Px.g.flush();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
+    private boolean ehChefe(int i) {
+        return i >= 0 && todos.get(i).chefe();
     }
 
     // Modo Difícil: the challenger comes at the player's tier when it was weaker (ChallengeArenas.fightTier).
-    private static int fightTier(Ch c) {
-        Minecraft mc = Minecraft.getInstance();
-        int mine = mc.player == null ? Tiers.HUMANO : Tiers.of(mc.player);
-        return ChallengeArenas.clientHard ? Math.min(c.tier(), mine) : c.tier();
+    private int tier(Des d) {
+        int meu = minecraft.player == null ? Tiers.HUMANO : Tiers.of(minecraft.player);
+        return ChallengeArenas.clientHard ? Math.min(d.c.tier(), meu) : d.c.tier();
     }
 
-    // The Normal / Difícil switch under the title (Stark 2026-11-14).
-    private void drawMode(float x, float y) {
-        boolean hard = ChallengeArenas.clientHard;
-        String[] labels = {tr("modo_normal"), tr("modo_dificil")};
-        float bx = x;
-        for (int i = 0; i < 2; i++) {
-            boolean on = (i == 1) == hard;
-            int w = tw(labels[i], 7, true) + 12;
-            boolean over = Px.over(bx, y, w, 12);
-            int[] mr = i == 1 ? SoulPlate.ramp(358, 0.72f) : SoulPlate.ramp(36, 0.6f);
-            SoulPlate.plate(bx, y, w, 12, 2, on ? SoulPlate.lit(mr, 0.3f) : over ? SoulPlate.ramp(230, 0.12f) : SoulPlate.gray());
-            T(labels[i], bx + w / 2f, y + 3, on ? WHITE : over ? TEXT : MUTED, 7, true, 0, true, 1);
-            final boolean pickHard = i == 1;
-            List<String> tip = List.of(labels[i], tr(i == 1 ? "modo_dificil_dica" : "modo_normal_dica"));
-            Px.hit(bx, y, w, 12, () -> {
-                if (ChallengeArenas.clientHard != pickHard) {
-                    ChallengeArenas.clientHard = pickHard;
-                    PacketDistributor.sendToServer(new ModPayloads.ArenaHard(pickHard));
-                    click();
-                }
-            }, tip, List.of(i == 1 ? rgb(255, 150, 140) : GOLD, MUTED));
-            bx += w + 2;
+    private boolean cena(Des d) {
+        return correntes.des >= 0 && desI == d.i;
+    }
+
+    private boolean livre() {
+        return correntes.des < 0 && luta < 0 && !fechando;
+    }
+
+    // ---------------------------------------------------------------- the clock
+
+    private void passo(float d) {
+        t += d;
+        T = Mth.clamp(T + d * (fechando ? -2.4f : 1), 0, fechando ? FIM : FIM + 500);
+        int a = alma();
+        int[] al = cores(a);
+        float k = 1 - exp(-d / 170);
+        for (int i = 0; i < 7; i++) {
+            for (int j = 0; j < 3; j++) {
+                tons[i][j] += ((al[i] >> 16 - j * 8 & 255) - tons[i][j]) * k;
+            }
+            c[i] = Math.round(tons[i][0]) << 16 | Math.round(tons[i][1]) << 8 | Math.round(tons[i][2]);
         }
-    }
-
-    // MODO DUNGEONS (Stark 2026-11-20: "deixar o modo dungeons a mostra, nao por comando, mas no livro dos desafios"):
-    // under the Normal / Difícil switch, outside the arenas. Held like TOMAR A ALMA (a run swaps the character for the
-    // dungeon's, so a stray click must not start one); it asks the server the same as /dungeons (challenge/Dungeon.start),
-    // the party of the book comes along and Normal / Caos is picked at the first arena, as before.
-    private float dungeonHold;
-
-    private void drawDungeon(float x, float y) {
-        String label = tr("dungeon");
-        int w = tw(label, 8, true) + 22, h = 16;
-        boolean over = !inviteOpen && Px.over(x, y, w, h);
-        if (over && down && vs == null) {
-            dungeonHold += frameDt;
-            if (dungeonHold >= 0.7f) {
-                dungeonHold = 0;
-                down = false;
-                click();
-                PacketDistributor.sendToServer(new ModPayloads.DungeonStart());
-                onClose();
-                return;
+        passoChefe(d, a);
+        passoCena(d);
+        sx += (Mth.clamp(mx / GW * 2 - 1, -1, 1) - sx) * (1 - exp(-d / 140));
+        sy += (Mth.clamp(my / GH * 2 - 1, -1, 1) - sy) * (1 - exp(-d / 140));
+        if (!arrasta) {
+            giro *= exp(-d / 500);
+        }
+        correntes.nega = Math.max(0, correntes.nega - d / 420);
+        cu = segue(cu, u, d, 190);
+        for (int i = 0; i < NU; i++) {
+            cp[i] = segue(cp[i], guarda[i], d, 170);
+        }
+        pousa += d;
+        if (txS != a) {
+            txt -= d / 110;
+            if (txt <= 0) {
+                txt = 0;
+                txS = a;
             }
         } else {
-            dungeonHold = Math.max(0, dungeonHold - frameDt * 3);
+            txt = Math.min(1, txt + d / 300);
         }
-        int[] dr = SoulPlate.ramp(358, 0.72f);
-        SoulPlate.plate(x, y, w, h, 3, over ? SoulPlate.lit(dr, 0.35f) : dr);
-        if (dungeonHold > 0) {
-            R(x + 2, y + 2, (w - 4) * dungeonHold / 0.7f, h - 4, dr[5], 0.45f);
+        boolean pode = livre() && T > TEX[0] && (a < 0 ? !inArena() : !preso(todos.get(a)));
+        if (seg > 0 && pode) {
+            hold = Math.min(1, hold + d / 800);
+            if (hold >= 1) {
+                comecaLuta(a);
+            }
+        } else if (luta < 0) {
+            hold = Math.max(0, hold - d / 260);
         }
-        T(label, x + w / 2f, y + 4, over ? WHITE : rgb(255, 226, 220), 8, true, 0, true, 1);
-        Px.hit(x, y, w, h, null, List.of(label, tr("dungeon_dica"), tr("dungeon_party"), tr("dungeon_segure")),
-                List.of(rgb(255, 150, 140), TEXT, MUTED, GOLD));
+        if (luta >= 0) {
+            passoLuta(d);
+        }
+        String[] n = dica();
+        if (n != null) {
+            notaS = n;
+            nota = Math.min(1, nota + d / 110);
+        } else {
+            nota = Math.max(0, nota - d / 110);
+        }
+        chama.values().removeIf(q -> t - q > 20000);
+        // the neighbours are read before they are needed
+        if (u < NU) {
+            for (int q : new int[] {0, 1, -1, 2, -2}) {
+                int i = guarda[u] + q;
+                if (i >= 0 && i < unis.get(u).desafios.size()) {
+                    pega(de(u, i));
+                }
+            }
+        }
     }
 
-    private static void click() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
+    private static float segue(float a, float b, float d, float v) {
+        return Math.abs(b - a) < .0006f ? b : a + (b - a) * (1 - exp(-d / v));
     }
 
-    // ------------------------------------------------------------------------------------------------ the VS
+    // What the card tells about the move, the reward or the mode under the mouse: {over the title, title, text}.
+    private String[] dica() {
+        int a = alma();
+        if (hov == null || a < 0) {
+            return null;
+        }
+        Des d = todos.get(a);
+        if (hov.equals("d:1")) {
+            return new String[] {tr("modo_dificil"), tr("dificil_nome"), tr("dificil_desc")};
+        }
+        int n = hov.length() == 3 && Character.isDigit(hov.charAt(2)) ? hov.charAt(2) - '0' : -1;
+        if (n < 0 || preso(d)) {
+            return null;
+        }
+        if (hov.charAt(0) == 's' && n < d.golpes.size()) {
+            Golpe g = d.golpes.get(n);
+            return new String[] {tr("golpe", g.tecla), g.nome, g.desc};
+        }
+        List<Premio> ps = premios(d);
+        return hov.charAt(0) == 'r' && n < ps.size() ? new String[] {tr("recompensa"), ps.get(n).nome, ps.get(n).desc} : null;
+    }
 
-    // The arena is ready (the player is in it) or was refused (ChallengeArenas.start). Stark 2026-11-13: the VS stays on
-    // while the arena loads and opens straight onto it, instead of closing into the world with "Arena carregando".
-    private int vsReady;
-    private float vsReadyAt = -1;
+    private List<Premio> premios(Des d) {
+        boolean v = venceu(d);
+        List<Premio> l = new ArrayList<>();
+        l.add(new Premio(tr("alma_de", d.nome), tr(v ? "alma_sua" : "alma_derrote"), d.cristal, null, v));
+        l.add(new Premio(tr("poder"), tr("poder_sub"), null, null, false));
+        for (ItemStack i : d.c.itens()) {
+            String n = primeira(i.getHoverName().getString());
+            l.add(new Premio(i.getCount() > 1 ? n + " x" + i.getCount() : n, tr(v ? "item_ja" : "item_primeira"), null, i, v));
+        }
+        return l;
+    }
+
+    private void passoChefe(float d, int a) {
+        chefe.t = correntes.t = t;
+        chefe.c = c;
+        if (cq != a) {
+            cq = a;
+            chefe.bt = -1;
+        }
+        boolean ok = ehChefe(a) && !fechando && T >= CAI[0] + CAI[1] && Math.abs(cu - u) < .04f && Math.abs(cp[u] - guarda[u]) < .05f;
+        if (chefe.bt >= 0) {
+            chefe.bt += d;
+        } else if (ok) {
+            chefe.bt = 0;
+        }
+        float alvo = chefe.bt >= 0 && !fechando ? preso(todos.get(a)) ? .5f : 1 : 0;
+        chefe.cf += (alvo - chefe.cf) * (1 - exp(-d / (alvo > chefe.cf ? 120 : 70)));
+        if (Math.abs(alvo - chefe.cf) < .004f) {
+            chefe.cf = alvo;
+        }
+    }
+
+    // A boss just opened: the camera goes to it, the chains pull, break, and only then it stops being a shadow.
+    private void passoCena(float d) {
+        if (correntes.des < 0) {
+            if (!fila.isEmpty() && livre() && T > CRISTAL && (espera -= d) <= 0) {
+                int i = fila.remove(0);
+                espera = 500;
+                cenas++;
+                trava = i;
+                desI = i;
+                correntes.c = todos.get(i).r;
+                escolhe(todos.get(i));
+                lista = false;
+                hov = null;
+                seg = 0;
+                hold = 0;
+                cq = -9;
+                txt = 0;
+                correntes.des = 0;
+            }
+            return;
+        }
+        if (correntes.des < Correntes.QUEBRA && !(Math.abs(cu - u) < .03f && Math.abs(cp[u] - guarda[u]) < .04f)) {
+            return;
+        }
+        float a = correntes.des;
+        correntes.des += cenas > 2 ? d * 1.8f : d;
+        if (a < Correntes.QUEBRA && correntes.des >= Correntes.QUEBRA) {
+            trava = -1;
+            chefe.bt = 0;
+            txt = 0;
+            String id = todos.get(desI).id();
+            ChallengeArenas.clientOpened = ChallengeArenas.clientOpened.stream().filter(s -> !s.equals(id)).toList();
+            PacketDistributor.sendToServer(new ModPayloads.OpenedBossSeen(id));
+        }
+        if (correntes.des > Correntes.FIM) {
+            correntes.des = -1;
+        }
+    }
+
+    // ---------------------------------------------------------------- sounds
+
+    // Each boss's arrival: how loud the hit all of them share and its own sound are, in dB. Bills sleeps, and Saitama makes
+    // no show of it.
+    private static final Map<String, float[]> CHEGA = Map.of("bills", new float[] {-15, -6}, "saitama", new float[] {-9, -3},
+            "makima", new float[] {-6, -3}, "aizen", new float[] {-5, -3});
+    private static final float[] CHEGA_COMUM = {-4, -4};
+    // Bills snores again after this long
+    private static final float SONECA = 8168;
+
+    private final Sons som = new Sons("desafios");
+    private Sons.Som voz, aura, puxa, golpe, tensao, festa;
+    private float sono;
+    private int pes;
+    // how everything was on the last frame: a sound plays when something changed
+    private boolean aAberto, aFechando, aDuro, aLista, aSeg;
+    private int aU = -1, aSel = -1, aGrupo, aChama;
+    private float aBt = -1, aDes = -1, aLuta = -1, aNega;
+    private String aHov;
+
+    private static Sons.Som corta(Sons.Som s, float ms) {
+        if (s != null) {
+            s.corta(ms);
+        }
+        return null;
+    }
+
+    private void sons(float d) {
+        som.passo(d);
+        int a = alma(), chamados = chama.size(), grupo = ArenaParty.clientParty.size();
+        Des q = a < 0 ? null : todos.get(a);
+        boolean pr = q != null && preso(q), hard = ChallengeArenas.clientHard, puxando = seg > 0 && hold > 0 && luta < 0;
+        float des = correntes.des, bt = chefe.bt;
+        if (!aAberto) {
+            aAberto = true;
+            som.toca("abre_queda", -5);
+            aDuro = hard;
+            aGrupo = grupo;
+        } else if (fechando && !aFechando) {
+            voz = corta(voz, 180);
+            som.toca("fecha", -7);
+        } else if (!fechando && (u != aU || sel != aSel)) {
+            // from island to island, from universe to universe
+            voz = corta(voz, 180);
+            if (u == NU) {
+                som.toca("torre", -6);
+            } else if (u != aU) {
+                som.toca("universo", -8, u > aU ? .94f : 1.08f, .02f, 0);
+            } else {
+                som.toca("ilha", -10, 1, .06f, 0);
+            }
+        }
+        // a boss in front: the hit, its own sound, and the low presence while it stays
+        boolean quebrou = des >= Correntes.QUEBRA && aDes >= 0 && aDes < Correntes.QUEBRA;
+        if (q != null && bt >= 0 && (aBt < 0 || quebrou)) {
+            if (!pr) {
+                float[] v = CHEGA.getOrDefault(q.id(), CHEGA_COMUM);
+                if (des < 0) {
+                    som.toca("chefe", v[0]);
+                }
+                voz = som.toca("chefe_" + q.id(), v[1], 1, 0, des >= 0 ? 420 : 90);
+                sono = t + SONECA;
+            } else if (des < 0) {
+                voz = som.toca("trancado", -6);
+            }
+        }
+        boolean bills = q != null && q.id().equals("bills");
+        if (bills && !pr && bt > 0 && luta < 0 && !fechando && hold == 0 && t > sono) {
+            voz = som.toca("chefe_bills", -13);
+            sono = t + SONECA;
+        }
+        float solto = ehChefe(a) && !pr && !bills ? chefe.cf : 0;
+        if (solto > .02f && aura == null) {
+            aura = som.volta("aura");
+        }
+        if (aura != null) {
+            if (solto <= .02f) {
+                aura = corta(aura, 200);
+            } else {
+                aura.volume(.14f * solto * (luta < 0 ? 1 : .4f));
+            }
+        }
+        if (hov != null && !hov.equals(aHov) && !hov.equals("boneco")) {
+            som.junto("passa", "srm".indexOf(hov.charAt(0)) >= 0 && hov.charAt(1) == ':' ? -20 : -17, 1, .05f, 40);
+        }
+        if (hard != aDuro) {
+            som.toca(hard ? "duro" : "normal", hard ? -6 : -10);
+        }
+        if (lista != aLista && luta < 0 && !fechando) {
+            som.toca("lista", -12, lista ? 1 : .85f);
+        }
+        if (chamados > aChama) {
+            som.toca("chama", -14);
+        }
+        if (grupo != aGrupo) {
+            som.toca(grupo > aGrupo ? "entrou" : "saiu", grupo > aGrupo ? -11 : -13);
+        }
+        if (correntes.nega > aNega) {
+            som.junto("nega", -7, 1, .05f, 200);
+        }
+        // holding Lutar pulls the island; letting go gives it back; full, the VS starts. The clock of the VS waits for the
+        // arena, so its sound is in two parts.
+        if (luta >= 0 && aLuta < 0) {
+            puxa = corta(puxa, 30);
+            voz = corta(voz, 300);
+            golpe = som.toca("luta", 0);
+            pes = 0;
+        } else if (puxando && !aSeg) {
+            puxa = corta(puxa, 30);
+            puxa = som.toca("segura", -6);
+        } else if (!puxando && aSeg) {
+            puxa = corta(puxa, 80);
+            if (hold > .12f) {
+                som.toca("solta", -9);
+            }
+        }
+        if (luta > ESPERA && aLuta <= ESPERA && aLuta >= 0) {
+            som.toca("luta_fim", 0);
+        }
+        while (luta >= 0 && vs != null && pes <= Math.min(grupo, LUG.length - 1) && luta >= 470 + pes * 110) {
+            som.toca("pisa", -5 - pes, 1 + pes * .07f);
+            pes++;
+        }
+        if (luta < 0 && aLuta >= 0 && aLuta < LUTA - 100) {
+            golpe = corta(golpe, 200);
+        }
+        // a boss set free: the tension stops short in silence, and it bursts
+        if (des > 0 && aDes <= 0 && des < Correntes.QUEBRA) {
+            tensao = som.toca("destranca", -4, cenas > 2 ? 1.8f : 1);
+        }
+        if (quebrou) {
+            tensao = corta(tensao, 20);
+            festa = som.toca("estoura", -1);
+        }
+        if (des < 0 && aDes >= 0 && aDes < Correntes.FIM - 200) {
+            tensao = corta(tensao, 50);
+            festa = corta(festa, 300);
+        }
+        aFechando = fechando;
+        aDuro = hard;
+        aLista = lista;
+        aSeg = puxando;
+        aU = u;
+        aSel = sel;
+        aGrupo = grupo;
+        aChama = chamados;
+        aBt = bt;
+        aDes = des;
+        aLuta = luta;
+        aNega = correntes.nega;
+        aHov = hov;
+    }
+
+    // ---------------------------------------------------------------- the VS and the arena behind it
+
+    private void comecaLuta(int a) {
+        seg = 0;
+        luta = 0;
+        lista = false;
+        hov = null;
+        vs = a < 0 ? null : todos.get(a).c;
+        vsSent = false;
+        vsReady = 0;
+        vsReadyFirst = -1;
+        vsStart = Util.getMillis();
+    }
+
+    private void passoLuta(float d) {
+        hold = Math.max(0, hold - d / 300);
+        float antes = luta;
+        luta += d;
+        if (vs == null) {
+            // the Modo Dungeons: the server is asked at the white, the same as /dungeons (challenge/Dungeon.start); the group
+            // comes along and Normal or Caos is picked at the first arena
+            if (luta >= 2340) {
+                PacketDistributor.sendToServer(new ModPayloads.DungeonStart());
+                some();
+            }
+            return;
+        }
+        if (luta >= PEDE && !vsSent) {
+            vsSent = true;
+            PacketDistributor.sendToServer(new ModPayloads.ChallengeStart(vs.id()));
+        }
+        if (luta > ESPERA && antes <= ESPERA && !(vsReady == 1 && arenaShown())) {
+            luta = ESPERA;
+            if (Util.getMillis() - vsStart > 45000) {
+                // the server never answered (the arena failed to build): back to the world
+                finishVS();
+            }
+        } else if (luta > LUTA) {
+            finishVS();
+        }
+    }
+
+    // The arena around the player is drawn (its chunks compiled), or 3 s passed since it said it was ready.
+    private boolean arenaShown() {
+        if (vsReadyFirst < 0) {
+            vsReadyFirst = Util.getMillis();
+        }
+        return Util.getMillis() - vsReadyFirst > 3000
+                || minecraft.player != null && minecraft.level != null && minecraft.levelRenderer.isSectionCompiled(minecraft.player.blockPosition());
+    }
 
     public static void status(boolean ok) {
         ChallengeScreen screen = Minecraft.getInstance().screen instanceof ChallengeScreen open ? open : holding;
@@ -1156,293 +847,1418 @@ public class ChallengeScreen extends Screen {
 
     private void finishVS() {
         vs = null;
+        luta = -1;
         if (Minecraft.getInstance().screen == this) {
-            onClose();
+            some();
         } else if (holding == this) {
             // the terrain screen is still up: stay white over it until it goes (no flash of the dirt screen)
             vsWhite = true;
         }
     }
 
-    private boolean vsWhite;
-    private float vsReadyFirst = -1;
-
-    // The arena around the player is drawn (its chunks compiled), or 3 s passed since it said it was ready.
-    private boolean arenaShown() {
-        Minecraft mc = Minecraft.getInstance();
-        if (vsReadyFirst < 0) {
-            vsReadyFirst = vsT;
-        }
-        if (vsT - vsReadyFirst > 3) {
-            return true;
-        }
-        return mc.player != null && mc.level != null && mc.levelRenderer.isSectionCompiled(mc.player.blockPosition());
+    // Gone now, without the closing.
+    private void some() {
+        super.onClose();
     }
 
-    private void startVS(Ch c) {
-        vs = c;
-        vsT = 0;
-        vsSent = false;
-        vsReady = 0;
-        vsReadyAt = -1;
-        vsReadyFirst = -1;
-        down = false;
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDER_DRAGON_GROWL, 1.4f, 0.35f));
+    private Forca forcas() {
+        float q = luta;
+        if (q < 0) {
+            return PARADO;
+        }
+        if (q > CHEIO) {
+            return new Forca(0, 1, 1 - sai((q - 2650) / 350), 0, 0, 0, 0);
+        }
+        return new Forca(sai(q / 420), 1 + .16f * sai((q - 420) / 900) + entra((q - 1850) / 520) * 5, entra((q - 2080) / 260),
+                q > 470 && q < 760 ? 1 - (q - 470) / 290 : 0, q > 470 ? exp(-(q - 470) / 110) : 0, sai(q / 420), q > 560 ? sai((q - 560) / 200) : 0);
     }
 
-    private void drawVS(float dt) {
-        vsT += dt;
-        float t = vsT;
-        Ch c = vs;
-        int col = c.cor(), me = rgb(74, 163, 255);
-        float slide = Px.easeOut(t / 0.35f);
-        R(0, 0, GW, GH, rgb(4, 3, 8), 1);
-        // the two halves, cut on the diagonal (row by row)
-        ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/arenas/" + c.id() + ".png");
-        boolean hasTex = Minecraft.getInstance().getResourceManager().getResource(tex).isPresent();
-        float ax = GW * 0.3f, aw = GW * 0.8f;
-        float isc = Math.max(aw / 320f, GH / 180f) * 1.06f, idw = 320 * isc, idh = 180 * isc;
-        float iox = ax + (aw - idw) / 2, ioy = (GH - idh) / 2;
-        for (int i = 0; i < GH; i += 2) {
-            float f = (i + 1) / (float) GH;
-            float edge = lerp(GW * 0.58f, GW * 0.42f, f);
-            float le = edge - GW * (1 - slide), re = edge + GW * (1 - slide);
-            // left: blue, with speed lines
-            if (le > 0) {
-                R(0, i, le, 2, mix(rgb(10, 20, 46), rgb(30, 70, 140), f), 1);
-            }
-            // right: the arena
-            if (re < GW) {
-                float x0 = Math.max(re, 0);
-                if (hasTex) {
-                    float u0 = (x0 - iox) / idw * 320, v0 = (i - ioy) / idh * 180;
-                    float uw = (GW - x0) / idw * 320, vh = 2 / idh * 180;
-                    Px.g.flush();
-                    RenderSystem.enableBlend();
-                    RenderSystem.setShaderColor(0.62f, 0.6f, 0.78f, 1);
-                    blitPart(tex, x0, i, GW - x0, 2, u0, v0, uw, vh);
-                    Px.g.flush();
-                    RenderSystem.setShaderColor(1, 1, 1, 1);
-                } else {
-                    R(x0, i, GW - x0, 2, mix(col, Px.BLACK, 0.5f), 1);
-                }
-                R(Math.max(re, GW * 0.3f), i, GW - Math.max(re, GW * 0.3f), 2, mix(col, Px.BLACK, 0.55f), 0.45f);
-            }
+    // ---------------------------------------------------------------- the frame
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // the book draws its own background
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (minecraft == null) {
+            minecraft = Minecraft.getInstance();
         }
-        float[] lines = rng(3, 160);
-        for (int i = 0; i < 40; i++) {
-            float r0 = lines[i * 4], r1 = lines[i * 4 + 1], r2 = lines[i * 4 + 2], r3 = lines[i * 4 + 3];
-            float yy = (r0 * GH + t * 180 * (1 + r1)) % GH;
-            float xx = r2 * GW * 0.6f, ww = 1 + r3 * 30;
-            float edge = lerp(GW * 0.58f, GW * 0.42f, yy / GH) - GW * (1 - slide);
-            if (xx < edge) {
-                R(xx, yy, Math.min(ww, edge - xx), 1, rgb(140, 200, 255), 0.15f + r3 * 0.3f);
-            }
-        }
-        // the two fighters (you on the left with your own skin)
-        float leftEdge = GW * 0.42f - GW * (1 - slide), rightEdge = GW * 0.58f + GW * (1 - slide);
-        Minecraft mc = Minecraft.getInstance();
-        if (leftEdge > 0 && mc.player != null) {
-            Px.scissor(0, 0, Math.round(Math.max(1, leftEdge)), GH);
-            SkinDraw.Pose p = new SkinDraw.Pose(0.55f, 0.1f);
-            p.rarm = new float[] {-1.2f, -0.3f};
-            p.larm = new float[] {-0.4f, 0.2f};
-            p.rleg = new float[] {0.3f, 0};
-            p.lleg = new float[] {-0.3f, 0};
-            SkinDraw.draw(mc.player.getSkin().texture(), mc.player, GW * 0.24f, GH * 0.86f, GH / 52f, p, SkinDraw.ALL, 0xFFFFFFFF);
-            Px.endScissor();
-        }
-        if (rightEdge < GW) {
-            Px.scissor(Math.round(rightEdge), 0, GW, GH);
-            SkinDraw.Pose p = new SkinDraw.Pose(-0.55f, 0.1f);
-            p.rarm = new float[] {-1.4f, 0.4f};
-            p.larm = new float[] {-0.3f, -0.2f};
-            p.rleg = new float[] {-0.3f, 0};
-            p.lleg = new float[] {0.3f, 0};
-            SkinDraw.draw(c.skin(), GW * 0.76f, GH * 0.86f, GH / 52f, p, SkinDraw.ALL, 0xFFFFFFFF);
-            Px.endScissor();
-        }
-        // the white stripe on the diagonal
-        float k = Px.easeOut((t - 0.3f) / 0.2f);
-        if (k > 0) {
-            for (int i = 0; i < GH; i++) {
-                float e = lerp(GW * 0.58f, GW * 0.42f, i / (float) GH);
-                R(e - 1, i, 3, 1, WHITE, k);
-            }
-        }
-        // VS lands
-        float vt = (t - 0.45f) / 0.25f;
-        if (vt > 0) {
-            float sc = vt < 1 ? lerp(3, 1, Px.easeOut(vt)) : 1 + (float) Math.sin(Px.time * 10) * 0.02f;
-            var pose = Px.g.pose();
-            pose.pushPose();
-            pose.translate(GW / 2f, GH * 0.42f, 0);
-            pose.scale(sc, sc, 1);
-            pose.translate(-GW / 2f, -GH * 0.42f, 0);
-            T("VS", GW / 2f, GH * 0.42f - 16, rgb(255, 236, 140), 34, true, 0, true, 1);
-            pose.popPose();
-            float a = clamp(vt - 0.6f, 0, 1);
-            UiIcons.crystal(c.soul(), col, GW / 2f, GH * 0.42f + 38 + (float) Math.sin(Px.time * 2) * 2, 22, a, true, false, 3);
-            T(tr("alma_em_jogo"), GW / 2f, GH * 0.42f + 54, rgb(220, 200, 255), 8, true, 0, true, a);
-            if (vt < 0.05f) {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_LAND, 0.6f, 0.4f));
-            }
-        }
-        float sh = vt > 0 && vt < 0.6f ? (rng((long) Math.floor(Px.time * 60), 1)[0] - 0.5f) * 4 : 0;
-        Px.g.pose().pushPose();
-        Px.g.pose().translate(sh, 0, 0);
-        float nt = Px.easeOut((t - 0.7f) / 0.3f);
-        int myTier = mc.player == null ? Tiers.HUMANO : Tiers.of(mc.player);
-        T(tr("voce"), GW * 0.06f - (1 - nt) * 80, GH * 0.1f, me, 16, true);
-        T("Tier " + myTier + " · " + BookData.tierName(myTier), GW * 0.06f - (1 - nt) * 80, GH * 0.1f + 20, rgb(180, 210, 255), 8);
-        T(c.nome().toUpperCase(), GW * 0.94f + (1 - nt) * 80, GH * 0.1f, ink(col), 16, true, 1, true, 1);
-        int ct = fightTier(c);
-        T("Tier " + ct + " · " + BookData.tierName(ct), GW * 0.94f + (1 - nt) * 80, GH * 0.1f + 20, mix(ink(col), WHITE, 0.3f), 8, false, 1,
-                true, 1);
-        if (ChallengeArenas.clientHard) {
-            // the mode of this fight, under the challenger's tier
-            String hm = tr("modo_dificil_vs");
-            int hw = tw(hm, 7, true) + 10;
-            float hx = GW * 0.94f + (1 - nt) * 80 - hw;
-            R(hx, GH * 0.1f + 31, hw, 11, rgb(60, 8, 8), 0.85f);
-            R(hx, GH * 0.1f + 31, hw, 1, RED, 1);
-            R(hx, GH * 0.1f + 41, hw, 1, RED, 1);
-            T(hm, hx + hw / 2f, GH * 0.1f + 33, rgb(255, 150, 140), 7, true, 0, true, 1);
-        }
-        float lt = Px.easeOut((t - 1.1f) / 0.3f);
-        if (lt > 0 && !c.lugar().isEmpty()) {
-            int lw = tw(c.lugar(), 10, true) + 30;
-            if (lt > 0.95f) {
-                SoulPlate.plate(GW / 2f - lw / 2f, GH * 0.92f - 14, lw, 20, 3, SoulPlate.ramp(c.power()));
-            }
-            T(c.lugar(), GW / 2f, GH * 0.92f - 9, WHITE, 10, true, 0, true, lt);
-        }
-        Px.g.pose().popPose();
-        // the arena starts loading while the VS plays; the screen holds until it is ready
-        if (t > 1.6f && !vsSent) {
-            vsSent = true;
-            PacketDistributor.sendToServer(new ModPayloads.ChallengeStart(c.id()));
-        }
-        if (vsReady == 1 && vsReadyAt < 0 && t >= 2.4f && arenaShown()) {
-            vsReadyAt = t;
-        }
-        if (vsReadyAt < 0 && t > 2.4f) {
-            // still loading: a quiet line at the bottom, the VS keeps going
-            String dots = ".".repeat(1 + (int) (Px.time * 3) % 3);
-            T(tr("arena_carregando") + dots, GW / 2f, GH - 10, rgb(200, 190, 220), 6, false, 0, true, clamp((t - 2.4f) * 3, 0, 1));
-        }
-        if (vsSent && vsReadyAt < 0 && t > 45) {
-            // the server never answered (the arena failed to build): back to the world
-            finishVS();
+        if (vsWhite) {
+            g.fill(0, 0, width, height, 0xFFFFFFFF);
             return;
         }
-        // the white flash takes you to the arena
-        if (vsReadyAt >= 0) {
-            float ft = t - vsReadyAt;
-            float f = ft < 0.2f ? ft / 0.2f : 1 - (ft - 0.2f) / 0.5f;
-            Px.g.pose().pushPose();
-            Px.g.pose().translate(0, 0, 500);
-            R(0, 0, GW, GH, WHITE, clamp(f, 0, 1));
-            Px.g.pose().popPose();
-            if (ft > 0.3f) {
-                finishVS();
+        if (todos.isEmpty() || corpo == null || minecraft.player == null) {
+            return;
+        }
+        long agora = Util.getMillis();
+        float d = antes < 0 ? 0 : Math.min(50, agora - antes);
+        antes = agora;
+        com.mojang.blaze3d.platform.Window w = minecraft.getWindow();
+        mx = (float) (minecraft.mouseHandler.xpos() * w.getWidth() / w.getScreenWidth() / S);
+        my = (float) (minecraft.mouseHandler.ypos() * w.getHeight() / w.getScreenHeight() / S);
+        if (arrasta) {
+            giro = arrG + (mx - arrX) * 2.2f;
+        }
+        hov = !livre() || arrasta ? null : acha(mx, my);
+        if (seg == 1 && !"botao".equals(hov)) {
+            seg = 0;
+        }
+        passo(d);
+        if (minecraft.screen != this && holding != this) {
+            return;
+        }
+        sons(d);
+        if (fechando && T <= 0) {
+            some();
+            return;
+        }
+        areas.clear();
+        depois.clear();
+        float k = (float) (S / w.getGuiScale());
+        g.pose().pushPose();
+        g.pose().scale(k, k, 1);
+        p.comeca(g, S);
+        try {
+            quadro(g);
+        } finally {
+            p.termina();
+            g.pose().popPose();
+        }
+        if (fechando || luta >= 0 || correntes.des >= 0 || T < TEX[0]) {
+            areas.clear();
+        }
+        hits.clear();
+        for (Area a : areas) {
+            hits.add(new Hit(a.id, Math.round(a.x * k), Math.round(a.y * k), Math.round(a.w * k), Math.round(a.h * k)));
+        }
+    }
+
+    private void quadro(GuiGraphics g) {
+        Forca F = forcas();
+        if (luta > CHEIO) {
+            // the arena is already behind: only the white is left, going away
+            p.solto(BRANCO, 0, 0, GW, GH, F.branco);
+            return;
+        }
+        // the world comes from the game's and goes back to it
+        float a = fechando ? lim(T / 500) : lim(T / 160);
+        if (a >= 1) {
+            pintaMundo(F);
+        } else {
+            if (mundo == null) {
+                mundo = p.novo(GW, GH);
+            }
+            p.pinta(mundo, () -> pintaMundo(F));
+            p.alvo(mundo, 0, 0, GW, GH, 0, 0, GW, GH, BRANCO, a);
+        }
+        p.ps.pushPose();
+        p.ps.translate(treme(F, .09f), treme(F, .13f) * .7f, 0);
+        float ep = (fechando ? vai(tempo(PAR, 0)) : passa(tempo(PAR, 0), .7f)) * (1 - F.abre);
+        universos(F);
+        parede(ep);
+        ficha(g, ep);
+        trilha(F);
+        brilho(F);
+        depois.forEach(Runnable::run);
+        luta(F);
+        avisoCena();
+        convite();
+        p.ps.popPose();
+    }
+
+    private float treme(Forca F, float v) {
+        return F.treme <= 0 ? 0 : Math.round(sin(t * v) * F.treme * 3.3f * S) / (float) S;
+    }
+
+    private void escreve(String s, float x, float y, int cor, float k, int al, float a, boolean n, boolean som) {
+        if (a <= 0) {
+            return;
+        }
+        if (som) {
+            p.texto(s, x + k / 3, y + k / 3, TINTA, k, al, a, n);
+        }
+        p.texto(s, x, y, cor, k, al, a, n);
+    }
+
+    private void escreve(String s, float x, float y, int cor, int al, float a) {
+        p.texto(s, x, y, cor, 3, al, a, false);
+    }
+
+    // The big title with (X, Y) in its middle.
+    private void titulo(String s, float X, float Y, float k, int cor, int luz, int fora, float a) {
+        p.titulo(s, X - p.larg(s, k, true) / 2, Y - 3.5f * k / 3, k, cor, luz, fora, -1, a);
+    }
+
+    private void alvo(String id, float x, float y, float w, float h) {
+        areas.add(new Area(id, x, y, w, h));
+    }
+
+    private String acha(float x, float y) {
+        for (int i = areas.size() - 1; i >= 0; i--) {
+            Area a = areas.get(i);
+            if (x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h) {
+                return a.id;
+            }
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- the islands
+
+    private Des de(int uni, int pos) {
+        Ch ch = unis.get(uni).desafios.get(pos);
+        for (Des d : todos) {
+            if (d.c == ch) {
+                return d;
+            }
+        }
+        return todos.get(0);
+    }
+
+    private Ilhas.Ilha pega(Des d) {
+        return ilhas.pega(d.id(), d.i, d.chefe());
+    }
+
+    // d = how far it is in the row (0 = in front): the others are small, far behind. dy = how many universes away.
+    private Lugar lugar(float d, float dy) {
+        float a = Math.abs(d), q = 1 - 1 / (1 + 2.8f * a);
+        return new Lugar(CX + Math.signum(d) * LX * q, PE - 92 * Z * q + dy * VU, .88f * Z / (1 + 2 * a), .8f * (1 - 1 / (1 + 1.8f * a)));
+    }
+
+    private void pintaMundo(Forca F) {
+        int[] cc = c;
+        ceu.pinta(cc, GW, GH, CX - 2, PE - 37, chefe.cf);
+        // the book opens falling through the sky to the island (Stark's choice, 2026-12-28); closing goes back up
+        float cai = 1 - passa(tempo(CAI, 0), .9f), cy = cu * VU - cai * 1500, ox = cp[Math.min(u, NU - 1)];
+        ceu.nuvens(cc, GW, GH, false, t, ox, cy, sx, VU);
+        p.ps.pushPose();
+        p.ps.translate(treme(F, .09f), treme(F, .13f) * .7f, 0);
+        List<Object[]> frente = new ArrayList<>(), longe = new ArrayList<>();
+        for (int k = Math.max(0, Mth.floor(cu - .99f)); k <= Math.min(NU, Mth.ceil(cu + .99f)); k++) {
+            float dy = k - cu + cai * 2.6f;
+            if (k == NU) {
+                torre(dy, F);
+                continue;
+            }
+            for (int q = 0; q < unis.get(k).desafios.size(); q++) {
+                float d = q - cp[k];
+                if (Math.abs(d) < 3.6f) {
+                    (Math.abs(d) < .5f ? frente : longe).add(new Object[] {de(k, q), d, lugar(d, dy)});
+                }
+            }
+        }
+        longe.sort((x, y) -> Float.compare(((Lugar) x[2]).s, ((Lugar) y[2]).s));
+        for (Object[] o : longe) {
+            longe((Des) o[0], (Lugar) o[2], 1 - F.abre);
+        }
+        for (Object[] o : frente) {
+            Des d = (Des) o[0];
+            Lugar q = (Lugar) o[2];
+            boolean eu = d.i == alma();
+            if (q.y > -90 && q.y < GH + 120 && (eu || F.abre < .01f)) {
+                principal(d, (float) o[1], q, eu ? F : PARADO, eu);
+            }
+        }
+        ceu.nuvens(cc, GW, GH, true, t, ox, cy, sx, VU);
+        p.ps.popPose();
+    }
+
+    // The island in one piece, its feet at (x, y). A locked one is only its shape; veu = how much the distance covers it.
+    private void ilha(Ilhas.Ilha I, float x, float y, float s, boolean preso, int cor, float veu, float a) {
+        float w = Ilhas.W * s / 3, h = Ilhas.H * s / 3, X = x - Ilhas.FX * s / 3, Y = y - Ilhas.FY * s / 3;
+        p.feita(I.cor(), X, Y, w, h, 0, 0, 1, 1, BRANCO, a);
+        if (preso) {
+            p.feita(I.forma(), X, Y, w, h, 0, 0, 1, 1, CINZA[1], a * .965f);
+        }
+        p.feita(I.forma(), X, Y, w, h, 0, 0, 1, 1, cor, a * veu);
+    }
+
+    private void longe(Des d, Lugar q, float a) {
+        if (q.x < -140 || q.x > GW + 80 || q.y < -150 || q.y > GH + 130 || a <= 0) {
+            return;
+        }
+        Ilhas.Ilha I = pega(d);
+        if (I == null) {
+            return;
+        }
+        int veu = mist(c[3], c[4], .4f);
+        boolean pr = preso(d);
+        ilha(I, q.x, q.y, q.s, pr, veu, q.h, a);
+        if (q.s <= .13f) {
+            return;
+        }
+        float e = 3.15f * q.s / .88f;
+        p.pinta(corpo, () -> parado(d, 150, 260, e, 20, pr));
+        p.pinta(vulto, () -> {
+            parado(d, 150, 260, e, 20, pr);
+            p.chapa(pr ? mist(CINZA[0], veu, q.h) : veu, 300, 300);
+        });
+        if (!pr) {
+            p.alvo(corpo, 0, 0, 300, 300, q.x - 150, q.y - 260, 300, 300, BRANCO, a);
+        }
+        p.alvo(vulto, 0, 0, 300, 300, q.x - 150, q.y - 260, 300, 300, BRANCO, a * (pr ? 1 : q.h));
+    }
+
+    // The challenger standing still. Locked, every one has the same pose, or the shadow would tell who it is.
+    private void parado(Des d, float x, float y, float esc, float yaw, boolean preso) {
+        if (!preso && Poses.tem(d.id())) {
+            Poses.boneco(p, d.id(), d.pele, d.slim, x, y, esc, yaw, Poses.corpo(d.id()), 1, 1);
+        } else {
+            Boneco.desenha(p, d.pele, Boneco.faces(d.slim, x, y, esc, yaw, Boneco.pose(preso ? "guarda" : d.pose), .5f));
+        }
+    }
+
+    // The ring of light around the feet.
+    private void anel(float x, float y, float s, float a) {
+        int cor = mist(c[5], BRANCO, .35f);
+        float g = t / 900;
+        for (int k = 0; k < 2; k++) {
+            float R = (21 + k * 7 + sin(g * 2 + k) * 1.2f) * s / .88f;
+            int n = Math.round(R * 3.4f), v = (int) (g * 6) * (k == 1 ? 1 : -1);
+            for (int j = 0; j < n; j++) {
+                if ((j + v & 7) < (k == 1 ? 2 : 6)) {
+                    float an = j / (float) n * TAU;
+                    p.caixa(cor, x + cos(an) * R, y + sin(an) * R * .46f, 1, 1, a * (k == 1 ? .6f : .95f));
+                }
             }
         }
     }
 
-    // A part of a texture (u, v, w, h in texture pixels of the 320 x 180 picture) into a box on the grid.
-    private static void blitPart(ResourceLocation tex, float x, float y, float w, float h, float u, float v, float uw, float vh) {
-        var pose = Px.g.pose();
-        var matrix = pose.last().pose();
-        RenderSystem.setShaderTexture(0, tex);
-        RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexShader);
-        var buffer = com.mojang.blaze3d.vertex.Tesselator.getInstance().begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
-                com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX);
-        float u0 = u / 320f, u1 = (u + uw) / 320f, v0 = v / 180f, v1 = (v + vh) / 180f;
-        buffer.addVertex(matrix, x, y, 0).setUv(u0, v0);
-        buffer.addVertex(matrix, x, y + h, 0).setUv(u0, v1);
-        buffer.addVertex(matrix, x + w, y + h, 0).setUv(u1, v1);
-        buffer.addVertex(matrix, x + w, y, 0).setUv(u1, v0);
-        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(buffer.buildOrThrow());
+    // The island in front, with everything on it. eu = it is the one chosen (while the camera walks two can be in front).
+    private void principal(Des d, float dist, Lugar q, Forca F, boolean eu) {
+        Ilhas.Ilha I = pega(d);
+        if (I == null) {
+            return;
+        }
+        boolean pr = preso(d), ce = cena(d);
+        float cf = eu ? chefe.cf * lim(1 - Math.abs(dist) * 3) : 0, s = q.s * (1 + (eu ? hold * .05f : 0)) * F.zoom, k0 = s / .88f;
+        float tr = (eu && hold > 0 && luta < 0 ? hold * 1.1f : 0) + (cf > 0 && !pr ? chefe.estouro() * 3.2f + (luta < 0 ? .18f : 0) : 0)
+                + (ce || eu && pr ? correntes.tensao() * 1.3f : 0);
+        float tx = sin(t * .11) * tr, ty = cos(t * .143) * tr;
+        float x = mix(q.x, GW / 2f, F.meio), y = mix(q.y, PE + 28, F.meio) + sin(t / 1300) * 1.3f + (F.zoom - 1) * 10;
+        float ix = x - sx * 1.4f + tx, iy = y - sy * .9f + ty;
+        if (cf > 0 && !pr) {
+            chefe.pedacos(I, x + tx, y + ty, k0, cf, false, luta >= 0);
+            chefe.contorno(d.id(), I, ix, iy, k0, cf);
+        }
+        ilha(I, ix, iy, s, pr, mist(c[3], c[4], .4f), Math.abs(dist) > .03f ? q.h : 0, 1);
+        if (ce) {
+            correntes.casca(I, ix, iy, s);
+        }
+        float ax = F.meio * 30 * k0, ay = F.meio * -9 * k0;
+        anel(x + ax - sx * 1.4f, y + ay - sy * .9f, s, 1 - F.abre * .4f);
+        if (cf > 0 && !pr) {
+            chefe.chegada(x + ax, y + ay, k0);
+        }
+        figura(d, null, ix + ax, iy + ay - (pr ? 0 : cf * (3 + sin(t / 520) * 1.5f) * k0), 3.15f * k0 * (1 + (pr ? 0 : .1f * cf)),
+                mix(22 + giro, -34, F.meio) + sx * 5, pr, 0, F, cf);
+        if (luta >= 0 && F.meio > 0) {
+            List<PlayerSkin> quem = grupo();
+            int[] ordem = {1, 3, 0, 2};
+            for (int g : ordem) {
+                if (g >= quem.size()) {
+                    continue;
+                }
+                float e = (luta - 190 - g * 110) / 280;
+                if (e > 0) {
+                    figura(null, quem.get(g), x - LUG[g][0] * k0, y + LUG[g][1] * k0 + (e < 1 ? (1 - entra(e)) * -230 : 0), 3.15f * k0, 36, false,
+                            e >= 1 && e < 1.5f ? sin((e - 1) * TAU) * .14f : 0, F, 0);
+                }
+            }
+        }
+        if (cf > 0 && !pr) {
+            chefe.pedacos(I, x + tx, y + ty, k0, cf, true, luta >= 0);
+            if (F.zoom < 1.5f) {
+                chefe.raios(x + ax, y + ay, k0, cf);
+            }
+        }
+        if (eu && F.abre < .05f) {
+            alvo("boneco", x - 34 * Z, y - 116 * Z, 68 * Z, 118 * Z);
+        }
+        if (pr) {
+            float X = x + ax - sx * 1.4f + tx, Y = y - 54 * k0 + ty;
+            if (ce) {
+                correntes.fendas(X, Y, k0);
+                correntes.sugada(X, Y, k0);
+            }
+            correntes.pinta(X, Y, k0, ce);
+        } else if (ce) {
+            correntes.pinta(x, y - 54 * k0, k0, true);
+        } else if (!pr && eu && luta < 0 && T > CRISTAL && !d.chefe()) {
+            // the soul to take, over its head
+            boolean v = venceu(d);
+            float e = passa((T - CRISTAL) / 260, 2), Y = y - 114 * k0 + sin(t / 620) * 2, z = (v ? 14 : 18) * e;
+            for (int j = 0; j < 5 && !v; j++) {
+                float an = t / 700 + j * TAU / 5;
+                p.caixa(mist(c[6], BRANCO, .5f), x + cos(an) * 15, Y + sin(an) * 5, 1, 1, .9f);
+            }
+            p.imagem(d.cristal, x - z / 2, Y - z / 2, z, z, v ? .5f : 1);
+        }
     }
 
-    // ------------------------------------------------------------------------------------------------ input
+    // The player and the ones who come along, each with their own skin.
+    private List<PlayerSkin> grupo() {
+        List<PlayerSkin> l = new ArrayList<>();
+        l.add(minecraft.player.getSkin());
+        for (String n : ArenaParty.clientParty) {
+            PlayerInfo i = minecraft.getConnection() == null ? null : minecraft.getConnection().getPlayerInfo(n);
+            if (i != null && l.size() < LUG.length) {
+                l.add(i.getSkin());
+            }
+        }
+        return l;
+    }
+
+    // A figure on (X, Y), esc units per pixel of its skin, with a light outline so it does not get lost among the buildings.
+    // d = the challenger, or gente = a player's skin.
+    private void figura(Des d, PlayerSkin gente, float X, float Y, float esc, float yaw, boolean pr, float am, Forca F, float cf) {
+        float W = 300, B = 260, k = Math.min(esc, 20 / 3f), z = esc / k, bt = chefe.bt < 0 ? 0 : lim(chefe.bt / 500) * (1 - F.meio), resp = .5f + .5f * sin(t / 620 + (d == null ? 7 : d.i));
+        boolean pose = d != null && !pr && Poses.tem(d.id());
+        float[] maos = new float[4];
+        Chefe.Corpo quem;
+        if (pose) {
+            String id = d.id();
+            poses.atras(id, c, X, Y, esc, bt, t);
+            Poses.P P = Poses.poseDe(id, t, cf > 0 ? chefe.bt : -1, F.meio);
+            float coisa = "gojo sukuna shigaraki bills".contains(id) ? sai(bt * 1.6f) : cf > 0 ? 1 : 0, rosto = id.equals("jinwoo") ? cf > 0 ? 1 : 0 : bt;
+            quem = (x, y, e) -> {
+                float[] m = Poses.boneco(p, id, d.pele, d.slim, x, y, e, yaw, P, coisa, rosto);
+                System.arraycopy(m, 0, maos, 0, 4);
+            };
+        } else {
+            ResourceLocation pele = d == null ? gente.texture() : d.pele;
+            boolean slim = d == null ? gente.model() == PlayerSkin.Model.SLIM : d.slim;
+            float[] q = Boneco.pose(d == null || pr ? "guarda" : d.pose);
+            quem = (x, y, e) -> Boneco.desenha(p, pele, Boneco.faces(slim, x, y, e, yaw, q, resp));
+        }
+        if (cf > .01f) {
+            chefe.aura(d.id(), quem, X, Y, esc, cf, pr);
+        }
+        p.pinta(corpo, () -> quem.pinta(W / 2, B, k));
+        float mx0 = maos[0], my0 = maos[1], mx1 = maos[2], my1 = maos[3];
+        p.pinta(vulto, () -> {
+            quem.pinta(W / 2, B, k);
+            p.chapa(BRANCO, W, W);
+        });
+        for (int j = -3; j <= 3; j++) {
+            float w = Mth.sqrt(1 - j * j / 12.96f) * 13 * esc / 3.15f;
+            p.caixa(0, X - w, Math.round(Y) + j, w * 2, 1, .42f);
+        }
+        p.ps.pushPose();
+        p.ps.translate(X, Y, 0);
+        p.ps.scale(z * (1 + am), z * (1 - am), 1);
+        float bz = d != null && pr && cena(d) ? correntes.brasa() : 0, gr = (4 + bz * (5 + sin(t * .05) * 2)) / 3;
+        int borda = pr ? correntes.quente(CINZA[4], bz) : mist(c[6], BRANCO, .45f);
+        for (int a = 0; a < 8; a++) {
+            p.alvo(vulto, 0, 0, W, W, cos(a / 8f * TAU) * gr - W / 2, sin(a / 8f * TAU) * gr - B, W, W, borda, 1);
+        }
+        if (pr) {
+            p.alvo(vulto, 0, 0, W, W, -W / 2, -B, W, W, CINZA[0], 1);
+        } else {
+            p.alvo(corpo, 0, 0, W, W, -W / 2, -B, W, W, BRANCO, 1);
+        }
+        float br = luta < 0 ? hold * .35f : F.luz * .8f;
+        if (cf > 0 && chefe.bt >= 0 && !pr) {
+            br += exp(-chefe.bt / 90) * .9f;
+        }
+        if (br > .01f && !pr) {
+            p.alvo(vulto, 0, 0, W, W, -W / 2, -B, W, W, BRANCO, lim(br));
+        }
+        p.ps.popPose();
+        if (pose) {
+            float r = esc / k;
+            poses.frente(d.id(), c, X, Y, esc, bt, new float[] {X + (mx0 - W / 2) * r, Y + (my0 - B) * r, X + (mx1 - W / 2) * r, Y + (my1 - B) * r}, t);
+        }
+    }
+
+    // The Modo Dungeons: a tower of arenas turning slowly, from the weakest to the strongest.
+    private void torre(float dy, Forca F) {
+        List<Object[]> l = new ArrayList<>();
+        for (int k = 0; k < TORRE.length; k++) {
+            float an = k * 1.15f + t / 9000;
+            for (Des d : todos) {
+                if (d.id().equals(TORRE[k])) {
+                    l.add(new Object[] {d, k, sin(an), cos(an)});
+                }
+            }
+        }
+        l.sort((a, b) -> Float.compare((float) a[3], (float) b[3]));
+        float e = lim(T / 600);
+        for (Object[] o : l) {
+            Des d = (Des) o[0];
+            int k = (int) o[1];
+            float z = (float) o[3], s = (.36f - .015f * k) * Z;
+            Ilhas.Ilha I = pega(d);
+            if (I == null) {
+                continue;
+            }
+            float x = mix(CX, GW / 2f, F.meio) + (float) o[2] * (66 - k * 3) * Z;
+            float y = GH - 48 * Z - k * 29 * Z + dy * VU + z * 9 + (1 - sai(e * 1.6f - k * .09f)) * 160 + sin(t / 900 + k) * 1.5f - (hold * .6f + F.zoom - 1) * 8;
+            float a = lim(e * 3), g = s * F.zoom;
+            boolean pr = preso(d);
+            // the middle of the picture, not the feet, is what turns
+            ilha(I, x, y + (Ilhas.FY - Ilhas.H * .58f) * g / 3, g, pr, NOITE[2], .22f + .2f * (1 - z) / 2, a);
+            if (pr) {
+                p.caixa(CINZA[0], x - 5, y - 14, 10, 10, a);
+                escreve("?", x + .5f, y - 12.5f, CINZA[5], 0, a);
+            } else {
+                cabeca(d.pele, x - 5, y - 14, 10, a);
+            }
+        }
+    }
+
+    private void cabeca(ResourceLocation pele, float x, float y, float w, float a) {
+        float o = 1 / 3f, e = 1 / 8f;
+        p.imagem(pele, x, y, w, w, e, e, 2 * e, 2 * e, BRANCO, a);
+        p.imagem(pele, x - o, y - o, w + 2 * o, w + 2 * o, 5 * e, e, 6 * e, 2 * e, BRANCO, a);
+    }
+
+    // ---------------------------------------------------------------- the card on the right
+
+    // A cut of earth in the soul's color; each layer of it holds a part of the card.
+    private void parede(float e) {
+        if (e <= 0) {
+            return;
+        }
+        int ox = Math.round((1 - e) * 200);
+        int[] C = {c[1], mist(c[1], c[2], .55f), mist(c[1], c[0], .45f), mist(c[1], c[2], .75f)};
+        for (int j = 0; j < GH / 6f; j++) {
+            int y = j * 6, x = PX0 + DEGRAU[j % 22] * 2 - 4 + ox, ant = PX0 + DEGRAU[j > 0 ? (j - 1) % 22 : 0] * 2 - 4 + ox;
+            p.caixa(TINTA, x - 4, y + 3, 8, 6, .35f);
+            for (int f = 0; f < 4; f++) {
+                int a = Math.max(y, FA[f]), b = Math.min(y + 6, FA[f + 1]);
+                if (b > a) {
+                    p.caixa(C[f], x, a, GW - x, b - a);
+                }
+            }
+            p.caixa(c[3], x, y, 1, 6);
+            p.caixa(c[3], x, y, Math.max(0, ant - x), 1);
+        }
+        // little stones, and the jagged edge between the layers
+        for (int k = 0; k < GH / 2; k++) {
+            int x = PX0 + 10 + (int) (Palco.hash(k, 1, 5) * (GW - PX0 - 10)), y = (int) (Palco.hash(k, 2, 5) * GH);
+            p.caixa(k % 3 != 0 ? c[0] : c[3], x + ox, y, 2 + (int) (Palco.hash(k, 3, 5) * 3), k % 2 + 1, k % 3 != 0 ? .35f : .3f);
+        }
+        for (int f = 1; f < 4; f++) {
+            for (int x = PX0 + 8; x < GW; x += 6) {
+                int h = (int) (Palco.hash(x - PX0, f, 9) * 4);
+                p.caixa(f % 2 == 1 ? c[1] : mist(c[1], c[2], .55f), x + ox, FA[f], 6, h);
+                p.caixa(c[3], x + ox, FA[f] + h, 6, 1, .55f);
+            }
+        }
+    }
+
+    // How much of the k-th group of lines already showed, and the line itself: it comes from the right.
+    private float et(int k) {
+        return lim(tempo(TEX, k)) * lim(txt * 3 - k * .35f);
+    }
+
+    private void wr(String s, float x, float y, int cor, int k, int al, float a) {
+        float e = sai(et(k));
+        escreve(s, x + fx + (1 - e) * 10, y, cor, al, e * a);
+    }
+
+    private void wrG(String s, float x, float y, int cor, float g, float a) {
+        float e = sai(et(0));
+        escreve(s, x + fx + (1 - e) * 10, y, cor, g, -1, e * a, true, true);
+    }
+
+    // how far the card still is from its place
+    private float fx;
+
+    private Nome mede(String n) {
+        return nomes.computeIfAbsent(n, s -> {
+            int k = 7;
+            while (k > 5 && p.larg(s, k, true) > TW) {
+                k--;
+            }
+            List<String> l = p.larg(s, k, true) > TW ? p.quebra(s, TW, k, true) : List.of(s);
+            return new Nome(l, k, l.size() * k * 3.1f);
+        });
+    }
+
+    private void ficha(GuiGraphics g, float e) {
+        if (e <= 0) {
+            return;
+        }
+        fx = (1 - e) * 200;
+        int[] r = c;
+        int claro = mist(r[6], BRANCO, .4f), macio = mist(r[6], BRANCO, .25f);
+        if (txS < 0) {
+            fichaTorre(claro, macio);
+            return;
+        }
+        Des d = todos.get(txS);
+        boolean pr = preso(d), won = venceu(d), hard = ChallengeArenas.clientHard;
+        int tier = tier(d);
+        Nome nm = mede(pr ? "???" : d.nome);
+        float n = nota > 0 && notaS != null ? sai(nota) : 0, q = 1 - n;
+        wr(d.c.uni().nome, TX, 10 + dT, r[5], 0, -1, q);
+        if (d.chefe()) {
+            String s = tr("chefe");
+            float a = sai(et(0)) * q, w = p.larg(s) + 18, x = TX + TW - w + fx, y = 7 + dT;
+            p.caixa(r[5], x, y, w, 13, a);
+            p.caixa(mist(r[6], BRANCO, .5f), x, y, w, 1, a);
+            Chefe.coroa(p, x + 4, y + 4, r[0], a);
+            escreve(s, x + 14, y + 3, r[0], -1, a);
+        } else {
+            wr(tr("subalma"), TX + TW, 10 + dT, r[5], 0, 1, q);
+        }
+        for (int j = 0; j < nm.linhas.size(); j++) {
+            wrG(nm.linhas.get(j), TX, 21 + dT + j * nm.k * 3.1f, claro, nm.k, q);
+        }
+        float y = 26 + dT + nm.h;
+        wr(tr("tier", tier, BookData.tierName(tier)), TX, y, hard && tier < d.c.tier() && !pr ? mist(VERM, BRANCO, .35f) : r[6], 1, -1, q);
+        y += 10.5f;
+        float a1 = et(1) * q;
+        for (int[] b : new int[][] {{1, 0, 3, 1}, {0, 1, 5, 3}, {1, 4, 3, 1}, {2, 5, 1, 2}}) {
+            p.caixa(r[5], TX + fx + b[0], y + b[1], b[2], b[3], a1);
+        }
+        p.caixa(r[1], TX + fx + 2, y + 2, 1, 1, a1);
+        wr(p.cabeLinha(pr ? tr("arena_escondida") : d.c.lugar().isEmpty() ? tr("arena") : d.c.lugar(), TW - 9, 3, false), TX + 9, y, r[5], 1, -1, q);
+        y += 13;
+        List<String> foco = p.cabe(pr ? tr("chefe_espera") : d.c.foco(), TW, (int) ((FA[1] - 4 - y) / 9.3f));
+        for (int j = 0; j < foco.size(); j++) {
+            wr(foco.get(j), TX, y + j * 9.3f, macio, 2, -1, q);
+        }
+        if (n > 0) {
+            float x = TX + fx;
+            escreve(notaS[0], x, 10 + dT, r[5], -1, n);
+            List<String> l = p.quebra(notaS[1], TW, 5, false);
+            for (int j = 0; j < l.size(); j++) {
+                escreve(l.get(j), x, 22 + dT + j * 15, claro, 5, -1, n, false, true);
+            }
+            float yy = 28 + dT + l.size() * 15;
+            List<String> t = p.cabe(notaS[2], TW, (int) ((FA[1] - 5 - yy) / 9.3f));
+            for (int j = 0; j < t.size(); j++) {
+                escreve(t.get(j), x, yy + j * 9.3f, macio, -1, n);
+            }
+        }
+        if (pr) {
+            // how many SubAlmas are still missing; in the scene the last one fills up
+            boolean ce = cena(d) || fila.contains(d.i);
+            int b = BookData.subsNeeded(d.c.uni()), a = Math.min(b, BookData.subsBeaten(d.c.uni()));
+            float des = cena(d) ? correntes.des : -1;
+            if (ce) {
+                a = des < 430 ? b - 1 : b;
+            }
+            wr(tr("subs", a, b), TX, 131 + dG, claro, 3, -1, 1);
+            float w = (TW - (b - 1) * 3f) / b;
+            for (int k = 0; k < b; k++) {
+                float X = TX + fx + k * (w + 3), en = ce && k == b - 1 ? sai((des - 130) / 330) : k < a ? 1 : 0;
+                p.caixa(r[0], X, 143 + dG, w, 9);
+                if (en > 0) {
+                    p.caixa(ce && k == b - 1 ? d.r[5] : r[5], X + 1, 144 + dG, (w - 2) * en, 7);
+                }
+            }
+            wr(tr(BookData.opensByAll(d.c.uni()) ? "de_qualquer" : "so_deste"), TX, 174 + dR, r[6], 4, -1, 1);
+        } else {
+            golpes(d, claro);
+            premios(g, d, won);
+            tempos(d, hard, claro);
+        }
+        rodape(claro, tr(pr ? "trancado" : won ? "lutar_de_novo" : "lutar"), !pr);
+    }
+
+    private void golpes(Des d, int claro) {
+        if (et(3) <= 0) {
+            return;
+        }
+        for (int j = 0; j < d.golpes.size(); j++) {
+            Golpe g = d.golpes.get(j);
+            boolean hv = ("s:" + j).equals(hov);
+            float x = TX + j * 32 + fx, yy = 134 + dG, y = Math.round(yy + (1 - passa(et(3), 1.3f)) * 10 - (hv ? 2 : 0));
+            p.caixa(c[0], x - 1, y - 1, 28, 28);
+            p.caixa(hv ? claro : c[4], x - 1, y - 1, 28, 28, hv ? 1 : .55f);
+            if (g.icone != null) {
+                p.imagem(g.icone, Math.round(x), y, 26, 26, 1);
+            } else {
+                p.caixa(c[2], x, y, 26, 26);
+                p.imagem(d.cristal, Math.round(x) + 5, y + 5, 16, 16, 1);
+            }
+            p.caixa(c[0], x - 2, y - 4, 9, 10);
+            p.caixa(claro, x - 1, y - 3, 7, 8);
+            escreve(g.tecla, x + 2.8f, y - 2.3f, c[0], 0, 1);
+            alvo("s:" + j, x - 3, yy - 5, 32, 33);
+        }
+    }
+
+    private void premios(GuiGraphics g, Des d, boolean won) {
+        wr(tr("recompensa"), TX, 173 + dR, c[5], 4, -1, 1);
+        float a = et(4);
+        if (a <= 0) {
+            return;
+        }
+        List<Premio> l = premios(d);
+        for (int j = 0; j < l.size(); j++) {
+            Premio q = l.get(j);
+            boolean hv = ("r:" + j).equals(hov);
+            int x = Math.round(TX + j * 23 + fx), y = 184 + dR - (hv ? 1 : 0);
+            p.caixa(c[0], x, y, 20, 20);
+            p.caixa(hv ? c[4] : c[2], x + 1, y + 1, 18, 18);
+            if (q.cristal != null) {
+                p.imagem(q.cristal, x + 2, y + 2, 16, 16, a * (q.ja ? .45f : 1));
+            } else if (q.item == null) {
+                int[][] orbe = {{4, 2, 8, 12, 0x46AA28}, {2, 4, 12, 8, 0x46AA28}, {5, 4, 6, 8, 0x96E846}, {4, 5, 8, 5, 0x96E846}, {6, 5, 2, 2, 0xFAFFDC}};
+                for (int[] b : orbe) {
+                    p.caixa(b[4], x + 2 + b[0], y + 2 + b[1], b[2], b[3], a);
+                }
+            } else {
+                // the real item: many of the mod's are 3D
+                p.solta();
+                RenderSystem.enableDepthTest();
+                g.pose().pushPose();
+                g.pose().translate(x + 2, y + 2, 0);
+                g.renderItem(q.item, 0, 0);
+                g.pose().popPose();
+                g.flush();
+                RenderSystem.disableDepthTest();
+                if (q.ja) {
+                    p.caixa(hv ? c[4] : c[2], x + 1, y + 1, 18, 18, .5f);
+                }
+                if (q.item.getCount() > 1 && !q.ja) {
+                    escreve("" + q.item.getCount(), x + 19, y + 12, BRANCO, 3, 1, a, false, true);
+                }
+            }
+            if (q.ja) {
+                for (int[] b : new int[][] {{13, 15}, {14, 16}, {16, 14}, {17, 12}}) {
+                    p.caixa(0x3CBE5A, x + b[0], y + b[1], 2, 2, a);
+                }
+            }
+            alvo("r:" + j, x - 1, y - 1, 22, 22);
+        }
+    }
+
+    // The times that win each medal, on Difícil only: gold, silver, bronze.
+    private static int[] medalhas(Des d) {
+        int g = 40 + (10 - d.c.tier()) * 9;
+        return new int[] {g, Math.round(g * 1.6f), Math.round(g * 2.4f)};
+    }
+
+    private void tempos(Des d, boolean hard, int claro) {
+        int[] rec = BookData.record(d.id()), med = medalhas(d);
+        float xr = TX + TW;
+        wr(tr("melhor_tempo"), xr, 173 + dR, c[5], 4, 1, 1);
+        for (int k = 0; k < 2; k++) {
+            boolean on = hard == (k == 1);
+            int s = rec == null || rec.length < 3 ? 0 : rec[k + 1];
+            float y = 183.5f + dR + k * 9.5f;
+            wr(s > 0 ? relogio(s) : "--:--", xr, y, on ? claro : s > 0 ? c[5] : c[4], 4, 1, 1);
+            wr(tr(k == 0 ? "normal" : "dificil"), xr - 30, y, on ? claro : c[4], 4, 1, 1);
+        }
+        int melhor = rec == null || rec.length < 3 ? 0 : rec[2];
+        int[] cor = {OURO, 0xCED8E6, 0xD0844A};
+        float a = et(4);
+        for (int j = 0; j < 3 && a > 0; j++) {
+            float x = xr - 30 + j * 11 + fx, y = 202.5f + dR;
+            boolean on = melhor > 0 && melhor <= med[j];
+            int f = on ? mist(cor[j], 0, .35f) : c[3], m = on ? cor[j] : c[0];
+            p.caixa(f, x + 1, y, 5, 7, a);
+            p.caixa(f, x, y + 1, 7, 5, a);
+            p.caixa(m, x + 2, y + 1, 3, 5, a);
+            p.caixa(m, x + 1, y + 2, 5, 3, a);
+            if (on) {
+                p.caixa(BRANCO, x + 2, y + 1, 1, 1, a);
+            }
+            alvo("m:" + j, x - 2, 200 + dR, 11, 12);
+            if (("m:" + j).equals(hov)) {
+                String s = tr("medalha", tr(j == 0 ? "ouro" : j == 1 ? "prata" : "bronze"), relogio(med[j])) + (on ? " " + tr("sua") : "");
+                depois.add(() -> {
+                    float w = p.larg(s) + 12;
+                    p.caixa(c[0], GW - 8 - w, 157 + dR, w, 14);
+                    escreve(s, GW - 1.5f - w, 160.5f + dR, mist(c[6], BRANCO, .4f), -1, 1);
+                });
+            }
+        }
+    }
+
+    // Normal or Difícil, the group and the button.
+    private void rodape(int claro, String txt, boolean pode) {
+        float a = lim(tempo(TEX, 5));
+        if (a <= 0) {
+            return;
+        }
+        float Y = Math.round(215 + dB + (1 - sai(a)) * 20), X = TX + fx, usado = 0;
+        boolean dungeon = txS < 0;
+        if (!dungeon) {
+            for (int k = 0; k < 2; k++) {
+                String n = tr(k == 0 ? "normal" : "dificil");
+                float w = p.larg(n) + 10, x = X + usado;
+                boolean on = ChallengeArenas.clientHard == (k == 1), hv = ("d:" + k).equals(hov);
+                p.caixa(on ? k == 1 ? 0xBE2428 : c[5] : hv ? c[3] : c[0], x, Y, w, 13);
+                escreve(n, x + w / 2 + .5f, Y + 3, on ? k == 1 ? BRANCO : c[0] : c[5], 0, 1);
+                alvo("d:" + k, x, Y - 2, w, 16);
+                usado += w;
+            }
+        }
+        botaoGrupo(X, Y, TW - usado - 4, claro);
+        boolean hv = "botao".equals(hov) && pode;
+        float y = Y + 17, h = 31, w = TW + 4, x = X - 2, af = hold > 0 && seg > 0 ? 1 : 0;
+        if (!pode) {
+            alvo("preso", x - 1, y - 1, w + 3, h + 4);
+            p.caixa(c[0], x, y + 1, w, h - 2);
+            escreve(txt, x + w / 2, y + 11, c[4], 4, 0, 1, false, false);
+        } else {
+            if (chefe.cf > .01f && ehChefe(alma())) {
+                float b = chefe.batida();
+                for (int j = 0; j < w; j++) {
+                    int f = Math.round(lim((Chefe.ruido(j / 5f, b / 150) * .6f + Chefe.ruido(j / 2f, b / 90 + 7) * .4f - .3f) * 1.7f) * 6 * chefe.cf);
+                    if (f > 0) {
+                        p.caixa(c[4], x + j, y - f, 1, f);
+                        p.caixa(c[6], x + j, y - f + 2, 1, f - 2);
+                    }
+                }
+            }
+            float pul = .5f + .5f * sin(t / 420);
+            p.caixa(TINTA, x + 2, y + 3, w, h, .4f);
+            p.caixa(mist(c[5], BRANCO, hv ? .55f : .12f + .14f * pul), x, y + af, w, h);
+            p.caixa(mist(c[6], BRANCO, .6f), x, y + af, w, 1);
+            p.caixa(c[3], x, y + af + h - 2, w, 2);
+            if (hold > 0) {
+                for (int j = 0; j < h; j++) {
+                    float f = lim(hold + sin(j * .5 + t / 60) * .02f * (1 - hold)) * w;
+                    p.caixa(c[1], x, y + af + j, f, 1);
+                    p.caixa(BRANCO, x + Math.max(0, f - 2), y + af + j, Math.min(2, f), 1);
+                }
+            }
+            escreve(txt, x + w / 2 + .5f, y + 5 + af, hold > .5f ? BRANCO : c[0], 5, 0, 1, true, false);
+            escreve(tr("segure"), x + w / 2, y + 20.5f + af, hold > .5f ? c[6] : c[2], 0, 1);
+            alvo("botao", x - 1, y - 1, w + 3, h + 4);
+        }
+        if (lista) {
+            lista(X, Y, claro);
+        }
+    }
+
+    // Outside the arenas the group (challenge/ArenaParty): with people in it only their faces, and whoever does not fit
+    // becomes +N, so the button never goes over Normal and Difícil. Inside one, the way back.
+    private void botaoGrupo(float X, float Y, float livre, int claro) {
+        boolean arena = inArena();
+        List<PlayerSkin> gente = arena ? List.of() : grupo().subList(1, Math.max(1, grupo().size()));
+        int n = gente.size(), cb = n;
+        String[] ts = arena ? new String[] {tr("voltar_casa"), tr("voltar")} : n > 0 ? new String[] {tr("convidar"), tr("grupo"), "+"} : new String[] {tr("convidar")};
+        String s = ts[ts.length - 1];
+        for (int i = ts.length - 1; i >= 0; i--) {
+            if (p.larg(ts[i]) + 10 + cb * 11 <= livre) {
+                s = ts[i];
+            }
+        }
+        while (cb > 1 && p.larg(s) + 10 + cb * 11 > livre) {
+            cb--;
+            s = "+" + (n - cb);
+        }
+        float w = p.larg(s) + 10 + cb * 11, x = X + TW - w;
+        boolean hv = "grupo".equals(hov);
+        p.caixa(hv ? c[4] : c[3], x, Y, w, 13);
+        escreve(s, x + 5, Y + 3, hv ? c[0] : claro, -1, 1);
+        for (int k = 0; k < cb; k++) {
+            cabeca(gente.get(k).texture(), x + w - 11 * (cb - k) - 1, Y + 1.5f, 10, 1);
+        }
+        alvo("grupo", x, Y - 2, w, 16);
+    }
+
+    private List<PlayerInfo> jogadores() {
+        List<PlayerInfo> l = new ArrayList<>();
+        if (minecraft.getConnection() != null) {
+            for (PlayerInfo i : minecraft.getConnection().getOnlinePlayers()) {
+                if (!i.getProfile().getId().equals(minecraft.player.getUUID())) {
+                    l.add(i);
+                }
+            }
+        }
+        l.sort((a, b) -> a.getProfile().getName().compareToIgnoreCase(b.getProfile().getName()));
+        return l;
+    }
+
+    private static final int LINHAS = 6;
+
+    // Who can come along: the world's players, over the button.
+    private void lista(float X, float Y, int claro) {
+        List<PlayerInfo> l = jogadores();
+        List<String> grupo = ArenaParty.clientParty, vazio = l.isEmpty() ? p.quebra(tr("so_voce"), 141, 3, false) : List.of();
+        rola = Mth.clamp(rola, 0, Math.max(0, l.size() - LINHAS));
+        int n = Math.min(LINHAS, l.size());
+        float w = TW, h = 19 + n * 15 + vazio.size() * 9.3f + (grupo.isEmpty() ? 0 : 15) + (vazio.isEmpty() ? 0 : 4), x = X, y = Y - h - 4;
+        // nothing under the list can be hit
+        areas.removeIf(a -> a.x + a.w > x && a.y < Y - 2 && a.y + a.h > y && !a.id.equals("boneco"));
+        p.caixa(TINTA, x + 2, y + 3, w, h, .4f);
+        p.caixa(c[0], x, y, w, h);
+        p.caixa(c[4], x, y + h - 1, w, 1);
+        escreve(tr("quem_vai"), x + 7, y + 6, c[5], -1, 1);
+        if (l.size() > LINHAS) {
+            float bh = n * 15 * n / (float) l.size();
+            p.caixa(c[2], x + w - 2, y + 17, 1, n * 15);
+            p.caixa(c[5], x + w - 2, y + 17 + (n * 15 - bh) * rola / (l.size() - LINHAS), 1, bh);
+        }
+        float yy = y + 17;
+        for (String s : vazio) {
+            escreve(s, x + 7, yy + 2, claro, -1, 1);
+            yy += 9.3f;
+        }
+        for (int k = 0; k < n; k++, yy += 15) {
+            PlayerInfo i = l.get(k + rola);
+            String nome = i.getProfile().getName(), id = "g:" + nome;
+            boolean on = grupo.contains(nome), ch = chama.containsKey(nome) && !on, hv = id.equals(hov) && !on && !ch;
+            if (hv) {
+                p.caixa(c[2], x + 2, yy - 1, w - 4, 14);
+            }
+            String e = tr(on ? "no_grupo" : ch ? "chamando" : "convida");
+            float we = p.larg(e);
+            cabeca(i.getSkin().texture(), x + 7, yy + 1, 10, 1);
+            escreve(p.cabeLinha(nome, w - 31 - we, 3, false), x + 21, yy + 2.5f, claro, -1, 1);
+            escreve(e, x + w - 6, yy + 2.5f, on ? 0x78E28C : ch ? c[4] : c[5], 1, 1);
+            alvo(id, x + 2, yy - 1, w - 4, 15);
+        }
+        if (!grupo.isEmpty()) {
+            boolean hv = "sai".equals(hov);
+            if (hv) {
+                p.caixa(c[2], x + 2, yy - 1, w - 4, 14);
+            }
+            escreve(tr("sair"), x + 7, yy + 2.5f, hv ? 0xFF8C82 : 0xE0645C, -1, 1);
+            alvo("sai", x + 2, yy - 1, w - 4, 15);
+        }
+    }
+
+    // An invite received: over the island, with its two buttons.
+    private void convite() {
+        String de = ArenaParty.clientInvite;
+        if (de.isEmpty() || luta >= 0 || correntes.des >= 0 || fechando || inArena() || T < TEX[0]) {
+            return;
+        }
+        String s = tr("convite", de), sim = tr("aceitar"), nao = tr("recusar");
+        float ws = p.larg(sim) + 12, wn = p.larg(nao) + 12, w = Math.max(p.larg(s) + 16, ws + wn + 20), x = Math.round(CX - w / 2), y = 26;
+        p.caixa(TINTA, x + 2, y + 3, w, 36, .4f);
+        p.caixa(c[0], x, y, w, 36);
+        p.caixa(c[5], x, y, w, 1);
+        escreve(s, CX, y + 6, mist(c[6], BRANCO, .4f), 0, 1);
+        float bx = Math.round(CX - (ws + wn + 4) / 2);
+        boolean hs = "aceita".equals(hov), hn = "recusa".equals(hov);
+        p.caixa(hs ? 0x5FD87C : 0x34A552, bx, y + 18, ws, 13);
+        escreve(sim, bx + ws / 2 + .5f, y + 21, BRANCO, 0, 1);
+        p.caixa(hn ? 0xE05A54 : 0xA8302E, bx + ws + 4, y + 18, wn, 13);
+        escreve(nao, bx + ws + 4 + wn / 2 + .5f, y + 21, BRANCO, 0, 1);
+        alvo("aceita", bx, y + 17, ws, 15);
+        alvo("recusa", bx + ws + 4, y + 17, wn, 15);
+    }
+
+    private void fichaTorre(int claro, int macio) {
+        wr(tr("todos_universos"), TX, 10 + dT, c[5], 0, -1, 1);
+        wrG(tr("modo_1"), TX, 21 + dT, claro, 7, 1);
+        wrG(tr("modo_2"), TX, 42 + dT, claro, 7, 1);
+        List<String> l = p.quebra(tr("dungeon_dica"), TW, 3, false);
+        for (int j = 0; j < l.size(); j++) {
+            wr(l.get(j), TX, 72 + dT + j * 9.3f, macio, 1, -1, 1);
+        }
+        wr(tr("dungeon_party"), TX, 131 + dG, claro, 3, -1, 1);
+        wr(tr("dungeon_quem"), TX, 142 + dG, c[5], 3, -1, 1);
+        wr(tr("dungeon_caos"), TX, 175 + dR, claro, 4, -1, 1);
+        wr(tr("dungeon_escolhe"), TX, 186 + dR, c[5], 4, -1, 1);
+        rodape(claro, tr("entrar"), !inArena());
+    }
+
+    // ---------------------------------------------------------------- the universes on the left, the trail at the bottom
+
+    private void balao(String s, float x, float y, float w, float h) {
+        depois.add(() -> {
+            p.caixa(c[0], x, y, w, h);
+            escreve(s, x + w / 2 + .5f, y + h / 2 - 3.5f, mist(c[6], BRANCO, .4f), 0, 1);
+        });
+    }
+
+    private void universos(Forca F) {
+        float some = -F.abre * 70, a = sai(tempo(UNI, 0)) * (1 - F.abre);
+        if (a > 0) {
+            String s = tr("titulo");
+            float w = p.larg(s, 6, true);
+            p.titulo(s, 11, 11, 6, c[5], mist(c[6], BRANCO, .5f), c[0], -1, a);
+            long n = todos.stream().filter(ChallengeScreen::venceu).count();
+            String q = tr("almas", n, todos.size());
+            for (int[] o : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {1, 1}}) {
+                escreve(q, 21 + w + o[0], 14.5f + o[1], c[0], -1, a);
+            }
+            escreve(q, 21 + w, 14.5f, mist(c[6], BRANCO, .5f), -1, a);
+        }
+        float passo = Math.min(24, (GH - 64) / (float) (NU + 1)), topo = Math.max(46, (GH - passo * (NU + 1)) / 2 + 12);
+        topo = Math.min(topo, 46 + (GH - 360) / 4f < 46 ? 46 - Math.min(6, (360 - GH) / 4f) : topo);
+        for (int k = 0; k <= NU; k++) {
+            float e = tempo(UNI, k + 1);
+            if (e <= 0) {
+                continue;
+            }
+            boolean on = u == k, hv = ("u:" + k).equals(hov);
+            float y = Math.round(topo + k * passo), w = Math.round((on ? 28 : hv ? 25 : 21) * passa(e, 1.6f) + some);
+            p.caixa(TINTA, 0, y + 2, w + 2, 16, .35f);
+            p.caixa(on ? c[5] : hv ? c[3] : c[1], 0, y, w, 16);
+            p.caixa(on ? mist(c[6], BRANCO, .5f) : c[3], 0, y, w, 1);
+            String nome;
+            if (k < NU) {
+                List<Ch> cs = unis.get(k).desafios;
+                int n = 0, rosto = cs.size() - 1;
+                for (int q = cs.size() - 1; q >= 0; q--) {
+                    n += BookData.won(cs.get(q).id()) ? 1 : 0;
+                    rosto = cs.get(q).boss() ? q : rosto;
+                }
+                Des d = de(k, rosto);
+                if (preso(d)) {
+                    p.caixa(c[0], w - 15, y + 1.5f, 13, 13);
+                    escreve("?", w - 8, y + 3, c[5], 4, 0, 1, false, false);
+                } else {
+                    cabeca(d.pele, w - 14.5f, y + 2, 12, 1);
+                }
+                if (F.abre < .05f) {
+                    for (int q = 0; q < cs.size() && on && cs.size() > 1; q++) {
+                        p.caixa(BookData.won(cs.get(q).id()) ? c[1] : c[4], 2 + q % 2 * 3, y + 2 + q / 2 * 3, 2, 2);
+                    }
+                    if (n == cs.size()) {
+                        p.caixa(0x5AD26E, 0, y, 2, 16);
+                    }
+                }
+                nome = unis.get(k).nome + "  " + n + "/" + cs.size();
+            } else {
+                int cor = on ? c[0] : c[5];
+                p.caixa(cor, w - 12, y + 2, 8, 1);
+                p.caixa(cor, w - 13, y + 3, 2, 11);
+                p.caixa(cor, w - 5, y + 3, 2, 11);
+                p.caixa(0xC82832, w - 10, y + 5, 4, 9);
+                nome = tr("modo_dungeons");
+            }
+            alvo("u:" + k, 0, y - 1, w + 3, 18);
+            if (hv && !on) {
+                balao(nome, w + 4, y, p.larg(nome) + 12, 16);
+            }
+        }
+    }
+
+    private void trilha(Forca F) {
+        if (u == NU) {
+            return;
+        }
+        List<Ch> cs = unis.get(u).desafios;
+        Ilhas.Ilha mini = ilhas.mini();
+        int n = cs.size();
+        if (n < 2 || mini == null) {
+            return;
+        }
+        float z = Z / 1.22f, ps = Math.min(42 * z, (PX0 - 74) / (float) n), x0 = CX + 3 - (n - 1) * ps / 2, Y = GH - 20 * Z + F.abre * 50;
+        for (int k = 0; k < n; k++) {
+            float e = Math.min(tempo(TRI, k), (pousa - k * 35) / 220);
+            if (e <= 0) {
+                continue;
+            }
+            Des d = de(u, k);
+            boolean on = d.i == sel, hv = ("i:" + d.id()).equals(hov), pr = preso(d), v = venceu(d);
+            float x = x0 + k * ps, w = (on ? 36 : hv ? 31 : 27) * Z * passa(e, 1.6f), y = Y + (k % 2 == 1 ? 3 : -2) - (on ? 3 : 0), h = w * Ilhas.MH / Ilhas.MW;
+            if (k < n - 1) {
+                // the bridge to the next one: stones, or a chain when it is locked
+                float y2 = Y + ((k + 1) % 2 == 1 ? 3 : -2);
+                boolean fechado = preso(de(u, k + 1));
+                for (int q = 0; q < 5; q++) {
+                    float g = .3f + q * .1f, X = x + ps * g, yy = mix(y, y2, g) + sin(g * Math.PI) * 3;
+                    if (fechado) {
+                        p.caixa(TINTA, X - 1, yy - 1, 4, 4);
+                        p.caixa(q % 2 == 1 ? CINZA[4] : CINZA[5], X, yy, 2, 2);
+                    } else {
+                        p.caixa(TINTA, X, yy + 1, 3, 2, .5f);
+                        p.caixa(v ? c[6] : c[3], X, yy, 3, 2);
+                    }
+                }
+            }
+            float X = x - w / 2, YY = y - h * Ilhas.FY / Ilhas.H;
+            if (on) {
+                for (int a = 0; a < 8; a++) {
+                    mini(mini.forma(), mini, d.i, X + cos(a / 8f * TAU) * 1.33f, YY + sin(a / 8f * TAU) * 1.33f, w, h, BRANCO);
+                }
+            }
+            mini(pr ? mini.forma() : mini.cor(), mini, d.i, X, YY, w, h, pr ? CINZA[1] : BRANCO);
+            if (pr) {
+                int o = 0xD6AA4E;
+                p.caixa(TINTA, x - 5, y - 9, 10, 11);
+                p.caixa(o, x - 2, y - 8, 4, 1);
+                p.caixa(o, x - 3, y - 7, 1, 3);
+                p.caixa(o, x + 2, y - 7, 1, 3);
+                p.caixa(o, x - 4, y - 4, 8, 5);
+                p.caixa(TINTA, x - 1, y - 3, 1, 2);
+            } else {
+                float g = on ? 11 : 9, pula = on ? sin(t / 260) : 0, hx = Math.round(x - g / 2), hy = Math.round(y - g + pula);
+                p.caixa(TINTA, hx - 1, hy - 1, g + 2, g + 2);
+                cabeca(d.pele, hx, hy, g, 1);
+                if (d.chefe()) {
+                    float cx = Math.round(x - 3.5f), cy = hy - 8;
+                    for (int[] o : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+                        Chefe.coroa(p, cx + o[0], cy + o[1], TINTA, 1);
+                    }
+                    Chefe.coroa(p, cx, cy, OURO, 1);
+                }
+                if (v) {
+                    p.caixa(TINTA, hx, hy, g, g, .45f);
+                    for (int q = 0; q < 5; q++) {
+                        p.caixa(VERM, hx + g - 3 + q, hy - 2 + q, 2, 1);
+                        p.caixa(VERM, hx + g + 1 - q, hy - 2 + q, 2, 1);
+                    }
+                }
+            }
+            alvo("i:" + d.id(), x - ps / 2, y - 17, ps, 34);
+            if (hv && !on) {
+                String s = pr ? "???" : d.nome;
+                float wl = p.larg(s) + 10;
+                balao(s, Mth.clamp(x - wl / 2, 30, PX0 - 4 - wl), y - 32, wl, 13);
+            }
+        }
+    }
+
+    private void mini(ResourceLocation im, Ilhas.Ilha folha, int i, float x, float y, float w, float h, int cor) {
+        float W = folha.cores()[0], H = folha.cores()[1], u0 = i % Ilhas.COLUNAS * Ilhas.MW, v0 = i / Ilhas.COLUNAS * Ilhas.MH;
+        p.feita(im, x, y, w, h, u0 / W, v0 / H, (u0 + Ilhas.MW) / W, (v0 + Ilhas.MH) / H, cor, 1);
+    }
+
+    // ---------------------------------------------------------------- sparks, dust, the VS
+
+    private void brilho(Forca F) {
+        for (int k = 0; k < 26; k++) {
+            float Y = GH - (t * (.007f + hash(k, 1) * .014f) + hash(k, 2) * (GH + 30)) % (GH + 20), X = hash(k, 3) * PX0 + sin(t / 1200 + k) * 7;
+            int w = hash(k, 4) > .75f ? 2 : 1;
+            p.caixa(mist(c[6], BRANCO, .3f), X, Y, w, w, .65f * lim(Y / 50) * (1 - F.abre) * lim(T / 400));
+        }
+        float q0 = tempo(CAI, 0), v = lim((1 - q0) * 1.6f) * lim(q0 * 8);
+        for (int k = 0; v > 0 && k < 46; k++) {
+            float Y = GH - (T * (.9f + hash(k, 7)) + hash(k, 8) * 600) % (GH + 120);
+            p.caixa(BRANCO, hash(k, 5) * GW, Y, 1, 20 + hash(k, 6) * 70 * v, .4f * v);
+        }
+        if (q0 > .62f && q0 < 1.05f && !fechando) {
+            poeira(CX, PE + 24 * Z, (q0 - .62f) / .43f);
+        }
+        if (hold > 0 && luta < 0) {
+            for (int k = 0; k < 50 * hold; k++) {
+                float q = (t / (620 - hash(k, 5) * 250) + hash(k, 6)) % 1, a = hash(k, 7) * TAU, R = (30 + hash(k, 8) * 62) * Z;
+                p.caixa(k % 3 != 0 ? BRANCO : c[6], CX + cos(a) * R, PE + sin(a) * R * .42f - q * q * 70, k % 4 != 0 ? 1 : 2, k % 4 != 0 ? 2 : 2, (1 - q) * lim(hold * 2));
+            }
+        }
+    }
+
+    private void poeira(float x, float y, float e) {
+        for (int k = 0; k < 44; k++) {
+            float a = k / 44f * TAU + hash(k, 1) * .2f, R = (12 + sai(e) * (58 + hash(k, 2) * 40)) * Z, z = 3 * (1 - e) + 1;
+            p.caixa(k % 2 == 1 ? mist(c[6], BRANCO, .5f) : c[4], x + cos(a) * R, y + sin(a) * R * .42f - sin(e * Math.PI) * hash(k, 3) * 12, z, z, 1 - e);
+        }
+    }
+
+    // A name of the VS, in one or two lines so it stays on its side.
+    private void placa(String s, float x, float y, int al, float vem, float atraso, float a) {
+        if (luta < 560 + atraso) {
+            return;
+        }
+        float e = passa((luta - 560 - atraso) / 240, 1.2f), M = GW / 2f - 34 * Z;
+        List<String> l = List.of(s);
+        int k = 8;
+        while (k > 6 && p.larg(s, k, true) > M) {
+            k--;
+        }
+        if (p.larg(s, k, true) > M && s.contains(" ")) {
+            l = List.of(s.split(" ", 2));
+            float menor = Float.MAX_VALUE;
+            for (int i = s.indexOf(' '); i > 0; i = s.indexOf(' ', i + 1)) {
+                float w = Math.max(p.larg(s.substring(0, i)), p.larg(s.substring(i + 1)));
+                if (w < menor) {
+                    menor = w;
+                    l = List.of(s.substring(0, i), s.substring(i + 1));
+                }
+            }
+            while (k > 4 && Math.max(p.larg(l.get(0), k, true), p.larg(l.get(1), k, true)) > M) {
+                k--;
+            }
+        }
+        for (int j = 0; j < l.size(); j++) {
+            titulo(l.get(j), x + (1 - e) * vem - al * p.larg(l.get(j), k, true) / 2, y + (j - (l.size() - 1) / 2f) * 13 * k / 3, k, c[5], mist(c[6], BRANCO, .6f), c[0], a);
+        }
+    }
+
+    private void luta(Forca F) {
+        float q = luta;
+        if (q < 0) {
+            return;
+        }
+        p.solto(BRANCO, -20, -20, GW + 40, GH + 40, F.luz * .55f);
+        if (q > 470 && q < 1000) {
+            float e = (q - 470) / 530;
+            poeira(GW / 2f, PE + 32, e);
+            poeira(GW / 2f, PE + 32, e * .6f);
+        }
+        if (F.txt > 0 && q < 2500) {
+            float a = 1 - entra((q - 2050) / 250), y = 22 * Z;
+            if (vs == null) {
+                placa(tr("modo_dungeons"), GW / 2f, y, 0, 0, 0, a);
+            } else {
+                Des d = todos.get(sel);
+                placa(tr(ArenaParty.clientParty.isEmpty() ? "voce" : "voces"), GW / 2f - 24 * Z, y, 1, -240, 0, a);
+                placa(d.nome, GW / 2f + 24 * Z, y, -1, 240, 60, a);
+                float av = a * lim((q - 800) / 120);
+                if (av > 0) {
+                    float z = mix(2.4f, 1, sai((q - 800) / 160));
+                    p.ps.pushPose();
+                    p.ps.translate(GW / 2f, y, 0);
+                    p.ps.scale(z, z, 1);
+                    for (int j = -1; j <= 1; j++) {
+                        for (int i = -1; i <= 1; i++) {
+                            escreve("VS", i * 2.67f + 1.33f, j * 2.67f - 9.33f, TINTA, 8, 0, av, false, false);
+                        }
+                    }
+                    escreve("VS", 1.33f, -9.33f, 0xFF423A, 8, 0, av, false, false);
+                    p.ps.popPose();
+                }
+                float e = sai((q - 900) / 260) * a;
+                String s = d.c.lugar();
+                if (e > 0) {
+                    if (!s.isEmpty()) {
+                        float w = (p.larg(s, 5, false) + 26) * e;
+                        p.caixa(c[0], GW / 2f - w / 2, GH - 32, w, 20, .92f * a);
+                        escreve(s, GW / 2f, GH - 28, mist(c[6], BRANCO, .6f), 5, 0, lim(e * 3 - 2), false, false);
+                    }
+                    if (ChallengeArenas.clientHard) {
+                        escreve(tr("modo_dificil"), GW / 2f, GH - 43, 0xFF8C82, 3, 0, e, false, true);
+                    }
+                }
+                if (q >= ESPERA && F.branco <= 0) {
+                    // still loading: a quiet line, the VS stays on
+                    escreve(tr("arena_carregando") + ".".repeat(1 + (int) (t / 330) % 3), GW / 2f, GH - 10, mist(c[6], BRANCO, .3f), 3, 0, .9f, false, true);
+                }
+            }
+        }
+        p.solto(BRANCO, -20, -20, GW + 40, GH + 40, F.branco);
+    }
+
+    // The flash when the chains break, and the words.
+    private void avisoCena() {
+        float q = correntes.des - Correntes.QUEBRA;
+        if (correntes.des < 0 || q < 0) {
+            return;
+        }
+        if (q < 260) {
+            float a = 1 - q / 260;
+            p.solto(BRANCO, 0, 0, GW, GH, .5f * a * a);
+        }
+        float e = lim((q - 260) / 170), a = lim((Correntes.FIM - Correntes.QUEBRA - q) / 220);
+        if (e <= 0 || a <= 0) {
+            return;
+        }
+        float z = mix(1.9f, 1, sai(e));
+        p.ps.pushPose();
+        p.ps.translate(CX, PE + 62 * Z, 0);
+        p.ps.scale(z, z, 1);
+        titulo(tr("liberado"), 0, 0, 8, c[5], mist(c[6], BRANCO, .6f), c[0], a * lim(e * 3));
+        p.ps.popPose();
+    }
+
+    // ---------------------------------------------------------------- choices
+
+    private void escolhe(Des d) {
+        if (u == d.u && sel == d.i) {
+            return;
+        }
+        if (d.u != u) {
+            pousa = 0;
+        }
+        u = d.u;
+        guarda[u] = d.pos;
+        sel = d.i;
+        ultimo = d.id();
+        hold = 0;
+        seg = 0;
+        giro = 0;
+    }
+
+    private void universo(int k) {
+        k = Math.floorMod(k, NU + 1);
+        if (!livre() || k == u) {
+            return;
+        }
+        if (k == NU) {
+            u = NU;
+            hold = 0;
+            seg = 0;
+            lista = false;
+        } else {
+            pousa = 0;
+            sel = -1;
+            escolhe(de(k, guarda[k]));
+        }
+    }
+
+    private void anda(int d) {
+        if (u < NU && livre()) {
+            int q = guarda[u] + d;
+            if (q >= 0 && q < unis.get(u).desafios.size()) {
+                escolhe(de(u, q));
+            }
+        }
+    }
+
+    private void partyAction(int action, String name) {
+        PacketDistributor.sendToServer(new ModPayloads.ArenaPartyAction(action, name));
+        if (action != 0) {
+            ArenaParty.clientInvite = "";
+        }
+        if (action == 2) {
+            som.toca("lista", -12, .85f);
+        }
+    }
+
+    // A click during the scene: first to the break, then to the end.
+    private void pulaCena() {
+        correntes.des = correntes.des < Correntes.QUEBRA ? Correntes.QUEBRA - 1 : Correntes.FIM;
+    }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (vs != null) {
+        if (luta >= 0 || button != 0 || fechando || todos.isEmpty()) {
             return true;
         }
-        if (button == 0) {
-            down = true;
-            float gx = Px.toGrid(mouseX), gy = Px.toGrid(mouseY);
-            if (Px.click(gx, gy)) {
-                return true;
-            }
-            if (gx >= stageBox[0] && gx < stageBox[2] && gy >= stageBox[1] && gy < stageBox[3] && (gx > 130 || gy > 90)) {
-                dragging = true;
-                return true;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            down = false;
-            dragging = false;
-        }
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (dragging) {
-            dragYaw += (Px.toGrid(dragX) - Px.toGrid(0)) * 0.035f;
+        if (correntes.des >= 0) {
+            pulaCena();
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        // the wheel walks the ladder
-        if (vs == null && sel != null) {
-            List<Ch> list = sel.uni().desafios;
-            int i = list.indexOf(sel) + (scrollY < 0 ? 1 : -1);
-            if (i >= 0 && i < list.size()) {
-                sel = list.get(i);
+        float k = (float) (minecraft.getWindow().getGuiScale() / S);
+        mx = (float) mouseX * k;
+        my = (float) mouseY * k;
+        String a = hov = acha(mx, my);
+        if (lista && (a == null || !a.startsWith("g:") && !a.equals("grupo") && !a.equals("sai"))) {
+            lista = false;
+            return true;
+        }
+        if (a == null) {
+            return true;
+        }
+        switch (a) {
+            case "preso" -> correntes.nega = 1;
+            case "botao" -> seg = 1;
+            case "boneco" -> {
+                arrasta = true;
+                arrX = mx;
+                arrG = giro;
+            }
+            case "grupo" -> {
+                if (inArena()) {
+                    PacketDistributor.sendToServer(new ModPayloads.ChallengeLeave());
+                    som.toca("fecha", -7);
+                    some();
+                } else {
+                    lista = !lista;
+                    rola = 0;
+                }
+            }
+            case "sai" -> partyAction(3, "");
+            case "aceita" -> partyAction(1, ArenaParty.clientInvite);
+            case "recusa" -> partyAction(2, ArenaParty.clientInvite);
+            case "d:0", "d:1" -> {
+                boolean hard = a.equals("d:1");
+                if (ChallengeArenas.clientHard != hard) {
+                    ChallengeArenas.clientHard = hard;
+                    PacketDistributor.sendToServer(new ModPayloads.ArenaHard(hard));
+                }
+            }
+            default -> {
+                String r = a.substring(2);
+                if (a.startsWith("g:") && !ArenaParty.clientParty.contains(r) && !chama.containsKey(r)) {
+                    chama.put(r, t);
+                    partyAction(0, r);
+                } else if (a.startsWith("u:")) {
+                    universo(Integer.parseInt(r));
+                } else if (a.startsWith("i:")) {
+                    todos.stream().filter(d -> d.id().equals(r) && d.i != sel).findFirst().ifPresent(d -> {
+                        escolhe(d);
+                    });
+                }
             }
         }
         return true;
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (vs != null) {
-            return true;
-        }
-        // tabs with the arrows up/down, the ladder with left/right
-        List<Uni> unis = BookData.unis();
-        if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_TAB) {
-            pickUni((uIdx + 1) % unis.size());
-            return true;
-        }
-        if (sel != null && (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT)) {
-            List<Ch> list = sel.uni().desafios;
-            int i = list.indexOf(sel) + (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT ? 1 : -1);
-            if (i >= 0 && i < list.size()) {
-                sel = list.get(i);
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            arrasta = false;
+            if (seg == 1) {
+                seg = 0;
             }
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        int d = scrollY < 0 ? 1 : -1;
+        if (scrollY == 0 || !livre()) {
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        if (lista) {
+            rola += d;
+        } else if (mx < 40) {
+            universo(u + d);
+        } else {
+            anda(d);
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (luta >= 0 || fechando && key != GLFW.GLFW_KEY_ESCAPE) {
+            return true;
+        }
+        switch (key) {
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> {
+                if (presa) {
+                    return true;
+                }
+                presa = true;
+                int a = alma();
+                if (correntes.des >= 0) {
+                    pulaCena();
+                } else if (a < 0 ? inArena() : preso(todos.get(a))) {
+                    correntes.nega = 1;
+                } else {
+                    seg = 2;
+                }
+            }
+            case GLFW.GLFW_KEY_LEFT -> anda(-1);
+            case GLFW.GLFW_KEY_RIGHT -> anda(1);
+            case GLFW.GLFW_KEY_UP -> universo(u - 1);
+            case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_TAB -> universo(u + 1);
+            default -> {
+                return super.keyPressed(key, scanCode, modifiers);
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean keyReleased(int key, int scanCode, int modifiers) {
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE) {
+            presa = false;
+            if (seg == 2) {
+                seg = 0;
+            }
+        }
+        return super.keyReleased(key, scanCode, modifiers);
+    }
+
+    // Esc: the island goes away first; a second one closes it at once.
+    @Override
+    public void onClose() {
+        if (fechando || todos.isEmpty()) {
+            some();
+            return;
+        }
+        fechando = true;
+        T = Math.min(T, FIM);
+        lista = false;
+        seg = 0;
     }
 
     @Override
     public boolean shouldCloseOnEsc() {
-        return vs == null;
+        return luta < 0;
     }
 
     @Override
