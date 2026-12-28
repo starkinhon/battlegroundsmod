@@ -1,0 +1,95 @@
+# Modo X1 contra o bot, do botão no ESC até a revanche e a volta pra casa.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=x1-telas
+espera 60
+devc janela 1280 720
+clear @s
+give @s diamond 7
+xp set @s 12 levels
+soul escolher madara
+data get entity @s Pos
+devc pausa
+espera 20
+devc print x1t/01-pausa
+devc alvo botao .x1
+devc clique
+espera 6
+devc print x1t/02-rasgo
+espera 40
+devc print x1t/03-escolha
+devc alvo alma aizen
+espera 3
+devc clique
+espera 20
+devc print x1t/04-aizen
+devc alvo pronto
+espera 5
+devc print x1t/05-hover-confirma
+devc clique
+espera 30
+devc print x1t/06-p2
+devc alvo alma jinwoo
+devc clique
+espera 20
+devc print x1t/07-p2-jinwoo
+devc alvo convidar
+devc clique
+espera 5
+devc print x1t/08-convidar
+devc clique
+devc alvo pronto
+devc clique
+espera 10
+devc print x1t/09-prontos
+espera 40
+devc print x1t/10-arenas
+devc alvo arena gojo
+devc clique
+espera 10
+devc print x1t/11-arena-gojo
+devc alvo lutar
+devc clique
+espera 15
+devc print x1t/12-vs1
+espera 8
+devc print x1t/13-vs2
+espera 20
+devc print x1t/14-vs3
+espera 60
+devc print x1t/15-abre
+espera 40
+devc print x1t/16-luta
+dev info @e[type=soulsbattlegrounds:jinwoo]
+espera 40
+devc print x1t/17-luta
+data get entity @s Inventory
+damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 5000 minecraft:player_attack by @s
+espera 10
+devc print x1t/18-ko
+espera 32
+devc print x1t/19-venceu
+espera 40
+devc print x1t/20-round2
+espera 50
+damage @e[type=soulsbattlegrounds:jinwoo,limit=1] 5000 minecraft:player_attack by @s
+espera 90
+devc print x1t/21-fim
+devc alvo revanche
+devc clique
+espera 40
+devc print x1t/22-revanche-vs
+espera 110
+devc print x1t/23-revanche-luta
+devc pausa
+espera 10
+devc print x1t/24-pausa-luta
+devc alvo botao desistir
+devc clique
+espera 10
+devc print x1t/25-saindo
+espera 60
+devc print x1t/26-casa
+data get entity @s Inventory
+data get entity @s XpLevel
+data get entity @s Pos
+espera 20
+sair

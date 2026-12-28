@@ -46,7 +46,10 @@ final class TelaMouse {
             return "nenhuma tela aberta";
         }
         if (apertar) {
-            tela.mouseClicked(gx, gy, 0);
+            // como o clique de verdade: os avisos por cima da tela (convite do X1) ouvem o evento antes
+            if (!net.neoforged.neoforge.client.ClientHooks.onScreenMouseClickedPre(tela, gx, gy, 0)) {
+                tela.mouseClicked(gx, gy, 0);
+            }
         }
         if (soltar) {
             tela.mouseReleased(gx, gy, 0);
@@ -59,6 +62,15 @@ final class TelaMouse {
         if (tela == null) {
             return "ERRO nenhuma tela aberta";
         }
+        if (tipo.equals("convite")) {
+            // os botões do convite do X1, por cima de qualquer tela: 0 aceita, 1 recusa
+            float[] b = convite(valor.isEmpty() ? 0 : Integer.parseInt(valor));
+            if (b == null) {
+                return "ERRO sem convite na tela";
+            }
+            mover(b[0], b[1]);
+            return "mouse no convite " + b[0] + " " + b[1];
+        }
         try {
             Field f = tela.getClass().getDeclaredField("hits");
             f.setAccessible(true);
@@ -70,9 +82,77 @@ final class TelaMouse {
                 }
             }
             return "ERRO alvo não está na tela: " + tipo + " " + valor;
+        } catch (NoSuchFieldException e) {
+            // tela comum: o botão pelo fim da chave de tradução (alvo botao x1)
+            for (var l : tela.children()) {
+                if (l instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                        && t.getKey().endsWith(valor)) {
+                    mover(w.getX() + w.getWidth() / 2.0, w.getY() + w.getHeight() / 2.0);
+                    return "mouse em " + t.getKey();
+                }
+            }
+            return "ERRO botão não está na tela: " + valor;
         } catch (ReflectiveOperationException e) {
             return "ERRO esta tela não é o Livro das Almas (" + e + ")";
         }
+    }
+
+    private static float[] convite(int qual) {
+        try {
+            Class<?> menu = Class.forName("com.starkinhon.battlegroundsmod.client.x1.X1Menu");
+            Field f = menu.getDeclaredField("BOTOES"), fa = menu.getDeclaredField("arte");
+            f.setAccessible(true);
+            fa.setAccessible(true);
+            Object arte = fa.get(null);
+            for (Object o : (List<?>) f.get(null)) {
+                float[] b = (float[]) o;
+                if (b[4] == qual) {
+                    Field p = arte.getClass().getDeclaredField("p"), ox = arte.getClass().getDeclaredField("OX"), oy = arte.getClass().getDeclaredField("OY");
+                    for (Field q : new Field[] {p, ox, oy}) {
+                        q.setAccessible(true);
+                    }
+                    float k = (float) (((com.starkinhon.battlegroundsmod.client.livro.Pincel) p.get(arte)).S / Minecraft.getInstance().getWindow().getGuiScale());
+                    return new float[] {(b[0] + b[2] / 2 + ox.getFloat(arte)) * k, (b[1] + b[3] / 2 + oy.getFloat(arte)) * k};
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
+        return null;
+    }
+
+    static int faseX1() {
+        try {
+            Field f = Class.forName("com.starkinhon.battlegroundsmod.client.x1.X1Client").getDeclaredField("fase");
+            f.setAccessible(true);
+            return f.getInt(null);
+        } catch (ReflectiveOperationException e) {
+            return -1;
+        }
+    }
+
+    static boolean tem(String id) {
+        try {
+            if (id.equals("chamada")) {
+                Field f = Class.forName("com.starkinhon.battlegroundsmod.client.x1.X1Client").getDeclaredField("convite");
+                f.setAccessible(true);
+                return !((String) f.get(null)).isEmpty();
+            }
+            Screen tela = Minecraft.getInstance().screen;
+            if (tela == null) {
+                return false;
+            }
+            Field f = tela.getClass().getDeclaredField("hits");
+            f.setAccessible(true);
+            for (Object h : (List<?>) f.get(tela)) {
+                if (get(h, "id").equals(id)) {
+                    return true;
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+        return false;
     }
 
     private static Object get(Object rec, String nome) throws ReflectiveOperationException {
@@ -84,6 +164,7 @@ final class TelaMouse {
     // ids: alma:<id>, cap:<n>, skill:<n>, clipe:<i>, botao, sorte, minha, pele, roupa, previa, video, boneco, baixaAlma,
     // baixaTudo, swap
     private static boolean casa(Object h, String tipo, String valor) throws ReflectiveOperationException {
-        return get(h, "id").equals(valor.isEmpty() ? tipo : tipo + ":" + valor);
+        Object id = get(h, "id");
+        return id.equals(valor.isEmpty() ? tipo : tipo + ":" + valor) || valor.isEmpty() && id.equals(tipo + ":");
     }
 }

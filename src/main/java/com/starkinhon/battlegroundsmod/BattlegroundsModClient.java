@@ -167,6 +167,8 @@ public class BattlegroundsModClient {
         // The player does not move meanwhile anyway (LocalPlayer only ticks over a loaded chunk).
         // The mod's own advancements screen in place of vanilla's and Better Advancements' (Stark 2026-12-02).
         com.starkinhon.battlegroundsmod.client.ProezasScreen.register();
+        // Modo X1: its button in the menus, its screens and its state (Stark 2026-12-27).
+        com.starkinhon.battlegroundsmod.client.x1.X1Client.register();
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Opening e) -> {
             if (e.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen
                     && com.starkinhon.battlegroundsmod.client.IntroHud.covering()) {
@@ -389,6 +391,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(InputEvent.Key.class, com.starkinhon.battlegroundsmod.client.fx.DuelScene::onKey);
         // Before StatusBars: a cancelled layer skips the listeners after it, so its custom bars stay hidden too.
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.CutsceneHud::onRenderLayer);
+        NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.x1.X1Hud::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, StatusBars::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.CrystalHotbar::onRenderLayer);
         NeoForge.EVENT_BUS.addListener(RenderGuiLayerEvent.Post.class, StatusBars::onRenderLayerPost);
@@ -736,6 +739,9 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.fx.MistSeaFx::renderGrade);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "rain_village_grade"),
                 com.starkinhon.battlegroundsmod.client.fx.RainVillageFx::renderGrade);
+        // Modo X1: the lives, the clock and the rounds (its ink covers the whole HUD).
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "x1_hud"),
+                com.starkinhon.battlegroundsmod.client.x1.X1Hud::render);
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "cutscene_bars"), GrabCutscene::renderGui);
         // The Duelo de Expansões: its title, the minigame and the result (over the HUD, which the duel hides).
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "expansion_duel"),

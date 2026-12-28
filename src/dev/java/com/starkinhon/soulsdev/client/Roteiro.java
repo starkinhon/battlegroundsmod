@@ -38,6 +38,7 @@ public final class Roteiro {
     private static int proxima;
     private static int espera;
     private static String esperaArena;
+    private static String esperaAlvo;
     private static String esperaBioma;
     private static String nome;
     private static boolean pendenteAuto;
@@ -134,6 +135,18 @@ public final class Roteiro {
                     esperaBioma = null;
                 }
             }
+            if (esperaAlvo != null) {
+                boolean chegou = esperaAlvo.startsWith("fase:") ? TelaMouse.faseX1() == Integer.parseInt(esperaAlvo.substring(5)) : TelaMouse.tem(esperaAlvo);
+                if (chegou || espera == 0) {
+                    SoulsDev.log("roteiro " + nome + ": " + esperaAlvo + (chegou ? " chegou" : " NAO chegou a tempo"));
+                    esperaAlvo = null;
+                    espera = 0;
+                    if (!chegou) {      // o resto não faria sentido (e o outro cliente espera por este)
+                        linhas = List.of("devc print naochegou", "espera 5", "sair");
+                        proxima = 0;
+                    }
+                }
+            }
             if (esperaArena != null) {
                 if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(mc.player.level().dimension())
                         && esperaArena.equals(com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.arenaAt(mc.player.getX(), mc.player.getZ()))) {
@@ -163,6 +176,13 @@ public final class Roteiro {
                     esperaArena = null;
                     erro(numero, "espera arena <id> <max>: " + linha);
                 }
+                return;
+            }
+            // espera alvo <id de um botão da tela, ou convite> <max>; espera fase <n do X1> <max>
+            if (linha.startsWith("espera alvo ") || linha.startsWith("espera fase ")) {
+                String[] p = linha.substring(12).trim().split("\\s+");
+                esperaAlvo = (linha.startsWith("espera fase ") ? "fase:" : "") + p[0];
+                espera = Integer.parseInt(p[1]);
                 return;
             }
             if (linha.startsWith("espera bioma ")) {

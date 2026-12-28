@@ -947,6 +947,35 @@ public final class ChallengeArenas {
         startRegen(arena, session, "fim do round do X1");
     }
 
+    // The ground under both spots and under the bot stays loaded and running, wherever the players are: with the build's own
+    // ticket gone and the player's chunks still coming, the bot was unloaded as soon as it came in.
+    static void x1Keep(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        if (arena == null) {
+            return;
+        }
+        for (int side = 0; side < 2; side++) {
+            preload(arena, x1Spot(session, side));
+        }
+        if (match.botBody != null && match.botBody.level() == arena) {
+            preload(arena, match.botBody.position());
+        }
+    }
+
+    // Whether whoever is put on the two spots would be running there.
+    static boolean x1Alive(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        return arena != null && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 0)))
+                && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 1)));
+    }
+
+    private static Vec3 x1Spot(Session session, int side) {
+        int[] a = side == 0 ? session.meta.jogador() : session.meta.desafiante();
+        return Vec3.atCenterOf(session.center.offset(a[0], a[1], a[2]));
+    }
+
     static boolean x1Mending(X1.Match match) {
         Session session = x1Session(match);
         return session != null && session.regen != null;

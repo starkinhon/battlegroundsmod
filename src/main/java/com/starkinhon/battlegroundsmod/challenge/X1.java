@@ -84,9 +84,10 @@ public final class X1 {
 
     public static final int SECONDS = 99, WINS = 2;
     private static final int INVITE_TICKS = 20 * 30;
+    // ABRE: the VS screen still opening over the first round.
     // The VS screen, the roulette of a random arena before it, and the longest the fight waits for a slow client to load.
-    private static final int VS = 66, ROULETTE = 38, SLOW = 20 * 30;
-    private static final int INTRO = 30, KO_TICKS = 54, WIPE = 7;
+    private static final int VS = 55, ROULETTE = 38, SLOW = 20 * 30;
+    private static final int INTRO = 30, ABRE = 17, KO_TICKS = 54, WIPE = 7;
     private static final int COMBO = 40;
     // The longest the trip home waits for its chunks.
     private static final int HOME_WAIT = 100;
@@ -125,6 +126,7 @@ public final class X1 {
         final boolean[] ready = new boolean[2];
         final boolean[] vote = new boolean[2];
         boolean built;
+        int builtAt;
         // the winner of the round or of the fight (-1 = a draw), and how: "ko", "perfeito", "tempo", "saiu"
         int winner = -1;
         String how = "";
@@ -174,6 +176,8 @@ public final class X1 {
         // ChallengeArenas: the arena is up.
         void arenaReady() {
             built = true;
+            builtAt = t;
+            ready[0] = ready[1] = false;        // (they answer from inside this one)
             ChallengeArenas.x1Clean(this);
             for (int side = 0; side < 2; side++) {
                 ServerPlayer p = player(side);
@@ -307,7 +311,7 @@ public final class X1 {
                 }
             }
             case READY -> {
-                if (m != null && (m.phase == LOAD || m.phase == ROUND)) {
+                if (m != null && m.phase == LOAD && m.built) {
                     m.ready[side] = true;
                 }
             }
@@ -550,12 +554,21 @@ public final class X1 {
         return true;
     }
 
+    // With no chest open nothing is sent: that packet closes whatever screen the client is on, and here it is the X1's own.
+    private static void closeMenu(ServerPlayer player) {
+        if (player.containerMenu != player.inventoryMenu) {
+            player.closeContainer();
+        } else {
+            player.doCloseContainer();
+        }
+    }
+
     // The real character put away, once, before the first soul is lent.
     private static void borrow(ServerPlayer player) {
         if (lent(player)) {
             return;
         }
-        player.closeContainer();            // what is on the cursor and in the grid goes back to the inventory first
+        closeMenu(player);                  // what is on the cursor and in the grid goes back to the inventory first
         player.stopRiding();
         if (player.isSleeping()) {
             player.stopSleepInBed(true, true);
@@ -632,7 +645,7 @@ public final class X1 {
         if (!backup.active()) {
             return;
         }
-        player.closeContainer();
+        closeMenu(player);
         player.setData(ModAttachments.ARSENAL, extra.getCompound("arsenal"));
         Dungeon.putBack(player, backup);
         EnergyControl.sync(player);
@@ -968,6 +981,9 @@ public final class X1 {
                 return;
             }
         }
+        if (m.built && m.t % 40 == 1) {
+            ChallengeArenas.x1Keep(m);
+        }
         for (ServerPlayer p : m.players()) {
             if (lent(p)) {
                 Flight.revoke(p);
@@ -980,12 +996,13 @@ public final class X1 {
         switch (m.phase) {
             case LOAD -> {
                 boolean seen = m.ready[0] && (m.bot || m.ready[1]);
-                if (m.built && m.t >= VS + (m.random ? ROULETTE : 0) && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)) {
+                if (m.built && m.t >= VS + (m.random ? ROULETTE : 0) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
+                        && (ChallengeArenas.x1Alive(m) || m.t > SLOW)) {
                     nextRound(m);
                 }
             }
             case ROUND -> {
-                if (m.t >= INTRO) {
+                if (m.t >= INTRO + (m.round == 1 ? ABRE : 0)) {
                     go(m);
                 }
             }
@@ -1014,7 +1031,7 @@ public final class X1 {
                     ChallengeArenas.x1Place(m);
                     hold(m, 0);
                     hold(m, 1);
-                } else if (m.t > WIPE + 4 && !ChallengeArenas.x1Mending(m)) {
+                } else if (m.t > (m.round == 0 ? VS : WIPE + 4) && !ChallengeArenas.x1Mending(m)) {      // round 0: a rematch, under the VS
                     nextRound(m);
                 }
             }
@@ -1171,6 +1188,7 @@ public final class X1 {
             tag.putString("como", m.how);
             tag.putInt("lutou", m.fought / 20);
             tag.putBoolean("emprestado", lent(player));
+            tag.putBoolean("pronta", m.built);
         } else {
             tag.putInt("fase", 0);
         }
