@@ -57,6 +57,15 @@ public record Alma(int i, int cap, Power power, boolean divina, int[] r, String 
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, inata ? "textures/gui/skills/inata/0.png" : "textures/item/soul_" + p.id() + ".png"), List.copyOf(skills));
     }
 
+    // The shades of a soul in the Livro dos Desafios, a little livelier for the ones that are almost gray, and its pose.
+    public static int[] cores(String power) {
+        return SoulColors.has(power) ? rampa(SoulColors.hue(power), Math.max(.34f, SoulColors.sat(power))) : rampa(280, .55f);
+    }
+
+    public static String pose(String power) {
+        return POSE.getOrDefault(power, "guarda");
+    }
+
     public Skill skill(int n) {
         for (Skill k : skills) {
             if (k.n == n) {
@@ -78,12 +87,12 @@ public record Alma(int i, int cap, Power power, boolean divina, int[] r, String 
     }
 
     // Without the kanji and the little square of some names (the pixel font has none) and without line breaks.
-    private static String limpa(String s) {
+    public static String limpa(String s) {
         return s.replaceAll("[\\u25A0\\u2E80-\\u9FFF]+", "").replace("…", "...").replaceAll("\\s+", " ").trim();
     }
 
     // The same seven steps as SoulColors.ramp.
-    private static int[] rampa(float h, float sat) {
+    public static int[] rampa(float h, float sat) {
         float t = h > 200 && h < 300 ? 1 : -1, k = sat / .55f;
         return new int[] {hsl(h + 14 * t, .45f * k, .07f), hsl(h + 10 * t, .5f * k, .16f), hsl(h + 6 * t, .5f * k, .27f), hsl(h, .5f * k, .4f),
                 hsl(h - 6 * t, .55f * k, .56f), hsl(h - 12 * t, .65f * k, .73f), hsl(h - 18 * t, .7f * k, .89f)};

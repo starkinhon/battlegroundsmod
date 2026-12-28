@@ -473,8 +473,10 @@ public final class ChallengeArenas {
 
     // The client's copy of its own wins (ModPayloads.SyncArenaWins), for the book.
     public static volatile List<String> clientWins = List.of();
-    // The client's copy of its records (ModPayloads.SyncArenaRecords): id -> {wins, best seconds}.
+    // The client's copy of its records (ModPayloads.SyncArenaRecords): id -> {wins, best on Normal, best on Difícil}.
     public static volatile java.util.Map<String, int[]> clientRecords = java.util.Map.of();
+    // The client's copy of the bosses just opened, whose scene the book still owes (ModPayloads.SyncOpenedBosses).
+    public static volatile List<String> clientOpened = List.of();
 
     // Modo Difícil (Stark 2026-11-14: "vai deixar os mobs sempre no mesmo tier que você"): every challenger comes at the
     // tier of the strongest player of the group, if it was weaker than that; Normal is the book as it was. Saved per player
@@ -504,6 +506,36 @@ public final class ChallengeArenas {
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncArenaWins(List.copyOf(wins(player))));
         PacketDistributor.sendToPlayer(player, new ModPayloads.ArenaHard(hard(player)));
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncArenaRecords(List.copyOf(player.getData(ModAttachments.ARENA_RECORDS))));
+        syncOpened(player);
+    }
+
+    private static void syncOpened(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new ModPayloads.SyncOpenedBosses(List.copyOf(player.getData(ModAttachments.OPENED_BOSSES))));
+    }
+
+    // The bosses these new wins opened wait for their scene in the book. Bosses already beaten have nothing to show.
+    private static void opened(ServerPlayer player, List<String> before, List<String> wins) {
+        if (!Progression.on(player)) {
+            return;
+        }
+        List<String> out = new ArrayList<>(player.getData(ModAttachments.OPENED_BOSSES));
+        for (ChallengeSpec.Universe universe : ChallengeSpec.get().universos()) {
+            for (ChallengeSpec.Challenge challenge : universe.desafios()) {
+                String id = challenge.id();
+                if (locked(before, id, false) && !locked(wins, id, false) && !wins.contains(id) && !out.contains(id)) {
+                    out.add(id);
+                }
+            }
+        }
+        player.setData(ModAttachments.OPENED_BOSSES, List.copyOf(out));
+    }
+
+    // The book played this boss's scene.
+    public static void openedSeen(ServerPlayer player, String id) {
+        List<String> list = player.getData(ModAttachments.OPENED_BOSSES);
+        if (list.contains(id)) {
+            player.setData(ModAttachments.OPENED_BOSSES, list.stream().filter(s -> !s.equals(id)).toList());
+        }
     }
 
     private static Component name(String id) {
@@ -1480,9 +1512,11 @@ public final class ChallengeArenas {
             }
             List<String> wins = new ArrayList<>(wins(player));
             boolean first = !wins.contains(session.id);
-            record(player, session.id, (int) Math.max(1, (now - session.fightAt) / 20));
+            record(player, session.id, (int) Math.max(1, (now - session.fightAt) / 20), session.hardTier >= 0);
             if (first) {
+                List<String> before = List.copyOf(wins);
                 wins.add(session.id);
+                opened(player, before, wins);
                 player.setData(ModAttachments.ARENA_WINS, List.copyOf(wins));
                 syncWins(player);
                 giveItems(player, ChallengeSpec.get().challenge(session.id));
@@ -1548,22 +1582,25 @@ public final class ChallengeArenas {
         return kaiohPlanet().offset(d[0], d[1], d[2]);
     }
 
-    // One more win against this challenger and, when it was faster, the new best time (the book's medals).
-    private static void record(ServerPlayer player, String id, int seconds) {
+    // One more win against this challenger and, when it was faster, the new best time of the mode it was fought in (the
+    // book's medals are for the Difícil: on Normal a strong player ends the weak ones in a second).
+    private static void record(ServerPlayer player, String id, int seconds, boolean hard) {
         List<String> out = new ArrayList<>();
         boolean found = false;
         for (String entry : player.getData(ModAttachments.ARENA_RECORDS)) {
             String[] p = entry.split(":");
-            if (p.length == 3 && p[0].equals(id)) {
-                int wins = Integer.parseInt(p[1]) + 1, best = Integer.parseInt(p[2]);
-                out.add(id + ":" + wins + ":" + (best <= 0 ? seconds : Math.min(best, seconds)));
+            if (p.length >= 3 && p[0].equals(id)) {
+                int[] best = {Integer.parseInt(p[2]), p.length > 3 ? Integer.parseInt(p[3]) : 0};
+                int m = hard ? 1 : 0;
+                best[m] = best[m] <= 0 ? seconds : Math.min(best[m], seconds);
+                out.add(id + ":" + (Integer.parseInt(p[1]) + 1) + ":" + best[0] + ":" + best[1]);
                 found = true;
             } else {
                 out.add(entry);
             }
         }
         if (!found) {
-            out.add(id + ":1:" + seconds);
+            out.add(id + ":1:" + (hard ? 0 : seconds) + ":" + (hard ? seconds : 0));
         }
         player.setData(ModAttachments.ARENA_RECORDS, List.copyOf(out));
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncArenaRecords(List.copyOf(out)));
@@ -2293,7 +2330,7 @@ public final class ChallengeArenas {
     }
 
     private static int unlock(CommandSourceStack source, ServerPlayer player, String id) {
-        List<String> wins = new ArrayList<>(wins(player));
+        List<String> wins = new ArrayList<>(wins(player)), old = List.copyOf(wins);
         int before = wins.size();
         for (ChallengeSpec.Universe universe : ChallengeSpec.get().universos()) {
             for (ChallengeSpec.Challenge challenge : universe.desafios()) {
@@ -2303,6 +2340,7 @@ public final class ChallengeArenas {
             }
         }
         player.setData(ModAttachments.ARENA_WINS, List.copyOf(wins));
+        opened(player, old, wins);
         syncWins(player);
         com.starkinhon.battlegroundsmod.movement.Movement.teleportProgress(player, before, wins.size());
         source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.arena_wins", player.getDisplayName(), wins.size()), true);
@@ -2311,6 +2349,7 @@ public final class ChallengeArenas {
 
     private static int reset(CommandSourceStack source, ServerPlayer player) {
         player.setData(ModAttachments.ARENA_WINS, List.of());
+        player.setData(ModAttachments.OPENED_BOSSES, List.of());
         syncWins(player);
         source.sendSuccess(() -> Component.translatable("message.soulsbattlegrounds.arena_wins", player.getDisplayName(), 0), true);
         return 1;

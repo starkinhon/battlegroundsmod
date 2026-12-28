@@ -1,0 +1,70 @@
+# Livro dos Desafios: abertura, troca de ilha e de universo, dicas, medalha, Difícil, grupo, Dungeons, trancado e tamanhos de janela.
+# gradlew runClient -Pmundo=SoulsDesafios -PmundoTipo=normal -Proteiro=desafios   (PT: lang:pt_br no run/options.txt)
+dev preparar
+soul intro pular
+espera 60
+gamerule soulsProgressao true
+gamerule soulsBlockDestruction false
+soul desafios zerar
+effect give @s minecraft:resistance infinite 10 true
+devc janela 1280 720
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc fechar
+devc tecla usar 2
+espera 5
+devc print desafios/00-abre
+espera 6
+devc print desafios/01-abre
+espera 8
+devc print desafios/02-abre
+espera 60
+devc print desafios/03-kuririn
+espera alvo s 1 900
+espera 12
+devc print desafios/04-golpe
+espera alvo r 1 900
+espera 8
+devc print desafios/05-premio
+espera alvo m 0 900
+espera 8
+devc print desafios/06-medalha
+espera alvo d 1 900
+devc clique
+espera 10
+devc print desafios/07-dificil
+espera alvo d 0 900
+devc clique
+espera alvo grupo - 900
+devc clique
+espera 6
+devc print desafios/08-grupo
+devc clique
+devc tecla right 2
+espera 30
+devc print desafios/09-segundo
+devc tecla tab 2
+espera 6
+devc print desafios/10-troca
+espera 40
+devc print desafios/11-universo
+espera alvo i ino 900
+espera alvo u 11 900
+devc clique
+espera 160
+devc print desafios/12-dungeons
+devc janela 1920 1080
+espera 60
+devc print desafios/13-1920
+devc janela 1366 768
+espera 30
+devc print desafios/14-1366
+devc janela 854 480
+espera 30
+devc print desafios/15-854
+devc tecla escape 2
+espera 6
+devc print desafios/16-fecha
+espera 30
+devc print desafios/17-fechou
+devc sair

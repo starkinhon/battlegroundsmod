@@ -24,6 +24,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //                                   pra lá), no máximo <max> ticks
 //   espera bioma <id> <max>       - espera o jogador estar no bioma <id> (ex.: soulsbattlegrounds:vale_do_fim; o /dev irbioma
 //                                   leva vários segundos achando o lugar), no máximo <max> ticks
+//   espera alvo <tipo> <valor|-> <max> - espera a área aparecer na tela aberta (a do /devc alvo, com o mouse já nela),
+//                                   no máximo <max> ticks; sem placa de vídeo a tela anda devagar
 //   sair                          - fecha o jogo (salva o mundo)
 //   qualquer outra coisa          - comando, com ou sem "/" (/dev..., /devc..., /soul..., /tp, /tick rate 5...)
 // Cada linha vai pro latest.log com [soulsdev] e o tick, pra casar com os quadros gravados.
@@ -39,6 +41,7 @@ public final class Roteiro {
     private static int espera;
     private static String esperaArena;
     private static String esperaBioma;
+    private static String[] esperaAlvo;
     private static String nome;
     private static boolean pendenteAuto;
 
@@ -122,6 +125,14 @@ public final class Roteiro {
         }
         if (espera > 0) {
             espera--;
+            if (esperaAlvo != null) {
+                boolean chegou = !TelaMouse.alvo(esperaAlvo[0], esperaAlvo[1].equals("-") ? "" : esperaAlvo[1]).startsWith("ERRO");
+                if (chegou || espera == 0) {
+                    SoulsDev.log("roteiro " + nome + ": alvo " + esperaAlvo[0] + " " + esperaAlvo[1] + (chegou ? " na tela" : " NAO apareceu a tempo"));
+                    esperaAlvo = null;
+                    espera = 0;
+                }
+            }
             if (esperaBioma != null) {
                 boolean chegou = mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
                         .map(k -> k.location().toString().equals(esperaBioma)).orElse(false);
@@ -162,6 +173,16 @@ public final class Roteiro {
                 } catch (RuntimeException e) {
                     esperaArena = null;
                     erro(numero, "espera arena <id> <max>: " + linha);
+                }
+                return;
+            }
+            if (linha.startsWith("espera alvo ")) {
+                String[] p = linha.substring(12).trim().split("\\s+");
+                try {
+                    espera = Integer.parseInt(p[2]);
+                    esperaAlvo = p;
+                } catch (RuntimeException e) {
+                    erro(numero, "espera alvo <tipo> <valor|-> <max>: " + linha);
                 }
                 return;
             }
