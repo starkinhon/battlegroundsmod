@@ -41,6 +41,7 @@
     "ServerEntityMixin",
     "ServerAdvancementManagerMixin",
     "ServerMoveCheckMixin",
-    "ServerPlayerDeathMixin"
+    "ServerPlayerDeathMixin",
+    "ServerPlayerPvpMixin"
   ]
 }

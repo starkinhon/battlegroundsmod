@@ -119,7 +119,7 @@ public final class ChallengeArenas {
     private static final int REGEN_MAX_BLOCKS = 250_000;
     private static final long REGEN_NANOS = 25_000_000L;
 
-    private enum State { BUILDING, COUNTDOWN, FIGHT, DONE }
+    private enum State { BUILDING, COUNTDOWN, FIGHT, DONE, X1 }
 
     private static final class Session {
         String id;
@@ -150,6 +150,9 @@ public final class ChallengeArenas {
         // /soul desafios livre: the arena whole and nobody to fight, for as long as they stay (Stark 2026-12-24: to record the
         // techniques in it).
         boolean livre;
+        // Modo X1 (challenge/X1): two fighters, one on each spot. X1 runs the fight; the session only keeps the arena whole and
+        // everyone inside it.
+        X1.Match x1;
         State state = State.COUNTDOWN;
         // Every block the fight changed, with what it was (first change only), to put the arena back when someone falls
         // into the void; the regen running now (null = none) and when the next one may start.
@@ -218,7 +221,7 @@ public final class ChallengeArenas {
             if (y < -40 || y > s.meta.altura() + 20 || dx * dx + dz * dz > r * r) {
                 continue;
             }
-            if (s.state == State.FIGHT && !s.dungeon) {
+            if (s.state == State.FIGHT && !s.dungeon || s.state == State.X1 && s.x1.fighting()) {
                 long now = level.getGameTime();
                 s.lastChange = now;
                 // only the bottom of the floor counts: the boss can beat someone back to the ring's edge and break it
@@ -314,6 +317,10 @@ public final class ChallengeArenas {
     // Everyone back on top: the players on their starting spots side by side (as when they came in), the challenger on its own.
     // Someone up in an expansion's space stays there (the expansion brings them back when it ends).
     private static void regroup(ServerLevel arena, Session session, List<ServerPlayer> players) {
+        if (session.x1 != null) {
+            x1Place(session.x1);
+            return;
+        }
         ArenaTemplate.Meta meta = session.meta;
         BlockPos c = session.center;
         double dx = meta.desafiante()[0] - meta.jogador()[0], dz = meta.desafiante()[2] - meta.jogador()[2];
@@ -460,6 +467,7 @@ public final class ChallengeArenas {
                 e.getAffectedBlocks().removeIf(p -> treasure(e.getLevel(), p, e.getLevel().getBlockState(p))));
         Dungeon.register();
         com.starkinhon.battlegroundsmod.intro.Intro.register();
+        X1.register();
     }
 
     // Uruk (the Gilgamesh's arena) is built with some 60 thousand blocks of gold, diamond and netherite and comes back whole
@@ -641,7 +649,7 @@ public final class ChallengeArenas {
             // anything else in the arena dimensions with no fight of theirs (the Senhor Kaioh's planet)
             if (SESSIONS.containsKey(mate.getUUID()) || !mate.isAlive() || mate.isSpectator()
                     || com.starkinhon.battlegroundsmod.intro.Intro.active(mate)
-                    || Dungeon.inRun(mate) || com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.calling(mate)
+                    || Dungeon.inRun(mate) || X1.busy(mate) || com.starkinhon.battlegroundsmod.universe.shenlong.ShenlongServer.calling(mate)
                     || com.starkinhon.battlegroundsmod.world.TimeChamber.in(mate) || isArena(mate.level().dimension())) {
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_mate_busy", mate.getDisplayName()), false);
                 continue;
@@ -815,6 +823,202 @@ public final class ChallengeArenas {
         }
     }
 
+    // ---- Modo X1 (challenge/X1 runs the fight; this builds the arena and keeps it and everyone in it whole).
+
+    // Builds arena arenaId for the match and tells it when it is ready (X1.Match.arenaReady). False: that arena is in use, or gone.
+    static boolean beginX1(X1.Match match, String arenaId, List<ServerPlayer> players) {
+        MinecraftServer server = players.get(0).server;
+        ChallengeSpec spec = ChallengeSpec.get();
+        int slot = spec.slot(arenaId);
+        ArenaTemplate.Meta meta = ArenaTemplate.meta(arenaId);
+        ArenaTemplate template = meta == null ? null : ArenaTemplate.get(arenaId);
+        if (slot < 0 || template == null) {
+            return false;
+        }
+        for (ServerPlayer player : players) {
+            dungeonStop(player);        // the arena of their last X1
+        }
+        ResourceKey<Level> key = levelOf(server, meta);
+        ServerLevel arena = server.getLevel(key);
+        if (arena == null || arenaTaken(arenaId)) {
+            return false;
+        }
+        Session session = new Session();
+        session.id = arenaId;
+        session.x1 = match;
+        session.meta = meta;
+        session.arena = key;
+        session.center = new BlockPos(slot * SPACING, floorY(meta), ROW_Z);
+        for (ServerPlayer player : players) {
+            session.members.add(player.getUUID());
+            SESSIONS.put(player.getUUID(), session);
+        }
+        session.state = State.BUILDING;
+        session.build = new Build(template, meta, session.center, arena);
+        session.buildStart = arena.getGameTime();
+        return true;
+    }
+
+    // Whether that arena exists (its generated file is there).
+    static boolean x1Arena(String arenaId) {
+        return ChallengeSpec.get().slot(arenaId) >= 0 && ArenaTemplate.meta(arenaId) != null;
+    }
+
+    private static Session x1Session(X1.Match match) {
+        for (Session s : SESSIONS.values()) {
+            if (s.x1 == match) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    static ServerLevel x1Level(X1.Match match) {
+        Session session = x1Session(match);
+        return session == null ? null : match.server.getLevel(session.arena);
+    }
+
+    // Everyone (the bot too) back on their own spot, facing the other one.
+    static void x1Place(X1.Match match) {
+        for (int side = 0; side < 2; side++) {
+            if (match.fighter(side) != null) {
+                x1Place(match, side, match.fighter(side));
+            }
+        }
+    }
+
+    static void x1Place(X1.Match match, int side, net.minecraft.world.entity.LivingEntity fighter) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        if (arena == null || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(fighter)
+                || com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(fighter)) {
+            return;         // (what holds them up there brings them back when it ends)
+        }
+        int[] a = side == 0 ? session.meta.jogador() : session.meta.desafiante();
+        int[] b = side == 0 ? session.meta.desafiante() : session.meta.jogador();
+        float yaw = (float) (Mth.atan2(b[2] - a[2], b[0] - a[0]) * Mth.RAD_TO_DEG) - 90f;
+        BlockPos at = safeSpot(arena, session, session.center.offset(a[0], a[1], a[2]));
+        if (fighter instanceof ServerPlayer player) {
+            player.teleportTo(arena, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
+            player.hurtMarked = true;
+        } else {
+            fighter.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
+            fighter.setYHeadRot(yaw);
+            fighter.setYBodyRot(yaw);
+        }
+        fighter.setDeltaMovement(Vec3.ZERO);
+        fighter.fallDistance = 0;
+    }
+
+    // The bot of this match: the soul's own character, on the second spot.
+    static net.minecraft.world.entity.LivingEntity x1Bot(X1.Match match, String soul) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        EntityType<?> type = entityType(soul);
+        if (arena == null || type == null) {
+            return null;
+        }
+        Entity boss = type.spawn(arena, safeSpot(arena, session, spawnPos(session)), MobSpawnType.EVENT);
+        if (!(boss instanceof net.minecraft.world.entity.LivingEntity living)) {
+            return null;
+        }
+        if (boss instanceof Mob mob) {
+            mob.setPersistenceRequired();
+        }
+        session.boss = boss.getUUID();
+        x1Place(match, 1, living);
+        return living;
+    }
+
+    // Everything the last round left lying about (shots, items, shadows, the bot) goes, and the arena starts going back to how it was.
+    static void x1Clean(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        if (arena == null) {
+            return;
+        }
+        int r = session.meta.raio() + 8;
+        AABB box = new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -48, 0);
+        for (Entity entity : arena.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
+            entity.discard();
+        }
+        session.boss = null;
+        session.regenReady = 0;
+        startRegen(arena, session, "fim do round do X1");
+    }
+
+    // The ground under both spots and under the bot stays loaded and running, wherever the players are: with the build's own
+    // ticket gone and the player's chunks still coming, the bot was unloaded as soon as it came in.
+    static void x1Keep(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        if (arena == null) {
+            return;
+        }
+        for (int side = 0; side < 2; side++) {
+            preload(arena, x1Spot(session, side));
+        }
+        if (match.botBody != null && match.botBody.level() == arena) {
+            preload(arena, match.botBody.position());
+        }
+    }
+
+    // Whether whoever is put on the two spots would be running there.
+    static boolean x1Alive(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        return arena != null && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 0)))
+                && arena.isPositionEntityTicking(BlockPos.containing(x1Spot(session, 1)));
+    }
+
+    private static Vec3 x1Spot(Session session, int side) {
+        int[] a = side == 0 ? session.meta.jogador() : session.meta.desafiante();
+        return Vec3.atCenterOf(session.center.offset(a[0], a[1], a[2]));
+    }
+
+    static boolean x1Mending(X1.Match match) {
+        Session session = x1Session(match);
+        return session != null && session.regen != null;
+    }
+
+    private static void x1Tick(ServerLevel arena, Session session, List<ServerPlayer> players) {
+        if (session.x1.fighting()) {
+            checkBreach(arena, session);
+        }
+        stepRegen(arena, session, players);
+        for (ServerPlayer player : players) {
+            catchFall(player, arena, session);
+            keepUnderCeiling(player, arena, session);
+        }
+        Entity boss = session.boss == null ? null : arena.getEntity(session.boss);
+        if (boss != null && boss.isAlive()) {
+            keepInside(boss, session);
+        }
+    }
+
+    // The starting spot of a player in this fight (in an X1 the second one has the challenger's).
+    private static int[] spotOf(Session session, ServerPlayer player) {
+        return session.x1 != null && session.x1.sideOf(player) == 1 ? session.meta.desafiante() : session.meta.jogador();
+    }
+
+    // The chunks round a place somebody is about to be taken to, asked for ahead (loadHome's ticket), and whether they are in.
+    static void preload(ServerLevel level, Vec3 pos) {
+        var at = new net.minecraft.world.level.ChunkPos(BlockPos.containing(pos));
+        level.getChunkSource().addRegionTicket(HOME_TICKET, at, HOME_RADIUS, at);
+    }
+
+    static boolean preloaded(ServerLevel level, Vec3 pos) {
+        var at = new net.minecraft.world.level.ChunkPos(BlockPos.containing(pos));
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (level.getChunkSource().getChunkNow(at.x + dx, at.z + dz) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     // Every fight once, though each of its players maps to it.
     private static List<Session> sessions() {
         List<Session> list = new ArrayList<>();
@@ -895,6 +1099,10 @@ public final class ChallengeArenas {
                 Vec3 home = Universes.homePos(player);
                 player.teleportTo(Universes.homeLevel(player), home.x, home.y, home.z, player.getYRot(), 0);
             }
+            return;
+        }
+        if (session.x1 != null) {
+            X1.quit(player);
             return;
         }
         if (session.state == State.FIGHT) {
@@ -1085,11 +1293,15 @@ public final class ChallengeArenas {
                 continue;
             }
             long now = arena.getGameTime();
+            if (session.state == State.X1) {
+                x1Tick(arena, session, players);
+                continue;
+            }
             switch (session.state) {
                 case BUILDING -> {
                     long t0 = System.nanoTime();
                     boolean ready = session.build.step(BUILD_NANOS);
-                    if (!ready && (now - session.buildStart) % 20 == 19) {
+                    if (!ready && session.x1 == null && (now - session.buildStart) % 20 == 19) {
                         for (ServerPlayer player : players) {
                             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.arena_building_pct", name(session.id),
                                     session.build.percent()), true);
@@ -1103,7 +1315,12 @@ public final class ChallengeArenas {
                                 session.buildNanos / 1_000_000, session.build.t.blocks);
                         session.build.release();
                         session.build = null;
-                        enter(arena, session, players);
+                        if (session.x1 != null) {
+                            session.state = State.X1;
+                            session.x1.arenaReady();
+                        } else {
+                            enter(arena, session, players);
+                        }
                     }
                 }
                 case COUNTDOWN -> {
@@ -1167,6 +1384,9 @@ public final class ChallengeArenas {
                             mob.setTarget(nearest(boss, players));
                         }
                     }
+                }
+                case X1 -> {
+                    // x1Tick, above
                 }
                 case DONE -> {
                     // a Jinwoo still has the soul of who fell to extract: nobody is taken away before that
@@ -1344,7 +1564,7 @@ public final class ChallengeArenas {
             return;
         }
         startRegen(arena, session);
-        int[] j = session.meta.jogador();
+        int[] j = spotOf(session, player);
         BlockPos want = session.center.offset(j[0], j[1], j[2]);
         BlockPos spawn = safeSpot(arena, session, want);
         BattlegroundsMod.LOGGER.warn("[arena] {}: jogador caiu em {} {} {} (spawn {}, chão do spawn: {}, volta em {})", session.id,
@@ -1447,7 +1667,7 @@ public final class ChallengeArenas {
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS && hit.getLocation().y < ceiling - 2) {
             to = hit.getLocation();
         } else {
-            int[] j = session.meta.jogador();
+            int[] j = spotOf(session, player);
             BlockPos spawn = session.center.offset(j[0], j[1], j[2]);
             to = new Vec3(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5);
         }
@@ -1668,7 +1888,9 @@ public final class ChallengeArenas {
             ArenaParty.sync(player);
             // a player who left in the middle of the introduction goes back by its own backup (intro/Intro.onLogin)
             if (isArena(player.level().dimension()) && !SESSIONS.containsKey(player.getUUID())
-                    && !player.getData(com.starkinhon.battlegroundsmod.ModAttachments.INTRO_BACKUP).active()) {
+                    && !player.getData(com.starkinhon.battlegroundsmod.ModAttachments.INTRO_BACKUP).active()
+                    // (nor one who left in the middle of an X1: X1.onLogin)
+                    && !player.getData(com.starkinhon.battlegroundsmod.ModAttachments.X1_BACKUP).active()) {
                 leave(player);
             }
         }
@@ -1678,6 +1900,10 @@ public final class ChallengeArenas {
         if (event.getEntity() instanceof ServerPlayer player) {
             ArenaParty.leaveGroup(player, false);
             Session session = SESSIONS.remove(player.getUUID());
+            if (session != null && session.x1 != null) {
+                closeIfEmpty(player.server, session);       // X1.onLogout ends the fight, X1.onLogin takes them home
+                return;
+            }
             if (session != null) {
                 // left the game in the seconds between the win and the soul coming out of the body (Stark 2026-12-04, the
                 // second audit: the Voltar button waits for it, leaving the game lost it): the soul straight to the inventory

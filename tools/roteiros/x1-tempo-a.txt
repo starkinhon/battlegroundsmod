@@ -1,0 +1,63 @@
+# Modo X1 no servidor dedicado, 2 jogadores: empate por tempo, vitória por tempo. No outro cliente: x1-tempo-b.
+espera 20
+devc janela 1280 720
+espera 5
+devc pausa
+espera 5
+devc alvo botao .x1
+devc clique
+espera alvo pronto 200
+espera 10
+devc alvo pronto
+devc clique
+espera 15
+devc alvo convidar
+devc clique
+espera alvo gente:Convidado 1800
+espera 420
+devc alvo gente Convidado
+devc clique
+espera fase 2 900
+espera 40
+devc alvo arena goku
+devc clique
+espera 10
+devc alvo lutar
+devc clique
+espera fase 5 900
+espera fase 6 2400
+espera 5
+devc print x1a/01-tempo
+espera 40
+devc print x1a/02-empate
+espera fase 5 600
+damage Convidado 300 minecraft:player_attack by @s
+espera fase 6 2400
+espera 5
+devc print x1a/03-tempo
+espera 40
+devc print x1a/04-venci
+espera fase 5 600
+damage Convidado 5000 minecraft:player_attack by @s
+espera fase 8 400
+espera 30
+devc alvo arenas
+devc clique
+espera fase 2 200
+espera 40
+devc print x1a/05-trocar-arena
+devc alvo voltar
+devc clique
+espera fase 1 200
+espera 30
+devc print x1a/06-voltar-almas
+devc alvo voltar
+devc clique
+espera 60
+devc print x1a/07
+devc alvo voltar
+devc clique
+espera fase 0 300
+espera 100
+devc print x1a/08-casa
+sair

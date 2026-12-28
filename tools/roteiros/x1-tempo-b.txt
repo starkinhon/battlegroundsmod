@@ -1,0 +1,31 @@
+# O outro lado de x1-tempo-a.
+espera 20
+devc janela 1280 720
+espera alvo chamada 3000
+espera 20
+devc print x1b/01-toast
+devc pausa
+espera 10
+devc print x1b/02-toast-menu
+devc alvo convite 0
+espera 5
+devc print x1b/03-hover
+devc clique
+espera fase 1 200
+espera 40
+devc tecla right 2
+devc alvo alma goku
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera fase 5 1500
+espera fase 6 2400
+espera 45
+devc print x1b/04-empate
+espera fase 5 600
+espera fase 6 2400
+espera fase 0 3000
+espera 60
+devc print x1b/05-casa
+sair

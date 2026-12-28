@@ -226,6 +226,10 @@ public final class DevCliente {
         root.then(Commands.literal("clique").executes(c -> ok(c, TelaMouse.clicar(true, true))));
         root.then(Commands.literal("segurar").executes(c -> ok(c, TelaMouse.clicar(true, false))));
         root.then(Commands.literal("soltar").executes(c -> ok(c, TelaMouse.clicar(false, true))));
+        root.then(Commands.literal("pausa").executes(c -> {
+            Minecraft.getInstance().pauseGame(false);
+            return ok(c, "menu do ESC");
+        }));
         root.then(Commands.literal("fechar").executes(c -> {
             Minecraft.getInstance().setScreen(null);
             return ok(c, "tela fechada");

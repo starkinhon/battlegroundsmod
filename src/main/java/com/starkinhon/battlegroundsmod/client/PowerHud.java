@@ -283,7 +283,11 @@ public final class PowerHud {
 
     private static void header(GuiGraphics graphics, Font font, Power power, PowerData data, boolean shift, int left, int right, int top,
                                int[] R, boolean light) {
-        Component name = power.name();
+        boolean x1 = com.starkinhon.battlegroundsmod.client.x1.X1Client.barras();
+        if (x1 && !shift) {
+            return;     // the X1's own bar is there, with the name on it
+        }
+        Component name = x1 ? Component.empty() : power.name();
         Component second = shift
                 ? Component.literal("Shift")
                 : Tiers.name(data.tier);

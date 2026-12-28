@@ -1,0 +1,42 @@
+# Modo X1 pelo menu inicial, sem mundo aberto: cria o mundo dele, luta, sai de volta pro menu.
+# gradlew runClient -Pmundo=menu -Proteiro=x1-menu
+devc print x1m/01-titulo
+devc alvo botao .x1
+devc clique
+espera 25
+devc print x1m/02-escolha
+devc alvo alma goku
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera 12
+devc alvo alma pain
+devc clique
+espera 12
+devc alvo pronto
+devc clique
+espera alvo lutar 200
+espera 15
+devc print x1m/03-arena
+devc alvo lutar
+devc clique
+espera 10
+devc print x1m/04-carrega
+espera fase 5 1500
+devc print x1m/05-luta
+espera 600
+devc print x1m/06-luta30s
+espera fase 8 6000
+espera 40
+devc print x1m/07-fim
+devc alvo almas
+devc clique
+espera 30
+devc print x1m/08-trocar
+devc alvo voltar
+devc clique
+espera 100
+devc print x1m/09-volta-menu
+espera 10
+sair
