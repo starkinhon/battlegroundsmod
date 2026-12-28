@@ -1,0 +1,87 @@
+# O Santuario do Sukuna corta a Vimana chamada la dentro (3 s de cortes) e segura ela na barreira.
+# O jogador e o Gilgamesh; o Sukuna e um boss. Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=sukuna-vimana-1
+/devc fechar
+/dev repetir parar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/gamerule doImmediateRespawn true
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher gilgamesh
+/soul semcooldown true
+espera 60
+/gamemode survival
+/effect give @s minecraft:resistance 6000 3 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:sukuna 0.5 -60 -15.5 {PersistenceRequired:1b}
+espera 30
+/dev passivo @e[type=soulsbattlegrounds:sukuna]
+/dev repetir 5 dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 480
+/dev repetir parar
+/dev info @s
+/devc print sv/a00
+/devc marca chama
+/devc olhar 180 -5
+/dev repetir 2 execute unless entity @e[type=soulsbattlegrounds:vimana] run dev skill b
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+espera 26
+/dev repetir parar
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+espera 7
+/devc print sv/a01
+espera 7
+/devc print sv/a02
+espera 7
+/devc print sv/a03
+espera 7
+/devc print sv/a04
+espera 7
+/devc print sv/a05
+espera 7
+/devc print sv/a06
+espera 7
+/devc print sv/a07
+espera 7
+/devc print sv/a08
+espera 7
+/devc print sv/a09
+espera 7
+/devc print sv/a10
+espera 7
+/devc print sv/a11
+espera 7
+/devc print sv/a12
+espera 7
+/devc print sv/a13
+espera 7
+/devc print sv/a14
+/devc marca outra, e a expansao fecha com ele nela
+espera 10
+/dev repetir 2 execute unless entity @e[type=soulsbattlegrounds:vimana] run dev skill b
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+espera 34
+/devc print sv/b00
+/damage @e[type=soulsbattlegrounds:sukuna,limit=1] 9000 minecraft:player_attack by @s
+/dev repetir parar
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+espera 14
+/devc print sv/b01
+espera 14
+/devc print sv/b02
+espera 14
+/devc print sv/b03
+espera 14
+/devc print sv/b04
+espera 14
+/devc print sv/b05
+/dev info @s
+/dev repetir parar
+/dev soltar
+/kill @e[type=!player]
+sair

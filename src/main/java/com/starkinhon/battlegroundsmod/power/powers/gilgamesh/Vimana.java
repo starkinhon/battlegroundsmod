@@ -20,7 +20,9 @@ import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
+import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +43,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
@@ -55,6 +58,10 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class Vimana extends Entity {
     public static final int FLYING = 0, THROWN = 1, MELTING = 2;
     public static final int MELT = 26;
+    // how high over the floor of an expansion it flies at most, and what each of the Santuário's Clivar cuts takes from it
+    private static final double CEILING = 24, CARVE = 10;
+    // its body in its own space (x the side, z the bow): the hull, and the wings with their rise
+    private static final AABB[] BODY = {new AABB(-1.9, -1.5, -4.4, 1.9, 2.8, 5.8), new AABB(-5, -1.1, -3.6, 5, 2.6, 1.4)};
     private static final int COOLDOWN = 900, MOUNT = 12;
     private static final double RATE = 14, SHOT_SPEED = 95;
     // how much of its life a whole life of damage on the rider takes, and what still reaches the rider
@@ -82,6 +89,8 @@ public final class Vimana extends Entity {
     private final Vec3[] spring = {Vec3.ZERO, Vec3.ZERO};
     private int age, mounted = -1, thrownAt, melt, holding, ram, slam, broke, sinceShown;
     private boolean lost, gone;
+    // The floor of the expansion it was called in (DomainSpace: up there there is no block under it), NaN out in the world.
+    private double home = Double.NaN;
     private final int[] busy = new int[8];
     private final Map<Integer, Integer> hitAt = new HashMap<>();
     private Map<Integer, Float> volley = new HashMap<>();
@@ -191,6 +200,7 @@ public final class Vimana extends Entity {
             if (age == 12) {
                 Vimana v = new Vimana(ModEntities.VIMANA.get(), level);
                 v.owner = caster;
+                v.home = DomainSpace.floorY(caster);
                 v.yaw = (float) Math.atan2(fw.x, fw.z);
                 v.turn.set(v.yaw, 0, 0);
                 v.entityData.set(TURN, new Vector3f(v.turn));
@@ -255,6 +265,11 @@ public final class Vimana extends Entity {
         ServerLevel level = (ServerLevel) level();
         turnOld.set(turn);
         if (gone) {
+            return;
+        }
+        if (!Double.isNaN(home) && state() != MELTING && (owner == null || !DomainSpace.inside(owner))) {
+            // the expansion it was called in is over: nothing stays flying up there
+            meltAway();
             return;
         }
         if (state() == MELTING) {
@@ -332,7 +347,8 @@ public final class Vimana extends Entity {
             if (dive < .2 && pos.y < ground + 6) {
                 want = Math.max(want, (ground + 6 - pos.y) * .09);
             }
-            if (pos.y > level.getMaxBuildHeight() + 24) {
+            // (an expansion's space is above the build height: there the ceiling goes by its own floor)
+            if (pos.y > (Double.isNaN(home) ? level.getMaxBuildHeight() + 24 : home + CEILING)) {
                 want = Math.min(want, -.12);
             }
             pit += (want - pit) * Math.min(1, dt * 3);
@@ -359,6 +375,14 @@ public final class Vimana extends Entity {
         fd = forward();
         Vec3 was = pos;
         pos = pos.add(fd.scale(sp * dt)).add(knock.scale(dt));
+        if (!Double.isNaN(home) && state() == FLYING) {
+            // the Santuário's barrier holds the ship like it holds whoever is in it: it slides along the inside
+            Vec3 in = ShrineDomain.within(owner, pos, 6);
+            if (in != pos) {
+                pos = in;
+                sp = Math.max(6, sp * .9);
+            }
+        }
         // (where nothing ticks it would hang there for ever, with him on it)
         if (!level.isPositionEntityTicking(BlockPos.containing(pos))) {
             meltAway();
@@ -502,7 +526,7 @@ public final class Vimana extends Entity {
     }
 
     // The top of the ground under a point: what is natural holds, what was built doesn't (unless nothing can be broken here).
-    private static double floor(ServerLevel level, double x, double y, double z, int down) {
+    private double floor(ServerLevel level, double x, double y, double z, int down) {
         boolean soft = BlockRules.canBreak(level);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int i = 0; i <= down; i++) {
@@ -513,7 +537,7 @@ public final class Vimana extends Entity {
             }
             return at.getY() + 1;
         }
-        return -1e9;
+        return !Double.isNaN(home) && home >= y - down ? home : -1e9;
     }
 
     // The ground: a scrape when it comes along it, a slam when it comes down on it, a wall when it comes at a cliff.
@@ -709,6 +733,71 @@ public final class Vimana extends Entity {
                 Gilgamesh.shotSound(level, a.p, .7f);
             });
         }
+    }
+
+    // ---------- against Sukuna ----------
+
+    // The Santuário's cuts on the ship of someone caught in it, each time Clivar snaps (ShrineDomain.inside): the hull itself
+    // is cut, whatever the cuts on the rider already cost it. About three seconds of them bring it down.
+    public static void carved(LivingEntity rider) {
+        if (rider.getVehicle() instanceof Vimana ship && ship.state() == FLYING && !ship.gone && ship.level() instanceof ServerLevel level) {
+            Vec3 at = ship.position().add(rotate(rotation(ship.turn), new Vec3(Gilgamesh.rr(-4, 4), Gilgamesh.rr(-.3, 1), Gilgamesh.rr(-3, 4))));
+            GgNet.flash(level, at, 1.2, 0xFF4A30, .15, .8);
+            GgNet.dust(level, at, GgNet.SPRAY, 10, GgNet.GOLD_WHITE, 9, .22, .7, .95, 1, -9);
+            ship.kick(SubCommon.RANDOM.nextBoolean() ? -1 : 1, 1.2);
+            ship.damage(level, CARVE);
+        }
+    }
+
+    // Brought down whatever life it had, whoever flies it thrown off: nobody left to fly it (paralyzed by an expansion, or
+    // taken up into its space, where the ship doesn't go), or a blow no ship takes (the Fuga's arrow on the hull).
+    public static void bringDown(LivingEntity rider) {
+        if (rider.getVehicle() instanceof Vimana ship) {
+            ship.bringDown();
+        }
+    }
+
+    public void bringDown() {
+        if (level() instanceof ServerLevel level && state() == FLYING && !gone) {
+            entityData.set(HP, 0f);
+            toss(level, true);
+        }
+    }
+
+    // The expansion he flew it in is over: it goes back to the Treasury and he is let go, to be put back in the world.
+    public static void letGo(LivingEntity rider) {
+        if (rider.getVehicle() instanceof Vimana ship) {
+            safe(rider);
+            ship.meltAway();
+        }
+    }
+
+    // The first ship someone else flies whose body the way from one point to the other goes through, or null.
+    public static Vimana onLine(ServerLevel level, Vec3 from, Vec3 to, double radius, LivingEntity shooter) {
+        Vimana best = null;
+        for (Vimana ship : level.getEntitiesOfClass(Vimana.class, new AABB(from, to).inflate(7 + radius))) {
+            if (ship.state() == FLYING && !ship.gone && ship.owner != null && Combat.isTarget(ship.owner, shooter)
+                    && ship.crossed(from, to, radius) != null
+                    && (best == null || ship.distanceToSqr(from) < best.distanceToSqr(from))) {
+                best = ship;
+            }
+        }
+        return best;
+    }
+
+    // Where the way from one point to the other goes into the hull or the wings (the same body smash uses), or null.
+    public Vec3 crossed(Vec3 from, Vec3 to, double radius) {
+        Quaternionf back = rotation(turn).conjugate();
+        Vec3 a = rotate(back, from.subtract(position())), b = rotate(back, to.subtract(position()));
+        Vec3 best = null;
+        for (AABB part : BODY) {
+            AABB box = part.inflate(radius);
+            Vec3 hit = box.contains(a) ? a : box.clip(a, b).orElse(null);
+            if (hit != null && (best == null || hit.distanceToSqr(a) < best.distanceToSqr(a))) {
+                best = hit;
+            }
+        }
+        return best == null ? null : position().add(rotate(rotation(turn), best));
     }
 
     // ---------- the end of it ----------

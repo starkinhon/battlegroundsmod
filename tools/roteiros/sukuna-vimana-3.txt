@@ -1,0 +1,65 @@
+# A flecha do Fuga bate no casco da Vimana e derruba a nave.
+# O jogador e o Gilgamesh; o Sukuna e um boss. Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=sukuna-vimana-3
+/devc fechar
+/dev repetir parar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/gamerule doImmediateRespawn true
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher gilgamesh
+/soul semcooldown true
+espera 60
+/gamemode survival
+/effect give @s minecraft:resistance 6000 3 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:sukuna 0.5 -60 -15.5 {PersistenceRequired:1b}
+espera 30
+/damage @e[type=soulsbattlegrounds:sukuna,limit=1] 1 minecraft:player_attack by @s
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+/devc olhar 180 0
+/dev repetir 1 dev skill c @e[type=soulsbattlegrounds:sukuna]
+espera 60
+/dev repetir parar
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+espera 95
+/dev skill b
+espera 26
+espera 6
+/devc print sv/d01
+espera 6
+/devc print sv/d02
+espera 6
+/devc print sv/d03
+espera 6
+/devc print sv/d04
+espera 6
+/devc print sv/d05
+espera 6
+/devc print sv/d06
+espera 6
+/devc print sv/d07
+espera 6
+/devc print sv/d08
+espera 6
+/devc print sv/d09
+espera 6
+/devc print sv/d10
+espera 6
+/devc print sv/d11
+espera 6
+/devc print sv/d12
+espera 6
+/devc print sv/d13
+espera 6
+/devc print sv/d14
+/dev info @s
+/dev repetir parar
+/dev soltar
+/kill @e[type=!player]
+sair

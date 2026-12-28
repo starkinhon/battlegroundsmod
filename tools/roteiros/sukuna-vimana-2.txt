@@ -1,0 +1,62 @@
+# A onda da expansao pega o Gilgamesh ja voando na Vimana.
+# O jogador e o Gilgamesh; o Sukuna e um boss. Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=sukuna-vimana-2
+/devc fechar
+/dev repetir parar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/gamerule doImmediateRespawn true
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher gilgamesh
+/soul semcooldown true
+espera 60
+/gamemode survival
+/effect give @s minecraft:resistance 6000 3 true
+/effect give @s minecraft:regeneration 6000 9 true
+/summon soulsbattlegrounds:sukuna 0.5 -60 -99.5 {PersistenceRequired:1b}
+espera 30
+/dev travar @e[type=soulsbattlegrounds:sukuna]
+espera 120
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+/devc olhar 180 0
+/dev skill b
+espera 8
+/dev info @s
+/devc print sv/c00
+espera 20
+/dev repetir 4 execute if entity @e[type=soulsbattlegrounds:vimana] run dev info @e[type=!item]
+# Sem estamina ele nao resiste: a onda paralisa e a nave tem que cair. (Com estamina, voar pra fora e a fuga normal.)
+espera 60
+/soul estamina zerar
+/devc marca abre
+/dev repetir 5 dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 20
+/devc print sv/c01
+espera 20
+/devc print sv/c02
+espera 20
+/devc print sv/c03
+espera 20
+/devc print sv/c04
+espera 20
+/devc print sv/c05
+espera 20
+/devc print sv/c06
+espera 20
+/devc print sv/c07
+espera 20
+/devc print sv/c08
+espera 20
+/devc print sv/c09
+espera 20
+/devc print sv/c10
+/dev info @s
+/dev repetir parar
+/dev soltar
+/kill @e[type=!player]
+sair
