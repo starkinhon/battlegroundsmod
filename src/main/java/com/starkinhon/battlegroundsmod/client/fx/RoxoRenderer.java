@@ -9,6 +9,8 @@ import java.util.Map;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -117,6 +119,42 @@ public final class RoxoRenderer {
         }
     }
 
+    // What the scene round it needs (fx/ult/AtoRoxo): the held one now, both spheres in the world.
+    public record Segura(float tick, float carga, Vec3 a, Vec3 b, float raio, boolean acabou) {
+    }
+
+    // One in flight, on its own clock.
+    public record Tiro(Shot shot) {
+        public Vec3 de() {
+            return shot.from();
+        }
+
+        public Vec3 dir() {
+            return shot.dir();
+        }
+
+        public float raio() {
+            return shot.radius();
+        }
+
+        // ticks of flight so far, and in all
+        public float idade(float partial) {
+            return (float) shot.clock().peek(ScreenFx.now() + partial - shot.born());
+        }
+
+        public float fim() {
+            return shot.end();
+        }
+
+        public float voado(float ticks) {
+            return shot.flown(ticks);
+        }
+
+        public boolean vivo() {
+            return !shot.clock().dead() && SHOTS.contains(shot);
+        }
+    }
+
     // The quads of the Purple's body, worked out in render, drawn by overlay over the glow.
     private record Body(Vector3f a, Vector3f b, float r, float m, int seed, float opacity, boolean noRim) {
     }
@@ -142,6 +180,7 @@ public final class RoxoRenderer {
             o = new Orb(owner);
             o.prevCharge = o.charge = charge;
             ORBS.put(id, o);
+            UltCena.roxo(owner);
         }
         if (mode != 0) {
             if (o.endAt < 0) {
@@ -168,6 +207,34 @@ public final class RoxoRenderer {
             float age = (float) Math.min(s.clock().peek(now - s.born()), s.end());
             return s.from().add(s.dir().scale(s.flown(age))).distanceTo(pos) < radius + s.radius() + 3;
         });
+    }
+
+    public static Segura segura(int owner, float partial) {
+        Entity e = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(owner);
+        for (Orb o : ORBS.values()) {
+            if (o.owner == owner && e != null) {
+                float t = (float) Math.min(o.tick + (ScreenFx.now() + partial - o.received), o.tick + 2.0);
+                float c = o.endAt >= 0 ? o.charge : Mth.lerp(partial, o.prevCharge, o.charge);
+                if (t < S2) {
+                    return new Segura(t, 0, ball(e, partial, t, -1), ball(e, partial, t, 1), RAIO, o.endAt >= 0);
+                }
+                float r = RAIO * 1.1f * (1 + (ESCALA_MAX - 1) * smooth(c));
+                Vec3 at = heldAt(e, partial, r);
+                return new Segura(t, c, at, at, r, o.endAt >= 0);
+            }
+        }
+        return null;
+    }
+
+    // The newest one this owner launched.
+    public static Tiro tiro(int owner, float partial) {
+        for (int i = SHOTS.size() - 1; i >= 0; i--) {
+            Shot s = SHOTS.get(i);
+            if (s.owner() == owner && s.clock().peek(ScreenFx.now() + partial - s.born()) < 10) {
+                return new Tiro(s);
+            }
+        }
+        return null;
     }
 
     public static void irrestrito(Vec3 center, Vec3 size, Vec3 timing, int blast) {
@@ -276,6 +343,12 @@ public final class RoxoRenderer {
             float r = RAIO * 1.1f * (1 + (ESCALA_MAX - 1) * smooth(c));
             Vector3f at = rel(heldAt(owner, partial, r), camera);
             drawRoxo(at, at, r, t, seed, 1, spawn, null, null, false, false, null);
+            if (UltCena.cobre("gojo.roxo")) {
+                // as it grows its light begins to leak out, slowly turning
+                float leak = 0.22f * smooth(c) * spawn;
+                FxDraw.billboard(at, r * 13, t * 0.034f, FxDraw.ROXO_RAYS, 0, PURPLE, 0.85f * leak, true);
+                FxDraw.billboard(at, r * 9, -t * 0.048f + 1.3f, FxDraw.ROXO_RAYS, 0.5f, LILAC, 0.55f * leak, true);
+            }
         }
     }
 
@@ -328,6 +401,8 @@ public final class RoxoRenderer {
         // its flight's clock: stopped while a clash de poderes holds it (then it moves with the point of contact)
         float fly = (float) s.clock().age(age, a -> s.from().add(s.dir().scale(s.flown((float) Math.min(a, end)))));
         float fade = 1 - smooth((fly - end) / 6);
+        // the new scene has its own trail, dust and torn clouds (fx/ult/AtoRoxo): only the ball, its rays and bolts stay
+        boolean cena = UltCena.cobre("gojo.roxo");
         int seed = 5150 + s.id() * 31;
         float R = s.radius();
         Vector3f fwd = s.dir().toVector3f();
@@ -337,9 +412,11 @@ public final class RoxoRenderer {
         Vec3 atWorld = s.from().add(s.dir().scale(flown)).add(s.clock().moved(partial));
         Vector3f at = rel(atWorld, camera);
         if (fade > 0) {
-            float back = Math.min(12, flown);
-            FxDraw.ribbon(new Vector3f(fwd).mul(-back).add(at), at, R * 1.7f, FxDraw.BEAM, 0.1f, PURPLE, 0.3f * fade, true);
-            FxDraw.ribbon(new Vector3f(fwd).mul(-back * 0.6f).add(at), at, R * 0.4f, FxDraw.BEAM, 0.7f, PALE, 0.35f * fade, true);
+            float back = cena ? 0 : Math.min(12, flown);
+            if (back > 0) {
+                FxDraw.ribbon(new Vector3f(fwd).mul(-back).add(at), at, R * 1.7f, FxDraw.BEAM, 0.1f, PURPLE, 0.3f * fade, true);
+                FxDraw.ribbon(new Vector3f(fwd).mul(-back * 0.6f).add(at), at, R * 0.4f, FxDraw.BEAM, 0.7f, PALE, 0.35f * fade, true);
+            }
             Vec3 step = s.dir().scale(fly < end && !s.clock().clashing() ? s.speedAt(fly) : 0);
             drawRoxo(at, at, R, age + S2, seed, 1, fade, step, null, true, false, atWorld);
             // Light leaking out of it (Stark's reference): wide rays in its color, spinning fast, two layers turning
@@ -352,7 +429,7 @@ public final class RoxoRenderer {
             FxDraw.billboard(ahead, R * 3.2f, 0, FxDraw.SOFT, 0.85f, WHITE, 0.8f * fade, true);
             FxDraw.ribbon(new Vector3f(sx).mul(-R * 4).add(ahead), new Vector3f(sx).mul(R * 4).add(ahead), R * 0.25f, FxDraw.BEAM, 0.8f, PALE,
                     0.6f * fade, true);
-            for (int c = 0; c < 12; c++) {
+            for (int c = 0; c < (cena ? 0 : 12); c++) {
                 float phi = c / 12f * Mth.TWO_PI + age * 0.05f + FxWorld.hash(c, 3, 41) * 0.4f;
                 Vector3f rd = new Vector3f(sx).mul(Mth.cos(phi)).add(new Vector3f(sy).mul(Mth.sin(phi)));
                 int n = 10;
@@ -370,7 +447,7 @@ public final class RoxoRenderer {
                 }
                 FxDraw.strip(pts, ws, us, FxDraw.STREAK, 0.4f, c % 3 != 0 ? PURPLE : LILAC, 0.32f * fade, true);
             }
-            for (int c = 0; c < 6; c++) {
+            for (int c = 0; c < (cena ? 0 : 6); c++) {
                 float phi = FxWorld.hash(c, 5, 43) * Mth.TWO_PI;
                 Vector3f rd = new Vector3f(sx).mul(Mth.cos(phi)).add(new Vector3f(sy).mul(Mth.sin(phi)));
                 int n = 12;
@@ -387,7 +464,7 @@ public final class RoxoRenderer {
                 }
                 FxDraw.strip(pts, ws, us, FxDraw.STREAK, 0.6f, MAGENTA, 0.35f * fade, true);
             }
-            for (int c = 0; c < 18; c++) {
+            for (int c = 0; c < (cena ? 0 : 18); c++) {
                 float life = 4 + 3 * FxWorld.hash(c, 7, 45);
                 float ph = age / life + FxWorld.hash(c, 8, 46);
                 int cyc = (int) Math.floor(ph);
@@ -401,7 +478,7 @@ public final class RoxoRenderer {
                         Mth.sin(u * Mth.PI) * 0.55f * fade, true);
             }
             // Rings of pressure around it in flight, one every 7 ticks.
-            for (int w = 0; w < 3; w++) {
+            for (int w = 0; w < (cena ? 0 : 3); w++) {
                 float ph = (age / 7 + w / 3f) % 1;
                 Vector3f wc = new Vector3f(fwd).mul(-ph * R * 3).add(at);
                 FxDraw.disk(wc, fwd, R * (2.4f + 2.6f * easeOut(ph)), FxDraw.RING, 0.05f, PALE, 0.4f * (1 - ph) * fade, true);
@@ -414,6 +491,9 @@ public final class RoxoRenderer {
             Vector3f hand = rel(local(owner, partial, -0.3, 1.4, 0.95), camera);
             FxDraw.billboard(hand, 1.4f, 0, FxDraw.SOFT, 0.2f, PURPLE, 0.6f * hl, true);
             FxDraw.billboard(hand, 0.4f, 0, FxDraw.SOFT, 0.9f, WHITE, 0.8f * hl, true);
+        }
+        if (cena) {
+            return;
         }
         // Dust lifted off the ground where it passed low, on both sides; purple dust and bubbles where it erased.
         Vector3f flat = new Vector3f(-fwd.z, 0, fwd.x);

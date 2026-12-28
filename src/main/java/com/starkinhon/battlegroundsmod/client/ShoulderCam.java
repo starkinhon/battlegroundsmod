@@ -131,10 +131,26 @@ public final class ShoulderCam {
         side = wasActive ? side + (wantSide - side) * (1 - Math.exp(-dt * 10)) : wantSide;
 
         double back = BACK[Mth.clamp(FxConfig.get(FxConfig.COMBAT_CAMERA_DISTANCE), 0, BACK.length - 1)];
+        // the light camera of a big attack of theirs: a little further, higher, tilted up. The aim never moves, only the camera.
+        double out = SIDE * side, high = UP;
+        float tilt = 0;
+        Vec3 view = look, viewUp = up, orbit = look;
+        float[] ult = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.ombro(partialTick);
+        if (ult != null) {
+            back += ult[0];
+            out += ult[1] * side;
+            high += ult[2];
+            float pitch = player.getViewXRot(partialTick), turn = player.getViewYRot(partialTick);
+            tilt = Math.min(ult[3], pitch + 85);
+            tilt = Math.max(tilt, Math.max(-15, pitch - 85));
+            view = Vec3.directionFromRotation(pitch - tilt, turn);
+            viewUp = Vec3.directionFromRotation(pitch - tilt - 90, turn);
+            orbit = Vec3.directionFromRotation(pitch - tilt * ult[4], turn);
+        }
         // walls, in two steps so a wall at the shoulder only takes the side away and keeps the distance behind: first out
         // to the shoulder, then back from there. The camera comes in at once and goes back out softly.
-        Vec3 shoulder = left.scale(-SIDE * side).add(up.scale(UP));
-        Vec3 behind = look.scale(-back);
+        Vec3 shoulder = left.scale(-out).add(up.scale(high));
+        Vec3 behind = orbit.scale(-back);
         reachShoulder = ease(reachShoulder, freeFraction(mc, player, eye, shoulder), dt);
         Vec3 pivot = eye.add(shoulder.scale(reachShoulder));
         reachBehind = ease(reachBehind, freeFraction(mc, player, pivot, behind), dt);
@@ -146,12 +162,12 @@ public final class ShoulderCam {
         Vec3 aimEye = player.getEyePosition(partialTick);
         aimPoint = aimEye.add(look.scale(aimed(mc, player, aimEye, look)));
         camPosition = position;
-        camLook = look;
+        camLook = view;
         camLeft = left;
-        camUp = up;
+        camUp = viewUp;
         active = true;
         float yaw = player.getViewYRot(partialTick);
-        float pitch = player.getViewXRot(partialTick);
+        float pitch = player.getViewXRot(partialTick) - tilt;
         return new Pose(position, yaw, pitch);
     }
 

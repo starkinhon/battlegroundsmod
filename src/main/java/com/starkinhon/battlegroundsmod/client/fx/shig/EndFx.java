@@ -79,6 +79,7 @@ public final class EndFx {
             }
         }
         if (mode == 2) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.fim(id, false, pos, 0, 0, false);
             if (e != null) {
                 LIST.remove(e);
             }
@@ -94,6 +95,7 @@ public final class EndFx {
         e.reach = c;
         e.gy = Mth.floor(pos.y + 0.01);
         e.breaks = dir.y > 0.5;
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.fim(id, true, pos, b, c, e.breaks);
         if (mc.player != null) {
             double d = mc.player.position().distanceTo(pos);
             if (d < 40) {
@@ -162,7 +164,8 @@ public final class EndFx {
 
     static void render(Vec3 camera) {
         ShaderInstance sh = ShigShaders.end;
-        if (LIST.isEmpty() || sh == null) {
+        // (the new scene has its own wall of dust: fx/ult/AtoFim)
+        if (LIST.isEmpty() || sh == null || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("shig.fim")) {
             return;
         }
         double now = ShigFx.clock();

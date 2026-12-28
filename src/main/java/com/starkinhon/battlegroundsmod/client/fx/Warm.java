@@ -124,6 +124,7 @@ public final class Warm {
             case "manipulator" -> EscModel.warm("dragao_aizen");
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");
+            case "uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku" -> com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.warm();
             default -> {
             }
         }

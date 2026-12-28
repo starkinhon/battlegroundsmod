@@ -1,0 +1,191 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+package com.starkinhon.battlegroundsmod.client.fx.ult;
+
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Mesh;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Vals;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+// One ult being shown: the approved preview's page of that attack (forja/ults-camera/site/golpes), with its formulas as they
+// are and its times taken from what the server sends instead of a fixed script. Seconds everywhere; the key was pressed at INI.
+abstract class UltAto {
+    static final float INI = .6f;
+
+    final int dono;
+    // Everything is measured from here: the middle of the attack on whole blocks, so numbers stay small far from the origin.
+    Vec3 ancora;
+    final Vals v = new Vals();
+    // Sky and world shader, volume shader, and this frame's volume.
+    final String nome;
+    boolean volLiga;
+    int passos = 60;
+    float bloom = .3f, ganhoVol = 1;
+    // It writes depth over the game's (a rock, ash): the picture's depth has to go back to the game.
+    boolean solidas;
+    float foco;
+
+    private double nasceu;
+    float t, th = -1, tc, corta = 1, cc = 1;
+    private double cortado = -1;
+    double cameraSolta = -1;
+    float noite;
+
+    UltAto(String nome, int dono, Vec3 onde, double agora) {
+        this.nome = nome;
+        this.dono = dono;
+        ancora = new Vec3(Math.floor(onde.x), Math.floor(onde.y + .01), Math.floor(onde.z));
+        nasceu = agora - INI;
+        v.set("uBola", 0, 18, 0).set("uBr", 1).set("uAlc", 30).set("uOnda", -1).set("uR", 15).set("uBuraco", -1).set("uEsc", .8f).set("uRaso", -999)
+                .set("uEixo", 0, 0, 1).set("uFog", 74, 122).set("uFogD", .72f, .84f, .98f).set("uDes", .4f).set("uAlc2", 20).set("uSombD", 0, -1, 0)
+                .set("uFrente", -1).set("uSomb", 0, 0, 0, 1).set("uAp", 1);
+    }
+
+    // ---------- time ----------
+
+    void tempo(double agora) {
+        t = (float) (agora - nasceu);
+        th = cortado < 0 ? -1 : (float) (agora - cortado);
+        tc = cortado < 0 ? t : Math.min(t, (float) (cortado - nasceu));
+        corta = th < 0 ? 1 : 1 - su(th / .45f);
+        cc = th < 0 ? 1 : 1 - su(th / 1.3f);
+    }
+
+    // The server's moment is here: what comes next is counted from it, however late the packet was.
+    void acerta(double agora, float quando) {
+        nasceu = agora - quando;
+    }
+
+    // The server said where it really is (before anything was placed by it).
+    void muda(Vec3 onde) {
+        ancora = new Vec3(Math.floor(onde.x), Math.floor(onde.y + .01), Math.floor(onde.z));
+        UltCena.refaz(this);
+    }
+
+    void corta(double agora) {
+        if (cortado < 0) {
+            cortado = agora;
+        }
+    }
+
+    boolean cortado() {
+        return cortado >= 0;
+    }
+
+    // ---------- what each attack says ----------
+
+    // Works out this frame (uniforms, what is on).
+    abstract void quadro(double agora);
+
+    // The end, in seconds of this attack's own time.
+    abstract float fim();
+
+    boolean acabou() {
+        return cortado >= 0 ? th > 1.6f : t > fim();
+    }
+
+    // What of its sky goes by numbers of its own, weighed like the rest (UltCena.PESAM).
+    void pesa(float w) {
+    }
+
+    // It sets its own clock for the shaders (the world that stops under Pain).
+    boolean relogioProprio() {
+        return false;
+    }
+
+    // Its solid and glowing pieces.
+    void malhas() {
+    }
+
+    void livra() {
+    }
+
+    // Is this pose part of the same attack?
+    abstract boolean minha(String skill);
+
+    // The pose ended before its time or by itself: each one knows whether it means the attack was cut.
+    void poseCortou(double agora) {
+    }
+
+    // The skill or stream whose old effects this one takes the place of.
+    abstract boolean cobre(String skill);
+
+    // The light camera of the approved previews (nivel 0 to 1), as it would be on the page: distance 4, side .95, height .15,
+    // fov 70 are the ones of always.
+    abstract void camera(Lente c, float nivel);
+
+    static final class Lente {
+        float d = 4, lado = .95f, alto = .15f, sobe, orb = .25f, fov = 70;
+    }
+
+    // Where it is happening, for who is far away.
+    Vec3 centro() {
+        return ancora;
+    }
+
+    // How much the whole scene shows: rises in half a second, dies at the end. It weighs over the picture, not over each light.
+    float peso() {
+        return su((t - INI + .1f) / .4f) * (cortado >= 0 ? 1 - su((th - 1.1f) / .5f) : 1 - su((t - fim() + .6f) / .6f));
+    }
+
+    // ---------- small tools ----------
+
+    Vector3f rel(Vec3 p) {
+        return new Vector3f((float) (p.x - ancora.x), (float) (p.y - ancora.y), (float) (p.z - ancora.z));
+    }
+
+    Entity entidade() {
+        return Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(dono);
+    }
+
+    // The owner's feet now, from the anchor.
+    Vector3f pes() {
+        Entity e = entidade();
+        return e == null ? new Vector3f() : rel(e.getPosition(UltCena.parcial()));
+    }
+
+    void desenha(String shader, Mesh m, int copias, int modo, Vals own) {
+        UltGl.mesh(shader, m, copias, modo, v, own);
+    }
+
+    static Matrix4f lugar(Vector3f p, float escala) {
+        return new Matrix4f().translation(p).scale(escala);
+    }
+
+    static float cl(float x, float a, float b) {
+        return Math.max(a, Math.min(b, x));
+    }
+
+    static float su(float x) {
+        x = cl(x, 0, 1);
+        return x * x * (3 - 2 * x);
+    }
+
+    // leaves and arrives without a jolt
+    static float lento(float x) {
+        x = cl(x, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+    }
+
+    static float eo(float x, float p) {
+        return 1 - (float) Math.pow(1 - cl(x, 0, 1), p);
+    }
+
+    static float mx(float a, float b, float u) {
+        return a + (b - a) * u;
+    }
+
+    static float exp(float x) {
+        return (float) Math.exp(x);
+    }
+
+    // a jolt that starts at q = 0 and dies off
+    static float tranco(float q, float morre) {
+        return q > 0 ? su(q / .06f) * exp(-q * morre) : 0;
+    }
+}

@@ -155,7 +155,12 @@ public final class SkillEffects {
                 }
             }
             case "parar" -> FxWorld.stopFollowing(skill, entity);
-            case "vinheta" -> ScreenFx.vignette(FxDraw.parse(e.cor(), 0xFF7A10), forca, life);
+            case "vinheta" -> {
+                // (with the big ults' scene on, the whole sky already carries the color)
+                if (!com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
+                    ScreenFx.vignette(FxDraw.parse(e.cor(), 0xFF7A10), forca, life);
+                }
+            }
             case "fov" -> {
                 if (near > 0) {
                     ScreenFx.fovKick(forca * near, life);

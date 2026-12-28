@@ -16,6 +16,7 @@ import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.Vanish;
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 
@@ -184,6 +185,7 @@ public final class GokuFx {
 
     // The GENKI stream DbFx gets (pos = the ball, dir = Goku's feet, a = radius, b = 1 charging / 0 thrown, c = 1 over).
     static void genki(int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        UltCena.genki(id, pos, dir, a, b >= 0.5f, c >= 1);
         Genki g = GENKIS.get(id);
         if (g == null) {
             if (c >= 1) {
@@ -393,7 +395,7 @@ public final class GokuFx {
             }
         }
         for (Genki g : GENKIS.values()) {
-            if (g.pos != null) {
+            if (g.pos != null && !UltCena.cobre("goku.genki")) {
                 drawGenki(g, camera, partial, render);
             }
         }
@@ -568,7 +570,7 @@ public final class GokuFx {
                 best = new Light(ch.pos, ch.red ? LIGHT_RED : LIGHT_BLUE, amt, 11, 0.42f, 0);
             }
         }
-        for (Genki g : GENKIS.values()) {
+        for (Genki g : UltCena.cobre("goku.genki") ? java.util.List.<Genki>of() : GENKIS.values()) {
             float amt = g.ambPrev + (g.amb - g.ambPrev) * partial;
             if (g.pos != null && amt > 0.002f && (best == null || amt > best.amt)) {
                 best = new Light(g.pos, GENKI_LIGHT, amt, 12 + g.r * 5, 0.55f, g.r);
