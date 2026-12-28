@@ -169,6 +169,8 @@ public final class ChallengeArenas {
         // Blocks gone from each column of the fight circle, how many columns count as destroyed and how many there are.
         byte[] dug;
         int dugColumns;
+        // blocks of changed inside the fight circle (an X1 keeps the scenery's too)
+        int inside;
         int floorColumns;
         // Enough of the arena is destroyed: when the blocks stop changing it is put back and everyone, the challenger too,
         // goes back to their spots. -1 = not yet; lastChange = the last block the fight changed.
@@ -225,7 +227,8 @@ public final class ChallengeArenas {
             }
             int y = pos.getY() - s.center.getY();
             double dx = pos.getX() - s.center.getX(), dz = pos.getZ() - s.center.getZ();
-            double r = s.meta.raio() + 2.5;
+            // (an X1 starts every round with the scenery behind the wall whole too)
+            double r = s.meta.raio() + (s.x1 != null ? X1_AROUND : 2.5);
             if (y < s.meta.minY() || y > s.meta.altura() + 20 || dx * dx + dz * dz > r * r) {
                 continue;
             }
@@ -234,14 +237,18 @@ public final class ChallengeArenas {
                 s.lastChange = level.getGameTime();
             }
             long key = pos.asLong();
-            if (s.changed.size() < REGEN_MAX_BLOCKS && !s.changed.containsKey(key)) {
+            if (s.changed.size() < (s.x1 != null ? 2 * REGEN_MAX_BLOCKS : REGEN_MAX_BLOCKS) && !s.changed.containsKey(key)) {
                 BlockState old = level.getBlockState(pos);
                 net.minecraft.world.level.block.entity.BlockEntity be = old.hasBlockEntity() ? level.getBlockEntity(pos) : null;
                 s.changed.put(key, new Saved(old, be == null ? null : be.saveWithFullMetadata(level.registryAccess())));
                 if (old.blocksMotion() && !state.blocksMotion()) {
                     dig(s, pos.getX() - s.center.getX(), pos.getZ() - s.center.getZ());
                 }
-                if (fighting && s.breachAt < 0 && (destroyed(s) >= REGEN_DESTROYED || s.changed.size() >= REGEN_BLOCKS)) {
+                double in = s.meta.raio() + 2.5;
+                if (dx * dx + dz * dz <= in * in) {
+                    s.inside++;
+                }
+                if (fighting && s.breachAt < 0 && (destroyed(s) >= REGEN_DESTROYED || s.inside >= REGEN_BLOCKS)) {
                     s.breachAt = s.lastChange;
                 }
             }
@@ -301,6 +308,7 @@ public final class ChallengeArenas {
         session.breachAt = -1;
         session.dug = null;
         session.dugColumns = 0;
+        session.inside = 0;
         BattlegroundsMod.LOGGER.info("[arena] {}: {}, refazendo {} blocos", session.id, why, session.regen.size());
     }
 
@@ -331,6 +339,8 @@ public final class ChallengeArenas {
                 BlockPos pos = BlockPos.of(e.getKey());
                 Saved saved = e.getValue();
                 arena.setBlock(pos, saved.state(), FLAGS);
+                // (water that ran in, or sand that fell, before its turn came is not how the arena was)
+                session.changed.remove(e.getKey());
                 if (saved.tag() != null) {
                     net.minecraft.world.level.block.entity.BlockEntity be = arena.getBlockEntity(pos);
                     if (be != null) {
@@ -343,6 +353,13 @@ public final class ChallengeArenas {
                     break;
                 }
             }
+            // As in Build.step: the rivers stay where they were built, and the sand does not fall before the floor under it is back.
+            int r = session.meta.raio() + X1_AROUND;
+            BlockPos c = session.center;
+            net.minecraft.world.level.levelgen.structure.BoundingBox box = new net.minecraft.world.level.levelgen.structure.BoundingBox(
+                    c.getX() - r, arena.getMinBuildHeight(), c.getZ() - r, c.getX() + r, arena.getMaxBuildHeight(), c.getZ() + r);
+            arena.getFluidTicks().clearArea(box);
+            arena.getBlockTicks().clearArea(box);
         } finally {
             placing--;
         }
@@ -1016,13 +1033,66 @@ public final class ChallengeArenas {
             return;
         }
         int r = session.meta.raio() + 8;
-        AABB box = new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -48, 0);
-        for (Entity entity : arena.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
+        for (Entity entity : arena.getEntities((Entity) null, x1Box(session), e -> !(e instanceof Player))) {
             entity.discard();
         }
         session.boss = null;
+        com.starkinhon.battlegroundsmod.power.powers.shigaraki.Decay.forget(arena, session.center, r + X1_AROUND);
         session.regenReady = 0;
         startRegen(arena, session, "fim do round do X1");
+    }
+
+    // Something solid changed since the arena started going back (a late blast, sand that fell before its floor was there): it
+    // needs another x1Clean. Water running again is only the arena alive.
+    static boolean x1Dirty(X1.Match match) {
+        Session session = x1Session(match);
+        ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
+        if (arena == null) {
+            return false;
+        }
+        for (Map.Entry<Long, Saved> e : session.changed.entrySet()) {
+            BlockState was = e.getValue().state(), now = arena.getBlockState(BlockPos.of(e.getKey()));
+            if (was.blocksMotion() != now.blocksMotion()) {
+                return true;
+            }
+        }
+        return !arena.getEntitiesOfClass(net.minecraft.world.entity.item.FallingBlockEntity.class, x1Box(session)).isEmpty();
+    }
+
+    private static AABB x1Box(Session session) {
+        int r = session.meta.raio() + X1_AROUND;
+        return new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -256, 0);
+    }
+
+    // What fights for this match: its two fighters, and whatever of theirs is in the arena (shadows, clones, summons, the old bot).
+    static boolean x1Owns(X1.Match match, Entity owner) {
+        if (owner == match.fighter(0) || owner == match.fighter(1)) {
+            return true;
+        }
+        Session session = x1Session(match);
+        return session != null && !(owner instanceof Player) && near(session, owner);
+    }
+
+    private static final int X1_AROUND = 96;
+
+    private static boolean near(Session session, Entity e) {
+        double r = session.meta.raio() + X1_AROUND, dx = e.getX() - session.center.getX(), dz = e.getZ() - session.center.getZ();
+        return e.level().dimension().equals(session.arena) && dx * dx + dz * dz < r * r;
+    }
+
+    // The code running now is of an X1 with the arena's destruction off (BlockRules). With no known owner, any such X1 in this
+    // dimension counts: better a hole less in the arena beside it than one in this.
+    public static boolean x1Whole(Level level) {
+        if (SESSIONS.isEmpty() || level.isClientSide() || !isArena(level.dimension())) {
+            return false;
+        }
+        Entity owner = com.starkinhon.battlegroundsmod.combat.Tasks.owner();
+        for (Session s : SESSIONS.values()) {
+            if (s.x1 != null && !s.x1.breaks && level.dimension().equals(s.arena) && (owner == null || near(s, owner))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The ground under both spots and under the bot stays loaded and running, wherever the players are: with the build's own

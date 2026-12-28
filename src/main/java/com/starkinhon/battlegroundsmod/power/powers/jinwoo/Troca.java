@@ -205,4 +205,11 @@ public final class Troca {
         LAST.clear();
         HIT.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        FREE.remove(caster.getUUID());
+        LAST.remove(caster.getUUID());
+        HIT.remove(caster.getUUID());
+    }
 }

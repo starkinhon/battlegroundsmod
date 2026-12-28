@@ -209,4 +209,12 @@ public final class Jinwoo {
     public static boolean is(Entity e) {
         return e instanceof LivingEntity l && l.hasData(ModAttachments.POWER) && ID.equals(l.getData(ModAttachments.POWER).power);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        Dominio.forget(caster);
+        Cerco.forget(caster);
+        Troca.forget(caster);
+        Sombras.forget(caster);
+    }
 }

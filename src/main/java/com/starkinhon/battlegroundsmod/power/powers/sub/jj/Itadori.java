@@ -941,4 +941,10 @@ public final class Itadori {
     public static boolean divergentOn(LivingEntity caster) {
         return MODES.containsKey(caster.getUUID());
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        MODES.remove(caster.getUUID());
+        MARKED.remove(caster.getUUID());
+    }
 }

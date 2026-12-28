@@ -83,7 +83,7 @@ public final class BopCutscene {
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
     }
 
-    private static void stop(Minecraft minecraft) {
+    public static void stop(Minecraft minecraft) {
         casterId = -1;
         targetId = -1;
         CutsceneCamera.end("bop");

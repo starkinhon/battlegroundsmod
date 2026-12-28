@@ -1170,4 +1170,12 @@ public final class Sombras {
         LANDS.clear();
         TRAMPLED.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        PLANS.remove(caster.getUUID());
+        FOES.remove(caster.getUUID());
+        STRUCK.remove(caster.getUUID());
+        GAITS.remove(caster.getUUID());
+    }
 }

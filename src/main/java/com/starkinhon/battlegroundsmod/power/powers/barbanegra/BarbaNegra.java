@@ -302,4 +302,9 @@ public final class BarbaNegra {
     static double rr(double a, double b) {
         return a + SubCommon.RANDOM.nextDouble() * (b - a);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        BAG.remove(caster.getId());
+    }
 }

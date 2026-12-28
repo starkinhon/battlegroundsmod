@@ -290,4 +290,9 @@ final class Cerco {
         }
         return b + " | ultimas " + f.last.stream().map(s -> s.kind().name()).toList() + " guarda " + (f.guarded < 0 ? "-" : f.guard == null ? "foi" : f.guard.kind()) + " ha " + (lord.level().getGameTime() - f.guarded);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        FIGHTS.remove(caster.getUUID());
+    }
 }

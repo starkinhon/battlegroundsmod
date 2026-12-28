@@ -420,4 +420,10 @@ public final class DbCommon {
         LAST_COUNTER.clear();
         Vegeta.resetStatics();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        BEAM_LOCK.remove(caster.getUUID());
+        LAST_COUNTER.remove(caster.getId());
+    }
 }

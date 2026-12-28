@@ -276,6 +276,7 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.SwordFx.clear();
         com.starkinhon.battlegroundsmod.client.fx.PunchFxRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.SubFx.clear();
+        com.starkinhon.battlegroundsmod.client.x1.X1Client.limpa();
     }
 
     public static void hideEntity(int entityId, int ticks) {

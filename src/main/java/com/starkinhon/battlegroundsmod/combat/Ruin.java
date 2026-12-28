@@ -46,7 +46,7 @@ public final class Ruin {
     }
 
     private static void job(ServerLevel level, Tasks.Task task) {
-        Tasks.addSystem(age -> level.getGameTime() % PULSE == 0 && task.tick(age));
+        Tasks.addLasting(age -> level.getGameTime() % PULSE == 0 && task.tick(age), null);
     }
 
     private static boolean spend(ServerLevel level) {

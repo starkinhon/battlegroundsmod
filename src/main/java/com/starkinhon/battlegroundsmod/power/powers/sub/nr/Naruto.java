@@ -871,4 +871,9 @@ public final class Naruto {
     public static boolean sageOn(LivingEntity caster) {
         return SubCommon.hasState(caster, NrCommon.SAGE);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        TRAPS.remove(caster.getUUID());
+    }
 }

@@ -117,6 +117,11 @@ final class X1Menu {
         // as tall as there is room for; in a small window the whole column goes up a little too
         int teto = pausa ? 52 : 80, base = s.height - (pausa ? 4 : 12), livre = base - fundo + Math.max(0, topo - teto), h = lutando ? 20 : Math.clamp(livre - 4, 20, 52);
         int sobe = Math.clamp(fundo + h + 4 - base, 0, Math.max(0, topo - teto));
+        // the pause menu makes room upwards, below its title, so that the buttons under the band stay where they were
+        // (Stark 2026-12-28: "pode subir isso? tá mais pra baixo")
+        if (pausa) {
+            sobe = Math.max(sobe, Math.clamp(topo - 60, 0, h + 4));
+        }
         for (AbstractWidget w : coluna) {
             w.setY(w.getY() - sobe + (w.getY() >= em ? h + 4 : 0));
         }
@@ -154,7 +159,7 @@ final class X1Menu {
         BOTOES.clear();
         String de = X1Client.convite;
         String um = X1Arte.tr("chamou", de), dois = X1Arte.tr("chamou2");
-        float w = Math.max(202, a.p.larg(um) + 72), e = X1Arte.passa(X1Client.desde(X1Client.conviteAt) / 320, 1.4f), x = a.x1 - (w + 12) * e, y = a.y0 + 12;
+        float w = Math.max(202, a.p.larg(um) + 72), e = X1Arte.passa(X1Client.desde(X1Client.conviteAt) / 320, 1.4f), x = a.x1 - (w + 12 + a.lado) * e, y = a.y0 + 12 + a.fora;
         int[] r = X1Arte.fichas().get(X1Arte.indice("madara")).r();
         a.p.caixa(X1Arte.TINTA, x - 3, y - 3, w + 6, 60);
         a.p.caixa(r[3], x, y, w, 54);

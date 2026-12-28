@@ -495,4 +495,13 @@ public final class Luffy {
             SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 2, 40, 0);
         }
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        KEEP.remove(caster);
+        ON.remove(caster);
+        RECHARGE.remove(caster);
+        HOLDING.remove(caster);
+        LuffyMoves.forget(caster);
+    }
 }

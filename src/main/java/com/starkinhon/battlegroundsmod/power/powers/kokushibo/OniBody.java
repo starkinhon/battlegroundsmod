@@ -75,9 +75,10 @@ public final class OniBody {
         return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, path);
     }
 
-    // The oni's passive (regeneration, day and night) is on in this world.
+    // The oni's passive (regeneration, day and night) is on in this world. Never in a Modo X1, whatever the rule says (Stark
+    // 2026-12-28: "sempre desabilitar a passiva do kokushibo no modo x1").
     public static boolean passive(LivingEntity entity) {
-        return entity.level().getGameRules().getBoolean(PASSIVE);
+        return !com.starkinhon.battlegroundsmod.challenge.X1.fights(entity) && entity.level().getGameRules().getBoolean(PASSIVE);
     }
 
     public static boolean is(LivingEntity entity) {
@@ -140,7 +141,7 @@ public final class OniBody {
         if (phase != data.oniPhaseSent) {
             boolean first = data.oniPhaseSent < 0;
             data.oniPhaseSent = phase;
-            if (!first && entity instanceof ServerPlayer player) {
+            if (!first && entity instanceof ServerPlayer player && !com.starkinhon.battlegroundsmod.challenge.X1.fights(player)) {
                 player.displayClientMessage(Component.translatable("message." + BattlegroundsMod.MODID + ".oni.phase." + phase), true);
             }
         }

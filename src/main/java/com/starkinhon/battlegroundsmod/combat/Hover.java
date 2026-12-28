@@ -177,4 +177,9 @@ public final class Hover {
             revokeFly(player);
         }
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        FALLING.remove(caster);
+    }
 }

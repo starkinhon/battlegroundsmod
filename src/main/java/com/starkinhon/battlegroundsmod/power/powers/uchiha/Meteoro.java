@@ -176,13 +176,13 @@ public final class Meteoro {
 
     // Its roar fades out if it is erased or held up in a clash (this move's own task stands still then).
     private static void hearFall(ServerLevel level, int sound, Destructible.Attack attack, int fallTicks) {
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             if (attack.gone() || attack.held()) {
                 MoveSound.release(level, sound);
                 return true;
             }
             return age >= fallTicks;
-        });
+        }, () -> MoveSound.release(level, sound));
     }
 
     private static void impact(String skill, LivingEntity player, ServerLevel level, MeteoroSpec spec, Vec3 pos, float damageMult) {

@@ -25,14 +25,14 @@ espera 10
 devc alvo lutar
 devc clique
 espera fase 5 900
-espera fase 6 2400
+espera fase 6 6600
 espera 5
 devc print x1a/01-tempo
 espera 40
 devc print x1a/02-empate
 espera fase 5 600
 damage Convidado 300 minecraft:player_attack by @s
-espera fase 6 2400
+espera fase 6 6600
 espera 5
 devc print x1a/03-tempo
 espera 40

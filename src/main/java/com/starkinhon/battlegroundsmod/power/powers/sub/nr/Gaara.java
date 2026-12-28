@@ -889,4 +889,11 @@ public final class Gaara {
         Coffin c = COFFINS.get(caster.getId());
         return c != null && !c.done && !c.crush;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        QUICKS.remove(caster.getUUID());
+        COFFINS.remove(caster.getId());
+        SINKS.remove(caster.getId());
+    }
 }

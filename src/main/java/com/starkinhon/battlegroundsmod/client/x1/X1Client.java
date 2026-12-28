@@ -3,6 +3,43 @@
 package com.starkinhon.battlegroundsmod.client.x1;
 
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.BopCutscene;
+import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
+import com.starkinhon.battlegroundsmod.client.DespertarHud;
+import com.starkinhon.battlegroundsmod.client.EsferaCutscene;
+import com.starkinhon.battlegroundsmod.client.FaceCutscene;
+import com.starkinhon.battlegroundsmod.client.FalaRender;
+import com.starkinhon.battlegroundsmod.client.FormKanji;
+import com.starkinhon.battlegroundsmod.client.GrabCutscene;
+import com.starkinhon.battlegroundsmod.client.HakaiCutscene;
+import com.starkinhon.battlegroundsmod.client.JwTela;
+import com.starkinhon.battlegroundsmod.client.MakimaSheet;
+import com.starkinhon.battlegroundsmod.client.MakimaWheel;
+import com.starkinhon.battlegroundsmod.client.ScreenShake;
+import com.starkinhon.battlegroundsmod.client.ShoulderCutscene;
+import com.starkinhon.battlegroundsmod.client.SkillAnimations;
+import com.starkinhon.battlegroundsmod.client.cutscene.CutscenePlayer;
+import com.starkinhon.battlegroundsmod.client.fx.BnFx;
+import com.starkinhon.battlegroundsmod.client.fx.DespertarFx;
+import com.starkinhon.battlegroundsmod.client.fx.DomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.DuelScene;
+import com.starkinhon.battlegroundsmod.client.fx.InoRim;
+import com.starkinhon.battlegroundsmod.client.fx.InumakiBody;
+import com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul;
+import com.starkinhon.battlegroundsmod.client.fx.ItadoriVeins;
+import com.starkinhon.battlegroundsmod.client.fx.MajinFx;
+import com.starkinhon.battlegroundsmod.client.fx.NichirinBurn;
+import com.starkinhon.battlegroundsmod.client.fx.PainLauncher;
+import com.starkinhon.battlegroundsmod.client.fx.PainSoul;
+import com.starkinhon.battlegroundsmod.client.fx.PnFx;
+import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
+import com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene;
+import com.starkinhon.battlegroundsmod.client.fx.TeleRim;
+import com.starkinhon.battlegroundsmod.client.fx.gg.GgFx;
+import com.starkinhon.battlegroundsmod.client.fx.hs.HsWood;
+import com.starkinhon.battlegroundsmod.client.fx.jw.JwFx;
+import com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx;
 import com.starkinhon.battlegroundsmod.challenge.X1;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
@@ -34,6 +71,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class X1Client {
     static int fase, eu, round, vencedor = -1, lutou;
     static boolean bot, sorteio, emprestado, pronta;
+    // the moves break the arena: what P1 chose (against the bot, X1Screen.quebra)
+    static boolean quebra = true;
     static String[] nome = {"", ""}, alma = {"gojo", "sukuna"};
     static boolean[] ok = new boolean[2], voto = new boolean[2];
     static int[] vence = new int[2], placar = new int[2];
@@ -100,6 +139,57 @@ public final class X1Client {
         return fase >= X1.LOAD;
     }
 
+    // Between rounds, once the server dropped what was still going (X1.swept, with the Izanami's own ModPayloads.Rewind): besides
+    // what that takes off, every cutscene, expansion, body scene and screen effect goes too, so the next one opens clean.
+    public static void limpa() {
+        if (fase != X1.CHANGE && fase != X1.END && fase != X1.LEAVING) {
+            return;         // (an Izanami in the middle of a round)
+        }
+        Minecraft mc = Minecraft.getInstance();
+        // a menu of a soul left open (the Shadow Arsenal), and the smoke still in the air
+        if (mc.screen instanceof JwTela || mc.screen instanceof MakimaSheet || mc.screen instanceof MakimaWheel) {
+            mc.setScreen(null);
+        }
+        if (mc.level != null) {
+            mc.particleEngine.setLevel(mc.level);
+        }
+        mc.gui.setOverlayMessage(Component.empty(), false);
+        CutscenePlayer.stop();
+        HakaiCutscene.stop(mc);
+        BopCutscene.stop(mc);
+        EsferaCutscene.stop(mc);
+        FaceCutscene.stop(mc);
+        GrabCutscene.stop(mc);
+        ShoulderCutscene.stop(mc);
+        DomainScene.clear();
+        SukunaDomainScene.clear();
+        ItadoriDomainScene.clear();
+        DuelScene.clear();
+        CutsceneCamera.reset();
+        SkillAnimations.clear();
+        MajinFx.clear();
+        DespertarFx.clear();
+        DespertarHud.clear();
+        TeleRim.clear();
+        InoRim.clear();
+        ItadoriVeins.clear();
+        ItadoriSoul.clear();
+        InumakiBody.clear();
+        PainSoul.clear();
+        PainLauncher.clear();
+        NichirinBurn.clear();
+        HsWood.clear();
+        PnFx.clear();
+        BnFx.clear();
+        GgFx.clear();
+        JwFx.clear();
+        ShigFx.clear();
+        FalaRender.clear();
+        FormKanji.clear();
+        ScreenFx.clear();
+        ScreenShake.clear();
+    }
+
     static float desde(long at) {
         return Util.getMillis() - at;
     }
@@ -141,6 +231,7 @@ public final class X1Client {
             }
             arena = tag.getString("arena");
             sorteio = tag.getBoolean("sorteio");
+            quebra = tag.getBoolean("quebra");
             round = tag.getInt("round");
             vencedor = tag.getInt("vencedor");
             como = tag.getString("como");

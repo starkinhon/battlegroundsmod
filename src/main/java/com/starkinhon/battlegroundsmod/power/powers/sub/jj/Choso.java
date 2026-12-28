@@ -688,4 +688,11 @@ public final class Choso {
         LivingEntity held = BOUND.get(caster.getUUID());
         return held != null && held.isAlive() && SubCommon.hasState(held, JjCommon.BOUND);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        ORBS.remove(caster.getUUID());
+        BOUND.remove(caster.getUUID());
+        POOLS.remove(caster.getUUID());
+    }
 }

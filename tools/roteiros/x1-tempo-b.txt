@@ -20,11 +20,11 @@ espera 10
 devc alvo pronto
 devc clique
 espera fase 5 1500
-espera fase 6 2400
+espera fase 6 6600
 espera 45
 devc print x1b/04-empate
 espera fase 5 600
-espera fase 6 2400
+espera fase 6 6600
 espera fase 0 3000
 espera 60
 devc print x1b/05-casa

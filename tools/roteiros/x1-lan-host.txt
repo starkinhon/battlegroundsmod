@@ -34,6 +34,11 @@ devc print x1h/04-pronto
 espera fase 2 900
 espera 40
 devc print x1h/05-arena
+devc alvo quebra
+devc clique
+espera 20
+devc print x1h/05b-arena-inteira
+espera 40
 devc alvo arena
 devc clique
 espera 20

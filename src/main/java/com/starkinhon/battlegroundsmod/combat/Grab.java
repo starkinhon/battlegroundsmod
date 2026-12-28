@@ -165,6 +165,10 @@ public final class Grab {
         READY_AT.keySet().removeIf(LivingEntity::isRemoved);
     }
 
+    public static void forget(LivingEntity entity) {
+        READY_AT.remove(entity);
+    }
+
     public static void clear() {
         READY_AT.clear();
     }

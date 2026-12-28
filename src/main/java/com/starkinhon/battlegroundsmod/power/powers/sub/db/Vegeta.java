@@ -1164,4 +1164,9 @@ public final class Vegeta {
         });
         return true;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        ZENKAI.remove(caster.getId());
+    }
 }

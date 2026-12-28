@@ -45,6 +45,54 @@ public final class X1Hud {
         }
     }
 
+    // Nothing of another mod over the lives (Stark 2026-12-28: "nada fique acima da barra d vida"). What other mods draw, in a
+    // layer of theirs or after every layer, is cut at the strip where the lives are; the rest of the screen is still theirs.
+    // ToroHealth's box, which is only there, is not drawn at all (mixin/ToroHealthMixin).
+    private static boolean corta;
+
+    private static void corta(GuiGraphics g) {
+        solta(g);
+        if (!X1Client.lutando() || arte == null || Minecraft.getInstance().options.hideGui) {
+            return;
+        }
+        g.flush();
+        double gs = Minecraft.getInstance().getWindow().getGuiScale();
+        g.enableScissor(0, (int) Math.ceil((arte.OY + arte.fora + 68) * arte.p.S / gs), g.guiWidth(), g.guiHeight());
+        corta = true;
+    }
+
+    private static void solta(GuiGraphics g) {
+        if (corta) {
+            corta = false;
+            g.flush();
+            g.disableScissor();
+        }
+    }
+
+    public static void antesDaCamada(RenderGuiLayerEvent.Pre event) {
+        String de = event.getName().getNamespace();
+        if (de.startsWith("xaero") && X1Client.barras()) {
+            // the minimap stands in the corner of the bars and would be left with half of it: it steps aside whole, as the boss bar
+            event.setCanceled(true);
+            return;
+        }
+        if (!de.equals("minecraft") && !de.equals("neoforge") && !de.equals(com.starkinhon.battlegroundsmod.BattlegroundsMod.MODID)) {
+            corta(event.getGuiGraphics());
+        }
+    }
+
+    public static void depoisDaCamada(RenderGuiLayerEvent.Post event) {
+        solta(event.getGuiGraphics());
+    }
+
+    public static void antesDosOutros(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        corta(event.getGuiGraphics());
+    }
+
+    public static void depoisDosOutros(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        solta(event.getGuiGraphics());
+    }
+
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         boolean toast = X1Menu.chamando() && mc.screen == null, luta = X1Client.lutando() && !(mc.screen instanceof X1Screen x && x.cobre());
@@ -104,8 +152,8 @@ public final class X1Hud {
     private static void lado(X1Arte a, int n, float e) {
         Ficha s = X1Arte.fichas().get(X1Arte.indice(X1Client.alma[n]));
         int[] r = s.r();
-        int W = 236, l = n == 1 ? -1 : 1;
-        float x0 = n == 1 ? X1Arte.GW - 52 - W : 52, y = 16 - (1 - e) * 90, hp = X1Client.VIDA[n], hx = n == 1 ? X1Arte.GW - 48 : 8;
+        int W = 236 - a.lado, l = n == 1 ? -1 : 1;
+        float x0 = n == 1 ? X1Arte.GW - 52 - W - a.lado : 52 + a.lado, y = 16 + a.fora - (1 - e) * 90, hp = X1Client.VIDA[n], hx = n == 1 ? X1Arte.GW - 48 - a.lado : 8 + a.lado;
         boolean apanha = n == 0 ? bateu > 0 : bateu < 0;
         a.p.caixa(TINTA, hx - 2, y - 6, 44, 44);
         a.p.caixa(r[4], hx, y - 4, 40, 40);
@@ -143,16 +191,17 @@ public final class X1Hud {
         if (c > 1 && X1Client.fase >= X1.FIGHT) {
             String txt = tr("golpes", c);
             float q = 1 + Math.max(0, 1 - X1Client.desde(X1Client.COMBO_AT[n]) / 150) * .4f, k = Math.round(5 * q), lw = a.p.larg(txt, k, true) / 2;
-            a.titulo(txt, n == 1 ? X1Arte.GW - 16 - lw : 16 + lw, 78, k, r[5], BRANCO, -1, 1);
+            a.titulo(txt, n == 1 ? X1Arte.GW - 16 - lw : 16 + lw, 78 + a.fora, k, r[5], BRANCO, -1, 1);
         }
         a.esc("P" + (n + 1) + " " + (n == 1 && X1Client.bot ? tr("bot") : n == X1Client.eu ? tr("voce") : X1Client.nome[n]), n == 1 ? hx + 42 : hx - 2, y + 41, X1Arte.JOGL[n], 3, -l, 1,
                 false, TINTA);
     }
 
     private static void relogio(X1Arte a, float e) {
-        float y = 8 - (1 - e) * 80;
-        a.placa(299, y, 38, 34, TINTA, 1, .1f);
+        float y = 8 + a.fora - (1 - e) * 80;
         int s = (X1Client.relogio + 19) / 20;
+        float w = Math.max(38, a.p.larg("" + s, 6, true) + 12);
+        a.placa(318 - w / 2, y, w, 34, TINTA, 1, .1f);
         boolean pouco = s < 10;
         a.titulo(s < 10 ? "0" + s : "" + s, 320.5f, y + 17, 6, pouco ? VERM : PAPEL, pouco ? 0xFF8C78 : BRANCO, -1, 1);
     }

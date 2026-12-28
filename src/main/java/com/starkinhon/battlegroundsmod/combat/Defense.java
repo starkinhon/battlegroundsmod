@@ -459,6 +459,17 @@ public final class Defense {
         Fx.effects(level, "padrao.defesa", false, momento, between, dir.lengthSqr() < 1.0E-4 ? Combat.flatLook(target) : dir.normalize());
     }
 
+    // As if they had never raised it (Modo X1, a new round): guard down, meters full, nothing broken.
+    public static void forget(LivingEntity entity) {
+        stop(entity);
+        for (Map<LivingEntity, ?> map : List.of(GUARDING, BROKEN_UNTIL, BLOCKED_AT, BLOCKED_ULT, RAISED_AT, LAST_RAISE, METER, USED_AT, FLAT_COST_AT, FAN,
+                FAN_UNTIL)) {
+            map.remove(entity);
+        }
+        HELD.remove(entity);
+        sync(entity);
+    }
+
     // Drops whoever left the world (logged out, died, unloaded), so a long-running server doesn't keep them around.
     public static void prune() {
         GUARDING.keySet().removeIf(Entity::isRemoved);

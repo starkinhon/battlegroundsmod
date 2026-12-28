@@ -72,7 +72,8 @@ final class ShigarakiTactics extends TacticsBase {
             ((ShigarakiEntity) boss).kneelUntil = 0;
         }
         // The Regeneração: once, low, with room (far, or them held); up close he blinks away first.
-        if (!regenUsed && myLife <= REGEN_LIFE && ai.has("regeneracao") && ai.isOff("regeneracao")) {
+        if (!regenUsed && myLife <= REGEN_LIFE && ai.has("regeneracao") && ai.isOff("regeneracao")
+                && !com.starkinhon.battlegroundsmod.challenge.X1.fights(boss)) {
             if (distance >= 8 || held(target)) {
                 if (ai.use("regeneracao")) {
                     regenUsed = true;

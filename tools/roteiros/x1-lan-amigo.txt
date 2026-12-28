@@ -24,6 +24,8 @@ devc clique
 espera fase 2 900
 espera 40
 devc print x1g/04-ele-escolhe
+espera 35
+devc print x1g/04b-ele-desligou
 espera fase 3 900
 espera 20
 devc print x1g/05-roleta

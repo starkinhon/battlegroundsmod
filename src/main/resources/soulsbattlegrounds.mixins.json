@@ -24,12 +24,14 @@
     "NightSightScaleMixin",
     "MinecraftAttackMixin",
     "PlayerModelMixin",
+    "ToroHealthMixin",
     "WorldCreationUiStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "mixins": [
+    "ArenaLeavesMixin",
     "ChunkMapUnloadMixin",
     "ClimbMixin",
     "LiquidBlockMixin",

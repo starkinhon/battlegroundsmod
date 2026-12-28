@@ -26,6 +26,11 @@ public final class Regeneracao {
     }
 
     public static boolean use(LivingEntity caster, ServerLevel level) {
+        if (com.starkinhon.battlegroundsmod.challenge.X1.fights(caster)) {
+            // Banned in the Modo X1, player or bot (Stark 2026-12-28: "simplesmente insano deixar isso la")
+            SubCommon.warn(caster, "x1.banido");
+            return false;
+        }
         if (Stamina.exhausted(caster)) {
             SubCommon.warn(caster, "shigaraki.regen_cansado");
             return false;

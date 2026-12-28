@@ -906,4 +906,9 @@ public final class Goku {
         int lv = kaiokenLevel(caster);
         return lv > 0 && lv < 3;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        LEVELS.remove(caster.getUUID());
+    }
 }

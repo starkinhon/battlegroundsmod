@@ -124,7 +124,7 @@ public final class Esfarelar {
     }
 
     private static void tick(ServerLevel level, LivingEntity target, Mark m) {
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             long now = level.getGameTime();
             if (!target.isAlive() || target.isRemoved() || m.by == null || m.by.isRemoved() || now - m.last > FADE) {
                 m.ticking = false;
@@ -159,7 +159,12 @@ public final class Esfarelar {
                 return true;
             }
             return false;
-        });
+        }, () -> m.ticking = false);
+    }
+
+    // Its marks are gone (Modo X1, a new round).
+    public static void forget(LivingEntity target) {
+        MARKS.remove(target);
     }
 
     // The world closed (ServerReset).

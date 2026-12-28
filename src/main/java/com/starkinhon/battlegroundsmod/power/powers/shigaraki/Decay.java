@@ -216,7 +216,7 @@ public final class Decay {
             return;
         }
         s.running = true;
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             long now = level.getGameTime();
             int done = 0, sounds = 0;
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -253,7 +253,30 @@ public final class Decay {
                 return true;
             }
             return false;
+        }, () -> {
+            // (what is left to fall is somebody else's: forget took the fight's own away)
+            s.running = false;
+            if (s.queue.isEmpty()) {
+                SCHED.remove(level);
+            } else {
+                run(level, s);
+            }
         });
+    }
+
+    // The blocks still waiting to fall within r of at (flat) stay up (Modo X1: the round is over, the arena is being put back).
+    public static void forget(ServerLevel level, BlockPos at, double r) {
+        Sched s = SCHED.get(level);
+        if (s != null) {
+            s.queue.removeIf(d -> {
+                double dx = BlockPos.getX(d.pos()) - at.getX(), dz = BlockPos.getZ(d.pos()) - at.getZ();
+                return dx * dx + dz * dz < r * r;
+            });
+            s.when.keySet().removeIf(p -> {
+                double dx = BlockPos.getX(p) - at.getX(), dz = BlockPos.getZ(p) - at.getZ();
+                return dx * dx + dz * dz < r * r;
+            });
+        }
     }
 
     // ---------- bodies ----------
@@ -284,7 +307,7 @@ public final class Decay {
         // part off every blow, so 39 blows of 0.1 against a higher tier did nothing at all (#291's test: Madara 225 ->
         // 225 even at the same tier only 8.6 of it went in).
         float[] owed = {0};
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             if (!target.isAlive() || target.isRemoved()) {
                 // It died of something else while drying (another hit, a fall, the void) or left the world: the
                 // clients let the body go (mode 3), so its normal death plays and it is removed like any other. Without
@@ -320,6 +343,9 @@ public final class Decay {
                 return true;
             }
             return false;
+        }, () -> {
+            SubNet.send(level, Shigaraki.BODY, id, touch, new Vec3(speed, ticks, 0), 3, 0, 0);
+            DECAYING.remove(id);
         });
         return true;
     }
