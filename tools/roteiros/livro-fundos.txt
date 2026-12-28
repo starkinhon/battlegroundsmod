@@ -1,0 +1,124 @@
+# Livro das Almas: o fundo de cada alma, uma página por print.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=livro-fundos   (lang:pt_br)
+dev preparar
+gamemode creative
+devc janela 1920 1080
+espera 20
+soul escolher goku
+espera 60
+devc tecla u 2
+espera 60
+devc alvo cap 0
+devc clique
+espera 40
+devc tecla right 2
+espera 34
+devc print fundos/01
+devc tecla right 2
+espera 34
+devc print fundos/02
+devc tecla right 2
+espera 34
+devc print fundos/03
+devc tecla right 2
+espera 34
+devc print fundos/04
+devc tecla right 2
+espera 34
+devc print fundos/05
+devc tecla right 2
+espera 34
+devc print fundos/06
+devc tecla right 2
+espera 34
+devc print fundos/07
+devc tecla right 2
+espera 34
+devc print fundos/08
+devc tecla right 2
+espera 34
+devc print fundos/09
+devc tecla right 2
+espera 34
+devc print fundos/10
+devc tecla right 2
+espera 34
+devc print fundos/11
+devc tecla right 2
+espera 34
+devc print fundos/12
+devc tecla right 2
+espera 34
+devc print fundos/13
+devc tecla right 2
+espera 34
+devc print fundos/14
+devc tecla right 2
+espera 34
+devc print fundos/15
+devc tecla right 2
+espera 34
+devc print fundos/16
+devc tecla right 2
+espera 34
+devc print fundos/17
+devc tecla right 2
+espera 34
+devc print fundos/18
+devc tecla right 2
+espera 34
+devc print fundos/19
+devc tecla right 2
+espera 34
+devc print fundos/20
+devc tecla right 2
+espera 34
+devc print fundos/21
+devc tecla right 2
+espera 34
+devc print fundos/22
+devc tecla right 2
+espera 34
+devc print fundos/23
+devc tecla right 2
+espera 34
+devc print fundos/24
+devc tecla right 2
+espera 34
+devc print fundos/25
+devc tecla right 2
+espera 34
+devc print fundos/26
+devc tecla right 2
+espera 34
+devc print fundos/27
+devc tecla right 2
+espera 34
+devc print fundos/28
+devc tecla right 2
+espera 34
+devc print fundos/29
+devc tecla right 2
+espera 34
+devc print fundos/30
+devc tecla right 2
+espera 34
+devc print fundos/31
+devc tecla right 2
+espera 34
+devc print fundos/32
+devc tecla right 2
+espera 34
+devc print fundos/33
+devc tecla right 2
+espera 34
+devc print fundos/34
+devc tecla right 2
+espera 34
+devc print fundos/35
+devc tecla right 2
+espera 34
+devc print fundos/36
+devc tecla escape 2
+espera 20
+devc sair

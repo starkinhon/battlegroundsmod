@@ -23,8 +23,12 @@ import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.client.fx.DespertarFx;
 import com.starkinhon.battlegroundsmod.client.livro.Alma;
 import com.starkinhon.battlegroundsmod.client.livro.Boneco;
+import com.starkinhon.battlegroundsmod.client.livro.Cristal;
+import com.starkinhon.battlegroundsmod.client.livro.Descoberta;
 import com.starkinhon.battlegroundsmod.client.livro.Palco;
 import com.starkinhon.battlegroundsmod.client.livro.Pincel;
+import com.starkinhon.battlegroundsmod.client.livro.Sons;
+import com.starkinhon.battlegroundsmod.client.livro.Turma;
 import com.starkinhon.battlegroundsmod.client.outfit.Outfits;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.Ability;
@@ -44,11 +48,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -57,6 +58,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // right one. The other souls of the chapter are tabs on the side, the chapters (Almas Divinas and one per anime) are tabs
 // on top, and the ribbon marks the soul worn. "Ver prévia" folds the figure and glues the recorded videos of the skills on
 // the left page. A Divine Soul's page is dark with lit letters, fire and a light of its own; a SubAlma's is plain paper.
+// The last chapter, "Suas almas", has everyone the player has (livro/Turma), and a soul just won is discovered the first
+// time the book opens (livro/Descoberta).
 // Everything is drawn in units of 640 x 360 (the interface at size 3 in 1920 x 1080) whatever the GUI scale is
 // (livro/Pincel), and every pose comes from the clock, so closing halfway goes back from where it was.
 public class PowerSelectScreen extends Screen {
@@ -116,6 +119,10 @@ public class PowerSelectScreen extends Screen {
     }
 
     private final Pincel p = new Pincel();
+    private final Cristal cristal = new Cristal(p);
+    private final Descoberta descoberta = new Descoberta(p);
+    private final Turma turma = new Turma(p);
+    private final Sons som = new Sons();
     private Palco palco;
     private Pincel.Alvo corpo, vulto, cena;
     private final Map<String, Pincel.Alvo> fotos = new LinkedHashMap<>(16, .75f, true);
@@ -152,7 +159,14 @@ public class PowerSelectScreen extends Screen {
     private final Map<Integer, Integer> ultima = new HashMap<>();
     private final float[][] tons = new float[7][];
     private int[] c = new int[7];
-    private int sons = 0;
+    // the page "Suas almas": its place in the book, and the soul its color comes from
+    private int todas = -1, corTodas = -1;
+    // the page being discovered and for how long, and the figure as it stands in this frame (middle, feet, stretch)
+    private int desI = -1;
+    private float des = 0, passada = 0;
+    private float[] emPe;
+    // a key held down repeats: only the first press counts
+    private boolean presa = false;
 
     // "Ver prévia" (Stark 2026-12-27): the recorded videos of the soul's skills (Previas) glued on the left page. While it
     // is open, a click on a skill plays that skill instead of awakening it, and a click on the video makes it big.
@@ -217,7 +231,6 @@ public class PowerSelectScreen extends Screen {
         if (pausesWorld(mc)) {
             mc.getSoundManager().pause();
         }
-        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENCHANTMENT_TABLE_USE, 1.4f, 0.45f));
         // the server answers only when the "Trocar de alma" card is due (once per player)
         if (mc.getConnection() != null) {
             PacketDistributor.sendToServer(new ModPayloads.SoulSwapHint());
@@ -283,6 +296,38 @@ public class PowerSelectScreen extends Screen {
         return id.equals(current()) || SoulSync.known(minecraft.player, id);
     }
 
+    // Won and not yet seen in the book: its pages stay covered until the discovery ends.
+    private boolean coberta(int i) {
+        return i != todas && !once && Progression.clientOn && !minecraft.player.isCreative() && !inata(i) && tem(i)
+                && minecraft.player.getData(ModAttachments.UNSEEN_SOULS).contains(almas.get(i).power().id());
+    }
+
+    private int proximaCoberta() {
+        return almas.stream().mapToInt(Alma::i).filter(this::coberta).findFirst().orElse(-1);
+    }
+
+    private boolean descobrindo() {
+        return desI >= 0 && desI == sel && coberta(sel);
+    }
+
+    private void descobriu() {
+        String id = almas.get(sel).power().id();
+        SoulSync.seen(minecraft.player, id);
+        PacketDistributor.sendToServer(new ModPayloads.SoulSeen(id));
+        desI = -1;
+        barra = 0;
+    }
+
+    // A click during the discovery: first to the hit, then to the end.
+    private boolean pula() {
+        if (!descobrindo()) {
+            return false;
+        }
+        float b = Descoberta.bate(divina(sel));
+        des = des < b ? b - 1 : Math.max(des, Descoberta.fim(divina(sel)) - 1);
+        return true;
+    }
+
     private boolean desperta(int i, Alma.Skill k) {
         Power p = almas.get(i).power();
         if (p == Powers.INATA) {
@@ -305,6 +350,9 @@ public class PowerSelectScreen extends Screen {
 
     // The main button: 'v' absorb, 's' let go, 'n' not yours, 'j' already yours (one-use book).
     private char botao(int i) {
+        if (i == todas) {
+            return 'n';
+        }
         if (once && (spent && abs < 0 || i != vestida && jaTeve(i) && abs < 0 || i == vestida)) {
             return 'j';
         }
@@ -363,6 +411,7 @@ public class PowerSelectScreen extends Screen {
         if (s != S || palco == null) {
             S = s;
             soltaAlvos();
+            p.S = S;
             corpo = new Pincel.Alvo(300, 320, S);
             vulto = new Pincel.Alvo(300, 320, S);
             if (palco == null) {
@@ -415,11 +464,16 @@ public class PowerSelectScreen extends Screen {
             }
             caps.add(new Capitulo(nome, List.copyOf(n)));
         });
-        almas = List.copyOf(l);
+        almas = l;
+        todas = l.size();
+        vestida = indice(current());
+        l.add(null);
+        pintaTodas();
+        caps.add(new Capitulo(tr("all"), List.of(todas)));
         abaS = new float[almas.size()];
         java.util.Arrays.fill(abaS, 1);
-        vestida = indice(current());
-        sel = vestida >= 0 ? vestida : inata(0) && almas.size() > 1 ? 1 : 0;
+        int nova = proximaCoberta();
+        sel = nova >= 0 ? nova : vestida >= 0 ? vestida : inata(0) && almas.size() > 1 ? 1 : 0;
         base = cenaI = sel;
         cenaT = CENAFIM;
         for (int i = 0; i < 7; i++) {
@@ -429,7 +483,17 @@ public class PowerSelectScreen extends Screen {
         clar = divina(sel) ? tem(sel) ? 1 : .45f : 0;
     }
 
+    // "Suas almas" is written in the color of the soul worn.
+    private void pintaTodas() {
+        corTodas = vestida;
+        almas.set(todas, new Alma(todas, almas.get(todas - 1).cap() + 1, new Power("todas", 0, 1, List.of()), false,
+                almas.get(Math.max(0, vestida)).r(), tr("all"), "", "", "guarda", null, List.of()));
+    }
+
     private void soltaAlvos() {
+        cristal.fecha();
+        descoberta.soltaAlvo();
+        turma.fecha();
         fotos.values().forEach(Pincel.Alvo::apaga);
         fotos.clear();
         for (Pincel.Alvo a : new Pincel.Alvo[] {corpo, vulto, cena}) {
@@ -484,17 +548,12 @@ public class PowerSelectScreen extends Screen {
 
     // ---------------------------------------------------------------- turning pages
 
-    private void som(SoundEvent s, float tom, float volume) {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(s, tom, volume));
-    }
-
-    private void vira() {
-        som(SoundEvents.BOOK_PAGE_TURN, .9f + (float) Math.random() * .3f, .8f);
-    }
-
     private void vaiPra(int i) {
         if (i == sel || i < 0 || i >= almas.size() || abs >= 0 || po >= 0 || fechando || auto) {
             return;
+        }
+        if (descobrindo()) {
+            descobriu();
         }
         hold = 0;
         seg = 0;
@@ -563,7 +622,7 @@ public class PowerSelectScreen extends Screen {
         if (!once || spent || auto || !folhas.isEmpty() || abs >= 0 || po >= 0 || fechando) {
             return;
         }
-        List<Alma> pool = almas.stream().filter(s -> s.i() != vestida && !jaTeve(s.i())).toList();
+        List<Alma> pool = almas.stream().filter(s -> s.i() != todas && s.i() != vestida && !jaTeve(s.i())).toList();
         if (pool.isEmpty()) {
             return;
         }
@@ -584,7 +643,7 @@ public class PowerSelectScreen extends Screen {
         for (int k = 0; k < 8; k++) {
             int a = i;
             for (int j = 0; k < 7 && j < 20 && (j == 0 || a == de || a == i); j++) {
-                a = (int) (Math.random() * almas.size());
+                a = (int) (Math.random() * todas);
             }
             folhas.add(new Folha(de, a, 1, -60 - quando[k]));
             de = a;
@@ -599,6 +658,9 @@ public class PowerSelectScreen extends Screen {
     private void passo(float d) {
         t += d;
         T = Mth.clamp(T + d * (fechando ? -1.9f : 1), 0, fechando ? FIM : FIM + 400);
+        if (corTodas != vestida) {
+            pintaTodas();
+        }
         int av = avista();
         int[] al = almas.get(av).r();
         float k = 1 - exp(-d / 130);
@@ -608,19 +670,11 @@ public class PowerSelectScreen extends Screen {
             }
             c[i] = Math.round(tons[i][0]) << 16 | Math.round(tons[i][1]) << 8 | Math.round(tons[i][2]);
         }
-        clar += ((divina(av) ? tem(av) ? 1 : .45f : 0) - clar) * (1 - exp(-d / 220));
+        clar += ((!divina(av) ? 0 : coberta(av) && !(descobrindo() && av == sel && des > Descoberta.bate(true)) ? .15f : tem(av) ? 1 : .45f) - clar) * (1 - exp(-d / 220));
         sx += (Mth.clamp(mx / 320 - 1, -1, 1) - sx) * (1 - exp(-d / 140));
         sy += (Mth.clamp(my / 180 - 1, -1, 1) - sy) * (1 - exp(-d / 140));
         if (!arrasta) {
             giro *= exp(-d / 420);
-        }
-        // the opening's leaves
-        int folha = Mth.clamp((int) ((T - 190) / 95), -1, 5);
-        if (!fechando && T > 190 && folha >= sons && sons < 6) {
-            if (sons % 2 == 0) {
-                vira();
-            }
-            sons++;
         }
         // sheets
         if (!folhas.isEmpty()) {
@@ -630,7 +684,11 @@ public class PowerSelectScreen extends Screen {
                 f.t += d * v;
                 if (f.t > 0 && !f.som) {
                     f.som = true;
-                    vira();
+                    // many at once come out lower
+                    if (t - folhaEm > 55) {
+                        folhaEm = t;
+                        som.folha(folhas.size() > 3 ? -3 : 0);
+                    }
                 }
                 fim &= f.t >= DUR;
             }
@@ -670,7 +728,7 @@ public class PowerSelectScreen extends Screen {
             impI = -1;
         } else if (te > 330 && impI != cenaI && !fechando) {
             impI = cenaI;
-            if (divina(cenaI) && tem(cenaI) && abs < 0) {
+            if (divina(cenaI) && tem(cenaI) && !coberta(cenaI) && abs < 0) {
                 imp = 0;
             }
         }
@@ -710,6 +768,7 @@ public class PowerSelectScreen extends Screen {
         }
         pose = Boneco.mistura(pose, al2, 1 - exp(-d / 75));
         trocaPele += d;
+        descobre(d);
         segura(d);
         if (acordaN >= 0 && (acordaT += d) > 520) {
             acordaN = -1;
@@ -719,6 +778,34 @@ public class PowerSelectScreen extends Screen {
             notaA = Math.min(1, notaA + d / 130);
         } else {
             notaA = Math.max(0, notaA - d / 130);
+        }
+    }
+
+    // A soul just won: when its page lands the discovery starts by itself, and then goes on to the next one.
+    private void descobre(float d) {
+        if (fechando) {
+            desI = -1;
+            return;
+        }
+        if (!coberta(sel) || !folhas.isEmpty() || cenaI != sel || cenaT < 460 || T <= CENA + 460 || swapHintAt >= 0) {
+            return;
+        }
+        if (desI != sel) {
+            desI = sel;
+            des = 0;
+        }
+        boolean dv = divina(sel);
+        float antes = des;
+        des += d;
+        if (antes < Descoberta.bate(dv) && des >= Descoberta.bate(dv)) {
+            trocaPele = 0;
+            if (dv) {
+                imp = 0;
+            }
+        }
+        if (des >= Descoberta.fim(dv)) {
+            descobriu();
+            vaiPra(proximaCoberta());
         }
     }
 
@@ -737,7 +824,7 @@ public class PowerSelectScreen extends Screen {
             return;
         }
         char b = botao(sel);
-        boolean pode = (b == 'v' || b == 's') && po < 0 && abs < 0 && solta < 0 && folhas.isEmpty() && !fechando && T > CENA && swapHintAt < 0;
+        boolean pode = (b == 'v' || b == 's') && !coberta(sel) && po < 0 && abs < 0 && solta < 0 && folhas.isEmpty() && !fechando && T > CENA && swapHintAt < 0;
         if (seg != 0 && pode) {
             hold = Math.min(1, hold + d / 800);
             if (hold >= 1) {
@@ -773,14 +860,12 @@ public class PowerSelectScreen extends Screen {
                 vestida = sel;
                 fita = 0;
                 hold = 0;
-                som(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1);
             }
             if (abs > ABS) {
                 abs = -1;
                 teima = 2000;
                 if (once) {
                     po = 0;
-                    som(SoundEvents.SOUL_ESCAPE.value(), .8f, 1);
                 }
             }
         }
@@ -843,9 +928,27 @@ public class PowerSelectScreen extends Screen {
         return divina(i) ? mist(r[1], r[0], .25f) : papelClaro(r);
     }
 
-    private void paginaE(float x, float y, int i) {
+    // The left page: the soul's background (textures/gui/livro), darker to its foot so the figure stands out; the player's
+    // own kit has only the color.
+    private void paginaE(float x, float y, int i, boolean vivo) {
+        if (i == todas) {
+            paginaTodas(x, y, true, vivo);
+            return;
+        }
         int[] r = almas.get(i).r();
         boolean d = divina(i);
+        if (!inata(i)) {
+            String id = almas.get(i).power().id();
+            boolean bills = id.equals("destruction_god");
+            p.imagem(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/livro/" + id + ".png"), x, y, PW, PH, 1);
+            int escuro = bills ? mist(r[0], r[1], .6f) : mist(r[0], TINTA, .5f);
+            for (int k = 0; k < PH; k += 8) {
+                float q = k / (float) PH;
+                p.caixa(escuro, x, y + k, PW, 8, bills ? .3f + .22f * (float) Math.pow(q, 1.5) : .13f + .3f * q * q);
+            }
+            lombada(x, y, true);
+            return;
+        }
         int b = d ? 2 : 4;
         p.caixa(r[b], x, y, PW, PH);
         for (int k = 0; k < (d ? 90 : 190); k++) {
@@ -857,6 +960,79 @@ public class PowerSelectScreen extends Screen {
             p.caixa(r[b - 1], x + k, y + PH - 40 - hash(k >> 2, 8) * 4, 4, 5);
         }
         lombada(x, y, true);
+    }
+
+    // "Suas almas": Divine Souls on the left page, SubAlmas on the right one.
+    private void paginaTodas(float x, float y, boolean esquerda, boolean vivo) {
+        arrumaTurma();
+        int[] r = almas.get(todas).r();
+        int risco = esquerda ? r[2] : r[5], letra = esquerda ? r[6] : r[2];
+        p.caixa(esquerda ? mist(r[1], r[0], .25f) : papelClaro(r), x, y, PW, PH);
+        for (int k = 0; k < 150; k++) {
+            float xx = hash(k, 11) * PW;
+            p.caixa(risco, x + xx, y + hash(k, 12) * PH, Math.min(PW - xx, 1 + hash(k, 13) * 5), 1, .28f);
+        }
+        Turma.Pagina g = turma.pagina(esquerda);
+        turma.chao(x, y, esquerda, risco);
+        lombada(x, y, esquerda);
+        if (esquerda) {
+            p.titulo(tr("divines"), x + M, y + 12, 8, r[5], r[6], r[3], -1, 1);
+        } else {
+            p.texto(tr("subs"), x + M, y + 11, r[1], 7, -1, 1, true);
+        }
+        long total = almas.stream().filter(s -> s.i() != todas && !inata(s.i()) && s.divina() == esquerda).count();
+        p.texto(tr("count", g.lugares().size(), total), x + PW - M, y + 16, letra, 4, 1, 1, false);
+        if (g.lugares().isEmpty()) {
+            p.texto(tr("none_1"), x + PW / 2f, y + PH / 2f - 8, letra, 4, 0, 1, false);
+            p.texto(tr("none_2"), x + PW / 2f, y + PH / 2f + 5, letra, 4, 0, 1, false);
+        }
+        for (Turma.Lugar l : g.lugares()) {
+            String id = "turma:" + almas.get(l.i()).power().id();
+            Pele pl = pele(l.i());
+            turma.desenha(almas.get(l.i()), l, x, y, pl.tex, pl.slim, esquerda, vivo, vivo && id.equals(hov), passada);
+            if (l.i() == vestida) {
+                int f = fitaCor(r), ty = Math.round(y + l.y() - g.esc() * 34.5f - 11 - (vivo ? 1 + sin(t / 300) : 1));
+                for (int j = 0; j < 7; j++) {
+                    p.caixa(j == 0 ? mist(f, BRANCO, .35f) : f, x + l.x() - 7 + j, ty + j, (7 - j) * 2, 1);
+                }
+            }
+            if (vivo) {
+                areas.add(new Area(id, x + l.x() - l.larg() / 2, y + l.y() - g.esc() * 34, l.larg(), g.esc() * 36));
+            }
+        }
+    }
+
+    private void arrumaTurma() {
+        List<Integer> d = new ArrayList<>(), s = new ArrayList<>();
+        for (Alma a : almas) {
+            if (a.i() != todas && !inata(a.i()) && (once ? jaTeve(a.i()) : tem(a.i()))) {
+                (a.divina() ? d : s).add(a.i());
+            }
+        }
+        turma.quem(d, s, vestida + "|" + SoulSkins.selfOn());
+    }
+
+    // The note over a soul of "Suas almas".
+    private void nomeTurma(int i) {
+        boolean dv = divina(i);
+        Turma.Pagina g = turma.pagina(dv);
+        Turma.Lugar l = g.de(i);
+        if (l == null) {
+            return;
+        }
+        Alma s = almas.get(i);
+        SoulSync.Entry e = SoulSync.get(minecraft.player, s.power().id());
+        String l2 = !Progression.clientOn || minecraft.player.isCreative() ? s.uni()
+                : tr("sync_level", e.level()) + (e.points() > 0 ? ", " + tr(e.points() > 1 ? "points_spend" : "point_spend", e.points()) : "");
+        String l3 = i == vestida ? tr("in_use") : "";
+        float w = Math.max(p.larg(s.nome(), 4, true), Math.max(p.larg(l2), p.larg(l3))) + 14, h = l3.isEmpty() ? 29 : 39;
+        float X = Mth.clamp((dv ? CX - PW : CX) + l.x() - w / 2, CX - PW + 3, CX + PW - w - 3), alto = PY + l.y() - g.esc() * 36 - h - 3;
+        float Y = alto > PY + 2 ? alto : PY + l.y() + 3;
+        p.solto(TINTA, X + 2, Y + 2, w, h, .35f);
+        p.solto(s.r()[1], X, Y, w, h, 1);
+        p.texto(s.nome(), X + 7, Y + 5, s.r()[6], 4, -1, 1, true);
+        txt(l2, X + 7, Y + 17, s.r()[5]);
+        txt(l3, X + 7, Y + 27, s.r()[6]);
     }
 
     private static int fitaCor(int[] r) {
@@ -920,6 +1096,10 @@ public class PowerSelectScreen extends Screen {
 
     // The right page. vivo = the page at rest, with the mouse and what moves; else the picture for a sheet in the air.
     private void paginaD(float x, float y, int i, boolean vivo) {
+        if (i == todas) {
+            paginaTodas(x, y, false, vivo);
+            return;
+        }
         Alma s = almas.get(i);
         int[] r = s.r();
         boolean dv = divina(i), ele = i == vestida;
@@ -1132,19 +1312,25 @@ public class PowerSelectScreen extends Screen {
 
     private Pincel.Alvo foto(int i, boolean direita) {
         SoulSync.Entry e = SoulSync.get(minecraft.player, almas.get(i).power().id());
-        String k = (direita ? "D" : "E") + i + (direita ? "|" + (i == vestida) + spent + tem(i) + Progression.clientOn + e : "|" + filme);
+        boolean cob = coberta(i);
+        if (i == todas) {
+            arrumaTurma();
+        }
+        String k = (direita ? "D" : "E") + i + (cob ? "?" : i == todas ? turma.chave() : direita ? "|" + (i == vestida) + spent + tem(i) + Progression.clientOn + e : "|" + filme);
         Pincel.Alvo o = fotos.get(k);
         if (o == null) {
             if (fotos.size() >= 18) {
                 String velha = fotos.keySet().iterator().next();
-                fotos.remove(velha).apaga();
+                p.apaga(fotos.remove(velha));
             }
-            o = new Pincel.Alvo(PW, PH, S);
+            o = p.novo(PW, PH);
             p.pinta(o, () -> {
-                if (direita) {
+                if (cob) {
+                    descoberta.pagina(almas.get(i), 0, 0, direita);
+                } else if (direita) {
                     paginaD(0, 0, i, false);
                 } else {
-                    paginaE(0, 0, i);
+                    paginaE(0, 0, i, false);
                     placaPrevia(0, 0, i, false);
                 }
             });
@@ -1254,7 +1440,7 @@ public class PowerSelectScreen extends Screen {
         for (int j = 0; j < ids.size(); j++) {
             int i = ids.get(j);
             float e = Math.min(tempo(560, 240, 16, j), (capV * 400 - j * 14) / 200), v = abaS[i];
-            if (e <= 0 || (v > .02f && v < .98f) == atras) {
+            if (i == todas || e <= 0 || (v > .02f && v < .98f) == atras) {
                 continue;
             }
             int[] r = almas.get(i).r();
@@ -1279,6 +1465,10 @@ public class PowerSelectScreen extends Screen {
             float hx = k >= 0 ? xb + w - (i == vestida ? 4 : 1.5f) - 16.5f : xb - w + (i == vestida ? 4 : 1.5f) + .5f, hw = 16 * Math.max(.3f, Math.abs(k));
             hx = Math.round(hx * S) / (float) S;
             float hy = Math.round((y + (h - 16) / 2) * S) / (float) S;
+            if (coberta(i)) {
+                p.texto("?", hx + 8, y + (h - 16) / 2 + 3.5f, r[6], 5, 0, 1, true);
+                continue;
+            }
             List<Pincel.Ponta> l = caras.computeIfAbsent(pele(i).tex, q -> new ArrayList<>());
             int a = cor(BRANCO, meu ? 1 : .28f);
             quadrado(l, hx, hy, hw, 16, 8, a);
@@ -1298,19 +1488,26 @@ public class PowerSelectScreen extends Screen {
     private void capitulos(float oy) {
         int av = avista(), ca = almas.get(av).cap();
         float x = CX - PW + 8;
+        // the tab that hangs on the right end has its place kept: with long names the others get less paper around them
+        String direita = once ? tr("random") : vestida >= 0 && vestida != sel ? tr("mine") : "";
+        float sobra = CX + PW - (direita.isEmpty() ? 2 : p.larg(direita) + 21) - x - 3 * caps.size();
+        for (int n = 0; n < caps.size(); n++) {
+            sobra -= p.larg(caps.get(n).nome, n == 0 ? 4 : 3, n == 0);
+        }
+        float papel = Mth.clamp((float) Math.floor(sobra / caps.size()), 7, 17);
         for (int n = 0; n < caps.size(); n++) {
             String nome = caps.get(n).nome;
             float e = tempo(560, 240, 16, n * 2);
             boolean dv = n == 0, on = n == ca, hv = ("cap:" + n).equals(hov), dp = on && divina(av);
             int k = dv ? 4 : 3;
-            float w = p.larg(nome, k, dv) + (dv ? 20 : 17);
+            float w = p.larg(nome, k, dv) + papel + (dv && papel >= 17 ? 3 : 0);
             if (e > 0) {
                 float h = ((on ? 20 : hv ? 18 : 15) + (dv ? 4 : 0)) * passa(e, 1.6f), y = PY - 2 - h + oy;
                 p.caixa(TINTA, x + 2, y + 2, w, h, .3f);
                 // the tab of the Divine Souls is always the most lit one when you are in another chapter
                 papelzinho(dp ? papel(av) : on ? papelClaro(c) : dv ? mist(c[5], BRANCO, hv ? .5f : 0) : hv ? c[4] : divina(av) ? c[2] : mist(c[3], c[4], .35f),
                         x, y, w, Math.round(h) + 1, 4);
-                p.texto(nome, x + (dv ? 9 : 8), y + (dv ? 5.5f : on ? 6 : 4), dp ? c[6] : on || dv || hv ? c[1] : c[6], k, -1, lim(e * 2 - 1), dv);
+                p.texto(nome, x + Math.round(papel * .47f) + (dv && papel >= 17 ? 1 : 0), y + (dv ? 5.5f : on ? 6 : 4), dp ? c[6] : on || dv || hv ? c[1] : c[6], k, -1, lim(e * 2 - 1), dv);
                 areas.add(new Area("cap:" + n, x, y, w, h));
             }
             x += w + 3;
@@ -1340,7 +1537,7 @@ public class PowerSelectScreen extends Screen {
 
     // Bookmarks hanging under the worn soul: long when on, short when off.
     private void etiquetas(float oy) {
-        if (vestida != sel || once || !folhas.isEmpty() || inata(sel)) {
+        if (vestida != sel || once || !folhas.isEmpty() || inata(sel) || coberta(sel)) {
             return;
         }
         String id = almas.get(sel).power().id();
@@ -1383,26 +1580,28 @@ public class PowerSelectScreen extends Screen {
     private void figura(float oy, float d) {
         int i = cenaI;
         float te = Math.min(cenaT, T - CENA), x = CX - PW, y = PY + oy;
-        if (te <= 0) {
+        emPe = null;
+        if (te <= 0 || i == todas) {
             palco.apaga();
             return;
         }
         Alma s = almas.get(i);
         int[] r = s.r();
         boolean dv = divina(i), nt = !tem(i);
-        float px = sx * 2.6f, mx = x + PW / 2f + px, esc = dv ? 7 : 6.3f, pe = dv ? PH - 26 + sin(t / 760) * 2.5f : PH - 16, eb = (te - 90) / 340;
+        float px = sx * 2.6f, mx = x + PW / 2f + px, esc = dv ? 7.92f : 7.56f, pe = dv ? PH - 17 + sin(t / 760) * 2 : PH - 14, eb = (te - 90) / 340;
         if (dv) {
-            palco.veu(s, x, y, t, lim(te / 320) * (nt ? .5f : 1));
+            palco.veu(s, x, y, t, lim(te / 320));
         }
         if (eb <= 0) {
             return;
         }
-        // the shadow on the floor
-        for (float[] q : new float[][] {{60, 9}, {47, 6.5f}, {33, 4}}) {
-            float w = q[0] * lim(eb) * (dv ? .8f : 1);
+        // the shadow on the floor (Freeza's background is space)
+        boolean chao = !dv && !s.power().id().equals("freeza");
+        for (float[] q : chao ? new float[][] {{60, 9}, {47, 6.5f}, {33, 4}} : new float[0][]) {
+            float w = q[0] * lim(eb);
             for (int j = (int) -q[1]; j <= q[1]; j++) {
                 float m = w * Mth.sqrt(Math.max(0, 1 - j * j / (q[1] * q[1])));
-                p.caixa(TINTA, mx - m, y + PH - 15 + j, m * 2, 1, .14f);
+                p.caixa(TINTA, mx - m, y + PH - 15 + j, m * 2, 1, inata(i) ? .14f : .24f);
             }
         }
         float resp = .5f + .5f * sin(t / 620), yaw = 24 + giro + sx * 5;
@@ -1425,10 +1624,17 @@ public class PowerSelectScreen extends Screen {
             Boneco.desenha(p, pl.tex, faces);
             p.chapa(BRANCO, W, H);
         });
+        boolean orbe = !inata(i) && !coberta(i);
+        float ent = sai((te - 260) / 700), ocy = y + pe + sy - esc * 15.5f;
+        cristal.anda(d, abs >= 0 ? 1 : botao(sel) == 'v' ? hold : 0, abs >= 0);
+        if (orbe) {
+            cristal.orbita(s, mx, ocy, ent, false, !nt, t);
+        }
         float k = passa(eb, 1.7f), pul = abs >= 520 ? 1 + .1f * exp(-(abs - 520) / 160) : dv ? 1 + .07f * exp(-imp / 110) : 1;
+        emPe = new float[] {Math.round(mx * S) / (float) S, y + pe + sy, pul, k * pul};
         p.ps.pushPose();
-        p.ps.translate(Math.round(mx * S) / (float) S, y + pe + sy, 0);
-        p.ps.scale(pul, k * pul, 1);
+        p.ps.translate(emPe[0], emPe[1], 0);
+        p.ps.scale(emPe[2], emPe[3], 1);
         if (!dv) {
             p.alvo(vulto, 0, 0, W, H, -W / 2 + 4.67f, -B + 2.67f, W, H, TINTA, .3f);
         }
@@ -1446,6 +1652,9 @@ public class PowerSelectScreen extends Screen {
             p.alvo(vulto, 0, 0, W, H, -W / 2, -B, W, H, BRANCO, lim(br));
         }
         p.ps.popPose();
+        if (orbe) {
+            cristal.orbita(s, mx, ocy, ent, true, !nt, t);
+        }
         if (nt && eb > 1) {
             p.ps.pushPose();
             p.ps.translate(Math.round(mx - 18), Math.round(y + pe - esc * 18 - 20), 0);
@@ -1454,6 +1663,49 @@ public class PowerSelectScreen extends Screen {
             p.ps.popPose();
         }
         areas.add(new Area("boneco", mx - 60, y + pe - esc * 33, 120, esc * 33));
+    }
+
+    // The pages of a soul not yet seen: covered, with the figure's shape, until the wave of the discovery opens them.
+    private void capa(float y, int ie, int id) {
+        if (!coberta(sel)) {
+            return;
+        }
+        Alma s = almas.get(sel);
+        boolean dv = s.divina(), vendo = descobrindo();
+        float f = vendo ? Descoberta.onda(des, dv) : -1;
+        if (f >= 1.1f) {
+            return;
+        }
+        Runnable tudo = () -> {
+            if (id == sel) {
+                descoberta.pagina(s, CX, y, true);
+            }
+            if (ie != sel) {
+                return;
+            }
+            descoberta.pagina(s, CX - PW, y, false);
+            if (cenaI != sel || emPe == null) {
+                return;
+            }
+            float u = vendo ? lim(des / Descoberta.bate(dv)) : 0, W = 300, H = 320, B = H - 27, o = (2 + u * 5) / 3;
+            p.ps.pushPose();
+            p.ps.translate(emPe[0] + sin(t * .11) * u * u * 1.7f, emPe[1], 0);
+            p.ps.scale(emPe[2], emPe[3], 1);
+            for (int a = 0; a < 8; a++) {
+                p.alvo(vulto, 0, 0, W, H, -W / 2 + cos(a / 8f * TAU) * o, -B + sin(a / 8f * TAU) * o, W, H, mist(s.r()[dv ? 4 : 3], BRANCO, u * u * .9f), 1);
+            }
+            // no light through the hair's breadth between the body and the legs
+            float esc = dv ? 7.92f : 7.56f;
+            int dentro = mist(s.r()[0], BRANCO, entra((u - .8f) / .2f));
+            p.solto(dentro, -esc * 1.5f, -esc * 13.5f, esc * 3, esc * 2.2f, 1);
+            p.alvo(vulto, 0, 0, W, H, -W / 2, -B, W, H, dentro, 1);
+            p.ps.popPose();
+        };
+        if (f <= -1) {
+            tudo.run();
+        } else {
+            descoberta.abre(s, f, tudo);
+        }
     }
 
     // ---------------------------------------------------------------- "Ver prévia"
@@ -1705,24 +1957,27 @@ public class PowerSelectScreen extends Screen {
         }
         float at = abs > 540 ? sai((abs - 540) / 170) * (1 - entra((abs - 1400) / 300)) : 0;
         if (at > 0) {
-            float k = divina(sel) ? 12 : 9, z = Mth.lerp(sai((abs - 540) / 170), 1.7f, 1);
+            float k = divina(sel) ? 10 : 9, z = Mth.lerp(sai((abs - 540) / 170), 1.7f, 1);
             String s = tr("absorbed");
             p.ps.pushPose();
-            p.ps.translate(cx, y + 222, 0);
+            p.ps.translate(cx, y + 228, 0);
             p.ps.scale(z, z, 1);
-            p.titulo(s, -p.larg(s, k, true) / 2, 0, k, c[4], c[5], c[0], PAPEL, at);
+            p.titulo(s, -p.larg(s, k, true) / 2, -3.5f * p.passo(k), k, c[4], c[5], c[0], PAPEL, at);
             p.ps.popPose();
         }
         if (po >= 0) {
             po(x);
         }
+        if (hov != null && hov.startsWith("turma:") && quieto) {
+            nomeTurma(indice(hov.substring(6)));
+        }
         // the name of the tab under the mouse
-        if (hov != null && hov.startsWith("alma:") && quieto) {
+        if (hov != null && hov.startsWith("alma:") && (quieto || coberta(sel))) {
             int i = indice(hov.substring(5));
             Area a = areas.stream().filter(q -> q.id.equals(hov)).findFirst().orElse(null);
             if (i >= 0 && i != sel && a != null) {
                 int[] r = almas.get(i).r();
-                String s = tem(i) ? almas.get(i).nome() : tr("not_yours", almas.get(i).nome());
+                String s = coberta(i) ? tr("new_soul") : tem(i) ? almas.get(i).nome() : tr("not_yours", almas.get(i).nome());
                 float w = p.larg(s) + 12, X = a.x > CX ? a.x - w - 3 : a.x + a.w + 3, Y = a.y + .5f;
                 p.solto(TINTA, X + 1, Y + 2, w, 14, .3f);
                 p.solto(r[1], X, Y, w, 14, 1);
@@ -1745,8 +2000,7 @@ public class PowerSelectScreen extends Screen {
 
     // When each point of the book goes: from the right edge to the left, in patches.
     private float quando(float x, float y) {
-        float r = Palco.ruido(x / 20, y / 20, 9) * .55f + Palco.ruido(x / 9.4f, y / 9.4f, 10) * .3f + Palco.ruido(x / 4.7f, y / 4.7f, 11) * .15f;
-        return Mth.clamp((1 - (x - CX + PW + 10) / (PW * 2 + 20)) * .42f + (r - .3f) * .45f, 0, .64f);
+        return Mth.clamp((1 - (x - CX + PW + 10) / (PW * 2 + 20)) * .42f + (Palco.manchas(x, y) - .3f) * .45f, 0, .64f);
     }
 
     private void esfarela() {
@@ -1808,10 +2062,12 @@ public class PowerSelectScreen extends Screen {
         if (seg == 1 && !"botao".equals(hov)) {
             seg = 0;
         }
+        passada = d;
         passo(d);
         if (minecraft.screen != this) {
             return;
         }
+        ouve(d);
         if (fechando && T <= 0) {
             super.onClose();
             return;
@@ -1824,12 +2080,15 @@ public class PowerSelectScreen extends Screen {
         p.comeca(g, S);
         try {
             fundo(w.getWidth() / (float) S, w.getHeight() / (float) S);
-            float tr = Math.max(treme() * (divina(sel) ? 5 : 2.3f), imp < 230 ? (1 - imp / 230) * 2.3f : 0);
+            float tr = Math.max(treme() * (divina(sel) ? 5 : 2.3f), imp < 230 ? (1 - imp / 230) * 2.3f : 0), b = Descoberta.bate(divina(sel));
+            if (descobrindo() && des > b) {
+                tr = Math.max(tr, lim(1 - (des - b) / (divina(sel) ? 620 : 320)) * (divina(sel) ? 6 : 2.7f));
+            }
             p.ps.pushPose();
             p.ps.translate(Math.round(sin(t * .09) * tr * S) / (float) S, Math.round(cos(t * .13) * tr * .6f * S) / (float) S, 0);
             if (po >= 0) {
                 if (cena == null) {
-                    cena = new Pincel.Alvo(640, 360, S);
+                    cena = p.novo(640, 360);
                 }
                 p.pinta(cena, () -> {
                     quadro(d);
@@ -1841,7 +2100,7 @@ public class PowerSelectScreen extends Screen {
                 quadro(d);
             }
             p.ps.popPose();
-            if (swapHintAt < 0 && swapHintPending && T >= FIM && abs < 0 && po < 0 && folhas.isEmpty()) {
+            if (swapHintAt < 0 && swapHintPending && T >= FIM && abs < 0 && po < 0 && folhas.isEmpty() && proximaCoberta() < 0) {
                 swapHintPending = false;
                 swapHintAt = agora;
                 seg = 0;
@@ -1888,7 +2147,7 @@ public class PowerSelectScreen extends Screen {
         int ie, id;
         boolean abrindo = T < 190 + 5 * 95 + 460;
         if (abrindo) {
-            int n = almas.size();
+            int n = todas;
             int[] ids = new int[7];
             for (int k = 0; k < 7; k++) {
                 ids[k] = k == 6 ? sel : Math.floorMod(sel - (6 - k) * 2, n);
@@ -1910,15 +2169,16 @@ public class PowerSelectScreen extends Screen {
                 voo.add(ida ? new Voo(f.de, f.alvo, e, k) : new Voo(f.alvo, f.de, 1 - e, -k));
             }
         }
-        boolean quieto = folhas.isEmpty() && !abrindo && abs < 0 && po < 0 && T >= CENA && !fechando;
+        boolean quieto = !coberta(sel) && folhas.isEmpty() && !abrindo && abs < 0 && po < 0 && T >= CENA && !fechando;
         livro(oy);
         float x = CX - PW, y = PY + oy;
-        paginaE(x, y, ie);
+        paginaE(x, y, ie, quieto);
         paginaD(CX, y, id, folhas.isEmpty() && !abrindo);
-        if (!quieto) {
-            areas.removeIf(a -> a.id.startsWith("skill:") || a.id.equals("botao"));
-        }
         figura(oy, dt);
+        if (!quieto) {
+            boolean cob = coberta(sel);
+            areas.removeIf(a -> a.id.startsWith("skill:") || a.id.startsWith("turma:") || a.id.equals("botao") || cob && a.id.equals("boneco"));
+        }
         if (folhas.isEmpty() && !abrindo) {
             placaPrevia(x, y, ie, quieto);
         }
@@ -1928,12 +2188,16 @@ public class PowerSelectScreen extends Screen {
         if (filmeT > 0) {
             paginaFilme(x, y, quieto);
         }
+        capa(y, ie, id);
         voo.stream().filter(f -> f.p < .5f).sorted((a, b) -> b.k - a.k).forEach(f -> folha(foto(f.frente, true), foto(f.verso, false), f.p, oy));
         voo.stream().filter(f -> f.p >= .5f).sorted((a, b) -> a.k - b.k).forEach(f -> folha(foto(f.frente, true), foto(f.verso, false), f.p, oy));
         abas(oy, false);
         videoGrande(y);
         if (po < 0) {
             brilho(oy, quieto && grandeT <= 0);
+        }
+        if (descobrindo()) {
+            descoberta.brilho(almas.get(sel), cristal, des, t, y, tr(divina(sel) ? "new_divine" : "new_sub"));
         }
     }
 
@@ -1969,7 +2233,127 @@ public class PowerSelectScreen extends Screen {
     }
 
     private void click() {
-        som(SoundEvents.UI_BUTTON_CLICK.value(), 1, .25f);
+        som.toca("clica", -11);
+    }
+
+    private void tranca() {
+        som.junto("tranca", -9, 1, .04f, 250);
+    }
+
+    // ---------------------------------------------------------------- sounds
+
+    // the last frame, to hear what changed
+    private float aT = 0, aHold = 0, aAbs = -1, aDes = 0, aImp = 999, aPo = -1, aSolta = -1, folhaEm = -999, impEm = -999;
+    private int aDesI = -1, aAcorda = -1;
+    private String aHov;
+    private boolean aFechando = false;
+    private Sons.Som puxa, sobe, nevoa;
+
+    private boolean chegou(float v) {
+        return !fechando && aT < v && T >= v;
+    }
+
+    private static Sons.Som corta(Sons.Som s, float ms) {
+        if (s != null) {
+            s.corta(ms);
+        }
+        return null;
+    }
+
+    private void ouve(float d) {
+        som.passo(d);
+        // opening and closing
+        if (chegou(30)) {
+            som.toca("abre", -9, .92f);
+        }
+        if (chegou(215)) {
+            som.toca("leque", -6, .95f);
+        }
+        if (chegou(560)) {
+            som.folha(-2);
+        }
+        if (chegou(980)) {
+            som.folha(1);
+            som.toca("clica", -17, .7f);
+        }
+        if (fechando && !aFechando) {
+            som.toca("leque", -9, 1.1f);
+        }
+        if (fechando && aT >= 560 && T < 560) {
+            som.toca("fecha", -5, .9f);
+        }
+        if (hov != null && !hov.equals(aHov) && !hov.equals("boneco") && !hov.equals("video")) {
+            som.junto("passa", -15, 1, .05f, 40);
+        }
+        // holding pulls, and it fades when let go before the end
+        boolean absorve = botao(sel) == 'v', dv = divina(sel);
+        if (hold > 0 && aHold == 0 && abs < 0 && seg != 0) {
+            puxa = corta(puxa, 40);
+            puxa = som.toca("puxa", absorve ? -7 : -13, absorve ? 1 : .8f);
+        }
+        if (hold == 0 && abs < 0) {
+            puxa = corta(puxa, 120);
+        }
+        if (abs >= 520 && aAbs >= 0 && aAbs < 520) {
+            puxa = corta(puxa, 50);
+            som.toca(dv ? "forcadv" : "forca", dv ? -1 : -4);
+            som.toca("aco", dv ? -7 : -10, dv ? .9f : 1.08f);
+            if (dv) {
+                som.toca("grave", -6);
+            }
+            som.toca("brilha", -15, 1, 0, 140);
+        }
+        if (solta >= 0 && aSolta < 0) {
+            som.toca("solta", -8, .95f);
+        }
+        if (acordaN >= 0 && aAcorda < 0) {
+            som.toca("skill", -5);
+            som.toca("faisca", -13, 1, 0, 120);
+        }
+        // a Divine Soul landing on its page
+        if (imp < aImp && imp < 100 && !descobrindo() && t - impEm > 500) {
+            impEm = t;
+            som.toca("grave", -13, 1.1f);
+        }
+        // the discovery: the rise ends exactly on the hit
+        if (descobrindo()) {
+            float b = Descoberta.bate(dv);
+            if (aDesI != desI) {
+                sobe = som.toca(dv ? "sobedv" : "sobe", dv ? -5 : -7);
+                nevoa = som.toca("nevoa", -17, .9f);
+            } else if (aDes < b && des >= b) {
+                sobe = corta(sobe, 30);
+                som.toca(dv ? "forcadv" : "forca", dv ? 0 : -3);
+                if (dv) {
+                    som.toca("grave", -4);
+                    som.toca("sagrado", -9, 1, 0, 90);
+                } else {
+                    som.toca("aco", -10, 1.05f);
+                    som.toca("brilha", -9, 1, 0, 160);
+                }
+                som.toca("faisca", -11, 1, 0, 230);
+            }
+        } else if (aDesI >= 0) {
+            sobe = corta(sobe, 100);
+            nevoa = corta(nevoa, 500);
+        }
+        // the one-use book turning to dust
+        if (po >= 0 && aPo < 0) {
+            som.toca("solta", -7, .7f);
+            som.toca("nevoa", -9);
+            som.toca("brilha", -15, .8f, 0, 250);
+        }
+        aT = T;
+        aHov = hov;
+        aHold = hold;
+        aAbs = abs;
+        aDes = des;
+        aDesI = descobrindo() ? desI : -1;
+        aImp = imp;
+        aPo = po;
+        aSolta = solta;
+        aAcorda = acordaN;
+        aFechando = fechando;
     }
 
     private void fechaDica() {
@@ -1995,7 +2379,9 @@ public class PowerSelectScreen extends Screen {
         if (T < CENA) {
             // a click skips the opening
             T = CENA;
-            sons = 6;
+            return true;
+        }
+        if (pula()) {
             return true;
         }
         if (grande) {
@@ -2009,27 +2395,39 @@ public class PowerSelectScreen extends Screen {
         }
         String valor = a.substring(a.indexOf(':') + 1);
         switch (a.contains(":") ? a.substring(0, a.indexOf(':')) : a) {
-            case "alma" -> vaiPra(indice(valor));
-            case "cap" -> capitulo(Integer.parseInt(valor));
-            case "minha" -> vaiPra(vestida);
+            case "alma", "turma" -> vaiPra(indice(valor));
+            case "cap" -> {
+                click();
+                capitulo(Integer.parseInt(valor));
+            }
+            case "minha" -> {
+                click();
+                vaiPra(vestida);
+            }
             case "sorte" -> {
                 click();
                 sorteia();
             }
-            case "botao" -> seg = 1;
+            case "botao" -> {
+                char b = botao(sel);
+                if (b == 'n' || b == 'j') {
+                    tranca();
+                }
+                seg = 1;
+            }
             case "boneco" -> {
                 arrasta = true;
                 arrX = x;
                 arrG = giro;
             }
             case "pele" -> {
-                click();
                 trocaPele = 0;
                 SoulSkins.toggleSelf(almas.get(sel).power().id());
+                som.toca("liga", -10, SoulSkins.selfOn() ? 1.1f : .85f);
             }
             case "roupa" -> {
-                click();
                 Outfits.toggleSelf(almas.get(sel).power().id());
+                som.toca("liga", -10, Outfits.selfOn() ? 1.1f : .85f);
             }
             case "previa" -> previa();
             case "clipe" -> {
@@ -2058,12 +2456,12 @@ public class PowerSelectScreen extends Screen {
     }
 
     private void previa() {
-        if (Previas.of(almas.get(sel).power().id()).isEmpty() || abs >= 0 || po >= 0 || auto || seg == 3) {
+        if (Previas.of(almas.get(sel).power().id()).isEmpty() || abs >= 0 || po >= 0 || auto || seg == 3 || coberta(sel)) {
             return;
         }
         filme = !filme;
         grande = false;
-        vira();
+        som.folha(0);
     }
 
     private void skill(Alma.Skill k) {
@@ -2074,7 +2472,6 @@ public class PowerSelectScreen extends Screen {
             if (acordaN >= 0) {
                 return;
             }
-            click();
             acordaN = k.n();
             acordaT = 0;
             PacketDistributor.sendToServer(new ModPayloads.AwakenSkill(almas.get(sel).power().id(), k.slot()));
@@ -2087,6 +2484,8 @@ public class PowerSelectScreen extends Screen {
         if (q >= 0) {
             click();
             toca(q);
+        } else if (!desperta(sel, k)) {
+            tranca();
         }
     }
 
@@ -2130,9 +2529,10 @@ public class PowerSelectScreen extends Screen {
             return true;
         }
         if (segurar) {
-            if (seg == 0) {
+            if (!presa && !pula() && seg == 0) {
                 seg = 2;
             }
+            presa = true;
             return true;
         }
         switch (key) {
@@ -2150,6 +2550,7 @@ public class PowerSelectScreen extends Screen {
 
     @Override
     public boolean keyReleased(int key, int scan, int mods) {
+        presa = false;
         if (seg == 2) {
             seg = 0;
         }
@@ -2173,8 +2574,10 @@ public class PowerSelectScreen extends Screen {
     @Override
     public void removed() {
         fechaVideo();
+        som.fecha();
         DespertarFx.bookClosed();
         soltaAlvos();
+        descoberta.fecha();
         if (palco != null) {
             palco.fecha();
             palco = null;

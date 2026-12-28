@@ -75,5 +75,8 @@ espera 5
 devc print livro4/10
 espera 5
 devc print livro4/11
-espera 40
+espera 60
+devc tecla u 2
+espera 80
+devc print livro4/12-abre-depois
 devc sair

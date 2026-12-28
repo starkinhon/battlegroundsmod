@@ -72,6 +72,23 @@ public final class Pincel {
         }
     }
 
+    // In the middle of a frame a target is made and freed only through here: both leave Minecraft's own one unbound, and what
+    // was waiting to be drawn would be lost.
+    public Alvo novo(int w, int h) {
+        solta();
+        Alvo o = new Alvo(w, h, S);
+        atual.bindWrite(true);
+        return o;
+    }
+
+    public void apaga(Alvo... os) {
+        solta();
+        for (Alvo o : os) {
+            o.apaga();
+        }
+        atual.bindWrite(true);
+    }
+
     public void comeca(GuiGraphics g, int s) {
         Minecraft mc = Minecraft.getInstance();
         g.flush();

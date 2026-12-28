@@ -896,20 +896,32 @@ public final class ModPayloads {
     }
 
     // Server -> client: every soul's Sincronia (power/SoulSync), whether skills are gated, and the player's tier.
-    public record SyncSoulSync(net.minecraft.nbt.CompoundTag map, boolean on, int tier) implements CustomPacketPayload {
+    public record SyncSoulSync(net.minecraft.nbt.CompoundTag map, boolean on, int tier, java.util.List<String> unseen) implements CustomPacketPayload {
         public static final Type<SyncSoulSync> TYPE = payloadType("sync_soul_sync");
         public static final StreamCodec<ByteBuf, SyncSoulSync> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.COMPOUND_TAG, SyncSoulSync::map,
                 ByteBufCodecs.BOOL, SyncSoulSync::on,
                 ByteBufCodecs.VAR_INT, SyncSoulSync::tier,
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), SyncSoulSync::unseen,
                 SyncSoulSync::new);
 
         void applyTo(Player player) {
-            com.starkinhon.battlegroundsmod.power.SoulSync.apply(player, map, on);
+            com.starkinhon.battlegroundsmod.power.SoulSync.apply(player, map, on, unseen);
         }
 
         @Override
         public Type<SyncSoulSync> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: this soul's page was discovered in the Livro das Almas.
+    public record SoulSeen(String power) implements CustomPacketPayload {
+        public static final Type<SoulSeen> TYPE = payloadType("soul_seen");
+        public static final StreamCodec<ByteBuf, SoulSeen> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(SoulSeen::new, SoulSeen::power);
+
+        @Override
+        public Type<SoulSeen> type() {
             return TYPE;
         }
     }
@@ -2913,6 +2925,8 @@ public final class ModPayloads {
             }
         }));
         registrar.playToClient(SyncSoulSync.TYPE, SyncSoulSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
+        registrar.playToServer(SoulSeen.TYPE, SoulSeen.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.power.SoulSync.seen(context.player(), payload.power())));
         registrar.playToServer(AwakenSkill.TYPE, AwakenSkill.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 com.starkinhon.battlegroundsmod.power.SoulSync.awaken(player, payload.power(), payload.slot());

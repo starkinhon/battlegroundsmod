@@ -1,0 +1,29 @@
+# Livro das Almas: a alma nova que ficou sem ver continua esperando depois de sair do mundo e de morrer, e só toca uma vez.
+# Rodar depois do livro-descoberta, no mesmo mundo (ou no mesmo servidor, com -PservidorLocal).   (lang:pt_br)
+dev preparar
+espera 60
+gamemode survival
+devc janela 854 480
+espera 20
+kill @s
+espera 40
+devc print relog/00-morto
+devc renascer
+espera 60
+devc tecla u 2
+espera 40
+devc print relog/01-coberta
+espera 130
+devc print relog/02-fim
+devc alvo cap 5
+devc clique
+espera 60
+devc print relog/03-suas
+devc tecla escape 2
+espera 40
+devc tecla u 2
+espera 60
+devc print relog/04-de-novo
+devc tecla escape 2
+espera 30
+devc sair
