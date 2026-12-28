@@ -45,8 +45,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -87,8 +85,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // - red dragonflies by day (stop in the air, dart 2 to 5 blocks, sometimes touch the water), crows crossing the sky, the
 //   shishi-odoshi by the tea house (fills, tips into the pond and knocks back on its stone: "kon");
 // - the screen (fx_jjgrade): warm saturation by day; at night indigo edges, never a dark veil;
-// - sounds built from noise and tones (tools/sounds/kyoto_sounds.py): leaves in the wind, a far temple bell, crows, the
-//   bell cricket at night, bamboo knocking in the gusts, the shishi-odoshi.
+// - the crow's call and the shishi-odoshi's knock (the biome's own sound is BiomeAmbience's).
 public final class KyotoAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WIND = 0.5;
@@ -217,8 +214,6 @@ public final class KyotoAirFx {
     private static Shishi shishi;
 
     // sounds
-    private static LeafLoop leafLoop;
-    private static double nextBell = 8, nextBug, nextKnock;
 
     private KyotoAirFx() {
     }
@@ -1096,10 +1091,6 @@ public final class KyotoAirFx {
         firstPass = true;
         scanRow = -SCAN - 1;
         next = new Scan();
-        if (leafLoop != null) {
-            leafLoop.end();
-            leafLoop = null;
-        }
         if (all) {
             cur = new Scan();
             next = new Scan();
@@ -2524,48 +2515,6 @@ public final class KyotoAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (leafLoop == null || !mc.getSoundManager().isActive(leafLoop)) {
-            leafLoop = new LeafLoop();
-            mc.getSoundManager().play(leafLoop);
-        }
-        double t = level.getGameTime() / 20.0;
-        double w = wind(p.x, p.z, t)[2];
-        leafGust = (float) w;
-        double dt = 0.05;
-        nextBell -= dt;
-        if (nextBell < 0) {
-            // a temple bell far off, from some side
-            double a = rnd() * Mth.TWO_PI;
-            play(level, p.x + Math.cos(a) * 30, p.y + 8, p.z + Math.sin(a) * 30, ModSounds.KYOTO_SINO.get(), 2.6f, 1f);
-            nextBell = 40 + rnd() * 30;
-        }
-        nextBug -= dt;
-        if (night > 0.6f && nextBug < 0) {
-            // the bell cricket: a high trembling "riiin" in phrases, from the grass round the player
-            double a = rnd() * Mth.TWO_PI, r = 5 + rnd() * 9;
-            double x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r;
-            int g = top(level, x, z);
-            play(level, x, (g < -900 ? p.y : g + 1), z, ModSounds.KYOTO_SUZUMUSHI.get(), 0.45f, 0.96f + (float) rnd() * 0.08f);
-            nextBug = 0.9 + rnd() * 1.6;
-        }
-        nextKnock -= dt;
-        // bamboo knocking together in a gust (only near a grove)
-        if (w > 0.55 && nextKnock < 0) {
-            double[] best = null;
-            int n = 0;
-            for (double[] b : cur.bamboo) {
-                if (Math.abs(b[0] - p.x) < 12 && Math.abs(b[2] - p.z) < 12) {
-                    n++;
-                    if (best == null || rnd() < 1.0 / n) {
-                        best = b;
-                    }
-                }
-            }
-            if (n > 2) {
-                play(level, best[0], best[1] + 3, best[2], ModSounds.KYOTO_BAMBU.get(), 0.6f, 0.8f + (float) rnd() * 0.5f);
-            }
-            nextKnock = 0.15 + rnd() * 0.9;
-        }
         if (shishi != null && shishi.knock) {
             shishi.knock = false;
             play(level, shishi.x, shishi.y + 0.5, shishi.z, ModSounds.KYOTO_SHISHI.get(), 1.6f, 0.97f + (float) rnd() * 0.06f);
@@ -2574,39 +2523,6 @@ public final class KyotoAirFx {
             crowCall = false;
             Crow c = crows.get(0);
             play(level, c.x, c.y, c.z, ModSounds.KYOTO_CORVO.get(), 3.5f, 0.9f + (float) rnd() * 0.2f);
-        }
-    }
-
-    private static float leafGust;
-
-    // The leaves in the wind, all round the player, rising with the gusts.
-    private static final class LeafLoop extends AbstractTickableSoundInstance {
-        LeafLoop() {
-            super(ModSounds.KYOTO_FOLHAS.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = (0.2f + 0.8f * leafGust) * 0.55f * strength;
-            pitch = 0.95f + 0.1f * leafGust;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }

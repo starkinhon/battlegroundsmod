@@ -21,8 +21,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -54,8 +52,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   drifts with the wind and goes out. More of them near the cage, where the village locked away whoever saw curses;
 // - the screen (fx_jjgrade): a dull olive swamp by day; a cold teal at night, so the lanterns' light stays warm (never
 //   darkening);
-// - sounds built from noise and tones (tools/sounds/aldeia_sounds.py): the rice in the gusts, the evening cicada by day,
-//   the frogs at night, a bubble popping close by.
+// - the bubbles' pop (the biome's own sound is BiomeAmbience's).
 public final class AldeiaAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WIND = 0.6;
@@ -134,9 +131,6 @@ public final class AldeiaAirFx {
     private static double nextWisp = 2;
 
     // sounds
-    private static RiceLoop riceLoop;
-    private static float windGust;
-    private static double nextFrog = 1, nextCicada = 2;
     private static int pops;
 
     private AldeiaAirFx() {
@@ -352,10 +346,6 @@ public final class AldeiaAirFx {
         WISPS.clear();
         nextWisp = 2;
         bubAcc = 0;
-        if (riceLoop != null) {
-            riceLoop.end();
-            riceLoop = null;
-        }
         if (all) {
             cur = new Scan();
             MOTHS.clear();
@@ -892,66 +882,11 @@ public final class AldeiaAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (riceLoop == null || !mc.getSoundManager().isActive(riceLoop)) {
-            riceLoop = new RiceLoop();
-            mc.getSoundManager().play(riceLoop);
-        }
-        double t = (level.getGameTime() % 240000L) / 20.0, dt = 0.05;
-        windGust = (float) gust(p.x, p.z, t);
-        float n = Mth.clamp((0.8f - level.getSkyDarken(1f)) / 0.6f, 0, 1);
-        if (n > 0.5f) {
-            // the paddy frogs: short croaks in a row, each frog its own pitch
-            nextFrog -= dt;
-            if (nextFrog < 0) {
-                double a = rnd() * Mth.TWO_PI, r = 5 + rnd() * 14;
-                play(level, p.x + Math.cos(a) * r, p.y, p.z + Math.sin(a) * r, ModSounds.ALDEIA_SAPO.get(), 1.2f, 0.85f + (float) rnd() * 0.3f);
-                nextFrog = 0.3 + rnd() * 1.2;
-            }
-        } else {
-            // higurashi: "ka-na-ka-na", notes falling and fading
-            nextCicada -= dt;
-            if (nextCicada < 0) {
-                double a = rnd() * Mth.TWO_PI, r = 8 + rnd() * 14;
-                play(level, p.x + Math.cos(a) * r, p.y + 4, p.z + Math.sin(a) * r, ModSounds.ALDEIA_HIGURASHI.get(), 1.3f, 0.97f + (float) rnd() * 0.06f);
-                nextCicada = 4 + rnd() * 6;
-            }
-        }
         // a gas bubble popping close by
         if (pops > 0) {
             pops = 0;
             double a = rnd() * Mth.TWO_PI;
             play(level, p.x + Math.cos(a) * 4, p.y - 1, p.z + Math.sin(a) * 4, ModSounds.ALDEIA_BOLHA.get(), 0.5f, 0.9f + (float) rnd() * 0.3f);
-        }
-    }
-
-    // The rice rustling in the gusts, all round the player; louder and higher with the gust.
-    private static final class RiceLoop extends AbstractTickableSoundInstance {
-        RiceLoop() {
-            super(ModSounds.ALDEIA_ARROZ.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = (0.18f + 0.82f * windGust) * 0.5f * strength;
-            pitch = 0.85f + 0.5f * windGust;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }

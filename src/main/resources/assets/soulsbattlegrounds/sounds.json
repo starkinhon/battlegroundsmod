@@ -41,38 +41,25 @@
       "soulsbattlegrounds:hakaizinho_pulverizar"
     ]
   },
-  "colonia_vento": {
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:colonia_vento",
-        "stream": true
-      }
-    ]
-  },
   "colonia_fogo": {
+    "subtitle": "subtitles.soulsbattlegrounds.colonia_fogo",
     "sounds": [
       {
-        "name": "soulsbattlegrounds:colonia_fogo",
+        "name": "soulsbattlegrounds:bioma/fogo_perto",
+        "volume": 0.35,
+        "attenuation_distance": 40,
         "stream": true
       }
-    ]
-  },
-  "colonia_desabamento": {
-    "subtitle": "subtitles.soulsbattlegrounds.colonia_desabamento",
-    "sounds": [
-      "soulsbattlegrounds:colonia_desabamento"
     ]
   },
   "colonia_estrondo": {
     "subtitle": "subtitles.soulsbattlegrounds.colonia_estrondo",
     "sounds": [
-      "soulsbattlegrounds:colonia_estrondo"
-    ]
-  },
-  "shibuya_cidade": {
-    "subtitle": "subtitles.soulsbattlegrounds.shibuya_cidade",
-    "sounds": [
-      "soulsbattlegrounds:shibuya_cidade"
+      {
+        "name": "soulsbattlegrounds:bioma/explosao_longe1",
+        "volume": 0.4,
+        "attenuation_distance": 80
+      }
     ]
   },
   "shibuya_neon": {
@@ -84,19 +71,31 @@
   "shibuya_estalo": {
     "subtitle": "subtitles.soulsbattlegrounds.shibuya_estalo",
     "sounds": [
-      "soulsbattlegrounds:shibuya_estalo"
+      {
+        "name": "soulsbattlegrounds:bioma/faisca_curta1",
+        "volume": 0.25,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/faisca_curta2",
+        "volume": 0.25,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/faisca_curta3",
+        "volume": 0.25,
+        "attenuation_distance": 24
+      }
     ]
   },
   "shibuya_vapor": {
     "subtitle": "subtitles.soulsbattlegrounds.shibuya_vapor",
     "sounds": [
-      "soulsbattlegrounds:shibuya_vapor"
-    ]
-  },
-  "shibuya_carro": {
-    "subtitle": "subtitles.soulsbattlegrounds.shibuya_carro",
-    "sounds": [
-      "soulsbattlegrounds:shibuya_carro"
+      {
+        "name": "soulsbattlegrounds:bioma/vapor1",
+        "volume": 0.3,
+        "attenuation_distance": 14
+      }
     ]
   },
   "shibuya_sirene": {
@@ -105,204 +104,116 @@
       "soulsbattlegrounds:shibuya_sirene"
     ]
   },
-  "shibuya_sirene_longe": {
-    "subtitle": "subtitles.soulsbattlegrounds.shibuya_sirene_longe",
-    "sounds": [
-      "soulsbattlegrounds:shibuya_sirene_longe"
-    ]
-  },
-  "metro_ronco": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_ronco",
-    "sounds": [
-      "soulsbattlegrounds:metro_ronco"
-    ]
-  },
-  "metro_motor": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_motor",
-    "sounds": [
-      "soulsbattlegrounds:metro_motor"
-    ]
-  },
-  "metro_freio": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_freio",
-    "sounds": [
-      "soulsbattlegrounds:metro_freio"
-    ]
-  },
-  "metro_trilho": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_trilho",
-    "sounds": [
-      "soulsbattlegrounds:metro_trilho"
-    ]
-  },
   "metro_porta": {
     "subtitle": "subtitles.soulsbattlegrounds.metro_porta",
     "sounds": [
-      "soulsbattlegrounds:metro_porta"
-    ]
-  },
-  "metro_aviso": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_aviso",
-    "sounds": [
-      "soulsbattlegrounds:metro_aviso"
-    ]
-  },
-  "metro_chegada": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_chegada",
-    "sounds": [
-      "soulsbattlegrounds:metro_chegada"
-    ]
-  },
-  "metro_pinpon": {
-    "subtitle": "subtitles.soulsbattlegrounds.metro_pinpon",
-    "sounds": [
-      "soulsbattlegrounds:metro_pinpon"
+      {
+        "name": "soulsbattlegrounds:bioma/trem_porta1",
+        "volume": 0.75,
+        "attenuation_distance": 40
+      }
     ]
   },
   "metro_melodia": {
     "subtitle": "subtitles.soulsbattlegrounds.metro_melodia",
     "sounds": [
-      "soulsbattlegrounds:metro_melodia"
-    ]
-  },
-  "kyoto_folhas": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:kyoto_folhas",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/trem_sinal1",
+        "volume": 0.6,
+        "attenuation_distance": 60
       }
-    ]
-  },
-  "kyoto_sino": {
-    "subtitle": "subtitles.soulsbattlegrounds.kyoto_sino",
-    "sounds": [
-      "soulsbattlegrounds:kyoto_sino"
     ]
   },
   "kyoto_corvo": {
     "subtitle": "subtitles.soulsbattlegrounds.kyoto_corvo",
     "sounds": [
-      "soulsbattlegrounds:kyoto_corvo"
-    ]
-  },
-  "kyoto_suzumushi": {
-    "sounds": [
-      "soulsbattlegrounds:kyoto_suzumushi"
-    ]
-  },
-  "kyoto_bambu": {
-    "sounds": [
-      "soulsbattlegrounds:kyoto_bambu"
+      {
+        "name": "soulsbattlegrounds:bioma/corvo1",
+        "volume": 0.18,
+        "attenuation_distance": 64
+      }
     ]
   },
   "kyoto_shishi": {
     "subtitle": "subtitles.soulsbattlegrounds.kyoto_shishi",
     "sounds": [
-      "soulsbattlegrounds:kyoto_shishi"
-    ]
-  },
-  "templo_vento": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:templo_vento",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/shishi1",
+        "volume": 0.6,
+        "attenuation_distance": 26
       }
     ]
   },
   "templo_sino": {
     "subtitle": "subtitles.soulsbattlegrounds.templo_sino",
     "sounds": [
-      "soulsbattlegrounds:templo_sino"
+      {
+        "name": "soulsbattlegrounds:bioma/sino_templo1",
+        "volume": 0.2,
+        "attenuation_distance": 120
+      }
     ]
   },
   "templo_asas": {
     "subtitle": "subtitles.soulsbattlegrounds.templo_asas",
     "sounds": [
-      "soulsbattlegrounds:templo_asas"
+      {
+        "name": "soulsbattlegrounds:bioma/pombos_voo1",
+        "volume": 0.3,
+        "attenuation_distance": 40
+      }
     ]
   },
   "templo_tobi": {
     "subtitle": "subtitles.soulsbattlegrounds.templo_tobi",
     "sounds": [
-      "soulsbattlegrounds:templo_tobi"
-    ]
-  },
-  "templo_uguisu": {
-    "sounds": [
-      "soulsbattlegrounds:templo_uguisu"
-    ]
-  },
-  "templo_coruja": {
-    "sounds": [
-      "soulsbattlegrounds:templo_coruja"
-    ]
-  },
-  "hanami_folhas": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:hanami_folhas",
-        "stream": true
-      }
-    ]
-  },
-  "hanami_passaro": {
-    "sounds": [
-      "soulsbattlegrounds:hanami_passaro1",
-      "soulsbattlegrounds:hanami_passaro2",
-      "soulsbattlegrounds:hanami_passaro3"
-    ]
-  },
-  "hanami_grilo": {
-    "sounds": [
+        "name": "soulsbattlegrounds:bioma/gaviao1",
+        "volume": 0.16,
+        "attenuation_distance": 80
+      },
       {
-        "name": "soulsbattlegrounds:hanami_grilo",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/gaviao2",
+        "volume": 0.16,
+        "attenuation_distance": 80
       }
     ]
   },
   "hanami_coracao": {
     "subtitle": "subtitles.soulsbattlegrounds.hanami_coracao",
     "sounds": [
-      "soulsbattlegrounds:hanami_coracao"
-    ]
-  },
-  "aldeia_arroz": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:aldeia_arroz",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/coracao_batida1",
+        "volume": 0.8,
+        "attenuation_distance": 16
       }
     ]
   },
-  "aldeia_sapo": {
-    "sounds": [
-      "soulsbattlegrounds:aldeia_sapo1",
-      "soulsbattlegrounds:aldeia_sapo2",
-      "soulsbattlegrounds:aldeia_sapo3"
-    ]
-  },
-  "aldeia_higurashi": {
-    "sounds": [
-      "soulsbattlegrounds:aldeia_higurashi"
-    ]
-  },
   "aldeia_bolha": {
-    "sounds": [
-      "soulsbattlegrounds:aldeia_bolha"
-    ]
-  },
-  "dagon_vento": {
+    "subtitle": "subtitles.soulsbattlegrounds.aldeia_bolha",
     "sounds": [
       {
-        "name": "soulsbattlegrounds:dagon_vento",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/bolha_solta1",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/bolha_solta2",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/bolha_solta3",
+        "volume": 0.6,
+        "attenuation_distance": 16
       }
     ]
   },
   "dagon_abismo": {
+    "subtitle": "subtitles.soulsbattlegrounds.dagon_abismo",
     "sounds": [
       {
-        "name": "soulsbattlegrounds:dagon_abismo",
+        "name": "soulsbattlegrounds:bioma/fundo_mar",
         "stream": true
       }
     ]
@@ -310,81 +221,92 @@
   "dagon_onda": {
     "subtitle": "subtitles.soulsbattlegrounds.dagon_onda",
     "sounds": [
-      "soulsbattlegrounds:dagon_onda"
-    ]
-  },
-  "jogo_ronco": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:jogo_ronco",
-        "stream": true
-      }
-    ]
-  },
-  "jogo_chiado": {
-    "sounds": [
+        "name": "soulsbattlegrounds:bioma/onda1",
+        "volume": 0.4,
+        "attenuation_distance": 48
+      },
       {
-        "name": "soulsbattlegrounds:jogo_chiado",
-        "stream": true
-      }
-    ]
-  },
-  "jogo_borbulha": {
-    "sounds": [
-      {
-        "name": "soulsbattlegrounds:jogo_borbulha",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/onda2",
+        "volume": 0.4,
+        "attenuation_distance": 48
       }
     ]
   },
   "jogo_plop": {
+    "subtitle": "subtitles.soulsbattlegrounds.jogo_plop",
     "sounds": [
-      "soulsbattlegrounds:jogo_plop"
+      {
+        "name": "soulsbattlegrounds:bioma/bolha_solta1",
+        "volume": 0.7,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/bolha_solta2",
+        "volume": 0.7,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/bolha_solta3",
+        "volume": 0.7,
+        "attenuation_distance": 16
+      }
     ]
   },
   "jogo_baque": {
+    "subtitle": "subtitles.soulsbattlegrounds.jogo_baque",
     "sounds": [
-      "soulsbattlegrounds:jogo_baque"
+      {
+        "name": "soulsbattlegrounds:bioma/pedra_rola1",
+        "volume": 0.45,
+        "attenuation_distance": 24
+      }
     ]
   },
   "jogo_explosao": {
     "subtitle": "subtitles.soulsbattlegrounds.jogo_explosao",
     "sounds": [
-      "soulsbattlegrounds:jogo_explosao"
+      {
+        "name": "soulsbattlegrounds:bioma/erupcao1",
+        "volume": 0.2,
+        "attenuation_distance": 60
+      }
     ]
   },
   "jogo_trovao": {
     "subtitle": "subtitles.soulsbattlegrounds.jogo_trovao",
     "sounds": [
-      "soulsbattlegrounds:jogo_trovao"
-    ]
-  },
-  "floresta_drone": {
-    "sounds": [
       {
-        "name": "soulsbattlegrounds:floresta_drone",
-        "stream": true
+        "name": "soulsbattlegrounds:bioma/raio1",
+        "volume": 0.16,
+        "attenuation_distance": 60
       }
     ]
   },
-  "floresta_rangido": {
-    "sounds": [
-      "soulsbattlegrounds:floresta_rangido1",
-      "soulsbattlegrounds:floresta_rangido2",
-      "soulsbattlegrounds:floresta_rangido3"
-    ]
-  },
   "floresta_gota": {
+    "subtitle": "subtitles.soulsbattlegrounds.floresta_gota",
     "sounds": [
-      "soulsbattlegrounds:floresta_gota1",
-      "soulsbattlegrounds:floresta_gota2",
-      "soulsbattlegrounds:floresta_gota3"
+      {
+        "name": "soulsbattlegrounds:bioma/gota_solta1",
+        "volume": 1,
+        "attenuation_distance": 16
+      },
+      {
+        "name": "soulsbattlegrounds:bioma/gota_solta_b1",
+        "volume": 1,
+        "attenuation_distance": 16
+      }
     ]
   },
   "floresta_sopro": {
     "subtitle": "subtitles.soulsbattlegrounds.floresta_sopro",
     "sounds": [
-      "soulsbattlegrounds:floresta_sopro"
+      {
+        "name": "soulsbattlegrounds:bioma/rajada1",
+        "volume": 0.55,
+        "attenuation_distance": 16,
+        "pitch": 0.6
+      }
     ]
   },
   "combate_avanco": {
@@ -10433,6 +10355,557 @@
       {
         "name": "soulsbattlegrounds:rukia/bankai_fim",
         "attenuation_distance": 56
+      }
+    ]
+  },
+  "chuva_trovao": {
+    "subtitle": "subtitles.soulsbattlegrounds.chuva_trovao",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/trovao1",
+        "volume": 0.45,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "metro_chega": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_chega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/trem_chega1",
+        "volume": 1,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "metro_sai": {
+    "subtitle": "subtitles.soulsbattlegrounds.metro_sai",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/trem_sai1",
+        "volume": 1,
+        "attenuation_distance": 160
+      }
+    ]
+  },
+  "bioma.aguia": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/aguia1"
+    ]
+  },
+  "bioma.alem": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/alem",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.almas": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/almas",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.apito_navio": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/apito_navio1"
+    ]
+  },
+  "bioma.arvore_cai": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/arvore_cai1"
+    ]
+  },
+  "bioma.avalanche": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/avalanche1"
+    ]
+  },
+  "bioma.aves_manha": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/aves_manha",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.aves_mata": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/aves_mata",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.aves_primavera": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/aves_primavera",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.azulao": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/azulao1",
+      "soulsbattlegrounds:bioma/azulao2",
+      "soulsbattlegrounds:bioma/azulao3"
+    ]
+  },
+  "bioma.bolhas": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/bolhas1"
+    ]
+  },
+  "bioma.brisa": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/brisa",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cachoeira": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/cachoeira",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cachoeira_perto": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/cachoeira_perto",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cais": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/cais",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.capim": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/capim",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.carro": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/carro1"
+    ]
+  },
+  "bioma.caverna": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/caverna",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.chuva": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/chuva",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cidade_dia": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/cidade_dia",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cidade_noite": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/cidade_noite",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.coruja": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/coruja1",
+      "soulsbattlegrounds:bioma/coruja2",
+      "soulsbattlegrounds:bioma/coruja3"
+    ]
+  },
+  "bioma.corvo_rouco": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/corvo_rouco1"
+    ]
+  },
+  "bioma.corvos_tarde": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/corvos_tarde",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.cotovia": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/cotovia1",
+      "soulsbattlegrounds:bioma/cotovia2",
+      "soulsbattlegrounds:bioma/cotovia3"
+    ]
+  },
+  "bioma.cuco": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/cuco1"
+    ]
+  },
+  "bioma.desaba": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/desaba1"
+    ]
+  },
+  "bioma.desaba_pouco": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/desaba_pouco1"
+    ]
+  },
+  "bioma.entardecer": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/entardecer",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.explosao_longe": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/explosao_longe1"
+    ]
+  },
+  "bioma.fantasma": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/fantasma1"
+    ]
+  },
+  "bioma.fogueira": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/fogueira",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.folhas": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/folhas",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.fundo_mar": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/fundo_mar",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.gaivota": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/gaivota1",
+      "soulsbattlegrounds:bioma/gaivota2",
+      "soulsbattlegrounds:bioma/gaivota3"
+    ]
+  },
+  "bioma.garoa": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/garoa",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.gaviao": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/gaviao1",
+      "soulsbattlegrounds:bioma/gaviao2"
+    ]
+  },
+  "bioma.grasnado": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/grasnado1"
+    ]
+  },
+  "bioma.grilo": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/grilo1",
+      "soulsbattlegrounds:bioma/grilo2",
+      "soulsbattlegrounds:bioma/grilo3"
+    ]
+  },
+  "bioma.grilos": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/grilos",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.guizo": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/guizo1"
+    ]
+  },
+  "bioma.higurashi": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/higurashi1",
+      "soulsbattlegrounds:bioma/higurashi2",
+      "soulsbattlegrounds:bioma/higurashi3"
+    ]
+  },
+  "bioma.lagoa": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/lagoa",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.lobo": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/lobo1"
+    ]
+  },
+  "bioma.magma": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/magma",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mar_bravo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mar_bravo",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mar_calmo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mar_calmo",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mar_ondas": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mar_ondas",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mar_pedra": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mar_pedra",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.martim": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/martim1"
+    ]
+  },
+  "bioma.mata_fechada": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mata_fechada",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mata_noite": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/mata_noite",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.mato": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/mato1"
+    ]
+  },
+  "bioma.metro_tunel": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/metro_tunel",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.nevasca": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/nevasca",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.papa_moscas": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/papa_moscas1"
+    ]
+  },
+  "bioma.pedra_rola": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pedra_rola1"
+    ]
+  },
+  "bioma.pedras": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pedras1"
+    ]
+  },
+  "bioma.peixe": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/peixe1"
+    ]
+  },
+  "bioma.pingos": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pingos1"
+    ]
+  },
+  "bioma.pombo_mato": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pombo_mato1"
+    ]
+  },
+  "bioma.pombos_voo": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pombos_voo1"
+    ]
+  },
+  "bioma.praia": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/praia",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.pterossauro": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pterossauro1"
+    ]
+  },
+  "bioma.pterossauro2": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/pterossauro21"
+    ]
+  },
+  "bioma.rajada": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/rajada1"
+    ]
+  },
+  "bioma.revoada": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/revoada1",
+      "soulsbattlegrounds:bioma/revoada2"
+    ]
+  },
+  "bioma.riacho": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/riacho",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.rouxinol": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/rouxinol1"
+    ]
+  },
+  "bioma.rouxinol_longe": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/rouxinol_longe1",
+      "soulsbattlegrounds:bioma/rouxinol_longe2"
+    ]
+  },
+  "bioma.sapos": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/sapos",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.sino_templo": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/sino_templo1"
+    ]
+  },
+  "bioma.sino_vento": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/sino_vento1"
+    ]
+  },
+  "bioma.tornado": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/tornado",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.trem_passa": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/trem_passa1"
+    ]
+  },
+  "bioma.trovao_longe": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/trovao_longe1"
+    ]
+  },
+  "bioma.vapor": {
+    "sounds": [
+      "soulsbattlegrounds:bioma/vapor1"
+    ]
+  },
+  "bioma.ventania": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/ventania",
+        "stream": true
+      }
+    ]
+  },
+  "bioma.vento_uivo": {
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:bioma/vento_uivo",
+        "stream": true
       }
     ]
   },
