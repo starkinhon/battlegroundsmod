@@ -21,7 +21,6 @@ import com.starkinhon.battlegroundsmod.client.livro.Correntes;
 import com.starkinhon.battlegroundsmod.client.livro.Ilhas;
 import com.starkinhon.battlegroundsmod.client.livro.Palco;
 import com.starkinhon.battlegroundsmod.client.livro.Pincel;
-import com.starkinhon.battlegroundsmod.client.livro.Pincel.Ponta;
 import com.starkinhon.battlegroundsmod.client.livro.Poses;
 import com.starkinhon.battlegroundsmod.client.livro.Sons;
 import com.starkinhon.battlegroundsmod.client.ui.BookData;
@@ -62,8 +61,8 @@ public class ChallengeScreen extends Screen {
     private static final int[] CINZA = Correntes.CINZA, NOITE = Alma.rampa(356, .62f);
     // width of the card on the right, and the opening: start, length and step between pieces of each part, in ms
     private static final int TW = 155;
-    private static final float[] MONTA = {80, 620, 560}, BON = {1040, 360, 0}, PAR = {420, 520, 0}, TEX = {820, 300, 70}, UNI = {620, 240, 28}, TRI = {900, 260, 45};
-    private static final float CRISTAL = 1380, FIM = 1750;
+    private static final float[] CAI = {0, 1150, 0}, PAR = {1050, 460, 0}, TEX = {1330, 280, 60}, UNI = {1180, 220, 24}, TRI = {1330, 240, 35};
+    private static final float CRISTAL = 1250, FIM = 1950;
     // the VS: when the server is asked for the arena, where the clock waits for it, when the screen is all white, the end
     private static final float PEDE = 1600, ESPERA = 1840, CHEIO = 2560, LUTA = 3000;
     // where each player of the group lands, beside the challenger
@@ -544,7 +543,7 @@ public class ChallengeScreen extends Screen {
             cq = a;
             chefe.bt = -1;
         }
-        boolean ok = ehChefe(a) && !fechando && T >= BON[0] + BON[1] && Math.abs(cu - u) < .04f && Math.abs(cp[u] - guarda[u]) < .05f;
+        boolean ok = ehChefe(a) && !fechando && T >= CAI[0] + CAI[1] && Math.abs(cu - u) < .04f && Math.abs(cp[u] - guarda[u]) < .05f;
         if (chefe.bt >= 0) {
             chefe.bt += d;
         } else if (ok) {
@@ -631,7 +630,7 @@ public class ChallengeScreen extends Screen {
         float des = correntes.des, bt = chefe.bt;
         if (!aAberto) {
             aAberto = true;
-            som.toca("abre_blocos", -5);
+            som.toca("abre_queda", -5);
             aDuro = hard;
             aGrupo = grupo;
         } else if (fechando && !aFechando) {
@@ -1031,14 +1030,14 @@ public class ChallengeScreen extends Screen {
     private void pintaMundo(Forca F) {
         int[] cc = c;
         ceu.pinta(cc, GW, GH, CX - 2, PE - 37, chefe.cf);
-        float cy = cu * VU, ox = cp[Math.min(u, NU - 1)];
+        // the book opens falling through the sky to the island (Stark's choice, 2026-12-28); closing goes back up
+        float cai = 1 - passa(tempo(CAI, 0), .9f), cy = cu * VU - cai * 1500, ox = cp[Math.min(u, NU - 1)];
         ceu.nuvens(cc, GW, GH, false, t, ox, cy, sx, VU);
         p.ps.pushPose();
         p.ps.translate(treme(F, .09f), treme(F, .13f) * .7f, 0);
-        float monta = tempo(new float[] {0, MONTA[0] + MONTA[1] + MONTA[2], 0}, 0);
         List<Object[]> frente = new ArrayList<>(), longe = new ArrayList<>();
         for (int k = Math.max(0, Mth.floor(cu - .99f)); k <= Math.min(NU, Mth.ceil(cu + .99f)); k++) {
-            float dy = k - cu;
+            float dy = k - cu + cai * 2.6f;
             if (k == NU) {
                 torre(dy, F);
                 continue;
@@ -1052,14 +1051,14 @@ public class ChallengeScreen extends Screen {
         }
         longe.sort((x, y) -> Float.compare(((Lugar) x[2]).s, ((Lugar) y[2]).s));
         for (Object[] o : longe) {
-            longe((Des) o[0], (Lugar) o[2], lim((monta - .55f) * 3) * (1 - F.abre));
+            longe((Des) o[0], (Lugar) o[2], 1 - F.abre);
         }
         for (Object[] o : frente) {
             Des d = (Des) o[0];
             Lugar q = (Lugar) o[2];
             boolean eu = d.i == alma();
             if (q.y > -90 && q.y < GH + 120 && (eu || F.abre < .01f)) {
-                principal(d, (float) o[1], q, eu ? F : PARADO, monta, eu);
+                principal(d, (float) o[1], q, eu ? F : PARADO, eu);
             }
         }
         ceu.nuvens(cc, GW, GH, true, t, ox, cy, sx, VU);
@@ -1127,40 +1126,8 @@ public class ChallengeScreen extends Screen {
         }
     }
 
-    // The island comes in pieces, from the middle out.
-    private void pecas(Ilhas.Ilha I, float x, float y, float s, boolean preso) {
-        int B = 30;
-        List<Ponta> cor = new ArrayList<>(), forma = new ArrayList<>();
-        for (int v = 0; v < Ilhas.H; v += B) {
-            for (int q = 0; q < Ilhas.W; q += B) {
-                float d = (float) Math.hypot((q + 15 - Ilhas.FX) / 390f, (v + 15 - Ilhas.FY) / 300f), h = Palco.hash(q, v, 3);
-                float e = lim((T - MONTA[0] - (d * .75f + h * .25f) * MONTA[2]) / MONTA[1] * 1.25f);
-                if (e <= 0) {
-                    continue;
-                }
-                float k = passa(e, 1.1f), a = lim(e * 4), w = B * s / 3 + .2f;
-                float X = x + (q - Ilhas.FX) * s / 3 + (1 - k) * (q - Ilhas.FX) * .3f;
-                float Y = y + (v - Ilhas.FY) * s / 3 + (1 - k) * (170 + h * 160) * (v < Ilhas.FY - 60 ? -.6f : .6f);
-                pedaco(cor, X, Y, w, q, v, B, Pincel.clara(BRANCO, a));
-                if (preso) {
-                    pedaco(forma, X, Y, w, q, v, B, Pincel.clara(CINZA[1], a * .965f));
-                }
-            }
-        }
-        p.feitas(I.cor(), cor);
-        p.feitas(I.forma(), forma);
-    }
-
-    private static void pedaco(List<Ponta> l, float x, float y, float w, int u, int v, int B, int cor) {
-        float u0 = u / (float) Ilhas.W, v0 = v / (float) Ilhas.H, u1 = (u + B) / (float) Ilhas.W, v1 = (v + B) / (float) Ilhas.H;
-        l.add(new Ponta(x, y, u0, v0, cor));
-        l.add(new Ponta(x, y + w, u0, v1, cor));
-        l.add(new Ponta(x + w, y + w, u1, v1, cor));
-        l.add(new Ponta(x + w, y, u1, v0, cor));
-    }
-
     // The island in front, with everything on it. eu = it is the one chosen (while the camera walks two can be in front).
-    private void principal(Des d, float dist, Lugar q, Forca F, float monta, boolean eu) {
+    private void principal(Des d, float dist, Lugar q, Forca F, boolean eu) {
         Ilhas.Ilha I = pega(d);
         if (I == null) {
             return;
@@ -1176,26 +1143,17 @@ public class ChallengeScreen extends Screen {
             chefe.pedacos(I, x + tx, y + ty, k0, cf, false, luta >= 0);
             chefe.contorno(d.id(), I, ix, iy, k0, cf);
         }
-        if (monta < 1 && !fechando) {
-            pecas(I, ix, iy, s, pr);
-        } else {
-            ilha(I, ix, iy, s, pr, mist(c[3], c[4], .4f), Math.abs(dist) > .03f ? q.h : 0, 1);
-        }
+        ilha(I, ix, iy, s, pr, mist(c[3], c[4], .4f), Math.abs(dist) > .03f ? q.h : 0, 1);
         if (ce) {
             correntes.casca(I, ix, iy, s);
         }
-        float eb = eu ? tempo(BON, 0) : 2;
-        if (eb <= 0) {
-            return;
-        }
-        float cai = eb < 1 ? (1 - entra(eb)) * -190 : 0, am = eb >= 1 && eb < 1.5f ? sin((eb - 1) * TAU) * .1f : 0;
         float ax = F.meio * 30 * k0, ay = F.meio * -9 * k0;
-        anel(x + ax - sx * 1.4f, y + ay - sy * .9f, s, (1 - F.abre * .4f) * lim(eb * 2 - 1));
+        anel(x + ax - sx * 1.4f, y + ay - sy * .9f, s, 1 - F.abre * .4f);
         if (cf > 0 && !pr) {
             chefe.chegada(x + ax, y + ay, k0);
         }
-        figura(d, null, ix + ax, iy + ay + cai - (pr ? 0 : cf * (3 + sin(t / 520) * 1.5f) * k0), 3.15f * k0 * (1 + (pr ? 0 : .1f * cf)),
-                mix(22 + giro, -34, F.meio) + sx * 5, pr, am, F, cf);
+        figura(d, null, ix + ax, iy + ay - (pr ? 0 : cf * (3 + sin(t / 520) * 1.5f) * k0), 3.15f * k0 * (1 + (pr ? 0 : .1f * cf)),
+                mix(22 + giro, -34, F.meio) + sx * 5, pr, 0, F, cf);
         if (luta >= 0 && F.meio > 0) {
             List<PlayerSkin> quem = grupo();
             int[] ordem = {1, 3, 0, 2};
@@ -1216,10 +1174,10 @@ public class ChallengeScreen extends Screen {
                 chefe.raios(x + ax, y + ay, k0, cf);
             }
         }
-        if (eu && F.abre < .05f && eb >= 1) {
+        if (eu && F.abre < .05f) {
             alvo("boneco", x - 34 * Z, y - 116 * Z, 68 * Z, 118 * Z);
         }
-        if (pr && eb >= 1) {
+        if (pr) {
             float X = x + ax - sx * 1.4f + tx, Y = y - 54 * k0 + ty;
             if (ce) {
                 correntes.fendas(X, Y, k0);
@@ -1228,7 +1186,7 @@ public class ChallengeScreen extends Screen {
             correntes.pinta(X, Y, k0, ce);
         } else if (ce) {
             correntes.pinta(x, y - 54 * k0, k0, true);
-        } else if (!pr && eu && eb >= 1 && luta < 0 && T > CRISTAL && !d.chefe()) {
+        } else if (!pr && eu && luta < 0 && T > CRISTAL && !d.chefe()) {
             // the soul to take, over its head
             boolean v = venceu(d);
             float e = passa((T - CRISTAL) / 260, 2), Y = y - 114 * k0 + sin(t / 620) * 2, z = (v ? 14 : 18) * e;
@@ -1963,9 +1921,13 @@ public class ChallengeScreen extends Screen {
             int w = hash(k, 4) > .75f ? 2 : 1;
             p.caixa(mist(c[6], BRANCO, .3f), X, Y, w, w, .65f * lim(Y / 50) * (1 - F.abre) * lim(T / 400));
         }
-        float e = (tempo(BON, 0) - 1) * 1.1f;
-        if (e > 0 && e < 1 && u != NU && !fechando) {
-            poeira(CX, PE + 3, e);
+        float q0 = tempo(CAI, 0), v = lim((1 - q0) * 1.6f) * lim(q0 * 8);
+        for (int k = 0; v > 0 && k < 46; k++) {
+            float Y = GH - (T * (.9f + hash(k, 7)) + hash(k, 8) * 600) % (GH + 120);
+            p.caixa(BRANCO, hash(k, 5) * GW, Y, 1, 20 + hash(k, 6) * 70 * v, .4f * v);
+        }
+        if (q0 > .62f && q0 < 1.05f && !fechando) {
+            poeira(CX, PE + 24 * Z, (q0 - .62f) / .43f);
         }
         if (hold > 0 && luta < 0) {
             for (int k = 0; k < 50 * hold; k++) {

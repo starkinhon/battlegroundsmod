@@ -233,7 +233,12 @@ public final class DevCliente {
         root.then(Commands.literal("fechar").executes(c -> {
             Minecraft.getInstance().setScreen(null);
             return ok(c, "tela fechada");
-        }));
+        }).then(Commands.literal("esc").executes(c -> {      // como o jogador fecha, com a animação da tela
+            if (Minecraft.getInstance().screen != null) {
+                Minecraft.getInstance().screen.onClose();
+            }
+            return ok(c, "esc");
+        })));
         root.then(Commands.literal("renascer").executes(c -> {
             Minecraft.getInstance().player.respawn();
             return ok(c, "renascer");

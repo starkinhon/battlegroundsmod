@@ -144,11 +144,12 @@ def _():
 
 # ---------- aberturas ----------
 
-@som('abre_blocos', corta=False)
+@som('abre_queda', corta=False)
 def _():
-    # os pedacos encaixam do meio pra fora (0,25 a 1,15 s), a parede entra junto (0,42) e o boneco pisa em 1,40
-    return sala(mix(1.9, (0, -9, ar(1.3, [(0, 0), (.5, 1), (1.3, 0)], 1.3, 2000)), (0, -2, blocos(1.35, lambda u: .22 + .95 * u ** .8)),
-                    (.42, -10, src(844329, 5.7, .55, 1.1, hi=1500, fi=.05, fo=.2)), (.2, -13, src('tremor', 1, 1.0, 1, hi=500, fi=.4, fo=.3)), (1.4, 0, queda())), 1.2, .15)
+    # o vento cresce na queda, a ilha freia em 0,71
+    return sala(mix(1.9, (0, 0, ar(.9, [(0, .15), (.55, 1), (.7, .8), (.9, 0)], 1.6, 2600)), (0, -9, src('joga2', .9, .9, 1.1, hi=900, fi=.3, fo=.2)),
+                    (.71, 1, queda(.8)), (.71, -2, src('exp2', 0, 1.2, .9, hi=3000)), (.74, -5, src('casa1', 0, 1, .9, hi=4000)),
+                    (1.06, -13, src(844329, 5.7, .45, 1.1, hi=1500, fi=.05, fo=.2))), 1.4, .18)
 
 
 @som('fecha')

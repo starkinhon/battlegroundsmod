@@ -11016,9 +11016,9 @@
       "soulsbattlegrounds:livro/tranca"
     ]
   },
-  "desafios_abre_blocos": {
+  "desafios_abre_queda": {
     "sounds": [
-      "soulsbattlegrounds:desafios/abre_blocos"
+      "soulsbattlegrounds:desafios/abre_queda"
     ]
   },
   "desafios_aura": {
