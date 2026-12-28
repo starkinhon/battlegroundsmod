@@ -23,8 +23,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -55,8 +53,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   (a turned head goes dark), they lurk walking slowly and flee (close and go) when you come near. A trunk in front
 //   hides them (depth test), and they only open where they see you (a free line to the camera);
 // - the screen (fx_jjgrade): less color and violet edges by day, violet edges at night, never a dark veil;
-// - sounds built from noise and tones (tools/sounds/floresta_sounds.py): the low drone, trunks creaking far away, drops
-//   on the water, the Matriz exhaling.
+// - the drops in the pools and the Tree's breath (the biome's own sound is BiomeAmbience's).
 public final class FlorestaAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double G = 9.8;
@@ -173,8 +170,6 @@ public final class FlorestaAirFx {
     private static final List<Watch> WATCH = new ArrayList<>();
 
     // sounds
-    private static DroneLoop drone;
-    private static double nextCreak = 6;
 
     private static final class Pending {
         double at, x, y, z;
@@ -490,10 +485,6 @@ public final class FlorestaAirFx {
         WATCH.clear();
         PENDING.clear();
         mistX = Integer.MIN_VALUE;
-        if (drone != null) {
-            drone.end();
-            drone = null;
-        }
         if (all) {
             cur = new Scan();
             gaps = new ArrayList<>();
@@ -1462,53 +1453,12 @@ public final class FlorestaAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (drone == null || !mc.getSoundManager().isActive(drone)) {
-            drone = new DroneLoop();
-            mc.getSoundManager().play(drone);
-        }
-        // wood creaking: a far trunk, now and then
-        nextCreak -= 0.05;
-        if (nextCreak < 0) {
-            double a = rnd() * Mth.TWO_PI, r = 14 + rnd() * 18;
-            play(level, p.x + Math.cos(a) * r, p.y + 4 + rnd() * 8, p.z + Math.sin(a) * r, ModSounds.FLORESTA_RANGIDO.get(), 1.4f, 0.8f + (float) rnd() * 0.4f);
-            nextCreak = 5 + rnd() * 12;
-        }
         for (Iterator<Pending> it = PENDING.iterator(); it.hasNext();) {
             Pending s = it.next();
             if (clockS >= s.at) {
                 it.remove();
                 play(level, s.x, s.y, s.z, ModSounds.FLORESTA_SOPRO.get(), Math.min(1f, s.vol * 1.4f), 1f);
             }
-        }
-    }
-
-    // The forest's low breath all round the player.
-    private static final class DroneLoop extends AbstractTickableSoundInstance {
-        DroneLoop() {
-            super(ModSounds.FLORESTA_DRONE.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = Math.max(0.001f, 0.55f * strength);
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }

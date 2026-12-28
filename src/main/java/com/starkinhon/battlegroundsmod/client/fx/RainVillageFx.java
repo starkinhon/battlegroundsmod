@@ -4,6 +4,7 @@ package com.starkinhon.battlegroundsmod.client.fx;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 
 import net.minecraft.client.Camera;
@@ -14,7 +15,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // The rain of the Vila da Chuva (Stark 2026-11-11, from the approved preview): it rains without end there, whatever the
 // world's weather, fading in when the player walks into the biome and out when he leaves. The preview's numbers:
 // - thin streaks falling at 24-34 blocks a second, slanted by the wind, around the player; they stop at the ground;
-// - splashes on the ground and the water (the game's rain splash), and the rain's sound;
+// - splashes on the ground and the water (the game's rain splash); the rain's sound is BiomeAmbience's;
 // - two thin sheets of haze over the ground (1.6 and 4 blocks), drifting;
 // - now and then lightning: the sky and the screen flash two or three times and the thunder comes a moment later;
 // - the fog from 18 to 150 blocks.
@@ -116,7 +116,7 @@ public final class RainVillageFx {
                 spawn(level, d, p, false);
             }
         }
-        // splashes on the ground and the water, and the rain's sound
+        // splashes on the ground and the water
         int splashes = (int) (40 * strength);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < splashes; i++) {
@@ -132,13 +132,6 @@ public final class RainVillageFx {
             }
             level.addParticle(ParticleTypes.RAIN, x + RANDOM.nextDouble(), y - 1 + Math.max(0, top) + 0.02, z + RANDOM.nextDouble(), 0, 0, 0);
         }
-        if (time % 5 == 0 && RANDOM.nextFloat() < strength) {
-            int x = Mth.floor(p.x + (RANDOM.nextDouble() - 0.5) * 16), z = Mth.floor(p.z + (RANDOM.nextDouble() - 0.5) * 16);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-            boolean above = y > p.y + 1;
-            level.playLocalSound(x + 0.5, y, z + 0.5, above ? SoundEvents.WEATHER_RAIN_ABOVE : SoundEvents.WEATHER_RAIN, SoundSource.WEATHER,
-                    (above ? 0.1f : 0.2f) * strength, above ? 0.5f : 1.0f, false);
-        }
         // lightning now and then (every 30-60 s), its thunder a moment later
         if (nextBolt == 0 || nextBolt - time > 2400) {
             nextBolt = time + 600 + RANDOM.nextInt(600);
@@ -151,7 +144,7 @@ public final class RainVillageFx {
         if (thunderAt >= 0 && time >= thunderAt) {
             thunderAt = -1;
             level.playLocalSound(p.x + (RANDOM.nextDouble() - 0.5) * 80, p.y + 30, p.z + (RANDOM.nextDouble() - 0.5) * 80,
-                    SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.7f * strength, 0.8f + RANDOM.nextFloat() * 0.2f, false);
+                    ModSounds.CHUVA_TROVAO.get(), SoundSource.AMBIENT, strength, 0.8f + RANDOM.nextFloat() * 0.2f, false);
         }
     }
 

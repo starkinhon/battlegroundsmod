@@ -27,66 +27,34 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> HAKAIZINHO = register("hakaizinho");
     public static final Supplier<SoundEvent> HAKAIZINHO_PULVERIZAR = register("hakaizinho_pulverizar");
 
-    // The Colônia do Jogo do Abate's air (client/fx/ColoniaAirFx), built from noise by tools/sounds/colonia_sounds.py: the
-    // wind through the ruins and a burning building's roar (both looped), a far collapse and the far cursed-energy blast.
-    public static final Supplier<SoundEvent> COLONIA_VENTO = register("colonia_vento");
+    // The sounds of the biomes' own effects (client/fx/*AirFx, ShibuyaMetro), each played at its effect's moment. What
+    // plays by itself in a biome (wind, birds, sea...) is in client/fx/BiomeAmbience and has no event here. Recordings cut by
+    // tools/sounds/biomas_sounds.py; only the neon and the siren are built from noise (tools/sounds/shibuya_sounds.py).
     public static final Supplier<SoundEvent> COLONIA_FOGO = register("colonia_fogo");
-    public static final Supplier<SoundEvent> COLONIA_DESABAMENTO = register("colonia_desabamento");
     public static final Supplier<SoundEvent> COLONIA_ESTRONDO = register("colonia_estrondo");
-    // The Outono de Kyoto's air (client/fx/KyotoAirFx), built from noise and tones by tools/sounds/kyoto_sounds.py: the
-    // leaves in the wind (looped), a far temple bell, crows, the bell cricket at night, bamboo knocking and the shishi-odoshi.
-    public static final Supplier<SoundEvent> KYOTO_FOLHAS = register("kyoto_folhas");
-    public static final Supplier<SoundEvent> KYOTO_SINO = register("kyoto_sino");
     public static final Supplier<SoundEvent> KYOTO_CORVO = register("kyoto_corvo");
-    public static final Supplier<SoundEvent> KYOTO_SUZUMUSHI = register("kyoto_suzumushi");
-    public static final Supplier<SoundEvent> KYOTO_BAMBU = register("kyoto_bambu");
     public static final Supplier<SoundEvent> KYOTO_SHISHI = register("kyoto_shishi");
-    // The Templos Antigos' air (client/fx/TemploAirFx), built by tools/sounds/templo_sounds.py: the wind in the cedars
-    // (looped), the big bell, the doves taking off, the black kite, the bush warbler by day and the owl at night.
-    public static final Supplier<SoundEvent> TEMPLO_VENTO = register("templo_vento");
     public static final Supplier<SoundEvent> TEMPLO_SINO = register("templo_sino");
     public static final Supplier<SoundEvent> TEMPLO_ASAS = register("templo_asas");
     public static final Supplier<SoundEvent> TEMPLO_TOBI = register("templo_tobi");
-    public static final Supplier<SoundEvent> TEMPLO_UGUISU = register("templo_uguisu");
-    public static final Supplier<SoundEvent> TEMPLO_CORUJA = register("templo_coruja");
-    public static final Supplier<SoundEvent> HANAMI_FOLHAS = register("hanami_folhas");
-    public static final Supplier<SoundEvent> HANAMI_PASSARO = register("hanami_passaro");
-    public static final Supplier<SoundEvent> HANAMI_GRILO = register("hanami_grilo");
     public static final Supplier<SoundEvent> HANAMI_CORACAO = register("hanami_coracao");
-    public static final Supplier<SoundEvent> ALDEIA_ARROZ = register("aldeia_arroz");
-    public static final Supplier<SoundEvent> ALDEIA_SAPO = register("aldeia_sapo");
-    public static final Supplier<SoundEvent> ALDEIA_HIGURASHI = register("aldeia_higurashi");
     public static final Supplier<SoundEvent> ALDEIA_BOLHA = register("aldeia_bolha");
-    public static final Supplier<SoundEvent> DAGON_VENTO = register("dagon_vento");
     public static final Supplier<SoundEvent> DAGON_ABISMO = register("dagon_abismo");
     public static final Supplier<SoundEvent> DAGON_ONDA = register("dagon_onda");
-    public static final Supplier<SoundEvent> JOGO_RONCO = register("jogo_ronco");
-    public static final Supplier<SoundEvent> JOGO_CHIADO = register("jogo_chiado");
-    public static final Supplier<SoundEvent> JOGO_BORBULHA = register("jogo_borbulha");
     public static final Supplier<SoundEvent> JOGO_PLOP = register("jogo_plop");
     public static final Supplier<SoundEvent> JOGO_BAQUE = register("jogo_baque");
     public static final Supplier<SoundEvent> JOGO_EXPLOSAO = register("jogo_explosao");
     public static final Supplier<SoundEvent> JOGO_TROVAO = register("jogo_trovao");
-    public static final Supplier<SoundEvent> FLORESTA_DRONE = register("floresta_drone");
-    public static final Supplier<SoundEvent> FLORESTA_RANGIDO = register("floresta_rangido");
     public static final Supplier<SoundEvent> FLORESTA_GOTA = register("floresta_gota");
     public static final Supplier<SoundEvent> FLORESTA_SOPRO = register("floresta_sopro");
-    // Shibuya's air and metro (client/fx/ShibuyaAirFx, ShibuyaMetro), built from noise by tools/sounds/shibuya_sounds.py.
-    public static final Supplier<SoundEvent> SHIBUYA_CIDADE = register("shibuya_cidade");
+    public static final Supplier<SoundEvent> CHUVA_TROVAO = register("chuva_trovao");
     public static final Supplier<SoundEvent> SHIBUYA_NEON = register("shibuya_neon");
     public static final Supplier<SoundEvent> SHIBUYA_ESTALO = register("shibuya_estalo");
     public static final Supplier<SoundEvent> SHIBUYA_VAPOR = register("shibuya_vapor");
-    public static final Supplier<SoundEvent> SHIBUYA_CARRO = register("shibuya_carro");
     public static final Supplier<SoundEvent> SHIBUYA_SIRENE = register("shibuya_sirene");
-    public static final Supplier<SoundEvent> SHIBUYA_SIRENE_LONGE = register("shibuya_sirene_longe");
-    public static final Supplier<SoundEvent> METRO_RONCO = register("metro_ronco");
-    public static final Supplier<SoundEvent> METRO_MOTOR = register("metro_motor");
-    public static final Supplier<SoundEvent> METRO_FREIO = register("metro_freio");
-    public static final Supplier<SoundEvent> METRO_TRILHO = register("metro_trilho");
+    public static final Supplier<SoundEvent> METRO_CHEGA = register("metro_chega");
+    public static final Supplier<SoundEvent> METRO_SAI = register("metro_sai");
     public static final Supplier<SoundEvent> METRO_PORTA = register("metro_porta");
-    public static final Supplier<SoundEvent> METRO_AVISO = register("metro_aviso");
-    public static final Supplier<SoundEvent> METRO_CHEGADA = register("metro_chegada");
-    public static final Supplier<SoundEvent> METRO_PINPON = register("metro_pinpon");
     public static final Supplier<SoundEvent> METRO_MELODIA = register("metro_melodia");
     // Base combat, made by Stark in the SFX studio (sounds/combate, CC0 or free-to-use banks). Several files in one event =
     // variations, Minecraft picks one each time. Played from souls_skills/padrao.*.json and from Melee, SwordArts, FlightClient

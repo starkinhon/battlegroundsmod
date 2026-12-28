@@ -49,8 +49,8 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 // - the screen (fx_shibuyagrade): by day warm smog, a little washed; at night lively color and magenta/cyan edges added
 //   on ("screen", it only brightens: the night is never darkened); in the metro a cool fluorescent tint;
 // - now and then a police car down an avenue, its lights painting the street red and blue, the siren with Doppler;
-// - sounds built from noise (tools/sounds/shibuya_sounds.py): the city's hum and far traffic, the near neon's buzz and its
-//   crackle when it fails, the manhole's hiss, a far siren now and then.
+// - the near neon's buzz and its crackle when it fails, the manhole's steam, the siren (the street's own sound is
+//   BiomeAmbience's).
 // Underground (the metro station, ShibuyaMetro) none of the street's effects show: only the station's air.
 public final class ShibuyaAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
@@ -97,10 +97,10 @@ public final class ShibuyaAirFx {
     private static final List<Flyer> FLYERS = new ArrayList<>();
     private static final List<Crow> CROWS = new ArrayList<>();
     private static Car car;
-    private static double nextCar = 50, nextFar = 30, nextPass = 3;
-    private static Loop humLoop, buzzLoop, hissLoop, sirenLoop;
-    private static double buzzX, buzzY, buzzZ, hissX, hissY, hissZ;
-    private static float buzzVol, hissVol;
+    private static double nextCar = 50, nextHiss = 4;
+    private static Loop buzzLoop, sirenLoop;
+    private static double buzzX, buzzY, buzzZ;
+    private static float buzzVol;
 
     private ShibuyaAirFx() {
     }
@@ -322,12 +322,12 @@ public final class ShibuyaAirFx {
         FLYERS.clear();
         CROWS.clear();
         car = null;
-        for (Loop l : new Loop[] {humLoop, buzzLoop, hissLoop, sirenLoop}) {
+        for (Loop l : new Loop[] {buzzLoop, sirenLoop}) {
             if (l != null) {
                 l.end();
             }
         }
-        humLoop = buzzLoop = hissLoop = sirenLoop = null;
+        buzzLoop = sirenLoop = null;
     }
 
     private static Puff puff(ShibuyaScan.Vent v) {
@@ -527,8 +527,6 @@ public final class ShibuyaAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p, double g) {
-        humLoop = keep(mc, humLoop, ModSounds.SHIBUYA_CIDADE.get(), true);
-        humLoop.target = (float) ((underground ? 0.25 : 0.55 + 0.15 * night) * strength);
         // the nearest sign's buzz (at night), the nearest breathing manhole's hiss
         ShibuyaScan.Panel ss = null;
         double sd = 14;
@@ -550,7 +548,7 @@ public final class ShibuyaAirFx {
             buzzZ = ss.cz + ss.nz * 0.5;
         }
         buzzVol = ss == null ? 0 : (float) (0.7 * ss.f * strength);
-        buzzLoop = keep(mc, buzzLoop, ModSounds.SHIBUYA_NEON.get(), false);
+        buzzLoop = keep(mc, buzzLoop, ModSounds.SHIBUYA_NEON.get());
         buzzLoop.follow(buzzX, buzzY, buzzZ, buzzVol);
         ShibuyaScan.Vent hv = null;
         double hd = 12;
@@ -563,15 +561,13 @@ public final class ShibuyaAirFx {
                 }
             }
         }
-        if (hv != null) {
-            hissX = hv.x;
-            hissY = hv.y;
-            hissZ = hv.z;
+        nextHiss -= 0.05;
+        if (hv != null && nextHiss < 0) {
+            // a puff of steam out of it
+            level.playLocalSound(hv.x, hv.y, hv.z, ModSounds.SHIBUYA_VAPOR.get(), SoundSource.AMBIENT, strength, 0.85f + (float) rnd() * 0.2f, false);
+            nextHiss = 5 + rnd() * 9;
         }
-        hissVol = hv == null ? 0 : 0.6f * strength;
-        hissLoop = keep(mc, hissLoop, ModSounds.SHIBUYA_VAPOR.get(), false);
-        hissLoop.follow(hissX, hissY, hissZ, hissVol);
-        sirenLoop = keep(mc, sirenLoop, ModSounds.SHIBUYA_SIRENE.get(), false);
+        sirenLoop = keep(mc, sirenLoop, ModSounds.SHIBUYA_SIRENE.get());
         if (car != null && !underground) {
             double dx = car.x - p.x, dz = car.z - p.z, d = Math.max(1, Math.sqrt(dx * dx + dz * dz));
             double vr = -(car.dirX * dx + car.dirZ * dz) / d * car.v;
@@ -580,45 +576,27 @@ public final class ShibuyaAirFx {
         } else {
             sirenLoop.follow(p.x, p.y, p.z, 0);
         }
-        if (!underground) {
-            nextPass -= 0.05;
-            if (nextPass < 0) {
-                // a car passing on a near street (not seen: the sound of the city's traffic)
-                double a = rnd() * Math.PI * 2, d = 12 + rnd() * 18;
-                level.playLocalSound(p.x + Math.cos(a) * d, p.y, p.z + Math.sin(a) * d, ModSounds.SHIBUYA_CARRO.get(), SoundSource.AMBIENT,
-                        (night > 0.5f ? 0.5f : 1f) * strength, 0.85f + (float) rnd() * 0.3f, false);
-                nextPass = 2 + rnd() * (night > 0.5f ? 9 : 4);
-            }
-            nextFar -= 0.05;
-            if (nextFar < 0) {
-                double a = rnd() * Math.PI * 2;
-                level.playLocalSound(p.x + Math.cos(a) * 60, p.y + 10, p.z + Math.sin(a) * 60, ModSounds.SHIBUYA_SIRENE_LONGE.get(), SoundSource.AMBIENT,
-                        3f * strength, 0.95f + (float) rnd() * 0.1f, false);
-                nextFar = 40 + rnd() * 40;
-            }
-        }
     }
 
-    private static Loop keep(Minecraft mc, Loop l, SoundEvent ev, boolean relative) {
+    private static Loop keep(Minecraft mc, Loop l, SoundEvent ev) {
         if (l == null || !mc.getSoundManager().isActive(l)) {
-            l = new Loop(ev, relative);
+            l = new Loop(ev, true);
             mc.getSoundManager().play(l);
         }
         return l;
     }
 
-    // A looping sound that follows a point (or is everywhere, relative), fading its volume toward the target.
+    // A sound that follows a point, looping or once, fading its volume toward the target.
     static final class Loop extends AbstractTickableSoundInstance {
         float target, pitchTo = 1;
         double tx, ty, tz;
         boolean placed;
 
-        Loop(SoundEvent ev, boolean relative) {
+        Loop(SoundEvent ev, boolean loops) {
             super(ev, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
+            looping = loops;
             delay = 0;
-            this.relative = relative;
-            attenuation = relative ? SoundInstance.Attenuation.NONE : SoundInstance.Attenuation.LINEAR;
+            attenuation = SoundInstance.Attenuation.LINEAR;
             volume = 0.001f;
         }
 

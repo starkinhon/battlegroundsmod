@@ -22,8 +22,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -55,8 +53,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   cursed bud lights when the pulse passes it, and the tree's eye holes light with it;
 // - the screen (fx_jjgrade): a forest too alive, green and gold by day; teal at night with the buds' pink left (never
 //   darkening);
-// - sounds built from noise and tones (tools/sounds/hanami_sounds.py): the canopy in the wind, the birds by day, the
-//   crickets at night, the Heart's beat (when the pulse reaches the player).
+// - the Heart's beat, when the pulse reaches the player (the biome's own sound is BiomeAmbience's).
 public final class HanamiAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WIND = 2.2;
@@ -146,10 +143,6 @@ public final class HanamiAirFx {
     private static double nextVortex = 6;
 
     // sounds
-    private static LeafLoop leafLoop;
-    private static CricketLoop cricketLoop;
-    private static float windGust;
-    private static double nextBird = 1;
     private static long lastBeat = Long.MIN_VALUE;
 
     private HanamiAirFx() {
@@ -528,14 +521,6 @@ public final class HanamiAirFx {
         flecks = new ArrayList<>();
         fleckRow = -1;
         fleckAt = -100;
-        if (leafLoop != null) {
-            leafLoop.end();
-            leafLoop = null;
-        }
-        if (cricketLoop != null) {
-            cricketLoop.end();
-            cricketLoop = null;
-        }
         if (all) {
             cur = new Scan();
             heartKnown = beatSet = false;
@@ -1169,27 +1154,8 @@ public final class HanamiAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (leafLoop == null || !mc.getSoundManager().isActive(leafLoop)) {
-            leafLoop = new LeafLoop();
-            mc.getSoundManager().play(leafLoop);
-        }
-        if (cricketLoop == null || !mc.getSoundManager().isActive(cricketLoop)) {
-            cricketLoop = new CricketLoop();
-            mc.getSoundManager().play(cricketLoop);
-        }
-        double t = (level.getGameTime() % 240000L) / 20.0, dt = 0.05;
-        windGust = (float) wind(p.x, p.z, t)[2];
+        double t = (level.getGameTime() % 240000L) / 20.0;
         float n = Mth.clamp((0.8f - level.getSkyDarken(1f)) / 0.6f, 0, 1);
-        if (n < 0.5f) {
-            // birds: short whistled phrases, each its own way, all round in the woods
-            nextBird -= dt;
-            if (nextBird < 0) {
-                double a = rnd() * Mth.TWO_PI, r = 6 + rnd() * 14;
-                play(level, p.x + Math.cos(a) * r, p.y + 3 + rnd() * 6, p.z + Math.sin(a) * r, ModSounds.HANAMI_PASSARO.get(), 1.2f,
-                        0.85f + (float) rnd() * 0.3f);
-                nextBird = 0.8 + rnd() * 2.5;
-            }
-        }
         // the Heart: deep, louder near the tree; plays when the pulse passes the listener
         if (heartKnown) {
             double d = Math.hypot(p.x - beatX, p.z - beatZ), vol = Math.pow(clamp01(1 - d / 110), 2) * (n > 0.5f ? 0.5 : 0.25);
@@ -1201,69 +1167,6 @@ public final class HanamiAirFx {
                 double dd = Math.max(1, d);
                 play(level, p.x + (beatX - p.x) / dd * 4, p.y + 1, p.z + (beatZ - p.z) / dd * 4, ModSounds.HANAMI_CORACAO.get(), (float) Math.min(1, vol * 2.5), 1f);
             }
-        }
-    }
-
-    // The canopy rustling all round the player, rising with the gusts.
-    private static final class LeafLoop extends AbstractTickableSoundInstance {
-        LeafLoop() {
-            super(ModSounds.HANAMI_FOLHAS.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = (0.2f + 0.8f * windGust) * 0.45f * strength;
-            pitch = 0.95f + 0.1f * windGust;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
-        }
-    }
-
-    // The crickets at night, all round the player.
-    private static final class CricketLoop extends AbstractTickableSoundInstance {
-        CricketLoop() {
-            super(ModSounds.HANAMI_GRILO.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            Minecraft mc = Minecraft.getInstance();
-            float n = mc.level == null ? 0 : Mth.clamp((0.8f - mc.level.getSkyDarken(1f)) / 0.6f, 0, 1);
-            volume = Math.max(0.001f, 0.5f * n * strength);
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }
