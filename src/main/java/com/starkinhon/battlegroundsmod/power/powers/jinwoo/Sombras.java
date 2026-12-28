@@ -61,7 +61,7 @@ public final class Sombras {
     // mages) one gets back up every 30 s (Stark 2026-12-25)
     private static final int REST = 6000, REFILL = 600;
     // what a mob has of each, without an arsenal of its own
-    private static final int MOB_SOLDIERS = 24, MOB_MAGES = 8;
+    public static final int MOB_SOLDIERS = 24, MOB_MAGES = 8;
     private static final int COST_SUB = 4, COST_DIVINE = 8;
     // Of the souls he took, how much fits in the field at once: three SubAlmas, or one divine. Everything asks here.
     public static final int SOULS = 3;

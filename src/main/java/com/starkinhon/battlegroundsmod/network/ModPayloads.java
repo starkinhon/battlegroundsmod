@@ -583,6 +583,44 @@ public final class ModPayloads {
         }
     }
 
+    // Client -> server: a step in the Modo X1 (challenge/X1.act): which one, and what it carries (a player's name, a soul, an arena).
+    public record X1Act(int act, String a, String b, String c) implements CustomPacketPayload {
+        public static final Type<X1Act> TYPE = payloadType("x1_act");
+        public static final StreamCodec<ByteBuf, X1Act> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, X1Act::act, ByteBufCodecs.STRING_UTF8, X1Act::a, ByteBufCodecs.STRING_UTF8, X1Act::b,
+                ByteBufCodecs.STRING_UTF8, X1Act::c, X1Act::new);
+
+        @Override
+        public Type<X1Act> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: how the player's Modo X1 stands now (challenge/X1.send): the step, who fights, what each picked, the rounds.
+    // Empty = in none.
+    public record X1Sync(net.minecraft.nbt.CompoundTag data) implements CustomPacketPayload {
+        public static final Type<X1Sync> TYPE = payloadType("x1_sync");
+        public static final StreamCodec<ByteBuf, X1Sync> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.TRUSTED_COMPOUND_TAG, X1Sync::data, X1Sync::new);
+
+        @Override
+        public Type<X1Sync> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: the life bars of the X1 (0 to 1), the ticks left on the clock and each one's combo.
+    public record X1Bars(float life1, float life2, int ticks, int combo1, int combo2) implements CustomPacketPayload {
+        public static final Type<X1Bars> TYPE = payloadType("x1_bars");
+        public static final StreamCodec<ByteBuf, X1Bars> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.FLOAT, X1Bars::life1, ByteBufCodecs.FLOAT, X1Bars::life2, ByteBufCodecs.VAR_INT, X1Bars::ticks,
+                ByteBufCodecs.VAR_INT, X1Bars::combo1, ByteBufCodecs.VAR_INT, X1Bars::combo2, X1Bars::new);
+
+        @Override
+        public Type<X1Bars> type() {
+            return TYPE;
+        }
+    }
+
     // Client -> server: track a mission in the corner ("" = none), or just ask for the journal (ask = true).
     public record TrackMission(String id, boolean ask) implements CustomPacketPayload {
         public static final Type<TrackMission> TYPE = payloadType("track_mission");
@@ -2793,7 +2831,7 @@ public final class ModPayloads {
             }
         }));
         registrar.playToServer(SelectPower.TYPE, SelectPower.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
+            if (context.player() instanceof ServerPlayer player && !com.starkinhon.battlegroundsmod.challenge.X1.lent(player)) {
                 if (payload.power().isEmpty()) {
                     // "Soltar a alma" in the Livro das Almas: no soul, only the base moves (dash, barrage...)
                     PowerLogic.clear(player);
@@ -2874,6 +2912,15 @@ public final class ModPayloads {
                 com.starkinhon.battlegroundsmod.challenge.ArenaParty.action(player, payload.action(), payload.name());
             }
         }));
+        registrar.playToServer(X1Act.TYPE, X1Act.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.challenge.X1.act(player, payload.act(), payload.a(), payload.b(), payload.c());
+            }
+        }));
+        registrar.playToClient(X1Sync.TYPE, X1Sync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.x1.X1Client.sync(payload.data())));
+        registrar.playToClient(X1Bars.TYPE, X1Bars.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.client.x1.X1Client.bars(payload)));
         registrar.playToClient(SyncArenaParty.TYPE, SyncArenaParty.STREAM_CODEC, (payload, context) -> context.enqueueWork(payload::applyTo));
         registrar.playToServer(ChallengeLeave.TYPE, ChallengeLeave.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {

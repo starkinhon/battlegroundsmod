@@ -86,6 +86,15 @@ public abstract class SoulBoss extends Monster {
         return dungeonFight;
     }
 
+    // Modo X1 (challenge/X1): the soul fights at the top tier with exactly the life a player of that tier has, so the two bars are
+    // the same fight. Nothing dropped, like in the Dungeon.
+    private boolean x1Fight;
+
+    public void x1Fight() {
+        x1Fight = true;
+        dungeonTier(com.starkinhon.battlegroundsmod.power.Tiers.DEUS);
+    }
+
     // Brought by Shenlong ("Desafiar um deus", universe/shenlong/Wishes): beaten by a player, its soul always drops.
     private boolean wishFight;
 
@@ -517,6 +526,11 @@ public abstract class SoulBoss extends Monster {
         double maxLife = atributos.vida() * lifeScale;
         if (dungeonFight) {
             maxLife = Math.max(maxLife, Math.round(com.starkinhon.battlegroundsmod.power.Tiers.health(tier) * 0.50));
+        }
+        if (x1Fight) {
+            maxLife = com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier);
+            // a SubAlma up here hits at a player's scale (raisedByHard)
+            raisedByHard = tier < ownTier;
         }
         setBase(Attributes.MAX_HEALTH, maxLife);
         // Armor 0 counts too (the Escudo replaced the bosses' armor on 2026-11-08), so an old save loses its 20.

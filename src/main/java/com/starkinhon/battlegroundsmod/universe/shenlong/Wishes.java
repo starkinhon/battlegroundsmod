@@ -179,7 +179,9 @@ public final class Wishes {
     }
 
     public static boolean dragon(net.minecraft.world.entity.LivingEntity entity) {
-        return entity instanceof ServerPlayer player && player.getPersistentData().getLong(DRAGON) > player.serverLevel().getGameTime();
+        return entity instanceof ServerPlayer player && player.getPersistentData().getLong(DRAGON) > player.serverLevel().getGameTime()
+                // (the X1 is the same fight for both)
+                && !com.starkinhon.battlegroundsmod.challenge.X1.lent(player);
     }
 
     // The golden aura while it lasts (everyone near sees it), and the line when it ends.
