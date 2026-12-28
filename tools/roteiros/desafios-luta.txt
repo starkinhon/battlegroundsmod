@@ -1,9 +1,8 @@
-# Livro dos Desafios: chefe trancado, cena de destrancar (dois em fila, pular, não repetir), VS até a arena, vitória, voltar e Dungeons.
-# gradlew runClient -Pmundo=SoulsLuta -PmundoTipo=normal (o plano deixa tudo liberado) -Proteiro=desafios-luta
+# Livro dos Desafios: segurar Lutar, VS até a arena, vitória, volta pra casa, recorde na ficha e Modo Dungeons.
+# gradlew runClient -Pmundo=SoulsLuta -PmundoTipo=plano -Proteiro=desafios-luta
 dev preparar
 soul intro pular
 espera 60
-gamemode survival
 gamerule soulsProgressao true
 gamerule soulsBlockDestruction false
 soul desafios zerar
@@ -15,158 +14,7 @@ item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
 espera 20
 devc fechar
 devc tecla usar 2
-espera 120
-espera alvo i bills 900
-devc clique
-espera 80
-devc print luta/00-trancado
-espera alvo preso - 900
-devc clique
-espera 3
-devc print luta/01-nega
-devc tecla escape 2
-espera 40
-soul desafios liberar kuririn
-soul desafios liberar piccolo
-soul desafios liberar kame
-soul desafios liberar goku
-soul desafios liberar vegeta
-soul desafios liberar freeza
-espera 20
-devc tecla usar 2
-espera 30
-devc print luta/02-cena00
-espera 7
-devc print luta/02-cena01
-espera 7
-devc print luta/02-cena02
-espera 7
-devc print luta/02-cena03
-espera 7
-devc print luta/02-cena04
-espera 7
-devc print luta/02-cena05
-espera 7
-devc print luta/02-cena06
-espera 7
-devc print luta/02-cena07
-espera 7
-devc print luta/02-cena08
-espera 7
-devc print luta/02-cena09
-espera 7
-devc print luta/02-cena10
-espera 7
-devc print luta/02-cena11
-espera 7
-devc print luta/02-cena12
-espera 7
-devc print luta/02-cena13
-espera 7
-devc print luta/02-cena14
-espera 7
-devc print luta/02-cena15
-espera 7
-devc print luta/02-cena16
-espera 7
-devc print luta/02-cena17
-espera 7
-espera 40
-devc tecla escape 2
 espera 60
-devc tecla usar 2
-espera 100
-devc print luta/03-sem-repetir
-devc tecla escape 2
-espera 60
-soul desafios liberar shikamaru
-soul desafios liberar ino
-soul desafios liberar kakashi
-soul desafios liberar gaara
-soul desafios liberar naruto
-soul desafios liberar sasuke
-espera 20
-devc tecla usar 2
-espera 100
-devc print luta/04-dois
-devc tecla enter 2
-espera 20
-devc tecla enter 2
-espera 60
-devc print luta/05-segundo
-# com 12 SubAlmas abrem todos os outros chefes, um atrás do outro
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-devc tecla enter 2
-espera 12
-espera 40
-devc print luta/06-acabou
-espera alvo u 0 900
-devc clique
-espera 100
-espera alvo i kuririn 900
-devc clique
-espera 40
 espera alvo botao - 900
 devc segurar
 espera 10
@@ -186,11 +34,26 @@ devc print luta/16-arena
 devc soltar
 espera 200
 devc print luta/17-arena
-devc tecla usar 2
-espera 160
-devc print luta/18-na-arena
-espera alvo grupo - 900
-devc clique
 espera 100
-devc print luta/19-casa
+damage @e[type=!player,type=!item,sort=nearest,distance=..200,limit=1] 100000 minecraft:player_attack by @s
+espera 200
+devc print luta/18-venceu
+# a arena manda o jogador de volta 12 s depois da vitória
+espera 160
+devc tecla usar 2
+espera alvo m 0 900
+espera 60
+devc print luta/19-recorde
+espera alvo u 11 900
+devc clique
+espera 60
+espera alvo botao - 900
+devc segurar
+espera 60
+devc print luta/20-dungeons
+espera 40
+devc print luta/21-dungeons
+devc soltar
+espera 200
+devc print luta/22-dungeons
 devc sair

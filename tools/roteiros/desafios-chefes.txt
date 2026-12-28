@@ -56,15 +56,11 @@ devc print chefes/aizen
 espera alvo u 4 900
 devc clique
 espera 10
-espera alvo i kokushibo 900
-devc clique
 espera 60
 devc print chefes/kokushibo
 espera alvo u 5 900
 devc clique
 espera 10
-espera alvo i shigaraki 900
-devc clique
 espera 60
 devc print chefes/shigaraki
 espera alvo u 6 900
@@ -84,29 +80,21 @@ devc print chefes/barbanegra
 espera alvo u 7 900
 devc clique
 espera 10
-espera alvo i makima 900
-devc clique
 espera 60
 devc print chefes/makima
 espera alvo u 8 900
 devc clique
 espera 10
-espera alvo i saitama 900
-devc clique
 espera 60
 devc print chefes/saitama
 espera alvo u 9 900
 devc clique
 espera 10
-espera alvo i gilgamesh 900
-devc clique
 espera 60
 devc print chefes/gilgamesh
 espera alvo u 10 900
 devc clique
 espera 10
-espera alvo i jinwoo 900
-devc clique
 espera 60
 devc print chefes/jinwoo
 devc sair

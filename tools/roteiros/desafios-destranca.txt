@@ -1,0 +1,164 @@
+# Livro dos Desafios: chefe trancado e cena de destrancar (uma vez só, dois em fila, pular, muitos de uma vez).
+# gradlew runClient -Pmundo=SoulsDestranca -PmundoTipo=normal (o plano deixa tudo liberado) -Proteiro=desafios-destranca
+dev preparar
+soul intro pular
+espera 60
+gamemode survival
+gamerule soulsProgressao true
+gamerule soulsBlockDestruction false
+soul desafios zerar
+effect give @s minecraft:resistance infinite 10 true
+effect give @s minecraft:saturation infinite 10 true
+# janela pequena de propósito: sem placa de vídeo a tela grande roda devagar e o relógio da tela atrasa
+devc janela 640 360
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc fechar
+devc tecla usar 2
+espera 120
+espera alvo i bills 900
+devc clique
+espera 80
+devc print destranca/00-trancado
+espera alvo preso - 900
+devc clique
+espera 3
+devc print destranca/01-nega
+devc tecla escape 2
+espera 40
+soul desafios liberar kuririn
+soul desafios liberar piccolo
+soul desafios liberar kame
+soul desafios liberar goku
+soul desafios liberar vegeta
+soul desafios liberar freeza
+espera 20
+devc tecla usar 2
+espera 30
+devc print destranca/02-cena00
+espera 7
+devc print destranca/02-cena01
+espera 7
+devc print destranca/02-cena02
+espera 7
+devc print destranca/02-cena03
+espera 7
+devc print destranca/02-cena04
+espera 7
+devc print destranca/02-cena05
+espera 7
+devc print destranca/02-cena06
+espera 7
+devc print destranca/02-cena07
+espera 7
+devc print destranca/02-cena08
+espera 7
+devc print destranca/02-cena09
+espera 7
+devc print destranca/02-cena10
+espera 7
+devc print destranca/02-cena11
+espera 7
+devc print destranca/02-cena12
+espera 7
+devc print destranca/02-cena13
+espera 7
+devc print destranca/02-cena14
+espera 7
+devc print destranca/02-cena15
+espera 7
+devc print destranca/02-cena16
+espera 7
+devc print destranca/02-cena17
+espera 7
+espera 40
+devc tecla escape 2
+espera 60
+devc tecla usar 2
+espera 100
+devc print destranca/03-sem-repetir
+devc tecla escape 2
+espera 60
+soul desafios liberar shikamaru
+soul desafios liberar ino
+soul desafios liberar kakashi
+soul desafios liberar gaara
+soul desafios liberar naruto
+soul desafios liberar sasuke
+espera 20
+devc tecla usar 2
+espera 100
+devc print destranca/04-dois
+devc tecla enter 2
+espera 20
+devc tecla enter 2
+espera 60
+devc print destranca/05-segundo
+# com 12 SubAlmas abrem todos os outros chefes, um atrás do outro
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+devc tecla enter 2
+espera 12
+espera 40
+devc print destranca/06-acabou
+devc sair

@@ -23,6 +23,7 @@ import com.starkinhon.battlegroundsmod.client.livro.Palco;
 import com.starkinhon.battlegroundsmod.client.livro.Pincel;
 import com.starkinhon.battlegroundsmod.client.livro.Pincel.Ponta;
 import com.starkinhon.battlegroundsmod.client.livro.Poses;
+import com.starkinhon.battlegroundsmod.client.livro.Sons;
 import com.starkinhon.battlegroundsmod.client.ui.BookData;
 import com.starkinhon.battlegroundsmod.client.ui.BookData.Ch;
 import com.starkinhon.battlegroundsmod.client.ui.BookData.Uni;
@@ -39,10 +40,8 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -384,6 +383,8 @@ public class ChallengeScreen extends Screen {
     @Override
     public void removed() {
         soltaAlvos();
+        aura = corta(aura, 1);
+        som.fecha();
         ilhas.fecha();
         if (ceu != null) {
             ceu.fecha();
@@ -595,6 +596,159 @@ public class ChallengeScreen extends Screen {
         }
     }
 
+    // ---------------------------------------------------------------- sounds
+
+    // Each boss's arrival: how loud the hit all of them share and its own sound are, in dB. Bills sleeps, and Saitama makes
+    // no show of it.
+    private static final Map<String, float[]> CHEGA = Map.of("bills", new float[] {-15, -6}, "saitama", new float[] {-9, -3},
+            "makima", new float[] {-6, -3}, "aizen", new float[] {-5, -3});
+    private static final float[] CHEGA_COMUM = {-4, -4};
+    // Bills snores again after this long
+    private static final float SONECA = 8168;
+
+    private final Sons som = new Sons("desafios");
+    private Sons.Som voz, aura, puxa, golpe, tensao, festa;
+    private float sono;
+    private int pes;
+    // how everything was on the last frame: a sound plays when something changed
+    private boolean aAberto, aFechando, aDuro, aLista, aSeg;
+    private int aU = -1, aSel = -1, aGrupo, aChama;
+    private float aBt = -1, aDes = -1, aLuta = -1, aNega;
+    private String aHov;
+
+    private static Sons.Som corta(Sons.Som s, float ms) {
+        if (s != null) {
+            s.corta(ms);
+        }
+        return null;
+    }
+
+    private void sons(float d) {
+        som.passo(d);
+        int a = alma(), chamados = chama.size(), grupo = ArenaParty.clientParty.size();
+        Des q = a < 0 ? null : todos.get(a);
+        boolean pr = q != null && preso(q), hard = ChallengeArenas.clientHard, puxando = seg > 0 && hold > 0 && luta < 0;
+        float des = correntes.des, bt = chefe.bt;
+        if (!aAberto) {
+            aAberto = true;
+            som.toca("abre_blocos", -5);
+            aDuro = hard;
+            aGrupo = grupo;
+        } else if (fechando && !aFechando) {
+            voz = corta(voz, 180);
+            som.toca("fecha", -7);
+        } else if (!fechando && (u != aU || sel != aSel)) {
+            // from island to island, from universe to universe
+            voz = corta(voz, 180);
+            if (u == NU) {
+                som.toca("torre", -6);
+            } else if (u != aU) {
+                som.toca("universo", -8, u > aU ? .94f : 1.08f, .02f, 0);
+            } else {
+                som.toca("ilha", -10, 1, .06f, 0);
+            }
+        }
+        // a boss in front: the hit, its own sound, and the low presence while it stays
+        boolean quebrou = des >= Correntes.QUEBRA && aDes >= 0 && aDes < Correntes.QUEBRA;
+        if (q != null && bt >= 0 && (aBt < 0 || quebrou)) {
+            if (!pr) {
+                float[] v = CHEGA.getOrDefault(q.id(), CHEGA_COMUM);
+                if (des < 0) {
+                    som.toca("chefe", v[0]);
+                }
+                voz = som.toca("chefe_" + q.id(), v[1], 1, 0, des >= 0 ? 420 : 90);
+                sono = t + SONECA;
+            } else if (des < 0) {
+                voz = som.toca("trancado", -6);
+            }
+        }
+        boolean bills = q != null && q.id().equals("bills");
+        if (bills && !pr && bt > 0 && luta < 0 && !fechando && hold == 0 && t > sono) {
+            voz = som.toca("chefe_bills", -13);
+            sono = t + SONECA;
+        }
+        float solto = ehChefe(a) && !pr && !bills ? chefe.cf : 0;
+        if (solto > .02f && aura == null) {
+            aura = som.volta("aura");
+        }
+        if (aura != null) {
+            if (solto <= .02f) {
+                aura = corta(aura, 200);
+            } else {
+                aura.volume(.14f * solto * (luta < 0 ? 1 : .4f));
+            }
+        }
+        if (hov != null && !hov.equals(aHov) && !hov.equals("boneco")) {
+            som.junto("passa", "srm".indexOf(hov.charAt(0)) >= 0 && hov.charAt(1) == ':' ? -20 : -17, 1, .05f, 40);
+        }
+        if (hard != aDuro) {
+            som.toca(hard ? "duro" : "normal", hard ? -6 : -10);
+        }
+        if (lista != aLista && luta < 0 && !fechando) {
+            som.toca("lista", -12, lista ? 1 : .85f);
+        }
+        if (chamados > aChama) {
+            som.toca("chama", -14);
+        }
+        if (grupo != aGrupo) {
+            som.toca(grupo > aGrupo ? "entrou" : "saiu", grupo > aGrupo ? -11 : -13);
+        }
+        if (correntes.nega > aNega) {
+            som.junto("nega", -7, 1, .05f, 200);
+        }
+        // holding Lutar pulls the island; letting go gives it back; full, the VS starts. The clock of the VS waits for the
+        // arena, so its sound is in two parts.
+        if (luta >= 0 && aLuta < 0) {
+            puxa = corta(puxa, 30);
+            voz = corta(voz, 300);
+            golpe = som.toca("luta", 0);
+            pes = 0;
+        } else if (puxando && !aSeg) {
+            puxa = corta(puxa, 30);
+            puxa = som.toca("segura", -6);
+        } else if (!puxando && aSeg) {
+            puxa = corta(puxa, 80);
+            if (hold > .12f) {
+                som.toca("solta", -9);
+            }
+        }
+        if (luta > ESPERA && aLuta <= ESPERA && aLuta >= 0) {
+            som.toca("luta_fim", 0);
+        }
+        while (luta >= 0 && vs != null && pes <= Math.min(grupo, LUG.length - 1) && luta >= 470 + pes * 110) {
+            som.toca("pisa", -5 - pes, 1 + pes * .07f);
+            pes++;
+        }
+        if (luta < 0 && aLuta >= 0 && aLuta < LUTA - 100) {
+            golpe = corta(golpe, 200);
+        }
+        // a boss set free: the tension stops short in silence, and it bursts
+        if (des > 0 && aDes <= 0 && des < Correntes.QUEBRA) {
+            tensao = som.toca("destranca", -4, cenas > 2 ? 1.8f : 1);
+        }
+        if (quebrou) {
+            tensao = corta(tensao, 20);
+            festa = som.toca("estoura", -1);
+        }
+        if (des < 0 && aDes >= 0 && aDes < Correntes.FIM - 200) {
+            tensao = corta(tensao, 50);
+            festa = corta(festa, 300);
+        }
+        aFechando = fechando;
+        aDuro = hard;
+        aLista = lista;
+        aSeg = puxando;
+        aU = u;
+        aSel = sel;
+        aGrupo = grupo;
+        aChama = chamados;
+        aBt = bt;
+        aDes = des;
+        aLuta = luta;
+        aNega = correntes.nega;
+        aHov = hov;
+    }
+
     // ---------------------------------------------------------------- the VS and the arena behind it
 
     private void comecaLuta(int a) {
@@ -607,16 +761,12 @@ public class ChallengeScreen extends Screen {
         vsReady = 0;
         vsReadyFirst = -1;
         vsStart = Util.getMillis();
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ENDER_DRAGON_GROWL, 1.4f, 0.35f));
     }
 
     private void passoLuta(float d) {
         hold = Math.max(0, hold - d / 300);
         float antes = luta;
         luta += d;
-        if (antes < 800 && luta >= 800 && vs != null) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_LAND, 0.6f, 0.4f));
-        }
         if (vs == null) {
             // the Modo Dungeons: the server is asked at the white, the same as /dungeons (challenge/Dungeon.start); the group
             // comes along and Normal or Caos is picked at the first arena
@@ -760,6 +910,7 @@ public class ChallengeScreen extends Screen {
         if (minecraft.screen != this && holding != this) {
             return;
         }
+        sons(d);
         if (fechando && T <= 0) {
             some();
             return;
@@ -1939,10 +2090,6 @@ public class ChallengeScreen extends Screen {
 
     // ---------------------------------------------------------------- choices
 
-    private static void click() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f));
-    }
-
     private void escolhe(Des d) {
         if (u == d.u && sel == d.i) {
             return;
@@ -1964,7 +2111,6 @@ public class ChallengeScreen extends Screen {
         if (!livre() || k == u) {
             return;
         }
-        click();
         if (k == NU) {
             u = NU;
             hold = 0;
@@ -1981,7 +2127,6 @@ public class ChallengeScreen extends Screen {
         if (u < NU && livre()) {
             int q = guarda[u] + d;
             if (q >= 0 && q < unis.get(u).desafios.size()) {
-                click();
                 escolhe(de(u, q));
             }
         }
@@ -1992,7 +2137,9 @@ public class ChallengeScreen extends Screen {
         if (action != 0) {
             ArenaParty.clientInvite = "";
         }
-        click();
+        if (action == 2) {
+            som.toca("lista", -12, .85f);
+        }
     }
 
     // A click during the scene: first to the break, then to the end.
@@ -2029,9 +2176,9 @@ public class ChallengeScreen extends Screen {
                 arrG = giro;
             }
             case "grupo" -> {
-                click();
                 if (inArena()) {
                     PacketDistributor.sendToServer(new ModPayloads.ChallengeLeave());
+                    som.toca("fecha", -7);
                     some();
                 } else {
                     lista = !lista;
@@ -2046,7 +2193,6 @@ public class ChallengeScreen extends Screen {
                 if (ChallengeArenas.clientHard != hard) {
                     ChallengeArenas.clientHard = hard;
                     PacketDistributor.sendToServer(new ModPayloads.ArenaHard(hard));
-                    click();
                 }
             }
             default -> {
@@ -2058,7 +2204,6 @@ public class ChallengeScreen extends Screen {
                     universo(Integer.parseInt(r));
                 } else if (a.startsWith("i:")) {
                     todos.stream().filter(d -> d.id().equals(r) && d.i != sel).findFirst().ifPresent(d -> {
-                        click();
                         escolhe(d);
                     });
                 }
