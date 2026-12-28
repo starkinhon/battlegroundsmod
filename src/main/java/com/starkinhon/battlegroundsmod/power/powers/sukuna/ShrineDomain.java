@@ -21,6 +21,7 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
 
 import net.minecraft.nbt.CompoundTag;
@@ -421,6 +422,8 @@ public final class ShrineDomain {
     }
 
     private static void hold(Active active, LivingEntity victim) {
+        // paralyzed, he can't fly it any more
+        Vimana.bringDown(victim);
         Runnable old = active.holds.put(victim, Freeze.holdLoose(victim, HOLD_STEP + 1, spot -> within(active, spot)));
         if (old != null) {
             old.run();
@@ -630,6 +633,8 @@ public final class ShrineDomain {
             }
             if (clivar) {
                 domainCut(caster, v, CLIVAR_DAMAGE);
+                // the ship under him is cut too (Stark 2026-12-28: he flew the Vimana inside it, out of reach)
+                Vimana.carved(v);
                 active.level.playSound(null, v.getX(), v.getY() + 1, v.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.6f + 0.3f * (p % 3));
             }
         }
@@ -688,6 +693,8 @@ public final class ShrineDomain {
         if (active.back.containsKey(entity)) {
             return;
         }
+        // (his ship stays out in the world: riding it, he would be put back on it there)
+        Vimana.bringDown(entity);
         Vec3 from = active.origin.getOrDefault(entity, entity.position());
         active.back.put(entity, from);
         if (entity instanceof ServerPlayer player) {
@@ -796,6 +803,7 @@ public final class ShrineDomain {
                 }
             }
             if (entity.isAlive() && !entity.isRemoved() && entity.level() == active.level) {
+                Vimana.letGo(entity);
                 entity.resetFallDistance();
                 put(entity, entry.getValue());
             }
@@ -974,6 +982,9 @@ public final class ShrineDomain {
                     PacketDistributor.sendToPlayer(player, new ModPayloads.SukunaDomain(active.caster.getId(), active.center, M_GONE, 0, -1, false));
                 }
             }
+            if (from != null) {
+                Vimana.letGo(entity);
+            }
             if (from != null && putBack && entity.isAlive() && !entity.isRemoved() && entity.level() == active.level) {
                 entity.resetFallDistance();
                 put(entity, from);
@@ -998,6 +1009,17 @@ public final class ShrineDomain {
         double dz = spot.z - active.center.z;
         double r = RADIUS - 1.5;
         return dx * dx + dz * dz <= r * r;
+    }
+
+    // spot, put back margin blocks within the barrier of the Santuário entity is up in; the same spot when it is inside it
+    // already or entity is in none.
+    public static Vec3 within(LivingEntity entity, Vec3 spot, double margin) {
+        Active active = insideOf(entity);
+        if (active == null) {
+            return spot;
+        }
+        double dx = spot.x - active.center.x, dz = spot.z - active.center.z, r = Math.sqrt(dx * dx + dz * dz), max = RADIUS - margin;
+        return r <= max ? spot : new Vec3(active.center.x + dx * max / r, spot.y, active.center.z + dz * max / r);
     }
 
     private static Active insideOf(LivingEntity entity) {

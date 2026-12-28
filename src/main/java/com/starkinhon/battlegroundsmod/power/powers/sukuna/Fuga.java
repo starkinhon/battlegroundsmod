@@ -15,6 +15,7 @@ import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
+import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
@@ -274,6 +275,16 @@ public final class Fuga {
             Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
             LivingEntity body = Combat.alongLine(level, from, end, 0.7, caster).stream()
                     .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(from))).orElse(null);
+            // Gilgamesh's ship is a body in the way too (Stark 2026-12-28: the arrow went through it): it goes down with it.
+            Vimana ship = Vimana.onLine(level, from, body != null ? Combat.center(body) : end, 0.7, caster);
+            if (ship != null) {
+                Vec3 at = ship.crossed(from, body != null ? Combat.center(body) : end, 0.7);
+                arrow.move(at);
+                arrow.end();
+                explode(caster, level, at, way);
+                ship.bringDown();
+                return true;
+            }
             arrow.move(end);
             furrow(level, tip, way, from, body != null ? Combat.center(body) : end, dug);
             if (body != null) {

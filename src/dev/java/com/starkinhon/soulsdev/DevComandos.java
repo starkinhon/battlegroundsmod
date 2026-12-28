@@ -653,6 +653,10 @@ public final class DevComandos {
                 LivingEntity alvo = mob.getTarget();
                 s.append(" alvo=").append(alvo == null ? "-" : alvo.getName().getString()).append(" semIA=").append(mob.isNoAi());
             }
+            if (e instanceof com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana nave) {
+                s.append(String.format(" nave=%.1f estado=%d piloto=%s", nave.hp(), nave.state(),
+                        nave.getFirstPassenger() == null ? "-" : nave.getFirstPassenger().getName().getString()));
+            }
             s.append(" travas=").append(DevTravas.descrever(e));
             dizer(source, s.toString());
         }
