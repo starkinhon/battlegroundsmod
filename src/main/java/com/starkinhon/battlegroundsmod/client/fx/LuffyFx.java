@@ -20,6 +20,7 @@ import com.mojang.math.Axis;
 import com.starkinhon.battlegroundsmod.client.FalaRender;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape.Frame;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -526,6 +527,7 @@ public final class LuffyFx {
                     }
                 }
                 if (key == 3 && gear == 3) {
+                    UltCena.kong(id, false, pos, dir);
                     OpmBlocks.remember(f, -3, 3, 0, 46, (x, z) -> true);
                 }
             }
@@ -1183,13 +1185,16 @@ public final class LuffyFx {
                 shock(c, 4.5f, 0xFFE2E8, 0.9f);
                 OpmFx.lines(NOW);
                 Vec3 g0 = new Vec3(FEET.x, groundY(FEET.x, FEET.z), FEET.z);
-                ring(g0, 10, 0.8f);
+                if (!king || !UltCena.cobre("luffy.v4")) {
+                    ring(g0, 10, 0.8f);
+                }
                 for (int i = 0; i < 260; i++) {
                     double an = (rnd() - 0.5) * 1.1, sp = 14 + rnd() * 30;
                     deb(g0, (rnd() - 0.5) * 2, 0.2, 2 + rnd() * 8, Math.sin(an) * sp, 3 + rnd() * 9, Math.cos(an) * sp, 0.08 + Math.pow(rnd(), 2.4) * 0.6, false,
                             false);
                 }
                 if (king) {
+                    UltCena.kong(m.id, true, c, m.look);
                     shock(c, 6, 0xFFD0D0, 1.1f);
                     for (int i = 0; i < 420; i++) {
                         double an = (rnd() - 0.5) * 1.3, sp = 18 + rnd() * 40;
@@ -1209,7 +1214,7 @@ public final class LuffyFx {
                 a.L = lerp(m.L, 0.3, k);
             }
         }
-        if (king && m.holeT >= 0) {
+        if (king && m.holeT >= 0 && !UltCena.cobre("luffy.v4")) {
             double ht = (NOW - m.holeT) / 20, fade = 1 - smooth((U - (END[3][3] - 1)) / 1);
             Frame f = Frame.of(m.from0, m.look);
             OpmFx.clouds(f, 0, 240, 260 * (1 - Math.exp(-ht * 1.4)) * fade, TIME, CAM);

@@ -57,7 +57,7 @@ public final class FxPost {
     }
 
     // Keeps this frame's depth (the hand and GUI clear it later) and colors.
-    static void captureScene() {
+    public static void captureScene() {
         RenderTarget main = main();
         scene = fit(scene, main.width, main.height, true);
         scene.copyDepthFrom(main);

@@ -13,6 +13,7 @@ import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -427,6 +428,31 @@ public final class AizenKit {
             if (type.isInstance(r) && r.caster == caster && !r.done) {
                 return r;
             }
+        }
+        return null;
+    }
+
+    // Hadō 99 as it is now, for the scene over it (ult/AtoHado): its clock, how long ago they landed (-1: not yet), the middle
+    // of the heads that are out (null: none yet) and whether he fell before it.
+    public record Voo(float t, float bateu, Vec3 meio, boolean caiu) {
+    }
+
+    public static Voo voo(int id) {
+        for (int i = RUNS.size() - 1; i >= 0; i--) {
+            if (!(RUNS.get(i) instanceof Goryu g) || g.caster != id) {
+                continue;
+            }
+            float x = 0, y = 0, z = 0;
+            int n = 0;
+            for (Dragon d : g.dragons) {
+                if (d.spawned && d.alpha > 0) {
+                    x += d.p[0].x;
+                    y += d.p[0].y;
+                    z += d.p[0].z;
+                    n++;
+                }
+            }
+            return new Voo(g.t, g.boom ? g.kBoom : -1, n == 0 ? null : g.world(x / n * g.s, y / n * g.s, z / n * g.s), g.caiu >= 0);
         }
         return null;
     }
@@ -1634,13 +1660,14 @@ public final class AizenKit {
         final Energy pillarE = new Energy(0xFFF0FF, 0xE070FF, 0x4A20B0, 4);
         final AizenGeo.Tube pillar = new AizenGeo.Tube(30, 32, true);
         boolean boom;
-        float kBoom;
+        float kBoom, caiu = -1;
         final float seedD = rnd() * 10, seedS = rnd() * 10, seedR = rnd() * 10;
 
         Goryu(int id, Vec3 feet, Vec3 target, float r) {
             super(new Vec3(target.x, floor(target, 0), target.z), target.subtract(feet));
             caster = id;
             this.r = Math.max(8, r);
+            UltCena.hado(id, feet, origin, r);
             this.s = this.r / 32f;
             own(pillar.geo);
             pillarE.fadeEnds = 1;
@@ -1666,7 +1693,23 @@ public final class AizenKit {
         void update(float dt) {
             Matrix4f base = base();
             Vec3 center = origin;
-            if (t < CHANT || !boom) {
+            boolean cena = UltCena.cobre("aizen.hado99");
+            if (!boom && caiu < 0 && (FxAnchor.entity(caster) instanceof LivingEntity e && e.isDeadOrDying())) {
+                caiu = 0;
+            }
+            if (caiu >= 0) {
+                // he died calling them: they burn away and nothing falls
+                caiu += dt;
+                for (Dragon d : dragons) {
+                    d.alpha = Math.min(d.alpha, 1 - clamp(caiu / 0.8f, 0, 1));
+                    if (d.spawned) {
+                        d.queue(base, clock);
+                    }
+                }
+                done = caiu > 0.8f;
+                return;
+            }
+            if ((t < CHANT || !boom) && !cena) {
                 // the golden cracks spread round the target
                 AizenMesh.Piece c = new AizenMesh.Piece(AizenMesh.CRACK);
                 c.alpha = smooth(seg(t, 0.2f, 0.6f));
@@ -1722,11 +1765,13 @@ public final class AizenKit {
                     for (Dragon d : dragons) {
                         d.update(d.pathLen + 2 + k * d.speed * 0.3f, clock, 1 - seg(k, 0, 0.9f));
                     }
-                    blast(center.add(0, 0.5 * s, 0), 40 * s * ease3(k / 1.1f), clamp(k / 3.4f, 0, 1), 0xD24CFF, seedD, false, 0.3f);
-                    float late = Math.max(0, k - 1.6f);
-                    blast(center.add(0, (1 + late * 3.5f) * s, 0), 34 * s * (1 + late * 0.1f), k < 1.6f ? 1 : 0.32f + 0.68f * clamp(late / 5, 0, 1), 0x5A4A6A, seedS, true, 0.3f);
-                    ring(center, 90 * s * ease3(k / 2.2f), 100 * s, clamp(k / 3.4f, 0, 1), 0xE070FF, seedR);
-                    if (k < 1.8f) {
+                    if (!cena) {
+                        blast(center.add(0, 0.5 * s, 0), 40 * s * ease3(k / 1.1f), clamp(k / 3.4f, 0, 1), 0xD24CFF, seedD, false, 0.3f);
+                        float late = Math.max(0, k - 1.6f);
+                        blast(center.add(0, (1 + late * 3.5f) * s, 0), 34 * s * (1 + late * 0.1f), k < 1.6f ? 1 : 0.32f + 0.68f * clamp(late / 5, 0, 1), 0x5A4A6A, seedS, true, 0.3f);
+                        ring(center, 90 * s * ease3(k / 2.2f), 100 * s, clamp(k / 3.4f, 0, 1), 0xE070FF, seedR);
+                    }
+                    if (k < 1.8f && !cena) {
                         Vector3f[] pp = AizenGeo.pts(30);
                         float hh = 160 / s * ease3(k / 0.4f) * Math.max(0.6f, s), w = 12 * (0.5f + 0.5f * ease3(k / 0.5f)) * (1 - seg(k, 1.0f, 1.8f));
                         for (int i = 0; i <= 30; i++) {

@@ -310,7 +310,10 @@ public final class GgFx {
             case GgNet.EA_CALL -> GgUlt.call(id, pos, f[0]);
             case GgNet.EA_CUT -> GgUlt.cut(id, pos, new Vector3f(f[0], f[1], f[2]), f[3]);
             case GgNet.TEAR -> GgUlt.tear(pos, f[0], f[1], f[2]);
-            case GgNet.IMPACT -> GgUlt.impact((int) f[0], pos);
+            case GgNet.IMPACT -> {
+                GgUlt.impact((int) f[0], pos);
+                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.enuma(id, (int) f[0], pos);
+            }
             case GgNet.MIRROR -> {
                 Mirror m = new Mirror();
                 m.id = id;
@@ -524,7 +527,10 @@ public final class GgFx {
                 motes(p, R, Math.round(6 + R * 2), pal);
             }
             default -> {
-                luz(p, R * 1.45f, pal, air, dur * .75f, .8f);
+                // the ult's scene has this blast in its own volume, with the ring of earth round it
+                if (pal != GgNet.EA || R < 40 || !com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("gilgamesh.enuma")) {
+                    luz(p, R * 1.45f, pal, air, dur * .75f, .8f);
+                }
                 crown(p, R, R * 1.15f, pal, dur * 1.05f, 0, 0, false);
                 crown(p, R * .62f, R * 1.6f, pal, dur * .95f, .05f, 1, false);
                 if (air) {

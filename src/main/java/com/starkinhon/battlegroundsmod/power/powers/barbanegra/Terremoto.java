@@ -166,6 +166,16 @@ public final class Terremoto {
         }
     }
 
+    // Which way each fissure goes and how it bends: from the place itself, so the clients paint the darkness on the same lines.
+    public static double[][] ways(Vec3 c, int n) {
+        java.util.Random r = new java.util.Random(Mth.floor(c.x) * 341873128712L + Mth.floor(c.z) * 132897987541L);
+        double[][] out = new double[n][];
+        for (int i = 0; i < n; i++) {
+            out[i] = new double[] {(i + (r.nextDouble() - 0.5) * 0.6) / n * Math.PI * 2, r.nextDouble() * 9};
+        }
+        return out;
+    }
+
     // The preview's fissures(c, n, len, t0, dur, {w: 1.2, dep: 6, ink: true, r0, lin: true}): n cracks out of c, from r0 to
     // len at an even speed, w wide, dep deep, black stains of darkness along them; what stands on them flies up.
     static void fissures(ServerLevel level, Vec3 c, int n, double r0, double len, int dur) {
@@ -173,9 +183,10 @@ public final class Terremoto {
             return;
         }
         double[] ang = new double[n], ph = new double[n], done = new double[n];
+        double[][] way = ways(c, n);
         for (int i = 0; i < n; i++) {
-            ang[i] = (i + BarbaNegra.rr(-0.3, 0.3)) / n * Math.PI * 2;
-            ph[i] = BarbaNegra.rr(0, 9);
+            ang[i] = way[i][0];
+            ph[i] = way[i][1];
             done[i] = r0;
         }
         int base = BarbaNegra.groundNatural(level, Mth.floor(c.x), Mth.floor(c.z));

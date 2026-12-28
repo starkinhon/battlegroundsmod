@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 // Places the cutscene camera after vanilla (and camera mods like Shoulder Surfing) are done, so third-person pull-back can't move it again.
 // Screen shake is added on top.
 @Mixin(value = Camera.class, priority = 2000)
-public abstract class CameraMixin {
+public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.Mover {
     @Shadow
     protected abstract void setPosition(Vec3 pos);
 
@@ -42,10 +42,17 @@ public abstract class CameraMixin {
     @Shadow
     private float eyeHeightOld;
 
+    @Override
+    public void soulsbattlegrounds$place(Vec3 position, float yaw, float pitch) {
+        setRotation(yaw, pitch);
+        setPosition(position);
+    }
+
     @Inject(method = "setup", at = @At("TAIL"))
     private void soulsbattlegrounds$cutscene(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse,
             float partialTick, CallbackInfo ci) {
         com.starkinhon.battlegroundsmod.client.ShoulderCam.beginFrame();
+        boolean light = false;
         // A cutscene from the Editor de Cutscenes has the camera to itself (null between its stretches: the player's view).
         // Sukuna's Expansão de Domínio holds the camera of everyone caught in it while its cutscene plays.
         // The Duelo de Expansões holds the camera of the two (and of those watching inside) on their faces.
@@ -89,11 +96,19 @@ public abstract class CameraMixin {
                 // The mod's own combat camera, over the shoulder (client/ShoulderCam), in the F5 back view.
                 com.starkinhon.battlegroundsmod.client.ShoulderCam.Pose pose = com.starkinhon.battlegroundsmod.client.ShoulderCam.apply(camera, entity,
                         partialTick, thirdPersonReverse, entity.getPosition(partialTick).add(0, net.minecraft.util.Mth.lerp(partialTick, eyeHeightOld, eyeHeight), 0));
+                if (pose == null) {
+                    // the big attacks' light camera over Shoulder Surfing's own
+                    pose = com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.apply(camera, entity, partialTick, thirdPersonReverse);
+                    light = true;
+                }
                 if (pose != null) {
                     setRotation(pose.yaw(), pose.pitch());
                     setPosition(pose.position());
                 }
             }
+        }
+        if (!light) {
+            com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.none();
         }
         float[] shake = ScreenShake.offsets();
         if (shake != null) {
