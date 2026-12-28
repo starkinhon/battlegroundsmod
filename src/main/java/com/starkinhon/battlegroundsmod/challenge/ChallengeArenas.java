@@ -117,8 +117,8 @@ public final class ChallengeArenas {
     // Arena regen (Stark 2026-11-20): at most once every 15 s, at most this many blocks kept per fight, this much server time per tick.
     private static final int REGEN_COOLDOWN = 300;
     private static final int REGEN_MAX_BLOCKS = 400_000;
-    // How much of the arena has to be destroyed for it to be put back (Stark 2026-12-28: by how much is destroyed, not
-    // because someone fell): this share of the fight circle, a spot counting as destroyed once DUG blocks of its column are
+    // How much of the arena has to be destroyed for it to be put back (Stark 2026-12-28: by how much is destroyed, and
+    // also when someone falls out of it, catchFall and keepInside): this share of the fight circle, a spot counting as destroyed once DUG blocks of its column are
     // gone; or this many blocks in all, so the ones to put back never pass what is kept.
     private static final double REGEN_DESTROYED = 0.5;
     private static final int DUG = 4;
@@ -310,6 +310,13 @@ public final class ChallengeArenas {
         session.dugColumns = 0;
         session.inside = 0;
         BattlegroundsMod.LOGGER.info("[arena] {}: {}, refazendo {} blocos", session.id, why, session.regen.size());
+    }
+
+    // Someone fell out of the arena: it is put back too, only while they are fighting (never the free arena, `livre`).
+    private static void fellRegen(ServerLevel arena, Session session, String why) {
+        if (session.state == State.FIGHT || session.state == State.X1 && session.x1.fighting()) {
+            startRegen(arena, session, why);
+        }
     }
 
     // Too much of the arena destroyed (beforeSetBlock): once the blast is over (1.5 s with no block changing, 6 s at most) the
@@ -1605,9 +1612,12 @@ public final class ChallengeArenas {
         double dx = boss.getX() - (session.center.getX() + 0.5);
         double dz = boss.getZ() - (session.center.getZ() + 0.5);
         double y = boss.getY() - session.center.getY();
-        boolean out = dx * dx + dz * dz > (radius - 1.0) * (radius - 1.0) || y > meta.altura() + 20
-                || boss.level() instanceof ServerLevel arena && fell(arena, session, boss);
+        boolean fell = boss.level() instanceof ServerLevel arena && fell(arena, session, boss);
+        boolean out = dx * dx + dz * dz > (radius - 1.0) * (radius - 1.0) || y > meta.altura() + 20 || fell;
         if (out) {
+            if (fell) {
+                fellRegen((ServerLevel) boss.level(), session, "desafiante caiu");
+            }
             BlockPos at = boss.level() instanceof ServerLevel level ? safeSpot(level, session, spawnPos(session)) : spawnPos(session);
             boss.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
             boss.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
@@ -1709,6 +1719,7 @@ public final class ChallengeArenas {
         if (player.isSpectator() || !fell(arena, session, player)) {
             return;
         }
+        fellRegen(arena, session, "jogador caiu");
         int[] j = spotOf(session, player);
         BlockPos want = session.center.offset(j[0], j[1], j[2]);
         BlockPos spawn = safeSpot(arena, session, want);

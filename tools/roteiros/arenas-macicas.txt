@@ -1,4 +1,4 @@
-# Arenas maciças (28/12): por cima iguais, cratera até a bedrock; cair fora não refaz a arena, metade destruída refaz.
+# Arenas maciças (28/12): por cima iguais, cratera até a bedrock; cair fora refaz a arena, metade destruída também.
 # Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-macicas ; conferir no log "[arena] ...: NN% da arena destruída"
 
 /devc fechar
@@ -141,21 +141,21 @@ espera 50
 /dev info @s
 /gamemode creative
 
-# luta: cair do salão não refaz; metade do chão refaz
+# luta: cratera pequena não refaz, cair do salão refaz, e (15 s depois) metade do chão refaz
 /soul desafios ir kokushibo
 espera arena kokushibo 2400
 /effect give @s resistance 600 4 true
 espera 120
 /gamemode survival
-/devc marca antes da queda
+/execute at @s run fill ~-8 ~-4 ~-38 ~8 ~-1 ~-24 air
+espera 100
+/devc marca cratera pequena, sem refazer; agora a queda
 /execute at @s run tp @s ~55 ~ ~-26
 espera 60
 /dev info @s
-/devc marca depois da queda, sem refazer
-/tp @s ~ ~ ~
-/execute at @e[type=soulsbattlegrounds:kokushibo,limit=1] run fill ~-8 ~-4 ~-8 ~8 ~-1 ~8 air
-espera 100
-/devc marca cratera pequena, sem refazer
+/devc print macicas/luta-queda-refeita
+/devc marca depois da queda, refeita
+espera 340
 /execute at @s run fill ~-40 ~-4 ~-60 ~40 ~-1 ~10 air
 /execute at @s run fill ~-40 ~-8 ~-60 ~40 ~-5 ~10 air
 espera 30
