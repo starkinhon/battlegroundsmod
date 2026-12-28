@@ -636,4 +636,10 @@ public final class LuffyMoves {
             MoveSound.loose(level, p, ModSounds.LUFFY_RAIO_ACERTA);
         });
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        HAKI.remove(caster);
+        HAKI_SHOWN.remove(caster);
+    }
 }

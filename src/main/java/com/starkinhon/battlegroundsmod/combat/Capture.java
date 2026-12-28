@@ -69,6 +69,13 @@ public final class Capture {
         return until == null || target.level().getGameTime() >= until || GRABBED_BY.get(target) == caster;
     }
 
+    // Free of any trap (ended as when a grab takes them), and may be grabbed again right away (Modo X1, a new round).
+    public static void forget(Entity target) {
+        take(target);
+        SAFE_UNTIL.remove(target);
+        GRABBED_BY.remove(target);
+    }
+
     public static void clear() {
         TRAPS.clear();
         SAFE_UNTIL.clear();

@@ -692,4 +692,12 @@ public final class Nanami {
         MARKED_ALL.clear();
         OVERTIME_ON.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        MARKED.remove(caster.getUUID());
+        BY_BLADE.remove(caster.getUUID());
+        MARKED_ALL.remove(caster.getUUID());
+        OVERTIME_ON.remove(caster.getUUID());
+    }
 }

@@ -22,11 +22,13 @@ public final class Tasks {
     }
 
     // seq: order of creation, so the Izanami can cancel what was started after a point. system: bookkeeping (freezes,
-    // intangibility) that must always run to its end, never cancelled.
+    // intangibility) that must always run to its end, never cancelled. lasting: a move's own work that goes on by itself
+    // (a crater still opening, a body drying): the Izanami leaves it running, a new round of the Modo X1 does not.
     private static final class Entry {
         final Task task;
         final long seq;
         final boolean system;
+        boolean lasting;
         // Whose move started it (null: unknown). Tasks a task starts belong to the same one.
         final Entity owner;
         // Started by an ult (PowerLogic.cast of an ult slot) or by a task of one: its hits are the ult's.
@@ -35,7 +37,7 @@ public final class Tasks {
         Destructible.Attack link;
         int age;
         boolean cancelled;
-        // Run once if the task is dropped by cancelSince/cancelOwned before it finishes (null: nothing to undo).
+        // Run once if the task is dropped by cancelSince/cancelOwned/cancelRound before it finishes (null: nothing to undo).
         Runnable onCancel;
 
         Entry(Task task, boolean system) {
@@ -82,6 +84,14 @@ public final class Tasks {
         PENDING.add(new Entry(task, true));
     }
 
+    // The same for what a move leaves going (Entry.lasting): only cancelRound stops it, and onCancel (or null) runs then.
+    public static void addLasting(Task task, Runnable onCancel) {
+        Entry entry = new Entry(task, true);
+        entry.lasting = true;
+        entry.onCancel = onCancel;
+        PENDING.add(entry);
+    }
+
     // Called by Destructible.track: ties the attack to the task running now (if it has none yet) and to the tasks the same
     // code starts after it, so holding the attack in the air pauses them.
     static void link(Destructible.Attack attack) {
@@ -117,6 +127,12 @@ public final class Tasks {
 
     // Runs body with owner as the one every task it starts belongs to.
     public static void as(Entity owner, Runnable body) {
+        if (owner != null && owner.level().isClientSide) {
+            // The client's copy of a bot ticks too, on its own thread: in singleplayer it wrote its owner over the server's, and
+            // from then on every task with no owner was that dead bot's (a round of the Modo X1 did not know whose they were).
+            body.run();
+            return;
+        }
         Entity before = current;
         current = owner;
         try {
@@ -145,6 +161,18 @@ public final class Tasks {
         for (List<Entry> list : List.of(ACTIVE, PENDING)) {
             for (Entry entry : list) {
                 if (!entry.system && entry.owner == owner) {
+                    entry.cancelled = true;
+                }
+            }
+        }
+    }
+
+    // A fight that starts from zero (Modo X1, between rounds): every task of the owners given goes, what a move left going by
+    // itself (addLasting) too. The bookkeeping (addSystem) runs on: the caller frees who it holds.
+    public static void cancelRound(Predicate<Entity> owners) {
+        for (List<Entry> list : List.of(ACTIVE, PENDING)) {
+            for (Entry entry : list) {
+                if ((!entry.system || entry.lasting) && entry.owner != null && owners.test(entry.owner)) {
                     entry.cancelled = true;
                 }
             }

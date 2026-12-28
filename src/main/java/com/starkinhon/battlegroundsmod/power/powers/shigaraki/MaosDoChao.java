@@ -166,7 +166,7 @@ public final class MaosDoChao {
         SubCommon.sound(level, pin, ModSounds.SHIGARAKI_C_PEGAR.get(), 1.5f, 1.0f);
         Combat.hurt(caster, target, DAMAGE * Shigaraki.DAMAGE_MULT);
         Stun.apply(target, HOLD + 4);
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             if (!target.isAlive() || age >= HOLD) {
                 return true;
             }
@@ -177,7 +177,7 @@ public final class MaosDoChao {
             }
             target.hurtMarked = true;
             return false;
-        });
+        }, null);
         Tasks.later(HOLD, () -> SubCommon.sound(level, pin, SoundEvents.SAND_BREAK, 1.2f, 0.5f));
     }
 

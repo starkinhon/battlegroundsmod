@@ -474,4 +474,12 @@ public final class Desmantelar {
     private static void anim(LivingEntity entity, String move) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, new ModPayloads.PlaySkillAnimation(entity.getId(), move, false));
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        STATES.remove(caster);
+        if (ModelBar.get(caster) > 0) {
+            ModelBar.set(caster, 0);
+        }
+    }
 }

@@ -196,4 +196,9 @@ public final class SubCommon {
         STATES.clear();
         MoveSound.resetStatics();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        STATES.remove(caster.getUUID());
+    }
 }

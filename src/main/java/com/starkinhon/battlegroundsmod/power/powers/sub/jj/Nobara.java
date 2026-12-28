@@ -924,4 +924,9 @@ public final class Nobara {
     public static boolean recallReady(LivingEntity caster, ServerLevel level) {
         return !loose(caster).isEmpty() && nearestMarked(caster, level) != null;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        LINKS.remove(caster.getUUID());
+    }
 }

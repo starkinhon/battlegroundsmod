@@ -228,4 +228,9 @@ public final class BeamBore {
             return box.contains(from) || box.clip(from, wall).isPresent();
         }).isEmpty();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        SPENT.remove(caster.getUUID());
+    }
 }

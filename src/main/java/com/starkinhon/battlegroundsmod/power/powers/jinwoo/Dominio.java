@@ -307,4 +307,14 @@ final class Dominio {
         Area a = AREAS.get(lord);
         return a != null && a.army;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        Area a = AREAS.get(caster);
+        if (a != null) {
+            end(a);
+        }
+        DECREES.remove(caster);
+        ARMIES.remove(caster);
+    }
 }

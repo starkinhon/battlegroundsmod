@@ -784,4 +784,11 @@ public final class Miwa {
     public static boolean luaOpen(LivingEntity caster) {
         return LUA.contains(caster.getUUID());
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        DOMAINS.remove(caster.getUUID());
+        LUA.remove(caster.getUUID());
+        CALM.remove(caster.getUUID());
+    }
 }

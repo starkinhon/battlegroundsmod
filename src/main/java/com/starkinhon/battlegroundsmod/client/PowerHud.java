@@ -377,6 +377,11 @@ public final class PowerHud {
         }
         CrystalInventory.slotFrame(graphics, x, y, s, R, hue, light);
         boolean locked = swap == null && !com.starkinhon.battlegroundsmod.power.SoulSync.awake(net.minecraft.client.Minecraft.getInstance().player, power, slot);
+        // Shigaraki's Regeneração is banned in the Modo X1 (Regeneracao.use)
+        Power dona = swap != null ? swap.power() : power;
+        if (com.starkinhon.battlegroundsmod.client.x1.X1Client.barras() && (swap != null ? swap.slot() : slot) == PowerData.SLOT_SHIFT && dona.id().equals(com.starkinhon.battlegroundsmod.power.powers.shigaraki.Shigaraki.ID)) {
+            locked = true;
+        }
         // Just awakened (Sincronia, DespertarHud): the padlock until it lights, the icon fading in, a band of light over it.
         float[] wake = locked || swap != null ? null : DespertarHud.slotWake(power.id(), slot);
         if (wake != null && wake[0] <= 0) {

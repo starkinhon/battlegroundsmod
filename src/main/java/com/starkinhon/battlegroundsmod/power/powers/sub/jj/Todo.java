@@ -1403,4 +1403,9 @@ public final class Todo {
         }
         return best;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        FLASH.remove(caster.getUUID());
+    }
 }

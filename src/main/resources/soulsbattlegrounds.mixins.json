@@ -24,6 +24,7 @@
     "NightSightScaleMixin",
     "MinecraftAttackMixin",
     "PlayerModelMixin",
+    "ToroHealthMixin",
     "WorldCreationUiStateMixin"
   ],
   "injectors": {

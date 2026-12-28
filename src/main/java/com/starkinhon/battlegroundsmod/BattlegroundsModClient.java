@@ -399,6 +399,13 @@ public class BattlegroundsModClient {
         // Another mod's HUD drawn after every layer (ToroHealth's target box, at RenderGuiEvent.Post) goes cleanly over ours.
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
                 BattlegroundsModClient::clearHudDepth);
+        // Modo X1: other mods' HUDs stay off the strip of the lives (after clearHudDepth, which clears the whole screen).
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderGuiLayerEvent.Pre.class, com.starkinhon.battlegroundsmod.client.x1.X1Hud::antesDaCamada);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderGuiLayerEvent.Post.class, com.starkinhon.battlegroundsmod.client.x1.X1Hud::depoisDaCamada);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
+                com.starkinhon.battlegroundsmod.client.x1.X1Hud::antesDosOutros);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class,
+                com.starkinhon.battlegroundsmod.client.x1.X1Hud::depoisDosOutros);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, SuperJumpClient::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, FaceCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, GrabCutscene::onMovementInput);

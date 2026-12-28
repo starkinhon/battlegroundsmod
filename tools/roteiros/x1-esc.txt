@@ -1,0 +1,18 @@
+# A faixa do Modo X1 no menu do ESC em vários tamanhos de tela, sem luta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=x1-esc   (guiScale 3 no options.txt = a tela do Stark em 1920x1080)
+espera 60
+devc janela 1920 1080
+espera 10
+devc pausa
+espera 20
+devc print x1e/01-1080
+devc janela 1280 720
+espera 20
+devc print x1e/02-720
+devc janela 1600 900
+espera 20
+devc print x1e/03-900
+devc janela 2560 1440
+espera 20
+devc print x1e/04-1440
+sair

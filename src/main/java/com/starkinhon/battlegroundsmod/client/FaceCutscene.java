@@ -55,7 +55,7 @@ public final class FaceCutscene {
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
     }
 
-    private static void stop(Minecraft minecraft) {
+    public static void stop(Minecraft minecraft) {
         entityId = -1;
         CutsceneCamera.end("face");
     }

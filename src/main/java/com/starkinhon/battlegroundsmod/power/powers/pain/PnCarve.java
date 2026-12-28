@@ -47,7 +47,7 @@ public final class PnCarve {
         int[][] cells = disk(R);
         int[] k = {0};
         int[] base = {ground};
-        Tasks.addSystem(age -> {
+        Tasks.addLasting(age -> {
             int t = age - delay;
             if (t < 0 || level.getGameTime() % PULSE != 0) {
                 return false;
@@ -96,7 +96,7 @@ public final class PnCarve {
                 }
             }
             return k[0] >= cells.length;
-        });
+        }, null);
     }
 
     // The highest log or leaf standing over the ground at (x, z). Ruin.ground looks through them, so the trees and the beams

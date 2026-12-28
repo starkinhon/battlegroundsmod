@@ -938,13 +938,51 @@ public final class ChallengeArenas {
             return;
         }
         int r = session.meta.raio() + 8;
-        AABB box = new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -48, 0);
+        AABB box = new AABB(session.center).inflate(r, 0, r).expandTowards(0, session.meta.altura() + 64, 0).expandTowards(0, -256, 0);
         for (Entity entity : arena.getEntities((Entity) null, box, e -> !(e instanceof Player))) {
             entity.discard();
         }
         session.boss = null;
+        com.starkinhon.battlegroundsmod.power.powers.shigaraki.Decay.forget(arena, session.center, r + X1_AROUND);
         session.regenReady = 0;
         startRegen(arena, session, "fim do round do X1");
+    }
+
+    // Blocks changed since the arena started going back (a late blast): it needs another x1Clean.
+    static boolean x1Dirty(X1.Match match) {
+        Session session = x1Session(match);
+        return session != null && !session.changed.isEmpty();
+    }
+
+    // What fights for this match: its two fighters, and whatever of theirs is in the arena (shadows, clones, summons, the old bot).
+    static boolean x1Owns(X1.Match match, Entity owner) {
+        if (owner == match.fighter(0) || owner == match.fighter(1)) {
+            return true;
+        }
+        Session session = x1Session(match);
+        return session != null && !(owner instanceof Player) && near(session, owner);
+    }
+
+    private static final int X1_AROUND = 96;
+
+    private static boolean near(Session session, Entity e) {
+        double r = session.meta.raio() + X1_AROUND, dx = e.getX() - session.center.getX(), dz = e.getZ() - session.center.getZ();
+        return e.level().dimension().equals(session.arena) && dx * dx + dz * dz < r * r;
+    }
+
+    // The code running now is of an X1 with the arena's destruction off (BlockRules). With no known owner, any such X1 in this
+    // dimension counts: better a hole less in the arena beside it than one in this.
+    public static boolean x1Whole(Level level) {
+        if (SESSIONS.isEmpty() || level.isClientSide() || !isArena(level.dimension())) {
+            return false;
+        }
+        Entity owner = com.starkinhon.battlegroundsmod.combat.Tasks.owner();
+        for (Session s : SESSIONS.values()) {
+            if (s.x1 != null && !s.x1.breaks && level.dimension().equals(s.arena) && (owner == null || near(s, owner))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // The ground under both spots and under the bot stays loaded and running, wherever the players are: with the build's own

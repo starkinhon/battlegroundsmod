@@ -17,6 +17,7 @@ import com.starkinhon.battlegroundsmod.boss.BossSpec;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.CombatMode;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.FreshStart;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
@@ -70,7 +71,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 // Modo X1 (Stark 2026-12-27: "tanto para um player poder ter um X1 como se fosse um arcade videogame contra um bot, quanto
 // contra um amigo"): two fighters, each with a soul picked for the fight (any of them, both always at the top tier), in the
-// arena they choose, best of three rounds of 99 s.
+// arena they choose, best of three rounds of 300 s.
 // The soul is lent: the real character (soul, tier, items, place...) is kept in X1_BACKUP and put back when they leave, or at the
 // next login if the game closed in the middle. Nobody dies here: the blow that would kill ends the round.
 // Against a friend the server holds the whole menu (what each one picked, who confirmed), so it is the same on a LAN and on a
@@ -78,16 +79,20 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class X1 {
     // What the player's screens send (ModPayloads.X1Act).
     public static final int INVITE = 0, ACCEPT = 1, DECLINE = 2, PICK = 3, CONFIRM = 4, UNDO = 5, ARENA_AT = 6, ARENA_GO = 7, BOT = 8, REMATCH = 9,
-            NEW_SOULS = 10, NEW_ARENA = 11, QUIT = 12, READY = 13, CANCEL_INVITE = 14;
+            NEW_SOULS = 10, NEW_ARENA = 11, QUIT = 12, READY = 13, CANCEL_INVITE = 14, BREAKS = 15;
     // The steps (ModPayloads.X1Sync "fase").
     public static final int SOULS = 1, ARENA = 2, LOAD = 3, ROUND = 4, FIGHT = 5, KO = 6, CHANGE = 7, END = 8, LEAVING = 9;
 
-    public static final int SECONDS = 99, WINS = 2;
+    public static final int SECONDS = 300, WINS = 2;
     private static final int INVITE_TICKS = 20 * 30;
     // ABRE: the VS screen still opening over the first round.
     // The VS screen, the roulette of a random arena before it, and the longest the fight waits for a slow client to load.
     private static final int VS = 55, ROULETTE = 38, SLOW = 20 * 30;
     private static final int INTRO = 30, ABRE = 17, KO_TICKS = 54, WIPE = 7;
+    // Between rounds: the moves see the interrupt and close themselves, whatever they left going is cut DROP ticks later, and only
+    // SWEEP ticks later (their last tick over) the arena is emptied and put back. The longest it goes on being put back.
+    // SEEN: the arena whole again, the screens still need a moment to draw it before they open.
+    private static final int DROP = 4, SWEEP = 6, SWEEP_MAX = 80, SEEN = 8;
     private static final int COMBO = 40;
     // The longest the trip home waits for its chunks.
     private static final int HOME_WAIT = 100;
@@ -116,9 +121,13 @@ public final class X1 {
         final boolean[] ok = new boolean[2];
         String arena = "madara";
         boolean random;
+        // the moves break the arena (P1 chooses, on the arena screen)
+        boolean breaks = true;
         int phase = SOULS;
         // ticks in this phase
         int t;
+        // between rounds: ticks since the arena is whole again
+        int whole;
         int round;
         final int[] wins = new int[2];
         // fights won since they sat down to play
@@ -230,6 +239,11 @@ public final class X1 {
         return m != null && m.phase >= LOAD && m == MATCHES.get(b.getUUID()) && a != b;
     }
 
+    // One of the two of an X1, player or bot (server only).
+    public static boolean fights(Entity e) {
+        return of(e) != null;
+    }
+
     public static boolean clientRival(net.minecraft.world.entity.player.Player p) {
         return p.getGameProfile().getName().equals(clientFoe);
     }
@@ -268,7 +282,8 @@ public final class X1 {
             case ACCEPT -> accept(player, player.server.getPlayerList().getPlayerByName(a));
             case DECLINE -> decline(player, player.server.getPlayerList().getPlayerByName(a));
             case CANCEL_INVITE -> cancelInvites(player);
-            case BOT -> againstBot(player, a, b, c);
+            // (c: the arena, and ";inteira" when it is not to be broken)
+            case BOT -> againstBot(player, a, b, c.endsWith(WHOLE) ? c.substring(0, c.length() - WHOLE.length()) : c, !c.endsWith(WHOLE));
             case QUIT -> quit(player);
             case PICK -> {
                 if (m != null && m.phase == SOULS && !m.bot && !m.ok[side] && souls().contains(a)) {
@@ -302,6 +317,12 @@ public final class X1 {
                 if (m != null && !m.bot && m.phase == ARENA && side == 0 && (a.isEmpty() || souls().contains(a))) {
                     m.random = a.isEmpty();
                     m.arena = a.isEmpty() ? m.arena : a;
+                    send(m);
+                }
+            }
+            case BREAKS -> {
+                if (m != null && !m.bot && m.phase == ARENA && side == 0) {
+                    m.breaks = !a.equals("nao");
                     send(m);
                 }
             }
@@ -465,7 +486,10 @@ public final class X1 {
         PacketDistributor.sendToPlayer(player, new ModPayloads.X1Sync(tag));
     }
 
-    private static void againstBot(ServerPlayer player, String p1, String p2, String arena) {
+    // The end of a BOT's arena when nothing is to break it.
+    public static final String WHOLE = ";inteira";
+
+    private static void againstBot(ServerPlayer player, String p1, String p2, String arena, boolean breaks) {
         List<String> souls = souls();
         if (!souls.contains(p1) || !souls.contains(p2)) {
             return;
@@ -486,6 +510,7 @@ public final class X1 {
         }
         m.pick[0] = p1;
         m.pick[1] = p2;
+        m.breaks = breaks;
         m.ok[0] = m.ok[1] = true;
         MATCHES.put(player.getUUID(), m);
         newFight(m);
@@ -696,13 +721,37 @@ public final class X1 {
         // into the next round when its task was dropped right here); whatever is left after that goes
         Tasks.as(null, () -> Tasks.later(2, () -> Tasks.cancelOwned(fighter)));
         Freeze.freeAll(fighter);
-        Intangible.free(fighter);
+        Intangible.freeAll(fighter);
         fighter.stopUsingItem();
         fighter.removeAllEffects();
         fighter.clearFire();
         fighter.setDeltaMovement(Vec3.ZERO);
         fighter.fallDistance = 0;
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(fighter, new ModPayloads.Limp(fighter.getId(), ModPayloads.Limp.OFF, 0, 0));
+    }
+
+    // What the fighters still have going (a meteor on its way down, a crater still opening, their shadows' and clones' moves) is cut.
+    private static void drop(Match m) {
+        Tasks.cancelRound(owner -> ChallengeArenas.x1Owns(m, owner));
+    }
+
+    // Those last ones over: nothing holds anybody, and the screens let go of whatever they were still drawing.
+    private static void swept(Match m) {
+        for (int side = 0; side < 2; side++) {
+            LivingEntity f = m.fighter(side);
+            if (f != null && !f.isRemoved()) {
+                Freeze.freeAll(f);
+                Intangible.freeAll(f);
+                FreshStart.of(f);
+                f.removeAllEffects();
+                f.clearFire();
+                f.setDeltaMovement(Vec3.ZERO);
+                hold(m, side);
+            }
+        }
+        for (ServerPlayer p : m.players()) {
+            PacketDistributor.sendToPlayer(p, new ModPayloads.Rewind());
+        }
     }
 
     private static void hold(Match m, int side) {
@@ -990,6 +1039,11 @@ public final class X1 {
     private static void tick(Match m) {
         m.t++;
         if (m.phase == LEAVING) {
+            if (m.t == DROP) {
+                drop(m);
+            } else if (m.t == SWEEP) {
+                swept(m);
+            }
             leaving(m);
             return;
         }
@@ -1053,13 +1107,32 @@ public final class X1 {
                     for (int side = 0; side < 2; side++) {
                         settle(m.fighter(side));
                     }
+                    m.whole = 0;
                     clearBot(m);
-                    ChallengeArenas.x1Clean(m);
                     ChallengeArenas.x1Place(m);
                     hold(m, 0);
                     hold(m, 1);
-                } else if (m.t > (m.round == 0 ? VS : WIPE + 4) && !ChallengeArenas.x1Mending(m)) {      // round 0: a rematch, under the VS
-                    nextRound(m);
+                } else if (m.t == WIPE + DROP) {
+                    drop(m);
+                } else if (m.t == WIPE + SWEEP) {
+                    swept(m);
+                    ChallengeArenas.x1Clean(m);
+                    ChallengeArenas.x1Place(m);
+                } else if (m.t > WIPE + SWEEP && !ChallengeArenas.x1Mending(m)) {
+                    if (ChallengeArenas.x1Dirty(m) && m.t < WIPE + SWEEP_MAX) {
+                        ChallengeArenas.x1Clean(m);         // something still broke it after it began going back
+                        m.whole = 0;
+                    } else if (++m.whole > SEEN && m.t > (m.round == 0 ? VS : 0)) {      // round 0: a rematch, under the VS
+                        nextRound(m);
+                    }
+                }
+            }
+            case END -> {
+                // the fight is over: what was still in the air does not come down over the result, nor over the next fight
+                if (m.t == DROP) {
+                    drop(m);
+                } else if (m.t == SWEEP) {
+                    swept(m);
                 }
             }
             default -> {
@@ -1210,6 +1283,7 @@ public final class X1 {
             }
             tag.putString("arena", m.arena);
             tag.putBoolean("sorteio", m.random);
+            tag.putBoolean("quebra", m.breaks);
             tag.putInt("round", m.round);
             tag.putInt("vencedor", m.winner);
             tag.putString("como", m.how);
@@ -1251,7 +1325,7 @@ public final class X1 {
 
     private static int bot(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String arena)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        againstBot(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "p1"), StringArgumentType.getString(c, "p2"), arena);
+        againstBot(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "p1"), StringArgumentType.getString(c, "p2"), arena, true);
         return 1;
     }
 

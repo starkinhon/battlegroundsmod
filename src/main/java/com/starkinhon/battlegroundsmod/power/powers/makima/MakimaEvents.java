@@ -407,4 +407,13 @@ public final class MakimaEvents {
         Ratos.clear();
         Corrente.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        HIT_AT.remove(caster.getUUID());
+        STAMINA_READY.remove(caster.getUUID());
+        MENDING.remove(caster);
+        Puppets.forget(caster);
+        Ritual.forget(caster);
+    }
 }

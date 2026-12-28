@@ -70,7 +70,7 @@ public final class ShoulderCutscene {
         }
     }
 
-    private static void stop(Minecraft minecraft) {
+    public static void stop(Minecraft minecraft) {
         casterId = -1;
         targetId = -1;
         CutsceneCamera.end("shoulder");

@@ -162,6 +162,12 @@ public final class DevComandos {
                 .then(Commands.argument("ticks", IntegerArgumentType.integer(0))
                         .then(Commands.argument("comando", StringArgumentType.greedyString())
                                 .executes(c -> agendar(c, IntegerArgumentType.getInteger(c, "ticks"), 1)))));
+        // o que sobra de um round do Modo X1 pro outro (ProvaX1): /dev provax1 <arena> a,b;c,d ("gojo;inteira": destruição desligada)
+        root.then(Commands.literal("provax1").then(Commands.argument("arena", StringArgumentType.string())
+                .then(Commands.argument("pares", StringArgumentType.greedyString()).executes(c -> {
+                    ProvaX1.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "arena"), StringArgumentType.getString(c, "pares"));
+                    return 1;
+                }))));
         root.then(Commands.literal("preparar").executes(c -> preparar(c.getSource())));
         root.then(Commands.literal("info")
                 .then(Commands.argument("alvos", EntityArgument.entities())

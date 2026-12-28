@@ -941,4 +941,15 @@ public final class Shikamaru {
         Hold h = HOLDS.get(caster.getId());
         return h != null && !h.done && h.caught || nuiHeld(caster);
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        HOLDS.remove(caster.getId());
+        NUIS.remove(caster.getId());
+        TAGS.remove(caster.getId());
+        POUCH.remove(caster.getId());
+        HITS.remove(caster.getId());
+        SCREEN.remove(caster.getId());
+        FANNING.remove(caster.getId());
+    }
 }

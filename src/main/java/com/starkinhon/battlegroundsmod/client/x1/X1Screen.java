@@ -82,6 +82,10 @@ public final class X1Screen extends Screen {
     private final int[] troca = {-1, -1};
     private final float[] trocaT = new float[2];
     private int arena;
+    // against the bot: whether the moves break the arena (kept from one fight to the next)
+    private static boolean quebra = true;
+    // whom a random soul comes from: all of them, only the divine ones or only the SubAlmas (Stark 2026-12-28)
+    private static int filtro;
     // the roulette: where it stops, for whom (2 = the arena), and where it is
     private int rolFim = -2, rolN, rolEm = -2;
     private float rolT;
@@ -267,9 +271,9 @@ public final class X1Screen extends Screen {
             return;
         }
         if (i == ALE) {
-            int n = X1Arte.fichas().size(), q;
+            int q;
             do {
-                q = ThreadLocalRandom.current().nextInt(n);
+                q = deQuem() + ThreadLocalRandom.current().nextInt(quantos());
             } while (q == sel[vez]);
             roleta(q, vez);
             return;
@@ -278,6 +282,15 @@ public final class X1Screen extends Screen {
         if (!bot) {
             X1Client.manda(X1.PICK, f(i).id());
         }
+    }
+
+    // The souls a random one comes from: the first one and how many (the divine ones come first).
+    private int deQuem() {
+        return filtro == 2 ? divs : 0;
+    }
+
+    private int quantos() {
+        return filtro == 0 ? X1Arte.fichas().size() : filtro == 1 ? divs : X1Arte.fichas().size() - divs;
     }
 
     private boolean rolando() {
@@ -314,9 +327,9 @@ public final class X1Screen extends Screen {
         if (!bot) {
             X1Client.manda(X1.ARENA_GO, onde);
         } else if (minecraft.level == null) {
-            X1Client.arcade(f(sel[0]).id(), f(sel[1]).id(), onde);
+            X1Client.arcade(f(sel[0]).id(), f(sel[1]).id(), quebra ? onde : onde + X1.WHOLE);
         } else {
-            X1Client.manda(X1.BOT, f(sel[0]).id(), f(sel[1]).id(), onde);
+            X1Client.manda(X1.BOT, f(sel[0]).id(), f(sel[1]).id(), quebra ? onde : onde + X1.WHOLE);
         }
     }
 
@@ -521,7 +534,9 @@ public final class X1Screen extends Screen {
         }
         if (rolando()) {
             rolT += d;
-            int n = X1Arte.fichas().size(), v = (int) (sai(rolT / 1600) * n * 2 + .001f), em = Math.floorMod(rolFim + v, n);
+            // only through the souls it can stop at (an arena: all), more turns when they are few
+            int de = rolN == 2 ? 0 : deQuem(), n = rolN == 2 ? X1Arte.fichas().size() : quantos();
+            int v = (int) (sai(rolT / 1600) * n * (n < 20 ? 4 : 2) + .001f), em = de + Math.floorMod(rolFim - de + v, n);
             if (em != rolEm) {
                 rolEm = em;
                 a.toca("passa", -16, 1 + lim(rolT / 1600) * .3f);
@@ -665,20 +680,20 @@ public final class X1Screen extends Screen {
         }
         for (int n = 0; n < 2; n++) {
             int l = n == 1 ? 1 : -1, i = sel[n], lado = n;
-            float p = passa(tempo(140, 380), 1.2f), y = 244 + ALTO, x = (n == 1 ? 456 : 184) + l * (1 - p) * 230, yaw = n == 1 ? -24 : 24, tt = trocaT[n];
+            float p = passa(tempo(140, 380), 1.2f), z = 4.7f * (1 - a.fora / 165f), y = 244 + ALTO - a.fora, x = (n == 1 ? 456 : 184) + l * (1 - p) * 230, yaw = n == 1 ? -24 : 24, tt = trocaT[n];
             if (vazio(n)) {
-                a.ninguem(X1Menu.pele(chamado), X1Menu.fina(chamado), n, x, y, 4.9f, yaw);
+                a.ninguem(X1Menu.pele(chamado), X1Menu.fina(chamado), n, x, y, z, yaw);
                 continue;
             }
             int velho = troca[n];
             float bt = velho >= 0 ? tt - 80 : bot && n == 1 ? vt : 9999;
             a.lado(n, () -> {
                 if (velho >= 0 && tt < 170) {
-                    a.parado(velho, lado, x + l * sai(tt / 170) * 50, y, 4.9f, yaw, new Modo().a(1 - tt / 170).tinta(.6f));
+                    a.parado(velho, lado, x + l * sai(tt / 170) * 50, y + desce(velho, z), z, yaw, new Modo().a(1 - tt / 170).tinta(.6f));
                 }
                 if (velho < 0 || tt > 80) {
                     float e = velho >= 0 ? passa((tt - 80) / 300, 1.6f) : 1;
-                    a.parado(i, lado, x + l * (1 - e) * 110, y, 4.9f, yaw, new Modo().tinta(velho >= 0 ? Math.max(0, 1 - (tt - 80) / 220) : 0).bt(bt));
+                    a.parado(i, lado, x + l * (1 - e) * 110, y + desce(i, z), z, yaw, new Modo().tinta(velho >= 0 ? Math.max(0, 1 - (tt - 80) / 220) : 0).bt(bt));
                 }
             });
         }
@@ -693,6 +708,11 @@ public final class X1Screen extends Screen {
         voltarB(296);
     }
 
+    // Pain floats, and his head went under "Escolha P1": here he floats lower.
+    private float desce(int i, float z) {
+        return f(i).id().equals("pain") ? 4.6f * z : 0;
+    }
+
     private void cabecalho(int n, float ab) {
         int l = n == 1 ? 1 : -1, J = JOG[n];
         boolean nada = vazio(n), dela = n == vez && !ok[n] && !nada;
@@ -700,20 +720,20 @@ public final class X1Screen extends Screen {
         float cx = n == 1 ? 456 : 184, tt = trocaT[n];
         boolean tr = troca[n] >= 0;
         String quem = n == 1 && !chamado.isEmpty() ? chamado : nomeDe(n), pn = "P" + (n + 1);
-        float hx = n == 1 ? GW - 8 : 8, lp = a.p.larg(pn, 6, true), w = lp + a.p.larg(quem, 4, false) + 26, px = n == 1 ? hx - w - 6 : hx - 4;
-        a.placa(px, 8, w, 22, nada ? 0x463A3E : J);
-        a.esc(pn, px + 11, 12, BRANCO, 6, -1, 1, true, TINTA);
-        a.esc(quem, px + 17 + lp, 14, BRANCO, 4, -1, 1, false, TINTA);
+        float hx = n == 1 ? GW - 8 - a.lado : 8 + a.lado, cima = 3 + a.fora, lp = a.p.larg(pn, 6, true), w = lp + a.p.larg(quem, 4, false) + 26, px = n == 1 ? hx - w - 6 : hx - 4;
+        a.placa(px, cima, w, 22, nada ? 0x463A3E : J);
+        a.esc(pn, px + 11, cima + 4, BRANCO, 6, -1, 1, true, TINTA);
+        a.esc(quem, px + 17 + lp, cima + 6, BRANCO, 4, -1, 1, false, TINTA);
         // the step, over the fighter
         if (dela) {
-            float k = Math.round(8 * Mth.clamp(passa((vt - 60) / 260, 2), 0, 1.25f));
+            float k = Math.round(7 * Mth.clamp(passa((vt - 60) / 260, 2), 0, 1.25f));
             if (vt > 60 && k > 1 && ab < .5f) {
-                a.titulo(tr("escolha", n + 1), cx, 48, k, J, JOGL[n], PAPEL, 1);
+                a.titulo(tr("escolha", n + 1), cx, cima + 36, k, J, JOGL[n], PAPEL, 1);
             }
         } else if (nada) {
-            a.titulo("?", cx, 140, 16, 0x78646A, 0xA08C92, -1, 1);
+            a.titulo("?", cx, 140 - a.fora / 2f, 16, 0x78646A, 0xA08C92, -1, 1);
             String base = chamado.isEmpty() ? tr("primeiro") : tr("esperando", chamado);
-            a.esc(chamado.isEmpty() ? base : pontos(base), cx - a.p.larg(base + (chamado.isEmpty() ? "" : "..."), 5, false) / 2, 196, 0xD6C4BE, 5, -1, 1, false, TINTA);
+            a.esc(chamado.isEmpty() ? base : pontos(base), cx - a.p.larg(base + (chamado.isEmpty() ? "" : "..."), 5, false) / 2, 196 - a.fora / 2f, 0xD6C4BE, 5, -1, 1, false, TINTA);
         }
         if (nada) {
             return;
@@ -726,7 +746,7 @@ public final class X1Screen extends Screen {
             }
             float e = tr ? sai((tt - 90 - j * 30) / 200) : sai(tempo(260 + j * 34, 220));
             if (e > 0) {
-                float x = (n == 1 ? GW - 38 : 12) + l * (1 - e) * 60, y = 40 + j * 31;
+                float x = (n == 1 ? GW - 38 - a.lado : 12 + a.lado) + l * (1 - e) * 60, y = 36 + a.fora + j * (31 - a.fora / 4f);
                 String id = "tec:" + n + "_" + j, tecla = "ZXCVB".substring(k.n(), k.n() + 1);
                 boolean h = hv(id);
                 a.p.caixa(h ? PAPEL : TINTA, x - 2, y - 1, 30, 28);
@@ -754,7 +774,7 @@ public final class X1Screen extends Screen {
         }
         // the name
         float e = tr ? sai((tt - 60) / 240) : sai(tempo(300, 260)), k = a.cabe(s.nome(), 214, 6, 4), W = a.p.larg(s.nome(), k, true) + 24, h = k * 3 + 5;
-        float x = (n == 1 ? GW + 2 - W : -6) + l * (1 - e) * (W + 12), y = 226 + ALTO;
+        float x = (n == 1 ? GW + 2 - W : -6) + l * (1 - e) * (W + 12), y = 226 + ALTO - a.fora;
         a.placa(x + l * 3, y + 2, W, h, s.r()[4]);
         a.placa(x, y, W, h, TINTA);
         a.esc(s.nome(), x + (n == 1 ? 12 : 17), y + h / 2 - k * 1.3f, PAPEL, k, -1, 1, true, -1);
@@ -786,13 +806,13 @@ public final class X1Screen extends Screen {
             return;
         }
         String t = tr("convidar");
-        float w = a.p.larg(t, 4, false) + 40, x = GW - 10 - w - a.p.larg("P2", 6, true) - a.p.larg(nomeDe(1), 4, false) - 44;
-        a.placa(x + 2, 10, w, 22, TINTA);
-        a.placa(x, 8, w, 22, hv("convidar") ? PAPEL : mist(VERDE, BRANCO, Math.max(0, sen(a.t / 300)) * .25f));
-        a.p.caixa(TINTA, x + 16, 18, 10, 3);
-        a.p.caixa(TINTA, x + 20, 14, 3, 10);
-        a.esc(t, x + 31, 14, TINTA, 4, -1, 1, false, -1);
-        alvo("convidar", x, 8, w + 6, 22);
+        float w = a.p.larg(t, 4, false) + 40, x = GW - 10 - w - a.p.larg("P2", 6, true) - a.p.larg(nomeDe(1), 4, false) - 44 - a.lado, y = 3 + a.fora;
+        a.placa(x + 2, y + 2, w, 22, TINTA);
+        a.placa(x, y, w, 22, hv("convidar") ? PAPEL : mist(VERDE, BRANCO, Math.max(0, sen(a.t / 300)) * .25f));
+        a.p.caixa(TINTA, x + 16, y + 10, 10, 3);
+        a.p.caixa(TINTA, x + 20, y + 6, 3, 10);
+        a.esc(t, x + 31, y + 6, TINTA, 4, -1, 1, false, -1);
+        alvo("convidar", x, y, w + 6, 22);
     }
 
     private List<String> mundo() {
@@ -806,7 +826,7 @@ public final class X1Screen extends Screen {
 
     private void gente() {
         List<String> l = mundo();
-        float x = 404, y = 36, h = 22;
+        float x = 404, y = 31 + a.fora, h = 22;
         if (l.isEmpty()) {
             List<String> t = a.p.quebra(tr("ninguem"), 180, 3, false);
             a.p.caixa(TINTA, x - 23, y - 3, 206, t.size() * 11 + 18);
@@ -836,7 +856,7 @@ public final class X1Screen extends Screen {
 
     // Everybody: the divine ones on top and bigger, the SubAlmas under, all on the screen.
     private void elenco() {
-        float e = sai(tempo(220, 360)), yb = 256 + ALTO + (1 - e) * 120;
+        float e = sai(tempo(220, 360)), yb = 256 + ALTO - a.fora + (1 - e) * 120;
         for (int y = 0; y < a.y1 - yb; y++) {
             int d = Math.round(Palco.hash(y >> 1, 3, 3) * 5 + (y < 4 ? (4 - y) * 3 : 0));
             a.p.caixa(TINTA, a.x0 < 0 ? a.x0 : d, yb + y, a.x0 < 0 ? a.x1 - a.x0 : GW - d * 2, 1);
@@ -850,6 +870,7 @@ public final class X1Screen extends Screen {
         for (int j = 0; j < X1Arte.fichas().size() - divs; j++) {
             cela(divs + j, 66 + j * 24, yb + 52, 18, j * .7f);
         }
+        filtro(66 + divs * 36 + 24, yb + 71, e);
         // Confirm: under them, on the side and in the color of whoever is picking
         float cx = vez == 1 ? 456 : 184, ox = vez == 1 ? 184 : 456;
         String h = hov != null && hov.startsWith("alma:") ? hov.substring(5) : null;
@@ -876,6 +897,19 @@ public final class X1Screen extends Screen {
         } else if (ok[eu] && !bot && !ok[1 - eu]) {
             a.esc(tr("esperando", nomeDe(1 - eu)), cx, yb + 85, PAPEL, 4, 0, 1, false, -1);
         }
+    }
+
+    // The small button under the random soul: from everybody, only the divine ones, only the SubAlmas.
+    private void filtro(float cx, float y, float e) {
+        if (e < .9f) {
+            return;
+        }
+        String t = tr(filtro == 0 ? "filtro_todas" : filtro == 1 ? "filtro_divinas" : "filtro_subalmas");
+        boolean on = hv("filtro");
+        float w = a.p.larg(t) + 14, x = Math.min(cx - w / 2, GW - a.lado - w - 6);
+        a.placa(x, y, w, 12, on ? PAPEL : filtro == 0 ? CINZA : OURO);
+        a.esc(t, x + w / 2 + 2, y + 2.5f, on || filtro != 0 ? TINTA : PAPEL, 3, 0, 1, false, -1);
+        alvo("filtro", x, y - 2, w + 5, 16);
     }
 
     private void cela(int i, float x, float y, float s, float j) {
@@ -916,10 +950,10 @@ public final class X1Screen extends Screen {
         String t = tr("voltar");
         float w = Math.max(56, a.p.larg(t) + 24);
         boolean on = hv("voltar");
-        float X = x == 296 ? 324 - w / 2 : x;
-        a.placa(X - 2, 8, w, 16, on ? PAPEL : TINTA);
-        a.esc(t, X + w / 2, 12.5f, on ? TINTA : PAPEL, 3, 0, 1, false, -1);
-        alvo("voltar", X - 2, 8, w + 4, 16);
+        float X = x == 296 ? 324 - w / 2 : x + a.lado, y = 3 + a.fora;
+        a.placa(X - 2, y, w, 16, on ? PAPEL : TINTA);
+        a.esc(t, X + w / 2, y + 4.5f, on ? TINTA : PAPEL, 3, 0, 1, false, -1);
+        alvo("voltar", X - 2, y, w + 4, 16);
     }
 
     // ---------------------------------------------------------------- the arenas
@@ -943,10 +977,10 @@ public final class X1Screen extends Screen {
             a.p.caixa(TINTA, x, y, a.x1 - x, 1);
         }
         float k = a.cabe(s.lugar(), 270, 6, 4), w = a.p.larg(s.lugar(), k, true) + 26, h = k * 3 + 6;
-        a.placa(-5, 34, w, h, s.r()[4]);
-        a.placa(-8, 32, w, h, TINTA);
-        a.esc(s.lugar(), 9, 32 + h / 2 - k * 1.3f, PAPEL, k, -1, 1, true, -1);
-        a.esc(escolheArena() ? tr("arena") : tr("arena_dele", nomeDe(0)), 474, 20, PAPEL, 5, 0, e, true, -1);
+        a.placa(-5, 30 + a.fora, w, h, s.r()[4]);
+        a.placa(-8, 28 + a.fora, w, h, TINTA);
+        a.esc(s.lugar(), 9 + a.lado, 28 + a.fora + h / 2 - k * 1.3f, PAPEL, k, -1, 1, true, -1);
+        a.esc(escolheArena() ? tr("arena") : tr("arena_dele", nomeDe(0)), 474, 20 + a.fora / 2f, PAPEL, 5, 0, e, true, -1);
         Casa sob = null;
         for (int j = 0; j < grade.size(); j++) {
             Casa c = grade.get(j);
@@ -994,7 +1028,28 @@ public final class X1Screen extends Screen {
             alvo("lutar", x - 3, y - 3, W + 16, 36);
         }
         if (!rola) {
+            destruicao(e);
             voltarB(8);
+        }
+    }
+
+    private boolean quebra() {
+        return bot ? quebra : X1Client.quebra;
+    }
+
+    // Under the island: the moves break this arena, or leave it whole. Whoever picks the arena turns it; the friend sees it.
+    private void destruicao(float e) {
+        boolean liga = quebra(), dono = escolheArena(), on = dono && hv("quebra");
+        String t = tr("destruicao"), v = tr(liga ? "ligada" : "desligada");
+        float wt = a.p.larg(t, 4, false), wv = Math.max(a.p.larg(tr("ligada"), 4, false), a.p.larg(tr("desligada"), 4, false)) + 16, w = wt + wv + 30, x = 158 - w / 2 + a.lado / 2f,
+                y = 318 - a.fora + (1 - e) * 60;
+        a.placa(x - 2, y + 3, w, 18, f(arena).r()[3]);
+        a.placa(x - (on ? 2 : 0), y - (on ? 1 : 0), w, 18, TINTA);
+        a.esc(t, x + 12, y + 5, PAPEL, 4, -1, 1, false, -1);
+        a.placa(x + wt + 20, y + 3, wv, 12, liga ? OURO : 0x6A6470);
+        a.esc(v, x + wt + 21 + wv / 2, y + 5, liga ? TINTA : PAPEL, 4, 0, 1, false, -1);
+        if (dono) {
+            alvo("quebra", x - 3, y - 2, w + 8, 24);
         }
     }
 
@@ -1025,7 +1080,7 @@ public final class X1Screen extends Screen {
             for (int n = 0; n < 2; n++) {
                 Ficha s = f(sel[n]);
                 int l = n == 1 ? 1 : -1;
-                float k = a.cabe(s.nome(), 300, 9, 5), w = a.p.larg(s.nome(), k, true) + 38, h = k * 3 + 9, x = (n == 1 ? GW + 8 - w : -16) + l * (1 - nm) * (w + 20), y = n == 1 ? 14 : 300;
+                float k = a.cabe(s.nome(), 300, 9, 5), w = a.p.larg(s.nome(), k, true) + 38, h = k * 3 + 9, x = (n == 1 ? GW + 8 - w : -16) + l * (1 - nm) * (w + 20), y = n == 1 ? 14 + a.fora : 300 - a.fora;
                 a.placa(x + l * 4, y + 4, w, h, s.r()[4]);
                 a.placa(x, y, w, h, TINTA);
                 a.esc(s.nome(), x + (n == 1 ? 15 : 26), y + h / 2 - k * 1.3f, PAPEL, k, -1, 1, true, -1);
@@ -1155,6 +1210,20 @@ public final class X1Screen extends Screen {
                     }
                 }
                 case "lutar" -> vaiArena(f(arena).id());
+                case "filtro" -> {
+                    if (!rolando()) {
+                        filtro = (filtro + 1) % 3;
+                        a.toca("clica", -9);
+                    }
+                }
+                case "quebra" -> {
+                    a.toca(quebra() ? "fecha" : "clica", -9);
+                    if (bot) {
+                        quebra = !quebra;
+                    } else {
+                        X1Client.manda(X1.BREAKS, X1Client.quebra ? "nao" : "sim");
+                    }
+                }
                 case "voltar" -> volta();
                 case "revanche" -> {
                     a.toca("aco", -8);

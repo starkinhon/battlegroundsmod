@@ -630,4 +630,9 @@ public final class Inumaki {
     static void clear() {
         THROAT.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        THROAT.remove(caster.getUUID());
+    }
 }

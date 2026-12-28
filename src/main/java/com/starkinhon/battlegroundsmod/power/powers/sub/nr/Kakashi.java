@@ -1090,4 +1090,10 @@ public final class Kakashi {
     public static void resetStatics() {
         SEALS.clear();
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        SEALS.remove(caster.getUUID());
+        SharinganMemory.forget(caster);
+    }
 }

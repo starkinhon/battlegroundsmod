@@ -136,6 +136,9 @@ final class X1Arte {
     // where the page starts on the window, in units, and the edges of the window seen from the page
     float OX, OY;
     int x0, y0, x1, y1;
+    // how much of the page is past the top (and as much past the bottom) and past each side of a window a little smaller than
+    // it: a maximized 1080p window has 336 units and the page has 360 (Stark 2026-12-28, the names cut at the top)
+    int fora, lado;
     // the clock, in ms
     float t;
     private long antes = -1;
@@ -154,6 +157,8 @@ final class X1Arte {
         y0 = Math.min(0, Mth.floor(-OY));
         x1 = Math.max(GW, Mth.ceil(w.getWidth() / (float) s - OX));
         y1 = Math.max(GH, Mth.ceil(w.getHeight() / (float) s - OY));
+        fora = Math.max(0, Mth.ceil(-OY));
+        lado = Math.max(0, Mth.ceil(-OX));
     }
 
     // ms since the last frame

@@ -2,7 +2,9 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.combat;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import net.minecraft.world.entity.Entity;
@@ -23,7 +25,7 @@ public final class Intangible {
 
     private static final Object NOBODY = new Object();
     private static final Map<Entity, State> HELD = new HashMap<>();
-    private static final Map<Entity, Integer> SHIELD = new HashMap<>();
+    private static final Map<Entity, List<Object>> SHIELD = new HashMap<>();
 
     private Intangible() {
     }
@@ -57,12 +59,15 @@ public final class Intangible {
 
     // Shields entity until the returned action runs (once; later runs do nothing) or maxTicks pass, whichever is first.
     public static Runnable shield(Entity entity, int maxTicks) {
-        SHIELD.merge(entity, 1, Integer::sum);
         boolean[] done = {false};
+        SHIELD.computeIfAbsent(entity, e -> new ArrayList<>()).add(done);
         Runnable release = () -> {
             if (!done[0]) {
                 done[0] = true;
-                SHIELD.computeIfPresent(entity, (e, count) -> count > 1 ? count - 1 : null);
+                SHIELD.computeIfPresent(entity, (e, on) -> {
+                    on.removeIf(x -> x == done);
+                    return on.isEmpty() ? null : on;
+                });
             }
         };
         Tasks.addSystem(age -> {
@@ -128,6 +133,12 @@ public final class Intangible {
         if (owner == null || state.owners.isEmpty()) {
             HELD.remove(entity);
         }
+    }
+
+    // Every hold and shield on entity, whoever made it (Modo X1, a new round).
+    public static void freeAll(Entity entity) {
+        HELD.remove(entity);
+        SHIELD.remove(entity);
     }
 
     public static void clear() {

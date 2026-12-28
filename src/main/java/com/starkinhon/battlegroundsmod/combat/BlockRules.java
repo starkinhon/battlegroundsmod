@@ -33,6 +33,10 @@ public final class BlockRules {
         if (com.starkinhon.battlegroundsmod.intro.Intro.protectsBlocks(level)) {
             return false;
         }
+        // nor the arena of an X1 with the destruction off (challenge/X1, the choice on the arena screen)
+        if (com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.x1Whole(level)) {
+            return false;
+        }
         // nor the Sala do Tempo (Stark 2026-11-20: the training there broke the room; StructureRegen stays as a backup)
         if (level.dimension() == com.starkinhon.battlegroundsmod.world.TimeChamber.LEVEL) {
             return false;

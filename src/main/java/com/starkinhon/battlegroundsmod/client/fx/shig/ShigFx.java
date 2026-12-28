@@ -73,15 +73,19 @@ public final class ShigFx {
                 || EndFx.active();
     }
 
+    public static void clear() {
+        DecayBlocks.clear();
+        TentacleFx.clear();
+        ScreamFx.clear();
+        TrapFx.clear();
+        AbsorbFx.clear();
+        RegenFx.clear();
+        EndFx.clear();
+    }
+
     public static void tick() {
         if (Minecraft.getInstance().level == null) {
-            DecayBlocks.clear();
-            TentacleFx.clear();
-            ScreamFx.clear();
-            TrapFx.clear();
-            AbsorbFx.clear();
-            RegenFx.clear();
-            EndFx.clear();
+            clear();
             return;
         }
         EndFx.tick();

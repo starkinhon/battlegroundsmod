@@ -223,4 +223,11 @@ public final class Opm {
         }
         return amount;
     }
+
+    // Nothing of the last round stays with it (combat/FreshStart).
+    public static void forget(LivingEntity caster) {
+        UNUSED.remove(caster);
+        LEFT.remove(caster);
+        SHRUGS.remove(caster);
+    }
 }
