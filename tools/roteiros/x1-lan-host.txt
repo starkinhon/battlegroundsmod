@@ -66,9 +66,6 @@ espera 5
 devc print x1h/14-espera-revanche
 espera fase 5 1000
 devc print x1h/15-revanche
-espera fase 8 900
-espera 50
-devc print x1h/16-fim2
 espera fase 0 600
 espera 60
 devc print x1h/17-casa
