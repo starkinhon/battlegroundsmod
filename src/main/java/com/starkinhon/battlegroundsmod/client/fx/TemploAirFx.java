@@ -30,8 +30,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -40,7 +38,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -65,8 +62,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   hopping each edge, and gathers at the foot;
 // - the lanterns: at dusk they light one by one, from the bottom up, and the flame trembles; at night the shoji glow;
 // - the screen (fx_jjgrade): clear mountain air by day, warm at dusk, blue edges at night (never darkening);
-// - sounds built from noise and tones (tools/sounds/templo_sounds.py): the wind in the cedars, the bell, the doves'
-//   wings, the kite, the bush warbler by day, the owl at night.
+// - the bell, the doves' wings and the kite's call (the biome's own sound is BiomeAmbience's).
 public final class TemploAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WIND = 1.9;
@@ -156,9 +152,6 @@ public final class TemploAirFx {
     private static double litT;
 
     // sounds
-    private static WindLoop windLoop;
-    private static double nextBird = 2, nextOwl = 4;
-    private static float windGust;
     private static boolean wingsNow, kiteCall;
 
     private TemploAirFx() {
@@ -544,10 +537,6 @@ public final class TemploAirFx {
         firstPass = true;
         scanRow = -SCAN - 1;
         next = new Scan();
-        if (windLoop != null) {
-            windLoop.end();
-            windLoop = null;
-        }
         if (all) {
             cur = new Scan();
             T = null;
@@ -1456,19 +1445,13 @@ public final class TemploAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (windLoop == null || !mc.getSoundManager().isActive(windLoop)) {
-            windLoop = new WindLoop();
-            mc.getSoundManager().play(windLoop);
-        }
-        double t = level.getGameTime() / 20.0, dt = 0.05;
-        windGust = (float) wind(p.x, p.z, t)[2];
         if (bellNow) {
             bellNow = false;
             if (bellLocal && T != null && T.belfry != null) {
                 play(level, T.belfry[0] + 0.5, T.y + 4.5, T.belfry[1] + 0.5, ModSounds.TEMPLO_SINO.get(), 5f, 1f);
             } else {
                 double a = rnd() * Mth.TWO_PI;
-                play(level, p.x + Math.cos(a) * 30, p.y + 8, p.z + Math.sin(a) * 30, ModSounds.TEMPLO_SINO.get(), 1.4f, 1f);
+                play(level, p.x + Math.cos(a) * 30, p.y + 8, p.z + Math.sin(a) * 30, ModSounds.TEMPLO_SINO.get(), 4f, 1f);
             }
         }
         if (wingsNow) {
@@ -1482,53 +1465,6 @@ public final class TemploAirFx {
             if (kite != null) {
                 play(level, kite.x, kite.y, kite.z, ModSounds.TEMPLO_TOBI.get(), 5f, 0.95f + (float) rnd() * 0.1f);
             }
-        }
-        if (night < 0.5f) {
-            nextBird -= dt;
-            if (nextBird < 0) {
-                // the bush warbler, somewhere in the woods
-                double a = rnd() * Mth.TWO_PI, r = 10 + rnd() * 12;
-                play(level, p.x + Math.cos(a) * r, p.y + 4, p.z + Math.sin(a) * r, ModSounds.TEMPLO_UGUISU.get(), 1.4f, 0.97f + (float) rnd() * 0.06f);
-                nextBird = 9 + rnd() * 12;
-            }
-        } else {
-            nextOwl -= dt;
-            if (nextOwl < 0) {
-                double a = rnd() * Mth.TWO_PI, r = 14 + rnd() * 14;
-                play(level, p.x + Math.cos(a) * r, p.y + 8, p.z + Math.sin(a) * r, ModSounds.TEMPLO_CORUJA.get(), 1.6f, 0.95f + (float) rnd() * 0.1f);
-                nextOwl = 8 + rnd() * 10;
-            }
-        }
-    }
-
-    // The low wind in the cedars, all round the player, rising with the gusts.
-    private static final class WindLoop extends AbstractTickableSoundInstance {
-        WindLoop() {
-            super(ModSounds.TEMPLO_VENTO.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = (0.25f + 0.75f * windGust) * 0.6f * strength;
-            pitch = 0.95f + 0.1f * windGust;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }

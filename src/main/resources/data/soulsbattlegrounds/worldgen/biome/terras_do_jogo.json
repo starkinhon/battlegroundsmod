@@ -9,15 +9,10 @@
     "water_fog_color": 3828336,
     "grass_color": 5918784,
     "foliage_color": 4866096,
-    "ambient_sound": "minecraft:ambient.basalt_deltas.loop",
-    "additions_sound": {
-      "sound": "minecraft:ambient.basalt_deltas.additions",
-      "tick_chance": 0.0111
-    },
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
-      "sound": "minecraft:ambient.basalt_deltas.mood",
+      "sound": "minecraft:ambient.cave",
       "tick_delay": 6000
     }
   },

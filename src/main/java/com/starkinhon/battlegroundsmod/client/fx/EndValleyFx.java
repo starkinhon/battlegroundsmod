@@ -14,8 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -31,7 +29,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 // - the mist: 320 soft round puffs (#d3dcdf), 8-18 blocks growing to 1.8x as they age, born 1-8 blocks downstream of
 //   the foot of the fall, drifting downstream and rising slowly, living 6-13 s, at most 0.07 opaque;
 // - the spray: 600 small drops (#eef3f4) thrown up 3-10 blocks a second from the foot and falling back, 0.7-1.6 s;
-// - the roar: the rain's sound, deep, from the foot of the fall nearest to the player.
+// - the roar (BiomeAmbience plays it): the louder the nearer the player is to the foot of a fall.
 // The feet of the falls are found by looking, every 2 s while the player is in the biome, at the columns around him whose
 // top is falling water.
 public final class EndValleyFx {
@@ -40,8 +38,10 @@ public final class EndValleyFx {
 
     private static final List<double[]> FEET = new ArrayList<>();
     private static double flowX = 1, flowZ;
-    private static long scannedAt = Long.MIN_VALUE;
+    // (0 = not scanned: with Long.MIN_VALUE the subtraction below overflowed and the falls were never looked for)
+    private static long scannedAt;
     private static float strength, lastStrength;
+    private static float roar, roarTo;
 
     // x, y, z, vx, vy, vz, life, age, size, last x, last y, last z
     private static final double[][] MISTS = new double[MIST][];
@@ -64,11 +64,11 @@ public final class EndValleyFx {
         ClientLevel level = mc.level;
         long time = level.getGameTime();
         boolean inside = BiomeAura.in("vale_do_fim", b -> b.is(ModWorldgen.VALE_DO_FIM));
-        if (inside && (time - scannedAt > 40 || time < scannedAt)) {
+        if (inside && (scannedAt == 0 || time - scannedAt > 40 || time < scannedAt)) {
             scan(level, mc.player.blockPosition());
             scannedAt = time;
         } else if (!inside) {
-            scannedAt = Long.MIN_VALUE;
+            scannedAt = 0;
         }
         strength = Mth.clamp(strength + (inside && !FEET.isEmpty() ? 0.02f : -0.02f), 0, 1);
         if (strength <= 0) {
@@ -114,24 +114,21 @@ public final class EndValleyFx {
             p[1] += p[4] * dt;
             p[2] += p[5] * dt;
         }
-        // the roar from the nearest foot
+        // how near the nearest foot is, for the roar (BiomeAmbience)
         if (time % 4 == 0 && !FEET.isEmpty()) {
             Vec3 pp = mc.player.position();
-            double[] best = null;
             double bd = Double.MAX_VALUE;
             for (double[] f : FEET) {
-                double d = sq(f[0] - pp.x) + sq(f[1] - pp.y) + sq(f[2] - pp.z);
-                if (d < bd) {
-                    bd = d;
-                    best = f;
-                }
+                bd = Math.min(bd, sq(f[0] - pp.x) + sq(f[1] - pp.y) + sq(f[2] - pp.z));
             }
-            if (best != null && bd < 90 * 90) {
-                float near = (float) Mth.clamp(1 - Math.sqrt(bd) / 90, 0, 1);
-                level.playLocalSound(best[0], best[1], best[2], SoundEvents.WEATHER_RAIN, SoundSource.AMBIENT,
-                        (0.6f + 2.4f * near) * strength, 0.45f + RANDOM.nextFloat() * 0.1f, false);
-            }
+            roarTo = (float) Mth.clamp(1.15 - Math.sqrt(bd) / 90, 0, 1);
         }
+        roar += Mth.clamp(roarTo - roar, -0.02f, 0.02f);
+    }
+
+    // The falls' roar where the player is: 1 at their feet, 0 when they are far or not in sight.
+    static float roar() {
+        return roar * strength;
     }
 
     private static double sq(double a) {
