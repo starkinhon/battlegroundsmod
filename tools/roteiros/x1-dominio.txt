@@ -1,33 +1,70 @@
-# Modo X1: mundo no Pacífico e rounds que acabam no meio da expansão do bot (no começo dela e já lá dentro).
+# Modo X1: mundo no Pacífico; o jogador perde no meio do Fuga do bot e no meio da expansão dele; nada disso pode sobrar.
 espera 40
 devc janela 1280 720
 difficulty peaceful
-gamemode creative
 soul x1 bot gojo sukuna gojo
 espera fase 5 900
-# (o Fuga do bot abre o round e escurece tudo)
+espera 5
+dev skill c @e[type=soulsbattlegrounds:sukuna]
 espera 40
-devc print x1d/01-dominio
+devc print x1d/01-fuga
 damage @s 5000 minecraft:generic
+espera fase 7 200
 espera fase 5 600
 espera 2
 devc print x1d/02-round2
-espera 20
-# (o Fuga do bot abre o round e escurece tudo)
-espera 170
-devc print x1d/03-dentro
+effect give @s minecraft:resistance 1000 5
+espera 510
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+espera 60
+devc print x1d/03-dominio
+effect clear @s
 damage @e[type=soulsbattlegrounds:sukuna,limit=1] 5000 minecraft:player_attack by @s
 espera 45
 devc print x1d/04-ko
 espera fase 5 600
 espera 2
 devc print x1d/05-round3
+effect give @s minecraft:resistance 1000 5
+espera 510
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+dev skill v @e[type=soulsbattlegrounds:sukuna]
+espera 15
+espera 60
+devc print x1d/06-dominio
+effect clear @s
+damage @s 5000 minecraft:generic
+espera fase 8 400
+espera 40
+devc print x1d/07-fim
+devc alvo revanche
+devc clique
+espera fase 5 900
+espera 2
+devc print x1d/08-revanche
 dev info @s
 soul x1 sair
 espera fase 0 400
-espera 60
-devc print x1d/06-casa
-dev info @s
+espera 40
 difficulty normal
-espera 10
 sair
