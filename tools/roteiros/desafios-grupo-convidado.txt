@@ -1,0 +1,18 @@
+# Par de desafios-grupo-anfitriao: abre o livro, espera o convite e aceita.
+devc janela 640 360
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+devc fechar
+devc tecla usar 2
+espera area aceita - 3000
+espera 6
+devc print grupo/b0-convite
+devc clique
+espera 20
+devc print grupo/b1-aceitou
+espera arena kuririn 2000
+devc print grupo/b2-indo
+espera 100
+devc print grupo/b3-arena
+espera 100
+devc sair

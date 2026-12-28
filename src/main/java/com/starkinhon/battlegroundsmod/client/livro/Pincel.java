@@ -161,6 +161,11 @@ public final class Pincel {
         if (a <= 0.003f || w == 0 || h == 0) {
             return;
         }
+        if (molde != null) {
+            marca(x, y, x, y + h, x + w, y + h);
+            marca(x, y, x + w, y + h, x + w, y);
+            return;
+        }
         BufferBuilder b = pontos();
         Matrix4f m = ps.last().pose();
         int c = argb(rgb, a);
@@ -182,8 +187,49 @@ public final class Pincel {
         caixa(rgb, x, y, w, h, 1);
     }
 
+    // ---- the shape of what is painted, without painting it
+    private boolean[] molde;
+    private int moldeW, moldeH;
+
+    // Which cells of a w x h grid (one unit each) this would cover: for the fire born on a figure. No pose, no letters.
+    public boolean[] molde(int w, int h, Runnable r) {
+        boolean[] m = new boolean[w * h];
+        molde = m;
+        moldeW = w;
+        moldeH = h;
+        try {
+            r.run();
+        } finally {
+            molde = null;
+        }
+        return m;
+    }
+
+    private void marca(float ax, float ay, float bx, float by, float cx, float cy) {
+        float det = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        if (Math.abs(det) < 1e-4f) {
+            return;
+        }
+        int x0 = Math.max(0, (int) Math.min(ax, Math.min(bx, cx))), x1 = Math.min(moldeW - 1, (int) Math.max(ax, Math.max(bx, cx)));
+        int y0 = Math.max(0, (int) Math.min(ay, Math.min(by, cy))), y1 = Math.min(moldeH - 1, (int) Math.max(ay, Math.max(by, cy)));
+        for (int y = y0; y <= y1; y++) {
+            for (int x = x0; x <= x1; x++) {
+                float dx = x + .5f - ax, dy = y + .5f - ay;
+                float s = (dx * (cy - ay) - dy * (cx - ax)) / det, t = ((bx - ax) * dy - (by - ay) * dx) / det;
+                if (s >= -.01f && t >= -.01f && s + t <= 1.01f) {
+                    molde[y * moldeW + x] = true;
+                }
+            }
+        }
+    }
+
     // Four corners, a color each: gradients.
     public void quatro(float[] xy, int c1, int c2, int c3, int c4) {
+        if (molde != null) {
+            marca(xy[0], xy[1], xy[2], xy[3], xy[4], xy[5]);
+            marca(xy[0], xy[1], xy[4], xy[5], xy[6], xy[7]);
+            return;
+        }
         BufferBuilder b = pontos();
         Matrix4f m = ps.last().pose();
         int[] c = {c1, c2, c3, c4};
@@ -229,6 +275,14 @@ public final class Pincel {
         if (p.isEmpty()) {
             return;
         }
+        if (molde != null) {
+            for (int i = 0; i + 3 < p.size(); i += 4) {
+                Ponta a = p.get(i), b = p.get(i + 1), c = p.get(i + 2), d = p.get(i + 3);
+                marca(a.x, a.y, b.x, b.y, c.x, c.y);
+                marca(a.x, a.y, c.x, c.y, d.x, d.y);
+            }
+            return;
+        }
         solta();
         RenderSystem.setShaderTexture(0, t);
         quadros(p, false);
@@ -246,6 +300,27 @@ public final class Pincel {
 
     public void imagem(ResourceLocation t, float x, float y, float w, float h, float a) {
         imagem(t, x, y, w, h, 0, 0, 1, 1, BRANCO, a);
+    }
+
+    // Pieces of a picture whose colors are already multiplied by their alpha (livro/Ilhas); the points' colors come from clara().
+    public void feitas(ResourceLocation t, List<Ponta> p) {
+        if (p.isEmpty()) {
+            return;
+        }
+        solta();
+        RenderSystem.setShaderTexture(0, t);
+        quadros(p, true);
+    }
+
+    public void feita(ResourceLocation t, float x, float y, float w, float h, float u0, float v0, float u1, float v1, int rgb, float a) {
+        if (a > 0.003f) {
+            feitas(t, quadrado(x, y, w, h, u0, v0, u1, v1, clara(rgb, a)));
+        }
+    }
+
+    public static int clara(int rgb, float a) {
+        a = Mth.clamp(a, 0, 1);
+        return argb(mist(0, rgb, a), a);
     }
 
     // The part (sx, sy, sw, sh) of a painted target, in its own units, at (x, y, w, h). rgb and a multiply it.

@@ -801,7 +801,30 @@ public final class ModPayloads {
         }
     }
 
-    // Server -> client: the player's arena records ("id:wins:best seconds"), for the book's best time and medals.
+    // Server -> client: the bosses just opened whose scene the Livro dos Desafios has not played yet.
+    public record SyncOpenedBosses(List<String> ids) implements CustomPacketPayload {
+        public static final Type<SyncOpenedBosses> TYPE = payloadType("sync_opened_bosses");
+        public static final StreamCodec<ByteBuf, SyncOpenedBosses> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), SyncOpenedBosses::ids, SyncOpenedBosses::new);
+
+        @Override
+        public Type<SyncOpenedBosses> type() {
+            return TYPE;
+        }
+    }
+
+    // Client -> server: the book played this boss's scene.
+    public record OpenedBossSeen(String id) implements CustomPacketPayload {
+        public static final Type<OpenedBossSeen> TYPE = payloadType("opened_boss_seen");
+        public static final StreamCodec<ByteBuf, OpenedBossSeen> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(OpenedBossSeen::new, OpenedBossSeen::id);
+
+        @Override
+        public Type<OpenedBossSeen> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: the player's arena records ("id:wins:best on Normal:best on Difícil"), for the book's times and medals.
     public record SyncArenaRecords(List<String> records) implements CustomPacketPayload {
         public static final Type<SyncArenaRecords> TYPE = payloadType("sync_arena_records");
         public static final StreamCodec<ByteBuf, SyncArenaRecords> STREAM_CODEC = StreamCodec.composite(
@@ -812,7 +835,7 @@ public final class ModPayloads {
             for (String entry : records) {
                 String[] p = entry.split(":");
                 try {
-                    map.put(p[0], new int[] {Integer.parseInt(p[1]), Integer.parseInt(p[2])});
+                    map.put(p[0], new int[] {Integer.parseInt(p[1]), Integer.parseInt(p[2]), p.length > 3 ? Integer.parseInt(p[3]) : 0});
                 } catch (RuntimeException ignored) {
                 }
             }
@@ -2862,6 +2885,13 @@ public final class ModPayloads {
         }));
         registrar.playToClient(SyncArenaWins.TYPE, SyncArenaWins.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> payload.applyTo(context.player())));
         registrar.playToClient(SyncArenaRecords.TYPE, SyncArenaRecords.STREAM_CODEC, (payload, context) -> context.enqueueWork(payload::apply));
+        registrar.playToClient(SyncOpenedBosses.TYPE, SyncOpenedBosses.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.clientOpened = List.copyOf(payload.ids())));
+        registrar.playToServer(OpenedBossSeen.TYPE, OpenedBossSeen.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player) {
+                com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.openedSeen(player, payload.id());
+            }
+        }));
         registrar.playToClient(RadarSignals.TYPE, RadarSignals.STREAM_CODEC, (payload, context) -> context.enqueueWork(payload::apply));
         registrar.playToClient(ScouterReadings.TYPE, ScouterReadings.STREAM_CODEC, (payload, context) -> context.enqueueWork(payload::apply));
         registrar.playBidirectional(ArenaHard.TYPE, ArenaHard.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {

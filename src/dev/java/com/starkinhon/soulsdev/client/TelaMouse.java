@@ -13,7 +13,7 @@ import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.Screen;
 
 // Mouse de mentira pros roteiros: põe o cursor num ponto da tela (pixels de GUI) e clica na tela aberta.
-// "alvo" acha as áreas clicáveis do Livro das Almas (PowerSelectScreen.hits, por reflexão) pelo que elas são.
+// "alvo" acha as áreas clicáveis do Livro das Almas e do Livro dos Desafios (campo hits da tela, por reflexão) pelo que elas são.
 final class TelaMouse {
     private static double gx = -1, gy = -1;
 
@@ -162,7 +162,8 @@ final class TelaMouse {
     }
 
     // ids: alma:<id>, cap:<n>, skill:<n>, clipe:<i>, botao, sorte, minha, pele, roupa, previa, video, boneco, baixaAlma,
-    // baixaTudo, swap
+    // baixaTudo, swap. No Livro dos Desafios (ChallengeScreen): u:<universo>, i:<desafio>, s:<golpe>, r:<recompensa>, m:<medalha>,
+    // d:<0 normal, 1 difícil>, g:<jogador>, grupo, sai, aceita, recusa, boneco, botao, preso
     private static boolean casa(Object h, String tipo, String valor) throws ReflectiveOperationException {
         Object id = get(h, "id");
         return id.equals(valor.isEmpty() ? tipo : tipo + ":" + valor) || valor.isEmpty() && id.equals(tipo + ":");

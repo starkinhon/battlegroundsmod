@@ -1,0 +1,38 @@
+# Livro dos Desafios: peso de cada tela perto do Livro das Almas (soulsdev_fps).
+# gradlew runClient -Pmundo=SoulsPeso -PmundoTipo=plano -Proteiro=desafios-fps
+dev preparar
+soul intro pular
+gamemode creative
+devc janela 1280 720
+soul escolher goku
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 60
+devc fechar
+devc fps mundo
+espera 60
+devc fps parar
+devc tecla u 2
+espera 80
+devc fps almas
+espera 60
+devc fps parar
+devc tecla escape 2
+espera 60
+devc tecla usar 2
+espera 200
+devc fps subalma
+espera 60
+devc fps parar
+espera area i bills 900
+devc clique
+espera 100
+devc fps chefe
+espera 60
+devc fps parar
+espera area u 11 900
+devc clique
+espera 100
+devc fps dungeons
+espera 60
+devc fps parar
+devc sair

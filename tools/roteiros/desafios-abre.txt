@@ -1,0 +1,96 @@
+# Livro dos Desafios: a abertura Queda livre quadro a quadro, a volta ao fechar e a tela parada (comparar com outra
+# opção "Escala da interface" no run/options.txt: tem que sair igual).
+# gradlew runClient -Pmundo=SoulsAbre -PmundoTipo=plano -Proteiro=desafios-abre
+dev preparar
+soul intro pular
+espera 60
+gamerule soulsBlockDestruction false
+devc janela 1280 720
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 40
+devc fechar
+espera 20
+devc chat off
+devc tecla usar 2
+espera 1
+devc print abre/00
+espera 1
+devc print abre/01
+espera 1
+devc print abre/02
+espera 1
+devc print abre/03
+espera 1
+devc print abre/04
+espera 1
+devc print abre/05
+espera 1
+devc print abre/06
+espera 1
+devc print abre/07
+espera 1
+devc print abre/08
+espera 1
+devc print abre/09
+espera 1
+devc print abre/10
+espera 1
+devc print abre/11
+espera 1
+devc print abre/12
+espera 1
+devc print abre/13
+espera 1
+devc print abre/14
+espera 1
+devc print abre/15
+espera 1
+devc print abre/16
+espera 1
+devc print abre/17
+espera 1
+devc print abre/18
+espera 1
+devc print abre/19
+espera 1
+devc print abre/20
+espera 1
+devc print abre/21
+espera 1
+devc print abre/22
+espera 1
+devc print abre/23
+espera 1
+devc print abre/24
+espera 1
+devc print abre/25
+espera 60
+devc print abre/50-parada
+espera area i goku 900
+espera 8
+devc print abre/51-mouse
+devc clique
+espera 60
+devc print abre/52-goku
+devc fechar esc
+espera 1
+devc print abre/60-fecha
+espera 1
+devc print abre/61-fecha
+espera 1
+devc print abre/62-fecha
+espera 1
+devc print abre/63-fecha
+espera 1
+devc print abre/64-fecha
+espera 1
+devc print abre/65-fecha
+espera 1
+devc print abre/66-fecha
+espera 1
+devc print abre/67-fecha
+espera 1
+devc print abre/68-fecha
+espera 1
+devc print abre/69-fecha
+devc sair

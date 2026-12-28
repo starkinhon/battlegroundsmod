@@ -122,7 +122,7 @@ public class PowerSelectScreen extends Screen {
     private final Cristal cristal = new Cristal(p);
     private final Descoberta descoberta = new Descoberta(p);
     private final Turma turma = new Turma(p);
-    private final Sons som = new Sons();
+    private final Sons som = new Sons("livro");
     private Palco palco;
     private Pincel.Alvo corpo, vulto, cena;
     private final Map<String, Pincel.Alvo> fotos = new LinkedHashMap<>(16, .75f, true);

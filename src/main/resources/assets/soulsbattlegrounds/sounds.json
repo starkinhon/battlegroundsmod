@@ -11015,5 +11015,190 @@
     "sounds": [
       "soulsbattlegrounds:livro/tranca"
     ]
+  },
+  "desafios_abre_queda": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/abre_queda"
+    ]
+  },
+  "desafios_aura": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/aura"
+    ]
+  },
+  "desafios_chama": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chama"
+    ]
+  },
+  "desafios_chefe": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe"
+    ]
+  },
+  "desafios_chefe_aizen": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_aizen"
+    ]
+  },
+  "desafios_chefe_barbanegra": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_barbanegra"
+    ]
+  },
+  "desafios_chefe_bills": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_bills"
+    ]
+  },
+  "desafios_chefe_gilgamesh": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_gilgamesh"
+    ]
+  },
+  "desafios_chefe_gojo": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_gojo"
+    ]
+  },
+  "desafios_chefe_jinwoo": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_jinwoo"
+    ]
+  },
+  "desafios_chefe_joy_boy": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_joy_boy"
+    ]
+  },
+  "desafios_chefe_kokushibo": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_kokushibo"
+    ]
+  },
+  "desafios_chefe_madara": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_madara"
+    ]
+  },
+  "desafios_chefe_makima": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_makima"
+    ]
+  },
+  "desafios_chefe_pain": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_pain"
+    ]
+  },
+  "desafios_chefe_saitama": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_saitama"
+    ]
+  },
+  "desafios_chefe_shigaraki": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_shigaraki"
+    ]
+  },
+  "desafios_chefe_sukuna": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/chefe_sukuna"
+    ]
+  },
+  "desafios_destranca": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/destranca"
+    ]
+  },
+  "desafios_duro": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/duro"
+    ]
+  },
+  "desafios_entrou": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/entrou"
+    ]
+  },
+  "desafios_estoura": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/estoura"
+    ]
+  },
+  "desafios_fecha": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/fecha"
+    ]
+  },
+  "desafios_ilha": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/ilha"
+    ]
+  },
+  "desafios_lista": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/lista"
+    ]
+  },
+  "desafios_luta": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/luta"
+    ]
+  },
+  "desafios_luta_fim": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/luta_fim"
+    ]
+  },
+  "desafios_nega": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/nega"
+    ]
+  },
+  "desafios_normal": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/normal"
+    ]
+  },
+  "desafios_passa": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/passa"
+    ]
+  },
+  "desafios_pisa": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/pisa"
+    ]
+  },
+  "desafios_saiu": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/saiu"
+    ]
+  },
+  "desafios_segura": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/segura"
+    ]
+  },
+  "desafios_solta": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/solta"
+    ]
+  },
+  "desafios_torre": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/torre"
+    ]
+  },
+  "desafios_trancado": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/trancado"
+    ]
+  },
+  "desafios_universo": {
+    "sounds": [
+      "soulsbattlegrounds:desafios/universo"
+    ]
   }
 }

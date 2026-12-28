@@ -1,0 +1,42 @@
+# Livro dos Desafios com 2 jogadores: quem hospeda convida pela lista, o convidado aceita na faixa e os dois vão pro VS e pra arena.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=SoulsGrupo -PmundoTipo=plano -Proteiro=desafios-grupo-anfitriao
+# e, depois do "lan aberta" no log: gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=desafios-grupo-convidado
+dev preparar
+soul intro pular
+espera 60
+gamerule soulsBlockDestruction false
+effect give @s minecraft:resistance infinite 10 true
+devc janela 640 360
+item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+devc lan
+espera 20
+devc fechar
+devc tecla usar 2
+espera area grupo - 900
+devc clique
+espera 20
+devc print grupo/a0-sozinho
+espera area g Convidado 4000
+devc print grupo/a1-lista
+devc clique
+espera 10
+devc print grupo/a2-chamando
+espera area sai - 3000
+espera 10
+devc print grupo/a3-no-grupo
+espera area grupo - 900
+devc clique
+espera 10
+devc print grupo/a4-botao
+espera area botao - 900
+devc segurar
+espera 24
+devc print grupo/a5-vs
+espera 10
+devc print grupo/a6-vs
+espera arena kuririn 2000
+devc soltar
+espera 160
+devc print grupo/a7-arena
+espera 100
+devc sair
