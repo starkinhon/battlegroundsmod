@@ -42,10 +42,7 @@ def planeta_do_bills():
         d = (1 - r / e)
         bottom = -int(4 + d ** 0.7 * 70 + n.f2(x, z, 9, 3) * 8 * d)
         top_y = h - 4
-        shell = r > e - 5
         for y in range(bottom, top_y + 1):
-            if not shell and bottom + 4 < y < top_y - 1:
-                continue      # hollow inside: nobody sees it, and the arena stays light to place
             if v.get(x, y, z) is None:
                 k = (y + n.f2(x, z, 16) * 4) % 11
                 b = 'terracotta' if k < 1.3 else ('calcite' if k < 2.2 else rock.at(x, y, z))

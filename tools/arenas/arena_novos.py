@@ -413,6 +413,7 @@ def telhado_de_onigashima():
     meta = dict(universo='onepiece', personagem='Joy Boy', lugar='Onigashima', nome='Telhado do Domo da Caveira',
                 canon='O telhado do Domo da Caveira em Onigashima, ao amanhecer, onde o Luffy de Gear 5 derrubou o Kaido: as telhas largas, os beirais virados pra cima, o castelo pegando fogo em andares lá embaixo, os chifres da caveira dos dois lados e o mar.',
                 R=R, altura=60, ceu=['#272250', '#f2a066'], neblina=[90, 280],
+                salas=(8, -47, -47, 'minecraft:blackstone'), queda=-49,
                 jogador=[0, 1, 22], desafiante=[0, 1, -20], camLado=[64, 44, 92], alvoY=0)
     return v, meta
 
@@ -549,6 +550,7 @@ def telhado_da_seguranca_publica():
     meta = dict(universo='chainsawman', personagem='Makima', lugar='Tóquio', nome='Telhado da Segurança Pública',
                 canon='O telhado do prédio da Segurança Pública em Tóquio, no fim da tarde: o heliponto, a caixa d\'água, a casinha da escada, as antenas, a cidade de telhados baixos lá embaixo e a Torre de Tóquio no horizonte.',
                 R=R, altura=30, ceu=['#2c2148', '#f1874d'], neblina=[100, 320],
+                salas=(9, -20, -34, 'minecraft:gray_concrete'), queda=-36,
                 jogador=[0, 1, 20], desafiante=[0, 1, -18], camLado=[60, 30, 78], alvoY=0)
     return v, meta
 
