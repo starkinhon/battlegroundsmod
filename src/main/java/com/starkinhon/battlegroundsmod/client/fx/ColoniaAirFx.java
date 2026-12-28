@@ -62,8 +62,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   from below, never a dark veil over the screen;
 // - now and then a far cursed-energy blast: a violet-white flash on the horizon, a column of light, the boom arriving
 //   later (343 blocks a second) with a tremor;
-// - sounds built from noise (tools/sounds/colonia_sounds.py): the wind through the ruins rising with the gusts, the roar
-//   and crackle of the nearest column, far collapses.
+// - the roar of the nearest fire and the far blast (the biome's own sound is BiomeAmbience's).
 public final class ColoniaAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WIND = 0.15;
@@ -132,7 +131,6 @@ public final class ColoniaAirFx {
     private static boolean boomed;
     private static double nextFlash = 18;
     private static float shake;
-    private static double nextFall = 8;
 
     // the low smoke's pattern, worked out each tick (and blended between ticks), not each frame
     private static final float[][][] VEIL = new float[LAYERS.length][CELLS + 1][CELLS + 1];
@@ -149,7 +147,6 @@ public final class ColoniaAirFx {
     private static long perfDome, perfBuild, perfDraw, perfQuads, perfTick;
     private static int perfFrames, perfTicks;
 
-    private static WindLoop windLoop;
     private static FireLoop fireLoop;
 
     private ColoniaAirFx() {
@@ -355,10 +352,6 @@ public final class ColoniaAirFx {
         flashT = -1;
         flashAmt = 0;
         shake = 0;
-        if (windLoop != null) {
-            windLoop.end();
-            windLoop = null;
-        }
         if (fireLoop != null) {
             fireLoop.end();
             fireLoop = null;
@@ -633,10 +626,6 @@ public final class ColoniaAirFx {
     // ---------------------------------------------------------------- sounds
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p, double g) {
-        if (windLoop == null || !mc.getSoundManager().isActive(windLoop)) {
-            windLoop = new WindLoop();
-            mc.getSoundManager().play(windLoop);
-        }
         Col near = null;
         double best = 45;
         for (Col c : COLS) {
@@ -653,45 +642,6 @@ public final class ColoniaAirFx {
         }
         if (fireLoop != null) {
             fireLoop.target = near;
-        }
-        // a far collapse now and then: a deep rumble and rubble falling
-        nextFall -= 0.05;
-        if (nextFall < 0) {
-            double a = rnd() * Mth.TWO_PI, d = 40 + rnd() * 20;
-            level.playLocalSound(p.x + Math.cos(a) * d, cityY + 4, p.z + Math.sin(a) * d, ModSounds.COLONIA_DESABAMENTO.get(), SoundSource.AMBIENT,
-                    4.5f * strength, 0.8f + (float) rnd() * 0.3f, false);
-            nextFall = 18 + rnd() * 22;
-        }
-    }
-
-    // The wind through the ruins: everywhere (not placed), louder in a gust.
-    private static final class WindLoop extends AbstractTickableSoundInstance {
-        WindLoop() {
-            super(ModSounds.COLONIA_VENTO.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = (float) ((0.18 + 0.82 * gust) * 0.75 * strength);
-            pitch = (float) (0.9 + 0.2 * gust);
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 

@@ -21,8 +21,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -151,8 +149,6 @@ public final class JogoAirFx {
     private static double gAt = -100, gfx = 1e9, gfz = 1e9;
 
     // sounds
-    private static Loop rumble, hiss, bubbling;
-    private static float rumbleVol, hissVol, bubVol;
 
     private static final class Pending {
         double at;
@@ -441,12 +437,6 @@ public final class JogoAirFx {
         burstT = boltT = -1;
         shake = 0;
         gMeasured = false;
-        for (Loop l : new Loop[] {rumble, hiss, bubbling}) {
-            if (l != null) {
-                l.end();
-            }
-        }
-        rumble = hiss = bubbling = null;
         if (all) {
             cur = new Scan();
             volcano = false;
@@ -1457,67 +1447,6 @@ public final class JogoAirFx {
                 level.playLocalSound(p.x, p.y, p.z, p.s, SoundSource.AMBIENT, p.vol * strength, p.pitch, false);
                 PENDING.remove(i);
             }
-        }
-        double dv = volcano ? Math.hypot(c.x - vcx, c.z - vcz) : 1e9;
-        rumbleVol = (float) ((0.12 + 0.5 * clamp01(1 - dv / 300)) * 1.4);
-        double dm = 1e9;
-        for (Mouth m : cur.mouths) {
-            dm = Math.min(dm, Math.sqrt((c.x - m.x) * (c.x - m.x) + (c.y - m.y) * (c.y - m.y) + (c.z - m.z) * (c.z - m.z)));
-        }
-        hissVol = (float) (Math.pow(clamp01(1 - dm / 30), 2) * 0.9);
-        double dl = 1e9;
-        for (int i = 0; i < cur.lava.size(); i += 7) {
-            double[] q = cur.lava.get(i);
-            dl = Math.min(dl, Math.hypot(c.x - q[0], c.z - q[2]));
-        }
-        if (volcano) {
-            dl = Math.min(dl, Math.max(0, dv - CR));
-        }
-        bubVol = (float) (Math.pow(clamp01(1 - dl / 40), 2) * 1.0);
-        rumble = keep(mc, rumble, ModSounds.JOGO_RONCO.get(), 0);
-        hiss = keep(mc, hiss, ModSounds.JOGO_CHIADO.get(), 1);
-        bubbling = keep(mc, bubbling, ModSounds.JOGO_BORBULHA.get(), 2);
-    }
-
-    private static Loop keep(Minecraft mc, Loop l, SoundEvent s, int which) {
-        if (l == null || !mc.getSoundManager().isActive(l)) {
-            l = new Loop(s, which);
-            mc.getSoundManager().play(l);
-        }
-        return l;
-    }
-
-    // A loop all round the player: the rumble (louder near the volcano), the hiss (near a fumarole), the bubbling lava.
-    private static final class Loop extends AbstractTickableSoundInstance {
-        private final int which;
-
-        Loop(SoundEvent s, int which) {
-            super(s, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            this.which = which;
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.001f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            float v = which == 0 ? rumbleVol : which == 1 ? hissVol : bubVol;
-            volume = Math.max(0.001f, Math.min(1f, v) * strength);
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 }

@@ -29,7 +29,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -50,8 +49,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   surface sinking in the middle;
 // - at night the plankton lights where the water is stirred (at the wave's front and in the whirlpool), not on the calm sea;
 // - the screen (fx_jjgrade): too beautiful to be normal: colors too vivid, warm by day; blue at night, never darkening;
-// - sounds built from noise (tools/sounds/dagon_sounds.py): the sea wind, the abyss's rumble near the Nest, the waves
-//   breaking when a crest comes in close.
+// - the abyss's rumble near the Nest and the waves breaking (the biome's own sound is BiomeAmbience's).
 public final class DagonAirFx {
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     private static final double WAVE = 0.5, T = 7.5;
@@ -128,7 +126,6 @@ public final class DagonAirFx {
     }
 
     // sounds
-    private static WindLoop windLoop;
     private static AbyssLoop abyssLoop;
     private static double crestNear = 1e9, crestX, crestZ, lastSurf = -100;
 
@@ -402,10 +399,6 @@ public final class DagonAirFx {
         measured = false;
         mAt = -100;
         crestNear = 1e9;
-        if (windLoop != null) {
-            windLoop.end();
-            windLoop = null;
-        }
         if (abyssLoop != null) {
             abyssLoop.end();
             abyssLoop = null;
@@ -999,10 +992,6 @@ public final class DagonAirFx {
     }
 
     private static void sounds(Minecraft mc, ClientLevel level, Vec3 p) {
-        if (windLoop == null || !mc.getSoundManager().isActive(windLoop)) {
-            windLoop = new WindLoop();
-            mc.getSoundManager().play(windLoop);
-        }
         if (nestKnown && (abyssLoop == null || !mc.getSoundManager().isActive(abyssLoop))) {
             abyssLoop = new AbyssLoop();
             mc.getSoundManager().play(abyssLoop);
@@ -1013,36 +1002,6 @@ public final class DagonAirFx {
             lastSurf = t;
             double k = clamp01(1 - crestNear / 40);
             play(level, crestX, sea + 1, crestZ, ModSounds.DAGON_ONDA.get(), (float) (0.3 + 2.2 * k), 0.92f + (float) rnd() * 0.16f);
-        }
-    }
-
-    // The sea wind all round the player.
-    private static final class WindLoop extends AbstractTickableSoundInstance {
-        WindLoop() {
-            super(ModSounds.DAGON_VENTO.get(), SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
-            looping = true;
-            delay = 0;
-            relative = true;
-            attenuation = SoundInstance.Attenuation.NONE;
-            volume = 0.01f;
-        }
-
-        void end() {
-            stop();
-        }
-
-        @Override
-        public void tick() {
-            if (strength <= 0) {
-                stop();
-                return;
-            }
-            volume = 0.3f * strength;
-        }
-
-        @Override
-        public boolean canStartSilent() {
-            return true;
         }
     }
 

@@ -44,14 +44,16 @@ final class ShibuyaMetro {
     static double f, lastF, vel, door, pt;
     private static double lastRunT = -1;
     private static int lastPhase = -1, lastTrack = -1;
-    private static boolean announced, chimed, melody, pinpon, shut;
+    private static boolean chimed, melody, shut;
 
     private static final class Spark {
         double x, y, z, vx, vy, vz, age, life;
     }
 
     private static final List<Spark> SPARKS = new ArrayList<>();
-    private static ShibuyaAirFx.Loop rumble, motor, squeal;
+    // the train pulling in and out: one recording each, following the train
+    private static ShibuyaAirFx.Loop train;
+    private static int trainPhase = -1;
 
     private ShibuyaMetro() {
     }
@@ -60,13 +62,16 @@ final class ShibuyaMetro {
         ShibuyaRiders.reset();
         on = false;
         SPARKS.clear();
-        for (ShibuyaAirFx.Loop l : new ShibuyaAirFx.Loop[] {rumble, motor, squeal}) {
-            if (l != null) {
-                l.end();
-            }
-        }
-        rumble = motor = squeal = null;
+        endTrain();
         lastPhase = -1;
+    }
+
+    private static void endTrain() {
+        if (train != null) {
+            train.end();
+        }
+        train = null;
+        trainPhase = -1;
     }
 
     // ---- for the passengers (ShibuyaRiders): where the train of track k stands at the platform, its doors, its side
@@ -131,12 +136,7 @@ final class ShibuyaMetro {
             vel = 0;
             lastF = Double.NaN;
             SPARKS.clear();
-            for (ShibuyaAirFx.Loop l : new ShibuyaAirFx.Loop[] {rumble, motor, squeal}) {
-                if (l != null) {
-                    l.end();
-                }
-            }
-            rumble = motor = squeal = null;
+            endTrain();
             ShibuyaRiders.reset();
             return;
         }
@@ -185,7 +185,7 @@ final class ShibuyaMetro {
             door = 0;
         }
         if (phase != lastPhase) {
-            announced = chimed = melody = pinpon = shut = false;
+            chimed = melody = shut = false;
         }
         lastPhase = phase;
         lastTrack = k;
@@ -193,36 +193,23 @@ final class ShibuyaMetro {
         // the station's sounds (heard on the platform and in the concourse)
         boolean near = ShibuyaAirFx.underground;
         double sx = ox, sy = ShibuyaScan.stCity - 13, sz = ShibuyaScan.stC;
-        if (phase == 0 && Math.abs(f - stop) < 150 && !announced) {
-            announced = true;
-            if (near) {
-                play(level, ModSounds.METRO_AVISO.get(), sx, sy, sz, 2.5f);
-            }
-        }
         if (phase == 1) {
             if (pt > 0.8 && !chimed) {
                 chimed = true;
                 if (near) {
-                    play(level, ModSounds.METRO_CHEGADA.get(), sx, sy, sz, 2.5f);
-                    play(level, ModSounds.METRO_PORTA.get(), wx(LEN / 2), ShibuyaScan.stCity + Y0 + 2, edge(k), 1.6f);
+                    play(level, ModSounds.METRO_PORTA.get(), wx(LEN / 2), ShibuyaScan.stCity + Y0 + 2, edge(k), 1f);
                 }
             }
             if (pt > 6.2 && !melody) {
                 melody = true;
                 if (near) {
-                    play(level, ModSounds.METRO_MELODIA.get(), sx, sy, sz, 2.5f);
-                }
-            }
-            if (pt > 10.0 && !pinpon) {
-                pinpon = true;
-                if (near) {
-                    play(level, ModSounds.METRO_PINPON.get(), sx, sy, sz, 2.5f);
+                    play(level, ModSounds.METRO_MELODIA.get(), sx, sy, sz, 1f);
                 }
             }
             if (pt > 10.6 && !shut) {
                 shut = true;
                 if (near) {
-                    play(level, ModSounds.METRO_PORTA.get(), wx(LEN / 2), ShibuyaScan.stCity + Y0 + 2, edge(k), 1.6f);
+                    play(level, ModSounds.METRO_PORTA.get(), wx(LEN / 2), ShibuyaScan.stCity + Y0 + 2, edge(k), 1f);
                 }
             }
         }
@@ -264,7 +251,7 @@ final class ShibuyaMetro {
             }
         }
         SPARKS.removeIf(s -> s.age >= s.life);
-        sounds(level, player, ox, d);
+        sounds(player, ox);
         ShibuyaRiders.tick(level, player);
     }
 
@@ -272,55 +259,30 @@ final class ShibuyaMetro {
         level.playLocalSound(x, y, z, ev, SoundSource.AMBIENT, vol, 1f, false);
     }
 
-    private static void sounds(ClientLevel level, Player player, int ox, int d) {
+    private static void sounds(Player player, int ox) {
         Minecraft mc = Minecraft.getInstance();
-        boolean moving = phase == 0 || phase == 2;
         // the train's point nearest the ear, inside the tunnel
         double xa = wx(0), xb = wx(LEN), cx = Mth.clamp(player.getX(), Math.min(xa, xb), Math.max(xa, xb));
         cx = Mth.clamp(cx, ox - TUN, ox + TUN);
         double y = ShibuyaScan.stCity + Y0 + 1, z = z0(track) + (track == 0 ? 1.5 : -1.5);
-        boolean under = ShibuyaAirFx.underground;
-        double sp = vel / 22;
-        rumble = keep(mc, rumble, ModSounds.METRO_RONCO.get());
-        // on the street only the deep rumble comes up, faint
-        rumble.follow(cx, y, z, moving ? (float) ((0.6 + 2.4 * sp) * (under ? 1 : 0.35)) : 0);
-        motor = keep(mc, motor, ModSounds.METRO_MOTOR.get());
-        // the VVVF motor: steps up the scale when it leaves (do-re-mi...), then smooth; down while braking
-        double[] sc = {349, 392, 440, 466, 523, 587, 622, 698};
-        double mf = 0;
-        if (phase == 2) {
-            mf = vel < 12 ? sc[Math.min(7, (int) (vel / 1.5))] : 698 + (vel - 12) * 40;
-        } else if (phase == 0 && vel < 14) {
-            mf = 180 + vel * 45;
-        }
-        motor.follow(cx, y, z, mf > 0 && under ? 1.2f : 0);
-        if (mf > 0) {
-            // (Doppler by the speed toward the ear, like the preview)
-            double dop = 343 / (343 + d * Math.signum(player.getX() - cx == 0 ? 1 : player.getX() - cx) * -vel * 0.6);
-            motor.pitchTo = (float) Mth.clamp(mf * dop / 523, 0.5, 2);
-        }
-        squeal = keep(mc, squeal, ModSounds.METRO_FREIO.get());
-        squeal.follow(cx, y, z, phase == 0 && vel < 7 && vel > 0.4 && under ? 1.0f : 0);
-        // the wheels' clack at each rail joint (every 25 blocks), each bogie near the ear
-        if (moving && vel > 2 && !Double.isNaN(lastF) && under) {
-            for (int car = 0; car < 3; car++) {
-                for (int bx : new int[] {3, 17}) {
-                    double a = track == 0 ? lastF + car * 21 + bx : lastF - car * 21 - bx, b = track == 0 ? f + car * 21 + bx : f - car * 21 - bx;
-                    if (Math.floorDiv((long) Math.floor(a), 25) != Math.floorDiv((long) Math.floor(b), 25) && Math.abs(b - ox) <= TUN
-                            && Math.abs(b - player.getX()) < 40) {
-                        level.playLocalSound(b, y, z, ModSounds.METRO_TRILHO.get(), SoundSource.AMBIENT, 1.2f, 0.95f + RANDOM.nextFloat() * 0.1f, false);
-                    }
+        if (phase == 0 || phase == 2) {
+            // the recordings start with the phase: the train stops 15.5 s into the first one, as here
+            if (trainPhase != phase) {
+                endTrain();
+                trainPhase = phase;
+                if (pt < 1) {
+                    train = new ShibuyaAirFx.Loop(phase == 0 ? ModSounds.METRO_CHEGA.get() : ModSounds.METRO_SAI.get(), false);
+                    train.follow(cx, y, z, 0);
+                    mc.getSoundManager().play(train);
                 }
             }
+        } else if (phase == 1) {
+            trainPhase = -1;
         }
-    }
-
-    private static ShibuyaAirFx.Loop keep(Minecraft mc, ShibuyaAirFx.Loop l, SoundEvent ev) {
-        if (l == null || !mc.getSoundManager().isActive(l)) {
-            l = new ShibuyaAirFx.Loop(ev, false);
-            mc.getSoundManager().play(l);
+        if (train != null) {
+            // on the street only a trace of it comes up
+            train.follow(cx, y, z, ShibuyaAirFx.underground ? 0.9f : 0.12f);
         }
-        return l;
     }
 
     // ---------------------------------------------------------------- render
