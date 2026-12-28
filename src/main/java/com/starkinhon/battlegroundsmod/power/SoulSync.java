@@ -246,10 +246,36 @@ public final class SoulSync {
     public static void touch(ServerPlayer player, String power) {
         if (!known(player, power)) {
             put(player, power, Entry.NEW);
+            boolean real = Progression.on(player) && !com.starkinhon.battlegroundsmod.intro.Intro.active(player);
+            if (real) {
+                unseen(player, power);
+            }
             sync(player);
-            if (Progression.on(player) && !com.starkinhon.battlegroundsmod.intro.Intro.active(player)) {
+            if (real) {
                 moment(player, MOMENT_SOUL, power, 0, 0, 0);
             }
+        }
+    }
+
+    // A soul just won: the Livro das Almas discovers its page the next time it opens. Not in a Dungeon run (the souls of
+    // the run are gone at its end) nor in creative, where the whole book is open.
+    private static void unseen(ServerPlayer player, String id) {
+        Power power = Powers.get(id);
+        List<String> list = player.getData(ModAttachments.UNSEEN_SOULS);
+        if (power == null || !Powers.divine().contains(power) && !Powers.sub().contains(power) || list.contains(id) || player.isCreative()
+                || com.starkinhon.battlegroundsmod.challenge.Dungeon.inRun(player)) {
+            return;
+        }
+        List<String> next = new ArrayList<>(list);
+        next.add(id);
+        player.setData(ModAttachments.UNSEEN_SOULS, List.copyOf(next));
+    }
+
+    // The book showed it. Both sides: the client's copy changes at once, the server's when it says so.
+    public static void seen(Player player, String id) {
+        List<String> list = player.getData(ModAttachments.UNSEEN_SOULS);
+        if (list.contains(id)) {
+            player.setData(ModAttachments.UNSEEN_SOULS, list.stream().filter(s -> !s.equals(id)).toList());
         }
     }
 
@@ -344,12 +370,14 @@ public final class SoulSync {
     public static void sync(ServerPlayer player) {
         Tag tag = MAP_CODEC.encodeStart(NbtOps.INSTANCE, player.getData(ModAttachments.SOUL_SYNC)).result().orElse(new CompoundTag());
         PacketDistributor.sendToPlayer(player, new ModPayloads.SyncSoulSync(tag instanceof CompoundTag c ? c : new CompoundTag(),
-                Progression.on(player) || com.starkinhon.battlegroundsmod.intro.Intro.active(player), player.getData(ModAttachments.POWER).tier));
+                Progression.on(player) || com.starkinhon.battlegroundsmod.intro.Intro.active(player), player.getData(ModAttachments.POWER).tier,
+                player.getData(ModAttachments.UNSEEN_SOULS)));
     }
 
     // Client: apply the synced map.
-    public static void apply(Player player, CompoundTag tag, boolean on) {
+    public static void apply(Player player, CompoundTag tag, boolean on, List<String> unseen) {
         clientOn = on;
+        player.setData(ModAttachments.UNSEEN_SOULS, List.copyOf(unseen));
         player.setData(ModAttachments.SOUL_SYNC, MAP_CODEC.parse(NbtOps.INSTANCE, tag).result().map(Map::copyOf).orElse(Map.of()));
     }
 

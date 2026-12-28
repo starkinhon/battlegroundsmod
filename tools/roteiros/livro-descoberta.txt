@@ -1,0 +1,124 @@
+# Livro das Almas: alma nova sendo descoberta (SubAlma, Divina, fila, pular, fechar no meio) e a página "Suas almas".
+# Depois dele, livro-relog no mesmo mundo confere o que ficou salvo.
+# Precisa de mundo novo que não seja plano: gradlew runClient -Pmundo=SoulsDesc -PmundoTipo=normal -Proteiro=livro-descoberta   (lang:pt_br)
+dev preparar
+soul intro pular
+espera 60
+gamemode survival
+gamerule soulsProgressao true
+effect give @s minecraft:resistance infinite 10 true
+devc janela 854 480
+espera 20
+devc tecla u 2
+espera 50
+devc alvo cap 5
+devc clique
+espera 40
+devc print desc/00-suas-vazia
+devc tecla escape 2
+espera 30
+soul escolher goku
+espera 100
+devc marca sub
+devc tecla u 2
+espera 36
+devc print desc/01-sub-coberta
+espera 12
+devc print desc/02-sub
+espera 6
+devc print desc/03-sub
+espera 5
+devc print desc/04-sub
+espera 5
+devc print desc/05-sub
+espera 5
+devc print desc/06-sub
+espera 5
+devc print desc/07-sub
+espera 5
+devc print desc/08-sub
+espera 5
+devc print desc/09-sub
+espera 70
+devc print desc/10-sub-fim
+devc tecla escape 2
+espera 30
+devc marca reabrir-sem-descoberta
+devc tecla u 2
+espera 50
+devc print desc/11-reaberto
+devc tecla escape 2
+espera 30
+soul escolher uchiha_ghost
+espera 100
+devc marca divina
+devc tecla u 2
+espera 50
+devc print desc/20-dv
+espera 10
+devc print desc/21-dv
+espera 10
+devc print desc/22-dv
+espera 6
+devc print desc/23-dv
+espera 6
+devc print desc/24-dv
+espera 6
+devc print desc/25-dv
+espera 6
+devc print desc/26-dv
+espera 6
+devc print desc/27-dv
+espera 6
+devc print desc/28-dv
+espera 60
+devc print desc/29-dv-fim
+devc tecla escape 2
+espera 30
+soul escolher rukia
+espera 60
+soul escolher strongest
+espera 60
+soul escolher naruto
+espera 100
+devc marca fecha-no-meio
+devc tecla u 2
+espera 55
+devc tecla escape 2
+espera 30
+devc marca fila
+devc tecla u 2
+espera 60
+devc print desc/30-fila
+devc alvo cap 0
+devc clique
+espera 3
+devc clique
+espera 60
+devc print desc/31-fila
+espera 60
+devc print desc/32-fila
+espera 60
+devc print desc/33-fila
+espera 60
+devc print desc/34-fila
+espera 60
+devc print desc/35-fila-fim
+devc alvo cap 5
+devc clique
+espera 45
+devc print desc/40-suas
+devc alvo turma strongest
+espera 12
+devc print desc/41-suas-mouse
+devc clique
+espera 7
+devc print desc/42-suas-virando
+espera 45
+devc print desc/43-gojo
+devc tecla escape 2
+espera 30
+# fica pra próxima vez que entrar no mundo (livro-relog)
+soul escolher shikamaru
+espera 100
+devc sair

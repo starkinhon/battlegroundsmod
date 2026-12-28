@@ -96,6 +96,15 @@ public final class SoulSkins {
         return power != null && LOOKS.containsKey(power);
     }
 
+    // The skin of this soul and whether its arms are slim, for the figure in the Livro das Almas.
+    public static ResourceLocation texture(String power) {
+        return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/entity/" + LOOKS.get(power).texture() + ".png");
+    }
+
+    public static boolean slim(String power) {
+        return LOOKS.get(power).slim();
+    }
+
     public static void set(int entityId, String power) {
         if (power == null || power.isEmpty()) {
             WORN.remove(entityId);

@@ -10908,5 +10908,112 @@
         "stream": true
       }
     ]
+  },
+  "livro_folha": {
+    "sounds": [
+      "soulsbattlegrounds:livro/folha1",
+      "soulsbattlegrounds:livro/folha2",
+      "soulsbattlegrounds:livro/folha3"
+    ]
+  },
+  "livro_abre": {
+    "sounds": [
+      "soulsbattlegrounds:livro/abre"
+    ]
+  },
+  "livro_aco": {
+    "sounds": [
+      "soulsbattlegrounds:livro/aco"
+    ]
+  },
+  "livro_brilha": {
+    "sounds": [
+      "soulsbattlegrounds:livro/brilha"
+    ]
+  },
+  "livro_clica": {
+    "sounds": [
+      "soulsbattlegrounds:livro/clica"
+    ]
+  },
+  "livro_faisca": {
+    "sounds": [
+      "soulsbattlegrounds:livro/faisca"
+    ]
+  },
+  "livro_fecha": {
+    "sounds": [
+      "soulsbattlegrounds:livro/fecha"
+    ]
+  },
+  "livro_forca": {
+    "sounds": [
+      "soulsbattlegrounds:livro/forca"
+    ]
+  },
+  "livro_forcadv": {
+    "sounds": [
+      "soulsbattlegrounds:livro/forcadv"
+    ]
+  },
+  "livro_grave": {
+    "sounds": [
+      "soulsbattlegrounds:livro/grave"
+    ]
+  },
+  "livro_leque": {
+    "sounds": [
+      "soulsbattlegrounds:livro/leque"
+    ]
+  },
+  "livro_liga": {
+    "sounds": [
+      "soulsbattlegrounds:livro/liga"
+    ]
+  },
+  "livro_nevoa": {
+    "sounds": [
+      "soulsbattlegrounds:livro/nevoa"
+    ]
+  },
+  "livro_passa": {
+    "sounds": [
+      "soulsbattlegrounds:livro/passa"
+    ]
+  },
+  "livro_puxa": {
+    "sounds": [
+      "soulsbattlegrounds:livro/puxa"
+    ]
+  },
+  "livro_sagrado": {
+    "sounds": [
+      "soulsbattlegrounds:livro/sagrado"
+    ]
+  },
+  "livro_skill": {
+    "sounds": [
+      "soulsbattlegrounds:livro/skill"
+    ]
+  },
+  "livro_sobe": {
+    "sounds": [
+      "soulsbattlegrounds:livro/sobe"
+    ]
+  },
+  "livro_sobedv": {
+    "sounds": [
+      "soulsbattlegrounds:livro/sobedv"
+    ]
+  },
+  "livro_solta": {
+    "sounds": [
+      "soulsbattlegrounds:livro/solta"
+    ]
+  },
+  "livro_tranca": {
+    "sounds": [
+      "soulsbattlegrounds:livro/tranca"
+    ]
   }
 }

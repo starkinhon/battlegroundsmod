@@ -81,19 +81,9 @@ final class TelaMouse {
         return m.invoke(rec);
     }
 
+    // ids: alma:<id>, cap:<n>, skill:<n>, clipe:<i>, botao, sorte, minha, pele, roupa, previa, video, boneco, baixaAlma,
+    // baixaTudo, swap
     private static boolean casa(Object h, String tipo, String valor) throws ReflectiveOperationException {
-        return switch (tipo) {
-            case "alma" -> {
-                Object p = get(h, "soul");
-                yield p != null && !(boolean) get(h, "seal") && p.toString().contains("id=" + valor + ",");
-            }
-            case "aba" -> (int) get(h, "tab") == Integer.parseInt(valor.isEmpty() ? "0" : valor);
-            case "traje" -> (int) get(h, "tab") == -2;
-            case "constelacao" -> valor.equals(get(h, "cons"));
-            case "voltar" -> (boolean) get(h, "back");
-            case "selo" -> (boolean) get(h, "seal");
-            case "despertar" -> (int) get(h, "awaken") >= 0;
-            default -> false;
-        };
+        return get(h, "id").equals(valor.isEmpty() ? tipo : tipo + ":" + valor);
     }
 }
