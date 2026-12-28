@@ -47,7 +47,7 @@ public final class DevCliente {
             "/devc anim [skill] [novo|mod]  - editor de animação (F7 abre na última skill usada); novo = do zero, mod = a do jogo",
             "/devc fechar  - fecha a tela aberta   /devc sair  - fecha o jogo",
             "/devc mouse <x> <y>  - põe o mouse nesse ponto da tela (pixels de GUI)",
-            "/devc alvo <alma <id>|aba <n>|constelacao <id>|voltar|selo|despertar|traje>  - mouse em cima disso no Livro das Almas",
+            "/devc alvo <alma <id>|cap <n>|skill <n>|botao|previa|clipe <i>|video|baixaAlma|baixaTudo|pele|roupa|minha|sorte|swap>  - mouse em cima disso no Livro das Almas",
             "/devc clique  /  segurar  /  soltar  - botão esquerdo na tela aberta"};
 
     private DevCliente() {
@@ -180,6 +180,8 @@ public final class DevCliente {
                             int w = IntegerArgumentType.getInteger(c, "largura");
                             int h = IntegerArgumentType.getInteger(c, "altura");
                             GLFW.glfwSetWindowSize(Minecraft.getInstance().getWindow().getWindow(), w, h);
+                            // num canto: fora da tela o cursor falso bate na borda
+                            GLFW.glfwSetWindowPos(Minecraft.getInstance().getWindow().getWindow(), 0, 0);
                             return ok(c, "janela " + w + "x" + h);
                         }))));
         root.then(Commands.literal("print")
@@ -217,7 +219,7 @@ public final class DevCliente {
                                 }))));
         root.then(Commands.literal("alvo")
                 .then(Commands.argument("tipo", StringArgumentType.word())
-                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("alma", "aba", "constelacao", "voltar", "selo", "despertar", "traje"), b))
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("alma", "cap", "skill", "botao", "previa", "clipe", "video", "baixaAlma", "baixaTudo", "pele", "roupa", "minha", "sorte", "swap"), b))
                         .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), ""))
                         .then(Commands.argument("valor", StringArgumentType.word())
                                 .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), StringArgumentType.getString(c, "valor"))))));

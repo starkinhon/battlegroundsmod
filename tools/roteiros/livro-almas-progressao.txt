@@ -1,0 +1,104 @@
+# Livro das Almas com progressão: almas trancadas, despertar skill, dica de troca, livro de 1 uso, abrir e fechar rápido, janela pequena, baixar prévias.
+# Precisa de mundo que não seja plano: gradlew runClient -Pmundo=SoulsProg -PmundoTipo=normal -Proteiro=livro-almas-progressao   (lang:pt_br)
+dev preparar
+soul intro pular
+espera 60
+gamemode survival
+gamerule soulsProgressao true
+time set day
+effect give @s minecraft:resistance infinite 10 true
+devc janela 1920 1080
+espera 20
+soul limpar
+espera 10
+devc tecla u 2
+espera 60
+devc print livro3/01-trancada
+devc alvo cap 2
+devc clique
+espera 40
+devc print livro3/02-sub-trancada
+devc tecla escape 2
+espera 30
+soul escolher naruto
+espera 80
+soul poder 12
+espera 60
+devc tecla u 2
+espera 60
+devc print livro3/03-naruto
+devc alvo skill 1
+espera 12
+devc print livro3/04-despertar
+devc clique
+espera 5
+devc print livro3/05-despertou
+devc alvo skill 3
+espera 12
+devc print livro3/06-ult
+devc tecla escape 2
+espera 5
+devc print livro3/07-fechando
+devc tecla u 2
+espera 8
+devc tecla escape 2
+espera 3
+devc tecla escape 2
+espera 6
+devc tecla u 2
+espera 50
+devc print livro3/08-reabriu
+devc tecla escape 2
+espera 40
+soul escolher goku
+espera 60
+devc tecla u 2
+espera 50
+devc print livro3/09-dica
+devc tecla enter 2
+espera 10
+devc print livro3/10-sem-dica
+devc tecla escape 2
+espera 40
+item replace entity @s weapon.mainhand with soulsbattlegrounds:soul_book_once
+espera 10
+devc tecla usar 2
+espera 60
+devc print livro3/20-uso
+devc alvo alma strongest
+devc clique
+espera 30
+devc print livro3/21-uso-gojo
+devc alvo sorte
+devc clique
+espera 14
+devc print livro3/22-sorteio
+espera 30
+devc print livro3/23-sorteio
+espera 30
+devc print livro3/24-sorteada
+espera 20
+devc print livro3/25-po
+espera 12
+devc print livro3/26-po
+espera 40
+devc print livro3/27-depois
+devc janela 1280 720
+espera 10
+devc tecla u 2
+espera 60
+devc alvo previa
+devc clique
+espera 40
+devc print livro3/30-720
+devc alvo baixaAlma
+devc clique
+espera 6
+devc print livro3/31-baixando
+devc janela 854 480
+espera 60
+devc print livro3/32-480
+devc tecla escape 2
+espera 20
+devc print livro3/33-480
+devc sair

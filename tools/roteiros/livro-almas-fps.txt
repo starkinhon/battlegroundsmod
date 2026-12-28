@@ -1,0 +1,82 @@
+# Livro das Almas: peso de cada página (soulsdev_fps), baixar prévias, 1 uso virando pó, kit de Técnicas Inatas, janela pequena.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=livro-almas-fps   (lang:pt_br)
+dev preparar
+gamemode creative
+devc janela 1280 720
+soul escolher goku
+espera 60
+devc fps mundo
+espera 60
+devc fps abrindo
+devc tecla u 2
+espera 40
+devc fps sub
+espera 60
+devc fps parar
+devc alvo cap 0
+devc clique
+espera 40
+devc fps madara
+espera 60
+devc fps parar
+devc alvo alma gilgamesh
+devc clique
+espera 40
+devc fps gilgamesh
+espera 60
+devc fps parar
+devc alvo previa
+devc clique
+espera 40
+devc fps filme
+espera 40
+devc fps parar
+devc alvo baixaAlma
+devc clique
+espera 2
+devc print livro4/01-baixando
+espera 60
+devc print livro4/02-baixou
+devc janela 854 480
+espera 30
+devc print livro4/03-filme-480
+devc tecla escape 2
+espera 20
+devc print livro4/04-divina-480
+devc tecla escape 2
+espera 40
+devc janela 1280 720
+soul escolher inata
+espera 40
+devc tecla u 2
+espera 60
+devc print livro4/05-inata
+devc tecla escape 2
+espera 40
+item replace entity @s weapon.mainhand with soulsbattlegrounds:soul_book_once
+espera 10
+devc tecla usar 2
+espera 60
+devc alvo cap 3
+devc clique
+espera 40
+devc alvo botao
+devc segurar
+espera 28
+devc soltar
+devc print livro4/06-uso
+espera 14
+devc print livro4/07
+espera 5
+devc print livro4/08
+espera 5
+devc print livro4/09
+espera 5
+devc print livro4/10
+espera 5
+devc print livro4/11
+espera 60
+devc tecla u 2
+espera 80
+devc print livro4/12-abre-depois
+devc sair

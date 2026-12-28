@@ -83,6 +83,11 @@ public final class ModAttachments {
             () -> AttachmentType.<java.util.Map<String, com.starkinhon.battlegroundsmod.power.SoulSync.Entry>>builder(() -> java.util.Map.of())
                     .serialize(com.starkinhon.battlegroundsmod.power.SoulSync.MAP_CODEC).copyOnDeath().build());
 
+    // Souls won and not yet seen in the Livro das Almas: the next time it opens, each one's page is discovered
+    // (client/livro/Descoberta). Saved and kept on death.
+    public static final Supplier<AttachmentType<java.util.List<String>>> UNSEEN_SOULS = ATTACHMENT_TYPES.register("unseen_souls",
+            () -> AttachmentType.<java.util.List<String>>builder(() -> java.util.List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
+
     // The Dungeon (challenge/Dungeon): the real character while a run is on (inventory, soul, tier, where it was), put back at the end
     // of the run or, after a crash, at the next login. Saved and kept on death.
     public static final Supplier<AttachmentType<com.starkinhon.battlegroundsmod.challenge.Dungeon.Backup>> DUNGEON_BACKUP = ATTACHMENT_TYPES.register("dungeon_backup",
