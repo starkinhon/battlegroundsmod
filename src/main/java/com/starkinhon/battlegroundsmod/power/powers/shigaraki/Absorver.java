@@ -51,6 +51,7 @@ public final class Absorver {
         long nextUse;
         long busyUntil;
         Ability ability;
+        boolean ult;
         Component name;
     }
 
@@ -86,10 +87,16 @@ public final class Absorver {
                 return false;
             }
             if (s.ability != null) {
+                if (s.ult) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
+                }
                 if (s.ability.action().use(caster, level)) {
                     // the stolen technique's own recharge, kept between 3 and 8 s so it is neither spammed nor dead
                     s.nextUse = now + Math.max(USE_COOLDOWN, Math.min(s.ability.cooldown(), 160));
                     return true;
+                }
+                if (s.ult) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.refused(caster);
                 }
                 SubCommon.warn(caster, "shigaraki.b_failed", s.name);
             }
@@ -231,6 +238,7 @@ public final class Absorver {
         }
         int slot = slots.get(caster.getRandom().nextInt(slots.size()));
         s.ability = PowerLogic.ability(p, slot);
+        s.ult = PowerData.isUlt(slot);
         s.name = p.abilityName(slot);
         SubCommon.warn(caster, "shigaraki.b_stole", s.name);
         data.cooldowns[slot] = Math.max(data.cooldowns[slot], KEEP);

@@ -557,6 +557,9 @@ public final class Nanami {
                     MoveSound.loose(level, e.position(), ModSounds.NANAMI_MARCA, 0.85f, 1);
                 }
             }
+            if (age == OT_TIE) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
+            }
             if (age < OT_TIE) {
                 return false;
             }

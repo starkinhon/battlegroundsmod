@@ -1309,6 +1309,7 @@ public class SoulBossAI extends Goal {
     private boolean shadowStep(BossSpec spec, double distance) {
         BossSpec.PassoSombra sombra = spec.passoSombra();
         if (shadowCooldown > 0 || distance < sombra.distanciaMin() || distance > sombra.distanciaMax() || Freeze.isFrozen(boss)
+                || com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(boss, target)
                 || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(boss, target.position())) {
             return false;
         }
@@ -1394,7 +1395,8 @@ public class SoulBossAI extends Goal {
                 : noProgress >= teleporte.presoTicks() + NO_PROGRESS_EXTRA ? "teleporte (sem chegar)" : "teleporte";
         Vec3 from = boss.position();
         Vec3 spot = landing(teleporte.distancia());
-        if (spot == null || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(boss, spot)) {
+        if (spot == null || com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(boss, target)
+                || com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Porta.locked(boss, spot)) {
             // Nowhere to stand next to them (water, the air of a crater): try again in a second (not every tick, the
             // search looks at a few hundred spots).
             stuck = Math.min(stuck, teleporte.presoTicks() - 20);

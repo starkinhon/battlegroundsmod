@@ -63,6 +63,9 @@ public class PowerData {
     // A click that came in just before the next punch was allowed; it is thrown as soon as it can be.
     public boolean punchQueued = false;
     public int busyTicks = 0;
+    // Preparing an ult (combat/UltPrep: nobody teleports to them), while busy or until this game time. Not saved.
+    public boolean ultPrep = false;
+    public long ultPrepUntil = 0;
     // Set by /soul semcooldown: no cooldowns and no ult cost, for testing and recording.
     public boolean noCooldown = false;
     // Awakened mode: skills use the "despertado" values of their spec. Toggled by /soul despertar for now.
@@ -180,7 +183,13 @@ public class PowerData {
         return Powers.get(power) != null;
     }
 
+    public void endUltPrep() {
+        ultPrep = false;
+        ultPrepUntil = 0;
+    }
+
     public void resetCombat() {
+        endUltPrep();
         cooldowns = new int[SLOT_COUNT];
         noFallTicks = 0;
         comboStep = 0;

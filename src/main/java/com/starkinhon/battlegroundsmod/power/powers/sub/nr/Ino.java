@@ -916,6 +916,9 @@ public final class Ino {
             float radius = 0.5f + 19.5f * SubCommon.easeOutCubic(t / 14f);
             float sky = SubCommon.smooth(t / 18f);
             float dome = 1;
+            if (age == fightAt) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
+            }
             // Caught as the dome passes over them.
             if (age < fightAt) {
                 for (LivingEntity e : Combat.inRadius(level, center.add(0, 1, 0), radius, caster)) {

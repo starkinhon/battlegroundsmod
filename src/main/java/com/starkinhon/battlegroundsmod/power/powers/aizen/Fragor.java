@@ -45,6 +45,7 @@ public final class Fragor {
         // never round himself: a near wall gets a smaller sphere
         double r = Math.min(R, Math.max(6, dist * 0.85));
         data.busyTicks = FORM + 4;
+        com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         AizenNet.send(level, AizenNet.FRAGOR, caster.getId(), hand, end, (float) r, 0);
         MoveSound.loose(level, hand, ModSounds.AIZEN_FRAGOR_FORMA);

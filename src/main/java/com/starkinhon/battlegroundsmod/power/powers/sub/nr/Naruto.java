@@ -488,6 +488,7 @@ public final class Naruto {
         // last tick and the end of a quiet meditation read as broken ("Sage Mode: your meditation was broken!", Stark
         // 2026-12-03). The end clears it itself.
         SubCommon.setState(caster, NrCommon.MEDITATE, burst + 10);
+        com.starkinhon.battlegroundsmod.combat.UltPrep.hold(caster, burst);
         SubCommon.clearState(caster, NrCommon.MEDITATE_BROKEN);
         Freeze.holdLookFree(caster, burst, age -> start.lerp(seat, SubCommon.smooth(age / 5f)));
         DbCommon.cooldown(caster, 3, 20);
@@ -497,6 +498,7 @@ public final class Naruto {
             if (age < burst) {
                 boolean broken = SubCommon.hasState(caster, NrCommon.MEDITATE_BROKEN) || !SubCommon.hasState(caster, NrCommon.MEDITATE);
                 if (guard.broken() || broken) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                     SubNet.send(level, SubNet.SAGE_GATHER, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 1);
                     if (age >= open) {
                         // the eyes had already opened (last ticks of the sitting): broken, they close too, or the

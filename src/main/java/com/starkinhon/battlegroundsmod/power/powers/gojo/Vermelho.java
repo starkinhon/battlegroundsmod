@@ -69,6 +69,12 @@ public final class Vermelho {
     private Vermelho() {
     }
 
+    // Charging it with his own Blue parked and ready: it is the Unlimited Purple he is preparing.
+    private static boolean preparesIrrestrito(LivingEntity caster, boolean awakened) {
+        RoxoSpec.Irrestrito irr = RoxoSpec.get(awakened).irrestrito();
+        return irr != null && Azul.parkedBlue(caster, irr.cargaMin()) != null && Roxo.irrestritoAllowed(caster);
+    }
+
     public static boolean use(LivingEntity caster, ServerLevel level) {
         PowerData data = caster.getData(ModAttachments.POWER);
         boolean awakened = data.awakened;
@@ -126,6 +132,9 @@ public final class Vermelho {
             charge[0] = Math.min(1, (age + 1 - chargeStart[0]) / (double) chargeTicks);
             if (held) {
                 com.starkinhon.battlegroundsmod.combat.Charge.report(caster, charge[0]);
+                if (preparesIrrestrito(caster, awakened)) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
+                }
             }
             if (!tails[0] && charge[0] >= segurado.cargaRabos()) {
                 tails[0] = true;

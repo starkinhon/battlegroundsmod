@@ -721,6 +721,7 @@ public final class Toji {
         SubCommon.sound(level, from, SoundEvents.ENDERMAN_TELEPORT, 1.5f, 0.5f);
         send(level, TjNet.GHOST, caster.getId(), from, Vec3.ZERO, caster.getYRot(), 0, 0);
         SubCommon.pose(caster, "jj.dash_charge");
+        com.starkinhon.battlegroundsmod.combat.UltPrep.hold(caster, 16);
         Vec3[] jump = {null};
         Vec3[] land = {null};
         Vec3[] runDir = {null};
@@ -746,6 +747,7 @@ public final class Toji {
             }
             // ---- the run: the street in 0.7 s ----
             if (age == 16) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 Vec3 tg = target.position();
                 runDir[0] = flatDir(S, tg, caster);
                 double L = Math.max(10, Math.hypot(tg.x - S.x, tg.z - S.z) - 8);

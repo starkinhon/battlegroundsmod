@@ -52,6 +52,7 @@ public final class Hado99 {
         // never on himself: closer in, a smaller crater
         double r = Math.min(R, Math.max(10, dist * 0.8));
         data.busyTicks = ARRIVE + 6;
+        com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, data.awakened));
         AizenNet.send(level, AizenNet.HADO99, caster.getId(), caster.position(), target, (float) r, 0);
         MoveSound.loose(level, caster.position().add(0, 1, 0), ModSounds.AIZEN_HADO_CANTO);

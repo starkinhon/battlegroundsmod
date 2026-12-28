@@ -99,6 +99,7 @@ public final class Tentaculos {
             float[] aim = mark != null && mark.isAlive() && mark.level() == level
                     ? TentacleSpine.toFrame(mark.getX(), mark.getY() + 0.4, mark.getZ(), feet.x, feet.y, feet.z, yaw) : null;
             if (age == BLAST) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 blast(level, caster, feet);
             }
             if (age == 9 || age == 16) {

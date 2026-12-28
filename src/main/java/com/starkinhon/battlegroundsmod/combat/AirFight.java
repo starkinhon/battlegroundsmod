@@ -320,6 +320,9 @@ public final class AirFight {
         if (!(attacker instanceof ServerPlayer player) || target == null || player.distanceTo(target) > 12) {
             return false;
         }
+        if (UltPrep.blocks(player, target)) {
+            return false;
+        }
         PowerData data = player.getData(ModAttachments.POWER);
         int interrupts = data.interrupts;
         boolean hammer = Stun.is(target) && comboCount(player, target) >= 2;

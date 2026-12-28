@@ -886,6 +886,11 @@ public final class AirCombat {
     private void vanishKick(ServerLevel level, LivingEntity target) {
         Vec3 back = flatLook(target).scale(-1.5);
         if (phase == 0) {
+            if (com.starkinhon.battlegroundsmod.combat.UltPrep.blocks(boss, target)) {
+                boss.setInvisible(false);
+                endAct(0.4);
+                return;
+            }
             if (at < DT * 1.5) {
                 vanish(level, boss.position());
             }

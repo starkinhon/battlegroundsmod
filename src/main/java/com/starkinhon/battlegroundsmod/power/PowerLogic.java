@@ -346,6 +346,7 @@ public final class PowerLogic {
         PowerData data = target.getData(ModAttachments.POWER);
         data.interrupts++;
         data.busyTicks = 0;
+        data.endUltPrep();
         data.punchDelay = 0;
         data.punchQueued = false;
         Susanoo.cancel(target);
@@ -370,6 +371,10 @@ public final class PowerLogic {
         Combat.aimAtFlier(caster, 64);
         // Everything the ult starts (its tasks, however late they hit) is the ult's: Tasks.ult.
         boolean ultBefore = com.starkinhon.battlegroundsmod.combat.Tasks.ult(PowerData.isUlt(slot));
+        // Before the move runs: one that goes off at once says so (UltPrep.done).
+        if (PowerData.isUlt(slot)) {
+            com.starkinhon.battlegroundsmod.combat.UltPrep.begin(caster);
+        }
         boolean used;
         try {
             used = ability(caster, power, slot).action().use(caster, level);
@@ -377,6 +382,9 @@ public final class PowerLogic {
             com.starkinhon.battlegroundsmod.combat.Tasks.ult(ultBefore);
         }
         if (!used) {
+            if (PowerData.isUlt(slot)) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.refused(caster);
+            }
             return false;
         }
         data.lastCastSlot = slot;
@@ -605,6 +613,7 @@ public final class PowerLogic {
         if (data.busyTicks > 0) {
             data.busyTicks--;
         }
+        com.starkinhon.battlegroundsmod.combat.UltPrep.tick(player, data);
         if (data.comboResetTicks > 0 && --data.comboResetTicks == 0) {
             data.comboStep = 0;
         }

@@ -89,7 +89,7 @@ public final class Fuga {
     }
 
     // Whether this one is charging a Fuga (from the start until the arrow goes): nobody teleports to it meanwhile
-    // (Movement.teleport, Stark 2026-12-06).
+    // (combat/UltPrep, Stark 2026-12-06).
     public static boolean charging(LivingEntity who) {
         return HOLDS.containsKey(who);
     }

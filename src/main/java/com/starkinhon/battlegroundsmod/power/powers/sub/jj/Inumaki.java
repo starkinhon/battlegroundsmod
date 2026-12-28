@@ -420,6 +420,7 @@ public final class Inumaki {
                 return false;
             }
             if (age == inhale) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 Vec3 m = mouth(caster);
                 Vec3 dir = caster.getLookAngle();
                 aim[0] = m;

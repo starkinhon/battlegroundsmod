@@ -1218,6 +1218,7 @@ public final class Todo {
             }
             if (hit[0] == null) {
                 if (age == windup) {
+                    com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                     SubCommon.pose(caster, "todo.rush");
                     voice[0] = MoveSound.held(level, caster.position().add(dir[0].scale(12)), ModSounds.TODO_BFG_CORRE, 1);
                     // the push off: dust kicked back, the speed lines and a shake (no flash, no ring)

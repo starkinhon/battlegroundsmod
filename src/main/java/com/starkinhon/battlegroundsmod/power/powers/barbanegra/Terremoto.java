@@ -118,6 +118,7 @@ public final class Terremoto {
                 return false;
             }
             if (age == BURST) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 Vec3 g = gp[0];
                 BarbaNegra.screen(level, g, 3, 2.3, 0.6);
                 BarbaNegra.hitstop(caster, 4);

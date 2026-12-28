@@ -1108,6 +1108,7 @@ public final class Vegeta {
                 return false;
             }
             if (age == fire) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 SubNet.send(level, SubNet.KI_BALL, right, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 DbCommon.screen(level, Combat.center(caster), 7);
                 MoveSound.loose(level, caster.position(), ModSounds.VEGETA_FF_SOLTA);

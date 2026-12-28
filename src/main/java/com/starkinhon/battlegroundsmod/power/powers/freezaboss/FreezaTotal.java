@@ -828,6 +828,9 @@ public final class FreezaTotal {
             if (target.isAlive()) {
                 caster.lookAt(EntityAnchorArgument.Anchor.EYES, Combat.center(target));
             }
+            if (age == 13) {
+                com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
+            }
             int t = age - 12;
             // 30 balls, one every 0.1 s, the hands taking turns; each aims where the target will be
             if (t % 2 == 0 && shot[0] < 30 && target.isAlive()) {
