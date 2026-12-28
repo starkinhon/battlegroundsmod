@@ -721,7 +721,8 @@ def planeta_do_kaioh():
     """King Kai's tiny planet at the end of Snake Way, as in the anime (Stark's frames 2026-11-13): a smooth bright green
     ball (its own flat cartoon lawn block), the wide road of pale flagstones that goes all the way round the planet, the
     orange domed house with its light cap and round windows, the orange hut beside it, puffy round trees (some growing out
-    of the planet's sides), the pink sky and the yellow clouds of Other World below."""
+    of the planet's sides), the pink sky and the yellow clouds of Other World below. Solid all the way through (Stark
+    2026-12-28: a thin shell with the void under it was awful to fight on), with bedrock 33 blocks under the lawn."""
     v = Vox(); n = Noise(6401); rng = np.random.default_rng(6401)
     R = 36
     PR = 58                                   # planet radius: the lawn curves away round the fight
@@ -737,8 +738,6 @@ def planeta_do_kaioh():
             for y in range(-2 * PR - 2, 2):
                 d = math.sqrt(x * x + (y - cy) ** 2 + z * z) + 0.3     # no lone block on the very top
                 if d <= PR:
-                    if y < cy + PR - 6 and d < PR - 3:
-                        continue        # hollow
                     rd = abs(road_d(x, y, z))
                     if d > PR - 1.6 and rd <= RW:
                         blk = RD
@@ -750,6 +749,17 @@ def planeta_do_kaioh():
     def surf(x, z):
         q = PR * PR - x * x - z * z
         return int(math.floor(cy + math.sqrt(q))) if q > 0 else None
+    # bedrock 33 under the lawn, following the ball (lib.underlay only knows flat ground). On the steep sides it is as
+    # thick as the step to the next column, so there is no gap between two columns to slip through
+    BR = 54                                   # past the fight circle (R 47 once build.grow widens it)
+    for x in range(-BR, BR + 1):
+        for z in range(-BR, BR + 1):
+            if x * x + z * z <= BR * BR:
+                top = surf(x, z) - 33
+                low = min(surf(x + dx, z + dz) - 33 for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                for y in range(min(low + 1, top), top + 1):
+                    if v.get(x, y, z) is not None:
+                        v.set(x, y, z, 'bedrock')
     # the domed house: orange dome, light yellow cap on top, a ring of round windows with lavender frames, a door
     hx, hz = -7, -27
     sy = surf(hx, hz)
@@ -851,10 +861,12 @@ def planeta_do_kaioh():
         for dx in range(-int(r), int(r) + 1):
             for dz in range(-int(r), int(r) + 1):
                 if dx * dx + dz * dz <= r * r * (1 + n.f2(x + dx, z + dz, 3) * 0.3):
-                    v.set(x + dx, y, z + dz, 'yellow_wool' if rng.random() < 0.7 else 'white_wool')
+                    blk = 'yellow_wool' if rng.random() < 0.7 else 'white_wool'
+                    if v.get(x + dx, y, z + dz) is None:              # round the planet, never inside it
+                        v.set(x + dx, y, z + dz, blk)
     meta = dict(universo='dragonball', personagem='Goku', lugar='Planeta do Senhor Kaioh', nome='Planeta do Senhor Kaioh',
                 canon='O planetinha do Senhor Kaioh no fim do Caminho da Serpente, onde o Goku treinou: a bola verde lisinha, a estrada de lajotas que dá a volta no planeta inteiro, a casa em domo laranja e a cabana, as árvores redondas, o céu rosado e as nuvens amarelas do Outro Mundo lá embaixo.',
-                R=R, altura=60, ceu=['#e58ad0', '#f7c4e4'], neblina=[90, 240],
+                R=R, altura=60, ceu=['#e58ad0', '#f7c4e4'], neblina=[90, 240], fundo=True,
                 jogador=[0, 1, 13], desafiante=[0, 1, -4], camLado=[50, 26, 62], alvoY=-2,
                 flutua=[(-140, -95, -140, 140, -55, 140)],          # the clouds of Other World
                 tints={'grass': (138, 206, 72), 'foliage': (90, 180, 70)})
