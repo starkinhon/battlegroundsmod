@@ -50,9 +50,9 @@ public final class Luffy {
     public static final int G5_TICKS = 2400, G5_BOSS_TICKS = 1200, FOME_TICKS = 400;
     // What each Gear costs (percent of the stamina) when it turns on. Stark 2026-11-26 (test with friends): the Luffy spent
     // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Then 3/5/8 = 16%.
-    // Stark 2026-12-29: the divine part of his soul is the Gear 5, so the G2-G4 weigh less: 2/3/5 = 10%, a shorter
-    // recharge (GEAR_RECHARGE, 20 s to 8 s: too long fighting bare against a Gojo or a Sukuna) and a stamina that comes back faster (STAMINA_BACK).
-    private static final double[] COST = {0, 2, 3, 5, 0};
+    // Stark 2026-12-29: the divine part of his soul is the Gear 5, so the G2-G4 weigh less: the G2 and the G3
+    // are basic to him now and cost next to nothing, the G4 comes close to the divines and still has a price. 1/2/7 = 10%.
+    private static final double[] COST = {0, 1, 2, 7, 0};
     // How much faster the Luffy's stamina comes back, from his blows and out of combat (see Stamina). The exhaustion does
     // not change, so the Gear 5's end keeps its full price.
     public static final double STAMINA_BACK = 1.5;
@@ -66,7 +66,8 @@ public final class Luffy {
     // Now the 30 s are ONE time shared by all the Gears (climbing keeps the end it had), and when they end the Gears
     // recharge for GEAR_RECHARGE: holding only fires the plain moves until then.
     public static final int[] GEAR_TICKS = {0, 600, 600, 600};
-    public static final int GEAR_RECHARGE = 160;
+    // Stark 2026-12-29: 20 s bare against a Gojo or a Sukuna was death. By the highest Gear of the run: 2 s, 3 s, 8 s.
+    private static final int[] GEAR_RECHARGE = {0, 40, 60, 160};
     private static final int TIRED_TICKS = 60;
     // Held more than this past G4, it goes off by itself.
     private static final int MAX_HOLD = 60;
@@ -159,7 +160,7 @@ public final class Luffy {
             if (level.getGameTime() < on.until) {
                 return false;
             }
-            endRun(caster, level, on, GEAR_RECHARGE);
+            endRun(caster, level, on, GEAR_RECHARGE[on.peak]);
             return true;
         });
     }
@@ -179,7 +180,7 @@ public final class Luffy {
     // Players: H climbs one Gear (base, G2, G3, G4), Shift+H (crouched) goes one down; Z/X/C/V always go off in the Gear
     // that is on, no holding. Climbing pays that Gear's stamina and keeps the run's 30 s (one time for all Gears).
     // Down to the base ends the run early: the price of the highest Gear reached, and the Gears recharge as long as the
-    // run lasted (up to GEAR_RECHARGE), so turning it off and on again never gives more Gear time than letting it run out.
+    // run lasted (up to that Gear's GEAR_RECHARGE), so turning it off and on again never gives more Gear time than letting it run out.
     public static void gearKey(LivingEntity caster, ServerLevel level, boolean down) {
         if (!is(caster) || !usesGearOn(caster) || g5(caster)) {
             return;
@@ -199,7 +200,7 @@ public final class Luffy {
                 return;
             }
             if (cur == 1) {
-                endRun(caster, level, on, (int) Math.max(40, Math.min(GEAR_RECHARGE, now - on.start)));
+                endRun(caster, level, on, (int) Math.max(40, Math.min(GEAR_RECHARGE[on.peak], now - on.start)));
             } else {
                 turnOn(caster, level, cur - 1);
                 SubCommon.pose(caster, "luffy.carga" + cur);
@@ -235,13 +236,11 @@ public final class Luffy {
         }
     }
 
-    // The 30 s are over: the G3's price is shrinking (the anime's tiny Luffy), the G4's is a tired body.
+    // The 30 s are over: the G3 only shrinks him for a second (the anime's tiny Luffy, no weakness), the G4's is a tired body.
     private static void gearOver(LivingEntity caster, ServerLevel level, int gear) {
         if (gear == 2) {
-            SubCommon.setState(caster, TINY, 44);
-            caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 44, 2, false, false));
-            caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 44, 1, false, false));
-            SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 1, 44, 0);
+            SubCommon.setState(caster, TINY, 22);
+            SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 1, 22, 0);
         } else if (gear == 3) {
             SubCommon.setState(caster, TIRED, TIRED_TICKS);
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TIRED_TICKS, 1, false, false));
