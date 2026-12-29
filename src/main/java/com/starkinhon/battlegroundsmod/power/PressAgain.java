@@ -39,6 +39,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.nr.Naruto;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.Shikamaru;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.Desmantelar;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain;
+import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen;
 import com.starkinhon.battlegroundsmod.power.powers.uchiha.Katon;
 
 import net.minecraft.server.level.ServerLevel;
@@ -84,6 +85,7 @@ public final class PressAgain {
             new Early(new int[] {Z}, (p, l) -> Azul.commanding(p)),
             // Sukuna: V with the Santuario open (the fast version, then the close)
             new Early(new int[] {V}, (p, l) -> ShrineDomain.pressable(p)),
+            new Early(new int[] {SHIFT_V}, (p, l) -> ShrineOpen.pressable(p)),
             // Makima: V "Morram." with her chains or souls out; Shift+C to a rat
             new Early(new int[] {V}, (p, l) -> Makima.is(p) && (Corrente.canMorram(p) || Almas.canMorram(p))),
             new Early(new int[] {SHIFT_C}, (p, l) -> Ratos.canJump(p)),

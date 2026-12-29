@@ -177,7 +177,7 @@ public final class AirFightClient {
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(true);
         return com.starkinhon.battlegroundsmod.client.fx.DuelScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene()
                 || com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene() || com.starkinhon.battlegroundsmod.client.fx.SurraFx.cinema()
-                || com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.cutscene() || com.starkinhon.battlegroundsmod.client.cutscene.CutscenePlayer.active()
+                || com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.cutscene() || com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.cutscene() || com.starkinhon.battlegroundsmod.client.cutscene.CutscenePlayer.active()
                 || HakaiCutscene.active() || EsferaCutscene.active() || GrabCutscene.active() || BopCutscene.active()
                 || ShoulderCutscene.active() || FaceCutscene.shot(partial) != null || CutsceneHud.hidden();
     }

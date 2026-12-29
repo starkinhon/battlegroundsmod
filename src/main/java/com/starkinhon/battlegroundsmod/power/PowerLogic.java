@@ -150,6 +150,10 @@ public final class PowerLogic {
             // V with his Santuário open: Sukuna closes it (the second press right after the first: the fast version).
             return;
         }
+        if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.press(player)) {
+            // Shift+V (or V) with his open Domain standing: Sukuna closes it, once he is back on the ground.
+            return;
+        }
         if (PowerData.isUlt(slot) && com.starkinhon.battlegroundsmod.power.powers.makima.Makima.ultAgain(player)) {
             // V with her chains or her souls out: Makima's "Morram."
             return;
@@ -335,6 +339,7 @@ public final class PowerLogic {
                 && (counter || Stun.canAttack(caster)) && !Defense.isGuarding(caster) && !sealed(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster)
+                && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.blocks(caster)
                 && !com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(caster);
     }
 

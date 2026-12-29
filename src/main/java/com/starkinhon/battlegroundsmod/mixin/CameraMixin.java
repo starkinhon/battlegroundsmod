@@ -61,6 +61,7 @@ public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.cli
                 : com.starkinhon.battlegroundsmod.client.fx.ClashFx.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ClashFx.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.shot(partialTick)
+                : com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.cutscene() ? com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.shot(partialTick)
                 : CutscenePlayer.active() ? CutscenePlayer.shot(partialTick)
                 : HakaiCutscene.active() ? HakaiCutscene.shot(partialTick)
                 : EsferaCutscene.active() ? EsferaCutscene.shot(partialTick)
@@ -116,6 +117,10 @@ public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.cli
         if (shake != null) {
             Camera camera = (Camera) (Object) this;
             setRotation(camera.getYRot() + shake[0], camera.getXRot() + shake[1]);
+        }
+        Vec3 openShake = com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.shake(partialTick);
+        if (openShake != null) {
+            setPosition(((Camera) (Object) this).getPosition().add(openShake));
         }
         float[] domainShake = com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.shake();
         if (domainShake != null) {
