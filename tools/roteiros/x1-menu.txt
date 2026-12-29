@@ -3,6 +3,10 @@
 devc print x1m/01-titulo
 devc alvo botao .x1
 devc clique
+espera alvo m1 200
+espera 10
+devc alvo m1
+devc clique
 espera 25
 devc print x1m/02-escolha
 devc alvo alma goku

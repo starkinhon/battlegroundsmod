@@ -618,6 +618,9 @@ public abstract class SoulBoss extends Monster {
         if (target == null && current != null && stillHunting(current)) {
             return;
         }
+        if (target != null && x1Fight && !com.starkinhon.battlegroundsmod.challenge.X1.hunts(this, target)) {
+            return;         // a mate of its team in an X1, or one already out of the round
+        }
         super.setTarget(target);
     }
 
@@ -644,7 +647,8 @@ public abstract class SoulBoss extends Monster {
     }
 
     private boolean stillHunting(LivingEntity target) {
-        if (!target.isAlive() || target.isRemoved() || target.level() != level()) {
+        if (!target.isAlive() || target.isRemoved() || target.level() != level()
+                || x1Fight && !com.starkinhon.battlegroundsmod.challenge.X1.hunts(this, target)) {
             return false;
         }
         return !(target instanceof Player player) || !(player.isCreative() || player.isSpectator()
