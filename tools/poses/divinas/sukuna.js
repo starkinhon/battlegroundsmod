@@ -9,7 +9,7 @@
 // melhorados, com ele sempre folgado: a mão que não bate descansa, o queixo fica alto).
 (function (root) {
 // a Cravada: poses em cravada_corpo.js; cravada_giro.json = o agarrão, calculado pelo tools/sukuna/bake_b.js
-const CRAVADA = require('./cravada_corpo.js'), GIRO = require('./cravada_giro.json');
+const CRAVADA = require('./cravada_corpo.js'), GIRO = require('./cravada_giro.json'), FLECHA = require('./sukuna_flecha.js');
 const PARADO = { hip: [0, 11.9, 0], fr: [-2.2, 0, .6], fl: [2.2, 0, -.6], ra: [30, -84], la: [-30, -84], yaw: 0, cy: 0, lean: 0, tilt: 0, hp: 0, xr: 1, xl: 1, sr: [0, 0, 0], sl: [0, 0, 0], re: 0, le: 0 };
 const FIM = { ...PARADO, ease: 'inout' };
 const SOLTA_E = { la: [-34, -72], le: 0 }, SOLTA_D = { ra: [34, -72], re: 0 };
@@ -161,22 +161,10 @@ Object.assign(CLIPES, {
 });
 
 // ---- C: Fuga ----
-const ABRE = { hip: [0, 11.6, 0], fr: [-3.2, 0, 1], fl: [3.2, 0, -1], lean: 2, ra: [59, -58], la: [-59, -58], hp: 12 };
-const BOLA = { hip: [0, 10.7, 0], fr: [-3, 0, 1.6], fl: [3, 0, -1.6], yaw: 0, cy: 8, lean: 14, tilt: 0, ra: [0, -14], la: [26, -42], hp: 22 };
-const ARCO = { hip: [0, 10.6, 0], fr: [-2.6, 0, 6], fl: [3.6, 0, -5.4], yaw: 38, cy: 26, lean: -2, tilt: 0, ra: [57, -5], la: [84, -2], hp: 0 };
 Object.assign(CLIPES, {
-  'sukuna.fuga': [
-    { t: 0, ...PARADO },
-    { t: 22, nome: 'Abre as mãos', ...ABRE, ease: 'inout' }, { t: 34, ...ABRE, lean: 0, hp: 9, ease: 'inout' },
-    { t: 48, nome: 'O fogo sobe', hip: [0, 11.3, 0], lean: -5, cy: -5, ra: [27, -14], la: [-36, -18], hp: -4, ease: 'inout' },
-    { t: 58, cy: 4, ra: [36, -26], la: [-28, -4], hp: -2, ease: 'inout' }, { t: 67, cy: -3, lean: -4, ra: [30, -14], la: [-32, -14], hp: 0, ease: 'inout' },
-    { t: 87, nome: 'Junta tudo', ...BOLA, ease: 'inout' }, { t: 97, lean: 16, ra: [-2, -20], la: [28, -36], ease: 'inout' }, { t: 107, lean: 15, ra: [0, -15], la: [26, -40], ease: 'inout' },
-    { t: 122, nome: 'Vira de lado', hip: [0, 10.8, 0], fr: [-2.6, 0, 6], fl: [3.6, 0, -5.4], yaw: 24, cy: 14, lean: 5, ra: [30, -19], la: [56, -26], hp: 10, ease: 'inout' },
-    { t: 144, nome: 'Puxa a flecha', ...ARCO, ra: [54, -10], la: [70, -8], lean: 0, hp: 2, ease: 'inout' },
-    { t: 166, nome: 'O arco no limite', ...ARCO, ease: 'inout' }, { t: 226, ...ARCO, hip: [0, 10.4, -.3], lean: -4, ease: 'inout' }, { t: 228, ...ARCO, hip: [0, 10.4, -.3], lean: -4, ease: 'linear' },
-    { t: 229.4, nome: 'Solta', hip: [0, 10.4, -.6], lean: -7, ra: [58, 3], la: [-8, 0], cy: 34, ease: 'out' }, { t: 236, hip: [0, 10.6, 0], lean: -3, ra: [57, -3], la: [-24, -12], cy: 32, ease: 'inout' },
-    { t: 296, lean: -4, ra: [57, -7], la: [-26, -24], ease: 'inout' },
-    { t: 324, nome: 'Baixa os braços', hip: [0, 11.5, 0], fr: [-2.6, 0, 3], fl: [3, 0, -3], yaw: 14, cy: 10, lean: -3, ra: [40, -60], la: [-34, -66], hp: -5, ease: 'inout' }, { t: 344, ease: 'linear' }, { t: 372, ...FIM }],
+  // a Flecha de Fogo: a de sempre e a de dentro da expansão (sukuna_flecha.js)
+  'sukuna.fuga': FLECHA.NORMAL,
+  'sukuna.fuga_expansao': FLECHA.EXPANSAO,
 });
 
 // ---- quem apanha ----
@@ -216,7 +204,8 @@ const SKILLS = [
   { id: 'sukuna.clivar_fatal', nome: 'Clivar que mata', tecla: 'X, em quem tem pouca vida', ...junta([0, 'sukuna.clivar_pega'], [50, 'sukuna.clivar_solta']), marcas: [{ t: 0, n: 'agarra', hit: 1 }, { t: 50, n: 'corta em pedaços', hit: 1 }] },
   { id: 'sukuna.cravada', nome: 'Cravada', tecla: 'B', ...junta([0, 'sukuna.b_corre'], [14, 'sukuna.b_golpe']),
     marcas: [{ t: 3, n: 'corre' }, { t: 15, n: 'gancho', hit: 1 }, { t: 31, n: 'agarra pelo braço', hit: 1 }, { t: 33, n: 'puxa e gira' }, { t: 41, n: 'passa por cima do ombro' }, { t: 44, n: 'arremessa' }, { t: 50, n: 'bate no chão', hit: 1 }, { t: 62, n: 'pisa na cara, a teia', hit: 1 }, { t: 76, n: 'teia', hit: 1 }, { t: 90, n: 'teia', hit: 1 }, { t: 104, n: 'a teia corta', hit: 1 }, { t: 111, n: 'o chão explode', hit: 1 }] },
-  { id: 'sukuna.fuga', nome: 'Fuga', tecla: 'C, e C de novo', ...SO('sukuna.fuga'), solta: 228, marcas: [{ t: 24, n: 'as fitas de fogo' }, { t: 88, n: 'a bola' }, { t: 108, n: 'vira flecha' }, { t: 168, n: 'arco pronto' }, { t: 228, n: 'solta', hit: 1 }] },
+  { id: 'sukuna.fuga', nome: 'Fuga', tecla: 'C, e C de novo', ...SO('sukuna.fuga'), solta: FLECHA.SOLTA, marcas: [{ t: 16, n: 'fogo nos dedos' }, { t: 46, n: 'a bola' }, { t: 86, n: 'a coluna' }, { t: 118, n: 'deita' }, { t: 129, n: 'a ponta abre' }, { t: 186, n: 'solta', hit: 1 }] },
+  { id: 'sukuna.fuga_expansao', nome: 'Fuga na expansão', tecla: 'C dentro da expansão', ...SO('sukuna.fuga_expansao'), solta: FLECHA.SOLTA_E, marcas: [{ t: 12, n: 'a prece' }, { t: 64, n: 'abre as mãos' }, { t: 92, n: 'a cidade acende' }, { t: 148, n: 'a chama incha' }, { t: 198, n: 'a ponta' }, { t: 276, n: 'solta', hit: 1 }] },
 ];
 // tick em que andar já corta a pose (ela fica livre antes disso)
 const LIVRE = { corte_mundo: 24, waffle: 24, clivar_joga: 27, clivar_joga_parede: 27, clivar_solta: 29, clivar_solta_parede: 29, b_golpe: 111 };
@@ -228,10 +217,13 @@ function contas(B) {
   const S = .9375 / 16, mao = (n, t, m) => B.solve(B.fill(CLIPES['sukuna.' + n]), t)[m].hand.clone().multiplyScalar(S), f = v => v.toArray().map(x => x.toFixed(3)).join(', ');
   for (const [n, t, m] of [['combo1', 1.4, 'armL'], ['combo2', 1.4, 'armR'], ['combo3', 1.4, 'armL'], ['combo4', 1.4, 'armR'], ['combo5', 1.4, 'armR'], ['forte_golpe', 1.4, 'armL'], ['barragem_final', 3.3, 'armL'], ['dash', 1.4, 'armL']])
     { const d = mao(n, t + .25, m).sub(mao(n, t - .25, m)); d.z *= .3; console.log('Slash', n, f(mao(n, t, m)) + ', ' + f(d.normalize())); }
-  const fs = require('fs'), arq = require('path').join(__dirname, '../../../src/main/resources/assets/soulsbattlegrounds/fx/sukuna_fuga_track.json'), ks = B.fill(CLIPES['sukuna.fuga']);
-  const ponto = t => { const s = B.solve(ks, t); return [s.armR.hand, s.armL.hand, s.H].flatMap(v => v.toArray()).map(x => +(x * S).toFixed(3)); };
-  const T = Array.from({ length: 373 }, (_, t) => ponto(t)); fs.writeFileSync(arq, JSON.stringify({ ticks: 372, fireTick: 228, hold: T[228].slice(0, 6), t: T })); console.log('Fuga.TIP_LOCAL', T[228].slice(0, 3));
+  // onde cada mão está, tick a tick, no quadro dele (pés em 0, frente em +z, blocos): é onde o fogo nasce (client/fx/ult/AtoFlecha)
+  const fs = require('fs'), pasta = require('path').join(__dirname, '../../../src/main/resources/assets/soulsbattlegrounds/fx/');
+  for (const [n, solta] of [['fuga', FLECHA.SOLTA], ['fuga_expansao', FLECHA.SOLTA_E]]) {
+    const ks = B.fill(CLIPES['sukuna.' + n]), palma = b => b.pos.clone().add(b.pos.clone().set(0, -10.5 * b.x, 0).applyQuaternion(b.q)), ponto = t => { const s = B.solve(ks, t); return [palma(s.armR), palma(s.armL), s.H].flatMap(v => v.toArray()).map(x => +(x * S).toFixed(3)); };
+    const T = Array.from({ length: fimDe('sukuna.' + n) + 1 }, (_, t) => ponto(t)); fs.writeFileSync(pasta + 'sukuna_' + n + '_track.json', JSON.stringify({ ticks: T.length - 1, fireTick: solta, hold: T[solta].slice(0, 6), t: T })); console.log('Fuga', n, 'mãos na hora de soltar', T[solta].slice(0, 6).join(' '));
+  }
 }
-const EXPORTA = (grava, B) => { for (const n in CLIPES) { const c = n.split('.')[1]; grava(n, CLIPES[n], fimDe(n), { livre: LIVRE[c], segura: SEGURA[c], soltar: c === 'fuga' ? 228 : undefined, mira: MIRA.test(c) }); } contas(B); return SKILLS.map(k => k.id); };
+const EXPORTA = (grava, B) => { for (const n in CLIPES) { const c = n.split('.')[1]; grava(n, CLIPES[n], fimDe(n), { livre: LIVRE[c], segura: SEGURA[c], soltar: c === 'fuga' ? FLECHA.SOLTA : c === 'fuga_expansao' ? FLECHA.SOLTA_E : undefined, enxuga: c.startsWith('fuga'), mira: MIRA.test(c) }); } contas(B); return SKILLS.map(k => k.id); };
 const api = { SKILLS, CLIPES, PARADO, PE, PENDURA, fimDe, EXPORTA }; if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;
 })(typeof window !== 'undefined' ? window : globalThis);

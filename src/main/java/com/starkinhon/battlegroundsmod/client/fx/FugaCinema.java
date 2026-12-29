@@ -2,52 +2,63 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
-import org.joml.Vector3d;
-
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
+import com.starkinhon.battlegroundsmod.client.ShoulderCam;
+import com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-// The cinema camera of Sukuna's Fuga (v27, forja/sukuna-fuga/big.js SHOTS[0]), for the one casting it only: the close on
-// his face as the four eyes light up, sliding down slowly to the right arm where the flame is born, following the
-// ribbons round him and settling on the ball. Stark (2026-12-04, card "Carrega e solta onde mirar"): only the formation
-// is a cutscene; at the bow the camera glides back to him so he can aim, and C again lets the arrow go.
-// Stark ("as cutscenes são muito duras, parece um player; quero a câmera cinematográfica do Mine"): the path is a smooth
-// curve through the keys (Catmull-Rom, almost linear in time so it never stops on them), and on top of it the lag of
-// Minecraft's cinematic camera: an exponential average of the path over the last TAU ticks, worked out from the path
-// itself (not frame by frame), so it is the same at any frame rate.
-// Positions are in his own frame (feet at 0, facing +z, the preview's), frozen at the start; his look is held there
-// while it plays so the body (which turns with the head) stays where the camera frames it.
+// The camera of the approved preview while Sukuna's arrow forms (forja/sukuna-remake/site/golpes/flecha.js, "volta"), for the
+// one casting it only (Stark 2026-12-29: "o ataque vai ter essa camera linda q vc ta mostrando na previa"): one turn round
+// him, with no stop and no cut, from his shoulder past his right hand, his front and his left side, and home to his shoulder,
+// where the aim is his again. The keys are followed by a smooth curve with a lag, worked out once.
+// Positions are in his own frame (feet at 0, facing +z), frozen at the start; his look is held there while it plays so the
+// body (which turns with the head) stays where the camera frames it. Walls bring it closer to him.
 public final class FugaCinema {
-    // Preview ticks (the warped pose time, FugaRenderer.poseTime): the keys, then the glide back to his own view.
-    private static final double[][] KEYS = {
-            // t, position, look at, fov
-            {0, 0, 1.66, 1.9, 0, 1.62, 0, 30},
-            {10, 0.03, 1.64, 1.6, 0, 1.61, 0, 29},
-            {20, -1.0, 1.45, 2.0, -0.45, 1.05, 0.45, 34},
-            {30, -1.9, 1.3, 1.7, -0.5, 0.98, 0.35, 34},
-            {40, -1.3, 1.25, 2.3, -0.1, 0.97, 0.6, 34},
-            {56, -0.9, 1.3, 2.5, 0, 0.98, 0.65, 34}};
-    private static final double TAU = 5;
-    // Game ticks after the start: the glide back to his own view (the preview cuts to the bow at preview tick 57, game 123).
-    private static final double OUT_FROM = 110, OUT_TO = 130;
+    // seconds; angle round him (0 = behind), distance, height; the point it looks at (side, height, front); field of view
+    private static final double[][] KEYS = {{-0.6, 24, 3, 1.77, 0, 1.45, 1.1, 66}, {0, 25, 3, 1.77, 0, 1.45, 1.1, 66}, {0.8, 62, 2.75, 1.6, -0.1, 1.3, 0.7, 60},
+            {1.7, 118, 2.25, 1.38, -0.18, 1.2, 0.45, 52}, {2.8, 170, 2.15, 1.25, -0.04, 1.2, 0.45, 48}, {4.1, 208, 2.25, 1.15, 0, 1.24, 0.5, 49},
+            {5.5, 240, 2.75, 1.05, 0, 1.38, 0.5, 52}, {6.7, 262, 3.1, 1.2, 0, 1.42, 0.9, 55}, {7.7, 278, 3.3, 1.35, 0, 1.42, 1.15, 57},
+            {8.4, 292, 3.4, 1.5, 0, 1.44, 1.4, 59}, {9.2, 328, 3.2, 1.7, 0, 1.44, 2.2, 66}, {9.9, 365, 3, 1.77, 0, 1.4, 3, 70}};
+    private static final double LAG = 0.16, STEP = 1 / 60.0;
+    // The glide home: it starts as the camera turns back to his shoulder and is over when the arrow is ready.
+    private static final double OUT_TO = Fuga.FIRE_TICK / 20.0, OUT_FROM = OUT_TO - 1.25;
+    // the first moment comes from where his own camera was
+    private static final double IN = 0.7;
 
+    private static double[][] path;
     private static int casterId = -1;
     private static double start;
     private static Vec3 feet;
     private static float yaw, pitch;
+    // his own camera as it was when he started, and how close the walls let this one get (1 = its own place)
+    private static Vec3 fromPosition;
+    private static float fromYaw, fromPitch;
+    private static double fromFov;
+    private static double reach = 1;
+    private static long lastNanos;
 
     private FugaCinema() {
     }
 
     // The local player started a Fuga (FugaRenderer.receive).
     public static void start(int id, double at, Vec3 feetAt, float yawAt, float pitchAt) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Camera camera = minecraft.gameRenderer.getMainCamera();
+        fromPosition = camera.getPosition();
+        fromYaw = camera.getYRot();
+        fromPitch = camera.getXRot();
+        fromFov = -1;
         if (casterId < 0) {
             CutsceneCamera.begin("fuga");
         }
@@ -56,7 +67,8 @@ public final class FugaCinema {
         feet = feetAt;
         yaw = yawAt;
         pitch = pitchAt;
-        Minecraft minecraft = Minecraft.getInstance();
+        reach = 1;
+        lastNanos = 0;
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         minecraft.options.hideGui = true;
     }
@@ -74,11 +86,13 @@ public final class FugaCinema {
         return casterId >= 0;
     }
 
+    // Seconds since he started.
     private static double age() {
-        return FugaRenderer.clock() - start;
+        return (FugaRenderer.clock() - start) / 20;
     }
 
-    // Every client tick: holds his look while the camera frames him, and ends after the glide back.
+    // Every client tick: holds his look while the camera frames him; from the glide on the HUD, the aim and his own camera
+    // underneath are back.
     public static void tick() {
         if (casterId < 0) {
             return;
@@ -98,8 +112,7 @@ public final class FugaCinema {
             player.yRotO = yaw;
             player.xRotO = pitch;
         } else {
-            // the HUD (the prompt, the cooldowns) comes back as the camera glides home
-            minecraft.options.hideGui = CutsceneCamera.savedHideGui();
+            CutsceneCamera.end("fuga");
         }
     }
 
@@ -108,55 +121,43 @@ public final class FugaCinema {
         return x * x * (3 - 2 * x);
     }
 
-    private static double cr(double a, double b, double c, double d, double u) {
-        double u2 = u * u, u3 = u2 * u;
-        return 0.5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
-    }
-
-    // The raw path at preview tick t: 7 numbers (position, look at, fov).
+    // The curve through the keys (cubic, its slope at a key goes from the one before to the one after).
     private static double[] raw(double t) {
-        double[] out = new double[7];
-        if (t <= KEYS[0][0]) {
-            System.arraycopy(KEYS[0], 1, out, 0, 7);
-            return out;
+        int i = 0;
+        while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) {
+            i++;
         }
-        int j = 0;
-        while (j < KEYS.length - 2 && t > KEYS[j + 1][0]) {
-            j++;
-        }
-        double[] a = KEYS[Math.max(0, j - 1)], b = KEYS[j], c = KEYS[j + 1], d = KEYS[Math.min(KEYS.length - 1, j + 2)];
-        double lin = Mth.clamp((t - b[0]) / Math.max(1.0E-6, c[0] - b[0]), 0, 1);
-        double u = smooth(lin) * 0.35 + lin * 0.65;
-        for (int k = 0; k < 7; k++) {
-            out[k] = cr(a[k + 1], b[k + 1], c[k + 1], d[k + 1], u);
+        double[] a = KEYS[Math.max(0, i - 1)], b = KEYS[i], c = KEYS[i + 1], d = KEYS[Math.min(KEYS.length - 1, i + 2)], out = new double[7];
+        double dt = c[0] - b[0], u = Mth.clamp((t - b[0]) / dt, 0, 1), u2 = u * u, u3 = u2 * u;
+        for (int j = 1; j <= 7; j++) {
+            double m0 = (c[j] - a[j]) / Math.max(0.01, c[0] - a[0]) * dt, m1 = (d[j] - b[j]) / Math.max(0.01, d[0] - b[0]) * dt;
+            out[j - 1] = (2 * u3 - 3 * u2 + 1) * b[j] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * c[j] + (u3 - u2) * m1;
         }
         return out;
     }
 
-    // The smoothed camera at preview tick t (the preview's cinemaCam).
     private static double[] cinema(double t) {
-        double t0 = Math.max(0, t - TAU * 5);
-        double st = Math.max(0.25, TAU / 8);
-        double[] sum = new double[7];
-        double w = 0;
-        for (double s = t; s >= t0; s -= st) {
-            double k = Math.exp(-(t - s) / TAU);
-            double[] r = raw(s);
-            for (int i = 0; i < 7; i++) {
-                sum[i] += r[i] * k;
+        if (path == null) {
+            int n = (int) ((KEYS[KEYS.length - 1][0] + LAG * 8) / STEP) + 1;
+            double k = 1 - Math.exp(-STEP / LAG);
+            double[][] made = new double[n][];
+            made[0] = raw(0);
+            for (int i = 1; i < n; i++) {
+                double[] to = raw(i * STEP);
+                made[i] = new double[7];
+                for (int j = 0; j < 7; j++) {
+                    made[i][j] = made[i - 1][j] + (to[j] - made[i - 1][j]) * k;
+                }
             }
-            w += k;
+            path = made;
         }
-        double k = Math.exp(-(t - t0) / TAU) * TAU / st;
-        double[] r = raw(t0);
-        for (int i = 0; i < 7; i++) {
-            sum[i] += r[i] * k;
+        double x = Mth.clamp(t / STEP, 0, path.length - 1.001);
+        int i = (int) x;
+        double[] out = new double[7];
+        for (int j = 0; j < 7; j++) {
+            out[j] = Mth.lerp(x - i, path[i][j], path[i + 1][j]);
         }
-        w += k;
-        for (int i = 0; i < 7; i++) {
-            sum[i] /= w;
-        }
-        return sum;
+        return out;
     }
 
     private static Vec3 toWorld(double x, double y, double z) {
@@ -168,34 +169,77 @@ public final class FugaCinema {
         return 1 - smooth((age() - OUT_FROM) / (OUT_TO - OUT_FROM));
     }
 
-    public static FaceCutscene.Shot shot(float partialTick) {
+    // Closer to what it looks at when a wall stands between: in at once, back out softly.
+    private static Vec3 clear(Minecraft minecraft, Vec3 at, Vec3 position) {
+        Vec3 way = position.subtract(at);
+        double length = way.length(), free = length;
+        for (int i = 0; i < 8; i++) {
+            Vec3 from = at.add(((i & 1) * 2 - 1) * 0.1, ((i >> 1 & 1) * 2 - 1) * 0.1, ((i >> 2 & 1) * 2 - 1) * 0.1);
+            HitResult r = minecraft.level.clip(new ClipContext(from, from.add(way), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, minecraft.player));
+            if (r.getType() != HitResult.Type.MISS) {
+                free = Math.min(free, r.getLocation().distanceTo(from));
+            }
+        }
+        long now = System.nanoTime();
+        double dt = lastNanos == 0 ? 1 : Mth.clamp((now - lastNanos) / 1.0E9, 0, 0.1), want = free / Math.max(length, 1.0E-4);
+        lastNanos = now;
+        reach = want < reach ? want : reach + (want - reach) * (1 - Math.exp(-dt * 5));
+        return at.add(way.scale(reach));
+    }
+
+    private static float turn(double k, float from, float to) {
+        return from + (float) (Mth.wrapDegrees(to - from) * k);
+    }
+
+    // camera: vanilla's own setup of this frame is already in it.
+    public static FaceCutscene.Shot shot(Camera camera, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (casterId < 0 || minecraft.player == null) {
+        LocalPlayer player = minecraft.player;
+        if (casterId < 0 || player == null || minecraft.level == null) {
             return null;
         }
-        double[] c = cinema(FugaRenderer.poseTime(age()));
-        Vec3 position = toWorld(c[0], c[1], c[2]);
-        Vec3 look = toWorld(c[3], c[4], c[5]).subtract(position);
+        double t = age();
+        double[] c = cinema(t);
+        double turn = Math.toRadians(c[0]);
+        Vec3 at = toWorld(c[3], c[4], c[5]);
+        // from the middle of his body, always clear, and out to the camera's place
+        Vec3 position = clear(minecraft, feet.add(0, 1.4, 0), toWorld(-Math.sin(turn) * c[1], c[2], -Math.cos(turn) * c[1]));
+        Vec3 look = at.subtract(position);
         float camYaw = (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90;
         float camPitch = (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG);
+        double in = smooth(t / IN);
+        if (in < 1) {
+            position = fromPosition.lerp(position, in);
+            camYaw = turn(in, fromYaw, camYaw);
+            camPitch = (float) Mth.lerp(in, fromPitch, camPitch);
+        }
         double b = blend();
-        if (b < 1) {
-            LocalPlayer viewer = minecraft.player;
-            Vec3 own = viewer.getEyePosition(partialTick);
-            float ownYaw = viewer.getViewYRot(partialTick);
-            float ownPitch = viewer.getViewXRot(partialTick);
-            position = own.lerp(position, b);
-            camYaw = ownYaw + (float) (Mth.wrapDegrees(camYaw - ownYaw) * b);
-            camPitch = (float) Mth.lerp(b, ownPitch, camPitch);
+        if (t >= OUT_FROM) {
+            // his own camera, whichever it is: the combat one, the game's or another mod's
+            ShoulderCam.Pose own = ShoulderCam.apply(camera, player, partialTick, false, player.getEyePosition(partialTick));
+            Vec3 to = own != null ? own.position() : camera.getPosition();
+            position = to.lerp(position, b);
+            camYaw = turn(b, own != null ? own.yaw() : camera.getYRot(), camYaw);
+            camPitch = (float) Mth.lerp(b, own != null ? own.pitch() : camera.getXRot(), camPitch);
         }
         return new FaceCutscene.Shot(position, camYaw, camPitch);
     }
 
+    // Rooted while it forms, vanilla would narrow the field of view and push him and the arrow out of the picture.
+    public static void onFovModifier(ComputeFovModifierEvent event) {
+        if (event.getNewFovModifier() < 1 && FugaRenderer.holding(event.getPlayer().getId())) {
+            event.setNewFovModifier(1);
+        }
+    }
+
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        if (casterId < 0) {
+        if (casterId < 0 || !event.usedConfiguredFov()) {
             return;
         }
-        double[] c = cinema(FugaRenderer.poseTime(age()));
-        event.setFOV(Mth.lerp(blend(), event.getFOV(), c[6]));
+        if (fromFov < 0) {
+            fromFov = event.getFOV();
+        }
+        double fov = Mth.lerp(smooth(age() / IN), fromFov, cinema(age())[6]);
+        event.setFOV(Mth.lerp(blend(), event.getFOV(), fov));
     }
 }

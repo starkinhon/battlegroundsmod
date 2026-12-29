@@ -246,8 +246,8 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.ModelBarHud.set(value);
     }
 
-    public static void fuga(int casterId, int phase, net.minecraft.world.phys.Vec3 pos, net.minecraft.world.phys.Vec3 dir) {
-        com.starkinhon.battlegroundsmod.client.fx.FugaRenderer.receive(casterId, phase, pos, dir);
+    public static void fuga(int casterId, int phase, net.minecraft.world.phys.Vec3 pos, net.minecraft.world.phys.Vec3 dir, float amount) {
+        com.starkinhon.battlegroundsmod.client.fx.FugaRenderer.receive(casterId, phase, pos, dir, amount);
     }
 
     public static void shoulderCutscene(int casterId, int targetId, int ticks) {
