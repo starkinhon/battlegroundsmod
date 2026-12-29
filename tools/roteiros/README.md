@@ -61,6 +61,7 @@ Efeito comum (do jogo ou do mod): `/effect give <alvo> <efeito> <segundos> <nív
 | `/devc hud on\|off`, `fov <n>`, `janela <w> <h>` | tela |
 | `/devc print <nome>` | PNG (subpasta vale: `luffy/z1`) |
 | `/devc gravar <nome> [cada N quadros de tela, não ticks]` / `parar` | um PNG por quadro: `f00000_t000123.png` (quadro e tick) |
+| `/devc gravar <nome> 30fps` | um PNG a cada 1/30 s de tempo do JOGO (`v00000.png`); com `/tick rate 3` dá vídeo liso até em máquina lenta. Número que faltar = repetir o quadro anterior |
 | `/devc marca <texto>` | marca no log |
 | `/devc renascer` | igual ao botão Renascer da tela de morte |
 | `/devc fechar` / `sair` | fecha a tela aberta / fecha o jogo |
