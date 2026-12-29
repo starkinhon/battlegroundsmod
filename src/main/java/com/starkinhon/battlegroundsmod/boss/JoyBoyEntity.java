@@ -7,6 +7,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.VindaLua;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Lua;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -29,11 +31,17 @@ public class JoyBoyEntity extends SoulBoss {
     private static final int ESPERA = 100;
     // how far he looks for solid ground to lie on
     private static final int PERTO = 24;
+    // how far from him the mobs go while he lies there
+    private static final double LONGE_DELE = 8;
+    // Before the Gear 5 he is a very strong SubAlma, not a divine soul (Stark 2026-12-29: a second life made the whole fight too
+    // much; "menos vida, pra ser mais rapido de matar, e um pouco menos d dano"). His share of a divine boss's life and damage.
+    private static final double VIDA_ANTES = .45;
+    private static final float DANO_ANTES = .8f;
     private JoyBoyTactics tactics;
     private boolean segunda;
     // beaten, until the second fight starts: waiting for what beat him to let go of him, and then the scene itself
     private boolean caido, emCena;
-    private int espera;
+    private int espera, caidoHa;
     private LivingEntity quem;
     // there was no sky for the Giant: he owes it
     private boolean deve;
@@ -65,6 +73,20 @@ public class JoyBoyEntity extends SoulBoss {
         return !x1() && puppetOwner() == null && !introPlain && introFace == null;
     }
 
+    private boolean antes() {
+        return !segunda && temSegunda();
+    }
+
+    @Override
+    protected double partVida() {
+        return antes() ? VIDA_ANTES : 1;
+    }
+
+    @Override
+    public float partDano() {
+        return antes() ? DANO_ANTES : 1;
+    }
+
     @Override
     public boolean staged() {
         return super.staged() || caido;
@@ -80,6 +102,7 @@ public class JoyBoyEntity extends SoulBoss {
                 caido = true;
                 emCena = false;
                 espera = 0;
+                caidoHa = 0;
                 quem = source.getEntity() instanceof LivingEntity e && e != this ? e : getTarget();
                 // beaten inside an expansion: it breaks, and all of them are back in the world for what comes
                 DomainSpace.quebra(this);
@@ -97,6 +120,44 @@ public class JoyBoyEntity extends SoulBoss {
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
         return caido && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(source);
+    }
+
+    // Beaten and lying there: nobody has a fight with him until he is back (Stark 2026-12-29: the mob that beat him stood on
+    // top of him before the scene).
+    public boolean caido() {
+        return caido;
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return !caido && super.canBeSeenAsEnemy();
+    }
+
+    // The mobs that were at him let him go, and whoever stands over him walks off (a hop, if walking doesn't get it out).
+    private void larguem(ServerLevel level) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(64), m -> m != this && m.isAlive())) {
+            if (m.getTarget() == this) {
+                m.setTarget(null);
+                m.getNavigation().stop();
+            }
+            Vec3 d = new Vec3(m.getX() - getX(), 0, m.getZ() - getZ());
+            double l = d.length();
+            if (l > LONGE_DELE - 1 || Math.abs(m.getY() - getY()) > 5 || m.isNoAi() || Freeze.isFrozen(m) || !m.onGround() || ocupado(m)) {
+                continue;
+            }
+            d = l < .3 ? getLookAngle().multiply(-1, 0, -1).add(.01, 0, 0).normalize() : d.scale(1 / l);
+            if (l < 3.5 && caidoHa % 30 == 0) {
+                m.setDeltaMovement(d.x * .55, .42, d.z * .55);
+                m.hasImpulse = true;
+            } else if (m.getNavigation().isDone()) {
+                Vec3 p = position().add(d.scale(LONGE_DELE));
+                m.getNavigation().moveTo(p.x, m.getY(), p.z, 1);
+            }
+        }
+    }
+
+    private static boolean ocupado(Mob m) {
+        return m instanceof SoulBoss b && b.powerData().busyTicks > 0;
     }
 
     // A round over (Modo X1): the next one starts from the first fight.
@@ -118,6 +179,7 @@ public class JoyBoyEntity extends SoulBoss {
     // The second fight: life full, nothing of the first one left on him.
     public void levanta() {
         segunda = true;
+        refazVida();
         setHealth(getMaxHealth());
         limpa();
         java.util.Arrays.fill(powerData().cooldowns, 0);
@@ -142,6 +204,10 @@ public class JoyBoyEntity extends SoulBoss {
         }
 
         if (caido) {
+            // (once their view is on the moon the scene has whoever it is for)
+            if (++caidoHa % 5 == 0 && (!emCena || caidoHa < Lua.SOBE)) {
+                larguem(level);
+            }
             if (!emCena) {
                 cai(level);
             }
@@ -189,6 +255,9 @@ public class JoyBoyEntity extends SoulBoss {
             caido = false;
             emCena = false;
             deve = !gigante;
+            if (quem instanceof Mob m && m.isAlive() && m.getTarget() == null) {
+                m.setTarget(this);
+            }
             quem = null;
         });
     }

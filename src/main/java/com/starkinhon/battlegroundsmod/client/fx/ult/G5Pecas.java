@@ -64,6 +64,8 @@ final class G5Pecas {
         // hangs from this one
         Peca pai;
         ResourceLocation textura;
+        // blocks of the world: they go in before the scene repaints it, to be lit with the ground (UltCena)
+        boolean mundo;
 
         Peca(String shader, Mesh mesh, int modo, double ordem, boolean propria) {
             this.shader = shader;
@@ -116,6 +118,21 @@ final class G5Pecas {
     // simples: only what is solid and the words, no air nor light (simple effects with a shader pack)
     // which pieces: all, only the ones that write depth, or only the others
     static final int TODAS = 0, SOLIDAS = 1, LEVES = 2;
+    // the blocks of the world are already in this frame's picture
+    boolean mundoFeito;
+
+    // Only the blocks of the world. True = drew some.
+    boolean mundo(Vals comum) {
+        boolean tem = false;
+        for (Peca p : pecas) {
+            if (p.mundo && p.mostra()) {
+                p.desenha(comum);
+                tem = true;
+            }
+        }
+        mundoFeito = true;
+        return tem;
+    }
 
     void desenha(Vals comum, boolean simples) {
         desenha(comum, simples, TODAS);
@@ -124,6 +141,9 @@ final class G5Pecas {
     void desenha(Vals comum, boolean simples, int quais) {
         pecas.sort(Comparator.comparingDouble(p -> p.ordem));
         for (Peca p : pecas) {
+            if (p.mundo && mundoFeito) {
+                continue;
+            }
             if (quais != TODAS && quais == SOLIDAS != (p.modo == UltGl.SOLIDA || p.modo == UltGl.CONTORNO)) {
                 continue;
             }

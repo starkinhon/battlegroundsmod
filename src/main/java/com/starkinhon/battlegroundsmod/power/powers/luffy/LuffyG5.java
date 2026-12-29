@@ -54,7 +54,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Gear 5 as a form of its own (Stark 2026-12-29, the approved page forja/luffy-g5-kit): another move on every key. Z Dawn
 // Pistol (the arm bends by itself to wherever the target is), X Dawn Kraken Gatling, C Dawn Cymbal, Shift+Z Dawn Rocket,
 // Shift+X Star Gun, Shift+C Okaeshi. Each runs on its page's clock; the client draws it (client/fx/ult/G5Cena), here is only
-// what happens. His rule for it not to be a machine gun: a long recharge, and 2 seconds between one skill and any other.
+// what happens. His rule for it not to be a machine gun: a long recharge on each key. (The 2 seconds
+// between one skill and any other are gone for players: his call, 2026-12-29.)
 public final class LuffyG5 {
     public static final int Z = 0, X = 1, C = 2, SZ = 3, SX = 4, SC = 5;
     // the Giant's: the transformation, the end of it, and his own four keys (Gigante)
@@ -72,6 +73,7 @@ public final class LuffyG5 {
     private static final int[] SLOT = {0, 1, 2, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2, -1, -1, 0, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT_ULT};
     // The old Gear 5 had 18 s on each of its three keys. There are six now, so each one waits longer.
     private static final int[] RECARGA = {480, 520, 520, 520, 560, 440, 0, 0, 100, 120, 0, 0, 0, 0, 0};
+    // bots and bosses only: ticks between one move and the next
     private static final int ESPERA = 40;
     private static final String PLANO = "g5:";
     // bots and bosses have no key recharge here: when they may use the next one
@@ -148,13 +150,10 @@ public final class LuffyG5 {
         return ate == null || ate <= level.getGameTime();
     }
 
-    // Stark: no skill within 2 seconds of the last one (ticks = what is left of it).
+    // A player only waits for the move itself (busy) and each key's own recharge. Who has no recharge, a bot or a boss, still
+    // stops 2 seconds after each one (ticks = what is left of it).
     static void espera(LivingEntity caster, ServerLevel level, int ticks) {
-        if (caster instanceof Player) {
-            for (int s : new int[] {0, 1, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT_ULT, SLOT[SZ], SLOT[SX], SLOT[SC]}) {
-                DbCommon.cooldown(caster, s, ticks + ESPERA);
-            }
-        } else {
+        if (!(caster instanceof Player)) {
             ESPERAM.put(caster, level.getGameTime() + ticks + ESPERA);
         }
     }

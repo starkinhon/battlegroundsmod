@@ -193,8 +193,6 @@ final class G5Lua extends G5Gigante {
             super.marca(qual, n, quando, p, dir);
             if (qual == LuffyG5.LUGAR) {
                 desce = new Lua.Mergulho(olho, rumo, sub.alvo, sub.solo);
-            } else if (qual == LuffyG5.BATE) {
-                LuaCinema.pisou(this, (int) n);
             }
         }
     }
@@ -205,14 +203,6 @@ final class G5Lua extends G5Gigante {
 
     Vec3 olho() {
         return olho;
-    }
-
-    Vec3 pisada() {
-        return sub.alvo;
-    }
-
-    Vec3 rumoDaPisada() {
-        return sub.rumo;
     }
 
     double ficou() {
