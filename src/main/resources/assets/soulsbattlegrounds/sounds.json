@@ -2046,6 +2046,42 @@
       }
     ]
   },
+  "luffy_tambor": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_tambor",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/tambor",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "luffy_fumaca": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_fumaca",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/fumaca",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "luffy_risada_lua": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_risada_lua",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/risada_lua",
+        "attenuation_distance": 256
+      }
+    ]
+  },
+  "luffy_risada_gigante": {
+    "subtitle": "subtitles.soulsbattlegrounds.luffy_risada_gigante",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:luffy/risada_gigante",
+        "attenuation_distance": 256
+      }
+    ]
+  },
   "luffy_gear_5_acaba": {
     "subtitle": "subtitles.soulsbattlegrounds.luffy_gear_5_acaba",
     "sounds": [

@@ -26,6 +26,7 @@ Todas em CC0 (domínio público) no Freesound: https://freesound.org/s/ID/
 | 388307 | creaky-leather.wav | isbeorn |
 | 398077 | Steam.wav | SukritSen |
 | 398213 | CAS Missile Launching.wav | morganpurkis |
+| 468028 | Goofy Laugh 2 (risada_lua, risada_gigante) | se2001 |
 | 457294 | Air (or steam) pressure release | brunoboselli |
 | 505692 | boing-oing-oing-oing.m4a | juicyarmstrong |
 | 511275 | Alfaia Hit (combined) | Sassaby |

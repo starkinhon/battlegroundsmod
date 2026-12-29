@@ -49,6 +49,17 @@ public final class DomainSpace {
         return ShrineDomain.release(entity, putBack) | gojo | itadori;
     }
 
+    // Every expansion who is caught in shatters, whoever opened it: everybody in it goes back to the world, each where they
+    // were taken from (the Joy Boy boss, beaten the first time inside one). True when there was one.
+    public static boolean quebra(LivingEntity who) {
+        return InfiniteVoid.quebra(who) | ShrineDomain.quebra(who) | com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.quebra(who);
+    }
+
+    // Caught in one, up in its space or still on the way there or back.
+    public static boolean caught(LivingEntity who) {
+        return InfiniteVoid.caught(who) || ShrineDomain.caught(who) || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.caught(who);
+    }
+
     // The expansion caster opened is over this instant, with no closing scene, and the screens let go of it: release only asks
     // it to close, and its own tasks do that over the next second. For when those tasks are about to be dropped (Modo X1,
     // between rounds: Sukuna's dark stayed on the screen in the next one).

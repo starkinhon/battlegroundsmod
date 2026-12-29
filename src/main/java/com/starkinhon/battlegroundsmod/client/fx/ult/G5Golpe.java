@@ -77,6 +77,10 @@ abstract class G5Golpe {
 
     abstract void quadro(double t);
 
+    // the numbers of the pass its pieces are drawn with, for a scene with a light of its own
+    void ajusta(UltGl.Vals u) {
+    }
+
     // his own view, for a move that turns it (every frame, before the camera)
     void vista(net.minecraft.client.player.LocalPlayer eu, double t, float partial) {
     }

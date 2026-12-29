@@ -1022,6 +1022,27 @@ public final class ShrineDomain {
         return r <= max ? spot : new Vec3(active.center.x + dx * max / r, spot.y, active.center.z + dz * max / r);
     }
 
+    // DomainSpace.quebra: the ones who is caught in close now.
+    public static boolean quebra(LivingEntity who) {
+        boolean any = false;
+        for (Active active : ACTIVE) {
+            if (!active.yielded && (active.caster == who || active.caught.contains(who) || active.back.containsKey(who))) {
+                active.cancelled = true;
+                any = true;
+            }
+        }
+        return any;
+    }
+
+    public static boolean caught(LivingEntity who) {
+        for (Active active : ACTIVE) {
+            if (!active.yielded && (active.caster == who || active.caught.contains(who) || active.back.containsKey(who))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static Active insideOf(LivingEntity entity) {
         for (Active active : ACTIVE) {
             if (active.inside && active.back.containsKey(entity)) {

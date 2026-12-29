@@ -366,6 +366,26 @@ public final class InfiniteVoid {
         return false;
     }
 
+    // DomainSpace.quebra: the ones who is caught in close now.
+    public static boolean quebra(LivingEntity who) {
+        boolean any = false;
+        for (Active active : java.util.List.copyOf(ACTIVE)) {
+            if (active.caster == who || active.caught.contains(who) || active.back.containsKey(who)) {
+                any |= cancel(active.caster);
+            }
+        }
+        return any;
+    }
+
+    public static boolean caught(LivingEntity who) {
+        for (Active active : ACTIVE) {
+            if (active.caster == who || active.caught.contains(who) || active.back.containsKey(who)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ---- the Duelo de Expansões (duel/DomainDuel) ----
 
     private static Active of(LivingEntity caster) {

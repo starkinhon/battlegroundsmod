@@ -76,6 +76,10 @@ public final class G5Cena {
         EMPURRADOS.clear();
     }
 
+    static boolean vive(G5Golpe g) {
+        return CENAS.contains(g);
+    }
+
     // The move going on in this one's body, or null.
     static G5Golpe de(int id) {
         for (int i = CENAS.size() - 1; i >= 0; i--) {
@@ -148,6 +152,7 @@ public final class G5Cena {
                 case LuffyG5.GC -> new G5Nawatobi(id, (int) b, pos, dir, c, now);
                 case LuffyG5.GV -> new G5Rifle(id, (int) b, pos, dir, now);
                 case LuffyG5.GSV -> new G5Bajrang(id, (int) b, pos, dir, c, now);
+                case LuffyG5.GLUA -> new G5Lua(id, (int) b, pos, dir, now);
                 default -> null;
             };
             if (g != null) {
@@ -488,13 +493,15 @@ public final class G5Cena {
         float claro = Math.max(level.getBrightness(LightLayer.SKY, p) * UltCena.dia(level), level.getBrightness(LightLayer.BLOCK, p)) / 15f;
         float r = mc.options.getEffectiveRenderDistance() * 16f;
         float[] nevoa = RenderSystem.getShaderFogColor();
-        return u.mat("viewMatrix", vista).mat("projectionMatrix", lente).set("uCam", (float) c.x, (float) c.y, (float) c.z)
+        u.mat("viewMatrix", vista).mat("projectionMatrix", lente).set("uCam", (float) c.x, (float) c.y, (float) c.z)
                 .set("uT", (float) g.t).set("uDark", 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
                 // in first person, what is stuck to the caster's own eyes thins out
                 .set("uPerto", nosOlhos(g.dono) ? g.perto() : 0);
+        g.ajusta(u);
+        return u;
     }
 
     // ---------- his own client flies him ----------

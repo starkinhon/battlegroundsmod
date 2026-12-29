@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 // bolts show his shadow, and he comes down on whoever he chose with his whole body behind the foot. Then a few seconds five
 // times his size, with four moves of his own, and he deflates and the Gear 5 is over.
 public final class Gigante {
-    // how long he is a Giant after the stomp (Stark 2026-12-29: 20 s, was 12; the Joy Boy boss keeps 12)
+    // how long he is a Giant after the stomp (Stark 2026-12-29: 20 s, was 12; the Joy Boy boss keeps 12 where he has no second fight)
     private static final int DURA = 400, DURA_BOSS = 240;
     // least room over a player for it
     private static final double BAIXO = 24;
@@ -54,14 +54,14 @@ public final class Gigante {
     public static final double CRATERA = 19, FUNDO = 8;
     private static final float PISAO = 110f, BEIRA = 40f;
     // flat on the ground under the foot this long
-    private static final int CHATO = 37;
+    static final int CHATO = 37;
     // sinks, or the ring of who he chose
     public static final int MIRA = 0, TRAVOU = 1;
 
     private static final int[] TECLAS = {0, 1, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2, PowerData.SLOT_SHIFT_ULT};
     private static final ResourceLocation TAMANHO = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "luffy_gigante");
 
-    private static final class Run {
+    static final class Run {
         // the ticks (of the world) when he deflates; 0 = still coming down
         long ate;
         boolean armored, over, golpe;
@@ -70,20 +70,26 @@ public final class Gigante {
         long desde;
     }
 
-    private static final Map<LivingEntity, Run> RUNS = new WeakHashMap<>();
+    static final Map<LivingEntity, Run> RUNS = new WeakHashMap<>();
 
     private Gigante() {
     }
 
     // ---------- what the rest of the mod asks ----------
 
-    private static int dura(LivingEntity who) {
-        return Luffy.usesGearOn(who) ? DURA : DURA_BOSS;
+    static int dura(LivingEntity who) {
+        return Luffy.usesGearOn(who) || Luffy.semFim(who) ? DURA : DURA_BOSS;
     }
 
     // He is the Giant (or on his way to it).
     public static boolean is(LivingEntity who) {
         return !RUNS.isEmpty() && RUNS.containsKey(who);
+    }
+
+    // Ticks he still has as the Giant; 0 = he isn't one, or he is still coming down.
+    public static long falta(LivingEntity who) {
+        Run r = RUNS.isEmpty() ? null : RUNS.get(who);
+        return r == null || r.ate == 0 || r.over ? 0 : Math.max(0, r.ate - who.level().getGameTime());
     }
 
     // Inside the clouds and until the foot is down, nothing stuns him.
@@ -104,7 +110,7 @@ public final class Gigante {
 
     // ---------- his size ----------
 
-    private static void cresce(LivingEntity e, boolean on) {
+    static void cresce(LivingEntity e, boolean on) {
         muda(e, Attributes.SCALE, Subida.GIGA - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, on);
         muda(e, Attributes.STEP_HEIGHT, 2, AttributeModifier.Operation.ADD_VALUE, on);
         muda(e, Attributes.JUMP_STRENGTH, .3, AttributeModifier.Operation.ADD_VALUE, on);
@@ -250,7 +256,7 @@ public final class Gigante {
     }
 
     // The foot is down. Gives back who is flat under it.
-    private static LivingEntity pisa(Golpe g, Subida v, boolean quebra) {
+    static LivingEntity pisa(Golpe g, Subida v, boolean quebra) {
         LivingEntity caster = g.caster, chato = null;
         ServerLevel level = g.level;
         Vec3 p = v.alvo;
@@ -291,7 +297,7 @@ public final class Gigante {
     }
 
     // He stands there for real now: on whatever ground there is.
-    private static void assenta(LivingEntity caster, ServerLevel level, Vec3 p) {
+    static void assenta(LivingEntity caster, ServerLevel level, Vec3 p) {
         AABB caixa = caster.getDimensions(caster.getPose()).makeBoundingBox(p);
         for (int i = 0; i < 24 && !level.noCollision(caster, caixa.move(0, i * .5, 0).deflate(.01)); i++) {
             abre(caster, level, caixa.move(0, i * .5, 0));
@@ -332,7 +338,7 @@ public final class Gigante {
 
     // ---------- his few seconds ----------
 
-    private static void reina(LivingEntity caster, ServerLevel level, Run run, String power) {
+    static void reina(LivingEntity caster, ServerLevel level, Run run, String power) {
         Vec3[] antes = {caster.position()};
         double[] andou = {0};
         Tasks.add(age -> {
@@ -400,7 +406,7 @@ public final class Gigante {
         }, () -> acaba(caster, run));
     }
 
-    private static void acaba(LivingEntity caster, Run run) {
+    static void acaba(LivingEntity caster, Run run) {
         run.over = true;
         run.armored = false;
         RUNS.remove(caster, run);
@@ -425,7 +431,7 @@ public final class Gigante {
     // ---------- his keys ----------
 
     // The Giant's keys are other moves: what the Gear 5's still had to wait doesn't hold them, and comes back after.
-    private static void limpa(LivingEntity caster, ServerLevel level, Run run) {
+    static void limpa(LivingEntity caster, ServerLevel level, Run run) {
         PowerData data = caster.getData(ModAttachments.POWER);
         run.esperavam = data.cooldowns.clone();
         run.desde = level.getGameTime();
@@ -484,8 +490,9 @@ public final class Gigante {
             return false;
         }
         if (!(caster instanceof net.minecraft.world.entity.player.Player)) {
-            // a boss has no Shift and no idea that X is dead here: the big fist is how he ends it
-            tecla = run.ate - level.getGameTime() < 110 ? LuffyG5.SV : tecla == LuffyG5.X ? LuffyG5.Z : tecla;
+            // a boss with no plan has no Shift and no idea that X is dead here: the big fist is how he ends it
+            int quer = LuffyG5.pedido(caster);
+            tecla = quer >= 0 ? quer : run.ate - level.getGameTime() < 110 ? LuffyG5.SV : tecla == LuffyG5.X ? LuffyG5.Z : tecla;
         }
         int qual = switch (tecla) {
             case LuffyG5.Z -> LuffyG5.GZ;

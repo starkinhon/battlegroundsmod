@@ -71,6 +71,7 @@ public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.cli
                 : com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema.active() ? com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.SurraFx.cinema() ? com.starkinhon.battlegroundsmod.client.fx.SurraFx.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.FugaCinema.active() ? com.starkinhon.battlegroundsmod.client.fx.FugaCinema.shot(partialTick)
+                : com.starkinhon.battlegroundsmod.client.fx.ult.LuaCinema.active() ? com.starkinhon.battlegroundsmod.client.fx.ult.LuaCinema.shot(partialTick)
                 : FaceCutscene.shot(partialTick);
         // The combat flight's locked camera (client/AirFightClient, the approved page's): seen from outside, always.
         if (shot == null && entity == net.minecraft.client.Minecraft.getInstance().player) {

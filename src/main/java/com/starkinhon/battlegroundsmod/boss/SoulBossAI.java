@@ -1536,6 +1536,11 @@ public class SoulBossAI extends Goal {
         return punishLeft > 0;
     }
 
+    // Something shot is flying at it.
+    public boolean shotComing() {
+        return projectileIncoming();
+    }
+
     public boolean stunned() {
         return targetStunned();
     }

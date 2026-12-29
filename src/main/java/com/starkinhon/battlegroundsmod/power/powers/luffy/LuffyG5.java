@@ -18,6 +18,7 @@ import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.BossOrder;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Caminho;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Estrela;
@@ -58,16 +59,21 @@ public final class LuffyG5 {
     public static final int Z = 0, X = 1, C = 2, SZ = 3, SX = 4, SC = 5;
     // the Giant's: the transformation, the end of it, and his own four keys (Gigante)
     // (the V: only the Giant asks for these two; the Gear 5's own V is the Kaminari)
-    static final int V = 12, SV = 13;
+    public static final int V = 12, SV = 13;
     public static final int GB = 6, GFIM = 7, GZ = 8, GC = 9, GV = 10, GSV = 11;
+    // the Joy Boy boss beaten the first time (VindaLua)
+    public static final int GLUA = 14;
     // what a move tells its scene (LUFFY_G5_MARCA)
     public static final int BATE = 0, PERDE = 1, PARA = 2, LUGAR = 3, DENOVO = 4, JOGA = 5, SOLTA = 6, PAREDE = 7;
+    // the moon: whose view goes up to it, and from where; and he is not coming down after all
+    public static final int LUA = 8, FICOU = 9;
     // + which tentacle, + 100 when it slaps a shot away
     public static final int TENTACULO = 10;
     private static final int[] SLOT = {0, 1, 2, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2, -1, -1, 0, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT_ULT};
     // The old Gear 5 had 18 s on each of its three keys. There are six now, so each one waits longer.
-    private static final int[] RECARGA = {480, 520, 520, 520, 560, 440, 0, 0, 100, 120, 0, 0};
+    private static final int[] RECARGA = {480, 520, 520, 520, 560, 440, 0, 0, 100, 120, 0, 0, 0, 0, 0};
     private static final int ESPERA = 40;
+    private static final String PLANO = "g5:";
     // bots and bosses have no key recharge here: when they may use the next one
     private static final Map<LivingEntity, Long> ESPERAM = new WeakHashMap<>();
 
@@ -107,9 +113,11 @@ public final class LuffyG5 {
         if (!pode(caster, level)) {
             return false;
         }
-        if (!(caster instanceof Player) && golpe < SZ && level.random.nextFloat() < .45f) {
-            // a boss only knows three keys: the Shift ones come out of them now and then
-            golpe += SZ;
+        if (!(caster instanceof Player)) {
+            // The Joy Boy boss says which one he wants (JoyBoyTactics). Whoever has no plan only knows three keys: the Rocket
+            // and the Star Gun come out of them now and then, the Okaeshi never (it needs a blow to answer).
+            int quer = pedido(caster);
+            golpe = quer >= Z && quer <= SC ? quer : golpe < C && level.random.nextFloat() < .45f ? golpe + SZ : golpe;
         }
         LuffyMoves.haki(caster, 2);
         Golpe g = new Golpe(caster, level, golpe);
@@ -124,7 +132,18 @@ public final class LuffyG5 {
         return true;
     }
 
-    static boolean pode(LivingEntity caster, ServerLevel level) {
+    // The order for one of these moves, whatever the key it goes off with.
+    public static BossOrder.Order ordem(int golpe) {
+        return new BossOrder.Order(false, 0, PLANO + golpe, false);
+    }
+
+    static int pedido(LivingEntity caster) {
+        BossOrder.Order o = BossOrder.take(caster);
+        return o == null || o.plan() == null || !o.plan().startsWith(PLANO) ? -1 : Integer.parseInt(o.plan().substring(PLANO.length()));
+    }
+
+    // Bosses: the last move and the wait after it are over.
+    public static boolean pode(LivingEntity caster, ServerLevel level) {
         Long ate = ESPERAM.get(caster);
         return ate == null || ate <= level.getGameTime();
     }

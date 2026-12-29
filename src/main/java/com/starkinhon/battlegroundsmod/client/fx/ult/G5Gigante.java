@@ -61,18 +61,18 @@ import net.minecraft.world.phys.Vec3;
 //
 // The page's frame starts at the key and, once he has chosen, moves to where the foot will land as on the page. In between,
 // up over the clouds, he and the bolts are placed round where he really hangs, turned the way he is looking.
-final class G5Gigante extends G5Ceu {
-    private static final double RI = PISA + 2.15, P1 = RI + 1.05, P2 = P1 + .5, FIM = P2 + .5,
+class G5Gigante extends G5Ceu {
+    static final double RI = PISA + 2.15, P1 = RI + 1.05, P2 = P1 + .5, FIM = P2 + .5,
             // the target is unstuck from the ground
             DESGRUDA = INI + (Subida.PISOU + 37) / 20.0;
-    private static final double NUV = 92, GN = 30, HN = NUV / 2, Z0 = Subida.FICA, ALVO = Subida.ALVO, FR = 4.4;
+    static final double NUV = 92, GN = 30, HN = NUV / 2, Z0 = Subida.FICA, ALVO = Subida.ALVO, FR = 4.4;
     // each bolt: when, where behind him it lights up, how strong; and where he is standing
     private static final double[] TROV = {R1, R2, R3}, FORTE = {2.7, 2.9, 3.3};
     private static final V3[] ATRAS = {v(-9, 1, 0), v(9, -4, 0), v(-6, 5, 0)};
     private static final double[][] ONDE = {{-30, -96}, {30, -72}, {0, -44}};
     private static final List<Chave> POSE = pose(), CHATO = G5Boneco.fill(K(0).hip(0, 12, 0).fr(-5, 0, 0).fl(5, 0, 0).lean(0).R(-1, .2, 0).L(1, .2, 0).hp(0), new Tomba(99));
 
-    private final Subida sub;
+    final Subida sub;
     // how much lower than on the page everything of the sky is (a roof over him), and how much of its height is left
     private final double dy, ka;
     private boolean travou;
@@ -83,13 +83,14 @@ final class G5Gigante extends G5Ceu {
     private double desceu, subiu;
 
     // this frame's
-    private double k, solo, luzZ;
+    double k, solo;
+    private double luzZ;
     private V3 peG = new V3(), lampada = new V3();
     private final V3[] atras = {new V3(), new V3(), new V3()};
 
-    private final Braco perna;
-    private final Peca pe;
-    private final Fitas fi = P.new Fitas();
+    final Braco perna;
+    final Peca pe;
+    final Fitas fi = P.new Fitas();
     private final Onda[] onN = new Onda[4];
     private final Onda onF = P.new Onda(.93, new float[] {1.15f, 1.1f, 1}, new float[] {.8f, .66f, .45f}), onE = P.new Onda(.33, new float[] {1.1f, 1.1f, 1.1f}, new float[] {.75f, .82f, 1}),
             onP = P.new Onda(.71, new float[] {1.15f, 1.1f, 1}, new float[] {.8f, .66f, .45f}), onC = P.new Onda(.13, new float[] {1.1f, 1.1f, 1.1f}, new float[] {.75f, .82f, 1}),
@@ -99,7 +100,12 @@ final class G5Gigante extends G5Ceu {
     private final Carta boing = P.palavra(G5Pecas.BOING), kaboom = P.palavra(G5Pecas.KABOOM), susto = P.rabisco(G5Pecas.SUSTO), anel = P.rabisco(G5Pecas.ANEL);
 
     G5Gigante(int dono, int alvo, Vec3 pes, Vec3 dir, double alto, double now) {
-        super(dono, alvo, pes, dir, INI, now);
+        this(dono, alvo, pes, dir, alto, INI, now);
+    }
+
+    // ini = the time of its page the scene starts at
+    G5Gigante(int dono, int alvo, Vec3 pes, Vec3 dir, double alto, double ini, double now) {
+        super(dono, alvo, pes, dir, ini, now);
         sub = new Subida(pes, dir, alto);
         dy = alto - ALTO;
         ka = alto / ALTO;
@@ -301,7 +307,21 @@ final class G5Gigante extends G5Ceu {
         return anda(t, 0) * su((t - ENTRA) / .8);
     }
 
-    private static double tam(double t) {
+    // Only the way down and the stomp are its own (the moon scene, G5Lua): no storm, no lightning on the way.
+    boolean daLua() {
+        return false;
+    }
+
+    // Where the foot starts from and the middle of its curve.
+    V3[] desce() {
+        return new V3[] {v(-2, 95 * ka, -18), v(-13, 52 * ka, 0)};
+    }
+
+    // What else a scene built on this one draws with the ribbons.
+    void riscos() {
+    }
+
+    double tam(double t) {
         return t < EST ? 1 : t < SAI ? GN : t < PISA ? mx(24, 13, ei((t - VAI) / (PISA - VAI), 1.5)) : mx(13, GIGA, su((t - LEV) / .5));
     }
 
@@ -343,20 +363,24 @@ final class G5Gigante extends G5Ceu {
         if (sai) {
             pisao(t);
         }
-        raios(t, ceu);
+        if (!daLua()) {
+            raios(t, ceu);
+        }
         vento(t, y, sobe);
         impacto(t);
         if (eu && t > ENTRA + .5 && t < PISA && disse) {
             marcaNoChao(t);
         }
         alvoDoGolpe(t);
+        riscos();
         fi.manda();
     }
 
     // out of the cloud with his whole body: the foot goes ahead, the rest right behind it, nothing stretches
     private void pisao(double t) {
         double qd = Math.pow(cl((t - SAI) / (PISA - SAI)), 1.45), b = ei((t - VAI) / (PISA - VAI), 1.8), l = su((t - LEV) / .36), w = t - PISA;
-        V3 p0 = v(-2, 95 * ka, -18), p1 = v(-13, 52 * ka, 0), p2 = v(0, solo, ALVO);
+        V3[] de = desce();
+        V3 p0 = de[0], p1 = de[1], p2 = v(0, solo, ALVO);
         V3 f = p0.vezes((1 - qd) * (1 - qd)).mais(p1, 2 * qd * (1 - qd)).mais(p2, qd * qd);
         double roda = w > .85 && t < LEV ? .30 * Math.sin((w - .85) * 21) * su((LEV - t) / .1) : 0, ro = mx(-.95, 0, su(b * 1.15)), mole = w > 0 ? 1 - .34 * Math.sin(Math.min(w * 24, 3.14)) : 1.06;
         double fs = k * .44 * mx(1.32, 1.3, b), L = k * .0586 * 15;
@@ -376,6 +400,8 @@ final class G5Gigante extends G5Ceu {
         pe.pos.copy(f.lerp(pf.add(0, -.04 * k, .08 * k), l));
         pe.q.set(q);
         pe.scale.set(fs / Math.sqrt(mole), fs * mole, fs / Math.sqrt(mole));
+        // all the way down he stares at whoever is under the foot, as at a cockroach (Stark 2026-12-29)
+        luffy.encara(v(0, 1, ALVO), 1 - su((w - .35) / .5));
     }
 
     private void raios(double t, boolean ceu) {
@@ -438,7 +464,7 @@ final class G5Gigante extends G5Ceu {
     private void vento(double t, double y, boolean sobe) {
         // the air turning round the hole his leg comes out of
         double w = t - SAI, al = su(w / .08) * (1 - su((t - VAI - .05) / .3));
-        if (w > 0 && al > .01) {
+        if (w > 0 && al > .01 && !daLua()) {
             for (int i = 0; i < 13; i++) {
                 Sorte r = new Sorte(i * 43 + 11);
                 double r0 = 29 + r.d() * 17, a0 = r.d() * 6.283 + 5 * eo(w / .4) + w * (1.6 + r.d() * 1.6), le = .7 + r.d() * 1.6, y0 = NUV - 32 + r.d() * 24 + dy, gr = .7 + r.d() * 1.1;

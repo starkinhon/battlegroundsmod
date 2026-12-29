@@ -437,6 +437,7 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, EsferaCutscene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(EsferaCutscene::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaCinema::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ult.LuaCinema::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SurraFx::onComputeFov);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SurraFx::onFrame);
@@ -972,6 +973,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.tick();
         ShoulderCutscene.tick();
         com.starkinhon.battlegroundsmod.client.fx.FugaCinema.tick();
+        com.starkinhon.battlegroundsmod.client.fx.ult.LuaCinema.tick();
         com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema.tick();
         com.starkinhon.battlegroundsmod.client.fx.SurraFx.tick();
         GrabCutscene.tick();
