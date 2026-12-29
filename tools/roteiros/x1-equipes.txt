@@ -1,0 +1,84 @@
+# 2v2 e 3v3 do Modo X1 contra bots: a escolha do modo, os times, as arenas grandes, a luta, a tela final e a volta.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=x1-equipes
+espera 60
+devc janela 1280 720
+clear @s
+give @s diamond 7
+devc pausa
+espera 10
+devc alvo botao .x1
+devc clique
+espera alvo m2 200
+espera 25
+devc print x1e/01-modos
+devc alvo m2
+espera 20
+devc print x1e/02-modo-2v2
+devc clique
+espera alvo pronto 200
+espera 40
+devc print x1e/03-times
+devc alvo alma goku
+devc clique
+espera 20
+devc alvo pronto
+devc clique
+espera 20
+devc print x1e/04-aliado
+devc alvo alma sukuna
+devc clique
+espera 20
+devc alvo quem 2
+espera 5
+devc print x1e/05-chamar
+devc clique
+espera 8
+devc print x1e/06-lista
+devc clique
+espera 5
+devc alvo sorteia
+devc clique
+espera alvo lutar 300
+espera 40
+devc print x1e/07-arenas
+devc alvo arena saitama
+devc clique
+espera 20
+devc print x1e/08-arena
+devc alvo lutar
+devc clique
+espera 30
+devc print x1e/09-vs
+espera 14
+devc print x1e/10-vs
+espera fase 5 1500
+espera 30
+devc print x1e/11-luta
+espera 100
+devc print x1e/12-luta
+damage @s 5000 minecraft:magic
+espera 14
+devc print x1e/13-cai
+espera 60
+devc print x1e/14-assiste
+espera fase 6 4000
+espera 34
+devc print x1e/15-round
+espera fase 5 400
+damage @s 5000 minecraft:magic
+espera fase 8 8000
+espera 60
+devc print x1e/16-fim
+devc alvo almas
+devc clique
+espera alvo voltar 200
+espera 30
+devc print x1e/17-times-de-novo
+devc alvo voltar
+devc clique
+espera fase 0 200
+espera 60
+devc print x1e/18-casa
+data get entity @s Inventory
+espera 10
+sair

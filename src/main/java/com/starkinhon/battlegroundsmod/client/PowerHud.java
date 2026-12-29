@@ -76,7 +76,7 @@ public final class PowerHud {
             return;
         }
         PowerData data = minecraft.player.getData(ModAttachments.POWER);
-        Power power = Powers.get(data.power);
+        Power power = com.starkinhon.battlegroundsmod.client.x1.X1Client.assistindo() ? null : Powers.get(data.power);
         if (power == null) {
             lastPower = "";
             return;

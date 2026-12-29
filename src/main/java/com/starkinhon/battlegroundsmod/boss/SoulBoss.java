@@ -497,6 +497,22 @@ public abstract class SoulBoss extends Monster {
         phase = 0;
     }
 
+    // The share of its life and of its damage a boss has right now (Joy Boy before the Gear 5 is not a divine one yet).
+    protected double partVida() {
+        return 1;
+    }
+
+    public float partDano() {
+        return 1;
+    }
+
+    // One of those changed.
+    protected final void refazVida() {
+        if (configured && level() instanceof ServerLevel level) {
+            applyStats(level, spec());
+        }
+    }
+
     // Attributes and tier, from the file or the allbossestier0 rule. Health keeps its fraction when the max changes.
     private void applyStats(ServerLevel level, BossSpec spec) {
         tier0Applied = allTier0(level);
@@ -536,7 +552,7 @@ public abstract class SoulBoss extends Monster {
             // a SubAlma up here hits at a player's scale (raisedByHard)
             raisedByHard = tier < ownTier;
         }
-        setBase(Attributes.MAX_HEALTH, maxLife);
+        setBase(Attributes.MAX_HEALTH, maxLife * partVida());
         // Armor 0 counts too (the Escudo replaced the bosses' armor on 2026-11-08), so an old save loses its 20.
         AttributeInstance armor = getAttribute(Attributes.ARMOR);
         if (armor != null) {
@@ -618,6 +634,9 @@ public abstract class SoulBoss extends Monster {
         if (target == null && current != null && stillHunting(current)) {
             return;
         }
+        if (target != null && x1Fight && !com.starkinhon.battlegroundsmod.challenge.X1.hunts(this, target)) {
+            return;         // a mate of its team in an X1, or one already out of the round
+        }
         super.setTarget(target);
     }
 
@@ -644,7 +663,8 @@ public abstract class SoulBoss extends Monster {
     }
 
     private boolean stillHunting(LivingEntity target) {
-        if (!target.isAlive() || target.isRemoved() || target.level() != level()) {
+        if (!target.isAlive() || target.isRemoved() || target.level() != level() || target instanceof JoyBoyEntity j && j.caido()
+                || x1Fight && !com.starkinhon.battlegroundsmod.challenge.X1.hunts(this, target)) {
             return false;
         }
         return !(target instanceof Player player) || !(player.isCreative() || player.isSpectator()
