@@ -2038,7 +2038,7 @@ public final class SukunaDomainScene {
     private static final Map<LivingEntity, net.minecraft.world.item.ItemStack[]> HELD = new HashMap<>();
 
     public static void onRenderLivingPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
-        if (DOMS.isEmpty() || !cutscene()) {
+        if ((DOMS.isEmpty() || !cutscene()) && !ShrineOpenScene.cutscene()) {
             return;
         }
         LivingEntity e = event.getEntity();

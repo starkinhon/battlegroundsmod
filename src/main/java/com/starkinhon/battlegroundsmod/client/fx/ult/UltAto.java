@@ -112,6 +112,15 @@ abstract class UltAto {
         return false;
     }
 
+    // Its scene is the whole world while it stands: nobody else's sky is shared with it or takes over from it.
+    boolean manda() {
+        return false;
+    }
+
+    // After the camera, the light of the place and the heights are in v: the last word on this frame's numbers.
+    void depois(Vec3 cam) {
+    }
+
     // Draws into the finished world itself, before it is repainted (the ground that moves). True = it did.
     boolean terra() {
         return false;

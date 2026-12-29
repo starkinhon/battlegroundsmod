@@ -51,7 +51,7 @@ public final class FirstPersonAnimation {
         // The combat flight's camera (AirFightClient) sits behind the shoulder even in first person: the
         // first-person arm would hang in front of it (Stark 2026-11-19, intro's desert).
         // Luffy in a Gear 5 move: his arms are the rubber ones, out there in the world.
-        if (com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.hidesHud() || AirFightClient.active()
+        if (com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.hidesHud() || com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.cutscene() || AirFightClient.active()
                 || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.usa(player.getId())) {
             event.setCanceled(true);
             return;

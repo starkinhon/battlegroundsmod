@@ -84,6 +84,7 @@ public final class ShrineOpen {
     // The moments of the scene in ticks from the press.
     public static final int T_SLICE = ShrineOpenTimes.tick(ShrineOpenTimes.CORTE),
             T_CLEAR = ShrineOpenTimes.tick(ShrineOpenTimes.POCA) + 2, T_EAT = ShrineOpenTimes.tick(ShrineOpenTimes.COME),
+            T_ARMS = ShrineOpenTimes.tick(ShrineOpenTimes.DESL + 0.1),
             T_JUMP = ShrineOpenTimes.tick(ShrineOpenTimes.PULO), T_LAND = ShrineOpenTimes.tick(ShrineOpenTimes.PULO + ShrineOpenTimes.SALTO),
             T_END = ShrineOpenTimes.tick(ShrineOpenTimes.VAZIO), T_GONE = ShrineOpenTimes.tick(ShrineOpenTimes.FIM);
     private static final int CLOSING = T_GONE - T_END;
@@ -274,6 +275,8 @@ public final class ShrineOpen {
         }
         if (age == T_JUMP) {
             UltPrep.done(caster);
+        }
+        if (age == T_ARMS) {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
         }
         if (age >= T_LAND && !active.landed) {
