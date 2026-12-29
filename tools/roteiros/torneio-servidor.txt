@@ -1,0 +1,48 @@
+# Um torneio de 4 inteiro ganho, outro perdido, outro largado: so o servidor (a chave sai no log em [torneio]).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-servidor
+espera 60
+devc janela 1280 720
+gamerule soulsBlockDestruction false
+clear @s
+give @s diamond 7
+soul escolher madara
+soul torneio sortear gojo 4
+soul torneio lutar
+espera 230
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera 170
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera 110
+devc print torneio/01-fase1
+soul torneio lutar
+espera 230
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera 170
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera 110
+devc print torneio/02-final
+soul torneio sair
+espera 80
+data get entity @s Inventory
+devc marca perdendo
+soul torneio sortear kuririn 8
+soul torneio lutar
+espera 230
+damage @s 5000 minecraft:mob_attack
+espera 170
+damage @s 5000 minecraft:mob_attack
+espera 110
+soul torneio seguir
+soul torneio seguir
+soul torneio seguir
+soul torneio sair
+espera 80
+devc marca largando
+soul torneio sortear goku 16
+soul torneio lutar
+espera 230
+soul x1 sair
+espera 100
+soul torneio lutar
+data get entity @s Inventory
+sair
