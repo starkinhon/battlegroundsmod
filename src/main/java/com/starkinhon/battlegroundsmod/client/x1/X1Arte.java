@@ -697,7 +697,7 @@ final class X1Arte {
     }
 
     // Side n's fighter (the right one never turns its back), feet at (x, y). q null = the pose of the Livro das Almas.
-    private float[] lutador(ResourceLocation pele, boolean slim, String id, String livro, int[] r, int n, float x, float y, float esc, float yaw, Poses.P q, Modo m) {
+    float[] lutador(ResourceLocation pele, boolean slim, String id, String livro, int[] r, int n, float x, float y, float esc, float yaw, Poses.P q, Modo m) {
         float[] maos = new float[4];
         if (m.a <= 0) {
             return maos;

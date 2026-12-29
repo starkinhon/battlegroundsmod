@@ -597,11 +597,11 @@ public final class ModPayloads {
     }
 
     // Client -> server: a step in the tournament (challenge/Torneio.act): which one, and what a new bracket is made of.
-    public record TorneioAct(int act, String alma, int tamanho, int filtro, boolean quebra) implements CustomPacketPayload {
+    public record TorneioAct(int act, String alma, int tamanho, int filtro, boolean quebra, int rounds) implements CustomPacketPayload {
         public static final Type<TorneioAct> TYPE = payloadType("torneio_act");
         public static final StreamCodec<ByteBuf, TorneioAct> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, TorneioAct::act, ByteBufCodecs.STRING_UTF8, TorneioAct::alma, ByteBufCodecs.VAR_INT, TorneioAct::tamanho,
-                ByteBufCodecs.VAR_INT, TorneioAct::filtro, ByteBufCodecs.BOOL, TorneioAct::quebra, TorneioAct::new);
+                ByteBufCodecs.VAR_INT, TorneioAct::filtro, ByteBufCodecs.BOOL, TorneioAct::quebra, ByteBufCodecs.VAR_INT, TorneioAct::rounds, TorneioAct::new);
 
         @Override
         public Type<TorneioAct> type() {
@@ -3000,17 +3000,18 @@ public final class ModPayloads {
             }
         }));
         registrar.playToServer(X1Act.TYPE, X1Act.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
+            if (context.player() instanceof ServerPlayer player && !(payload.act() == com.starkinhon.battlegroundsmod.challenge.X1.QUIT
+                    && com.starkinhon.battlegroundsmod.challenge.Torneio.desiste(player))) {
                 com.starkinhon.battlegroundsmod.challenge.X1.act(player, payload.act(), payload.a(), payload.b(), payload.c());
             }
         }));
         registrar.playToServer(TorneioAct.TYPE, TorneioAct.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                com.starkinhon.battlegroundsmod.challenge.Torneio.act(player, payload.act(), payload.alma(), payload.tamanho(), payload.filtro(), payload.quebra());
+                com.starkinhon.battlegroundsmod.challenge.Torneio.act(player, payload.act(), payload.alma(), payload.tamanho(), payload.filtro(), payload.quebra(), payload.rounds());
             }
         }));
         registrar.playToClient(TorneioSync.TYPE, TorneioSync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> com.starkinhon.battlegroundsmod.client.torneio.TorneioClient.sync(payload.data())));
+                () -> com.starkinhon.battlegroundsmod.client.x1.TorneioClient.sync(payload.data())));
         registrar.playToClient(X1Sync.TYPE, X1Sync.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> com.starkinhon.battlegroundsmod.client.x1.X1Client.sync(payload.data())));
         registrar.playToClient(X1Bars.TYPE, X1Bars.STREAM_CODEC, (payload, context) -> context.enqueueWork(
