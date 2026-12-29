@@ -277,7 +277,7 @@ public final class Gigante {
             Defense.breakGuard(e, caster);
             LuffyMoves.hit(caster, e, (float) Mth.lerp(k, PISAO, BEIRA), e == chato ? 60 : 30);
             if (e == chato) {
-                Vec3 aqui = new Vec3(p.x, v.solo, p.z);
+                Vec3 aqui = Freeze.overBedrock(e, new Vec3(p.x, v.solo, p.z), Math.max(1, p.y - v.solo));
                 Freeze.hold(e, CHATO, a -> aqui);
                 SubNet.send(level, SubNet.LUFFY_G5_MARCA, caster.getId(), p, v.rumo, LuffyG5.BATE, e.getId(), Subida.PISOU);
                 continue;
