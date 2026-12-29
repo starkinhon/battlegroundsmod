@@ -62,15 +62,22 @@ espera 160
 devc print th/10-depois
 devc alvo lutar
 devc clique
-espera 200
+espera fase 5 1500
+espera 20
 devc print th/11-final
-damage Convidado 5000 minecraft:player_attack by @s
 damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
-espera 300
-devc print th/12-fim
+espera alvo novo 900
+devc print th/12-campeao
+devc alvo novo
+devc clique
+espera 60
+devc print th/13-sala
+devc alvo voltar
+devc clique
+espera 20
 devc alvo sair
 devc clique
 espera 80
-devc print th/13-casa
+devc print th/14-casa
 data get entity @s Inventory
 sair

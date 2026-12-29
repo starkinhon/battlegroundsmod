@@ -71,6 +71,8 @@ public final class Torneio {
         boolean pronto;
         long prontoEm;
         boolean lutando, acabou, fora;
+        // the X1 they are in is one against a friend
+        boolean amigo;
         // rounds that were left when they fell
         int saiu;
 
@@ -364,9 +366,10 @@ public final class Torneio {
         String onde = ChallengeArenas.arenaTaken(c.arenas.get(k)) ? "" : c.arenas.get(k);
         a.pronto = false;
         a.lutando = true;
+        a.amigo = b != null;
         if (b != null) {
             b.pronto = false;
-            b.lutando = true;
+            b.lutando = b.amigo = true;
         }
         int lado1 = c.lugar(um) % 2;
         boolean foi = p != null && (dois == null || q != null) && X1.fight(p, um.alma, q, c.rival(um), onde, c.quebra, c.rounds, lado -> {
@@ -414,8 +417,9 @@ public final class Torneio {
         for (Jog j : c.gente) {
             ServerPlayer p = jogador(s, j);
             // the next fight only follows the last one in the same X1 when both are against a bot
-            if (p != null && X1.busy(p) && !j.lutando && c.chave != null && !c.fim() && !j.fora && c.com(c.rival(j)) != null) {
-                X1.quit(p);
+            if (p != null && X1.busy(p) && !j.lutando && c.chave != null && !c.fim() && (j.amigo || !j.fora && c.com(c.rival(j)) != null)) {
+                X1.over(p);
+                j.amigo = false;
             }
         }
         manda(s, c);

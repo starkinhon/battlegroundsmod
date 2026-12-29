@@ -40,13 +40,14 @@ espera 100
 devc print tg/09-depois
 espera 160
 devc print tg/10-depois
-devc alvo lutar
-devc clique
-espera 200
-devc print tg/11-final
 espera 300
-devc print tg/12-fim
+devc print tg/11-vendo
+espera 100
+devc print tg/12-vendo
+espera 100
+devc print tg/13-vendo
+espera 100
+devc print tg/14-vendo
 espera 60
-devc print tg/13-fim
 data get entity @s Inventory
 sair

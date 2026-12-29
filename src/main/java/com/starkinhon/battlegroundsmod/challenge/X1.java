@@ -1418,6 +1418,14 @@ public final class X1 {
         }
     }
 
+    // Everyone home after a fight asked for by code, with nobody giving up.
+    public static void over(ServerPlayer player) {
+        Match m = MATCHES.get(player.getUUID());
+        if (m != null && m.phase != LEAVING) {
+            stop(m, "");
+        }
+    }
+
     // A friend goes home alone, and a bot with the same soul takes the spot.
     private static void leave(Match m, int k, ServerPlayer p) {
         float life = Math.clamp(p.getHealth() / p.getMaxHealth(), 0.02f, 1);
