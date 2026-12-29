@@ -20,7 +20,11 @@ import net.minecraft.world.entity.LivingEntity;
 // the Gear is one move, not a stance he attacks from (Stark: no skill on top of another one).
 final class JoyBoyTactics extends TacticsBase {
     private static final double G4_LIFE = 0.6, G5_LIFE = 0.25;
+    // how long after the drums the Giant may come (ticks), once a Gear 5
+    private static final int GIANT_AFTER = 300;
     private boolean g5Used;
+    private boolean giantUsed;
+    private long g5Since;
     private boolean g4Said;
     private boolean fomeSaid;
     private long lastFight = -100_000;
@@ -66,6 +70,14 @@ final class JoyBoyTactics extends TacticsBase {
         // The Tambores: at a quarter of his life, once a fight, the moment he is free.
         if (!g5Used && myLife <= G5_LIFE && !Luffy.g5(boss) && !Luffy.starving(boss) && ai.has("gear5") && ai.use("gear5")) {
             ai.say("tambores da libertacao");
+            g5Since = ai.now();
+            giantUsed = false;
+            return true;
+        }
+        // Into the Gear 5 for a while: the Giant, with the key that would do nothing else there.
+        if (!giantUsed && Luffy.g5(boss) && ai.now() - g5Since > GIANT_AFTER && ai.has("gear5") && ai.use("gear5")) {
+            giantUsed = true;
+            ai.say("gigante");
             return true;
         }
         return false;
@@ -130,8 +142,10 @@ final class JoyBoyTactics extends TacticsBase {
                 yield gear == 0 ? BossOrder.Order.tap() : BossOrder.Order.charged(gear / 3.0);
             }
             case "gear5" -> {
+                if (!g5Used) {
+                    BossFalas.sayNow(boss, "fala.soulsbattlegrounds.luffy.gear5");
+                }
                 g5Used = true;
-                BossFalas.sayNow(boss, "fala.soulsbattlegrounds.luffy.gear5");
                 yield null;
             }
             default -> null;

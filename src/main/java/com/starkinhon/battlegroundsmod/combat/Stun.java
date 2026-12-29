@@ -36,7 +36,8 @@ public final class Stun {
     public static void apply(LivingEntity target, int ticks, boolean full) {
         // Kakashi up in his Susanoo (V), Luffy with the Kaminari's lightning in his hand: no stun cuts it
         if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.stunProof(target)
-                || com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.armored(target)) {
+                || com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.armored(target)
+                || com.starkinhon.battlegroundsmod.power.powers.luffy.Gigante.armored(target)) {
             return;
         }
         // a guard that just blocked the hit this stun comes with keeps standing (Defense.absorbsStun)

@@ -79,6 +79,7 @@ public final class PowerLogic {
         if (!swapped) {
             // Kokushibo's Shift + V with the normal sword is just V (same 6th, same cooldown)
             slot = com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(player, power, slot);
+            slot = com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.key(player, power, slot);
         }
         if (power == null && !swapped && !(isBaseAttack(slot) && CombatMode.fighter(player))) {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.no_power"), true);

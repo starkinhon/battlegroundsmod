@@ -232,9 +232,14 @@ public final class LuffyFx {
         return !power.shiftSlots().isEmpty() && (!com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) || gear(id) == 5);
     }
 
-    // Is this key (Z, X, C, V) one of his in the Gear 5 now? Each has a name and an icon of its own there.
+    // Is he the Gear 5's Giant now?
+    public static boolean giant(com.starkinhon.battlegroundsmod.power.Power power, net.minecraft.world.entity.player.Player who) {
+        return com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.giant(who) && com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id());
+    }
+
+    // Is this key (Z, X, C, V, B) one of his in the Gear 5 now? Each has a name and an icon of its own there.
     public static boolean g5Key(com.starkinhon.battlegroundsmod.power.Power power, net.minecraft.world.entity.player.Player who, int slot) {
-        return who != null && slot >= 0 && slot <= 3 && com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) && gear(who.getId()) == 5;
+        return who != null && (slot >= 0 && slot <= 3 || slot == com.starkinhon.battlegroundsmod.power.PowerData.SLOT_EXTRA) && com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) && gear(who.getId()) == 5;
     }
 
     // ---------- small math ----------
@@ -608,6 +613,10 @@ public final class LuffyFx {
                     bd.g5Until = now + b;
                     bd.fomeUntil = -1;
                     bd.tinyEnd = -1;
+                    if (c > .5f) {
+                        // only its clock changed (the Giant)
+                        return;
+                    }
                     levelUp(id, pos, 4);
                     OpmFx.whiteCut(pos, now);
                     OpmFx.lines(now);
@@ -662,8 +671,8 @@ public final class LuffyFx {
                 }
             }
             case SubNet.LUFFY_RUBBER -> {
-                if (UltCena.cobre(KaminariFx.SKILL) && UltCena.anel(pos)) {
-                    // the Kaminari's scene lifts the ground itself
+                if ((UltCena.cobre(KaminariFx.SKILL) || UltCena.gigante()) && UltCena.anel(pos)) {
+                    // the Kaminari's scene and the Giant's lift the ground themselves
                     return;
                 }
                 if (RUBBERS.size() > 6) {
@@ -2981,14 +2990,18 @@ public final class LuffyFx {
             pageFrame(pose, 0);
             Cloth a = new Cloth(pose, cloth, light, ov);
             a.sleeve(ax, -2.3f, 0, 4.8f, 6.6f, 8.5f);
-            a.fur(ax, -6.6f, 0, 3.9f, s * 3.7f + 11, bd);
+            if (!G5Cena.escuro(player.getId())) {
+                a.fur(ax, -6.6f, 0, 3.9f, s * 3.7f + 11, bd);
+            }
             pose.popPose();
             pose.pushPose();
             leg.translateAndRotate(pose);
             pageFrame(pose, 0);
             Cloth l = new Cloth(pose, cloth, light, ov);
             l.sleeve(0, -3.6f, 0, 5, 6.2f, 7.6f);
-            l.fur(0, -7.4f, 0, 3.7f, s * 5.1f + 3, bd);
+            if (!G5Cena.escuro(player.getId())) {
+                l.fur(0, -7.4f, 0, 3.7f, s * 5.1f + 3, bd);
+            }
             pose.popPose();
         }
         for (int i = 0; i < 4; i++) {
@@ -2996,8 +3009,9 @@ public final class LuffyFx {
             limbs[i].yRot = saved[i][1];
             limbs[i].zRot = saved[i][2];
         }
-        float sc = player.getScale();
-        double A = Math.max(bd.collarA, bd.lookK);
+        // (in one of the G5's own moves he is as big as its puppet)
+        float sc = G5Cena.tamanho(player);
+        double A = G5Cena.escuro(player.getId()) ? 0 : Math.max(bd.collarA, bd.lookK);
         if (A > 0.01) {
             Vec3 fwd = new Vec3(-back.x, 0, -back.z), left = new Vec3(side.x, 0, side.z);
             if (fwd.lengthSqr() < 1e-6 || left.lengthSqr() < 1e-6) {
@@ -3148,6 +3162,17 @@ public final class LuffyFx {
                 bd.rib[i][1] = Math.max(bd.rib[i][1], floor);
             }
         }
+        // falling fast it trails behind him, but never longer than it is
+        for (int i = 1; i < N; i++) {
+            double[] a = bd.rib[i - 1], b = bd.rib[i];
+            double dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (l > seg * 1.15) {
+                double k = seg * 1.15 / l;
+                b[0] = a[0] + dx * k;
+                b[1] = a[1] + dy * k;
+                b[2] = a[2] + dz * k;
+            }
+        }
         // drawn relative to the camera, in the world's axes
         PoseStack.Pose id = new PoseStack().last();
         double w = 3.2 / 16 * 0.9375 / 2 * sc;
@@ -3275,7 +3300,7 @@ public final class LuffyFx {
         }
         if (bd.g5Until > now) {
             double left = (bd.g5Until - now) / 20;
-            Component text = Component.translatable("hud.soulsbattlegrounds.luffy.g5", (int) Math.ceil(left));
+            Component text = Component.translatable("hud.soulsbattlegrounds.luffy." + (com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.giant(Minecraft.getInstance().player) ? "gigante" : "g5"), (int) Math.ceil(left));
             boolean blink = left < 5 && ((int) (left * 4)) % 2 == 0;
             graphics.drawString(font, text, hudX(mc, w, font.width(text)), h - 20, blink ? 0xFFFFFFFF : 0xFFF4F1EA, true);
         } else if (bd.onUntil > now && bd.onGear >= 1) {

@@ -125,7 +125,12 @@ public final class Kaminari {
     // Where the ring is for someone up there looking that way: what the crosshair is on, brought down to the ground (his own
     // client asks the same every frame). foot = where he jumped from.
     public static Vec3 aim(Level level, LivingEntity caster, Vec3 foot, Vec3 eye, Vec3 look) {
-        Vec3 end = eye.add(look.scale(FAR + 60));
+        return aim(level, caster, foot, eye, look, FAR + 60);
+    }
+
+    // reach = how long his look is
+    public static Vec3 aim(Level level, LivingEntity caster, Vec3 foot, Vec3 eye, Vec3 look, double reach) {
+        Vec3 end = eye.add(look.scale(reach));
         var hit = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, caster));
         Vec3 at = hit.getType() == HitResult.Type.MISS ? end : hit.getLocation().subtract(look.scale(0.3));
         Vec3 flat = new Vec3(at.x - foot.x, 0, at.z - foot.z);
@@ -133,7 +138,7 @@ public final class Kaminari {
         if (d > FAR) {
             at = new Vec3(foot.x + flat.x / d * FAR, Math.max(at.y, foot.y + 24), foot.z + flat.z / d * FAR);
         }
-        return floor(level, at, foot.y);
+        return floor(level, reach > FAR + 60 && at.y > foot.y + 70 ? new Vec3(at.x, foot.y + 70, at.z) : at, foot.y);
     }
 
     // The ground under a spot: leaves, trunks and the arenas' invisible roof are not ground.
@@ -384,7 +389,7 @@ public final class Kaminari {
                 Component.keybind("key.soulsbattlegrounds." + names[key]).withStyle(st -> st.withColor(0xFFE98A)), bar), true);
     }
 
-    private static void turn(LivingEntity caster, LivingEntity target, float most) {
+    static void turn(LivingEntity caster, LivingEntity target, float most) {
         Vec3 to = target.position().subtract(caster.position());
         float want = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         float yaw = caster.getYHeadRot() + Mth.clamp(Mth.wrapDegrees(want - caster.getYHeadRot()), -most, most);
@@ -395,7 +400,7 @@ public final class Kaminari {
     }
 
     // A bot's ring: where its target is going to be when the bolt gets there (half of it: who changes direction gets away).
-    private static Vec3 lead(ServerLevel level, LivingEntity target, java.util.ArrayDeque<Vec3> track, Vec3 foot, LivingEntity caster) {
+    static Vec3 lead(ServerLevel level, LivingEntity target, java.util.ArrayDeque<Vec3> track, Vec3 foot, LivingEntity caster) {
         if (target == null || !target.isAlive()) {
             return aim(level, caster, foot, caster.getEyePosition(), caster.getLookAngle());
         }
@@ -410,7 +415,7 @@ public final class Kaminari {
     }
 
     // The light help: somebody right beside the ring is where it goes.
-    private static Vec3 help(LivingEntity caster, ServerLevel level, Vec3 ring) {
+    static Vec3 help(LivingEntity caster, ServerLevel level, Vec3 ring) {
         LivingEntity best = null;
         double near = HELP;
         for (LivingEntity e : column(level, ring, HELP, caster)) {
@@ -424,7 +429,7 @@ public final class Kaminari {
     }
 
     // Everyone round p on the ground, and over it (someone in the air above the crater is hit too).
-    private static java.util.List<LivingEntity> column(ServerLevel level, Vec3 p, double r, LivingEntity caster) {
+    static java.util.List<LivingEntity> column(ServerLevel level, Vec3 p, double r, LivingEntity caster) {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(p.x - r, p.y - 14, p.z - r, p.x + r, p.y + 22, p.z + r),
                 e -> Combat.isTarget(e, caster) && Math.hypot(e.getX() - p.x, e.getZ() - p.z) <= r + e.getBbWidth() * 0.5);
     }

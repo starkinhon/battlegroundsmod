@@ -271,7 +271,10 @@ public final class Luffy {
         }
         if (g5(caster)) {
             // Gear 5: every key is already its G5 version.
-            return key == 3 ? LuffyMoves.fire(caster, level, key, 4) : LuffyG5.usa(caster, level, key);
+            if (key == 3) {
+                return Gigante.is(caster) ? Gigante.usa(caster, level, LuffyG5.V) : LuffyMoves.fire(caster, level, key, 4);
+            }
+            return LuffyG5.usa(caster, level, key);
         }
         boolean starving = SubCommon.hasState(caster, FOME);
         boolean gearOn = usesGearOn(caster);
@@ -373,12 +376,26 @@ public final class Luffy {
         return caster.position().add(0, caster.getBbHeight() * 0.5, 0);
     }
 
+    // The slot a key press of his really uses (server and client: it goes by his size). The Giant has only Z, C, V and
+    // Shift+V: the other Shifts are the plain key. Out of the Giant Shift+V is plain V.
+    public static int key(LivingEntity who, com.starkinhon.battlegroundsmod.power.Power power, int slot) {
+        if (power == null || slot < PowerData.SLOT_SHIFT || slot > PowerData.SLOT_SHIFT_ULT || !ID.equals(power.id())) {
+            return slot;
+        }
+        return slot == PowerData.SLOT_SHIFT_ULT != giant(who) ? PowerData.baseSlot(slot) : slot;
+    }
+
+    // The Gear 5's Giant, by his size: the client knows it too.
+    public static boolean giant(LivingEntity who) {
+        return who != null && who.getScale() > 3;
+    }
+
     // ---------- B: Gear 5 (the Tambores da Libertacao) ----------
 
     static boolean gear5(LivingEntity caster, ServerLevel level) {
         if (g5(caster)) {
-            // already in the G5: B does nothing (the Giant is gone, Stark 2026-11-30)
-            return false;
+            // already in the G5: the Giant (Stark 2026-12-29, "sim, com limite novo")
+            return Gigante.use(caster, level);
         }
         PowerData data = caster.getData(ModAttachments.POWER);
         boolean free = caster instanceof ServerPlayer p && (p.isCreative() || data.noCooldown);
@@ -419,6 +436,13 @@ public final class Luffy {
                 SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
                 return true;
             }
+            if (!g5(caster)) {
+                // the Giant spent what was left of it
+                if (!SubCommon.hasState(caster, FOME)) {
+                    starve(caster, level);
+                }
+                return true;
+            }
             // the Conqueror's haki leaks out of him: whoever is weaker (a lower tier) close by is crushed by it
             if (age % 10 == 0) {
                 haki(caster, level);
@@ -427,7 +451,8 @@ public final class Luffy {
             if (age > 0 && age % 40 == 0) {
                 MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5_BATE);
             }
-            if (level.getGameTime() < until) {
+            if (level.getGameTime() < until || Gigante.is(caster)) {
+                // (the Giant has a clock of his own, and ends the G5 himself)
                 return false;
             }
             starve(caster, level);
@@ -459,7 +484,7 @@ public final class Luffy {
     }
 
     // The G5 is over: starving, no stamina, slow and weak, no Gears until it passes.
-    private static void starve(LivingEntity caster, ServerLevel level) {
+    static void starve(LivingEntity caster, ServerLevel level) {
         SubCommon.clearState(caster, G5);
         turnOff(caster, level);
         SubCommon.setState(caster, FOME, FOME_TICKS);
@@ -494,6 +519,12 @@ public final class Luffy {
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false));
             SubNet.send(level, SubNet.LUFFY_AFTER, caster.getId(), caster.position(), Vec3.ZERO, 2, 40, 0);
         }
+    }
+
+    // The Gear 5 lasts this many ticks more (the Giant's own clock); folga = and this if nobody ends it.
+    static void g5Ate(LivingEntity caster, ServerLevel level, int ticks, int folga) {
+        SubCommon.setState(caster, G5, ticks + folga);
+        SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, ticks, 1);
     }
 
     // Nothing of the last round stays with it (combat/FreshStart).

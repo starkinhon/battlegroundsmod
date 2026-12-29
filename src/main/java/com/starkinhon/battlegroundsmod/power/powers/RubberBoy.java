@@ -29,6 +29,8 @@ public final class RubberBoy {
                 new Ability(600, 0, LuffyMoves::v),
                 new Ability(20, 0, LuffyMoves::b)),
                 // only inside the Gear 5 (Luffy.shift)
-                Arrays.asList(new Ability(520, 0, LuffyG5::sz), new Ability(560, 0, LuffyG5::sx), new Ability(440, 0, LuffyG5::sc), null));
+                Arrays.asList(new Ability(520, 0, LuffyG5::sz), new Ability(560, 0, LuffyG5::sx), new Ability(440, 0, LuffyG5::sc),
+                        // the Giant's last blow (out of him Shift+V is plain V: Luffy.key)
+                        new Ability(600, 0, LuffyG5::sv)));
     }
 }

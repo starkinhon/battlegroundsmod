@@ -58,6 +58,8 @@ public final class LuffyMesh {
         public net.minecraft.resources.ResourceLocation skin;
         public float[] reg = {40, 16, 4, 4}, size = {64, 64}, tint = {1, 1, 1};
         public float over;
+        // already drawn this frame, only its glow is left (early)
+        boolean painted;
         // the arm bent as his real arm (xyz = the direction it leaves the shoulder in its own axes, w = 1 on): a curve
         // from the shoulder to the fist instead of a straight tube
         public float[] bend = {0, 0, 1, 0};
@@ -110,7 +112,25 @@ public final class LuffyMesh {
         QUEUE.add(new Cmd(mesh, new Matrix4f(model), copy, sides, c.length(), order));
     }
 
+    // What the bodies queued (his cloud hair and cuffs) goes into the big scene's picture, before its smoke: otherwise it
+    // came out over the smoke that covers the rest of him. False when there was nothing.
+    public static boolean early(Matrix4f view, Matrix4f proj) {
+        if (QUEUE.isEmpty() || !ready()) {
+            return false;
+        }
+        flush(false, view, proj, true);
+        QUEUE.removeIf(c -> !c.p().glow);
+        QUEUE.forEach(c -> c.p().painted = true);
+        // the scene's own drawing goes on without culling
+        RenderSystem.disableCull();
+        return true;
+    }
+
     public static void flush(boolean glow) {
+        flush(glow, RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), false);
+    }
+
+    private static void flush(boolean glow, Matrix4f view, Matrix4f proj, boolean early) {
         if (QUEUE.isEmpty() || !ready()) {
             return;
         }
@@ -125,13 +145,13 @@ public final class LuffyMesh {
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
             RenderSystem.enableCull();
-            Matrix4f view = RenderSystem.getModelViewMatrix(), proj = RenderSystem.getProjectionMatrix();
             for (Cmd c : QUEUE) {
-                if (glow && !c.p().glow) {
+                if (glow ? !c.p().glow : c.p().painted) {
                     continue;
                 }
                 // in the glow layer nothing writes depth (it only adds light)
-                RenderSystem.depthMask(c.p().solid && !glow);
+                // (in the scene the smoke has to know where everything is)
+                RenderSystem.depthMask((c.p().solid || early) && !glow);
                 draw(shader, c, glow, view, proj);
             }
         } catch (RuntimeException e) {

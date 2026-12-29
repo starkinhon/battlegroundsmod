@@ -139,7 +139,7 @@ public final class HakiFx {
         b.from = from;
         b.to = to;
         b.life = life;
-        b.r = r;
+        b.r = r * thin;
         b.zig = zig;
         b.k = k;
         b.bend = bend;
@@ -231,6 +231,10 @@ public final class HakiFx {
 
     // ---------- Gear 5: it leaks out of him ----------
 
+    // How thick what leaks out of him is, against his size: a Giant's bolts as thick as he is big hid the whole fight,
+    // and his own eyes sit right in the middle of them.
+    private static double thin = 1;
+
     // every frame for a Luffy in G5 (LuffyFx); self = his own in first person
     static void leak(Entity e, double nowT, double dt, boolean self) {
         Leak lk = LEAKS.computeIfAbsent(e.getId(), i -> new Leak());
@@ -239,6 +243,7 @@ public final class HakiFx {
             return;
         }
         double s = e instanceof LivingEntity l ? l.getScale() : 1;
+        thin = s <= 2 ? 1 : self ? 0.22 : 0.45;
         lk.crawl += dt * CRAWL;
         lk.arc += dt * ARC;
         lk.sky += dt * SKY;
@@ -275,6 +280,7 @@ public final class HakiFx {
             lk.nextPulse = PULSE * (0.8 + 0.4 * rnd());
             pulse(e, s, self);
         }
+        thin = 1;
     }
 
     private static void bodyBolt(Entity e, double s) {
@@ -344,7 +350,11 @@ public final class HakiFx {
         Vec3 p = e.position();
         float[][] c = col(true);
         RINGS.add(new Ring(new Vec3(p.x, ground(p) + 0.04, p.z), now, (float) (rnd() * 10), c[0]));
-        SHELLS.add(new Shell(p.add(0, 0.9 * s, 0), now, 0.6, 4.8 * s, 0.5, (float) (rnd() * 10), col(true)[0]));
+        // (a Giant's would swallow his own camera)
+        boolean giant = s > 2;
+        if (!giant) {
+            SHELLS.add(new Shell(p.add(0, 0.9 * s, 0), now, 0.6, 4.8 * s, 0.5, (float) (rnd() * 10), col(true)[0]));
+        }
         for (int i = 0; i < 4; i++) {
             groundArc(e, s, true, self);
             if (i % 2 == 0) {
@@ -352,11 +362,11 @@ public final class HakiFx {
             }
         }
         // the air bends in a ring that runs out from him, the picture goes wine for a moment (v2)
-        if (p.distanceTo(cam) < 64) {
+        if (!giant && p.distanceTo(cam) < 64) {
             ScreenFx.shockRing(p.add(0, 0.9 * s, 0), 1.1f, rgb(c[0]), 0.7f, 0.5f);
             ScreenFx.vignette(0x3A0610, 0.45f, 14);
         }
-        pool(new Vec3(p.x, ground(p) + 0.03, p.z), 3.2 * s, 0.35, c[0]);
+        pool(new Vec3(p.x, ground(p) + 0.03, p.z), 3.2 * Math.min(s, 2), 0.35, c[0]);
         for (int i = 0; i < 18; i++) {
             double a = rnd() * Math.PI * 2, r = (0.3 + rnd() * 0.4) * s;
             spark(p.add(Math.cos(a) * r, (0.05 + rnd() * 1.6) * s, Math.sin(a) * r), new Vec3(Math.cos(a) * 3, 0.4 + rnd(), Math.sin(a) * 3).scale(s), 0.5 + 0.4 * rnd(),

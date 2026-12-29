@@ -620,5 +620,6 @@ public final class LuffyMoves {
         HAKI_SHOWN.remove(caster);
         Kaminari.forget(caster);
         LuffyG5.forget(caster);
+        Gigante.forget(caster);
     }
 }

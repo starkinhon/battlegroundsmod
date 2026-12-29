@@ -490,6 +490,52 @@ public final class Ruin {
         return Math.hypot(px - ax - vx * k, pz - az - vz * k);
     }
 
+    // How deep a print goes u ahead and v to the side of its middle: NaN outside it, below 0 = the ground stands up.
+    public interface Print {
+        double at(double u, double v, double noise, double chance);
+    }
+
+    // A print of any shape inside r blocks of (cx, cz), turned to face (fx, fz). What stands over the ground in it goes too.
+    public static void stamp(ServerLevel level, double cx, double cz, double fx, double fz, double r, Print print, int dur, Opts o) {
+        if (!BlockRules.canBreak(level)) {
+            return;
+        }
+        int[][] cells = disk(r);
+        int x0 = Mth.floor(cx), z0 = Mth.floor(cz);
+        int[] k = {0};
+        double[] ref = {o.base};
+        job(level, age -> {
+            if (Double.isNaN(ref[0])) {
+                ref[0] = loaded(level, x0, z0) ? ground(level, x0, z0) : 64;
+            }
+            double front = r * Math.min(1, (age + 1) / (double) Math.max(1, dur)) * 64;
+            while (k[0] < cells.length && cells[k[0]][2] <= front && spend(level)) {
+                int[] c = cells[k[0]++];
+                int x = x0 + c[0], z = z0 + c[1];
+                float n = noise(x * 0.16, 0, z * 0.16, o.seed);
+                double d = print.at(c[0] * fx + c[1] * fz, c[0] * fz - c[1] * fx, n, rnd(x, z, 9));
+                if (Double.isNaN(d) || !loaded(level, x, z)) {
+                    continue;
+                }
+                int h = ground(level, x, z);
+                float q = rnd(x, z, 4);
+                if (d > 0) {
+                    int target = Math.min(h, (int) Math.round(Math.min(h, ref[0]) - d));
+                    if (target < h) {
+                        lower(level, x, z, h, target);
+                        floor(level, x, target, z, noise(x * 0.13, 1, z * 0.13, o.seed + 2) < o.scorch ? 1 : 0, d > 3, q);
+                    }
+                } else if (h <= ref[0] + 3) {
+                    int lift = (int) Math.round(-d);
+                    if (lift > 0) {
+                        lift(level, x, z, h, lift, torn(q));
+                    }
+                }
+            }
+            return k[0] >= cells.length;
+        });
+    }
+
     // The hand's shape (the page's palmPrint mask): > 0 inside, the palm along u (fingers forward), v sideways.
     static double palmMask(double u, double v, double L, boolean left) {
         double m = 1 - Math.hypot(u / (0.58 * L), v / (0.5 * L));

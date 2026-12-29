@@ -78,7 +78,8 @@ public final class SkillIcons {
             }
         }
         if (com.starkinhon.battlegroundsmod.client.fx.LuffyFx.g5Key(power, Minecraft.getInstance().player, slot)) {
-            ResourceLocation g5 = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/skills/rubber_boy/" + slot + "_g5.png");
+            ResourceLocation g5 = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/skills/rubber_boy/" + index(slot)
+                    + (com.starkinhon.battlegroundsmod.client.fx.LuffyFx.giant(power, Minecraft.getInstance().player) ? "_gigante.png" : "_g5.png"));
             if (exists(g5)) {
                 return g5;
             }
