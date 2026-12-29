@@ -13,6 +13,7 @@ import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.V3;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
@@ -25,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 // Real blocks of the place turned to rubber: the faces that can be seen of some blocks, as they are in the world, in one
-// mesh whose every corner the move puts where it wants (the houses his arms pull, the ground lifted like a sheet).
+// mesh whose every corner the move puts where it wants (the houses his arms pull, the ground lifted like a sheet). They carry
+// the light of the place and are drawn before the scene repaints the world, so the moon falls on them as on the ground.
 final class G5Blocos {
     final Peca peca;
     // each corner as it is in the world, in the scene's frame; and where it is now
@@ -51,15 +53,25 @@ final class G5Blocos {
             long seed = s.getSeed(p);
             Vec3 desvio = s.getOffset(level, p);
             for (Direction d : Direction.values()) {
-                if (tudo || Block.shouldRenderFace(s, level, p, d, q.setWithOffset(p, d))) {
+                q.setWithOffset(p, d);
+                if (tudo || Block.shouldRenderFace(s, level, p, d, q)) {
                     sorte.setSeed(seed);
-                    m.faces(level, s, p, desvio, model.getQuads(s, d, sorte));
+                    m.faces(level, s, p, luz(level, q), desvio, model.getQuads(s, d, sorte));
                 }
             }
             sorte.setSeed(seed);
-            m.faces(level, s, p, desvio, model.getQuads(s, null, sorte));
+            m.faces(level, s, p, luz(level, p), desvio, model.getQuads(s, null, sorte));
         }
         return m;
+    }
+
+    // The light at a place; inside something solid, what falls on top of it (it is about to be out in the open).
+    private static int luz(ClientLevel level, BlockPos p) {
+        BlockPos.MutableBlockPos q = p.mutable();
+        for (int i = 0; i < 4 && level.getBlockState(q).isSolidRender(level, q); i++) {
+            q.move(Direction.UP);
+        }
+        return LevelRenderer.getLightColor(level, q);
     }
 
     // What is under some blocks, shown on top of them: the hole they leave when they are lifted.
@@ -73,7 +85,7 @@ final class G5Blocos {
                 s = Blocks.DIRT.defaultBlockState();
             }
             sorte.setSeed(s.getSeed(p));
-            m.faces(level, s, p, Vec3.ZERO, Minecraft.getInstance().getBlockRenderer().getBlockModel(s).getQuads(s, Direction.UP, sorte));
+            m.faces(level, s, p, luz(level, p), Vec3.ZERO, Minecraft.getInstance().getBlockRenderer().getBlockModel(s).getQuads(s, Direction.UP, sorte));
         }
         return new G5Blocos(g, m);
     }
@@ -89,9 +101,11 @@ final class G5Blocos {
                 ix[k++] = i + o;
             }
         }
-        Mesh mesh = new Mesh(ix).data(0, 3, pos).data(1, 3, nor).data(2, 2, Arrays.copyOf(m.uv, cantos * 2)).data(4, 4, Arrays.copyOf(m.cor, cantos * 4));
+        Mesh mesh = new Mesh(ix).data(0, 3, pos).data(1, 3, nor).data(2, 2, Arrays.copyOf(m.uv, cantos * 2)).data(3, 2, Arrays.copyOf(m.luz, cantos * 2))
+                .data(4, 4, Arrays.copyOf(m.cor, cantos * 4));
         peca = g.P.new Peca("g5_bloco", mesh, UltGl.SOLIDA, 1, true);
         peca.textura = TextureAtlas.LOCATION_BLOCKS;
+        peca.mundo = true;
     }
 
     boolean vazio() {
@@ -125,18 +139,19 @@ final class G5Blocos {
 
     private static final class Montagem {
         private final G5Golpe g;
-        private float[] pos = new float[1536], uv = new float[1024], cor = new float[2048];
+        private float[] pos = new float[1536], uv = new float[1024], luz = new float[1024], cor = new float[2048];
         private int n;
 
         Montagem(G5Golpe g) {
             this.g = g;
         }
 
-        void faces(ClientLevel level, BlockState s, BlockPos p, Vec3 desvio, List<BakedQuad> quads) {
+        void faces(ClientLevel level, BlockState s, BlockPos p, int claro, Vec3 desvio, List<BakedQuad> quads) {
             for (BakedQuad quad : quads) {
                 if ((n + 4) * 4 > cor.length) {
                     pos = Arrays.copyOf(pos, pos.length * 2);
                     uv = Arrays.copyOf(uv, uv.length * 2);
+                    luz = Arrays.copyOf(luz, luz.length * 2);
                     cor = Arrays.copyOf(cor, cor.length * 2);
                 }
                 int c = quad.isTinted() ? Minecraft.getInstance().getBlockColors().getColor(s, level, p, quad.getTintIndex()) : -1;
@@ -153,6 +168,8 @@ final class G5Blocos {
                     pos[n * 3 + 2] = (float) q.z;
                     uv[n * 2] = Float.intBitsToFloat(d[o + 4]);
                     uv[n * 2 + 1] = Float.intBitsToFloat(d[o + 5]);
+                    luz[n * 2] = ((claro & 0xFFFF) + 8) / 256f;
+                    luz[n * 2 + 1] = ((claro >> 16 & 0xFFFF) + 8) / 256f;
                     cor[n * 4] = (c >> 16 & 255) / 255f;
                     cor[n * 4 + 1] = (c >> 8 & 255) / 255f;
                     cor[n * 4 + 2] = (c & 255) / 255f;

@@ -644,7 +644,7 @@ public abstract class SoulBoss extends Monster {
     }
 
     private boolean stillHunting(LivingEntity target) {
-        if (!target.isAlive() || target.isRemoved() || target.level() != level()) {
+        if (!target.isAlive() || target.isRemoved() || target.level() != level() || target instanceof JoyBoyEntity j && j.caido()) {
             return false;
         }
         return !(target instanceof Player player) || !(player.isCreative() || player.isSpectator()

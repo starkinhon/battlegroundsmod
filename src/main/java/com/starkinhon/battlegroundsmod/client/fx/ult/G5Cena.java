@@ -232,6 +232,7 @@ public final class G5Cena {
             g.antes = g.t;
             g.t = g.ini + (now - g.nasc) / 20;
             g.pintado = 0;
+            g.P.mundoFeito = false;
             g.sumido = g.deitado = g.sombra = false;
             if (g.corta < 0) {
                 g.arruma(g.t);
@@ -449,6 +450,22 @@ public final class G5Cena {
 
     // ---------- the pieces ----------
 
+    // The blocks of the world the moves pull and lift, before the moon and the ults repaint it (UltCena). True = drew.
+    static boolean blocosCedo(Matrix4f olho, Matrix4f lente) {
+        if (CENAS.isEmpty()) {
+            return false;
+        }
+        atualiza(UltCena.parcial());
+        Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        boolean tem = false;
+        for (G5Golpe g : CENAS) {
+            if (g.corta < 0 && g.ancora.distanceToSqr(cam) < g.longe() * g.longe()) {
+                tem |= g.P.mundo(comuns(g, olho, lente));
+            }
+        }
+        return tem;
+    }
+
     // Inside FxWorld's pass, over the finished world.
     public static void quadro(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
@@ -468,6 +485,9 @@ public final class G5Cena {
                 if (g.corta < 0 && g.pintado < 2 && g.ancora.distanceToSqr(cam) < g.longe() * g.longe()) {
                     g.P.desenha(comuns(g, event.getModelViewMatrix(), event.getProjectionMatrix()), FxShaders.flat(), g.pintado == 1 ? G5Pecas.LEVES : G5Pecas.TODAS);
                 }
+                // the same frame again (the game is paused): everything goes in again
+                g.pintado = 0;
+                g.P.mundoFeito = false;
             }
         } catch (RuntimeException e) {
             BattlegroundsMod.LOGGER.error("The Gear 5 pieces failed to draw", e);
@@ -492,9 +512,11 @@ public final class G5Cena {
         BlockPos p = BlockPos.containing(g.ancora.add(0, 1, 0));
         float claro = Math.max(level.getBrightness(LightLayer.SKY, p) * UltCena.dia(level), level.getBrightness(LightLayer.BLOCK, p)) / 15f;
         float r = mc.options.getEffectiveRenderDistance() * 16f;
+        mc.gameRenderer.lightTexture().turnOnLightLayer();
+        UltGl.texture("uLuzes", RenderSystem.getShaderTexture(2));
         float[] nevoa = RenderSystem.getShaderFogColor();
         u.mat("viewMatrix", vista).mat("projectionMatrix", lente).set("uCam", (float) c.x, (float) c.y, (float) c.z)
-                .set("uT", (float) g.t).set("uDark", UltCena.coberto() ? 0 : 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
+                .set("uT", (float) g.t).set("uDark", UltCena.coberto() ? 0 : 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f).set("uNevoa", r - Mth.clamp(r / 10, 4, 64), r).set("uGira", (float) g.yaw)
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
