@@ -160,7 +160,12 @@ public final class Stamina {
         }
         PowerData data = entity.getData(ModAttachments.POWER);
         double max = max(entity);
-        data.stamina = (float) Math.min(max, get(entity) + max * percent / 100.0);
+        data.stamina = (float) Math.min(max, get(entity) + max * percent * back(entity) / 100.0);
+    }
+
+    // How fast entity's stamina comes back (1 = everyone's).
+    private static double back(LivingEntity entity) {
+        return com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.is(entity) ? com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.STAMINA_BACK : 1;
     }
 
     private static void take(LivingEntity entity, float amount) {
@@ -227,7 +232,7 @@ public final class Stamina {
                 && !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.draining(entity)
                 && !(entity instanceof net.minecraft.world.entity.player.Player player && com.starkinhon.battlegroundsmod.universe.Flight.paying(player))) {
             // (moving through the air pays stamina, so it does not fill back up then; floating still in the air does)
-            data.stamina = (float) Math.min(max, now + max * spec.regenForaDeCombatePorSegundo() / 100.0 / 20.0);
+            data.stamina = (float) Math.min(max, now + max * spec.regenForaDeCombatePorSegundo() * back(entity) / 100.0 / 20.0);
         }
         if (!data.abilityHeld) {
             data.chargeLeft = 0;
