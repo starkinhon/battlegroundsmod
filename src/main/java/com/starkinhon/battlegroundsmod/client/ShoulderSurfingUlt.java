@@ -5,7 +5,6 @@ package com.starkinhon.battlegroundsmod.client;
 import java.lang.reflect.Method;
 
 import com.mojang.logging.LogUtils;
-import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
@@ -18,7 +17,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-// The light camera of the big attacks (UltCena.ombro) on top of Shoulder Surfing's camera (Stark 2026-12-28), so whoever
+// The light camera of the big attacks (UltCena.ombro) and of the Gears 3, 4 and 5 (GearCamera) on top of Shoulder Surfing's camera (Stark 2026-12-28), so whoever
 // plays with that mod sees it too. Shoulder Surfing places its camera as always, with the player's own distance, side and
 // smoothness; the attack only adds to that place, from nothing back to nothing.
 //
@@ -62,7 +61,7 @@ public final class ShoulderSurfingUlt {
                 || mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK || player.isSleeping() || player.isSpectator()) {
             return null;
         }
-        float[] ult = UltCena.ombro(partialTick);
+        float[] ult = GearCamera.add(partialTick, 1);
         if (ult == null) {
             return null;
         }

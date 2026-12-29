@@ -131,11 +131,11 @@ public final class ShoulderCam {
         side = wasActive ? side + (wantSide - side) * (1 - Math.exp(-dt * 10)) : wantSide;
 
         double back = BACK[Mth.clamp(FxConfig.get(FxConfig.COMBAT_CAMERA_DISTANCE), 0, BACK.length - 1)];
-        // the light camera of a big attack of theirs: a little further, higher, tilted up. The aim never moves, only the camera.
+        // the light camera of a big attack of theirs, or their Gear 3, 4 or 5: further, higher, tilted up. The aim never moves, only the camera.
         double out = SIDE * side, high = UP;
         float tilt = 0;
         Vec3 view = look, viewUp = up, orbit = look;
-        float[] ult = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.ombro(partialTick);
+        float[] ult = GearCamera.add(partialTick, reachBehind);
         if (ult != null) {
             back += ult[0];
             out += ult[1] * side;
@@ -220,7 +220,10 @@ public final class ShoulderCam {
 
     // The field of view the world is drawn with this frame (after every other mod's change), for the crosshair.
     public static void onFov(net.neoforged.neoforge.client.event.ViewportEvent.ComputeFov event) {
-        fov = event.getFOV();
+        // the hand is drawn after the world with its own fixed 70: that one is not the world's
+        if (event.usedConfiguredFov()) {
+            fov = event.getFOV();
+        }
     }
 
     // With the camera right against the head (a wall behind), the player's own body would cover the screen.
