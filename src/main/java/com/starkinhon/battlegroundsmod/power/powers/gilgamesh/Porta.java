@@ -93,12 +93,13 @@ public final class Porta {
                 return true;
             }
         }
-        return false;
+        // (every teleport of the mod asks here: under the ring of Luffy's Kaminari it is the same)
+        return com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.locks(who, to);
     }
 
     // The same for the jumps inside a move already going: a step beside someone is not a way out.
     public static boolean lockedJump(LivingEntity who, Vec3 to) {
-        return !OPEN.isEmpty() && who.position().distanceToSqr(to) > 36 && locked(who, to);
+        return who.position().distanceToSqr(to) > 36 && locked(who, to);
     }
 
     public static void plan(LivingEntity caster) {

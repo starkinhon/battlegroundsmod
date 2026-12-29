@@ -97,6 +97,7 @@ public final class PowerEvents {
         com.starkinhon.battlegroundsmod.combat.BlocosVoando.clear();
         com.starkinhon.battlegroundsmod.boss.BossFalas.clear();
         Freeze.clear();
+        com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.clear();
         com.starkinhon.battlegroundsmod.combat.Hurl.clear();
         Intangible.clear();
         com.starkinhon.battlegroundsmod.combat.Capture.clear();

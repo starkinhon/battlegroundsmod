@@ -34,8 +34,9 @@ public final class Stun {
     // full: the whole length on bosses too (no boss resistance), for the stuns meant to land in full (Gojo's Expansão de
     // 0,2 s).
     public static void apply(LivingEntity target, int ticks, boolean full) {
-        // Kakashi up in his Susanoo (V): no stun cuts it
-        if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.stunProof(target)) {
+        // Kakashi up in his Susanoo (V), Luffy with the Kaminari's lightning in his hand: no stun cuts it
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.stunProof(target)
+                || com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.armored(target)) {
             return;
         }
         // a guard that just blocked the hit this stun comes with keeps standing (Defense.absorbsStun)
