@@ -1067,6 +1067,8 @@ public final class UltCena {
             RenderSystem.applyModelViewMatrix();
         }
         UltGl.begin();
+        main.bindWrite(true);
+        mexeu |= G5Cena.blocosCedo(vista, lente);
         for (UltAto x : ATOS) {
             if (!coberto && x.centro().distanceTo(cam) < 260) {
                 main.bindWrite(true);

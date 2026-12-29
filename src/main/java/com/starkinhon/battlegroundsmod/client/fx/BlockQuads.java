@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
@@ -32,7 +33,8 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 
 // What BlockRenderDispatcher.renderSingleBlock puts in the buffers, with the model's faces looked up once per block state
 // instead of once per flying block and frame: thousands of blocks in the air asked for the same few models over and over
-// (Stark 2026-12-27). Same vertices, same order, same colours, light and normals.
+// (Stark 2026-12-27). Same vertices, same order, same light and normals; only the tint
+// is the biome's.
 final class BlockQuads {
     // x, y, z, u, v of each vertex
     private static final int F = 5;
@@ -44,6 +46,8 @@ final class BlockQuads {
     }
 
     private static final Map<BlockState, Cooked> CACHE = new IdentityHashMap<>();
+    // the grass and the leaves take the colour of the biome one is in, not the game's colour for an item
+    private static final BlockPos.MutableBlockPos ONDE = new BlockPos.MutableBlockPos();
     private static final Vector3f P = new Vector3f(), N = new Vector3f();
 
     private BlockQuads() {
@@ -63,7 +67,7 @@ final class BlockQuads {
         }
         int tint = -1;
         if (c.tint) {
-            int i = Minecraft.getInstance().getBlockColors().getColor(state, null, null, 0);
+            int i = Minecraft.getInstance().getBlockColors().getColor(state, Minecraft.getInstance().level, ONDE.set(Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition()), 0);
             tint = 0xFF000000 | channel(i >> 16) << 16 | channel(i >> 8) << 8 | channel(i);
         }
         int block = light & 0xFFFF, sky = light >> 16 & 0xFFFF;
