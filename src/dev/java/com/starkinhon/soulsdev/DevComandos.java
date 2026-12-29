@@ -429,7 +429,7 @@ public final class DevComandos {
         return e.getId();
     }
 
-    private static final List<String> ULTS = List.of("enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua");
+    private static final List<String> ULTS = List.of("enuma", "terremoto", "hado", "soco", "kong", "kaminari", "dominio", "lua");
 
     private static int ult(CommandContext<CommandSourceStack> c, Collection<? extends Entity> quem) {
         String nome = StringArgumentType.getString(c, "nome");
@@ -450,6 +450,11 @@ public final class DevComandos {
                         java.lang.reflect.Method m = Class.forName(base + "luffy.LuffyMoves").getDeclaredMethod("fire", LivingEntity.class, ServerLevel.class, int.class, int.class);
                         m.setAccessible(true);
                         m.invoke(null, vivo, level, 3, 3);
+                    }
+                    case "kaminari" -> {
+                        java.lang.reflect.Method m = Class.forName(base + "luffy.LuffyMoves").getDeclaredMethod("fire", LivingEntity.class, ServerLevel.class, int.class, int.class);
+                        m.setAccessible(true);
+                        m.invoke(null, vivo, level, 3, 4);
                     }
                     case "dominio" -> chama(base + "jinwoo.Dominio", "use", vivo, level);
                     case "lua" -> com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonFormSkill.sixteenth(vivo, level);

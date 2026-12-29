@@ -73,6 +73,10 @@ public final class GearCamera {
         if (ult == null) {
             return new float[] {back, side, high, 0, 0};
         }
+        if (ult[5] > 0) {
+            // an attack of the Gear itself (Luffy's Kaminari): it starts from the Gear's camera and comes back to it
+            return new float[] {ult[0] + back, ult[1] + side, ult[2] + high, ult[3], ult[4]};
+        }
         return new float[] {Math.max(ult[0], back), Math.max(ult[1], side), Math.max(ult[2], high), ult[3], ult[4]};
     }
 

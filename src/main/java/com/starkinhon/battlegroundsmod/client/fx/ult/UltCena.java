@@ -321,6 +321,11 @@ public final class UltCena {
         }
     }
 
+    // Luffy's Kaminari (KaminariFx): he goes.
+    public static void kaminari(com.starkinhon.battlegroundsmod.client.fx.KaminariFx.Voo voo, Vec3 frente) {
+        poe(new AtoKaminari(voo, frente, agora()));
+    }
+
     // The Domínio do Monarca (JwDominio.receive), t seconds old.
     public static void dominio(int id, Vec3 pos, float t) {
         for (UltAto a : ATOS) {
@@ -521,10 +526,10 @@ public final class UltCena {
     }
 
     // What the combat camera adds to its place: behind, side, up (blocks), up-tilt (degrees) and how much of that tilt the
-    // camera's place follows. Null = nothing going on.
+    // camera's place follows; the last one: 1 = on top of the Gear's camera. Null = nothing going on.
     public static float[] ombro(float partial) {
         Lente c = lente(partial);
-        return c == null ? null : new float[] {c.d - 4, c.lado - .95f, c.alto - .15f, c.sobe, c.orb};
+        return c == null ? null : new float[] {c.d - 4, c.lado - .95f, c.alto - .15f, c.sobe, c.orb, c.soma ? 1 : 0};
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {
@@ -738,6 +743,7 @@ public final class UltCena {
             case "genki" -> new float[] {.28f, .68f, 1.15f};
             case "soco" -> new float[] {.95f, .97f, 1};
             case "kong" -> new float[] {1.15f, .3f, .2f};
+            case "kaminari" -> new float[] {1.15f, .92f, .42f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
             default -> new float[] {1, 1, 1};
@@ -861,16 +867,15 @@ public final class UltCena {
         boolean medio = FxConfig.effectQuality() < 2;
         int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
         for (UltAto x : ATOS) {
-            if (!x.volLiga || x.centro().distanceTo(cam) > 420) {
+            if (x.centro().distanceTo(cam) > 420) {
                 continue;
             }
-            fumaca = UltGl.fit(fumaca, w / parte, h / parte, false);
-            fumaca.bindWrite(true);
-            UltGl.texture("uProf", hdr.getDepthTextureId());
-            UltGl.screen("vol_" + x.nome, x.v, new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos), false);
-            hdr.bindWrite(true);
-            UltGl.texture("uE", fumaca.getColorTextureId());
-            UltGl.screen("mistura", x.v, new Vals().set("uGan", x.ganhoVol), true);
+            if (x.volLiga) {
+                volume(x, "vol_" + x.nome, new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos), w / parte, h / parte);
+            }
+            if (x.vol2 != null && x.vol2Liga) {
+                volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w / parte, h / parte);
+            }
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         if (brilha) {
@@ -889,6 +894,16 @@ public final class UltCena {
             main.copyDepthFrom(hdr);
             FxPost.refreshDepth();
         }
+    }
+
+    private static void volume(UltAto x, String shader, Vals own, int w, int h) {
+        fumaca = UltGl.fit(fumaca, w, h, false);
+        fumaca.bindWrite(true);
+        UltGl.texture("uProf", hdr.getDepthTextureId());
+        UltGl.screen(shader, x.v, own, false);
+        hdr.bindWrite(true);
+        UltGl.texture("uE", fumaca.getColorTextureId());
+        UltGl.screen("mistura", x.v, new Vals().set("uGan", x.ganhoVol), true);
     }
 
     private static void pesa(UltAto a, float longe) {

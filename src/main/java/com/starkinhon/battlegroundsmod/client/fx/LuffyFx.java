@@ -122,6 +122,8 @@ public final class LuffyFx {
         boolean armOn, hideArms, hidden;
         // his real shoulders (right, left) as last drawn, from his feet, and when (keepJoints)
         final Vec3[] joints = {Vec3.ZERO, Vec3.ZERO};
+        // and where his right hand hangs (the Kaminari's lightning is in it)
+        Vec3 hand = Vec3.ZERO;
         double jointsAt = -100;
         double flip = -1, spin, lift, balloon;
         int lookLv;
@@ -196,7 +198,7 @@ public final class LuffyFx {
     private static final List<Rubber> RUBBERS = new ArrayList<>();
     private static final Map<Integer, Squash> SQUASH = new HashMap<>();
     public static boolean active() {
-        if (!BURSTS.isEmpty() || !RUBBERS.isEmpty() || !SQUASH.isEmpty() || HakiFx.active()) {
+        if (!BURSTS.isEmpty() || !RUBBERS.isEmpty() || !SQUASH.isEmpty() || HakiFx.active() || KaminariFx.active()) {
             return true;
         }
         double now = ScreenFx.now();
@@ -214,6 +216,7 @@ public final class LuffyFx {
         RUBBERS.clear();
         SQUASH.clear();
         HakiFx.clear();
+        KaminariFx.clear();
     }
 
     // The Gear that Luffy is in now, 2 to 5, or 0 (client/GearCamera).
@@ -335,7 +338,33 @@ public final class LuffyFx {
             Vector3f p = pose.last().pose().transformPosition(new Vector3f(arms[i].x / 16f, arms[i].y / 16f, arms[i].z / 16f));
             bd.joints[i] = new Vec3(p.x + cam.x - feet.x, p.y + cam.y - feet.y, p.z + cam.z - feet.z);
         }
+        pose.pushPose();
+        m.rightArm.translateAndRotate(pose);
+        Vector3f h = pose.last().pose().transformPosition(new Vector3f(-0.5f / 16, 9.4f / 16, 0));
+        pose.popPose();
+        bd.hand = new Vec3(h.x + cam.x - feet.x, h.y + cam.y - feet.y, h.z + cam.z - feet.z);
         bd.jointsAt = ScreenFx.now();
+    }
+
+    // His right shoulder and right hand as last drawn, in the world, for the Kaminari's scene (ult/AtoKaminari). Null when
+    // his body isn't drawn.
+    public static Vec3 ombro(int id) {
+        return junta(id, false);
+    }
+
+    public static Vec3 mao(int id) {
+        return junta(id, true);
+    }
+
+    private static Vec3 junta(int id, boolean mao) {
+        Body b = BODIES.get(id);
+        ClientLevel level = Minecraft.getInstance().level;
+        Entity e = level == null ? null : level.getEntity(id);
+        double now = ScreenFx.now();
+        if (b == null || e == null || now - b.jointsAt > 2 || now < b.jointsAt) {
+            return null;
+        }
+        return e.getPosition(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)).add(mao ? b.hand : b.joints[0]);
     }
 
     private static Vec3 tAim() {
@@ -510,6 +539,11 @@ public final class LuffyFx {
                 Body bd = body(id);
                 int key = (int) a, gear = (int) b;
                 bd.holding = false;
+                if (key == 3 && gear == 4) {
+                    // the Kaminari runs by its own messages (LUFFY_RAIO)
+                    bd.move = null;
+                    return;
+                }
                 Frame f = Frame.of(pos, dir);
                 // a big Luffy's eye is higher: without a target the move goes where he looks
                 Entity self = mc.level.getEntity(id);
@@ -536,6 +570,22 @@ public final class LuffyFx {
                 if (key == 3 && gear == 3) {
                     UltCena.kong(id, false, pos, dir);
                     OpmBlocks.remember(f, -3, 3, 0, 46, (x, z) -> true);
+                }
+            }
+            case SubNet.LUFFY_RAIO -> {
+                Body bd = body(id);
+                KaminariFx.Voo voo = KaminariFx.receive(id, pos, dir, a, (int) c);
+                if (voo != null && (int) c == com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.GO) {
+                    bd.holding = false;
+                    bd.move = null;
+                    UltCena.kaminari(voo, dir);
+                } else if (voo != null && (int) c == com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.THROWN) {
+                    // the ground it will open, as it is now
+                    for (int x = -9; x <= 9; x++) {
+                        for (int z = -9; z <= 9; z++) {
+                            OpmBlocks.remember(Mth.floor(pos.x) + x, Mth.floor(pos.z) + z);
+                        }
+                    }
                 }
             }
             case SubNet.LUFFY_G5 -> {
@@ -600,6 +650,10 @@ public final class LuffyFx {
                 }
             }
             case SubNet.LUFFY_RUBBER -> {
+                if (UltCena.cobre(KaminariFx.SKILL) && UltCena.anel(pos)) {
+                    // the Kaminari's scene lifts the ground itself
+                    return;
+                }
                 if (RUBBERS.size() > 6) {
                     RUBBERS.remove(0);
                 }
@@ -888,8 +942,14 @@ public final class LuffyFx {
             Vec3 look = bd.move != null ? bd.move.look : e.getViewVector(partial);
             F = Frame.of(feet, look);
             // G5: the Conqueror's haki leaks out of him (red and yellow bolts)
-            if (bd.g5Until > now) {
+            // (not during the Kaminari: its red waves and bolts would run over the lightning's own)
+            KaminariFx.Voo voo = KaminariFx.de(bd.id);
+            if (bd.g5Until > now && (voo == null || !voo.vivo() || voo.pousou >= 0)) {
                 HakiFx.leak(e, now, dt, SELF_FP);
+            }
+            if (voo != null) {
+                kaminari(bd, voo, voo.s(now), partial, e);
+                continue;
             }
             if (bd.move != null) {
                 Move m = bd.move;
@@ -1723,7 +1783,8 @@ public final class LuffyFx {
             case 1 -> mergulho(m);
             case 2 -> fusen(m);
             case 3 -> kongGun(m, look(3, 1), true);
-            default -> kaminari(m);
+            default -> {
+            }
         }
     }
 
@@ -1830,124 +1891,130 @@ public final class LuffyFx {
         solidBox(m, 0, -0.05, 1.0, 0.3, 0.3, 0.04, BAND, false);
     }
 
-    // G5: Kaminari: he pulls the lightning from the clouds, it turns to rubber in his hand and he throws it
-    private static void kaminari(Move m) {
-        double u = U, T1 = 0.16, T2 = 0.62, T3 = 1.0, T4 = 1.13;
+    // G5: the Kaminari (KaminariFx keeps its clock): the rubber arm up to the lightning, his own way of throwing it, the
+    // jolts. The sky, the clouds, the lightning and the burst are UltCena's (ult/AtoKaminari); with that off (option, shader
+    // pack, low quality) the same moments show with the effects drawn here.
+    private static void kaminari(Body bd, KaminariFx.Voo v, float s, float partial, Entity e) {
+        KaminariFx.quadro(NOW, partial);
+        setLook(bd, 4, 1);
         collar(1);
-        Vec3 sh = shoulder(), c = C;
-        double storm = u < T2 ? 1 : 1 - smooth((u - T2) / 0.4);
-        OpmFx.storm(FEET, (float) storm);
-        Arm a = look(4, 1);
-        a.n = 4;
-        a.from = sh;
-        boolean armOn = true;
-        if (u < T1) {
-            a.aim = UP(0.9, 60, 1.5);
-            a.L = 77.2;
-            a.fs = 4;
-            a.infl = 2.2;
-            a.amp = 0.9;
-            a.ph = TIME * 5;
-            Vec3 hand = sh.add(a.aim.subtract(sh).normalize().scale(a.L + 0.5 * a.fs));
-            a.lit = 1.6;
-            a.litOff = 6;
-            bolt(0, hand.add(D(4, 60, -3)), hand, 0.9, 5, 0, 0, 18, false, 14, true);
-            bolt(1, hand, sh.add(0, 1.2, 0), 0.55, 2.2, 0, 0, 40, false, 14, true);
-            bolt(2, hand.add(D(-14, 40, 6)), hand.add(D(-2, 8, 1)), 0.4, 3, 0, 0, 12, false, 14, true);
-            if (!m.hit) {
-                m.hit = true;
-                impact(FEET, I3, 0xFFF4A0);
-                OpmFx.shake(FEET, 1.6);
-                OpmFx.whiteCut(FEET, NOW);
-            }
-        } else if (u < T2) {
-            double k = smooth((u - T1) / (T2 - T1));
-            a.aim = UP(0.9, 60, 1.5 - 1.5 * k);
-            a.L = lerp(77.2, 1.6, Math.pow(k, 0.7));
-            a.fs = lerp(4, 1.6, k);
-            a.infl = lerp(2.2, 1.4, k);
-            a.amp = 0.9 * (1 - k) + 0.2;
+        boolean cena = UltCena.cobre(KaminariFx.SKILL);
+        OpmFx.caption(FEET, JP[3][4], PT[3][4], (float) (s < 0.08 ? s / 0.08 : s < 1.1 ? 1 : Math.max(0, 1 - (s - 1.1) / 0.25)));
+        Vec3 sh = shoulder(), hand = realShoulder(false) == null ? sh.add(0, -0.5, 0) : FEET.add(bd.hand.scale(1 / GS));
+        KaminariFx.Braco b = v.braco(s, FEET, sh, hand);
+        if (b.estica()) {
+            Arm a = look(4, 1);
+            a.from = sh;
+            a.aim = sh.add(b.vai().scale(60));
+            a.fs = b.punho();
+            a.L = Math.max(0.75, b.comprido() - 0.15 * a.fs);
+            a.infl = 1.5;
+            a.n = 4;
+            a.amp = b.onda();
             a.ph = TIME * 8;
-            Vec3 hand = sh.add(a.aim.subtract(sh).normalize().scale(a.L + 0.5 * a.fs));
-            double len = lerp(30, 7, k);
-            a.lit = 0.45;
+            a.lit = s > KaminariFx.PEGA && s < v.joga ? 0.45 : 0;
             a.litOff = 1;
-            bolt(0, hand, hand.add(0, len, 0), lerp(0.9, 0.55, k), lerp(4, 0.35, k), 1.4 * k, 0, lerp(18, 6, k), k > 0.3, 18, false);
-            if (u > 0.4 && !m.said1) {
-                m.said1 = true;
-                say(m.id, "boing boing...", false);
-            }
-        } else if (u < T3) {
-            double k = smooth((u - T2) / (T3 - T2));
-            a.aim = UP(0.6, 3, -1.2 * k);
-            a.L = 1.4;
-            a.fs = 1.6;
-            a.amp = 0.15;
-            Vec3 hand = sh.add(a.aim.subtract(sh).normalize().scale(a.L + 0.5 * a.fs)), dc = c.subtract(hand).normalize();
-            Vec3 tip = hand.add(dc.scale(7)).add(0, 1.6 * (1 - k), 0);
-            a.lit = 0.4;
-            a.litOff = 0.5;
-            bolt(0, hand.add(dc.scale(-2.5)), tip, 0.5, 0.35, 0.9 + 0.4 * Math.sin(u * 22), 0.8 * Math.sin(u * 17), 6, true, 26, false);
-            if (!m.said2) {
-                m.said2 = true;
-                say(m.id, "Shishishi!", false);
-            }
-        } else if (u < T4) {
-            double k = (u - T3) / (T4 - T3);
-            a.aim = c;
-            a.L = lerp(1.4, 4, smooth(k));
-            a.fs = 1.6;
-            Vec3 hand = sh.add(c.subtract(sh).normalize().scale(a.L)), dir = c.subtract(hand).normalize(), head = lerp(hand, c, Math.pow(k, 0.8));
-            bolt(0, head.add(dir.scale(-7)), head, 0.5, 0.35, 1.1 * Math.sin(u * 30), 0.9 * Math.sin(u * 25), 6, true, 30, false);
-        } else {
-            double w = u - T4;
-            if (at(T4)) {
-                impact(c, I7, 0xFFF4A0);
-                OpmFx.shake(c, 3);
-                shock(c, 3.4f, 0xFFF2A0, 0.8f);
-                OpmFx.lines(NOW);
-                OpmFx.flash(c, 3);
-                squash(PANCAKE_K);
-                say(m.id, "BZZZT!", true);
-                for (int i = 0; i < 6; i++) {
-                    burst(c, D(Math.cos(i), Math.sin(i * 1.7), 0.3), 2.4 + rnd(), 0.3, 0.9, 0, 0.3, i * 0.01, 0xFFF0A0, 3);
-                }
-                burst(c, D(0, 0, 1), 6, 0.36, 0, 22, 0, 0, 0xFFF0A0, 0);
-                for (int i = 0; i < 260; i++) {
-                    double g = rnd() * 6.283, r = 1 + rnd() * 7, sp = 2 + rnd() * 7;
-                    deb(TG, Math.cos(g) * r, 0.3, Math.sin(g) * r, Math.cos(g) * sp, 9 + rnd() * 16, Math.sin(g) * sp, 0.12 + Math.pow(rnd(), 2) * 0.5, false, true);
-                }
-            }
-            if (w < 0.55) {
-                // the lightning breaks in branches running over the ground (a new drawing every frame)
-                double fl = Math.max(0, 1 - w / 0.55);
-                for (int i = 0; i < 4; i++) {
-                    double an = i * 1.57 + w * 3 + rnd() * 0.6;
-                    if (rnd() < 0.8 * fl) {
-                        bolt(1 + i, c, TG.add(D(Math.cos(an) * (3 + 5 * rnd()), 0.1, Math.sin(an) * (3 + 5 * rnd()))), 0.18 * fl + 0.05, 0.9, 0, 0, 10, false, 14, true);
-                    }
-                }
-            }
-            armOn = w < 0.5;
-            a.aim = c;
-            a.L = lerp(4, 0.9, smooth(w / 0.5));
-        }
-        if (armOn) {
             drawArm(a);
             B.armOn = true;
         }
+        if (!v.vivo()) {
+            return;
+        }
+        // the jolts, for who is near
+        double[][] trancos = {{KaminariFx.PULA, 0.5}, {KaminariFx.PEGA, 1.3}, {KaminariFx.SOLTA, 0.7}, {v.joga, 0.8}, {v.bate, 0.9}, {v.bum, 3}};
+        for (int i = 0; i < trancos.length; i++) {
+            if (s >= trancos[i][0] && (v.marcas & 1 << i) == 0) {
+                v.marcas |= 1 << i;
+                Vec3 at = i >= 4 && v.ring != null ? v.ring : i == 0 ? v.foot : FEET;
+                OpmFx.shake(at, trancos[i][1]);
+                if (i == 0) {
+                    OpmFx.ring(v.foot, 5, 0.5f);
+                }
+                if (!cena) {
+                    momento(i, at);
+                }
+            }
+        }
+        if (!cena) {
+            simples(v, s, b);
+        }
     }
 
-    private static final float[] BOLT_SEED = new float[BOLT_N];
+    private static void momento(int qual, Vec3 at) {
+        if (qual == 1) {
+            impact(at, I3, 0xFFF4A0);
+        } else if (qual == 4) {
+            shock(at, 1.4f, 0xFFF2A0, 0.4f);
+        } else if (qual == 5) {
+            impact(at, I5, 0xFFF4A0);
+            shock(at, 3.4f, 0xFFF2A0, 0.8f);
+            OpmFx.lines(NOW);
+            OpmFx.flash(at.add(0, 2, 0), 6);
+            OpmFx.ring(at, 24, 1.1f);
+            for (int i = 0; i < 10; i++) {
+                double an = i / 10.0 * 6.283;
+                burst(at.add(0, 1.5, 0), new Vec3(Math.cos(an), 0.35 + rnd() * 0.5, Math.sin(an)), 7 + rnd() * 5, 0.45, 0.9, 0, 0.3, i * 0.01, 0xFFF0A0, 4);
+            }
+        }
+    }
+
+    // The lightning and the ring without the scene.
+    private static void simples(KaminariFx.Voo v, float s, KaminariFx.Braco b) {
+        double storm = smooth(s / 1.1) * (1 - smooth((s - v.bum - 0.3) / 1.2));
+        OpmFx.storm(FEET, (float) storm * 0.45f);
+        Vec3 fist = b.mao();
+        if (s >= KaminariFx.PEGA && s < KaminariFx.SOLTA) {
+            bolt(0, fist.add(0, 40, 0), fist, 0.9, 4, 0, 0, 18, LUZ, 14, true);
+            bolt(1, fist, FEET.add(0, 1.2, 0), 0.4, 2.2, 0, 0, 40, LUZ, 14, true);
+        } else if (s >= KaminariFx.SOLTA && s < v.joga && v.ring != null) {
+            Vec3 d = v.ring.subtract(fist).normalize();
+            bolt(0, fist.subtract(d.scale(1.5)), fist.add(d.scale(6)), 0.26, 0.35, 0.9 + 0.4 * Math.sin(s * 22), 0.8 * Math.sin(s * 17), 6, TOON, 26, false);
+        } else if (s >= v.joga && s < v.bate && v.ring != null) {
+            Vec3 from = FEET.add(0, 1.4, 0), d = v.ring.subtract(from), n = d.normalize(), head = from.add(d.scale((s - v.joga) / (v.bate - v.joga)));
+            bolt(0, head.subtract(n.scale(12)), head, 0.9, 0.35, 1.1 * Math.sin(s * 30), 0.9 * Math.sin(s * 25), 6, TOON, 30, false);
+        } else if (s >= v.bate && s < v.bum && v.ring != null) {
+            double w = s - v.bate, sway = 3 * Math.exp(-w * 3);
+            Vec3 n = FEET.subtract(v.ring).normalize();
+            bolt(0, v.ring.add(n.scale(17)).add(Math.sin(w * 44) * sway, 0, Math.cos(w * 44) * sway * 0.4), v.ring.add(0, -1, 0), 1.2 + w * 2, 0.35, 1.2, 0, 6, TOON, 40, false);
+        } else if (s >= v.bum && s < v.bum + 1.1 && v.ring != null) {
+            double w = s - v.bum, fl = 1 - w / 1.1;
+            for (int i = 0; i < BOLT_N; i++) {
+                double an = i / (double) BOLT_N * 6.283 + rnd() * 0.9, r = (8 + 18 * rnd()) * Math.min(1, 0.4 + w * 3);
+                if (rnd() < 0.35 + 0.65 * fl) {
+                    Vec3 to = new Vec3(v.ring.x + Math.cos(an) * r, 0, v.ring.z + Math.sin(an) * r);
+                    bolt(i, v.ring.add(0, 4 * fl, 0), new Vec3(to.x, groundY(to.x, to.z), to.z), 0.5 * fl + 0.1, 1.6, 0, 0, 10, i % 2 == 0 ? TOON : LUZ, 14, true);
+                }
+            }
+        }
+        // the warning on the ground: a ring of small lightning that closes until he throws
+        if (v.ring != null && s > KaminariFx.MIRA - 0.1 && s < v.bate) {
+            Vec3 c = v.ring.add(0, 0.25, 0);
+            double R = com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.RING, in = lerp(R * 0.92, R * 0.12, v.fecha(s));
+            for (int i = 0; i < RING_N; i++) {
+                double a0 = i / (double) RING_N * 6.283 + s * 0.4, a1 = a0 + 6.283 / RING_N;
+                bolt(BOLT_N + i, c.add(Math.cos(a0) * R, 0, Math.sin(a0) * R), c.add(Math.cos(a1) * R, 0, Math.sin(a1) * R), 0.22, 0.5, 0, 0, 6, ANEL, 14, false);
+                if (i % 2 == 0) {
+                    a1 = a0 + 12.566 / RING_N;
+                    bolt(BOLT_N + RING_N + i / 2, c.add(Math.cos(a0) * in, 0, Math.sin(a0) * in), c.add(Math.cos(a1) * in, 0, Math.sin(a1) * in), 0.15, 0.4, 0, 0, 5, ANEL, 14, false);
+                }
+            }
+        }
+    }
+
+    // pieces of the warning's outer circle (the inner one has half as many)
+    private static final int RING_N = 20;
+    // how a bolt is drawn: light, drawn (dark edge), the ring's plain yellow
+    private static final float LUZ = 0, TOON = 1, ANEL = 2;
+    private static final float[] BOLT_SEED = new float[BOLT_N + RING_N * 2];
 
     // the page's boltAt(i, from, to, r, zig, wob, {bend, k, toon, spd, reseed})
-    private static void bolt(int i, Vec3 from, Vec3 to, double r, double zig, double wob, double bend, double k, boolean toon, double spd, boolean reseed) {
+    private static void bolt(int i, Vec3 from, Vec3 to, double r, double zig, double wob, double bend, double k, float toon, double spd, boolean reseed) {
         if (reseed || BOLT_SEED[i] == 0) {
             BOLT_SEED[i] = (float) (rnd() * 10 + 0.01);
         }
         LuffyMesh.P p = LuffyMesh.p(LuffyMesh.BOLT);
         p.p0 = new float[] {(float) Math.max(0.2, from.distanceTo(to)), (float) r, (float) zig, (float) (TIME * spd)};
-        p.p1 = new float[] {(float) bend, (float) wob, (float) k, toon ? 1 : 0};
+        p.p1 = new float[] {(float) bend, (float) wob, (float) k, toon};
         p.seed = BOLT_SEED[i];
         LuffyMesh.queue(LuffyMesh.Mesh.BOLT, lookAt(from, to, CAM), p, LuffyMesh.BOTH, 19);
     }
@@ -2162,6 +2229,19 @@ public final class LuffyFx {
         }
         if (bd.lift > 0) {
             pose.translate(0, bd.lift, 0);
+        }
+        // the Kaminari: rubber all the way, squashed and stretched about his feet, and the huge foot of the manga
+        KaminariFx.Voo voo = KaminariFx.de(bd.id);
+        if (voo != null) {
+            float s = voo.s(now + partialTick), tall = Mth.clamp(voo.altura(s), 0.5f, 1.9f), wide = 1 / Mth.sqrt(tall);
+            pose.scale(wide, tall, wide);
+            float l = voo.peEsquerdo(s), r = voo.peDireito(s);
+            for (ModelPart p : new ModelPart[] {m.leftLeg, m.leftPants}) {
+                scale(p, 1 + 0.75f * l, 1 + 0.35f * l, 1 + 0.75f * l);
+            }
+            for (ModelPart p : new ModelPart[] {m.rightLeg, m.rightPants}) {
+                scale(p, 1 + 0.7f * r, 1 + 0.3f * r, 1 + 0.7f * r);
+            }
         }
         // Gear 5 sitting (forja/luffy-g5): his hip drops to the ground, he leans back and bounces on his backside;
         // the body turns about the hip (12 px up), as the page's root
@@ -2746,7 +2826,7 @@ public final class LuffyFx {
         Vec3 p = e.position();
         double moved = bd.lastPos == null ? 0 : Math.hypot(p.x - bd.lastPos.x, p.z - bd.lastPos.z) + Math.abs(p.y - bd.lastPos.y) * 0.5;
         bd.lastPos = p;
-        boolean g5 = bd.g5Until > NOW && bd.move == null && !bd.holding;
+        boolean g5 = bd.g5Until > NOW && bd.move == null && !bd.holding && KaminariFx.de(bd.id) == null;
         boolean still = g5 && moved < 0.02 * Math.max(dt, 1e-3) * 20 && e.onGround();
         bd.stillFor = still ? bd.stillFor + dt : 0;
         boolean target = still && bd.stillFor > 0.35;

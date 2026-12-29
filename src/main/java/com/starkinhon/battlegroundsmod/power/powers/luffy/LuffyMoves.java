@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 // rules: generous range), a strong blow stuns for real (25+ ticks after a boss halves it).
 public final class LuffyMoves {
     // Z, X, C, V: how far each Gear reaches (the page's target distances, a bit more).
-    private static final double[][] REACH = {{12, 16, 14, 18, 22}, {9, 10, 12, 12, 15}, {11, 13, 13, 14, 17}, {12, 14, 4, 18, 22}};
+    private static final double[][] REACH = {{12, 16, 14, 18, 22}, {9, 10, 12, 12, 15}, {11, 13, 13, 14, 17}, {12, 14, 4, 18, 48}};
 
     private LuffyMoves() {
     }
@@ -121,7 +121,7 @@ public final class LuffyMoves {
     // 2.8-3.1 against 4.1-5.3, with the movement already equal).
     private static final float DAMAGE_MULT = 1.4f;
 
-    private static void hit(LivingEntity caster, LivingEntity target, float damage, int stun) {
+    static void hit(LivingEntity caster, LivingEntity target, float damage, int stun) {
         Combat.hurt(caster, target, damage * DAMAGE_MULT);
         if (stun > 0) {
             Stun.apply(target, stun);
@@ -146,12 +146,12 @@ public final class LuffyMoves {
         }
     }
 
-    private static void rubber(LivingEntity caster, ServerLevel level, Vec3 at, double strength) {
+    static void rubber(LivingEntity caster, ServerLevel level, Vec3 at, double strength) {
         SubNet.send(level, SubNet.LUFFY_RUBBER, 0, SubCommon.ground(level, at), Vec3.ZERO, (float) strength, 1f, 0);
     }
 
     // Everyone around p (but the caster) bounces up as the rubber wave passes them (the page's dummies).
-    private static void reverb(ServerLevel level, LivingEntity caster, Vec3 p, double radius, float damage, Set<LivingEntity> skip) {
+    static void reverb(ServerLevel level, LivingEntity caster, Vec3 p, double radius, float damage, Set<LivingEntity> skip) {
         for (LivingEntity e : Combat.inRadius(level, p, radius, caster)) {
             if (skip.contains(e)) {
                 continue;
@@ -186,6 +186,9 @@ public final class LuffyMoves {
     static final int[] PISTOL_CD = {80, 160, 240, 300, 360}, GATLING_CD = {160, 160, 240, 300, 360}, BAZOOKA_CD = {160, 160, 240, 300, 360};
 
     static boolean fire(LivingEntity caster, ServerLevel level, int key, int gear) {
+        if (key == 3 && gear == 4 && !Kaminari.fits(caster, level)) {
+            return false;
+        }
         double reach = REACH[key][gear];
         LivingEntity target = key == 3 && gear == 2 ? null : front(caster, reach);
         Vec3 aim = target != null ? Combat.center(target) : caster.getEyePosition().add(caster.getLookAngle().scale(reach));
@@ -454,7 +457,7 @@ public final class LuffyMoves {
             case 1 -> mergulho(caster, level, target, aim, dir, guard);
             case 2 -> fusen(caster, level, guard);
             case 3 -> kingKong(caster, level, target, aim, dir, guard);
-            default -> kaminari(caster, level, target, aim, dir, guard);
+            default -> Kaminari.use(caster, level, target, guard);
         }
     }
 
@@ -602,44 +605,10 @@ public final class LuffyMoves {
         });
     }
 
-    // Kaminari: the arm up to the clouds, the lightning caught and turned to rubber, thrown like a spear.
-    private static void kaminari(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 aim, Vec3 dir, SubCommon.Guard guard) {
-        int hitT = at(1.13);
-        SubCommon.busy(caster, hitT + 6);
-        Freeze.holdLookFree(caster, hitT + 2);
-        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_RAIO_PEGA);
-        Tasks.later(hitT, () -> {
-            if (guard.broken()) {
-                return;
-            }
-            Vec3 p = target != null && target.isAlive() ? target.position() : SubCommon.ground(level, aim);
-            Set<LivingEntity> hitSet = new HashSet<>();
-            for (LivingEntity e : struck(caster, level, target, aim, 2.4)) {
-                hitSet.add(e);
-                Defense.breakGuard(e, caster);
-                hit(caster, e, 140f, 70);
-                Freeze.hold(e, 16);
-                Tasks.later(16, () -> {
-                    if (e.isAlive()) {
-                        launch(level, caster, e, dir.scale(1.1).add(0, 1.2, 0));
-                    }
-                });
-            }
-            // the branches of the bolt running over the ground
-            for (LivingEntity e : Combat.inRadius(level, p, 8, caster)) {
-                if (!hitSet.contains(e)) {
-                    hit(caster, e, 30f, 30);
-                }
-            }
-            rubber(caster, level, p, 1.3);
-            dent(caster, level, p, 7, 0, 260, 1);
-            MoveSound.loose(level, p, ModSounds.LUFFY_RAIO_ACERTA);
-        });
-    }
-
     // Nothing of the last round stays with it (combat/FreshStart).
     public static void forget(LivingEntity caster) {
         HAKI.remove(caster);
         HAKI_SHOWN.remove(caster);
+        Kaminari.forget(caster);
     }
 }

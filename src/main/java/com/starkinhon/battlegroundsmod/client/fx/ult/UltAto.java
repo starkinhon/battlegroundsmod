@@ -25,6 +25,11 @@ abstract class UltAto {
     final String nome;
     boolean volLiga;
     int passos = 60;
+    // A second volume of this attack, with numbers of its own over v (null = none).
+    String vol2;
+    boolean vol2Liga;
+    int passos2 = 60;
+    final Vals v2 = new Vals();
     float bloom = .3f, ganhoVol = 1;
     // It writes depth over the game's (a rock, ash): the picture's depth has to go back to the game.
     boolean solidas;
@@ -145,6 +150,8 @@ abstract class UltAto {
 
     static final class Lente {
         float d = 4, lado = .95f, alto = .15f, sobe, orb = .25f, fov = 70;
+        // goes on top of his Gear's camera (GearCamera) instead of the further of the two winning
+        boolean soma;
     }
 
     // Where it is happening, for who is far away.

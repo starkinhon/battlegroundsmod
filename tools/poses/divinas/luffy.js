@@ -40,6 +40,41 @@ const RI = (t, d) => ({ t, ...BASE, hip: [0, 11.6 + .4 * d, -.6], fr: [-2.6, 0, 
 // Gear 2: agachado com o punho no chão
 const G2 = { ...BASE, hip: [1.4, 8.4, -5], fr: [-10.4, 0, .4], fl: [11, 0, .4], cy: 20, lean: 62, ra: [80, -82], sr: [1.4, 0, 0], la: [-190, -56], le: .4, sl: [2.4, 2.4, -1], hp: 50 };
 
+// ---- Kaminari (V do Gear 5), da prévia aprovada em forja/luffy-kaminari. Braços dados em direção do MUNDO (x+ = esquerda
+// dele, y+ = cima, z+ = frente). Tempos de power/powers/luffy/Kaminari: pula 7, chega 23, agarra 30, arranca 41, mira 47 (a
+// pose espera ali até soltar); dali: joga +4, finca +9, estoura +18, desce +48. ----
+const dirB = (p, d) => { const c = (p.cy || 0) * Math.PI / 180, n = Math.hypot(...d), x = d[0] / n, y = d[1] / n, z = d[2] / n, X = x * Math.cos(c) - z * Math.sin(c), Z = x * Math.sin(c) + z * Math.cos(c); return [+(Math.atan2(-X, Z) * 57.2958).toFixed(1), +(Math.asin(y) * 57.2958).toFixed(1)]; };
+const K = (t, o) => { const p = { ...BASE, cy: 0, lean: 0, hp: 0, ...o, t }; if (o.R) p.ra = dirB(p, o.R); if (o.L) p.la = dirB(p, o.L); delete p.R; delete p.L; return p; };
+const LANCA = { hip: [0, 13, 0], fr: [-3.4, .6, -6.4], fl: [2.8, 7.4, 8.4], cy: -48, lean: -16, tilt: 6, R: [-.2, .96, .06], L: [.1, -.5, .85], hp: 14 };
+const PENDE = { hip: [0, 14, 0], fr: [-5, 2.4, 1], fl: [5, 2.4, -.6], lean: -4, cy: 4, R: [-.1, 1, .04], L: [1, .1, .1], xr: 1.2, hp: -44 };
+const MIRA = 47, JOGA = MIRA + 4, BUM = JOGA + 14, DESCE = BUM + 30;
+const KAMINARI = [
+  { t: 0, ...PARADO },
+  K(3, { nome: 'Vira mola', hip: [0, 6, -.6], fr: [-4, 0, .8], fl: [4, 0, .4], lean: 34, R: [-.45, -.5, -.8], L: [.45, -.5, -.8], hp: -34, ease: 'out' }),
+  K(6.4, { hip: [0, 5, -.6], fr: [-4, 0, .8], fl: [4, 0, .4], lean: 40, R: [-.4, -.2, -.95], L: [.4, -.2, -.95], hp: -44, ease: 'inout' }),
+  K(8, { nome: 'Dispara', hip: [0, 15, 0], fr: [-1.6, 3, -1.4], fl: [1.6, 3, -.4], lean: -4, R: [-.1, 1, .05], L: [.35, -1, -.1], xr: 1.2, hp: -46, ease: 'out' }),
+  K(15, { hip: [0, 14, 0], fr: [-2, 2, -4], fl: [2.4, 6, 3.6], lean: 4, R: [-.15, 1, .1], L: [.6, -.7, -.3], hp: -44, ease: 'inout' }),
+  K(23, { nome: 'Chega nas nuvens', hip: [0, 13, 0], fr: [-3.6, 1.4, -3], fl: [3.6, 4, 3.4], lean: -14, R: [-.75, .3, -.5], L: [.85, .3, .3], hp: -34, ease: 'out' }),
+  K(26.4, { hip: [0, 12.4, 0], fr: [-3.4, 1, -2.4], fl: [3.4, 3, 3], lean: -8, cy: -22, R: [-.6, -.2, -.7], L: [.4, .8, .3], hp: -46, ease: 'inout' }),
+  K(29.4, { nome: 'Agarra o raio', hip: [0, 14, 0], fr: [-3.6, 2, -2.6], fl: [3.6, 3, 1.4], lean: -6, cy: 8, R: [-.12, 1, .06], L: [.9, -.35, .1], xr: 1.2, hp: -48, ease: 'in' }),
+  ...[0, 1, 2, 3, 4].map(i => { const d = i % 2 ? 1 : -1; return K(+(30.6 + 1.2 * i).toFixed(2), { ...PENDE, lean: -4 + 5 * d, tilt: -3.5 * d, ease: 'inout' }); }),
+  K(39.6, { hip: [0, 14.4, 0], fr: [-3, 6, 4.4], fl: [3, 7, 5.4], lean: 2, R: [-.08, 1, .1], L: [.2, 1, .2], xr: 1.2, hp: -40, ease: 'inout' }),
+  K(41.8, { nome: 'Arranca da nuvem', hip: [0, 11.6, 0], fr: [-3.4, 5, 5.6], fl: [3.4, 6, 6.2], lean: 44, cy: 14, R: [-.5, -.1, .85], L: [.5, .3, .8], hp: 6, ease: 'in' }),
+  K(44, { hip: [0, 13, 0], fr: [-3.2, 1, -1], fl: [3.2, 3, 2.6], lean: -20, cy: -14, R: [-.7, .6, .1], L: [.8, .4, .3], hp: -30, ease: 'out' }),
+  K(MIRA, { nome: 'Para no ar e mira', ...LANCA, ease: 'inout' }),
+  K(JOGA - 1.6, { nome: 'Arma tudo', ...LANCA, hip: [0, 13, -1.6], cy: -66, lean: -30, tilt: 10, fl: [2.8, 9.6, 9.6], R: [-.5, .7, -.7], L: [.06, -.36, .93], ease: 'inout' }),
+  K(JOGA + .6, { nome: 'Kaminari!', hip: [0, 12, 2], fr: [-3, 5.6, 7], fl: [3, 2, -7], cy: 52, lean: 50, tilt: -8, R: [.05, -.62, .78], xr: 1.22, L: [.55, .35, -.75], hp: -6, ease: 'in' }),
+  K(JOGA + 3, { hip: [0, 12, 2], fr: [-3, 4.6, 6], fl: [3, 3, -7.6], cy: 60, lean: 58, tilt: -6, R: [.16, -.7, .7], xr: 1.1, L: [.6, .5, -.7], hp: -14, ease: 'out' }),
+  K(BUM, { hip: [0, 12.6, 0], fr: [-3.4, 3, 3], fl: [3.4, 2, -3], cy: 12, lean: 18, R: [-.6, -.6, .5], L: [.7, -.4, .4], hp: 14, ease: 'inout' }),
+  K(BUM + 4, { nome: 'Ri no clarão', hip: [0, 13, 0], fr: [-3.6, 6, 6.4], fl: [3.8, 8.4, 7.4], lean: -30, R: [.35, .1, .9], L: [.9, .5, -.2], hp: -34, ease: 'out' }),
+  ...[8, 11, 14, 17, 20, 23, 26].map((d, i) => { const q = i % 2; return K(BUM + d, { hip: [0, 13 + q * .5, 0], fr: [-3.6, 6 + q, 6.4], fl: [3.8, 8.4 - q, 7.4], lean: -30 + q * 5, R: [.35, .1 + q * .12, .9], L: [.9, .5, -.2], hp: -34 + q * 6, ease: 'inout' }); }),
+  K(DESCE + 8, { nome: 'Desce', hip: [0, 13, 0], fr: [-3.4, 1.4, -2], fl: [3.4, 4, 3], lean: 8, R: [-.8, .5, 0], L: [.8, .5, 0], hp: 10, ease: 'inout' }),
+  // cai de uns 46 blocos (quase 3 s): balança até o chão, onde entra o luffy.v5_chao
+  ...[16, 24, 32, 40, 48, 56, 64].map((d, i) => { const q = i % 2 ? 1 : -1; return K(DESCE + d, { hip: [0, 13, 0], fr: [-3.4, 1.4, -2 - q], fl: [3.4, 4 - q, 3], lean: 7 + 2 * q, R: [-.8, .5 + .16 * q, 0], L: [.8, .5 - .16 * q, 0], hp: 10, ease: 'inout' }); }),
+  { t: DESCE + 74, ...FIM }];
+const KAMINARI_CHAO = [K(0, { hip: [0, 10, 0], fr: [-3, 0, 1], fl: [3, 0, 2], lean: 6, R: [-.7, .7, 0], L: [.7, .7, 0], hp: 14 }), K(1.6, { nome: 'Cai quicando', hip: [0, 6.4, 0], fr: [-4, 0, -1], fl: [4, 0, 1.4], lean: 26, R: [-.8, -.5, .2], L: [.8, -.5, .2], hp: -8, ease: 'out' }),
+  K(7, { hip: [0, 11.4, 0], fr: [-3, 0, -.6], fl: [3, 0, .8], lean: 2, R: [-.4, -.9, 0], L: [.4, -.9, 0], ease: 'inout' }), { t: 13, ...FIM }];
+
 const CLIPES = {
   // ---- entrar no Gear (segurando ou no H): a pose fecha até o tick 4 e o corpo volta sozinho ----
   'luffy.carga1': [{ t: 0, ...PARADO }, { t: 4, nome: 'O braço pra trás', ...ARMA(), ease: 'out' }, { t: 24, cy: -48, lean: -12, ease: 'linear' }, { t: 34, ...FIM }, { t: 64, ease: 'linear' }],
@@ -109,11 +144,8 @@ const CLIPES = {
     ...[9, 13, 17, 21].map((t, i) => { const d = i % 2 ? 1 : -1; return { t, ra: [92, 10 + 8 * d], la: [-92, 10 - 8 * d], fr: [-5, 1.6, 1.4 * d], fl: [5, 1.6, -1.4 * d], hp: -18 + 3 * d, ease: 'inout' }; }),
     { t: 25, nome: 'Solta o ar', ra: [80, 0], la: [-80, 0], hp: 6, ease: 'inout' }, { t: 31, ...FIM }],
   'luffy.v4': [{ t: 0, nome: 'Arma o punho gigante', ...ARMA(2), cy: -56 }, { t: 1.4, nome: 'King Kong Gun', ...SOCO(2, 3.7, -7.4), cy: 58, lean: 32, xr: 1.18, ease: 'in' }, { t: 3, ...SOCO(2, 3.7, -7.4), hip: [0, 7.6, 1.6], cy: 54, lean: 18, ease: 'out' }, { t: 9, ease: 'linear' }, { t: 14, nome: 'O braço encolhe', hip: [0, 9.6, -1], cy: -20, lean: -2, ra: [-20, -20], re: .7, la: [-34, -30], hp: 0, ease: 'inout' }, { t: 20, ...FIM }],
-  'luffy.v5': [
-    { t: 0, ...PARADO }, { t: 1.4, nome: 'Alcança a nuvem', ...BASE, hip: [0, 11.9, 0], fr: [-3, 0, -2], fl: [3, 0, 2], cy: 10, lean: -10, ra: [4, 98], sr: [0, 1.6, 0], la: [-60, -40], hp: -34, ease: 'out' }, { t: 3.2, ease: 'linear' },
-    { t: 7, nome: 'Puxa o raio', hip: [0, 8.6, -1], fr: [-3.8, 0, -3.4], fl: [3.6, 0, 3.6], cy: -14, lean: 12, tilt: 6, ra: [0, 92], sr: [0, 0, 0], la: [-40, 0], hp: -30, ease: 'inout' }, { t: 9.4, hip: [0, 9.6, -1], tilt: 2, ease: 'inout' }, { t: 12.4, hip: [0, 8.8, -1], tilt: 5, ease: 'inout' },
-    { t: 17, nome: 'Segura feito lança', hip: [0, 10.6, -2.6], fr: [-3.2, 0, -6], fl: [3.4, 4.6, 7], cy: -48, lean: -16, tilt: 4, ra: [-60, 74], la: [-40, 14], hp: 0, ease: 'inout' }, { t: 20, cy: -52, lean: -20, fl: [3.4, 5.4, 7.4], ease: 'linear' },
-    { t: 22.6, nome: 'Kaminari', ...SOCO(.8, 3.4, -6, 4.4), cy: 50, lean: 34, xr: 1.14, la: [-90, 10], ease: 'in' }, { t: 24, xr: 1, lean: 30, ease: 'out' }, { t: 30, ease: 'linear' }, { t: 42, ...FIM }],
+  // o V do Gear 5 (Kaminari): KAMINARI, logo abaixo
+  'luffy.v5': KAMINARI, 'luffy.v5_chao': KAMINARI_CHAO,
 };
 
 const PE = { hip: [0, 11.9, 0], fr: [-2.2, 0, .8], fl: [2.2, 0, -.8], ra: [30, -84], la: [-30, -84] };
@@ -125,12 +157,12 @@ const SKILLS = [
   L('pistol1', 'Pistol', 'Z', [[2.4, 'soco']]), L('pistol2', 'Jet Pistol', 'Z', [[0, 'soco']]), L('pistol3', 'Gigant Pistol', 'Z', [[8.4, 'soco']], [[18, 'o ar sai']]), L('pistol4', 'Kong Gun', 'Z', [[1.4, 'soco']]), L('pistol5', 'Bajrang Gun', 'Z', [[6, 'soco']], [[17, 'encolhe']]),
   L('gatling1', 'Gatling', 'X', [[20, 'último soco']], [[2, 'começa']]), L('gatling2', 'Jet Gatling', 'X', [[18, 'último soco']], [[2, 'começa']]), L('gatling3', 'Elephant Gatling', 'X', [[26, 'último soco']], [[2, 'começa']]), L('gatling4', 'Kong Organ', 'X', [[22, 'último soco']], [[2, 'começa']]), L('gatling5', 'Gatling do Nika', 'X', [[24, 'último soco']], [[2, 'começa']]),
   L('bazooka1', 'Bazooka', 'C', [[6.4, 'as palmas']]), L('bazooka2', 'Jet Bazooka', 'C', [[2.8, 'as palmas']]), L('bazooka3', 'Grizzly Magnum', 'C', [[13.4, 'as palmas']]), L('bazooka4', 'Leo Bazooka', 'C', [[10, 'as palmas']], [[3, 'os braços sobem']]), L('bazooka5', 'Bazooka do Nika', 'C', [[9.2, 'CLAP']]),
-  L('v1', 'Rifle', 'V', [[2.6, 'fura']]), L('v2', 'Jet Mergulho', 'V', [[6, 'soco no chão']], [[1, 'some'], [15, 'mortal']]), L('v3', 'Fusen', 'V', [], [[5, 'cheio'], [25, 'esvazia']]), L('v4', 'King Kong Gun', 'V', [[1.4, 'soco']]), L('v5', 'Kaminari', 'V', [[22.6, 'o raio bate']], [[3, 'pega o raio'], [12, 'vira borracha']]),
+  L('v1', 'Rifle', 'V', [[2.6, 'fura']]), L('v2', 'Jet Mergulho', 'V', [[6, 'soco no chão']], [[1, 'some'], [15, 'mortal']]), L('v3', 'Fusen', 'V', [], [[5, 'cheio'], [25, 'esvazia']]), L('v4', 'King Kong Gun', 'V', [[1.4, 'soco']]), L('v5', 'Kaminari', 'V', [[56, 'finca'], [65, 'estoura']], [[7, 'pula'], [30, 'agarra o raio'], [41, 'arranca'], [47, 'mira'], [51, 'joga']]),
   { id: 'luffy.carga2', nome: 'Entra no Gear 2', tecla: 'H', ...SO('luffy.carga2'), marcas: [{ t: 2.6, n: 'ergue o punho' }, { t: 5, n: 'punho no chão', hit: 1 }, { t: 9, n: 'bombeia' }, { t: 13, n: 'bombeia' }, { t: 17, n: 'bombeia' }, { t: 21, n: 'bombeia' }, { t: 31, n: 'levanta soltando vapor' }] }, { id: 'luffy.carga3', nome: 'Entra no Gear 3', tecla: 'H', ...SO('luffy.carga3'), marcas: [{ t: 5, n: 'sopra' }] }, { id: 'luffy.carga4', nome: 'Entra no Gear 4', tecla: 'H', ...SO('luffy.carga4'), marcas: [{ t: 5, n: 'estufa' }] }, { id: 'luffy.carga5', nome: 'Entra no Gear 5', tecla: 'B, barra cheia', ...SO('luffy.carga5'), marcas: [{ t: 0, n: 'tambor' }, { t: 8, n: 'tambor' }, { t: 20, n: 'tambor' }] },
   { id: 'luffy.carga1', nome: 'Volta do Gear 2', tecla: 'Shift+H', ...SO('luffy.carga1'), marcas: [{ t: 4, n: 'braço pra trás' }] },
 ];
 // tick em que andar já corta a pose (quando o golpe solta o corpo)
-const LIVRE = { carga1: 8, carga2: 8, carga3: 8, carga4: 8, carga5: 10, pistol1: 8, pistol2: 6, pistol3: 20, pistol4: 8, pistol5: 18, gatling1: 26, gatling2: 24, gatling3: 32, gatling4: 28, gatling5: 30, bazooka1: 14, bazooka2: 11, bazooka3: 21, bazooka4: 18, bazooka5: 19, v1: 10, v3: 28, v4: 12, v5: 29 };
-const EXPORTA = grava => { for (const n in CLIPES) { const c = n.split('.')[1]; grava(n, CLIPES[n], fimDe(n), { livre: LIVRE[c], mira: !/carga|v2|v3/.test(c) }); } return SKILLS.map(k => k.id); };
+const LIVRE = { carga1: 8, carga2: 8, carga3: 8, carga4: 8, carga5: 10, pistol1: 8, pistol2: 6, pistol3: 20, pistol4: 8, pistol5: 18, gatling1: 26, gatling2: 24, gatling3: 32, gatling4: 28, gatling5: 30, bazooka1: 14, bazooka2: 11, bazooka3: 21, bazooka4: 18, bazooka5: 19, v1: 10, v3: 28, v4: 12, v5_chao: 5 };
+const EXPORTA = grava => { for (const n in CLIPES) { const c = n.split('.')[1]; grava(n, CLIPES[n], fimDe(n), { livre: LIVRE[c], mira: !/carga|v2|v3|v5/.test(c), ...(c === 'v5' && { soltar: MIRA, reto: true }) }); } return SKILLS.map(k => k.id); };
 const api = { SKILLS, CLIPES, PARADO, PE, PENDURA, fimDe, EXPORTA }; if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;
 })(typeof window !== 'undefined' ? window : globalThis);
