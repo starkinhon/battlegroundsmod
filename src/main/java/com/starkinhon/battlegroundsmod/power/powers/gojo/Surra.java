@@ -258,6 +258,10 @@ public final class Surra {
                     if (target.position().distanceTo(from) > ALCANCE + 3 || !caster.hasLineOfSight(target) || !Capture.canGrab(caster, target)) {
                         return errou();
                     }
+                    // here, not on the first punch: whoever is held by the pull can't keep a guard up
+                    if (Defense.blockGrab(target, caster)) {
+                        return errou();
+                    }
                     start[0] = target.position();
                     tp = start[0];
                     Capture.take(target);
