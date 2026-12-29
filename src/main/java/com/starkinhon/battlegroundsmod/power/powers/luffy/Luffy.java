@@ -48,8 +48,13 @@ public final class Luffy {
     static final int[] TH_ON = {0, 5, 13, 22, 28};
     public static final int G5_TICKS = 1200, FOME_TICKS = 400;
     // What each Gear costs (percent of the stamina) when it turns on. Stark 2026-11-26 (test with friends): the Luffy spent
-    // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Now 3/5/8 = 16%.
-    private static final double[] COST = {0, 3, 5, 8, 0};
+    // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Then 3/5/8 = 16%.
+    // Stark 2026-12-29: the divine part of his soul is the Gear 5, so the G2-G4 weigh less: 2/3/5 = 10%, a shorter
+    // recharge (GEAR_RECHARGE, was 20 s) and a stamina that comes back faster (STAMINA_BACK).
+    private static final double[] COST = {0, 2, 3, 5, 0};
+    // How much faster the Luffy's stamina comes back, from his blows and out of combat (see Stamina). The exhaustion does
+    // not change, so the Gear 5's end keeps its full price.
+    public static final double STAMINA_BACK = 1.5;
     // A Gear he let go of stays on a moment: the next key starts there (combos without holding again). Only the Joy Boy
     // boss still plays like this; players and bots turn the Gear on for a while (GEAR_TICKS).
     private static final int KEEP_TICKS = 80;
@@ -60,7 +65,7 @@ public final class Luffy {
     // Now the 30 s are ONE time shared by all the Gears (climbing keeps the end it had), and when they end the Gears
     // recharge for GEAR_RECHARGE: holding only fires the plain moves until then.
     public static final int[] GEAR_TICKS = {0, 600, 600, 600};
-    public static final int GEAR_RECHARGE = 400;
+    public static final int GEAR_RECHARGE = 240;
     private static final int TIRED_TICKS = 60;
     // Held more than this past G4, it goes off by itself.
     private static final int MAX_HOLD = 60;
