@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +34,10 @@ final class G5Blocos {
 
     // tudo: every face, also the ones against another block (something torn out of its place)
     G5Blocos(G5Golpe g, Collection<BlockPos> quais, boolean tudo) {
+        this(g, monta(g, quais, tudo));
+    }
+
+    private static Montagem monta(G5Golpe g, Collection<BlockPos> quais, boolean tudo) {
         ClientLevel level = Minecraft.getInstance().level;
         Montagem m = new Montagem(g);
         BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
@@ -54,6 +59,26 @@ final class G5Blocos {
             sorte.setSeed(seed);
             m.faces(level, s, p, desvio, model.getQuads(s, null, sorte));
         }
+        return m;
+    }
+
+    // What is under some blocks, shown on top of them: the hole they leave when they are lifted.
+    static G5Blocos buraco(G5Golpe g, Collection<BlockPos> quais) {
+        ClientLevel level = Minecraft.getInstance().level;
+        Montagem m = new Montagem(g);
+        RandomSource sorte = RandomSource.create();
+        for (BlockPos p : quais) {
+            BlockState s = level.getBlockState(p.below());
+            if (s.isAir() || s.getRenderShape() != RenderShape.MODEL || !s.isCollisionShapeFullBlock(level, p.below())) {
+                s = Blocks.DIRT.defaultBlockState();
+            }
+            sorte.setSeed(s.getSeed(p));
+            m.faces(level, s, p, Vec3.ZERO, Minecraft.getInstance().getBlockRenderer().getBlockModel(s).getQuads(s, Direction.UP, sorte));
+        }
+        return new G5Blocos(g, m);
+    }
+
+    private G5Blocos(G5Golpe g, Montagem m) {
         cantos = m.n;
         era = Arrays.copyOf(m.pos, cantos * 3);
         pos = era.clone();

@@ -20,9 +20,11 @@ import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Caminho;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Estrela;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Foguete;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Punho;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Quica;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.V3;
 import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
@@ -33,9 +35,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -93,9 +99,8 @@ public final class LuffyG5 {
             case X -> kraken(g);
             case C -> cymbal(g);
             case SZ -> rocket(g);
-            default -> {
-                return false;
-            }
+            case SX -> star(g);
+            default -> okaeshi(g);
         }
         return true;
     }
@@ -151,6 +156,12 @@ public final class LuffyG5 {
             } else {
                 ESPERAM.put(caster, level.getGameTime() + ticks + ESPERA);
             }
+        }
+
+        // from now on the move carries him
+        void leva(int ticks, IntFunction<Vec3> onde) {
+            solta.run();
+            solta = Freeze.holdDriven(caster, ticks, onde, 40);
         }
 
         // he can move again
@@ -913,9 +924,427 @@ public final class LuffyG5 {
         return false;
     }
 
+    // ---------- Shift+X: Star Gun ----------
+
+    private static final double GANCHO = 14.4;
+
+    // He spins like a top filling his arm, the fist catches fire and comes up from below: the target goes out of sight in the
+    // sky, twinkles, and comes back head first. Only for whoever is close.
+    private static void star(Golpe g) {
+        LivingEntity caster = g.caster;
+        ServerLevel level = g.level;
+        g.alvo = LuffyMoves.front(caster, 7.5);
+        Vec3 frente = g.alvo != null ? ate(caster, g.alvo.position()) : SubCommon.flat(caster.getLookAngle());
+        Caminho c = new Caminho(level);
+        double quer = g.alvo == null ? 2.7 : G5Conta.cl(Math.hypot(g.alvo.getX() - g.pes.x, g.alvo.getZ() - g.pes.z) - 2.6, 0, 3), anda = 0;
+        for (double s = .25; s <= quer + .5; s += .25) {
+            Vec3 q = g.pes.add(frente.scale(s));
+            if (c.duro(q.x, q.y + .3, q.z) || c.duro(q.x, q.y + 1.4, q.z)) {
+                break;
+            }
+            anda = Math.min(quer, Math.max(0, s - .5));
+        }
+        double passo = anda;
+        g.vai(frente, (float) passo, 40, 26, age -> g.pes.add(frente.scale(passo * G5Conta.su((age - 4) / 9.6))));
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_BATE_MOLA);
+        int[] som = {0};
+        Tasks.add(age -> {
+            if (age < 14 && g.quebrou() || g.morreu()) {
+                MoveSound.release(level, som[0]);
+                return true;
+            }
+            if (age == 3) {
+                som[0] = MoveSound.held(level, Luffy.body(caster), ModSounds.LUFFY_GEAR_DESCE, .6f);
+            }
+            if (age == 12) {
+                g.som(Luffy.body(caster), ModSounds.LUFFY_JET_SOLTA, .8f);
+            }
+            if (age == 14) {
+                MoveSound.release(level, som[0]);
+                gancho(g, c, frente);
+            }
+            if (age == 25) {
+                g.livra();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private static void gancho(Golpe g, Caminho c, Vec3 frente) {
+        LivingEntity caster = g.caster;
+        ServerLevel level = g.level;
+        Vec3 aqui = caster.position(), lado = new Vec3(frente.z, 0, -frente.x);
+        List<LivingEntity> pegos = new java.util.ArrayList<>();
+        for (LivingEntity e : Combat.inRadius(level, aqui.add(frente.scale(2)).add(0, 1.2, 0), 5, caster)) {
+            Vec3 d = e.position().subtract(aqui);
+            double z = d.dot(frente), folga = e.getBbWidth() * .5;
+            if (z > -.4 && z < 4 + folga && Math.abs(d.dot(lado)) < 1.7 + folga && Math.abs(d.y) < 2.6) {
+                pegos.add(e);
+            }
+        }
+        LivingEntity um = pegos.contains(g.alvo) ? g.alvo : pegos.isEmpty() ? null : pegos.get(0);
+        if (um == null) {
+            g.marca(PERDE, 0, GANCHO, V3.of(aqui), V3.of(frente));
+            g.som(aqui, ModSounds.LUFFY_GEAR_DESCE, .6f);
+            return;
+        }
+        for (LivingEntity e : pegos) {
+            Defense.breakGuard(e, caster);
+            acerta(g, e, e == um ? 56f : 40f, 36, 3);
+            if (e != um) {
+                Tasks.later(3, () -> LuffyMoves.launch(level, caster, e, frente.scale(.5).add(0, 1, 0)));
+            }
+        }
+        g.som(um.position(), ModSounds.LUFFY_BAJRANG_ACERTA, 1);
+        Tasks.later(3, () -> g.som(um.position(), ModSounds.LUFFY_BATE_MOLA, .7f));
+        LuffyMoves.rubber(caster, level, um.position(), .8);
+        // the open sky over them, and where they come down: a clear column of it, further on if there is one
+        V3 a = V3.of(um.position());
+        double alto = teto(c, a, 29) - 2;
+        V3 queda = null;
+        for (double s : new double[] {5.6, 4, 2.4, 0}) {
+            V3 q = a.clone().mais(V3.of(frente), s).mais(V3.of(lado), s > 0 ? -1.2 : 0);
+            q.y = solo(level, q.clone().add(0, 3, 0));
+            if (Math.abs(q.y - a.y) < 8 && teto(c, q, 14) >= 13) {
+                queda = q;
+                break;
+            }
+        }
+        if (alto < 10 || queda == null || !um.isAlive() || um.getBbHeight() > 3.2 || um.getBbWidth() > 1.8) {
+            // no sky to go to (or somebody too big for it): only thrown up
+            g.marca(BATE, um.getId(), GANCHO, a, V3.of(frente));
+            Tasks.later(3, () -> {
+                if (um.isAlive()) {
+                    LuffyMoves.launch(level, caster, um, frente.scale(.45).add(0, 1.25, 0));
+                }
+            });
+            return;
+        }
+        g.marca(LUGAR, alto, GANCHO, queda, V3.of(frente));
+        g.marca(BATE, um.getId(), GANCHO, a, V3.of(frente));
+        ceu(g, um, new Estrela(a, queda, V3.of(frente), alto), frente);
+    }
+
+    // how much room there is over a point
+    private static double teto(Caminho c, V3 p, double ate) {
+        for (double y = 1.2; y < ate; y++) {
+            if (c.duro(p.x, p.y + y, p.z)) {
+                return y;
+            }
+        }
+        return ate;
+    }
+
+    // Up, gone, and back into the ground.
+    private static void ceu(Golpe g, LivingEntity e, Estrela voo, Vec3 frente) {
+        ServerLevel level = g.level;
+        int finca = (int) Math.round(Estrela.FINCA - GANCHO), sai = (int) Math.round(Estrela.SAI - GANCHO);
+        Runnable larga = Freeze.hold(e, sai + 10, age -> voo.onde(GANCHO + age).mc());
+        Stun.apply(e, sai + 6);
+        Vec3 q = voo.queda.mc();
+        Tasks.addSystem(age -> {
+            if (!g.vivo(e)) {
+                larga.run();
+                g.marca(PERDE, 2, GANCHO + age, voo.queda, V3.of(frente));
+                return true;
+            }
+            e.resetFallDistance();
+            if (age == (int) Math.round(Estrela.BRILHA - GANCHO)) {
+                g.som(voo.queda.mc(), ModSounds.LUFFY_BATE_MOLA, .4f);
+            }
+            if (age == finca) {
+                g.som(q, ModSounds.LUFFY_BATE_FORTE, 1);
+                LuffyMoves.hit(g.caster, e, 26f, sai - finca + 6);
+                LuffyMoves.dent(g.caster, level, q, 1.5, 1.2, 10, 0);
+                LuffyMoves.rubber(g.caster, level, q, .5);
+            }
+            if (age >= sai) {
+                // out of the hole, on their feet
+                larga.run();
+                g.som(q, ModSounds.LUFFY_BATE_MOLA, .6f);
+                Freeze.place(e, q.add(0, .1, 0), e.getYRot(), 0);
+                e.setDeltaMovement(frente.scale(-.28).add(0, .42, 0));
+                e.hurtMarked = true;
+                return true;
+            }
+            return false;
+        });
+    }
+
+    // ---------- Shift+C: Okaeshi ----------
+
+    // how long the ground stays up waiting for a blow; from swallowing it to letting go, and to it landing
+    private static final int JANELA = 30, COSPE = 7, VOLTA = 11;
+    private static final Map<LivingEntity, Lencol> LENCOL = new WeakHashMap<>();
+
+    // The ground he holds up in front of him, and what sank into it.
+    private static final class Lencol {
+        final Vec3 frente;
+        LivingEntity dono;
+        float soma;
+
+        Lencol(Vec3 frente) {
+            this.frente = frente;
+        }
+
+        boolean pega(LivingEntity caster, LivingEntity quem, Vec3 de) {
+            Vec3 d = de.subtract(caster.position());
+            d = new Vec3(d.x, 0, d.z);
+            // whoever gets behind him gets him
+            if (quem == null || quem == caster || !quem.isAlive() || d.lengthSqr() > .04 && d.normalize().dot(frente) < -.17) {
+                return false;
+            }
+            if (dono == null) {
+                dono = quem;
+            }
+            return true;
+        }
+    }
+
+    // A blow on him while the ground is up: it goes into the ground (LivingIncomingDamageEvent, before the defenses).
+    static boolean engole(LivingEntity caster, DamageSource de, float dano) {
+        Lencol l = LENCOL.isEmpty() ? null : LENCOL.get(caster);
+        if (l == null || !(de.getEntity() instanceof LivingEntity quem) || !l.pega(caster, quem, quem.position())) {
+            return false;
+        }
+        l.soma += dano;
+        return true;
+    }
+
+    // He pulls the ground up like a sheet; a blow from the front sinks into it, stretches it to his belly and goes back
+    // bigger, and he goes with it: off a wall, off another, sitting on whoever threw it. No blow, no return.
+    private static void okaeshi(Golpe g) {
+        LivingEntity caster = g.caster;
+        ServerLevel level = g.level;
+        g.alvo = LuffyMoves.front(caster, 20);
+        Vec3 frente = g.alvo != null ? ate(caster, g.alvo.position()) : SubCommon.flat(caster.getLookAngle());
+        g.vai(frente, 0, 90, 36);
+        Lencol l = new Lencol(frente);
+        // engoliu, acertou
+        int[] em = {-1, -1};
+        Quica[] vai = {null};
+        LivingEntity[] pego = {null};
+        Vec3[] estava = {null};
+        Runnable[] larga = {() -> {
+        }};
+        Tasks.add(age -> {
+            if (em[0] < 0 && l.dono == null ? g.quebrou() : g.morreu()) {
+                LENCOL.remove(caster, l);
+                larga[0].run();
+                return true;
+            }
+            if (age == 2) {
+                MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_BATE_MOLA);
+                LENCOL.put(caster, l);
+                // whoever is standing on it is tipped off
+                for (LivingEntity e : Combat.inRadius(level, caster.position().add(frente.scale(3)), 2.6, caster)) {
+                    if (e.position().subtract(caster.position()).dot(frente) > 0) {
+                        e.setDeltaMovement(frente.scale(.75).add(0, .3, 0));
+                        e.hurtMarked = true;
+                    }
+                }
+            }
+            if (em[0] < 0) {
+                if (age >= 2) {
+                    tiros(g, l);
+                }
+                if (l.dono != null) {
+                    em[0] = age;
+                    g.marca(JOGA, l.dono.getId(), age, V3.of(l.dono.position()), V3.of(frente));
+                    MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_FUSEN_ENCHE);
+                } else if (age >= JANELA) {
+                    if (LENCOL.remove(caster, l)) {
+                        g.marca(PERDE, 0, age, V3.of(g.pes), V3.of(frente));
+                    }
+                    if (age >= JANELA + 6) {
+                        g.livra();
+                        return true;
+                    }
+                }
+                return false;
+            }
+            int q = age - em[0];
+            if (q < COSPE) {
+                tiros(g, l);
+            }
+            if (q == COSPE) {
+                LENCOL.remove(caster, l);
+                estava[0] = l.dono.position();
+                g.som(Luffy.body(caster), ModSounds.LUFFY_FUSEN_DEVOLVE, 1);
+            }
+            if (q == VOLTA) {
+                LivingEntity e = l.dono;
+                Vec3 p = e.position();
+                // a dash in the last moment, or too far: it goes by
+                if (!g.vivo(e) || p.distanceTo(estava[0]) > 4.5 || p.distanceTo(g.pes) > 45) {
+                    g.marca(PERDE, 1, age, V3.of(estava[0]), V3.of(frente));
+                    Tasks.later(6, g::livra);
+                    return true;
+                }
+                pego[0] = e;
+                em[1] = age;
+                vai[0] = devolve(g, l, age, larga);
+                if (vai[0] == null) {
+                    Tasks.later(6, g::livra);
+                    return true;
+                }
+                Quica v = vai[0];
+                g.leva(32, a -> v.em(a).mc());
+            }
+            if (em[1] >= 0) {
+                return embalo(g, vai[0], pego[0], age - em[1], larga[0]);
+            }
+            return false;
+        });
+    }
+
+    // what is thrown at him goes in too
+    private static void tiros(Golpe g, Lencol l) {
+        Vec3 c = g.pes.add(l.frente.scale(2)).add(0, 1.6, 0);
+        for (Projectile p : g.level.getEntitiesOfClass(Projectile.class, new AABB(c, c).inflate(3))) {
+            if (p.getOwner() == g.caster || p.getDeltaMovement().lengthSqr() < .01 || p.getDeltaMovement().dot(l.frente) > 0
+                    || !(p.getOwner() instanceof LivingEntity quem) || !l.pega(g.caster, quem, p.position())) {
+                continue;
+            }
+            l.soma += 8;
+            if (p instanceof ThrowableItemProjectile || p instanceof AbstractArrow && !(p instanceof ThrownTrident)) {
+                p.discard();
+            } else {
+                p.setDeltaMovement(p.getDeltaMovement().scale(-1.6));
+                p.setOwner(g.caster);
+                p.hurtMarked = true;
+            }
+        }
+    }
+
+    // The blow lands on who gave it. Gives back his way there, or null when he has none.
+    private static Quica devolve(Golpe g, Lencol l, int age, Runnable[] larga) {
+        LivingEntity caster = g.caster, e = l.dono;
+        ServerLevel level = g.level;
+        Vec3 p = e.position(), dir = ate(caster, p);
+        Caminho c = new Caminho(level);
+        V3 d = V3.of(dir), onde = V3.of(p).mais(d, .8);
+        if (c.duro(onde.x, onde.y + 1, onde.z)) {
+            onde = V3.of(p);
+        }
+        onde.y = solo(level, onde);
+        Quica v = p.y - onde.y > 8 || Math.abs(p.y - g.pes.y) > 9 || e.getBbHeight() > 3.2 || p.distanceTo(g.pes) < 3 ? null : quica(level, c, V3.of(g.pes), onde, d);
+        if (v != null) {
+            g.marca(PAREDE, 1, age, v.a, normal(v.a, c));
+            g.marca(PAREDE, 2, age, v.b, normal(v.b, c));
+            g.marca(LUGAR, 0, age, v.fica, d);
+        }
+        g.marca(BATE, e.getId(), age, v == null ? V3.of(p) : onde, d);
+        g.som(p, ModSounds.LUFFY_BAJRANG_ACERTA, .8f);
+        Defense.breakGuard(e, caster);
+        acerta(g, e, Mth.clamp(l.soma * 2, 36, 110), 36, 2);
+        LuffyMoves.rubber(caster, level, p, .6);
+        if (v == null) {
+            Tasks.later(2, () -> {
+                if (e.isAlive()) {
+                    LuffyMoves.launch(level, caster, e, dir.scale(2).add(0, .5, 0));
+                }
+            });
+            return null;
+        }
+        // dizzy where the blow left them
+        V3 de = V3.of(p), la = onde;
+        larga[0] = Freeze.hold(e, (int) Quica.LARGA + 10, a -> {
+            double k = G5Conta.cl(a / 6.0);
+            return de.clone().lerp(la, G5Conta.eo(k)).add(0, 1.4 * k * (1 - k), 0).mc();
+        });
+        return v;
+    }
+
+    // Which walls there are to bounce off, one on each side; with none, the ground.
+    private static Quica quica(ServerLevel level, Caminho c, V3 de, V3 onde, V3 d) {
+        double L = de.dist(onde);
+        V3 lado = new V3(d.z, 0, -d.x), fica = onde.clone().mais(d, -Math.min(4.8, L * .6));
+        fica.y = solo(level, fica.clone().add(0, 1, 0));
+        for (int vez = 0; vez < 2; vez++) {
+            V3 a = parede(level, c, de.clone().lerp(onde, .58), lado, vez == 0), b = parede(level, c, de.clone().lerp(onde, .8), lado.clone().vezes(-1), vez == 0);
+            if (vez == 1) {
+                // no room at the sides: straight at them, along the ground
+                a = de.clone().lerp(onde, .36);
+                b = de.clone().lerp(onde, .7);
+                a.y = solo(level, a.clone().add(0, 1, 0));
+                b.y = solo(level, b.clone().add(0, 1, 0));
+            }
+            Quica v = new Quica(de, a, b, onde, fica);
+            if (v.livre(c)) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    private static V3 parede(ServerLevel level, Caminho c, V3 p, V3 lado, boolean parede) {
+        for (double s = 2; parede && s < 8.5; s += .25) {
+            V3 q = p.clone().mais(lado, s).add(0, 3.4, 0);
+            if (c.duro(q.x, q.y, q.z)) {
+                if (s < 2.5) {
+                    break;
+                }
+                return q.mais(lado, -.6);
+            }
+        }
+        V3 q = p.clone().mais(lado, 3);
+        q.y = solo(level, q.clone().add(0, 1, 0));
+        return q;
+    }
+
+    // which way a place he bounces off throws him
+    private static V3 normal(V3 p, Caminho c) {
+        if (c.duro(p.x, p.y - .3, p.z)) {
+            return new V3(0, 1, 0);
+        }
+        for (int i = 0; i < 16; i++) {
+            V3 n = new V3(Math.sin(i * .3927), 0, Math.cos(i * .3927));
+            if (c.duro(p.x + n.x * .95, p.y, p.z + n.z * .95)) {
+                return n.vezes(-1);
+            }
+        }
+        return new V3(0, 1, 0);
+    }
+
+    // The pinball: q = ticks since the blow went back. True when it is over.
+    private static boolean embalo(Golpe g, Quica v, LivingEntity e, int q, Runnable larga) {
+        LivingEntity caster = g.caster;
+        ServerLevel level = g.level;
+        caster.resetFallDistance();
+        if (q == 5 || q == 11) {
+            Vec3 p = (q == 5 ? v.a : v.b).mc();
+            g.som(p, ModSounds.LUFFY_BATE_MOLA, .8f);
+            LuffyMoves.rubber(caster, level, p, .4);
+        }
+        if (q == 16) {
+            Vec3 p = v.alvo.mc();
+            g.som(p, ModSounds.LUFFY_MERGULHO_ACERTA, 1);
+            LuffyMoves.dent(caster, level, p, 2.4, .7, 10, 0);
+            LuffyMoves.rubber(caster, level, p, .8);
+            for (LivingEntity o : Combat.inRadius(level, p.add(0, .8, 0), 2.6, caster)) {
+                Defense.breakGuard(o, caster);
+                acerta(g, o, o == e ? 34f : 24f, o == e ? 30 : 26, 0);
+            }
+        }
+        if (q == 19) {
+            g.som(v.alvo.mc(), ModSounds.LUFFY_BATE_MOLA, .8f);
+        }
+        if (q == 29) {
+            larga.run();
+        }
+        if (q >= 31) {
+            g.livra();
+            return true;
+        }
+        return false;
+    }
+
     // Nothing of the last round stays with it (LuffyMoves.forget).
     static void forget(LivingEntity caster) {
         ESPERAM.remove(caster);
         PRATOS.remove(caster);
+        LENCOL.remove(caster);
     }
 }

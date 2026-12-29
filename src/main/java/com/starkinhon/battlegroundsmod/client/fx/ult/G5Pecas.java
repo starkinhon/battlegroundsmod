@@ -123,7 +123,8 @@ final class G5Pecas {
 
     void apaga() {
         for (Peca p : pecas) {
-            p.visible = false;
+            // what hangs from a group goes with it
+            p.visible &= p.pai != null;
         }
     }
 
@@ -751,6 +752,41 @@ final class G5Pecas {
         void risco(V3 a, V3 b, double w, double br) {
             risco(a, b, w, br, BRANCO);
         }
+    }
+
+    // ---------- fire ----------
+
+    // One trail of fire bent in an arc: solid at the fist, torn at the tail.
+    final class Fogo extends Peca {
+        Fogo(double sem) {
+            super("g5_fogo", forma("fogo", G5Pecas::fogoG), UltGl.SOLIDA, 3, false);
+            u.set("uSem", (float) sem);
+        }
+
+        // round c in the plane of x and y: from the angle a0 back over lg radians, w thick; al: 0 burnt out .. 1
+        void poe(V3 c, V3 x, V3 y, double raio, double a0, double lg, double w, double al) {
+            visible = al > .02 && Math.abs(lg) > .01;
+            u.set("uC", (float) c.x, (float) c.y, (float) c.z).set("uX", (float) x.x, (float) x.y, (float) x.z).set("uY", (float) y.x, (float) y.y, (float) y.z)
+                    .set("uRa", (float) raio).set("uA0", (float) a0).set("uLg", (float) lg).set("uW", (float) w).set("uAl", (float) al);
+        }
+    }
+
+    private static Mesh fogoG() {
+        int n = 70, m = 20, k = 0, q = 0;
+        float[] p = new float[(n + 1) * (m + 1) * 3];
+        int[] ix = new int[n * m * 6];
+        for (int i = 0; i <= n; i++) {
+            for (int j = 0; j <= m; j++, k++) {
+                p[k * 3] = i / (float) n;
+                p[k * 3 + 1] = j / (float) m * 6.28318f;
+                if (i < n && j < m) {
+                    for (int e : new int[] {k, k + 1, k + m + 1, k + 1, k + m + 2, k + m + 1}) {
+                        ix[q++] = e;
+                    }
+                }
+            }
+        }
+        return new Mesh(ix).data(0, 3, p);
     }
 
     // ---------- words and doodles ----------

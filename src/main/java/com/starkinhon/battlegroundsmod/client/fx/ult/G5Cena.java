@@ -123,6 +123,8 @@ public final class G5Cena {
                 case LuffyG5.X -> new G5Kraken(id, (int) b, pos, dir, now);
                 case LuffyG5.C -> new G5Cymbal(id, (int) b, pos, dir, now);
                 case LuffyG5.SZ -> new G5Rocket(id, (int) b, pos, dir, c, now);
+                case LuffyG5.SX -> new G5Star(id, (int) b, pos, dir, c, now);
+                case LuffyG5.SC -> new G5Okaeshi(id, (int) b, pos, dir, now);
                 default -> null;
             };
             if (g != null) {

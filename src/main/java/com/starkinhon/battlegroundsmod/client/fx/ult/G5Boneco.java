@@ -316,6 +316,13 @@ final class G5Boneco {
         q.rotationY(yaw);
     }
 
+    // turns the whole body about a point of it (from the feet, in the scene)
+    void tomba(Quaterniond r, double altura) {
+        V3 c = v(0, altura, 0);
+        pos.add(c.clone().sub(c.clone().gira(r)));
+        q.premul(r);
+    }
+
     // stretches and squashes the whole body, keeping its volume
     void amassa(double s) {
         double l = 1 / Math.sqrt(s);

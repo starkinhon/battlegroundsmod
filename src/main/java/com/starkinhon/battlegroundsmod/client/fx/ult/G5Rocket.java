@@ -352,10 +352,8 @@ final class G5Rocket extends G5Golpe {
         if (voa) {
             // lying along the way he goes, spinning about it
             double w = (Math.min(t, Math.min(bate, perde)) - LANCA) * 24, sobe = t < Math.min(bate, perde) ? Math.asin(cl(D.y, -1, 1)) : 0;
-            V3 lado = v(D.z, 0, -D.x).norm(), c = v(0, 1.1, 0);
-            Quaterniond q = new Quaterniond().setAngleAxis(w, D.x, D.y, D.z).mul(new Quaterniond().setAngleAxis(-sobe, lado.x, lado.y, lado.z));
-            luffy.pos.add(c.clone().sub(c.clone().gira(q)));
-            luffy.q.premul(q);
+            V3 lado = v(D.z, 0, -D.x).norm();
+            luffy.tomba(new Quaterniond().setAngleAxis(w, D.x, D.y, D.z).mul(new Quaterniond().setAngleAxis(-sobe, lado.x, lado.y, lado.z)), 1.1);
         }
         oculosDele(t);
         boolean estica = t > INI + .05 && t < LANCA + .16;
