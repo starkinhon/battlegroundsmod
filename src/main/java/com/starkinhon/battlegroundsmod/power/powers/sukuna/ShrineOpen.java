@@ -268,8 +268,15 @@ public final class ShrineOpen {
         if (active.scene()) {
             resist(active);
         }
+        active.taxes.keySet().removeIf(v -> !inside(active, v));
         for (LivingEntity v : active.caught) {
             tax(active, v);
+        }
+        // whoever cannot be touched for a moment (a Kamui) still pays for the technique that did it
+        for (LivingEntity v : List.copyOf(active.taxes.keySet())) {
+            if (!active.caught.contains(v)) {
+                tax(active, v);
+            }
         }
         world(active);
         if (age >= T_EAT && age % LOOK_STEP == 0) {
@@ -335,12 +342,16 @@ public final class ShrineOpen {
                 continue;
             }
             active.caught.remove(v);
-            active.taxes.remove(v);
             letGo(active, v);
-            if (v instanceof ServerPlayer player && v.isAlive() && active.out.add(v)) {
+            if (v instanceof ServerPlayer player && v.isAlive() && !inside(active, v) && active.out.add(v)) {
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_escaped").withStyle(st -> st.withColor(0xFF6070)), true);
             }
         }
+    }
+
+    private static boolean inside(Active active, LivingEntity v) {
+        return v.isAlive() && !v.isRemoved() && v.level() == active.level && !elsewhere(v)
+                && v.position().subtract(active.center).horizontalDistanceSqr() <= RADIUS * RADIUS;
     }
 
     // Up in the space of somebody's Domain: not in the same world as the cuts.

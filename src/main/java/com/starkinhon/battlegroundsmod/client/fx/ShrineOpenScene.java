@@ -653,7 +653,7 @@ public final class ShrineOpenScene {
             double turn = random.nextDouble() * Math.PI * 2, lean = (random.nextDouble() - .5) * 1.6;
             Vec3 dir = new Vec3(Math.cos(turn) * Math.cos(lean), Math.sin(lean), Math.sin(turn) * Math.cos(lean));
             float length = (float) (far * (.3 + .5 * random.nextDouble()));
-            SukunaCutsRenderer.bar(at, dir, length, length * .012f, 0, .8f, .4f, 0, 1, random.nextInt(65536), false);
+            SukunaCutsRenderer.bar(at, dir, length, length * .02f, 0, .8f, .4f, 0, 1, random.nextInt(65536), false);
         }
     }
 
@@ -668,7 +668,7 @@ public final class ShrineOpenScene {
                 continue;
             }
             double t = o.scene(), x = o.end();
-            float red = (float) (Math.max(sm((t - INI - .1) / .7) * (1 - sm((t - MAOS) / .1)), sm((t - DENTRO + .3) / .3)) * (1 - sm((x - VAZIO - .3) / 2.2)));
+            float red = (float) (sm((t - INI - .1) / .7) * (1 - sm((x - VAZIO - .3) / 2.2)));
             ScreenFx.sustainGrade(11, red * w, 0xFF2238, o.center);
             if (t > BUM) {
                 Vec3 at = o.world(0, rise(t) - 34 * sink(x), SHRINE_Z).subtract(cam);
