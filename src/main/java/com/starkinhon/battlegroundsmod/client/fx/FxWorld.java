@@ -183,6 +183,7 @@ public final class FxWorld {
         // Sukuna's Fuga: the world goes dark before the effects are drawn on it.
         FugaRenderer.darken();
         boolean flat = FxShaders.flat();
+        com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena.depois();
         if (!flat) {
             FxPost.captureScene();
             // the big ults' sky, light and smoke go under everything else

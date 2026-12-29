@@ -128,8 +128,90 @@ public final class UltCena {
     public static boolean esconde(String skill, String tipo) {
         return switch (tipo) {
             case "clarao", "estrela", "anelChao", "fogo", "faiscas", "fumaca", "bolinha", "rachaduras", "pilares", "plasma", "nuvem" -> cobre(skill);
+            case "anel" -> gojo(skill) && cobre(skill);
             default -> false;
         };
+    }
+
+    private static boolean gojo(String skill) {
+        return skill != null && (skill.equals("gojo.azul") || skill.equals("gojo.vermelho") || skill.equals("gojo.azul_black_flash"));
+    }
+
+    // Things of the screen in a skill's vfx list that Gojo's new Blue and Red do their own way (the space they bend) or
+    // left out (the Blue has no flash and no blur). Asked when the piece is born, which may be before the ball is here.
+    public static boolean dispensa(String skill, String tipo) {
+        if (!gojo(skill) || !on() || apagado && !ATOS.isEmpty()) {
+            return false;
+        }
+        return tipo.equals("distorcao") || skill.equals("gojo.azul") && (tipo.equals("flash") || tipo.equals("blurRadial"));
+    }
+
+    // Is the new look drawing this very ball now? (Then its old renderer leaves it alone.)
+    public static boolean mostra(Object fonte) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoGojo g && g.mostra(fonte)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Gojo's Blue is born (AzulRenderer.orb).
+    public static void azul(com.starkinhon.battlegroundsmod.client.fx.AzulRenderer.Orb orbe) {
+        poe(new AtoAzul(orbe, agora()));
+    }
+
+    // Gojo's Red lights up at his fingertip (VermelhoRenderer.orb), or is fired (blast).
+    public static void vermelho(com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer.Orb orbe) {
+        poe(new AtoVermelho(orbe, null, agora()));
+    }
+
+    public static void vermelho(com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer.Blast tiro) {
+        AtoVermelho melhor = null;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoVermelho v && v.espera(tiro) && (melhor == null || v.longe(tiro) < melhor.longe(tiro))) {
+                melhor = v;
+            }
+        }
+        if (melhor != null) {
+            melhor.dispara(tiro);
+        } else {
+            poe(new AtoVermelho(null, tiro, agora()));
+        }
+    }
+
+    // The Red reaches the parked Blue (RoxoRenderer.irrestrito): whose it is, only the Red knows.
+    public static void irrestrito(com.starkinhon.battlegroundsmod.client.fx.RoxoRenderer.Irr irr) {
+        int dono = -1;
+        AtoAzul azul = null;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoVermelho v && v.vaiPara(irr.center())) {
+                dono = v.dono;
+                v.vira(irr.born() + irr.implode());
+            } else if (a instanceof AtoAzul z && z.centro().distanceToSqr(irr.center()) < 36
+                    && (azul == null || z.centro().distanceToSqr(irr.center()) < azul.centro().distanceToSqr(irr.center()))) {
+                azul = z;
+            }
+        }
+        if (azul != null) {
+            azul.engole();
+        }
+        AtoIrrestrito novo = new AtoIrrestrito(irr, dono, agora());
+        poe(novo);
+        if (palco != null && palco.camada() && par == null && vem == null) {
+            palco = novo;
+        }
+    }
+
+    // The Shift + Z goes on (BlackFlashRenderer.event): the slow motion, the punch, the throw.
+    public static void flash(int qual, int id, Vec3 onde, Vec3 rumo, float carga) {
+        AtoFlash f = acha(AtoFlash.class, id);
+        if (f != null) {
+            f.aviso(qual, onde, rumo, carga, agora());
+        }
     }
 
     public static void warm() {
@@ -191,6 +273,7 @@ public final class UltCena {
             case "shig.fim" -> new AtoFim(id, embaixo(level, p), now);
             case "barbanegra.terremoto" -> new AtoTerremoto(id, embaixo(level, p), now);
             case "gilgamesh.enuma" -> new AtoEnuma(id, p, now);
+            case com.starkinhon.battlegroundsmod.power.powers.gojo.AzulFlash.HOLD_ANIMATION -> new AtoFlash(id, p, now);
             default -> null;
         };
         if (novo != null) {
@@ -481,7 +564,12 @@ public final class UltCena {
         ATOS.add(a);
         apagado = false;
         while (ATOS.size() > MAX) {
-            UltAto velho = ATOS.remove(0);
+            // the small ones go before a big attack does
+            int qual = 0;
+            for (int i = ATOS.size() - 2; i >= 0; i--) {
+                qual = ATOS.get(i).camada() ? i : qual;
+            }
+            UltAto velho = ATOS.remove(qual);
             velho.livra();
             larga(velho);
         }
@@ -643,8 +731,14 @@ public final class UltCena {
         if (palco == null) {
             palco = melhor;
             if (palco != null) {
-                palco.foco = 0;
+                palco.foco = palco.camada() ? 1 : 0;
             }
+        }
+        if (palco != null && par == null && vem == null && palco.camada() && melhor != null && melhor.camada()) {
+            // no sky to hand over: whichever is the strongest one simply holds the light, the next one keeps the second
+            palco = melhor;
+            palco.foco = 1;
+            return;
         }
         if (palco != null) {
             if (par != null) {
@@ -759,7 +853,7 @@ public final class UltCena {
             case "hado" -> new float[] {1.1f, .66f, .3f};
             case "enuma" -> new float[] {1.15f, .16f, .14f};
             case "meteoro" -> new float[] {1.15f, .5f, .16f};
-            case "roxo" -> new float[] {.74f, .3f, 1.15f};
+            case "roxo", "irrestrito" -> new float[] {.74f, .3f, 1.15f};
             case "bills" -> new float[] {1.05f, .28f, .85f};
             case "vila" -> new float[] {.72f, .74f, 1.05f};
             case "fim" -> new float[] {.78f, .68f, .55f};
@@ -768,7 +862,8 @@ public final class UltCena {
             case "kong" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
             case "gigante" -> new float[] {.38f, .78f, 1.15f};
-            case "surra" -> new float[] {.16f, .5f, 1.15f};
+            case "surra", "azul" -> new float[] {.16f, .5f, 1.15f};
+            case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
             default -> new float[] {1, 1, 1};
@@ -812,13 +907,13 @@ public final class UltCena {
         if (vem != null) {
             pesa(vem, (float) vem.centro().distanceTo(cam));
         }
-        mapa(level, a);
-        v.set("uAltR", mapaX - (float) a.ancora.x, mapaZ - (float) a.ancora.z, MAP, topo).set("uAltY", 0);
+        mapa(level, a, now);
         for (UltAto x : ATOS) {
-            if (x != a) {
-                float dy = (float) (a.ancora.y - x.ancora.y);
-                x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
-            }
+            float dy = (float) (mapaY - x.ancora.y);
+            x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
+        }
+        if (a.camada() && !a.duasLuzes()) {
+            segundaLuz(a, cam);
         }
 
         // loose blocks go in before the repaint, so the scene lights them like the ground they came from
@@ -862,10 +957,10 @@ public final class UltCena {
         if (par != null) {
             outro = UltGl.fit(outro, w, h, false);
             outro.bindWrite(true);
-            UltGl.screen("cena_" + a.nome, v, null, false);
+            UltGl.screen("cena_" + a.cena, v, null, false);
             segundo = UltGl.fit(segundo, w, h, false);
             segundo.bindWrite(true);
-            UltGl.screen("cena_" + par.nome, par.v, null, false);
+            UltGl.screen("cena_" + par.cena, par.v, null, false);
             hdr.bindWrite(true);
             UltGl.texture("uA", outro.getColorTextureId());
             UltGl.texture("uB", segundo.getColorTextureId());
@@ -874,18 +969,23 @@ public final class UltCena {
             UltGl.screen("divide", v, new Vals().set("uPA", mx - ex, 0, mz - ez).set("uPB", mx + ex, 0, mz + ez).set("uCor1", cor(a)).set("uCor2", cor(par))
                     .set("uDiv", divisa).set("uChoque", choque * aberto).set("uT", relogio), false);
         } else {
-            UltGl.screen("cena_" + a.nome, v, null, false);
+            UltGl.screen("cena_" + a.cena, v, null, false);
         }
         if (vem != null) {
             outro = UltGl.fit(outro, w, h, false);
             outro.bindWrite(true);
-            UltGl.screen("cena_" + vem.nome, vem.v, null, false);
+            UltGl.screen("cena_" + vem.cena, vem.v, null, false);
             hdr.bindWrite(true);
             UltGl.texture("uA", outro.getColorTextureId());
             UltGl.screen("troca", v, new Vals().set("uK", UltAto.su(virada)), true);
         }
         boolean solidas = false;
+        List<UltAto> camadas = new ArrayList<>();
         for (UltAto x : ATOS) {
+            if (x.naFila()) {
+                camadas.add(x);
+                continue;
+            }
             x.solidas = false;
             x.malhas();
             solidas |= x.solidas;
@@ -894,22 +994,29 @@ public final class UltCena {
         boolean medio = FxConfig.effectQuality() < 2;
         int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
         for (UltAto x : ATOS) {
-            if (x.centro().distanceTo(cam) > 420) {
+            if (x.naFila() || x.centro().distanceTo(cam) > 420) {
                 continue;
             }
-            if (x.volLiga) {
-                volume(x, "vol_" + x.nome, x.doVolume(new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos)), w / parte, h / parte);
-            }
-            if (x.vol2 != null && x.vol2Liga) {
-                volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w / parte, h / parte);
-            }
+            volumes(x, w, h, parte, medio);
         }
         for (UltAto x : ATOS) {
-            x.frente();
+            if (!x.naFila()) {
+                x.frente();
+            }
+        }
+        camadas.sort((x, y) -> Double.compare(y.centro().distanceToSqr(cam), x.centro().distanceToSqr(cam)));
+        for (UltAto x : camadas) {
+            if (x.centro().distanceTo(cam) < 420) {
+                x.solidas = false;
+                x.malhas();
+                solidas |= x.solidas;
+                volumes(x, w, h, parte, medio);
+                x.frente();
+            }
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         if (brilha) {
-            brilho(w, h, v, a.nome.equals("genki") ? .78f : .8f);
+            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f);
         }
         main.bindWrite(true);
         UltGl.texture("uA", hdr.getColorTextureId());
@@ -926,14 +1033,96 @@ public final class UltCena {
         }
     }
 
+    private static void volumes(UltAto x, int w, int h, int parte, boolean medio) {
+        int p = Math.max(parte, x.parte);
+        if (x.volLiga) {
+            volume(x, "vol_" + x.nome, x.doVolume(new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos)), w / p, h / p);
+        }
+        if (x.vol2 != null && x.vol2Liga) {
+            volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w / p, h / p);
+        }
+    }
+
     private static void volume(UltAto x, String shader, Vals own, int w, int h) {
+        // a small one only touches the piece of the screen its ball is on
+        float[] onde = x.naFila() ? quadro(x.v) : null;
+        if (onde != null && onde[2] <= onde[0]) {
+            return;
+        }
         fumaca = UltGl.fit(fumaca, w, h, false);
+        if (onde != null) {
+            fumaca.setClearColor(0, 0, 0, 0);
+            fumaca.clear(Minecraft.ON_OSX);
+        }
         fumaca.bindWrite(true);
+        recorta(onde, w, h, 1);
         UltGl.texture("uProf", hdr.getDepthTextureId());
         UltGl.screen(shader, x.v, own, false);
         hdr.bindWrite(true);
+        recorta(onde, hdr.width, hdr.height, 4);
         UltGl.texture("uE", fumaca.getColorTextureId());
         UltGl.screen("mistura", x.v, new Vals().set("uGan", x.ganhoVol), true);
+        if (onde != null) {
+            RenderSystem.disableScissor();
+        }
+    }
+
+    private static void recorta(float[] onde, int w, int h, int folga) {
+        if (onde != null) {
+            int x0 = Math.max(0, (int) Math.floor(onde[0] * w) - folga), y0 = Math.max(0, (int) Math.floor(onde[1] * h) - folga);
+            RenderSystem.enableScissor(x0, y0, Math.max(1, Math.min(w, (int) Math.ceil(onde[2] * w) + folga) - x0), Math.max(1, Math.min(h, (int) Math.ceil(onde[3] * h) + folga) - y0));
+        }
+    }
+
+    // The piece of the screen (0 to 1: left, bottom, right, top) the ball uVS can show on. Null = any of it; empty = none.
+    private static float[] quadro(Vals v) {
+        float[] s = v.all("uVS");
+        if (s == null) {
+            return null;
+        }
+        Vector3f c = new Matrix4f().set(v.all("viewMatrix")).transformPosition(new Vector3f(s[0], s[1], s[2]));
+        float r = s[3] * 1.02f, d = -c.z;
+        if (d + r < .05f) {
+            return new float[4];
+        }
+        if (d - r < .1f) {
+            return null;
+        }
+        // the eight corners of the box round it, never closer than the box itself: a little loose, always enough
+        Matrix4f p = new Matrix4f().set(v.all("projectionMatrix"));
+        float[] o = {1, 1, 0, 0};
+        for (int i = 0; i < 8; i++) {
+            org.joml.Vector4f q = p.transform(new org.joml.Vector4f(c.x + ((i & 1) == 0 ? -r : r), c.y + ((i & 2) == 0 ? -r : r), c.z + ((i & 4) == 0 ? -r : r), 1));
+            float x = UltAto.cl(q.x / q.w * .5f + .5f, 0, 1), y = UltAto.cl(q.y / q.w * .5f + .5f, 0, 1);
+            o[0] = Math.min(o[0], x);
+            o[1] = Math.min(o[1], y);
+            o[2] = Math.max(o[2], x);
+            o[3] = Math.max(o[3], y);
+        }
+        return o;
+    }
+
+    // The second light of the scene goes to the next strongest of the small ones.
+    private static void segundaLuz(UltAto a, Vec3 cam) {
+        UltAto outra = null;
+        float forte = 0;
+        for (UltAto x : ATOS) {
+            if (x != a && x.camada()) {
+                float n = nota(x, cam) * x.v.get("uLuz");
+                if (n > forte) {
+                    forte = n;
+                    outra = x;
+                }
+            }
+        }
+        if (outra == null) {
+            a.v.set("uLuz2", 0);
+            return;
+        }
+        float[] b = outra.v.all("uBola");
+        float longe = (float) outra.centro().distanceTo(cam);
+        a.v.set("uBola2", b[0] + (float) (outra.ancora.x - a.ancora.x), b[1] + (float) (outra.ancora.y - a.ancora.y), b[2] + (float) (outra.ancora.z - a.ancora.z))
+                .set("uCorL2", outra.v.all("uCorL")).set("uAlc2", outra.v.get("uAlc")).set("uLuz2", outra.v.get("uLuz") * (1 - UltAto.su((longe - 230) / 80)));
     }
 
     private static void pesa(UltAto a, float longe) {
@@ -944,8 +1133,9 @@ public final class UltCena {
         a.pesa(foco * aberto);
     }
 
-    private static void brilho(int w, int h, Vals v, float limite) {
-        int de = hdr.getColorTextureId(), dw = w, dh = h;
+    // The glow of a picture; the texture it comes back in.
+    static int brilho(int de, int w, int h, Vals v, float limite) {
+        int dw = w, dh = h;
         for (int i = 0; i < NIVEIS; i++) {
             DESCE[i] = UltGl.fit(DESCE[i], w >> i + 1, h >> i + 1, false);
             DESCE[i].bindWrite(true);
@@ -963,6 +1153,7 @@ public final class UltCena {
             UltGl.screen("sobe", v, new Vals().set("uPx", 1f / DESCE[i + 1].width, 1f / DESCE[i + 1].height).set("uK", .82f), false);
             de = SOBE[i].getColorTextureId();
         }
+        return de;
     }
 
     // 1 = day, 0 = deep night (rain and storms in between)
@@ -1019,27 +1210,33 @@ public final class UltCena {
     // ---------- the height map: what stands between a light and each block ----------
 
     private static int mapaX, mapaZ;
+    private static double mapaY, mapaEm;
 
-    private static void mapa(ClientLevel level, UltAto a) {
+    private static void mapa(ClientLevel level, UltAto a, double now) {
         if (alturas == 0) {
             alturas = UltGl.floats(MAP);
         }
-        if (alturasDe != a) {
+        // the small ones change hands all the time: the map that is there still serves while it is fresh and round them
+        boolean serve = alturasDe == a || alturasDe != null && a.camada() && Math.abs(now - mapaEm) < .5 && Math.abs(a.ancora.x - mapaX - MAP / 2) < 60
+                && Math.abs(a.ancora.z - mapaZ - MAP / 2) < 60;
+        mapaEm = now;
+        if (!serve) {
             alturasDe = a;
+            mapaY = a.ancora.y;
             mapaX = (int) a.ancora.x - MAP / 2;
             mapaZ = (int) a.ancora.z - MAP / 2;
-            faixa(level, a, 0, MAP);
+            faixa(level, 0, MAP);
             UltGl.rows(alturas, MAP, 0, MAP, ALTURA);
             linha = 0;
         } else {
             // blocks break and grow: a few rows a frame keep it true
-            faixa(level, a, linha, 16);
+            faixa(level, linha, 16);
             UltGl.rows(alturas, MAP, linha, 16, ALTURA);
             linha = (linha + 16) % MAP;
         }
     }
 
-    private static void faixa(ClientLevel level, UltAto a, int de, int quantas) {
+    private static void faixa(ClientLevel level, int de, int quantas) {
         Map<Long, Heightmap> chunks = new HashMap<>();
         float alto = de == 0 ? -1000 : topo;
         for (int j = de; j < de + quantas; j++) {
@@ -1050,7 +1247,7 @@ public final class UltCena {
                     ChunkAccess ch = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
                     return ch == null ? null : ch.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
                 });
-                float y = hm == null ? -1000 : (float) (hm.getFirstAvailable(x & 15, z & 15) - a.ancora.y);
+                float y = hm == null ? -1000 : (float) (hm.getFirstAvailable(x & 15, z & 15) - mapaY);
                 ALTURA[j * MAP + i] = y;
                 alto = Math.max(alto, y);
             }

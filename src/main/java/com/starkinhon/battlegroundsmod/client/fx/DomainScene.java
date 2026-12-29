@@ -24,6 +24,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.client.cutscene.CutscenePlayer;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
+import com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -75,6 +76,7 @@ public final class DomainScene {
     // How long the red takes to run down the tunnel, from the black hole to past the camera.
     public static final int TAKEOVER_RUN = 26;
     private static final float[] BLUE = FxDraw.rgb(0x4C5CFF);
+    private static final float[] MOTE = {0.72f, 0.87f, 1};
     private static final float[] PINK = FxDraw.rgb(0xFFD6FF);
     private static final float[] SILVER = FxDraw.rgb(0xCFE8FF);
     private static final int VIEW = 192;
@@ -219,7 +221,7 @@ public final class DomainScene {
 
         // The black hole's direction: behind Gojo, a little above the horizon.
         Vector3f holeDir() {
-            float lift = (float) Math.toRadians(spec.visual().buracoAltura());
+            float lift = (float) Math.toRadians(VazioCena.on() ? VazioCena.ALTURA : spec.visual().buracoAltura());
             return new Vector3f((float) -forward.x * Mth.cos(lift), Mth.sin(lift), (float) -forward.z * Mth.cos(lift)).normalize();
         }
 
@@ -516,14 +518,24 @@ public final class DomainScene {
             }
             if (stage == Stage.TUNNEL) {
                 double u = Mth.clamp((t - spec.tunnelTick()) / Math.max(1, spec.fases().tunel()), 0, 1);
+                boolean novo = VazioCena.on();
                 Vector3f a = d.tunnelAxis();
-                ScreenFx.sustainBlur(camera.add(a.x * 120, 0, a.z * 120), (float) (0.25 + 1.7 * u * u));
+                if (novo) {
+                    Entity gojo = minecraft.level.getEntity(d.caster);
+                    a = VazioCena.eixo(camera, gojo != null ? gojo.position() : d.hub(camera), d.forward).toVector3f();
+                }
+                ScreenFx.sustainBlur(camera.add(a.x * 120, novo ? a.y * 120 : 0, a.z * 120), (float) (0.25 + (novo ? 1.1 : 1.7) * u * u));
                 ScreenFx.sustainFov((float) (4 + 30 * u * u));
                 if (d.once("tunnelIn")) {
                     ScreenFx.fovKick(-18, 14);
                     // The screen shakes as the white tears open.
                     com.starkinhon.battlegroundsmod.client.ScreenShake.start(3.5f, 34);
-                    ScreenFx.impactFrame(TUNNEL_IMPACT, IMPACT_TICKS, 0xFFFFFF, d.hub(camera).add(0, 1.4, 0), 0);
+                    if (novo) {
+                        // the white is seen tearing open: two frames, and out of its way
+                        ScreenFx.impactFrame(new int[] {2, 4}, 1, 0xB04CFF, d.hub(camera).add(0, 1.4, 0), 2);
+                    } else {
+                        ScreenFx.impactFrame(TUNNEL_IMPACT, IMPACT_TICKS, 0xFFFFFF, d.hub(camera).add(0, 1.4, 0), 0);
+                    }
                 }
             }
             if (stage == Stage.VOID && d.once("apex")) {
@@ -645,7 +657,11 @@ public final class DomainScene {
             return;
         }
         double t = time(d, partial);
-        if (d.stage(camera, t) == Stage.TUNNEL) {
+        boolean tunnel = d.stage(camera, t) == Stage.TUNNEL;
+        boolean novo = VazioCena.on();
+        if (novo) {
+            inside(event, d, camera, t, tunnel, partial);
+        } else if (tunnel) {
             sky(0x0B0016, 0x26073D);
         } else {
             sky(0x010309, 0x0B1A3A);
@@ -665,6 +681,9 @@ public final class DomainScene {
         List<LivingEntity> caught = new ArrayList<>();
         try {
             dispatcher.setRenderShadow(false);
+            if (novo && !tunnel) {
+                mirrored(d, camera, d.hub(camera).y, partial, MIRROR, buffers);
+            }
             for (int pass = 0; pass < 2; pass++) {
                 for (Entity entity : minecraft.level.entitiesForRendering()) {
                     if (!(entity instanceof LivingEntity living) || entity.isInvisible() || (entity == viewer && !detached)
@@ -699,6 +718,78 @@ public final class DomainScene {
             RenderSystem.restoreProjectionMatrix();
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();
+        }
+    }
+
+    private static final float[] MIRROR = {0.2f, 0.3f, 0.55f};
+    // Only those near enough to tell what they are.
+    private static final double MIRROR_REACH = 40;
+
+    // The new look of the inside (VazioCena), on this domain's clock.
+    private static void inside(RenderLevelStageEvent event, Domain d, Vec3 camera, double t, boolean tunnel, float partial) {
+        Vec3 floor = d.hub(camera);
+        Entity caster = Minecraft.getInstance().level.getEntity(d.caster);
+        Vec3 gojo = caster != null ? caster.getPosition(partial) : floor;
+        if (!tunnel) {
+            VazioCena.vazio(event, floor, d.forward, feet(d, caster, partial), (float) (t - d.spec.voidTick()) / 20, t / 20);
+            return;
+        }
+        double tau = t - d.spec.tunnelTick();
+        double total = Math.max(1, d.spec.fases().tunel());
+        float u = (float) Mth.clamp(tau / total, 0, 1);
+        double run = 3 * tau + 26 * tau * tau * tau / (3 * total * total) + (3 + 26 * u * u) * flow(d, ScreenFx.now() + partial);
+        double clock = ScreenFx.now() + partial;
+        float red = d.redAt < 0 ? 0 : (float) Mth.clamp((clock - d.redAt) / TAKEOVER_RUN, 0, 1);
+        VazioCena.tunel(event, floor, gojo, d.forward, run, u, (float) tau / 20, (float) (total - tau) / 20, 400 - 600 * red * red, red);
+    }
+
+    // Whose steps ring on the water: Gojo's and those of the nearest three.
+    private static List<Vec3> feet(Domain d, Entity caster, float partial) {
+        List<Vec3> all = new ArrayList<>();
+        Vec3 camera = cameraPos();
+        for (Entity entity : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (entity instanceof LivingEntity living && living.isAlive() && entity != caster && d.contains(entity.position())) {
+                all.add(entity.getPosition(partial));
+            }
+        }
+        all.sort(java.util.Comparator.comparingDouble(p -> p.distanceToSqr(camera)));
+        if (caster != null && d.contains(caster.position())) {
+            all.addFirst(caster.getPosition(partial));
+        }
+        return all;
+    }
+
+    // The people upside down under the water, dark. Every matrix is already the camera's.
+    static void mirrored(Domain d, Vec3 camera, double floor, float partial, float[] tint, MultiBufferSource.BufferSource buffers) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (Entity entity : minecraft.level.entitiesForRendering()) {
+            Vec3 pos = entity.getPosition(partial);
+            if (!(entity instanceof LivingEntity) || entity.isInvisible() || pos.distanceToSqr(camera) > MIRROR_REACH * MIRROR_REACH
+                    || d != null && !d.contains(pos.add(0, entity.getBbHeight() / 2, 0))) {
+                continue;
+            }
+            PoseStack pose = new PoseStack();
+            pose.translate(0, 2 * (floor - camera.y), 0);
+            pose.scale(1, -1, 1);
+            Vec3 rel = pos.subtract(camera);
+            minecraft.getEntityRenderDispatcher().render(entity, rel.x, rel.y, rel.z, Mth.rotLerp(partial, entity.yRotO, entity.getYRot()), partial, pose, buffers, 0xF000F0);
+        }
+        RenderSystem.setShaderColor(tint[0], tint[1], tint[2], 1);
+        buffers.endBatch();
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    // The new void's dust of light, turning slowly round its middle; everything else of it is in VazioCena.
+    private static void motes(Domain d, Vec3 camera, double t, float in) {
+        Vector3f c = d.hub(camera).add(d.forward.scale(10)).subtract(camera).toVector3f();
+        float s = (float) (t / 20);
+        for (int k = 0; k < 90; k++) {
+            Vector3f p = FxWorld.sphere(951, k).mul(4 + 34 * FxWorld.hash(951, k, 1));
+            p.y = Math.abs(p.y + 2) * 0.6f;
+            p.add(Mth.sin(s * 0.2f + k) * 0.6f, Mth.sin(s * 0.26f + k * 2) * 0.4f, Mth.cos(s * 0.22f + k) * 0.6f);
+            p.rotateY(-s * 1.6f / (4 + (float) Math.hypot(p.x, p.z))).add(c);
+            float light = 0.3f + 0.7f * Math.max(0, Mth.sin(s * (1 + 1.6f * FxWorld.hash(951, k, 2)) + k));
+            FxDraw.billboard(p, 0.1f + 0.18f * FxWorld.hash(951, k, 3), 0, FxDraw.SOFT, 0.9f, MOTE, light * in, true);
         }
     }
 
@@ -857,9 +948,16 @@ public final class DomainScene {
             }
             Stage stage = d.stage(camera, t);
             sign(d, camera, t, partial);
+            boolean novo = (stage == Stage.TUNNEL || stage == Stage.VOID) && VazioCena.on();
             if (stage == Stage.TUNNEL) {
-                tunnel(d, t, (float) now);
+                if (!novo) {
+                    tunnel(d, t, (float) now);
+                }
                 people(d, camera, (float) now, partial, 1);
+            } else if (novo) {
+                float in = (float) Mth.clamp((t - d.spec.voidTick()) / 8.0, 0, 1);
+                motes(d, camera, t, in);
+                people(d, camera, (float) now, partial, in);
             } else if (stage == Stage.VOID) {
                 drawVoid(d, camera, t, (float) now, partial);
             } else {
@@ -875,7 +973,7 @@ public final class DomainScene {
     // pulled into it, the tunnel's dark heart).
     static void overlay(Vec3 camera, double now, float partial) {
         Domain d = around(camera, partial);
-        if (d == null) {
+        if (d == null || VazioCena.on()) {
             return;
         }
         double t = time(d, partial);

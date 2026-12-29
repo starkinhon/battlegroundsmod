@@ -97,20 +97,20 @@ public final class RoxoRenderer {
         }
     }
 
-    private record Irr(Vec3 center, float raio, float reach, float azulR, float implode, float grow, float pause, float blast, long born) {
-        float bornAt() {
+    public record Irr(Vec3 center, float raio, float reach, float azulR, float implode, float grow, float pause, float blast, long born) {
+        public float bornAt() {
             return implode;
         }
 
-        float big() {
+        public float big() {
             return implode + grow;
         }
 
-        float boom() {
+        public float boom() {
             return implode + grow + pause;
         }
 
-        float radiusAt(float t) {
+        public float radiusAt(float t) {
             return t < bornAt() ? 0 : t < big() ? Mth.lerp(smooth((t - bornAt()) / grow), 0.6f, raio) : raio;
         }
 
@@ -238,8 +238,10 @@ public final class RoxoRenderer {
     }
 
     public static void irrestrito(Vec3 center, Vec3 size, Vec3 timing, int blast) {
-        IRRS.add(new Irr(center, (float) size.x, (float) size.y, (float) size.z, (float) timing.x, (float) timing.y, (float) timing.z,
-                Math.max(1, blast), ScreenFx.now()));
+        Irr i = new Irr(center, (float) size.x, (float) size.y, (float) size.z, (float) timing.x, (float) timing.y, (float) timing.z,
+                Math.max(1, blast), ScreenFx.now());
+        IRRS.add(i);
+        UltCena.irrestrito(i);
     }
 
     public static boolean active() {
@@ -534,6 +536,14 @@ public final class RoxoRenderer {
 
     private static void drawIrr(Irr i, Minecraft mc, Vec3 camera, float age) {
         Vector3f a = rel(i.center(), camera);
+        if (UltCena.mostra(i)) {
+            // the new scene does it all but the living bolts, which keep to this side of the ball
+            float r = i.radiusAt(age);
+            if (r > 0 && age < i.boom()) {
+                bolts(a, r * 0.98f, age, 3013, 0.9f, 10, r * 1.1f);
+            }
+            return;
+        }
         // The implosion: torn blue and red rings turning and closing in on the middle, the Blue going out, all pulled in.
         if (age < i.bornAt() + 4) {
             float u = age / i.implode();
@@ -694,6 +704,11 @@ public final class RoxoRenderer {
     // shape 24 (a wandering line, thick drops, a web of thin threads, redrawn 15 times a second, flickering). Each lives
     // 8 to 16 ticks on an arc turning round the ball, then another is born somewhere else.
     private static void bolts(Vector3f at, float r, float age, int seed, float amount, int n) {
+        bolts(at, r, age, seed, amount, n, 0);
+    }
+
+    // hides: the radius of a ball in the middle that covers what goes behind it (0 = none).
+    private static void bolts(Vector3f at, float r, float age, int seed, float amount, int n, float hides) {
         Vector3f eye = at.lengthSquared() > 1.0E-6f ? new Vector3f(at).normalize() : new Vector3f(look);
         int segs = 14;
         for (int i = 0; i < n; i++) {
@@ -722,13 +737,24 @@ public final class RoxoRenderer {
                 float ang = a0 + span * t;
                 float rr = out ? rad * (1 + 1.4f * t) : rad * (1 + 0.15f * Mth.sin(t * Mth.PI));
                 pts[j] = new Vector3f(x).mul(Mth.cos(ang) * rr).add(new Vector3f(y).mul(Mth.sin(ang) * rr)).add(at);
-                ws[j] = w;
+                ws[j] = w * seen(pts[j], at, hides);
                 us[j] = t;
             }
             float f = (float) Math.pow(Mth.sin(u * Mth.PI), 0.4);
             float[] c = {0.55f + 0.4f * FxWorld.hash(sd, i, 99), 0.3f, 0.9f};
             FxDraw.strip(pts, ws, us, FxDraw.ROXO_RAIO, FxWorld.hash(sd, i, 98), c, f, true);
         }
+    }
+
+    // 0 where a ball is between the eye and the point.
+    private static float seen(Vector3f p, Vector3f ball, float radius) {
+        if (radius <= 0 || p.lengthSquared() < ball.lengthSquared() - radius * radius) {
+            return 1;
+        }
+        Vector3f d = new Vector3f(p).normalize();
+        float b = ball.dot(d);
+        float out = (float) Math.sqrt(Math.max(0, ball.lengthSquared() - b * b)) / radius;
+        return b <= 0 ? 1 : smooth((out - 0.94f) / 0.08f);
     }
 
     // Purple dust and bubbles where something was erased.

@@ -64,6 +64,8 @@ public final class Azul {
     public static final int ALIVE = 0;
     public static final int IMPLODED = 1;
     public static final int GONE = 2;
+    // Added to the look it is sent with once it left his hand (only for the eyes: the client gathers the rubble from then on).
+    public static final int SOLTO = 8;
 
     private enum Phase { DECIDE, FLY, LOCKED, CHARGE, FOLLOW, PARKED, ORBIT, SHOT }
 
@@ -620,7 +622,8 @@ public final class Azul {
                 erasable[0].move(orb[0]);
                 erasable[0].resize(radius[0]);
             }
-            send(level, id, ALIVE, orb[0], radius[0], (float) charge[0], style);
+            boolean solto = phase[0] != Phase.DECIDE && phase[0] != Phase.CHARGE;
+            send(level, id, ALIVE, orb[0], radius[0], (float) charge[0], solto ? style | SOLTO : style);
             return false;
         });
         return true;

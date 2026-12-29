@@ -133,6 +133,9 @@ public final class SkillEffects {
         int life = Boolean.TRUE.equals(e.duraMomento()) && ticks > 0 ? ticks : Math.max(1, FxWorld.i(e.vidaTicks(), 20));
         int cor = FxDraw.parse(e.cor(), 0xFFFFFF);
         float forca = (float) FxWorld.d(e.forca(), 1);
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.dispensa(skill, e.tipo())) {
+            return;
+        }
         switch (e.tipo()) {
             case "impactFrame" -> {
                 if (near > 0) {
@@ -157,7 +160,9 @@ public final class SkillEffects {
             case "parar" -> FxWorld.stopFollowing(skill, entity);
             case "vinheta" -> {
                 // (with the big ults' scene on, the whole sky already carries the color)
-                if (!com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
+                if (skill.equals("gojo.vermelho") && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
+                    ScreenFx.vignette(FxDraw.parse(e.cor(), 0xFF7A10), forca * 0.6f, life);
+                } else if (!com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
                     ScreenFx.vignette(FxDraw.parse(e.cor(), 0xFF7A10), forca, life);
                 }
             }

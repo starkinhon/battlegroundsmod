@@ -7,7 +7,9 @@ import java.util.Map;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.gojo.Azul;
 
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -32,7 +34,10 @@ public final class AzulRenderer {
     private static final float FADE = 6;
     private static final float IMPLODE = 4;
 
-    private static final class Orb {
+    // It came with the word that it left his hand (Azul.SOLTO).
+    private static final int LOOK = Azul.SOLTO - 1;
+
+    public static final class Orb {
         final SmoothTrack track;
         final long born;
         float prevCharge, charge;
@@ -40,6 +45,8 @@ public final class AzulRenderer {
         long updated;
         long endAt = -1;
         float endLength = FADE;
+        // when it left his hand (-1: still there)
+        long loose = -1;
 
         Orb(Vec3 pos, float radius, float charge, int style, long now) {
             this.track = new SmoothTrack(pos, radius);
@@ -47,6 +54,45 @@ public final class AzulRenderer {
             this.style = style;
             this.born = now;
             this.updated = now;
+        }
+
+        // ---- for the new look (fx/ult/AtoAzul). now: ticks with the partial one ----
+
+        public Vec3 at(double now) {
+            if (endAt < 0) {
+                track.sample(now);
+            }
+            return track.pos();
+        }
+
+        public float radius() {
+            return track.radius();
+        }
+
+        public float charge(float partial) {
+            return endAt >= 0 ? charge : Mth.lerp(partial, prevCharge, charge);
+        }
+
+        // ticks since it was born, left his hand (less than zero: not yet) and ended (the same)
+        public float age(double now) {
+            return (float) (now - born);
+        }
+
+        public float loose(double now) {
+            return loose < 0 ? -1 : (float) (now - loose);
+        }
+
+        public float ended(double now) {
+            return endAt < 0 ? -1 : (float) (now - endAt);
+        }
+
+        public boolean imploded() {
+            return endAt >= 0 && endLength == IMPLODE;
+        }
+
+        // the server stopped talking about it
+        public boolean lost(double now) {
+            return endAt < 0 && now - updated > 6;
         }
     }
 
@@ -57,6 +103,8 @@ public final class AzulRenderer {
 
     public static void orb(int id, int mode, Vec3 pos, float radius, float charge, int style) {
         long now = ScreenFx.now();
+        boolean solto = (style & Azul.SOLTO) != 0;
+        style &= LOOK;
         Orb o = ORBS.get(id);
         if (o == null) {
             if (mode != 0) {
@@ -64,6 +112,10 @@ public final class AzulRenderer {
             }
             o = new Orb(pos, radius, charge, style, now);
             ORBS.put(id, o);
+            if (solto) {
+                o.loose = now;
+            }
+            UltCena.azul(o);
             return;
         }
         o.updated = now;
@@ -78,6 +130,9 @@ public final class AzulRenderer {
         o.prevCharge = o.charge;
         o.charge = charge;
         o.style = style;
+        if (solto && o.loose < 0) {
+            o.loose = now;
+        }
     }
 
     // When the server last said our own Blue is under our control (it says so every tick).
@@ -130,6 +185,9 @@ public final class AzulRenderer {
         for (Map.Entry<Integer, Orb> entry : ORBS.entrySet()) {
             Orb o = entry.getValue();
             float age = (float) (now - o.born);
+            if (UltCena.mostra(o)) {
+                continue;
+            }
             if (o.endAt < 0) {
                 o.track.sample(now);
             }

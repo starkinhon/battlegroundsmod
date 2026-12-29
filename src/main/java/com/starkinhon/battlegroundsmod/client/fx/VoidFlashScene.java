@@ -6,6 +6,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -47,6 +48,8 @@ public final class VoidFlashScene {
     private static final int END = 49;
     // The people drawn over it: this close to where it opened.
     private static final double PEOPLE_REACH = 48;
+
+    private static final float[] MIRROR = {0.1f, 0.14f, 0.24f};
 
     private static int caster = -1;
     private static Vec3 center = Vec3.ZERO;
@@ -120,6 +123,17 @@ public final class VoidFlashScene {
         double thin = Mth.clamp((age - X_START) / (X_THIN - X_START), 0, 1);
         double arm = age < X_THIN ? 0.5 * Math.pow(1 - thin, 1.7) + 0.0012 : 0.0012 * (1 - (age - X_THIN) / (END - X_THIN));
 
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena.on()) {
+            java.util.List<Vec3> steps = new java.util.ArrayList<>(java.util.List.of(feet));
+            if (victim != null) {
+                steps.add(victimFeet);
+            }
+            com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena.relampago(event, feet, holePoint.add(0, 0.25, 0), steps, mode, xc,
+                    (float) Mth.lerp(Mth.clamp(age - BLOT, 0, 1), 0.14, 0.26) * h, (float) (arm * Math.hypot(w, h)), -0.45f + turn, 1.18f + turn * 1.1f,
+                    (float) age, (float) ((age - VOID) / 9), (float) easeOut((age - VOID) / (GROWN - VOID)), (float) smooth((age - VOID) / 8), (float) (1 - thin));
+            people(event, minecraft, gojo, partial, age < VOID, mode == 2 && age > VOID + 4 ? feet.y : Double.NaN);
+            return;
+        }
         shader.safeGetUniform("Screen").set(w, h);
         shader.safeGetUniform("XCenter").set(xc[0], xc[1]);
         shader.safeGetUniform("HoleCenter").set(hc[0], hc[1]);
@@ -142,7 +156,7 @@ public final class VoidFlashScene {
         quad(shader);
 
         // Black: everyone dark. In the void: Gojo fully lit, the rest drained grey (like inside the Expansão).
-        people(event, minecraft, gojo, partial, age < VOID);
+        people(event, minecraft, gojo, partial, age < VOID, Double.NaN);
     }
 
     private static void quad(ShaderInstance shader) {
@@ -172,7 +186,7 @@ public final class VoidFlashScene {
         RenderSystem.applyModelViewMatrix();
     }
 
-    private static void people(RenderLevelStageEvent event, Minecraft minecraft, Entity gojo, float partial, boolean dark) {
+    private static void people(RenderLevelStageEvent event, Minecraft minecraft, Entity gojo, float partial, boolean dark, double water) {
         Vec3 camera = event.getCamera().getPosition();
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -186,6 +200,12 @@ public final class VoidFlashScene {
         boolean detached = event.getCamera().isDetached();
         try {
             dispatcher.setRenderShadow(false);
+            if (!Double.isNaN(water)) {
+                // under the real ground, whose depth is still there: over all of it, in the right order among themselves
+                GL11.glDepthRange(0, 0.01);
+                DomainScene.mirrored(null, camera, water, partial, MIRROR, buffers);
+                GL11.glDepthRange(0, 1);
+            }
             for (int pass = 0; pass < 2; pass++) {
                 for (Entity entity : minecraft.level.entitiesForRendering()) {
                     if (!(entity instanceof LivingEntity) || entity.isInvisible() || (entity == viewer && !detached)
@@ -209,6 +229,7 @@ public final class VoidFlashScene {
                 RenderSystem.setShaderColor(1, 1, 1, 1);
             }
         } finally {
+            GL11.glDepthRange(0, 1);
             RenderSystem.setShaderColor(1, 1, 1, 1);
             dispatcher.setRenderShadow(true);
             RenderSystem.restoreProjectionMatrix();
