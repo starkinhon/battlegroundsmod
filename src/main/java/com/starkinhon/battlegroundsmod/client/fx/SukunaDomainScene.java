@@ -65,8 +65,9 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 //   his face, the close, the very fast pull back, the light coming on (the shrine lit, mirrored in the water with the cyan
 //   light); then the camera flies back to each one's own view (second 13) and everyone plays.
 // - inside, from then on: the wind of red mist and pale streaks, embers and ash, the Desmantelar lines flashing through
-//   the air everywhere (one through each body at each little cut it takes), cuts opening in the water, Clivar's grid
-//   measuring each body and snapping into slits, blood pooling under them, everything shaking with the cuts.
+//   the air everywhere (one through each body at each little cut it takes), cuts opening in the water, Clivar
+//   snapping into slits on each body (its white grid is out: Stark 2026-12-29), blood pooling under them, everything
+//   shaking with the cuts.
 // - from outside: the smooth black ball, as Gojo's.
 // - the end: it breaks like glass, Gojo's way (DomainGlass): cracks run out of one point, then it shatters into pieces
 //   that fly, fall and bounce, inside and out; everyone comes back while they fall (Stark 2026-11-28).
@@ -1779,7 +1780,7 @@ public final class SukunaDomainScene {
         for (LivingEntity v : victims) {
             Vec3 feet = toLocal(d, c, v.getPosition(partial));
             float bodyYaw = Mth.rotLerp(partial, v.yBodyRotO, v.yBodyRot) - d.yaw;
-            double w = v.getBbWidth(), h = v.getBbHeight();
+            double h = v.getBbHeight();
             Vec3 tc = feet.add(0, h * 0.54, 0);
             int vid = v.getId();
             for (int slot = 0; slot < 3; slot++) {
@@ -1791,10 +1792,6 @@ public final class SukunaDomainScene {
                 double age = s - (CLV0 + k * CLV_DT);
                 if (age < 0 || age > CMEAS + 16) {
                     continue;
-                }
-                // the grid measures the body
-                if (age < CMEAS + 3) {
-                    grid(tc, bodyYaw, w * 1.63, h * 1.08, w * 0.93, cl(age / CMEAS, 0, 1), 1 - sm(CMEAS, CMEAS + 3, age), kk);
                 }
                 double ca = age - CMEAS;
                 if (ca < 0) {
@@ -1820,55 +1817,9 @@ public final class SukunaDomainScene {
                     sc.safeGetUniform("A").set((float) (1 - sm(7, 12, ca)));
                     plane(sc, at, new Vec3(ux.x, ux.y, ux.z), new Vec3(uy.x, uy.y, uy.z));
                 }
-                // the white zigzag bits torn off the grid fly out
-                ShaderInstance zg = FxShaders.sdZig;
-                for (int j = 0; j < 12 && ca <= 11; j++) {
-                    double h0 = hk(kk, 110 + j), h1 = hk(kk, 130 + j), h2 = hk(kk, 150 + j), h3 = hk(kk, 170 + j);
-                    Vec3 dir = v(Math.cos(h0 * 6.283), (h1 - 0.3) * 1.4, Math.sin(h0 * 6.283)).normalize();
-                    double sp = 0.06 + h2 * 0.12;
-                    Vec3 at = tc.add((h3 - 0.5) * 0.7, (h1 - 0.5) * 1.6, (h2 - 0.5) * 0.4).add(dir.scale(sp * ca * (1 - ca / 30))).add(0, -0.004 * ca * ca, 0);
-                    Matrix4f m = new Matrix4f().rotateXYZ((float) (h1 * 6 + ca * 0.4 * h3), (float) (h2 * 6 + ca * 0.3), (float) (h0 * 6 + ca * 0.5 * (h1 - 0.5)));
-                    Vector3f ux = m.transformDirection(new Vector3f(1, 0, 0)).mul((float) ((0.16 + h3 * 0.18) / 2));
-                    Vector3f uy = m.transformDirection(new Vector3f(0, 1, 0)).mul((float) ((0.05 + h2 * 0.05) / 2));
-                    zg.safeGetUniform("Seed").set((float) h1);
-                    zg.safeGetUniform("A").set((float) (1 - sm(5, 11, ca)));
-                    plane(zg, at, new Vec3(ux.x, ux.y, ux.z), new Vec3(uy.x, uy.y, uy.z));
-                }
                 RenderSystem.enableDepthTest();
             }
         }
-    }
-
-    private static void grid(Vec3 c, float yawDeg, double sx, double sy, double sz, double measure, double fade, int k) {
-        ShaderInstance sh = FxShaders.sdGrid;
-        Matrix4f box = new Matrix4f().translation((float) c.x, (float) c.y, (float) c.z).rotateY(-yawDeg * Mth.DEG_TO_RAD);
-        Matrix4f inv = new Matrix4f(box).invert();
-        sh.safeGetUniform("BoxInv").set(inv);
-        sh.safeGetUniform("Off").set((float) (hk(k, 41) * 3), (float) (hk(k, 42) * 3), (float) (hk(k, 43) * 3));
-        sh.safeGetUniform("NGrid").set((float) (7 + Math.floor(hk(k, 44) * 5)));
-        sh.safeGetUniform("Measure").set((float) measure);
-        sh.safeGetUniform("Fade").set((float) fade);
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
-        RenderSystem.enableCull();
-        premult();
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        float hx = (float) sx / 2, hy = (float) sy / 2, hz = (float) sz / 2;
-        float[][][] faces = {
-                {{hx, -hy, -hz}, {hx, hy, -hz}, {hx, hy, hz}, {hx, -hy, hz}, {1, 0, 0}},
-                {{-hx, -hy, hz}, {-hx, hy, hz}, {-hx, hy, -hz}, {-hx, -hy, -hz}, {-1, 0, 0}},
-                {{-hx, hy, -hz}, {-hx, hy, hz}, {hx, hy, hz}, {hx, hy, -hz}, {0, 1, 0}},
-                {{-hx, -hy, hz}, {-hx, -hy, -hz}, {hx, -hy, -hz}, {hx, -hy, hz}, {0, -1, 0}},
-                {{-hx, -hy, hz}, {hx, -hy, hz}, {hx, hy, hz}, {-hx, hy, hz}, {0, 0, 1}},
-                {{hx, -hy, -hz}, {-hx, -hy, -hz}, {-hx, hy, -hz}, {hx, hy, -hz}, {0, 0, -1}}};
-        for (float[][] f : faces) {
-            for (int i = 0; i < 4; i++) {
-                Vector3f p = box.transformPosition(new Vector3f(f[i][0], f[i][1], f[i][2]));
-                b.addVertex(p.x, p.y, p.z).setColor(1f, 1f, 1f, 1f).setNormal(f[4][0], f[4][1], f[4][2]);
-            }
-        }
-        draw(sh, b);
-        RenderSystem.disableCull();
     }
 
     // The blood pool under each one, growing with every Clivar.
@@ -2124,7 +2075,7 @@ public final class SukunaDomainScene {
 
     private static boolean shadersReady() {
         return FxShaders.sdSky != null && FxShaders.sdFloor != null && FxShaders.sdCol != null && FxShaders.sdMist != null
-                && FxShaders.sdEmber != null && FxShaders.sdLine != null && FxShaders.sdScar != null && FxShaders.sdGrid != null && FxShaders.sdZig != null
+                && FxShaders.sdEmber != null && FxShaders.sdLine != null && FxShaders.sdScar != null
                 && FxShaders.sdBlood != null && FxShaders.sdAbyss != null && FxShaders.sdOv != null && FxShaders.sdUwBack != null && FxShaders.sdUwSurf != null
                 && FxShaders.sdBubble != null && FxShaders.sdDrop != null && FxShaders.sdWave != null;
     }

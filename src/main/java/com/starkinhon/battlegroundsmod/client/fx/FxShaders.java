@@ -107,8 +107,6 @@ public final class FxShaders {
     static ShaderInstance sdEmber;
     static ShaderInstance sdLine;
     static ShaderInstance sdScar;
-    static ShaderInstance sdGrid;
-    static ShaderInstance sdZig;
     static ShaderInstance sdBlood;
     static ShaderInstance sdAbyss;
     static ShaderInstance sdOv;
@@ -296,8 +294,6 @@ public final class FxShaders {
             register(event, "souls_sd_ember", DefaultVertexFormat.POSITION_TEX_COLOR, s -> sdEmber = s);
             register(event, "souls_sd_line", DefaultVertexFormat.POSITION_TEX, s -> sdLine = s);
             register(event, "souls_sd_scar", DefaultVertexFormat.POSITION_TEX, s -> sdScar = s);
-            register(event, "souls_sd_grid", DefaultVertexFormat.POSITION_COLOR_NORMAL, s -> sdGrid = s);
-            register(event, "souls_sd_zig", DefaultVertexFormat.POSITION_TEX, s -> sdZig = s);
             register(event, "souls_sd_blood", DefaultVertexFormat.POSITION_TEX, s -> sdBlood = s);
             register(event, "souls_sd_abyss", DefaultVertexFormat.POSITION, s -> sdAbyss = s);
             register(event, "souls_sd_ov", DefaultVertexFormat.POSITION, s -> sdOv = s);
