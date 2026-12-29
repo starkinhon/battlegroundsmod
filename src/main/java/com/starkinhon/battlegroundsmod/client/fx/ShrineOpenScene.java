@@ -246,6 +246,9 @@ public final class ShrineOpenScene {
                 sounds(o, o.before, t);
             }
             o.before = t;
+            if (near && t > CORTE && o.end() < VAZIO && !UltCena.on()) {
+                plainCuts(mc.level.random, o, cam, t);
+            }
             if (o.raining && (o.end() > VAZIO + .2 || !near)) {
                 SkillAudio.stop(rainKey(o));
                 o.raining = false;
@@ -638,6 +641,22 @@ public final class ShrineOpenScene {
 
     // ---------- the plain version ----------
 
+    // The straight cuts of the plain version, round whoever looks but never on them: black with a white edge.
+    private static void plainCuts(net.minecraft.util.RandomSource random, Open o, Vec3 cam, double t) {
+        int count = t < CHUVA ? random.nextInt(3) == 0 ? 1 : 0 : 2;
+        for (int i = 0; i < count; i++) {
+            double far = 10 + 60 * Math.pow(random.nextDouble(), 1.4), a = random.nextDouble() * Math.PI * 2;
+            Vec3 at = new Vec3(cam.x + Math.cos(a) * far, o.center.y + 1 + random.nextDouble() * far * .45, cam.z + Math.sin(a) * far);
+            if (at.subtract(o.center).horizontalDistance() > RADIUS) {
+                continue;
+            }
+            double turn = random.nextDouble() * Math.PI * 2, lean = (random.nextDouble() - .5) * 1.6;
+            Vec3 dir = new Vec3(Math.cos(turn) * Math.cos(lean), Math.sin(lean), Math.sin(turn) * Math.cos(lean));
+            float length = (float) (far * (.3 + .5 * random.nextDouble()));
+            SukunaCutsRenderer.bar(at, dir, length, length * .012f, 0, .8f, .4f, 0, 1, random.nextInt(65536), false);
+        }
+    }
+
     // With a shader pack, or on low effects: no ink and no torn sky, but the Santuário, the pieces of the city and the red.
     static void render(Vec3 cam) {
         if (OPEN.isEmpty() || elsewhere()) {
@@ -650,7 +669,7 @@ public final class ShrineOpenScene {
             }
             double t = o.scene(), x = o.end();
             float red = (float) (Math.max(sm((t - INI - .1) / .7) * (1 - sm((t - MAOS) / .1)), sm((t - DENTRO + .3) / .3)) * (1 - sm((x - VAZIO - .3) / 2.2)));
-            ScreenFx.sustainGrade(13, red * .6f * w, 0xFF2238, o.center);
+            ScreenFx.sustainGrade(11, red * w, 0xFF2238, o.center);
             if (t > BUM) {
                 Vec3 at = o.world(0, rise(t) - 34 * sink(x), SHRINE_Z).subtract(cam);
                 ShrineModel.world(new Matrix4f().translation((float) at.x, (float) at.y, (float) at.z).rotateY(-o.yaw * Mth.DEG_TO_RAD).scale((float) SCALE), new Vector3f(), 1);
