@@ -61,6 +61,7 @@ public final class PowerEvents {
         NeoForge.EVENT_BUS.addListener(PowerEvents::onFall);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onIncomingDamage);
+        NeoForge.EVENT_BUS.addListener(PowerEvents::onDrops);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onKnockBack);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.power.powers.opm.Opm::onLevelTick);
         NeoForge.EVENT_BUS.addListener(PowerEvents::onProjectileImpact);
@@ -221,7 +222,8 @@ public final class PowerEvents {
     private static final float COMMON_MULT = 4f;
 
     private static void onDamage(LivingDamageEvent.Post event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer player && player != event.getEntity()) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player && player != event.getEntity()
+                && !com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.erasing()) {
             // Measured on the move's maximum, so higher tiers don't fill the ult in one combo; the maximums are about 2.5x
             // the old base damages (rebalance of 2026-11-08), hence ULT_SCALE.
             PowerLogic.addUltCharge(player, event.getEntity(), event.getNewDamage() / Tiers.damageMultiplier(player) * ULT_SCALE);
@@ -242,7 +244,7 @@ public final class PowerEvents {
             victimData.foughtId = attacker.getId();
             victimData.foughtAt = now;
             // Shigaraki's passive (Esfarelar) only crumbles the body: its blows never stun
-            if (!Defense.blockedThisTick(event.getEntity())
+            if (!com.starkinhon.battlegroundsmod.combat.Combat.quiet() && !Defense.blockedThisTick(event.getEntity())
                     && !com.starkinhon.battlegroundsmod.power.powers.shigaraki.Esfarelar.passive()) {
                 Stun.cooldown(event.getEntity(), ComboSpec.get().cooldownAoApanharTicks());
             }
@@ -381,7 +383,14 @@ public final class PowerEvents {
     }
 
     private static void onKnockBack(LivingKnockBackEvent event) {
-        if (Intangible.untouchable(event.getEntity())) {
+        if (com.starkinhon.battlegroundsmod.combat.Combat.quiet() || Intangible.untouchable(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    // What the open Domain of Sukuna wipes out leaves nothing on the floor.
+    private static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent event) {
+        if (com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.erasing()) {
             event.setCanceled(true);
         }
     }

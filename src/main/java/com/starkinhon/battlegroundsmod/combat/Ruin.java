@@ -79,10 +79,9 @@ public final class Ruin {
         return true;
     }
 
-    // One column of the open Domain of Sukuna (ShrineOpen): everything over base goes (at most MAX_RAZE blocks, a mountain
-    // stays as a lower hill), in a valley only what stands on the ground, and the top left turns to white dust. Water and
+    // One column of the open Domain of Sukuna (ShrineOpen): everything over base goes (at most MAX_RAZE blocks), in a valley only what stands on the ground, and the top left turns to white dust. Water and
     // lava at the top get a lid of dust. False when this tick's blocks are spent, to be asked again.
-    private static final int MAX_RAZE = 64;
+    private static final int MAX_RAZE = 200;
 
     public static boolean raze(ServerLevel level, int x, int z, int base) {
         if (!BlockRules.canBreak(level) || !loaded(level, x, z)) {

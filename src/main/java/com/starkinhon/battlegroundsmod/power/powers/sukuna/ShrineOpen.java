@@ -13,19 +13,19 @@ import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
-import com.starkinhon.battlegroundsmod.combat.Charge;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.SkillStop;
 import com.starkinhon.battlegroundsmod.combat.Stamina;
-import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.combat.UltPrep;
+import com.starkinhon.battlegroundsmod.dummy.TrainingDummy;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
+import com.starkinhon.battlegroundsmod.power.Powers;
 import com.starkinhon.battlegroundsmod.power.powers.DomainEscape;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid;
@@ -42,9 +42,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.HangingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -54,10 +59,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // - The press: he is rooted and untouchable until he jumps down from the mouth (PULO). Everyone within RADIUS is caught:
 //   without stamina they are held where they stand, with stamina they may run while it drains.
 // - The first cut slices the buildings ahead of him (ShrineSlices), then everything within RADIUS is eaten from the middle
-//   out and turns to white dust (Ruin.raze, spread over the ticks).
-// - From his jump to VAZIO (30 s) the sure hits of the Santuário land on everyone within RADIUS. Whoever gets out is free.
+//   out and turns to white dust (Ruin.raze, spread over the ticks), and with it every living thing that has no soul of the
+//   mod: only the floor is left.
+// - From his jump to VAZIO (30 s) the sure hits of the Santuário land on everyone within RADIUS. They take
+//   the life and nothing else (Combat.hurtQuiet: no stun, no push), so whoever is inside runs and fights on, but each
+//   technique used in there waits longer than the one before to come back (tax). Whoever gets out is free.
 //   Shift+V again closes it. His technique is burnt out after.
-// The balance is Stark's to decide (2026-12-29): the numbers below are only where it starts.
+// Nobody can dodge it, so it has to be survivable and deadly at once (Stark 2026-12-29): the cuts alone take about 60% of
+// the life of someone of the same tier who stays in for all of it.
 public final class ShrineOpen {
     public static final String SKILL = "sukuna.dominio_aberto";
     // The pose of the sign, the V's own.
@@ -65,11 +74,11 @@ public final class ShrineOpen {
     public static final double RADIUS = ShrineOpenTimes.RADIUS;
     public static final int COOLDOWN = 4500;
     private static final int CUT_EVERY = 16;
-    private static final int CUT_STUN = 8;
-    private static final float CUT_DAMAGE = 5;
+    private static final float CUT_DAMAGE = 7;
     private static final int CLIVAR_EVERY = 7;
-    private static final float CLIVAR_DAMAGE = 4;
-    private static final double RESIST_DRAIN = 8;
+    private static final float CLIVAR_DAMAGE = 5.5f;
+    // The wait of the first technique used inside is TAX_FIRST times its own, each one after TAX_MORE more, up to TAX_MAX.
+    private static final double TAX_FIRST = 1.5, TAX_MORE = 0.5, TAX_MAX = 4;
     private static final int BURNOUT_TICKS = 200;
 
     // The moments of the scene in ticks from the press.
@@ -80,6 +89,7 @@ public final class ShrineOpen {
     private static final int CLOSING = T_GONE - T_END;
     // Cleared around him while the screen is white, so the Santuário comes up on open ground.
     private static final double CLEAR = 30;
+    private static final float ERASE = 1.0e6f;
     private static final int HOLD_STEP = 10;
     private static final int LOOK_STEP = 5;
     // Plain mobs farther than this are not held (hundreds of them in 200 blocks), and nobody this deep under is hit.
@@ -99,6 +109,8 @@ public final class ShrineOpen {
         final Set<LivingEntity> caught = new HashSet<>();
         final Set<LivingEntity> out = new HashSet<>();
         final Map<LivingEntity, Runnable> holds = new HashMap<>();
+        // The waits of each one caught as they were a tick ago, and how many techniques they used in here.
+        final Map<LivingEntity, Tax> taxes = new HashMap<>();
         final Set<ServerPlayer> told = new HashSet<>();
         int age;
         int column;
@@ -121,6 +133,12 @@ public final class ShrineOpen {
         boolean scene() {
             return !closing() && age < T_LAND;
         }
+    }
+
+    private static final class Tax {
+        int[] before;
+        long last;
+        int used;
     }
 
     private static final List<Active> ACTIVE = new ArrayList<>();
@@ -244,8 +262,16 @@ public final class ShrineOpen {
         if (active.scene()) {
             hold(active);
         }
-        resist(active);
+        if (active.scene()) {
+            resist(active);
+        }
+        for (LivingEntity v : active.caught) {
+            tax(active, v);
+        }
         world(active);
+        if (age >= T_EAT && age % LOOK_STEP == 0) {
+            erase(active);
+        }
         if (age == T_JUMP) {
             UltPrep.done(caster);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), "", false));
@@ -304,6 +330,7 @@ public final class ShrineOpen {
                 continue;
             }
             active.caught.remove(v);
+            active.taxes.remove(v);
             letGo(active, v);
             if (v instanceof ServerPlayer player && v.isAlive() && active.out.add(v)) {
                 player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.domain_escaped").withStyle(st -> st.withColor(0xFF6070)), true);
@@ -373,7 +400,7 @@ public final class ShrineOpen {
     }
 
     private static void resist(Active active) {
-        double drain = active.scene() ? DominioSpec.get(false).acerto().drain() : RESIST_DRAIN;
+        double drain = DominioSpec.get(false).acerto().drain();
         for (LivingEntity v : active.caught) {
             if (v.isAlive() && Stamina.resists(v)) {
                 Stamina.drain(v, drain / 20.0);
@@ -416,28 +443,91 @@ public final class ShrineOpen {
                 continue;
             }
             if (Math.floorMod(p + ShrineDomain.cutPhase(v.getId()), CUT_EVERY) == 0) {
-                hurt(active.caster, v, CUT_DAMAGE);
-                if (!Stamina.resists(v)) {
-                    Stun.apply(v, CUT_STUN);
-                    if (Charge.charging(v)) {
-                        PowerLogic.interrupt(v);
-                    }
-                }
+                Combat.hurtQuiet(active.caster, v, CUT_DAMAGE);
             }
             if (Math.floorMod(p + v.getId(), CLIVAR_EVERY) == 0) {
-                hurt(active.caster, v, CLIVAR_DAMAGE);
+                Combat.hurtQuiet(active.caster, v, CLIVAR_DAMAGE);
                 Vimana.carved(v);
                 active.level.playSound(null, v.getX(), v.getY() + 1, v.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.6f + 0.3f * (p % 3));
             }
         }
     }
 
-    // The damage only, no knockback (as the Santuário's).
-    private static void hurt(LivingEntity caster, LivingEntity v, float damage) {
-        Vec3 motion = v.getDeltaMovement();
-        Combat.hurt(caster, v, damage);
-        v.setDeltaMovement(motion);
-        v.hurtMarked = true;
+    // A technique used in here: its wait, just set, grows. Read from the waits themselves, so a move that sets its own by
+    // hand pays too.
+    private static void tax(Active active, LivingEntity v) {
+        if (!v.hasData(ModAttachments.POWER)) {
+            return;
+        }
+        PowerData data = v.getData(ModAttachments.POWER);
+        Tax t = active.taxes.get(v);
+        if (t == null || PowerLogic.sealed(v)) {
+            if (t == null) {
+                active.taxes.put(v, t = new Tax());
+                t.last = data.lastCastTime;
+            }
+            t.before = data.cooldowns.clone();
+            return;
+        }
+        boolean cast = data.lastCastTime != t.last && !PowerLogic.isBaseAttack(data.lastCastSlot);
+        t.last = data.lastCastTime;
+        if (cast) {
+            t.used++;
+        }
+        double times = Math.min(TAX_MAX, TAX_FIRST + TAX_MORE * (t.used - 1));
+        boolean paid = false;
+        for (int i = 0; i < data.cooldowns.length && t.used > 0; i++) {
+            if (data.cooldowns[i] > t.before[i] && data.cooldowns[i] < PowerData.SPENT / 2 && !PowerLogic.isBaseAttack(i)) {
+                data.cooldowns[i] = (int) Math.round(data.cooldowns[i] * times);
+                paid = true;
+            }
+        }
+        t.before = data.cooldowns.clone();
+        if (paid && v instanceof ServerPlayer player) {
+            PowerLogic.sync(player);
+            player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.shrine_open_tax", String.format(java.util.Locale.ROOT, "%.1f", times))
+                    .withStyle(st -> st.withColor(0xFF6070)), true);
+        }
+    }
+
+    private static boolean erasing;
+
+    // What is being killed right now dies of erase: no loot, nothing for his ult bar.
+    public static boolean erasing() {
+        return erasing;
+    }
+
+    // Everything alive with no soul of its own goes as the dust reaches it, and what else stands on the floor.
+    private static void erase(Active active) {
+        double reach = Math.min(RADIUS, ShrineOpenTimes.front(ShrineOpenTimes.at(active.age)));
+        for (LivingEntity v : List.copyOf(active.caught)) {
+            if (v.isAlive() && plain(v) && v.position().subtract(active.center).horizontalDistanceSqr() <= reach * reach) {
+                erasing = true;
+                try {
+                    Combat.hurtQuiet(active.caster, v, ERASE);
+                } finally {
+                    erasing = false;
+                }
+            }
+        }
+        if (!BlockRules.canBreak(active.level)) {
+            return;
+        }
+        AABB box = AABB.ofSize(active.center, reach * 2, RADIUS * 2, reach * 2);
+        for (Entity e : active.level.getEntities((Entity) null, box, ShrineOpen::thing)) {
+            if (e.getY() > active.center.y - DEEP && !e.isVehicle() && e.position().subtract(active.center).horizontalDistanceSqr() <= reach * reach) {
+                e.hurt(active.level.damageSources().explosion(active.caster, active.caster), ERASE);
+            }
+        }
+    }
+
+    private static boolean plain(LivingEntity v) {
+        return !(v instanceof Player) && !(v instanceof SoulBoss) && !(v instanceof TrainingDummy)
+                && (!v.hasData(ModAttachments.POWER) || Powers.get(v.getData(ModAttachments.POWER).power) == null);
+    }
+
+    private static boolean thing(Entity e) {
+        return e instanceof ArmorStand || e instanceof HangingEntity || e instanceof VehicleEntity;
     }
 
     private static void close(Active active) {

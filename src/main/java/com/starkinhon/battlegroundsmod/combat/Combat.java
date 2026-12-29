@@ -232,6 +232,28 @@ public final class Combat {
         return technique > 0;
     }
 
+    // The cuts of Sukuna's open Domain (Stark 2026-12-29: the damage goes in but it is no blow): no red flash, no push, no
+    // sound of pain, no Cooldown effect, and whatever the target was doing goes on.
+    private static boolean quiet;
+
+    public static boolean quiet() {
+        return quiet;
+    }
+
+    public static boolean hurtQuiet(LivingEntity attacker, LivingEntity target, float damage) {
+        var motion = target.getDeltaMovement();
+        boolean marked = target.hurtMarked;
+        quiet = true;
+        try {
+            return hurt(attacker, target, damage);
+        } finally {
+            quiet = false;
+            target.setDeltaMovement(motion);
+            target.hurtMarked = marked;
+            target.hurtTime = 0;
+        }
+    }
+
     // The Strength effect counts for the mod's moves too (Stark, 2026-11-10: Strength 255 and the punches did nothing):
     // +30% per level, like vanilla's +3 on a 10 damage hit.
     public static float strength(LivingEntity attacker) {
