@@ -56,6 +56,8 @@ public final class Luffy {
     // How much faster the Luffy's stamina comes back, from his blows and out of combat (see Stamina). The exhaustion does
     // not change, so the Gear 5's end keeps its full price.
     public static final double STAMINA_BACK = 1.5;
+    // What his moves spend inside the Gear 5, the Giant's too (Stark 2026-12-29: "um pouco menos"): 30% less than anyone's.
+    public static final double G5_SPEND = 0.7;
     // A Gear he let go of stays on a moment: the next key starts there (combos without holding again). Only the Joy Boy
     // boss still plays like this; players and bots turn the Gear on for a while (GEAR_TICKS).
     private static final int KEEP_TICKS = 80;
