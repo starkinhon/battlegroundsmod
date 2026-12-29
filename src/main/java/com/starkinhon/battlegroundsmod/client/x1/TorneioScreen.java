@@ -59,7 +59,7 @@ final class TorneioScreen extends Screen {
 
     // What the bracket is doing: drawing the souls, waiting for this player's fight, showing the results of a round, waiting for
     // a friend, this player out, and the champion.
-    private enum Fase { SORTEIO, PRONTO, RESOLVE, ESPERA, FORA, GLORIA }
+    private enum Fase { SORTEIO, PRONTO, RESOLVE, INTRUSO, ESPERA, FORA, GLORIA }
 
     private record Area(String id, float x, float y, float w, float h) {
     }
@@ -75,6 +75,8 @@ final class TorneioScreen extends Screen {
     }
 
     private static final float CORRE = 360, SOBE = 380;
+    // the intruder: when they land, and the end of it
+    private static final float BAT = 1900, FIMI = 5200;
     private static final int[] COR = {0x4096FF, 0x5CD05C, 0xFFCE48, 0xFF78D2};
     private static final int RIVAL = 0xFF5242, FERRO = 0xE04030, BASE = 264, CLARO = 0xBEAC9E;
     private static final int[] TAMANHOS = {4, 8, 16, 32};
@@ -101,7 +103,7 @@ final class TorneioScreen extends Screen {
     private int ceuDe = -1;
     private float ceuT;
     private String slam = "";
-    private float slamT = 9999;
+    private float slamT = 9999, slamY = 150;
     // the ink: ms, where it takes us and what happens when it covers
     private float rasgo = -1;
     private Tela rasgoTela;
@@ -187,7 +189,7 @@ final class TorneioScreen extends Screen {
     }
 
     private static Ficha f(String id) {
-        return X1Arte.fichas().get(X1Arte.indice(id));
+        return X1Arte.ficha(X1Arte.indice(id));
     }
 
     private int n() {
@@ -206,11 +208,24 @@ final class TorneioScreen extends Screen {
 
     // Who is on a square, as far as it was shown.
     private static String quem(int r, int i) {
-        return r <= TorneioClient.visto && r < TorneioClient.fases.size() ? TorneioClient.fases.get(r).get(i) : null;
+        return r <= TorneioClient.visto && r < TorneioClient.fases.size() ? sabe(r, i) : null;
     }
 
     private static String sabe(int r, int i) {
-        return TorneioClient.fases.get(r).get(i);
+        return TorneioClient.invadiu ? TorneioClient.fases.get(r).get(i) : antes(r, i);
+    }
+
+    // The seat an intruder takes, before they did.
+    private static String antes(int r, int i) {
+        return invadida(r, i) ? TorneioClient.caiu : TorneioClient.fases.get(r).get(i);
+    }
+
+    private static boolean invadida(int r, int i) {
+        return !TorneioClient.intruso.isEmpty() && r == TorneioClient.rodadas() - 2 && i == TorneioClient.casa;
+    }
+
+    private static boolean intruso(String alma) {
+        return !alma.isEmpty() && alma.equals(TorneioClient.intruso);
     }
 
     // The side that won a fight already shown, -1 = not yet.
@@ -219,7 +234,7 @@ final class TorneioScreen extends Screen {
     }
 
     private static int lado(int r, int j) {
-        return sabe(r, j * 2).equals(sabe(r + 1, j)) ? 0 : 1;
+        return sabe(r, j * 2).equals(antes(r + 1, j)) ? 0 : 1;
     }
 
     private static int faltam() {
@@ -252,7 +267,7 @@ final class TorneioScreen extends Screen {
 
     private static String selo(String alma) {
         int q = dono(alma);
-        return q < 0 ? X1Arte.tr("bot") : "P" + (q + 1) + " " + nomeJog(q);
+        return q < 0 ? intruso(alma) ? tr("intruso") : X1Arte.tr("bot") : "P" + (q + 1) + " " + nomeJog(q);
     }
 
     // ---------------------------------------------------------------- what the server says
@@ -306,6 +321,13 @@ final class TorneioScreen extends Screen {
 
     // Where the bracket goes from here: the results nobody saw yet, or what this player has to do.
     private void proximo(boolean chegou) {
+        if (!TorneioClient.intruso.isEmpty() && !TorneioClient.invadiu && faltam() == 2) {
+            modo = Fase.INTRUSO;
+            ct = 0;
+            pressa = false;
+            a.toca("grave", -4, .6f);
+            return;
+        }
         if (TorneioClient.visto < TorneioClient.fase) {
             resolve();
             return;
@@ -339,6 +361,7 @@ final class TorneioScreen extends Screen {
 
     private void bate(String s, float db) {
         slam = s;
+        slamY = 150;
         slamT = 0;
         if (db > -90) {
             a.toca("grave", db);
@@ -540,6 +563,23 @@ final class TorneioScreen extends Screen {
                     ceuDe = periodo(faltam() + 1);
                     ceuT = 0;
                 }
+                proximo(true);
+            }
+        } else if (modo == Fase.INTRUSO) {
+            if (passou(antes, BAT - 650)) {
+                a.toca("forca", -6, .7f);
+            }
+            if (passou(antes, BAT)) {
+                a.toca("forcadv", 1, .75f);
+                a.toca("aco", -4, .6f);
+                bate(tr("intruso_"), 0);
+                slamY = 96;
+            }
+            if (passou(antes, BAT + 300)) {
+                a.toca("skill", -8, .7f);
+            }
+            if (ct > FIMI) {
+                TorneioClient.invadiu = true;
                 proximo(true);
             }
         } else if (modo == Fase.GLORIA && ct > 2700 && rasgo < 0) {
@@ -781,7 +821,7 @@ final class TorneioScreen extends Screen {
         Ficha f = f(k);
         int q = dono(k), R = f.r()[4];
         c(TINTA, X - b - 1, Y - b - 1, h + b * 2 + 2, h + b * 2 + 2);
-        c(q >= 0 ? COR[q] : morto ? 0x46404A : br > 0 ? mist(R, BRANCO, br) : R, X - b, Y - b, h + b * 2, h + b * 2);
+        c(q >= 0 ? COR[q] : morto ? 0x46404A : intruso(k) ? mist(RIVAL, BRANCO, .25f + .25f * sen(a.t / 160)) : br > 0 ? mist(R, BRANCO, br) : R, X - b, Y - b, h + b * 2, h + b * 2);
         c(morto ? 0x2C2830 : f.r()[2], X, Y, h, h);
         a.cabeca(morto ? arte.cinza(f.pele()) : f.pele(), X, Y, h, 1);
         if (tag && q >= 0) {
@@ -850,7 +890,13 @@ final class TorneioScreen extends Screen {
                 canais(g, r, j, r == TorneioClient.visto ? an.get(j) : null);
             }
         }
+        if (modo == Fase.INTRUSO) {
+            rachadura(g);
+        }
         casas(g, an);
+        if (modo == Fase.INTRUSO) {
+            chegada(g);
+        }
     }
 
     private void canais(Geo g, int r, int j, Luta q) {
@@ -938,6 +984,11 @@ final class TorneioScreen extends Screen {
                         estalo(x, g.Y[r], t / 420, f(k).r(), 1.2f);
                     }
                 }
+                if (modo == Fase.INTRUSO && invadida(r, i) && ct >= BAT) {
+                    k = TorneioClient.intruso;
+                    pop = 1 + 1.6f * (1 - sai((ct - BAT) / 300));
+                    br = 1 - lim((ct - BAT) / 500);
+                }
                 boolean morto = false, tag = false;
                 if (k != null) {
                     int v = r < g.R ? venceu(r, i >> 1) : -1;
@@ -968,6 +1019,124 @@ final class TorneioScreen extends Screen {
         }
     }
 
+    // ---------------------------------------------------------------- the intruder: a final boss takes a bot's seat
+
+    private float escuro() {
+        return tela != Tela.CHAVE || modo != Fase.INTRUSO ? 0 : vai(ct / 900) * (1 - vai((ct - FIMI + 500) / 500));
+    }
+
+    private void raio(int[] R, float x0, float y0, float x1, float y1, int s, float al) {
+        float x = x0, y = y0;
+        for (int j = 0; y < y1; j++) {
+            float Y = Math.min(y1, y + 5 + hash(j, s, 1) * 9), q = (Y - y0) / (y1 - y0), X = mix(x0, x1, q) + (Y < y1 ? (hash(j, s, 2) - .5f) * 34 * (1 - q * .5f) : 0);
+            for (float k = y; k < Y; k++) {
+                float z = mix(x, X, (k - y) / (Y - y));
+                luz(R[5], z - 3, k, 6, 1, al * .5f);
+                luz(BRANCO, z - 1, k, 2.5f, 1, al);
+            }
+            x = X;
+            y = Y;
+        }
+    }
+
+    // Their shape, huge, behind the pyramid, on the side away from the seat about to fall.
+    private void vulto() {
+        float t = ct, q = vai((t - 500) / 1300), f = 1 - vai((t - FIMI + 700) / 600);
+        if (q <= 0 || f <= 0) {
+            return;
+        }
+        Ficha s = f(TorneioClient.intruso);
+        int[] R = s.r();
+        int l = TorneioClient.casa < 2 ? 1 : -1;
+        float X = 320 + l * 222, Y = 428 + (1 - q) * 170;
+        for (int j = 0; j < 7; j++) {
+            int w = 150 - j * 19;
+            for (int i = 0; i < w; i += 4) {
+                c(R[j > 4 ? 3 : 2], X - w / 2f + i, Y - 392 - j * 5 + sen(i * .16 + t / 170 + j) * 9, 4, 330, q * f * .13f);
+            }
+        }
+        Modo m = new Modo().a(f).tinta(t < BAT ? 1 : 1 - sai((t - BAT) / 500) * .62f);
+        m.cor = t < BAT ? mist(R[0], 0, .4f) : R[0];
+        a.lutador(s.pele(), s.slim(), s.id(), s.alma().pose(), R, 0, X, Y, 11, l < 0 ? 26 : -26, Poses.CALMO, m);
+    }
+
+    // The stone cracks around the seat.
+    private void rachadura(Geo g) {
+        if (ct < BAT - 650) {
+            return;
+        }
+        int r = TorneioClient.rodadas() - 2;
+        int[] R = f(TorneioClient.intruso).r();
+        float x = cx + g.x(r, TorneioClient.casa), y = g.Y[r], h = g.h[r], q = sai((ct - BAT + 650) / 500), n = ct > BAT ? 1.7f : 1;
+        for (int j = 0; j < 9; j++) {
+            float an = j / 9f * Mth.TWO_PI + hash(j, 41) * .6f, L = (16 + hash(j, 42) * 26) * q * n;
+            for (float d = h / 2 - 2; d < h / 2 + L; d += 1.5f) {
+                float w = sen(d * .7 + j * 3) * 2.2f, X = x + Mth.cos(an) * d - Mth.sin(an) * w, Y = y + Mth.sin(an) * d * .8f + Mth.cos(an) * w;
+                c(0, X, Y, d < h / 2 + L * .5f ? 3 : 2, 2, .9f);
+                if (ct > BAT) {
+                    c(R[5], X + .5f, Y, 1, 1, .9f);
+                }
+            }
+        }
+    }
+
+    // The lightning, the blow, and whoever was there flying away.
+    private void chegada(Geo g) {
+        int r = TorneioClient.rodadas() - 2, l = TorneioClient.casa < 2 ? -1 : 1;
+        int[] R = f(TorneioClient.intruso).r();
+        float t = ct - BAT, x = cx + g.x(r, TorneioClient.casa), y = g.Y[r], h = g.h[r];
+        float[][] raios = {{-650, 3}, {-60, 9}, {240, 17}};
+        for (float[] q : raios) {
+            if (t > q[0] && t < q[0] + 220) {
+                raio(R, x + (hash((int) q[1], 1) - .5f) * 120, -4, x, y - h / 2, (int) (q[1] + (t - q[0]) / 70), 1 - (t - q[0]) / 220);
+            }
+        }
+        if (t <= 0) {
+            treme = Math.max(treme, lim(ct / 1200) * 2.6f);
+            return;
+        }
+        float q = t / 900;
+        if (q < 1) {
+            a.p.solta();
+            a.p.ps.pushPose();
+            a.p.ps.translate(x + l * q * 170, y - q * 150 + q * q * 330, 0);
+            a.p.ps.mulPose(com.mojang.math.Axis.ZP.rotation(l * q * 9));
+            a.cabeca(arte.cinza(f(TorneioClient.caiu).pele()), -h / 2, -h / 2, h, 1);
+            a.p.solta();
+            a.p.ps.popPose();
+        }
+        for (int k = 0; k < 3; k++) {
+            estalo(x, y, (t - k * 130) / 620, R, 2.2f + k * .8f);
+        }
+        for (int j = 0; j < 16; j++) {
+            float an = hash(j, 51) * Mth.TWO_PI, v = 40 + hash(j, 52) * 90, u = t / 800;
+            if (u < 1) {
+                luz(CEUS[ceuAgora()].p()[j % 2 == 1 ? 1 : 2], x + Mth.cos(an) * v * u, y + Mth.sin(an) * v * u * .6f - 60 * u + 190 * u * u, 4 + hash(j, 53) * 5, 4 + hash(j, 54) * 4, 1);
+            }
+        }
+        treme = Math.max(treme, (1 - lim(t / 800)) * 16);
+    }
+
+    private void invasao() {
+        painel(BASE);
+        if (ct < BAT) {
+            String s = tr("chegando");
+            a.esc(pontos(s), 320 - a.p.larg(s + "...", 6, true) / 2 + sen(ct / 60) * 1.5f, BASE + 36, PAPEL, 6, -1, 1, true, -1);
+            return;
+        }
+        float q = passa((ct - BAT - 250) / 320, 1.4f), x = (1 - q) * -220;
+        if (ct < BAT + 250) {
+            return;
+        }
+        Ficha s = f(TorneioClient.intruso);
+        c(RIVAL, 150 + x, BASE + 18, 56, 56);
+        c(s.r()[2], 152 + x, BASE + 20, 52, 52);
+        a.cabeca(s.pele(), 154 + x, BASE + 22, 48, 1);
+        a.esc(s.nome(), 222 + x, BASE + 24, PAPEL, a.cabe(s.nome(), 330, 7, 4), -1, 1, true, RIVAL);
+        a.esc(tr("derrubou", f(TorneioClient.caiu).nome()), 222 + x, BASE + 48, 0xD6C4BE, 4, -1, 1, false, -1);
+        a.esc(tr("tomou"), 222 + x, BASE + 61, 0xD6C4BE, 4, -1, 1, false, -1);
+    }
+
     // The name of the soul under the mouse.
     private void dica() {
         if (hov == null || !hov.startsWith("casa:")) {
@@ -980,7 +1149,7 @@ final class TorneioScreen extends Screen {
         }
         Geo g = geo(n());
         int q = dono(k);
-        String t = f(k).nome() + (q >= 0 ? " (" + nomeJog(q) + ")" : "");
+        String t = f(k).nome() + (q >= 0 ? " (" + nomeJog(q) + ")" : intruso(k) ? " (" + tr("intruso") + ")" : "");
         float w = a.p.larg(t, 4, false) + 20, x = Mth.clamp(cx + g.x(r, i) - w / 2, 4 + a.lado, GW - w - 10 - a.lado), y = g.Y[r] - g.h[r] / 2f - (q >= 0 ? 33 : 22);
         a.placa(x, y, w, 17, TINTA);
         a.esc(t, x + 12, y + 4.6f, PAPEL, 4, -1, 1, false, -1);
@@ -1341,6 +1510,10 @@ final class TorneioScreen extends Screen {
                 a.ilha(i, 556, y, .17f, true);
             });
         }
+        if (modo == Fase.INTRUSO) {
+            a.cobre(0x06020E, escuro() * .78f);
+            treme(this::vulto);
+        }
         treme(() -> piramide(9999));
         parado(() -> {
             acima = a.fora;
@@ -1353,6 +1526,7 @@ final class TorneioScreen extends Screen {
                     a.esc(tr("acelerar"), 320, BASE + 62, CLARO, 3, 0, 1, false, -1);
                 }
                 case RESOLVE -> resultado();
+                case INTRUSO -> invasao();
                 case ESPERA -> {
                     painel(BASE);
                     if (!TorneioClient.segue || TorneioClient.vivos()) {
@@ -1377,10 +1551,13 @@ final class TorneioScreen extends Screen {
                 a.cobre(BRANCO, (1 - ct / 160) * .8f);
             }
         }
+        if (modo == Fase.INTRUSO && ct > BAT && ct < BAT + 130) {
+            a.cobre(BRANCO, (1 - (ct - BAT) / 130) * .85f);
+        }
         boolean vivo = vivo();
         Jog eu = TorneioClient.mim();
-        cabecalho(modo == Fase.GLORIA ? tr("campeao") : tr("fase" + f),
-                modo == Fase.GLORIA ? "" : modo == Fase.SORTEIO ? tr("sorteando") : !vivo && eu != null ? tr("caiu" + eu.saiu()) : f > 1 ? tr("faltam", f) : tr("titulo_vale"));
+        cabecalho(modo == Fase.GLORIA ? tr("campeao") : modo == Fase.INTRUSO && ct > BAT ? tr("intruso_") : tr("fase" + f),
+                modo == Fase.GLORIA || modo == Fase.INTRUSO ? "" : modo == Fase.SORTEIO ? tr("sorteando") : !vivo && eu != null ? tr("caiu" + eu.saiu()) : f > 1 ? tr("faltam", f) : tr("titulo_vale"));
         if (modo != Fase.GLORIA) {
             botaoCanto(X1Arte.tr("sair"), "sair");
         }
@@ -1388,7 +1565,7 @@ final class TorneioScreen extends Screen {
         parado(this::dica);
         if (slamT < 1250) {
             float al = Math.min(slamT / 80, (1250 - slamT) / 200);
-            a.titulo(slam, 320, 150, Math.round(mix(22, 12, sai(slamT / 170))), OURO, 0xFFEEAA, PAPEL, lim(al));
+            a.titulo(slam, 320, slamY, Math.round(mix(22, 12, sai(slamT / 170))), OURO, 0xFFEEAA, PAPEL, lim(al));
         }
     }
 
@@ -1539,11 +1716,26 @@ final class TorneioScreen extends Screen {
 
     // ---------------------------------------------------------------- 4: the champion
 
+    // Whom the champion beat, in order; an intruder came late and starts with the one they took out.
+    private static List<String> levou(String id) {
+        List<String> l = new ArrayList<>();
+        if (intruso(id)) {
+            l.add(TorneioClient.caiu);
+        }
+        for (int r = 0; r < TorneioClient.rodadas(); r++) {
+            int i = TorneioClient.fases.get(r).indexOf(id);
+            if (i >= 0) {
+                l.add(sabe(r, i ^ 1));
+            }
+        }
+        return l;
+    }
+
     private void telaCampeao() {
         String id = campeao();
         Ficha s = f(id);
         int[] R = s.r();
-        int q = dono(id), rod = TorneioClient.rodadas();
+        int q = dono(id), rod = levou(id).size();
         a.cobre(CEUS[0].c()[1], 1);
         parado(() -> {
             // the moon behind them
@@ -1580,10 +1772,10 @@ final class TorneioScreen extends Screen {
             a.placa(508 - w / 2 - 3, yy, w, 16, q >= 0 ? COR[q] : 0x5C5054, al, .3f);
             a.esc(t, 508, yy + 4, BRANCO, 4, 0, al, false, TINTA);
             // whom the champion took on the way
+            List<String> levou = levou(id);
             a.esc(tr("levadas"), 508, yy + 28, CLARO, 3, 0, lim(tempo(600, 200)), false, -1);
             for (int r = 0; r < rod; r++) {
-                int i = TorneioClient.fases.get(r).indexOf(id);
-                String o = sabe(r, i ^ 1);
+                String o = levou.get(r);
                 float b = tempo(700 + r * 130, 240), h = 30 * passa(b, 1.8f), x = 508 - rod * 19 + r * 38 + 19;
                 if (b <= 0) {
                     continue;
@@ -1658,7 +1850,7 @@ final class TorneioScreen extends Screen {
         if (rasgo >= 0 || a == null || esperando) {
             return;
         }
-        if (tela == Tela.CHAVE && (modo == Fase.SORTEIO || modo == Fase.RESOLVE) && !"sair".equals(k)) {
+        if (tela == Tela.CHAVE && (modo == Fase.SORTEIO || modo == Fase.RESOLVE || modo == Fase.INTRUSO) && !"sair".equals(k)) {
             pressa = true;
             return;
         }

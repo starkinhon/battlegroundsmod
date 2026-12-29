@@ -89,7 +89,7 @@ final class X1Time {
     }
 
     private static Ficha f(int i) {
-        return X1Arte.fichas().get(i);
+        return X1Arte.ficha(i);
     }
 
     private static Ficha alma(int k) {

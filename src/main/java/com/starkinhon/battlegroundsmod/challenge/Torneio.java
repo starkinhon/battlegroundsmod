@@ -82,6 +82,10 @@ public final class Torneio {
         }
     }
 
+    private static final float INTRUSO = 0.1f;
+    // for the test scripts: "intruso" (always comes; with a name, that one; "rival" = against who opened it), "juntos" (two friends start against each other)
+    private static final String TESTE = System.getProperty("soulsdev.torneio", "");
+
     private static final class Copa {
         // the first one is whoever opened it
         final List<Jog> gente = new ArrayList<>();
@@ -89,6 +93,10 @@ public final class Torneio {
         int rounds = 2;
         Chave chave;
         int numero, fase;
+        // one of the final bosses breaks in before the semifinals (vem): who, on which seat, and who was there
+        boolean vem;
+        String intruso = "", caiu = "";
+        int casa;
         final Set<String> vistas = new HashSet<>();
         // where each fight with a player in it is
         final Map<Integer, String> arenas = new HashMap<>();
@@ -302,6 +310,10 @@ public final class Torneio {
         }
         eu.alma = alma;
         Chave chave = Chave.sorteia(c.gente.stream().map(j -> j.alma).toList(), almas(filtro), tamanho, DADO);
+        for (int k = 0; k < 500 && chave != null && TESTE.contains("juntos") && c.gente.size() > 1
+                && chave.onde(0, c.gente.get(1).alma) != (chave.onde(0, alma) ^ 1); k++) {
+            chave = Chave.sorteia(c.gente.stream().map(j -> j.alma).toList(), almas(filtro), tamanho, DADO);
+        }
         if (chave == null) {
             return false;
         }
@@ -309,6 +321,9 @@ public final class Torneio {
         c.quebra = quebra;
         c.rounds = Math.clamp(rounds, 1, 2);
         c.numero = ++serie;
+        // a small chance, and never among SubAlmas only (Stark 2026-12-29)
+        c.vem = tamanho >= 8 && filtro != SUBALMAS && (DADO.nextFloat() < INTRUSO || TESTE.contains("intruso"));
+        c.intruso = c.caiu = "";
         c.fase = 0;
         c.vistas.clear();
         c.gente.forEach(j -> j.pronto = j.lutando = j.acabou = j.fora = false);
@@ -437,8 +452,39 @@ public final class Torneio {
         if (c.fim()) {
             BattlegroundsMod.LOGGER.info("[torneio] campeao: {}", c.chave.campeao());
         } else {
+            if (c.vem && c.chave.rodadas() - c.fase == 2) {
+                invade(c);
+            }
             arenas(c);
         }
+    }
+
+    // The intruder takes the seat of a bot, never a player's.
+    private static void invade(Copa c) {
+        c.vem = false;
+        List<Integer> l = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            if (c.com(c.chave.alma(c.fase, i)) == null) {
+                l.add(i);
+            }
+        }
+        if (l.isEmpty()) {
+            return;
+        }
+        c.casa = l.get(DADO.nextInt(l.size()));
+        int eu = c.gente.getFirst().fora ? -1 : c.lugar(c.gente.getFirst()) ^ 1;
+        if (TESTE.contains("rival") && l.contains(eu)) {
+            c.casa = eu;
+        }
+        c.caiu = c.chave.alma(c.fase, c.casa);
+        c.intruso = X1.INTRUDERS.get(DADO.nextInt(X1.INTRUDERS.size()));
+        for (String s : X1.INTRUDERS) {
+            if (TESTE.contains(s)) {
+                c.intruso = s;
+            }
+        }
+        c.chave.derruba(c.fase, c.casa, c.intruso);
+        BattlegroundsMod.LOGGER.info("[torneio] intruso: {} no lugar de {}", c.intruso, c.caiu);
     }
 
     // Nobody who plays is left, and they stay to see who wins: one round at a time (fase = the one on their screen).
@@ -626,6 +672,9 @@ public final class Torneio {
             tag.putString("arena", eu.fora || c.fim() ? "" : c.arenas.getOrDefault(c.lugar(eu) / 2, ""));
             tag.putBoolean("quebra", c.quebra);
             tag.putInt("rounds", c.rounds);
+            tag.putString("intruso", c.intruso);
+            tag.putString("caiu", c.caiu);
+            tag.putInt("casa", c.casa);
             ListTag fases = new ListTag();
             for (int r = 0; r <= c.fase; r++) {
                 ListTag l = new ListTag();

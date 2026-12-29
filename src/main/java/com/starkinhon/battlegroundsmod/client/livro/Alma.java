@@ -58,6 +58,11 @@ public record Alma(int i, int cap, Power power, boolean divina, int[] r, String 
                 ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, inata ? "textures/gui/skills/inata/0.png" : "textures/item/soul_" + p.id() + ".png"), List.copyOf(skills));
     }
 
+    // A final boss, who is nobody's soul: only its name and colors (hue and saturation).
+    public static Alma chefe(int i, String nome, float h, float s) {
+        return new Alma(i, 0, null, false, rampa(h, s), nome, "", "", "guarda", null, List.of());
+    }
+
     // The shades of a soul in the Livro dos Desafios, a little livelier for the ones that are almost gray, and its pose.
     public static int[] cores(String power) {
         return SoulColors.has(power) ? rampa(SoulColors.hue(power), Math.max(.34f, SoulColors.sat(power))) : rampa(280, .55f);

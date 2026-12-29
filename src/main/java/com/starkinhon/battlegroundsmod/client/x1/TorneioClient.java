@@ -32,6 +32,10 @@ public final class TorneioClient {
     static List<Jog> gente = List.of();
     // the rounds that already have their souls, from the first one up
     static List<List<String>> fases = List.of();
+    // the final boss that broke in at the semifinals ("" = none), whom they took out and from which seat; already seen here
+    static String intruso = "", caiu = "";
+    static int casa;
+    static boolean invadiu;
 
     // what was already shown: the bracket drawn, and up to which round
     static int visto, desenhado;
@@ -63,6 +67,8 @@ public final class TorneioClient {
         gente = List.of();
         fases = List.of();
         visto = desenhado = 0;
+        intruso = caiu = "";
+        invadiu = false;
         segue = false;
         tempo = 0;
     }
@@ -164,6 +170,7 @@ public final class TorneioClient {
         if (passo != Torneio.NA_SALA) {
             if (numero != tag.getInt("numero")) {
                 visto = 0;
+                invadiu = false;
                 desenhado = 0;
                 segue = false;
                 tempo = 0;
@@ -171,6 +178,9 @@ public final class TorneioClient {
             numero = tag.getInt("numero");
             fase = tag.getInt("fase");
             arena = tag.getString("arena");
+            intruso = tag.getString("intruso");
+            caiu = tag.getString("caiu");
+            casa = tag.getInt("casa");
             List<List<String>> l = new ArrayList<>();
             for (Tag t : tag.getList("fases", Tag.TAG_LIST)) {
                 List<String> r = new ArrayList<>();

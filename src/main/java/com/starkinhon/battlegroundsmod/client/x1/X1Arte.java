@@ -74,11 +74,32 @@ final class X1Arte {
                         livro.indexOf(id)));
             }
             fichas = List.copyOf(n);
+            float[][] cor = {{104, .55f}, {286, .62f}, {158, .42f}};
+            List<Ficha> ch = new ArrayList<>();
+            for (int k = 0; k < cor.length; k++) {
+                String id = X1.INTRUDERS.get(k), nome = I18n.get("entity." + BattlegroundsMod.MODID + "." + id);
+                ch.add(new Ficha(id, Alma.chefe(CHEFE + k, nome, cor[k][0], cor[k][1]), nome, "", ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/entity/" + id + ".png"),
+                        false, false, -1));
+            }
+            chefes = List.copyOf(ch);
         }
         return fichas;
     }
 
+    // The final bosses that break into a tournament count from here on, out of the list everybody picks from.
+    static final int CHEFE = 200;
+    private static List<Ficha> chefes = List.of();
+
+    static Ficha ficha(int i) {
+        List<Ficha> l = fichas();
+        return i >= CHEFE ? chefes.get(i - CHEFE) : l.get(i);
+    }
+
     static int indice(String id) {
+        int c = X1.INTRUDERS.indexOf(id);
+        if (c >= 0) {
+            return CHEFE + c;
+        }
         List<Ficha> l = fichas();
         for (int i = 0; i < l.size(); i++) {
             if (l.get(i).id.equals(id)) {
@@ -359,14 +380,14 @@ final class X1Arte {
     boolean times;
 
     private int[] tons(int i, int n) {
-        return times ? RT[n] : fichas().get(i).r();
+        return times ? RT[n] : ficha(i).r();
     }
 
     // The field of a soul on its side (l = -1 left, 1 right).
     private ResourceLocation campo(int i, int l) {
         boolean time = times;
         return campos.computeIfAbsent(i * 4 + (time ? 2 : 0) + (l > 0 ? 1 : 0), k -> {
-            Ficha f = fichas().get(i);
+            Ficha f = ficha(i);
             int[] r = time ? RT[l > 0 ? 1 : 0] : f.r();
             Quadro q = new Quadro("campo" + k + "_" + p.hashCode(), GW, GH);
             int cx = l < 0 ? 176 : 464, cy = 132, kj = DIVINAS.indexOf(f.id), kx = l < 0 ? -6 : 386, ky = 6;
@@ -417,7 +438,7 @@ final class X1Arte {
 
     // One field over the whole window (the end screen).
     void campoInteiro(int i) {
-        cobre(fichas().get(i).r()[3], 1);
+        cobre(ficha(i).r()[3], 1);
         List<Pincel.Ponta> l = new ArrayList<>();
         for (int y = y0; y < y1; y++) {
             linha(l, 0, GW, y, Mth.clamp(y, 0, GH - 1));
@@ -488,7 +509,7 @@ final class X1Arte {
     // how far it still is from its place.
     void fatia(int i, float cx, float dy, java.util.function.IntToDoubleFunction e, java.util.function.IntToDoubleFunction f) {
         ResourceLocation tex = campo(i, 1);
-        int[] r = fichas().get(i).r();
+        int[] r = ficha(i).r();
         List<Pincel.Ponta> l = new ArrayList<>();
         for (int y = y0; y < y1; y++) {
             float a = Math.max(x0, (float) e.applyAsDouble(y)), b = Math.min(x1, (float) f.applyAsDouble(y)), Y = Math.round(y + dy);
@@ -526,7 +547,7 @@ final class X1Arte {
     // The sky of an arena, in flat bands of the color of whoever lives there.
     void ceu(int i, float dx) {
         Quadro q = ceus.computeIfAbsent(i, k -> {
-            int[] r = fichas().get(i).r();
+            int[] r = ficha(i).r();
             Quadro o = new Quadro("ceu" + k + "_" + p.hashCode(), 320, 180);
             for (int y = 0; y < 180; y++) {
                 for (int x = 0; x < 320; x++) {
@@ -539,7 +560,7 @@ final class X1Arte {
             o.tex.upload();
             return o;
         });
-        int[] r = fichas().get(i).r();
+        int[] r = ficha(i).r();
         cobre(r[1], 1);
         // a little bigger than the page, so it reaches the edges of the window
         float k = Math.max(1, Math.max((x1 - x0) / (float) GW, (y1 - y0) / (float) GH)), w = GW * k, h = GH * k;
@@ -549,11 +570,11 @@ final class X1Arte {
     // The arena in miniature, with the feet of whoever is on it at (x, y).
     void ilha(int i, float x, float y, float k, boolean frente) {
         float w = 780 * k, h = 690 * k;
-        p.imagem(Poses.ilha(fichas().get(i).id, frente), x - w / 2, y - h * 400 / 690, w, h, 1);
+        p.imagem(Poses.ilha(ficha(i).id, frente), x - w / 2, y - h * 400 / 690, w, h, 1);
     }
 
     void mini(int i, float x, float y, float w, float h) {
-        int m = fichas().get(i).mini;
+        int m = ficha(i).mini;
         float u = m % 8 / 8f, v = m / 8 / 5f;
         p.imagem(Poses.lisa("mini"), x - w / 2, y - h / 2, w, h, u, v, u + 1 / 8f, v + 1 / 5f, BRANCO, 1);
     }
@@ -743,7 +764,7 @@ final class X1Arte {
     // A soul standing: the divine ones in their own pose, with what comes with it; the others as in the Livro das Almas.
     // Only what stands behind a soul, for whoever has others at its side: the temple goes under all of them (Stark 2026-12-29).
     void atras(int i, float x, float y, float esc, float bt) {
-        Ficha f = fichas().get(i);
+        Ficha f = ficha(i);
         if (Poses.tem(f.id)) {
             if (poses == null) {
                 poses = new Poses(p);
@@ -753,7 +774,7 @@ final class X1Arte {
     }
 
     void parado(int i, int n, float x, float y, float esc, float yaw, Modo m) {
-        Ficha f = fichas().get(i);
+        Ficha f = ficha(i);
         float w = sen(t / 520 + n * 1.9), q = m.golpe;
         Poses.P golpe = n == 1 ? JAB : SOLTA;
         if (!Poses.tem(f.id)) {
@@ -825,7 +846,7 @@ final class X1Arte {
 
     // The X1's band: Gojo against Sukuna, wherever the button is (pause menu, title). z = how much the mouse is on it.
     void faixa(float x, float y, float w, float h, boolean hv) {
-        Ficha f = fichas().get(indice("gojo")), g = fichas().get(indice("sukuna"));
+        Ficha f = ficha(indice("gojo")), g = ficha(indice("sukuna"));
         int[] A = f.r(), B = g.r();
         float cw = x + w / 2, k = h / 48f;
         p.caixa(hv ? PAPEL : TINTA, x - 2, y - 2, w + 4, h + 4);

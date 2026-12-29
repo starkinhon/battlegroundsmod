@@ -532,7 +532,7 @@ public abstract class SoulBoss extends Monster {
             maxLife = Math.max(maxLife, Math.round(com.starkinhon.battlegroundsmod.power.Tiers.health(tier) * 0.50));
         }
         if (x1Fight) {
-            maxLife = com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier);
+            maxLife = com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier) * (com.starkinhon.battlegroundsmod.challenge.X1.INTRUDERS.contains(bossId()) ? 1.5 : 1);
             // a SubAlma up here hits at a player's scale (raisedByHard)
             raisedByHard = tier < ownTier;
         }

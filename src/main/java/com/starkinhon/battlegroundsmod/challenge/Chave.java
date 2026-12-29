@@ -21,7 +21,9 @@ public final class Chave {
             Map.entry("goku", 70),
             Map.entry("kokushibo", 84), Map.entry("makima", 82), Map.entry("shigaraki", 85), Map.entry("barbanegra", 88), Map.entry("pain", 88),
             Map.entry("gilgamesh", 91), Map.entry("joy_boy", 87), Map.entry("madara", 90), Map.entry("gojo", 89), Map.entry("aizen", 96),
-            Map.entry("jinwoo", 98), Map.entry("sukuna", 92), Map.entry("bills", 93), Map.entry("saitama", 95));
+            Map.entry("jinwoo", 98), Map.entry("sukuna", 92), Map.entry("bills", 93), Map.entry("saitama", 95),
+            // the final bosses that may break in (Torneio)
+            Map.entry("hashirama", 102), Map.entry("freeza_total", 102), Map.entry("toji", 102));
     public static final int BOA = 50, DIVINA = 80;
     private static final int MEIO = 45;
 
@@ -120,6 +122,14 @@ public final class Chave {
         int lado = r.nextFloat() < chance(fases[fase][j * 2], fases[fase][j * 2 + 1]) ? 0 : 1;
         vence(fase, j, lado);
         return lado;
+    }
+
+    // Somebody from outside takes a seat before its fight.
+    public void derruba(int fase, int i, String quem) {
+        if (fases[fase][i] == null || decidida(fase, i / 2)) {
+            throw new IllegalStateException("casa " + fase + "/" + i);
+        }
+        fases[fase][i] = quem;
     }
 
     public String campeao() {

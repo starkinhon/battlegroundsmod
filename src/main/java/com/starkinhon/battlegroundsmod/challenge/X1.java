@@ -383,6 +383,9 @@ public final class X1 {
         return list;
     }
 
+    // The final bosses that may break into a tournament: only code brings them (fight), as a bot, with more life than a soul's.
+    public static final List<String> INTRUDERS = List.of("hashirama", "freeza_total", "toji");
+
     // The arenas with room for two teams (the fight circle this wide or more, Stark 2026-12-29: "so tem as arenas grandes pra escolher").
     private static final int BIG = 66;
 
@@ -790,7 +793,7 @@ public final class X1 {
     public static boolean fight(ServerPlayer player, String soul, ServerPlayer friend, String foe, String arena, boolean breaks, int need,
                                 java.util.function.IntConsumer onEnd) {
         List<String> souls = souls();
-        if (friend == player || !souls.contains(soul) || !souls.contains(foe)) {
+        if (friend == player || !souls.contains(soul) || !souls.contains(foe) && (friend != null || !INTRUDERS.contains(foe))) {
             return false;
         }
         Match m = MATCHES.get(player.getUUID());

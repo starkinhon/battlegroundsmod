@@ -219,7 +219,7 @@ public final class X1Screen extends Screen {
     // ---------------------------------------------------------------- what happens
 
     private Ficha f(int i) {
-        return X1Arte.fichas().get(i);
+        return X1Arte.ficha(i);
     }
 
     void troca(Tela para, Runnable faz) {
