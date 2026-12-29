@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -218,6 +219,8 @@ public final class ArenaParty {
                 next = shot.getOwner();
             } else if (e instanceof com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoClone clone) {
                 next = clone.ownerEntity();
+            } else if (e instanceof net.minecraft.world.entity.LivingEntity puppet && Puppets.ownerOf(puppet) != null) {
+                next = Puppets.ownerOf(puppet);
             } else if (com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ownerOf(e) != null) {
                 next = com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ownerOf(e);
             } else if (e instanceof net.minecraft.world.entity.OwnableEntity pet) {

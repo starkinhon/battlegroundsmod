@@ -453,6 +453,16 @@ public final class Puppets {
         PUPPETS.remove(puppet.getUUID());
     }
 
+    // Hers that are out are gone at once, not kept.
+    static void dismiss(LivingEntity owner) {
+        for (Entry e : new ArrayList<>(PUPPETS.values())) {
+            if (e.owner == owner) {
+                PUPPETS.remove(e.puppet.getUUID());
+                e.puppet.discard();
+            }
+        }
+    }
+
     public static void forget(LivingEntity owner) {
         FOE.remove(owner.getUUID());
         FOE_TIME.remove(owner.getUUID());

@@ -1,0 +1,22 @@
+# As almas e fantoches que a Makima do jogador ja tinha fora do torneio nao entram nele, e voltam quando ele sai.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-makima-volta
+devc janela 1280 720
+gamerule soulsBlockDestruction false
+soul escolher makima
+espera 40
+summon soulsbattlegrounds:sukuna ~ ~ ~8 {NoAI:1b}
+espera 5
+damage @e[type=soulsbattlegrounds:sukuna,limit=1,sort=nearest] 100000 minecraft:player_attack by @s
+espera 40
+data get entity @s NeoForgeData
+soul torneio sortear makima 4
+soul torneio lutar
+espera fase 5 1500
+espera 40
+data get entity @s NeoForgeData.makima_souls
+soul torneio sair
+espera fase 0 300
+espera 40
+data get entity @s NeoForgeData
+espera 20
+sair

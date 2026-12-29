@@ -1,0 +1,48 @@
+# A Makima do jogador: vence a primeira luta de uma chave de 4 e na final o V traz quem ela venceu. No round 2 ele volta pra ela.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-makima
+devc janela 1280 720
+gamerule soulsBlockDestruction false
+clear @s
+soul escolher makima
+espera 40
+soul torneio sortear makima 4
+soul torneio lutar
+espera fase 5 1500
+espera 40
+devc print tm/01-primeira
+data get entity @s NeoForgeData
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 6 300
+espera fase 5 900
+espera 15
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 8 400
+espera 20
+soul torneio lutar
+espera fase 5 1500
+espera 5
+devc print tm/02-final
+data get entity @s NeoForgeData
+soul carregar
+espera 40
+devc tecla v 2
+espera 60
+devc print tm/03-pet
+espera 80
+devc print tm/04-pet
+devc tecla v 2
+espera 15
+devc print tm/05-morram
+espera 40
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+execute as @e[type=!player,distance=..200] run attribute @s minecraft:generic.max_health get
+execute as @e[type=!player,distance=..200] run damage @s 5000 minecraft:player_attack by @p
+espera fase 6 300
+espera fase 5 900
+espera 5
+data get entity @s NeoForgeData.makima_souls
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 10
+soul torneio sair
+espera fase 0 300
+sair

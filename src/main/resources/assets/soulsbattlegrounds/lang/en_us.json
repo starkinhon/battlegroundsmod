@@ -1716,6 +1716,8 @@
   "message.soulsbattlegrounds.makima.x_miss": "The Chain reached no one.",
   "message.soulsbattlegrounds.makima.z_miss": "No one to aim the Bang at.",
   "message.soulsbattlegrounds.makima.v_none": "No one around for the chains.",
+  "message.soulsbattlegrounds.makima.v_pet": "Your soul: %s. Press V.",
+  "message.soulsbattlegrounds.makima.v_pets": "Your souls: %s and %s. Press V.",
   "message.soulsbattlegrounds.makima.v_full": "Two souls are already out.",
   "message.soulsbattlegrounds.makima.ordem_none": "No one in front of her to obey.",
   "message.soulsbattlegrounds.makima.c_none": "No puppets kept: kill mobs to keep them.",
