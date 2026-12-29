@@ -133,8 +133,9 @@ public final class Torneio {
             return gente.getFirst() == j;
         }
 
+        // Past the final, not only the final won: the last round has to go on too, or the screens never get the champion.
         boolean fim() {
-            return chave != null && chave.campeao() != null;
+            return chave != null && fase == chave.rodadas();
         }
 
         // Somebody still has fights to play.
