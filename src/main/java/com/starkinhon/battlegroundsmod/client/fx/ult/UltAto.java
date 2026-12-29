@@ -133,6 +133,11 @@ abstract class UltAto {
         return false;
     }
 
+    // It takes its place in the line of the small ones by distance, though it has a sky of its own.
+    boolean naFila() {
+        return camada();
+    }
+
     // Both lights of the scene are its own.
     boolean duasLuzes() {
         return false;

@@ -53,9 +53,9 @@ final class UltGl {
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
-            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola"};
+            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_gojo", "vol_azul", "vol_vermelho"};
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_irrestrito", "vol_azul", "vol_vermelho"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"}};
@@ -378,6 +378,13 @@ final class UltGl {
         GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA16F, w, h, 0, GL11.GL_RGBA, GL11.GL_FLOAT, null);
         GlStateManager._bindTexture(0);
         return target;
+    }
+
+    // The colours of one into another of the same size.
+    static void copia(com.mojang.blaze3d.pipeline.RenderTarget de, com.mojang.blaze3d.pipeline.RenderTarget para) {
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, de.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, para.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, de.width, de.height, 0, 0, para.width, para.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
     }
 
     // One number per pixel, exact (the height map).

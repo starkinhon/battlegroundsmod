@@ -86,7 +86,7 @@ abstract class AtoGojo extends UltAto {
     }
 
     // A strip of n steps along x with y from -1 to 1.
-    private static Mesh fita(int n) {
+    static Mesh fita(int n) {
         float[] p = new float[(n + 1) * 6];
         int[] ix = new int[n * 6];
         for (int i = 0; i <= n; i++) {

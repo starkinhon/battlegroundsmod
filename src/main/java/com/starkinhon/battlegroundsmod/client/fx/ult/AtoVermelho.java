@@ -24,6 +24,8 @@ final class AtoVermelho extends AtoGojo {
     private Vector3f ponta = new Vector3f(), boca, dir = new Vector3f(0, 0, 1), frente = new Vector3f();
     private final float[] piso = new float[PISOS];
     private float ch, k, q = -1, fv;
+    // seconds after the shot when its dust starts to go into the Purple
+    private float solta = 1.0e6f;
     private boolean colado;
 
     private final Vals vBola = new Vals(), vFag = new Vals(), vLaco = new Vals(), vEst = new Vals();
@@ -57,6 +59,20 @@ final class AtoVermelho extends AtoGojo {
 
     float longe(Blast b) {
         return (float) mundo(ponta).distanceTo(b.from());
+    }
+
+    // Does its shot end in there?
+    boolean vaiPara(Vec3 onde) {
+        if (tiro == null) {
+            return false;
+        }
+        double ao = Math.max(0, Math.min(tiro.range() + 6, onde.subtract(tiro.from()).dot(tiro.dir())));
+        return tiro.from().add(tiro.dir().scale(ao)).distanceToSqr(onde) < 64;
+    }
+
+    // It became the Purple (UltCena.irrestrito): its own dust is gone before that ball grows.
+    void vira(double nasce) {
+        solta = (float) (nasce - tiro.born()) / 20 - .35f;
     }
 
     void dispara(Blast b) {
@@ -155,13 +171,13 @@ final class AtoVermelho extends AtoGojo {
         v.set("uBola", frente.x, frente.y + raio * .4f, frente.z).set("uBr", raio * .6f).set("uLuz", (colado ? 2 : mx(1.5f, 2.1f, forte)) * some).set("uAlc", colado ? 17 : mx(10, 20, forte));
         claR = raio * 3.2f;
         claF = .6f * some;
-        volLiga = q < fv + mx(1.7f, 2.8f, ch);
+        volLiga = q < Math.min(solta + .35f, fv + mx(1.7f, 2.8f, ch));
         passos = colado ? 34 : Math.round(mx(28, 36, forte));
         float meio = anda / 2, baixo = 1.0e6f;
         for (float p : piso) {
             baixo = p > -900 ? Math.min(baixo, p) : baixo;
         }
-        v.set("uImp", boca.x, boca.y, boca.z).set("uEixo", dir.x, dir.y, dir.z).set("uTi", anda, raio, Math.max(0, q - fv), 3.3f).set("uTb", q, colado ? .8f : ch * .85f + .15f, vel, 0)
+        v.set("uImp", boca.x, boca.y, boca.z).set("uEixo", dir.x, dir.y, dir.z).set("uTi", anda, raio, Math.max(0, q - fv), 3.3f).set("uTb", q, colado ? .8f : ch * .85f + .15f, vel, su((q - solta) / .35f))
                 .set("uVS", boca.x + dir.x * meio, boca.y + dir.y * meio, boca.z + dir.z * meio, meio + raio * 1.9f + 1.5f)
                 .set("uPiso", Math.min(baixo, Math.min(boca.y, boca.y + dir.y * range) - raio * 1.2f) - .6f).set("uPi", piso).set("uAlcT", range);
         if (q < fv + .1f) {

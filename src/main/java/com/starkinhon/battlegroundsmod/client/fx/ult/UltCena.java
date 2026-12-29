@@ -183,6 +183,29 @@ public final class UltCena {
         }
     }
 
+    // The Red reaches the parked Blue (RoxoRenderer.irrestrito): whose it is, only the Red knows.
+    public static void irrestrito(com.starkinhon.battlegroundsmod.client.fx.RoxoRenderer.Irr irr) {
+        int dono = -1;
+        AtoAzul azul = null;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoVermelho v && v.vaiPara(irr.center())) {
+                dono = v.dono;
+                v.vira(irr.born() + irr.implode());
+            } else if (a instanceof AtoAzul z && z.centro().distanceToSqr(irr.center()) < 36
+                    && (azul == null || z.centro().distanceToSqr(irr.center()) < azul.centro().distanceToSqr(irr.center()))) {
+                azul = z;
+            }
+        }
+        if (azul != null) {
+            azul.engole();
+        }
+        AtoIrrestrito novo = new AtoIrrestrito(irr, dono, agora());
+        poe(novo);
+        if (palco != null && palco.camada() && par == null && vem == null) {
+            palco = novo;
+        }
+    }
+
     public static void warm() {
         UltGl.warm();
     }
@@ -821,7 +844,7 @@ public final class UltCena {
             case "hado" -> new float[] {1.1f, .66f, .3f};
             case "enuma" -> new float[] {1.15f, .16f, .14f};
             case "meteoro" -> new float[] {1.15f, .5f, .16f};
-            case "roxo" -> new float[] {.74f, .3f, 1.15f};
+            case "roxo", "irrestrito" -> new float[] {.74f, .3f, 1.15f};
             case "bills" -> new float[] {1.05f, .28f, .85f};
             case "vila" -> new float[] {.72f, .74f, 1.05f};
             case "fim" -> new float[] {.78f, .68f, .55f};
@@ -950,7 +973,7 @@ public final class UltCena {
         boolean solidas = false;
         List<UltAto> camadas = new ArrayList<>();
         for (UltAto x : ATOS) {
-            if (x.camada()) {
+            if (x.naFila()) {
                 camadas.add(x);
                 continue;
             }
@@ -962,13 +985,13 @@ public final class UltCena {
         boolean medio = FxConfig.effectQuality() < 2;
         int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
         for (UltAto x : ATOS) {
-            if (x.camada() || x.centro().distanceTo(cam) > 420) {
+            if (x.naFila() || x.centro().distanceTo(cam) > 420) {
                 continue;
             }
             volumes(x, w, h, parte, medio);
         }
         for (UltAto x : ATOS) {
-            if (!x.camada()) {
+            if (!x.naFila()) {
                 x.frente();
             }
         }
@@ -984,7 +1007,7 @@ public final class UltCena {
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         if (brilha) {
-            brilho(w, h, v, a.nome.equals("genki") ? .78f : .8f);
+            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f);
         }
         main.bindWrite(true);
         UltGl.texture("uA", hdr.getColorTextureId());
@@ -1013,7 +1036,7 @@ public final class UltCena {
 
     private static void volume(UltAto x, String shader, Vals own, int w, int h) {
         // a small one only touches the piece of the screen its ball is on
-        float[] onde = x.camada() ? quadro(x.v) : null;
+        float[] onde = x.naFila() ? quadro(x.v) : null;
         if (onde != null && onde[2] <= onde[0]) {
             return;
         }
@@ -1101,8 +1124,9 @@ public final class UltCena {
         a.pesa(foco * aberto);
     }
 
-    private static void brilho(int w, int h, Vals v, float limite) {
-        int de = hdr.getColorTextureId(), dw = w, dh = h;
+    // The glow of a picture; the texture it comes back in.
+    static int brilho(int de, int w, int h, Vals v, float limite) {
+        int dw = w, dh = h;
         for (int i = 0; i < NIVEIS; i++) {
             DESCE[i] = UltGl.fit(DESCE[i], w >> i + 1, h >> i + 1, false);
             DESCE[i].bindWrite(true);
@@ -1120,6 +1144,7 @@ public final class UltCena {
             UltGl.screen("sobe", v, new Vals().set("uPx", 1f / DESCE[i + 1].width, 1f / DESCE[i + 1].height).set("uK", .82f), false);
             de = SOBE[i].getColorTextureId();
         }
+        return de;
     }
 
     // 1 = day, 0 = deep night (rain and storms in between)
