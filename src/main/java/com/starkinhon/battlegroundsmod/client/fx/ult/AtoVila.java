@@ -35,6 +35,7 @@ final class AtoVila extends UltAto {
         if (solta >= 0 || cortado()) {
             return;
         }
+        centro = UltCena.piso(this, centro);
         muda(UltCena.embaixo(centro));
         tempo(agora);
         solta = t;

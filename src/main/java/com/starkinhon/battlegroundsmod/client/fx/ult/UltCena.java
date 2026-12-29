@@ -89,6 +89,9 @@ public final class UltCena {
     static Matrix4f vista, lente;
     // nothing of it reached the last frame (too far, inside an expansion): the old effects are the ones that show
     private static boolean apagado;
+    // the camera is inside an expansion that took the whole picture: no ground, sky or height of the world is left in it,
+    // so the attacks bring only their pieces, their smoke and their light
+    private static boolean coberto;
     private static long ultimo;
 
     private UltCena() {
@@ -107,7 +110,7 @@ public final class UltCena {
 
     // How much of the sky is the Gear 5 fight's night.
     public static float noite() {
-        return noiteG5 == null || !on() ? 0 : noiteG5.quanta();
+        return noiteG5 == null || coberto || !on() ? 0 : noiteG5.quanta();
     }
 
     // Is the new scene showing this one now? (Then the old pieces it takes the place of stay out.)
@@ -380,7 +383,7 @@ public final class UltCena {
     public static void terremoto(int id, int qual, Vec3 pos) {
         AtoTerremoto a = ATOS.isEmpty() ? null : acha(AtoTerremoto.class, id);
         if (a != null) {
-            a.marca(qual, pos, agora());
+            a.marca(qual, qual == 0 ? pos : piso(a, pos), agora());
         }
     }
 
@@ -528,6 +531,10 @@ public final class UltCena {
 
     // On the ground under who jumped or flies (their feet when they are under a roof).
     private static Vec3 embaixo(ClientLevel level, Vec3 p) {
+        if (dentro()) {
+            // the floor of an expansion is not made of blocks: it is where they stand
+            return p;
+        }
         int y = com.starkinhon.battlegroundsmod.client.fx.ClientHeights.noLeaves(level, Mth.floor(p.x), Mth.floor(p.z));
         return new Vec3(p.x, Math.min(p.y, y), p.z);
     }
@@ -535,6 +542,12 @@ public final class UltCena {
     static Vec3 embaixo(Vec3 p) {
         ClientLevel level = Minecraft.getInstance().level;
         return level == null || !level.isLoaded(BlockPos.containing(p)) ? p : embaixo(level, p);
+    }
+
+    // A place the server took from the ground: inside an expansion that ground is the world's, far below, so it goes back up
+    // to the floor the attack started on.
+    static Vec3 piso(UltAto a, Vec3 p) {
+        return dentro() && p.y < a.ancora.y - 3 ? new Vec3(p.x, a.ancora.y, p.z) : p;
     }
 
     static void refaz(UltAto a) {
@@ -547,7 +560,7 @@ public final class UltCena {
     static float chao(Vec3 ancora, double x, double z, float senao) {
         ClientLevel level = Minecraft.getInstance().level;
         BlockPos p = BlockPos.containing(ancora.x + x, ancora.y, ancora.z + z);
-        return level == null || !level.isLoaded(p) ? senao : (float) (com.starkinhon.battlegroundsmod.client.fx.ClientHeights.noLeaves(level, p.getX(), p.getZ()) - ancora.y);
+        return level == null || coberto || !level.isLoaded(p) ? senao : (float) (com.starkinhon.battlegroundsmod.client.fx.ClientHeights.noLeaves(level, p.getX(), p.getZ()) - ancora.y);
     }
 
     // The two spheres of the Purple appear (RoxoRenderer.orb).
@@ -689,7 +702,15 @@ public final class UltCena {
     // ---------- the frame ----------
 
     static boolean escondido(Camera camera) {
-        return camera.getFluidInCamera() != FogType.NONE || SpaceScene.active() || DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.active();
+        return camera.getFluidInCamera() != FogType.NONE || SpaceScene.active();
+    }
+
+    private static boolean dentro() {
+        return DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.covers();
+    }
+
+    static boolean coberto() {
+        return coberto;
     }
 
     // Inside FxWorld's pass, over the finished world and under every other effect.
@@ -699,6 +720,7 @@ public final class UltCena {
         long nano = System.nanoTime();
         float dt = Mth.clamp((nano - ultimo) / 1.0e9f, 0, .1f);
         ultimo = nano;
+        coberto = dentro();
         if (level == null || ATOS.isEmpty() && noiteG5 == null) {
             return;
         }
@@ -731,11 +753,19 @@ public final class UltCena {
         }
         escolhe(cam, dt);
         apagado = palco == null;
-        if (apagado && noiteG5 == null) {
+        if (apagado && (noiteG5 == null || coberto)) {
             return;
+        }
+        // the moon night is the world's: it waits outside an expansion
+        AtoLuaG5 espera = coberto ? noiteG5 : null;
+        if (coberto) {
+            noiteG5 = null;
         }
         try {
             pinta(event, mc, level, camera, cam, now, dt);
+            if (espera != null) {
+                noiteG5 = espera;
+            }
         } catch (RuntimeException e) {
             BattlegroundsMod.LOGGER.error("The ults' scene failed to draw", e);
             clear();
@@ -766,6 +796,15 @@ public final class UltCena {
                 nota = n;
                 melhor = a;
             }
+        }
+        if (coberto) {
+            // no sky to share or to hand over in there: the strongest one holds the light
+            palco = melhor;
+            par = vem = perde = null;
+            if (palco != null) {
+                palco.foco = 1;
+            }
+            return;
         }
         if (palco == null) {
             palco = melhor;
@@ -918,14 +957,19 @@ public final class UltCena {
         UltAto a = palco == null ? noiteG5 : palco;
         vista = event.getModelViewMatrix();
         lente = event.getProjectionMatrix();
-        float dia = dia(level);
+        // whoever is in an expansion is fully lit, whatever the hour outside
+        float dia = coberto ? 1 : dia(level);
         boolean teto = level.dimensionType().hasSkyLight();
         // from inside a cave the sky's dark doesn't reach
         float quer = teto ? UltAto.su(level.getBrightness(LightLayer.SKY, BlockPos.containing(cam)) / 6f) : 1;
-        aberto += (quer - aberto) * (1 - (float) Math.exp(-dt * 4));
+        aberto += ((coberto ? 1 : quer) - aberto) * (1 - (float) Math.exp(-dt * 4));
         for (UltAto x : ATOS) {
             x.noite = 1 - dia;
             x.quadro(now);
+            if (coberto) {
+                // the expansion's own sky and floor stay as they are
+                x.v.set("uDark", 0).set("uBrasa", 0);
+            }
             x.escuro = x.v.get("uDark");
             x.pico = Math.max(x.pico, x.escuro);
             comuns(x, event, level, camera, cam, now, dia, mc);
@@ -959,7 +1003,9 @@ public final class UltCena {
         if (vem != null) {
             pesa(vem, (float) vem.centro().distanceTo(cam));
         }
-        mapa(level, a, now);
+        if (!coberto) {
+            mapa(level, a, now);
+        }
         for (UltAto x : ATOS) {
             alturasPra(x);
         }
@@ -982,7 +1028,7 @@ public final class UltCena {
             main.bindWrite(true);
             mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam) | com.starkinhon.battlegroundsmod.client.fx.LuffyFx.blocosCedo(cam, now * 20);
             for (UltAto x : ATOS) {
-                if (x.centro().distanceTo(cam) < 260) {
+                if (!coberto && x.centro().distanceTo(cam) < 260) {
                     main.bindWrite(true);
                     mexeu |= x.blocos(cam);
                 }
@@ -994,7 +1040,7 @@ public final class UltCena {
         }
         UltGl.begin();
         for (UltAto x : ATOS) {
-            if (x.centro().distanceTo(cam) < 260) {
+            if (!coberto && x.centro().distanceTo(cam) < 260) {
                 main.bindWrite(true);
                 mexeu |= x.terra();
             }
@@ -1020,7 +1066,7 @@ public final class UltCena {
         if (par != null) {
             outro = UltGl.fit(outro, w, h, false);
             outro.bindWrite(true);
-            UltGl.screen("cena_" + a.cena, v, null, false);
+            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false);
             segundo = UltGl.fit(segundo, w, h, false);
             segundo.bindWrite(true);
             UltGl.screen("cena_" + par.cena, par.v, null, false);
@@ -1032,7 +1078,7 @@ public final class UltCena {
             UltGl.screen("divide", v, new Vals().set("uPA", mx - ex, 0, mz - ez).set("uPB", mx + ex, 0, mz + ez).set("uCor1", cor(a)).set("uCor2", cor(par))
                     .set("uDiv", divisa).set("uChoque", choque * aberto).set("uT", relogio), false);
         } else {
-            UltGl.screen("cena_" + a.cena, v, null, false);
+            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false);
         }
         if (vem != null) {
             outro = UltGl.fit(outro, w, h, false);
@@ -1099,6 +1145,11 @@ public final class UltCena {
     private static void alturasPra(UltAto x) {
         float dy = (float) (mapaY - x.ancora.y);
         x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
+        if (coberto) {
+            // the heights, the clouds and the daylight's haze are those of the world it hides
+            x.v.set("uAltR", 0, 0, MAP, -1.0e5f).set("uAltY", -1.0e5f).set("uNuvem", 1.0e6f)
+                    .set("uFogD", .06f, .03f, .05f);
+        }
     }
 
     private static void volumes(UltAto x, int w, int h, int parte, boolean medio) {
@@ -1239,7 +1290,7 @@ public final class UltCena {
             // seconds of the world, wrapped long before a float loses the hundredths
             v.set("uT", a.t);
         }
-        v.set("uDia", dia).set("uGanho", 1 + 1.5f * (1 - dia)).set("uCeuN", UltAto.mx(.34f, 1, dia));
+        v.set("uFogD", .72f, .84f, .98f).set("uDia", dia).set("uGanho", 1 + 1.5f * (1 - dia)).set("uCeuN", UltAto.mx(.34f, 1, dia));
         float r = mc.options.getEffectiveRenderDistance() * 16f;
         v.set("uLonge", r * .6f, r * .95f);
         float nuvem = level.effects().getCloudHeight();

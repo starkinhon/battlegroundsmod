@@ -429,7 +429,7 @@ public final class DevComandos {
         return e.getId();
     }
 
-    private static final List<String> ULTS = List.of("enuma", "terremoto", "hado", "soco", "kong", "kaminari", "dominio", "lua");
+    private static final List<String> ULTS = List.of("enuma", "terremoto", "hado", "soco", "kong", "kaminari", "dominio", "lua", "vila", "fim", "genki");
 
     private static int ult(CommandContext<CommandSourceStack> c, Collection<? extends Entity> quem) {
         String nome = StringArgumentType.getString(c, "nome");
@@ -458,6 +458,9 @@ public final class DevComandos {
                     }
                     case "dominio" -> chama(base + "jinwoo.Dominio", "use", vivo, level);
                     case "lua" -> com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonFormSkill.sixteenth(vivo, level);
+                    case "vila" -> chama(base + "pain.ShinraVila", "use", vivo, level);
+                    case "fim" -> chama(base + "shigaraki.FimDoMundo", "use", vivo, level);
+                    case "genki" -> chama(base + "sub.db.Goku", "genki", vivo, level);
                     default -> {
                         falhar(c.getSource(), "ult desconhecida: " + nome);
                         return 0;
