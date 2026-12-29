@@ -1,0 +1,113 @@
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+package com.starkinhon.battlegroundsmod.challenge;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+// The bracket of the tournament (Stark 2026-12-29): who is in it, who goes up, and who wins a fight nobody plays. Nothing of
+// Minecraft in here, so whole tournaments can be run without the game.
+public final class Chave {
+    // How strong each soul is in a fight between two bots (Stark 2026-12-29: "n vou ver o kuririn matando o sungjinwoo"). From
+    // CERTO points of difference on, the stronger one always wins; closer than that the weaker one has a chance.
+    private static final Map<String, Integer> FORCA = Map.ofEntries(
+            Map.entry("miwa", 10), Map.entry("ino", 12), Map.entry("nobara", 18), Map.entry("shikamaru", 20), Map.entry("inumaki", 22),
+            Map.entry("kuririn", 30), Map.entry("nanami", 30), Map.entry("rukia", 32), Map.entry("kame", 32), Map.entry("itadori", 34),
+            Map.entry("choso", 36), Map.entry("todo", 36), Map.entry("kakashi", 40), Map.entry("gaara", 40), Map.entry("byakuya", 46),
+            Map.entry("piccolo", 50), Map.entry("naruto", 56), Map.entry("sasuke", 56), Map.entry("freeza", 66), Map.entry("vegeta", 72),
+            Map.entry("goku", 76),
+            Map.entry("kokushibo", 72), Map.entry("makima", 74), Map.entry("shigaraki", 74), Map.entry("barbanegra", 78), Map.entry("pain", 78),
+            Map.entry("gilgamesh", 84), Map.entry("joy_boy", 86), Map.entry("madara", 86), Map.entry("gojo", 88), Map.entry("aizen", 88),
+            Map.entry("jinwoo", 88), Map.entry("sukuna", 90), Map.entry("bills", 96), Map.entry("saitama", 98));
+    public static final int CERTO = 20;
+    private static final int MEIO = 50;
+
+    // fases[0] = everyone, in pairs; each next one half as long, null while nobody got there; the last one is the champion.
+    private final String[][] fases;
+
+    public Chave(List<String> todos) {
+        int n = todos.size();
+        if (n < 2 || Integer.bitCount(n) != 1) {
+            throw new IllegalArgumentException("chave de " + n);
+        }
+        fases = new String[Integer.numberOfTrailingZeros(n) + 1][];
+        fases[0] = todos.toArray(new String[0]);
+        for (int r = 1; r < fases.length; r++) {
+            fases[r] = new String[n >> r];
+        }
+    }
+
+    // The players' souls and as many others as it takes, none twice, in any order. Null when there are not enough souls.
+    public static Chave sorteia(List<String> jogadores, List<String> almas, int tamanho, Random r) {
+        List<String> resto = new ArrayList<>(almas);
+        resto.removeAll(jogadores);
+        int faltam = tamanho - jogadores.size();
+        if (faltam < 0 || resto.size() < faltam) {
+            return null;
+        }
+        Collections.shuffle(resto, r);
+        List<String> todos = new ArrayList<>(jogadores);
+        todos.addAll(resto.subList(0, faltam));
+        Collections.shuffle(todos, r);
+        return new Chave(todos);
+    }
+
+    public static boolean conhece(String alma) {
+        return FORCA.containsKey(alma);
+    }
+
+    // The chance of a against b, from 0 to 1.
+    public static float chance(String a, String b) {
+        int d = FORCA.getOrDefault(a, MEIO) - FORCA.getOrDefault(b, MEIO);
+        return Math.clamp(0.5f + d / (2f * CERTO), 0, 1);
+    }
+
+    public int rodadas() {
+        return fases.length - 1;
+    }
+
+    public int lutas(int fase) {
+        return fases[fase].length / 2;
+    }
+
+    public String alma(int fase, int i) {
+        return fases[fase][i];
+    }
+
+    // The place of a soul in a round, -1 = not there.
+    public int onde(int fase, String alma) {
+        for (int i = 0; i < fases[fase].length; i++) {
+            if (alma.equals(fases[fase][i])) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // Fight j of a round is over; lado = 0 or 1, who won it.
+    public void vence(int fase, int j, int lado) {
+        String quem = fases[fase][j * 2 + lado];
+        if (quem == null || fases[fase][j * 2 + 1 - lado] == null || fases[fase + 1][j] != null) {
+            throw new IllegalStateException("luta " + fase + "/" + j);
+        }
+        fases[fase + 1][j] = quem;
+    }
+
+    public boolean decidida(int fase, int j) {
+        return fases[fase + 1][j] != null;
+    }
+
+    // A fight between two bots; gives back the side that won.
+    public int decide(int fase, int j, Random r) {
+        int lado = r.nextFloat() < chance(fases[fase][j * 2], fases[fase][j * 2 + 1]) ? 0 : 1;
+        vence(fase, j, lado);
+        return lado;
+    }
+
+    public String campeao() {
+        return fases[fases.length - 1][0];
+    }
+}
