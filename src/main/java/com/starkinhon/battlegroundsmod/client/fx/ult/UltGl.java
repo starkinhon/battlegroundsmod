@@ -41,16 +41,18 @@ import net.minecraft.resources.ResourceLocation;
 // ShaderInstance can't take them: they need 3D noise, arrays of vec4 and instanced matrices. Everything it changes in the
 // graphics state it puts back in end().
 final class UltGl {
-    // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over
-    static final int SOLIDA = 0, SOMA = 1, ALFA = 2;
+    // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over, solid with only its far side
+    // (an ink outline: the same shape a little bigger, behind the shape)
+    static final int SOLIDA = 0, SOMA = 1, ALFA = 2, CONTORNO = 3;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari"};
     private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
-            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort"};
+            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
+            "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"},
-            {4, "aV"}, {4, "aT"}, {4, "aM"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {8, "instanceMatrix"}};
+            {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {8, "instanceMatrix"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7, "uAtlas", 8, "uLuzes", 9);
 
@@ -118,6 +120,7 @@ final class UltGl {
             all.add(new String[] {"tela", "cena_" + c});
             all.add(new String[] {"tela", "vol_" + c});
         }
+        all.add(new String[] {"tela", "vol_kaminari2"});
         for (String p : PECAS) {
             all.add(new String[] {p, p});
         }
@@ -299,15 +302,22 @@ final class UltGl {
         }
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
-        RenderSystem.depthMask(mode == SOLIDA);
-        if (mode == SOLIDA) {
+        boolean solida = mode == SOLIDA || mode == CONTORNO;
+        RenderSystem.depthMask(solida);
+        if (solida) {
             RenderSystem.disableBlend();
         } else {
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
                     mode == SOMA ? GlStateManager.DestFactor.ONE : GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         }
+        if (mode == CONTORNO) {
+            RenderSystem.enableCull();
+        }
         mesh.draw(count);
+        if (mode == CONTORNO) {
+            RenderSystem.disableCull();
+        }
     }
 
     static void begin() {
@@ -477,6 +487,8 @@ final class UltGl {
         private final int[] index;
         private final Map<Integer, Buffer> buffers = new HashMap<>();
         private int vao, ibo;
+        // how many of the indices to draw, from the first (-1 = all)
+        int usa = -1;
 
         private static final class Buffer {
             int size, id;
@@ -553,10 +565,11 @@ final class UltGl {
                     }
                 }
             }
+            int quantos = usa < 0 ? index.length : Math.min(usa, index.length);
             if (count > 0) {
-                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, index.length, GL11.GL_UNSIGNED_INT, 0L, count);
+                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L, count);
             } else {
-                GL11.glDrawElements(GL11.GL_TRIANGLES, index.length, GL11.GL_UNSIGNED_INT, 0L);
+                GL11.glDrawElements(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L);
             }
         }
 

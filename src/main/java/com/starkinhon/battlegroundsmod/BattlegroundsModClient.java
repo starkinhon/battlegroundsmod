@@ -311,6 +311,10 @@ public class BattlegroundsModClient {
                 com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onRenderPost);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer::onMovementInput);
+        // Luffy's V in Gear 5: his own client flies him up to the clouds and brings his view down to the fight.
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KaminariFx::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KaminariFx::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.KaminariFx::onFrame);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ClivarRenderer::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.SoulCeremonyFx::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(RenderLivingEvent.Pre.class, Vanish::onRenderLiving);
