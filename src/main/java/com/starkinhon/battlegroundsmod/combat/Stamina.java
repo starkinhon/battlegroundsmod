@@ -63,8 +63,8 @@ public final class Stamina {
             return;
         }
         StaminaSpec spec = StaminaSpec.get();
-        take(entity, (float) (ult ? spec.custoUlt() : spec.custoSkill()));
-        entity.getData(ModAttachments.POWER).chargeLeft = (float) spec.custoCarregadoMax();
+        take(entity, (float) ((ult ? spec.custoUlt() : spec.custoSkill()) * spends(entity)));
+        entity.getData(ModAttachments.POWER).chargeLeft = (float) (spec.custoCarregadoMax() * spends(entity));
     }
 
     // Called every tick by a charged skill while the player holds its key: returns whether the key counts as still held.
@@ -77,7 +77,7 @@ public final class Stamina {
         if (!uses(entity) || free(entity) || data.chargeLeft <= 0) {
             return true;
         }
-        float drain = (float) Math.min(data.chargeLeft, StaminaSpec.get().custoCarregandoPorSegundo() / 20.0);
+        float drain = (float) Math.min(data.chargeLeft, StaminaSpec.get().custoCarregandoPorSegundo() * spends(entity) / 20.0);
         data.chargeLeft -= drain;
         take(entity, drain);
         return !exhausted(entity);
@@ -161,6 +161,11 @@ public final class Stamina {
         PowerData data = entity.getData(ModAttachments.POWER);
         double max = max(entity);
         data.stamina = (float) Math.min(max, get(entity) + max * percent * back(entity) / 100.0);
+    }
+
+    // How much of a move's cost entity pays (1 = all of it).
+    private static double spends(LivingEntity entity) {
+        return com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.g5(entity) ? com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.G5_SPEND : 1;
     }
 
     // How fast entity's stamina comes back (1 = everyone's).
