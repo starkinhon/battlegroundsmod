@@ -18,6 +18,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.starkinhon.battlegroundsmod.client.fx.ult.Tinta;
+import com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes;
 import com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaCravada;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.BTrack;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.CravadaWeb;
@@ -76,6 +78,11 @@ public final class CravadaRenderer {
         Vec3 origin;
         double trackAt = -1;
         int trackTick = -1;
+        // His remake in ink (client/fx/ult/Tinta), decided as it starts; what it already threw: wind of the run, of the way
+        // up and of the way down, and the grab in the air.
+        final boolean tinta = Tinta.on();
+        int ventos, subidas, descidas;
+        boolean pegou;
 
         Run(int id, int seed, Vec3 fwd) {
             this.id = id;
@@ -117,6 +124,7 @@ public final class CravadaRenderer {
         double now = now();
         if (kind == SukunaCravada.CANCEL) {
             RUNS.remove(id);
+            Tinta.apaga(r -> r.dono() == dono(id));
             return;
         }
         Run r = RUNS.get(id);
@@ -126,6 +134,9 @@ public final class CravadaRenderer {
             r.runAt = now - (kind == SukunaCravada.RUN ? 0 : 8);
             r.start = a;
             RUNS.put(id, r);
+            if (r.tinta && kind == SukunaCravada.RUN) {
+                Tinta.anel(a, .7, 1.8, .6);
+            }
             if (kind == SukunaCravada.RUN) {
                 return;
             }
@@ -136,27 +147,50 @@ public final class CravadaRenderer {
                 r.hit = a;
                 r.targetId = ticks;
                 r.hitGround = groundUnder(a, 4);
-                SukunaCutsRenderer.star(a, 2.2f, seed);
+                if (r.tinta) {
+                    TintaGolpes.soco(a, r.fwd);
+                } else {
+                    SukunaCutsRenderer.star(a, 2.2f, seed);
+                }
             }
             case SukunaCravada.RELEASE -> {
                 r.relAt = now;
                 r.rel = a;
-                SukunaCutsRenderer.star(a, 2.0f, seed + 1);
+                if (r.tinta) {
+                    TintaGolpes.pega(a, 2.4, .45);
+                } else {
+                    SukunaCutsRenderer.star(a, 2.0f, seed + 1);
+                }
             }
             case SukunaCravada.IMPACT -> {
                 r.impactAt = now;
                 r.impact = a;
                 r.impactGround = groundUnder(a, 3);
-                SukunaCutsRenderer.star(a.add(0, 0.5, 0), 3.2f, seed + 2);
-                slamDust(new Vec3(a.x, r.impactGround, a.z), 1.0);
+                if (r.tinta) {
+                    TintaGolpes.crava(new Vec3(a.x, r.impactGround, a.z));
+                } else {
+                    SukunaCutsRenderer.star(a.add(0, 0.5, 0), 3.2f, seed + 2);
+                    slamDust(new Vec3(a.x, r.impactGround, a.z), 1.0);
+                }
             }
             case SukunaCravada.LAND -> {
                 r.landAt = now;
                 r.chest = a;
                 r.webY = null;
                 r.kicked = null;
-                SukunaCutsRenderer.star(a.add(0, 0.3, 0), 2.8f, seed + 3);
-                slamDust(new Vec3(a.x, groundUnder(a, 2), a.z), 0.8);
+                if (r.tinta) {
+                    chaoDaTeia(r);
+                    TintaGolpes.teia(a, r.left, r.fwd, groundUnder(a, 2), r.webY, SX_BOOM, SX_BOOM + SX_CUT, dono(id));
+                    Vec3 peito = a;
+                    Tinta.depois(SX_BOOM / 20, () -> {
+                        if (RUNS.containsKey(id)) {
+                            TintaGolpes.pega(peito, 6, .4);
+                        }
+                    });
+                } else {
+                    SukunaCutsRenderer.star(a.add(0, 0.3, 0), 2.8f, seed + 3);
+                    slamDust(new Vec3(a.x, groundUnder(a, 2), a.z), 0.8);
+                }
             }
             case SukunaCravada.TRACK -> {
                 r.origin = a;
@@ -178,11 +212,61 @@ public final class CravadaRenderer {
                     r.landAt = now - SX_BOOM - SX_CUT;
                     r.chest = a;
                 }
-                SukunaCutsRenderer.star(a.add(0, 0.6, 0), 6f, seed + 4);
-                burstSmoke(r);
+                if (r.tinta) {
+                    TintaGolpes.estoura(r.chest, r.left, r.fwd, groundUnder(r.chest, 2), r.webY);
+                } else {
+                    SukunaCutsRenderer.star(a.add(0, 0.6, 0), 6f, seed + 4);
+                    burstSmoke(r);
+                }
             }
             default -> {
             }
+        }
+    }
+
+    // Whose strokes they are (Tinta.apaga).
+    private static int dono(int id) {
+        return id * 4 + 2;
+    }
+
+    // Each stroke of the web lies on the ground under its middle.
+    private static void chaoDaTeia(Run r) {
+        r.webY = new double[CravadaWeb.WEB.size()];
+        for (int i = 0; i < r.webY.length; i++) {
+            Vec3 m = middle(r, CravadaWeb.WEB.get(i));
+            r.webY[i] = groundUnder(new Vec3(m.x, r.chest.y, m.z), 2.5);
+        }
+    }
+
+    // In ink, as it goes: the wind of the run, then round the body on its way up and on its way down.
+    private static void ventos(Run r, double now) {
+        Minecraft mc = Minecraft.getInstance();
+        float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+        if (r.hitAt < 0) {
+            Entity e = FxAnchor.entity(r.id);
+            while (e != null && r.ventos < 14 && now - r.runAt > .4 + r.ventos * .6) {
+                r.ventos++;
+                TintaGolpes.vento(e.getPosition(partial), r.fwd, e.getBbHeight(), dono(r.id));
+            }
+            return;
+        }
+        if (r.trackAt < 0 || r.origin == null) {
+            return;
+        }
+        double age = now - r.trackAt;
+        while (r.subidas < 12 && age > BTrack.LAUNCH + r.subidas * .75) {
+            r.subidas++;
+            Vec3 a = centre(r, BTrack.TARGET, age);
+            TintaGolpes.voo(a, a.subtract(centre(r, BTrack.TARGET, age - .5)).add(0, .001, 0).normalize());
+        }
+        if (!r.pegou && age > BTrack.CATCH) {
+            r.pegou = true;
+            TintaGolpes.pega(centre(r, BTrack.TARGET, age), 1.8, .3);
+        }
+        while (r.impactAt < 0 && r.descidas < 14 && age > BTrack.RELEASE + 1 + r.descidas * .36) {
+            r.descidas++;
+            Vec3 a = centre(r, BTrack.TARGET, age);
+            TintaGolpes.voo(a, a.subtract(centre(r, BTrack.TARGET, age - .5)).add(0, -.001, 0).normalize());
         }
     }
 
@@ -257,6 +341,10 @@ public final class CravadaRenderer {
         RenderSystem.depthMask(false);
         for (Run r : RUNS.values()) {
             if (r.start.distanceToSqr(camera) > 160 * 160) {
+                continue;
+            }
+            if (r.tinta) {
+                ventos(r, now);
                 continue;
             }
             drawSprint(r, now);
@@ -541,12 +629,7 @@ public final class CravadaRenderer {
         }
         Vec3 c = r.chest;
         if (r.webY == null) {
-            // each stroke lies on the ground under its middle
-            r.webY = new double[CravadaWeb.WEB.size()];
-            for (int i = 0; i < CravadaWeb.WEB.size(); i++) {
-                Vec3 m = middle(r, CravadaWeb.WEB.get(i));
-                r.webY[i] = groundUnder(new Vec3(m.x, c.y, m.z), 2.5);
-            }
+            chaoDaTeia(r);
         }
         if (r.kicked == null) {
             r.kicked = new boolean[CravadaWeb.WEB.size()];

@@ -240,7 +240,7 @@ public final class WorldSlash {
             Stun.apply(target, STUN);
         }
         Vec3 c = Combat.center(target);
-        SukunaCuts.star(caster, c.subtract(way.scale(0.4)), (float) Math.max(2.2, Math.min(starSize, 9)));
+        SukunaCuts.star(caster, c.subtract(way.scale(0.4)), (float) Math.max(2.2, Math.min(starSize, 9)), 3);
         MoveSound.loose(level, c, ModSounds.SUKUNA_MUNDO_ACERTA);
     }
 

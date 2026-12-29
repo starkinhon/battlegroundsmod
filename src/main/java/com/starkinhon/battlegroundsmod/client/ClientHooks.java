@@ -178,26 +178,60 @@ public final class ClientHooks {
     }
 
     public static void sukunaCut(net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 velocity, net.minecraft.world.phys.Vec3 span, float reach, int seed) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes.tapa(origin, velocity, span, reach, seed);
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.DismantleRenderer.add(origin, velocity, span, reach, seed);
     }
 
     public static void sukunaSlash(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaSlash p) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes.corte(p.origin(), p.dir(), p.across(), p.unit(), p.speed(), p.reach(), p.seed(), p.flags());
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.slash(p.origin(), p.dir(), p.across(), p.unit(), p.speed(), p.reach(), p.seed(),
                 p.flags(), p.ground());
     }
 
     public static void sukunaBar(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaBar p) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes.alvo(p.center(), p.dir(), p.len(), p.thick(), p.seed());
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.bar(p.center(), p.dir(), p.len(), p.thick(), p.shift(), p.skew(), p.rough(),
                 p.s0(), p.s1(), p.seed(), p.star());
     }
 
     public static void sukunaWaffle(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaWaffle p) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes.grade(p.origin(), p.dir(), p.up(), p.size(), p.above(), p.speed(), p.reach(), p.seed());
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.waffle(p.origin(), p.dir(), p.up(), p.size(), p.above(), p.speed(), p.reach(),
                 p.seed());
     }
 
     public static void sukunaStar(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaStar p) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes.acerto(p.pos(), p.golpe());
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.star(p.pos(), p.size(), p.seed());
+    }
+
+    // His own chant, only on his own screen. Without the ink (low quality, shader packs), the star each word had.
+    public static void sukunaCanto(int etapa) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.on()) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.canto(etapa);
+            return;
+        }
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        if (player != null && (etapa <= 2 || etapa == 4)) {
+            var frente = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot());
+            var mao = player.position().add(frente.scale(0.45)).add(-frente.z * 0.25, 1.55, frente.x * 0.25);
+            com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.star(mao, etapa == 4 ? 2.6f : 0.8f + 0.35f * etapa, etapa * 31 + 7);
+        }
     }
 
     public static void sukunaCravada(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaCravada p) {
@@ -267,6 +301,7 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.FugaRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.DismantleRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.SukunaCutsRenderer.clear();
+        com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.clear();
         com.starkinhon.battlegroundsmod.client.fx.ClivarRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.CravadaRenderer.clear();
         com.starkinhon.battlegroundsmod.client.ModelBarHud.set(0);

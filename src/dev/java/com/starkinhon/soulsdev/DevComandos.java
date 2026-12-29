@@ -176,6 +176,14 @@ public final class DevComandos {
                     return 1;
                 }))));
         root.then(Commands.literal("preparar").executes(c -> preparar(c.getSource())));
+        // o modo combate ligado pra ficar, como a tecla dele: /dev combate
+        root.then(Commands.literal("combate").executes(c -> {
+            net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+            if (!com.starkinhon.battlegroundsmod.combat.CombatMode.in(p)) {
+                com.starkinhon.battlegroundsmod.combat.CombatMode.toggle(p);
+            }
+            return 1;
+        }));
         root.then(Commands.literal("info")
                 .then(Commands.argument("alvos", EntityArgument.entities())
                         .executes(c -> info(c.getSource(), EntityArgument.getEntities(c, "alvos")))));

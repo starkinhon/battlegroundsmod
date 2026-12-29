@@ -154,7 +154,7 @@ public final class FxWorld {
         ScreenFx.capture(event);
         boolean world = MalevolentShrineRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
-                || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ShrineOpenScene.active() || ItadoriDomainScene.active()
+                || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.active() || SukunaDomainScene.active() || ShrineOpenScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
                 || com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.active() || com.starkinhon.battlegroundsmod.client.fx.epic.EpicFx.active() || TjFx.active() || MajinFx.active() || DespertarFx.active()
                 // the villains' tournament entities: without them here the pass is skipped when nothing else is on screen
@@ -440,6 +440,8 @@ public final class FxWorld {
             SukunaCutsRenderer.render(camera);
             ClivarRenderer.render(camera);
             CravadaRenderer.render(camera);
+            // The same moves in ink, his remake (client/fx/ult/Tinta).
+            com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).
             com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.render(camera, partial);
             // Barba Negra's kit: the Reticula, the pools, the light bubbles, the cracked plates, the wave (client/fx/BnFx).

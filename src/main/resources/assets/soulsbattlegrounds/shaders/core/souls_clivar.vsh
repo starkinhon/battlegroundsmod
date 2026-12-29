@@ -13,6 +13,8 @@ uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 uniform vec3 Origin;
 uniform float Yaw;
+// ink: a slice of the body slips this far (body frame)
+uniform vec3 Des;
 
 out vec2 texCoord;
 out vec3 local;
@@ -24,7 +26,9 @@ vec3 turn(vec3 v) {
 }
 
 void main() {
-    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);
+    float c = cos(Yaw), s = sin(Yaw);
+    vec3 d = vec3(c * Des.x - s * Des.z, Des.y, s * Des.x + c * Des.z);
+    gl_Position = ProjMat * ModelViewMat * vec4(Position + d, 1.0);
     texCoord = UV0;
     local = turn(Position - Origin);
     normal = turn(Normal);

@@ -23,6 +23,12 @@ uniform mat4 P2;
 uniform mat4 Q0;
 uniform mat4 Q1;
 uniform mat4 Q2;
+// His remake in ink (golpes/riscos.js, CorpoCorte): Novo 1 = the lines are brush strokes that open the skin; Fatia 1 = this
+// pass draws the slice of the body between the planes De and Ate, ink outside, white hot inside.
+uniform float Novo;
+uniform float Fatia;
+uniform vec4 De;
+uniform vec4 Ate;
 
 in vec2 texCoord;
 in vec3 local;
@@ -41,6 +47,16 @@ void main() {
         discard;
     }
     vec3 p = local - vec3(0.0, Center, 0.0);
+    if (Fatia > 0.5) {
+        float a = dot(p, De.xyz) - De.w, b = Ate.w - dot(p, Ate.xyz);
+        if (a < 0.0 || b < 0.0) {
+            discard;
+        }
+        float l = dot(texture(Sampler0, texCoord).rgb, vec3(0.33)), fio = 1.0 - smoothstep(0.012, 0.02, min(a, b));
+        vec3 c = mix(vec3(0.015, 0.012, 0.02), vec3(0.9), step(0.72, l + 0.25 * vn(local.y * 40.0 + local.x * 31.0)) * 0.75);
+        fragColor = vec4(gl_FrontFacing ? mix(c, vec3(1.0), fio) : vec3(1.0), 1.0);
+        return;
+    }
     float white = 0.0, black = 0.0, glow = 0.0;
     for (int i = 0; i < 12; i++) {
         vec4 P = plane(i), Q = timing(i);
@@ -65,13 +81,17 @@ void main() {
         float px = max(fwidth(sd), 1e-5);
         // the slit opens behind the head; its width breathes along the cut so it reads drawn by hand, not ruled
         float wob = 0.65 + 0.7 * vn(along * 7.0 + float(i) * 13.7);
+        if (Novo > 0.5) {
+            wob = wob * 2.3 * (0.35 + 0.9 * vn(along * 3.1 + float(i) * 5.3)) + 0.5 * vn(along * 31.0 + float(i));
+        }
         float open = smoothstep(0.0, 0.35, behind);
         float w = max(Q.z * wob * mix(0.45, 1.0, open), px * 0.8);
         // where the plane runs almost along a face, its line would smear over the whole face: let it go there
         float graze = 1.0 - smoothstep(0.82, 0.95, abs(dot(n, normalize(normal))));
         float on = step(0.0, behind) * graze;
         float line = (1.0 - smoothstep(w, w + px * 1.25, dist)) * on;
-        float core = (1.0 - smoothstep(w * 0.3, w * 0.3 + px, dist)) * on * step(px * 3.5, w) * open;
+        float k = Novo > 0.5 ? 0.62 : 0.3;
+        float core = (1.0 - smoothstep(w * k, w * k + px, dist)) * on * step(px * (Novo > 0.5 ? 1.4 : 3.5), w) * open;
         float hot = exp(-max(behind, 0.0) * 9.0) * (1.0 - step(0.999, prog));
         white = max(white, line);
         black = max(black, core * (1.0 - hot));

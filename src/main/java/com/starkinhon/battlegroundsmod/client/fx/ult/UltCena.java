@@ -1217,7 +1217,7 @@ public final class UltCena {
         }
     }
 
-    private static void recorta(float[] onde, int w, int h, int folga) {
+    static void recorta(float[] onde, int w, int h, int folga) {
         if (onde != null) {
             int x0 = Math.max(0, (int) Math.floor(onde[0] * w) - folga), y0 = Math.max(0, (int) Math.floor(onde[1] * h) - folga);
             RenderSystem.enableScissor(x0, y0, Math.max(1, Math.min(w, (int) Math.ceil(onde[2] * w) + folga) - x0), Math.max(1, Math.min(h, (int) Math.ceil(onde[3] * h) + folga) - y0));
@@ -1225,7 +1225,7 @@ public final class UltCena {
     }
 
     // The piece of the screen (0 to 1: left, bottom, right, top) the ball uVS can show on. Null = any of it; empty = none.
-    private static float[] quadro(Vals v) {
+    static float[] quadro(Vals v) {
         float[] s = v.all("uVS");
         if (s == null) {
             return null;
