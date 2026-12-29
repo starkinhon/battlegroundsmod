@@ -42,8 +42,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 // Gear 5's own moves in the world (Stark 2026-12-29, forja/luffy-g5-kit): each one is a G5Golpe. Here: who has one going on,
 // their body and the target's in the game's own renderer, the pieces drawn over the finished world, and the camera.
@@ -120,6 +122,7 @@ public final class G5Cena {
                 case LuffyG5.Z -> new G5Pistol(id, (int) b, pos, dir, now);
                 case LuffyG5.X -> new G5Kraken(id, (int) b, pos, dir, now);
                 case LuffyG5.C -> new G5Cymbal(id, (int) b, pos, dir, now);
+                case LuffyG5.SZ -> new G5Rocket(id, (int) b, pos, dir, c, now);
                 default -> null;
             };
             if (g != null) {
@@ -386,6 +389,44 @@ public final class G5Cena {
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0);
+    }
+
+    // ---------- his own client flies him ----------
+
+    private static G5Golpe leva(LocalPlayer p) {
+        G5Golpe g = p == null || CENAS.isEmpty() ? null : de(p.getId());
+        return g != null && g.corta < 0 && g.saiu < 0 && p.isAlive() && !p.isPassenger() && idade(g) < g.tk(g.livre()) && g.leva(0) != null ? g : null;
+    }
+
+    private static double idade(G5Golpe g) {
+        return ScreenFx.now() - g.nasc;
+    }
+
+    // Before he moves this tick, as the server's own anchor (LuffyG5): without it every step was a teleport.
+    public static void onPlayerTick(PlayerTickEvent.Pre event) {
+        if (CENAS.isEmpty() || !(event.getEntity() instanceof LocalPlayer p)) {
+            return;
+        }
+        G5Golpe g = leva(p);
+        if (g == null) {
+            return;
+        }
+        Vec3 at = g.fora(g.leva(Math.max(0, idade(g))));
+        p.setPos(at.x, at.y, at.z);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.fallDistance = 0;
+    }
+
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+        if (CENAS.isEmpty() || leva(Minecraft.getInstance().player) == null) {
+            return;
+        }
+        var input = event.getInput();
+        input.leftImpulse = 0;
+        input.forwardImpulse = 0;
+        input.up = input.down = input.left = input.right = false;
+        input.jumping = false;
+        input.shiftKeyDown = false;
     }
 
     // ---------- the camera ----------

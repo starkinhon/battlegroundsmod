@@ -448,7 +448,7 @@ final class G5Pecas {
 
     Peca liso(String nome, java.util.function.Supplier<Mesh> forma, double r, double g, double b) {
         Peca p = new Peca("g5_liso", forma(nome, forma), UltGl.SOLIDA, 0, false);
-        p.u.set("uC", (float) r, (float) g, (float) b);
+        p.u.set("uC", (float) r, (float) g, (float) b).set("uBr2", 0);
         p.visible = true;
         return p;
     }

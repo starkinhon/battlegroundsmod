@@ -5,16 +5,22 @@ package com.starkinhon.battlegroundsmod.power.powers.luffy;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModSounds;
+import com.starkinhon.battlegroundsmod.combat.BlockRules;
+import com.starkinhon.battlegroundsmod.combat.BlocosVoando;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
+import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Caminho;
+import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Foguete;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.Punho;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.g5.V3;
@@ -23,13 +29,19 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 // Gear 5 as a form of its own (Stark 2026-12-29, the approved page forja/luffy-g5-kit): another move on every key. Z Dawn
@@ -39,7 +51,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class LuffyG5 {
     public static final int Z = 0, X = 1, C = 2, SZ = 3, SX = 4, SC = 5;
     // what a move tells its scene (LUFFY_G5_MARCA)
-    public static final int BATE = 0, PERDE = 1, PARA = 2, LUGAR = 3, DENOVO = 4, JOGA = 5, SOLTA = 6;
+    public static final int BATE = 0, PERDE = 1, PARA = 2, LUGAR = 3, DENOVO = 4, JOGA = 5, SOLTA = 6, PAREDE = 7;
     // + which tentacle, + 100 when it slaps a shot away
     public static final int TENTACULO = 10;
     private static final int[] SLOT = {0, 1, 2, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2};
@@ -80,6 +92,7 @@ public final class LuffyG5 {
             case Z -> pistol(g);
             case X -> kraken(g);
             case C -> cymbal(g);
+            case SZ -> rocket(g);
             default -> {
                 return false;
             }
@@ -115,8 +128,13 @@ public final class LuffyG5 {
 
         // dura = how long it usually takes, for the keys' wait
         void vai(Vec3 dir, float variante, int ate, int dura) {
+            vai(dir, variante, ate, dura, null);
+        }
+
+        // onde = where he is on each tick, for a move that carries him (his own client flies him there: G5Cena.onPlayerTick)
+        void vai(Vec3 dir, float variante, int ate, int dura, IntFunction<Vec3> onde) {
             SubNet.send(level, SubNet.LUFFY_G5_VAI, caster.getId(), pes, dir, qual, alvo == null ? -1 : alvo.getId(), variante);
-            solta = Freeze.holdLookFree(caster, ate);
+            solta = onde == null ? Freeze.holdLookFree(caster, ate) : Freeze.holdDriven(caster, ate, onde, 40);
             SubCommon.busy(caster, ate);
             espera(dura);
             if (caster instanceof Player) {
@@ -153,6 +171,11 @@ public final class LuffyG5 {
             solta.run();
             SubNet.send(level, SubNet.LUFFY_G5_CORTA, caster.getId(), caster.position(), Vec3.ZERO, qual, 0, 0);
             return true;
+        }
+
+        // past the point where a stun stops him: only death does
+        boolean morreu() {
+            return (!caster.isAlive() || caster.isRemoved()) && quebrou();
         }
 
         void rastro(int i, V3 p, V3 d) {
@@ -338,7 +361,7 @@ public final class LuffyG5 {
                     apanhou.add(e);
                     int agora = (int) Math.round(t);
                     // the last blows let go of them in time to jump over the sweep
-                    com.starkinhon.battlegroundsmod.combat.Stun.apply(e, Math.max(1, Math.min(8, gira - 2 - agora)));
+                    Stun.apply(e, Math.max(1, Math.min(8, gira - 2 - agora)));
                     e.setDeltaMovement(ate(caster, e.position()).scale(.03).add(0, Math.min(0, e.getDeltaMovement().y), 0));
                     e.hurtMarked = true;
                 });
@@ -499,7 +522,7 @@ public final class LuffyG5 {
                     if (Math.abs(d.dot(lado)) > 4.8 + folga || Math.abs(d.dot(eixo)) > 1.6 + folga || d.y > 3.6 || d.y + e.getBbHeight() < -.2) {
                         continue;
                     }
-                    com.starkinhon.battlegroundsmod.combat.Defense.breakGuard(e, caster);
+                    Defense.breakGuard(e, caster);
                     acerta(g, e, 46f, 36, 0);
                     double q = e == g.alvo ? -1 : d.lengthSqr();
                     if (e.isAlive() && e.getBbHeight() < 3.2 && e.getBbWidth() < 1.8 && q < perto) {
@@ -508,7 +531,7 @@ public final class LuffyG5 {
                     }
                 }
                 for (LivingEntity e : Combat.inRadius(level, onde[0].add(0, 1.5, 0), 5.5, caster)) {
-                    if (e != melhor && com.starkinhon.battlegroundsmod.combat.Stun.is(e)) {
+                    if (e != melhor && Stun.is(e)) {
                         LuffyMoves.launch(level, caster, e, e.position().subtract(onde[0]).multiply(1, 0, 1).normalize().scale(.6).add(0, .6, 0));
                     }
                 }
@@ -524,7 +547,7 @@ public final class LuffyG5 {
                 double meio = e.getBbHeight() * .5;
                 centro[0] = onde[0].add(0, 1.75, 0);
                 larga[0] = Freeze.hold(e, 160, a -> centro[0].add(0, -meio, 0));
-                com.starkinhon.battlegroundsmod.combat.Stun.apply(e, 60);
+                Stun.apply(e, 60);
             }
             if (disco[0] == null) {
                 return false;
@@ -552,7 +575,7 @@ public final class LuffyG5 {
                     prato.pronto = false;
                     joga[0] = age + 4;
                     g.marca(DENOVO, 0, age, V3.of(centro[0]), V3.of(frente));
-                    com.starkinhon.battlegroundsmod.combat.Stun.apply(disco[0], 60);
+                    Stun.apply(disco[0], 60);
                 } else if (age >= NO_DEDO + ESPERA_C) {
                     // he didn't throw: it pops open by itself
                     PRATOS.remove(caster, prato);
@@ -585,7 +608,7 @@ public final class LuffyG5 {
             Freeze.place(e, chao, e.getYRot(), 0);
             e.setDeltaMovement(Vec3.ZERO);
             e.resetFallDistance();
-            com.starkinhon.battlegroundsmod.combat.Stun.apply(e, 16);
+            Stun.apply(e, 16);
         }
     }
 
@@ -597,18 +620,18 @@ public final class LuffyG5 {
         Vec3 de = caster.position().add(new Vec3(-.5, 1.55, 1.3).yRot((float) Math.atan2(chato.x, chato.z)));
         Vec3 dir = Combat.raycastPoint(caster, PRATO_LONGE).subtract(de);
         dir = dir.dot(look) < 3 ? look : dir.normalize();
-        boolean quebra = com.starkinhon.battlegroundsmod.combat.BlockRules.canBreak(level);
+        boolean quebra = BlockRules.canBreak(level);
         double longe = PRATO_LONGE, seguida = 0, total = 0;
         boolean fincou = false;
-        net.minecraft.core.BlockPos.MutableBlockPos p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (double s = .25; s < PRATO_LONGE; s += .25) {
             Vec3 q = de.add(dir.scale(s));
-            p.set(net.minecraft.util.Mth.floor(q.x), net.minecraft.util.Mth.floor(q.y), net.minecraft.util.Mth.floor(q.z));
-            net.minecraft.world.level.block.state.BlockState st = level.getBlockState(p);
+            p.set(Mth.floor(q.x), Mth.floor(q.y), Mth.floor(q.z));
+            BlockState st = level.getBlockState(p);
             boolean duro = !st.getCollisionShape(level, p).isEmpty();
             seguida = duro ? seguida + .25 : 0;
             total += duro ? .25 : 0;
-            if (duro && (!quebra || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(st) || st.getDestroySpeed(level, p) < 0) || seguida > 2.4 || total > 9) {
+            if (duro && (!quebra || BlockRules.keeps(st) || st.getDestroySpeed(level, p) < 0) || seguida > 2.4 || total > 9) {
                 longe = Math.max(1, s - seguida - .1);
                 fincou = true;
                 break;
@@ -649,7 +672,7 @@ public final class LuffyG5 {
                 LuffyMoves.hit(caster, e, 30f, 36);
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), 2));
                 if (quebra && parede) {
-                    com.starkinhon.battlegroundsmod.combat.BlocosVoando.crater(level, fim, 1.4, .5, 6);
+                    BlocosVoando.crater(level, fim, 1.4, .5, 6);
                 }
             }
             if (a >= abre) {
@@ -667,24 +690,227 @@ public final class LuffyG5 {
     private static boolean fatia(ServerLevel level, Vec3 a, Vec3 b, Vec3 dir) {
         boolean sim = false;
         Vec3 lado = new Vec3(dir.z, 0, -dir.x).normalize();
-        net.minecraft.core.BlockPos.MutableBlockPos p = new net.minecraft.core.BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (double s = 0; s <= 1; s += .2) {
             for (double l = -1.35; l <= 1.36; l += .45) {
                 Vec3 q = a.lerp(b, s).add(lado.scale(l));
-                p.set(net.minecraft.util.Mth.floor(q.x), net.minecraft.util.Mth.floor(q.y), net.minecraft.util.Mth.floor(q.z));
-                net.minecraft.world.level.block.state.BlockState st = level.getBlockState(p);
-                if (st.isAir() || com.starkinhon.battlegroundsmod.combat.BlockRules.dissolve(level, p, st) || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(st)
+                p.set(Mth.floor(q.x), Mth.floor(q.y), Mth.floor(q.z));
+                BlockState st = level.getBlockState(p);
+                if (st.isAir() || BlockRules.dissolve(level, p, st) || BlockRules.keeps(st)
                         || st.getDestroySpeed(level, p) < 0) {
                     continue;
                 }
                 sim |= !st.getCollisionShape(level, p).isEmpty();
                 Vec3 v = lado.scale(Math.signum(l) * (.15 + .25 * SubCommon.RANDOM.nextDouble())).add(dir.scale(.35 * SubCommon.RANDOM.nextDouble())).add(0, .15 + .3 * SubCommon.RANDOM.nextDouble(), 0);
-                if (!(SubCommon.RANDOM.nextFloat() < .45f && com.starkinhon.battlegroundsmod.combat.BlocosVoando.tear(level, p.immutable(), st, v))) {
-                    com.starkinhon.battlegroundsmod.combat.BlockRules.air(level, p);
+                if (!(SubCommon.RANDOM.nextFloat() < .45f && BlocosVoando.tear(level, p.immutable(), st, v))) {
+                    BlockRules.air(level, p);
                 }
             }
         }
         return sim;
+    }
+
+    // ---------- Shift+Z: Dawn Rocket ----------
+
+    private static final double FOGUETE_LONGE = 44, FOGUETE_SEM = 30;
+
+    // His arms grab what is ahead on both sides, pull him back and shoot him. With the way open he bends towards the target;
+    // with something in between he is a bullet: straight through all of it.
+    private static void rocket(Golpe g) {
+        LivingEntity caster = g.caster;
+        ServerLevel level = g.level;
+        g.alvo = LuffyMoves.front(caster, FOGUETE_LONGE);
+        Vec3 look = caster.getLookAngle();
+        Vec3 frente = g.alvo != null ? ate(caster, g.alvo.position()) : SubCommon.flat(look);
+        Caminho c = new Caminho(level);
+        double tras = 0;
+        for (double s = .5; s <= Foguete.TRAS + .6; s += .25) {
+            Vec3 q = g.pes.subtract(frente.scale(s));
+            if (c.duro(q.x, q.y + .3, q.z) || c.duro(q.x, q.y + 1.4, q.z)) {
+                break;
+            }
+            tras = Math.min(Foguete.TRAS, Math.max(0, s - .6));
+        }
+        Foguete f = new Foguete(V3.of(g.pes), V3.of(frente), tras);
+        g.vai(frente, (float) tras, 130, 44, age -> f.pes(age).mc());
+        MoveSound.own(level, Luffy.body(caster), ModSounds.LUFFY_BATE_MOLA);
+        PowerData data = caster.getData(ModAttachments.POWER);
+        boolean quebra = BlockRules.canBreak(level);
+        Racha racha = new Racha(level);
+        int[] som = {0}, paredes = {0};
+        // the way is open; it is inside something; how far it had gone at the last wall
+        boolean[] aberto = {true}, dentro = {false};
+        double[] ultima = {-9};
+        Vec3[] antes = {null};
+        List<List<V3>> via = new java.util.ArrayList<>();
+        java.util.Set<LivingEntity> passou = new java.util.HashSet<>();
+        Tasks.add(age -> {
+            data.noFallTicks = Math.max(data.noFallTicks, 60);
+            if (age < Foguete.LANCA ? g.quebrou() : g.morreu()) {
+                MoveSound.release(level, som[0]);
+                return true;
+            }
+            if (age == Foguete.PEGA) {
+                som[0] = MoveSound.held(level, Luffy.body(caster), ModSounds.LUFFY_FUSEN_ENCHE, .8f);
+            }
+            boolean ha = g.vivo(g.alvo) && g.alvo.position().distanceTo(g.pes) < FOGUETE_LONGE + 20;
+            if (age == Foguete.LANCA - 1) {
+                V3 p = f.inicio(), m = ha ? barriga(g.alvo) : null;
+                V3 d = m != null ? m.clone().sub(p).norm() : V3.of(look).y(G5Conta.cl(look.y, -.05, .8)).norm();
+                f.trilha.add(new Foguete.No(p, d));
+                aberto[0] = livre(c, p.clone().add(0, .35, 0), m != null ? m.clone().add(0, .35, 0) : p.clone().mais(d, FOGUETE_SEM));
+                g.rastro(Foguete.LANCA, p, d);
+            }
+            if (age == Foguete.LANCA) {
+                MoveSound.release(level, som[0]);
+                g.som(f.inicio().mc(), ModSounds.LUFFY_BATE_MOLA, 1);
+                g.som(f.inicio().mc(), ModSounds.LUFFY_JET_SOLTA, .7f);
+            }
+            if (age >= Foguete.LANCA && f.chao == Foguete.NUNCA) {
+                Vec3 alvo = ha ? g.alvo.position() : null;
+                double fugiu = alvo != null && antes[0] != null ? alvo.distanceTo(antes[0]) : 0;
+                antes[0] = alvo;
+                boolean dash = fugiu > DASH && f.ultimo().p().dist(V3.of(alvo)) < 9 + fugiu, perdeu = dash;
+                V3 m = ha ? barriga(g.alvo) : null, de = f.ultimo().p().clone();
+                if (!quebra && m != null && !aberto[0] && (age - Foguete.LANCA) % 3 == 0) {
+                    // nothing may be broken here: it goes round
+                    via.clear();
+                    List<V3> r = c.ve(de, m) ? null : c.rota(de, m);
+                    if (r != null) {
+                        via.add(r);
+                    }
+                }
+                LivingEntity pego = null;
+                for (int i = 0; i < Foguete.PASSOS && !perdeu && pego == null; i++) {
+                    Foguete.No n = f.passo(via.isEmpty() ? m : c.mira(f.ultimo().p(), via.get(0)), via.isEmpty() ? 1 : 3);
+                    V3 p = n.p();
+                    // over the ground, never through it (a step lifts him)
+                    if (c.duro(p.x, p.y - 1, p.z) && !c.duro(p.x, p.y, p.z) && !c.duro(p.x, p.y + 1, p.z)) {
+                        p.y = Math.floor(p.y - 1) + 2.01;
+                    }
+                    boolean parede = c.duro(p) || c.duro(p.x, p.y + 1, p.z);
+                    if (parede && (!quebra || eterno(level, p))) {
+                        f.trilha.remove(f.trilha.size() - 1);
+                        perdeu = true;
+                        break;
+                    }
+                    aberto[0] &= !parede;
+                    if (parede != dentro[0] && f.comp - ultima[0] > 1.6) {
+                        ultima[0] = f.comp;
+                        g.marca(PAREDE, paredes[0]++, Math.max(age, Foguete.LANCA + (f.passos() - 2) / (double) Foguete.PASSOS), p, n.d());
+                        if (parede) {
+                            g.som(p.mc(), ModSounds.LUFFY_MERGULHO_ACERTA, .9f);
+                        }
+                    }
+                    dentro[0] = parede;
+                    if (m != null) {
+                        pego = p.dist(m) < 1.75 ? g.alvo : null;
+                    } else {
+                        List<LivingEntity> l = Combat.inRadius(level, p.mc(), 1.5, caster);
+                        pego = l.isEmpty() ? null : l.get(0);
+                    }
+                    perdeu |= f.comp > (m != null ? 80 : FOGUETE_SEM);
+                }
+                V3 p = f.ultimo().p(), d = f.ultimo().d();
+                if (quebra && !aberto[0]) {
+                    racha.passa(de, p, d, m == null ? 99 : p.dist(m));
+                    c.esquece();
+                }
+                for (LivingEntity o : Combat.alongLine(level, de.mc(), p.mc(), 1.6, caster)) {
+                    if (o != g.alvo && o != pego && passou.add(o)) {
+                        acerta(g, o, 22f, 26, 1);
+                        Vec3 reto = SubCommon.flat(d.mc()), lado = new Vec3(reto.z, 0, -reto.x);
+                        LuffyMoves.launch(level, caster, o, reto.scale(.6).add(lado.scale(Math.signum(o.position().subtract(p.mc()).dot(lado)) * .7)).add(0, .5, 0));
+                    }
+                }
+                double agora = Foguete.LANCA + f.passos() / (double) Foguete.PASSOS;
+                if (pego != null && !perdeu) {
+                    g.alvo = pego;
+                    V3 a = V3.of(pego.position());
+                    f.bateu(agora, a, solo(level, a), d);
+                    g.marca(BATE, pego.getId(), agora, p, d);
+                    g.marca(LUGAR, f.pouso.y - g.pes.y, f.chao, a, d);
+                    barrigada(g, f, pego);
+                } else if (perdeu) {
+                    V3 q = p.clone(), r = V3.of(SubCommon.flat(d.mc()));
+                    for (double s = 0; s < 6.9 && !c.duro(q.x + r.x, q.y - .5, q.z + r.z) && !c.duro(q.x + r.x, q.y + .5, q.z + r.z); s += .4) {
+                        q.mais(r, .4);
+                    }
+                    q.y = solo(level, q.clone().add(0, -1, 0));
+                    f.perdeu(agora, q, d);
+                    g.marca(PERDE, dash ? 1 : 0, agora, p, d);
+                    g.marca(LUGAR, 0, f.chao, q, d);
+                    g.som(p.mc(), ModSounds.LUFFY_GEAR_DESCE, .7f);
+                } else {
+                    g.rastro(age + 1, p, d);
+                }
+                if (f.chao < Foguete.NUNCA) {
+                    Tasks.later(2, racha::cai);
+                }
+            }
+            if (age >= f.chao) {
+                if (f.perde < Foguete.NUNCA) {
+                    g.som(f.pouso.mc(), ModSounds.LUFFY_MERGULHO_VOLTA, .8f);
+                }
+                g.livra();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    // The fist goes into the belly, comes out behind them stretched, and lets go.
+    private static void barrigada(Golpe g, Foguete f, LivingEntity e) {
+        Vec3 dir = f.rumo.mc(), a = f.alvo.mc();
+        LuffyMoves.hit(g.caster, e, 68f, 40);
+        Runnable larga = Freeze.hold(e, 7, age -> a.add(dir.scale(.55 * G5Conta.su(age / 1.6))).add(0, .25 * G5Conta.su(age / 1.6), 0));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(e, new ModPayloads.Hitstop(e.getId(), 6));
+        g.som(a, ModSounds.LUFFY_BAJRANG_ACERTA, 1);
+        LuffyMoves.rubber(g.caster, g.level, a, .8);
+        Tasks.later(6, () -> {
+            larga.run();
+            if (e.isAlive()) {
+                g.som(a, ModSounds.LUFFY_BATE_MOLA, .9f);
+                LuffyMoves.launch(g.level, g.caster, e, dir.scale(1.5).add(0, .5, 0));
+                Tasks.later(18, () -> g.som(e.position(), ModSounds.LUFFY_MERGULHO_VOLTA, .6f));
+            }
+        });
+    }
+
+    private static V3 barriga(LivingEntity e) {
+        return V3.of(e.position()).add(0, e.getBbHeight() * .62, 0);
+    }
+
+    private static double solo(ServerLevel level, V3 p) {
+        Vec3 q = p.mc().add(0, .6, 0);
+        var hit = level.clip(new ClipContext(q, q.add(0, -60, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, CollisionContext.empty()));
+        return hit.getType() == HitResult.Type.MISS ? p.y : hit.getLocation().y;
+    }
+
+    // room for a body all the way
+    private static boolean livre(Caminho c, V3 a, V3 b) {
+        V3 d = b.clone().sub(a), l = new V3(d.z, 0, -d.x).norm();
+        double n = d.len();
+        d.norm();
+        for (double s = 1; s < n - .8; s += .3) {
+            for (double k = -.5; k <= .5; k += .5) {
+                if (c.duro(a.x + d.x * s + l.x * k, a.y + d.y * s, a.z + d.z * s + l.z * k)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // bedrock, an arena's barrier: not even he
+    private static boolean eterno(ServerLevel level, V3 p) {
+        for (int y = 0; y <= 1; y++) {
+            BlockPos b = BlockPos.containing(p.x, p.y + y, p.z);
+            if (level.getBlockState(b).getDestroySpeed(level, b) < 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Nothing of the last round stays with it (LuffyMoves.forget).

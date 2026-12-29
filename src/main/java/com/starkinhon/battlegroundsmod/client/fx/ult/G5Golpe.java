@@ -94,6 +94,11 @@ abstract class G5Golpe {
         return id == alvo;
     }
 
+    // Where he is on a tick since the key, for a move that carries him: his own client flies him there. null = he stays.
+    V3 leva(double tk) {
+        return null;
+    }
+
     // The Conqueror's haki bursts only while a move is on him.
     boolean ativo() {
         return corta < 0 && t < livre() + .3;
