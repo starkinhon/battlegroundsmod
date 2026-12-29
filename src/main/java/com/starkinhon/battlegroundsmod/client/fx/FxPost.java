@@ -12,6 +12,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
+import org.lwjgl.opengl.GL15;
+import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL33;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 
@@ -131,6 +135,8 @@ public final class FxPost {
 
     // The glow layer: an empty picture with the scene's depth, so glows still hide behind walls. Everything
     // additive draws into it, then endGlow blurs it and adds it onto the frame.
+    private static int glowDrawn;
+
     static void beginGlow() {
         RenderTarget main = main();
         glow = fit(glow, main.width, main.height, true);
@@ -138,6 +144,10 @@ public final class FxPost {
         glow.clear(Minecraft.ON_OSX);
         glow.copyDepthFrom(main);
         glow.bindWrite(false);
+        if (glowDrawn == 0) {
+            glowDrawn = GL15.glGenQueries();
+        }
+        GL15.glBeginQuery(GL33.GL_ANY_SAMPLES_PASSED, glowDrawn);
     }
 
     // The aura mask, at half size (the outline only needs its shape): cleared, with the scene's depth so bodies behind
@@ -207,6 +217,9 @@ public final class FxPost {
         RenderTarget main = main();
         beginPasses();
         TextureTarget source = glow;
+        // Nothing glowing on the screen this frame: the card skips the bloom by itself (it only ever adds light).
+        GL15.glEndQuery(GL33.GL_ANY_SAMPLES_PASSED);
+        GL30.glBeginConditionalRender(glowDrawn, GL30.GL_QUERY_WAIT);
         if (bloom) {
             for (int i = 0; i < BLOOM_LEVELS; i++) {
                 BLOOM[i] = fit(BLOOM[i], Math.max(1, main.width >> (i + 1)), Math.max(1, main.height >> (i + 1)), false);
@@ -233,6 +246,7 @@ public final class FxPost {
         FxShaders.bloomComp.setSampler("BloomSampler", bloom ? BLOOM[0].getColorTextureId() : glow.getColorTextureId());
         FxShaders.bloomComp.safeGetUniform("Intensity").set(bloom ? 1.1f : 0f);
         fullScreen(FxShaders.bloomComp);
+        GL30.glEndConditionalRender();
         endPasses();
     }
 
