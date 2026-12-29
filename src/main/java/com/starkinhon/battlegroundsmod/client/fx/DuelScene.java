@@ -3,8 +3,6 @@
 package com.starkinhon.battlegroundsmod.client.fx;
 
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Set;
 
 import org.joml.Matrix4f;
@@ -17,13 +15,10 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
-import com.starkinhon.battlegroundsmod.client.outfit.MeshModel;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel;
 import com.starkinhon.battlegroundsmod.power.powers.duel.DuelRules;
@@ -34,10 +29,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -59,10 +52,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class DuelScene {
     // Its texts (hud.soulsbattlegrounds.duelo.*), in the game's language.
     private static final String D = "hud.soulsbattlegrounds.duelo.";
-    private static final String[] MATERIALS = {"tile", "black", "dark", "wood", "gold", "post", "red", "void", "gum", "tooth",
-            "bone", "horn", "hornB", "bark", "heap", "lamp"};
-    private static final Map<String, MeshModel> SHRINE = new LinkedHashMap<>();
-    private static boolean shrineBroken;
     // Where the Santuário stands behind Sukuna, its size, and how deep it starts under the floor.
     private static final double SHRINE_Z = -8.6, SHRINE_SCALE = 0.424, SHRINE_DEPTH = 19;
     private static final double SKY_R = 100;
@@ -147,7 +136,7 @@ public final class DuelScene {
         switch (mode) {
             case DomainDuel.M_FIGHTERS -> {
                 // Load the Santuário's model now, in the white, not on the first frame of the duel.
-                shrineReady();
+                ShrineModel.warm();
             }
             case DomainDuel.M_BEGIN -> {
                 d.begin = now;
@@ -641,28 +630,9 @@ public final class DuelScene {
         b.addVertex((float) (SKY_R * c * Math.cos(lon)), (float) (SKY_R * Math.sin(lat)), (float) (SKY_R * c * Math.sin(lon)));
     }
 
-    private static boolean shrineReady() {
-        if (shrineBroken || FxShaders.sdShrine == null) {
-            return false;
-        }
-        if (SHRINE.isEmpty()) {
-            try {
-                for (String m : MATERIALS) {
-                    SHRINE.put(m, MeshModel.load("malevolent_shrine_" + m.toLowerCase()));
-                }
-            } catch (RuntimeException e) {
-                shrineBroken = true;
-                SHRINE.clear();
-                BattlegroundsMod.LOGGER.error("Malevolent Shrine model failed to load for the domain duel", e);
-                return false;
-            }
-        }
-        return true;
-    }
-
     // The Santuário behind Sukuna, facing Gojo: out of the tunnel's floor as the duel begins, back under it if Gojo wins.
     private static void shrine(Duel d, Frame w, double t, double now, Vec3 camera) {
-        if (d.tieAt >= 0 || !shrineReady()) {
+        if (d.tieAt >= 0) {
             return;
         }
         double rise = ease(sm(0, DuelRules.RISE_END, t));
@@ -694,7 +664,7 @@ public final class DuelScene {
         Vec3 pc = camera.subtract(origin);
         double cs = Math.cos(a), sn = Math.sin(a);
         Vec3 camL = new Vec3(pc.x * cs + pc.z * sn, pc.y, -pc.x * sn + pc.z * cs);
-        // Drawn upside down through the shrine shader's mirror (which keeps only what is under the floor) and flipped back
+        // Drawn upside down, keeping only what is under the floor, and flipped back
         // by the view: so the floor cuts it as it rises, and it is lit as it always is.
         Matrix4fStack modelView = RenderSystem.getModelViewStack();
         modelView.pushMatrix();
@@ -706,30 +676,8 @@ public final class DuelScene {
                     .translate(shake, (float) (-(1 - rise) * SHRINE_DEPTH), (float) SHRINE_Z)
                     .rotateX((float) -tilt).rotateZ((float) (tilt * 0.4))
                     .scale((float) SHRINE_SCALE);
-            ShaderInstance sh = FxShaders.sdShrine;
-            sh.safeGetUniform("ModelMat").set(model);
-            sh.safeGetUniform("T").set((float) (now / 20.0));
-            sh.safeGetUniform("Lit").set((float) lit);
-            sh.safeGetUniform("Rim").set(0.35f);
-            sh.safeGetUniform("Amb").set((float) (0.55 + 0.25 * Math.exp(-Math.max(0, t - DuelRules.RISE_END) / 10.0)));
-            sh.safeGetUniform("Mirror").set(1f);
-            sh.safeGetUniform("CamL").set((float) camL.x, (float) -camL.y, (float) camL.z);
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableCull();
-            RenderSystem.disableBlend();
-            PoseStack.Pose identity = new PoseStack().last();
-            for (Map.Entry<String, MeshModel> e : SHRINE.entrySet()) {
-                String m = e.getKey();
-                float glow = m.equals("void") ? -1 : (m.equals("red") || m.equals("post") || m.equals("lamp")) ? 1 : (m.equals("tile") || m.equals("gold")) ? 0.4f : 0.15f;
-                sh.safeGetUniform("Glow").set(glow);
-                RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/models/malevolent_shrine/" + m.toLowerCase() + ".png"));
-                BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-                e.getValue().emit(b, identity, 0xF000F0, OverlayTexture.NO_OVERLAY);
-                draw(sh, b);
-            }
-            // back to the shader's usual state for Sukuna's own domain
-            sh.safeGetUniform("Mirror").set(0f);
+            double amb = 0.55 + 0.25 * Math.exp(-Math.max(0, t - DuelRules.RISE_END) / 10.0);
+            ShrineModel.domain(model, new org.joml.Vector3f((float) camL.x, (float) -camL.y, (float) camL.z), (float) lit, (float) (amb / 0.62), 1, -1, true);
         } finally {
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();

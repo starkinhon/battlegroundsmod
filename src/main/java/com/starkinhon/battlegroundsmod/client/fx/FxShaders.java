@@ -102,7 +102,6 @@ public final class FxShaders {
     // The two skies of the Duelo de Expansões, cyan and red, and the Santuário's cracks in the void (DuelScene).
     static ShaderInstance duelSky;
     static ShaderInstance sdFloor;
-    static ShaderInstance sdShrine;
     static ShaderInstance sdCol;
     static ShaderInstance sdMist;
     static ShaderInstance sdEmber;
@@ -290,7 +289,6 @@ public final class FxShaders {
         try {
             register(event, "souls_sd_sky", DefaultVertexFormat.POSITION, s -> sdSky = s);
             register(event, "souls_sd_floor", DefaultVertexFormat.POSITION, s -> sdFloor = s);
-            register(event, "souls_sd_shrine", DefaultVertexFormat.NEW_ENTITY, s -> sdShrine = s);
             register(event, "souls_sd_col", DefaultVertexFormat.POSITION_TEX, s -> sdCol = s);
             register(event, "souls_sd_mist", DefaultVertexFormat.POSITION, s -> sdMist = s);
             register(event, "souls_sd_ember", DefaultVertexFormat.POSITION_TEX_COLOR, s -> sdEmber = s);

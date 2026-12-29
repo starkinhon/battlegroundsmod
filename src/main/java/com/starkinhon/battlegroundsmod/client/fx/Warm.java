@@ -128,6 +128,7 @@ public final class Warm {
             case "manipulator" -> EscModel.warm("dragao_aizen");
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");
+            case "sukuna" -> ShrineModel.warm();
             default -> {
             }
         }

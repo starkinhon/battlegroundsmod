@@ -1,4 +1,4 @@
-"""leva um modelo esculpido pro jogo: python3 porta.py arquivo.esc nome [Uniforme,Uniforme] [peças que o jogo não usa]
+"""leva um modelo esculpido pro jogo: python3 porta.py arquivo.esc nome [Uniforme,Vetor:3] [peças que o jogo não usa]
 - models/mesh/esc_<nome>.bin: a malha com as peças de mesmo material e mesmos ossos juntas (menos desenhos por quadro), no formato leve de leve.py
 - shaders/core/souls_esc_<nome>.fsh e .json: o mesmo GLSL da prévia (previa/comum.glsl + previa/<nome>.glsl), com um passe por função"""
 import sys, os, re, gzip, struct, json
@@ -19,12 +19,12 @@ for _ in range(I()):
     q = g.setdefault((m, x, y), [n, [], [], 0]); q[1].append(a); q[2].append(t + q[3]); q[3] += nv
 os.makedirs(R + 'models/mesh', exist_ok=True); L = [(n, m, x, y, np.concatenate(vs).astype(T), np.concatenate(ts)) for (m, x, y), (n, vs, ts, nv) in g.items()]; tt = sum(len(q[5]) for q in L) // 3; leve.grava(R + f'models/mesh/esc_{nome}.bin', ossos, L)
 src = open(f'{A}/previa/{nome}.glsl').read(); com = open(f'{A}/previa/comum.glsl').read(); fs = re.findall(r'^vec4 (\w+)\(\)', src, re.M)
-un = ['Mat', 'Pass', 'GlowPass', 'Time', 'A'] + extra
+TIPO = {1: 'float', 3: 'vec3', 4: 'vec4'}; un = [(u.split(':')[0], int((u + ':1').split(':')[1])) for u in ['Mat', 'Pass', 'GlowPass', 'Time', 'A'] + extra]
 open(R + f'shaders/core/souls_esc_{nome}.fsh', 'w').write(f"""#version 150
 // Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 // GERADO por tools/escultura/porta.py a partir de previa/comum.glsl + previa/{nome}.glsl: mudar lá, não aqui.
-{''.join(f'uniform float {u};' + chr(10) for u in un)}
+{''.join(f'uniform {TIPO[c]} {u};' + chr(10) for u, c in un)}
 in vec3 vN;
 in vec3 vV;
 in vec3 vO;
@@ -50,6 +50,6 @@ void main() {{
 }}
 """)
 ident = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
-J = {'vertex': 'soulsbattlegrounds:souls_esc', 'fragment': f'soulsbattlegrounds:souls_esc_{nome}', 'samplers': [], 'uniforms': [{'name': n, 'type': 'matrix4x4', 'count': 16, 'values': ident} for n in ('ModelViewMat', 'ProjMat', 'Model', 'BoneA', 'BoneB')] + [{'name': 'Eye', 'type': 'float', 'count': 3, 'values': [0., 0., 0.]}, {'name': 'Fat', 'type': 'float', 'count': 1, 'values': [0.]}] + [{'name': u, 'type': 'float', 'count': 1, 'values': [0.]} for u in un]}
+J = {'vertex': 'soulsbattlegrounds:souls_esc', 'fragment': f'soulsbattlegrounds:souls_esc_{nome}', 'samplers': [], 'uniforms': [{'name': n, 'type': 'matrix4x4', 'count': 16, 'values': ident} for n in ('ModelViewMat', 'ProjMat', 'Model', 'BoneA', 'BoneB')] + [{'name': 'Eye', 'type': 'float', 'count': 3, 'values': [0., 0., 0.]}, {'name': 'Fat', 'type': 'float', 'count': 1, 'values': [0.]}, {'name': 'FatFar', 'type': 'float', 'count': 1, 'values': [0.]}] + [{'name': u, 'type': 'float', 'count': c, 'values': [0.] * c} for u, c in un]}
 open(R + f'shaders/core/souls_esc_{nome}.json', 'w').write(json.dumps(J, indent=1))
 print(nome, tt, 'tris', len(g), 'peças, passes:', {f: i for i, f in enumerate(fs)})
