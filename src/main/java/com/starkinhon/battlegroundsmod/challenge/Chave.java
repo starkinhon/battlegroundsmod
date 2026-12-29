@@ -15,15 +15,16 @@ public final class Chave {
     // CERTO points of difference on, the stronger one always wins; closer than that the weaker one has a chance. The
     // great ones (BOA points or more, the best SubAlmas too) keep a small chance against anybody, smaller the farther they are
     // (Stark, same day: "uma chancezinha duma subalma passar uma divina, dependendo da força").
+    // The divine ones are all 12 points or more above the best SubAlma, who never gets past 20% against one of them.
     private static final Map<String, Integer> FORCA = Map.ofEntries(
-            Map.entry("miwa", 10), Map.entry("ino", 12), Map.entry("nobara", 18), Map.entry("shikamaru", 20), Map.entry("inumaki", 22),
-            Map.entry("kuririn", 30), Map.entry("nanami", 30), Map.entry("rukia", 54), Map.entry("kame", 32), Map.entry("itadori", 34),
-            Map.entry("choso", 36), Map.entry("todo", 36), Map.entry("kakashi", 58), Map.entry("gaara", 52), Map.entry("byakuya", 56),
-            Map.entry("piccolo", 52), Map.entry("naruto", 60), Map.entry("sasuke", 60), Map.entry("freeza", 70), Map.entry("vegeta", 72),
-            Map.entry("goku", 76),
-            Map.entry("kokushibo", 72), Map.entry("makima", 74), Map.entry("shigaraki", 74), Map.entry("barbanegra", 78), Map.entry("pain", 78),
-            Map.entry("gilgamesh", 84), Map.entry("joy_boy", 86), Map.entry("madara", 86), Map.entry("gojo", 88), Map.entry("aizen", 88),
-            Map.entry("jinwoo", 88), Map.entry("sukuna", 90), Map.entry("bills", 96), Map.entry("saitama", 98));
+            Map.entry("miwa", 10), Map.entry("ino", 12), Map.entry("nobara", 50), Map.entry("shikamaru", 20), Map.entry("inumaki", 22),
+            Map.entry("kuririn", 30), Map.entry("nanami", 30), Map.entry("rukia", 54), Map.entry("kame", 32), Map.entry("itadori", 56),
+            Map.entry("choso", 54), Map.entry("todo", 36), Map.entry("kakashi", 58), Map.entry("gaara", 52), Map.entry("byakuya", 56),
+            Map.entry("piccolo", 52), Map.entry("naruto", 60), Map.entry("sasuke", 64), Map.entry("freeza", 66), Map.entry("vegeta", 68),
+            Map.entry("goku", 70),
+            Map.entry("kokushibo", 82), Map.entry("makima", 82), Map.entry("shigaraki", 82), Map.entry("barbanegra", 82), Map.entry("pain", 84),
+            Map.entry("gilgamesh", 86), Map.entry("joy_boy", 88), Map.entry("madara", 88), Map.entry("gojo", 90), Map.entry("aizen", 90),
+            Map.entry("jinwoo", 90), Map.entry("sukuna", 92), Map.entry("bills", 96), Map.entry("saitama", 98));
     public static final int CERTO = 20, BOA = 50;
     private static final int MEIO = 45;
 
