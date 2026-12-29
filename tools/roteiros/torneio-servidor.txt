@@ -1,48 +1,63 @@
-# Um torneio de 4 inteiro ganho, outro perdido, outro largado: so o servidor (a chave sai no log em [torneio]).
+# Um torneio de 4 ganho, um de 8 perdido na primeira, um de 16 largado no meio: o servidor (a chave sai no log em [torneio]).
 # gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-servidor
-espera 60
 devc janela 1280 720
 gamerule soulsBlockDestruction false
 clear @s
 give @s diamond 7
 soul escolher madara
+devc marca ganhando
 soul torneio sortear gojo 4
 soul torneio lutar
-espera 230
+espera fase 5 1500
+espera 15
 damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
-espera 170
+espera fase 6 300
+espera fase 5 900
+espera 15
 damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
-espera 110
+espera fase 8 400
+espera 20
 devc print torneio/01-fase1
 soul torneio lutar
-espera 230
+espera fase 5 1500
+espera 15
 damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
-espera 170
+espera fase 6 300
+espera fase 5 900
+espera 15
 damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
-espera 110
-devc print torneio/02-final
+espera fase 8 400
+espera 20
+devc print torneio/02-campeao
 soul torneio sair
-espera 80
+espera fase 0 300
+espera 10
 data get entity @s Inventory
 devc marca perdendo
 soul torneio sortear kuririn 8
 soul torneio lutar
-espera 230
+espera fase 5 1500
+espera 15
 damage @s 5000 minecraft:mob_attack
-espera 170
+espera fase 6 300
+espera fase 5 900
+espera 15
 damage @s 5000 minecraft:mob_attack
-espera 110
+espera fase 8 400
+espera 20
 soul torneio seguir
 soul torneio seguir
 soul torneio seguir
 soul torneio sair
-espera 80
+espera fase 0 300
+espera 10
 devc marca largando
 soul torneio sortear goku 16
 soul torneio lutar
-espera 230
+espera fase 5 1500
 soul x1 sair
-espera 100
+espera fase 0 300
+espera 20
 soul torneio lutar
 data get entity @s Inventory
 sair
