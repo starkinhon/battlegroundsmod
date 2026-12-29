@@ -96,7 +96,7 @@ public final class G5Cena {
     // Somebody a Gear 5 move is after right now.
     public static boolean alvo(int id) {
         for (G5Golpe g : CENAS) {
-            if (g.alvo == id && g.corta < 0) {
+            if (g.persegue(id) && g.corta < 0) {
                 return true;
             }
         }
@@ -118,6 +118,8 @@ public final class G5Cena {
             }
             G5Golpe g = switch ((int) a) {
                 case LuffyG5.Z -> new G5Pistol(id, (int) b, pos, dir, now);
+                case LuffyG5.X -> new G5Kraken(id, (int) b, pos, dir, now);
+                case LuffyG5.C -> new G5Cymbal(id, (int) b, pos, dir, now);
                 default -> null;
             };
             if (g != null) {
@@ -227,7 +229,7 @@ public final class G5Cena {
     private static G5Golpe leva(int id) {
         for (int i = CENAS.size() - 1; i >= 0; i--) {
             G5Golpe g = CENAS.get(i);
-            if (g.alvo == id && g.inimQuanto > 0 && g.corta < 0) {
+            if (g.corta < 0 && g.quanto(id) > 0) {
                 return g;
             }
         }
@@ -244,12 +246,17 @@ public final class G5Cena {
         if (g == null && h == null) {
             return;
         }
+        if (h != null && h.quanto(e.getId()) == G5Golpe.SUMIU) {
+            // something of ours is in their place
+            event.setCanceled(true);
+            return;
+        }
         boolean gente = event.getRenderer().getModel() instanceof PlayerModel<?>;
         if (g != null && !gente) {
             return;
         }
         float w = g != null ? peso(g) : 1;
-        G5Boneco b = g != null ? g.luffy : h.inim;
+        G5Boneco b = g != null ? g.luffy : h.corpo(e.getId());
         G5Golpe c = g != null ? g : h;
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
@@ -261,10 +268,10 @@ public final class G5Cena {
             pose.translate(0, .125 * w, 0);
         }
         pose.translate((la.x - aqui.x) * w, (la.y - aqui.y) * w, (la.z - aqui.z) * w);
-        float l = (float) (1 + (b.scale.x - 1) * w), a = (float) (1 + (b.scale.y - 1) * w);
-        if (h != null && h.inimQuanto == 1) {
+        float l = (float) (1 + (b.scale.x - 1) * w), a = (float) (1 + (b.scale.y - 1) * w), f = (float) (1 + (b.scale.z - 1) * w);
+        if (h != null && h.quanto(e.getId()) == 1) {
             // the game's own body, only squashed
-            pose.scale(l, a, l);
+            pose.scale(l, a, f);
             return;
         }
         Quaterniond q = new Quaterniond().rotateY(c.yaw).mul(b.q);
@@ -277,7 +284,7 @@ public final class G5Cena {
         double meio = h != null && !gente ? e.getBbHeight() * .5 : 0;
         pose.translate(0, meio, 0);
         pose.mulPose(new Quaternionf((float) de.x, (float) de.y, (float) de.z, (float) de.w));
-        pose.scale(l, a, l);
+        pose.scale(l, a, f);
         pose.translate(0, -meio, 0);
         pose.mulPose(Axis.YP.rotation(corpo));
         if (g != null && event.getRenderer().getModel() instanceof PlayerModel<?> m) {
@@ -318,11 +325,11 @@ public final class G5Cena {
             return true;
         }
         g = leva(e.getId());
-        if (g == null || g.inimQuanto < 2) {
+        if (g == null || g.quanto(e.getId()) < 2) {
             return false;
         }
         zera.run();
-        g.inim.aplica(m, 1);
+        g.corpo(e.getId()).aplica(m, 1);
         return true;
     }
 

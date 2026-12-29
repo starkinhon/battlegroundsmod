@@ -98,6 +98,10 @@ final class G5Pecas {
             UltGl.mesh(shader, mesh, 0, modo, comum, u);
         }
 
+        // what it keeps on the card besides its mesh
+        void livra() {
+        }
+
         Peca some() {
             visible = false;
             return this;
@@ -125,6 +129,7 @@ final class G5Pecas {
 
     void livra() {
         for (Peca p : pecas) {
+            p.livra();
             if (p.propria && p.mesh != null) {
                 p.mesh.free();
             }
@@ -154,20 +159,29 @@ final class G5Pecas {
         // pts = from the shoulder to the wrist; g(u) = how thick along it (1 = a normal arm); hk = from where on it is black
         // with haki (2 = nowhere). Gives back the way it arrives.
         V3 faz(List<V3> pts, DoubleUnaryOperator g, double hk) {
+            return faz(pts, g, hk, 0);
+        }
+
+        // torce = how much it is wrung by the end, in radians
+        V3 faz(List<V3> pts, DoubleUnaryOperator g, double hk, double torce) {
             Curva c = new Curva(pts);
-            V3 x = v(1, 0, 0), d = v(0, 0, 1), ant = null, z = new V3();
+            V3 t = v(1, 0, 0), x = new V3(), d = v(0, 0, 1), ant = null, z = new V3();
             int k = 0;
             for (int i = 0; i < ANEIS; i++) {
                 double w = i / (ANEIS - 1.0);
                 V3 q = c.em(w);
                 d = c.vai(w);
                 if (ant != null) {
-                    x.gira(new Quaterniond().rotationTo(ant.x, ant.y, ant.z, d.x, d.y, d.z));
+                    t.gira(new Quaterniond().rotationTo(ant.x, ant.y, ant.z, d.x, d.y, d.z));
                 } else if (Math.abs(d.x) > .9) {
-                    x.set(0, 1, 0);
+                    t.set(0, 1, 0);
                 }
-                x.mais(d, -x.dot(d)).norm();
+                t.mais(d, -t.dot(d)).norm();
                 ant = d;
+                x.copy(t);
+                if (torce != 0) {
+                    x.gira(d, torce * w);
+                }
                 z.copy(x).cross(d);
                 double gr = g.applyAsDouble(w), a = larg * S * gr, b = 2 * S * gr;
                 for (int f = 0; f < 4; f++) {
@@ -404,9 +418,11 @@ final class G5Pecas {
         return m.caixa(.24, .58, .27, .1, em(.60, .02, .05, -.1, 0, -.75)).caixa(.50, .26, .26, .1, em(0, -.56, 0)).pronta();
     }
 
-    Peca mao(boolean punho) {
+    Peca mao(Pele pele, boolean punho) {
         Peca p = new Peca("g5_mao", punho ? forma("punho", G5Pecas::punhoG) : forma("palma", G5Pecas::palmaG), UltGl.SOLIDA, 0, false);
-        p.u.set("uHk", 1).set("uBri", 0).set("uAma", 0, 0, 0);
+        // the colour of his own hand
+        int c = com.starkinhon.battlegroundsmod.client.fx.SkinTone.of(pele.tex(), 0xF0C09A);
+        p.u.set("uHk", 1).set("uBri", 0).set("uAma", 0, 0, 0).set("uPele", Math.min(1, (c >> 16 & 255) / 236f), Math.min(1, (c >> 8 & 255) / 236f), Math.min(1, (c & 255) / 236f));
         return p;
     }
 

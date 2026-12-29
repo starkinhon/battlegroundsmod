@@ -36,6 +36,8 @@ abstract class G5Golpe {
     final G5Boneco luffy = new G5Boneco(), inim = new G5Boneco();
     // how much of the target is ours this frame: 0 nothing, 1 where it is and how squashed, 2 its arms and legs too
     int inimQuanto;
+    // ... 3: not drawn at all
+    static final int SUMIU = 3;
     // seconds of the page, this frame and the last
     double t, antes;
     // the page's time he walked away or was cut, or -1
@@ -76,6 +78,20 @@ abstract class G5Golpe {
     }
 
     void rastro(int i, V3 p, V3 dir) {
+    }
+
+    // Whose body is ours this frame besides his, and how much of it (as inimQuanto).
+    G5Boneco corpo(int id) {
+        return id == alvo ? inim : null;
+    }
+
+    int quanto(int id) {
+        return id == alvo ? inimQuanto : 0;
+    }
+
+    // Somebody this move is after.
+    boolean persegue(int id) {
+        return id == alvo;
     }
 
     // The Conqueror's haki bursts only while a move is on him.

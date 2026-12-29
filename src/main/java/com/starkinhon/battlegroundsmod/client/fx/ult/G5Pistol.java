@@ -53,7 +53,7 @@ final class G5Pistol extends G5Golpe {
     private List<Chave> pose;
     private V3 caiu;
     private final Braco braco = P.new Braco(G5Cena.pele(dono), true, false);
-    private final Peca punho = P.mao(true);
+    private final Peca punho = P.mao(G5Cena.pele(dono), true);
     private final Olhos olhos = P.new Olhos();
     private final Fitas fitas = P.new Fitas();
     private final Nuvem nuvem = P.new Nuvem(1.3);

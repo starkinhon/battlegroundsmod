@@ -77,6 +77,8 @@ public final class PressAgain {
             new Early(new int[] {X}, (p, l) -> KyokaSuigetsu.canBreak(p)),
             new Early(new int[] {V}, (p, l) -> Hogyoku.fragorReady(p)),
             new Early(new int[] {SHIFT_V}, (p, l) -> Hogyoku.hadoReady(p)),
+            // Luffy in Gear 5: C throws the disc he made of somebody
+            new Early(new int[] {C}, (p, l) -> com.starkinhon.battlegroundsmod.power.powers.luffy.LuffyG5.frisbee(p)),
             // Gojo: V closes the Vazio Infinito; Z commands the held Blue
             new Early(new int[] {V}, (p, l) -> InfiniteVoid.closable(p)),
             new Early(new int[] {Z}, (p, l) -> Azul.commanding(p)),

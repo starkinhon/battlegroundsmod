@@ -21,5 +21,6 @@ vec3 neblina(vec3 c, vec3 wp, float cz){ float d=length(wp-uCam); float f=ss(uFo
 vec3 neblina(vec3 c, vec3 wp){ return neblina(c,wp,1.); }
 float faixa(float l,float n){ return mix(floor(l*n+.5)/n,l,.22); }
 vec3 haki(vec3 n, vec3 w, vec3 q){ vec3 vi=normalize(uCam-w); float l=.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))); l=faixa(l,3.); float gr=texture(uN3,floor(q*9.)/9.*.33+.2).r-.5; vec3 c=mix(vec3(.022,.016,.036),vec3(.17,.135,.27),l*l)*(1.+gr*.5); vec3 h=normalize(normalize(vec3(-.4,.85,-.3))+vi); c+=vec3(.62,.56,.85)*ss(.955,.97,dot(n,h))*.75; float fr=pot(1.-abs(dot(n,vi)),2.6); c+=vec3(1.05,.13,.10)*fr*.75; return c; }
-vec3 pele(vec3 n, vec3 q){ float l=faixa(.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))),3.); float gr=texture(uN3,floor(q*9.)/9.*.33+.2).r-.5; return mix(vec3(.83,.55,.40),vec3(1.,.835,.66),l)*(1.+gr*.12); }
+uniform vec3 uPele;
+vec3 pele(vec3 n, vec3 q){ float l=faixa(.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))),3.); float gr=texture(uN3,floor(q*9.)/9.*.33+.2).r-.5; return mix(uPele*vec3(.83,.66,.61),uPele,l)*(1.+gr*.12); }
 uniform float uHk,uBri; in vec3 vW,vN,vO; out vec4 o; void main(){ vec3 n=normalize(vN); vec3 c=mix(pele(n,vO)*mix(vec3(1.),uAmb,uDark*.6),haki(n,vW,vO),uHk); c+=vec3(1.,.32,.14)*uBri*(.18+.5*pot(1.-abs(dot(n,normalize(uCam-vW))),2.)); o=vec4(neblina(c,vW,.25),1.); }
