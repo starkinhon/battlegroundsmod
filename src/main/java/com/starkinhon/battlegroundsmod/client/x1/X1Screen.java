@@ -46,11 +46,13 @@ import org.lwjgl.glfw.GLFW;
 // and sent at once; against a friend each side picks its own and the server (challenge/X1) says what the other one has.
 public final class X1Screen extends Screen {
     // JOGO = nothing of ours: the game (or the menu it was opened from) shows
-    private enum Tela {
-        JOGO, ESCOLHA, ARENA, VS, FIM
+    // (MODOS and the ones with a T are painted by X1Time: the choice of the mode, and the 2v2 and 3v3)
+    enum Tela {
+        JOGO, ESCOLHA, ARENA, VS, FIM, MODOS, TIMES, ARENA_T, VS_T, FIM_T
     }
 
-    private static final int ALE = -1, ALTO = -10;
+    static final int ALE = -1;
+    private static final int ALTO = -10;
     // the VS: where it waits for the arena, and where it is gone
     private static final float ESPERA = 2450, VSF = 3300;
 
@@ -71,9 +73,11 @@ public final class X1Screen extends Screen {
     private final List<Casa> grade = new ArrayList<>();
     private int divs;
 
-    private Tela tela = Tela.JOGO;
+    Tela tela = Tela.JOGO;
+    private final X1Time time = new X1Time(this);
     // ms on this screen, and since the turn to pick changed
-    private float te, vt = 9999;
+    float te;
+    private float vt = 9999;
     private boolean bot = true;
     private int eu, vez;
     private final int[] sel = new int[2];
@@ -95,7 +99,7 @@ public final class X1Screen extends Screen {
     private String aviso = "";
     private float avisoT = 9999;
     private float prontos = -1;
-    private String hov;
+    String hov;
     private float mx = -1, my = -1;
     // the ink: ms, the screen behind it, and what happens when it covers
     private float rasgo = -1;
@@ -147,8 +151,29 @@ public final class X1Screen extends Screen {
             atras.resize(minecraft, width, height);
         }
         if (nova && tela == Tela.JOGO && rasgo < 0 && atras != null) {
-            troca(Tela.ESCOLHA, null);
+            troca(Tela.MODOS, null);
         }
+    }
+
+    // On a screen of the teams.
+    private boolean emTime() {
+        return tela == Tela.TIMES || tela == Tela.ARENA_T || tela == Tela.VS_T || tela == Tela.FIM_T;
+    }
+
+    boolean rasgando() {
+        return rasgo >= 0;
+    }
+
+    // Where the ink is taking us, while it closes.
+    Tela alvoDoRasgo() {
+        return rasgo >= 0 && !rasgoOk ? rasgoTela : null;
+    }
+
+    // Leaving the arena: the ink stays closed until the player is home.
+    void segura() {
+        segura = true;
+        seguraN = 0;
+        troca(Tela.JOGO, null);
     }
 
     // The arenas in bricks, 7-8-6-8-7, with the random one (two wide) in the middle.
@@ -197,7 +222,7 @@ public final class X1Screen extends Screen {
         return X1Arte.fichas().get(i);
     }
 
-    private void troca(Tela para, Runnable faz) {
+    void troca(Tela para, Runnable faz) {
         if (rasgo >= 0 && !rasgoOk) {
             // two in a row (the server was quicker): the last one stays
             Runnable antes = rasgoFaz;
@@ -257,7 +282,7 @@ public final class X1Screen extends Screen {
         }
     }
 
-    private void botDeNovo() {
+    void botDeNovo() {
         bot = true;
         eu = 0;
         chamado = "";
@@ -285,11 +310,11 @@ public final class X1Screen extends Screen {
     }
 
     // The souls a random one comes from: the first one and how many (the divine ones come first).
-    private int deQuem() {
+    int deQuem() {
         return filtro == 2 ? divs : 0;
     }
 
-    private int quantos() {
+    int quantos() {
         return filtro == 0 ? X1Arte.fichas().size() : filtro == 1 ? divs : X1Arte.fichas().size() - divs;
     }
 
@@ -341,6 +366,12 @@ public final class X1Screen extends Screen {
         vaiVs();
     }
 
+    // The teams asked for from the title menu: the modes stay up until the server answers.
+    void esperaTime() {
+        tela = Tela.MODOS;
+        te = 9000;
+    }
+
     private void vaiVs() {
         troca(Tela.VS, () -> bateuVs = false);
     }
@@ -351,6 +382,9 @@ public final class X1Screen extends Screen {
             return;
         }
         chamado = "";
+        if (qual.isEmpty()) {
+            return;
+        }
         aviso = tr("aviso_" + qual, quem);
         avisoT = 0;
         if (bot && ok[0] && !ok[1] && tela == Tela.ESCOLHA) {
@@ -371,9 +405,19 @@ public final class X1Screen extends Screen {
             if (segura || antes == 0) {
                 return;     // (update() opens the ink once home)
             }
+            if (emTime()) {
+                if (alvoDoRasgo() != Tela.MODOS) {
+                    troca(Tela.JOGO, null);
+                }
+                return;
+            }
             if (!bot || tela == Tela.VS || tela == Tela.FIM) {
                 troca(Tela.JOGO, null);
             }
+            return;
+        }
+        if (X1Client.tam > 1) {
+            time.sync(antes, a);
             return;
         }
         boolean entrou = bot && !X1Client.bot && fase == X1.SOULS;
@@ -516,6 +560,10 @@ public final class X1Screen extends Screen {
                 rasgo = -1;
                 if (tela == Tela.JOGO) {
                     X1Client.ultima = null;
+                    if (X1Client.emArcade() && X1Client.fase == 0) {
+                        X1Client.sairArcade();
+                        return;
+                    }
                     minecraft.setScreen(minecraft.level == null ? atras : null);
                     return;
                 }
@@ -553,6 +601,14 @@ public final class X1Screen extends Screen {
                         X1Client.manda(X1.PICK, f(fim).id());
                     }
                 }
+            }
+        }
+        if (emTime() || tela == Tela.MODOS) {
+            time.anda(d, a);
+            if (tela == Tela.VS_T && te >= X1Time.VSF && rasgo < 0) {
+                X1Client.ultima = null;
+                minecraft.setScreen(null);
+                return;
             }
         }
         if (tela == Tela.VS) {
@@ -615,10 +671,11 @@ public final class X1Screen extends Screen {
                 case ARENA -> arenas();
                 case VS -> vs();
                 case FIM -> fim();
+                case MODOS, TIMES, ARENA_T, VS_T, FIM_T -> time.pinta(a);
                 default -> {
                 }
             }
-            if (avisoT < 3600 && !aviso.isEmpty() && (tela == Tela.ESCOLHA || tela == Tela.ARENA)) {
+            if (avisoT < 3600 && !aviso.isEmpty() && (tela == Tela.ESCOLHA || tela == Tela.ARENA || tela == Tela.TIMES || tela == Tela.ARENA_T || tela == Tela.MODOS)) {
                 float e = passa(avisoT / 260, 1.6f) * lim((3600 - avisoT) / 200), w = a.p.larg(aviso, 4, false) + 28;
                 a.placa(320 - w / 2 - 4, 26 - (1 - e) * 60, w, 18, PAPEL);
                 a.esc(aviso, 320, 31 - (1 - e) * 60, TINTA, 4, 0, 1, false, -1);
@@ -636,7 +693,7 @@ public final class X1Screen extends Screen {
         }
     }
 
-    private void alvo(String id, float x, float y, float w, float h) {
+    void alvo(String id, float x, float y, float w, float h) {
         areas.add(new Area(id, x, y, w, h));
     }
 
@@ -650,7 +707,7 @@ public final class X1Screen extends Screen {
         return null;
     }
 
-    private boolean hv(String id) {
+    boolean hv(String id) {
         return id.equals(hov);
     }
 
@@ -659,7 +716,7 @@ public final class X1Screen extends Screen {
     }
 
     // "..." that counts
-    private String pontos(String s) {
+    String pontos(String s) {
         return s + ".".repeat(1 + (int) (a.t / 380) % 3);
     }
 
@@ -815,7 +872,7 @@ public final class X1Screen extends Screen {
         alvo("convidar", x, y, w + 6, 22);
     }
 
-    private List<String> mundo() {
+    List<String> mundo() {
         var c = minecraft.getConnection();
         if (c == null || minecraft.player == null) {
             return List.of();
@@ -857,10 +914,7 @@ public final class X1Screen extends Screen {
     // Everybody: the divine ones on top and bigger, the SubAlmas under, all on the screen.
     private void elenco() {
         float e = sai(tempo(220, 360)), yb = 256 + ALTO - a.fora + (1 - e) * 120;
-        for (int y = 0; y < a.y1 - yb; y++) {
-            int d = Math.round(Palco.hash(y >> 1, 3, 3) * 5 + (y < 4 ? (4 - y) * 3 : 0));
-            a.p.caixa(TINTA, a.x0 < 0 ? a.x0 : d, yb + y, a.x0 < 0 ? a.x1 - a.x0 : GW - d * 2, 1);
-        }
+        pano(yb);
         a.esc(tr("divinas"), 10, yb + 19, OURO);
         a.esc(tr("subalmas"), 10, yb + 53, PAPEL);
         for (int j = 0; j < divs; j++) {
@@ -899,8 +953,16 @@ public final class X1Screen extends Screen {
         }
     }
 
+    // The ink the souls stand on.
+    void pano(float yb) {
+        for (int y = 0; y < a.y1 - yb; y++) {
+            int d = Math.round(Palco.hash(y >> 1, 3, 3) * 5 + (y < 4 ? (4 - y) * 3 : 0));
+            a.p.caixa(TINTA, a.x0 < 0 ? a.x0 : d, yb + y, a.x0 < 0 ? a.x1 - a.x0 : GW - d * 2, 1);
+        }
+    }
+
     // The small button under the random soul: from everybody, only the divine ones, only the SubAlmas.
-    private void filtro(float cx, float y, float e) {
+    void filtro(float cx, float y, float e) {
         if (e < .9f) {
             return;
         }
@@ -946,7 +1008,7 @@ public final class X1Screen extends Screen {
         alvo(id, x - 3, y - 6, s + 6, s + 10);
     }
 
-    private void voltarB(float x) {
+    void voltarB(float x) {
         String t = tr("voltar");
         float w = Math.max(56, a.p.larg(t) + 24);
         boolean on = hv("voltar");
@@ -1095,27 +1157,38 @@ public final class X1Screen extends Screen {
             int[] A = f(sel[0]).r(), B = f(sel[1]).r();
             a.letrao('V', 294 - abre * 200, 166, k, A[4], A[5], PAPEL, al);
             a.letrao('S', 356 + abre * 200, 190, k, B[4], B[5], PAPEL, al);
-            float q = v - 670;
-            if (q > 0 && q < 420) {
-                for (int j = 0; j < 38; j++) {
-                    float an = j / 38f * Mth.TWO_PI + Palco.hash(j, 1) * .2f, d = 76 + sai(q / 420) * (120 + Palco.hash(j, 2) * 140), L = (1 - q / 420) * (18 + Palco.hash(j, 3) * 32);
-                    for (float z = 0; z < L; z += 2) {
-                        float w = 4 * (1 - z / L) + 1;
-                        a.p.caixa(j % 3 != 0 ? PAPEL : TINTA, 324 + Mth.cos(an) * (d + z), 176 + Mth.sin(an) * (d + z) * .8f, w, w);
-                    }
-                }
-            }
+            estalo((v - 670) / 420, 324, 176);
         }
         a.p.ps.popPose();
         if (luz > .04f) {
             a.cobre(PAPEL, luz * .5f);
         }
         // a slow computer, or an arena still being built
-        if (v >= ESPERA && v < ESPERA + 20 && X1Client.desde(X1Client.faseAt) > 4200) {
+        if (v >= ESPERA && v < ESPERA + 20) {
+            preparando();
+        }
+    }
+
+    void preparando() {
+        if (X1Client.desde(X1Client.faseAt) > 4200) {
             String t = tr("preparando");
             float w = a.p.larg(t + "...", 4, false) + 24;
             a.placa(318 - w / 2, 256, w, 17, TINTA);
             a.esc(pontos(t), 320 - w / 2 + 14, 260.5f, PAPEL, 4, -1, 1, false, -1);
+        }
+    }
+
+    // The sparks as the V and the S land; q from 0 to 1.
+    void estalo(float q, float x, float y) {
+        if (q <= 0 || q >= 1) {
+            return;
+        }
+        for (int j = 0; j < 38; j++) {
+            float an = j / 38f * Mth.TWO_PI + Palco.hash(j, 1) * .2f, d = 76 + sai(q) * (120 + Palco.hash(j, 2) * 140), L = (1 - q) * (18 + Palco.hash(j, 3) * 32);
+            for (float z = 0; z < L; z += 2) {
+                float w = 4 * (1 - z / L) + 1;
+                a.p.caixa(j % 3 != 0 ? PAPEL : TINTA, x + Mth.cos(an) * (d + z), y + Mth.sin(an) * (d + z) * .8f, w, w);
+            }
         }
     }
 
@@ -1168,8 +1241,11 @@ public final class X1Screen extends Screen {
 
     // ---------------------------------------------------------------- mouse and keys
 
-    private void aperta(String k) {
+    void aperta(String k) {
         if (rasgo >= 0) {
+            return;
+        }
+        if ((emTime() || tela == Tela.MODOS) && time.aperta(k)) {
             return;
         }
         if (lista && (k == null || !k.startsWith("gente:") && !k.equals("convidar"))) {
@@ -1250,7 +1326,7 @@ public final class X1Screen extends Screen {
         }
     }
 
-    private void sair() {
+    void sair() {
         a.toca("fecha", -8);
         if (X1Client.fase != 0) {
             X1Client.manda(X1.QUIT);        // (the server takes it from there)
@@ -1267,7 +1343,18 @@ public final class X1Screen extends Screen {
         if (rolando() || rasgo >= 0) {
             return;
         }
-        if (tela == Tela.ARENA) {
+        if (emTime()) {
+            time.volta();
+        } else if (tela == Tela.MODOS) {
+            sair();
+        } else if (tela == Tela.ESCOLHA && bot && X1Client.fase == 0 && !(chamado.isEmpty() && vez == 1 && !ok[1])) {
+            // back to the modes
+            if (!chamado.isEmpty()) {
+                X1Client.manda(X1.CANCEL_INVITE);
+                chamado = "";
+            }
+            troca(Tela.MODOS, null);
+        } else if (tela == Tela.ARENA) {
             if (!bot) {
                 X1Client.manda(X1.UNDO);
             } else {
@@ -1298,6 +1385,10 @@ public final class X1Screen extends Screen {
 
     private void anda(int dx, int dy) {
         if (rolando() || rasgo >= 0) {
+            return;
+        }
+        if (emTime() || tela == Tela.MODOS) {
+            time.anda(dx, dy);
             return;
         }
         if (tela == Tela.ARENA && escolheArena()) {
@@ -1347,6 +1438,9 @@ public final class X1Screen extends Screen {
     @Override
     public boolean keyPressed(int k, int scan, int mods) {
         if (a == null) {
+            return true;
+        }
+        if ((emTime() || tela == Tela.MODOS) && k != GLFW.GLFW_KEY_ESCAPE && time.tecla(k)) {
             return true;
         }
         switch (k) {

@@ -33,14 +33,15 @@ public final class X1Hud {
     private static X1Arte arte;
     private static int somFase, somRound, som;
     private static float bateu;
-    private static final float[] ANTES = {1, 1};
+    private static final float[] ANTES = {1, 1, 1, 1, 1, 1};
 
     private X1Hud() {
     }
 
     // The boss bar and the effects' icons are where the lives go.
     public static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
-        if (X1Client.barras() && FORA.contains(event.getName())) {
+        boolean xp = event.getName().equals(VanillaGuiLayers.EXPERIENCE_BAR) || event.getName().equals(VanillaGuiLayers.EXPERIENCE_LEVEL);
+        if (X1Client.barras() && FORA.contains(event.getName()) || xp && X1Client.assistindo()) {
             event.setCanceled(true);
         }
     }
@@ -57,7 +58,7 @@ public final class X1Hud {
         }
         g.flush();
         double gs = Minecraft.getInstance().getWindow().getGuiScale();
-        g.enableScissor(0, (int) Math.ceil((arte.OY + arte.fora + 68) * arte.p.S / gs), g.guiWidth(), g.guiHeight());
+        g.enableScissor(0, (int) Math.ceil((arte.OY + arte.fora + 68 + (X1Client.tam - 1) * 24) * arte.p.S / gs), g.guiWidth(), g.guiHeight());
         corta = true;
     }
 
@@ -122,8 +123,9 @@ public final class X1Hud {
         int fase = X1Client.fase, round = X1Client.round;
         float t = X1Client.desde(X1Client.faseAt), t0 = fase == X1.ROUND && round == 1 ? t - ABRE : t;
         sons(a, fase, round, t0);
-        for (int n = 0; n < 2; n++) {
-            boolean parado = X1Client.COMBO[1 - n] > 0 && X1Client.desde(X1Client.COMBO_AT[1 - n]) < 500;
+        boolean equipe = X1Client.tam > 1;
+        for (int n = 0; n < X1Client.tam * 2; n++) {
+            boolean parado = !equipe && X1Client.COMBO[1 - n] > 0 && X1Client.desde(X1Client.COMBO_AT[1 - n]) < 500;
             X1Client.FANTASMA[n] = Math.max(X1Client.VIDA[n], parado ? X1Client.FANTASMA[n] : X1Client.FANTASMA[n] + (X1Client.VIDA[n] - X1Client.FANTASMA[n]) * Math.min(1, d / 260));
             if (X1Client.VIDA[n] < ANTES[n] - .001f) {
                 bateu = n == 0 ? 200 : -200;
@@ -135,13 +137,20 @@ public final class X1Hud {
         if (!cena) {
             float e = fase == X1.ROUND && round == 1 ? sai(t0 / 420) : 1;
             if (e > 0) {
-                for (int n = 0; n < 2; n++) {
-                    lado(a, n, e);
+                if (equipe) {
+                    X1Time.barras(a, e);
+                } else {
+                    for (int n = 0; n < 2; n++) {
+                        lado(a, n, e);
+                    }
                 }
                 relogio(a, e);
             }
         }
         palavras(a, fase, round, t0);
+        if (equipe) {
+            X1Time.avisos(a);
+        }
         if (fase == X1.CHANGE) {
             a.rasgo(Math.min(.5f, t / 520));
         } else if (fase == X1.ROUND && round > 1 && t < 260) {
@@ -177,15 +186,8 @@ public final class X1Hud {
         float w = a.p.larg(nm, 4, false);
         a.placa(n == 1 ? x0 + W - w - 14 : x0 - 2, y + 17, w + 16, 14, TINTA, 1, -.3f);
         a.esc(nm, n == 1 ? x0 + W - 6 : x0 + 4, y + 20, PAPEL, 4, -l, 1, false, -1);
-        for (int j = 0; j < X1.WINS; j++) {
-            float X = n == 1 ? x0 + 8 + j * 16 : x0 + W - 18 - j * 16, Y = y + 18;
-            boolean on = X1Client.vence[n] > j;
-            a.p.caixa(TINTA, X - 1, Y, 13, 11);
-            a.p.caixa(TINTA, X, Y - 1, 11, 13);
-            a.p.caixa(on ? OURO : 0x4A3E40, X + 1, Y + 1, 9, 9);
-            if (on) {
-                a.p.caixa(BRANCO, X + 3, Y + 2, 4, 2);
-            }
+        for (int j = 0; j < X1Client.meta; j++) {
+            ponto(a, n == 1 ? x0 + 8 + j * 16 : x0 + W - 18 - j * 16, y + 18, X1Client.vence[n] > j);
         }
         int c = X1Client.COMBO[n];
         if (c > 1 && X1Client.fase >= X1.FIGHT) {
@@ -195,6 +197,16 @@ public final class X1Hud {
         }
         a.esc("P" + (n + 1) + " " + (n == 1 && X1Client.bot ? tr("bot") : n == X1Client.eu ? tr("voce") : X1Client.nome[n]), n == 1 ? hx + 42 : hx - 2, y + 41, X1Arte.JOGL[n], 3, -l, 1,
                 false, TINTA);
+    }
+
+    // One of the rounds it takes to win.
+    static void ponto(X1Arte a, float x, float y, boolean on) {
+        a.p.caixa(TINTA, x - 1, y, 13, 11);
+        a.p.caixa(TINTA, x, y - 1, 11, 13);
+        a.p.caixa(on ? OURO : 0x4A3E40, x + 1, y + 1, 9, 9);
+        if (on) {
+            a.p.caixa(BRANCO, x + 3, y + 2, 4, 2);
+        }
     }
 
     private static void relogio(X1Arte a, float e) {
@@ -216,7 +228,7 @@ public final class X1Hud {
     private static void palavras(X1Arte a, int fase, int round, float t) {
         if (fase == X1.ROUND) {
             if (t > 250 && t < 1050) {
-                centro(a, X1Client.vence[0] == X1.WINS - 1 && X1Client.vence[1] == X1.WINS - 1 ? tr("round_final") : tr("round", round), Math.round(mix(26, 13, sai((t - 250) / 160))), OURO, 0xFFECA0,
+                centro(a, X1Client.vence[0] == X1Client.meta - 1 && X1Client.vence[1] == X1Client.meta - 1 ? tr("round_final") : tr("round", round), Math.round(mix(26, 13, sai((t - 250) / 160))), OURO, 0xFFECA0,
                         Math.min((t - 250) / 90, (1050 - t) / 100), 116);
             } else if (t > 1080) {
                 centro(a, tr("lutem"), Math.round(mix(28, 16, sai((t - 1080) / 140))), VERM, 0xFF8C6E, (t - 1080) / 80, 116);
@@ -239,6 +251,12 @@ public final class X1Hud {
                 }
             } else if (X1Client.vencedor < 0) {
                 centro(a, tr("empate"), 12, PAPEL, BRANCO, (t - 1500) / 150, 116);
+            } else if (X1Client.tam > 1) {
+                int v = X1Client.vencedor;
+                centro(a, tr("time_venceu" + v), 11, X1Arte.JOG[v], X1Arte.JOGL[v], (t - 1500) / 150, 116);
+                if (X1Client.como.equals("perfeito")) {
+                    centro(a, tr("ninguem_caiu"), 8, OURO, 0xFFF0AA, (t - 1750) / 150, 152);
+                }
             } else {
                 Ficha s = X1Arte.fichas().get(X1Arte.indice(X1Client.alma[X1Client.vencedor]));
                 centro(a, tr("venceu", s.curto()), 12, s.r()[4], s.r()[5], (t - 1500) / 150, 116);
