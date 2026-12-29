@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client.fx.ult;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.cl;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.ei;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.eo;
+import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.G5Conta.su;
 import static com.starkinhon.battlegroundsmod.power.powers.luffy.g5.V3.v;
 
 import java.util.ArrayList;
@@ -113,9 +114,19 @@ final class G5Pecas {
     }
 
     // simples: only what is solid and the words, no air nor light (simple effects with a shader pack)
+    // which pieces: all, only the ones that write depth, or only the others
+    static final int TODAS = 0, SOLIDAS = 1, LEVES = 2;
+
     void desenha(Vals comum, boolean simples) {
+        desenha(comum, simples, TODAS);
+    }
+
+    void desenha(Vals comum, boolean simples, int quais) {
         pecas.sort(Comparator.comparingDouble(p -> p.ordem));
         for (Peca p : pecas) {
+            if (quais != TODAS && quais == SOLIDAS != (p.modo == UltGl.SOLIDA || p.modo == UltGl.CONTORNO)) {
+                continue;
+            }
             if (p.mostra() && (!simples || p.modo == UltGl.SOLIDA || p.modo == UltGl.CONTORNO || p instanceof Carta)) {
                 p.desenha(comum);
             }
@@ -144,6 +155,7 @@ final class G5Pecas {
     private static final int ANEIS = 72;
     private static final int[][] SLIM_R = {{51, 3}, {40, 4}, {44, 3}, {47, 4}}, SLIM_L = {{43, 3}, {32, 4}, {36, 3}, {39, 4}};
     private static final int[][] WIDE_R = {{52, 4}, {40, 4}, {44, 4}, {48, 4}}, WIDE_L = {{44, 4}, {32, 4}, {36, 4}, {40, 4}};
+    private static final int[][] PERNA_R = {{12, 4}, {0, 4}, {4, 4}, {8, 4}}, PERNA_L = {{28, 4}, {16, 4}, {20, 4}, {24, 4}};
     private static final int[][] CANTOS = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}}, LADOS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
 
     final class Braco extends Peca {
@@ -151,8 +163,17 @@ final class G5Pecas {
         private final double larg;
 
         Braco(Pele pele, boolean direito, boolean soPele) {
-            super("g5_braco", tubo(pele.slim(), direito, soPele), UltGl.SOLIDA, 0, true);
-            larg = pele.slim() ? 1.5 : 2;
+            this(pele, pele.slim() ? direito ? SLIM_R : SLIM_L : direito ? WIDE_R : WIDE_L, direito ? 20 : 52, pele.slim() ? 1.5 : 2, soPele);
+        }
+
+        // one of his legs
+        Braco(Pele pele, boolean direita) {
+            this(pele, direita ? PERNA_R : PERNA_L, direita ? 20 : 52, 2, true);
+        }
+
+        private Braco(Pele pele, int[][] faces, int y0, double larg, boolean soPele) {
+            super("g5_braco", tubo(faces, y0, soPele, pele.tex().getPath().contains("joy_boy")), UltGl.SOLIDA, 0, true);
+            this.larg = larg;
             textura = pele.tex();
             mesh.data(0, 3, p).data(1, 3, n);
             u.set("uHk", 2);
@@ -208,14 +229,14 @@ final class G5Pecas {
     }
 
     // soPele: past the sleeve it is all bare arm (the page's "pele")
-    private static Mesh tubo(boolean slim, boolean direito, boolean soPele) {
+    private static Mesh tubo(int[][] faces, int y0, boolean soPele, boolean manga) {
         float[] uv = new float[ANEIS * 16], us = new float[ANEIS * 8];
         int[] ix = new int[(ANEIS - 1) * 24];
-        int[][] faces = slim ? direito ? SLIM_R : SLIM_L : direito ? WIDE_R : WIDE_L;
-        int y0 = direito ? 20 : 52, a = 0, b = 0, q = 0;
+        int a = 0, b = 0, q = 0;
         for (int i = 0; i < ANEIS; i++) {
             double u = i / (ANEIS - 1.0);
-            double w = soPele ? u < .2 ? u / .2 * 7.4 : 9.6 + (u - .2) / .8 * 2.3 : u < .08 ? u / .08 * 4 : u > .92 ? 8 + (u - .92) / .08 * 4 : 4 + (u - .08) / .84 * 4;
+            // (bare skin all the way: only his own skin starts it with the white sleeve, a player's shirt has nothing to do with it)
+            double w = soPele ? !manga ? 9.6 + u * 2.3 : u < .2 ? u / .2 * 7.4 : 9.6 + (u - .2) / .8 * 2.3 : u < .08 ? u / .08 * 4 : u > .92 ? 8 + (u - .92) / .08 * 4 : 4 + (u - .08) / .84 * 4;
             for (int f = 0; f < 4; f++) {
                 for (int c = 0; c < 2; c++) {
                     uv[a++] = (float) ((faces[f][0] + .04 + c * (faces[f][1] - .08)) / 64);
@@ -421,11 +442,77 @@ final class G5Pecas {
     }
 
     Peca mao(Pele pele, boolean punho) {
-        Peca p = new Peca("g5_mao", punho ? forma("punho", G5Pecas::punhoG) : forma("palma", G5Pecas::palmaG), UltGl.SOLIDA, 0, false);
+        return mao(pele, punho ? forma("punho", G5Pecas::punhoG) : forma("palma", G5Pecas::palmaG));
+    }
+
+    private Peca mao(Pele pele, Mesh forma) {
+        Peca p = new Peca("g5_mao", forma, UltGl.SOLIDA, 0, false);
         // the colour of his own hand
         int c = com.starkinhon.battlegroundsmod.client.fx.SkinTone.of(pele.tex(), 0xF0C09A);
         p.u.set("uHk", 1).set("uBri", 0).set("uAma", 0, 0, 0).set("uPele", Math.min(1, (c >> 16 & 255) / 236f), Math.min(1, (c >> 8 & 255) / 236f), Math.min(1, (c & 255) / 236f));
         return p;
+    }
+
+    // ---------- the Giant's foot: straw sandal, five toes and the straps; who is under it sees the sole ----------
+
+    // how far to the side the sole goes at u (0 heel .. 1 toes), and its middle there
+    static double larguraSola(double u) {
+        return (.40 + .16 * su((u - .38) / .32)) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 5)));
+    }
+
+    // a point of the edge: x = -1 to 1 across, y = 0 or .15
+    static V3 naSola(double x, double y, double u) {
+        return v(x * larguraSola(u) - .05 * Math.sin(u * 3.14), y, -.85 + u * 2 + .10 * x * (u > .6 ? (u - .6) * 2.5 : 0));
+    }
+
+    private static Mesh solaG() {
+        int nx = 10, nz = 40;
+        List<float[]> p = new ArrayList<>(), n = new ArrayList<>();
+        List<Integer> ix = new ArrayList<>();
+        for (int lado = 0; lado < 4; lado++) {
+            int base = p.size(), a = lado < 2 ? nx : 1;
+            for (int j = 0; j <= nz; j++) {
+                for (int i = 0; i <= a; i++) {
+                    double u = j / (double) nz, x = lado < 2 ? i * 2.0 / nx - 1 : lado == 2 ? -1 : 1, y = lado == 0 ? 0 : lado == 1 ? .15 : i * .15;
+                    V3 q = naSola(x, y, u);
+                    p.add(new float[] {(float) q.x, (float) q.y, (float) q.z});
+                    n.add(lado == 0 ? new float[] {0, -1, 0} : lado == 1 ? new float[] {0, 1, 0} : new float[] {(float) x, 0, 0});
+                    if (i < a && j < nz) {
+                        int k = base + j * (a + 1) + i;
+                        for (int e : new int[] {k, k + 1, k + a + 1, k + 1, k + a + 2, k + a + 1}) {
+                            ix.add(e);
+                        }
+                    }
+                }
+            }
+        }
+        return new Mesh(ix.stream().mapToInt(Integer::intValue).toArray()).data(0, 3, Massa.junta(p)).data(1, 3, Massa.junta(n));
+    }
+
+    private static Mesh dedosG() {
+        Massa m = new Massa().caixa(.86, .42, 1.25, .16, em(0, .34, -.12)).caixa(.62, .5, .62, .16, em(0, .62, -.42));
+        double[] w = {.27, .18, .17, .16, .15}, h = {.28, .23, .22, .2, .18}, d = {.46, .44, .40, .36, .30}, x = {0, .23, .405, .57, .725}, y = {.28, .26, .25, .24, .23},
+                z = {.72, .70, .66, .59, .50};
+        for (int i = 0; i < 5; i++) {
+            m.caixa(w[i], h[i], d[i], .07, em(.32 - x[i], y[i], z[i]));
+        }
+        return m.pronta();
+    }
+
+    private static Mesh tirasG() {
+        return new Massa().caixa(.12, .1, .72, .04, em(.27, .56, .28, .32, .42, 0)).caixa(.12, .1, .72, .04, em(-.20, .56, .28, .32, -.5, 0))
+                .caixa(.94, .1, .14, .04, em(0, .56, -.04)).pronta();
+    }
+
+    Peca pe(Pele pele) {
+        Peca g = grupo(), sola = new Peca("g5_palha", forma("sola", G5Pecas::solaG), UltGl.SOLIDA, 0, false), carne = mao(pele, forma("dedos", G5Pecas::dedosG)),
+                tiras = new Peca("g5_palha", forma("tiras", G5Pecas::tirasG), UltGl.SOLIDA, 0, false);
+        sola.u.set("uC", 1.42f, 1.06f, .58f);
+        tiras.u.set("uC", .30f, .16f, .10f);
+        carne.u.set("uHk", 0);
+        sola.pai = carne.pai = tiras.pai = g;
+        sola.visible = carne.visible = tiras.visible = true;
+        return g;
     }
 
     static Quaterniond base(V3 x, V3 y, V3 z) {
@@ -649,12 +736,23 @@ final class G5Pecas {
     // ---------- ribbons: haki bolts and streaks of wind ----------
 
     final class Fitas extends Peca {
-        private static final int MAX = 1400;
-        private final float[] p = new float[MAX * 18], l = new float[MAX * 18], c = new float[MAX * 18];
+        private final int max;
+        private final float[] p, l, c;
         private int n;
+        // how much a bolt goes up and down, and the floor it never goes under
+        double chato = 1, piso = -1e9;
 
         Fitas() {
-            super("g5_fita", new Mesh(java.util.stream.IntStream.range(0, MAX * 6).toArray()), UltGl.ALFA, 26, true);
+            this(1400);
+        }
+
+        // max = how many stretches of ribbon fit in one frame
+        Fitas(int max) {
+            super("g5_fita", new Mesh(java.util.stream.IntStream.range(0, max * 6).toArray()), UltGl.ALFA, 26, true);
+            this.max = max;
+            p = new float[max * 18];
+            l = new float[max * 18];
+            c = new float[max * 18];
             mesh.data(0, 3, p).data(3, 3, l).data(4, 3, c);
         }
 
@@ -676,7 +774,7 @@ final class G5Pecas {
         }
 
         void trecho(V3 a, V3 b, double wa, double wb, double ba, double bb, float[] cor, boolean vento) {
-            if (n >= MAX) {
+            if (n >= max) {
                 return;
             }
             V3 w = b.clone().sub(a).cross(cam.clone().sub(a)).norm();
@@ -718,7 +816,8 @@ final class G5Pecas {
                 q.add(pts.get(0));
                 for (int j = 1; j < pts.size(); j++) {
                     V3 m = pts.get(j - 1).clone().lerp(pts.get(j), .34 + R.d() * .32);
-                    m.add((R.d() - .5) * am, (R.d() - .5) * am, (R.d() - .5) * am);
+                    m.add((R.d() - .5) * am, (R.d() - .5) * am * chato, (R.d() - .5) * am);
+                    m.y = Math.max(piso, m.y);
                     q.add(m);
                     q.add(pts.get(j));
                 }
@@ -733,6 +832,31 @@ final class G5Pecas {
                     V3 d = y.clone().sub(x).norm();
                     V3 e = x.clone().add(v(d.x + (R.d() - .5) * 1.8, d.y + (R.d() - .5) * 1.8, d.z + (R.d() - .5) * 1.8).vezes(L * (.14 + .2 * R.d())));
                     raio(x, e, w * .55, br, cor, 0, torto, 2, 1, R);
+                }
+            }
+        }
+
+        // a cartoon bolt of light, clear inside with a glow in its own colour
+        void raioC(V3 a, V3 b, double w, double br, float[] cor, float[] fora, Sorte R) {
+            List<V3> pts = new ArrayList<>(List.of(a.clone(), b.clone()));
+            double am = a.dist(b) * .22;
+            for (int i = 0; i < 5; i++) {
+                List<V3> q = new ArrayList<>();
+                q.add(pts.get(0));
+                for (int j = 1; j < pts.size(); j++) {
+                    V3 m = pts.get(j - 1).clone().lerp(pts.get(j), .35 + R.d() * .3);
+                    q.add(m.add((R.d() - .5) * am, (R.d() - .5) * am, (R.d() - .5) * am));
+                    q.add(pts.get(j));
+                }
+                pts = q;
+                am *= .52;
+            }
+            for (int k = 0; k < 2; k++) {
+                for (int j = 1; j < pts.size(); j++) {
+                    V3 de = pts.get(j - 1), ate = pts.get(j);
+                    // (a little past each corner, or it shows)
+                    ate = ate.clone().mais(ate.clone().sub(de).norm(), w * .4);
+                    trecho(de, ate, k == 0 ? w * 2.6 : w, k == 0 ? w * 2.6 : w, k == 0 ? br * .45 : br, k == 0 ? br * .45 : br, k == 0 ? fora : cor, true);
                 }
             }
         }

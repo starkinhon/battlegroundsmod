@@ -56,13 +56,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // what happens. His rule for it not to be a machine gun: a long recharge, and 2 seconds between one skill and any other.
 public final class LuffyG5 {
     public static final int Z = 0, X = 1, C = 2, SZ = 3, SX = 4, SC = 5;
+    // the Giant's: the transformation, the end of it, and his own four keys (Gigante)
+    // (the V: only the Giant asks for these two; the Gear 5's own V is the Kaminari)
+    static final int V = 12, SV = 13;
+    public static final int GB = 6, GFIM = 7, GZ = 8, GC = 9, GV = 10, GSV = 11;
     // what a move tells its scene (LUFFY_G5_MARCA)
     public static final int BATE = 0, PERDE = 1, PARA = 2, LUGAR = 3, DENOVO = 4, JOGA = 5, SOLTA = 6, PAREDE = 7;
     // + which tentacle, + 100 when it slaps a shot away
     public static final int TENTACULO = 10;
-    private static final int[] SLOT = {0, 1, 2, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2};
+    private static final int[] SLOT = {0, 1, 2, PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2, -1, -1, 0, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT_ULT};
     // The old Gear 5 had 18 s on each of its three keys. There are six now, so each one waits longer.
-    private static final int[] RECARGA = {480, 520, 520, 520, 560, 440};
+    private static final int[] RECARGA = {480, 520, 520, 520, 560, 440, 0, 0, 100, 120, 0, 0};
     private static final int ESPERA = 40;
     // bots and bosses have no key recharge here: when they may use the next one
     private static final Map<LivingEntity, Long> ESPERAM = new WeakHashMap<>();
@@ -84,12 +88,23 @@ public final class LuffyG5 {
         return usa(caster, level, SC);
     }
 
+    // Shift+V: only the Giant has one
+    public static boolean sv(LivingEntity caster, ServerLevel level) {
+        if (!Gigante.is(caster)) {
+            SubCommon.warn(caster, "luffy.so_gigante");
+            return false;
+        }
+        return Gigante.usa(caster, level, SV);
+    }
+
     static boolean usa(LivingEntity caster, ServerLevel level, int golpe) {
         if (!Luffy.g5(caster)) {
             return false;
         }
-        Long ate = ESPERAM.get(caster);
-        if (ate != null && ate > level.getGameTime()) {
+        if (Gigante.is(caster)) {
+            return Gigante.usa(caster, level, golpe);
+        }
+        if (!pode(caster, level)) {
             return false;
         }
         if (!(caster instanceof Player) && golpe < SZ && level.random.nextFloat() < .45f) {
@@ -109,10 +124,15 @@ public final class LuffyG5 {
         return true;
     }
 
+    static boolean pode(LivingEntity caster, ServerLevel level) {
+        Long ate = ESPERAM.get(caster);
+        return ate == null || ate <= level.getGameTime();
+    }
+
     // Stark: no skill within 2 seconds of the last one (ticks = what is left of it).
     static void espera(LivingEntity caster, ServerLevel level, int ticks) {
         if (caster instanceof Player) {
-            for (int s : new int[] {0, 1, 2, PowerData.SLOT_ULT, SLOT[SZ], SLOT[SX], SLOT[SC]}) {
+            for (int s : new int[] {0, 1, 2, PowerData.SLOT_ULT, PowerData.SLOT_SHIFT_ULT, SLOT[SZ], SLOT[SX], SLOT[SC]}) {
                 DbCommon.cooldown(caster, s, ticks + ESPERA);
             }
         } else {
@@ -122,7 +142,7 @@ public final class LuffyG5 {
 
     // ---------- one move going on ----------
 
-    private static final class Golpe {
+    static final class Golpe {
         final LivingEntity caster;
         final ServerLevel level;
         final int qual;
@@ -157,7 +177,7 @@ public final class LuffyG5 {
             solta = onde == null ? Freeze.holdLookFree(caster, ate) : Freeze.holdDriven(caster, ate, onde, 40);
             SubCommon.busy(caster, ate);
             espera(dura);
-            if (caster instanceof Player) {
+            if (caster instanceof Player && RECARGA[qual] > 0) {
                 DbCommon.cooldown(caster, SLOT[qual], RECARGA[qual]);
             }
         }
@@ -215,7 +235,7 @@ public final class LuffyG5 {
     }
 
     // The blow lands: the hurt, the stun, a moment stopped on the fist.
-    private static void acerta(Golpe g, LivingEntity e, float dano, int stun, int para) {
+    static void acerta(Golpe g, LivingEntity e, float dano, int stun, int para) {
         LuffyMoves.hit(g.caster, e, dano, stun);
         if (para > 0) {
             Freeze.hold(e, para);

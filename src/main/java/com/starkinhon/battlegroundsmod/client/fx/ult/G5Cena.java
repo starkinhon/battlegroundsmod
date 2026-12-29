@@ -33,6 +33,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -90,10 +91,28 @@ public final class G5Cena {
         return !CENAS.isEmpty() && de(id) != null;
     }
 
-    // His haki shows while he is in the middle of a move.
+    // His haki shows while he is in the middle of a move (deflating is not one).
     public static boolean golpeando(int id) {
         G5Golpe g = CENAS.isEmpty() ? null : de(id);
-        return g != null && g.ativo();
+        return g != null && g.ativo() && g.haki();
+    }
+
+    // Only his shadow shows now (the Giant inside the storm).
+    public static boolean escuro(int id) {
+        G5Golpe g = CENAS.isEmpty() ? null : de(id);
+        return g != null && g.sombra && g.corta < 0;
+    }
+
+    // Is this one the player, looking through his own eyes?
+    static boolean nosOlhos(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getId() == id && mc.options.getCameraType().isFirstPerson();
+    }
+
+    // How big he is drawn.
+    public static float tamanho(LivingEntity e) {
+        G5Golpe g = CENAS.isEmpty() ? null : de(e.getId());
+        return g == null ? e.getScale() : Mth.lerp(peso(g), e.getScale(), (float) g.luffy.scale.y);
     }
 
     // Somebody a Gear 5 move is after right now.
@@ -123,10 +142,19 @@ public final class G5Cena {
                 case LuffyG5.SZ -> new G5Rocket(id, (int) b, pos, dir, c, now);
                 case LuffyG5.SX -> new G5Star(id, (int) b, pos, dir, c, now);
                 case LuffyG5.SC -> new G5Okaeshi(id, (int) b, pos, dir, now);
+                case LuffyG5.GB -> new G5Gigante(id, (int) b, pos, dir, c, now);
+                case LuffyG5.GFIM -> new G5Murcha(id, pos, dir, c, now);
+                case LuffyG5.GZ -> new G5Freedom(id, (int) b, pos, dir, now);
+                case LuffyG5.GC -> new G5Nawatobi(id, (int) b, pos, dir, c, now);
+                case LuffyG5.GV -> new G5Rifle(id, (int) b, pos, dir, now);
+                case LuffyG5.GSV -> new G5Bajrang(id, (int) b, pos, dir, c, now);
                 default -> null;
             };
             if (g != null) {
                 CENAS.add(g);
+                if (g instanceof G5Ceu ceu) {
+                    UltCena.gigante(ceu);
+                }
                 if (CENAS.size() > MAX) {
                     CENAS.remove(0).P.livra();
                 }
@@ -155,6 +183,23 @@ public final class G5Cena {
         return new G5Pecas.Pele(JOY_BOY, true);
     }
 
+    // The skin of who is made into rubber by him, or null when theirs can't be stretched (its body is another shape).
+    static G5Pecas.Pele peleDe(Entity e) {
+        if (e instanceof AbstractClientPlayer) {
+            return pele(e.getId());
+        }
+        if (e instanceof LivingEntity l && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> r
+                && (r.getModel() instanceof PlayerModel<?> || r.getModel() instanceof net.minecraft.client.model.AbstractZombieModel<?>)) {
+            return new G5Pecas.Pele(textura(r, l), false);
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends LivingEntity> net.minecraft.resources.ResourceLocation textura(net.minecraft.client.renderer.entity.LivingEntityRenderer<T, ?> r, LivingEntity e) {
+        return r.getTextureLocation((T) e);
+    }
+
     static void treme(Vec3 p, double forca) {
         OpmFx.treme(p, forca);
     }
@@ -162,7 +207,7 @@ public final class G5Cena {
     // ---------- once a frame ----------
 
     // Whoever needs it first: the first body drawn or the pieces.
-    private static void atualiza(float partial) {
+    static void atualiza(float partial) {
         double now = ScreenFx.now() + partial;
         if (now == feito) {
             return;
@@ -181,13 +226,18 @@ public final class G5Cena {
         for (G5Golpe g : CENAS) {
             g.antes = g.t;
             g.t = g.ini + (now - g.nasc) / 20;
+            g.pintado = 0;
+            g.sumido = g.deitado = g.sombra = false;
+            if (g.corta < 0) {
+                g.arruma(g.t);
+            }
             g.P.cam.copy(g.dentro(camera.getPosition()));
             Quaternionf q = camera.rotation();
             g.P.camQ.rotationY(-g.yaw).mul(new Quaterniond(q.x, q.y, q.z, q.w));
             g.inimQuanto = 0;
             g.luffy.scale.set(1, 1, 1);
             g.inim.scale.set(1, 1, 1);
-            for (G5Boneco.Parte p : new G5Boneco.Parte[] {g.luffy.armR, g.luffy.armL}) {
+            for (G5Boneco.Parte p : new G5Boneco.Parte[] {g.luffy.armR, g.luffy.armL, g.luffy.legR, g.luffy.legL, g.inim.armR, g.inim.armL, g.inim.legR, g.inim.legL}) {
                 p.visible = true;
             }
             g.P.apaga();
@@ -224,6 +274,14 @@ public final class G5Cena {
     private static final Set<Integer> EMPURRADOS = new HashSet<>();
     private static final Map<ModelPart, Boolean> ESCONDIDOS = new IdentityHashMap<>();
 
+    private static boolean escuro;
+
+    // Its body has the shape of the puppet.
+    static boolean gente(Entity e) {
+        return e instanceof LivingEntity && Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof net.minecraft.client.renderer.entity.LivingEntityRenderer<?, ?> r
+                && r.getModel() instanceof HumanoidModel<?>;
+    }
+
     private static boolean menu() {
         return RenderSystem.getVertexSorting() == VertexSorting.ORTHOGRAPHIC_Z;
     }
@@ -248,7 +306,7 @@ public final class G5Cena {
         atualiza(event.getPartialTick());
         int id = event.getEntity().getId();
         G5Golpe g = de(id), h = g == null ? leva(id) : null;
-        if (h != null && h.quanto(id) == G5Golpe.SUMIU) {
+        if (g != null && g.sumido && g.corta < 0 || h != null && h.quanto(id) == G5Golpe.SUMIU) {
             event.setCanceled(true);
         }
     }
@@ -273,17 +331,36 @@ public final class G5Cena {
         PoseStack pose = event.getPoseStack();
         pose.pushPose();
         EMPURRADOS.add(e.getId());
+        float cor = h != null ? h.queimado(e.getId()) : 1;
+        if (cor < 1 && event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource buffer) {
+            // the whole body in another colour: on its own, between two flushes
+            buffer.endBatch();
+            RenderSystem.setShaderColor(cor, cor, cor, 1);
+            escuro = true;
+        }
         float corpo = Mth.rotLerp(event.getPartialTick(), e.yBodyRotO, e.yBodyRot) * Mth.DEG_TO_RAD;
         Vec3 aqui = e.getPosition(event.getPartialTick()), la = c.fora(b.pos);
         if (g != null && e.isCrouching()) {
             // the game lowers who is crouching; the puppet is not
-            pose.translate(0, .125 * w, 0);
+            pose.translate(0, .125 * w * e.getScale(), 0);
         }
         pose.translate((la.x - aqui.x) * w, (la.y - aqui.y) * w, (la.z - aqui.z) * w);
         float l = (float) (1 + (b.scale.x - 1) * w), a = (float) (1 + (b.scale.y - 1) * w), f = (float) (1 + (b.scale.z - 1) * w);
+        if (g != null) {
+            // the puppet says how big he is; the game multiplies by his own size after this
+            float tem = e.getScale();
+            l = Mth.lerp(w, tem, (float) b.scale.x) / tem;
+            a = Mth.lerp(w, tem, (float) b.scale.y) / tem;
+            f = Mth.lerp(w, tem, (float) b.scale.z) / tem;
+        }
         if (h != null && h.quanto(e.getId()) == 1) {
             // the game's own body, only squashed
             pose.scale(l, a, f);
+            return;
+        }
+        if (h != null && !gente && h.deitado) {
+            // a beast can't be laid down: it is flat where it stands
+            pose.scale(l, f, l);
             return;
         }
         Quaterniond q = new Quaterniond().rotateY(c.yaw).mul(b.q);
@@ -293,15 +370,22 @@ public final class G5Cena {
         }
         Quaterniond de = new Quaterniond().rotateY(-corpo);
         de.slerp(q, w);
-        double meio = h != null && !gente ? e.getBbHeight() * .5 : 0;
+        double meio = h != null && !gente && !(h instanceof G5Ceu) ? e.getBbHeight() * .5 : 0;
         pose.translate(0, meio, 0);
         pose.mulPose(new Quaternionf((float) de.x, (float) de.y, (float) de.z, (float) de.w));
         pose.scale(l, a, f);
         pose.translate(0, -meio, 0);
         pose.mulPose(Axis.YP.rotation(corpo));
-        if (g != null && event.getRenderer().getModel() instanceof PlayerModel<?> m) {
+        if (event.getRenderer().getModel() instanceof PlayerModel<?> m) {
             esconde(b.armR, m.rightArm, m.rightSleeve);
             esconde(b.armL, m.leftArm, m.leftSleeve);
+            esconde(b.legR, m.rightLeg, m.rightPants);
+            esconde(b.legL, m.leftLeg, m.leftPants);
+        } else if (event.getRenderer().getModel() instanceof HumanoidModel<?> m) {
+            esconde(b.armR, m.rightArm);
+            esconde(b.armL, m.leftArm);
+            esconde(b.legR, m.rightLeg);
+            esconde(b.legL, m.leftLeg);
         }
     }
 
@@ -316,6 +400,13 @@ public final class G5Cena {
 
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
         if (EMPURRADOS.remove(event.getEntity().getId())) {
+            if (escuro) {
+                escuro = false;
+                if (event.getMultiBufferSource() instanceof MultiBufferSource.BufferSource buffer) {
+                    buffer.endBatch();
+                }
+                RenderSystem.setShaderColor(1, 1, 1, 1);
+            }
             event.getPoseStack().popPose();
             ESCONDIDOS.forEach((m, era) -> m.visible = era);
             ESCONDIDOS.clear();
@@ -369,8 +460,8 @@ public final class G5Cena {
             mc.getMainRenderTarget().bindWrite(true);
             UltGl.begin();
             for (G5Golpe g : CENAS) {
-                if (g.corta < 0 && g.ancora.distanceToSqr(cam) < 200 * 200) {
-                    g.P.desenha(comuns(g, event, mc, level, cam), FxShaders.flat());
+                if (g.corta < 0 && g.pintado < 2 && g.ancora.distanceToSqr(cam) < g.longe() * g.longe()) {
+                    g.P.desenha(comuns(g, event.getModelViewMatrix(), event.getProjectionMatrix()), FxShaders.flat(), g.pintado == 1 ? G5Pecas.LEVES : G5Pecas.TODAS);
                 }
             }
         } catch (RuntimeException e) {
@@ -384,22 +475,26 @@ public final class G5Cena {
 
     private static final float[] SEM = {0, 0, 0};
 
-    private static Vals comuns(G5Golpe g, RenderLevelStageEvent event, Minecraft mc, ClientLevel level, Vec3 cam) {
+    // (the game's matrices of this frame: the pass itself, or the big scene that draws the pieces inside it)
+    static Vals comuns(G5Golpe g, Matrix4f olho, Matrix4f lente) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
         Vals u = new Vals();
-        Matrix4f vista = new Matrix4f(event.getModelViewMatrix())
+        Matrix4f vista = new Matrix4f(olho)
                 .translate((float) (g.ancora.x - cam.x), (float) (g.ancora.y - cam.y), (float) (g.ancora.z - cam.z)).rotateY((float) g.yaw);
         V3 c = g.dentro(cam);
         BlockPos p = BlockPos.containing(g.ancora.add(0, 1, 0));
         float claro = Math.max(level.getBrightness(LightLayer.SKY, p) * UltCena.dia(level), level.getBrightness(LightLayer.BLOCK, p)) / 15f;
         float r = mc.options.getEffectiveRenderDistance() * 16f;
         float[] nevoa = RenderSystem.getShaderFogColor();
-        return u.mat("viewMatrix", vista).mat("projectionMatrix", event.getProjectionMatrix()).set("uCam", (float) c.x, (float) c.y, (float) c.z)
+        return u.mat("viewMatrix", vista).mat("projectionMatrix", lente).set("uCam", (float) c.x, (float) c.y, (float) c.z)
                 .set("uT", (float) g.t).set("uDark", 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
                 // in first person, what is stuck to the caster's own eyes thins out
-                .set("uPerto", mc.player != null && mc.player.getId() == g.dono && mc.options.getCameraType().isFirstPerson() ? g.perto() : 0);
+                .set("uPerto", nosOlhos(g.dono) ? g.perto() : 0);
     }
 
     // ---------- his own client flies him ----------
@@ -438,6 +533,39 @@ public final class G5Cena {
         input.up = input.down = input.left = input.right = false;
         input.jumping = false;
         input.shiftKeyDown = false;
+    }
+
+    // Every frame, before the camera is placed: a move that turns his own view.
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        G5Golpe g = p == null || CENAS.isEmpty() || Minecraft.getInstance().isPaused() ? null : de(p.getId());
+        if (g != null && g.corta < 0 && p.isAlive()) {
+            float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+            g.vista(p, g.ini + (ScreenFx.now() + partial - g.nasc) / 20, partial);
+        }
+    }
+
+    // His view goes this much of the way to a pitch by itself, on top of whatever the mouse is doing.
+    static void inclina(LocalPlayer p, float quer, float quanto) {
+        float[] ombro = com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.view();
+        float vira = (quer - (ombro == null ? p.getXRot() : ombro[0])) * Mth.clamp(quanto, 0, 1);
+        p.setXRot(p.getXRot() + vira);
+        p.xRotO += vira;
+        if (ombro != null) {
+            com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.pitch(ombro[0] + vira);
+        }
+    }
+
+    // With Shoulder Surfing he looks where its camera does, even with that camera let loose from him.
+    static void olhaComACamera(LocalPlayer p) {
+        float[] ombro = com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt.view();
+        if (ombro != null) {
+            float x = Mth.clamp(ombro[0], -90, 90) - p.getXRot(), y = Mth.wrapDegrees(ombro[1] - p.getYRot());
+            p.setXRot(p.getXRot() + x);
+            p.xRotO += x;
+            p.setYRot(p.getYRot() + y);
+            p.yRotO += y;
+        }
     }
 
     // ---------- the camera ----------

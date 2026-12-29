@@ -157,6 +157,11 @@ abstract class UltAto {
     // fov 70 are the ones of always.
     abstract void camera(Lente c, float nivel);
 
+    // Its camera is somebody else's business (G5Cena).
+    boolean semCamera() {
+        return false;
+    }
+
     static final class Lente {
         float d = 4, lado = .95f, alto = .15f, sobe, orb = .25f, fov = 70;
         // goes on top of his Gear's camera (GearCamera) instead of the further of the two winning

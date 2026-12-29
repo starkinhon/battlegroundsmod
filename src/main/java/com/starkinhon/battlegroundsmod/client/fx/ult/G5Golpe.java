@@ -26,9 +26,9 @@ import net.minecraft.world.phys.Vec3;
 // target's, and the pieces. The frame of the scene is his feet when he pressed the key, +z the way he aimed, +x his left.
 abstract class G5Golpe {
     final int dono, alvo;
-    final Vec3 ancora;
+    Vec3 ancora;
     // the turn of the scene in the world (our +z is where he aimed)
-    final double yaw;
+    double yaw;
     // where he aimed, in the scene
     final V3 mira;
     final double ini, nasc;
@@ -38,6 +38,12 @@ abstract class G5Golpe {
     int inimQuanto;
     // ... 3: not drawn at all
     static final int SUMIU = 3;
+    // he is not drawn this frame (inside a cloud); the target is flat on the ground, facing up
+    boolean sumido, deitado;
+    // only the shape of him shows: nothing white of his is drawn
+    boolean sombra;
+    // what the big scene already drew this frame (AtoGigante): 0 nothing, 1 the solid pieces, 2 all of them
+    int pintado;
     // seconds of the page, this frame and the last
     double t, antes;
     // the page's time he walked away or was cut, or -1
@@ -65,7 +71,20 @@ abstract class G5Golpe {
 
     // ---------- what each one says ----------
 
+    // where the scene is this frame, for a move that carries it along; before anything is measured from it
+    void arruma(double t) {
+    }
+
     abstract void quadro(double t);
+
+    // his own view, for a move that turns it (every frame, before the camera)
+    void vista(net.minecraft.client.player.LocalPlayer eu, double t, float partial) {
+    }
+
+    // from how far the pieces still show
+    double longe() {
+        return 200;
+    }
 
     abstract double fim();
 
@@ -78,6 +97,11 @@ abstract class G5Golpe {
     }
 
     abstract void camera(Lente c, double t);
+
+    // does his haki still leak: not when the air is going out of him
+    boolean haki() {
+        return true;
+    }
 
     void marca(int qual, float n, double t, V3 p, V3 dir) {
     }
@@ -92,6 +116,11 @@ abstract class G5Golpe {
 
     int quanto(int id) {
         return id == alvo ? inimQuanto : 0;
+    }
+
+    // How much of its own colours it has left (burnt).
+    float queimado(int id) {
+        return 1;
     }
 
     // Somebody this move is after.

@@ -100,7 +100,12 @@ public final class PowerHud {
             // a fifth skill from the Dungeon's Montar Kit on a soul with no B: its key shows up before the ult
             keys.add(keys.indexOf(PowerData.SLOT_ULT), PowerData.SLOT_EXTRA);
         }
+        boolean giant = com.starkinhon.battlegroundsmod.client.fx.LuffyFx.giant(power, minecraft.player);
         for (int slot : keys) {
+            if (giant && (slot == 1 || slot == PowerData.SLOT_EXTRA) && com.starkinhon.battlegroundsmod.power.SkillSwap.ref(minecraft.player, slot) == null) {
+                // Luffy's Giant has no move on X nor on B
+                continue;
+            }
             int kitShift = com.starkinhon.battlegroundsmod.power.SkillSwap.shiftOf(slot);
             if (shiftHeld && kitShift >= 0 && com.starkinhon.battlegroundsmod.power.SkillSwap.ref(minecraft.player, kitShift) != null) {
                 // a Shift variant built in Montar Kit
@@ -110,8 +115,8 @@ public final class PowerHud {
             // a key holding another soul's skill (the Dungeon's Modo Caos, SkillSwap) shows that skill with Shift too
             boolean swapped = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(minecraft.player, slot) != null;
             // (Kokushibo's Shift + V with the normal sword is plain V: its own slot and cooldown show)
-            slots.add(shift && !swapped ? com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(minecraft.player, power,
-                    power.shiftSlot(power.slotKey(slot))) : slot);
+            slots.add(shift && !swapped ? com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.key(minecraft.player, power,
+                    com.starkinhon.battlegroundsmod.power.powers.MoonDemon.key(minecraft.player, power, power.shiftSlot(power.slotKey(slot)))) : slot);
         }
         for (int slot = 0; slot < PowerData.SLOT_COUNT; slot++) {
             int cooldown = data.cooldowns[slot];
@@ -628,7 +633,7 @@ public final class PowerHud {
         Component name = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(who, slot) != null
                 ? com.starkinhon.battlegroundsmod.power.SkillSwap.name(who, power, slot)
                 : secondUlt(power, slot) ? Component.translatable("ability.soulsbattlegrounds.gilgamesh.porta")
-                : com.starkinhon.battlegroundsmod.client.fx.LuffyFx.g5Key(power, who, slot) ? Component.translatable("ability.soulsbattlegrounds.rubber_boy.g5." + slot)
+                : com.starkinhon.battlegroundsmod.client.fx.LuffyFx.g5Key(power, who, slot) ? Component.translatable("ability.soulsbattlegrounds.rubber_boy." + (com.starkinhon.battlegroundsmod.client.fx.LuffyFx.giant(power, who) ? "gigante." : "g5.") + slot)
                 : com.starkinhon.battlegroundsmod.power.powers.MoonDemon.abilityName(power, who, slot);
         int width = font.width(name);
         int a = Math.max(8, Math.round(alpha * 255));

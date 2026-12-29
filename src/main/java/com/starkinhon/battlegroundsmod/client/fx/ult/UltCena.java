@@ -82,6 +82,8 @@ public final class UltCena {
     private static float eixo, relogio;
     private static final float[] PA = new float[2], PB = new float[2];
     private static float parcial, aberto = 1;
+    // the game's matrices of this frame, for the pieces the Giant's scenes bring
+    static Matrix4f vista, lente;
     // nothing of it reached the last frame (too far, inside an expansion): the old effects are the ones that show
     private static boolean apagado;
     private static long ultimo;
@@ -326,6 +328,21 @@ public final class UltCena {
         poe(new AtoKaminari(voo, frente, agora()));
     }
 
+    // Is the sky of one of the Gear 5 Giant's moves up?
+    public static boolean gigante() {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoGigante) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // One of the Gear 5 Giant's moves: its page already runs in G5Cena, this is only its sky.
+    static void gigante(G5Ceu golpe) {
+        poe(new AtoGigante(golpe, agora()));
+    }
+
     // Gojo's beating (SurraFx): the Blue lights up or the first punch lands.
     public static void surra(com.starkinhon.battlegroundsmod.client.fx.SurraFx.Luta luta) {
         poe(new AtoSurra(luta, agora()));
@@ -503,7 +520,7 @@ public final class UltCena {
         }
         for (int i = ATOS.size() - 1; i >= 0; i--) {
             UltAto a = ATOS.get(i);
-            if (a.dono == p.getId()) {
+            if (a.dono == p.getId() && !a.semCamera()) {
                 a.tempo(now);
                 if (p.hurtTime > 0 && a.t > UltAto.INI + .1f || a.cortado()) {
                     // hit: the camera comes back at once, the fight is theirs again
@@ -750,6 +767,7 @@ public final class UltCena {
             case "soco" -> new float[] {.95f, .97f, 1};
             case "kong" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
+            case "gigante" -> new float[] {.38f, .78f, 1.15f};
             case "surra" -> new float[] {.16f, .5f, 1.15f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
@@ -764,6 +782,8 @@ public final class UltCena {
         RenderTarget main = mc.getMainRenderTarget();
         int w = main.width, h = main.height;
         UltAto a = palco;
+        vista = event.getModelViewMatrix();
+        lente = event.getProjectionMatrix();
         float dia = dia(level);
         boolean teto = level.dimensionType().hasSkyLight();
         // from inside a cave the sky's dark doesn't reach
@@ -803,9 +823,9 @@ public final class UltCena {
 
         // loose blocks go in before the repaint, so the scene lights them like the ground they came from
         boolean mexeu = false;
-        Matrix4fStack vista = RenderSystem.getModelViewStack();
-        vista.pushMatrix();
-        vista.set(event.getModelViewMatrix());
+        Matrix4fStack pilha = RenderSystem.getModelViewStack();
+        pilha.pushMatrix();
+        pilha.set(event.getModelViewMatrix());
         RenderSystem.applyModelViewMatrix();
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
@@ -820,7 +840,7 @@ public final class UltCena {
             }
         } finally {
             RenderSystem.restoreProjectionMatrix();
-            vista.popMatrix();
+            pilha.popMatrix();
             RenderSystem.applyModelViewMatrix();
         }
         UltGl.begin();

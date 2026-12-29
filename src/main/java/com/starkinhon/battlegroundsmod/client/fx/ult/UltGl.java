@@ -47,11 +47,11 @@ final class UltGl {
     static final int SOLIDA = 0, SOMA = 1, ALFA = 2, CONTORNO = 3, ATRAS = 4, FRENTE = 5;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "surra"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra"};
     private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
-            "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola",
+            "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
@@ -123,7 +123,9 @@ final class UltGl {
             all.add(new String[] {"tela", "cena_" + c});
             all.add(new String[] {"tela", "vol_" + c});
         }
-        all.add(new String[] {"tela", "vol_kaminari2"});
+        for (String v : new String[] {"kaminari2", "gigante2", "gigante3"}) {
+            all.add(new String[] {"tela", "vol_" + v});
+        }
         for (String p : PECAS) {
             all.add(new String[] {p, p});
         }

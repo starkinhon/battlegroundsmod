@@ -1275,7 +1275,7 @@ public class PowerSelectScreen extends Screen {
         boolean temClip = clipDe(q, k.n()) >= 0;
         String st = inata(i) ? tr((ok ? "taught_inata." : "locked_inata.") + k.slot()) : mestre && (!ok || i == vestida) ? tr(ok ? "taught_kaioh" : "locked_kaioh")
                 : podeDespertar(i, k) && !filme ? tr("click_awaken_short") : filme ? "" : ok || !tem(i) || once ? temClip ? tr("click_preview") : ""
-                : i != vestida ? tr("locked_wear") : PowerData.isUlt(k.slot()) ? tr("locked_ult") : tr(SoulSync.formSlots(q).contains(k.slot()) ? "locked_form" : "locked_sync");
+                : i != vestida ? tr("locked_wear") : SoulSync.formSlots(q).contains(k.slot()) ? tr("locked_form") : tr(PowerData.isUlt(k.slot()) ? "locked_ult" : "locked_sync");
         p.solto(TINTA, x + 8, ny + 3, PW - 14, h, .28f * a);
         p.solto(fb, x + 6, ny, PW - 14, h, a);
         List<String> ns = p.quebra(k.nome(), lt, 5, false), ts = st.isEmpty() ? List.of() : p.quebra(st, lt, 3, false);

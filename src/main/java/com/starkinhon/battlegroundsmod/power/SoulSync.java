@@ -101,13 +101,13 @@ public final class SoulSync {
         return set == null ? List.of() : set.stream().sorted().toList();
     }
 
-    // Skills that come with a form of the soul (Luffy's Gear 5: its three Shift moves only exist inside it): awake with the
+    // Skills that come with a form of the soul (Luffy's Gear 5: its Shift moves only exist inside it): awake with the
     // skill that turns into it, nothing to spend on them.
     public static List<Integer> formSlots(Power power) {
         return com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) ? FORM : List.of();
     }
 
-    private static final List<Integer> FORM = List.of(PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2);
+    private static final List<Integer> FORM = List.of(PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2, PowerData.SLOT_SHIFT_ULT);
 
     public static boolean taught(Power power, int slot) {
         if (power == Powers.INATA) {
