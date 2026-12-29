@@ -1809,7 +1809,7 @@ public class PowerSelectScreen extends Screen {
                 tx = x + 10;
                 fila++;
             }
-            onde.add(new float[] {i, tx, ty + fila * 15, w});
+            onde.add(new float[] {i, tx, ty + fila * 17, w});
             tx += w + 3;
         }
         for (int j = mesmos.size() > 1 ? onde.size() - 1 : -1; j >= 0; j--) {
@@ -1840,7 +1840,7 @@ public class PowerSelectScreen extends Screen {
         for (int i = 0; i < TECLA.length; i++) {
             how = how.replace("{" + TECLA[i] + "}", keyLabel(s.power(), slotOf(i)));
         }
-        float hy = mesmos.size() > 1 ? ty + fila * 15 + 23 : ty + 10;
+        float hy = mesmos.size() > 1 ? ty + fila * 17 + 23 : ty + 10;
         List<String> hs = p.cabe(how, PW - 24, fila > 1 ? 1 : 2);
         for (int j = 0; j < hs.size(); j++) {
             p.texto(hs.get(j), x + 12, hy + j * 10, tinta, 3, -1, a, false);
