@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client;
 
+import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.skill.DestructionBopSpec;
 
 import net.minecraft.client.CameraType;
@@ -13,6 +14,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 
 // Bills' Destruction Bop, seen by the two fighters only: a low side shot of the freeze and the flick, pulling back and
@@ -29,34 +31,36 @@ public final class BopCutscene {
     private static int age;
     private static Vec3 origin = Vec3.ZERO;
     private static Vec3 forward = new Vec3(0, 0, 1);
-    private static double top;
-    private static Vec3 landed;
+    private static Vec3 high = Vec3.ZERO;
+    private static Vec3 hole = Vec3.ZERO;
+    private static int lockTicks;
+    private static boolean lockFacing;
+    private static float lockYaw;
 
     private BopCutscene() {
     }
 
-    public static void start(int caster, int target, boolean awakened, int endTick) {
+    public static void start(ModPayloads.BopCutscene move) {
         Minecraft minecraft = Minecraft.getInstance();
-        DestructionBopSpec next = DestructionBopSpec.get(awakened);
-        Entity casterEntity = minecraft.level == null ? null : minecraft.level.getEntity(caster);
-        Entity targetEntity = minecraft.level == null ? null : minecraft.level.getEntity(target);
+        DestructionBopSpec next = DestructionBopSpec.get(move.awakened());
+        Entity casterEntity = minecraft.level == null ? null : minecraft.level.getEntity(move.casterId());
+        Entity targetEntity = minecraft.level == null ? null : minecraft.level.getEntity(move.targetId());
         if (!next.cutscene().ativa() || casterEntity == null || targetEntity == null) {
             return;
         }
         if (casterId < 0) {
             CutsceneCamera.begin("bop");
         }
-        casterId = caster;
-        targetId = target;
+        casterId = move.casterId();
+        targetId = move.targetId();
         spec = next;
-        end = endTick;
+        end = move.endTick();
         age = 0;
-        origin = targetEntity.position();
-        top = origin.y;
-        landed = null;
-        Vec3 to = origin.subtract(casterEntity.position());
-        Vec3 flat = new Vec3(to.x, 0, to.z);
-        forward = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, casterEntity.getYRot()) : flat.normalize();
+        // The server's own spots: here both entities may still be gliding from where they were.
+        origin = move.origin();
+        forward = move.forward();
+        high = move.high();
+        hole = move.ground();
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         minecraft.options.hideGui = true;
     }
@@ -65,7 +69,34 @@ public final class BopCutscene {
         return casterId >= 0;
     }
 
+    // Whichever cutscene shows it (this one or the Editor de Cutscenes'), the two don't turn with the mouse until it ends,
+    // and whoever is hit keeps facing Bills: carried through the air their camera is free, and turning it turned the body
+    // everyone sees.
+    public static void lockLook(ModPayloads.BopCutscene move) {
+        LocalPlayer viewer = Minecraft.getInstance().player;
+        lockTicks = move.endTick();
+        lockFacing = viewer != null && viewer.getId() == move.targetId();
+        lockYaw = (float) (Mth.atan2(move.forward().x, -move.forward().z) * Mth.RAD_TO_DEG);
+    }
+
+    private static void tickLook() {
+        if (lockTicks <= 0) {
+            return;
+        }
+        lockTicks--;
+        LocalPlayer viewer = Minecraft.getInstance().player;
+        if (viewer == null || !viewer.isAlive() || !CutsceneCamera.anyOpen()) {
+            lockTicks = 0;
+        } else if (lockFacing) {
+            viewer.setYRot(lockYaw);
+            viewer.setXRot(0);
+            viewer.setYHeadRot(lockYaw);
+            viewer.setYBodyRot(lockYaw);
+        }
+    }
+
     public static void tick() {
+        tickLook();
         if (casterId < 0) {
             return;
         }
@@ -75,18 +106,21 @@ public final class BopCutscene {
             stop(minecraft);
             return;
         }
-        Entity target = minecraft.level.getEntity(targetId);
-        top = Math.max(top, target.getY());
-        if (landed == null && age >= spec.groundTick()) {
-            landed = target.position();
-        }
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
     }
 
     public static void stop(Minecraft minecraft) {
+        lockTicks = 0;
         casterId = -1;
         targetId = -1;
         CutsceneCamera.end("bop");
+    }
+
+    // The mouse turns nobody while the cutscene has the camera (this sensitivity makes vanilla's turn exactly zero).
+    public static void onTurn(CalculatePlayerTurnEvent event) {
+        if (lockTicks > 0) {
+            event.setMouseSensitivity(-0.2 / 0.6);
+        }
     }
 
     public static void onMovementInput(MovementInputUpdateEvent event) {
@@ -116,7 +150,7 @@ public final class BopCutscene {
         }
         double t = age + partialTick;
         Vec3 live = target.getPosition(partialTick).add(0, target.getBbHeight() * 0.5, 0);
-        double up = top - origin.y;
+        double up = high.y - origin.y;
         int flick = spec.flickTick();
         int vanish = spec.vanishTick();
         int appear = spec.appearTick();
@@ -154,11 +188,8 @@ public final class BopCutscene {
             look = shoulder;
         } else {
             // Cut wide, from the side of the diagonal, following them down; then backed off over the hole.
-            Vec3 throwEnd = world(0, 0, -spec.tapa().frente());
-            Vec3 middle = world(0, up * 0.5, -spec.tapa().frente() * 0.5);
-            Vec3 fallPos = middle.add(new Vec3(forward.z, 0, -forward.x).scale(11 + up * 0.4)).add(0, 1.5, 0);
-            Vec3 hole = landed != null ? landed : throwEnd;
             Vec3 left = new Vec3(forward.z, 0, -forward.x);
+            Vec3 fallPos = high.lerp(hole, 0.5).add(left.scale(11 + (high.y - hole.y) * 0.4)).add(0, 1.5, 0);
             Vec3 holePos = hole.add(left.scale(7)).add(forward.scale(4)).add(0, 4.5, 0);
             double k = smooth((t - ground) / 10);
             pos = fallPos.lerp(holePos, k);

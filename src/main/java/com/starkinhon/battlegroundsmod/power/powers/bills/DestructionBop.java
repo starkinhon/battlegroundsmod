@@ -50,6 +50,9 @@ public final class DestructionBop {
     // From showing up in front of the target to freezing it: 0.4 s to guard (rebalance 2026-11-20).
     private static final int TELL = 8;
 
+    // Higher than this off the floor the target counts as flying.
+    private static final double AIRBORNE = 3;
+
     private DestructionBop() {
     }
 
@@ -67,8 +70,8 @@ public final class DestructionBop {
 
         // He shows up in front of them and only freezes them TELL ticks later: that is the window to raise the guard
         // (rebalance 2026-11-20). Guarded from the front, the finger meets the guard and Bills is the one left open.
-        Vec3 seen = flatTo(caster, target);
-        Vec3 spot = standSpot(level, caster, floor(level, target.position(), target)
+        Vec3 seen = openSide(level, caster, target, flatTo(caster, target), spec);
+        Vec3 spot = standSpot(level, caster, base(level, target)
                 .subtract(seen.scale(Math.max(0.8, spec.alvo().distancia()))), caster.position());
         smoke(level, caster.position(), caster.getBbHeight());
         Fx.effects(level, SKILL, awakened, "sumir", caster, 0);
@@ -85,13 +88,13 @@ public final class DestructionBop {
             if (com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(target, caster)) {
                 return;
             }
-            bop(caster, level, data, awakened, spec, target);
+            bop(caster, level, data, awakened, spec, target, seen);
         });
         return true;
     }
 
     private static void bop(LivingEntity caster, ServerLevel level, PowerData data, boolean awakened, DestructionBopSpec spec,
-            LivingEntity target) {
+            LivingEntity target, Vec3 side) {
         // Out of the hakai ball (or any trap) first: one grab at a time (it blows up on them now).
         Capture.take(target);
         int flick = spec.flickTick();
@@ -106,11 +109,12 @@ public final class DestructionBop {
         int end = Math.max(land, ground) + Math.max(0, spec.cutscene().depoisTicks());
         data.busyTicks = land + 4;
 
-        // He comes from where he stood: forward points from him to the target.
-        Vec3 forward = flatTo(caster, target);
+        // Forward points from him to the target, kept from when he showed up: measured again here it came out backwards
+        // whenever the target ran past him during the TELL (he stands 1.3 blocks away), and the whole move turned around.
+        Vec3 forward = openSide(level, caster, target, side, spec);
         float faceTarget = yaw(forward);
         Vec3 start = target.position();
-        Vec3 floor = floor(level, start, target);
+        Vec3 floor = base(level, target);
         Vec3 high = ceiling(level, floor, spec.peteleco().altura(), target);
         // The slap throws them away from him: down and forward, back over where he first stood.
         Vec3 away = forward.scale(-1);
@@ -161,7 +165,8 @@ public final class DestructionBop {
         }
         if (spec.cutscene().ativa()) {
             for (ServerPlayer player : screens(caster, target)) {
-                PacketDistributor.sendToPlayer(player, new ModPayloads.BopCutscene(caster.getId(), target.getId(), awakened, end));
+                PacketDistributor.sendToPlayer(player, new ModPayloads.BopCutscene(caster.getId(), target.getId(), awakened, end,
+                        start, forward, high, groundAt));
             }
         }
         animation(caster, DestructionBopSpec.ANIM);
@@ -304,11 +309,39 @@ public final class DestructionBop {
         entity.hurtMarked = true;
     }
 
+    // The side he does the move from: the one asked for, or the nearest turn from it with room for him both in front of
+    // the target and behind it up there (against a wall he ended up inside it, or stayed where he was).
+    private static Vec3 openSide(ServerLevel level, LivingEntity caster, LivingEntity target, Vec3 side, DestructionBopSpec spec) {
+        Vec3 floor = base(level, target);
+        Vec3 high = ceiling(level, floor, spec.peteleco().altura(), target);
+        for (int turn : new int[] {0, 45, -45, 90, -90, 135, -135, 180}) {
+            Vec3 to = side.yRot(turn * Mth.DEG_TO_RAD);
+            Vec3 front = floor.subtract(to.scale(Math.max(0.8, spec.alvo().distancia())));
+            Vec3 air = high.add(to.scale(spec.tapa().atras())).add(0, spec.tapa().acima(), 0);
+            if (standSpot(level, caster, front, null) != null && fits(level, caster, air)) {
+                return to;
+            }
+        }
+        return side;
+    }
+
+    private static boolean fits(ServerLevel level, LivingEntity caster, Vec3 at) {
+        return level.noCollision(caster, caster.getBoundingBox().move(at.subtract(caster.position())));
+    }
+
+    // Where the move starts from: the floor under the target, or the target's own height when it is flying (on the floor
+    // far below, he was out of the shot and the flick sent it down instead of up).
+    private static Vec3 base(ServerLevel level, LivingEntity target) {
+        Vec3 pos = target.position();
+        Vec3 floor = floor(level, pos, target);
+        return pos.y - floor.y > AIRBORNE ? pos : floor;
+    }
+
     // Where he can stand at spot (same height, else a step up or down), or the fallback.
     private static Vec3 standSpot(ServerLevel level, LivingEntity caster, Vec3 spot, Vec3 fallback) {
         for (double dy : new double[] {0, 1, -1}) {
             Vec3 at = spot.add(0, dy, 0);
-            if (level.noCollision(caster, caster.getBoundingBox().move(at.subtract(caster.position())))) {
+            if (fits(level, caster, at)) {
                 return at;
             }
         }
