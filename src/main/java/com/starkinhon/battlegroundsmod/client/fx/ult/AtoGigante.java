@@ -93,6 +93,11 @@ final class AtoGigante extends UltAto {
     }
 
     @Override
+    boolean blocos(Vec3 cam) {
+        return !cortado() && peso() < 1 && com.starkinhon.battlegroundsmod.client.fx.LuffyMesh.under(UltCena.vista, UltCena.lente);
+    }
+
+    @Override
     void malhas() {
         if (!cortado() && com.starkinhon.battlegroundsmod.client.fx.LuffyMesh.early(UltCena.vista, UltCena.lente)) {
             solidas = true;

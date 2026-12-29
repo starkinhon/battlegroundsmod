@@ -112,6 +112,16 @@ public final class LuffyMesh {
         QUEUE.add(new Cmd(mesh, new Matrix4f(model), copy, sides, c.length(), order));
     }
 
+    // The same pieces into the plain picture the big scene is laid over: while the scene fades in or out it shows through,
+    // and he would be bald in it. Goes before early, which paints them again in the scene's own picture.
+    public static boolean under(Matrix4f view, Matrix4f proj) {
+        if (QUEUE.isEmpty() || !ready()) {
+            return false;
+        }
+        flush(false, view, proj, true);
+        return true;
+    }
+
     // What the bodies queued (his cloud hair and cuffs) goes into the big scene's picture, before its smoke: otherwise it
     // came out over the smoke that covers the rest of him. False when there was nothing.
     public static boolean early(Matrix4f view, Matrix4f proj) {
