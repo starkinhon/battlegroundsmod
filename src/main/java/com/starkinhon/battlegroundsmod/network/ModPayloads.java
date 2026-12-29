@@ -1690,14 +1690,25 @@ public final class ModPayloads {
     }
 
     // Server -> client: the Destruction Bop's cutscene for the two fighters; endTick is when the camera starts going back.
-    public record BopCutscene(int casterId, int targetId, boolean awakened, int endTick) implements CustomPacketPayload {
+    // The spots of the move go along (where the target stood, from Bills to it, the top of the flight, where it lands): on
+    // the client the two are still gliding to where the server put them, and measured there the shots came out turned.
+    public record BopCutscene(int casterId, int targetId, boolean awakened, int endTick, Vec3 origin, Vec3 forward, Vec3 high,
+            Vec3 ground) implements CustomPacketPayload {
         public static final Type<BopCutscene> TYPE = payloadType("bop_cutscene");
-        public static final StreamCodec<ByteBuf, BopCutscene> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, BopCutscene::casterId,
-                ByteBufCodecs.VAR_INT, BopCutscene::targetId,
-                ByteBufCodecs.BOOL, BopCutscene::awakened,
-                ByteBufCodecs.VAR_INT, BopCutscene::endTick,
-                BopCutscene::new);
+        public static final StreamCodec<ByteBuf, BopCutscene> STREAM_CODEC = StreamCodec.of(
+                (buf, b) -> {
+                    ByteBufCodecs.VAR_INT.encode(buf, b.casterId());
+                    ByteBufCodecs.VAR_INT.encode(buf, b.targetId());
+                    ByteBufCodecs.BOOL.encode(buf, b.awakened());
+                    ByteBufCodecs.VAR_INT.encode(buf, b.endTick());
+                    VEC3.encode(buf, b.origin());
+                    VEC3.encode(buf, b.forward());
+                    VEC3.encode(buf, b.high());
+                    VEC3.encode(buf, b.ground());
+                },
+                buf -> new BopCutscene(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+                        ByteBufCodecs.BOOL.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), VEC3.decode(buf), VEC3.decode(buf),
+                        VEC3.decode(buf), VEC3.decode(buf)));
 
         @Override
         public Type<BopCutscene> type() {
@@ -3119,7 +3130,7 @@ public final class ModPayloads {
         registrar.playToClient(GrabCutscene.TYPE, GrabCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.grabCutscene(payload.casterId(), payload.targetId(), payload.awakened(), payload.impactTick())));
         registrar.playToClient(BopCutscene.TYPE, BopCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.bopCutscene(payload.casterId(), payload.targetId(), payload.awakened(), payload.endTick())));
+                () -> ClientHooks.bopCutscene(payload)));
         registrar.playToClient(HideEntity.TYPE, HideEntity.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.hideEntity(payload.entityId(), payload.ticks())));
         registrar.playToClient(AshDeath.TYPE, AshDeath.STREAM_CODEC, (payload, context) -> context.enqueueWork(

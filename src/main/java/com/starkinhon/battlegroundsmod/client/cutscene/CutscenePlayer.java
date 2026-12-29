@@ -50,6 +50,8 @@ public final class CutscenePlayer {
     private static Vec3 forward = new Vec3(0, 0, 1);
     private static Vec3 casterStart = Vec3.ZERO;
     private static Vec3 targetStart;
+    // Whether the server said where the scene stands (see start).
+    private static boolean placed;
     private static Vec3 casterLast = Vec3.ZERO;
     private static Vec3 targetLast;
     // Worked out with the camera each frame, for the roll and zoom events that come after it.
@@ -63,6 +65,13 @@ public final class CutscenePlayer {
 
     // Starts the editor's cutscene of this skill if there is one; false leaves the skill to its own cutscene.
     public static boolean start(String skillId, int caster, int target, boolean onlyCamera) {
+        return start(skillId, caster, target, onlyCamera, null, null);
+    }
+
+    // targetAt and towards: where the target stands and the way from the caster to it, as the server has them. A skill that
+    // has just teleported someone must send them: here that body is still gliding over from where it was, and a scene
+    // measured from it comes out turned, even back to front (Bills' X, Stark 2026-12-28). null: measured here.
+    public static boolean start(String skillId, int caster, int target, boolean onlyCamera, Vec3 targetAt, Vec3 towards) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return false;
@@ -95,6 +104,11 @@ public final class CutscenePlayer {
         casterStart = casterLast = casterEntity.position();
         targetStart = targetLast = targetEntity != null ? targetEntity.position() : null;
         Vec3 flat = targetStart == null ? Vec3.ZERO : new Vec3(targetStart.x - casterStart.x, 0, targetStart.z - casterStart.z);
+        placed = targetAt != null && towards != null && targetStart != null;
+        if (placed) {
+            targetStart = targetLast = targetAt;
+            flat = towards;
+        }
         forward = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, casterEntity.getYRot()) : flat.normalize();
         origin = next.fromTarget() && targetStart != null ? targetStart : casterStart;
         PUSHED.clear();
@@ -125,7 +139,7 @@ public final class CutscenePlayer {
         }
         // A cutscene measured from the target settles its origin on where the target really stands once the skill has
         // pinned it: the first position seen can still be mid-jump or catching up on this client.
-        if (age <= SETTLE_TICKS && data.fromTarget() && targetId >= 0) {
+        if (!placed && age <= SETTLE_TICKS && data.fromTarget() && targetId >= 0) {
             Entity target = minecraft.level.getEntity(targetId);
             if (target != null) {
                 targetStart = targetLast = target.position();

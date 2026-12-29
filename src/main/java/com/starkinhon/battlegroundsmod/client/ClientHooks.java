@@ -226,14 +226,21 @@ public final class ClientHooks {
         ShoulderCutscene.start(casterId, targetId, ticks);
     }
 
-    public static void bopCutscene(int casterId, int targetId, boolean awakened, int endTick) {
+    public static void bopCutscene(com.starkinhon.battlegroundsmod.network.ModPayloads.BopCutscene move) {
         if (com.starkinhon.battlegroundsmod.client.fx.DomainScene.blocksCutscenes()) {
             return;
         }
-        if (CutscenePlayer.start("bills.destruction_bop", casterId, targetId, false)) {
+        BopCutscene.lockLook(move);
+        // The editor's shots point at fixed spots, made for the whole 12-block flight and the fall 9 blocks back on flat
+        // ground: under a ceiling, against a wall or in the air they looked at nothing. There the hand-made one plays,
+        // which follows the real spots.
+        var tempos = com.starkinhon.battlegroundsmod.skill.DestructionBopSpec.get(move.awakened());
+        net.minecraft.world.phys.Vec3 fall = move.origin().subtract(move.forward().scale(tempos.tapa().frente()));
+        if (Math.abs(move.high().y - move.origin().y - tempos.peteleco().altura()) < 1.5 && fall.distanceTo(move.ground()) < 2
+                && CutscenePlayer.start("bills.destruction_bop", move.casterId(), move.targetId(), false, move.origin(), move.forward())) {
             return;
         }
-        BopCutscene.start(casterId, targetId, awakened, endTick);
+        BopCutscene.start(move);
     }
 
     public static void grabCutscene(int casterId, int targetId, boolean awakened, int impactTick) {
