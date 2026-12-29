@@ -1,0 +1,109 @@
+# Luffy: a camera em terceira pessoa se afasta nos Gears 3 (metade), 4 e 5 e volta quando eles acabam (client/GearCamera).
+# Com Shoulder Surfing: runClient normal. So com a camera de combate do mod: -PnoDevMods -PsoDev.
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/effect give @s minecraft:resistance infinite 4 true
+/soul escolher rubber_boy
+/soul semcooldown true
+/devc chat off
+/devc vista terceira
+/tp @s 0 -60 0 0 0
+/kill @e[type=!player]
+espera 40
+/summon husk 0 -60 7 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],Tags:["alvo"],attributes:[{id:"minecraft:generic.max_health",base:5000}],Health:5000f}
+/summon husk 4 -60 12 {PersistenceRequired:1b,NoAI:1b,Rotation:[180f,0f],Tags:["b"]}
+espera 20
+/devc olhar 0 3
+espera 20
+/devc print g4/01-base
+/devc tecla h 2
+espera 6
+/devc tecla h 2
+espera 25
+/devc print g4/02-gear3
+/devc tecla h 2
+espera 5
+/devc print g4/03-abre-a
+espera 5
+/devc print g4/03-abre-b
+espera 30
+/devc print g4/04-gear4
+# golpes
+/devc tecla z 2
+espera 8
+/devc print g4/05-z
+espera 40
+/devc tecla x 2
+espera 14
+/devc print g4/06-x
+espera 60
+/tp @e[tag=alvo] 0 -60 7
+/devc olhar 0 3
+/devc tecla v 2
+espera 14
+/devc print g4/07-v-a
+espera 14
+/devc print g4/07-v-b
+espera 50
+/devc olhar 0 35
+espera 6
+/devc print g4/08-olha-baixo
+/devc olhar 0 -35
+espera 6
+/devc print g4/09-olha-cima
+# parede logo atras
+/fill -6 -60 -4 6 -50 -4 stone
+/devc olhar 0 3
+espera 10
+/devc print g4/10-parede
+/fill -6 -60 -4 6 -50 -4 air
+espera 20
+/devc vista frente
+espera 5
+/devc print g4/11-frente
+/devc vista primeira
+espera 5
+/devc print g4/12-primeira
+/devc vista terceira
+espera 2
+/devc print g4/13-volta-f5
+# desce ate a base (Shift+H)
+/devc tecla shift 60
+espera 4
+/devc tecla h 2
+espera 8
+/devc print g4/14-descendo
+espera 20
+/devc print g4/15-gear3
+/devc tecla h 2
+espera 6
+/devc tecla h 2
+espera 25
+/devc print g4/16-base
+espera 30
+# Gear 5
+/soul carregar
+espera 5
+/devc tecla b 2
+espera 50
+/devc print g4/20-gear5
+/devc tecla frente 30
+espera 20
+/devc print g4/21-gear5-anda
+espera 20
+/tp @s 0 -60 0 0 3
+espera 5
+/devc tecla z 2
+espera 8
+/devc print g4/22-gear5-z
+espera 50
+/devc tecla c 2
+espera 20
+/devc print g4/23-gear5-c
+espera 60
+/soul escolher rubber_boy
+sair

@@ -216,6 +216,13 @@ public final class LuffyFx {
         HakiFx.clear();
     }
 
+    // The Gear that Luffy is in now, 2 to 5, or 0 (client/GearCamera).
+    public static int gear(int id) {
+        Body b = BODIES.get(id);
+        double now = ScreenFx.now();
+        return b == null ? 0 : b.g5Until > now ? 5 : b.onUntil > now ? b.onGear + 1 : 0;
+    }
+
     // ---------- small math ----------
 
     private static double rnd() {

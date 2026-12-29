@@ -77,7 +77,7 @@ public final class FxConfig {
     // The light camera of the big ults (client/fx/ult/UltCena): it opens and tilts up while yours is on, and comes back at once
     // when you are hit. Only for whoever used the attack.
     public static final ModConfigSpec.BooleanValue ULT_CAMERA = BUILDER
-            .comment("Your third person camera opens up during your biggest attacks (Meteor, Purple, Planetary Destruction...). Aim and controls stay the same.")
+            .comment("Your third person camera opens up during your biggest attacks (Meteor, Purple, Planetary Destruction...) and stays further back in the Gears 3, 4 and 5. Aim and controls stay the same.")
             .define("ultCamera", true);
     // Night vision by itself when the light at the player's eyes is zero or nearly (client/fx/NightSight, Stark 2026-12-03).
     public static final ModConfigSpec.BooleanValue AUTO_NIGHT_VISION = BUILDER
