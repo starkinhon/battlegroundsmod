@@ -255,15 +255,17 @@ public final class ScreenFx {
         boolean warp = FxConfig.on(FxConfig.DISTORTION) && warping();
         float blur = FxConfig.on(FxConfig.RADIAL_BLUR) ? blurAt(now) : 0;
         boolean real = Realismo.active();
-        boolean colonia = ColoniaAirFx.gradeOn();
-        boolean shibuya = ShibuyaAirFx.gradeOn();
-        boolean kyoto = KyotoAirFx.gradeOn();
-        boolean templo = TemploAirFx.gradeOn();
-        boolean hanami = HanamiAirFx.gradeOn();
-        boolean aldeia = AldeiaAirFx.gradeOn();
-        boolean dagon = DagonAirFx.gradeOn();
-        boolean jogo = JogoAirFx.gradeOn();
-        boolean floresta = FlorestaAirFx.gradeOn();
+        // (Sukuna's open Domain has colours of its own: a biome's grade would stain its black and its white)
+        boolean air = !com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.sozinha();
+        boolean colonia = air && ColoniaAirFx.gradeOn();
+        boolean shibuya = air && ShibuyaAirFx.gradeOn();
+        boolean kyoto = air && KyotoAirFx.gradeOn();
+        boolean templo = air && TemploAirFx.gradeOn();
+        boolean hanami = air && HanamiAirFx.gradeOn();
+        boolean aldeia = air && AldeiaAirFx.gradeOn();
+        boolean dagon = air && DagonAirFx.gradeOn();
+        boolean jogo = air && JogoAirFx.gradeOn();
+        boolean floresta = air && FlorestaAirFx.gradeOn();
         if (!warp && blur <= 0 && !real && !colonia && !shibuya && !kyoto && !templo && !hanami && !aldeia && !dagon && !jogo && !floresta) {
             return;
         }

@@ -45,15 +45,18 @@ final class UltGl {
     // (an ink outline: the same shape a little bigger, behind the shape), over but only where something hides it, over whatever
     // stands there
     static final int SOLIDA = 0, SOMA = 1, ALFA = 2, CONTORNO = 3, ATRAS = 4, FRENTE = 5;
+    // solid with only the faces turned away from the eye; solid pulled a little to the eye, to sit on what it would fight with
+    static final int FUNDO = 6, PUXA = 7;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra", "aberta"};
     private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha", "g5_tinta", "g5_crista", "g5_luar",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
-            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa"};
+            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa",
+            "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
@@ -286,11 +289,21 @@ final class UltGl {
 
     // One pass over the whole of the target that is bound now.
     static void screen(String frag, Vals common, Vals own, boolean blend) {
+        screen(frag, common, own, blend, false);
+    }
+
+    // depth: the pass says how deep each pixel is too (gl_FragDepth).
+    static void screen(String frag, Vals common, Vals own, boolean blend, boolean depth) {
         if (!use("tela", frag, common, own)) {
             return;
         }
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
+        if (depth) {
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(GL11.GL_ALWAYS);
+        } else {
+            RenderSystem.disableDepthTest();
+        }
+        RenderSystem.depthMask(depth);
         if (blend) {
             RenderSystem.enableBlend();
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -301,6 +314,9 @@ final class UltGl {
             triangle = new Mesh(new int[] {0, 1, 2}).data(0, 3, -1, -1, 0, 3, -1, 0, -1, 3, 0);
         }
         triangle.draw(0);
+        if (depth) {
+            RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        }
     }
 
     // A mesh in the world. count: how many copies of it (0 = it has no instances).
@@ -310,7 +326,7 @@ final class UltGl {
         }
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(mode == ATRAS ? GL11.GL_GREATER : mode == FRENTE ? GL11.GL_ALWAYS : GL11.GL_LEQUAL);
-        boolean solida = mode == SOLIDA || mode == CONTORNO;
+        boolean solida = mode == SOLIDA || mode == CONTORNO || mode == FUNDO || mode == PUXA;
         RenderSystem.depthMask(solida);
         if (solida) {
             RenderSystem.disableBlend();
@@ -319,12 +335,24 @@ final class UltGl {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
                     mode == SOMA ? GlStateManager.DestFactor.ONE : GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         }
-        if (mode == CONTORNO) {
+        if (mode == CONTORNO || mode == FUNDO) {
             RenderSystem.enableCull();
         }
+        if (mode == FUNDO) {
+            GL11.glCullFace(GL11.GL_FRONT);
+        } else if (mode == PUXA) {
+            RenderSystem.enablePolygonOffset();
+            RenderSystem.polygonOffset(-4, -4);
+        }
         mesh.draw(count);
-        if (mode == CONTORNO) {
+        if (mode == CONTORNO || mode == FUNDO) {
             RenderSystem.disableCull();
+        }
+        if (mode == FUNDO) {
+            GL11.glCullFace(GL11.GL_BACK);
+        } else if (mode == PUXA) {
+            RenderSystem.polygonOffset(0, 0);
+            RenderSystem.disablePolygonOffset();
         }
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
     }

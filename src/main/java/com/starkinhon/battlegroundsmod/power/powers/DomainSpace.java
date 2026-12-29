@@ -46,13 +46,13 @@ public final class DomainSpace {
     public static boolean release(LivingEntity entity, boolean putBack) {
         boolean gojo = InfiniteVoid.release(entity, putBack);
         boolean itadori = com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.release(entity, putBack);
-        return ShrineDomain.release(entity, putBack) | gojo | itadori;
+        return ShrineDomain.release(entity, putBack) | com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.release(entity) | gojo | itadori;
     }
 
     // Every expansion who is caught in shatters, whoever opened it: everybody in it goes back to the world, each where they
     // were taken from (the Joy Boy boss, beaten the first time inside one). True when there was one.
     public static boolean quebra(LivingEntity who) {
-        return InfiniteVoid.quebra(who) | ShrineDomain.quebra(who) | com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.quebra(who);
+        return InfiniteVoid.quebra(who) | ShrineDomain.quebra(who) | com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.quebra(who) | com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.quebra(who);
     }
 
     // Caught in one, up in its space or still on the way there or back.
@@ -67,6 +67,7 @@ public final class DomainSpace {
         InfiniteVoid.abortFor(caster);
         com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.end(caster);
         ShrineDomain.end(caster);
+        com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.end(caster);
     }
 
     // spot is on the floor of the expansion entity is up in (a blink lands there as on the ground).

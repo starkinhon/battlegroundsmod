@@ -450,7 +450,7 @@ public abstract class SoulBoss extends Monster {
             return;
         }
         unstickInvisible();
-        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(this)
+        if (com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(this) || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.blocks(this)
                 || com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.blocks(this)) {
             // Caught in Gojo's domain: no moves, nothing until it shatters.
             return;

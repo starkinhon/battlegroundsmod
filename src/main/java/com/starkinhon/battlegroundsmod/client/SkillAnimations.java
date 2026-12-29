@@ -274,6 +274,8 @@ public final class SkillAnimations {
             // The Santuário waiting on those resisting (the escape): Sukuna keeps his sign, the pose stands at the end of
             // the wave and goes on with the cutscene when it opens (Stark 2026-11-23).
             raw -= com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.poseDelay(entity.getId());
+            // the open one runs on its scene's own clock, slower than the game's, and he keeps the sign to the first cut
+            raw = com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.pose(entity.getId(), raw, keyframed.endTicks());
         }
         return PINNED.contains(entity.getId()) ? Math.min(raw, pinned(keyframed)) : raw;
     }

@@ -78,7 +78,7 @@ public final class DevComandos {
             "/dev repetir <ticks> <comando>  - roda o comando a cada N ticks (/dev repetir parar)",
             "/dev depois <ticks> <comando>  - roda o comando uma vez daqui N ticks",
             "/dev preparar  - dia fixo, sem chuva, sem mobs nascendo",
-            "/dev info <alvos>  - vida, posição, alvo, travas (também vai pro latest.log)",
+            "/dev info <alvos>  - vida, posição, recargas, alvo, travas (também vai pro latest.log)",
             "/dev tecnica <id> [tirar]  - ensina (ou tira) uma técnica de universo pra você (ex.: voo, sennin, reversao)",
             "/dev irbioma <bioma> [vez]  - vai pro ponto mais alto de um pedaço do bioma (panoramas do menu)",
             "/dev voo  - modo de jogo, mayfly, voando, velocidade do voo, posição e velocidade (vai pro latest.log)",
@@ -655,6 +655,7 @@ public final class DevComandos {
                 PowerData data = living.getData(ModAttachments.POWER);
                 if (!data.power.isEmpty()) {
                     s.append(" poder=").append(data.power).append(" ocupado=").append(data.busyTicks);
+                    s.append(" recargas=").append(java.util.Arrays.toString(data.cooldowns));
                 }
             }
             if (e instanceof Mob mob) {
