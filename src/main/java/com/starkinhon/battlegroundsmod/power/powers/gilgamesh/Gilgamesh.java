@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
 // https://claude.ai/artifact/H9rWnfrYcGsw7qCKZftduu): the game repeats its timeline (seconds x 20), its numbers and its look
 // (client/fx/gg). The weapons are of golden neon (Stark 2026-12-23), 20 of them, never the same twice in a row.
 //   Z Portao da Babilonia (Portao): tapped, three portals and three weapons; held, a wall of 38 portals behind him.
-//   X Enkidu (Enkidu): seven portals round the target, chains that go slack, wind and pull tight; then the slam.
+//   X Enkidu (Enkidu): seven portals round the target, chains that go slack, wind and pull tight; X again, the slam.
 //   C Chuva do Rei (Chuva): 90 portals in the sky, the weapons fall from the edge in, and last a sword like a tower.
 //   V Enuma Elish (Enuma), the ult: Ea, the whirl, the cut of 104 blocks, the crater at its end, the torn space.
 //   B Vimana (Vimana): the ship of gold and emerald, flown by him; click shoots, B again throws the ship at the aim.

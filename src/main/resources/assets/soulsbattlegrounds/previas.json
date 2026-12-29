@@ -91,7 +91,7 @@
 "gilgamesh":[
 {"f":"gilgamesh_z1.mp4","n":0,"b":65791,"h":"828d7c2fc8d3ca3af86c05c367f5ace01ad8b6e245be861ba10a0964b7f7f330","v":["Toque","Tap"],"c":["Aperte {Z}","Press {Z}"]},
 {"f":"gilgamesh_z2_2.mp4","n":0,"b":504052,"h":"36abeaf413711a6dbd9f4b15a0288af3314b4ea619889dfdab5233210a68ad4b","v":["38 portais","38 portals"],"c":["Segure {Z}","Hold {Z}"]},
-{"f":"gilgamesh_x.mp4","n":1,"b":163209,"h":"95ee092c2e8803a7d233bfc18739e7651f1f1158cd9aefc74641635d2a271405","v":["Correntes","Chains"],"c":["Aperte {X}","Press {X}"]},
+{"f":"gilgamesh_x.mp4","n":1,"b":163209,"h":"95ee092c2e8803a7d233bfc18739e7651f1f1158cd9aefc74641635d2a271405","v":["Correntes","Chains"],"c":["{X} prende; {X} de novo derruba","{X} binds; {X} again slams"]},
 {"f":"gilgamesh_c.mp4","n":2,"b":338671,"h":"e53483cb5bf8619eb8187420e85e28092a56a15c691fe7f65a587fd46d23ca48","v":["Chuva","Rain"],"c":["Aperte {C}","Press {C}"]},
 {"f":"gilgamesh_v.mp4","n":3,"b":946167,"h":"9799f4b69f2d0671049c7b08344f669ac04e9332e256ef18a061d3067034043b","v":["Ea","Ea"],"c":["Aperte {V}","Press {V}"]},
 {"f":"gilgamesh_b.mp4","n":4,"b":102803,"h":"14afa6f9877f503621ba0c497f8d67037a35f81f025e180393cc887e1874294d","v":["Nave","Ship"],"c":["{B} chama; {B} de novo arremessa","{B} to call; {B} again to throw"]},
@@ -209,7 +209,7 @@
 "kame":[
 {"f":"kame_z1.mp4","n":0,"b":136942,"h":"164b736fa010a3224c50aea236cf955cf87ee1e25d09556d5157f4398257c25b","v":["Esquiva","Dodge"],"c":["{Z} enquanto apanha","{Z} while being hit"]},
 {"f":"kame_z2.mp4","n":0,"b":81353,"h":"2e80106c198324a5c2580cf006183fe0e6ed0f88b207b8aba1558c951ddd448d","v":["Palmada","Palm strike"],"c":["{Z} e depois {Z} de novo","{Z}, then {Z} again"]},
-{"f":"kame_x.mp4","n":1,"b":237549,"h":"896e705fa4e5b33e9fba9f5fe2a5fd0c425eaa49721237e53074124d45ed13d0","v":["Max Power","Max Power"],"c":["{X} e depois {X} de novo","{X}, then {X} again"]},
+{"f":"kame_x.mp4","n":1,"b":237549,"h":"896e705fa4e5b33e9fba9f5fe2a5fd0c425eaa49721237e53074124d45ed13d0","v":["Max Power","Max Power"],"c":["{X} e depois {X} de novo","{X} binds; {X} again slams"]},
 {"f":"kame_c.mp4","n":2,"b":214327,"h":"28ce6393d14c59d3ab7a2e0e27f6a6ef25fe26f0320edf3f65cf9907d72bb825","v":["Raios","Lightning"],"c":["Aperte {C}","Press {C}"]},
 {"f":"kame_v1.mp4","n":3,"b":429761,"h":"accc387f66291cfc7ff23a235307c4c0e7a3cee3d0849189d60a31c3e649f916","v":["Selar","Seal"],"c":["{C} e logo depois {V}","{C}, then {V}"]},
 {"f":"kame_v2.mp4","n":3,"b":323272,"h":"54d7cfca438ff59c15bb5092b3168911cdd0a658da2873adaf4fd4d2989372b5","v":["Finalizar","Finish"],"c":["Alvo com 10% de vida ou menos","Target at 10% health or less"]}],
@@ -223,7 +223,7 @@
 {"f":"naruto_z1.mp4","n":0,"b":104081,"h":"8c5755b7b2573f1ebc14ed33bdaf963593d5ff53153f61303a27f90d2d668d47","v":["Toque","Tap"],"c":["Aperte {Z}","Press {Z}"]},
 {"f":"naruto_z2.mp4","n":0,"b":90230,"h":"f4a7f20af3703bed2551835e99fd511b62e8fe3fcadc4157a174b0d876b0be22","v":["Com clones","With clones"],"c":["{X} e depois {Z}","{X}, then {Z}"]},
 {"f":"naruto_x1.mp4","n":1,"b":84531,"h":"cfccc36817f4d3980715428ea4cc93db0bd03a8e3f1fc4a9258a747aecfa2e6e","v":["Clones","Clones"],"c":["Aperte {X}","Press {X}"]},
-{"f":"naruto_x2.mp4","n":1,"b":147346,"h":"2e83848c4d98d6344964eeab561703cc6b8d0976cd060c33ecfdfed9bfc926e9","v":["Troca","Swap"],"c":["{X} e depois {X} de novo","{X}, then {X} again"]},
+{"f":"naruto_x2.mp4","n":1,"b":147346,"h":"2e83848c4d98d6344964eeab561703cc6b8d0976cd060c33ecfdfed9bfc926e9","v":["Troca","Swap"],"c":["{X} e depois {X} de novo","{X} binds; {X} again slams"]},
 {"f":"naruto_c.mp4","n":2,"b":164589,"h":"20117a2e7f78a76e9f67eb9f6ff810ab86177f1f32a01616c0c6fe40edebc416","v":["Rendan","Rendan"],"c":["Aperte {C}","Press {C}"]},
 {"f":"naruto_v1.mp4","n":3,"b":103513,"h":"c2745551c772d3f5d2150a51c88e8af0bc1686a268981cfecc9e432e4f19bc9c","v":["Modo Sábio","Sage Mode"],"c":["Aperte {V}","Press {V}"]},
 {"f":"naruto_v2.mp4","n":3,"b":103640,"h":"786d7ece3c4d3bb3a7da2722af2e7e79b55f7a3b60c7ab49c371a6923f95b552","v":["Rasenshuriken","Rasenshuriken"],"c":["{V} no Modo Sábio","{V} in Sage Mode"]},
@@ -246,7 +246,7 @@
 "gaara":[
 {"f":"gaara_z1.mp4","n":0,"b":102432,"h":"c20f6670949493a9b05707024222f160643c207c517ede490b8ce70218b9ea38","v":["Toque","Tap"],"c":["Aperte {Z}","Press {Z}"]},
 {"f":"gaara_z2.mp4","n":0,"b":64255,"h":"47e62b32d7be635fd15f3fac464169a324931e05a77bbda47dc2eceaedbbf8b9","v":["Agarrar","Grab"],"c":["Segure {Z}","Hold {Z}"]},
-{"f":"gaara_x.mp4","n":1,"b":111150,"h":"64fe3bf254c944be96e3b52621ea997c81fca82d579f240911fa0ac6cbd4490b","v":["Caixão","Coffin"],"c":["{X} e depois {X} de novo","{X}, then {X} again"]},
+{"f":"gaara_x.mp4","n":1,"b":111150,"h":"64fe3bf254c944be96e3b52621ea997c81fca82d579f240911fa0ac6cbd4490b","v":["Caixão","Coffin"],"c":["{X} e depois {X} de novo","{X} binds; {X} again slams"]},
 {"f":"gaara_c.mp4","n":2,"b":93021,"h":"7e4ce87128e093ff3dbd7eacfbc695ffd8e858b7c701dced249f27a267c14bec","v":["Voar","Fly"],"c":["{C} sobe, {C} de novo pousa","{C} to take off, {C} again to land"]},
 {"f":"gaara_v.mp4","n":3,"b":100256,"h":"9ce4ecdaa302fe0da20ad685d369c4084aca1b23661bd9fdfe40996388355ac6","v":["Funeral","Burial"],"c":["Aperte {V}","Press {V}"]},
 {"f":"gaara_b1.mp4","n":4,"b":47846,"h":"9c73aa27c6a87b317ef4b715d65dcd60d321c79ff7edd44f6754bfd124160588","v":["Armadilha","Trap"],"c":["Aperte {B}","Press {B}"]},
@@ -278,7 +278,7 @@
 {"f":"itadori_sv.mp4","n":8,"b":519181,"h":"1aa5b6e24e010dab63651579df972f5494942a11b724cee6720250a34e502639","v":["Expansão","Expansion"],"c":["Shift + {V}","Shift + {V}"]}],
 "choso":[
 {"f":"choso_z.mp4","n":0,"b":110631,"h":"a05be440f54fa911e073a669752338239e0e73a572d875dfb30396fd164c5f33","v":["Carregado","Charged"],"c":["Segure {Z} e solte","Hold {Z}, then release"]},
-{"f":"choso_x.mp4","n":1,"b":120472,"h":"252272fb00ddd25bf895e1f8ca87cc3594bff691ed746ec977d7136dfb30baed","v":["Órbitas","Orbits"],"c":["{X} e depois {X} de novo","{X}, then {X} again"]},
+{"f":"choso_x.mp4","n":1,"b":120472,"h":"252272fb00ddd25bf895e1f8ca87cc3594bff691ed746ec977d7136dfb30baed","v":["Órbitas","Orbits"],"c":["{X} e depois {X} de novo","{X} binds; {X} again slams"]},
 {"f":"choso_c1.mp4","n":2,"b":41467,"h":"b986e7826f44d2d71adce0b30e7bda0d42d160c5e8c09d56bb63bb9b6819ae3e","v":["Amarrar","Tie"],"c":["Aperte {C}","Press {C}"]},
 {"f":"choso_c2.mp4","n":2,"b":110584,"h":"d43a2a8fd3200cf296d5df0417ad739895aa33b62c7b94e46deafbf626004d7a","v":["Puxar","Pull"],"c":["{C} e depois {C} de novo","{C}, then {C} again"]},
 {"f":"choso_v.mp4","n":3,"b":90486,"h":"ad5d4ce5dce7546c6eddbeed23ce9c259fd2f2f129832d14f65c59a8667dea53","v":["Máximo","Maximum"],"c":["Aperte {V}","Press {V}"]},

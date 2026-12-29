@@ -1,0 +1,72 @@
+# Gilgamesh, Enkidu (X): prende 3 s; X de novo joga no chao; sem o segundo X solta; Z com o alvo preso; o X apertado cedo.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/time set noon
+/gamemode survival
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/dev soltar
+/kill @e[type=!player]
+/soul escolher gilgamesh
+/effect give @s minecraft:resistance 6000 4 true
+/tp @s 0.5 -60 0.5 0 0
+/summon husk 0.5 -60 14.5 {PersistenceRequired:1b,attributes:[{id:"minecraft:generic.max_health",base:1000}],Health:1000f}
+/dev passivo @e[type=husk]
+espera 60
+/devc camera fixa 8 -56 -4 28 8
+# 1: so prende. O alvo fica no ar ate +80 e cai sozinho
+/devc marca so_prende
+/dev mirar @e[type=husk,limit=1]
+espera 4
+/dev info @e[type=husk]
+/devc tecla x 2
+espera 34
+/dev info @e[type=husk]
+/devc print corrente/1_preso
+espera 40
+/dev info @e[type=husk]
+/devc print corrente/1_ainda_preso
+espera 20
+/dev info @e[type=husk]
+/devc print corrente/1_solto
+espera 20
+/dev info @e[type=husk]
+espera 270
+# 2: X de novo joga no chao
+/devc marca derruba
+/dev mirar @e[type=husk,limit=1]
+espera 4
+/dev info @e[type=husk]
+/devc tecla x 2
+espera 40
+/devc print corrente/2_preso
+/devc tecla x 2
+espera 5
+/devc print corrente/2_puxa
+espera 4
+/devc print corrente/2_chao
+espera 12
+/dev info @e[type=husk]
+/devc print corrente/2_depois
+espera 330
+# 3: Z com o alvo preso e depois X
+/devc marca z_no_preso
+/dev mirar @e[type=husk,limit=1]
+espera 4
+/dev info @e[type=husk]
+/devc tecla x 2
+espera 30
+/devc tecla z 2
+espera 22
+/dev info @e[type=husk]
+/devc print corrente/3_z
+espera 6
+/devc tecla x 2
+espera 20
+/dev info @e[type=husk]
+/devc print corrente/3_depois
+espera 20
+/devc marca fim
+sair

@@ -65,7 +65,11 @@ public final class PressAgain {
     private record Early(int[] keys, BiPredicate<ServerPlayer, ServerLevel> on) {
     }
 
-    private record Skill(String owner, int slot, BiPredicate<ServerPlayer, ServerLevel> on) {
+    // running: its second press is taken with the cooldown running, on whatever key holds it.
+    private record Skill(String owner, int slot, BiPredicate<ServerPlayer, ServerLevel> on, boolean running) {
+        Skill(String owner, int slot, BiPredicate<ServerPlayer, ServerLevel> on) {
+            this(owner, slot, on, false);
+        }
     }
 
     private static final List<Early> EARLY = List.of(
@@ -123,7 +127,10 @@ public final class PressAgain {
                     (p, l) -> com.starkinhon.battlegroundsmod.power.powers.pain.Chibaku.moonUp(p)),
             // Barba Negra: Z again with someone in the Kurouzu's hand, the seismic punch
             new Skill(com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra.ID, Z,
-                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.barbanegra.Kurouzu.holding(p)));
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.barbanegra.Kurouzu.holding(p)),
+            // Gilgamesh: X again with someone bound in the Enkidu, the slam
+            new Skill(com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Gilgamesh.ID, X,
+                    (p, l) -> com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Enkidu.holding(p), true));
 
     // Server: the mask each player was last sent.
     private static final Map<UUID, Integer> SENT = new HashMap<>();
@@ -174,7 +181,7 @@ public final class PressAgain {
                 if (ref == null ? !s.owner().equals(data.power) : !ref.power().id().equals(s.owner())) {
                     continue;
                 }
-                if (data.cooldowns[key] > 0) {
+                if (data.cooldowns[key] > 0 && !s.running()) {
                     continue;
                 }
                 // the ult bar, as PowerLogic.tryUse asks it before the skill runs

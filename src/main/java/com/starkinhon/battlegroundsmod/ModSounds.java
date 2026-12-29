@@ -542,6 +542,7 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> GILGAMESH_Z_RAJADA = register("gilgamesh_z_rajada", 128);
     public static final Supplier<SoundEvent> GILGAMESH_X_CORRENTES = register("gilgamesh_x_correntes", 80);
     public static final Supplier<SoundEvent> GILGAMESH_X_ESTICA = register("gilgamesh_x_estica", 96);
+    public static final Supplier<SoundEvent> GILGAMESH_X_PUXA = register("gilgamesh_x_puxa", 96);
     public static final Supplier<SoundEvent> GILGAMESH_X_CHAO = register("gilgamesh_x_chao", 128);
     public static final Supplier<SoundEvent> GILGAMESH_X_VOLTA = register("gilgamesh_x_volta", 64);
     public static final Supplier<SoundEvent> GILGAMESH_C_CEU = register("gilgamesh_c_ceu", 192);
