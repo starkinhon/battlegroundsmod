@@ -168,7 +168,7 @@ final class TorneioArte {
         final ResourceLocation id;
 
         Imagem(String nome, NativeImage px) {
-            id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "torneio_" + nome);
+            id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, com.starkinhon.battlegroundsmod.client.livro.Tela.unico("torneio_" + nome));
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(px));
         }
 

@@ -592,8 +592,8 @@ final class TorneioScreen extends Screen {
             }
             if (avisoT < 3600 && tela != Tela.JOGO) {
                 float e = passa(avisoT / 260, 1.6f) * lim((3600 - avisoT) / 200), w = a.p.larg(aviso, 4, false) + 28;
-                a.placa(320 - w / 2 - 4, 26 + a.fora - (1 - e) * 60, w, 18, PAPEL);
-                a.esc(aviso, 320, 31 + a.fora - (1 - e) * 60, TINTA, 4, 0, 1, false, -1);
+                a.placa(374 - w / 2 - 4, 26 + a.fora - (1 - e) * 60, w, 18, PAPEL);
+                a.esc(aviso, 374, 31 + a.fora - (1 - e) * 60, TINTA, 4, 0, 1, false, -1);
             }
             if (rasgo >= 0) {
                 a.rasgo(rasgo / 520);
@@ -1039,6 +1039,9 @@ final class TorneioScreen extends Screen {
         if (!sub.isEmpty()) {
             float W = a.p.larg(sub, 4, false) + 26;
             a.placa(x - 10 - (1 - e) * W, y + 40, W, 16, TINTA, .85f, .3f);
+            if (a.x0 < 0) {
+                c(TINTA, a.x0, y + 40, x - 10 - a.x0, 16, .85f);
+            }
             a.esc(sub, x + 10 - (1 - e) * W, y + 44, OURO, 4, -1, 1, false, -1);
         }
     }

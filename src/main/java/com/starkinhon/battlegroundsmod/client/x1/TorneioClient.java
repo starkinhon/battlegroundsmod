@@ -11,6 +11,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -184,12 +185,12 @@ public final class TorneioClient {
         if (mc.screen instanceof TorneioScreen s) {
             s.sync(antes);
         } else {
-            mostra();
+            mostra(antes == 0 && passo == Torneio.NA_SALA);
         }
     }
 
     // The bracket's turn: no fight going on, and the X1 done with the screen.
-    private static void mostra() {
+    private static void mostra(boolean entrou) {
         Minecraft mc = Minecraft.getInstance();
         Screen s = mc.screen;
         if (passo == 0 || passo == Torneio.LUTA || mc.player == null || X1Client.fase != 0 && X1Client.fase != X1.END) {
@@ -197,7 +198,7 @@ public final class TorneioClient {
         }
         // an X1 that never came (the arena was taken) leaves its VS up
         boolean x1 = s instanceof X1Screen x && (X1Client.fase == X1.END || x.tela == X1Screen.Tela.VS || x.alvoDoRasgo() == X1Screen.Tela.VS);
-        if (s == null || x1) {
+        if (s == null || x1 || entrou || s instanceof PauseScreen) {
             mc.setScreen(new TorneioScreen(false));
         }
     }
@@ -205,7 +206,7 @@ public final class TorneioClient {
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.screen instanceof TorneioScreen)) {
-            mostra();
+            mostra(false);
         }
         // behind the X1's ink until it closes, and gone after
         if (tela != null && mc.screen != tela && !(mc.screen instanceof X1Screen x && x.tela == X1Screen.Tela.JOGO)) {

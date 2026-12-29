@@ -23,7 +23,7 @@ espera 20
 devc print tm/03-chave
 devc alvo sair
 devc clique
-espera alvo botao 600
+espera 240
 espera 40
 devc print tm/04-titulo
 sair

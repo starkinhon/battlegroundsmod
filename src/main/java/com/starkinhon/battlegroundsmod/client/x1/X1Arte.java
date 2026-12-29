@@ -311,7 +311,7 @@ final class X1Arte {
         Quadro(String nome, int w, int h) {
             px = new NativeImage(w, h, true);
             tex = new DynamicTexture(px);
-            id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "x1_" + nome);
+            id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, com.starkinhon.battlegroundsmod.client.livro.Tela.unico("x1_" + nome));
             Minecraft.getInstance().getTextureManager().register(id, tex);
         }
 

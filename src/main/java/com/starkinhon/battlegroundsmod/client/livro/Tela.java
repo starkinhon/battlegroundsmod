@@ -10,7 +10,9 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
 
 // A small picture of the Livro das Almas painted pixel by pixel.
-final class Tela {
+public final class Tela {
+    private static int vez;
+
     final NativeImage px;
     final DynamicTexture tex;
     final ResourceLocation id;
@@ -18,8 +20,13 @@ final class Tela {
     Tela(String nome, int w, int h) {
         px = new NativeImage(w, h, true);
         tex = new DynamicTexture(px);
-        id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "livro_" + nome);
+        id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, unico("livro_" + nome));
         Minecraft.getInstance().getTextureManager().register(id, tex);
+    }
+
+    // Two screens can be alive at once (one under the ink of the other): a name for each picture, or closing one takes the other's.
+    public static String unico(String nome) {
+        return nome + "_" + ++vez;
     }
 
     void p(int x, int y, int rgb, int a) {

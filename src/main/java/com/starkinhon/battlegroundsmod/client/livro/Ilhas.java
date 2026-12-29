@@ -77,7 +77,7 @@ public final class Ilhas {
     }
 
     private static ResourceLocation registra(String nome, NativeImage im, boolean menor) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "ilha_" + nome);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, Tela.unico("ilha_" + nome));
         Minecraft.getInstance().getTextureManager().register(id, new Foto(im, menor));
         return id;
     }
