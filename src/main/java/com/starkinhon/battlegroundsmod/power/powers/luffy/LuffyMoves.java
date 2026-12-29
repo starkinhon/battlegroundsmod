@@ -121,6 +121,11 @@ public final class LuffyMoves {
     // 2.8-3.1 against 4.1-5.3, with the movement already equal).
     private static final float DAMAGE_MULT = 1.4f;
 
+    // which haki his next blows carry
+    static void haki(LivingEntity caster, int which) {
+        HAKI.put(caster, which);
+    }
+
     static void hit(LivingEntity caster, LivingEntity target, float damage, int stun) {
         Combat.hurt(caster, target, damage * DAMAGE_MULT);
         if (stun > 0) {
@@ -610,5 +615,6 @@ public final class LuffyMoves {
         HAKI.remove(caster);
         HAKI_SHOWN.remove(caster);
         Kaminari.forget(caster);
+        LuffyG5.forget(caster);
     }
 }

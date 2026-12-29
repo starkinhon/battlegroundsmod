@@ -335,6 +335,10 @@ public final class OpmFx {
     // ---------- the screen, as the page's helpers ----------
 
     // shake(a): the page's camera shake (fades 1.4 a second).
+    public static void treme(Vec3 at, double a) {
+        shake(at, a);
+    }
+
     static void shake(Vec3 at, double a) {
         if (near(at, 90)) {
             ScreenShake.start((float) Math.min(2.6, a * 0.55), (int) Math.min(50, 6 + a / 1.4 * 20));

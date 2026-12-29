@@ -49,9 +49,10 @@ final class UltGl {
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari"};
     private static final String[] PECAS = {"pedra", "halo", "disco", "fagulha", "po", "bolinha", "rastro", "pilar", "cinza",
             "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
-            "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra"};
+            "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
+            "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
-    private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"},
+    private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {8, "instanceMatrix"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7, "uAtlas", 8, "uLuzes", 9);
@@ -515,6 +516,17 @@ final class UltGl {
         Mesh each(int location, int size, float... values) {
             data(location, size, values);
             buffers.get(location).instance = true;
+            return this;
+        }
+
+        // Moves every point of the shape once, before it is drawn.
+        Mesh molda(java.util.function.Consumer<float[]> muda) {
+            float[] p = buffers.get(0).data, q = new float[3];
+            for (int i = 0; i < p.length; i += 3) {
+                System.arraycopy(p, i, q, 0, 3);
+                muda.accept(q);
+                System.arraycopy(q, 0, p, i, 3);
+            }
             return this;
         }
 

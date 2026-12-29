@@ -116,6 +116,7 @@ public final class FxWorld {
 
     public static void clear() {
         com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.clear();
+        com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.clear();
         PIECES.clear();
         CLOCKS.clear();
         BIRTHS.clear();
@@ -151,7 +152,7 @@ public final class FxWorld {
         FxPost.newFrame();
         Warm.frame();
         ScreenFx.capture(event);
-        boolean world = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
+        boolean world = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
@@ -186,6 +187,7 @@ public final class FxWorld {
             FxPost.captureScene();
             // the big ults' sky, light and smoke go under everything else
             com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event);
+            com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.quadro(event);
             // A charging attack's light on the ground and bodies round it (Goku), before the effects go on top.
             GokuFx.lightPass(event, event.getCamera().getPosition(), event.getPartialTick().getGameTimeDeltaPartialTick(false), 0);
             // Gilgamesh's light: at night everything of his lights the world like a yellow lantern.

@@ -84,7 +84,7 @@ public final class PowerHud {
         long now = Util.getMillis();
         Font font = minecraft.font;
         boolean shiftHeld = minecraft.options.keyShift.isDown();
-        boolean shift = shiftHeld && !power.shiftSlots().isEmpty();
+        boolean shift = shiftHeld && com.starkinhon.battlegroundsmod.client.fx.LuffyFx.shift(power, minecraft.player.getId());
         if (!power.id().equals(lastPower) || shiftHeld != lastShift || lastSwaps != com.starkinhon.battlegroundsmod.power.SkillSwap.clientVersion) {
             lastSwaps = com.starkinhon.battlegroundsmod.power.SkillSwap.clientVersion;
             namesUntil = now + NAMES_MS;

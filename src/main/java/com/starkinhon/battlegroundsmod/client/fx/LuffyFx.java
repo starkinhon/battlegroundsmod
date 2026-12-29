@@ -20,6 +20,7 @@ import com.mojang.math.Axis;
 import com.starkinhon.battlegroundsmod.client.FalaRender;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape.Frame;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+import com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
@@ -224,6 +225,11 @@ public final class LuffyFx {
         Body b = BODIES.get(id);
         double now = ScreenFx.now();
         return b == null ? 0 : b.g5Until > now ? 5 : b.onUntil > now ? b.onGear + 1 : 0;
+    }
+
+    // Does Shift change this one's keys now? (Luffy's three Shift moves are the Gear 5's: out of it Shift is only crouching.)
+    public static boolean shift(com.starkinhon.battlegroundsmod.power.Power power, int id) {
+        return !power.shiftSlots().isEmpty() && (!com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) || gear(id) == 5);
     }
 
     // ---------- small math ----------
@@ -611,7 +617,8 @@ public final class LuffyFx {
                 } else {
                     HakiFx.hit(pos, dir, a > 1.5f, Math.max(0.5, b));
                     // Gear 5: the cartoon word and doodles round the blow (LuffyToonFx)
-                    if (a > 1.5f) {
+                    // (its own moves have words of their own)
+                    if (a > 1.5f && !G5Cena.alvo(id)) {
                         LuffyToonFx.hit(id, pos, dir, Math.max(0.5, b));
                     }
                 }
@@ -658,6 +665,14 @@ public final class LuffyFx {
                     RUBBERS.remove(0);
                 }
                 RUBBERS.add(new Rubber(pos, a, now, Math.max(1, b)));
+            }
+            case SubNet.LUFFY_G5_VAI, SubNet.LUFFY_G5_RASTRO, SubNet.LUFFY_G5_MARCA, SubNet.LUFFY_G5_CORTA -> {
+                if (kind == SubNet.LUFFY_G5_VAI) {
+                    Body bd = body(id);
+                    bd.holding = false;
+                    bd.move = null;
+                }
+                G5Cena.receive(kind, id, pos, dir, a, b, c);
             }
             default -> {
             }
@@ -944,7 +959,8 @@ public final class LuffyFx {
             // G5: the Conqueror's haki leaks out of him (red and yellow bolts)
             // (not during the Kaminari: its red waves and bolts would run over the lightning's own)
             KaminariFx.Voo voo = KaminariFx.de(bd.id);
-            if (bd.g5Until > now && (voo == null || !voo.vivo() || voo.pousou >= 0)) {
+            // Stark 2026-12-29: not all the time, only while he uses a move or sits bouncing
+            if (bd.g5Until > now && (bd.move != null || bd.holding || bd.sitK > 0 || G5Cena.golpeando(bd.id)) && (voo == null || !voo.vivo() || voo.pousou >= 0)) {
                 HakiFx.leak(e, now, dt, SELF_FP);
             }
             if (voo != null) {
@@ -2399,7 +2415,7 @@ public final class LuffyFx {
 
     public static boolean hidesHeld(AbstractClientPlayer player) {
         Body bd = BODIES.get(player.getId());
-        return bd != null && (boundman(bd) || sitting(bd));
+        return bd != null && (boundman(bd) || sitting(bd)) || G5Cena.usa(player.getId());
     }
 
     // The player renderer's item-in-hand layer, wrapped so it skips the frames where hidesHeld says so.
@@ -2826,7 +2842,7 @@ public final class LuffyFx {
         Vec3 p = e.position();
         double moved = bd.lastPos == null ? 0 : Math.hypot(p.x - bd.lastPos.x, p.z - bd.lastPos.z) + Math.abs(p.y - bd.lastPos.y) * 0.5;
         bd.lastPos = p;
-        boolean g5 = bd.g5Until > NOW && bd.move == null && !bd.holding && KaminariFx.de(bd.id) == null;
+        boolean g5 = bd.g5Until > NOW && bd.move == null && !bd.holding && KaminariFx.de(bd.id) == null && !G5Cena.usa(bd.id);
         boolean still = g5 && moved < 0.02 * Math.max(dt, 1e-3) * 20 && e.onGround();
         bd.stillFor = still ? bd.stillFor + dt : 0;
         boolean target = still && bd.stillFor > 0.35;

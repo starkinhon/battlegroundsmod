@@ -185,7 +185,8 @@ public final class Keybinds {
             }
         }
         Power power = ready ? Powers.get(minecraft.player.getData(ModAttachments.POWER).power) : null;
-        boolean shift = power != null && !power.shiftSlots().isEmpty() && minecraft.options.keyShift.isDown();
+        boolean shift = power != null && minecraft.options.keyShift.isDown()
+                && com.starkinhon.battlegroundsmod.client.fx.LuffyFx.shift(power, minecraft.player.getId());
         for (int slot = 0; slot < ABILITIES.size(); slot++) {
             if (pressed(ABILITIES.get(slot), slot)) {
                 if (ready) {
