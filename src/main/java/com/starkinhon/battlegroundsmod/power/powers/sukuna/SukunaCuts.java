@@ -35,9 +35,9 @@ public final class SukunaCuts {
 
     // One throw (whoever throws it makes its sound: Desmantelar). unit: the crescent's unit in blocks (a Z standing is 1.75); reach: how far its front flies; knock: how
     // hard it throws whoever it cuts (blocks a tick, horizontal and up); stun: ticks of stun on a hit; flags: the
-    // renderer's (GROOVE for a standing cut on the ground).
+    // renderer's (GROOVE for a standing cut on the ground); golpe: how big a hit it is (SukunaStar).
     public record Throw(Vec3 origin, Vec3 dir, Vec3 across, double unit, double speed, double reach, float damage, double knock, double knockUp,
-            int stun, int flags, float modelWeight, double starSize, int carve) {
+            int stun, int flags, float modelWeight, double starSize, int carve, int golpe) {
     }
 
     public static void fire(LivingEntity caster, Throw t) {
@@ -95,7 +95,7 @@ public final class SukunaCuts {
                 Stun.apply(target, t.stun());
             }
             Vec3 c = Combat.center(target);
-            star(caster, c.subtract(way.scale(0.3)), (float) t.starSize());
+            star(caster, c.subtract(way.scale(0.3)), (float) t.starSize(), t.golpe());
             // The third tap lands up to six cuts on the same body in a couple of ticks: one voice for them.
             if (MoveSound.paced(level, target, "sukuna_corte", 3)) {
                 MoveSound.loose(level, c, ModSounds.SUKUNA_DESM_ACERTA, 1, MoveSound.vary());
@@ -103,7 +103,8 @@ public final class SukunaCuts {
         }
     }
 
-    public static void star(LivingEntity caster, Vec3 pos, float size) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaStar(pos, size, caster.getRandom().nextInt(0xFFFF)));
+    // Where a cut went into someone. golpe: 0 one of a burst, 1 a cut, 2 a big one, 3 the World Cutting Slash.
+    public static void star(LivingEntity caster, Vec3 pos, float size, int golpe) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.SukunaStar(pos, size, caster.getRandom().nextInt(0xFFFF), golpe));
     }
 }

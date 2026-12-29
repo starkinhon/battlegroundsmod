@@ -248,6 +248,54 @@
                 0,
                 0
             ]
+        },
+        {
+            "name": "Novo",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Fatia",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "De",
+            "type": "float",
+            "count": 4,
+            "values": [
+                0.0,
+                1.0,
+                0.0,
+                -99.0
+            ]
+        },
+        {
+            "name": "Ate",
+            "type": "float",
+            "count": 4,
+            "values": [
+                0.0,
+                1.0,
+                0.0,
+                99.0
+            ]
+        },
+        {
+            "name": "Des",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
         }
     ]
 }

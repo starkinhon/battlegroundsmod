@@ -1598,17 +1598,33 @@ public final class ModPayloads {
         }
     }
 
-    // Server -> client: a four-point star of Sukuna's cuts at pos, size blocks wide.
-    public record SukunaStar(Vec3 pos, float size, int seed) implements CustomPacketPayload {
+    // Server -> client: one of Sukuna's cuts went into someone at pos (a four-point star size blocks wide in the simple look).
+    // golpe: 0 one of a burst, 1 a cut, 2 a big one, 3 the World Cutting Slash.
+    public record SukunaStar(Vec3 pos, float size, int seed, int golpe) implements CustomPacketPayload {
         public static final Type<SukunaStar> TYPE = payloadType("sukuna_star");
         public static final StreamCodec<ByteBuf, SukunaStar> STREAM_CODEC = StreamCodec.composite(
                 VEC3, SukunaStar::pos,
                 ByteBufCodecs.FLOAT, SukunaStar::size,
                 ByteBufCodecs.VAR_INT, SukunaStar::seed,
+                ByteBufCodecs.VAR_INT, SukunaStar::golpe,
                 SukunaStar::new);
 
         @Override
         public Type<SukunaStar> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client, to Sukuna's own player only: how far his chant is (Desmantelar.sente; the blade in his hand is
+    // client/fx/ult/Tinta.canto). 0 to 2 a word, 3 the gesture, 4 ready, 5 let go standing, 6 crouched, 7 broken.
+    public record SukunaCanto(int etapa) implements CustomPacketPayload {
+        public static final Type<SukunaCanto> TYPE = payloadType("sukuna_canto");
+        public static final StreamCodec<ByteBuf, SukunaCanto> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SukunaCanto::etapa,
+                SukunaCanto::new);
+
+        @Override
+        public Type<SukunaCanto> type() {
             return TYPE;
         }
     }
@@ -3193,6 +3209,8 @@ public final class ModPayloads {
                 () -> ClientHooks.sukunaWaffle(payload)));
         registrar.playToClient(SukunaStar.TYPE, SukunaStar.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.sukunaStar(payload)));
+        registrar.playToClient(SukunaCanto.TYPE, SukunaCanto.STREAM_CODEC, (payload, context) -> context.enqueueWork(
+                () -> ClientHooks.sukunaCanto(payload.etapa())));
         registrar.playToClient(SukunaClivar.TYPE, SukunaClivar.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.sukunaClivar(payload)));
         registrar.playToClient(SukunaCravada.TYPE, SukunaCravada.STREAM_CODEC, (payload, context) -> context.enqueueWork(

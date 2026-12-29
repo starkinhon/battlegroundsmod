@@ -64,6 +64,9 @@ public final class PowerCommand {
                     PowerData data = player.getData(ModAttachments.POWER);
                     data.resetCombat();
                     data.ult = PowerData.MAX_ULT;
+                    if (com.starkinhon.battlegroundsmod.power.powers.Sukuna.ID.equals(data.power)) {
+                        com.starkinhon.battlegroundsmod.power.powers.sukuna.ModelBar.set(player, 1);
+                    }
                     PowerLogic.sync(player);
                     return 1;
                 }),

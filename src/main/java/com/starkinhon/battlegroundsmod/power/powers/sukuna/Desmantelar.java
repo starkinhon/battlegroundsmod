@@ -181,11 +181,12 @@ public final class Desmantelar {
             if (ct == 3 * WORD && ModelBar.full(caster)) {
                 gesture[0] = true;
                 anim(caster, "sukuna.canto_gesto");
+                sente(caster, 3);
                 MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_CANTO_GESTO);
             }
             if (gesture[0] && ct == 3 * WORD + GESTURE) {
                 gesture[1] = true;
-                SukunaCuts.star(caster, hand(caster, 0.15, 1.3, 0.45), 2.6f);
+                sente(caster, 4);
             }
             double total = gesture[0] ? 3 * WORD + GESTURE : 3 * WORD;
             Charge.report(caster, Math.min(1, ct / total));
@@ -235,10 +236,18 @@ public final class Desmantelar {
         }
     }
 
+    // The cuts taking shape in his hand while he chants: only his own player is told (Stark 2026-12-29: "faz só o sukuna ver
+    // isso"; whoever sees them would know what is coming). The voice and the pose are for everyone. See SukunaCanto.
+    private static void sente(LivingEntity caster, int etapa) {
+        if (caster instanceof ServerPlayer player) {
+            PacketDistributor.sendToPlayer(player, new ModPayloads.SukunaCanto(etapa));
+        }
+    }
+
     private static void word(LivingEntity caster, int k) {
         ServerLevel level = Combat.level(caster);
         BossFalas.line(caster, "fala.soulsbattlegrounds.sukuna." + WORDS[k], BossFalas.colors(Sukuna.ID));
-        SukunaCuts.star(caster, hand(caster, -0.25, 1.55 + 0.08 * k, 0.45), (float) (0.8 + 0.35 * k));
+        sente(caster, k);
         MoveSound.own(level, Combat.center(caster), k == 0 ? ModSounds.SUKUNA_CANTO_1 : k == 1 ? ModSounds.SUKUNA_CANTO_2 : ModSounds.SUKUNA_CANTO_3);
     }
 
@@ -252,9 +261,9 @@ public final class Desmantelar {
             MoveSound.loose(level, Combat.center(caster), ModSounds.SUKUNA_DESM_RAJADA);
         }
         if (step == 0) {
-            cut(caster, target, false, 0, 0, 1, 0, DAMAGE, 0.25, 0.05, 14, 1f);
+            cut(caster, target, false, 0, 0, 1, 0, DAMAGE, 0.25, 0.05, 14, 1f, 1);
         } else if (step == 1) {
-            cut(caster, target, true, 0, 0, 1, 0, DAMAGE, 0.25, 0.05, 14, 1f);
+            cut(caster, target, true, 0, 0, 1, 0, DAMAGE, 0.25, 0.05, 14, 1f, 1);
         } else {
             PowerData data = caster.getData(ModAttachments.POWER);
             int interrupts = data.interrupts;
@@ -264,7 +273,7 @@ public final class Desmantelar {
                 Runnable go = () -> {
                     if (caster.isAlive() && data.interrupts == interrupts) {
                         LivingEntity aim = target != null && target.isAlive() ? target : null;
-                        cut(caster, aim, b[0] > 0.5, b[1], b[2], b[3], b[4], each, 0.95, 0.42, 12, 0.35f);
+                        cut(caster, aim, b[0] > 0.5, b[1], b[2], b[3], b[4], each, 0.95, 0.42, 12, 0.35f, b == BURST[BURST.length - 1] ? 2 : 0);
                     }
                 };
                 if (b[5] <= 0) {
@@ -281,6 +290,7 @@ public final class Desmantelar {
         PowerData data = caster.getData(ModAttachments.POWER);
         int interrupts = data.interrupts;
         boolean lying = caster.isCrouching();
+        sente(caster, lying ? 6 : 5);
         anim(caster, "soco.forte_golpe");
         data.busyTicks = Math.max(data.busyTicks, SPAWN + 2);
         st.windowUntil = -1;
@@ -298,10 +308,10 @@ public final class Desmantelar {
                     : stage == 2 ? ModSounds.SUKUNA_DESM_GRANDE_2 : ModSounds.SUKUNA_DESM_GRANDE_3);
             if (stage == 3) {
                 // Paired Falling Stars: two crescents crossed in an X
-                cut(caster, target, false, 0, 0.42, sc, 0, DAMAGE * (float) sc / 2, knock, up, stun, 1f);
-                cut(caster, target, false, 0, -0.42, sc, 0, DAMAGE * (float) sc / 2, knock, up, stun, 1f);
+                cut(caster, target, false, 0, 0.42, sc, 0, DAMAGE * (float) sc / 2, knock, up, stun, 1f, stage > 0 ? 2 : 1);
+                cut(caster, target, false, 0, -0.42, sc, 0, DAMAGE * (float) sc / 2, knock, up, stun, 1f, stage > 0 ? 2 : 1);
             } else {
-                cut(caster, target, lying, 0, 0, sc, 0, DAMAGE * (float) sc, knock, up, stun, 1f);
+                cut(caster, target, lying, 0, 0, sc, 0, DAMAGE * (float) sc, knock, up, stun, 1f, stage > 0 ? 2 : 1);
             }
             cooldown(caster, CHANT_COOLDOWN[stage]);
         });
@@ -311,6 +321,7 @@ public final class Desmantelar {
     private static void world(LivingEntity caster, State st, int interrupts) {
         PowerData data = caster.getData(ModAttachments.POWER);
         boolean crouched = caster.isCrouching();
+        sente(caster, crouched ? 6 : 5);
         anim(caster, crouched ? "sukuna.waffle" : "sukuna.corte_mundo");
         MoveSound.own(Combat.level(caster), Combat.center(caster), ModSounds.SUKUNA_MUNDO_ARMA);
         data.busyTicks = Math.max(data.busyTicks, WORLD_RELEASE + 4);
@@ -373,6 +384,7 @@ public final class Desmantelar {
         st.armor = 0;
         caster.removeEffect(ModEffects.ENRAIZADO);
         if (chanting) {
+            sente(caster, 7);
             MoveSound.loose(Combat.level(caster), Combat.center(caster), ModSounds.SUKUNA_CANTO_QUEBRA);
             if (ModelBar.full(caster)) {
                 ModelBar.set(caster, ModelBar.get(caster) / 2);
@@ -385,7 +397,7 @@ public final class Desmantelar {
     // One crescent: lying or standing, offset to his left (blocks), rolled about its flight, scaled; its damage, how it
     // throws, its stun, and how much it gives the Modelo bar.
     private static void cut(LivingEntity caster, LivingEntity target, boolean lying, double left, double roll, double sc, double yo, float damage,
-            double knock, double knockUp, int stun, float weight) {
+            double knock, double knockUp, int stun, float weight, int golpe) {
         double body = caster.getBbHeight() / 1.8;
         Vec3 fwd = Combat.flatLook(caster);
         Vec3 leftV = new Vec3(fwd.z, 0, -fwd.x);
@@ -413,7 +425,7 @@ public final class Desmantelar {
         }
         int flags = !lying && roll == 0 && caster.onGround() && Math.abs(dir.y) < 0.35 ? SukunaCuts.GROOVE : 0;
         SukunaCuts.fire(caster, new SukunaCuts.Throw(origin, dir, across, (lying ? DE_UNIT : PE_UNIT) * sc * body, SPEED, reach, damage, knock, knockUp,
-                stun, flags, weight, 2.2 * sc, sc >= 3 ? 3 : sc >= 2.2 ? 2 : 1));
+                stun, flags, weight, 2.2 * sc, sc >= 3 ? 3 : sc >= 2.2 ? 2 : 1, golpe));
     }
 
     // Whoever the cut goes for: in the crosshair, else the one he is fighting if in front of him.

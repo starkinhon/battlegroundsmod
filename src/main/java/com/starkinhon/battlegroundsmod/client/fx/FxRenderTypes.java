@@ -295,6 +295,19 @@ public final class FxRenderTypes extends RenderType {
                         .createCompositeState(false)));
     }
 
+    // The body in slices at the snap (ClivarRenderer.fatias): opaque, both sides, with its own depth.
+    private static final java.util.Map<ResourceLocation, RenderType> CLIVAR_FATIA = new java.util.HashMap<>();
+
+    public static RenderType clivarFatia(ResourceLocation texture) {
+        return CLIVAR_FATIA.computeIfAbsent(texture, t -> create("soulsbattlegrounds_clivar_fatia_" + t.getNamespace() + "_" + t.getPath().replace('/', '_'),
+                DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1536, false, false, CompositeState.builder()
+                        .setShaderState(CLIVAR_SHADER)
+                        .setTextureState(new TextureStateShard(t, false, false))
+                        .setTransparencyState(NO_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .createCompositeState(false)));
+    }
+
     // A body with an aura, drawn flat into the aura mask (see Aura): its own texture only to skip see-through pixels.
     // Pulled a hair toward the camera so it isn't hidden by the same body already in the depth it tests against.
     private static final ShaderStateShard AURA_SHADER = new ShaderStateShard(() -> FxShaders.aura);

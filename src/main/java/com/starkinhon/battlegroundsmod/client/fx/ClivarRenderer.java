@@ -26,6 +26,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.client.fx.ult.Tinta;
+import com.starkinhon.battlegroundsmod.client.fx.ult.TintaGolpes;
 import com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaClivar;
 
 import net.minecraft.client.Camera;
@@ -82,6 +84,11 @@ public final class ClivarRenderer {
         List<Plane> planes;
         double height = 1.8, yaw;
         boolean burst, pinDust;
+        // His remake in ink (client/fx/ult/Tinta): decided as it starts, so it never changes look half way.
+        final boolean tinta = Tinta.on();
+        // which planes are already drawn on the wall; the throw's own burst; the wind behind the body as it flies
+        int naParede, ventos;
+        boolean jogou;
 
         Cut(int id, double born, int measure, Vec3 wall, Vec3 wallNormal, int seed) {
             this.id = id;
@@ -152,6 +159,10 @@ public final class ClivarRenderer {
                     c.entity = e;
                     c.height = e.getBbHeight();
                     c.planes = planes(seed, e.getBbWidth(), e.getBbHeight());
+                    if (c.tinta) {
+                        Tinta.baque(e.position().add(0, e.getBbHeight() * 0.55, 0), 2.2, .45, 0, .1, 9);
+                        Tinta.anel(e.position(), .7, 2, .75);
+                    }
                 }
                 CUTS.put(id, c);
             }
@@ -180,7 +191,12 @@ public final class ClivarRenderer {
                     c.feet = e.getY();
                     c.center = e.position().add(0, e.getBbHeight() * 0.6, 0);
                     c.ground = groundUnder(e, e.position());
-                    SukunaCutsRenderer.star(c.center, (float) (2.4 * c.scale), seed);
+                    if (c.tinta) {
+                        Tinta.baque(c.center, 4.2, .75, 1, .2, 7);
+                        Tinta.anel(new Vec3(c.center.x, c.ground, c.center.z), 1, 3.4, .8);
+                    } else {
+                        SukunaCutsRenderer.star(c.center, (float) (2.4 * c.scale), seed);
+                    }
                 }
             }
             case SukunaClivar.PIN -> {
@@ -204,11 +220,24 @@ public final class ClivarRenderer {
                     wallDust(a, n, color);
                 }
             }
-            case SukunaClivar.TRAIL -> TRAILS.add(new Trail(id, now, Math.max(1, ticks), seed));
-            case SukunaClivar.CANCEL -> CUTS.remove(id);
+            case SukunaClivar.TRAIL -> {
+                TRAILS.add(new Trail(id, now, Math.max(1, ticks), seed));
+                if (Tinta.on() && FxAnchor.entity(id) instanceof Entity e) {
+                    Tinta.anel(e.position(), .6, 1.7, .7);
+                }
+            }
+            case SukunaClivar.CANCEL -> {
+                CUTS.remove(id);
+                Tinta.apaga(r -> r.dono() == dono(id));
+            }
             default -> {
             }
         }
+    }
+
+    // Whose strokes they are (Tinta.apaga): the held body's.
+    private static int dono(int id) {
+        return id * 4 + 1;
     }
 
     public static boolean active() {
@@ -250,7 +279,11 @@ public final class ClivarRenderer {
             return;
         }
         Cut c = CUTS.get(event.getEntity().getId());
-        if (c != null && c.lethal && c.snapAt >= 0 && c.entity == event.getEntity()) {
+        if (c == null || c.snapAt < 0 || c.entity != event.getEntity() || FxAnchor.firstPersonSelf(c.id)) {
+            return;
+        }
+        // in ink every body comes apart into slices for a moment (onRenderLevel draws them)
+        if (c.lethal || c.tinta && now() - c.snapAt < SIL && c.planes != null && FxShaders.clivar != null && !FxShaders.flat()) {
             event.setCanceled(true);
         }
     }
@@ -307,14 +340,51 @@ public final class ClivarRenderer {
                 shader.safeGetUniform("Center").set((float) (0.52 * c.height));
                 shader.safeGetUniform("Radius").set((float) (0.55 * c.height));
                 planeUniforms(shader, c.planes);
+                shader.safeGetUniform("Novo").set(c.tinta ? 1f : 0f);
+                shader.safeGetUniform("Des").set(0f, 0f, 0f);
+                shader.safeGetUniform("Fatia").set(0f);
+                if (c.tinta && st >= 0 && st < SIL && c.planes != null) {
+                    fatias(dispatcher, shader, c, e, o, partial, st);
+                    continue;
+                }
                 draw(dispatcher, e, o, partial);
                 buffers.endBatch();
             }
         } finally {
             drawing = false;
+            shader.safeGetUniform("Fatia").set(0f);
             RenderSystem.restoreProjectionMatrix();
             modelView.popMatrix();
             RenderSystem.applyModelViewMatrix();
+        }
+    }
+
+    // The snap in ink (golpes/riscos.js, CorpoCorte): the body in six slices between its five cuts from side to side, black
+    // outside and white hot inside, each slipping along its own cut.
+    private static void fatias(EntityRenderDispatcher dispatcher, ShaderInstance shader, Cut c, LivingEntity e, Vec3 o, float partial, double st) {
+        double ab = .15 + .85 * out(st / SIL);
+        for (int i = 0; i < 6; i++) {
+            Plane q = c.planes.get(Math.min(4, i));
+            Vec3 des = q.along().scale((i % 2 == 1 ? 1 : -1) * (.09 + .1 * hash(i * 3.3 + 1)) * ab).add(0, (i - 2.5) * .035 * ab, 0).scale(c.scale);
+            corte(shader, "De", i == 0 ? null : c.planes.get(i - 1), -99);
+            corte(shader, "Ate", i == 5 ? null : c.planes.get(i), 99);
+            shader.safeGetUniform("Des").set((float) des.x, (float) des.y, (float) des.z);
+            shader.safeGetUniform("Fatia").set(1f);
+            render(dispatcher, e, o, partial, type -> {
+                ResourceLocation texture = FxRenderTypes.textureOf(type);
+                return bodyTexture(texture) ? buffers.getBuffer(FxRenderTypes.clivarFatia(texture)) : new Nothing();
+            });
+            buffers.endBatch();
+        }
+        shader.safeGetUniform("Fatia").set(0f);
+        shader.safeGetUniform("Des").set(0f, 0f, 0f);
+    }
+
+    private static void corte(ShaderInstance shader, String nome, Plane q, float longe) {
+        if (q == null) {
+            shader.safeGetUniform(nome).set(0f, 1f, 0f, longe);
+        } else {
+            shader.safeGetUniform(nome).set((float) q.n().x, (float) q.n().y, (float) q.n().z, (float) q.d());
         }
     }
 
@@ -618,8 +688,11 @@ public final class ClivarRenderer {
             c.burst = true;
             snapBurst(c);
         }
+        if (c.tinta) {
+            arremesso(c, st);
+        }
         // each cut shoots out of the body along its own plane, both ways: a long stroke that flashes, thins and tears
-        if (!c.lethal || st < SIL + 4) {
+        if (!c.tinta && (!c.lethal || st < SIL + 4)) {
             Vec3 feet = new Vec3(c.center.x, c.feet, c.center.z);
             for (int i = 0; i < c.planes.size(); i++) {
                 ribbon(c, c.planes.get(i), i, feet, st);
@@ -635,6 +708,25 @@ public final class ClivarRenderer {
             Vec3 at = new Vec3(c.center.x, c.ground + 0.012, c.center.z).add(c.fwd.scale(-0.15 * c.scale));
             double r = 1.3 * c.scale;
             quad(u, at, new Vec3(r, 0, 0), new Vec3(0, 0, r));
+        }
+    }
+
+    // The throw (Clivar.HOLD + WIND after the snap): the air rings, dust opens under him and wind trails the body.
+    private static final double JOGA = 21;
+
+    private static void arremesso(Cut c, double st) {
+        if (c.lethal || c.wall != null || st < JOGA || c.entity == null) {
+            return;
+        }
+        Vec3 meio = c.entity.position().add(0, c.height * .5, 0);
+        if (!c.jogou) {
+            c.jogou = true;
+            Tinta.baque(meio, 2.6, .5, 0, .1, 9);
+            Tinta.anel(new Vec3(meio.x, c.entity.getY(), meio.z), .7, 2.2, .7);
+        }
+        while (c.ventos < 9 && st > JOGA + .8 + c.ventos) {
+            c.ventos++;
+            TintaGolpes.voa(meio, c.entity.position().subtract(c.entity.xOld, c.entity.yOld, c.entity.zOld));
         }
     }
 
@@ -777,6 +869,14 @@ public final class ClivarRenderer {
                 continue;
             }
             Vec3 perp = m.cross(dir).normalize();
+            if (c.tinta) {
+                if ((c.naParede & 1 << i) == 0) {
+                    c.naParede |= 1 << i;
+                    // it stays until the wall breaks, a few ticks after the snap
+                    TintaGolpes.naParede(p.add(m.scale(0.03)), dir, perp, (.05 + .04 * q.h()) * c.scale, (c.born + c.measure + SIL + 2 - now()) / 20, dono(c.id));
+                }
+                continue;
+            }
             SukunaCutsRenderer.U u = SukunaCutsRenderer.U.of(5);
             u.seed = (float) (i * 4.1 + 17 + c.seed % 41);
             u.s0 = 0;
@@ -822,7 +922,10 @@ public final class ClivarRenderer {
             Vec3 n = toWorld(q.n(), c.yaw);
             Vec3 dir = toWorld(q.along(), c.yaw);
             Vec3 mid = feet.add(toWorld(new Vec3(0, 0.52 * c.height, 0).add(q.n().scale(q.d())), c.yaw));
-            int sparks = 3 + RANDOM.nextInt(3);
+            if (c.tinta) {
+                TintaGolpes.sai(mid, dir, n, (.55 + 1.2 + 1.3 * hash(i * 3.3 + c.seed)) * c.scale, q.h(), c.scale, i, SIL * .75 / 20);
+            }
+            int sparks = c.tinta ? 0 : 3 + RANDOM.nextInt(3);
             for (int k = 0; k < sparks; k++) {
                 double side = rr() < 0.5 ? -1 : 1;
                 Vec3 at = mid.add(dir.scale(side * R * (0.3 + 0.6 * rr())));
@@ -837,7 +940,7 @@ public final class ClivarRenderer {
             }
         }
         // a few small dark puffs out of the middle, thin and quick (big pale ink blobs read as paper in the game)
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < (c.tinta ? 0 : 4); k++) {
             Vec3 at = c.center.add(gg() * 0.15 * sc, gg() * 0.3 * sc, gg() * 0.15 * sc);
             Vec3 v = at.subtract(c.center).normalize().scale(0.05 + 0.05 * rr()).add(0, 0.015, 0);
             fx(com.starkinhon.battlegroundsmod.fx.SmokeOptions.BILLOW, 0x1A1418, 0.5, (0.18 + 0.1 * rr()) * sc, 1.2, 12 + RANDOM.nextInt(8), 0.86, -0.006,
@@ -880,6 +983,11 @@ public final class ClivarRenderer {
             Vec3 side = new Vec3(-d.z, 0, d.x);
             Vec3 feet = e.position();
             ClientLevel level = Minecraft.getInstance().level;
+            if (Tinta.on()) {
+                TintaGolpes.vento(feet, d, e.getBbHeight(), 0);
+                TintaGolpes.vento(feet.add(d.scale(.9)), d, e.getBbHeight(), 0);
+                continue;
+            }
             int color = level == null ? 0xB9AA90 : com.starkinhon.battlegroundsmod.fx.Smoke.groundColor(level, feet.add(0, 0.25, 0));
             if (e.onGround()) {
                 for (int k = 0; k < 2; k++) {
