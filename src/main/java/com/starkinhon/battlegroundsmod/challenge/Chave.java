@@ -12,18 +12,20 @@ import java.util.Random;
 // Minecraft in here, so whole tournaments can be run without the game.
 public final class Chave {
     // How strong each soul is in a fight between two bots (Stark 2026-12-29: "n vou ver o kuririn matando o sungjinwoo"). From
-    // CERTO points of difference on, the stronger one always wins; closer than that the weaker one has a chance.
+    // CERTO points of difference on, the stronger one always wins; closer than that the weaker one has a chance. The
+    // great ones (BOA points or more, the best SubAlmas too) keep a small chance against anybody, smaller the farther they are
+    // (Stark, same day: "uma chancezinha duma subalma passar uma divina, dependendo da força").
     private static final Map<String, Integer> FORCA = Map.ofEntries(
             Map.entry("miwa", 10), Map.entry("ino", 12), Map.entry("nobara", 18), Map.entry("shikamaru", 20), Map.entry("inumaki", 22),
-            Map.entry("kuririn", 30), Map.entry("nanami", 30), Map.entry("rukia", 32), Map.entry("kame", 32), Map.entry("itadori", 34),
-            Map.entry("choso", 36), Map.entry("todo", 36), Map.entry("kakashi", 40), Map.entry("gaara", 40), Map.entry("byakuya", 46),
-            Map.entry("piccolo", 50), Map.entry("naruto", 56), Map.entry("sasuke", 56), Map.entry("freeza", 66), Map.entry("vegeta", 72),
+            Map.entry("kuririn", 30), Map.entry("nanami", 30), Map.entry("rukia", 54), Map.entry("kame", 32), Map.entry("itadori", 34),
+            Map.entry("choso", 36), Map.entry("todo", 36), Map.entry("kakashi", 58), Map.entry("gaara", 52), Map.entry("byakuya", 56),
+            Map.entry("piccolo", 52), Map.entry("naruto", 60), Map.entry("sasuke", 60), Map.entry("freeza", 70), Map.entry("vegeta", 72),
             Map.entry("goku", 76),
             Map.entry("kokushibo", 72), Map.entry("makima", 74), Map.entry("shigaraki", 74), Map.entry("barbanegra", 78), Map.entry("pain", 78),
             Map.entry("gilgamesh", 84), Map.entry("joy_boy", 86), Map.entry("madara", 86), Map.entry("gojo", 88), Map.entry("aizen", 88),
             Map.entry("jinwoo", 88), Map.entry("sukuna", 90), Map.entry("bills", 96), Map.entry("saitama", 98));
-    public static final int CERTO = 20;
-    private static final int MEIO = 50;
+    public static final int CERTO = 20, BOA = 50;
+    private static final int MEIO = 45;
 
     // fases[0] = everyone, in pairs; each next one half as long, null while nobody got there; the last one is the champion.
     private final String[][] fases;
@@ -61,8 +63,15 @@ public final class Chave {
 
     // The chance of a against b, from 0 to 1.
     public static float chance(String a, String b) {
-        int d = FORCA.getOrDefault(a, MEIO) - FORCA.getOrDefault(b, MEIO);
-        return Math.clamp(0.5f + d / (2f * CERTO), 0, 1);
+        int fa = FORCA.getOrDefault(a, MEIO), fb = FORCA.getOrDefault(b, MEIO);
+        float zebra = zebra(Math.min(fa, fb), Math.abs(fa - fb));
+        return fa < fb ? zebra : 1 - zebra;
+    }
+
+    // The chance of the weaker one, this strong and d points behind: 10% at 16 points, down to 3% at 44.
+    private static float zebra(int forca, int d) {
+        float p = Math.max(0, 0.5f - d / (2f * CERTO));
+        return forca < BOA ? p : Math.max(p, Math.clamp(0.1f - (d - 16) * 0.0025f, 0.03f, 0.1f));
     }
 
     public int rodadas() {
