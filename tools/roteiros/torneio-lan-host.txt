@@ -1,0 +1,83 @@
+# Modo torneio com um amigo numa chave de 4, quem chama. No outro cliente: torneio-lan-amigo.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=torneio-lan-host
+espera 40
+devc janela 1280 720
+gamerule soulsBlockDestruction false
+clear @s
+give @s diamond 7
+soul escolher madara
+devc lan
+devc marca lan aberta
+espera 20
+devc pausa
+espera 5
+devc alvo botao .x1
+devc clique
+espera alvo m4 200
+espera 10
+devc alvo m4
+devc clique
+espera 50
+devc alvo ok
+devc clique
+espera 10
+devc alvo tam 4
+devc clique
+devc alvo rounds
+devc clique
+devc alvo mais
+devc clique
+espera alvo gente:Convidado 1200
+espera 60
+devc print th/01-lista
+devc alvo gente Convidado
+devc clique
+espera 15
+devc print th/02-chamado
+espera alvo tira:Convidado 900
+espera 10
+devc print th/03-escolhendo
+espera alvo sortear 900
+espera 10
+devc print th/04-pronto
+devc alvo sortear
+devc clique
+espera alvo lutar 300
+espera 10
+devc print th/05-chave
+devc alvo lutar
+devc clique
+espera 60
+devc print th/06-lutar
+espera fase 5 1500
+espera 20
+devc print th/07-luta
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+damage Convidado 5000 minecraft:player_attack by @s
+espera 120
+devc print th/08-depois
+espera 100
+devc print th/09-depois
+espera 160
+devc print th/10-depois
+devc alvo lutar
+devc clique
+espera fase 5 1500
+espera 20
+devc print th/11-final
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera alvo novo 900
+devc print th/12-campeao
+devc alvo novo
+devc clique
+espera 60
+devc print th/13-sala
+devc alvo voltar
+devc clique
+espera 20
+devc alvo sair
+devc clique
+espera 80
+devc print th/14-casa
+data get entity @s Inventory
+sair

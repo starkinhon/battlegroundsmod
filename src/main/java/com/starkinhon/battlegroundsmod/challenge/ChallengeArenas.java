@@ -538,6 +538,7 @@ public final class ChallengeArenas {
         Dungeon.register();
         com.starkinhon.battlegroundsmod.intro.Intro.register();
         X1.register();
+        Torneio.register();
     }
 
     // Uruk (the Gilgamesh's arena) is built with some 60 thousand blocks of gold, diamond and netherite and comes back whole

@@ -1,0 +1,53 @@
+# Modo torneio com um amigo, quem e chamado. No outro cliente: torneio-lan-host.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=torneio-lan-amigo
+espera 20
+devc janela 1280 720
+clear @s
+give @s gold_ingot 5
+espera alvo chamada 1500
+espera 15
+devc print tg/01-toast
+devc pausa
+espera 8
+devc print tg/02-toast-menu
+devc alvo convite 0
+espera 3
+devc clique
+espera alvo ok 300
+espera 40
+devc print tg/03-alma
+devc alvo alma madara
+devc clique
+espera 20
+devc alvo ok
+devc clique
+espera 15
+devc print tg/04-espera
+espera alvo lutar 900
+espera 10
+devc print tg/05-chave
+devc alvo lutar
+devc clique
+espera 40
+devc print tg/06-espera-ou-luta
+espera fase 5 1500
+espera 60
+devc print tg/07-luta
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera 120
+devc print tg/08-depois
+espera 100
+devc print tg/09-depois
+espera 160
+devc print tg/10-depois
+espera 300
+devc print tg/11-vendo
+espera 100
+devc print tg/12-vendo
+espera 100
+devc print tg/13-vendo
+espera 100
+devc print tg/14-vendo
+espera 60
+data get entity @s Inventory
+sair

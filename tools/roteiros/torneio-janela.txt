@@ -1,0 +1,55 @@
+# Modo torneio perdendo na primeira luta de uma chave de 32 e vendo ate o fim, na janela maximizada (1920x1009).
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-janela
+espera 60
+devc janela 1920 1009
+gamerule soulsBlockDestruction false
+soul escolher madara
+devc pausa
+espera 10
+devc alvo botao .x1
+devc clique
+espera alvo m4 200
+espera 10
+devc alvo m4
+devc clique
+espera 60
+devc alvo alma kuririn
+devc clique
+espera 20
+devc print tj/01-alma
+devc alvo ok
+devc clique
+espera 10
+devc alvo tam 32
+devc clique
+devc alvo rounds
+devc clique
+espera 40
+devc print tj/02-tamanho
+devc alvo sortear
+devc clique
+espera alvo lutar 300
+espera 20
+devc print tj/03-pronto
+devc alvo lutar
+devc clique
+espera fase 5 1500
+espera 15
+damage @s 5000 minecraft:mob_attack
+espera fase 8 600
+espera 50
+devc print tj/04-resolve
+espera alvo segue 600
+espera 15
+devc print tj/05-fora
+devc alvo segue
+devc clique
+espera 40
+devc print tj/06-vendo
+espera alvo novo 1200
+devc print tj/07-campeao
+devc alvo sair
+devc clique
+espera 60
+devc print tj/08-casa
+sair

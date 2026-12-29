@@ -127,6 +127,7 @@ public final class X1Client {
         });
         X1Menu.register();
         X1Time.register();
+        TorneioClient.register();
     }
 
     static void manda(int act, String a, String b, String c) {
@@ -336,6 +337,18 @@ public final class X1Client {
         }
     }
 
+    // The same call, for a tournament ("" = it is over): conviteTam 0.
+    static void conviteTorneio(String de, int ticks) {
+        if (!de.isEmpty()) {
+            conviteAt = Util.getMillis();
+            conviteTam = 0;
+            conviteAte = conviteAt + ticks * 50L;
+        } else if (conviteTam != 0) {
+            return;
+        }
+        convite = de;
+    }
+
     public static void bars(ModPayloads.X1Bars b) {
         relogio = b.ticks();
         for (int i = 0; i < Math.min(VAGAS, Math.min(b.lives().size(), b.combos().size())); i++) {
@@ -370,6 +383,10 @@ public final class X1Client {
             String[] q = pendente;
             pendente = null;
             arcade = true;
+            if (q.length == 0) {
+                TorneioClient.mundo();
+                return;
+            }
             X1Screen s = new X1Screen(null);
             if (q.length == 1) {
                 s.esperaTime();
@@ -420,6 +437,7 @@ public final class X1Client {
         pendente = pedido;
         Runnable volta = () -> {
             pendente = null;
+            TorneioClient.naoAbriu();
             mc.setScreen(new TitleScreen());
         };
         if (mc.getLevelSource().levelExists(MUNDO)) {

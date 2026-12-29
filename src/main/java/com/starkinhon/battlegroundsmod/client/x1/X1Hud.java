@@ -159,7 +159,7 @@ public final class X1Hud {
     }
 
     private static void lado(X1Arte a, int n, float e) {
-        Ficha s = X1Arte.fichas().get(X1Arte.indice(X1Client.alma[n]));
+        Ficha s = X1Arte.ficha(X1Arte.indice(X1Client.alma[n]));
         int[] r = s.r();
         int W = 236 - a.lado, l = n == 1 ? -1 : 1;
         float x0 = n == 1 ? X1Arte.GW - 52 - W - a.lado : 52 + a.lado, y = 16 + a.fora - (1 - e) * 90, hp = X1Client.VIDA[n], hx = n == 1 ? X1Arte.GW - 48 - a.lado : 8 + a.lado;
@@ -258,7 +258,7 @@ public final class X1Hud {
                     centro(a, tr("ninguem_caiu"), 8, OURO, 0xFFF0AA, (t - 1750) / 150, 152);
                 }
             } else {
-                Ficha s = X1Arte.fichas().get(X1Arte.indice(X1Client.alma[X1Client.vencedor]));
+                Ficha s = X1Arte.ficha(X1Arte.indice(X1Client.alma[X1Client.vencedor]));
                 centro(a, tr("venceu", s.curto()), 12, s.r()[4], s.r()[5], (t - 1500) / 150, 116);
                 if (X1Client.como.equals("perfeito")) {
                     centro(a, tr("perfeito"), 9, OURO, 0xFFF0AA, (t - 1750) / 150, 152);
