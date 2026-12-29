@@ -44,6 +44,7 @@ public record Alma(int i, int cap, Power power, boolean divina, int[] r, String 
         List<Integer> slots = new ArrayList<>(inata ? SoulSync.taughtSlots(p) : SoulSync.skills(p));
         if (!inata) {
             slots.addAll(SoulSync.taughtSlots(p));
+            slots.addAll(SoulSync.formSlots(p));
         }
         List<Skill> skills = new ArrayList<>();
         for (int s : slots) {

@@ -271,7 +271,7 @@ public final class Luffy {
         }
         if (g5(caster)) {
             // Gear 5: every key is already its G5 version.
-            return LuffyMoves.fire(caster, level, key, 4);
+            return key == 3 ? LuffyMoves.fire(caster, level, key, 4) : LuffyG5.usa(caster, level, key);
         }
         boolean starving = SubCommon.hasState(caster, FOME);
         boolean gearOn = usesGearOn(caster);

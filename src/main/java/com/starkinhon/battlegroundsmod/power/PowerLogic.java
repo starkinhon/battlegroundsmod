@@ -116,6 +116,10 @@ public final class PowerLogic {
             // The same key again while Sukuna's Fuga is forming: the arrow goes (as soon as the bow is drawn).
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.luffy.LuffyG5.press(player, slot)) {
+            // C again with somebody flattened on Luffy's finger: the disc flies.
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.press(player, slot)) {
             // The same key again while Luffy is up there with the lightning in his hand: he throws it.
             return;
@@ -219,6 +223,7 @@ public final class PowerLogic {
         // the key that started the Fuga is the one that lets it go
         com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.bind(player, slot);
         com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.bind(player, slot);
+        com.starkinhon.battlegroundsmod.power.powers.luffy.LuffyG5.bind(player, slot);
         // (Luffy's V is each Gear's own move: his bar is the Tambores da Libertacao, spent by B)
         if (!free && ultimate && (swapped || !com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.is(player))) {
             data.ult = 0;

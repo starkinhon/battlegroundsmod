@@ -121,6 +121,11 @@ public final class LuffyMoves {
     // 2.8-3.1 against 4.1-5.3, with the movement already equal).
     private static final float DAMAGE_MULT = 1.4f;
 
+    // which haki his next blows carry
+    static void haki(LivingEntity caster, int which) {
+        HAKI.put(caster, which);
+    }
+
     static void hit(LivingEntity caster, LivingEntity target, float damage, int stun) {
         Combat.hurt(caster, target, damage * DAMAGE_MULT);
         if (stun > 0) {
@@ -139,7 +144,7 @@ public final class LuffyMoves {
         }
     }
 
-    private static void dent(LivingEntity caster, ServerLevel level, Vec3 at, double r, double deep, int pieces, int rubber) {
+    static void dent(LivingEntity caster, ServerLevel level, Vec3 at, double r, double deep, int pieces, int rubber) {
         SubNet.send(level, SubNet.LUFFY_DENT, 0, at, Vec3.ZERO, (float) r, pieces, rubber);
         if (rubber == 0 && BlockRules.canBreak(level)) {
             OpmSerious.dent(level, SubCommon.ground(level, at), r, deep);
@@ -566,6 +571,10 @@ public final class LuffyMoves {
     // Blows taken in the balloon come back (LivingIncomingDamageEvent, before the defenses).
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
+        if (LuffyG5.engole(target, event.getSource(), event.getAmount())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!Luffy.is(target) || !SubCommon.hasState(target, Luffy.FUSEN) || !(target.level() instanceof ServerLevel level)) {
             return;
         }
@@ -610,5 +619,6 @@ public final class LuffyMoves {
         HAKI.remove(caster);
         HAKI_SHOWN.remove(caster);
         Kaminari.forget(caster);
+        LuffyG5.forget(caster);
     }
 }

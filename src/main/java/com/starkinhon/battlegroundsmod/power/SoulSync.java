@@ -101,6 +101,14 @@ public final class SoulSync {
         return set == null ? List.of() : set.stream().sorted().toList();
     }
 
+    // Skills that come with a form of the soul (Luffy's Gear 5: its three Shift moves only exist inside it): awake with the
+    // skill that turns into it, nothing to spend on them.
+    public static List<Integer> formSlots(Power power) {
+        return com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) ? FORM : List.of();
+    }
+
+    private static final List<Integer> FORM = List.of(PowerData.SLOT_SHIFT, PowerData.SLOT_SHIFT + 1, PowerData.SLOT_SHIFT + 2);
+
     public static boolean taught(Power power, int slot) {
         if (power == Powers.INATA) {
             return slot >= 0 && slot < power.abilities().size();
@@ -173,7 +181,7 @@ public final class SoulSync {
         }
         for (int key = 0; key <= 4; key++) {
             int slot = power.shiftSlot(key);
-            if (slot < PowerData.SLOT_SHIFT || (key == 4 && power.abilities().size() <= 4) || taught(power, slot)) {
+            if (slot < PowerData.SLOT_SHIFT || (key == 4 && power.abilities().size() <= 4) || taught(power, slot) || formSlots(power).contains(slot)) {
                 continue;
             }
             if (PowerData.isUlt(slot)) {
@@ -208,6 +216,9 @@ public final class SoulSync {
         }
         if (taught(power, slot)) {
             return knowsTaught(player);
+        }
+        if (formSlots(power).contains(slot)) {
+            return awake(player, power, PowerData.SLOT_EXTRA);
         }
         if (!skills(power).contains(slot)) {
             return true;

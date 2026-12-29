@@ -504,6 +504,11 @@ public final class SkillAnimations {
             SHIFTED.add(model);
             return;
         }
+        // Gear 5's own moves (and whoever they hold) are posed by their scene
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.posa(entity, model, () -> standStill(model))) {
+            SHIFTED.add(model);
+            return;
+        }
         Keyframed keyframed = KEYFRAMED.get(entity.getId());
         if (keyframed != null && ageInTicks != 0) {
             double raw = raw(entity, keyframed, ageInTicks);

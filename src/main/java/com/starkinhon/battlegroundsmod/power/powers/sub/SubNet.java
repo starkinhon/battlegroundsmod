@@ -454,6 +454,15 @@ public final class SubNet {
     public static final int LUFFY_HAKI = 226;
     // The Kaminari (his V in Gear 5): id, c = its phase, the rest by phase (power/powers/luffy/Kaminari).
     public static final int LUFFY_RAIO = 227;
+    // Gear 5's own moves (LuffyG5): one goes off. a = which (LuffyG5.Z...), b = the target's id or -1, c = the variant; pos =
+    // his feet, dir = where he aims
+    public static final int LUFFY_G5_VAI = 228;
+    // ... where the thing he threw is this tick: a = ticks since the key
+    public static final int LUFFY_G5_RASTRO = 229;
+    // ... something happened: a = what (each move's own list), b = its number, c = ticks since the key
+    public static final int LUFFY_G5_MARCA = 230;
+    // ... it was cut short
+    public static final int LUFFY_G5_CORTA = 231;
     public static final int LUFFY_LAST = 239;
 
     // Todo's Black Flash Garantido. TODO_FLAME (stream): id = Todo, a = 0..1 how strong, b = 1 while he dashes (the flames

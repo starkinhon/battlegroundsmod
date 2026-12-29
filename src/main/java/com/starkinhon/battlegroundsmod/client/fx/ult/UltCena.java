@@ -519,7 +519,8 @@ public final class UltCena {
         double now = (ScreenFx.now() + partial) / 20.0;
         UltAto a = meu(now);
         if (a == null) {
-            return null;
+            // no ult of theirs: the Gear 5's own moves open it too
+            return FxConfig.get(FxConfig.ULT_CAMERA) && !CutsceneCamera.anyOpen() ? G5Cena.lente(Minecraft.getInstance().player, partial) : null;
         }
         float nivel = a.cameraSolta < 0 ? 1 : 1 - UltAto.lento((float) (now - a.cameraSolta) / .6f);
         if (nivel <= .001f || a.t > a.fim()) {
@@ -549,7 +550,7 @@ public final class UltCena {
 
     // ---------- the frame ----------
 
-    private static boolean escondido(Camera camera) {
+    static boolean escondido(Camera camera) {
         return camera.getFluidInCamera() != FogType.NONE || SpaceScene.active() || DomainScene.inVoid() || ItadoriDomainScene.inside() || SukunaDomainScene.active();
     }
 
@@ -945,7 +946,7 @@ public final class UltCena {
     }
 
     // 1 = day, 0 = deep night (rain and storms in between)
-    private static float dia(ClientLevel level) {
+    static float dia(ClientLevel level) {
         return level.dimensionType().hasSkyLight() ? Mth.clamp((level.getSkyDarken(parcial) - .2f) / .8f, 0, 1) : 1;
     }
 

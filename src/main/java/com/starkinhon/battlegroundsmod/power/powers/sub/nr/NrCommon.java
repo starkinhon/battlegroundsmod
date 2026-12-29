@@ -223,8 +223,9 @@ public final class NrCommon {
             Shigaraki.ID + ":" + PowerData.SLOT_EXTRA, Shigaraki.ID + ":" + PowerData.SLOT_SHIFT,
             // Makima: B Ritual.
             Makima.ID + ":" + PowerData.SLOT_EXTRA,
-            // Luffy: B Gear 5.
-            Luffy.ID + ":" + PowerData.SLOT_EXTRA,
+            // Luffy: B Gear 5, and the Shift moves that only exist inside it.
+            Luffy.ID + ":" + PowerData.SLOT_EXTRA, Luffy.ID + ":" + PowerData.SLOT_SHIFT, Luffy.ID + ":" + (PowerData.SLOT_SHIFT + 1),
+            Luffy.ID + ":" + (PowerData.SLOT_SHIFT + 2),
             // Pain: B Chibaku Tensei (the moon over the battlefield).
             com.starkinhon.battlegroundsmod.power.powers.pain.Pain.ID + ":" + PowerData.SLOT_EXTRA,
             // Barba Negra: B Liberacao (spits his own belly), Shift+C Kaikyo (tilts the ground of 46).
