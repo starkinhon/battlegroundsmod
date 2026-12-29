@@ -608,12 +608,12 @@ public final class ModPayloads {
         }
     }
 
-    // Server -> client: the life bars of the X1 (0 to 1), the ticks left on the clock and each one's combo.
-    public record X1Bars(float life1, float life2, int ticks, int combo1, int combo2) implements CustomPacketPayload {
+    // Server -> client: the life bars of the X1 (0 to 1, one for each fighter), the ticks left on the clock and each one's combo.
+    public record X1Bars(java.util.List<Float> lives, int ticks, java.util.List<Integer> combos) implements CustomPacketPayload {
         public static final Type<X1Bars> TYPE = payloadType("x1_bars");
         public static final StreamCodec<ByteBuf, X1Bars> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.FLOAT, X1Bars::life1, ByteBufCodecs.FLOAT, X1Bars::life2, ByteBufCodecs.VAR_INT, X1Bars::ticks,
-                ByteBufCodecs.VAR_INT, X1Bars::combo1, ByteBufCodecs.VAR_INT, X1Bars::combo2, X1Bars::new);
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(8)), X1Bars::lives, ByteBufCodecs.VAR_INT, X1Bars::ticks,
+                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(8)), X1Bars::combos, X1Bars::new);
 
         @Override
         public Type<X1Bars> type() {

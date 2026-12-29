@@ -1,0 +1,57 @@
+# 2v2 do Modo X1, quem é chamado pro outro time. No outro cliente: x1-equipes-anfitriao.
+# gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=x1-equipes-amigo
+espera 20
+devc janela 1280 720
+clear @s
+give @s gold_ingot 5
+espera alvo chamada 3000
+espera 15
+devc print x1g/01-toast
+espera 180
+espera alvo chamada 600
+devc pausa
+espera 8
+devc print x1g/02-toast-menu
+devc alvo convite 0
+espera 3
+devc clique
+espera fase 1 200
+espera 50
+devc print x1g/03-times
+devc alvo alma madara
+devc clique
+espera 20
+devc print x1g/04-madara
+devc alvo pronto
+devc clique
+espera 15
+devc print x1g/05-pronto
+espera fase 2 900
+espera 50
+devc print x1g/06-ele-escolhe
+espera fase 5 1500
+espera 30
+devc print x1g/07-luta
+espera 80
+devc print x1g/08-assisto
+espera fase 6 3000
+espera fase 5 600
+espera 30
+devc print x1g/09-round2
+espera fase 8 6000
+espera 60
+devc print x1g/10-fim
+devc alvo revanche
+devc clique
+espera fase 5 1500
+espera 60
+devc pausa
+espera 5
+devc alvo botao desistir
+devc clique
+espera fase 0 600
+espera 60
+devc print x1g/11-casa
+data get entity @s Inventory
+espera 60
+sair

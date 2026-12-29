@@ -1,0 +1,97 @@
+# 2v2 do Modo X1 com um amigo no outro time, ao lado de um bot. No outro cliente: x1-equipes-amigo.
+# gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=x1-equipes-anfitriao
+espera 40
+devc janela 1280 720
+clear @s
+give @s diamond 7
+devc lan
+devc marca lan aberta
+espera 1200
+devc pausa
+espera 5
+devc alvo botao .x1
+devc clique
+espera alvo m2 100
+espera 10
+devc alvo m2
+devc clique
+espera alvo quem:2 200
+espera 40
+devc alvo quem 2
+devc clique
+espera alvo gente:Convidado 1200
+devc print x1h/01-lista
+devc alvo gente Convidado
+devc clique
+espera 20
+devc print x1h/02-chamado
+espera 100
+devc alvo quem 2
+devc clique
+espera 20
+devc print x1h/03-cancelado
+devc alvo quem 2
+devc clique
+espera alvo gente:Convidado 200
+devc alvo gente Convidado
+devc clique
+espera 300
+devc print x1h/04-entrou
+devc alvo alma goku
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera 10
+devc alvo alma vegeta
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera 10
+devc alvo alma sasuke
+devc clique
+espera 10
+devc alvo pronto
+devc clique
+espera fase 2 900
+espera 60
+devc print x1h/05-arena
+devc alvo lutar
+devc clique
+espera fase 5 1200
+espera 30
+devc print x1h/06-luta
+damage Convidado 5000 minecraft:player_attack by @s
+espera 20
+devc print x1h/07-ele-caiu
+espera 160
+damage @e[type=soulsbattlegrounds:sasuke,limit=1] 5000 minecraft:player_attack by @s
+espera fase 6 3000
+espera 30
+devc print x1h/08-round
+espera fase 5 600
+espera 10
+damage Convidado 5000 minecraft:player_attack by @s
+espera 80
+damage @e[type=soulsbattlegrounds:sasuke,limit=1] 5000 minecraft:player_attack by @s
+espera fase 8 2000
+espera 60
+devc print x1h/09-fim
+devc alvo revanche
+devc clique
+espera 10
+devc print x1h/10-espera
+espera fase 5 1500
+espera 200
+devc print x1h/11-amigo-saiu
+devc pausa
+espera 5
+devc alvo botao desistir
+devc clique
+espera fase 0 600
+espera 60
+devc print x1h/12-casa
+data get entity @s Inventory
+espera 40
+sair

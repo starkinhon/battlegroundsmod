@@ -33,6 +33,10 @@ public class JoyBoyEntity extends SoulBoss {
     private static final int PERTO = 24;
     // how far from him the mobs go while he lies there
     private static final double LONGE_DELE = 8;
+    // Before the Gear 5 he is a very strong SubAlma, not a divine soul (Stark 2026-12-29: a second life made the whole fight too
+    // much; "menos vida, pra ser mais rapido de matar, e um pouco menos d dano"). His share of a divine boss's life and damage.
+    private static final double VIDA_ANTES = .45;
+    private static final float DANO_ANTES = .8f;
     private JoyBoyTactics tactics;
     private boolean segunda;
     // beaten, until the second fight starts: waiting for what beat him to let go of him, and then the scene itself
@@ -67,6 +71,20 @@ public class JoyBoyEntity extends SoulBoss {
     // Not in the Modo X1 (a round is one life) nor raised by Makima: there he has the drums at a quarter of his life.
     public boolean temSegunda() {
         return !x1() && puppetOwner() == null && !introPlain && introFace == null;
+    }
+
+    private boolean antes() {
+        return !segunda && temSegunda();
+    }
+
+    @Override
+    protected double partVida() {
+        return antes() ? VIDA_ANTES : 1;
+    }
+
+    @Override
+    public float partDano() {
+        return antes() ? DANO_ANTES : 1;
     }
 
     @Override
@@ -161,6 +179,7 @@ public class JoyBoyEntity extends SoulBoss {
     // The second fight: life full, nothing of the first one left on him.
     public void levanta() {
         segunda = true;
+        refazVida();
         setHealth(getMaxHealth());
         limpa();
         java.util.Arrays.fill(powerData().cooldowns, 0);

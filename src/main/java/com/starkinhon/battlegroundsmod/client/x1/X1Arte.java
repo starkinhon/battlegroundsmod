@@ -337,7 +337,7 @@ final class X1Arte {
         };
     }
 
-    private final Map<Integer, Quadro> campos = guarda(6), ceus = guarda(4);
+    private final Map<Integer, Quadro> campos = guarda(8), ceus = guarda(4);
     // the kanji of the divine souls, 260 x 260 each, 5 in a row
     private static NativeImage kanji;
 
@@ -353,11 +353,21 @@ final class X1Arte {
         return kanji;
     }
 
+    // The colors of the two teams: their fields are always blue and red, whatever the soul.
+    private static final int[][] RT = {Alma.rampa(214, .62f), Alma.rampa(2, .62f)};
+    // the fields are the teams' (campos)
+    boolean times;
+
+    private int[] tons(int i, int n) {
+        return times ? RT[n] : fichas().get(i).r();
+    }
+
     // The field of a soul on its side (l = -1 left, 1 right).
     private ResourceLocation campo(int i, int l) {
-        return campos.computeIfAbsent(i * 2 + (l > 0 ? 1 : 0), k -> {
+        boolean time = times;
+        return campos.computeIfAbsent(i * 4 + (time ? 2 : 0) + (l > 0 ? 1 : 0), k -> {
             Ficha f = fichas().get(i);
-            int[] r = f.r();
+            int[] r = time ? RT[l > 0 ? 1 : 0] : f.r();
             Quadro q = new Quadro("campo" + k + "_" + p.hashCode(), GW, GH);
             int cx = l < 0 ? 176 : 464, cy = 132, kj = DIVINAS.indexOf(f.id), kx = l < 0 ? -6 : 386, ky = 6;
             int meio = mist(r[4], r[3], .65f);
@@ -424,9 +434,9 @@ final class X1Arte {
         float fora = abre * (x1 - 210);
         for (int l = -1; l < 2; l += 2) {
             int n = l < 0 ? 0 : 1;
-            int[] r = fichas().get(sel[n]).r();
+            int[] r = tons(sel[n], n);
             ResourceLocation tex = campo(sel[n], l), velho = de[n] < 0 ? null : campo(de[n], l);
-            int[] rv = de[n] < 0 ? r : fichas().get(de[n]).r();
+            int[] rv = de[n] < 0 ? r : tons(de[n], n);
             List<Pincel.Ponta> a = new ArrayList<>(), b = new ArrayList<>();
             // past the page: the plain color of the field
             for (int y = y0; y < y1; y++) {
@@ -472,6 +482,30 @@ final class X1Arte {
                 p.caixa(TINTA, l < 0 ? c - w : c, y, w, 1);
             }
         }
+    }
+
+    // A slice of the page between two slanted edges, with the field of a soul round cx: e and f give the edges of each row, dy is
+    // how far it still is from its place.
+    void fatia(int i, float cx, float dy, java.util.function.IntToDoubleFunction e, java.util.function.IntToDoubleFunction f) {
+        ResourceLocation tex = campo(i, 1);
+        int[] r = fichas().get(i).r();
+        List<Pincel.Ponta> l = new ArrayList<>();
+        for (int y = y0; y < y1; y++) {
+            float a = Math.max(x0, (float) e.applyAsDouble(y)), b = Math.min(x1, (float) f.applyAsDouble(y)), Y = Math.round(y + dy);
+            if (b <= a || Y < y0 || Y >= y1) {
+                continue;
+            }
+            p.caixa(r[3], a, Y, b - a, 1);
+            int ty = Mth.clamp(y, 0, GH - 1);
+            float d = 464 - cx, m0 = Math.max(a, -d), m1 = Math.min(b, GW - d), v0 = (ty + .02f) / GH, v1 = (ty + .98f) / GH;
+            if (m1 > m0) {
+                l.add(new Pincel.Ponta(m0, Y, (m0 + d) / GW, v0, -1));
+                l.add(new Pincel.Ponta(m0, Y + 1, (m0 + d) / GW, v1, -1));
+                l.add(new Pincel.Ponta(m1, Y + 1, (m1 + d) / GW, v1, -1));
+                l.add(new Pincel.Ponta(m1, Y, (m1 + d) / GW, v0, -1));
+            }
+        }
+        linhas(tex, l);
     }
 
     // One side of the cut darkened.
@@ -524,7 +558,7 @@ final class X1Arte {
         p.imagem(Poses.lisa("mini"), x - w / 2, y - h / 2, w, h, u, v, u + 1 / 8f, v + 1 / 5f, BRANCO, 1);
     }
 
-    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1)
+    // ---------------------------------------------------------------- the letters drawn by hand (V, S, X, K, O, 1, 2, 3)
 
     private static final Map<Character, float[][]> LETRA = Map.of(
             'V', pol(0, 0, 17, 0, 25, 34, 33, 0, 50, 0, 34, 58, 17, 58),
@@ -533,6 +567,8 @@ final class X1Arte {
             'K', pol(0, 0, 16, 0, 16, 21, 31, 0, 50, 0, 31, 27, 51, 58, 32, 58, 16, 34, 16, 58, 0, 58),
             'O', pol(11, 0, 40, 0, 51, 11, 51, 47, 40, 58, 11, 58, 0, 47, 0, 11, 11, 0, 17, 15, 17, 43, 34, 43, 34, 15, 17, 15),
             '.', pol(18, 42, 34, 42, 34, 58, 18, 58),
+            '2', pol(10, 0, 40, 0, 50, 9, 50, 27, 22, 44, 50, 44, 50, 58, 0, 58, 0, 42, 32, 22, 32, 14, 18, 14, 18, 21, 0, 21, 0, 9),
+            '3', pol(4, 0, 40, 0, 49, 8, 49, 23, 43, 29, 50, 35, 50, 49, 40, 58, 2, 58, 2, 44, 31, 44, 31, 35, 14, 35, 14, 23, 31, 23, 31, 14, 4, 14),
             '1', pol(9, 0, 28, 0, 28, 44, 37, 44, 37, 58, 1, 58, 1, 44, 11, 44, 11, 16, 0, 21, 0, 7));
 
     private static float[][] pol(int... v) {
@@ -626,7 +662,7 @@ final class X1Arte {
     static final class Modo {
         float a = 1, tinta, coisa, rosto, golpe, bt = 9999;
         int cor = TINTA, contorno = 2;
-        boolean fx = true;
+        boolean fx = true, atras = true;
 
         Modo a(float v) {
             a = v;
@@ -645,6 +681,12 @@ final class X1Arte {
 
         Modo bt(float v) {
             bt = v;
+            return this;
+        }
+
+        // What stands behind it (temple, portals, soldiers) was already painted, under everybody.
+        Modo semAtras() {
+            atras = false;
             return this;
         }
 
@@ -699,6 +741,17 @@ final class X1Arte {
     }
 
     // A soul standing: the divine ones in their own pose, with what comes with it; the others as in the Livro das Almas.
+    // Only what stands behind a soul, for whoever has others at its side: the temple goes under all of them (Stark 2026-12-29).
+    void atras(int i, float x, float y, float esc, float bt) {
+        Ficha f = fichas().get(i);
+        if (Poses.tem(f.id)) {
+            if (poses == null) {
+                poses = new Poses(p);
+            }
+            poses.atras(f.id, f.r(), x, y, esc, lim(bt / 500), t);
+        }
+    }
+
     void parado(int i, int n, float x, float y, float esc, float yaw, Modo m) {
         Ficha f = fichas().get(i);
         float w = sen(t / 520 + n * 1.9), q = m.golpe;
@@ -711,7 +764,9 @@ final class X1Arte {
             poses = new Poses(p);
         }
         float fx = m.fx ? lim(m.bt / 500) * (1 - lim(q * 2)) * (1 - lim(m.tinta)) * m.a : 0;
-        poses.atras(f.id, f.r(), x, y, esc, fx, t);
+        if (m.atras) {
+            poses.atras(f.id, f.r(), x, y, esc, fx, t);
+        }
         m.coisa = lim(m.bt / 300) * (1 - q);
         m.rosto = f.id.equals("jinwoo") ? 1 : m.coisa;
         float[] maos = lutador(f.pele, f.slim, f.id, "", f.r(), n, x, y, esc, yaw, Poses.mistura(Poses.poseDe(f.id, t, m.bt, 0), golpe, q), m);
@@ -729,6 +784,19 @@ final class X1Arte {
 
     // What r paints shows only on side n of the cut.
     void lado(int n, Runnable r) {
+        entre(n, r, y -> n == 0 ? -100 : corte(y), y -> n == 0 ? corte(y) : GW + 100);
+    }
+
+    private interface Borda {
+        float x(float y);
+    }
+
+    // The same between two straight slanted edges, given at the top and at the bottom of the page.
+    void entre(float a0, float a1, float b0, float b1, Runnable r) {
+        entre(0, r, y -> mix(a0, a1, y / GH), y -> mix(b0, b1, y / GH));
+    }
+
+    private void entre(int n, Runnable r, Borda de, Borda ate) {
         int w = GW + 200, h = GH + 40;
         if (lados[n] == null) {
             lados[n] = p.novo(w, h);
@@ -737,11 +805,14 @@ final class X1Arte {
             p.ps.translate(100, 20, 0);
             r.run();
         });
-        float a = -20, b = GH + 20, l = n == 0 ? -100 : GW + 100, ca = corte(a), cb = corte(b);
+        float a = -20, b = GH + 20;
         List<Pincel.Ponta> q = new ArrayList<>();
         // in rows, so the picture never bends along the cut
         for (float y = a; y < b; y += 4) {
-            float c = corte(y), d = corte(y + 4), e = n == 0 ? l : c, f = n == 0 ? c : l, e1 = n == 0 ? l : d, f1 = n == 0 ? d : l;
+            float e = Math.max(-100, de.x(y)), f = Math.min(GW + 100, ate.x(y)), e1 = Math.max(-100, de.x(y + 4)), f1 = Math.min(GW + 100, ate.x(y + 4));
+            if (f <= e && f1 <= e1) {
+                continue;
+            }
             q.add(new Pincel.Ponta(e, y, (e + 100) / w, (y + 20) / h, -1));
             q.add(new Pincel.Ponta(e1, y + 4, (e1 + 100) / w, (y + 24) / h, -1));
             q.add(new Pincel.Ponta(f1, y + 4, (f1 + 100) / w, (y + 24) / h, -1));

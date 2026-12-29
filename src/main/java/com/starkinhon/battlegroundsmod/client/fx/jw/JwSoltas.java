@@ -65,7 +65,8 @@ final class JwSoltas {
         p.back = f[4];
         p.at = JwFx.clock();
         if (stage != p.stage && stage != 3) {
-            boolean first = p.stage < 0;
+            // (still the first one if no frame was drawn since: a slow frame may take two stages at once, with the blades nowhere yet)
+            boolean first = p.stage < 0 || p.b[0].p == null;
             p.stage = stage;
             p.u = 0;
             if (first) {

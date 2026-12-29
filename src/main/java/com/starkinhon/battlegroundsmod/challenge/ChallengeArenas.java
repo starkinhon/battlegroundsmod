@@ -982,24 +982,30 @@ public final class ChallengeArenas {
 
     // Everyone (the bot too) back on their own spot, facing the other one.
     static void x1Place(X1.Match match) {
-        for (int side = 0; side < 2; side++) {
-            if (match.fighter(side) != null) {
-                x1Place(match, side, match.fighter(side));
+        for (int k = 0; k < match.spots; k++) {
+            if (match.fighter(k) != null) {
+                x1Place(match, k, match.fighter(k));
             }
         }
     }
 
-    static void x1Place(X1.Match match, int side, net.minecraft.world.entity.LivingEntity fighter) {
+    // The two teams stand in line, facing each other: whoever is first on the arena's own spot, the mates 5 blocks to its sides.
+    private static final int APART = 5;
+
+    static void x1Place(X1.Match match, int spot, net.minecraft.world.entity.LivingEntity fighter) {
         Session session = x1Session(match);
         ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
         if (arena == null || com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(fighter)
                 || com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.away(fighter)) {
             return;         // (what holds them up there brings them back when it ends)
         }
+        int side = match.side(spot), place = spot % match.size;
         int[] a = side == 0 ? session.meta.jogador() : session.meta.desafiante();
         int[] b = side == 0 ? session.meta.desafiante() : session.meta.jogador();
         float yaw = (float) (Mth.atan2(b[2] - a[2], b[0] - a[0]) * Mth.RAD_TO_DEG) - 90f;
-        BlockPos at = safeSpot(arena, session, session.center.offset(a[0], a[1], a[2]));
+        double far = Math.max(1, Math.hypot(b[0] - a[0], b[2] - a[2])), off = place == 0 ? 0 : place == 1 ? APART : -APART;
+        BlockPos at = safeSpot(arena, session, session.center.offset(a[0] + (int) Math.round((b[2] - a[2]) / far * off), a[1],
+                a[2] - (int) Math.round((b[0] - a[0]) / far * off)));
         if (fighter instanceof ServerPlayer player) {
             player.teleportTo(arena, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0);
             player.hurtMarked = true;
@@ -1013,7 +1019,7 @@ public final class ChallengeArenas {
     }
 
     // The bot of this match: the soul's own character, on the second spot.
-    static net.minecraft.world.entity.LivingEntity x1Bot(X1.Match match, String soul) {
+    static net.minecraft.world.entity.LivingEntity x1Bot(X1.Match match, int spot, String soul) {
         Session session = x1Session(match);
         ServerLevel arena = session == null ? null : match.server.getLevel(session.arena);
         EntityType<?> type = entityType(soul);
@@ -1027,8 +1033,7 @@ public final class ChallengeArenas {
         if (boss instanceof Mob mob) {
             mob.setPersistenceRequired();
         }
-        session.boss = boss.getUUID();
-        x1Place(match, 1, living);
+        x1Place(match, spot, living);
         return living;
     }
 
@@ -1073,8 +1078,10 @@ public final class ChallengeArenas {
 
     // What fights for this match: its two fighters, and whatever of theirs is in the arena (shadows, clones, summons, the old bot).
     static boolean x1Owns(X1.Match match, Entity owner) {
-        if (owner == match.fighter(0) || owner == match.fighter(1)) {
-            return true;
+        for (int k = 0; k < match.spots; k++) {
+            if (owner == match.fighter(k)) {
+                return true;
+            }
         }
         Session session = x1Session(match);
         return session != null && !(owner instanceof Player) && near(session, owner);
@@ -1113,8 +1120,10 @@ public final class ChallengeArenas {
         for (int side = 0; side < 2; side++) {
             preload(arena, x1Spot(session, side));
         }
-        if (match.botBody != null && match.botBody.level() == arena) {
-            preload(arena, match.botBody.position());
+        for (net.minecraft.world.entity.LivingEntity body : match.bodies) {
+            if (body != null && body.level() == arena) {
+                preload(arena, body.position());
+            }
         }
     }
 
@@ -1145,9 +1154,10 @@ public final class ChallengeArenas {
             catchFall(player, arena, session);
             keepUnderCeiling(player, arena, session);
         }
-        Entity boss = session.boss == null ? null : arena.getEntity(session.boss);
-        if (boss != null && boss.isAlive()) {
-            keepInside(boss, session);
+        for (net.minecraft.world.entity.LivingEntity body : session.x1.bodies) {
+            if (body != null && body.level() == arena && body.isAlive()) {
+                keepInside(body, session);
+            }
         }
     }
 

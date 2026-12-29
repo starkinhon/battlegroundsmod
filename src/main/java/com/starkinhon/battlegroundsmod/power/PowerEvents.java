@@ -355,7 +355,7 @@ public final class PowerEvents {
         }
         // Bosses hit as hard as their file says.
         if (!event.isCanceled() && event.getSource().getEntity() instanceof SoulBoss boss) {
-            event.setAmount(event.getAmount() * boss.atributos().multDano());
+            event.setAmount(event.getAmount() * boss.atributos().multDano() * boss.partDano());
         }
         // The target's Escudo against a lower tier (Stark, 2026-11-08): a god takes nothing from a human. Every blow
         // with an attacker goes through here, the mod's moves, vanilla hits and mobs alike (a plain mob is a human).

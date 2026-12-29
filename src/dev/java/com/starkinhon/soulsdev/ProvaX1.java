@@ -199,7 +199,7 @@ public final class ProvaX1 {
                         + " idade " + le(e, e.getClass(), "age") + ")");
             }
         }
-        LivingEntity bot = (LivingEntity) le(m, m.getClass(), "botBody");
+        LivingEntity bot = ((LivingEntity[]) le(m, m.getClass(), "bodies"))[1];
         List<String> ents = new ArrayList<>();
         for (Entity e : eu.serverLevel().getEntities((Entity) null, eu.getBoundingBox().inflate(200), e -> !(e instanceof Player) && e != bot)) {
             ents.add(e.getType().toShortString() + "@" + e.blockPosition().toShortString());
@@ -233,7 +233,7 @@ public final class ProvaX1 {
         t++;
         Object m = partida();
         int fase = m == null ? 0 : (int) le(m, m.getClass(), "phase");
-        LivingEntity bot = m == null ? null : (LivingEntity) le(m, m.getClass(), "botBody");
+        LivingEntity bot = m == null ? null : ((LivingEntity[]) le(m, m.getClass(), "bodies"))[1];
         switch (passo) {
             case 0 -> {
                 if (m == null && t > 20) {

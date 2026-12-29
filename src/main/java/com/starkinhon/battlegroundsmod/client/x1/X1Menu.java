@@ -158,7 +158,7 @@ final class X1Menu {
     static void chamada(X1Arte a, boolean mouse) {
         BOTOES.clear();
         String de = X1Client.convite;
-        String um = X1Arte.tr("chamou", de), dois = X1Arte.tr("chamou2");
+        String um = X1Arte.tr("chamou", de), dois = X1Arte.tr(X1Client.conviteTam > 1 ? "chamou2_" + X1Client.conviteTam : "chamou2");
         float w = Math.max(202, a.p.larg(um) + 72), e = X1Arte.passa(X1Client.desde(X1Client.conviteAt) / 320, 1.4f), x = a.x1 - (w + 12 + a.lado) * e, y = a.y0 + 12 + a.fora;
         int[] r = X1Arte.fichas().get(X1Arte.indice("madara")).r();
         a.p.caixa(X1Arte.TINTA, x - 3, y - 3, w + 6, 60);

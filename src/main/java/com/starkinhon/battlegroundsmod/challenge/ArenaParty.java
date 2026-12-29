@@ -185,6 +185,9 @@ public final class ArenaParty {
     // Same group (server side). The air combat lock and the air aim skip a mate (Stark 2026-11-20: playing together, the
     // DB air combat kept locking on the friend). Since 2026-11-26 no blow lands on a mate either (friendly, below).
     public static boolean mates(net.minecraft.world.entity.Entity a, net.minecraft.world.entity.Entity b) {
+        if (X1.mates(a, b)) {
+            return true;
+        }
         if (!(a instanceof ServerPlayer) || !(b instanceof ServerPlayer) || a == b) {
             return false;
         }
@@ -198,6 +201,9 @@ public final class ArenaParty {
     // skips mates (AoE, pulls, stuns, expansions) and PowerEvents cancels any damage between them, punches included; to
     // fight a friend, leave the group in the book. Todo's Boogie Woogie still swaps a mate (Combat.withAllies).
     public static boolean friendly(net.minecraft.world.entity.Entity attacker, net.minecraft.world.entity.Entity victim) {
+        if (attacker != null && victim != null && X1.teams() && X1.mates(controller(attacker), controller(victim))) {
+            return true;
+        }
         if (GROUPS.isEmpty() || attacker == null || !(victim instanceof ServerPlayer)) {
             return false;
         }
@@ -229,6 +235,9 @@ public final class ArenaParty {
 
     // Same check on the client, from the synced names of the group (never reads GROUPS, which is the server's).
     public static boolean clientMate(net.minecraft.world.entity.Entity e) {
+        if (X1.clientMate(e)) {
+            return true;
+        }
         return e instanceof net.minecraft.world.entity.player.Player p && clientParty.contains(p.getGameProfile().getName())
                 && !X1.clientRival(p);
     }
