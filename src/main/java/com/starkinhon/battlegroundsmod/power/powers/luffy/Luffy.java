@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 // Luffy (Garoto Borracha, Stark 2026-11-11, the approved page forja/luffy-gears): holding a key climbs the Gears and
 // letting go fires that key's move in the Gear he reached. 0.25 s = G2, 0.5 s = G3, 0.9 s = G4 (the page's TH). The body
 // shows the Gear at once (LuffyFx), so whoever watches can read it. Holding stops at G4: the G5 comes only from the
-// Tambores da Libertacao (the ult bar, filled fighting): B with it full turns him into the total Gear 5 for 1 minute,
+// Tambores da Libertacao (the ult bar, filled fighting): B with it full turns him into the total Gear 5 for 2 minutes,
 // every key in its G5 version at once, no holding. When it ends he is starving and spent: no stamina, slow, weak and
 // without Gears for a while (as in the anime). (The Gomu Gomu no Giant, B again inside the G5, was taken out of the game
 // on Stark 2026-11-30: too unbalanced.)
@@ -46,7 +46,8 @@ public final class Luffy {
     // 0.25 s, G3 at 0.65 s, G4 at 1.1 s) and their screen shows the Gear being reached while they hold (LuffyFx), so it
     // reads in first person too. The Joy Boy boss keeps TH (its fight is tuned on it).
     static final int[] TH_ON = {0, 5, 13, 22, 28};
-    public static final int G5_TICKS = 1200, FOME_TICKS = 400;
+    // The Gear 5: 2 minutes (Stark 2026-12-29, was 1). The Joy Boy boss keeps its minute, its last phase is tuned on it.
+    public static final int G5_TICKS = 2400, G5_BOSS_TICKS = 1200, FOME_TICKS = 400;
     // What each Gear costs (percent of the stamina) when it turns on. Stark 2026-11-26 (test with friends): the Luffy spent
     // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Then 3/5/8 = 16%.
     // Stark 2026-12-29: the divine part of his soul is the Gear 5, so the G2-G4 weigh less: 2/3/5 = 10%, a shorter
@@ -415,7 +416,8 @@ public final class Luffy {
         if (!free) {
             data.ult = 0;
         }
-        SubCommon.setState(caster, G5, G5_TICKS);
+        int dura = usesGearOn(caster) ? G5_TICKS : G5_BOSS_TICKS;
+        SubCommon.setState(caster, G5, dura);
         SubCommon.clearState(caster, TINY);
         SubCommon.clearState(caster, TIRED);
         KEEP.remove(caster);
@@ -425,16 +427,16 @@ public final class Luffy {
             data.cooldowns[i] = 0;
         }
         SubCommon.pose(caster, "luffy.carga5");
-        SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, G5_TICKS, 0);
+        SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, dura, 0);
         // dum, do-dum, do: the four beats of the start are in it
         MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5);
         // The drums wake him up (a quarter of his life; a boss less, or its last phase would last as long as the rest).
         caster.heal(caster.getMaxHealth() * (caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss ? 0.12f : 0.25f));
         Stamina.refill(caster);
         SubCommon.Guard guard = SubCommon.guard(caster);
-        long until = level.getGameTime() + G5_TICKS;
+        long until = level.getGameTime() + dura;
         Tasks.add(age -> {
-            // Stark 2026-11-25: a strong blow or a stun turned the G5 off, so it almost never lasted its minute. Only death or
+            // Stark 2026-11-25: a strong blow or a stun turned the G5 off, so it almost never lasted its time. Only death or
             // changing power ends it now (not an interrupt).
             if (!caster.isAlive() || caster.isRemoved() || !guard.power().equals(caster.getData(ModAttachments.POWER).power)) {
                 SubCommon.clearState(caster, G5);

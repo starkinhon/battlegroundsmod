@@ -15,7 +15,7 @@ import com.starkinhon.battlegroundsmod.power.powers.luffy.LuffyMoves;
 // on the H key (H up, Shift+H down) and every key goes off in the Gear that is on (Luffy.gearKey). The Joy Boy boss: holding a key climbs the Gears (toque,
 // G2, G3, G4) and letting go fires that key in the Gear reached: Z Pistol / Jet Pistol / Gigant Pistol / Kong Gun,
 // X Gatling / Jet Gatling / Elephant Gatling / Kong Organ, C Bazooka / Jet Bazooka / Grizzly Magnum / Leo Bazooka,
-// V Rifle / Jet Mergulho / Fusen / King Kong Gun. B with the Tambores da Libertacao full: total Gear 5 for 1 minute
+// V Rifle / Jet Mergulho / Fusen / King Kong Gun. B with the Tambores da Libertacao full: total Gear 5 for 2 minutes
 // (LuffyG5: moves of its own, three of them with Shift, and the Kaminari on V), then hunger and no stamina. See Luffy and LuffyMoves.
 public final class RubberBoy {
     private RubberBoy() {
