@@ -239,6 +239,20 @@ public final class G5Cena {
         return null;
     }
 
+    // Whoever the scene hides, before any listener has pushed the pose: a render cancelled after that never gets its Post,
+    // so nobody would pop it back.
+    public static void some(RenderLivingEvent.Pre<?, ?> event) {
+        if (CENAS.isEmpty() || menu() || !on()) {
+            return;
+        }
+        atualiza(event.getPartialTick());
+        int id = event.getEntity().getId();
+        G5Golpe g = de(id), h = g == null ? leva(id) : null;
+        if (h != null && h.quanto(id) == G5Golpe.SUMIU) {
+            event.setCanceled(true);
+        }
+    }
+
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
         if (CENAS.isEmpty() || event.isCanceled() || menu()) {
             return;
@@ -247,11 +261,6 @@ public final class G5Cena {
         LivingEntity e = event.getEntity();
         G5Golpe g = de(e.getId()), h = g == null ? leva(e.getId()) : null;
         if (g == null && h == null) {
-            return;
-        }
-        if (h != null && on() && h.quanto(e.getId()) == G5Golpe.SUMIU) {
-            // something of ours is in their place
-            event.setCanceled(true);
             return;
         }
         boolean gente = event.getRenderer().getModel() instanceof PlayerModel<?>;
