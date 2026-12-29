@@ -91,6 +91,63 @@ public final class ShoulderSurfingUlt {
         return new ShoulderCam.Pose(basePosition.add(way.scale(reach)), baseYaw, basePitch - tilt);
     }
 
+    // ---------- its own view, for a move that turns the player's (KaminariFx) ----------
+
+    // Shoulder Surfing keeps where its camera looks apart from the player: turning the player alone leaves it behind.
+    private static boolean viewLooked;
+    private static Method camera;
+    private static Method getPitch;
+    private static Method setPitch;
+    private static Method getYaw;
+
+    // Where its camera looks (pitch, yaw), or null when it is not the one on.
+    public static float[] view() {
+        Object cam = cameraOf();
+        if (cam == null) {
+            return null;
+        }
+        try {
+            return new float[] {(Float) getPitch.invoke(cam), (Float) getYaw.invoke(cam)};
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static void pitch(float x) {
+        Object cam = cameraOf();
+        if (cam != null) {
+            try {
+                setPitch.invoke(cam, x);
+            } catch (Throwable e) {
+                // another version: its view stays where the mouse left it
+            }
+        }
+    }
+
+    private static Object cameraOf() {
+        if (!ShoulderCam.shoulderSurfingLoaded() || Minecraft.getInstance().options.getCameraType() != CameraType.THIRD_PERSON_BACK || crosshair() == null) {
+            return null;
+        }
+        if (!viewLooked) {
+            viewLooked = true;
+            try {
+                Method get = Class.forName("com.github.exopandora.shouldersurfing.api.client.IShoulderSurfing").getMethod("getCamera");
+                Class<?> type = get.getReturnType();
+                getPitch = type.getMethod("getXRot");
+                setPitch = type.getMethod("setXRot", float.class);
+                getYaw = type.getMethod("getYRot");
+                camera = get;
+            } catch (Throwable e) {
+                LogUtils.getLogger().warn("Souls: Shoulder Surfing's view can't be turned ({})", e.toString());
+            }
+        }
+        try {
+            return camera == null ? null : camera.invoke(instance.invoke(null));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     // No light camera this frame (a cutscene, first person, the vanilla view).
     public static void none() {
         moved = false;

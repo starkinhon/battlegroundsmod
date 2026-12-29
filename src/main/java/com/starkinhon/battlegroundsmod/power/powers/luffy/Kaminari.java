@@ -165,7 +165,8 @@ public final class Kaminari {
             p.set(foot.x, foot.y + y, foot.z);
             BlockState s = level.getBlockState(p);
             if (!s.is(BlockTags.LOGS) && !(s.getBlock() instanceof LeavesBlock) && !s.getCollisionShape(level, p).isEmpty()) {
-                return Math.min(HEIGHT, y - 3.5);
+                // (under a high one, a little more: his camera looks down from over him)
+                return Math.min(HEIGHT, y - 3.5 - Mth.clamp((y - 12) / 3.0, 0, 3.5));
             }
         }
         return HEIGHT;

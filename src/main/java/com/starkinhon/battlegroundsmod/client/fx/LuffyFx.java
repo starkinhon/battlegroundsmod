@@ -942,10 +942,11 @@ public final class LuffyFx {
             Vec3 look = bd.move != null ? bd.move.look : e.getViewVector(partial);
             F = Frame.of(feet, look);
             // G5: the Conqueror's haki leaks out of him (red and yellow bolts)
-            if (bd.g5Until > now) {
+            // (not during the Kaminari: its red waves and bolts would run over the lightning's own)
+            KaminariFx.Voo voo = KaminariFx.de(bd.id);
+            if (bd.g5Until > now && (voo == null || !voo.vivo() || voo.pousou >= 0)) {
                 HakiFx.leak(e, now, dt, SELF_FP);
             }
-            KaminariFx.Voo voo = KaminariFx.de(bd.id);
             if (voo != null) {
                 kaminari(bd, voo, voo.s(now), partial, e);
                 continue;
@@ -1960,28 +1961,28 @@ public final class LuffyFx {
     // The lightning and the ring without the scene.
     private static void simples(KaminariFx.Voo v, float s, KaminariFx.Braco b) {
         double storm = smooth(s / 1.1) * (1 - smooth((s - v.bum - 0.3) / 1.2));
-        OpmFx.storm(FEET, (float) storm);
+        OpmFx.storm(FEET, (float) storm * 0.45f);
         Vec3 fist = b.mao();
         if (s >= KaminariFx.PEGA && s < KaminariFx.SOLTA) {
-            bolt(0, fist.add(0, 40, 0), fist, 0.9, 4, 0, 0, 18, false, 14, true);
-            bolt(1, fist, FEET.add(0, 1.2, 0), 0.4, 2.2, 0, 0, 40, false, 14, true);
+            bolt(0, fist.add(0, 40, 0), fist, 0.9, 4, 0, 0, 18, LUZ, 14, true);
+            bolt(1, fist, FEET.add(0, 1.2, 0), 0.4, 2.2, 0, 0, 40, LUZ, 14, true);
         } else if (s >= KaminariFx.SOLTA && s < v.joga && v.ring != null) {
             Vec3 d = v.ring.subtract(fist).normalize();
-            bolt(0, fist.subtract(d.scale(4)), fist.add(d.scale(6)), 0.6, 0.35, 0.9 + 0.4 * Math.sin(s * 22), 0.8 * Math.sin(s * 17), 6, true, 26, false);
+            bolt(0, fist.subtract(d.scale(1.5)), fist.add(d.scale(6)), 0.26, 0.35, 0.9 + 0.4 * Math.sin(s * 22), 0.8 * Math.sin(s * 17), 6, TOON, 26, false);
         } else if (s >= v.joga && s < v.bate && v.ring != null) {
             Vec3 from = FEET.add(0, 1.4, 0), d = v.ring.subtract(from), n = d.normalize(), head = from.add(d.scale((s - v.joga) / (v.bate - v.joga)));
-            bolt(0, head.subtract(n.scale(12)), head, 0.9, 0.35, 1.1 * Math.sin(s * 30), 0.9 * Math.sin(s * 25), 6, true, 30, false);
+            bolt(0, head.subtract(n.scale(12)), head, 0.9, 0.35, 1.1 * Math.sin(s * 30), 0.9 * Math.sin(s * 25), 6, TOON, 30, false);
         } else if (s >= v.bate && s < v.bum && v.ring != null) {
             double w = s - v.bate, sway = 3 * Math.exp(-w * 3);
             Vec3 n = FEET.subtract(v.ring).normalize();
-            bolt(0, v.ring.add(n.scale(17)).add(Math.sin(w * 44) * sway, 0, Math.cos(w * 44) * sway * 0.4), v.ring.add(0, -1, 0), 1.2 + w * 2, 0.35, 1.2, 0, 6, true, 40, false);
+            bolt(0, v.ring.add(n.scale(17)).add(Math.sin(w * 44) * sway, 0, Math.cos(w * 44) * sway * 0.4), v.ring.add(0, -1, 0), 1.2 + w * 2, 0.35, 1.2, 0, 6, TOON, 40, false);
         } else if (s >= v.bum && s < v.bum + 1.1 && v.ring != null) {
             double w = s - v.bum, fl = 1 - w / 1.1;
             for (int i = 0; i < BOLT_N; i++) {
                 double an = i / (double) BOLT_N * 6.283 + rnd() * 0.9, r = (8 + 18 * rnd()) * Math.min(1, 0.4 + w * 3);
                 if (rnd() < 0.35 + 0.65 * fl) {
                     Vec3 to = new Vec3(v.ring.x + Math.cos(an) * r, 0, v.ring.z + Math.sin(an) * r);
-                    bolt(i, v.ring.add(0, 4 * fl, 0), new Vec3(to.x, groundY(to.x, to.z), to.z), 0.5 * fl + 0.1, 1.6, 0, 0, 10, i % 2 == 0, 14, true);
+                    bolt(i, v.ring.add(0, 4 * fl, 0), new Vec3(to.x, groundY(to.x, to.z), to.z), 0.5 * fl + 0.1, 1.6, 0, 0, 10, i % 2 == 0 ? TOON : LUZ, 14, true);
                 }
             }
         }
@@ -1991,10 +1992,10 @@ public final class LuffyFx {
             double R = com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari.RING, in = lerp(R * 0.92, R * 0.12, v.fecha(s));
             for (int i = 0; i < RING_N; i++) {
                 double a0 = i / (double) RING_N * 6.283 + s * 0.4, a1 = a0 + 6.283 / RING_N;
-                bolt(BOLT_N + i, c.add(Math.cos(a0) * R, 0, Math.sin(a0) * R), c.add(Math.cos(a1) * R, 0, Math.sin(a1) * R), 0.16, 0.5, 0, 0, 6, true, 14, false);
+                bolt(BOLT_N + i, c.add(Math.cos(a0) * R, 0, Math.sin(a0) * R), c.add(Math.cos(a1) * R, 0, Math.sin(a1) * R), 0.22, 0.5, 0, 0, 6, ANEL, 14, false);
                 if (i % 2 == 0) {
                     a1 = a0 + 12.566 / RING_N;
-                    bolt(BOLT_N + RING_N + i / 2, c.add(Math.cos(a0) * in, 0, Math.sin(a0) * in), c.add(Math.cos(a1) * in, 0, Math.sin(a1) * in), 0.1, 0.4, 0, 0, 5, true, 14, false);
+                    bolt(BOLT_N + RING_N + i / 2, c.add(Math.cos(a0) * in, 0, Math.sin(a0) * in), c.add(Math.cos(a1) * in, 0, Math.sin(a1) * in), 0.15, 0.4, 0, 0, 5, ANEL, 14, false);
                 }
             }
         }
@@ -2002,16 +2003,18 @@ public final class LuffyFx {
 
     // pieces of the warning's outer circle (the inner one has half as many)
     private static final int RING_N = 20;
+    // how a bolt is drawn: light, drawn (dark edge), the ring's plain yellow
+    private static final float LUZ = 0, TOON = 1, ANEL = 2;
     private static final float[] BOLT_SEED = new float[BOLT_N + RING_N * 2];
 
     // the page's boltAt(i, from, to, r, zig, wob, {bend, k, toon, spd, reseed})
-    private static void bolt(int i, Vec3 from, Vec3 to, double r, double zig, double wob, double bend, double k, boolean toon, double spd, boolean reseed) {
+    private static void bolt(int i, Vec3 from, Vec3 to, double r, double zig, double wob, double bend, double k, float toon, double spd, boolean reseed) {
         if (reseed || BOLT_SEED[i] == 0) {
             BOLT_SEED[i] = (float) (rnd() * 10 + 0.01);
         }
         LuffyMesh.P p = LuffyMesh.p(LuffyMesh.BOLT);
         p.p0 = new float[] {(float) Math.max(0.2, from.distanceTo(to)), (float) r, (float) zig, (float) (TIME * spd)};
-        p.p1 = new float[] {(float) bend, (float) wob, (float) k, toon ? 1 : 0};
+        p.p1 = new float[] {(float) bend, (float) wob, (float) k, toon};
         p.seed = BOLT_SEED[i];
         LuffyMesh.queue(LuffyMesh.Mesh.BOLT, lookAt(from, to, CAM), p, LuffyMesh.BOTH, 19);
     }

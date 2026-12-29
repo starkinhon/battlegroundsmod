@@ -201,7 +201,10 @@ void main() {
         // BOLT_F: P1.w = Toon
         vec3 c = f > 0.45 ? vec3(1., 1., 0.92) : f > 0.18 ? vec3(1., 0.9, 0.35) : vec3(1., 0.76, 0.16);
         if (P1.w > 0.5 && f < 0.07) c = vec3(0.08, 0.05, 0.1);
-        fragColor = GlowPass > 0.5 ? vec4(c * 0.8 * A, 0.) : vec4(c * 1.6 * A, A);
+        // the bolt in his hand and the warning ring keep their yellow against a clear sky (Toon 1 and 2)
+        if (P1.w > 1.5) c = vec3(1., 0.74, 0.14);
+        float solid = P1.w > 0.5 ? 1.05 : 1.6, halo = P1.w > 0.5 ? 0.22 : 0.8;
+        fragColor = GlowPass > 0.5 ? vec4(c * halo * A, 0.) : vec4(c * solid * A, A);
     } else if (k == 8) {
         // HAKI_F (forja/luffy-g4): black, a wine half-tone, red veins, a hard varnish highlight, the red rim
         vec3 L = normalize(vL); float d = dot(N, L);

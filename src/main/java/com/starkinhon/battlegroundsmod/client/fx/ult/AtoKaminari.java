@@ -778,10 +778,21 @@ final class AtoKaminari extends UltAto {
         teia = new Mesh(tx).data(0, 3, p);
     }
 
+    private void anel(int modo, float a) {
+        Vector3f p = new Vector3f(imp).add(0, .09f, 0);
+        desenha("kaminari_marca", marca, 0, modo, new Vals().mat("modelMatrix", lugar(p, (float) Kaminari.RING)).set("uA", a).set("uP", voo.fecha(s)));
+    }
+
     @Override
     void malhas() {
         if (cortado() || s < 0) {
             return;
+        }
+        // he aims from over the trees: what the leaves hide of his own ring shows through, faint
+        float a = su((s - MIRA + .1f) / .25f) * (1 - su((s - voo.bate) / .12f));
+        boolean minha = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getId() == dono;
+        if (minha && a > .01f && voo.ring != null) {
+            anel(UltGl.ATRAS, a * .45f);
         }
         if (raio == null) {
             monta();
@@ -812,10 +823,8 @@ final class AtoKaminari extends UltAto {
             desenha("kaminari_raio", feixe, 0, UltGl.CONTORNO, new Vals().set("uInk", 1).set("uInfla", .24f).set("uBri", 1));
         }
         // the warning: it shows as he aims and closes until he throws
-        float a = su((s - MIRA + .1f) / .25f) * (1 - su((s - voo.bate) / .12f));
         if (a > .01f && voo.ring != null) {
-            Vector3f p = new Vector3f(imp).add(0, .09f, 0);
-            desenha("kaminari_marca", marca, 0, UltGl.ALFA, new Vals().mat("modelMatrix", lugar(p, (float) Kaminari.RING)).set("uA", a).set("uP", voo.fecha(s)));
+            anel(UltGl.ALFA, a);
         }
         if (bum && q < 1.25f) {
             Vector3f p = new Vector3f(imp).add(0, -1, 0);
@@ -875,7 +884,7 @@ final class AtoKaminari extends UltAto {
         l.d = 4 + n * ((2.5f * sobe + 2.6f * topo) * (1 - mi) + 1.6f * vai * (1 - fim));
         l.lado = .95f - n * 5.65f * mi * (1 - fim);
         l.alto = .15f - n * 3.2f * topo * (1 - mi);
-        l.sobe = n * (46 * sobe * (1 - mi) + 4 * vai * (1 - fim));
+        l.sobe = n * ((46 + voo.olhava) * sobe * (1 - mi) + 4 * vai * (1 - fim));
         l.orb = 1;
         l.fov = 70 + n * (10 * sobe * (1 - fim) + 7 * chute - 8 * mi * (1 - vai) + 14 * solta + 9 * bum);
     }

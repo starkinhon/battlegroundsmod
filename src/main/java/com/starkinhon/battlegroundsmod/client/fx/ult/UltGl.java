@@ -42,8 +42,8 @@ import net.minecraft.resources.ResourceLocation;
 // graphics state it puts back in end().
 final class UltGl {
     // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over, solid with only its far side
-    // (an ink outline: the same shape a little bigger, behind the shape)
-    static final int SOLIDA = 0, SOMA = 1, ALFA = 2, CONTORNO = 3;
+    // (an ink outline: the same shape a little bigger, behind the shape), over but only where something hides it
+    static final int SOLIDA = 0, SOMA = 1, ALFA = 2, CONTORNO = 3, ATRAS = 4;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari"};
@@ -301,7 +301,7 @@ final class UltGl {
             return;
         }
         RenderSystem.enableDepthTest();
-        RenderSystem.depthFunc(GL11.GL_LEQUAL);
+        RenderSystem.depthFunc(mode == ATRAS ? GL11.GL_GREATER : GL11.GL_LEQUAL);
         boolean solida = mode == SOLIDA || mode == CONTORNO;
         RenderSystem.depthMask(solida);
         if (solida) {
@@ -318,6 +318,7 @@ final class UltGl {
         if (mode == CONTORNO) {
             RenderSystem.disableCull();
         }
+        RenderSystem.depthFunc(GL11.GL_LEQUAL);
     }
 
     static void begin() {

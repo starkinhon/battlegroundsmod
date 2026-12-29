@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client.fx;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.Kaminari;
 
 import net.minecraft.client.Minecraft;
@@ -44,6 +45,8 @@ public final class KaminariFx {
         public float cortado = -1, pousou = -1;
         // how much of the ring's wait had gone when he threw
         public float esperou;
+        // his own: how far down he was looking as he started (the camera looks up at the clouds from there)
+        public float olhava;
         private int tick = -1;
         private double visto = -1;
         // (LuffyFx: what of the old look already happened)
@@ -186,6 +189,7 @@ public final class KaminariFx {
             VOOS.put(id, v);
             if (e == Minecraft.getInstance().player && e != null) {
                 olha = dir.horizontalDistance();
+                v.olhava = Mth.clamp(e.getXRot(), -30, 45);
             }
             return v;
         }
@@ -311,15 +315,30 @@ public final class KaminariFx {
             desceu = 0;
             return;
         }
+        if (s < v.joga) {
+            // with Shoulder Surfing the ring goes where its camera looks, even with that camera let loose from the player
+            float[] ombro = ShoulderSurfingUlt.view();
+            if (ombro != null) {
+                float x = Mth.clamp(ombro[0], -90, 90) - p.getXRot(), y = Mth.wrapDegrees(ombro[1] - p.getYRot());
+                p.setXRot(p.getXRot() + x);
+                p.xRotO += x;
+                p.setYRot(p.getYRot() + y);
+                p.yRotO += y;
+            }
+        }
         if (k <= desceu) {
             return;
         }
         float quer = (float) (Mth.atan2(v.high, olha > 6 ? olha : 40) * Mth.RAD_TO_DEG), passo = (k - desceu) / Math.max(.001f, 1 - desceu);
         desceu = k;
-        float vira = (quer - p.getXRot()) * Math.min(1, passo);
+        float[] ombro = ShoulderSurfingUlt.view();
+        float vira = (quer - (ombro == null ? p.getXRot() : ombro[0])) * Math.min(1, passo);
         if (vira > 0) {
             p.setXRot(p.getXRot() + vira);
             p.xRotO += vira;
+            if (ombro != null) {
+                ShoulderSurfingUlt.pitch(ombro[0] + vira);
+            }
         }
     }
 }
