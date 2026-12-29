@@ -23,8 +23,12 @@ abstract class UltAto {
     final Vals v = new Vals();
     // Sky and world shader, volume shader, and this frame's volume.
     final String nome;
+    // The scene shader when it is not its own (Gojo's Blue and Red share one).
+    String cena;
     boolean volLiga;
     int passos = 60;
+    // Its volume at one over this of the screen, when that is coarser than what everybody gets.
+    int parte;
     // A second volume of this attack, with numbers of its own over v (null = none).
     String vol2;
     boolean vol2Liga;
@@ -47,6 +51,7 @@ abstract class UltAto {
 
     UltAto(String nome, int dono, Vec3 onde, double agora) {
         this.nome = nome;
+        cena = nome;
         this.dono = dono;
         ancora = new Vec3(Math.floor(onde.x), Math.floor(onde.y + .01), Math.floor(onde.z));
         nasceu = agora - INI;
@@ -119,6 +124,17 @@ abstract class UltAto {
 
     // Its sky is still a sight after its dark is gone (clouds torn open): it keeps its side to the end.
     boolean ceuFica() {
+        return false;
+    }
+
+    // Small things that fly all over a fight, no sky of their own: they are drawn whole one after the other, the farthest
+    // first, so whatever is nearer to the eye always covers what is behind it, and two of them light the world together.
+    boolean camada() {
+        return false;
+    }
+
+    // Both lights of the scene are its own.
+    boolean duasLuzes() {
         return false;
     }
 

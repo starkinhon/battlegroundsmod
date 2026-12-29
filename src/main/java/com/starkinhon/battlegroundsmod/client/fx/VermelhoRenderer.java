@@ -9,6 +9,8 @@ import java.util.Map;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -65,7 +67,7 @@ public final class VermelhoRenderer {
     private static final float[] WHITE = {1, 1, 1};
     private static final float[] DUST = FxDraw.rgb(0x4A3A36);
 
-    private static final class Orb {
+    public static final class Orb {
         final int owner;
         final long born;
         long updated;
@@ -83,6 +85,37 @@ public final class VermelhoRenderer {
             this.born = now;
             this.updated = now;
         }
+
+        // ---- for the new look (fx/ult/AtoVermelho). now: ticks with the partial one ----
+
+        public int owner() {
+            return owner;
+        }
+
+        public float age(double now) {
+            return (float) (now - born);
+        }
+
+        public float charge(float partial) {
+            return endAt >= 0 ? charge : Mth.lerp(partial, prevCharge, charge);
+        }
+
+        // ticks since it ended (less than zero: still there)
+        public float ended(double now) {
+            return endAt >= 0 ? (float) (now - endAt) : now - updated > 6 ? (float) (now - updated) : -1;
+        }
+
+        public boolean fired() {
+            return endAt >= 0 && fired;
+        }
+    }
+
+    // Where the Red sits now: this person's fingertip. Null when they are not here.
+    public static Vec3 fingertip(int owner, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity e = mc.level == null ? null : mc.level.getEntity(owner);
+        Camera view = mc.gameRenderer.getMainCamera();
+        return e == null ? null : fingertip(e, view, view.getPosition(), partial);
     }
 
     private static final Map<Integer, Orb> ORBS = new HashMap<>();
@@ -109,6 +142,7 @@ public final class VermelhoRenderer {
                 o = new Orb(owner, now);
                 o.prevCharge = o.charge = charge;
                 ORBS.put(id, o);
+                UltCena.vermelho(o);
             }
             return;
         }
@@ -124,8 +158,8 @@ public final class VermelhoRenderer {
         o.charge = charge;
     }
 
-    private record Blast(Vec3 from, Vec3 dir, float range, float radius, float speed, float charge, long born) {
-        float reach() {
+    public record Blast(Vec3 from, Vec3 dir, float range, float radius, float speed, float charge, long born) {
+        public float reach() {
             return range / Math.max(0.5f, speed);
         }
     }
@@ -136,7 +170,9 @@ public final class VermelhoRenderer {
     private static final float DUST_LIFE = 30;
 
     public static void blast(Vec3 from, Vec3 dir, float range, float radius, float speed, float charge) {
-        BLASTS.add(new Blast(from, dir.normalize(), range, radius, speed, charge, ScreenFx.now()));
+        Blast b = new Blast(from, dir.normalize(), range, radius, speed, charge, ScreenFx.now());
+        BLASTS.add(b);
+        UltCena.vermelho(b);
     }
 
     public static boolean active() {
@@ -170,6 +206,9 @@ public final class VermelhoRenderer {
         Vector3f up = new Vector3f(view.getUpVector());
         for (Map.Entry<Integer, Orb> entry : ORBS.entrySet()) {
             Orb o = entry.getValue();
+            if (UltCena.mostra(o)) {
+                continue;
+            }
             Entity owner = mc.level.getEntity(o.owner);
             if (owner == null) {
                 continue;
@@ -212,6 +251,9 @@ public final class VermelhoRenderer {
             DRAWN.add(o);
         }
         for (Blast b : BLASTS) {
+            if (UltCena.mostra(b)) {
+                continue;
+            }
             drawBlast(b, camera, (float) (now - b.born()), left, up);
         }
     }
@@ -328,7 +370,7 @@ public final class VermelhoRenderer {
         }
     }
 
-    static boolean flipped(int id) {
+    public static boolean flipped(int id) {
         Long until = FLIP.get(id);
         return until != null && ScreenFx.now() <= until + 1;
     }

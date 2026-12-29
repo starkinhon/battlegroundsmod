@@ -335,7 +335,7 @@ final class AtoSurra extends UltAto {
         return new Mesh(ix).data(local, 3, extra);
     }
 
-    private static Mesh fagulhas(int n, int semente) {
+    static Mesh fagulhas(int n, int semente) {
         Sorte r = new Sorte(semente);
         float[] p = new float[n * 4], q = new float[n * 4];
         for (int i = 0; i < n; i++) {
