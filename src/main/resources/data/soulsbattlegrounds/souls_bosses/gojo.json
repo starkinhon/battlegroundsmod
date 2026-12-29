@@ -117,6 +117,19 @@
       "avisoCor": "#ff3b3b",
       "avisoSom": "minecraft:entity.enderman.teleport"
     },
+    "surra": {
+      "slot": 7,
+      "tipo": "golpe",
+      "peso": 1.0,
+      "recargaTicks": 520,
+      "recargaMaxTicks": 760,
+      "avisoTicks": 6,
+      "distanciaMin": 1,
+      "distanciaMax": 10,
+      "giroGrausPorTick": 20,
+      "avisoCor": "#4fc3ff",
+      "avisoSom": "minecraft:entity.player.attack.sweep"
+    },
     "azul_black_flash": {
       "slot": 8,
       "tipo": "controle",
@@ -298,6 +311,7 @@
         "vermelho",
         "vermelho_atras",
         "azul_black_flash",
+        "surra",
         "roxo",
         "dominio",
         "forte",
@@ -329,6 +343,7 @@
         "vermelho",
         "vermelho_atras",
         "azul_black_flash",
+        "surra",
         "roxo",
         "dominio",
         "forte",

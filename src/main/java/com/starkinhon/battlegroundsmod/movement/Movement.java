@@ -239,11 +239,22 @@ public final class Movement {
         }
     }
 
+    // Whether Ctrl 2x would go right now, as far as the player is concerned (unlocked, not turned off, not resting).
+    public static boolean teleportReady(ServerPlayer player) {
+        return player.level().getGameTime() + COOLDOWN_SLACK >= data(player).teleportReadyAt && teleportUnlocked(player)
+                && com.starkinhon.battlegroundsmod.world.SoulsRules.teleport(player);
+    }
+
     // Server: double tap of the sprint key (Ctrl). Appears in front of the target, facing it, and starts combat mode.
     public static void teleport(ServerPlayer player) {
         TeleporteSpec spec = TeleporteSpec.get();
         MovementData data = data(player);
         long now = player.level().getGameTime();
+        // Taking Gojo's beating (B), up in the air: the same teleport gets them out of it, with its own wait.
+        if (teleportReady(player) && com.starkinhon.battlegroundsmod.power.powers.gojo.Surra.foge(player)) {
+            data.teleportReadyAt = now + spec.recargaTicks();
+            return;
+        }
         // turned off in the Experiência do jogador menu (Técnicas tab): Ctrl 2x does nothing, not even the locked warning
         if (!free(player) || Freeze.isFrozen(player) || !com.starkinhon.battlegroundsmod.world.SoulsRules.teleport(player)) {
             return;

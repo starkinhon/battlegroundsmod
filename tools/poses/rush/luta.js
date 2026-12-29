@@ -6,6 +6,7 @@
 //   p [x,z] lugar no chão, h altura do quadril, yaw giro do corpo, gi cambalhota (+ = pra frente), ro tomba de lado,
 //   cy giro do peito, lean/tilt tronco, fr/fl pés [lado, altura, frente] a partir de p (sem fr/fl = o pé FICA onde estava),
 //   ar 1 = no ar: as pernas seguem o corpo por kr/kl, ra/la braços [yaw, pitch], re/le cotovelo, hp/hx/hz cabeça,
+//   sv 1 = a cabeça solta o alvo (no giro),
 //   mr/ml 'cara' = punho naquele ponto do outro, cr/cl = o mesmo com o pé, xr/xl/yr/yl = braço/perna esticada no estalo.
 (function (root) {
 const T = root.THREE || require('three'), D = Math.PI / 180, V = (x, y, z) => new T.Vector3(x, y, z);
@@ -13,8 +14,8 @@ const qE = (x, y, z) => new T.Quaternion().setFromEuler(new T.Euler(x * D, y * D
 const dir = (y, p) => V(-Math.sin(y * D) * Math.cos(p * D), Math.sin(p * D), Math.cos(y * D) * Math.cos(p * D));
 const EASE = { linear: u => u, in: u => Math.pow(u, 2.2), out: u => 1 - Math.pow(1 - u, 3), inout: u => u * u * (3 - 2 * u) };
 const LAG = { p: -.4, h: -.4, yaw: -.3, cy: -.5, lean: -.3, tilt: -.3, hp: -.4 };
-const NUM = ['p', 'h', 'yaw', 'gi', 'ro', 'cy', 'lean', 'tilt', 'ra', 're', 'la', 'le', 'hp', 'hx', 'hz', 'ar', 'kr', 'kl', 'wr', 'wl', 'xr', 'xl', 'yr', 'yl'];
-const BASE = { p: [0, 0], h: 12, yaw: 0, gi: 0, ro: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, la: [0, -86], le: 0, hp: 0, hx: 0, hz: 0, ar: 0, kr: [-2, -12, 0], kl: [2, -12, 0], xr: 1, xl: 1, yr: 1, yl: 1 };
+const NUM = ['p', 'h', 'yaw', 'gi', 'ro', 'cy', 'lean', 'tilt', 'ra', 're', 'la', 'le', 'hp', 'hx', 'hz', 'ar', 'kr', 'kl', 'wr', 'wl', 'xr', 'xl', 'yr', 'yl', 'sv'];
+const BASE = { sv: 0, p: [0, 0], h: 12, yaw: 0, gi: 0, ro: 0, cy: 0, lean: 0, tilt: 0, ra: [0, -86], re: 0, la: [0, -86], le: 0, hp: 0, hx: 0, hz: 0, ar: 0, kr: [-2, -12, 0], kl: [2, -12, 0], xr: 1, xl: 1, yr: 1, yl: 1 };
 const UMA = ['nome', 'mr', 'ml', 'cr', 'cl', 'fr', 'fl', 'xr', 'xl', 'yr', 'yl']; // valem só na própria chave
 function prepara(raw, off) {
   let a = null;
@@ -53,7 +54,7 @@ function solve(ks, t, olha) {
   if (p.ar < .5) { let desce = 0; for (let n = 0; n < 6; n++) for (const [f, s] of [[F.r, -1], [F.l, 1]]) { if (f.y > 4) continue; const j = J(s), h = Math.hypot(j.x - f.x, j.z - f.z), m = Math.sqrt(Math.max(0, 144 - h * h)), e = Math.min(j.y - f.y - m - .4, 4.5 - desce); if (e > 0) { H.y -= e; desce += e; } } }
   const M = (pos, q) => ({ pos, q }), at = (x, y, z) => V(x, y, z).applyQuaternion(R).add(H), out = { p, H, Q };
   out.body = M(at(0, 12, 0), R);
-  let vira = 0; if (olha) { const w = Math.atan2(olha.x - H.x, olha.z - H.z) / D; vira = 57.3 * Math.sin((w - p.yaw - p.cy) * D) * (1 - Math.min(1, Math.abs(p.gi) / 50)); if (Math.cos((w - p.yaw - p.cy) * D) < 0) vira = Math.sign(vira) * 57.3; }
+  let vira = 0; if (olha) { const w = Math.atan2(olha.x - H.x, olha.z - H.z) / D; vira = 57.3 * Math.sin((w - p.yaw - p.cy) * D) * (1 - Math.min(1, Math.abs(p.gi) / 50)); if (Math.cos((w - p.yaw - p.cy) * D) < 0) vira = Math.sign(vira) * 57.3;  vira *= 1 - p.sv; }
   out.head = M(at(0, 12, 0), Q.clone().multiply(qE(p.hp, p.cy + vira + p.hx, p.hz)));
   // a perna sai da posição em pé pelo menor giro: nunca vira de lado sozinha no meio do chute
   const membro = (top, d) => { const base = V(0, -1, 0).applyQuaternion(HY); return M(top, new T.Quaternion().setFromUnitVectors(base, d.clone().normalize()).multiply(HY)); };
