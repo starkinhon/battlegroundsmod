@@ -151,12 +151,13 @@ public final class TorneioClient {
         int antes = passo, f = fase;
         passo = tag.getInt("passo");
         if (passo == 0) {
+            boolean convidado = eu != 0;
             // (a bracket on the screen stays there until the ink covers it)
             if (tela == null || mc.screen != tela || !tela.naChave()) {
                 clear();
             }
             if (tela != null && mc.screen == tela) {
-                tela.sync(antes);
+                tela.sync(convidado ? -1 : antes);
             }
             return;
         }

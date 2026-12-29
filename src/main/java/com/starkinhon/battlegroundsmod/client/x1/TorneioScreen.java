@@ -272,6 +272,7 @@ final class TorneioScreen extends Screen {
 
     // ---------------------------------------------------------------- what the server says
 
+    // antes = the step before, -1 = a friend whose tournament is over.
     void sync(int antes) {
         if (a == null) {
             return;
@@ -279,7 +280,7 @@ final class TorneioScreen extends Screen {
         esperando = false;
         int passo = TorneioClient.passo;
         if (passo == 0) {
-            if (!saindo && (tela != Tela.ALMA && tela != Tela.TAMANHO || antes != 0 && TorneioClient.eu != 0)) {
+            if (!saindo && (tela != Tela.ALMA && tela != Tela.TAMANHO || antes < 0)) {
                 troca(Tela.JOGO, null);
             }
             return;
