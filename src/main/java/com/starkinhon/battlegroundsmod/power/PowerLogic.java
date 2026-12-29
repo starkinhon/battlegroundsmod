@@ -108,6 +108,10 @@ public final class PowerLogic {
             // Sung Jinwoo: calling the loose daggers back, the second swap with a shadow.
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Enkidu.press(player, slot)) {
+            // X again with someone bound: Gilgamesh's chains slam them (their cooldown already runs from the first X).
+            return;
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.press(player, slot)) {
             // The same key again while Sukuna's Fuga is forming: the arrow goes (as soon as the bow is drawn).
             return;

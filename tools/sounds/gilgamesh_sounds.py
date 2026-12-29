@@ -136,7 +136,7 @@ def ronco(d, f=42, env=None, mod=7.0):
 # ---------- mistura ----------
 
 # Estes sao seguidos na hora por outro som do mesmo golpe: as camadas param no tempo certo e so a sala continua por baixo.
-EMENDA = {'z_muralha', 'x_correntes', 'x_estica', 'c_ceu', 'c_espada', 'v_chamada', 'v_redemoinho', 'v_fenda', 'sx_portao', 'porta_suga', 'porta_abre',
+EMENDA = {'z_muralha', 'x_correntes', 'x_puxa', 'c_ceu', 'c_espada', 'v_chamada', 'v_redemoinho', 'v_fenda', 'sx_portao', 'porta_suga', 'porta_abre',
           'b_raspa_1', 'b_raspa_2', 'b_raspa_3'}
 _seco = False
 
@@ -337,12 +337,18 @@ def _():
 
 @som('x_estica', -11)
 def _():
-    # em 1 s estica: o tranco de aco; o corpo fica preso ate 2.6 s com os elos rangendo, e ai puxam
+    # em 1 s estica: o tranco de aco; o corpo fica preso ate 3 s com os elos rangendo, cada vez mais baixo
     range_ = src(398405, .6, 1.6, .62, lo=80, hi=3000, fo=.3)
-    return sala(mix(1.95, (0, 0, boom(.6, 180, 50, 16, 6)), (0, -2, src(530486, .04, 1.2, .8)), (0, -3, src(439540, .1, .4, .62, lo=300)),
+    return sala(mix(2.9, (0, 0, boom(.6, 180, 50, 16, 6)), (0, -2, src(530486, .04, 1.2, .8)), (0, -3, src(439540, .1, .4, .62, lo=300)),
                     (0, -4, src(167912, .4, .9, .8, lo=300)), (.005, -8, sino(1.4, 208, 2.4, bat=.006)),
                     (.15, -11, range_[:int(1.6 * SR)]), (.35, -13, src(405417, .1, .9, .7)),
-                    (1.5, -7, src('chicote', .5, .4, .8, fo=.05)), (1.55, -6, elos(.3, (.05, .02), -3, 0))), 1.2, .18)
+                    (1.45, -14, src(398405, .6, 1.1, .56, lo=80, hi=2600, fi=.25, fo=.6)), (1.9, -17, src(405417, .3, .7, .62, fi=.05, fo=.4))), 1.2, .18)
+
+
+@som('x_puxa', -13)
+def _():
+    # X de novo: as correntes puxam; o chao vem .25 s depois (x_chao)
+    return sala(mix(.34, (0, -4, src('chicote', .5, .4, .8, fo=.05)), (.02, -3, elos(.3, (.05, .02), -3, 0))), .8, .15)
 
 
 @som('x_chao', -10)

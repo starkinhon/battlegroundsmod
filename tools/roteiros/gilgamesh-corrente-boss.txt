@@ -1,0 +1,292 @@
+# Chefe Gilgamesh parado, soltando so o X no jogador 6 vezes: metade derruba em 1,2 s, metade segura mais e derruba no fim (nao fez mais nada).
+/devc fechar
+/dev preparar
+/gamemode survival
+/gamerule sendCommandFeedback false
+/gamerule soulsBlockDestruction false
+/dev soltar
+/kill @e[type=!player]
+/soul escolher madara
+/attribute @s minecraft:generic.max_health base set 1024
+/effect give @s minecraft:instant_health 1 9 true
+/effect give @s minecraft:regeneration 6000 9 true
+/tp @s 0.5 -60 0.5 0 0
+/dev invocar soulsbattlegrounds:gilgamesh 14
+espera 40
+/devc marca x0
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+/devc marca x1
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+/devc marca x2
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+/devc marca x3
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+/devc marca x4
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+/devc marca x5
+/tp @s 0.5 -60 0.5 0 0
+espera 4
+/dev skill x @e[type=soulsbattlegrounds:gilgamesh]
+espera 16
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 4
+/dev info @s
+espera 10
+sair

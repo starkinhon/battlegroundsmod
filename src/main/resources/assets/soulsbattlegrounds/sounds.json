@@ -5114,6 +5114,15 @@
       }
     ]
   },
+  "gilgamesh_x_puxa": {
+    "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_puxa",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:gilgamesh/x_puxa",
+        "attenuation_distance": 96
+      }
+    ]
+  },
   "gilgamesh_x_chao": {
     "subtitle": "subtitles.soulsbattlegrounds.gilgamesh_x_chao",
     "sounds": [

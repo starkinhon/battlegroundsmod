@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.combat;
 
 import com.starkinhon.battlegroundsmod.power.powers.barbanegra.BarbaNegra;
+import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Enkidu;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Jinwoo;
 import com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy;
 import com.starkinhon.battlegroundsmod.power.powers.makima.MakimaEvents;
@@ -45,6 +46,7 @@ public final class FreshStart {
         Esfarelar.forget(e);
         Desmantelar.forget(e);
         BarbaNegra.forget(e);
+        Enkidu.forget(e);
         MakimaEvents.forget(e);
         Luffy.forget(e);
         Opm.forget(e);

@@ -28,8 +28,9 @@ POSES = {}
 POSES['gilgamesh.portao_toque'] = [(0, R0), (6, POINT), (22, POINT), (34, R0)]
 # Z held: the arms crossed while the wall of portals opens and fires
 POSES['gilgamesh.portao'] = [(0, R0), (9, P(armR=[-40, 0, 10], armL=[-34, 0, -10])), (18, CROSS), (140, CROSS), (154, R0)]
-# X: points, the fist pulls (tight at 20), the slam at 57
-POSES['gilgamesh.enkidu'] = [(0, R0), (6, POINT), (15, POINT), (21, PULL), (52, PULL), (57, SLAM), (72, SLAM), (86, R0)]
+# X: points, the fist pulls (tight at 20) and comes down, he is free; X again, the slam (lands at 5)
+POSES['gilgamesh.enkidu'] = [(0, R0), (6, POINT), (15, POINT), (21, PULL), (32, PULL), (44, R0)]
+POSES['gilgamesh.enkidu_chao'] = [(0, PULL), (5, SLAM), (20, SLAM), (34, R0)]
 # C: the hand up while the sky fills, lowered at 3.35 s
 POSES['gilgamesh.chuva'] = [(0, R0), (10, RAISE), (62, RAISE), (67, DROP), (100, DROP), (114, R0)]
 # V: Ea out of the portal, raised with a jerk at 3.0 s, the cut at 6.38 s
