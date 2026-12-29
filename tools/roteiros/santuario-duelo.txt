@@ -1,0 +1,114 @@
+espera 40
+/devc fechar
+/devc janela 1280 720
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/effect give @s minecraft:resistance 6000 4 true
+/devc chat off
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher sukuna
+espera 40
+/devc hud off
+/summon soulsbattlegrounds:gojo 0.5 -60 -9.5 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev passivo @e[tag=alvo]
+/dev imortal @e[tag=alvo]
+/soul carregar
+/devc hud on
+/dev skill v @e[tag=alvo]
+espera 12
+/devc tecla v 2
+espera 12
+/devc print st3/00
+/devc tecla v 2
+espera 12
+/devc print st3/01
+/devc tecla v 2
+espera 12
+/devc print st3/02
+/devc tecla v 2
+espera 12
+/devc print st3/03
+/devc tecla v 2
+espera 12
+/devc print st3/04
+/devc tecla v 2
+espera 12
+/devc print st3/05
+/devc tecla v 2
+espera 12
+/devc print st3/06
+espera 12
+/devc print st3/07
+espera 12
+/devc print st3/08
+espera 12
+/devc print st3/09
+espera 12
+/devc print st3/10
+espera 12
+/devc print st3/11
+espera 12
+/devc print st3/12
+espera 12
+/devc print st3/13
+espera 12
+/devc print st3/14
+espera 12
+/devc print st3/15
+espera 12
+/devc print st3/16
+espera 12
+/devc print st3/17
+espera 12
+/devc print st3/18
+espera 12
+/devc print st3/19
+espera 12
+/devc print st3/20
+espera 12
+/devc print st3/21
+espera 12
+/devc print st3/22
+espera 12
+/devc print st3/23
+espera 12
+/devc print st3/24
+espera 12
+/devc print st3/25
+espera 12
+/devc print st3/26
+espera 12
+/devc print st3/27
+espera 12
+/devc print st3/28
+espera 12
+/devc print st3/29
+espera 12
+/devc print st3/30
+espera 12
+/devc print st3/31
+espera 12
+/devc print st3/32
+espera 12
+/devc print st3/33
+espera 12
+/devc print st3/34
+espera 12
+/devc print st3/35
+espera 12
+/devc print st3/36
+espera 12
+/devc print st3/37
+espera 12
+/devc print st3/38
+espera 12
+/devc print st3/39
+/devc sair

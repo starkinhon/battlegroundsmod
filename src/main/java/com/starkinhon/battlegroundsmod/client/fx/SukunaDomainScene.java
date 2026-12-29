@@ -5,7 +5,6 @@ package com.starkinhon.battlegroundsmod.client.fx;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +26,6 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
-import com.starkinhon.battlegroundsmod.client.outfit.MeshModel;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
 
@@ -39,9 +37,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -49,7 +45,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -94,14 +89,6 @@ public final class SukunaDomainScene {
     // How long the cracks run before it shatters; how long the pieces last after (the server brings everyone back
     // ShrineDomain.CLOSE_TICKS after it starts closing, while they fall).
     private static final double CRACK = 12, GLASS_LIFE = 52;
-
-    private static final String[] MATERIALS = {"tile", "black", "dark", "wood", "gold", "post", "red", "void", "gum", "tooth",
-            "bone", "horn", "hornB", "bark", "heap", "lamp"};
-    private static final Map<String, MeshModel> SHRINE = new LinkedHashMap<>();
-    // The shrine's meshes on the GPU, uploaded once: re-sending its ~150k vertices twice a frame (it and its mirror)
-    // was most of the domain's cost on the processor (Stark 2026-11-09, FPS dropping inside).
-    private static final Map<String, com.mojang.blaze3d.vertex.VertexBuffer> SHRINE_GPU = new LinkedHashMap<>();
-    private static boolean shrineBroken;
 
     private static final class Dom {
         final int caster;
@@ -200,11 +187,9 @@ public final class SukunaDomainScene {
                 Dom fresh = new Dom(casterId, center, now, a / 10f);
                 DOMS.add(fresh);
                 fresh.hears = mc.player != null && mc.player.position().distanceTo(center) <= ShrineDomain.RADIUS + 8;
-                // load the shrine's meshes now, while the wave plays: loading them when it first shows froze the game
+                // load the shrine now, while the wave plays: loading it when it first shows froze the game
                 // for 1.5 s on the first domain of the session (test 2026-11-09)
-                if (shrineReady()) {
-                    shrineUpload();
-                }
+                ShrineModel.warm();
                 // The floor inside mirrors this place: take it all round now, while the wave is on screen.
                 if (mc.player != null && mc.player.position().distanceTo(center) <= ShrineDomain.RADIUS + 16) {
                     DomainPanorama.request();
@@ -216,9 +201,7 @@ public final class SukunaDomainScene {
                 if (d == null) {
                     d = new Dom(casterId, center, now - skip, a / 10f);
                     DOMS.add(d);
-                    if (mode == ShrineDomain.M_TAKEOVER && shrineReady()) {
-                        shrineUpload();
-                    }
+                    ShrineModel.warm();
                 }
                 // It waited after the wave on those resisting (ShrineDomain.escape): the cut starts now, at the end of the
                 // wave, not where the clock since the press would put it.
@@ -1542,92 +1525,21 @@ public final class SukunaDomainScene {
 
     // ---- the shrine ----
 
-    private static boolean shrineReady() {
-        if (shrineBroken) {
-            return false;
-        }
-        if (SHRINE.isEmpty()) {
-            try {
-                for (String m : MATERIALS) {
-                    SHRINE.put(m, MeshModel.load("malevolent_shrine_" + m.toLowerCase()));
-                }
-            } catch (RuntimeException e) {
-                shrineBroken = true;
-                SHRINE.clear();
-                BattlegroundsMod.LOGGER.error("Malevolent Shrine model failed to load for the domain", e);
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static void shrine(Dom d, double s, Vec3 camL, boolean mirror) {
-        if (!shrineReady()) {
-            return;
-        }
         // The shrine stands still: the tremor is only a screen effect (Stark 06:38).
-        double Q = 0;
-        double t = s;
         Matrix4f model = new Matrix4f();
         if (mirror) {
             model.scale(1, -1, 1);
         }
-        model.translate((float) (Q * 0.03 * Math.sin(t * 37.1)), (float) (Q * 0.015 * Math.abs(Math.sin(t * 29.3))), (float) (SHRINE_Z + Q * 0.02 * Math.sin(t * 31.7)))
-                .rotateZ((float) (Q * 0.004 * Math.sin(t * 23.3))).scale((float) SHRINE_SCALE);
+        model.translate(0, 0, (float) SHRINE_Z).scale((float) SHRINE_SCALE);
         double lit = sm(T_LIT, T_LIT + 3, s);
         double rim = s < T_FACE ? 0.12 * sm(T_RED, T_RED + 6, s) : s < T_LIT ? 0.08 : 0.35;
         double amb = s < T_FACE ? 0.06 + 0.64 * sm(T_FACE - 8, T_FACE, s) : s < T_WIDE ? 0.7 : s < T_BACK ? 0.7 - 0.45 * sm(T_WIDE, T_BACK, s) : 0.25 + 0.37 * lit;
         if (s > T_PLAY - 6) {
             amb *= 1 + 0.45 * quakeImp(s);
         }
-        ShaderInstance sh = FxShaders.sdShrine;
-        sh.safeGetUniform("ModelMat").set(model);
-        sh.safeGetUniform("T").set((float) (s / 20));
-        sh.safeGetUniform("Lit").set((float) lit);
-        sh.safeGetUniform("Rim").set((float) rim);
-        sh.safeGetUniform("Amb").set((float) amb);
-        sh.safeGetUniform("Mirror").set(mirror ? 1f : 0f);
-        sh.safeGetUniform("CamL").set((float) camL.x, (float) camL.y, (float) camL.z);
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
-        RenderSystem.disableCull();
-        RenderSystem.disableBlend();
-        shrineUpload();
-        Matrix4f view = RenderSystem.getModelViewMatrix(), proj = RenderSystem.getProjectionMatrix();
-        for (Map.Entry<String, com.mojang.blaze3d.vertex.VertexBuffer> e : SHRINE_GPU.entrySet()) {
-            String m = e.getKey();
-            float glow = m.equals("void") ? -1 : (m.equals("red") || m.equals("post") || m.equals("lamp")) ? 1 : (m.equals("tile") || m.equals("gold")) ? 0.4f : 0.15f;
-            sh.safeGetUniform("Glow").set(glow);
-            RenderSystem.setShaderTexture(0, ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/models/malevolent_shrine/" + m.toLowerCase() + ".png"));
-            com.mojang.blaze3d.vertex.VertexBuffer vb = e.getValue();
-            vb.bind();
-            vb.drawWithShader(view, proj, sh);
-        }
-        com.mojang.blaze3d.vertex.VertexBuffer.unbind();
-    }
-
-    // Each material's mesh into its own static GPU buffer, once (render thread only).
-    private static void shrineUpload() {
-        if (SHRINE_GPU.size() == SHRINE.size() || !RenderSystem.isOnRenderThread()) {
-            return;
-        }
-        PoseStack.Pose identity = new PoseStack().last();
-        for (Map.Entry<String, MeshModel> e : SHRINE.entrySet()) {
-            if (SHRINE_GPU.containsKey(e.getKey())) {
-                continue;
-            }
-            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
-            e.getValue().emit(b, identity, 0xF000F0, OverlayTexture.NO_OVERLAY);
-            MeshData mesh = b.build();
-            if (mesh == null) {
-                continue;
-            }
-            com.mojang.blaze3d.vertex.VertexBuffer vb = new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.STATIC);
-            vb.bind();
-            vb.upload(mesh);
-            SHRINE_GPU.put(e.getKey(), vb);
-        }
-        com.mojang.blaze3d.vertex.VertexBuffer.unbind();
+        // (0.62 and 0.35: its values with the light on, where it looks as on its approved preview)
+        ShrineModel.domain(model, camL.toVector3f(), (float) lit, (float) (amb / 0.62), (float) (rim / 0.35), mirror ? -1 : 0, !mirror);
     }
 
     // The cyan light that lives only in the water (05:03 Stark: the two side lights out).
@@ -2211,7 +2123,7 @@ public final class SukunaDomainScene {
     // ---------- helpers ----------
 
     private static boolean shadersReady() {
-        return FxShaders.sdSky != null && FxShaders.sdFloor != null && FxShaders.sdShrine != null && FxShaders.sdCol != null && FxShaders.sdMist != null
+        return FxShaders.sdSky != null && FxShaders.sdFloor != null && FxShaders.sdCol != null && FxShaders.sdMist != null
                 && FxShaders.sdEmber != null && FxShaders.sdLine != null && FxShaders.sdScar != null && FxShaders.sdGrid != null && FxShaders.sdZig != null
                 && FxShaders.sdBlood != null && FxShaders.sdAbyss != null && FxShaders.sdOv != null && FxShaders.sdUwBack != null && FxShaders.sdUwSurf != null
                 && FxShaders.sdBubble != null && FxShaders.sdDrop != null && FxShaders.sdWave != null;

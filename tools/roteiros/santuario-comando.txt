@@ -1,0 +1,40 @@
+espera 40
+/devc fechar
+/devc janela 1280 720
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher sukuna
+espera 40
+/devc hud off
+/tp @s 0.5 -60 22.5 180 0
+/soul santuario
+espera 40
+/devc camera fixa 0.5 -50 34 180 2
+espera 12
+/devc print st2/frente
+/devc camera fixa 26 -44 10 128 14
+espera 12
+/devc print st2/lado
+/devc camera fixa 0.5 -54.5 14 180 0
+espera 12
+/devc print st2/boca
+/devc fps mundo
+espera 40
+/devc fps parar
+/devc camera fixa -24 -50 -28 -40 8
+espera 12
+/devc print st2/costas
+/time set 18000
+/devc camera fixa 26 -44 10 128 14
+espera 12
+/devc print st2/noite
+/devc sair

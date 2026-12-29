@@ -2,80 +2,63 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import com.starkinhon.battlegroundsmod.BattlegroundsMod;
-import com.starkinhon.battlegroundsmod.client.outfit.MeshModel;
+import com.starkinhon.battlegroundsmod.client.fx.hs.HsWood;
 import com.starkinhon.battlegroundsmod.domain.MalevolentShrine;
 
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
-// Draws the Malevolent Shrine: one baked mesh per material (models/mesh/malevolent_shrine_<material>.bin, 1 unit = 1
-// block, mouth toward +z, ground at y = 0) with its own 32 x 32 texture (textures/models/malevolent_shrine/<material>.png).
-// The UVs are in blocks and run past 1, so each texture repeats once per block; Minecraft binds mod textures with
-// repeat wrapping. The lanterns glow at full light, the mouths' black backs too (they must stay pitch black, not lit).
+// The Malevolent Shrine placed in the world (ShrineModel, 1 unit = 1 block, mouth toward the entity's front). The
+// entities only say where they are; FxWorld draws them with the other sculpted models.
 public class MalevolentShrineRenderer extends EntityRenderer<MalevolentShrine> {
-    private static final String[] MATERIALS = {"tile", "black", "dark", "wood", "gold", "post", "red", "void", "gum", "tooth",
-            "bone", "horn", "hornB", "bark", "heap", "lamp"};
-    private static final Map<String, MeshModel> MESHES = new LinkedHashMap<>();
-    private static boolean broken;
+    private record Place(Vec3 at, float yaw) {
+    }
+
+    private static final List<Place> SEEN = new ArrayList<>();
 
     public MalevolentShrineRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0f;
+        ShrineModel.warm();
     }
 
-    private static ResourceLocation texture(String material) {
-        return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/models/malevolent_shrine/" + material.toLowerCase() + ".png");
+    static boolean active() {
+        return !SEEN.isEmpty();
     }
 
-    private static boolean ready() {
-        if (broken) {
-            return false;
+    static void flush(Vec3 camera) {
+        for (Place p : SEEN) {
+            Vec3 o = p.at.subtract(camera);
+            ShrineModel.world(new Matrix4f().translation((float) o.x, (float) o.y, (float) o.z).rotateY(-p.yaw * Mth.DEG_TO_RAD), new Vector3f(),
+                    HsWood.bright(p.at.add(0, 26, 0)));
         }
-        if (MESHES.isEmpty()) {
-            try {
-                for (String m : MATERIALS) {
-                    MESHES.put(m, MeshModel.load("malevolent_shrine_" + m.toLowerCase()));
-                }
-            } catch (RuntimeException e) {
-                broken = true;
-                MESHES.clear();
-                BattlegroundsMod.LOGGER.error("Malevolent Shrine model failed to load", e);
-                return false;
-            }
-        }
-        return true;
+        SEEN.clear();
     }
 
     @Override
     public void render(MalevolentShrine shrine, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        if (ready()) {
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(-shrine.getYRot()));
-            PoseStack.Pose last = pose.last();
-            for (Map.Entry<String, MeshModel> e : MESHES.entrySet()) {
-                String m = e.getKey();
-                boolean glow = m.equals("lamp") || m.equals("void");
-                int l = glow ? (m.equals("void") ? 0 : LightTexture.FULL_BRIGHT) : light;
-                e.getValue().emit(buffers.getBuffer(RenderType.entityCutoutNoCull(texture(m))), last, l, OverlayTexture.NO_OVERLAY);
-            }
-            pose.popPose();
+        if (SEEN.size() > 64) {
+            // nothing has drawn them for a while
+            SEEN.clear();
         }
+        SEEN.add(new Place(shrine.getPosition(partialTick), shrine.getYRot()));
         super.render(shrine, yaw, partialTick, pose, buffers, light);
     }
 
     @Override
     public ResourceLocation getTextureLocation(MalevolentShrine shrine) {
-        return texture("tile");
+        return TextureAtlas.LOCATION_BLOCKS;
     }
 }

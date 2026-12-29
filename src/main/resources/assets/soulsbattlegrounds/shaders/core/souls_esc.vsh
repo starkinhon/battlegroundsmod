@@ -17,6 +17,7 @@ uniform mat4 BoneA;
 uniform mat4 BoneB;
 uniform vec3 Eye;
 uniform float Fat;
+uniform float FatFar;   // more of it the farther it is, so an outline keeps its width on the screen
 
 out vec3 vN;
 out vec3 vV;
@@ -27,7 +28,8 @@ out vec2 vF;
 void main() {
     mat4 m = BoneA * (1. - Color.a) + BoneB * Color.a;
     vec3 n = normalize(Normal);
-    vec4 w = m * vec4(Position + n * Fat, 1.);
+    float fat = Fat + FatFar * distance((m * vec4(Position, 1.)).xyz, Eye);
+    vec4 w = m * vec4(Position + n * fat, 1.);
     vN = mat3(m) * n;
     vV = Eye - w.xyz;
     vO = Position;

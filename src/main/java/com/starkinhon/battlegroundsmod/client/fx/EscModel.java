@@ -43,7 +43,7 @@ public final class EscModel {
     // Filled by FxShaders: souls_esc_<name>.
     static final Map<String, ShaderInstance> SHADERS = new HashMap<>();
     private static final Map<String, EscModel> MODELS = new ConcurrentHashMap<>();
-    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "dragao_aizen", "kirin", "mao_areia", "dragao_madeira", "buda"};
+    static final String[] NAMES = {"kakashi_susanoo", "golem_madeira", "dragao_aizen", "kirin", "mao_areia", "dragao_madeira", "buda", "santuario"};
 
     // Being unpacked on another thread, and those already going up to the graphics card (Warm).
     private static final Map<String, CompletableFuture<Cooked>> COOKING = new HashMap<>();
@@ -293,6 +293,22 @@ public final class EscModel {
         sh.safeGetUniform("Model").set(model);
         Vector3f eye = new Matrix4f(model).invert().transformPosition(new Vector3f());
         sh.safeGetUniform("Eye").set(eye.x, eye.y, eye.z);
+    }
+
+    // The same, seen from eye (in the space model leads to) instead of from its origin.
+    public void place(Matrix4f model, Vector3f eye) {
+        ShaderInstance sh = shader();
+        sh.safeGetUniform("Model").set(model);
+        Vector3f e = new Matrix4f(model).invert().transformPosition(new Vector3f(eye));
+        sh.safeGetUniform("Eye").set(e.x, e.y, e.z);
+    }
+
+    public void set(String uniform, float x, float y, float z) {
+        shader().safeGetUniform(uniform).set(x, y, z);
+    }
+
+    public void set(String uniform, float x, float y, float z, float w) {
+        shader().safeGetUniform(uniform).set(x, y, z, w);
     }
 
     public void set(String uniform, float v) {

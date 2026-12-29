@@ -152,7 +152,7 @@ public final class FxWorld {
         FxPost.newFrame();
         Warm.frame();
         ScreenFx.capture(event);
-        boolean world = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
+        boolean world = MalevolentShrineRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || SukunaDomainScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
@@ -309,6 +309,7 @@ public final class FxWorld {
             KiMesh.flush(false);
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
+            MalevolentShrineRenderer.flush(camera);
             EscModel.flush(false, true);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);
@@ -328,6 +329,7 @@ public final class FxWorld {
             KiMesh.flush(false);
             OpmMesh.flush(false);
             LuffyMesh.flush(false);
+            MalevolentShrineRenderer.flush(camera);
             EscModel.flush(false, false);
             KakashiSusanoo.flush(camera, now, false);
             GaaraSand.flush(camera, now, false);

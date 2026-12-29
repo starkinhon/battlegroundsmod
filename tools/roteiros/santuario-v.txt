@@ -1,0 +1,74 @@
+espera 40
+/devc fechar
+/devc janela 1280 720
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/dev soltar
+/kill @e[type=!player]
+/time set 6000
+/tp @s 0.5 -60 0.5 180 0
+/soul escolher sukuna
+espera 40
+/devc hud off
+/summon soulsbattlegrounds:toji 0.5 -60 -9.5 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev passivo @e[tag=alvo]
+/dev imortal @e[tag=alvo]
+/soul carregar
+/tick rate 10
+/devc tecla v 2
+espera 200
+/devc print st1/200
+espera 14
+/devc print st1/214
+espera 14
+/devc print st1/228
+espera 14
+/devc print st1/242
+espera 14
+/devc print st1/256
+espera 14
+/devc print st1/270
+espera 14
+/devc print st1/284
+espera 14
+/devc print st1/298
+espera 14
+/devc print st1/312
+espera 14
+/devc print st1/326
+espera 14
+/devc print st1/340
+espera 14
+/devc print st1/354
+espera 14
+/devc print st1/368
+espera 14
+/devc print st1/382
+espera 14
+/devc print st1/396
+espera 14
+/devc print st1/410
+espera 14
+/devc print st1/424
+espera 14
+/devc print st1/438
+espera 14
+/devc print st1/452
+espera 14
+/devc print st1/466
+/tick rate 20
+/devc camera fixa 0.5 -57.5 4 180 -12
+espera 6
+/devc print st1/x1
+/devc fps v_dentro
+espera 60
+/devc fps parar
+/devc camera jogador
+/devc print st1/x2
+/devc sair

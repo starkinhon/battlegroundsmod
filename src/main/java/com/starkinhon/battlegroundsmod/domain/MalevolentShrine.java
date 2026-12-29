@@ -17,9 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-// Sukuna's Malevolent Shrine (Fukuma Mizushi) as a placed model: the blocky shrine Stark approved in the web preview
-// (forja/santuario/santuario-malevolente-model.html), baked to models/mesh/malevolent_shrine_<material>.bin and drawn by
-// client/fx/MalevolentShrineRenderer. Only the look for now: no collision, no hitbox, no domain logic. The Sukuna power
+// Sukuna's Malevolent Shrine (Fukuma Mizushi) as a placed model: the sculpted shrine Stark approved in the web preview
+// (tools/escultura/santuario.py), drawn by client/fx/MalevolentShrineRenderer. Only the look for now: no collision, no hitbox, no domain logic. The Sukuna power
 // will spawn it when his Domain Expansion is made; until then /soul santuario places one in front of the player and
 // /soul santuario remover clears them.
 public class MalevolentShrine extends Entity {

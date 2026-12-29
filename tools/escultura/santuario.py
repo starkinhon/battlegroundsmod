@@ -1,7 +1,7 @@
 """Santuário Malevolente do Sukuna, esculpido. Referências: cartaz oficial do anime (2020), a cena de Shibuya e o capítulo 119 do mangá.
 Medidas do santuário blocado mantidas: frente em +Z, chão em y = 0, boca da frente em z = 6.35 com o topo dos dentes de baixo em y = 4.0, pilares em 6.4, monte de ossos até 12.5.
 Cada vértice leva: luz (ao), sorte da peça (fi), quina (qu), li = eixo do veio na madeira (0 x, .5 y, 1 z) ou risco, w = ao longo da peça (raiz 0, ponta 1).
-python3 santuario.py saida.esc [raios]"""
+python3 santuario.py saida.esc [raios] [leve]   (leve = a malha do jogo, depois porta.py)"""
 import sys, os, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esc import *
 TELHA, MAD, ESCURA, OSSO, CHIFRE, GENG, DENTE, MONTE, CASCA, FUNDO, LUZ, BRONZE, PRETO = range(13)
@@ -385,7 +385,32 @@ def luz(pecas, raios=64, dist=7.):
         u = (i + r.random(n)) / raios; f = 2 * np.pi * ((i * .618034) % 1 + r.random(n) * .15); s = np.sqrt(u); d = tx * (s * np.cos(f))[:, None] + tz * (s * np.sin(f))[:, None] + N * np.sqrt(1 - u)[:, None]; h = sc.run((V_ + N * .02 + d * .01).astype(np.float32), d.astype(np.float32), dists=np.full(n, dist, np.float32), query='DISTANCE'); ac += np.clip(h / dist, 0, 1) ** .6
     ac /= raios; k = 0
     for p in pecas: p.append(ac[k:k + len(p[2])]); k += len(p[2])
+LEVE = dict(ossos=.42, telhas=.55, pilares=.7, boca_geng=.30, lado_geng=.20, arvores=.26, chifres=.55, bestas=.40, boca_sup=.55, lado_sup=.45, boca_inf=.55, lado_inf=.45, frontao_boca=.45, ossos_corda=.55, crosta=.5, coroa=.8, monte=.7, frontao_osso=.6)
+def emagrece():   # versão do jogo: menos triângulos em cada peça redonda (as retas já são o mínimo)
+    import fast_simplification; from scipy.spatial import cKDTree
+    for (nome, mat), L in PEC.items():
+        if nome not in LEVE or mat in (FUNDO, PRETO): continue
+        for i, (v, n, t, *m) in enumerate(L):
+            if len(t) < 60: continue
+            v2, t2 = fast_simplification.simplify(v.astype(F), t.astype(np.int32), target_reduction=1 - LEVE[nome], agg=5 if nome in ('ossos', 'lado_geng', 'arvores') else 3); _, j = cKDTree(v).query(v2); L[i] = (v2.astype(float), n[j], t2, *[np.asarray(q)[j] if np.ndim(q) else q for q in m])
+def poda(pecas, n=160, livre=5.):   # tira o que nunca aparece: triângulo de onde não sai nenhuma reta livre, por nenhum dos lados
+    from embreex import rtcore_scene as rs; from embreex.mesh_construction import TriangleMesh
+    k = 0; T_ = []
+    for p in pecas: T_.append(p[4] + k); k += len(p[2])
+    v = np.vstack([p[2] for p in pecas]); T_ = np.vstack(T_); sc = rs.EmbreeScene(); TriangleMesh(sc, v[T_].astype(np.float32)); A, B, C = v[T_[:, 0]], v[T_[:, 1]], v[T_[:, 2]]; fn = nrm(np.cross(B - A, C - A)); vis = np.zeros(len(T_), bool); r = np.random.default_rng(2)
+    for i in range(n):
+        j = np.flatnonzero(~vis); w = r.dirichlet((1, 1, 1), len(j)); p = A[j] * w[:, :1] + B[j] * w[:, 1:2] + C[j] * w[:, 2:]; d = nrm(r.normal(size=(len(j), 3))); d[:, 1] = np.where(p[:, 1] < 1.5, np.abs(d[:, 1]), d[:, 1]); s = np.sign(np.einsum('ij,ij->i', d, fn[j]))[:, None]
+        h = sc.run((p + fn[j] * s * .004 + d * .002).astype(np.float32), d.astype(np.float32), dists=np.full(len(j), livre, np.float32), query='DISTANCE'); vis[j[h >= livre * .999]] = True
+    k = 0; antes = len(T_)
+    for p in pecas:
+        q = vis[k:k + len(p[4])]; k += len(p[4]); p[4] = p[4][q]; u, inv = np.unique(p[4], return_inverse=True); p[4] = inv.reshape(-1, 3)
+        for i in (2, 3, 5, 6, 7, 8): p[i] = p[i][u]
+    print('podou', antes - int(vis.sum()), 'de', antes)
 if __name__ == '__main__':
-    acerta(); P = junta_tudo(); print('juntou', sum(len(p[4]) for p in P), 'tris', sum(len(p[2]) for p in P), 'vertices', round(time.time() - t0), 's', flush=True); luz(P, int(sys.argv[2]) if len(sys.argv) > 2 else 64)
+    jogo = 'leve' in sys.argv
+    if jogo: emagrece()
+    acerta(); P = junta_tudo()
+    if jogo: poda(P); P = [p for p in P if len(p[4])]
+    print('juntou', sum(len(p[4]) for p in P), 'tris', sum(len(p[2]) for p in P), 'vertices', round(time.time() - t0), 's', flush=True); luz(P, int(sys.argv[2]) if len(sys.argv) > 2 else 64)
     for p in sorted(P, key=lambda p: -len(p[4])): print(f'{p[0]:14s} {p[1]:3d} {len(p[4]):7d}')
     grava(sys.argv[1], [dict(nome=p[0], mat=p[1], o='raiz', o2='raiz', v=p[2].astype(F), n=nrm(p[3]), t=p[4], ao=p[9], fi=p[5], qu=p[6], li=p[7], w=p[8]) for p in P], {'raiz': ((0, 0, 0), None)})

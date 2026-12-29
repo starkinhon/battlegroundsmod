@@ -1,6 +1,7 @@
 // Santuário Malevolente. vC = (luz que entra, quina, eixo do veio ou racha, ao longo da peça), vF.x = sorte da peça
 vec3 S_B(vec3 a, vec3 b, float x) { return mix(a, b, clamp(x, 0., 1.)); }
 vec4 santuario() {
+    if (dot(vec4(vO, 1.), Plano) < 0.) discard;   // o que ainda está embaixo do chão
     int m = int(Mat + .5); vec3 N = normalize(vN), V = normalize(vV), o = vO; if (dot(N, V) < 0.) N = -N; float ao = vC.x, qu = vC.y * 2. - 1., li = vC.z, w = vC.w, so = vF.x, occ = ao * ao * .55 + ao * .45, sp = .10, du = 18., re = 0.; vec3 b, e = vec3(0.);
     float px = length(fwidth(o)), lod = smoothstep(.30, .03, px), lod2 = smoothstep(.09, .01, px), g1 = gn(o * 1.1 + 3.), g2 = gn(o * 4.3 + 7.) * lod, g3 = gn(o * 13.) * lod2, bp = 0.;
     float pinga = smoothstep(.05, .5, gn(vec3(o.x * 2.3, o.y * .28, o.z * 2.3) + 11.)) * lod;                                  // sujeira escorrida
@@ -33,4 +34,8 @@ vec4 santuario() {
     if (Tinta > .5) {   // nanquim: branco, cinza e preto, como na cena da expansão aberta
         float lu = dot(c, vec3(.4, .4, .2)) * 1.6, cl = (m == 3 || m == 4 || m == 6) ? .15 : m == 5 ? .06 : 0.; lu = lu + cl * occ; float k = smoothstep(.10, .14, lu) * .34 + smoothstep(.26, .30, lu) * .30 + smoothstep(.46, .52, lu) * .34; if (m == 10) k = 1.; return vec4(vec3(k) * vec3(1., .985, .97), 1.); }
     c *= Claro; float mx = max(c.r, max(c.g, c.b)); c *= mx > .75 ? (.75 + .45 * (1. - exp(-(mx - .75) / .45))) / mx : 1.; return vec4(c, 1.);
+}
+vec4 risco() {   // o contorno: escuro, some junto com a luz
+    if (dot(vec4(vO, 1.), Plano) < 0.) discard;
+    return vec4(vec3(.022, .010, .014) * (1. - Tinta) * min(Chave.r, 1.), 1.);
 }
