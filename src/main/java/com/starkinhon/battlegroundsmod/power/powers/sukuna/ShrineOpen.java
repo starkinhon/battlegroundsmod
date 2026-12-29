@@ -26,6 +26,7 @@ import com.starkinhon.battlegroundsmod.network.ModPayloads;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.Powers;
+import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.DomainEscape;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid;
@@ -74,9 +75,10 @@ public final class ShrineOpen {
     public static final double RADIUS = ShrineOpenTimes.RADIUS;
     public static final int COOLDOWN = 4500;
     private static final int CUT_EVERY = 16;
-    private static final float CUT_DAMAGE = 7;
+    // Shares of the life someone of his own tier has: the 600 or so ticks of it add up to about 60%.
+    private static final double CUT_SHARE = 0.0058;
     private static final int CLIVAR_EVERY = 7;
-    private static final float CLIVAR_DAMAGE = 5.5f;
+    private static final double CLIVAR_SHARE = 0.0046;
     // The wait of the first technique used inside is TAX_FIRST times its own, each one after TAX_MORE more, up to TAX_MAX.
     private static final double TAX_FIRST = 1.5, TAX_MORE = 0.5, TAX_MAX = 4;
     private static final int BURNOUT_TICKS = 200;
@@ -441,15 +443,19 @@ public final class ShrineOpen {
 
     // The sure hits, the Santuário's own rhythm, each one's on their own ticks.
     private static void cut(Active active, int p) {
+        // A human's 20 points of life are not in step with what the moves deal, so it is set from the life itself.
+        int tier = Tiers.of(active.caster);
+        double life = Tiers.playerHealth(tier) / Tiers.damageMultiplier(active.caster) / (1 - Tiers.resistance(tier));
+        float cut = (float) (life * CUT_SHARE), clivar = (float) (life * CLIVAR_SHARE);
         for (LivingEntity v : List.copyOf(active.caught)) {
             if (!v.isAlive() || v.isRemoved() || v.level() != active.level) {
                 continue;
             }
             if (Math.floorMod(p + ShrineDomain.cutPhase(v.getId()), CUT_EVERY) == 0) {
-                Combat.hurtQuiet(active.caster, v, CUT_DAMAGE);
+                Combat.hurtQuiet(active.caster, v, cut);
             }
             if (Math.floorMod(p + v.getId(), CLIVAR_EVERY) == 0) {
-                Combat.hurtQuiet(active.caster, v, CLIVAR_DAMAGE);
+                Combat.hurtQuiet(active.caster, v, clivar);
                 Vimana.carved(v);
                 active.level.playSound(null, v.getX(), v.getY() + 1, v.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.6f + 0.3f * (p % 3));
             }
