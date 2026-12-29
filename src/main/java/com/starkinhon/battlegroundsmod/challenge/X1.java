@@ -170,6 +170,8 @@ public final class X1 {
         int[] sentCombo;
         // the fight belongs to something bigger (a tournament): told which side won, and it decides what comes next
         java.util.function.IntConsumer onEnd;
+        // rounds to win the fight
+        int need = WINS;
 
         Match(MinecraftServer server, boolean bot, int size) {
             this.server = server;
@@ -446,7 +448,7 @@ public final class X1 {
             case DECLINE -> decline(player, player.server.getPlayerList().getPlayerByName(a));
             case CANCEL_INVITE -> cancelInvites(player);
             // (c: the arena, and ";inteira" when it is not to be broken)
-            case BOT -> againstBot(player, a, b, c.endsWith(WHOLE) ? c.substring(0, c.length() - WHOLE.length()) : c, !c.endsWith(WHOLE), null);
+            case BOT -> againstBot(player, a, b, c.endsWith(WHOLE) ? c.substring(0, c.length() - WHOLE.length()) : c, !c.endsWith(WHOLE));
             case QUIT -> quit(player);
             case PICK -> {
                 if (m != null && m.phase == SOULS && !m.bot && (spot == side || m.bots[spot]) && (!m.ok[spot] || m.size > 1) && souls().contains(a)) {
@@ -741,51 +743,96 @@ public final class X1 {
         tag.putInt("conviteTicks", INVITE_TICKS);
         tag.putString("aviso", news);
         tag.putString("quem", who);
+        Invite invite = from.isEmpty() ? null : INVITES.get(player.getUUID());
+        Match m = invite == null || invite.spot() < 0 ? null : MATCHES.get(invite.from());
+        tag.putInt("conviteTam", m == null ? 1 : m.size);
         PacketDistributor.sendToPlayer(player, new ModPayloads.X1Sync(tag));
     }
 
     // The end of a BOT's arena when nothing is to break it.
     public static final String WHOLE = ";inteira";
 
-    private static boolean againstBot(ServerPlayer player, String p1, String p2, String arena, boolean breaks, java.util.function.IntConsumer onEnd) {
+    private static void againstBot(ServerPlayer player, String p1, String p2, String arena, boolean breaks) {
         List<String> souls = souls();
         if (!souls.contains(p1) || !souls.contains(p2)) {
-            return false;
+            return;
         }
         Match m = MATCHES.get(player.getUUID());
         if (m == null) {
             if (refuses(player) != null) {
                 player.displayClientMessage(text("voce_ocupado"), true);
                 send(player);
-                return false;
+                return;
             }
             cancelInvites(player);
             m = new Match(player.server, true, 1);
             m.ids[0] = player.getUUID();
             m.names[0] = player.getGameProfile().getName();
         } else if (!m.bot || m.phase != END) {
-            return false;
+            return;
         }
         m.pick[0] = p1;
         m.pick[1] = p2;
         m.breaks = breaks;
         m.ok[0] = m.ok[1] = true;
-        m.onEnd = onEnd;
         MATCHES.put(player.getUUID(), m);
         newFight(m);
         if (!start(m, arena) && !lent(player)) {
             MATCHES.remove(player.getUUID());
             send(player);
-            return false;
         }
-        return m.phase == LOAD;
     }
 
-    // A fight against a bot asked for by code (the tournament): the same as BOT, and onEnd hears which side won (0 = the player)
-    // when it is over, with the player still in the arena. Called again from there it goes straight to the next fight; quit(player)
-    // takes them home. arena "" = any that is free. False: it could not start.
-    public static boolean fight(ServerPlayer player, String soul, String foe, String arena, boolean breaks, java.util.function.IntConsumer onEnd) {
-        return againstBot(player, soul, foe, arena, breaks, onEnd);
+    // A fight asked for by code (the tournament), against a bot (friend null) or another player, won with need rounds. onEnd hears
+    // which side won (0 = player) when it is over, with everyone still in the arena; it is not called when somebody gives up.
+    // Called again from there, with the same people, it goes straight to the next fight; quit(player) takes them home. arena "" =
+    // any that is free. False: it could not start.
+    public static boolean fight(ServerPlayer player, String soul, ServerPlayer friend, String foe, String arena, boolean breaks, int need,
+                                java.util.function.IntConsumer onEnd) {
+        List<String> souls = souls();
+        if (friend == player || !souls.contains(soul) || !souls.contains(foe)) {
+            return false;
+        }
+        Match m = MATCHES.get(player.getUUID());
+        Match other = friend == null ? m : MATCHES.get(friend.getUUID());
+        if (m == null && other == null) {
+            if (refuses(player) != null || friend != null && refuses(friend) != null) {
+                return false;
+            }
+            cancelInvites(player);
+            m = new Match(player.server, friend == null, 1);
+            m.ids[0] = player.getUUID();
+            m.names[0] = player.getGameProfile().getName();
+            if (friend != null) {
+                cancelInvites(friend);
+                m.bots[1] = false;
+                m.ids[1] = friend.getUUID();
+                m.names[1] = friend.getGameProfile().getName();
+            }
+        } else if (m == null || m != other || m.phase != END || m.size != 1 || m.bot != (friend == null) || m.spotOf(player) != 0) {
+            return false;
+        }
+        m.pick[0] = soul;
+        m.pick[1] = foe;
+        m.breaks = breaks;
+        m.ok[0] = m.ok[1] = true;
+        m.need = Math.max(1, need);
+        m.onEnd = onEnd;
+        for (ServerPlayer p : m.players()) {
+            MATCHES.put(p.getUUID(), m);
+        }
+        newFight(m);
+        if (!start(m, arena)) {
+            boolean away = m.players().stream().noneMatch(X1::lent);
+            for (ServerPlayer p : m.players()) {
+                if (away) {
+                    MATCHES.remove(p.getUUID());
+                    send(p);
+                }
+            }
+            return false;
+        }
+        return true;
     }
 
     // ---- the fight
@@ -1597,7 +1644,7 @@ public final class X1 {
         switch (m.phase) {
             case LOAD -> {
                 boolean seen = m.all(m.ready);
-                if (m.built && m.t >= VS + (m.random ? ROULETTE : 0) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
+                if (m.built && m.t >= VS + (m.size > 1 ? 4 : 0) + (m.random ? ROULETTE : 0) && m.t >= m.builtAt + 10 && (seen || m.t > SLOW) && !ChallengeArenas.x1Mending(m)
                         && (ChallengeArenas.x1Alive(m) || m.t > SLOW)) {
                     nextRound(m);
                 }
@@ -1620,7 +1667,7 @@ public final class X1 {
                     closeDomains(m);        // (its own closing scene, over before the ink)
                 }
                 if (m.t >= KO_TICKS) {
-                    if (m.winner >= 0 && m.wins[m.winner] >= WINS) {
+                    if (m.winner >= 0 && m.wins[m.winner] >= m.need) {
                         finish(m);
                     } else {
                         m.phase(CHANGE);
@@ -1829,6 +1876,7 @@ public final class X1 {
             tag.putBoolean("bot", m.bot);
             tag.putInt("tam", m.size);
             tag.putBoolean("outro", m.onEnd != null);
+            tag.putInt("meta", m.need);
             for (int k = 0; k < m.spots; k++) {
                 tag.putString("nome" + k, m.names[k]);
                 tag.putString("alma" + k, m.pick[k]);
@@ -1892,7 +1940,7 @@ public final class X1 {
 
     private static int bot(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String arena)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        againstBot(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "p1"), StringArgumentType.getString(c, "p2"), arena, true, null);
+        againstBot(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "p1"), StringArgumentType.getString(c, "p2"), arena, true);
         return 1;
     }
 

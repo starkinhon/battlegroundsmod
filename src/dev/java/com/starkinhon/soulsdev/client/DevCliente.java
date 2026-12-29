@@ -227,6 +227,26 @@ public final class DevCliente {
                         .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), ""))
                         .then(Commands.argument("valor", StringArgumentType.word())
                                 .executes(c -> alvo(c, StringArgumentType.getString(c, "tipo"), StringArgumentType.getString(c, "valor"))))));
+        // A tela final do 2v2/3v3 com essas almas, sem lutar: /devc x1fim sukuna,kakashi,gojo,goku
+        root.then(Commands.literal("x1fim").then(Commands.argument("almas", StringArgumentType.greedyString()).executes(c -> {
+            String[] a = StringArgumentType.getString(c, "almas").split(",");
+            var t = new net.minecraft.nbt.CompoundTag();
+            t.putInt("fase", com.starkinhon.battlegroundsmod.challenge.X1.END);
+            t.putInt("tam", a.length / 2);
+            t.putInt("meta", 2);
+            t.putInt("vence0", 2);
+            t.putString("arena", "gojo");
+            t.putInt("ko0", 9);
+            for (int i = 0; i < a.length; i++) {
+                t.putString("alma" + i, a[i]);
+                t.putString("nome" + i, "Dev");
+                t.putBoolean("robo" + i, i > 0);
+                t.putInt("dano" + i, 1234);
+            }
+            Minecraft.getInstance().setScreen(null);
+            com.starkinhon.battlegroundsmod.client.x1.X1Client.sync(t);
+            return ok(c, "fim " + a[0]);
+        })));
         root.then(Commands.literal("clique").executes(c -> ok(c, TelaMouse.clicar(true, true))));
         root.then(Commands.literal("segurar").executes(c -> ok(c, TelaMouse.clicar(true, false))));
         root.then(Commands.literal("soltar").executes(c -> ok(c, TelaMouse.clicar(false, true))));
