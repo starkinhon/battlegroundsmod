@@ -97,6 +97,7 @@ final class AtoGenki extends UltAto {
         rDe = rPara;
         raio = quanto;
         // from here on everything is measured from the crater
+        chao = UltCena.piso(this, new Vec3(centro.x, chao, centro.z)).y;
         muda(new Vec3(centro.x, chao, centro.z));
         Vector3f i = rel(new Vec3(centro.x, chao, centro.z));
         v.set("uImp", i.x, i.y, i.z).set("uR", raio);

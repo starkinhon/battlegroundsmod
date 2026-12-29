@@ -1425,7 +1425,9 @@ public final class DomainScene {
                 continue;
             }
             if (entity.getId() == d.caster) {
-                if (entity == viewer && !detached) {
+                String pose = com.starkinhon.battlegroundsmod.client.SkillAnimations.activeKeyframeName(entity);
+                if (entity == viewer && !detached || pose != null && (pose.equals("gojo.vermelho_costas") || pose.startsWith("gojo.surra"))) {
+                    // (those two throw the whole body about: the head is not where the eyes would glow)
                     continue;
                 }
                 float yaw = Mth.rotLerp(partial, living.yHeadRotO, living.yHeadRot) * Mth.DEG_TO_RAD;
