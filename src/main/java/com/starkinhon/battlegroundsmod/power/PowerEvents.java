@@ -101,6 +101,7 @@ public final class PowerEvents {
         com.starkinhon.battlegroundsmod.combat.Hurl.clear();
         Intangible.clear();
         com.starkinhon.battlegroundsmod.combat.Capture.clear();
+        com.starkinhon.battlegroundsmod.power.powers.gojo.Surra.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.nr.Ino.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon.clear();

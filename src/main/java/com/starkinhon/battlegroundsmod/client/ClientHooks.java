@@ -279,6 +279,7 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.VermelhoRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.BlackFlashRenderer.clear();
         LimpBody.clear();
+        com.starkinhon.battlegroundsmod.client.fx.SurraFx.clear();
         com.starkinhon.battlegroundsmod.client.fx.VoidFlashScene.clear();
         com.starkinhon.battlegroundsmod.client.fx.RoxoRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.AizenFx.clear();
@@ -396,6 +397,10 @@ public final class ClientHooks {
 
     public static void blackFlash(int kind, int entity, Vec3 pos, Vec3 dir, float charge, int ticks) {
         com.starkinhon.battlegroundsmod.client.fx.BlackFlashRenderer.event(kind, entity, pos, dir, charge, ticks);
+    }
+
+    public static void surra(com.starkinhon.battlegroundsmod.network.ModPayloads.Surra payload) {
+        com.starkinhon.battlegroundsmod.client.fx.SurraFx.receive(payload);
     }
 
     public static void limp(int entity, int phase, int ticks, float strength) {

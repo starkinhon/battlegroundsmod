@@ -140,6 +140,14 @@ public final class SkillSwap {
         }
     }
 
+    // The other way: a move that missed gives back part of the wait already set on its key.
+    public static void capCooldown(LivingEntity caster, String ownerId, int ownerSlot, int ticks) {
+        PowerData data = caster.getData(ModAttachments.POWER);
+        for (int key : cooldownKeys(caster, ownerId, ownerSlot)) {
+            data.cooldowns[key] = Math.min(data.cooldowns[key], ticks);
+        }
+    }
+
     // Server: puts power's skill at fromSlot on the player's key toSlot. False when it can't (not a TARGETS key, no such skill).
     public static boolean set(ServerPlayer player, int toSlot, Power power, int fromSlot) {
         if (!swappable(toSlot) || power == null || !swappable(fromSlot) || PowerLogic.ability(power, fromSlot) == null

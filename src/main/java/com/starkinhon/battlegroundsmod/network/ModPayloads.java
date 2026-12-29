@@ -2346,6 +2346,26 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: Gojo's B (power/powers/gojo/Surra). kind: 0 the Blue in his palm, 1 it pulls the target, 2 the first
+    // punch lands (nums = how far back it can be pushed, how much of the leap fits), 3 the kick (nums = z and y of the
+    // flight every half tick), 4 cut, 5 the target got away. zero and frente: where the preview's stage stands.
+    public record Surra(int kind, int caster, int target, Vec3 zero, Vec3 frente, List<Float> nums) implements CustomPacketPayload {
+        public static final Type<Surra> TYPE = payloadType("surra");
+        public static final StreamCodec<ByteBuf, Surra> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Surra::kind,
+                ByteBufCodecs.VAR_INT, Surra::caster,
+                ByteBufCodecs.VAR_INT, Surra::target,
+                VEC3, Surra::zero,
+                VEC3, Surra::frente,
+                ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list(128)), Surra::nums,
+                Surra::new);
+
+        @Override
+        public Type<Surra> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: a body out of its own control (client/LimpBody), for whoever sees it. phase: 0 pulled, 1 slow
     // motion, 2 stuck on the fist, 3 thrown (ticks = how long it lies stunned when it lands), 5 let go, 6 a jolt
     // (strength 0 to 1).
@@ -3184,6 +3204,7 @@ public final class ModPayloads {
                 () -> ClientHooks.vermelhoBlast(payload.from(), payload.dir(), payload.range(), payload.radius(), payload.speed(), payload.charge())));
         registrar.playToClient(BlackFlash.TYPE, BlackFlash.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.blackFlash(payload.kind(), payload.entity(), payload.pos(), payload.dir(), payload.charge(), payload.ticks())));
+        registrar.playToClient(Surra.TYPE, Surra.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> ClientHooks.surra(payload)));
         registrar.playToClient(Limp.TYPE, Limp.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.limp(payload.entity(), payload.phase(), payload.ticks(), payload.strength())));
         registrar.playToClient(VoidFlash.TYPE, VoidFlash.STREAM_CODEC, (payload, context) -> context.enqueueWork(
