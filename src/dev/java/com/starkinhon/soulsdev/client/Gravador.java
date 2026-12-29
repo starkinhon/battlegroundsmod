@@ -39,6 +39,8 @@ public final class Gravador {
     private static int salvos;
     private static int pulados;
     private static long tick;
+    private static double passo;
+    private static double proximo;
 
     private Gravador() {
     }
@@ -82,8 +84,18 @@ public final class Gravador {
         quadro = 0;
         salvos = 0;
         pulados = 0;
+        passo = 0;
         SoulsDev.log("gravar inicio " + pasta + " cada=" + cada + " tick=" + tick);
         return pasta;
+    }
+
+    // One picture every 1/fps second of GAME time, for making a video on a slow machine: lower /tick rate until the
+    // game draws more than fps pictures for each 20 ticks. The number in the file name is the place in the video.
+    public static Path gravarVideo(String nome, int fps) {
+        Path p = gravar(nome, 1);
+        passo = 20.0 / fps;
+        proximo = 0;
+        return p;
     }
 
     public static String parar() {
@@ -127,6 +139,24 @@ public final class Gravador {
     @SubscribeEvent
     public static void quadro(RenderFrameEvent.Post event) {
         if (pasta == null || Minecraft.getInstance().level == null) {
+            return;
+        }
+        if (passo > 0) {
+            double agora = tick + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+            if (proximo == 0) {
+                proximo = agora;
+            }
+            if (agora < proximo) {
+                return;
+            }
+            int n = quadro;
+            while (proximo <= agora) {
+                proximo += passo;
+                quadro++;
+            }
+            if (salvar(pasta.resolve(String.format("v%05d.png", n)), false)) {
+                salvos++;
+            }
             return;
         }
         if (quadro++ % cada != 0) {

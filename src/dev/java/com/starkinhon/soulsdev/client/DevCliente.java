@@ -194,6 +194,10 @@ public final class DevCliente {
                     String[] partes = StringArgumentType.getString(c, "nome").trim().split("\\s+");
                     int cada = 1;
                     String nome = partes[0];
+                    if (partes.length > 1 && partes[partes.length - 1].matches("\\d{1,3}fps")) {
+                        int fps = Integer.parseInt(partes[partes.length - 1].replace("fps", ""));
+                        return ok(c, "gravando em " + Gravador.gravarVideo(nome, Math.max(1, fps)));
+                    }
                     if (partes.length > 1) {
                         try {
                             cada = Integer.parseInt(partes[partes.length - 1]);
