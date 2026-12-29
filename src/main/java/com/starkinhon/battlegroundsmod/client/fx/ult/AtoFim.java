@@ -34,6 +34,7 @@ final class AtoFim extends UltAto {
         if (toca >= 0 || cortado()) {
             return;
         }
+        onde = UltCena.piso(this, onde);
         muda(new Vec3(onde.x, Math.floor(onde.y + .01), onde.z));
         tempo(agora);
         toca = t;

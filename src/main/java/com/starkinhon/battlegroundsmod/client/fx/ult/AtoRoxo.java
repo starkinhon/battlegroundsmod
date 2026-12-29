@@ -207,6 +207,8 @@ final class AtoRoxo extends UltAto {
         }
         v.set("uFrente", intacto ? -1 : frente > 400 ? 999 : frente);
         volLiga = voa && fv < 4;
+        // inside an expansion there is no ground for it to throw up
+        v.set("uR", UltCena.coberto() ? -1000 : 22);
         ganhoVol = mx(1, .8f, noite);
         if (volLiga) {
             Vector3f meio = new Vector3f(dir).mul(voado / 2).add(de).add(0, 3, 0);

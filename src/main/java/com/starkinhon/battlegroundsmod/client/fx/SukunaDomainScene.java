@@ -830,7 +830,15 @@ public final class SukunaDomainScene {
     // ---------- the backdrop: the drowning world, or the inside (sky, the mirror, the people) ----------
 
     // Called at the end of the level before the effects (FxWorld): replaces the world with the domain where it should.
+    // Did this frame's world give way to the black water or the arena? (From outside it is still the world.)
+    private static boolean pintou;
+
+    public static boolean covers() {
+        return active() && pintou;
+    }
+
     public static void backdrop(RenderLevelStageEvent event) {
+        pintou = false;
         if (DOMS.isEmpty() || !shadersReady()) {
             return;
         }
@@ -851,14 +859,17 @@ public final class SukunaDomainScene {
             Vec3 camL = toLocal(d, c, camera);
             boolean sceneHere = scene(d, c);
             if (sceneHere && s >= T_DARK && s < T_RED && camL.y < -0.02) {
+                pintou = true;
                 withLocal(event, d, c, camera, () -> drown(d, s, camL));
                 RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
                 return;
             }
             if (c >= ShrineDomain.CUT_INSIDE && nearArena(d, camera)) {
+                pintou = true;
                 withLocal(event, d, c, camera, () -> inside(d, c, s, camL));
                 RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
                 people(event, d, c, s, camera, partial, sceneHere);
+                withLocal(event, d, c, camera, () -> lugar(d, c, s, camL, partial, camera));
                 return;
             }
         }
@@ -1464,8 +1475,9 @@ public final class SukunaDomainScene {
         return new float[] {(float) (r * Math.cos(lat) * Math.cos(lon)), (float) (r * Math.sin(lat)), (float) (r * Math.cos(lat) * Math.sin(lon))};
     }
 
-    // Inside, over the people: the shrine, the mist and wind, embers, the Desmantelar lines, cuts in the water, Clivar.
-    private static void domain(Dom d, double c, double s, Vec3 camL, float partial, Vec3 camera) {
+    // Inside, over the people and under every attack: the shrine, the cuts in the water, the blood, the mist and wind. They
+    // are the place itself, so they go with the backdrop: drawn later they covered what is held right before the eyes.
+    private static void lugar(Dom d, double c, double s, Vec3 camL, float partial, Vec3 camera) {
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableCull();
@@ -1499,6 +1511,15 @@ public final class SukunaDomainScene {
             GL11.glCullFace(GL11.GL_BACK);
             RenderSystem.disableCull();
         }
+    }
+
+    // Inside, over everything: embers, the Desmantelar lines, Clivar.
+    private static void domain(Dom d, double c, double s, Vec3 camL, float partial, Vec3 camera) {
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableCull();
+        RenderSystem.disableBlend();
+        List<LivingEntity> victims = victims(d);
         if (s >= T_LIT) {
             embers(s, camL);
         }

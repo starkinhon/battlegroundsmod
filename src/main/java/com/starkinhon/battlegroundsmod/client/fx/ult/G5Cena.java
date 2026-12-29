@@ -494,7 +494,7 @@ public final class G5Cena {
         float r = mc.options.getEffectiveRenderDistance() * 16f;
         float[] nevoa = RenderSystem.getShaderFogColor();
         u.mat("viewMatrix", vista).mat("projectionMatrix", lente).set("uCam", (float) c.x, (float) c.y, (float) c.z)
-                .set("uT", (float) g.t).set("uDark", 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
+                .set("uT", (float) g.t).set("uDark", UltCena.coberto() ? 0 : 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
