@@ -225,6 +225,21 @@ public final class UltCena {
         }
     }
 
+    // Sukuna's open Domain (ShrineOpenScene).
+    public static void aberta(com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.Open aberta) {
+        poe(new AtoAberta(aberta, agora()));
+    }
+
+    // Is this one's open Domain what is on the screen now? (Then its plain version stays out.)
+    public static boolean aberta(int dono) {
+        return !apagado && !coberto && on() && palco instanceof AtoAberta a && a.dono == dono;
+    }
+
+    // Is a scene that takes the whole world up? (Then nothing else colours the picture.)
+    public static boolean sozinha() {
+        return !apagado && !coberto && on() && palco != null && palco.manda();
+    }
+
     public static void warm() {
         UltGl.warm();
     }
@@ -611,7 +626,7 @@ public final class UltCena {
         apagado = false;
         while (ATOS.size() > MAX) {
             // the small ones go before a big attack does
-            int qual = 0;
+            int qual = ATOS.get(0).manda() ? 1 : 0;
             for (int i = ATOS.size() - 2; i >= 0; i--) {
                 qual = ATOS.get(i).camada() ? i : qual;
             }
@@ -777,7 +792,7 @@ public final class UltCena {
 
     private static float nota(UltAto a, Vec3 cam) {
         double d = a.centro().distanceTo(cam);
-        return a.fora || d > 320 ? 0 : (float) (a.peso() * a.vale() * (1 + (a == palco ? .4 : 0)) / (60 + d));
+        return a.fora || d > 320 || coberto && a.manda() ? 0 : (float) (a.peso() * a.vale() * (1 + (a == palco ? .4 : 0)) / (60 + d));
     }
 
     // It was cut, or what is left of it is just enough for the line to run over it.
@@ -788,6 +803,18 @@ public final class UltCena {
     // The strongest near repaints the sky and the light. With another person's up as well the two share it; a second one of
     // the same person takes over with a fade.
     private static void escolhe(Vec3 cam, float dt) {
+        UltAto dono = null;
+        for (UltAto a : ATOS) {
+            if (a.manda() && nota(a, cam) > 0 && (dono == null || a.dono == Minecraft.getInstance().player.getId())) {
+                dono = a;
+            }
+        }
+        if (dono != null) {
+            palco = dono;
+            palco.foco = 1;
+            par = vem = perde = null;
+            return;
+        }
         UltAto melhor = null;
         double nota = 0;
         for (UltAto a : ATOS) {
@@ -1008,6 +1035,7 @@ public final class UltCena {
         }
         for (UltAto x : ATOS) {
             alturasPra(x);
+            x.depois(cam);
         }
         if (noiteG5 != null) {
             alturasPra(noiteG5);
@@ -1078,7 +1106,7 @@ public final class UltCena {
             UltGl.screen("divide", v, new Vals().set("uPA", mx - ex, 0, mz - ez).set("uPB", mx + ex, 0, mz + ez).set("uCor1", cor(a)).set("uCor2", cor(par))
                     .set("uDiv", divisa).set("uChoque", choque * aberto).set("uT", relogio), false);
         } else {
-            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false);
+            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false, !coberto && a.manda());
         }
         if (vem != null) {
             outro = UltGl.fit(outro, w, h, false);
@@ -1091,6 +1119,9 @@ public final class UltCena {
         boolean solidas = false;
         List<UltAto> camadas = new ArrayList<>();
         for (UltAto x : ATOS) {
+            if (coberto && x.manda()) {
+                continue;
+            }
             if (x.naFila()) {
                 camadas.add(x);
                 continue;
@@ -1103,13 +1134,13 @@ public final class UltCena {
         boolean medio = FxConfig.effectQuality() < 2;
         int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
         for (UltAto x : ATOS) {
-            if (x.naFila() || x.centro().distanceTo(cam) > 420) {
+            if (x.naFila() || x.centro().distanceTo(cam) > 420 || coberto && x.manda()) {
                 continue;
             }
             volumes(x, w, h, parte, medio);
         }
         for (UltAto x : ATOS) {
-            if (!x.naFila()) {
+            if (!x.naFila() && !(coberto && x.manda())) {
                 x.frente();
             }
         }
@@ -1133,7 +1164,7 @@ public final class UltCena {
         UltGl.texture("uC", mundo);
         float peso = palco == null ? noiteG5.peso() : 0;
         for (UltAto x : ATOS) {
-            peso = Math.max(peso, x.peso());
+            peso = Math.max(peso, coberto && x.manda() ? 0 : x.peso());
         }
         UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso), false);
         if (solidas) {

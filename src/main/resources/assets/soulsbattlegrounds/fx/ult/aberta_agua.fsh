@@ -1,0 +1,26 @@
+#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+// GENERATED from the approved preview by forja/sukuna-aberta-v2/mod/extrair-aberta.js: change it there, not here.
+float pot(float a,float b){ return pow(max(abs(a),1e-7),b); } vec2 pot(vec2 a,vec2 b){ return pow(max(abs(a),1e-7),b); } vec3 pot(vec3 a,vec3 b){ return pow(max(abs(a),1e-7),b); }
+
+uniform float uT,uBr,uLuz,uAlc,uDark,uRedem,uFrente,uOnda,uOndaF,uBrasa,uR,uBuraco,uVento; uniform vec3 uCam,uBola,uCorL,uImp,uGoku; uniform vec2 uFog; uniform sampler3D uN3; uniform sampler2D uAlt;
+uniform int uForma; uniform vec3 uEixo,uAmb,uFogD,uFogE,uBola2,uCorL2,uSombD,uOndaC,uQ1,uQ2; uniform vec4 uSomb; uniform float uRacha,uRachaF,uRaso,uEsc,uDes,uTinge,uCinza,uLuz2,uAlc2,uSombF,uTreme;
+uniform float uVerm,uNanq,uCw[12]; uniform vec4 uCa[12],uCb[12]; uniform int uNC; uniform float uMaos,uInv;
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float ss(float a,float b,float x){ return smoothstep(a,b,x); }
+vec3 vermelho(float l){ vec3 r=mix(vec3(.03,.0,.01),vec3(.34,.006,.026),ss(.05,.4,l)); r=mix(r,vec3(.78,.05,.045),ss(.34,.74,l)); return mix(r,vec3(1.,.5,.4),ss(.8,1.06,l)); }
+vec3 tinta(float l){ return mix(mix(vec3(.018),vec3(.42),ss(.2,.25,l)),vec3(.95),ss(.44,.5,l)); }
+vec3 grada(vec3 c, float k){ float l=dot(c,vec3(.3,.55,.15)); c=mix(c,vermelho(l),uVerm*k); return mix(c,tinta(l),uNanq*ss(0.,.3,k)); }
+// linha preta de contorno branco fino onde o corte passa
+vec3 cortes(vec3 c, vec3 p){ if(uNC<1) return c; float px=distance(p,uCam)*.0011; for(int i=0;i<12;i++){ if(i>=uNC) break; float w=uCw[i]; if(w<.001) continue; float q=length(p-uCb[i].xyz)/uCb[i].w; if(q>1.) continue; float s=abs(dot(uCa[i].xyz,p)-uCa[i].w), k=(1.-q*q)*w; float a=k+px*1.1, b=a+px*1.25; float vv=ss(.004,.03,k); c=mix(c,vec3(1.),ss(b+px*.5,b-px*.5,s)*vv); c=mix(c,vec3(.01),ss(a+px*.5,a-px*.5,s)*vv); } return c; }
+// tracinhos de nanquim: cada casa tem o seu, com rumo, tamanho e lugar próprios
+float traco(vec2 p, float sem, float an){ float s=sin(an), k=cos(an); vec2 q=vec2(k*p.x+s*p.y,-s*p.x+k*p.y)*vec2(.62,3.1); q.x+=h1(vec3(floor(q.y),sem,2.))*7.; vec2 c=floor(q), f=q-c; float l=.25+.7*h1(vec3(c,sem)), o=(1.-l)*h1(vec3(c,sem+3.)), u=(f.x-o)/l; if(u<0.||u>1.) return 0.; float w=(.08+.26*h1(vec3(c,sem+5.)))*pot(max(4.*u*(1.-u),0.),.6); float y=abs(f.y-.5-.3*(h1(vec3(c,sem+7.))-.5)-(u-.5)*.25*(h1(vec3(c,sem+8.))-.5)); return ss(w+.05,w-.05,y)*step(.22,h1(vec3(c,sem+9.))); }
+// quando a frente do golpe chega neste bloco: 0 = bola abrindo, 1 = Decadência correndo pelo chão e subindo, 2 = ao longo do tiro
+float frente(vec3 bl){ if(uForma==3){ float n=(texture(uN3,vec3(bl.xz*.017,.3)).r-.5)*38.+(texture(uN3,vec3(bl.xz*.05,bl.y*.03+.6)).g-.5)*30.+h1(bl)*2.5; return max(length(bl.xz-uImp.xz)+n*ss(10.,40.,length(bl.xz-uImp.xz)),1.); } if(uForma==1){ float n=(texture(uN3,bl*.1125+.9).r-.5)*2.2, v=1.-abs(texture(uN3,bl*.0275+.4).g-.5)*2.4; return length(bl.xz-uImp.xz)*(.93+.2*n-.16*v*v)+max(bl.y-uImp.y,0.)*2.; } if(uForma==2) return dot(bl-uImp,uEixo)+h1(bl)*1.5; return length((vec3(bl.x,max(bl.y,uRaso),bl.z)-uImp)*vec3(1.,uEsc,1.))+h1(bl)*1.6; }
+uniform vec4 uPir,uPi2; uniform float uRa,uGiro,uAlf,uInc,uPul; in vec3 vW,vN; out vec4 o; void main(){ float r=length(vW.xz), a=atan(vW.z,vW.x); float n=texture(uN3,vec3(vW.xz*.05,uT*.07)).r-.5, n2=texture(uN3,vec3(vW.xz*.16,uT*.13+.4)).g-.5; float be=uRa-r+n*7.+n2*2.; if(be<0.) discard;
+ float f=log(r+1.2)*4.6+a*.4775*3.+n*3.2+n2*1.1-uGiro; float pd=r-uPir.x, pe=(r-uPir.z+n*6.)/1.9; f+=uPir.w*1.5*exp(-pe*pe)+uPi2.z*1.5*exp(-max(pd,0.)*.2); float s=abs(fract(f)-.5)*2., id=floor(f); float gr=.03+.05*h1(vec3(id,2.,1.)); float w=min(fwidth(f),fwidth(f+step(a,0.)*9.))*1.6; float li=ss(1.-gr*2.4-w,1.-gr*2.4+w,s)*ss(.2,.5,texture(uN3,vec3(cos(a)*.6,sin(a)*.6+r*.05-uT*.1,id*.13)).b+.12);
+ vec3 c=mix(vec3(.035),vec3(.3),ss(.05,.32,n+n2*.5)); c=mix(c,vec3(.94),li); c=mix(c,vec3(.97),ss(.55,.2,be)); c=mix(c,vec3(.02),ss(3.2,.6,r)*.6);
+ { float d1=abs(r-uPir.z+n*3.+n2*.8), q=ss(.06,.4,uPir.w); c=mix(c,vec3(.97),ss(.16+w,.1,d1)*q*ss(-.02,.05,n2+.04)); float d2=abs(pd-.55+n*2.6+.25*sin(uT*9.+a*3.)); c=mix(c,vec3(.97),uPir.y*ss(.26,.18,d2)*ss(-.1,-.03,n2)); float d3=abs(pd-1.7-fract(uT*1.5)*2.4+n*3.); c=mix(c,vec3(.97),uPir.y*ss(.1,.05,d3)*(1.-fract(uT*1.5))*ss(0.,.06,n2)); vec3 N=normalize(vN); float l2=dot(N,normalize(vec3(-.8,.25,.55))); c=mix(c,vec3(.15),(1.-li)*ss(.36,.5,l2+n*.4)*ss(.01,.03,1.-N.y)*min(uPir.w*3.+uPir.y*.7,1.)); }
+ if(uInc+uPul>.02){ vec3 N=normalize(vN), V=normalize(uCam-vW); float f=1.-max(dot(N,V),0.), su=1.-N.y, lz=dot(N,normalize(vec3(-.8,.25,.55))); float pu=ss(.1,.8,uPul)*(1.-ss(1.,4.,uInc)); c=mix(c,vec3(mix(.3,.13,pu)),ss(.5,.53,lz+n*.5)*ss(.04,.08,su)*(1.-li)); c=mix(c,vec3(.97),ss(.74+.16*pu,.76+.16*pu,lz+n2*.35)*ss(.1,.14,su)); c=mix(c,vec3(.97),pu*ss(.05,.02,abs(vW.y-uPul*(.62+n*.8)))*ss(.2,.5,uPul)); c=mix(c,vec3(.97),ss(.1,.14,su)*ss(.9,.92,f)); }
+ c=mix(c,mix(vec3(.12,.0,.01),vec3(.75,.05,.04),li),uVerm*(1.-uNanq)); o=vec4(c*uAlf,uAlf); }

@@ -378,6 +378,8 @@ public final class Esfera {
         return com.starkinhon.battlegroundsmod.power.powers.DomainSpace.inside(e)
                 || com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.open(e)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.open(e)
+                || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.open(e)
+                || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.blocks(e)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.around(e)
                 || com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.fighting(e);
     }

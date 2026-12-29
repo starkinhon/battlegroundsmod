@@ -149,7 +149,7 @@ public final class EscModel {
         }
     }
 
-    private static EscMesh read(String name) throws IOException {
+    static EscMesh read(String name) throws IOException {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "models/mesh/esc_" + name + ".bin");
         try (InputStream raw = Minecraft.getInstance().getResourceManager().open(id); GZIPInputStream gz = new GZIPInputStream(raw)) {
             return new EscMesh(gz.readAllBytes());

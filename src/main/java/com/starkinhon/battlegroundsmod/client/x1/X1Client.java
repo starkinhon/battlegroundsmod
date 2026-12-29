@@ -183,6 +183,7 @@ public final class X1Client {
         ShoulderCutscene.stop(mc);
         DomainScene.clear();
         SukunaDomainScene.clear();
+        com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.clear();
         ItadoriDomainScene.clear();
         DuelScene.clear();
         CutsceneCamera.reset();

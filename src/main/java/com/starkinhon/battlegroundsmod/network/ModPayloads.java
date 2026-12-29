@@ -1924,6 +1924,60 @@ public final class ModPayloads {
         }
     }
 
+    // Server -> client: Sukuna's open Domain (power/powers/sukuna/ShrineOpen, modes M_*), opened at center facing yaw10 / 10,
+    // age ticks ago (M_CLOSE: closing for age ticks). See client/fx/ult/AtoAberta.
+    public record SukunaOpen(int casterId, Vec3 center, int mode, int yaw10, int age) implements CustomPacketPayload {
+        public static final Type<SukunaOpen> TYPE = payloadType("sukuna_open");
+        public static final StreamCodec<ByteBuf, SukunaOpen> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SukunaOpen::casterId,
+                VEC3, SukunaOpen::center,
+                ByteBufCodecs.VAR_INT, SukunaOpen::mode,
+                ByteBufCodecs.VAR_INT, SukunaOpen::yaw10,
+                ByteBufCodecs.VAR_INT, SukunaOpen::age,
+                SukunaOpen::new);
+
+        @Override
+        public Type<SukunaOpen> type() {
+            return TYPE;
+        }
+    }
+
+    // Server -> client: one piece of what the first cut of the open Domain slices off (ShrineSlices): its blocks (bits of
+    // the box at min) and how it slides (move). parent: the piece that carries it, or -1.
+    public record SukunaSlice(int casterId, int index, int parent, net.minecraft.core.BlockPos min, int sx, int sy, int sz, byte[] bits, float[] move)
+            implements CustomPacketPayload {
+        public static final Type<SukunaSlice> TYPE = payloadType("sukuna_slice");
+        public static final StreamCodec<net.minecraft.network.FriendlyByteBuf, SukunaSlice> STREAM_CODEC = StreamCodec.of((buf, p) -> {
+            buf.writeVarInt(p.casterId);
+            buf.writeVarInt(p.index);
+            buf.writeVarInt(p.parent + 1);
+            buf.writeBlockPos(p.min);
+            buf.writeVarInt(p.sx);
+            buf.writeVarInt(p.sy);
+            buf.writeVarInt(p.sz);
+            buf.writeByteArray(p.bits);
+            buf.writeVarInt(p.move.length);
+            for (float v : p.move) {
+                buf.writeFloat(v);
+            }
+        }, buf -> {
+            int caster = buf.readVarInt(), index = buf.readVarInt(), parent = buf.readVarInt() - 1;
+            net.minecraft.core.BlockPos min = buf.readBlockPos();
+            int sx = buf.readVarInt(), sy = buf.readVarInt(), sz = buf.readVarInt();
+            byte[] bits = buf.readByteArray();
+            float[] move = new float[Math.min(32, buf.readVarInt())];
+            for (int i = 0; i < move.length; i++) {
+                move[i] = buf.readFloat();
+            }
+            return new SukunaSlice(caster, index, parent, min, sx, sy, sz, bits, move);
+        });
+
+        @Override
+        public Type<SukunaSlice> type() {
+            return TYPE;
+        }
+    }
+
     // Server -> client: the Duelo de Expansões between a Gojo and a Sukuna (power/powers/duel/DomainDuel, modes M_*; a, b
     // and c depend on the mode). See client/fx/DuelScene.
     public record ExpansionDuel(int gojoId, int sukunaId, int mode, int a, int b, int c) implements CustomPacketPayload {
@@ -3178,6 +3232,8 @@ public final class ModPayloads {
                 () -> ClientHooks.gojoDomain(payload.casterId(), payload.center(), payload.awakened(), payload.mode(), payload.other())));
         registrar.playToClient(SukunaDomain.TYPE, SukunaDomain.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.sukunaDomain(payload.casterId(), payload.center(), payload.mode(), payload.a(), payload.b(), payload.part())));
+        registrar.playToClient(SukunaOpen.TYPE, SukunaOpen.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> ClientHooks.sukunaOpen(payload)));
+        registrar.playToClient(SukunaSlice.TYPE, SukunaSlice.STREAM_CODEC, (payload, context) -> context.enqueueWork(() -> ClientHooks.sukunaSlice(payload)));
         registrar.playToClient(ExpansionDuel.TYPE, ExpansionDuel.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.expansionDuel(payload.gojoId(), payload.sukunaId(), payload.mode(), payload.a(), payload.b(), payload.c())));
         registrar.playToClient(EraseAttack.TYPE, EraseAttack.STREAM_CODEC, (payload, context) -> context.enqueueWork(

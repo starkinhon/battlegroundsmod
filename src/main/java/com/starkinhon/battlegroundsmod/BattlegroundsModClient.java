@@ -351,6 +351,9 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.gg.GgFx::onFogColor);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.jw.JwFx::onRenderLiving);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene::onMovementInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene::onRenderLivingPre);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onCameraAngles);
         NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene::onMovementInput);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.FirstPersonAnimation::onRenderHand);
@@ -998,6 +1001,7 @@ public class BattlegroundsModClient {
         com.starkinhon.battlegroundsmod.client.fx.Realismo.tick();
         com.starkinhon.battlegroundsmod.client.fx.DomainScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.tick();
+        com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ItadoriDomainScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.DuelScene.tick();
         com.starkinhon.battlegroundsmod.client.fx.ClashFx.tick();

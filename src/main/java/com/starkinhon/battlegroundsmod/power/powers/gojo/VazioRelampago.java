@@ -149,7 +149,8 @@ public final class VazioRelampago {
     public static void breakAll(LivingEntity target) {
         // A Santuário opening closes the way Sukuna's own V closes it (everyone back in the world): dropping its task
         // left the arena, the holds and the clients' scene stuck for good.
-        boolean domain = InfiniteVoid.cancel(target) | com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.cancel(target);
+        boolean domain = InfiniteVoid.cancel(target) | com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.cancel(target)
+                | com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.cancel(target);
         if (target.hasData(ModAttachments.POWER)) {
             Katon.cancel(target);
             PowerLogic.interrupt(target);
@@ -218,6 +219,7 @@ public final class VazioRelampago {
         return com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.fighting(entity)
                 || InfiniteVoid.open(entity) || InfiniteVoid.blocks(entity) || InfiniteVoid.insideAny(entity)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.open(entity)
+                || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.open(entity)
                 // A Santuário opening around him: the 0,2 s is a faster, weaker Expansão, it can't stop a whole one; only
                 // his real Expansão (V, the Duelo de Expansões) keeps him from being swallowed (Stark, 2026-11-09).
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.around(entity)
