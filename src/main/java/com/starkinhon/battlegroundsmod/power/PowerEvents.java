@@ -114,6 +114,7 @@ public final class PowerEvents {
         Izanami.clear();
         com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.clear();
         com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.clear();
+        com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.clear();
         com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.clear();
         com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.clear();
         com.starkinhon.battlegroundsmod.power.powers.aizen.KyokaSuigetsu.clear();
@@ -303,6 +304,7 @@ public final class PowerEvents {
             return;
         }
         com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.onIncomingDamage(event);
+        com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.onIncomingDamage(event);
         com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain.onIncomingDamage(event);
         com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.onIncomingDamage(event);
         if (event.isCanceled()) {

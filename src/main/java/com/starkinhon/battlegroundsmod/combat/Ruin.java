@@ -79,6 +79,42 @@ public final class Ruin {
         return true;
     }
 
+    // One column of the open Domain of Sukuna (ShrineOpen): everything over base goes (at most MAX_RAZE blocks, a mountain
+    // stays as a lower hill), in a valley only what stands on the ground, and the top left turns to white dust. Water and
+    // lava at the top get a lid of dust. False when this tick's blocks are spent, to be asked again.
+    private static final int MAX_RAZE = 64;
+
+    public static boolean raze(ServerLevel level, int x, int z, int base) {
+        if (!BlockRules.canBreak(level) || !loaded(level, x, z)) {
+            return true;
+        }
+        if (!spend(level)) {
+            return false;
+        }
+        int h = ground(level, x, z);
+        int target = h > base ? Math.max(base, h - MAX_RAZE) : h;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, target, z);
+        if (h <= base) {
+            int top = cover(level, x, h, z);
+            for (int y = Math.min(top, base); y > h; y--) {
+                if (!level.getBlockState(p.setY(y)).getFluidState().isEmpty()) {
+                    target = y;
+                    break;
+                }
+            }
+        }
+        lower(level, x, z, Math.max(h, target), target);
+        p.setY(target);
+        BlockState s = level.getBlockState(p);
+        if (target <= level.getMinBuildHeight()) {
+            return true;
+        }
+        BlockPos below = p.below();
+        boolean firm = level.getBlockState(below).isCollisionShapeFullBlock(level, below);
+        put(level, p.immutable(), firm && s.getFluidState().isEmpty() ? Blocks.WHITE_CONCRETE_POWDER.defaultBlockState() : Blocks.CALCITE.defaultBlockState());
+        return true;
+    }
+
     // ---------- the column helpers ----------
 
     private static boolean loaded(ServerLevel level, int x, int z) {

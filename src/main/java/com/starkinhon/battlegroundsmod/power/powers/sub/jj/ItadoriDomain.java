@@ -204,6 +204,8 @@ public final class ItadoriDomain {
         return com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.insideAny(caster)
                 || com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid.blocks(caster)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.insideAny(caster)
+                || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.open(caster)
+                || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.blocks(caster)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.blocks(caster)
                 || com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain.around(caster)
                 || com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel.fighting(caster);

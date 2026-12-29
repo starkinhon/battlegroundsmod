@@ -311,6 +311,14 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.SukunaDomainScene.event(casterId, center, mode, a, b, part);
     }
 
+    public static void sukunaOpen(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaOpen p) {
+        com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.event(p);
+    }
+
+    public static void sukunaSlice(com.starkinhon.battlegroundsmod.network.ModPayloads.SukunaSlice p) {
+        com.starkinhon.battlegroundsmod.client.fx.ShrineOpenScene.slice(p);
+    }
+
     public static void expansionDuel(int gojoId, int sukunaId, int mode, int a, int b, int c) {
         com.starkinhon.battlegroundsmod.client.fx.DuelScene.event(gojoId, sukunaId, mode, a, b, c);
     }
