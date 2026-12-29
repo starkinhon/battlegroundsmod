@@ -33,7 +33,7 @@ public final class GrabCutscene {
     private GrabCutscene() {
     }
 
-    public static void start(int caster, int target, boolean awakened, int impactTick) {
+    public static void start(int caster, int target, boolean awakened, int impactTick, Vec3 stand, Vec3 towards) {
         Minecraft minecraft = Minecraft.getInstance();
         AgarraoSpec next = AgarraoSpec.get(awakened);
         Entity casterEntity = minecraft.level == null ? null : minecraft.level.getEntity(caster);
@@ -49,10 +49,10 @@ public final class GrabCutscene {
         spec = next;
         impact = impactTick;
         age = 0;
-        origin = casterEntity.position();
-        Vec3 to = targetEntity.position().subtract(origin);
-        Vec3 flat = new Vec3(to.x, 0, to.z);
-        forward = flat.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, casterEntity.getYRot()) : flat.normalize();
+        // The server's own spot and direction: here the other body is still catching up with the dash, and the two stand so
+        // close that measuring it could turn the whole scene back to front (as in Bills' X).
+        origin = stand;
+        forward = towards;
         minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         minecraft.options.hideGui = true;
     }

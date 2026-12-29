@@ -1674,13 +1674,15 @@ public final class ModPayloads {
     }
 
     // Server -> client: the neck grab's cutscene for the two fighters. The camera cuts in now; the slam lands at impactTick.
-    public record GrabCutscene(int casterId, int targetId, boolean awakened, int impactTick) implements CustomPacketPayload {
+    public record GrabCutscene(int casterId, int targetId, boolean awakened, int impactTick, Vec3 origin, Vec3 forward) implements CustomPacketPayload {
         public static final Type<GrabCutscene> TYPE = payloadType("grab_cutscene");
         public static final StreamCodec<ByteBuf, GrabCutscene> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, GrabCutscene::casterId,
                 ByteBufCodecs.VAR_INT, GrabCutscene::targetId,
                 ByteBufCodecs.BOOL, GrabCutscene::awakened,
                 ByteBufCodecs.VAR_INT, GrabCutscene::impactTick,
+                VEC3, GrabCutscene::origin,
+                VEC3, GrabCutscene::forward,
                 GrabCutscene::new);
 
         @Override
@@ -3128,7 +3130,8 @@ public final class ModPayloads {
         registrar.playToClient(ShoulderCutscene.TYPE, ShoulderCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.shoulderCutscene(payload.casterId(), payload.targetId(), payload.ticks())));
         registrar.playToClient(GrabCutscene.TYPE, GrabCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
-                () -> ClientHooks.grabCutscene(payload.casterId(), payload.targetId(), payload.awakened(), payload.impactTick())));
+                () -> ClientHooks.grabCutscene(payload.casterId(), payload.targetId(), payload.awakened(), payload.impactTick(),
+                        payload.origin(), payload.forward())));
         registrar.playToClient(BopCutscene.TYPE, BopCutscene.STREAM_CODEC, (payload, context) -> context.enqueueWork(
                 () -> ClientHooks.bopCutscene(payload)));
         registrar.playToClient(HideEntity.TYPE, HideEntity.STREAM_CODEC, (payload, context) -> context.enqueueWork(

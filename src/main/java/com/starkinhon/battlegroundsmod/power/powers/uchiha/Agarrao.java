@@ -293,7 +293,7 @@ public final class Agarrao {
         }
         if (spec.cutscene().ativa()) {
             for (ServerPlayer player : screens(caster, target)) {
-                PacketDistributor.sendToPlayer(player, new ModPayloads.GrabCutscene(caster.getId(), target.getId(), awakened, impact));
+                PacketDistributor.sendToPlayer(player, new ModPayloads.GrabCutscene(caster.getId(), target.getId(), awakened, impact, stand, forward));
             }
         }
 
