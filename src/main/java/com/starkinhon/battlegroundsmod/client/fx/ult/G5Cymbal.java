@@ -47,7 +47,7 @@ final class G5Cymbal extends G5Golpe {
     private double c2 = LONGE, joga = LONGE, finca = LONGE, poof = LONGE, fimT = LONGE;
     private boolean pegou, errou, parede, morreu;
     // where the palms close, and the disc's flight
-    private V3 lugar, de = v(-.9, 1.55, 1.3), ate = v(0, 1.5, 40), eixo = v(0, 0, 1), caiu;
+    private V3 lugar, vaiPra, de = v(-.9, 1.55, 1.3), ate = v(0, 1.5, 40), eixo = v(0, 0, 1), caiu;
     private List<Chave> pose, poseAlvo;
     private final Braco[] br = new Braco[2];
     private final Peca[] maos = new Peca[2];
@@ -173,9 +173,15 @@ final class G5Cymbal extends G5Golpe {
     @Override
     void marca(int qual, float n, double quando, V3 p, V3 dir) {
         switch (qual) {
-            case LuffyG5.LUGAR -> lugar = p;
+            case LuffyG5.LUGAR -> {
+                vaiPra = p;
+                if (n > 0) {
+                    return;
+                }
+                lugar = p.clone();
+            }
             case LuffyG5.BATE -> {
-                lugar = p;
+                vaiPra = p;
                 pegou = true;
                 preso = (int) n;
                 if (entidade(preso) instanceof net.minecraft.world.entity.LivingEntity e) {
@@ -183,7 +189,7 @@ final class G5Cymbal extends G5Golpe {
                 }
             }
             case LuffyG5.PERDE -> {
-                lugar = p;
+                vaiPra = p;
                 errou = true;
                 fimT = SOLTAM + .8;
             }
@@ -311,6 +317,10 @@ final class G5Cymbal extends G5Golpe {
         boolean tem = pegou && t > BATE && t < poof;
         if (alvo >= 0 && t < POSTO + .05 && !pegou && !errou) {
             lugar = alvoPes();
+        }
+        if (vaiPra != null) {
+            // the palms slide after whoever runs
+            lugar.lerp(vaiPra, cl((t - antes) * 22));
         }
         V3 fr = v(lugar.x, 0, lugar.z).norm(), lat = v(fr.z, 0, -fr.x);
         double vira = Math.atan2(fr.x, fr.z);

@@ -483,6 +483,8 @@ public final class LuffyG5 {
     // ---------- C: Dawn Cymbal ----------
 
     private static final double PRATO_VEL = 2.2, PRATO_LONGE = 48;
+    // how far it reaches somebody, and how much the palms may shift on each tick while they close
+    private static final double PALMA_LONGE = 25, PALMA_SEGUE = .5;
     private static final int POSTO = 7, FECHA = 13, NO_DEDO = 29, ESPERA_C = 30;
     // who has somebody flattened on his finger, and the key that did it
     private static final Map<LivingEntity, Prato> PRATOS = new WeakHashMap<>();
@@ -519,7 +521,7 @@ public final class LuffyG5 {
     private static void cymbal(Golpe g) {
         LivingEntity caster = g.caster;
         ServerLevel level = g.level;
-        g.alvo = LuffyMoves.front(caster, 16);
+        g.alvo = LuffyMoves.front(caster, PALMA_LONGE);
         Vec3 frente = g.alvo != null ? ate(caster, g.alvo.position()) : SubCommon.flat(caster.getLookAngle());
         g.vai(frente, 0, 110, 40);
         Prato prato = new Prato();
@@ -530,6 +532,8 @@ public final class LuffyG5 {
         // where the disc is, for whoever is in it
         Vec3[] centro = {null};
         int[] joga = {-1};
+        // where the target was a tick ago; null once it got away
+        Vec3[] antes = {null};
         Tasks.add(age -> {
             if (joga[0] < 0 && g.quebrou()) {
                 PRATOS.remove(caster, prato);
@@ -542,11 +546,25 @@ public final class LuffyG5 {
                 g.som(Luffy.body(caster), ModSounds.LUFFY_BATE_MOLA, .7f);
             }
             if (age == POSTO) {
-                // the palms stop here: from now on they only close
-                if (g.vivo(g.alvo) && g.alvo.position().distanceTo(caster.position()) < 19) {
-                    onde[0] = g.alvo.position();
+                if (g.vivo(g.alvo) && g.alvo.position().distanceTo(caster.position()) < PALMA_LONGE + 4) {
+                    onde[0] = antes[0] = g.alvo.position();
                 }
                 g.marca(LUGAR, 0, 7.2, V3.of(onde[0]), V3.of(frente));
+            }
+            if (age > POSTO && age < FECHA && antes[0] != null) {
+                // while they close they still go after it, slower than a dash: that is the way out
+                Vec3 p = g.vivo(g.alvo) ? g.alvo.position() : null;
+                if (p == null || p.distanceTo(antes[0]) > DASH) {
+                    antes[0] = null;
+                } else {
+                    antes[0] = p;
+                    Vec3 falta = p.subtract(onde[0]);
+                    double l = falta.length();
+                    if (l > .01) {
+                        onde[0] = onde[0].add(falta.scale(Math.min(1, PALMA_SEGUE / l)));
+                        g.marca(LUGAR, 1, age, V3.of(onde[0]), V3.of(frente));
+                    }
+                }
             }
             if (age == 10) {
                 g.som(onde[0], ModSounds.LUFFY_PALMA_SOLTA, .8f);

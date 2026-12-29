@@ -46,8 +46,8 @@ import net.minecraft.world.phys.Vec3;
 // bolts show his shadow, and he comes down on whoever he chose with his whole body behind the foot. Then a few seconds five
 // times his size, with four moves of his own, and he deflates and the Gear 5 is over.
 public final class Gigante {
-    // how long he is a Giant after the stomp
-    private static final int DURA = 240;
+    // how long he is a Giant after the stomp (Stark 2026-12-29: 20 s, was 12; the Joy Boy boss keeps 12)
+    private static final int DURA = 400, DURA_BOSS = 240;
     // least room over a player for it
     private static final double BAIXO = 24;
     private static final double LONGE = 260, PERTO = 5.5;
@@ -76,6 +76,10 @@ public final class Gigante {
     }
 
     // ---------- what the rest of the mod asks ----------
+
+    private static int dura(LivingEntity who) {
+        return Luffy.usesGearOn(who) ? DURA : DURA_BOSS;
+    }
 
     // He is the Giant (or on his way to it).
     public static boolean is(LivingEntity who) {
@@ -152,7 +156,7 @@ public final class Gigante {
         RUNS.put(caster, run);
         LuffyMoves.haki(caster, 2);
         // the Gear 5's own clock is now this one's
-        int total = Subida.ANDA + DURA;
+        int total = Subida.ANDA + dura(caster);
         Luffy.g5Ate(caster, level, total, 400);
         boolean bot = !(caster instanceof Player), quebra = BlockRules.canBreak(level);
         g.vai(v.frente, (float) alto, Subida.ANDA, Subida.ANDA, age -> v.onde(Subida.INI + age / 20.0));
@@ -203,7 +207,7 @@ public final class Gigante {
                 return false;
             }
             run.armored = false;
-            run.ate = level.getGameTime() + DURA;
+            run.ate = level.getGameTime() + dura(caster);
             Freeze.freeOwn(caster);
             assenta(caster, level, v.fica());
             g.livra();
@@ -413,7 +417,7 @@ public final class Gigante {
         data.noFallTicks = Math.max(data.noFallTicks, 200);
         if (tava && !gone) {
             // the try costs him the rest of it too, but not at once
-            Luffy.g5Ate(g.caster, g.level, DURA, 0);
+            Luffy.g5Ate(g.caster, g.level, dura(g.caster), 0);
             data.busyTicks = 0;
         }
     }
