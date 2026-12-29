@@ -4,7 +4,10 @@ package com.starkinhon.battlegroundsmod.boss;
 
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
+import com.starkinhon.battlegroundsmod.combat.Defense;
 import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
@@ -39,6 +42,8 @@ import net.minecraft.world.phys.Vec3;
 // - Purple (C): it takes five seconds to form, so only with room (far away, nobody hitting him) or when the target
 //   can't move (stunned, caught in the domain); full size against groups and strong foes; erases cover.
 // - Strong, barrage and the punch combos: when he is playing around, never into a Susanoo.
+// - The beating (B, "surra"): on purpose in three moments (Stark 2026-12-29): the target just missed him, the target is
+//   running off, or they have been trading blows up close for a while. Never into a guard; outside of these, rarely.
 // - Infinity: an attack flying at him (a Katon, a meteor, a sphere, a Hakai ball) stops in the air before it touches
 //   him, and he steps behind whoever threw it.
 // - The ultimates, only at the end (Stark: "situações FINAIS, ultimate mesmo"): the Domain Expansion and the Unlimited
@@ -83,6 +88,22 @@ final class GojoTactics extends TacticsBase {
     private static final double BLUE_DOMAIN_CHANCE = 0.25;
     private long blueDomainRollAt = -100_000;
     private boolean blueDomain;
+
+    // The beating: how far he starts it from, so the Blue still catches whoever moves during the warning.
+    private static final double SURRA_REACH = 9.5;
+    // the target's last move and last swing that still have to be judged (0 = none), and when he answers a miss
+    private long seenCast = -1;
+    private long castAt;
+    private long swingAt;
+    private boolean wasSwinging;
+    private long answerAt = -1;
+    // where the target was, to tell someone leaving from someone he himself moved away from
+    private Vec3 targetWas;
+    private LivingEntity seenTarget;
+    private long targetWasAt;
+    // free ticks (between his own moves) of trading blows up close, and how many of them he waits for this time
+    private int trade;
+    private int tradeLimit = 14;
 
     GojoTactics(GojoEntity boss) {
         super(boss);
@@ -213,6 +234,9 @@ final class GojoTactics extends TacticsBase {
                 }
             }
         }
+        if (surra(ai)) {
+            return true;
+        }
         // Artillery: he doesn't let them stay on him; a blink back to his range.
         // (Not in chaos, gamerule soulbotscaoticos: no keeping distance.)
         if (style == Style.ARTILHEIRO && !ai.chaos() && !ai.usingMove() && ai.combo() == null && distance < 4 && blinkCooldown == 0
@@ -221,6 +245,110 @@ final class GojoTactics extends TacticsBase {
             return true;
         }
         return false;
+    }
+
+    // ---------------------------------------------------------------- the beating (B)
+
+    // Reads its three moments every tick and starts it on one of them. True = started.
+    private boolean surra(SoulBossAI ai) {
+        LivingEntity target = ai.target();
+        if (target != seenTarget) {
+            seenTarget = target;
+            seenCast = target.hasData(ModAttachments.POWER) ? target.getData(ModAttachments.POWER).lastCastTime : -1;
+            castAt = swingAt = 0;
+            answerAt = -1;
+            targetWas = null;
+            trade = 0;
+        }
+        boolean missed = missed(ai, target);
+        boolean leaving = leaving(ai, target);
+        boolean trading = trading(ai, target);
+        // (someone his own punch just sent flying is out of reach before the warning ends)
+        if (ai.chaos() || target.hurtTime > 4 || ai.usingMove() || !ai.has("surra") || !ai.isOff("surra") || distance > SURRA_REACH || !sees || guarded
+                || Defense.isGuarding(target) || !Capture.canGrab(boss, target) || InfiniteVoid.insideAny(boss)) {
+            return false;
+        }
+        String why = missed ? "Surra: errou" : leaving ? "Surra: fugindo" : trading ? "Surra: corpo a corpo" : null;
+        if (why == null || !ai.use("surra")) {
+            return false;
+        }
+        trade = 0;
+        tradeLimit = 8 + random.nextInt(17);
+        answerAt = -1;
+        ai.say(why);
+        return true;
+    }
+
+    // Whether the target's hit landed on him at or after that tick.
+    private boolean hitSince(LivingEntity target, long tick, SoulBossAI ai) {
+        return boss.getLastHurtByMob() == target && boss.tickCount - boss.getLastHurtByMobTimestamp() <= ai.now() - tick;
+    }
+
+    // A move of theirs (or a punch) that ended without touching him: he answers a moment later, not every time.
+    private boolean missed(SoulBossAI ai, LivingEntity target) {
+        if (target.hasData(ModAttachments.POWER)) {
+            PowerData data = target.getData(ModAttachments.POWER);
+            if (data.lastCastTime > seenCast) {
+                seenCast = data.lastCastTime;
+                castAt = data.lastCastTime;
+            }
+        }
+        // Judged once they are done with it, and after what they threw had the time to get here.
+        if (castAt > 0 && !ai.busyTarget() && ai.now() - castAt >= 12 + (long) distance) {
+            if (ai.now() - castAt <= 80 && !hitSince(target, castAt, ai) && random.nextDouble() < 0.75) {
+                answerAt = ai.now() + 2 + random.nextInt(5);
+            }
+            castAt = 0;
+        }
+        boolean swinging = target.swinging;
+        if (swinging && !wasSwinging && distance <= 6 && facing(target)) {
+            swingAt = ai.now();
+        }
+        wasSwinging = swinging;
+        if (swingAt > 0 && ai.now() - swingAt >= 6) {
+            if (castAt == 0 && ai.now() - swingAt <= 20 && !hitSince(target, swingAt, ai) && random.nextDouble() < 0.3) {
+                answerAt = ai.now() + 1 + random.nextInt(4);
+            }
+            swingAt = 0;
+        }
+        return answerAt > 0 && ai.now() >= answerAt && ai.now() - answerAt <= 12;
+    }
+
+    private boolean facing(LivingEntity target) {
+        Vec3 to = boss.position().subtract(target.position());
+        Vec3 flat = new Vec3(to.x, 0, to.z);
+        return flat.lengthSqr() < 1.0E-4 || flat.normalize().dot(Combat.flatLook(target)) > 0.5;
+    }
+
+    // Walking off by themselves: a quarter of a second of steps away from him, not a throw, a stun or a teleport.
+    private boolean leaving(SoulBossAI ai, LivingEntity target) {
+        Vec3 at = target.position();
+        if (targetWas == null || ai.now() - targetWasAt > 8 || target.hurtTime > 0 || ai.stunned()) {
+            targetWas = at;
+            targetWasAt = ai.now();
+            return false;
+        }
+        if (ai.now() - targetWasAt < 5) {
+            return false;
+        }
+        Vec3 gone = at.subtract(targetWas);
+        Vec3 away = at.subtract(boss.position());
+        away = new Vec3(away.x, 0, away.z);
+        double steps = away.lengthSqr() < 1.0E-4 ? 0 : gone.dot(away.normalize());
+        targetWas = at;
+        targetWasAt = ai.now();
+        return distance > 3 && steps >= 0.8 && steps <= 4.5 && random.nextDouble() < (style == Style.CACADOR ? 0.75 : 0.5);
+    }
+
+    // Both of them hitting up close for a while: he grabs them in the middle of it.
+    private boolean trading(SoulBossAI ai, LivingEntity target) {
+        boolean near = distance <= 4.5;
+        if (near && (ai.pressure() > 0 || target.hurtTime > 0 && target.getLastHurtByMob() == boss)) {
+            trade++;
+        } else if (!near && trade > 0 && ai.now() % 4 == 0) {
+            trade--;
+        }
+        return near && trade >= tradeLimit && target.onGround();
     }
 
     @Override
@@ -290,6 +418,10 @@ final class GojoTactics extends TacticsBase {
                 if (inVoid && !air) {
                     m *= crowd >= 1 ? 0.5 : stunned ? 0.05 : 0.3;
                 }
+            }
+            case "surra" -> {
+                // Its moments are read in act (surra): by chance it only comes now and then, so it is there when they do.
+                m *= ai.chaos() ? 1 : Defense.isGuarding(ai.target()) ? 0 : 0.12;
             }
             case "vermelho" -> {
                 m *= crowd >= 1 ? 1.8 : 1;

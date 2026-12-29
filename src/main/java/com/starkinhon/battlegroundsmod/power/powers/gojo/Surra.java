@@ -61,6 +61,10 @@ public final class Surra {
     // the one hit can slip away (Ctrl 2x) while both are up, before the kick
     private static final float FOGE_DE = 38.5f, FOGE_ATE = SurraLugares.CHUTE - 3;
     private static final int HOLD = 170;
+    // The tunnel through whatever the kicked one meets (Stark 2026-12-29: 3x the body's own hole): half its width, how many
+    // times the rest of the flight it runs, and how far the blow goes on through open air before it dies.
+    private static final double TUNEL = 5.1;
+    private static final int TUNEL_VEZES = 3, TUNEL_VAZIO = 6;
 
     // payload kinds
     public static final int PALMA = 0, PUXA = 1, GOLPE = 2, VOO = 3, CORTA = 4, ESCAPOU = 5;
@@ -471,6 +475,7 @@ public final class Surra {
                 Vec3 q = rumo.apanha(a + 1).add(0, 1.1, 0);
                 if (!level.noCollision(target, target.getBoundingBox().move(q.subtract(0, 0.6, 0).subtract(target.position())).inflate(0.4))) {
                     JjCommon.carve(level, q, 1.7, p.add(0, 1, 0).subtract(frente));
+                    tunel(a);
                 }
             }
             if (a >= SurraLugares.CAI && guardado > 0) {
@@ -518,6 +523,14 @@ public final class Surra {
                         z = novo;
                     }
                     float piso = (float) (floorBelow(level, rumo.em(z, Math.max(y, chao) - 0.4f)) - rumo.zero.y);
+                    if (fura) {
+                        // Inside a hill: looked at from inside the rock, the "ground" crept up a little at every step.
+                        Vec3 peito = rumo.em(z, chao + 1.5f);
+                        var bloco = net.minecraft.core.BlockPos.containing(peito);
+                        if (!level.getBlockState(bloco).getCollisionShape(level, bloco).isEmpty()) {
+                            piso = chao;
+                        }
+                    }
                     // up a step it climbs; a hill it goes through
                     chao = piso > chao + 1.1f ? (fura ? chao : piso) : piso;
                     if (querY > chao && !parou && a < SurraLugares.CAI) {
@@ -537,7 +550,9 @@ public final class Surra {
                 v[i * 2 + 1] = y;
             }
             Vec3 fundo = rumo.em(z, y);
-            if (pouso != null && pouso.distanceTo(fundo) > 1) {
+            // (inside a hill there is no furrow: the tunnel is there, and the furrow would open on the top of the hill)
+            if (pouso != null && pouso.distanceTo(fundo) > 1
+                    && Ruin.ground(level, Mth.floor(pouso.x), Mth.floor(pouso.z)) <= pouso.y + 3) {
                 // the furrow opens under it as it slides
                 int espera = (int) Math.ceil(SurraRumo.real(SurraLugares.CAI) - SurraRumo.real(SurraLugares.CHUTE));
                 Ruin.trench(level, pouso, fundo, 2.5, 2.5, 7, espera, Ruin.opts());
@@ -551,6 +566,70 @@ public final class Surra {
                 });
             }
             return v;
+        }
+
+        boolean abriu;
+
+        // The wide tunnel, from where it met the wall: ahead of the body while it flies, then the blow goes on alone, narrower
+        // and narrower, until it comes out on the other side or runs out.
+        void tunel(float a) {
+            if (abriu) {
+                return;
+            }
+            abriu = true;
+            int n = SurraRumo.VOO - 1;
+            double zFim = rumo.voo[n * 2], de = rumo.zApanha(a);
+            int comeco = Mth.floor(de), longe = (int) Math.ceil((zFim - de) * TUNEL_VEZES);
+            Vec3 chao = rumo.em(0, rumo.voo[n * 2 + 1]);
+            int[] ate = {0}, vazio = {0};
+            boolean[] boca = {true};
+            Tasks.addSystem(age -> {
+                int ponta = Math.min(longe, Math.max(ate[0] + 3, (int) (rumo.zApanha(agora() + 1.5f) - de) + 5));
+                for (; ate[0] < ponta; ate[0]++) {
+                    double u = ate[0] / (double) Math.max(1, longe);
+                    boolean corpo = comeco + ate[0] <= zFim + 1;
+                    int tirou = fatia(rumo.em(comeco + ate[0], 0), chao.y, TUNEL * (1 - 0.45 * u * u), boca[0]);
+                    boca[0] &= tirou == 0;
+                    vazio[0] = tirou > 4 ? 0 : vazio[0] + 1;
+                    if (!corpo && vazio[0] >= TUNEL_VAZIO) {
+                        return true;
+                    }
+                }
+                return ate[0] >= longe;
+            });
+        }
+
+        // One slice of the tunnel (a block thick, across the flight), its floor the ground the body slides on. How many it took.
+        private int fatia(Vec3 onde, double chao, double raio, boolean boca) {
+            Vec3 lado = new Vec3(-frente.z, 0, frente.x);
+            double meio = chao + raio * 0.7;
+            int tirou = 0, voa = boca ? 12 : 2;
+            java.util.Set<net.minecraft.core.BlockPos> visto = new java.util.HashSet<>();
+            // half steps, so a tunnel dug at an angle to the grid leaves no blocks behind
+            for (double v = -raio - 1; v <= raio + 1; v += 0.5) {
+                for (double k = 0; k < 1; k += 0.5) {
+                    Vec3 c = onde.add(lado.scale(v)).add(frente.scale(k));
+                    for (int y = Mth.floor(chao + 0.01); y <= Mth.floor(meio + raio + 1); y++) {
+                        net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(c.x, y, c.z);
+                        double torto = (Ruin.noise(pos.getX() * 0.45, y * 0.45, pos.getZ() * 0.45, 31) - 0.5) * 1.6;
+                        if (Math.hypot(v, y + 0.5 - meio) > raio + torto || !visto.add(pos) || level.getBlockState(pos).isAir()) {
+                            continue;
+                        }
+                        // the first blocks jump back out of the mouth, the others get carried along
+                        boolean solta = voa > 0 && (!boca || Math.floorMod(pos.hashCode(), 5) == 0);
+                        voa -= solta ? 1 : 0;
+                        JjCommon.breakAt(level, pos, boca ? onde.add(frente.scale(3)) : onde.subtract(frente), solta);
+                        tirou++;
+                        // sand and gravel over it go too, or the roof would come down and bury the one inside
+                        net.minecraft.core.BlockPos.MutableBlockPos teto = pos.mutable().move(0, 1, 0);
+                        for (int i = 0; i < 24 && y + 1.5 - meio > 0 && level.getBlockState(teto).getBlock() instanceof net.minecraft.world.level.block.FallingBlock; i++) {
+                            JjCommon.breakAt(level, teto.immutable(), onde, false);
+                            teto.move(0, 1, 0);
+                        }
+                    }
+                }
+            }
+            return tirou;
         }
 
         // ---------- the ways out ----------
