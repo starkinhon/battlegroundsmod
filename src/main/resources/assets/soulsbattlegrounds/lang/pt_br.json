@@ -1724,6 +1724,8 @@
   "message.soulsbattlegrounds.makima.x_miss": "A Corrente não alcançou ninguém.",
   "message.soulsbattlegrounds.makima.z_miss": "O Bang não tem em quem mirar.",
   "message.soulsbattlegrounds.makima.v_none": "Não há ninguém em volta pras correntes.",
+  "message.soulsbattlegrounds.makima.v_pet": "Sua alma: %s. Aperte V.",
+  "message.soulsbattlegrounds.makima.v_pets": "Suas almas: %s e %s. Aperte V.",
   "message.soulsbattlegrounds.makima.v_full": "Já há duas almas fora.",
   "message.soulsbattlegrounds.makima.ordem_none": "Ninguém na frente dela pra obedecer.",
   "message.soulsbattlegrounds.makima.c_none": "Nenhum fantoche guardado: mate mobs pra guardar.",

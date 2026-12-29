@@ -5,10 +5,12 @@ package com.starkinhon.battlegroundsmod.power.powers.makima;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.ModEntities;
 import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.BossSpec;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
+import com.starkinhon.battlegroundsmod.challenge.X1;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Stun;
@@ -22,6 +24,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -36,7 +39,7 @@ import net.minecraft.world.phys.Vec3;
 // "Morram." and they both execute their targets at the same moment (the Gojo's Blue crushes, the cuts of the Sukuna),
 // an impact frame, and they sink back (a soul is never lost: it goes back to her).
 public final class Almas {
-    private static final String STOCK = "makima_souls";
+    static final String STOCK = "makima_souls";
     private static final int MAX_STOCK = 8;
     private static final int MAX_OUT = 2;
     private static final int LIFE = 800;
@@ -86,6 +89,29 @@ public final class Almas {
         list.add(type);
         save(owner, list);
         SubCommon.warn(owner, "makima.alma_nova", dead.getName());
+    }
+
+    // The souls she comes to a fight with (characters' ids, "gojo"; challenge/X1), the last one the first to rise.
+    public static void give(LivingEntity owner, List<String> ids) {
+        List<String> list = new ArrayList<>();
+        for (String id : ids) {
+            list.add(BattlegroundsMod.MODID + ":" + id);
+        }
+        save(owner, list);
+    }
+
+    // Who the next V brings.
+    public static void tell(LivingEntity owner) {
+        List<String> list = stock(owner);
+        List<Component> names = new ArrayList<>();
+        for (int i = list.size() - 1; i >= 0 && names.size() < MAX_OUT; i--) {
+            EntityType.byString(list.get(i)).ifPresent(t -> names.add(t.getDescription()));
+        }
+        if (names.size() == 1) {
+            SubCommon.warn(owner, "makima.v_pet", names.getFirst());
+        } else if (names.size() > 1) {
+            SubCommon.warn(owner, "makima.v_pets", names.get(0), names.get(1));
+        }
     }
 
     // The body a power comes back in: the boss or SubAlma mob that carries it.
@@ -172,6 +198,9 @@ public final class Almas {
             }
             if (soul instanceof SoulBoss boss) {
                 boss.puppetOf(caster);
+                if (X1.fights(caster)) {
+                    boss.x1Pet();
+                }
             }
             MkNet.send(level, MkNet.POOL, caster.getId(), spot, 2.2f, LIFE / 10, 0);
             MkNet.send(level, MkNet.BITS, caster.getId(), spot, new Vec3(0, 0.6, 0), 12, 0.6f, 0);

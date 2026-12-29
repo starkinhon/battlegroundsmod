@@ -95,6 +95,14 @@ public abstract class SoulBoss extends Monster {
         dungeonTier(com.starkinhon.battlegroundsmod.power.Tiers.DEUS);
     }
 
+    // A soul Makima raises in an X1 hits like a fighter there, with a third of the life: it also pays the blows on her.
+    private boolean x1Pet;
+
+    public void x1Pet() {
+        x1Pet = true;
+        x1Fight();
+    }
+
     public boolean x1() {
         return x1Fight;
     }
@@ -548,7 +556,7 @@ public abstract class SoulBoss extends Monster {
             maxLife = Math.max(maxLife, Math.round(com.starkinhon.battlegroundsmod.power.Tiers.health(tier) * 0.50));
         }
         if (x1Fight) {
-            maxLife = com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier) * (com.starkinhon.battlegroundsmod.challenge.X1.INTRUDERS.contains(bossId()) ? 1.5 : 1);
+            maxLife = com.starkinhon.battlegroundsmod.power.Tiers.playerHealth(tier) * (com.starkinhon.battlegroundsmod.challenge.X1.INTRUDERS.contains(bossId()) ? 1.5 : 1) * (x1Pet ? 1 / 3.0 : 1);
             // a SubAlma up here hits at a player's scale (raisedByHard)
             raisedByHard = tier < ownTier;
         }

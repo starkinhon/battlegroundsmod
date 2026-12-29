@@ -33,7 +33,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // from her back to it and her rings in its eyes; then it fights for her (Puppets). Up to 3 out at once. Holding C opens
 // a wheel to pick which one (client/MakimaWheel).
 public final class Fantoche {
-    private static final String STOCK = "makima_stock";
+    static final String STOCK = "makima_stock";
     static final int MAX_STOCK = 9;
     static final int MAX_OUT = 3;
     private static final int RISE = 17;
