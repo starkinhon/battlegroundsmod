@@ -232,6 +232,11 @@ public final class LuffyFx {
         return !power.shiftSlots().isEmpty() && (!com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) || gear(id) == 5);
     }
 
+    // Is this key (Z, X, C, V) one of his in the Gear 5 now? Each has a name and an icon of its own there.
+    public static boolean g5Key(com.starkinhon.battlegroundsmod.power.Power power, net.minecraft.world.entity.player.Player who, int slot) {
+        return who != null && slot >= 0 && slot <= 3 && com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) && gear(who.getId()) == 5;
+    }
+
     // ---------- small math ----------
 
     private static double rnd() {

@@ -72,6 +72,11 @@ abstract class G5Golpe {
     // from when he can walk again (the page's time)
     abstract double livre();
 
+    // in first person: how near his own eyes the pieces start to thin out (blocks)
+    float perto() {
+        return 1.6f;
+    }
+
     abstract void camera(Lente c, double t);
 
     void marca(int qual, float n, double t, V3 p, V3 dir) {

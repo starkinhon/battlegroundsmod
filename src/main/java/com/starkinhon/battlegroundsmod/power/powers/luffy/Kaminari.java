@@ -344,6 +344,7 @@ public final class Kaminari {
                 caster.setDeltaMovement(Vec3.ZERO);
                 caster.hurtMarked = true;
                 land(caster, level);
+                LuffyG5.espera(caster, level, 0);
                 return true;
             }
             return false;

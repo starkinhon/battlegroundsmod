@@ -197,6 +197,11 @@ final class G5Star extends G5Golpe {
     }
 
     @Override
+    float perto() {
+        return 3.2f;
+    }
+
+    @Override
     double livre() {
         return INI + 25 / 20.0;
     }

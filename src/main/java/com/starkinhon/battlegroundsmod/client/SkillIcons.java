@@ -77,6 +77,12 @@ public final class SkillIcons {
                 return serious;
             }
         }
+        if (com.starkinhon.battlegroundsmod.client.fx.LuffyFx.g5Key(power, Minecraft.getInstance().player, slot)) {
+            ResourceLocation g5 = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/skills/rubber_boy/" + slot + "_g5.png");
+            if (exists(g5)) {
+                return g5;
+            }
+        }
         if (com.starkinhon.battlegroundsmod.power.powers.MoonDemon.ID.equals(power.id())) {
             boolean stretched = com.starkinhon.battlegroundsmod.power.powers.MoonDemon.stretched(Minecraft.getInstance().player);
             if (stretched) {

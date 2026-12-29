@@ -59,9 +59,10 @@ public final class G5Cena {
     private G5Cena() {
     }
 
-    // Without the pieces (simple effects or a card that refuses a shader) the moves keep the Gear 5's old look (LuffyFx).
+    // Can the pieces be drawn? On a card that refuses a shader the scene still runs without them: his poses, his flight, the
+    // camera, and everybody's own arms and bodies in sight.
     public static boolean on() {
-        return UltGl.ok() && !FxShaders.flat();
+        return UltGl.ok();
     }
 
     public static boolean active() {
@@ -114,9 +115,6 @@ public final class G5Cena {
                 if (g.dono == id && g.saiu < 0) {
                     g.saiu = g.t;
                 }
-            }
-            if (!on()) {
-                return;
             }
             G5Golpe g = switch ((int) a) {
                 case LuffyG5.Z -> new G5Pistol(id, (int) b, pos, dir, now);
@@ -251,7 +249,7 @@ public final class G5Cena {
         if (g == null && h == null) {
             return;
         }
-        if (h != null && h.quanto(e.getId()) == G5Golpe.SUMIU) {
+        if (h != null && on() && h.quanto(e.getId()) == G5Golpe.SUMIU) {
             // something of ours is in their place
             event.setCanceled(true);
             return;
@@ -341,7 +339,7 @@ public final class G5Cena {
     // Is his real arm hidden, with the rubber one in its place?
     public static boolean semBraco(int id, boolean esquerdo) {
         G5Golpe g = CENAS.isEmpty() ? null : de(id);
-        return g != null && !(esquerdo ? g.luffy.armL : g.luffy.armR).visible;
+        return g != null && on() && !(esquerdo ? g.luffy.armL : g.luffy.armR).visible;
     }
 
     // ---------- the pieces ----------
@@ -363,7 +361,7 @@ public final class G5Cena {
             UltGl.begin();
             for (G5Golpe g : CENAS) {
                 if (g.corta < 0 && g.ancora.distanceToSqr(cam) < 200 * 200) {
-                    g.P.desenha(comuns(g, event, mc, level, cam));
+                    g.P.desenha(comuns(g, event, mc, level, cam), FxShaders.flat());
                 }
             }
         } catch (RuntimeException e) {
@@ -390,7 +388,9 @@ public final class G5Cena {
                 .set("uT", (float) g.t).set("uDark", 1 - claro).set("uAmb", .25f, .27f, .4f).set("uDes", .15f).set("uFog", r * .6f, r * .95f)
                 .set("uFogD", nevoa[0], nevoa[1], nevoa[2]).set("uFogE", nevoa[0], nevoa[1], nevoa[2])
                 .set("uBola", (float) g.luz.x, (float) g.luz.y, (float) g.luz.z).set("uBr", g.luzBr).set("uAlc", g.luzAlc).set("uLuz", g.luzF).set("uCorL", g.luzCor)
-                .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0);
+                .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
+                // in first person, what is stuck to the caster's own eyes thins out
+                .set("uPerto", mc.player != null && mc.player.getId() == g.dono && mc.options.getCameraType().isFirstPerson() ? g.perto() : 0);
     }
 
     // ---------- his own client flies him ----------

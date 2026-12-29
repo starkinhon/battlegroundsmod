@@ -112,10 +112,11 @@ final class G5Pecas {
         return Minecraft.getInstance().getTextureManager().getTexture(t).getId();
     }
 
-    void desenha(Vals comum) {
+    // simples: only what is solid and the words, no air nor light (simple effects with a shader pack)
+    void desenha(Vals comum, boolean simples) {
         pecas.sort(Comparator.comparingDouble(p -> p.ordem));
         for (Peca p : pecas) {
-            if (p.mostra()) {
+            if (p.mostra() && (!simples || p.modo == UltGl.SOLIDA || p.modo == UltGl.CONTORNO || p instanceof Carta)) {
                 p.desenha(comum);
             }
         }

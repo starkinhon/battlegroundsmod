@@ -92,6 +92,10 @@ public final class LuffyG5 {
         if (ate != null && ate > level.getGameTime()) {
             return false;
         }
+        if (!(caster instanceof Player) && golpe < SZ && level.random.nextFloat() < .45f) {
+            // a boss only knows three keys: the Shift ones come out of them now and then
+            golpe += SZ;
+        }
         LuffyMoves.haki(caster, 2);
         Golpe g = new Golpe(caster, level, golpe);
         switch (golpe) {
@@ -103,6 +107,17 @@ public final class LuffyG5 {
             default -> okaeshi(g);
         }
         return true;
+    }
+
+    // Stark: no skill within 2 seconds of the last one (ticks = what is left of it).
+    static void espera(LivingEntity caster, ServerLevel level, int ticks) {
+        if (caster instanceof Player) {
+            for (int s : new int[] {0, 1, 2, PowerData.SLOT_ULT, SLOT[SZ], SLOT[SX], SLOT[SC]}) {
+                DbCommon.cooldown(caster, s, ticks + ESPERA);
+            }
+        } else {
+            ESPERAM.put(caster, level.getGameTime() + ticks + ESPERA);
+        }
     }
 
     // ---------- one move going on ----------
@@ -147,15 +162,8 @@ public final class LuffyG5 {
             }
         }
 
-        // Stark: no skill within 2 seconds of the last one.
         private void espera(int ticks) {
-            if (caster instanceof Player) {
-                for (int s : new int[] {0, 1, 2, PowerData.SLOT_ULT, SLOT[SZ], SLOT[SX], SLOT[SC]}) {
-                    DbCommon.cooldown(caster, s, ticks + ESPERA);
-                }
-            } else {
-                ESPERAM.put(caster, level.getGameTime() + ticks + ESPERA);
-            }
+            LuffyG5.espera(caster, level, ticks);
         }
 
         // from now on the move carries him

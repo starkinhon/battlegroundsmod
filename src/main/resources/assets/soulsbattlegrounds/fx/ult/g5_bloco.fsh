@@ -19,4 +19,6 @@ vec3 ilumina(vec3 base, vec3 wp, vec3 n, float face, float ao, float sombra){
   return c; }
 vec3 neblina(vec3 c, vec3 wp, float cz){ float d=length(wp-uCam); float f=ss(uFog.x,uFog.y,d); vec3 v=normalize(wp-uCam); vec3 fg=mix(uFogD,uFogE,uDark); fg+=uCorL*.16*uLuz*uDark*pot(max(dot(v,normalize(uBola-uCam)),0.),6.); c=mix(c,fg,f); return mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.95,.94,1.),uCinza*cz); }
 vec3 neblina(vec3 c, vec3 wp){ return neblina(c,wp,1.); }
-uniform sampler2D uAtlas; in vec2 vUv; in vec3 vW,vN,vC; out vec4 o; void main(){ vec3 n=normalize(vN); vec4 t=texture(uAtlas,vUv); if(t.a<.3) discard; float q=dot(n,vec3(0.,1.,0.)); o=vec4(neblina(ilumina(t.rgb*vC,vW,n,.76+.24*q,1.,1.),vW),1.); }
+// em primeira pessoa, o que está colado na câmera do dono some em pontinhos pra não tapar a visão
+uniform float uPerto; void perto(vec3 w,float resta){ if(uPerto<=0.) return; ivec2 b=ivec2(gl_FragCoord.xy)&3; int m=(b.x^b.y); float d=(float(((m&1)<<3)|((b.y&1)<<2)|((m&2))|((b.y&2)>>1))+.5)/16.; if(d>mix(resta,1.,smoothstep(uPerto*.45,uPerto,length(w-uCam)))) discard; }
+uniform sampler2D uAtlas; in vec2 vUv; in vec3 vW,vN,vC; out vec4 o; void main(){ perto(vW,.25); vec3 n=normalize(vN); vec4 t=texture(uAtlas,vUv); if(t.a<.3) discard; float q=dot(n*n,vec3(.55,n.y>0.?1.:.5,.8)); o=vec4(neblina(ilumina(t.rgb*vC,vW,n,q,1.,1.),vW),1.); }

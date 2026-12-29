@@ -237,6 +237,12 @@ final class G5Okaeshi extends G5Golpe {
         return desce < NUNCA ? desce + .6 : errou < NUNCA ? errou + .8 : quica != null ? chaoEm() + 1.7 : inimPose != null ? bate + 1.7 : INI + 5;
     }
 
+    // he has to see who he is waiting for through the sheet
+    @Override
+    float perto() {
+        return 6;
+    }
+
     @Override
     double livre() {
         return desce < NUNCA ? desce + .3 : quica != null ? bate + 31 / 20.0 : pega < NUNCA ? bate + .3 : INI + 36 / 20.0;

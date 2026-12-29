@@ -628,6 +628,7 @@ public final class PowerHud {
         Component name = com.starkinhon.battlegroundsmod.power.SkillSwap.ref(who, slot) != null
                 ? com.starkinhon.battlegroundsmod.power.SkillSwap.name(who, power, slot)
                 : secondUlt(power, slot) ? Component.translatable("ability.soulsbattlegrounds.gilgamesh.porta")
+                : com.starkinhon.battlegroundsmod.client.fx.LuffyFx.g5Key(power, who, slot) ? Component.translatable("ability.soulsbattlegrounds.rubber_boy.g5." + slot)
                 : com.starkinhon.battlegroundsmod.power.powers.MoonDemon.abilityName(power, who, slot);
         int width = font.width(name);
         int a = Math.max(8, Math.round(alpha * 255));

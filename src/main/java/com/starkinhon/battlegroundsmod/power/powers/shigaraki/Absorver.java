@@ -228,6 +228,10 @@ public final class Absorver {
             if (PowerData.isUlt(slot) && !Powers.isSub(p.id())) {
                 continue;
             }
+            if (com.starkinhon.battlegroundsmod.power.SoulSync.formSlots(p).contains(slot)) {
+                // it only works inside the owner's own form
+                continue;
+            }
             Ability a = PowerLogic.ability(p, slot);
             if (a != null && !slots.contains(slot)) {
                 slots.add(slot);
