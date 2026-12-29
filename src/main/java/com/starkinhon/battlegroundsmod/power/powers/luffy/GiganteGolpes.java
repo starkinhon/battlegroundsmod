@@ -618,7 +618,9 @@ final class GiganteGolpes {
                 LuffyMoves.hit(caster, e, (float) (BAJRANG_CHEIO + (BAJRANG_PUNHO - BAJRANG_CHEIO) * k), preso + 14);
                 int ate = e == meio ? preso + 12 : preso - 6;
                 double chao = fundo > 0 ? p.y - Math.max(0, Bajrang.marca(d.x * frente.z - d.z * frente.x, d.x * frente.x + d.z * frente.z, .5, 1, fundo)) + .6 : e.getY();
-                Vec3 aqui = new Vec3(e.getX(), Math.min(e.getY(), chao), e.getZ());
+                Vec3 baixo = new Vec3(e.getX(), Math.min(e.getY(), chao), e.getZ());
+                // never into the bedrock: the depth was measured only under the middle of the fist
+                Vec3 aqui = Freeze.overBedrock(e, baixo, Math.max(1, e.getY() - baixo.y));
                 Freeze.hold(e, ate, a -> aqui);
                 if (e == meio) {
                     g.marca(LuffyG5.BATE, e.getId(), (Bajrang.BATE - Bajrang.INI) * 20, V3.of(aqui), V3.of(frente));
