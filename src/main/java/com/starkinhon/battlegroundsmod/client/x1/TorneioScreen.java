@@ -127,6 +127,10 @@ final class TorneioScreen extends Screen {
         }
     }
 
+    boolean naChave() {
+        return tela == Tela.CHAVE || tela == Tela.CAMPEAO;
+    }
+
     // Asked for from the title menu: the size stays up until the server draws.
     void espera() {
         tela = Tela.TAMANHO;

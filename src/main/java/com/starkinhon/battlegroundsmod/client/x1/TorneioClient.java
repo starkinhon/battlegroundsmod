@@ -82,6 +82,9 @@ public final class TorneioClient {
         if (x == null) {
             return;
         }
+        if (passo == 0) {
+            clear();
+        }
         x.troca(X1Screen.Tela.ESCOLHA, () -> Minecraft.getInstance().setScreen(new TorneioScreen(true)));
     }
 
@@ -141,7 +144,10 @@ public final class TorneioClient {
         int antes = passo, f = fase;
         passo = tag.getInt("passo");
         if (passo == 0) {
-            clear();
+            // (a bracket on the screen stays there until the ink covers it)
+            if (tela == null || mc.screen != tela || !tela.naChave()) {
+                clear();
+            }
             if (tela != null && mc.screen == tela) {
                 tela.sync(antes);
             }
@@ -174,8 +180,6 @@ public final class TorneioClient {
             if (antes == Torneio.LUTA && passo != Torneio.LUTA && X1Client.fase == X1.END) {
                 tempo += X1Client.lutou;
             }
-        } else {
-            fases = List.of();
         }
         if (mc.screen instanceof TorneioScreen s) {
             s.sync(antes);
