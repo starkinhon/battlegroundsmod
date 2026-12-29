@@ -588,8 +588,15 @@ final class X1Time {
                 a.titulo(t, mx + 4, my + 14, a.cabe(t, 150, hv ? 11 : 10, 6), OURO, 0xFFF0AA, PAPEL, 1);
             } else {
                 float k = hv ? .84f : .68f;
+                // side by side by how wide each one is: the 1 is narrower than the others
+                float larg = -8;
                 for (int n = 0; n < 3; n++) {
-                    a.letrao(q.letras.charAt(n), mx + 4 + (n - 1) * (j > 0 ? 58 : 51) * k, my + 14, k, mist(PAPEL, OURO, .5f), BRANCO, TINTA, 1);
+                    larg += (q.letras.charAt(n) == '1' ? 37 : 50) + 8;
+                }
+                float lx = mx + 4 - larg * k / 2;
+                for (int n = 0; n < 3; n++) {
+                    a.letrao(q.letras.charAt(n), lx + 26 * k, my + 14, k, mist(PAPEL, OURO, .5f), BRANCO, TINTA, 1);
+                    lx += ((q.letras.charAt(n) == '1' ? 37 : 50) + 8) * k;
                 }
                 float w = a.p.larg(t, 4, true) + 18;
                 a.placa(mx - w / 2 + 2, my + 42, w, 17, TINTA);
