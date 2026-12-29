@@ -62,7 +62,7 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); gCena=texelFetch(uCena,px,0).rgb*m
  // who is here: 1 him, 2 anybody else
  int gente=0; if(!vazio&&dist<90.) for(int i=0;i<uCorpos;i++){ vec3 q=vW-uCorpo[i].xyz; if(q.y>-.02&&q.y<uCorpo[i].w+.45&&length(q.xz)<.95&&q.y>.05) gente=max(gente,i==0?3:2); }
  if(gente==2&&uVaz>.5&&distance(uCam,vW)>9.) gente=0;
- if(gente>0){ vec3 c=gCena*mix(vec3(1.),uAmb,uDark)+gCena*uRimD*uDark; if(gente==3){ c*=1.+1.1*uNanq*uBri; c+=(gCena*uGanho*uCorL*1.15+uCorL*uCorL*.05)*uMaos*.8*ss(.5,.06,distance(vW,uBola)); } c=neblina(c,vW,gente==3?.22:.34); if(gente==2) c=cortes(c,vW); o=vec4(max(c,vec3(0.)),1.); return; }
+ if(gente>0){ vec3 c=gCena*mix(vec3(1.),uAmb,uDark)+gCena*uRimD*uDark; if(gente==3){ if(uMaos>.003){ vec3 vN=volta(face(px,vW,z)); c=ilumina(gCena,vW,vN,1.,1.,.25)+gCena*uRimD*uDark+uCorL*uLuz*.05; } c*=1.+1.1*uNanq*uBri; c+=(gCena*uGanho*uCorL*1.15+uCorL*uCorL*.05)*uMaos*.95*ss(.5,.06,distance(vW,uBola)); } c=neblina(c,vW,gente==3?.22:.34); if(gente==2) c=cortes(c,vW); o=vec4(max(c,vec3(0.)),1.); return; }
  // the dark: nothing of the world is left but him and what the scene draws
  if(uVaz>.5){ o=vec4(0.,0.,0.,1.); gl_FragDepth=1.; return; }
  bool papel=false;
