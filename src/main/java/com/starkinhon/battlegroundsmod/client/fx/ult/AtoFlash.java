@@ -206,7 +206,7 @@ final class AtoFlash extends AtoGojo {
         if (aq >= 0) {
             luz = Math.max(luz, raio(aq * 20, 1.7f, 6));
         }
-        luz *= corta;
+        luz *= .45f * corta;
         v.set("uCorL", 1, .1f, .12f).set("uBola", punho.x, punho.y + .4f, punho.z).set("uBr", 1.2f).set("uAlc", 9 + 3 * luz).set("uLuz", luz);
 
         // dust: the ring each wave widens, the strip behind the throw, the puff where it ends
