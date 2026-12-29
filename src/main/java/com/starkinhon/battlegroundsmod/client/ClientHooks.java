@@ -243,14 +243,15 @@ public final class ClientHooks {
         BopCutscene.start(move);
     }
 
-    public static void grabCutscene(int casterId, int targetId, boolean awakened, int impactTick) {
+    public static void grabCutscene(int casterId, int targetId, boolean awakened, int impactTick,
+            net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 forward) {
         if (com.starkinhon.battlegroundsmod.client.fx.DomainScene.blocksCutscenes()) {
             return;
         }
         if (CutscenePlayer.start("madara.agarrao", casterId, targetId, false)) {
             return;
         }
-        GrabCutscene.start(casterId, targetId, awakened, impactTick);
+        GrabCutscene.start(casterId, targetId, awakened, impactTick, origin, forward);
     }
 
     public static void katonBall(int id, int casterId, int mode, Vec3 pos, Vec3 velocity, float radius, float maxRadius, int ticks) {
