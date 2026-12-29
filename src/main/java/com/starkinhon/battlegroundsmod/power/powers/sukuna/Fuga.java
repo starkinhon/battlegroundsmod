@@ -29,34 +29,45 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-// Sukuna's Fuga (■開, key C), ported from the 3D preview Stark approved (forja/sukuna-fuga: v25 formation, v27 "nível
-// cinema" shot and burst). The caster stands rooted while the fire gathers into the ball, becomes the arrow and is drawn
-// like a bow (the timeline is the preview's at its 1x speed: one preview tick = SLOW game ticks, the bow draw stretched
-// DRAW_X times). Stark (2026-12-04, card "Carrega e solta onde mirar"): no stunned target any more. C starts it (the
-// formation with the cinema camera, client/fx/FugaCinema), in the bow the camera comes back to aim, and C again lets it go
-// (HOLD_MAX at most, then it goes by itself). A strong hit or a stun cuts it off and spends part of the cooldown.
-// The arrow flies where he aims, faster and faster, tearing a burning furrow in the ground under it, and bursts into a
-// giant dome of fire that opens a crater and turns into a fire tornado.
-// While it forms, everything within DARK_RADIUS blocks goes dark (client/fx/FugaRenderer). Visuals are all client side;
-// this class only times it, flies the arrow and does the damage and the blocks.
+// Sukuna's Fuga (■開, key C), as in the preview Stark approved on 2026-12-29 (forja/sukuna-remake/site/golpes/flecha.js): fire
+// runs down between his fingers, becomes a ball between his palms, stretches into a column, lies down with his body and
+// opens into the wide spear head. C starts it (the formation with the cinema camera, client/fx/FugaCinema), then the camera
+// comes back to his shoulder and he aims; C again lets it go (HOLD_MAX at most, then it goes by itself). Stark, same day:
+// rings of heat leave him while it forms and push away whoever comes near ("ela impede q vc chegue perto"), so only a strong
+// hit or a stun cuts it off (part of the cooldown is spent).
+// The arrow flies where he aims, faster and faster, bending a little to who was in his aim ("levemente teleguiada"), tearing a
+// burning furrow in the ground under it, and bursts once: an egg of fire that opens a crater.
+// While it forms, everything within DARK_RADIUS blocks goes dark. Visuals are all client side (client/fx/ult/AtoFlecha, or
+// client/fx/FugaRenderer on low quality and with a shader pack); this class only times it, flies the arrow and does the
+// damage and the blocks.
 public final class Fuga {
     public static final String SKILL = "sukuna.fuga";
-    // The preview's timeline in game ticks (poses and track: tools/poses/divinas/sukuna.js). The bow is
+    // The preview's timeline in game ticks (poses and track: tools/poses/divinas/sukuna_flecha.js). The arrow is
     // drawn and ready at FIRE_TICK: from there it waits for the second press, HOLD_MAX at most.
-    public static final int FIRE_TICK = 228;
+    public static final int FIRE_TICK = 186;
     public static final int HOLD_MAX = 80;
-    public static final int LENGTH = 372;
+    public static final int LENGTH = 220;
     // The flight (v27): the preview's arrow covers 44 blocks in 28 game ticks along u^1.25; the same curve goes on to RANGE.
     private static final double FLY_BLOCKS = 44, FLY_TICKS = 28, FLY_POW = 1.25;
     private static final double RANGE = 96;
     // Whoever is in the crosshair when he starts answers his "Arme-se" with a shocked "!?".
     private static final double TARGET_RANGE = 64;
     private static final int ANSWER_TICK = 26;
+    // The fire lights between his fingers, and becomes the ball.
+    private static final int SOUND_FINGERS = 16, SOUND_BALL = 46;
     // A cut-off charge keeps this share of the cooldown it had (Stark: "gasta parte da recarga").
     private static final double CUT_COOLDOWN = 0.4;
-    // Where the arrow's tip sits at the release, in the caster's own frame (facing +z, feet at 0): the right fist from the
-    // baked pose, plus the preview's offsets along the aim (0.08 out of the fist, the arrow 1.35 past it).
-    private static final Vec3 TIP_LOCAL = new Vec3(-0.024, 1.142, 0.794 + 0.08 + 1.35);
+    // Where his front fist is at the release, in his own frame (facing +z, feet at 0), and how far past it the tip sits.
+    private static final Vec3 FIST_LOCAL = new Vec3(-0.06, 1.263, 0.367);
+    public static final double TIP_AHEAD = 1.43;
+    // The rings of heat (the page's ONDAS): seconds since the start, how strong, how far they get. While he holds the arrow
+    // another one leaves every WAVE_HOLD seconds, so nobody walks up to him then either.
+    private static final double[][] WAVES = {{2.55, 0.45, 5}, {3.65, 0.6, 6.5}, {4.75, 0.75, 8}, {6.05, 0.8, 9}, {7.4, 1, 12}, {8.5, 0.8, 10}};
+    private static final double WAVE_HOLD = 1.5, WAVE_HOLD_FORCE = 0.8, WAVE_HOLD_REACH = 10;
+    public static final double WAVE_LIFE = 1.25;
+    // The light homing: only who was within HOME_CONE degrees of the aim when it went, HOME_STEP degrees a tick, HOME_MAX in
+    // all, and it goes straight for the last HOME_STOP blocks.
+    private static final double HOME_CONE = 10, HOME_STEP = 1.2, HOME_MAX = 15, HOME_STOP = 8;
     // The burst: full damage at the middle, EDGE at RADIUS (the v27 crater, 22 blocks); everyone within FIRE_RADIUS (the
     // dome, 26, and its tongues) catches fire, and whoever dies burning from it is charred like the Katon's.
     private static final double RADIUS = 22, FIRE_RADIUS = 30;
@@ -65,17 +76,17 @@ public final class Fuga {
     // The v27 crater (blocks, Ruin.bowl) and the furrow under the arrow (only where it flies this close to the ground).
     public static final double CRATER_R = 22, CRATER_DEPTH = 9;
     public static final double TRENCH_ABOVE = 3.5, TRENCH_FROM = 3;
-    // The fire tornado that climbs out of the dome (preview: from 34 to 178 preview ticks after the hit): whoever stands in
-    // the crater while it turns keeps catching fire.
-    private static final int TORNADO_FROM = 68, TORNADO_TO = 300;
-    private static final double TORNADO_R = 15;
+    // The crater glows for a while: whoever stands in it keeps catching fire.
+    private static final int GLOW_TICKS = 100;
+    private static final double GLOW_R = 15;
     // Who is burning from a Fuga, until when (game time): a death by fire then turns them to ash.
     private static final java.util.Map<LivingEntity, Long> BURNING = new java.util.WeakHashMap<>();
     public static final double DARK_RADIUS = 70;
 
     // Phases sent to the clients (ModPayloads.FugaFx).
     // ERASED: the arrow was pulverized in flight (the hakaizinho): it is gone, wherever it was.
-    public static final int START = 0, SHOT = 1, HIT = 2, STOP = 3, ERASED = 4;
+    // TURN: the arrow bends: from pos, amount blocks into its flight, it goes along dir.
+    public static final int START = 0, SHOT = 1, HIT = 2, STOP = 3, ERASED = 4, TURN = 5;
 
     // A charge waiting for its second press: which key started it (a stolen Fuga can sit on another key) and whether it
     // was pressed again (a press before the bow is ready lets it go the moment it is).
@@ -133,10 +144,8 @@ public final class Fuga {
         caster.addEffect(new MobEffectInstance(ModEffects.ENRAIZADO, longest + 4, 0, false, false, false));
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), SKILL, false));
         send(caster, START, caster.position(), caster.getLookAngle());
-        MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_ABRE);
-        // The fire's voice while it forms: the ribbons, the ball taking them in, the bow being drawn, the wait. It dies away
-        // with the release or the cut.
-        int voice = MoveSound.held(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_CARGA, 1);
+        // The fire's voice from the moment it turns into a ball: it dies away with the release or the cut.
+        int[] voice = {0};
         Hold hold = new Hold();
         HOLDS.put(caster, hold);
         java.util.ArrayDeque<Vec3> track = new java.util.ArrayDeque<>();
@@ -144,13 +153,18 @@ public final class Fuga {
             PowerData now = caster.getData(ModAttachments.POWER);
             if (!caster.isAlive() || caster.isRemoved() || !power.equals(now.power) || now.interrupts != interrupts) {
                 HOLDS.remove(caster);
-                MoveSound.release(level, voice);
+                MoveSound.release(level, voice[0]);
                 caster.removeEffect(ModEffects.ENRAIZADO);
                 send(caster, STOP, caster.position(), Vec3.ZERO);
                 if (caster.isAlive() && power.equals(now.power) && now.interrupts != interrupts) {
                     cutCooldown(caster, now, hold.slot);
                 }
                 return true;
+            }
+            if (tick == SOUND_FINGERS) {
+                MoveSound.own(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_ABRE);
+            } else if (tick == SOUND_BALL) {
+                voice[0] = MoveSound.held(level, Combat.center(caster), ModSounds.SUKUNA_FUGA_CARGA, 1);
             }
             if (tick == ANSWER_TICK && answer != null && answer.isAlive() && !answer.isRemoved() && Combat.isTarget(answer, caster)) {
                 com.starkinhon.battlegroundsmod.boss.BossFalas.line(answer, "fala.soulsbattlegrounds.sukuna.fuga_resposta",
@@ -165,6 +179,7 @@ public final class Fuga {
                     track.removeFirst();
                 }
             }
+            heat(caster, level, tick);
             if (tick < FIRE_TICK) {
                 return false;
             }
@@ -176,7 +191,7 @@ public final class Fuga {
                 return false;
             }
             HOLDS.remove(caster);
-            MoveSound.release(level, voice);
+            MoveSound.release(level, voice[0]);
             caster.removeEffect(ModEffects.ENRAIZADO);
             now.busyTicks = Math.min(now.busyTicks, 6);
             if (!bot) {
@@ -190,6 +205,41 @@ public final class Fuga {
             return true;
         });
         return true;
+    }
+
+    // The ring of heat number i, or null when there is none: {seconds since the start, strength, reach}.
+    public static double[] wave(int i) {
+        if (i < WAVES.length) {
+            return WAVES[i];
+        }
+        double at = WAVES[WAVES.length - 1][0] + (i - WAVES.length + 1) * WAVE_HOLD;
+        return at * 20 > FIRE_TICK + HOLD_MAX ? null : new double[] {at, WAVE_HOLD_FORCE, WAVE_HOLD_REACH};
+    }
+
+    // How far from him a ring with this reach is, this many seconds after it left.
+    public static double waveRadius(double reach, double age) {
+        return 0.55 + reach * (1 - Math.exp(-age * 3.1));
+    }
+
+    // Each ring shoves whoever it goes over, away from him: no damage and no stun.
+    private static void heat(LivingEntity caster, ServerLevel level, int tick) {
+        double now = tick / 20.0;
+        for (int i = 0; wave(i) != null; i++) {
+            double[] w = wave(i);
+            double age = now - w[0];
+            if (age <= 0 || age > WAVE_LIFE) {
+                continue;
+            }
+            double from = age <= 0.05 ? 0 : waveRadius(w[2], age - 0.05) - 0.3, to = waveRadius(w[2], age) + 0.3;
+            double left = w[2] + 0.55 - to;
+            for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(to, 3, to), e -> Combat.isTarget(e, caster))) {
+                double d = Math.sqrt(e.distanceToSqr(caster.getX(), e.getY(), caster.getZ()));
+                if (d >= from && d <= to) {
+                    // enough to carry them to about where the ring dies
+                    Combat.pushFrom(e, caster.position(), 0.3 + 0.35 * w[1] + 0.09 * Math.max(0, left), 0.22 + 0.16 * w[1]);
+                }
+            }
+        }
     }
 
     // Turns a bot to its target, a few degrees a tick (it does not snap round).
@@ -243,34 +293,51 @@ public final class Fuga {
         }
     }
 
+    // The arrow in the air.
+    private static final class Flight {
+        Vec3 at, way;
+        // blocks flown, degrees turned so far
+        double flown, turned;
+        LivingEntity prey;
+        // the furrow is cut from here on (null: nothing waits)
+        Vec3 cut;
+    }
+
     // The release: the arrow flies where he aims (a bot: at its target), stopped by the first body or block on its way.
     // Where it flies close to the ground it tears a furrow under it (real blocks, opened with its tip).
     private static void shoot(LivingEntity caster, ServerLevel level, Vec3 botAim) {
         float yaw = caster.getYHeadRot();
-        Vec3 tip = caster.position().add(TIP_LOCAL.yRot(-yaw * Mth.DEG_TO_RAD));
+        Vec3 tip = caster.position().add(FIST_LOCAL.yRot(-yaw * Mth.DEG_TO_RAD)).add(caster.getLookAngle().scale(TIP_AHEAD));
         Vec3 eye = caster.getEyePosition();
         Vec3 aimEnd = eye.add(caster.getLookAngle().scale(RANGE));
         var sight = level.clip(new ClipContext(eye, aimEnd, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
         Vec3 aim = botAim != null ? botAim : sight.getType() == HitResult.Type.MISS ? aimEnd : sight.getLocation();
         Vec3 dir = aim.subtract(tip);
-        dir = dir.lengthSqr() < 1.0E-4 ? caster.getLookAngle() : dir.normalize();
-        Vec3 way = dir;
-        send(caster, SHOT, tip, way);
+        // pressed against a wall the tip is already past the point he aims at: it goes where he looks
+        dir = dir.lengthSqr() < 1.0E-4 || dir.dot(caster.getLookAngle()) <= 0 ? caster.getLookAngle() : dir.normalize();
+        Flight f = new Flight();
+        f.at = tip;
+        f.way = dir;
+        f.prey = prey(caster, level, tip, dir);
+        send(caster, SHOT, tip, dir);
         MoveSound.loose(level, tip, ModSounds.SUKUNA_FUGA_SOLTA);
         // Clash de poderes (Stark 2026-11-21): the clients fly the arrow, so they also stop it and move it with the
         // clash (client/fx/ClashFx); erased by the clash, it ends with no burst of its own. Pulverized by a hakaizinho
         // (Stark 2026-12-03), the clients drop the arrow and its darkness fades.
-        Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> send(caster, ERASED, tip, Vec3.ZERO))
+        Destructible.Attack arrow = Destructible.trackClash(level, caster, tip, 0.9, () -> send(caster, ERASED, f.at, Vec3.ZERO))
                 .hakai().clash(Clash.DIVINA_TECNICA, 0xFF5A1E, 18f);
         java.util.Set<Long> dug = new HashSet<>();
         Tasks.add(tick -> {
             if (arrow.gone()) {
                 return true;
             }
-            double a = flown(tick - 1), b = flown(tick);
+            if (home(f)) {
+                send(caster, TURN, f.at, f.way, (float) f.flown);
+            }
+            double b = Math.min(flown(tick), RANGE);
             boolean last = b >= RANGE;
-            b = Math.min(b, RANGE);
-            Vec3 from = tip.add(way.scale(a)), to = tip.add(way.scale(b));
+            Vec3 from = f.at, to = from.add(f.way.scale(b - f.flown));
+            f.flown = b;
             var wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
             Vec3 end = wall.getType() == HitResult.Type.MISS ? to : wall.getLocation();
             LivingEntity body = Combat.alongLine(level, from, end, 0.7, caster).stream()
@@ -281,48 +348,97 @@ public final class Fuga {
                 Vec3 at = ship.crossed(from, body != null ? Combat.center(body) : end, 0.7);
                 arrow.move(at);
                 arrow.end();
-                explode(caster, level, at, way);
+                explode(caster, level, at, f.way);
                 ship.bringDown();
                 return true;
             }
             arrow.move(end);
-            furrow(level, tip, way, from, body != null ? Combat.center(body) : end, dug);
+            f.at = end;
+            if (f.cut == null && b > TRENCH_FROM) {
+                f.cut = from;
+            }
+            if (f.cut != null && furrow(level, f.cut, body != null ? Combat.center(body) : end, dug)) {
+                f.cut = end;
+            }
             if (body != null) {
                 arrow.end();
-                explode(caster, level, Combat.center(body).add(0, -0.4, 0), way);
+                explode(caster, level, Combat.center(body).add(0, -0.4, 0), f.way);
                 return true;
             }
             if (wall.getType() != HitResult.Type.MISS || last) {
                 arrow.end();
-                explode(caster, level, end.subtract(way.scale(0.3)), way);
+                explode(caster, level, end.subtract(f.way.scale(0.3)), f.way);
                 return true;
             }
             return false;
         });
     }
 
-    // The furrow under this tick's stretch of the flight, where the arrow is within TRENCH_ABOVE blocks of the ground
-    // (the preview's sulco: about two blocks deep, scorched, its lips torn up). dug keeps the columns already cut.
-    private static void furrow(ServerLevel level, Vec3 tip, Vec3 way, Vec3 from, Vec3 to, java.util.Set<Long> dug) {
-        if (!com.starkinhon.battlegroundsmod.combat.BlockRules.canBreak(level)) {
-            return;
+    // Who the arrow bends to: the one closest to the line he aimed, within HOME_CONE degrees of it and in sight.
+    private static LivingEntity prey(LivingEntity caster, ServerLevel level, Vec3 tip, Vec3 dir) {
+        LivingEntity best = null;
+        double near = Math.cos(Math.toRadians(HOME_CONE));
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(tip, tip.add(dir.scale(RANGE))).inflate(18),
+                e -> Combat.isTarget(e, caster))) {
+            Vec3 to = Combat.center(e).subtract(tip);
+            double far = to.length();
+            if (far < HOME_STOP || far > RANGE) {
+                continue;
+            }
+            double dot = to.dot(dir) / far;
+            if (dot > near && level.clip(new ClipContext(tip, tip.add(to), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getType() == HitResult.Type.MISS) {
+                near = dot;
+                best = e;
+            }
         }
-        double s0 = Math.max(TRENCH_FROM, from.subtract(tip).dot(way)), s1 = to.subtract(tip).dot(way);
-        if (s1 - s0 < 0.5) {
-            return;
+        return best;
+    }
+
+    // One tick of the light homing. True when the way changed.
+    private static boolean home(Flight f) {
+        if (f.prey == null) {
+            return false;
+        }
+        Vec3 to = f.prey.isAlive() && !f.prey.isRemoved() ? Combat.center(f.prey).subtract(f.at) : Vec3.ZERO;
+        double far = to.length();
+        if (far < HOME_STOP || f.turned >= HOME_MAX || to.dot(f.way) < 0.7 * far) {
+            f.prey = null;
+            return false;
+        }
+        Vec3 want = to.scale(1 / far);
+        double off = Math.toDegrees(Math.acos(Mth.clamp(want.dot(f.way), -1, 1)));
+        if (off < 0.05) {
+            return false;
+        }
+        double step = Math.min(off, Math.min(HOME_STEP, HOME_MAX - f.turned));
+        Vec3 side = want.subtract(f.way.scale(want.dot(f.way))).normalize();
+        f.way = f.way.scale(Math.cos(Math.toRadians(step))).add(side.scale(Math.sin(Math.toRadians(step)))).normalize();
+        f.turned += step;
+        return true;
+    }
+
+    // The furrow under a stretch of the flight, where the arrow is within TRENCH_ABOVE blocks of the ground
+    // (the preview's sulco: about two blocks deep, scorched, its lips torn up). dug keeps the columns already cut.
+    // False while the stretch is still too short to cut.
+    private static boolean furrow(ServerLevel level, Vec3 from, Vec3 to, java.util.Set<Long> dug) {
+        if (from.distanceToSqr(to) < 0.25) {
+            return false;
+        }
+        if (!com.starkinhon.battlegroundsmod.combat.BlockRules.canBreak(level)) {
+            return true;
         }
         // the stretch is cut where its middle flies low enough (the arrow's height over the column under it)
-        Vec3 mid = tip.add(way.scale((s0 + s1) / 2));
+        Vec3 mid = from.add(to).scale(0.5);
         int x = Mth.floor(mid.x), z = Mth.floor(mid.z);
         if (!level.hasChunk(x >> 4, z >> 4)) {
-            return;
+            return true;
         }
         double above = mid.y - (com.starkinhon.battlegroundsmod.combat.Ruin.ground(level, x, z) + 1);
-        if (above < -1 || above > TRENCH_ABOVE) {
-            return;
+        if (above >= -1 && above <= TRENCH_ABOVE) {
+            com.starkinhon.battlegroundsmod.combat.Ruin.trench(level, from, to, 1.6, 2.4, 1, 0,
+                    com.starkinhon.battlegroundsmod.combat.Ruin.opts().scorch(1).lip(1).done(dug));
         }
-        com.starkinhon.battlegroundsmod.combat.Ruin.trench(level, tip.add(way.scale(s0)), tip.add(way.scale(s1)), 1.6, 2.4, 1, 0,
-                com.starkinhon.battlegroundsmod.combat.Ruin.opts().scorch(1).lip(1).done(dug));
+        return true;
     }
 
     // Blocks flown after this many ticks of flight.
@@ -363,17 +479,16 @@ public final class Fuga {
         } else {
             JjCommon.crater(level, center, 9, 4.5, 50);
         }
-        Tasks.later(TORNADO_FROM, () -> MoveSound.loose(level, center, ModSounds.SUKUNA_FUGA_TORNADO));
-        // The tornado: whoever stays in the crater while it turns keeps burning.
+        // Whoever stays in the crater while it glows keeps burning.
         Tasks.add(tick -> {
-            if (tick < TORNADO_FROM || tick % 20 != 0) {
-                return tick >= TORNADO_TO;
+            if (tick % 20 != 0) {
+                return tick >= GLOW_TICKS;
             }
-            for (LivingEntity near : Combat.inRadius(level, center, TORNADO_R, caster)) {
+            for (LivingEntity near : Combat.inRadius(level, center, GLOW_R, caster)) {
                 near.igniteForSeconds(3);
                 BURNING.put(near, level.getGameTime() + 100);
             }
-            return tick >= TORNADO_TO;
+            return tick >= GLOW_TICKS;
         });
     }
 
@@ -388,8 +503,12 @@ public final class Fuga {
     }
 
     private static void send(LivingEntity caster, int phase, Vec3 pos, Vec3 dir) {
+        send(caster, phase, pos, dir, 0);
+    }
+
+    private static void send(LivingEntity caster, int phase, Vec3 pos, Vec3 dir, float amount) {
         // Everyone who can see the darkness hears about it (the tracking range is shorter than its 70 blocks).
-        ModPayloads.FugaFx msg = new ModPayloads.FugaFx(caster.getId(), phase, pos, dir);
+        ModPayloads.FugaFx msg = new ModPayloads.FugaFx(caster.getId(), phase, pos, dir, amount);
         Vec3 c = phase == START || phase == STOP ? caster.position() : pos;
         PacketDistributor.sendToPlayersNear(Combat.level(caster), null, c.x, c.y, c.z, DARK_RADIUS + 40, msg);
     }

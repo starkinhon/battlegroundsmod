@@ -240,6 +240,25 @@ public final class UltCena {
         return !apagado && !coberto && on() && palco != null && palco.manda();
     }
 
+    // Sukuna's fire arrow (FugaRenderer.receive), phase by phase.
+    public static void flecha(int id, int fase, Vec3 pos, Vec3 dir, float quanto) {
+        double now = agora();
+        if (fase == com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.START) {
+            poe(new AtoFlecha(id, pos, now));
+            return;
+        }
+        AtoFlecha a = acha(AtoFlecha.class, id);
+        if (a == null) {
+            return;
+        }
+        switch (fase) {
+            case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.SHOT -> a.dispara(pos, dir, now);
+            case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.TURN -> a.vira(pos, dir, quanto);
+            case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.HIT -> a.explode(pos, dir, now);
+            default -> a.corta(now);
+        }
+    }
+
     public static void warm() {
         UltGl.warm();
     }
@@ -971,6 +990,7 @@ public final class UltCena {
             case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
+            case "flecha" -> new float[] {1.15f, .42f, .1f};
             default -> new float[] {1, 1, 1};
         };
     }

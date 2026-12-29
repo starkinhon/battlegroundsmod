@@ -125,6 +125,7 @@ public class BattlegroundsModClient {
         // The Gears' step back in vanilla's own third person.
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.GearCamera::onDistance);
         NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.GearCamera::onFovModifier);
+        NeoForge.EVENT_BUS.addListener(com.starkinhon.battlegroundsmod.client.fx.FugaCinema::onFovModifier);
         // The big attacks' light camera over Shoulder Surfing's (only with that mod installed).
         if (com.starkinhon.battlegroundsmod.client.ShoulderCam.shoulderSurfingLoaded()) {
             NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, com.starkinhon.battlegroundsmod.client.ShoulderSurfingUlt::onFrameEnd);
