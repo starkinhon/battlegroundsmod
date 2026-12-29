@@ -48,6 +48,7 @@ public final class Luffy {
     static final int[] TH_ON = {0, 5, 13, 22, 28};
     // The Gear 5: 2 minutes (Stark 2026-12-29, was 1). The Joy Boy boss keeps its minute, its last phase is tuned on it.
     public static final int G5_TICKS = 2400, G5_BOSS_TICKS = 1200, FOME_TICKS = 400;
+    private static final int G5_SEM_FIM = 720_000;
     // What each Gear costs (percent of the stamina) when it turns on. Stark 2026-11-26 (test with friends): the Luffy spent
     // too much stamina and fell behind (5/8/14 = 27% of the bar to reach the G4, every 50 s). Then 3/5/8 = 16%.
     // Stark 2026-12-29: the divine part of his soul is the Gear 5, so the G2-G4 weigh less: the G2 and the G3
@@ -126,6 +127,11 @@ public final class Luffy {
     // Players and bots keep the Gear on (GEAR_TICKS); the Joy Boy boss keeps its own pacing (KEEP, tuned for its fight).
     static boolean usesGearOn(LivingEntity caster) {
         return !(caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss boss && boss.isBoss());
+    }
+
+    // The Joy Boy boss's second fight: his Gear 5 only ends with him.
+    static boolean semFim(LivingEntity caster) {
+        return caster instanceof com.starkinhon.battlegroundsmod.boss.JoyBoyEntity boss && boss.segunda();
     }
 
     // The Gear on right now (0 = none).
@@ -232,7 +238,7 @@ public final class Luffy {
     }
 
     // Off without the price (the G5 starts, he starves).
-    private static void turnOff(LivingEntity caster, ServerLevel level) {
+    static void turnOff(LivingEntity caster, ServerLevel level) {
         if (ON.remove(caster) != null) {
             SubNet.send(level, SubNet.LUFFY_CHARGE, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 4);
         }
@@ -399,7 +405,7 @@ public final class Luffy {
 
     // ---------- B: Gear 5 (the Tambores da Libertacao) ----------
 
-    static boolean gear5(LivingEntity caster, ServerLevel level) {
+    public static boolean gear5(LivingEntity caster, ServerLevel level) {
         if (g5(caster)) {
             // already in the G5: the Giant (Stark 2026-12-29, "sim, com limite novo")
             return Gigante.use(caster, level);
@@ -417,7 +423,14 @@ public final class Luffy {
         if (!free) {
             data.ult = 0;
         }
-        int dura = usesGearOn(caster) ? G5_TICKS : G5_BOSS_TICKS;
+        nasce(caster, level, false);
+        return true;
+    }
+
+    // The Gear 5 comes on. quieto: with nothing to see or hear of it (the boss already comes out of the moon with it).
+    static void nasce(LivingEntity caster, ServerLevel level, boolean quieto) {
+        PowerData data = caster.getData(ModAttachments.POWER);
+        int dura = semFim(caster) ? G5_SEM_FIM : usesGearOn(caster) ? G5_TICKS : G5_BOSS_TICKS;
         SubCommon.setState(caster, G5, dura);
         SubCommon.clearState(caster, TINY);
         SubCommon.clearState(caster, TIRED);
@@ -427,10 +440,12 @@ public final class Luffy {
         for (int i = 0; i < 4; i++) {
             data.cooldowns[i] = 0;
         }
-        SubCommon.pose(caster, "luffy.carga5");
-        SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, dura, 0);
-        // dum, do-dum, do: the four beats of the start are in it
-        MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5);
+        SubNet.send(level, SubNet.LUFFY_G5, caster.getId(), caster.position(), Vec3.ZERO, 1, dura, quieto ? 1 : 0);
+        if (!quieto) {
+            SubCommon.pose(caster, "luffy.carga5");
+            // dum, do-dum, do: the four beats of the start are in it
+            MoveSound.loose(level, body(caster), ModSounds.LUFFY_GEAR_5);
+        }
         // The drums wake him up (a quarter of his life; a boss less, or its last phase would last as long as the rest).
         caster.heal(caster.getMaxHealth() * (caster instanceof com.starkinhon.battlegroundsmod.boss.SoulBoss ? 0.12f : 0.25f));
         Stamina.refill(caster);
@@ -449,7 +464,7 @@ public final class Luffy {
                 if (!SubCommon.hasState(caster, FOME)) {
                     starve(caster, level);
                 }
-                return true;
+                return !g5(caster);
             }
             // the Conqueror's haki leaks out of him: whoever is weaker (a lower tier) close by is crushed by it
             if (age % 10 == 0) {
@@ -469,7 +484,6 @@ public final class Luffy {
         if (caster instanceof ServerPlayer player) {
             PowerLogic.sync(player);
         }
-        return true;
     }
 
     // Gear 5's Conqueror's haki: the weaker ones near him (a higher tier number than his) are slowed and weakened, and
@@ -493,6 +507,11 @@ public final class Luffy {
 
     // The G5 is over: starving, no stamina, slow and weak, no Gears until it passes.
     static void starve(LivingEntity caster, ServerLevel level) {
+        if (semFim(caster)) {
+            // the Giant is over, not the Gear 5
+            g5Ate(caster, level, G5_SEM_FIM, 0);
+            return;
+        }
         SubCommon.clearState(caster, G5);
         turnOff(caster, level);
         SubCommon.setState(caster, FOME, FOME_TICKS);
@@ -537,6 +556,9 @@ public final class Luffy {
 
     // Nothing of the last round stays with it (combat/FreshStart).
     public static void forget(LivingEntity caster) {
+        if (caster instanceof com.starkinhon.battlegroundsmod.boss.JoyBoyEntity boss) {
+            boss.esquece();
+        }
         KEEP.remove(caster);
         ON.remove(caster);
         RECHARGE.remove(caster);

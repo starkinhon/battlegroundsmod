@@ -349,6 +349,16 @@ final class G5Boneco {
         head.q.slerp(new Quaterniond().rotateY(y).rotateX(-x), k);
     }
 
+    // From up there, at somebody down below: the chin on his chest, wherever the body is turned.
+    void encara(V3 alvo, double w) {
+        if (w <= 0) {
+            return;
+        }
+        V3 d = alvo.clone().sub(naMao(head, 0, 4, 0)).gira(new Quaterniond(q).invert()).norm();
+        double y = cl(Math.atan2(d.x, Math.max(.05, d.z)), -.9, .9), x = cl(Math.asin(cl(d.y, -1, 1)), -1.2, .8);
+        head.q.slerp(new Quaterniond().rotateY(y).rotateX(-x).rotateZ(.13), w);
+    }
+
     // ---------- into the game's model ----------
 
     // w: how much of the pose (1 = all of it), over the one the model has now

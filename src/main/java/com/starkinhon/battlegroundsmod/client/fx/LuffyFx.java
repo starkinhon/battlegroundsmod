@@ -115,6 +115,8 @@ public final class LuffyFx {
         boolean holding;
         int key = -1, lv;
         double chargeStart, lvAt;
+        // Gear 5: until when he counts as fighting (the moon night, UltCena.luaG5)
+        double lutaAte = -1;
         double g5Until = -1, fomeUntil = -1, tinyStart = -1, tinyEnd = -1;
         int keepGear = -1, onGear;
         double keepUntil = -1, fusenHit = -100, onUntil = -1, rechargeUntil = -1;
@@ -230,6 +232,20 @@ public final class LuffyFx {
     // Does Shift change this one's keys now? (Luffy's three Shift moves are the Gear 5's: out of it Shift is only crouching.)
     public static boolean shift(com.starkinhon.battlegroundsmod.power.Power power, int id) {
         return !power.shiftSlots().isEmpty() && (!com.starkinhon.battlegroundsmod.power.powers.luffy.Luffy.ID.equals(power.id()) || gear(id) == 5);
+    }
+
+    // How long after the last blow, his or theirs, a Gear 5 still counts as fighting.
+    private static final int LUTA = 300;
+
+    // He uses a move, is hit, or his fists are hitting somebody.
+    private static boolean lutando(Body bd, Entity e, double now) {
+        if (bd.move != null || bd.holding || G5Cena.golpeando(bd.id) || KaminariFx.de(bd.id) != null) {
+            return true;
+        }
+        if (!(e instanceof LivingEntity l) || !l.isAlive()) {
+            return false;
+        }
+        return l.hurtTime > 0 || l.swinging && !l.level().getEntitiesOfClass(LivingEntity.class, l.getBoundingBox().inflate(6), x -> x != l && x.hurtTime > 0).isEmpty();
     }
 
     // Is he the Gear 5's Giant now?
@@ -613,6 +629,7 @@ public final class LuffyFx {
                     bd.g5Until = now + b;
                     bd.fomeUntil = -1;
                     bd.tinyEnd = -1;
+                    bd.lutaAte = now + LUTA;
                     if (c > .5f) {
                         // only its clock changed (the Giant)
                         return;
@@ -944,6 +961,14 @@ public final class LuffyFx {
             B = bd;
             bd.collarA = 0;
             SELF_FP = e == mc.player && mc.options.getCameraType().isFirstPerson();
+            if (bd.g5Until > now) {
+                if (lutando(bd, e, now)) {
+                    bd.lutaAte = now + LUTA;
+                }
+                if (bd.lutaAte > now) {
+                    UltCena.luaG5(e);
+                }
+            }
             sitIdle(bd, e, dt);
             jumpSmoke(bd, e, partial);
             // his rubber is his own skin: the hand's color from whatever skin the player uses
@@ -2085,7 +2110,24 @@ public final class LuffyFx {
 
     // ---------- the rubber ground (G5): rings run out and the blocks ride them ----------
 
+    private static boolean cedo;
+
+    // The same ground, before the moon night and the big ults repaint the world (UltCena). True = drew.
+    public static boolean blocosCedo(Vec3 cam, double now) {
+        if (RUBBERS.isEmpty()) {
+            return false;
+        }
+        cedo = false;
+        rubberGround(cam, now);
+        cedo = true;
+        return true;
+    }
+
     private static void rubberGround(Vec3 cam, double now) {
+        if (cedo) {
+            cedo = false;
+            return;
+        }
         RUBBERS.removeIf(r -> (now - r.born()) / 20 > 3.4);
         if (RUBBERS.isEmpty()) {
             return;

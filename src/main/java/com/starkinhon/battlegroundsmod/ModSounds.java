@@ -236,6 +236,11 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> LUFFY_GEAR_ACABA = register("luffy_gear_acaba", 64);
     public static final Supplier<SoundEvent> LUFFY_GEAR_5 = register("luffy_gear_5", 256);
     public static final Supplier<SoundEvent> LUFFY_GEAR_5_BATE = register("luffy_gear_5_bate", 64);
+    // the Joy Boy boss beaten the first time (VindaLua)
+    public static final Supplier<SoundEvent> LUFFY_TAMBOR = register("luffy_tambor", 256);
+    public static final Supplier<SoundEvent> LUFFY_FUMACA = register("luffy_fumaca", 48);
+    public static final Supplier<SoundEvent> LUFFY_RISADA_LUA = register("luffy_risada_lua", 256);
+    public static final Supplier<SoundEvent> LUFFY_RISADA_GIGANTE = register("luffy_risada_gigante", 256);
     public static final Supplier<SoundEvent> LUFFY_GEAR_5_ACABA = register("luffy_gear_5_acaba", 80);
     public static final Supplier<SoundEvent> LUFFY_PISTOL_SOLTA = register("luffy_pistol_solta", 64);
     public static final Supplier<SoundEvent> LUFFY_PISTOL_ACERTA = register("luffy_pistol_acerta", 80);

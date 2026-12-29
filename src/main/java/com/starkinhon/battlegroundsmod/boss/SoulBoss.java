@@ -95,6 +95,10 @@ public abstract class SoulBoss extends Monster {
         dungeonTier(com.starkinhon.battlegroundsmod.power.Tiers.DEUS);
     }
 
+    public boolean x1() {
+        return x1Fight;
+    }
+
     // Brought by Shenlong ("Desafiar um deus", universe/shenlong/Wishes): beaten by a player, its soul always drops.
     private boolean wishFight;
 

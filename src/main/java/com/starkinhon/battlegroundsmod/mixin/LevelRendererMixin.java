@@ -43,8 +43,9 @@ public abstract class LevelRendererMixin {
     // Under Shenlong's storm the Mine's flat clouds would hang in front of the storm sky (it is drawn at the far plane).
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true, require = 0)
     private void soulsbattlegrounds$noCloudsInStorm(CallbackInfo ci) {
-        // (and under the Colônia's barrier, which has its own smoky sky)
-        if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()) {
+        // (and under the Colônia's barrier, which has its own smoky sky, and in the Gear 5 moonlit night, which has clouds of its own)
+        if (com.starkinhon.battlegroundsmod.client.fx.ShenlongScene.stormNow() > 0.15 || com.starkinhon.battlegroundsmod.client.fx.ColoniaAirFx.hidesClouds()
+                || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.noite() > .5f) {
             ci.cancel();
         }
     }

@@ -61,11 +61,14 @@ public final class UltCena {
     private static final int MAX = 8, MAP = 256, NIVEIS = 6;
     private static final List<UltAto> ATOS = new ArrayList<>();
     private static UltAto palco;
+    // The moon night of a Gear 5's fight. Not one of the ATOS: it takes the place of the real world's picture, and whatever
+    // ult is up paints over it.
+    private static AtoLuaG5 noiteG5;
     // over a moment ago: what the old effects still had to fade stays out too, or their sky would blink in after ours
     private static final Map<UltAto, Double> FINDOS = new HashMap<>();
     private static final double SOBRA = 4;
 
-    private static TextureTarget hdr, outro, segundo, fumaca;
+    private static TextureTarget hdr, outro, segundo, fumaca, base;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
     private static int alturas;
     private static UltAto alturasDe;
@@ -99,7 +102,12 @@ public final class UltCena {
     }
 
     public static boolean active() {
-        return !ATOS.isEmpty() && on();
+        return (!ATOS.isEmpty() || noiteG5 != null) && on();
+    }
+
+    // How much of the sky is the Gear 5 fight's night.
+    public static float noite() {
+        return noiteG5 == null || !on() ? 0 : noiteG5.quanta();
     }
 
     // Is the new scene showing this one now? (Then the old pieces it takes the place of stay out.)
@@ -227,6 +235,7 @@ public final class UltCena {
         ATOS.clear();
         FINDOS.clear();
         palco = null;
+        noiteG5 = null;
         vem = null;
         par = null;
         perde = null;
@@ -424,6 +433,30 @@ public final class UltCena {
     // One of the Gear 5 Giant's moves: its page already runs in G5Cena, this is only its sky.
     static void gigante(G5Ceu golpe) {
         poe(new AtoGigante(golpe, agora()));
+    }
+
+    // A Gear 5 Luffy near is fighting (LuffyFx, every frame while he is at it): the moon night over it.
+    public static void luaG5(Entity e) {
+        if (!on() || e.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition()) > 160 * 160) {
+            return;
+        }
+        double now = agora();
+        if (noiteG5 == null) {
+            noiteG5 = new AtoLuaG5(e.getId(), e.position(), AtoLuaG5.rumoDaLua(e), now);
+        }
+        noiteG5.luta(e, now);
+    }
+
+    // The Joy Boy boss beaten the first time: the same night, as his scene says (G5Lua, every frame).
+    static void luaG5(G5Lua g) {
+        if (!on()) {
+            return;
+        }
+        double now = agora();
+        if (noiteG5 == null) {
+            noiteG5 = new AtoLuaG5(g.dono, g.olho(), g.rumoLua(), now);
+        }
+        noiteG5.cena(g, now);
     }
 
     // Gojo's beating (SurraFx): the Blue lights up or the first punch lands.
@@ -666,7 +699,7 @@ public final class UltCena {
         long nano = System.nanoTime();
         float dt = Mth.clamp((nano - ultimo) / 1.0e9f, 0, .1f);
         ultimo = nano;
-        if (level == null || ATOS.isEmpty()) {
+        if (level == null || ATOS.isEmpty() && noiteG5 == null) {
             return;
         }
         parcial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
@@ -683,7 +716,13 @@ public final class UltCena {
                 FINDOS.put(a, now);
             }
         }
-        if (ATOS.isEmpty()) {
+        if (noiteG5 != null) {
+            noiteG5.tempo(now);
+            if (noiteG5.acabou()) {
+                noiteG5 = null;
+            }
+        }
+        if (ATOS.isEmpty() && noiteG5 == null) {
             return;
         }
         if (!on() || escondido(camera)) {
@@ -692,7 +731,7 @@ public final class UltCena {
         }
         escolhe(cam, dt);
         apagado = palco == null;
-        if (apagado) {
+        if (apagado && noiteG5 == null) {
             return;
         }
         try {
@@ -861,7 +900,7 @@ public final class UltCena {
             case "soco" -> new float[] {.95f, .97f, 1};
             case "kong" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
-            case "gigante" -> new float[] {.38f, .78f, 1.15f};
+            case "gigante", "luag5" -> new float[] {.38f, .78f, 1.15f};
             case "surra", "azul" -> new float[] {.16f, .5f, 1.15f};
             case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
@@ -876,7 +915,7 @@ public final class UltCena {
     private static void pinta(RenderLevelStageEvent event, Minecraft mc, ClientLevel level, Camera camera, Vec3 cam, double now, float dt) {
         RenderTarget main = mc.getMainRenderTarget();
         int w = main.width, h = main.height;
-        UltAto a = palco;
+        UltAto a = palco == null ? noiteG5 : palco;
         vista = event.getModelViewMatrix();
         lente = event.getProjectionMatrix();
         float dia = dia(level);
@@ -892,7 +931,20 @@ public final class UltCena {
             comuns(x, event, level, camera, cam, now, dia, mc);
         }
         Vals v = a.v;
-        if (par != null) {
+        if (noiteG5 != null) {
+            noiteG5.noite = 1 - dia;
+            noiteG5.quadro(now);
+            if (palco != null) {
+                // the ult's own dark goes on top of this one's
+                noiteG5.v.set("uDark", noiteG5.v.get("uDark") * (1 - .7f * UltAto.cl(palco.escuro * UltAto.su(palco.foco), 0, 1)));
+            }
+            comuns(noiteG5, event, level, camera, cam, now, dia, mc);
+            noiteG5.foco = 1;
+            pesa(noiteG5, (float) noiteG5.centro().distanceTo(cam));
+        }
+        if (palco == null) {
+            // only the night
+        } else if (par != null) {
             // near one of them is near the fight: neither side gives in to the distance alone
             float perto = (float) Math.min(a.centro().distanceTo(cam), par.centro().distanceTo(cam));
             pesa(a, perto);
@@ -909,8 +961,10 @@ public final class UltCena {
         }
         mapa(level, a, now);
         for (UltAto x : ATOS) {
-            float dy = (float) (mapaY - x.ancora.y);
-            x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
+            alturasPra(x);
+        }
+        if (noiteG5 != null) {
+            alturasPra(noiteG5);
         }
         if (a.camada() && !a.duasLuzes()) {
             segundaLuz(a, cam);
@@ -926,7 +980,7 @@ public final class UltCena {
         RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
         try {
             main.bindWrite(true);
-            mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam);
+            mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam) | com.starkinhon.battlegroundsmod.client.fx.LuffyFx.blocosCedo(cam, now * 20);
             for (UltAto x : ATOS) {
                 if (x.centro().distanceTo(cam) < 260) {
                     main.bindWrite(true);
@@ -950,10 +1004,19 @@ public final class UltCena {
         }
         hdr = UltGl.fit(hdr, w, h, true);
         hdr.copyDepthFrom(main);
-        hdr.bindWrite(true);
-        UltGl.texture("uCena", FxPost.sceneColor());
         UltGl.texture("uProf", FxPost.sceneDepth());
         UltGl.texture("uAlt", alturas);
+        int mundo = FxPost.sceneColor();
+        if (noiteG5 != null && palco != null) {
+            // the ults see the night as if it were the world
+            base = UltGl.fit(base, w, h, false);
+            base.bindWrite(true);
+            UltGl.texture("uCena", mundo);
+            UltGl.screen("cena_luag5", noiteG5.v, null, false);
+            mundo = base.getColorTextureId();
+        }
+        hdr.bindWrite(true);
+        UltGl.texture("uCena", mundo);
         if (par != null) {
             outro = UltGl.fit(outro, w, h, false);
             outro.bindWrite(true);
@@ -1021,8 +1084,8 @@ public final class UltCena {
         main.bindWrite(true);
         UltGl.texture("uA", hdr.getColorTextureId());
         UltGl.texture("uB", brilha ? SOBE[0].getColorTextureId() : hdr.getColorTextureId());
-        UltGl.texture("uC", FxPost.sceneColor());
-        float peso = 0;
+        UltGl.texture("uC", mundo);
+        float peso = palco == null ? noiteG5.peso() : 0;
         for (UltAto x : ATOS) {
             peso = Math.max(peso, x.peso());
         }
@@ -1031,6 +1094,11 @@ public final class UltCena {
             main.copyDepthFrom(hdr);
             FxPost.refreshDepth();
         }
+    }
+
+    private static void alturasPra(UltAto x) {
+        float dy = (float) (mapaY - x.ancora.y);
+        x.v.set("uAltR", mapaX - (float) x.ancora.x, mapaZ - (float) x.ancora.z, MAP, topo + dy).set("uAltY", dy);
     }
 
     private static void volumes(UltAto x, int w, int h, int parte, boolean medio) {

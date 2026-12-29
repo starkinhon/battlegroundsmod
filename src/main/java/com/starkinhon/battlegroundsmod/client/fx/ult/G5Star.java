@@ -371,7 +371,7 @@ final class G5Star extends G5Golpe {
         }
         if (inv > 0) {
             double tre = t > FINCA && t < SAI ? .16 * Math.sin((t - FINCA) * 40) * Math.exp(-(t - FINCA) * 6) : 0;
-            inim.tomba(new Quaterniond().rotationX(Math.PI * inv + tre), .95);
+            inim.tomba(new Quaterniond().rotateX(Math.PI * inv + tre), .95);
         }
         inim.scale.set(s, s * k, s);
         if (lv > .02 && t < BRILHA) {

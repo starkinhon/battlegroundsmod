@@ -26,4 +26,6 @@ uniform vec3 uPele;
 vec3 pele(vec3 n, vec3 q){ float l=faixa(.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))),3.); float gr=texture(uN3,floor(q*9.)/9.*.33+.2).r-.5; return mix(uPele*vec3(.83,.66,.61),uPele,l)*(1.+gr*.12); }
 // em primeira pessoa, o que está colado na câmera do dono some em pontinhos pra não tapar a visão
 uniform float uPerto; void perto(vec3 w,float resta){ if(uPerto<=0.) return; ivec2 b=ivec2(gl_FragCoord.xy)&3; int m=(b.x^b.y); float d=(float(((m&1)<<3)|((b.y&1)<<2)|((m&2))|((b.y&2)>>1))+.5)/16.; if(d>mix(resta,1.,smoothstep(uPerto*.45,uPerto,length(w-uCam)))) discard; }
-uniform vec3 uC; in vec3 vW,vN,vO; out vec4 o; void main(){ perto(vW,0.); vec3 n=normalize(vN); float l=.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))); l=mix(floor(l*3.+.5)/3.,l,.22); vec3 c=uC*mix(.62,1.12,l)*mix(1.,.52,step(.72,fract(vO.z*5.2+vO.x*1.3))*step(abs(vO.x),.40)); o=vec4(neblina(c*mix(vec3(1.),uAmb,uDark*.6),vW,.25),1.); }
+uniform vec3 uC; in vec3 vW,vN,vO; out vec4 o; 
+// uSom = how much of it is only a shape against the light
+uniform float uSom; void main(){ perto(vW,0.); vec3 n=normalize(vN); float l=.5+.5*dot(n,normalize(vec3(-.4,.85,-.3))); l=mix(floor(l*3.+.5)/3.,l,.22); vec3 c=uC*mix(.62,1.12,l)*mix(1.,.52,step(.72,fract(vO.z*5.2+vO.x*1.3))*step(abs(vO.x),.40)); o=vec4(neblina(c*mix(vec3(1.),uAmb,uDark*.6),vW,.25),1.); o.rgb=mix(o.rgb,vec3(.004,.005,.014),uSom); }

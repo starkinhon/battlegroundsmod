@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 // - hold: charge it instead of the tap;
 // - charge: how much of a full charge (0 to 1; the Purple: how much it grows before it is launched);
 // - plan: what a charged Blue does once out (Azul's BossPlan names: CHASE, SHOOT, PARK, PARK_THEN_UNPARK,
-//   PARK_THEN_ORBIT, IRRESTRITO), null = its own pick;
+//   PARK_THEN_ORBIT, IRRESTRITO), or which move of the Gear 5 this is (LuffyG5.ordem), null = its own pick;
 // - aimAtBlue: the Red goes at the boss's own parked Blue, not at the target (the Unlimited Purple).
 // Without an order (other bosses, or a move the tactics leave alone) each technique keeps its own random.
 public final class BossOrder {
