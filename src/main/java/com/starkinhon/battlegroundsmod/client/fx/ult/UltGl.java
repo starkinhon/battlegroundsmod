@@ -53,9 +53,9 @@ final class UltGl {
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
-            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa"};
+            "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_irrestrito", "vol_azul", "vol_vermelho"};
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"}};

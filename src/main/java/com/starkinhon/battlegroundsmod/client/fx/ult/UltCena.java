@@ -134,7 +134,7 @@ public final class UltCena {
     }
 
     private static boolean gojo(String skill) {
-        return skill != null && (skill.equals("gojo.azul") || skill.equals("gojo.vermelho"));
+        return skill != null && (skill.equals("gojo.azul") || skill.equals("gojo.vermelho") || skill.equals("gojo.azul_black_flash"));
     }
 
     // Things of the screen in a skill's vfx list that Gojo's new Blue and Red do their own way (the space they bend) or
@@ -206,6 +206,14 @@ public final class UltCena {
         }
     }
 
+    // The Shift + Z goes on (BlackFlashRenderer.event): the slow motion, the punch, the throw.
+    public static void flash(int qual, int id, Vec3 onde, Vec3 rumo, float carga) {
+        AtoFlash f = acha(AtoFlash.class, id);
+        if (f != null) {
+            f.aviso(qual, onde, rumo, carga, agora());
+        }
+    }
+
     public static void warm() {
         UltGl.warm();
     }
@@ -265,6 +273,7 @@ public final class UltCena {
             case "shig.fim" -> new AtoFim(id, embaixo(level, p), now);
             case "barbanegra.terremoto" -> new AtoTerremoto(id, embaixo(level, p), now);
             case "gilgamesh.enuma" -> new AtoEnuma(id, p, now);
+            case com.starkinhon.battlegroundsmod.power.powers.gojo.AzulFlash.HOLD_ANIMATION -> new AtoFlash(id, p, now);
             default -> null;
         };
         if (novo != null) {

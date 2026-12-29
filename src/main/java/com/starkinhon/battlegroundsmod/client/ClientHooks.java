@@ -396,6 +396,7 @@ public final class ClientHooks {
     }
 
     public static void blackFlash(int kind, int entity, Vec3 pos, Vec3 dir, float charge, int ticks) {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.flash(kind, entity, pos, dir, charge);
         com.starkinhon.battlegroundsmod.client.fx.BlackFlashRenderer.event(kind, entity, pos, dir, charge, ticks);
     }
 
