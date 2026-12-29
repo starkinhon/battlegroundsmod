@@ -175,6 +175,12 @@ public final class DevComandos {
                     ProvaX1.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "arena"), StringArgumentType.getString(c, "pares"));
                     return 1;
                 }))));
+        // uma luta de equipe do Modo X1 (ProvaTime): /dev x1time <arena> a,b,c;d,e,f (o primeiro e o jogador)
+        root.then(Commands.literal("x1time").then(Commands.argument("arena", StringArgumentType.string())
+                .then(Commands.argument("times", StringArgumentType.greedyString()).executes(c -> {
+                    ProvaTime.comeca(c.getSource().getPlayerOrException(), StringArgumentType.getString(c, "arena"), StringArgumentType.getString(c, "times"));
+                    return 1;
+                }))));
         root.then(Commands.literal("preparar").executes(c -> preparar(c.getSource())));
         root.then(Commands.literal("info")
                 .then(Commands.argument("alvos", EntityArgument.entities())

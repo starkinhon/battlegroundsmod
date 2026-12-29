@@ -73,16 +73,22 @@ public final class X1Client {
     static boolean bot, sorteio, emprestado, pronta;
     // the moves break the arena: what P1 chose (against the bot, X1Screen.quebra)
     static boolean quebra = true;
-    static String[] nome = {"", ""}, alma = {"gojo", "sukuna"};
-    static boolean[] ok = new boolean[2], voto = new boolean[2];
+    // fighters in each team (1, 2 or 3) and, by spot, who they are: 0..tam-1 the blue team's, the rest the red one's
+    static int tam = 1;
+    static final int VAGAS = 6;
+    static String[] nome = {"", "", "", "", "", ""}, alma = {"gojo", "sukuna", "gojo", "gojo", "gojo", "gojo"}, chamado = {"", "", "", "", "", ""};
+    static boolean[] ok = new boolean[VAGAS], voto = new boolean[VAGAS], robo = new boolean[VAGAS], caiu = new boolean[VAGAS];
+    static int[] ko = new int[VAGAS], dano = new int[VAGAS];
+    // when each one fell in this round
+    static final long[] CAIU_AT = new long[VAGAS];
     static int[] vence = new int[2], placar = new int[2];
     static String arena = "madara", como = "";
     // when this step began (Util.getMillis)
     static long faseAt;
 
-    static final float[] VIDA = {1, 1}, FANTASMA = {1, 1};
-    static final int[] COMBO = new int[2];
-    static final long[] COMBO_AT = new long[2];
+    static final float[] VIDA = {1, 1, 1, 1, 1, 1}, FANTASMA = {1, 1, 1, 1, 1, 1};
+    static final int[] COMBO = new int[VAGAS];
+    static final long[] COMBO_AT = new long[VAGAS];
     static int relogio = X1.SECONDS * 20;
 
     // who is calling, and until when; what became of the call this player made
@@ -202,6 +208,8 @@ public final class X1Client {
         convite = aviso = "";
         placar = new int[2];
         X1.clientFoe = "";
+        X1.clientMates = X1.clientFoes = java.util.Set.of();
+        tam = 1;
         arcade = false;
         ultima = null;
     }
@@ -221,13 +229,25 @@ public final class X1Client {
         } else {
             eu = tag.getInt("eu");
             bot = tag.getBoolean("bot");
-            for (int i = 0; i < 2; i++) {
+            tam = Math.clamp(tag.getInt("tam"), 1, VAGAS / 2);
+            for (int i = 0; i < tam * 2; i++) {
                 nome[i] = tag.getString("nome" + i);
                 alma[i] = tag.getString("alma" + i);
                 ok[i] = tag.getBoolean("ok" + i);
+                voto[i] = tag.getBoolean("voto" + i);
+                robo[i] = tag.getBoolean("robo" + i);
+                chamado[i] = tag.getString("chamado" + i);
+                boolean c = tag.getBoolean("caiu" + i);
+                if (c && !caiu[i]) {
+                    CAIU_AT[i] = Util.getMillis();
+                }
+                caiu[i] = c;
+                ko[i] = tag.getInt("ko" + i);
+                dano[i] = tag.getInt("dano" + i);
+            }
+            for (int i = 0; i < 2; i++) {
                 vence[i] = tag.getInt("vence" + i);
                 placar[i] = tag.getInt("placar" + i);
-                voto[i] = tag.getBoolean("voto" + i);
             }
             arena = tag.getString("arena");
             sorteio = tag.getBoolean("sorteio");
@@ -244,12 +264,23 @@ public final class X1Client {
             esperou = 0;
             mandou = false;
             if (fase == X1.ROUND) {
-                VIDA[0] = VIDA[1] = FANTASMA[0] = FANTASMA[1] = 1;
-                COMBO[0] = COMBO[1] = 0;
+                java.util.Arrays.fill(VIDA, 1);
+                java.util.Arrays.fill(FANTASMA, 1);
+                java.util.Arrays.fill(COMBO, 0);
                 relogio = X1.SECONDS * 20;
             }
         }
-        X1.clientFoe = fase >= X1.LOAD && !bot ? nome[1 - eu] : "";
+        X1.clientFoe = fase >= X1.LOAD && !bot && tam == 1 ? nome[1 - eu] : "";
+        java.util.Set<Integer> meus = new java.util.HashSet<>(), deles = new java.util.HashSet<>();
+        if (fase >= X1.LOAD && tam > 1) {
+            for (int i = 0; i < tam * 2; i++) {
+                if (i != eu && tag.getInt("id" + i) != 0) {
+                    (i / tam == eu / tam ? meus : deles).add(tag.getInt("id" + i));
+                }
+            }
+        }
+        X1.clientMates = meus;
+        X1.clientFoes = deles;
         Minecraft mc = Minecraft.getInstance();
         X1Screen tela = mc.screen instanceof X1Screen x ? x : null;
         if (tela == null && (fase == X1.SOULS || fase == X1.ARENA || fase == X1.LOAD || fase == X1.END || fase == X1.LEAVING && emprestado)) {
@@ -283,15 +314,14 @@ public final class X1Client {
     }
 
     public static void bars(ModPayloads.X1Bars b) {
-        VIDA[0] = b.life1();
-        VIDA[1] = b.life2();
         relogio = b.ticks();
-        int[] c = {b.combo1(), b.combo2()};
-        for (int i = 0; i < 2; i++) {
-            if (c[i] > COMBO[i]) {
+        for (int i = 0; i < Math.min(VAGAS, Math.min(b.lives().size(), b.combos().size())); i++) {
+            VIDA[i] = b.lives().get(i);
+            int c = b.combos().get(i);
+            if (c > COMBO[i]) {
                 COMBO_AT[i] = Util.getMillis();
             }
-            COMBO[i] = c[i];
+            COMBO[i] = c;
         }
     }
 
