@@ -326,6 +326,11 @@ public final class UltCena {
         poe(new AtoKaminari(voo, frente, agora()));
     }
 
+    // Gojo's beating (SurraFx): the Blue lights up or the first punch lands.
+    public static void surra(com.starkinhon.battlegroundsmod.client.fx.SurraFx.Luta luta) {
+        poe(new AtoSurra(luta, agora()));
+    }
+
     // The Domínio do Monarca (JwDominio.receive), t seconds old.
     public static void dominio(int id, Vec3 pos, float t) {
         for (UltAto a : ATOS) {
@@ -744,6 +749,7 @@ public final class UltCena {
             case "soco" -> new float[] {.95f, .97f, 1};
             case "kong" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
+            case "surra" -> new float[] {.16f, .5f, 1.15f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
             default -> new float[] {1, 1, 1};
@@ -871,11 +877,14 @@ public final class UltCena {
                 continue;
             }
             if (x.volLiga) {
-                volume(x, "vol_" + x.nome, new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos), w / parte, h / parte);
+                volume(x, "vol_" + x.nome, x.doVolume(new Vals().set("uPassos", medio ? x.passos * 2 / 3 : x.passos)), w / parte, h / parte);
             }
             if (x.vol2 != null && x.vol2Liga) {
                 volume(x, x.vol2, x.v2.set("uPassos", medio ? x.passos2 * 2 / 3 : x.passos2), w / parte, h / parte);
             }
+        }
+        for (UltAto x : ATOS) {
+            x.frente();
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         if (brilha) {

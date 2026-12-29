@@ -131,6 +131,15 @@ abstract class UltAto {
     void malhas() {
     }
 
+    // Pieces that go over the volumes.
+    void frente() {
+    }
+
+    // The numbers its volume is drawn with, over v (an act drawn in the preview's own space turns the camera here).
+    Vals doVolume(Vals own) {
+        return own;
+    }
+
     void livra() {
     }
 

@@ -69,6 +69,7 @@ public abstract class CameraMixin implements com.starkinhon.battlegroundsmod.cli
                 : ShoulderCutscene.active() ? ShoulderCutscene.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.TalkScreen.active() ? com.starkinhon.battlegroundsmod.client.TalkScreen.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema.active() ? com.starkinhon.battlegroundsmod.client.fx.gg.GgCinema.shot(partialTick)
+                : com.starkinhon.battlegroundsmod.client.fx.SurraFx.cinema() ? com.starkinhon.battlegroundsmod.client.fx.SurraFx.shot(partialTick)
                 : com.starkinhon.battlegroundsmod.client.fx.FugaCinema.active() ? com.starkinhon.battlegroundsmod.client.fx.FugaCinema.shot(partialTick)
                 : FaceCutscene.shot(partialTick);
         // The combat flight's locked camera (client/AirFightClient, the approved page's): seen from outside, always.
