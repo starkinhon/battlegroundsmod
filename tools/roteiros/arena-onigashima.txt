@@ -1,6 +1,6 @@
 # Topo de Onigashima: a arena vazia, a luta e a segunda fase do Luffy nela.
 # Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-onigashima
-# O centro da arena é x = 14 * 1024 = 14336, z = 8192 e o chão dela y = 72 (2 - minY).
+# O centro da arena é x = 28 * 1024 = 28672, z = 8192 e o chão dela y = 72 (2 - minY).
 
 /devc fechar
 /dev preparar
@@ -16,10 +16,10 @@ espera 400
 /devc hud off
 /devc vista primeira
 /devc print oni/jogador
-/devc camera fixa 14336 128 8330 180 28
+/devc camera fixa 28672 150 8290 180 38
 espera 60
 /devc print oni/geral
-/devc camera fixa 14250 100 8270 -135 18
+/devc camera fixa 28586 100 8270 -135 18
 espera 60
 /devc print oni/lado
 /devc camera jogador
