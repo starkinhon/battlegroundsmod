@@ -58,23 +58,28 @@ def look_in(meshes, v, m):
         c = np.floor(p.mean(1) - k * .5).astype(int) - lo; ok = np.repeat(air[tuple(np.clip(c, 0, S - 1).T)], 4)
         q.pos = np.array(q.pos)[ok]; q.uv = np.array(q.uv)[ok]; q.col = np.array(q.col)[ok]
 
-def one(a):
-    out, aid = a; t = time.time(); m = json.load(open(RES + 'souls_arenas/arenas.json'))[aid]
-    v = read_bin(RES + 'souls_arenas/%s.bin' % aid); m.update(ground(v, m)); b = v.b
-    if aid == 'kokushibo':                                  # its ceiling would hide the whole castle from above
-        for k in [k for k in b if k[1] > 84]: del b[k]
+def mesh(out, name, v, m, tints, sky, top=None):
+    """Writes the mesh and atlas of one arena; returns its meta with the ground measured. top: blocks over it are left out."""
+    t = time.time(); m = dict(m, **ground(v, m)); b = v.b
+    if top:
+        for k in [k for k in b if k[1] > top]: del b[k]
     full = {k for k, s in b.items() if _full(s)}
     for x, y, z in full:                                    # buried blocks draw nothing: much faster
         if (x+1,y,z) in full and (x-1,y,z) in full and (x,y+1,z) in full and (x,y-1,z) in full and (x,y,z+1) in full and (x,y,z-1) in full:
             b[x, y, z] = 'miolo'
-    e = json.load(open(RES + 'worldgen/biome/arena_%s.json' % aid))['effects']; rgb = lambda n: (n >> 16, n >> 8 & 255, n & 255)
-    atlas = mesher.Atlas(os.path.join(out, 'none.json'))
-    o, tr = mesher.build(v, atlas, dict(grass=rgb(e['grass_color']), foliage=rgb(e['foliage_color']), water=rgb(e['water_color'])), 0 if m.get('fechada') else 11 if aid == 'kokushibo' else 7 if m['noite'] else 15)
+    atlas = mesher.Atlas(os.path.join(out, 'none.json')); o, tr = mesher.build(v, atlas, tints, sky)
     if m.get('fechada'): look_in((o, tr), v, m)
-    p = os.path.join(out, 'mapas', aid); atlas.save(p + '.png', '/tmp/mapa_%s.json' % aid); aj = json.load(open('/tmp/mapa_%s.json' % aid))
+    p = os.path.join(out, 'mapas', name); atlas.save(p + '.png', '/tmp/mapa_%s.json' % name); aj = json.load(open('/tmp/mapa_%s.json' % name))
     mesher.write(p + '.wasm', o, tr, aj['w'], aj['h'])
+    print(name, {k: m[k] for k in ('livre', 'obstaculo', 'baixo', 'queda')}, len(o.pos) // 4, 'quads', os.path.getsize(p + '.wasm') >> 20, 'MB %.0fs' % (time.time() - t), flush=True)
+    return m
+
+def one(a):
+    out, aid = a; m = json.load(open(RES + 'souls_arenas/arenas.json'))[aid]; v = read_bin(RES + 'souls_arenas/%s.bin' % aid)
+    e = json.load(open(RES + 'worldgen/biome/arena_%s.json' % aid))['effects']; rgb = lambda n: (n >> 16, n >> 8 & 255, n & 255)
+    m = mesh(out, aid, v, m, dict(grass=rgb(e['grass_color']), foliage=rgb(e['foliage_color']), water=rgb(e['water_color'])),
+             0 if m.get('fechada') else 7 if m['noite'] else 15, None)
     m['ceu'] = ['#%06x' % e['sky_color'], '#%06x' % e['fog_color']]
-    print(aid, {k: m[k] for k in ('livre', 'obstaculo', 'baixo', 'queda')}, len(o.idx) // 6, 'quads', os.path.getsize(p + '.wasm') >> 20, 'MB %.0fs' % (time.time() - t), flush=True)
     return aid, m
 
 if __name__ == '__main__':

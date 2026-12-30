@@ -1,0 +1,17 @@
+# Modo X1 no Cemitério das Cruzes: o round começa, os dois lutam e ninguém cai.
+espera 20
+devc janela 1280 720
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot shigaraki makima makima
+espera fase 5 1800
+espera 20
+devc print cemx1/inicio
+espera 200
+devc print cemx1/luta_01
+espera 200
+devc print cemx1/luta_02
+espera 200
+devc print cemx1/luta_03
+data get entity @s Pos
+espera 20
+sair
