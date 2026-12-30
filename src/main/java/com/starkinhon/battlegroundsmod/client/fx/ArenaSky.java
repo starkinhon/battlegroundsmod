@@ -30,7 +30,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.world.phys.Vec3;
 
 // The arenas whose sky is alive (Stark 2026-12-30: "em vez de fzr com bloco, vc poderia só fzr no céu"): Jupiter over Io
-// (Saitama) and the worlds round Beerus's planet. It takes the place of the game's own sky, so it is the first thing in the
+// (Saitama), the worlds round Beerus's planet and, since the same day, the sky of each of the others' scene in the anime or the
+// manga ("pegar como estava o cenário nos animes mangá e meter"; tools/arenas/ceus.py). It takes the place of the game's own sky, so it is the first thing in the
 // picture: every attack that paints the sky is drawn later and covers it. Six faces, no texture.
 public final class ArenaSky {
     private static final float[][] BOX = {
@@ -78,7 +79,7 @@ public final class ArenaSky {
     private static ShaderInstance shader(Camera camera) {
         Vec3 at = camera.getPosition();
         String arena = ChallengeArenas.arenaAt(at.x, at.z);
-        return "saitama".equals(arena) ? FxShaders.ioSky : "bills".equals(arena) ? FxShaders.billsSky : null;
+        return "saitama".equals(arena) ? FxShaders.ioSky : "bills".equals(arena) ? FxShaders.billsSky : FxShaders.arenaSkies.get(arena);
     }
 
     // The dear ones are drawn first in a picture SMALLER times smaller, and the shader takes from it every pixel it can (between()
@@ -158,7 +159,7 @@ public final class ArenaSky {
         RenderSystem.disableCull();
         RenderSystem.disableBlend();
         try {
-            if (sh == FxShaders.billsSky) {
+            if (sh != FxShaders.ioSky) {
                 small(sh, (float) plain.x, (float) plain.y, (float) plain.z, Math.min(1, veil));
             }
             box(sh);

@@ -212,7 +212,7 @@ def praca():
             _block(g, rng, x, z, w, d, min(h, 112), m * 5 + i, signs=int(rng.integers(3, 6)) if front else 0, screen=m % 3 if front and m % 4 == 1 else None); m += 1
     return end(L, universo='jujutsu', personagem='Gojo', lugar='Shinjuku', nome='Praça de Shinjuku',
                canon='O centro de Shinjuku, debaixo das torres do governo, com letreiros, telões e a linha do trem: onde o Gojo e o Sukuna começam a luta dos mais fortes.',
-               ceu=['#6fa6e0', '#dbe6ee'], neblina=[170, 460], camLado=[84, 62, 60], tints=dict(grass=(120, 160, 90), foliage=(84, 130, 62), water=(63, 118, 228)))
+               ceu=['#6fa6e0', '#9cc4e8'], neblina=[170, 460], camLado=[84, 62, 60], tints=dict(grass=(120, 160, 90), foliage=(84, 130, 62), water=(63, 118, 228)))
 
 # ---- Sukuna -----------------------------------------------------------------------------------------------------------
 def apagada():
@@ -257,7 +257,7 @@ def apagada():
         for s in (-20, 20): g.box(s, 1, z, s, 10, z, 'polished_deepslate'); g.box(s - np.sign(s) * 3, 11, z, s, 11, z, 'polished_deepslate') if s > 0 else g.box(s, 11, z, s + 3, 11, z, 'polished_deepslate'); g.set(s - int(np.sign(s)) * 3, 10, z, 'sea_lantern')
     return end(L, universo='jujutsu', personagem='Sukuna', lugar='Shibuya', nome='Shibuya apagada',
                canon='Shibuya depois do Santuário do Sukuna: o chão liso onde era a cidade, a rua cortada num risco só, pedaços de prédio fatiados e o resto de Tóquio escuro em volta.',
-               ceu=['#0b1120', '#3a2430'], neblina=[150, 420], skyLight=4, clara=True, tints=dict(grass=(90, 110, 80), foliage=(70, 90, 60), water=(63, 118, 228)))
+               ceu=['#0b0a14', '#150c1a'], neblina=[150, 420], skyLight=4, clara=True, tints=dict(grass=(90, 110, 80), foliage=(70, 90, 60), water=(63, 118, 228)))
 
 # ---- Bills ------------------------------------------------------------------------------------------------------------
 def planeta():
@@ -358,7 +358,7 @@ def guerra():
     g.fill((c[0] - 44, -4, c[2] - 44), (c[0] + 44, 66, c[2] + 44), met, [('blackstone', 4), ('basalt', 3), ('deepslate', 3), ('smooth_basalt', 2), ('tuff', 1)])
     return end(L, universo='naruto', personagem='Madara', lugar='Campo da Quarta Guerra', nome='Deserto da Quarta Guerra',
                canon='O deserto de pilares de pedra onde o Madara encara a Aliança Shinobi sozinho, com o meteoro que ele derrubou enterrado lá atrás.',
-               ceu=['#5f8fcb', '#d9d3c0'], neblina=[170, 460], tints=dict(grass=(170, 160, 90), foliage=(150, 140, 80), water=(63, 118, 228)))
+               ceu=['#150b10', '#2a090b'], luz=[0.8, 0.55, 0.53], neblina=[170, 460], tints=dict(grass=(170, 160, 90), foliage=(150, 140, 80), water=(63, 118, 228)))
 
 # ---- Saitama ----------------------------------------------------------------------------------------------------------
 def io():
