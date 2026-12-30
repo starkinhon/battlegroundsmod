@@ -24,6 +24,8 @@ public final class GokuNet {
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
+    // Kuririn's moves go the same way (client/fx/ult/AtoKuririn, forja/kuririn-remake).
+    public static final int KIENZAN = 20, GUIADO = 21, TAIYOKEN = 22, KAKUSAN = 23;
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.

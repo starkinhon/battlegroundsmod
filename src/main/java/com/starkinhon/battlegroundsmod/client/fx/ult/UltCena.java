@@ -2010,7 +2010,7 @@ public final class UltCena {
         UltGl.texture("uA", base.getColorTextureId());
         UltGl.texture("uB", base.getColorTextureId());
         UltGl.texture("uC", FxPost.sceneColor());
-        UltGl.screen("sai", n.v, new Vals().set("uK", 0).set("uForca", n.peso()), false);
+        UltGl.screen("sai", n.v, new Vals().set("uK", 0).set("uForca", n.peso()).set("uFica", 0), false);
     }
 
     // What the weight of the scene in front takes down.
@@ -2200,8 +2200,12 @@ public final class UltCena {
             }
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
+        boolean mundoFica = noiteG5 == null;
+        for (UltAto x : ATOS) {
+            mundoFica &= x.mundoFica();
+        }
         if (brilha) {
-            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f);
+            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f, mundoFica ? mundo : 0);
         }
         main.bindWrite(true);
         UltGl.texture("uA", hdr.getColorTextureId());
@@ -2211,7 +2215,7 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             peso = Math.max(peso, coberto && fica(x) ? 0 : x.peso());
         }
-        UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso), false);
+        UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso).set("uFica", mundoFica ? 1 : 0), false);
         if (solidas) {
             main.copyDepthFrom(hdr);
             FxPost.refreshDepth();
@@ -2343,12 +2347,18 @@ public final class UltCena {
 
     // The glow of a picture; the texture it comes back in.
     static int brilho(int de, int w, int h, Vals v, float limite) {
+        return brilho(de, w, h, v, limite, 0);
+    }
+
+    // With the world's own picture, only what differs from it glows (0 = everything bright does).
+    static int brilho(int de, int w, int h, Vals v, float limite, int mundo) {
         int dw = w, dh = h;
         for (int i = 0; i < NIVEIS; i++) {
             DESCE[i] = UltGl.fit(DESCE[i], w >> i + 1, h >> i + 1, false);
             DESCE[i].bindWrite(true);
             UltGl.texture("uA", de);
-            UltGl.screen("desce", v, new Vals().set("uPx", 1f / dw, 1f / dh).set("uLim", i == 0 ? limite : 0).set("uAz", 1), false);
+            UltGl.texture("uB", i == 0 && mundo != 0 ? mundo : de);
+            UltGl.screen("desce", v, new Vals().set("uPx", 1f / dw, 1f / dh).set("uLim", i == 0 ? limite : 0).set("uAz", 1).set("uFica", i == 0 && mundo != 0 ? 1 : 0), false);
             de = DESCE[i].getColorTextureId();
             dw = DESCE[i].width;
             dh = DESCE[i].height;
