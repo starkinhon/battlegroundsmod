@@ -11,6 +11,7 @@ import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -32,7 +33,11 @@ abstract class AtoGoku extends UltAto {
     private boolean dupla;
 
     AtoGoku(int golpe, int dono, Vec3 onde, Vec3 dir, double agora) {
-        super("anel", dono, onde, agora);
+        this("anel", golpe, dono, onde, dir, agora);
+    }
+
+    AtoGoku(String volume, int golpe, int dono, Vec3 onde, Vec3 dir, double agora) {
+        super(volume, dono, onde, agora);
         this.golpe = golpe;
         cena = "goku";
         t = falou = INI;
@@ -197,6 +202,11 @@ abstract class AtoGoku extends UltAto {
     }
 
     @Override
+    boolean mundoFica() {
+        return true;
+    }
+
+    @Override
     boolean deixaCeu() {
         return true;
     }
@@ -237,8 +247,19 @@ abstract class AtoGoku extends UltAto {
             case GokuNet.RUSH -> new AtoRush(dono, pos, dir, agora);
             case GokuNet.KAIO -> new AtoKaio(dono, pos, (int) b, agora);
             case GokuNet.MINI -> new AtoMini(dono, pos, dir, (int) b, agora);
-            // Vegeta's go the same way (VegetaNet)
-            default -> AtoVegeta.novo(golpe, dono, pos, dir, b, c, agora);
+            case GokuNet.KIENZAN, GokuNet.GUIADO -> new AtoDisco(golpe == GokuNet.GUIADO, dono, pos, dir, (int) b, (int) c, agora);
+            case GokuNet.TAIYOKEN -> new AtoTaiyoken(dono, pos, dir, agora);
+            case GokuNet.KAKUSAN -> new AtoKakusan(dono, pos, dir, agora);
+            case GokuNet.SUIKEN -> new AtoSuiken(dono, pos, dir, b > .5f, agora);
+            case GokuNet.PALMA -> new AtoPalma(dono, pos, dir, b, (int) c, agora);
+            case GokuNet.FORCA -> new AtoForca(dono, pos, agora);
+            case GokuNet.KAME_MAX -> new AtoKameMax(dono, pos, dir, (int) b, (int) c, agora);
+            case GokuNet.CHOQUE -> new AtoChoque(dono, pos, dir, (int) b, agora);
+            case GokuNet.MAFUBA -> new AtoMafuba(dono, pos, dir, (int) b, (int) c, agora);
+            // Vegeta's and Freeza's go the same way
+            case VegetaNet.LUCORA, VegetaNet.BIG_BANG, VegetaNet.GALICK, VegetaNet.IMPACTO, VegetaNet.FINAL_FLASH, VegetaNet.EXPLOSAO ->
+                AtoVegeta.novo(golpe, dono, pos, dir, b, c, agora);
+            default -> AtoFreezaSub.novo(golpe, dono, pos, dir, b, c, agora);
         };
     }
 }

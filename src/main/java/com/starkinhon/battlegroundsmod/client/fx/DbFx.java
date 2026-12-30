@@ -131,6 +131,26 @@ public final class DbFx {
         return new Ponto(antes == null ? agora : antes.lerp(agora, k), f.a, f.endAt >= 0);
     }
 
+    // The way one of them came, from where it is now to so many ticks ago, in n steps along a smooth line through its ticks.
+    public static Vec3[] curva(int kind, int id, float partial, int n, float ticks) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null || f.trail.isEmpty()) {
+            return null;
+        }
+        Vec3[] p = f.trail.toArray(new Vec3[0]), out = new Vec3[n + 1];
+        int fim = p.length - 1;
+        float agora = fim - 1 + (float) (ScreenFx.now() - f.updated) + partial;
+        for (int i = 0; i <= n; i++) {
+            float x = Math.max(0, Math.min(fim, agora - ticks * i / n));
+            int k = Math.min((int) x, Math.max(0, fim - 1));
+            float u = x - k;
+            Vec3 a = p[Math.max(0, k - 1)], b = p[k], c = p[Math.min(fim, k + 1)], d = p[Math.min(fim, k + 2)];
+            out[i] = b.scale(2).add(c.subtract(a).scale(u)).add(a.scale(2).subtract(b.scale(5)).add(c.scale(4)).subtract(d).scale(u * u))
+                    .add(b.scale(3).subtract(a).subtract(c.scale(3)).add(d).scale(u * u * u)).scale(.5);
+        }
+        return out;
+    }
+
     // One of the server's beams now, between two of its ticks: where it leaves, where it gets to.
     public record Feixe(Vec3 de, Vec3 ate, float raio, boolean fim) {
     }
@@ -552,7 +572,11 @@ public final class DbFx {
                 case SubNet.FLEX -> flex(f, age);
                 case SubNet.SCAR -> scar(f, age);
                 case GEAR -> gear(f, age);
-                case SHOCK -> shockBolts(f, age, partial);
+                case SHOCK -> {
+                    if (!UltCena.guarda(SHOCK, f.id)) {
+                        shockBolts(f, age, partial);
+                    }
+                }
                 default -> {
                 }
             }

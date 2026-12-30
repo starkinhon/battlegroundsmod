@@ -42,7 +42,7 @@ final class AtoFinalFlash extends AtoVegeta {
     private Raios volta;
     private final Lascas pedras;
     private float solta = -1, acaba = -1, longe, grosso, base, r0;
-    private boolean olhos, junto, vala;
+    private boolean olhos, junto, vala, poeira;
     private final Vector3f a = new Vector3f(), e = new Vector3f(), b = new Vector3f(), d = new Vector3f(0, 0, 1);
 
     AtoFinalFlash(int dono, Vec3 pos, Vec3 dir, int direita, double agora) {
@@ -73,14 +73,7 @@ final class AtoFinalFlash extends AtoVegeta {
         carga = new Raios(r, l, .75f, .95f, new float[] {1.2f, .92f, .08f}, new float[] {1.1f, .72f, .02f}, false);
         Vec3 pes = entidade() == null ? pos : entidade().position();
         pedras = new Lascas(91, pes, n(64), 6, INI + .6f, 3, .9f, 2, .07f, .16f);
-        if (temChao(pe, 1.5f)) {
-            for (int i = 0; i < n(90); i++) {
-                float u = (float) Math.pow(i / 90f, .75);
-                double g = i * 2.4 + r.d(), q = 1.1 + 1.6 * r.d(), x = Math.cos(g), z = Math.sin(g), f = 1.6 + 3.4 * r.d();
-                fumo.um(t, VegetaPecas.v3(pe.x + x * q, pe.y + .1, pe.z + z * q), VegetaPecas.v3(x * f - z * 1.4, .25 + .7 * r.d() * u, z * f + x * 1.4), INI + .3f + 4 * u, .9f + .9f * r.f(),
-                        (.22f + .5f * r.f()) * (.6f + .7f * u));
-            }
-        }
+        poeira = temChao(pe, 1.5f);
     }
 
     @Override
@@ -166,6 +159,12 @@ final class AtoFinalFlash extends AtoVegeta {
                 e.set(rel(m.pos()));
             }
             r0 = (junto ? mx(.32f, .6f, su((t - JUNTA) / .25f)) : (.12f + .20f * k) * su((t - INI) / .3f)) * corta;
+            float g = (t - INI - .3f) / 4;
+            for (int i = poeira && g > 0 && g < 1 && !cortado() ? agora(r, 17 + 12 * g) : 0; i > 0; i--) {
+                // the dust rolling round him, more and more of it
+                double n = r.d() * 6.283, s = 1.1 + 1.6 * r.d(), x = Math.cos(n), z = Math.sin(n), h = 1.6 + 3.4 * r.d();
+                fumo.um(t, VegetaPecas.v3(pe.x + x * s, pe.y + .1, pe.z + z * s), VegetaPecas.v3(x * h - z * 1.4, .25 + .7 * r.d() * g, z * h + x * 1.4), t, .9f + .9f * r.f(), (.22f + .5f * r.f()) * (.6f + .7f * g));
+            }
             puxa.alvo(a);
             puxa2.alvo(e);
             clareia(junto ? a : new Vector3f(a).lerp(e, .5f), (.18f + .95f * k * k + (junto ? .25f : 0)) * corta, 4.5f + 6 * k, .5f);
