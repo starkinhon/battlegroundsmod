@@ -24,6 +24,8 @@ public final class GokuNet {
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
+    // The SubAlma Freeza's, by the same road (client/fx/ult/AtoFreezaSub, forja/freeza-sub-remake).
+    public static final int FZ_BEAM = 10, FZ_TELE = 11, FZ_DISCO = 12, FZ_NOVA = 13, FZ_PSYCHO = 14;
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.
