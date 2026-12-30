@@ -17,6 +17,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
+import com.starkinhon.battlegroundsmod.power.powers.toji.TjNet;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.fx.BnFx;
@@ -381,6 +382,51 @@ public final class UltCena {
         }
     }
 
+    // Toji, the final boss (TjNet.CENA), the same way.
+    public static void toji(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
+        double now = agora();
+        AtoToji a = toji(id, golpe);
+        if (fase == 0 && on()) {
+            if (a != null) {
+                a.corta(now);
+            }
+            a = AtoToji.novo(golpe, id, pos, dir, b, c, now);
+            if (a != null) {
+                poe(a);
+            }
+        } else if (a != null) {
+            a.recebe(fase, pos, dir, b, now);
+        }
+    }
+
+    private static AtoToji toji(int id, int golpe) {
+        for (int i = ATOS.size() - 1; i >= 0; i--) {
+            if (ATOS.get(i) instanceof AtoToji t && t.dono == id && t.golpe == golpe && !t.cortado()) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    // One more tick of his chain turning, or its end: true = it is drawn here.
+    public static boolean tojiCorrente(int id, boolean gira) {
+        if (toji(id, TjNet.CORRENTE) instanceof AtoCorrente a) {
+            a.volta(gira, agora());
+            return true;
+        }
+        return false;
+    }
+
+    // A building starts to fall over: true = one of his moves had it read and draws it.
+    public static boolean tojiTomba(Vec3 canto, int lado, float espera) {
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoCacador a && !a.cortado() && a.tomba(canto, lado, espera)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // Hashirama (HsNet): the new look of his moves takes the server's own events. false = draw this one the old way.
     public static boolean hashirama(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         if (!freeza()) {
@@ -438,7 +484,7 @@ public final class UltCena {
         }
     }
 
-    // Do the effects of his the new look takes the place of stay out?
+    // Do the effects of his (Freeza's, Toji's) the new look takes the place of stay out?
     public static boolean freeza() {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
     }

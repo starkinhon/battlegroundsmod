@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client.fx.ult;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.fx.DbFx;
+import com.starkinhon.battlegroundsmod.client.fx.FxAnchor;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.client.fx.ult.GokuPecas.Bola;
 import com.starkinhon.battlegroundsmod.client.fx.ult.GokuPecas.Gotas;
@@ -29,7 +30,7 @@ final class AtoKame extends AtoGoku {
     private final Lascas pedras;
     private float solta = -1, est = -1, bl, grosso;
     private final Vector3f a = new Vector3f(), b = new Vector3f(), c = new Vector3f(), rumo = new Vector3f(0, 0, 1);
-    private boolean baixo;
+    private boolean baixo, olhos;
     private float rf, fr;
 
     AtoKame(boolean kaio, int dono, Vec3 pos, Vec3 dir, int bola, int feixe, double agora) {
@@ -84,7 +85,7 @@ final class AtoKame extends AtoGoku {
             solta = t - 1;
         }
         b.set(p);
-        float h = UltCena.chao(ancora, p.x, p.z, -9000);
+        float h = borda(p, 3 + g);
         baixo = p.y - h < 4 && h - p.y < 6;
         c.set(p.x, baixo ? h : p.y - .5f, p.z);
         Vector3f d = new Vector3f(b).sub(a);
@@ -145,6 +146,12 @@ final class AtoKame extends AtoGoku {
                 a.set(rel(f.de()));
                 b.set(rel(f.ate()));
                 grosso = f.raio() * (kaio ? .36f : .42f);
+                // through his own eyes it leaves from lower down and thinner, or he would see nothing else
+                olhos = FxAnchor.firstPersonSelf(dono);
+                if (olhos) {
+                    grosso *= .6f;
+                    a.y -= .45f + grosso * .8f;
+                }
             }
         }
         rumo.set(b).sub(a);
@@ -177,11 +184,13 @@ final class AtoKame extends AtoGoku {
         for (int i = agora(r, 22); i > 0; i--) {
             float z = 3 + (ate - 4) * r.f(), s = r.f() < .5f ? 1 : -1;
             Vector3f p = new Vector3f(rumo).mul(z).add(a);
-            float h = UltCena.chao(ancora, p.x, p.z, -9000);
+            float lado = s * (.5f + .5f * r.f()) * big * .7f, fora = s * (3 + 3 * r.f());
+            // beside the furrow it opens, not down in it
+            Vector3f beira = GokuPecas.vira(s * (1 + big), 0, 0, rx, rz).add(p);
+            float h = UltCena.chao(ancora, beira.x, beira.z, -9000);
             if (p.y - h > 2.2f + big * .5f || h > p.y + 1) {
                 continue;
             }
-            float lado = s * (.5f + .5f * r.f()) * big * .7f, fora = s * (3 + 3 * r.f());
             poeira.um(t, GokuPecas.vira(lado, 0, 0, rx, rz).add(p.x, h + .1f, p.z), GokuPecas.vira(fora, 1.5 * r.d(), 3 * r.d(), rx, rz), t, .8f + .5f * r.f(), (.28f + .3f * r.f()) * (kaio ? 1.5f : 1), h + .05f);
         }
     }
@@ -202,13 +211,13 @@ final class AtoKame extends AtoGoku {
         float sai = su(w / .22f);
         if (w < .22f) {
             // where it ends it lets go of his hands and runs in
-            raio.desenha(this, t, a, b, rf * (1 - .55f * sai), w < 0 ? 0 : Math.min(fr, fr * eo(w / .22f, 1.6f)), fr, .5f, 1);
+            raio.desenha(this, t, a, b, rf * (1 - .55f * sai), w < 0 ? olhos ? 1.2f : 0 : Math.min(fr, fr * eo(w / .22f, 1.6f)), fr, .5f, 1);
         }
         if (w < .06f && fr > .3f) {
             ponta.rumo(rumo);
             ponta.desenha(this, t * 2, b, rf * 1.6f * (w > 0 ? 1 + w * 8 : 1), 0);
         }
-        if (w < .1f) {
+        if (w < .1f && !olhos) {
             mao.desenha(this, t * 3, a, rf * 1.35f * (1 + .6f * exp(-q * 14)) * (1 - su(w / .1f)), 0);
         }
         if (w > 0) {

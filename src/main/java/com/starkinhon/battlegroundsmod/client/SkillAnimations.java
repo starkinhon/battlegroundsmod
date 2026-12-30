@@ -485,6 +485,42 @@ public final class SkillAnimations {
         previewSeconds = seconds;
     }
 
+    // Runs with that move's pose of that tick on the body, whatever it is doing now (its picture left standing where it was,
+    // client/fx/ult/TojiPecas), drawn at the end of this tick.
+    public static void posando(LivingEntity entity, String skill, int tick, Runnable run) {
+        int id = entity.getId(), comeco = entity.tickCount + 1 - tick;
+        Playing p = PLAYING.remove(id);
+        Keyframed k = KEYFRAMED.remove(id);
+        boolean preso = PINNED.remove(id), reto = SQUARE.remove(id);
+        try {
+            var keyframes = KeyframeAnimation.of(skill);
+            if (keyframes.isPresent()) {
+                KEYFRAMED.put(id, new Keyframed(keyframes.get(), comeco, Integer.MAX_VALUE / 2, skill, -1));
+            } else {
+                PoseTimeline spec = SkillSpecs.get(skill, AnimationSpec.class, false);
+                PLAYING.put(id, new Playing(spec, comeco, spec.poseAt(tick), 0, 0));
+            }
+            run.run();
+        } finally {
+            PLAYING.remove(id);
+            KEYFRAMED.remove(id);
+            WRIST.remove(id);
+            SQUARE.remove(id);
+            if (p != null) {
+                PLAYING.put(id, p);
+            }
+            if (k != null) {
+                KEYFRAMED.put(id, k);
+            }
+            if (preso) {
+                PINNED.add(id);
+            }
+            if (reto) {
+                SQUARE.add(id);
+            }
+        }
+    }
+
     // The last move this entity started (for the animation editor: it opens on the skill just used), or null.
     public static String lastSkill(int entityId) {
         Last last = LAST.get(entityId);

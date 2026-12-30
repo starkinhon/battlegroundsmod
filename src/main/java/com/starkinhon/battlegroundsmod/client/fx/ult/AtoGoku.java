@@ -99,6 +99,16 @@ abstract class AtoGoku extends UltAto {
         return Math.abs(h - y) > folga ? y : h;
     }
 
+    // The ground round a blow and not the bottom of the hole it is digging: the height most of what is at that distance has.
+    float borda(Vector3f p, float raio) {
+        float[] h = new float[9];
+        for (int i = 0; i < 9; i++) {
+            h[i] = UltCena.chao(ancora, p.x + raio * Math.cos(i * .6981), p.z + raio * Math.sin(i * .6981), -9000);
+        }
+        java.util.Arrays.sort(h);
+        return h[4];
+    }
+
     // Can it be the ground, this far down?
     boolean temChao(Vector3f p, float folga) {
         return Math.abs(UltCena.chao(ancora, p.x, p.z, -9000) - p.y) <= folga;

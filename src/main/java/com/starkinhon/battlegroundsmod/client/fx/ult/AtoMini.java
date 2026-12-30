@@ -4,6 +4,7 @@ package com.starkinhon.battlegroundsmod.client.fx.ult;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.FxAnchor;
 import com.starkinhon.battlegroundsmod.client.fx.KaiohFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.client.fx.ult.GokuPecas.Bola;
@@ -133,6 +134,10 @@ final class AtoMini extends AtoGoku {
                 // the ball touches the palm and grows forward, away from his head
                 rumoDele();
                 p.set(rel(o.pos())).add(GokuPecas.vira(.04, .16, .97, rx, rz).mul(ultimo * .97f * (1 - s)));
+                if (FxAnchor.firstPersonSelf(dono)) {
+                    // lower and further through his own eyes, so that he still sees whom he aims at
+                    p.add(GokuPecas.vira(0, -.35 - ultimo * .9, .5 + ultimo * .3, rx, rz).mul(1 - s));
+                }
             } else {
                 raio *= Math.max(0, 1 - dt * 12);
             }

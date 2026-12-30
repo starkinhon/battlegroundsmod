@@ -105,6 +105,12 @@ final class AtoTele extends AtoGoku {
         return soco < 0 ? INI + 1 : soco + 1.9f;
     }
 
+    // the last of the dust asks for nothing of the scene
+    @Override
+    boolean quieto() {
+        return soco >= 0 && t > soco + .74f;
+    }
+
     @Override
     void quadro(double agora) {
         volLiga = false;

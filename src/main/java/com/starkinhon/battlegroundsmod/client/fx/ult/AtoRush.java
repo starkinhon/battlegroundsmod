@@ -143,6 +143,12 @@ final class AtoRush extends AtoGoku {
         return true;
     }
 
+    // the last of the dust asks for nothing of the scene
+    @Override
+    boolean quieto() {
+        return chute >= 0 && t > chute + .92f;
+    }
+
     @Override
     void quadro(double agora) {
         volLiga = false;

@@ -156,7 +156,25 @@ public class PlayfulCloudRenderer extends BlockEntityWithoutLevelRenderer {
         VertexConsumer out = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
         ChainSim sim = getAndStepSim(entity, false);
         renderArticulated(poseStack, out, light, OverlayTexture.NO_OVERLAY, sim);
+        if (entity.getId() == watched) {
+            tips = new Vector3f[] {new Vector3f(sim.frontPos[4]), new Vector3f(sim.frontPos[5]), new Vector3f(sim.backPos[4]), new Vector3f(sim.backPos[5])};
+            for (Vector3f p : tips) {
+                poseStack.last().pose().transformPosition(p);
+            }
+        }
         poseStack.popPose();
+    }
+
+    // Whose loose ends are wanted (client/fx/ult/AtoNuvem), and where they were drawn last, from the camera: ring and cap of
+    // the front staff, ring and cap of the back one.
+    public static int watched = -1;
+    private static Vector3f[] tips;
+
+    // Null when he was not drawn since the last time it was asked.
+    public static Vector3f[] takeTips() {
+        Vector3f[] t = tips;
+        tips = null;
+        return t;
     }
 
     /**

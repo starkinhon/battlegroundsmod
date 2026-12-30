@@ -217,7 +217,7 @@ public final class Goku {
                 SubCommon.letGo(caster, "goku.kame");
                 // The blast at the end (Stark, 2026-11-09: a bit bigger), growing with how thick the beam got.
                 float blast = (3.6f + 0.9f * thick) * (kaioken ? 1.4f : 1);
-                GokuNet.cena(level, caster, golpe, 2, to, dir, blast, thick / big);
+                GokuNet.cena(level, caster, golpe, 2, to, dir, blast, thick);
                 Vec3 fim = to;
                 GokuNet.velho(() -> DbCommon.boom(level, fim, blast, color, 4, null));
                 MoveSound.loose(level, to, ModSounds.GOKU_KAME_FIM, 1, voice);

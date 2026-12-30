@@ -17,6 +17,7 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.client.outfit.InvertedSpearRenderer;
 import com.starkinhon.battlegroundsmod.client.outfit.MeshModel;
 import com.starkinhon.battlegroundsmod.power.powers.toji.TjNet;
@@ -138,6 +139,13 @@ public final class TjFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == TjNet.CENA) {
+            UltCena.toji(id, (int) a % 100, (int) a / 100, pos, dir, b, c);
+            return;
+        }
+        if (novo(kind, id, pos, dir, a, b, c)) {
+            return;
+        }
         switch (kind) {
             case TjNet.FAN -> {
                 Fan f = FANS.get(id);
@@ -170,6 +178,35 @@ public final class TjFx {
             case TjNet.GHOST -> GHOSTS.add(new Ghost(pos, a, (int) b, now));
             default -> {
             }
+        }
+    }
+
+    // Does the final boss's new look (client/fx/ult/AtoToji) draw this one?
+    private static boolean novo(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        boolean chefe = kind == TjNet.TOPPLE ? c < 0 : c == TjNet.CHEFE;
+        if (!chefe || !UltCena.on()) {
+            return false;
+        }
+        return switch (kind) {
+            case TjNet.FAN -> {
+                boolean dele = UltCena.tojiCorrente(id, a > 0);
+                if (dele) {
+                    FANS.remove(id);
+                }
+                yield dele;
+            }
+            case TjNet.TOPPLE -> UltCena.tojiTomba(pos, (int) a, b);
+            default -> true;
+        };
+    }
+
+    // The spear on its own in the world, its tip that way (into the target that is bound now, with the game's own light).
+    public static void lanca(Vec3 at, Vector3f dir, Vec3 camera) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && temLanca()) {
+            MultiBufferSource.BufferSource source = mc.renderBuffers().bufferSource();
+            lanca(at, dir, camera, new PoseStack(), source, mc.level);
+            source.endBatch(RenderType.entityCutoutNoCull(InvertedSpearRenderer.TEXTURE));
         }
     }
 
@@ -430,8 +467,20 @@ public final class TjFx {
 
     // The mod's own spear at the end of the chain, its tip leading the turn.
     private static void spear(Fan f, Vec3 camera, double t, PoseStack pose, MultiBufferSource source, Level level) {
-        if (spearBroken) {
+        if (!temLanca()) {
             return;
+        }
+        int e = (f.n - 1) * 3;
+        Vec3 S = new Vec3(f.P[e], f.P[e + 1], f.P[e + 2]);
+        double th = angle(f, t);
+        float sign = f.om >= 0 ? 1 : -1;
+        Vector3f tan = new Vector3f((float) -Math.sin(th) * sign, 0, (float) Math.cos(th) * sign).normalize();
+        lanca(S, tan, camera, pose, source, level);
+    }
+
+    private static boolean temLanca() {
+        if (spearBroken) {
+            return false;
         }
         if (spearMesh == null) {
             try {
@@ -439,14 +488,13 @@ public final class TjFx {
             } catch (RuntimeException e) {
                 spearBroken = true;
                 BattlegroundsMod.LOGGER.error("Failed to load lanca_invertida mesh for Toji's chain", e);
-                return;
+                return false;
             }
         }
-        int e = (f.n - 1) * 3;
-        Vec3 S = new Vec3(f.P[e], f.P[e + 1], f.P[e + 2]);
-        double th = angle(f, t);
-        float sign = f.om >= 0 ? 1 : -1;
-        Vector3f tan = new Vector3f((float) -Math.sin(th) * sign, 0, (float) Math.cos(th) * sign).normalize();
+        return true;
+    }
+
+    private static void lanca(Vec3 S, Vector3f tan, Vec3 camera, PoseStack pose, MultiBufferSource source, Level level) {
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(S));
         pose.pushPose();
         pose.translate(S.x - camera.x, S.y - camera.y, S.z - camera.z);

@@ -222,7 +222,7 @@ final class GokuPecas {
         Poeira(float sem) {
             this.sem = sem;
             l = new Lote("gk_poeira", UltGl.ALFA, 0, () -> UltGl.sphere(18, 12), 3, 4, 5, 4, 4, 4);
-            l.u.set("uSobe", .4f).set("uFreio", 2.6f).set("uCl", .93f, .86f, .76f).set("uEs", .56f, .47f, .39f).set("uAl", .9f).set("uAce", 1);
+            l.u.set("uSobe", .4f).set("uFreio", 2.6f).set("uCl", .84f, .77f, .68f).set("uEs", .46f, .39f, .33f).set("uAl", .9f).set("uAce", 1);
         }
 
         void um(float agora, Vector3f p, Vector3f v, float t, float dura, float r, float piso) {
