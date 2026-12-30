@@ -182,6 +182,7 @@ public final class HsEpic {
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, SEAL + SLAP + 6);
         SubCommon.sound(level, o, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.4f);
+        HsNet.scene(level, caster, HsNet.S_FOREST, 0, o, dir, 0, 0);
         RuinNet.tremor(level, o, 0.35, 18, 14);
         // where the target stands when the seal starts: a tree will burst there
         Vec3[] spot = {target != null ? target.position() : null};
@@ -210,6 +211,7 @@ public final class HsEpic {
 
     private static void plant(LivingEntity caster, ServerLevel level, Vec3 o, double yaw, Vec3 dir, Vec3 spot) {
         quake(level, o, 1.6, true);
+        HsNet.scene(level, caster, HsNet.S_FOREST, 1, o, dir, 0, 0);
         SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
         SubCommon.sound(level, o, SoundEvents.WARDEN_EMERGE, 3f, 0.5f);
         // the sites: spaced (never one inside another), away from him, denser in front
@@ -265,7 +267,7 @@ public final class HsEpic {
         Ruin.heave(level, o.x, o.z, 5, RMAX + 6, SPEED / 20, 0, k);
         RuinNet.tremor(level, o, 1.4, SPEED, RMAX + 8);
         RuinNet.tremor(level, o, 0.9, SPEED * 0.7, RMAX + 8);
-        RuinNet.ring(level, o, RMAX + 10, 4, false, (int) ((RMAX / SPEED + 0.6) * 20), 0xB8A890);
+        HsNet.old(() -> RuinNet.ring(level, o, RMAX + 10, 4, false, (int) ((RMAX / SPEED + 0.6) * 20), 0xB8A890));
         Set<Integer> hit = new HashSet<>();
         boolean[] born = new boolean[trees.size()];
         Tasks.add(age -> {
@@ -284,7 +286,7 @@ public final class HsEpic {
                 // the earth tears round the foot as the trunk comes out
                 RuinNet.debris(level, base, t.r0() * 3.2, 22, 0, 10, 1.4);
                 if (i % 3 == 0) {
-                    RuinNet.dust(level, base, 8 + t.r0() * 2, 9 + t.r0() * 2, 64, 10, 0x7A6450);
+                    HsNet.old(() -> RuinNet.dust(level, base, 8 + t.r0() * 2, 9 + t.r0() * 2, 64, 10, 0x7A6450));
                     SubCommon.sound(level, base, SoundEvents.WOOD_BREAK, 2.4f, 0.4f + Hashirama.RNG.nextFloat() * 0.2f);
                 }
                 // who stands where a trunk bursts is thrown high, away from the trunk

@@ -370,7 +370,7 @@ public final class UltCena {
                 }
             }
         }
-        int golpe = AtoHashirama.golpe(kind);
+        int golpe = AtoHashirama.golpe(kind, a);
         if (golpe < 0) {
             return false;
         }
@@ -389,6 +389,16 @@ public final class UltCena {
         }
         ato.evento(kind, pos, dir, a, b, c, now);
         return !AtoHashirama.fica(kind, a, b);
+    }
+
+    // One of the trees of his Floresta Profunda comes out there in so many seconds (HsMata).
+    static void arvore(Vec3 pos, float atraso, float alto) {
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoFloresta f && !f.cortado() && f.centro().distanceTo(pos) < 120) {
+                f.arvore(pos, atraso, alto);
+                return;
+            }
+        }
     }
 
     // Do the effects of his the new look takes the place of stay out?

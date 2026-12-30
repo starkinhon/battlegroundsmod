@@ -116,6 +116,7 @@ public final class HsNew {
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 12);
         SubCommon.sound(level, caster.position(), SoundEvents.ROOTED_DIRT_PLACE, 2f, 0.4f);
+        HsNet.scene(level, caster, HsNet.S_STAKES, 0, SubCommon.ground(level, caster.position()), dir0, 0, 0);
         Vec3[] F = {null};
         Vec3[] D = {dir0};
         double[] trav = {0, -99};
@@ -135,6 +136,7 @@ public final class HsNew {
                 SubCommon.pose(caster, "nr.mao_chao");
                 Vec3 o = SubCommon.ground(level, caster.position());
                 F[0] = o.add(dir0.scale(3));
+                HsNet.scene(level, caster, HsNet.S_STAKES, 1, o, dir0, 0, 0);
                 Ruin.bowl(level, F[0].x, F[0].z, 4, 1.5, 4, 0, Ruin.opts());
                 quake(level, o, 1.2, true);
                 SubCommon.sound(level, o, SoundEvents.WOOD_BREAK, 2.4f, 0.5f);
@@ -189,6 +191,7 @@ public final class HsNew {
     private static void row(LivingEntity caster, ServerLevel level, Vec3 at, Vec3 dir, double w, int k, Set<Long> put, Set<Integer> hit) {
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
         int n = Math.max(3, (int) Math.round(w / 3.4));
+        HsNet.scene(level, caster, HsNet.S_STAKES, 2, at, dir, w, k);
         HsEpic.R.seed(900 + k * 17L + level.getGameTime());
         Ruin.Build b = new Ruin.Build();
         for (int j = 0; j < n; j++) {
@@ -202,7 +205,7 @@ public final class HsNew {
         Ruin.bowl(level, at.x, at.z, w * 0.4, 1.2, 3, 0, Ruin.opts().rim(0.4));
         RuinNet.debris(level, at, w * 0.5, 16, 0, 14, 1.0);
         if (k % 3 == 0) {
-            RuinNet.dust(level, at, w * 0.55, 6, 48, 8, 0x7A6450);
+            HsNet.old(() -> RuinNet.dust(level, at, w * 0.55, 6, 48, 8, 0x7A6450));
         }
         quake(level, at, 0.5, false);
         SubCommon.sound(level, at, SoundEvents.WOOD_BREAK, 2f, 0.5f + Hashirama.RNG.nextFloat() * 0.2f);
@@ -219,6 +222,7 @@ public final class HsNew {
     }
 
     private static void flower(LivingEntity caster, ServerLevel level, Vec3 c, Vec3 dir, Set<Long> put, Set<Integer> hit) {
+        HsNet.scene(level, caster, HsNet.S_STAKES, 3, c, dir, 0, 0);
         Ruin.Build b = new Ruin.Build();
         for (int i = 0; i < 11; i++) {
             double a = i / 11.0 * Math.PI * 2, rr = 7.5;
@@ -229,8 +233,10 @@ public final class HsNew {
         Ruin.bowl(level, c.x, c.z, 8, 4, 6, 0, Ruin.opts());
         Ruin.fissures(level, c.x, c.z, 7, 24, 2, 0, 2, Ruin.opts().seed(6));
         RuinNet.debris(level, c, 8, 26, 0, 60, 1.4);
-        RuinNet.dust(level, c, 16, 14, 80, 10, 0x7C6652);
-        RuinNet.ring(level, c, 40, 3, false, 28, 0xB8A890);
+        HsNet.old(() -> {
+            RuinNet.dust(level, c, 16, 14, 80, 10, 0x7C6652);
+            RuinNet.ring(level, c, 40, 3, false, 28, 0xB8A890);
+        });
         quake(level, c, 1.8, true);
         SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
         SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
@@ -336,8 +342,11 @@ public final class HsNew {
         // from the roof down, a few hundred blocks a tick
         all.sort((a, b) -> Integer.compare(BlockPos.getY(b.getKey()), BlockPos.getY(a.getKey())));
         int[] k = {0};
-        RuinNet.dust(p.level, p.c, 14, 20, 70, 14, 0x86735E);
-        RuinNet.debris(p.level, p.c.add(0, 12, 0), 9, 12, 0, 80, 1.3);
+        SubNet.send(p.level, HsNet.TOWER, 0, p.c, Vec3.ZERO, 1, 0, 0);
+        HsNet.old(() -> {
+            RuinNet.dust(p.level, p.c, 14, 20, 70, 14, 0x86735E);
+            RuinNet.debris(p.level, p.c.add(0, 12, 0), 9, 12, 0, 80, 1.3);
+        });
         SubCommon.sound(p.level, p.c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
         Tasks.add(age -> {
             int n = 0;
@@ -372,6 +381,9 @@ public final class HsNew {
         SubCommon.busy(caster, CRACK + 6);
         SubCommon.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
         RuinNet.tremor(level, c, 0.5, 18, HALFW + 6);
+        // the middle of the block, like the blocks of the tower
+        Vec3 mid = new Vec3(Mth.floor(c.x) + 0.5, c.y, Mth.floor(c.z) + 0.5);
+        HsNet.scene(level, caster, HsNet.S_PRISON, 0, mid, c.subtract(caster.position()), 0, 0);
         // the warning: the square cracks open from the corners
         double[][] cs = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
         for (int s = 0; s < 4; s++) {
@@ -389,11 +401,12 @@ public final class HsNew {
             }
             if (age == CRACK) {
                 SubCommon.pose(caster, "nr.mao_chao");
+                HsNet.scene(level, caster, HsNet.S_PRISON, 1, mid, Vec3.ZERO, 0, 0);
                 SubNet.send(level, HsNet.TOWER, 0, new Vec3(Mth.floor(c.x) + 0.5, Math.floor(c.y) + 1, Mth.floor(c.z) + 0.5), Vec3.ZERO, 0, 0, 0);
                 build(p, level);
                 PRISONS.add(p);
                 caught[0] = target.isAlive() && p.inside(target);
-                RuinNet.ring(level, c, 30, 3, false, 24, 0xB8A890);
+                HsNet.old(() -> RuinNet.ring(level, c, 30, 3, false, 24, 0xB8A890));
                 quake(level, c, 1.6, true);
                 SubCommon.sound(level, c, SoundEvents.WOOD_PLACE, 3f, 0.4f);
                 SubCommon.sound(level, c, SoundEvents.WARDEN_EMERGE, 2f, 0.6f);
@@ -401,7 +414,7 @@ public final class HsNew {
                     for (int sz = -1; sz <= 1; sz += 2) {
                         Vec3 q = c.add(sx * HALFW, 0, sz * HALFW);
                         Ruin.bowl(level, q.x, q.z, 3.5, 1.5, 3, 0, Ruin.opts());
-                        RuinNet.dust(level, q, 6, 8, 52, 7, 0x7A6450);
+                        HsNet.old(() -> RuinNet.dust(level, q, 6, 8, 52, 7, 0x7A6450));
                     }
                 }
                 if (caught[0]) {
@@ -424,8 +437,9 @@ public final class HsNew {
                 }
                 stake(b, put, level, c.x, c.z, new Vec3(0, 0, -1), 0, 15, 2, 0, 90, 120);
                 b.start(level, 120);
+                HsNet.scene(level, caster, HsNet.S_PRISON, 2, mid, Vec3.ZERO, 0, 0);
                 quake(level, c, 1.4, true);
-                RuinNet.dust(level, c, 9, 14, 60, 6, 0x7C6652);
+                HsNet.old(() -> RuinNet.dust(level, c, 9, 14, 60, 6, 0x7C6652));
                 SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.5f);
                 for (LivingEntity e : in) {
                     if (punished.add(e.getId())) {
@@ -438,6 +452,7 @@ public final class HsNew {
                 return false;
             }
             if (age >= CRACK + INSIDE + 26 || !caster.isAlive() && age > CRACK + 10) {
+                HsNet.scene(level, caster, HsNet.S_PRISON, 3, mid, Vec3.ZERO, 0, 0);
                 collapse(p);
                 return true;
             }
@@ -716,6 +731,7 @@ public final class HsNew {
         }
         Intangible.hold(caster, WOOD_TICKS + 2);
         SubCommon.busy(caster, WOOD_TICKS + STAKE_AFTER);
+        HsNet.scene(level, caster, HsNet.S_SWAP, 0, SubCommon.ground(level, caster.position()), Hashirama.aimDir(caster, target), 0, 0);
         SubCommon.sound(level, caster.position(), SoundEvents.WOOD_PLACE, 2f, 0.6f);
         Vec3[] spot = {null};
         Tasks.add(age -> {
@@ -724,8 +740,10 @@ public final class HsNew {
             }
             if (age == WOOD_TICKS) {
                 Vec3 from = SubCommon.ground(level, caster.position());
-                Hashirama.splinters(level, from.add(0, 1, 0), 7, 26);
-                RuinNet.dust(level, from, 2.4, 3, 30, 4, 0x8A7058);
+                HsNet.old(() -> {
+                    Hashirama.splinters(level, from.add(0, 1, 0), 7, 26);
+                    RuinNet.dust(level, from, 2.4, 3, 30, 4, 0x8A7058);
+                });
                 SubCommon.sound(level, from, SoundEvents.WOOD_BREAK, 2.4f, 0.7f);
                 // the stump that stays where he stood
                 Ruin.Build b = new Ruin.Build();
@@ -758,6 +776,7 @@ public final class HsNew {
                 }
                 SubCommon.pose(caster, "nr.mao_chao");
                 spot[0] = target.position();
+                HsNet.scene(level, caster, HsNet.S_SWAP, 1, from, SubCommon.ground(level, caster.position()), 0, 0);
                 return false;
             }
             if (age == WOOD_TICKS + STAKE_AFTER && spot[0] != null) {
@@ -765,6 +784,7 @@ public final class HsNew {
                 Ruin.Build b = new Ruin.Build();
                 Vec3 d = Combat.flatLook(caster);
                 stake(b, new HashSet<>(), level, p.x - d.x * 1.5, p.z - d.z * 1.5, d, 0.5, 9, 1.1, 0, 80, 300);
+                HsNet.scene(level, caster, HsNet.S_SWAP, 2, SubCommon.ground(level, p), d, 0, 0);
                 b.start(level, 300);
                 Ruin.bowl(level, p.x, p.z, 2.5, 1, 2, 0, Ruin.opts());
                 RuinNet.debris(level, p, 2.5, 12, 0, 16, 0.8);

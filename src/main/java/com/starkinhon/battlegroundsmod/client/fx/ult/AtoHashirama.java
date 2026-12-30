@@ -65,8 +65,9 @@ abstract class AtoHashirama extends UltAto {
     }
 
     // Which move an event is about (-1 = none of the new ones).
-    static int golpe(int kind) {
+    static int golpe(int kind, float a) {
         return switch (kind) {
+            case HsNet.SCENE -> (int) a / 10;
             case HsNet.LANCE, HsNet.DOME, HsNet.FLOWERS -> kind;
             default -> -1;
         };
@@ -75,6 +76,13 @@ abstract class AtoHashirama extends UltAto {
     // Does this event start a new one? null = it says nothing to somebody who didn't see the start.
     static AtoHashirama novo(int kind, int dono, Vec3 pos, Vec3 dir, float a, float b, float c, double agora) {
         return switch (kind) {
+            case HsNet.SCENE -> a % 10 != 0 ? null : switch ((int) a / 10) {
+                case HsNet.S_FOREST -> new AtoFloresta(dono, pos, dir, agora);
+                case HsNet.S_STAKES -> new AtoEstacas(dono, pos, dir, agora);
+                case HsNet.S_PRISON -> new AtoPrisao(dono, pos, dir, agora);
+                case HsNet.S_SWAP -> new AtoSubstituicao(dono, pos, dir, agora);
+                default -> null;
+            };
             case HsNet.LANCE -> a == 0 && b == 0 ? new AtoLanca(dono, pos, dir, agora) : null;
             case HsNet.DOME -> a == 0 ? new AtoCupula(dono, pos, dir, agora) : null;
             case HsNet.FLOWERS -> c == 0 ? new AtoFlores(dono, pos, dir, agora) : null;
@@ -85,6 +93,7 @@ abstract class AtoHashirama extends UltAto {
     // An event that always starts the move over, even with another still showing.
     static boolean comeca(int kind, float a, float b, float c) {
         return switch (kind) {
+            case HsNet.SCENE -> a % 10 == 0;
             case HsNet.LANCE -> a == 0 && b == 0;
             case HsNet.DOME -> a == 0;
             case HsNet.FLOWERS -> c == 0;

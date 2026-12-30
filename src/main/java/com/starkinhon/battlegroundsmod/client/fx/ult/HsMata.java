@@ -172,7 +172,10 @@ public final class HsMata {
         Grupo g = new Grupo(pos, kind == HsNet.TOWER);
         g.morre = kind == HsNet.TOWER ? 1.0e9 : agora + c * .05 + t;
         switch (kind) {
-            case HsNet.TREE -> arvore(g, (int) a, b, t);
+            case HsNet.TREE -> {
+                arvore(g, (int) a, b, t);
+                UltCena.arvore(pos, t, b);
+            }
             case HsNet.TOWER -> torre(g);
             default -> toco(g);
         }

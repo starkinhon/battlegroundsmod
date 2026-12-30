@@ -50,12 +50,20 @@ public final class HsNet {
     // a = seed, b = height asked, c = ticks it stays; STAKE pos = foot, dir = (way x, lean, way z), a = length, b = radius,
     // c = blocks/s + 1000 * ticks it stays; TOWER pos = middle of the floor, a = 0 rises, 1 comes down; STUMP pos = foot, c = ticks.
     public static final int SCENE = 434, TREE = 435, STAKE = 436, TOWER = 437, STUMP = 438;
+    // SCENE's a = 10 * move + moment. S_FOREST 0 seal, 1 palm. S_STAKES 0 seal, 1 palm, 2 a row (b = how wide, c = which), 3 the flower.
+    // S_PRISON 0 the ground cracks (pos = middle, dir = from him to it), 1 rises, 2 the stakes inside, 3 comes down.
+    // S_SWAP 0 he is wood, 1 it bursts (dir = the place he comes out at), 2 the stake (pos = under the target, dir = its way).
+    public static final int S_FOREST = 1, S_STAKES = 2, S_PRISON = 3, S_SWAP = 4;
     // What goes in the id of the effects the new look takes the place of (see FzNet.SELO).
     public static final int SELO = -7434;
     public static final int LAST = 459;
     public static final double PU = 0.9, BUDDHA_Z = 6.5, TOP = 17.2, HEAD_Z = -0.65;
 
     private HsNet() {
+    }
+
+    static void scene(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity who, int move, int moment, net.minecraft.world.phys.Vec3 pos, net.minecraft.world.phys.Vec3 dir, double b, double c) {
+        SubNet.send(level, SCENE, who.getId(), pos, dir, move * 10 + moment, (float) b, (float) c);
     }
 
     // Everything sent inside is left out by whoever has the new look on.
