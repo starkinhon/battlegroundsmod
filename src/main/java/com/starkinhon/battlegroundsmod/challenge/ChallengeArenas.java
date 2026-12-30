@@ -513,6 +513,10 @@ public final class ChallengeArenas {
 
     public static void register() {
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onServerTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent event) -> {
+            UNFINISHED.forEach(Build::empty);
+            UNFINISHED.clear();
+        });
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onDeath);
         NeoForge.EVENT_BUS.addListener(ChallengeArenas::onLogin);
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> {
@@ -1436,6 +1440,7 @@ public final class ChallengeArenas {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         ArenaParty.tick(event.getServer());
+        finishLeft();
         if (SESSIONS.isEmpty()) {
             return;
         }
@@ -1901,6 +1906,7 @@ public final class ChallengeArenas {
             planetBuild.release();
             planetBuild = null;
         }
+        LEFT.clear();
         planetReady = false;
     }
 
@@ -2207,6 +2213,17 @@ public final class ChallengeArenas {
         return template == null ? null : new Placer(new Build(template, meta, center, level));
     }
 
+    // The builds people left halfway, finished one at a time (see Build.release).
+    private static final List<Build> LEFT = new ArrayList<>();
+    // The builds with chunks being filled for the first time: the game closing now saves them empty (see Build.empty).
+    private static final java.util.Set<Build> UNFINISHED = new java.util.HashSet<>();
+
+    private static void finishLeft() {
+        if (!LEFT.isEmpty() && LEFT.get(0).step(BUILD_NANOS)) {
+            LEFT.remove(0).release();
+        }
+    }
+
     private static final class Build {
         private final ArenaTemplate t;
         private final ArenaTemplate.Meta m;
@@ -2228,6 +2245,20 @@ public final class ChallengeArenas {
         private final BlockPos.MutableBlockPos edgePos = new BlockPos.MutableBlockPos();
         int chunkWaitTicks;
         int chunkCount;
+        // The chunks that were still empty (the first time in this arena): their blocks go straight into the chunk, with no
+        // light or neighbour work for each one, and heightmaps, block entities and light are worked out once at the end.
+        // One by one, the 3 to 5 million blocks of an arena left the light thread with 10 s of work, and the server stood
+        // still for all of it as soon as the player went in (Stark's PC, 2026-12-30).
+        private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.world.level.chunk.LevelChunk> fresh =
+                new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+        private final it.unimi.dsi.fastutil.longs.LongArrayList blockEntities = new it.unimi.dsi.fastutil.longs.LongArrayList();
+        private net.minecraft.world.level.chunk.LevelChunk freshAt;
+        private long freshKey = Long.MIN_VALUE;
+        private java.util.concurrent.CompletableFuture<?> light;
+        private int lightStage;
+        private int lightWait;
+        // The light is waited for this long at most (ticks); past it the players go in anyway.
+        private static final int LIGHT_WAIT = 600;
 
         Build(ArenaTemplate t, ArenaTemplate.Meta m, BlockPos c, ServerLevel level) {
             this.t = t;
@@ -2285,7 +2316,23 @@ public final class ChallengeArenas {
             BattlegroundsMod.LOGGER.warn("[arena] {} esperando chunks há {} ticks: faltam {}, primeiro {} {}: {}", t.id, chunkWaitTicks, missing, cx, cz, info);
         }
 
+        // The game is closing in the middle of the first build: its chunks are saved empty, so the next time starts clean.
+        private void empty() {
+            var biomes = level.registryAccess().registryOrThrow(Registries.BIOME);
+            for (net.minecraft.world.level.chunk.LevelChunk chunk : fresh.values()) {
+                chunk.clearAllBlockEntities();
+                java.util.Arrays.setAll(chunk.getSections(), i -> new net.minecraft.world.level.chunk.LevelChunkSection(biomes));
+                chunk.setLightCorrect(false);
+                chunk.setUnsaved(true);
+            }
+        }
+
         void release() {
+            if (phase >= 0 && phase < 6 && !fresh.isEmpty()) {
+                // left before it was ready: it is finished with nobody there, or it would stay half built and badly lit
+                LEFT.add(this);
+                return;
+            }
             if (ticketed) {
                 level.getChunkSource().removeRegionTicket(ARENA_TICKET, ticketAt, ticketRadius, ticketAt);
                 ticketed = false;
@@ -2297,7 +2344,20 @@ public final class ChallengeArenas {
                 return 0;
             }
             pos.set(x, y, z);
-            if (level.getBlockState(pos) != state) {
+            long key = net.minecraft.world.level.ChunkPos.asLong(x >> 4, z >> 4);
+            if (key != freshKey) {
+                freshKey = key;
+                freshAt = fresh.get(key);
+            }
+            if (freshAt != null) {
+                net.minecraft.world.level.chunk.LevelChunkSection section = freshAt.getSection(freshAt.getSectionIndex(y));
+                if (!(state.isAir() && section.hasOnlyAir()) && section.getBlockState(x & 15, y & 15, z & 15) != state) {
+                    section.setBlockState(x & 15, y & 15, z & 15, state, false);
+                    if (state.hasBlockEntity()) {
+                        blockEntities.add(pos.asLong());
+                    }
+                }
+            } else if (level.getBlockState(pos) != state) {
                 level.setBlock(pos, state, FLAGS);
             }
             if (phase == 0 && state.getFluidState().isSource()) {
@@ -2362,6 +2422,9 @@ public final class ChallengeArenas {
         // 2026-11-13). The ticks the placing scheduled are dropped at the end of every step: the water stays exactly as
         // the generator made it until a fight disturbs it.
         boolean step(long maxNanos) {
+            if (phase < 0 && LEFT.stream().anyMatch(b -> b.level == level && b.minCx <= maxCx && b.maxCx >= minCx && b.minCz <= maxCz && b.maxCz >= minCz)) {
+                return false;       // the same place is still being finished after someone left it
+            }
             placing++;
             try {
                 boolean ready = stepInner(maxNanos);
@@ -2405,6 +2468,8 @@ public final class ChallengeArenas {
                             return false;            // still loading: try again next tick
                         }
                         chunkCount = total;
+                        findFresh();
+                        UNFINISHED.add(this);
                         phase = 0;
                         cursor = 0;
                     }
@@ -2494,21 +2559,110 @@ public final class ChallengeArenas {
                         int w = maxCx - minCx + 1;
                         int total = w * (maxCz - minCz + 1);
                         if (cursor >= total) {
+                            for (int i = 0; i < blockEntities.size(); i++) {
+                                BlockPos at = BlockPos.of(blockEntities.getLong(i));
+                                level.getChunkAt(at).getBlockEntity(at, net.minecraft.world.level.chunk.LevelChunk.EntityCreationType.IMMEDIATE);
+                            }
                             if (!changed.isEmpty()) {
                                 level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
                             }
                             phase = 5;
-                            return true;
+                            cursor = 0;
+                            continue;
                         }
+                        finish(fresh.get(net.minecraft.world.level.ChunkPos.asLong(minCx + cursor % w, minCz + cursor / w)));
                         biome(minCx + cursor % w, minCz + cursor / w);
                         cursor++;
                         ops += 1500;
+                    }
+                    case 5 -> {
+                        // nobody goes in before the light is done: the server would stand still waiting for it
+                        if (!lit() && ++lightWait < LIGHT_WAIT) {
+                            return false;
+                        }
+                        // saved with the finished light: a copy saved halfway would come back without the light of its neighbours
+                        fresh.values().forEach(chunk -> chunk.setUnsaved(true));
+                        fresh.clear();
+                        UNFINISHED.remove(this);
+                        phase = 6;
+                        return true;
                     }
                     default -> {
                         return true;
                     }
                 }
             }
+        }
+
+        private void findFresh() {
+            for (int cx = minCx; cx <= maxCx; cx++) {
+                for (int cz = minCz; cz <= maxCz; cz++) {
+                    net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
+                    boolean empty = chunk.getBlockEntities().isEmpty() && level.getChunkSource().chunkMap.getPlayers(chunk.getPos(), false).isEmpty();
+                    for (net.minecraft.world.level.chunk.LevelChunkSection section : chunk.getSections()) {
+                        empty &= section.hasOnlyAir();
+                    }
+                    if (empty) {
+                        // The game may save it at any moment while it is being built. With the light marked as not done
+                        // (lightChunk marks it done), a chunk saved halfway is lit again when it loads instead of staying dark.
+                        chunk.setLightCorrect(false);
+                        fresh.put(chunk.getPos().toLong(), chunk);
+                    }
+                }
+            }
+        }
+
+        // What placing block by block would have kept up to date.
+        private void finish(net.minecraft.world.level.chunk.LevelChunk chunk) {
+            if (chunk == null) {
+                return;
+            }
+            net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(chunk, net.minecraft.world.level.chunk.status.ChunkStatus.FULL.heightmapsAfter());
+            chunk.initializeLightSources();
+            chunk.setUnsaved(true);
+        }
+
+        // The light of the fresh chunks, worked out once for each, in the order the game lights a new chunk: every one with
+        // its light off, every one told which sections have blocks, then the light let in. True when there is no light work
+        // left in the arena.
+        private boolean lit() {
+            if (light != null && !light.isDone()) {
+                return false;
+            }
+            net.minecraft.server.level.ThreadedLevelLightEngine engine = level.getChunkSource().getLightEngine();
+            List<java.util.concurrent.CompletableFuture<?>> work = new ArrayList<>();
+            switch (lightStage++) {
+                case 0 -> {
+                    for (net.minecraft.world.level.chunk.LevelChunk chunk : fresh.values()) {
+                        net.minecraft.world.level.ChunkPos at = chunk.getPos();
+                        for (int y = level.getMinSection(); y < level.getMaxSection(); y++) {
+                            engine.updateSectionStatus(net.minecraft.core.SectionPos.of(at, y), true);
+                        }
+                        engine.setLightEnabled(at, false);
+                        work.add(engine.waitForPendingTasks(at.x, at.z));
+                    }
+                }
+                case 1 -> fresh.values().forEach(chunk -> work.add(engine.initializeLight(chunk, false)));
+                case 2 -> fresh.values().forEach(chunk -> work.add(engine.lightChunk(chunk, false)));
+                case 3 -> {
+                    for (int cx = minCx; cx <= maxCx; cx++) {
+                        for (int cz = minCz; cz <= maxCz; cz++) {
+                            work.add(engine.waitForPendingTasks(cx, cz));
+                        }
+                    }
+                }
+                default -> {
+                    // someone who came close meanwhile got the chunk before it was ready
+                    for (net.minecraft.world.level.chunk.LevelChunk chunk : fresh.values()) {
+                        for (ServerPlayer near : level.getChunkSource().chunkMap.getPlayers(chunk.getPos(), false)) {
+                            near.connection.chunkSender.markChunkPendingToSend(chunk);
+                        }
+                    }
+                    return true;
+                }
+            }
+            light = java.util.concurrent.CompletableFuture.allOf(work.toArray(new java.util.concurrent.CompletableFuture[0]));
+            return false;
         }
 
         private void biome(int cx, int cz) {
