@@ -1414,7 +1414,7 @@ final class MakimaKit {
                 UltGl.copia(tela, copia);
                 tela.bindWrite(true);
                 UltGl.texture("uCena", copia.getColorTextureId());
-                UltGl.screen("makima_cinza", c, new Vals().set("uCz", (float) cl(cinza), (float) escuro, (float) visao).set("uClaro", .40f + .45f * noite), false);
+                UltGl.screen("makima_cinza", c, new Vals().set("uCz", (float) cl(cinza), (float) escuro, (float) visao).set("uClaro", .48f + .40f * noite), false);
             }
             for (Mao m : MAOS) {
                 Tinta.olho(m.v, m.onde, cam);
