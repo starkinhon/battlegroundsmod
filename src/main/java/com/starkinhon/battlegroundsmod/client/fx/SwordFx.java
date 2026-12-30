@@ -128,6 +128,7 @@ public final class SwordFx {
         MoonSlashRenderer.clear();
         MoonFormsRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.clear();
+        com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele.clear();
     }
 
     private static Vec3 unit(Vec3 v) {

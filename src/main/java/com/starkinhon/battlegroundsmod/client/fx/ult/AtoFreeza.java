@@ -325,7 +325,7 @@ abstract class AtoFreeza extends UltAto {
             case FzNet.RAJADA -> fase == 0 ? new AtoRajada(dono, pos, dir, agora) : null;
             case FzNet.BLITZ -> fase == 0 ? new AtoBlitz(dono, pos, dir, agora) : null;
             case FzNet.ONDA -> fase == 0 ? new AtoOnda(dono, pos, dir, b, agora) : null;
-            case FzNet.CHUVA -> fase == 0 ? new AtoChuva(dono, pos, dir, agora) : null;
+            case FzNet.CHUVA -> fase == 0 ? new AtoChuvaKi(dono, pos, dir, agora) : null;
             // who gets here late still sees the big blasts
             case FzNet.BOLA -> fase == 0 || fase == 3 ? new AtoMorte(dono, pos, dir, fase == 0 ? (int) b : -1, agora) : null;
             case FzNet.CORTE -> fase == 0 ? new AtoCorte(dono, pos, dir, (int) b, agora) : null;

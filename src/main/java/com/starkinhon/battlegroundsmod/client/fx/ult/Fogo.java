@@ -71,6 +71,8 @@ final class Fogo {
         private final boolean presa;
         private float ini = SEMPRE, fim = -SEMPRE;
         private Mesh m;
+        // one of Bills' colours (Energia) instead of fire
+        private int pal = -1;
 
         Fios(float sem, float frio, boolean presa) {
             this.sem = sem;
@@ -78,7 +80,13 @@ final class Fogo {
             this.presa = presa;
         }
 
+        Fios pal(int p) {
+            pal = p;
+            return this;
+        }
+
         void poe(Vector3f a, Vector3f b, float giro, float t, float dura, float comp, float g) {
+            livra();
             l.add(new float[] {a.x, a.y, a.z, b.x, b.y, b.z, giro, t, dura, comp, g});
             ini = Math.min(ini, t);
             fim = Math.max(fim, t + dura);
@@ -109,7 +117,7 @@ final class Fogo {
             if (alvo != null) {
                 v.set("uAlvo", alvo.x, alvo.y, alvo.z);
             }
-            a.desenha("sukuna_fio", m, l.size(), UltGl.SOLIDA, v);
+            a.desenha(pal < 0 ? "sukuna_fio" : "bills_fio", m, l.size(), UltGl.SOLIDA, v.set("uPal", pal));
         }
 
         void livra() {
@@ -163,13 +171,27 @@ final class Fogo {
         private final float sem, sobe;
         private float ini = SEMPRE, fim = -SEMPRE;
         private Mesh m;
+        private int pal = -1;
+        private float fica;
 
         Brasas(float sem, float sobe) {
             this.sem = sem;
             this.sobe = sobe;
         }
 
+        // fica: 1 = dust that keeps its colour as it goes, 0 = embers that cool
+        Brasas pal(int p, float fica) {
+            pal = p;
+            this.fica = fica;
+            return this;
+        }
+
+        int quantas() {
+            return l.size();
+        }
+
         void poe(Vector3f p, Vector3f v, float t, float dura, float g, float vai) {
+            livra();
             l.add(new float[] {p.x, p.y, p.z, v.x, v.y, v.z, t, dura, g, vai});
             ini = Math.min(ini, t);
             fim = Math.max(fim, t + dura);
@@ -196,7 +218,7 @@ final class Fogo {
                 m = new Mesh(new int[] {0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5})
                         .data(0, 3, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1).each(3, 4, p).each(5, 4, q).each(4, 3, c);
             }
-            a.desenha("sukuna_braseiro", m, l.size(), UltGl.SOLIDA, new Vals().mat("uLug", lugar).set("uLim", ate < 0 ? SEMPRE : ate).set("uK", t).set("uSobe", sobe));
+            a.desenha(pal < 0 ? "sukuna_braseiro" : "bills_brasa", m, l.size(), UltGl.SOLIDA, new Vals().set("uPal", pal).set("uFica", fica).mat("uLug", lugar).set("uLim", ate < 0 ? SEMPRE : ate).set("uK", t).set("uSobe", sobe));
         }
 
         void livra() {

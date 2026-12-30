@@ -253,6 +253,18 @@ public final class DevComandos {
             }
             return 1;
         })));
+        // Makima: as almas que ela guarda pro V (/dev makima almas gojo,sukuna) e o Ritual já escrito, sem abrir a folha
+        // (/dev makima ritual <quem> [linhas])
+        root.then(Commands.literal("makima")
+                .then(Commands.literal("almas").then(Commands.argument("quais", StringArgumentType.greedyString()).executes(c -> {
+                    com.starkinhon.battlegroundsmod.power.powers.makima.Almas.give(c.getSource().getPlayerOrException(),
+                            List.of(StringArgumentType.getString(c, "quais").split(",")));
+                    return 1;
+                })))
+                .then(Commands.literal("ritual").then(Commands.argument("quem", EntityArgument.entity())
+                        .executes(c -> ritual(c, 1))
+                        .then(Commands.argument("linhas", IntegerArgumentType.integer(1, 3))
+                                .executes(c -> ritual(c, IntegerArgumentType.getInteger(c, "linhas")))))));
         root.then(Commands.literal("arsenal").executes(c -> {
             SoulsDev.log("arsenal " + c.getSource().getPlayerOrException().getData(ModAttachments.ARSENAL));
             return 1;
@@ -486,6 +498,28 @@ public final class DevComandos {
             }
         }
         return n;
+    }
+
+    private static int ritual(CommandContext<CommandSourceStack> c, int linhas) throws CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        if (!(EntityArgument.getEntity(c, "quem") instanceof LivingEntity alvo)) {
+            return 0;
+        }
+        try {
+            java.lang.reflect.Method m = com.starkinhon.battlegroundsmod.power.powers.makima.Ritual.class.getDeclaredMethod("run",
+                    LivingEntity.class, ServerLevel.class, List.class);
+            m.setAccessible(true);
+            Tasks.as(p, () -> {
+                try {
+                    m.invoke(null, p, p.serverLevel(), java.util.Collections.nCopies(linhas, alvo));
+                } catch (ReflectiveOperationException erro) {
+                    falhar(c.getSource(), "ritual: " + erro);
+                }
+            });
+        } catch (ReflectiveOperationException erro) {
+            falhar(c.getSource(), "ritual: " + erro);
+        }
+        return 1;
     }
 
     private static void chama(String classe, String metodo, LivingEntity quem, ServerLevel level) throws ReflectiveOperationException {
