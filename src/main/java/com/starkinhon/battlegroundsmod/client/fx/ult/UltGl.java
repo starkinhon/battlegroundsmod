@@ -57,13 +57,14 @@ final class UltGl {
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
             "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa",
             "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo",
-            "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "sukuna_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho"};
+            "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "corte_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho",
+            "lua_lamina", "lua_lasca", "lua_foice"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
-            {6, "iC"}, {7, "iD"}, {8, "iN"}, {9, "iA"}, {10, "iB"}};
+            {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7, "uAtlas", 8, "uLuzes", 9);
 
@@ -439,6 +440,31 @@ final class UltGl {
         GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, from, size, many, GL11.GL_RED, GL11.GL_FLOAT, b);
         MemoryUtil.memFree(b);
         GlStateManager._bindTexture(0);
+    }
+
+    // Four numbers per pixel, exact: what a shader reads by place (LuaPele: where each cut passes).
+    static int fita(int w, int h) {
+        int id = floats(1);
+        GlStateManager._bindTexture(id);
+        GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_RGBA32F, w, h, 0, GL11.GL_RGBA, GL11.GL_FLOAT, null);
+        GlStateManager._bindTexture(0);
+        return id;
+    }
+
+    // The piece x, y, w, h of it again, from the whole picture (largura pixels wide) in dado.
+    static void fita(int texture, int largura, int x, int y, int w, int h, FloatBuffer dado) {
+        GlStateManager._bindTexture(texture);
+        unpack();
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, largura);
+        GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, x, y, w, h, GL11.GL_RGBA, GL11.GL_FLOAT, dado.slice((y * largura + x) * 4, dado.capacity() - (y * largura + x) * 4));
+        GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
+        GlStateManager._bindTexture(0);
+    }
+
+    static void larga(int texture) {
+        if (texture != 0) {
+            GlStateManager._deleteTexture(texture);
+        }
     }
 
     // the game leaves these as its last upload wanted them

@@ -14,6 +14,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonForms;
 import com.starkinhon.battlegroundsmod.power.powers.kokushibo.MoonTime;
+import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
@@ -60,6 +61,11 @@ public final class MoonFormsRenderer {
     public static void receive(int code, Vec3 feet, Vec3 look, int seed, int casterId) {
         boolean full = code >= 100;
         int form = code % 100;
+        if (LuaPele.desenha(form)) {
+            // the new look (Stark 2026-12-30); what is below stays for low quality, shader packs and the 16th
+            LuaPele.forma(form, feet, look, seed, full, casterId);
+            return;
+        }
         MoonForms.Basis basis = MoonForms.basis(form, feet, look);
         MoonForms.Form shape;
         if (form == 16) {

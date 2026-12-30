@@ -65,7 +65,12 @@ final class MoonFormsAwakened {
 
     static Ribbon blade(Arc o, double t, int n, double hw) {
         Ribbon rb = o.ribbon(t, n, 0);
-        return new Ribbon(rb.p, rb.a, hw, rb.head, rb.tail, rb.bandA, rb.seed, rb.len, 1);
+        Ribbon b = new Ribbon(rb.p, rb.a, hw, rb.head, rb.tail, rb.bandA, rb.seed, rb.len, 1).times(rb.t0, rb.sweep, rb.die, rb.burn);
+        b.turn = rb.turn;
+        b.cx = rb.cx;
+        b.cz = rb.cz;
+        b.lift = rb.lift;
+        return b;
     }
 
     static double gauss(double t, double at, double w) {
@@ -79,6 +84,7 @@ final class MoonFormsAwakened {
     static final class Form7 extends Form {
         static final class Wave {
             double th, r0, l, bend, hw, t0, dur, seed, die;
+            double[][] p, a;
             boolean big;
         }
 
@@ -143,6 +149,8 @@ final class MoonFormsAwakened {
             }
         }
 
+        private double[][] ringP, ringA;
+
         static double[] at(Wave w, double s) {
             double a = w.th + w.bend * s * s, d = w.r0 + w.l * s;
             return v(Math.sin(a) * d, 0, Math.cos(a) * d);
@@ -158,13 +166,15 @@ final class MoonFormsAwakened {
             double h0 = outCubic(clamp01((t - RING_T0) / RING_SWEEP)), ba0 = 1 - clamp01((t - RING_DIE) / .3);
             if (h0 > 0 && ba0 > 0) {
                 int n = 72;
-                double[][] p = new double[n + 1][], a = new double[n + 1][];
-                for (int i = 0; i <= n; i++) {
+                double[][] p = ringP == null ? new double[n + 1][] : ringP, a = ringP == null ? new double[n + 1][] : ringA;
+                for (int i = 0; i <= n && ringP == null; i++) {
                     double ang = -Math.PI / 2 + i / (double) n * Math.PI * 2;
                     p[i] = v(Math.cos(ang) * RING_R, RING_Y, Math.sin(ang) * RING_R);
                     a[i] = v(Math.cos(ang), 0, Math.sin(ang));
                 }
-                rs.add(new Ribbon(p, a, RING_HW, h0 * 1.05, inOut(clamp01((t - RING_DIE + .3) / .5)) * .98, ba0, 3.3, 3.6, 0));
+                ringP = p;
+                ringA = a;
+                rs.add(new Ribbon(p, a, RING_HW, h0 * 1.05, inOut(clamp01((t - RING_DIE + .3) / .5)) * .98, ba0, 3.3, 3.6, 0).times(RING_T0, RING_SWEEP, RING_DIE - .3, .5));
             }
             for (Wave w : waves) {
                 double h = head(w, t), ba = 1 - clamp01((t - w.die - .25) / .3);
@@ -172,13 +182,15 @@ final class MoonFormsAwakened {
                     continue;
                 }
                 int n = 56;
-                double[][] p = new double[n + 1][], a = new double[n + 1][];
-                for (int i = 0; i <= n; i++) {
+                double[][] p = w.p == null ? new double[n + 1][] : w.p, a = w.p == null ? new double[n + 1][] : w.a;
+                for (int i = 0; i <= n && w.p == null; i++) {
                     double[] q = at(w, i / (double) n);
                     p[i] = v(q[0], w.hw, q[2]);
                     a[i] = v(0, 1, 0);
                 }
-                rs.add(new Ribbon(p, a, w.hw, h, inOut(clamp01((t - w.die + .25) / .6)), ba, w.seed, w.l / 4 / SC, 3));
+                w.p = p;
+                w.a = a;
+                rs.add(new Ribbon(p, a, w.hw, h, inOut(clamp01((t - w.die + .25) / .6)), ba, w.seed, w.l / 4 / SC, 3).times(w.t0, w.dur, w.die - .25, .6));
             }
             List<Moon> ms = new ArrayList<>();
             for (M m : moons) {
@@ -552,7 +564,7 @@ final class MoonFormsAwakened {
                         p[i] = onDisc(s, t, ang, rad);
                         a[i] = v(0, Math.sin(ang), Math.cos(ang));
                     }
-                    rs.add(new Ribbon(p, a, q.hw, g * 1.02, (1 - f) * .9, f, q.seed, q.span * rad / 4.5 / SC, 1));
+                    rs.add(new Ribbon(p, a, q.hw, g * 1.02, (1 - f) * .9, f, q.seed, q.span * rad / 4.5 / SC, 1).times(s.t0, .3, s.die, .35));
                 }
                 for (Tooth m : s.teeth) {
                     double ang = m.a + big, rad = s.r * m.out * (.6 + .4 * g);
@@ -677,6 +689,11 @@ final class MoonFormsAwakened {
                 s.delay = r.next() * .6;
                 sparks.add(s);
             }
+        }
+
+        @Override
+        void still() {
+            still(arcs);
         }
 
         @Override

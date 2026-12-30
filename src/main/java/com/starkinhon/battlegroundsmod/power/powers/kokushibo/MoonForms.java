@@ -38,6 +38,20 @@ public final class MoonForms {
             this.shape = shape;
         }
 
+        // For the drawing only (client/fx/ult/LuaPele). When it is born, how long it takes to sweep, when it starts to burn
+        // away and for how long, in the form's seconds.
+        public double t0, sweep, die, burn;
+        // How far p and a still have to be turned about the upright axis through (cx, cz) and lifted (Form.still).
+        public double turn, cx, cz, lift;
+
+        Ribbon times(double t0, double sweep, double die, double burn) {
+            this.t0 = t0;
+            this.sweep = sweep;
+            this.die = die;
+            this.burn = burn;
+            return this;
+        }
+
         // Whether the point s of the cut is drawn right now (between its burnt tail and its point).
         public boolean drawn(double s) {
             if (bandA <= 0.05 || shape == 2) {
@@ -91,6 +105,17 @@ public final class MoonForms {
         }
 
         public abstract Frame frame(double t);
+
+        // For the drawing only: cuts that just turn or rise keep the same points from frame to frame, and say in the ribbon
+        // how far they turned and rose, so nothing of them has to be worked out or sent again.
+        void still() {
+        }
+
+        static void still(List<Arc> cuts) {
+            for (Arc o : cuts) {
+                o.still = true;
+            }
+        }
     }
 
     // The awakened forms of the stretched sword (MoonFormsAwakened).
@@ -100,6 +125,7 @@ public final class MoonForms {
 
     public static Form create(int form, int seed) {
         return switch (form) {
+            case 1 -> new Form1(seed);
             case 2 -> new Form2(seed);
             case 3 -> new Form3(seed);
             case 5 -> new Form5(seed);
@@ -265,9 +291,19 @@ public final class MoonForms {
             }
         }
 
+        // How long the cuts are still drawn past the attack's end, burning away.
+        private double extra;
+
+        // The form for the drawing: its cuts burn to the end, and those that only turn keep their points (Form.still).
+        public Linger drawn() {
+            extra = 1.5;
+            base.still();
+            return this;
+        }
+
         @Override
         public Frame frame(double t) {
-            Frame fr = t <= base.end ? base.frame(t) : new Frame(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), 0, 0);
+            Frame fr = t <= base.end + extra ? base.frame(t) : new Frame(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), 0, 0);
             if (live) {
                 stream(fr, t);
             }
@@ -518,7 +554,7 @@ public final class MoonForms {
                     p[i] = q[0];
                     a[i] = q[1];
                 }
-                rs.add(new Ribbon(p, a, c.hw, h, tail(c, t), bandA(c, t), c.seed, c.turns * 2.6, 0));
+                rs.add(new Ribbon(p, a, c.hw, h, tail(c, t), bandA(c, t), c.seed, c.turns * 2.6, 0).times(c.t0, .38, c.tail, .8));
             }
             List<Moon> ms = new ArrayList<>();
             for (M m : moons) {
@@ -707,7 +743,7 @@ public final class MoonForms {
                     p[i] = q[0];
                     a[i] = q[1];
                 }
-                rs.add(new Ribbon(p, a, b.hw, h, tail(b, t), bandA(b, t), b.seed, b.R * b.span / 4.5, 1));
+                rs.add(new Ribbon(p, a, b.hw, h, tail(b, t), bandA(b, t), b.seed, b.R * b.span / 4.5, 1).times(b.t0, .1, b.die, .3));
                 // a short streak behind the blade, along its curved path, so the trajectories read
                 if (t > b.tl + .03) {
                     int mm = 14;
@@ -753,6 +789,8 @@ public final class MoonForms {
     static final class Arc {
         double[] c, n, e1, e2;
         double R, r1, a0, span, hw, t0, sweep, tail, bank, spinY, seed;
+        boolean still;
+        private double[][] keptP, keptA;
 
         Arc init() {
             double[] ref = Math.abs(n[1]) > .9 ? v(1, 0, 0) : v(0, 1, 0);
@@ -762,12 +800,15 @@ public final class MoonForms {
         }
 
         double[][] point(double u, double t, double off, double lift) {
+            return turned(u, spinY * Math.max(0, t - t0), off, lift);
+        }
+
+        private double[][] turned(double u, double sy, double off, double lift) {
             double a = a0 + span * u, rad = R + (r1 - R) * u;
             double[] radial = add(mul(e1, Math.cos(a)), mul(e2, Math.sin(a)));
             double[] across = norm(add(mul(radial, Math.cos(bank)), mul(n, Math.sin(bank))));
             double[] p = add(mul(radial, rad), mul(across, off));
             p = add(p, mul(n, lift));
-            double sy = spinY * Math.max(0, t - t0);
             if (sy != 0) {
                 double cs = Math.cos(sy), sn = Math.sin(sy);
                 p = v(cs * p[0] - sn * p[2], p[1], sn * p[0] + cs * p[2]);
@@ -793,13 +834,30 @@ public final class MoonForms {
         }
 
         Ribbon ribbon(double t, int n, double dy) {
-            double[][] p = new double[n + 1][], a = new double[n + 1][];
-            for (int i = 0; i <= n; i++) {
-                double[][] q = point(i / (double) n, t, 0, 0);
-                p[i] = add(q[0], v(0, dy, 0));
-                a[i] = q[1];
+            boolean keep = still || spinY == 0 && dy == 0;
+            double sy = spinY * Math.max(0, t - t0);
+            double[][] p = keep ? keptP : null, a = keep ? keptA : null;
+            if (p == null || p.length != n + 1) {
+                p = new double[n + 1][];
+                a = new double[n + 1][];
+                for (int i = 0; i <= n; i++) {
+                    double[][] q = turned(i / (double) n, keep ? 0 : sy, 0, 0);
+                    p[i] = keep ? q[0] : add(q[0], v(0, dy, 0));
+                    a[i] = q[1];
+                }
+                if (keep) {
+                    keptP = p;
+                    keptA = a;
+                }
             }
-            return new Ribbon(p, a, hw, head(t), tailAt(t), bandA(t), seed, Math.abs(span) * R / 4.5, 0);
+            Ribbon rb = new Ribbon(p, a, hw, head(t), tailAt(t), bandA(t), seed, Math.abs(span) * R / 4.5, 0).times(t0, sweep, tail, .8);
+            if (still) {
+                rb.turn = sy;
+                rb.cx = c[0];
+                rb.cz = c[2];
+                rb.lift = dy;
+            }
+            return rb;
         }
     }
 
@@ -915,6 +973,11 @@ public final class MoonForms {
                     barrage.add(b);
                 }
             }
+        }
+
+        @Override
+        void still() {
+            still(cuts);
         }
 
         static double jumpY(double t) {
@@ -1059,5 +1122,105 @@ public final class MoonForms {
             }
             return new Frame(rs, ms, new ArrayList<>(), flash, shake);
         }
+    }
+
+    // =====================================================================================================
+    // 1st form, YAMIZUKI: YORU NO MIYA, for the drawing only (YoruNoMiya cuts by its own arc): the draw leaves one crescent cut
+    // round in front of him with its chains of moons, on the plane YoruNoMiya.frame lays down (basis1).
+    // =====================================================================================================
+    static final class Form1 extends Form {
+        static final double SC = YoruNoMiya.SCALE, R0 = YoruNoMiya.R, A0 = 200 * D, SPAN = -265 * D, T0 = .10, SWEEP = .30, TAIL = .95;
+        static final int MOONS = 40;
+
+        record M(double u, double off, double r, double rot, double spin, double thin, double cut, double out, double delay, double die, int idx) {
+        }
+
+        final double[] x, y, c = {0, EYE + YoruNoMiya.RISE, YoruNoMiya.AHEAD};
+        final List<M> moons = new ArrayList<>();
+        private double[][] p, a;
+
+        Form1(int seed) {
+            super(2.35);
+            Vec3[] fr = YoruNoMiya.frame(Vec3.ZERO, new Vec3(0, 0, 1));
+            x = v(fr[2].x, fr[2].y, fr[2].z);
+            y = v(fr[3].x, fr[3].y, fr[3].z);
+            Rng r = new Rng(seed);
+            for (int k = 0; k < 13 && moons.size() < MOONS; k++) {
+                double u = (k + .25 + r.next() * .5) / 13 * .96 + .02;
+                double off = (r.next() < .62 ? 1 : -1) * (.035 + r.next() * .10), size = .06 + Math.pow(r.next(), 1.3) * .11, du = 0;
+                int n = 2 + (int) Math.floor(r.next() * 2.4);
+                for (int i = 0; i < n && moons.size() < MOONS; i++) {
+                    double uu = Math.min(.99, u + du), rot = (r.next() * 2 - 1) * 2.4, spin = (r.next() * 2 - 1) * .6, thin = .42 + r.next() * .22;
+                    double cut = .97 + r.next() * .06, out = (r.next() * .5 + .5) * Math.signum(off), delay = r.next() * .04, die = 1.05 + uu * .5 + r.next() * .18;
+                    moons.add(new M(uu, off, size * SC, rot, spin, thin, cut, out, delay, die, moons.size()));
+                    du += size * 1.25 / R0 * .5 + r.next() * .02;
+                    off += (r.next() * 2 - 1) * size * .9;
+                    size *= .62 + r.next() * .18;
+                }
+            }
+        }
+
+        // The way its moons face.
+        double[] normal() {
+            return norm(cross(x, y));
+        }
+
+        private double[] radial(double u) {
+            double k = A0 + SPAN * u;
+            return add(mul(x, Math.cos(k)), mul(y, Math.sin(k)));
+        }
+
+        private double[] at(double u, double off) {
+            return add(c, mul(radial(u), (R0 * (1 + .07 * u) + off) * SC));
+        }
+
+        @Override
+        public Frame frame(double t) {
+            List<Ribbon> rs = new ArrayList<>();
+            List<Moon> ms = new ArrayList<>();
+            double h = outCubic(clamp01((t - T0) / SWEEP));
+            if (h > 0) {
+                int n = 120;
+                if (p == null) {
+                    p = new double[n + 1][];
+                    a = new double[n + 1][];
+                    for (int i = 0; i <= n; i++) {
+                        p[i] = at(i / (double) n, 0);
+                        a[i] = radial(i / (double) n);
+                    }
+                }
+                double burnt = clamp01((t - TAIL) / .85);
+                rs.add(new Ribbon(p, a, .075 * SC, h, inOut(burnt), 1, 4.2, 265 * D * R0 * SC / 4.5, 0).times(T0, SWEEP, TAIL, .85));
+            }
+            for (M m : moons) {
+                double life = t - (T0 + SWEEP * (1 - Math.cbrt(1 - Math.min(m.u(), .9999)))) - m.delay();
+                if (life <= 0) {
+                    continue;
+                }
+                double diss = clamp01((t - m.die()) / .45);
+                ms.add(new Moon(at(m.u(), m.off() + outCubic(clamp01(life / 1.3)) * .045 * m.out()), m.r() * outBack(clamp01(life / .16)) * (1 + diss * .12),
+                        m.rot() + m.spin() * outCubic(clamp01(life / 1.6)), m.thin(), 1, diss, m.cut(), m.idx()));
+            }
+            return new Frame(rs, ms, new ArrayList<>(), 0, 0);
+        }
+    }
+
+    // How high his eyes are in the pages' space.
+    static final double EYE = 1.62;
+
+    // The 1st form's space: it leans up and down with his look, round his eyes (as YoruNoMiya.frame).
+    public static Basis basis1(Vec3 eye, Vec3 look) {
+        Vec3 l = look.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : look.normalize();
+        double most = Math.toRadians(YoruNoMiya.MAX_PITCH), pitch = Math.max(-most, Math.min(most, Math.asin(Math.max(-1, Math.min(1, l.y)))));
+        Vec3 flat = new Vec3(l.x, 0, l.z);
+        flat = flat.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : flat.normalize();
+        Vec3 up = new Vec3(0, 1, 0), left = up.cross(flat).normalize();
+        Vec3 fwd = flat.scale(Math.cos(pitch)).add(up.scale(Math.sin(pitch))), u = up.scale(Math.cos(pitch)).subtract(flat.scale(Math.sin(pitch)));
+        return new Basis(eye.subtract(u.scale(EYE)), left, u, fwd);
+    }
+
+    // The one way all the moons of a form face, if they do (the 1st's), or null.
+    public static double[] facing(Form f) {
+        return (f instanceof Linger pousa ? pousa.base() : f) instanceof Form1 one ? one.normal() : null;
     }
 }
