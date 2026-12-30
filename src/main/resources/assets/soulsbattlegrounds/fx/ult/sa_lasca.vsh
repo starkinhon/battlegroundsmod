@@ -1,0 +1,7 @@
+#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+// Little stones of the ground: they spin, fall, stop on the floor and sink (from forja/saitama-remake by mod/extrair-saitama.js: change the page, not this file).
+float pot(float a,float b){ return pow(max(abs(a),1e-7),b); } vec2 pot(vec2 a,vec2 b){ return pow(max(abs(a),1e-7),b); } vec3 pot(vec3 a,vec3 b){ return pow(max(abs(a),1e-7),b); }
+uniform mat4 projectionMatrix,viewMatrix; in vec3 position; in vec3 normal;
+in vec4 iC,iN; in vec4 iA; in vec2 iB; uniform float uK,uGr; out vec3 vW,vN,vC; void main(){ float q=uK-iN.w, s=iC.w; vec3 p=iC.xyz+iN.xyz*(1.-exp(-q*.35))/.35; p.y-=.5*uGr*q*q; float ch=iB.y, bate=step(p.y,ch); float dis=iN.y+sqrt(max(iN.y*iN.y+2.*uGr*(iC.y-ch),0.)), tq=dis/uGr, qq=min(q,tq); p.xz=iC.xz+iN.xz*(1.-exp(-qq*.35))/.35; p.y=max(p.y,ch+iB.x*.25); float k=q/iA.w; float z=q<=0.||k>=1.?0.:iB.x*smoothstep(0.,.04,q)*(1.-smoothstep(.75,1.,k)); float a=s*40.+qq*(4.+9.*s), b=s*77.+qq*(3.+8.*fract(s*9.)); vec3 X=vec3(cos(a),sin(a)*cos(b),sin(a)*sin(b)), Y=normalize(cross(X,vec3(sin(b),.3,cos(b)))), Z=cross(X,Y); vec3 e=position*vec3(1.,.55+.5*fract(s*13.),.7+.6*fract(s*5.))*z; vec3 w=p+X*e.x+Y*e.y+Z*e.z; vW=w; vN=X*normal.x+Y*normal.y+Z*normal.z; vC=iA.rgb; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }

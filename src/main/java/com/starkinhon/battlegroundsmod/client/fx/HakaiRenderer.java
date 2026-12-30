@@ -9,6 +9,10 @@ import java.util.Map;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+import com.starkinhon.battlegroundsmod.power.powers.bills.HakaiBola;
+import com.starkinhon.battlegroundsmod.power.powers.bills.Hakaizinho;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -50,13 +54,18 @@ public final class HakaiRenderer {
 
     public static void ball(int id, int mode, Vec3 pos, int target, float radius, boolean awakened) {
         if (mode == 2) {
-            BALLS.remove(id);
+            Ball gone = BALLS.remove(id);
+            if (gone != null) {
+                gone.track().end();
+            }
             return;
         }
         long now = ScreenFx.now();
         Ball old = BALLS.get(id);
         if (old == null) {
-            BALLS.put(id, new Ball(mode, new SmoothTrack(pos, radius), target, now, now));
+            SmoothTrack track = new SmoothTrack(pos, radius);
+            BALLS.put(id, new Ball(mode, track, target, now, now));
+            UltCena.hakai(track);
             return;
         }
         old.track().push(pos, radius);
@@ -64,6 +73,7 @@ public final class HakaiRenderer {
     }
 
     public static void shot(Vec3 start, Vec3 velocity, int ticks, boolean awakened) {
+        UltCena.hakaizinho(start, velocity, Math.max(1, ticks));
         SHOTS.add(new Shot(start, velocity, Math.max(1, ticks), ScreenFx.now()));
     }
 
@@ -80,6 +90,7 @@ public final class HakaiRenderer {
     }
 
     public static void clear() {
+        BALLS.values().forEach(b -> b.track().end());
         BALLS.clear();
         SHOTS.clear();
     }
@@ -92,13 +103,20 @@ public final class HakaiRenderer {
             return;
         }
         // A ball the server stopped talking about (out of range, say) goes away on its own.
-        BALLS.values().removeIf(b -> now - b.updated() > 6);
+        BALLS.values().removeIf(b -> {
+            boolean lost = now - b.updated() > 6;
+            if (lost) {
+                b.track().end();
+            }
+            return lost;
+        });
         SHOTS.removeIf(s -> now - s.born() > s.ticks() + 1);
         Camera view = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vector3f left = new Vector3f(view.getLeftVector());
         Vector3f up = new Vector3f(view.getUpVector());
         Vector3f look = new Vector3f(view.getLookVector());
-        for (Map.Entry<Integer, Ball> entry : BALLS.entrySet()) {
+        // (the big ults' scene draws them itself)
+        for (Map.Entry<Integer, Ball> entry : UltCena.cobre(HakaiBola.SKILL) ? Map.<Integer, Ball>of().entrySet() : BALLS.entrySet()) {
             Ball b = entry.getValue();
             float age = (float) (now - b.born());
             b.track().sample(now);
@@ -111,7 +129,7 @@ public final class HakaiRenderer {
                 glowTrapped(target.getPosition(partial).subtract(camera).toVector3f(), target.getBbHeight(), target.getBbWidth(), age, seed);
             }
         }
-        for (Shot s : SHOTS) {
+        for (Shot s : UltCena.cobre(Hakaizinho.SKILL) ? List.<Shot>of() : SHOTS) {
             double age = now - s.born();
             if (age < 0 || age > s.ticks()) {
                 continue;
@@ -122,7 +140,7 @@ public final class HakaiRenderer {
 
     // After the glow layer: the dark rim and the black aura lines going around the balls.
     static void overlay(Vec3 camera, double now, float partial) {
-        if (BALLS.isEmpty()) {
+        if (BALLS.isEmpty() || UltCena.cobre(HakaiBola.SKILL)) {
             return;
         }
         Vector3f look = new Vector3f(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector());

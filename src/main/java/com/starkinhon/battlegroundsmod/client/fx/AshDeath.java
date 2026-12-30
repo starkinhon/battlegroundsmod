@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
 import com.starkinhon.battlegroundsmod.fx.ModParticles;
 import com.starkinhon.battlegroundsmod.skill.HakaiSpec;
 
@@ -55,6 +56,9 @@ public final class AshDeath {
 
     private record Hakai(int sparks, float rise, float wind, float[] color, float[] white) {
     }
+
+    // how fast a body killed by the Decadência falls apart, from the touch out (blocks a second; souls_ash, style 3)
+    private static final double DESFAZ = 2.8;
 
     private static final Map<Integer, Ash> ASHES = new HashMap<>();
     // the bodies exorcised (the Jujutsu curses, style 4): darken, then evaporate from the top down (CurseVapor)
@@ -131,6 +135,10 @@ public final class AshDeath {
         }
         int age = (int) (ScreenFx.now() - a.start());
         ASHES.put(entityId, new Ash(a.entity(), a.start(), a.windYaw(), a.burn(), age, age + 30, age + 36, null, false, a.decay()));
+        if (ShigPele.on()) {
+            Decay d = a.decay();
+            ShigPele.desfaz(a.entity(), a.entity().position().add(d.tx(), d.ty(), d.tz()), DESFAZ);
+        }
     }
 
     // Lived through it: the grey fades back over a second.
@@ -209,7 +217,9 @@ public final class AshDeath {
             return gone;
         });
         for (Ash ash : ASHES.values()) {
-            if (ash.decay() != null) {
+            if (ash.decay() != null && ShigPele.on()) {
+                continue; // its plates and its dust are the remake's
+            } else if (ash.decay() != null) {
                 decayDust(level, ash, (int) (now - ash.start()));
             } else if (EXORCISED.contains(ash.entity().getId())) {
                 // no particles: the vapour is CurseVapor's volume (Stark 2026-11-14)
@@ -439,7 +449,7 @@ public final class AshDeath {
                 shader.safeGetUniform("Burn").set(burn);
                 shader.safeGetUniform("Progress").set(progress);
                 shader.safeGetUniform("Style").set(exorcised ? 4f : ash.decay() != null ? 3f : ash.stone() ? 2f : ash.hakai() != null ? 1f : 0f);
-                if (exorcised) {
+                if (exorcised || ash.decay() != null) {
                     // its light where it lies, so a curse dying at night is not lit up (the shader has no lightmap)
                     int packed = dispatcher.getPackedLightCoords(entity, partial);
                     float sky = net.minecraft.client.renderer.LightTexture.sky(packed) / 15f;

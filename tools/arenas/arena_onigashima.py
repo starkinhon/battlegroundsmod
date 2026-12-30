@@ -308,6 +308,6 @@ def onigashima():
     v = g.to_vox()
     meta = dict(universo='onepiece', personagem='Joy Boy', lugar='Onigashima', nome='Topo de Onigashima',
                 canon='O topo de Onigashima, a ilha que o Kaido carregou pelo céu em cima das nuvens de fogo, onde o Luffy de Gear 5 derrubou ele.',
-                R=R, altura=90, raioFixo=True, fundo=True, aberto=True, ceu=['#5b78b8', '#f7b98a'], neblina=[190, 520],
+                R=R, altura=90, raioFixo=True, fundo=True, aberto=True, ceu=['#141833', '#171b33'], luz=[0.7, 0.72, 0.9], neblina=[190, 520],
                 queda=-DEEP - 6, jogador=[0, 1, 24], desafiante=[0, 1, -24], camLado=[92, 62, 128], alvoY=8)
     return v, meta

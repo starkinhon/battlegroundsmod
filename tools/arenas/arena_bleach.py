@@ -380,7 +380,7 @@ def karakura_falsa():
 
     meta = dict(universo='bleach', personagem='Aizen', lugar='Karakura falsa', nome='Karakura Falsa',
                 canon='A cópia de Karakura que a Divisão Kidō pôs no lugar da cidade de verdade, onde o Aizen lutou contra o Gotei 13: casas baixas, ruas cortadas em linha reta, os quatro pilares nos cantos e a Garganta aberta no céu.',
-                R=R, altura=40, ceu=['#6ea6dc', '#d3e2ee'], neblina=[90, 280],
+                R=R, altura=40, ceu=['#5fb4cc', '#a8e6e8'], neblina=[170, 420],
                 jogador=[0, 1, 26], desafiante=[0, 1, -24], camLado=[52, 30, 66], alvoY=10,
                 flutua=[(gx - 10, gy - 28, gz - 1, gx + 10, gy + 28, gz + 1)])        # the Garganta in the sky
     return v, meta

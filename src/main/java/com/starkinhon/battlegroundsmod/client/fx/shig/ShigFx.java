@@ -4,6 +4,7 @@ package com.starkinhon.battlegroundsmod.client.fx.shig;
 
 import com.starkinhon.battlegroundsmod.client.fx.AshDeath;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
+import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
 import com.starkinhon.battlegroundsmod.power.powers.shigaraki.Shigaraki;
 
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,14 @@ public final class ShigFx {
     }
 
     public static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        TentacleFx.prepare();
+        if (ShigPele.on()) {
+            ShigPele.prepara();
+            if (novo(kind, id, pos, dir, a, b, c)) {
+                return;
+            }
+        } else {
+            TentacleFx.prepare();
+        }
         switch (kind) {
             case Shigaraki.SEED -> DecayBlocks.seed(id, pos, dir, a, b, c > 0.5f);
             case Shigaraki.BODY -> {
@@ -68,12 +76,38 @@ public final class ShigFx {
         }
     }
 
+    // The look of the remake (client/fx/ult/ShigPele). False: that message is still the old look's, or both's.
+    private static boolean novo(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        int m = Math.round(a);
+        switch (kind) {
+            case Shigaraki.TOUCH -> ShigPele.toque(id, pos, dir, a > 0.5f, b > 0.5f);
+            case Shigaraki.SCREAM -> ShigPele.grito(id, pos, dir, a > 0.5f);
+            case Shigaraki.TRAP -> ShigPele.maos(id, pos, dir, m);
+            case Shigaraki.ABSORB -> ShigPele.rouba(id, dir, m, b, c);
+            case Shigaraki.USE -> ShigPele.usa(id, pos, dir, m, Math.round(b));
+            case Shigaraki.TENTACLES -> ShigPele.tentaculos(id, pos, dir, a > 0.5f, Math.round(b));
+            case Shigaraki.SEED -> {
+                ShigPele.semente(id, pos);
+                return false;
+            }
+            case Shigaraki.REGEN -> {
+                ShigPele.volta(id, b > 0.5f);
+                return false;
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public static boolean active() {
-        return DecayBlocks.active() || TentacleFx.active() || ScreamFx.active() || TrapFx.active() || AbsorbFx.active() || RegenFx.active()
+        return ShigPele.active() || DecayBlocks.active() || TentacleFx.active() || ScreamFx.active() || TrapFx.active() || AbsorbFx.active() || RegenFx.active()
                 || EndFx.active();
     }
 
     public static void clear() {
+        ShigPele.clear();
         DecayBlocks.clear();
         TentacleFx.clear();
         ScreamFx.clear();
@@ -88,6 +122,7 @@ public final class ShigFx {
             clear();
             return;
         }
+        ShigPele.tick();
         EndFx.tick();
         DecayBlocks.tick();
         RegenFx.tick();
