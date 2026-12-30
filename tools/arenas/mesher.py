@@ -159,6 +159,8 @@ TINT = {'grass': (124, 189, 107), 'foliage': (89, 174, 48), 'water': (63, 118, 2
 def tint_for(name, tints):
     if 'water' in name:
         return tints['water']
+    if 'cherry_leaves' in name or 'azalea' in name:             # the game never tints these
+        return (255, 255, 255)
     if 'spruce_leaves' in name:
         return tints['spruce']
     if 'birch_leaves' in name:
