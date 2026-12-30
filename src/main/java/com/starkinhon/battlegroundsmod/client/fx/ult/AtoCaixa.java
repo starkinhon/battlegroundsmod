@@ -40,6 +40,8 @@ final class AtoCaixa extends AtoAizen {
     private final float[] entra, la = new float[36];
     private final Vector3f[] pontas;
 
+    static final Reiatsu.Pronta PLACAS = new Reiatsu.Pronta(19, (r, leve) -> placas(r));
+
     AtoCaixa(int caixa, int dono, Vec3 base, float meia, float alto, boolean desperto, double agora) {
         super("caixa", dono, base, agora, INI);
         this.caixa = caixa;
@@ -51,8 +53,9 @@ final class AtoCaixa extends AtoAizen {
         h = h0 = h1 = alto;
         chegou = agora;
         lugar.em(pe, 0, 1, 1);
-        Sorte r = new Sorte(19);
-        placas = bota("aizen_caixa", placas(r), 0, UltGl.SOLIDA, 4, lugar);
+        Sorte r = PLACAS.dado();
+        placas = bota("aizen_caixa", PLACAS.malha(), 0, UltGl.SOLIDA, 4, lugar);
+        placas.fica = true;
         placas.u.set("uPal", 0);
         lancas = bota("aizen_lanca", Reiatsu.tubo(40, 8), n, UltGl.SOLIDA, 5, fora);
         lancas.u.set("uPal", 0);

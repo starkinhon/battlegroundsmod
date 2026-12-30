@@ -4,11 +4,14 @@ package com.starkinhon.battlegroundsmod.client.fx.ult;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.function.IntFunction;
 
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.fx.FxConfig;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 import com.starkinhon.battlegroundsmod.client.fx.ult.AtoAizen.Espaco;
 import com.starkinhon.battlegroundsmod.client.fx.ult.AtoAizen.Peca;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl.Mesh;
@@ -275,6 +278,57 @@ final class Reiatsu {
     }
 
     // ---------- glass ----------
+
+    // A mesh of shards that is the same in every attack: made once, away from the render thread, and kept. Made on the spot, it
+    // froze the game for an instant each time. Its Peca must have fica on. como = the dice and whether the quality is medium.
+    static final class Pronta {
+        private record Feita(Mesh malha, Sorte depois) {
+        }
+
+        private final int semente;
+        private final BiFunction<Sorte, Boolean, Mesh> como;
+        private CompletableFuture<Feita> feita;
+        private boolean leve;
+
+        Pronta(int semente, BiFunction<Sorte, Boolean, Mesh> como) {
+            this.semente = semente;
+            this.como = como;
+        }
+
+        private CompletableFuture<Feita> pede() {
+            boolean agora = leve();
+            if (feita == null || leve != agora) {
+                leve = agora;
+                feita = CompletableFuture.supplyAsync(() -> {
+                    Sorte r = new Sorte(semente);
+                    return new Feita(como.apply(r, agora), r);
+                });
+            }
+            return feita;
+        }
+
+        // Somebody with this soul is around (Warm).
+        void aquece() {
+            pede();
+            Warm.add(() -> {
+                Feita f = pede().getNow(null);
+                if (f == null) {
+                    return false;
+                }
+                f.malha.sobe();
+                return true;
+            });
+        }
+
+        Mesh malha() {
+            return pede().join().malha;
+        }
+
+        // The dice as they were after the mesh, for what comes next in the attack.
+        Sorte dado() {
+            return pede().join().depois.igual();
+        }
+    }
 
     // A plate broken into true shards (Voronoi): c = the middle of each one, s = its dice, which part of it (0 middle, 1 rim, 2 side)
     // and its number, n = its face.
