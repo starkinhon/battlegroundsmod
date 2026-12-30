@@ -39,7 +39,7 @@ public final class RuinNet {
     }
 
     public static void send(ServerLevel level, int kind, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, 0, pos, dir, a, b, c);
+        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.selo, pos, dir, a, b, c);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos) < VIEW * VIEW) {
                 PacketDistributor.sendToPlayer(player, payload);

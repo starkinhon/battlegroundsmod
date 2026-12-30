@@ -334,6 +334,67 @@ public final class UltCena {
         }
     }
 
+    // Freeza Poder Total (FzNet.CENA), move by move and moment by moment.
+    public static void freeza(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
+        double now = agora();
+        AtoFreeza a = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoFreeza f && f.dono == id && f.golpe == golpe && !f.cortado() && fase != 0) {
+                a = f;
+            }
+        }
+        if (a == null) {
+            a = AtoFreeza.novo(golpe, id, fase, pos, dir, b, c, now);
+            if (a == null) {
+                return;
+            }
+            poe(a);
+        }
+        if (fase == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.CORTOU) {
+            a.corta(now);
+        } else if (fase > 0) {
+            a.fase(fase, pos, dir, b, c, now);
+        }
+    }
+
+    // Do the effects of his the new look takes the place of stay out?
+    public static boolean freeza() {
+        return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
+    }
+
+    // Is this ball, disc, beam or aura of the server's drawn by one of his moves now?
+    public static boolean guarda(int kind, int id) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoFreeza f && f.guarda(kind, id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // How red Namek's sky is because of this one.
+    static float namek(int dono) {
+        float k = 0;
+        for (UltAto a : ATOS) {
+            k = a instanceof AtoTotal t && t.dono == dono ? Math.max(k, t.namek()) : k;
+        }
+        return k;
+    }
+
+    // The small move of his with the most light now, besides this one.
+    static AtoFreeza outro(AtoFreeza de) {
+        AtoFreeza melhor = null;
+        for (UltAto a : ATOS) {
+            if (a != de && a instanceof AtoFreeza f && f.dono == de.dono && f.pequeno() && (melhor == null || f.v.get("uLuz") > melhor.v.get("uLuz"))) {
+                melhor = f;
+            }
+        }
+        return melhor;
+    }
+
     public static void warm() {
         UltGl.warm(false);
     }
@@ -1718,6 +1779,9 @@ public final class UltCena {
 
     // The colour each one's cloud and lightning take where the two skies meet.
     private static float[] cor(UltAto a) {
+        if (a instanceof AtoFreeza f) {
+            return f.cor();
+        }
         return switch (a.nome) {
             case "terremoto" -> new float[] {.56f, .24f, 1.05f};
             case "caixa", "pressao", "dedo" -> new float[] {.5f, .24f, 1.05f};
@@ -2254,12 +2318,16 @@ public final class UltCena {
         float alto = de == 0 ? -1000 : topo;
         for (int j = de; j < de + quantas; j++) {
             int z = mapaZ + j;
+            // each chunk is looked up once a row
+            Heightmap hm = null;
             for (int i = 0; i < MAP; i++) {
                 int x = mapaX + i;
-                Heightmap hm = chunks.computeIfAbsent(((long) (x >> 4) << 32) ^ (z >> 4 & 0xFFFFFFFFL), k -> {
-                    ChunkAccess ch = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
-                    return ch == null ? null : ch.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
-                });
+                if (i == 0 || (x & 15) == 0) {
+                    hm = chunks.computeIfAbsent(((long) (x >> 4) << 32) ^ (z >> 4 & 0xFFFFFFFFL), k -> {
+                        ChunkAccess ch = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
+                        return ch == null ? null : ch.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
+                    });
+                }
                 float y = hm == null ? -1000 : (float) (hm.getFirstAvailable(x & 15, z & 15) - mapaY);
                 ALTURA[j * MAP + i] = y;
                 alto = Math.max(alto, y);
