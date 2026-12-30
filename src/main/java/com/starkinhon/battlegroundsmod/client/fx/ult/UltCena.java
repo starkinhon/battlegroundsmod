@@ -335,6 +335,11 @@ public final class UltCena {
         }
     }
 
+    // Is the scene of this one's arrow still up?
+    public static boolean temFlecha(int id) {
+        return acha(AtoFlecha.class, id) != null || acha(AtoFlechaDivina.class, id) != null;
+    }
+
     // Freeza Poder Total (FzNet.CENA), move by move and moment by moment.
     public static void freeza(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
         double now = agora();
