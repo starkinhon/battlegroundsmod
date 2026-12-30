@@ -659,6 +659,16 @@ public final class ShrineOpen {
         return false;
     }
 
+    // Ticks since he came down from the mouth and the cuts began, or -1 without his open Domain (his bot's plan).
+    public static int cutting(LivingEntity caster) {
+        for (Active a : ACTIVE) {
+            if (a.caster == caster && a.landed && !a.closing()) {
+                return a.age - T_LAND;
+            }
+        }
+        return -1;
+    }
+
     // Shift+V closes it now: only once he is back on the ground.
     public static boolean pressable(LivingEntity caster) {
         for (Active a : ACTIVE) {
