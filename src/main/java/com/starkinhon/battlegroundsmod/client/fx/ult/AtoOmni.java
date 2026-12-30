@@ -169,7 +169,7 @@ final class AtoOmni extends AtoSerio {
         }
         if (a > 0 && a < 2.5f || w > 0 && w < 3) {
             // from the crown to the carpet the numbers are the page's; the ball holds what is really there
-            volume(w > 0 ? 40 : 36, 0, w > 0 ? 4 : 9, ZS, w > 0 ? 75 : 38, -9);
+            volume(w > 0 ? 30 : 28, 0, w > 0 ? 4 : 9, ZS, w > 0 ? 75 : 38, -9);
             v.set("uOm", a, Math.max(0, w), 0, 0);
         }
         float f = su((pc() - INICIO) / .9f) * volta(), ab = c > 0 ? 1 - su((c - 1) / 1.8f) : 1;

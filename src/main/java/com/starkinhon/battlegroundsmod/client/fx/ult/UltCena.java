@@ -2314,12 +2314,16 @@ public final class UltCena {
         float alto = de == 0 ? -1000 : topo;
         for (int j = de; j < de + quantas; j++) {
             int z = mapaZ + j;
+            // each chunk is looked up once a row
+            Heightmap hm = null;
             for (int i = 0; i < MAP; i++) {
                 int x = mapaX + i;
-                Heightmap hm = chunks.computeIfAbsent(((long) (x >> 4) << 32) ^ (z >> 4 & 0xFFFFFFFFL), k -> {
-                    ChunkAccess ch = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
-                    return ch == null ? null : ch.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
-                });
+                if (i == 0 || (x & 15) == 0) {
+                    hm = chunks.computeIfAbsent(((long) (x >> 4) << 32) ^ (z >> 4 & 0xFFFFFFFFL), k -> {
+                        ChunkAccess ch = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, false);
+                        return ch == null ? null : ch.getOrCreateHeightmapUnprimed(Heightmap.Types.MOTION_BLOCKING);
+                    });
+                }
                 float y = hm == null ? -1000 : (float) (hm.getFirstAvailable(x & 15, z & 15) - mapaY);
                 ALTURA[j * MAP + i] = y;
                 alto = Math.max(alto, y);
