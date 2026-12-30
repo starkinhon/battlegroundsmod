@@ -29,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -81,9 +82,11 @@ public final class Kuririn {
         SubCommon.pose(caster, "kuririn.kienzan");
         SubCommon.busy(caster, FORM + 6);
         MoveSound.own(level, caster.position(), ModSounds.KURIRIN_DISCO_FORMA);
+        GokuNet.cena(level, caster, GokuNet.KIENZAN, 0, caster.position(), caster.getLookAngle(), right, left);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kuririn.kienzan");
+                GokuNet.cena(level, caster, GokuNet.KIENZAN, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.SAW, right, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.SAW, left, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.GOLD, 1);
                 return true;
@@ -101,10 +104,12 @@ public final class Kuririn {
                 // One disc over each hand (its own animation throws both on the same tick as the single one).
                 two[0] = true;
                 SubCommon.pose(caster, "kuririn.kienzan_dois");
+                GokuNet.cena(level, caster, GokuNet.KIENZAN, 4, caster.position(), Vec3.ZERO, 0, 0);
             } else if (!both && two[0] && !two[1]) {
                 // Let go with the two already there: back to one.
                 two[1] = true;
                 SubCommon.pose(caster, "kuririn.kienzan_um");
+                GokuNet.cena(level, caster, GokuNet.KIENZAN, 5, caster.position(), Vec3.ZERO, 0, 0);
             }
             SubNet.send(level, SubNet.SAW, right, both ? overRight : DbCommon.raised(caster).add(0, 0.35, 0), new Vec3(0, 1, 0), r, Db.GOLD, 0);
             if (both) {
@@ -116,12 +121,13 @@ public final class Kuririn {
             SubCommon.letGo(caster, "kuririn.kienzan_um");
             MoveSound.loose(level, caster.position(), ModSounds.KURIRIN_DISCO_LANCA);
             Vec3 dir = caster.getLookAngle();
+            GokuNet.cena(level, caster, GokuNet.KIENZAN, 1, caster.position(), dir, both ? 1 : 0, 0);
             Vec3 side = SubCommon.flat(dir).cross(new Vec3(0, 1, 0));
             if (both) {
-                fly(caster, level, right, overRight, dir.add(side.scale(0.06)).normalize());
-                fly(caster, level, left, overLeft, dir.add(side.scale(-0.06)).normalize());
+                fly(caster, level, right, 0, overRight, dir.add(side.scale(0.06)).normalize());
+                fly(caster, level, left, 1, overLeft, dir.add(side.scale(-0.06)).normalize());
             } else {
-                fly(caster, level, right, DbCommon.raised(caster).add(0, 0.35, 0), dir);
+                fly(caster, level, right, 0, DbCommon.raised(caster).add(0, 0.35, 0), dir);
             }
             return true;
         });
@@ -129,8 +135,8 @@ public final class Kuririn {
     }
 
     // One disc flying flat and straight: hurts each one once, cuts the blocks in its plane, stops at range. A hakaizinho
-    // erases it in flight (Stark 2026-12-03).
-    private static void fly(LivingEntity caster, ServerLevel level, int id, Vec3 start, Vec3 dir) {
+    // erases it in flight (Stark 2026-12-03). which: 0 the right hand's, 1 the left's
+    private static void fly(LivingEntity caster, ServerLevel level, int id, int which, Vec3 start, Vec3 dir) {
         Set<Integer> cut = DbCommon.once();
         int life = (int) (DISC_RANGE / DISC_SPEED);
         Vec3[] last = {start};
@@ -153,31 +159,36 @@ public final class Kuririn {
             SubNet.send(level, SubNet.SAW, id, p, new Vec3(0, 1, 0), DISC_RADIUS, Db.GOLD, end ? 1 : 0);
             for (LivingEntity t : Combat.alongLine(level, last[0], p, DISC_RADIUS + 0.2, caster)) {
                 if (cut.add(t.getId())) {
-                    slash(caster, level, t, 18, false);
+                    slash(caster, level, t, 18, false, dir, which);
                 }
             }
-            cutBlocks(level, last[0], p, DISC_RADIUS, dir, slid, 24);
+            cutBlocks(caster, level, last[0], p, DISC_RADIUS, dir, slid, 24, GokuNet.KIENZAN, which);
             last[0] = p;
             return end;
         });
     }
 
     // A disc cutting someone: the damage, a hitstop, the manga frame and the shock where it went through.
-    private static void slash(LivingEntity caster, ServerLevel level, LivingEntity t, float damage, boolean big) {
+    private static void slash(LivingEntity caster, ServerLevel level, LivingEntity t, float damage, boolean big, Vec3 dir, int which) {
         Combat.hurtMagic(caster, t, damage);
         Stun.apply(t, 12);
         Vec3 c = Combat.center(t);
-        DbCommon.hit(level, c, big ? 0.9f : 0.7f, Db.GOLD);
-        SubNet.send(level, SubNet.KI_BOOM, 0, c, new Vec3(DbCommon.groundY(level, c), 0, 0), big ? 0.5f : 0.35f, Db.GOLD_W, 1000 + SubCommon.RANDOM.nextInt(100));
-        DbCommon.screen(level, c, big ? 13 : 12);
+        GokuNet.cena(level, caster, big ? GokuNet.GUIADO : GokuNet.KIENZAN, 2, c, dir, which, 0);
+        GokuNet.velho(() -> {
+            DbCommon.hit(level, c, big ? 0.9f : 0.7f, Db.GOLD);
+            SubNet.send(level, SubNet.KI_BOOM, 0, c, new Vec3(DbCommon.groundY(level, c), 0, 0), big ? 0.5f : 0.35f, Db.GOLD_W, 1000 + SubCommon.RANDOM.nextInt(100));
+            DbCommon.screen(level, c, big ? 13 : 12);
+        });
         hitstop(t, big ? 3 : 2);
         hitstop(caster, big ? 3 : 2);
         MoveSound.loose(level, t.position(), ModSounds.KURIRIN_DISCO_CORTA, 1, big ? 0.88f : MoveSound.vary());
     }
 
     // The blocks the disc's edge passed through from a to b, in its own flat plane (a thin slice, like cutting a pillar
-    // in two); whatever stood on the cut slides off along the throw and falls (at most `max` blocks per disc).
-    private static void cutBlocks(ServerLevel level, Vec3 a, Vec3 b, float radius, Vec3 dir, int[] slid, int max) {
+    // in two); whatever stood on the cut slides off along the throw and falls (at most `max` blocks per disc). move, which: whose
+    // splinters fly (GokuNet).
+    private static void cutBlocks(LivingEntity caster, ServerLevel level, Vec3 a, Vec3 b, float radius, Vec3 dir, int[] slid, int max, int move, int which) {
+        int told = 0;
         if (!BlockRules.canBreak(level)) {
             return;
         }
@@ -203,6 +214,8 @@ public final class Kuririn {
                     if (state.isAir() || hard < 0 || hard >= 10 || com.starkinhon.battlegroundsmod.combat.BlockRules.keeps(state) || !state.getFluidState().isEmpty()) {
                         continue;
                     }
+                    int before = slid[0];
+                    int color = color(level, pos, state);
                     level.destroyBlock(pos, false);
                     // What stood on the cut slides off: the higher, the more it tips along the throw.
                     for (int h = 1; h <= 10 && slid[0] < max; h++) {
@@ -217,9 +230,19 @@ public final class Kuririn {
                         block.setDeltaMovement(push.scale(0.12 + 0.05 * h).add(0, 0.05, 0));
                         block.hurtMarked = true;
                     }
+                    if (told++ < 8) {
+                        boolean ground = slid[0] == before && level.getBlockState(pos.above()).isAir() && !level.getBlockState(pos.below()).isAir();
+                        GokuNet.cena(level, caster, move, 3, Vec3.atCenterOf(pos), dir, color, which + (ground ? 2 : 0));
+                    }
                 }
             }
         }
+    }
+
+    // The color a block's splinters have (what is under the grass, not the grass).
+    private static int color(ServerLevel level, BlockPos pos, BlockState state) {
+        MapColor color = state.getMapColor(level, pos);
+        return color == MapColor.NONE || color == MapColor.GRASS ? MapColor.DIRT.col : color.col;
     }
 
     // ---------- X: Taiyoken ----------
@@ -230,9 +253,11 @@ public final class Kuririn {
         SubCommon.pose(caster, "kuririn.taiyoken");
         SubCommon.busy(caster, flash + 8);
         MoveSound.own(level, caster.position(), ModSounds.KURIRIN_SOL_JUNTA);
+        GokuNet.cena(level, caster, GokuNet.TAIYOKEN, 0, caster.position(), caster.getLookAngle(), 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "kuririn.taiyoken");
+                GokuNet.cena(level, caster, GokuNet.TAIYOKEN, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 return true;
             }
             if (age < flash) {
@@ -240,7 +265,8 @@ public final class Kuririn {
             }
             Vec3 head = caster.getEyePosition().add(caster.getLookAngle().scale(0.3)).add(0, 0.1, 0);
             Vec3 look = caster.getLookAngle();
-            SubNet.send(level, SubNet.SOLAR, 0, head, look, 0, 0, 0);
+            GokuNet.cena(level, caster, GokuNet.TAIYOKEN, 1, head, look, 0, 0);
+            GokuNet.velho(() -> SubNet.send(level, SubNet.SOLAR, 0, head, look, 0, 0, 0));
             MoveSound.loose(level, head, ModSounds.KURIRIN_SOL_CLARAO);
             int caught = 0;
             int escaped = 0;
@@ -254,6 +280,7 @@ public final class Kuririn {
                     continue;
                 }
                 blind(level, t);
+                GokuNet.cena(level, caster, GokuNet.TAIYOKEN, 2, t.position(), Vec3.ZERO, t.getId(), BLIND_TICKS);
                 caught++;
             }
             if (caught == 0) {
@@ -297,10 +324,12 @@ public final class Kuririn {
         int salt = SubCommon.RANDOM.nextInt(1000);
         SubCommon.pose(caster, "kuririn.kakusan");
         SubCommon.busy(caster, push + rise + 4);
+        GokuNet.cena(level, caster, GokuNet.KAKUSAN, 0, caster.position(), mid, 0, 0);
         Vec3[] from = {null};
         Tasks.add(age -> {
             if (guard.broken() && age < push + rise) {
                 SubCommon.cutPose(caster, "kuririn.kakusan");
+                GokuNet.cena(level, caster, GokuNet.KAKUSAN, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.KI_BALL, ball, from[0] == null ? caster.position() : from[0], Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
@@ -310,7 +339,8 @@ public final class Kuririn {
             if (from[0] == null) {
                 from[0] = DbCommon.hands(caster);
                 MoveSound.loose(level, from[0], ModSounds.KURIRIN_CHUVA_SOBE);
-                SubNet.send(level, SubNet.KI_BOOM, 0, from[0], new Vec3(DbCommon.groundY(level, from[0]), 0, 0), 0.3f, Db.GOLD_W, 1000 + salt % 100);
+                GokuNet.cena(level, caster, GokuNet.KAKUSAN, 1, from[0], apex, ball, salt);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.KI_BOOM, 0, from[0], new Vec3(DbCommon.groundY(level, from[0]), 0, 0), 0.3f, Db.GOLD_W, 1000 + salt % 100));
             }
             int t = age - push;
             if (t < rise) {
@@ -324,7 +354,8 @@ public final class Kuririn {
                 return false;
             }
             SubNet.send(level, SubNet.KI_BALL, ball, apex, Vec3.ZERO, 0, Db.GOLD, 1);
-            SubNet.send(level, SubNet.KI_BOOM, 0, apex, new Vec3(DbCommon.groundY(level, apex), 0, 0), 0.6f, Db.GOLD_W, 1000 + salt % 100);
+            GokuNet.cena(level, caster, GokuNet.KAKUSAN, 2, apex, Vec3.ZERO, 0, 0);
+            GokuNet.velho(() -> SubNet.send(level, SubNet.KI_BOOM, 0, apex, new Vec3(DbCommon.groundY(level, apex), 0, 0), 0.6f, Db.GOLD_W, 1000 + salt % 100));
             MoveSound.loose(level, apex, ModSounds.KURIRIN_CHUVA_ABRE);
             // The first rays go for whoever is in the area; the rest fall on the ground round them.
             List<LivingEntity> foes = new ArrayList<>(Combat.inRadius(level, mid.add(0, 1, 0), RAIN_AREA, caster));
@@ -339,7 +370,7 @@ public final class Kuririn {
                 int delay = (int) (Db.hash(i, 5, salt) * 4.4f);
                 float speed = 2.1f + Db.hash(i, 6, salt) * 0.8f;
                 float w = (0.14f + Db.hash(i, 7, salt) * 0.12f) / 0.55f;
-                ray(caster, level, apex, spot, foe, delay, speed, w, framed, heard);
+                ray(caster, level, i, apex, spot, foe, delay, speed, w, framed, heard);
             }
             return true;
         });
@@ -347,10 +378,12 @@ public final class Kuririn {
     }
 
     // One of the Kakusan's rays: a thin 3D beam from the apex to its spot; where it lands, a small blast and a hole.
-    private static void ray(LivingEntity caster, ServerLevel level, Vec3 apex, Vec3 spot, LivingEntity foe, int delay, float speed, float w, boolean[] framed, long[] heard) {
+    private static void ray(LivingEntity caster, ServerLevel level, int number, Vec3 apex, Vec3 spot, LivingEntity foe, int delay, float speed, float w, boolean[] framed, long[] heard) {
         int id = SubNet.newId();
         double full = apex.distanceTo(spot);
         Vec3 dir = spot.subtract(apex).normalize();
+        int which = number + (foe != null ? 100 : 0);
+        GokuNet.cena(level, caster, GokuNet.KAKUSAN, 3, spot, new Vec3(w, delay, Math.ceil(full / speed)), which, id);
         Tasks.add(age -> {
             int t = age - delay;
             if (t < 0) {
@@ -363,7 +396,9 @@ public final class Kuririn {
                 return false;
             }
             double ground = DbCommon.groundY(level, spot);
-            SubNet.send(level, SubNet.KI_BOOM, 0, spot, new Vec3(ground, 0, 0), 0.6f + w * 1.6f, Db.ORANGE, 1 + SubCommon.RANDOM.nextInt(900));
+            BlockPos under = BlockPos.containing(spot.x, ground - 0.1, spot.z);
+            GokuNet.cena(level, caster, GokuNet.KAKUSAN, 4, spot, new Vec3(ground, w, 0), which, color(level, under, level.getBlockState(under)));
+            GokuNet.velho(() -> SubNet.send(level, SubNet.KI_BOOM, 0, spot, new Vec3(ground, 0, 0), 0.6f + w * 1.6f, Db.ORANGE, 1 + SubCommon.RANDOM.nextInt(900)));
             if (spot.y - ground < 1.5) {
                 JjCommon.crater(level, new Vec3(spot.x, ground, spot.z), foe != null ? 0.6 : 0.85, 0.5, 2);
             }
@@ -376,7 +411,7 @@ public final class Kuririn {
             }
             if (any && !framed[0]) {
                 framed[0] = true;
-                DbCommon.screen(level, spot, 46);
+                GokuNet.velho(() -> DbCommon.screen(level, spot, 46));
             }
             // Several land on the same tick: one sound for them, or their lows add up into a single clipped thump.
             if (heard[0] != level.getGameTime()) {
@@ -406,6 +441,7 @@ public final class Kuririn {
         boolean[] pointing = {true};
         SubCommon.pose(caster, "kuririn.guiado");
         MoveSound.own(level, caster.position(), ModSounds.KURIRIN_DISCO_GRANDE);
+        GokuNet.cena(level, caster, GokuNet.GUIADO, 0, caster.position(), caster.getLookAngle(), id, 0);
         int[] hum = {0};
         Tasks.add(age -> {
             if (disc[0] != null && disc[0].gone()) {
@@ -416,6 +452,7 @@ public final class Kuririn {
             if (guard.broken()) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "kuririn.guiado");
+                GokuNet.cena(level, caster, GokuNet.GUIADO, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.SAW, id, pos[0] == null ? DbCommon.raised(caster) : pos[0], new Vec3(0, 1, 0), 0, Db.GOLD_W, 1);
                 if (disc[0] != null) {
                     disc[0].end();
@@ -436,6 +473,7 @@ public final class Kuririn {
                 MoveSound.loose(level, caster.position(), ModSounds.KURIRIN_DISCO_LANCA, 1, 0.85f);
                 hum[0] = MoveSound.flying(level, pos[0], ModSounds.KURIRIN_DISCO_GUIA, 1);
                 vel[0] = caster.getLookAngle();
+                GokuNet.cena(level, caster, GokuNet.GUIADO, 1, caster.position(), vel[0], 0, 0);
                 disc[0] = Destructible.trackLoose(level, caster, pos[0], BIG_RADIUS,
                         () -> SubNet.send(level, SubNet.SAW, id, pos[0], new Vec3(0, 1, 0), BIG_RADIUS, Db.GOLD_W, 1));
             }
@@ -474,11 +512,11 @@ public final class Kuririn {
             SubNet.send(level, SubNet.SAW, id, p, bank.normalize(), BIG_RADIUS, Db.GOLD_W, end ? 1 : 0);
             for (LivingEntity e : Combat.alongLine(level, before, p, BIG_RADIUS + 0.25, caster)) {
                 if (cut.add(e.getId())) {
-                    slash(caster, level, e, 16, true);
+                    slash(caster, level, e, 16, true, vel[0], 0);
                     Combat.push(e, vel[0], 0.6, 0.45);
                 }
             }
-            cutBlocks(level, before, p, BIG_RADIUS, vel[0], slid, 40);
+            cutBlocks(caster, level, before, p, BIG_RADIUS, vel[0], slid, 40, GokuNet.GUIADO, 0);
             return end;
         });
         return true;

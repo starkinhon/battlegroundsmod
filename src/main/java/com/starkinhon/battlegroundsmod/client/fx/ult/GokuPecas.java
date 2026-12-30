@@ -8,6 +8,7 @@ import java.util.List;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkinhon.battlegroundsmod.client.fx.Aura;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
@@ -396,6 +397,20 @@ final class GokuPecas {
             Vector3f p = a.rel(onde);
             a.desenha("gk_tira", malha(), 30, UltGl.SOLIDA, new Vals().set("uPal", AZUL).mat("modelMatrix", new Matrix4f().translation(p)).set("uTi", k, 0, abre, 30)
                     .set("uBa", p.x, p.y, p.z).set("uLd", lado.x, lado.y, lado.z).set("uLm", luz));
+        }
+
+        // A scratched silhouette over the very body the game drew (Kuririn's Taiyoken): k how much of it.
+        void silhueta(UltAto a, float k) {
+            if (k <= .003f) {
+                return;
+            }
+            UltGl.texture("uSkin", pele);
+            Vector3f p = a.rel(onde);
+            RenderSystem.enablePolygonOffset();
+            RenderSystem.polygonOffset(-.2f, -14);
+            a.desenha("kr_silhueta", malha(), 0, UltGl.ALFA, new Vals().set("uC", p.x, p.y, p.z).set("uSil", k));
+            RenderSystem.polygonOffset(0, 0);
+            RenderSystem.disablePolygonOffset();
         }
 
         // A line of light round him: the same body a little bigger, only what sticks out behind it.

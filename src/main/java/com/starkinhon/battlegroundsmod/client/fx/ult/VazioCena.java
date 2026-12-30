@@ -169,7 +169,7 @@ public final class VazioCena {
                 UltGl.texture("uA", hdr.getColorTextureId());
                 UltGl.texture("uB", luz);
                 UltGl.texture("uC", hdr.getColorTextureId());
-                UltGl.screen("sai", V, new Vals().set("uK", brilho).set("uForca", 1), false);
+                UltGl.screen("sai", V, new Vals().set("uK", brilho).set("uForca", 1).set("uFica", 0), false);
             }
         } catch (RuntimeException e) {
             BattlegroundsMod.LOGGER.error("Gojo's void failed to draw", e);
