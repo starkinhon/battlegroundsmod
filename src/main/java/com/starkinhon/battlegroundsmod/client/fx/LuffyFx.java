@@ -607,7 +607,6 @@ public final class LuffyFx {
                             t != null ? t.position() : new Vec3(fallback.x, groundY(fallback.x, fallback.z), fallback.z));
                 }
                 if (key == 3 && gear == 3) {
-                    UltCena.kong(id, false, pos, dir);
                     OpmBlocks.remember(f, -3, 3, 0, 46, (x, z) -> true);
                 }
             }
@@ -1230,8 +1229,13 @@ public final class LuffyFx {
         // the frames of a heavy blow, and what it does to who takes it
         double hit = PELE_HIT[lv][m.key];
         if (hit > 0 && at(hit)) {
-            impact(C, lv == 3 ? m.key == 3 ? I9 : I7 : m.key == 3 ? I5 : I3, lv == 1 ? 0xFFD0D0 : 0xFFFFFF);
+            impact(C, lv == 3 ? m.key == 3 ? I9 : I7 : m.key == 3 ? I5 : I3, lv == 1 ? 0xFFD0D0 : lv == 3 ? 0xFFE6E0 : 0xFFFFFF);
             OpmFx.lines(NOW);
+        }
+        if (lv == 3) {
+            // Boundman's steam boils over with each blow
+            steamG4(0.85, m.key == 0 || m.key == 3 ? 2.2 : 2, m.key == 1 ? 0.2 * Math.abs(Math.sin(U * 7.5)) : 0.15);
+            collar(1);
         }
         if (lv == 2 && m.key == 3) {
             // the balloon: his head, arms and legs go out with it (post)
@@ -1368,16 +1372,13 @@ public final class LuffyFx {
                 shock(c, 4.5f, 0xFFE2E8, 0.9f);
                 OpmFx.lines(NOW);
                 Vec3 g0 = new Vec3(FEET.x, groundY(FEET.x, FEET.z), FEET.z);
-                if (!king || !UltCena.cobre("luffy.v4")) {
-                    ring(g0, 10, 0.8f);
-                }
+                ring(g0, 10, 0.8f);
                 for (int i = 0; i < 260; i++) {
                     double an = (rnd() - 0.5) * 1.1, sp = 14 + rnd() * 30;
                     deb(g0, (rnd() - 0.5) * 2, 0.2, 2 + rnd() * 8, Math.sin(an) * sp, 3 + rnd() * 9, Math.cos(an) * sp, 0.08 + Math.pow(rnd(), 2.4) * 0.6, false,
                             false);
                 }
                 if (king) {
-                    UltCena.kong(m.id, true, c, m.look);
                     shock(c, 6, 0xFFD0D0, 1.1f);
                     for (int i = 0; i < 420; i++) {
                         double an = (rnd() - 0.5) * 1.3, sp = 18 + rnd() * 40;
@@ -1397,7 +1398,7 @@ public final class LuffyFx {
                 a.L = lerp(m.L, 0.3, k);
             }
         }
-        if (king && m.holeT >= 0 && !UltCena.cobre("luffy.v4")) {
+        if (king && m.holeT >= 0) {
             double ht = (NOW - m.holeT) / 20, fade = 1 - smooth((U - (END[3][3] - 1)) / 1);
             Frame f = Frame.of(m.from0, m.look);
             OpmFx.clouds(f, 0, 240, 260 * (1 - Math.exp(-ht * 1.4)) * fade, TIME, CAM);

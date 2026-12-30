@@ -705,6 +705,13 @@ class LfPecas extends G5Pecas {
         }
     }
 
+    // His open hand gone black (the Leo Bazooka).
+    Peca maoHaki(double sem) {
+        Peca p = new Peca("luffy_haki", forma("palma", G5Pecas::palmaG), UltGl.SOLIDA, 0, false);
+        p.u.set("uSe", (float) sem).set("uQe", 1);
+        return p;
+    }
+
     // The Fusen: his own shirt blown up round him.
     Peca balao(Pele pele) {
         Peca b = new Peca("luffy_balao", bola(media() ? 22 : 34), UltGl.SOLIDA, 0, true);

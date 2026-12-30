@@ -648,16 +648,9 @@ public final class UltCena {
         }
     }
 
-    // King Kong Gun (LuffyFx): the arm goes, then the fist gets there (pos = where).
-    public static void kong(int id, boolean bateu, Vec3 pos, Vec3 frente) {
-        if (!bateu) {
-            poe(new AtoKong(id, pos, frente, agora()));
-            return;
-        }
-        AtoKong a = acha(AtoKong.class, id);
-        if (a != null) {
-            a.bate(pos, agora());
-        }
+    // The sky of Luffy's Leo Bazooka and King Kong Gun (LuffyPele).
+    static void tarde(LfGolpe g) {
+        poe(new AtoTarde(g, agora()));
     }
 
     // Luffy's Kaminari (KaminariFx): he goes.
@@ -1261,7 +1254,7 @@ public final class UltCena {
             case "fim" -> new float[] {.78f, .68f, .55f};
             case "genki" -> new float[] {.28f, .68f, 1.15f};
             case "soco" -> new float[] {.95f, .97f, 1};
-            case "kong" -> new float[] {1.15f, .3f, .2f};
+            case "tarde" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
             case "gigante", "luag5" -> new float[] {.38f, .78f, 1.15f};
             case "surra", "azul" -> new float[] {.16f, .5f, 1.15f};

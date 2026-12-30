@@ -61,6 +61,9 @@ abstract class LfGolpe {
     // how much the move has darkened the sky
     double escuro;
 
+    // it has a sky of its own (AtoTarde), which takes the light on the place too
+    boolean ceu;
+
     // level: the scene goes along the ground to the target's feet (a blow from above), which slopes up or down
     // to where the target really is
     final boolean plano;
@@ -92,6 +95,10 @@ abstract class LfGolpe {
 
     // The light camera, where the move has one, on top of his Gear's.
     void camera(Lente c, double s) {
+    }
+
+    // What its sky does (only with ceu).
+    void ceu(AtoTarde a, double s) {
     }
 
     static void soma(Lente c, double d, double lado, double alto, double fov) {

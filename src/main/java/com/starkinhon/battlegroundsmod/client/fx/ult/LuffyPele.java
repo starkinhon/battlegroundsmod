@@ -71,6 +71,10 @@ public final class LuffyPele {
                 case 9 -> new LfGear3.Gatling(p);
                 case 10 -> new LfGear3.Magnum(p);
                 case 11 -> new LfGear3.Fusen(p);
+                case 12 -> new LfGear4.Kong(p);
+                case 13 -> new LfGear4.Organ(p);
+                case 14 -> new LfGear4.Leo(p);
+                case 15 -> new LfGear4.King(p);
                 default -> null;
             };
         }
@@ -82,6 +86,9 @@ public final class LuffyPele {
         if (g != null) {
             g.arma();
             GOLPES.add(g);
+            if (g.ceu) {
+                UltCena.tarde(g);
+            }
         }
     }
 
@@ -143,7 +150,7 @@ public final class LuffyPele {
     public static LuaPele.Luz luz() {
         LfGolpe m = null;
         for (LfGolpe g : GOLPES) {
-            if (g.luzEm != null && g.luz > .03 && (m == null || g.luz > m.luz)) {
+            if (!g.ceu && g.luzEm != null && g.luz > .03 && (m == null || g.luz > m.luz)) {
                 m = g;
             }
         }

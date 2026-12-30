@@ -452,7 +452,7 @@ class G5Pecas {
     }
 
     // open: fingers to +y, slaps with the +z face, thumb on +x, the wrist at y = -.62
-    private static Mesh palmaG() {
+    static Mesh palmaG() {
         Massa m = new Massa().caixa(.94, .86, .30, .12, em(0, -.06, 0));
         double[] h = {.62, .72, .68, .52}, o = {.29, .34, .32, .24}, g = {.1, .03, -.03, -.1};
         for (int i = 0; i < 4; i++) {
