@@ -1097,7 +1097,7 @@
   "ability.soulsbattlegrounds.sukuna.1.desc": "Runs up to 30 blocks and grabs the neck: cuts and a throw. Damage grows with the target's max life.\n\nThe target lands stunned for 2 s.\n\nCombo: right after, Fuga (C).",
   "ability.soulsbattlegrounds.sukuna.1.tags": "Grab,Cut,Dash,Destruction",
   "ability.soulsbattlegrounds.sukuna.2": "■開 Fuga",
-  "ability.soulsbattlegrounds.sukuna.2.desc": "Press to start forming the arrow. At the bow the camera comes back to you: press again to shoot where you aim (it goes by itself after 4 s).\n\nYou stand still charging. A strong hit or a stun cancels it and spends part of the cooldown.\n\nThe arrow tears the ground, opens a 22 block crater and becomes a fire tornado.",
+  "ability.soulsbattlegrounds.sukuna.2.desc": "Press to start forming the arrow. At the bow the camera comes back to you: press again to shoot where you aim (it goes by itself after 4 s).\n\nYou stand still charging. A strong hit or a stun cancels it and spends part of the cooldown.\n\nThe arrow tears the ground and opens a 22 block crater.\n\nInside your own expansion (V or Shift+V) it is another one: it bursts twice, takes the whole expansion and ends it.",
   "ability.soulsbattlegrounds.sukuna.2.tags": "Fire,Projectile,Explosion,Destruction",
   "ability.soulsbattlegrounds.sukuna.3": "領域展開 Malevolent Shrine",
   "ability.soulsbattlegrounds.sukuna.3.desc": "Domain: stops attacks in the air up to 40 blocks and paralyzes whoever it catches (stamina lets you resist).\n\nFor 30 s the cuts hit everyone but you.\n\nPress V again: closes it. V twice: opens fast, no cutscene.",
