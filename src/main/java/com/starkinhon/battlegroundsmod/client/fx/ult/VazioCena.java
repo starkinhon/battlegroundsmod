@@ -164,7 +164,7 @@ public final class VazioCena {
                 }
             }
             if (bloom) {
-                int luz = UltCena.brilho(hdr.getColorTextureId(), w, h, V, .8f);
+                int luz = UltCena.brilho(hdr.getColorTextureId(), w, h, V, .8f, true);
                 main.bindWrite(true);
                 UltGl.texture("uA", hdr.getColorTextureId());
                 UltGl.texture("uB", luz);

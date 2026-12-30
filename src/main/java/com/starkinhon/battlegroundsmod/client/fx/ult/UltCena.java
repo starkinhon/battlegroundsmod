@@ -2201,7 +2201,7 @@ public final class UltCena {
         }
         boolean brilha = FxConfig.get(FxConfig.BLOOM);
         if (brilha) {
-            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f);
+            brilho(hdr.getColorTextureId(), w, h, v, a.nome.equals("genki") ? .78f : .8f, !a.brilhoSo);
         }
         main.bindWrite(true);
         UltGl.texture("uA", hdr.getColorTextureId());
@@ -2342,13 +2342,13 @@ public final class UltCena {
     }
 
     // The glow of a picture; the texture it comes back in.
-    static int brilho(int de, int w, int h, Vals v, float limite) {
+    static int brilho(int de, int w, int h, Vals v, float limite, boolean cores) {
         int dw = w, dh = h;
         for (int i = 0; i < NIVEIS; i++) {
             DESCE[i] = UltGl.fit(DESCE[i], w >> i + 1, h >> i + 1, false);
             DESCE[i].bindWrite(true);
             UltGl.texture("uA", de);
-            UltGl.screen("desce", v, new Vals().set("uPx", 1f / dw, 1f / dh).set("uLim", i == 0 ? limite : 0).set("uAz", 1), false);
+            UltGl.screen("desce", v, new Vals().set("uPx", 1f / dw, 1f / dh).set("uLim", i == 0 ? limite : 0).set("uAz", cores ? 1 : 0), false);
             de = DESCE[i].getColorTextureId();
             dw = DESCE[i].width;
             dh = DESCE[i].height;

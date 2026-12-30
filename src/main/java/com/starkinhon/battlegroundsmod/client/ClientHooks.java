@@ -496,6 +496,10 @@ public final class ClientHooks {
                 b = 0;
             }
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(kind, id)) {
+            // Vegeta's new look draws these itself
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 

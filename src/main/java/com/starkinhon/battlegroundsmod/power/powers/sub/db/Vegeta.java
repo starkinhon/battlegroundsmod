@@ -69,6 +69,11 @@ public final class Vegeta {
                 java.util.Arrays.asList(null, null, null, new Ability(2400, 0, Vegeta::explosaoFinal)));
     }
 
+    // One moment of a move for its new look (VegetaNet), the way he is looking.
+    private static void cena(ServerLevel level, LivingEntity caster, int move, int moment, Vec3 pos, float b, float c) {
+        GokuNet.cena(level, caster, move, moment, pos, caster.getLookAngle(), b, c);
+    }
+
     // ---------- Passive: Zenkai ----------
 
     // Every hit (DbCommon.onIncomingDamage): a Vegeta with the Zenkai hits 15% harder; a Vegeta hit down under 20% of his
@@ -117,6 +122,7 @@ public final class Vegeta {
         int most = 82;
         int bossHold = 30 + SubCommon.RANDOM.nextInt(40);
         SubCommon.pose(caster, "vegeta.lucora");
+        cena(level, caster, VegetaNet.LUCORA, 0, caster.position(), 0, 0);
         Map<Integer, Float> cover = new HashMap<>();
         Map<Integer, LivingEntity> covered = new HashMap<>();
         int[] stop = {-1};
@@ -126,6 +132,7 @@ public final class Vegeta {
                 boolean held = SubCommon.held(caster, age, bossHold);
                 if (broken || age >= most || (age >= least && !held)) {
                     stop[0] = age;
+                    cena(level, caster, VegetaNet.LUCORA, 3, caster.position(), 0, 0);
                     // The hands come down with the last shot (cut off: they stop where they are).
                     if (broken) {
                         SubCommon.cutPose(caster, "vegeta.lucora");
@@ -162,7 +169,7 @@ public final class Vegeta {
                         MoveSound.loose(level, caster.position(), ModSounds.VEGETA_RAJ_TIRO, 0.6f, MoveSound.vary());
                     }
                     if (age % 10 == 0) {
-                        DbCommon.screen(level, caster.position(), 4);
+                        GokuNet.velho(() -> DbCommon.screen(level, caster.position(), 4));
                     }
                 }
             }
@@ -204,6 +211,7 @@ public final class Vegeta {
         Vec3 path = far.subtract(from);
         int flight = Math.max(2, (int) Math.round(path.length() / speed));
         int id = SubNet.newId();
+        GokuNet.cena(level, caster, VegetaNet.LUCORA, 1, from, path, flight, id);
         SubNet.send(level, SubNet.SHOT, id, from, path, flight, Db.GOLD, 0);
         Tasks.add(t -> {
             if (!caster.isAlive()) {
@@ -232,6 +240,7 @@ public final class Vegeta {
                 Vec3 at = a.add(seg.scale(k));
                 SubNet.send(level, SubNet.SHOT, id, at, Vec3.ZERO, 0, Db.GOLD, 1);
                 burst(level, caster, at);
+                cena(level, caster, VegetaNet.LUCORA, 2, at, victim.getId(), id);
                 Combat.hurtMagic(caster, victim, 0.9f);
                 cover.merge(victim.getId(), 0.08f, Float::sum);
                 covered.put(victim.getId(), victim);
@@ -246,6 +255,7 @@ public final class Vegeta {
             if (wall) {
                 SubNet.send(level, SubNet.SHOT, id, end, Vec3.ZERO, 0, Db.GOLD, 1);
                 burst(level, caster, end);
+                cena(level, caster, VegetaNet.LUCORA, 2, end, -1, id);
                 chip(level, end, path, from);
                 return true;
             }
@@ -253,6 +263,7 @@ public final class Vegeta {
                 double g = DbCommon.groundY(level, far);
                 if (far.y - g < 1.5) {
                     burst(level, caster, far);
+                    cena(level, caster, VegetaNet.LUCORA, 2, far, -1, id);
                     chip(level, new Vec3(far.x, g, far.z), new Vec3(0, -1, 0), from);
                 }
                 return true;
@@ -299,6 +310,7 @@ public final class Vegeta {
         // The charge, twice as fast as the old 32 ticks (Stark 2026-11-27).
         int form = 16;
         SubCommon.pose(caster, "vegeta.bigbang");
+        cena(level, caster, VegetaNet.BIG_BANG, 0, caster.position(), id, 0);
         SubCommon.busy(caster, form + 6);
         caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, form, 3, false, false));
         // No purple aura any more (Stark 2026-11-29, preview approved): the ball born tiny and growing, wisps of aura
@@ -312,6 +324,7 @@ public final class Vegeta {
         Tasks.add(age -> {
             if (age < form && guard.broken()) {
                 SubCommon.cutPose(caster, "vegeta.bigbang");
+                cena(level, caster, VegetaNet.BIG_BANG, GokuNet.CORTOU, caster.position(), 0, 0);
                 SubNet.send(level, SubNet.BIG_BANG, id, DbCommon.hand(caster), Vec3.ZERO, 0, 0, 1);
                 SubNet.send(level, CargaNet.BIG_BANG, caster.getId(), DbCommon.hand(caster), Vec3.ZERO, 0, 0, 2);
                 return true;
@@ -327,6 +340,7 @@ public final class Vegeta {
             if (age == form) {
                 from[0] = DbCommon.hand(caster).add(caster.getLookAngle().scale(0.8));
                 pos[0] = from[0];
+                cena(level, caster, VegetaNet.BIG_BANG, 1, from[0], 0, 0);
                 SubNet.send(level, CargaNet.BIG_BANG, caster.getId(), from[0], DbCommon.aim(caster), 1, 0, 1);
                 LivingEntity target = SubCommon.aimed(caster, BB_RANGE);
                 if (target == null) {
@@ -385,8 +399,12 @@ public final class Vegeta {
             }
             SubNet.send(level, SubNet.BIG_BANG, id, p, Vec3.ZERO, 0.7f, 1, 1);
             double ground = DbCommon.groundY(level, p);
-            SubNet.send(level, SubNet.BIG_BANG_BOOM, 0, p, new Vec3(ground, 0, 0), (float) BB_BOOM, 0, 0);
-            DbCommon.screen(level, p, 6);
+            cena(level, caster, VegetaNet.BIG_BANG, 2, p, (float) ground, 0);
+            Vec3 at = p;
+            GokuNet.velho(() -> {
+                SubNet.send(level, SubNet.BIG_BANG_BOOM, 0, at, new Vec3(ground, 0, 0), (float) BB_BOOM, 0, 0);
+                DbCommon.screen(level, at, 6);
+            });
             MoveSound.loose(level, p, ModSounds.VEGETA_BB_ESTOURA);
             DbCommon.hurtRadius(caster, level, p, BB_BOOM * 1.3, 24, 1.6, 0.55);
             if (p.y - ground < BB_BOOM) {
@@ -441,6 +459,7 @@ public final class Vegeta {
         SubCommon.Guard guard = SubCommon.guard(caster);
         Vec3 start = caster.position();
         SubCommon.pose(caster, "vegeta.explosao");
+        cena(level, caster, VegetaNet.EXPLOSAO, 0, start, 0, 0);
         // No aura any more (Stark 2026-11-29, preview approved): the yellow liquid outline, stars rising off him, trails
         // circling him, beats getting closer and the world going dark (CargaNet.FINAL_EXPLOSION, drawn by CargaVegeta).
         int[] nextBeat = {4};
@@ -451,6 +470,7 @@ public final class Vegeta {
                 if (guard.broken()) {
                     lift[0].run();
                     SubCommon.cutPose(caster, "vegeta.explosao");
+                    cena(level, caster, VegetaNet.EXPLOSAO, GokuNet.CORTOU, caster.position(), 0, 0);
                     SubNet.send(level, CargaNet.FINAL_EXPLOSION, caster.getId(), Combat.center(caster), Vec3.ZERO, 0, 0, 2);
                     return true;
                 }
@@ -461,6 +481,7 @@ public final class Vegeta {
                 if (beat) {
                     nextBeat[0] = age + Math.max(3, Math.round(3 + 13 * (float) Math.pow(1 - fk, 1.3)));
                     DbCommon.screen(level, caster.position(), 4);
+                    cena(level, caster, VegetaNet.EXPLOSAO, 1, caster.position(), 0, 0);
                 }
                 SubNet.send(level, CargaNet.FINAL_EXPLOSION, caster.getId(), Combat.center(caster), Vec3.ZERO, fk, beat ? 1 : 0, 0);
                 if (age % 10 == 0) {
@@ -473,8 +494,11 @@ public final class Vegeta {
             double ground = DbCommon.groundY(level, start.add(0, 1, 0));
             SubNet.send(level, CargaNet.FINAL_EXPLOSION, caster.getId(), c, Vec3.ZERO, 1, 0, 1);
             // The biggest blast of the mod (style 2000 in the client: golden dome with a white one inside).
-            SubNet.send(level, SubNet.KI_BOOM, 0, c, new Vec3(ground, 0, 0), (float) (FINAL_RADIUS / 1.4), Db.GOLD, 2000);
-            DbCommon.screen(level, c, 49);
+            cena(level, caster, VegetaNet.EXPLOSAO, 2, c, (float) ground, 0);
+            GokuNet.velho(() -> {
+                SubNet.send(level, SubNet.KI_BOOM, 0, c, new Vec3(ground, 0, 0), (float) (FINAL_RADIUS / 1.4), Db.GOLD, 2000);
+                DbCommon.screen(level, c, 49);
+            });
             // One recording for all of it: the second blast 6 ticks later and the waves of the 3 s of fire are inside.
             MoveSound.loose(level, c, ModSounds.VEGETA_EF_ESTOURA);
             // The blast: everyone in the dome takes the big hit and is held in the fire (barely pushed) while it burns.
@@ -554,6 +578,7 @@ public final class Vegeta {
         int bossCharge = 6 + SubCommon.RANDOM.nextInt(GALICK_FULL);
         // Sideways, the two hands pulled back at the chest (the cupped pose) while the purple ki gathers between them.
         SubCommon.pose(caster, "vegeta.galick_carga");
+        cena(level, caster, VegetaNet.GALICK, 0, caster.position(), ball, beam);
         // No aura any more (Stark 2026-11-29, preview approved): purple lightning over him, the dome of energy round him
         // and a strong purple on the place (CargaNet.GALICK, drawn by CargaVegeta).
         int[] hum = {MoveSound.held(level, caster.position(), ModSounds.VEGETA_GG_CARGA, 1)};
@@ -567,6 +592,7 @@ public final class Vegeta {
             if (guard.broken()) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "vegeta.galick");
+                cena(level, caster, VegetaNet.GALICK, GokuNet.CORTOU, caster.position(), 0, 0);
                 SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.cupped(caster, age, true), Vec3.ZERO, 0, Db.PURPLE, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, Db.PURPLE, 1);
                 if (fired[0] < 0) {
@@ -601,7 +627,8 @@ public final class Vegeta {
                 SubNet.send(level, SubNet.KI_BALL, ball, cup, Vec3.ZERO, 0, Db.PURPLE, 1);
                 SubNet.send(level, CargaNet.GALICK, caster.getId(), cup, DbCommon.aim(caster), charge[0], big[0] ? 1 : 0, 1);
                 SubCommon.pose(caster, "vegeta.galick");
-                DbCommon.screen(level, hm, big[0] ? 9 : 4);
+                cena(level, caster, VegetaNet.GALICK, 1, hm, big[0] ? 1 : 0, 0);
+                GokuNet.velho(() -> DbCommon.screen(level, hm, big[0] ? 9 : 4));
                 MoveSound.release(level, hum[0]);
                 MoveSound.loose(level, hm, big[0] ? ModSounds.VEGETA_GG_SOLTA : ModSounds.VEGETA_GG_SOLTA_P);
                 hum[0] = MoveSound.held(level, hm, ModSounds.VEGETA_GG_FEIXE, big[0] ? 1 : 1.25f);
@@ -637,6 +664,7 @@ public final class Vegeta {
             if (Clash.done(beam)) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "vegeta.galick");
+                cena(level, caster, VegetaNet.GALICK, 3, hm, 0, 0);
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, Db.PURPLE, 1);
                 return true;
             }
@@ -667,15 +695,17 @@ public final class Vegeta {
                 if (caught[0] != null && caught[0].isAlive()) {
                     to = Combat.center(caught[0]);
                 }
-                DbCommon.boom(level, to, blast, Db.PURPLE, 5, null);
-                MoveSound.loose(level, to, ModSounds.VEGETA_GG_FIM, big[0] ? 1 : 0.6f, big[0] ? 1 : 1.35f);
+                Vec3 at = to;
                 double ground = DbCommon.groundY(level, to);
+                cena(level, caster, VegetaNet.GALICK, 2, at, blast, (float) ground);
+                GokuNet.velho(() -> DbCommon.boom(level, at, blast, Db.PURPLE, 5, null));
+                MoveSound.loose(level, to, ModSounds.VEGETA_GG_FIM, big[0] ? 1 : 0.6f, big[0] ? 1 : 1.35f);
                 if (to.y - ground < blast) {
                     JjCommon.crater(level, new Vec3(to.x, ground, to.z), big[0] ? 3.2 : 1.4, big[0] ? 1.6 : 0.6, big[0] ? 24 : 4);
                 }
                 DbCommon.hurtRadius(caster, level, to, blast, big[0] ? 6 + 6 * charge[0] : 2, big[0] ? 1.4 : 0.6, big[0] ? 0.55 : 0.25);
                 if (big[0]) {
-                    DbCommon.screen(level, to, 6);
+                    GokuNet.velho(() -> DbCommon.screen(level, at, 6));
                 }
                 return true;
             }
@@ -761,12 +791,13 @@ public final class Vegeta {
         // 2026-12-26), with this clock's hit stops inside; both have a second one from the landing on, since the fall lasts
         // as long as the ground is far.
         SubCommon.pose(caster, "vegeta.rush");
+        GokuNet.cena(level, caster, VegetaNet.IMPACTO, 0, start, fwd, target.getId(), ballId);
         MoveSound.own(level, start, ModSounds.VEGETA_IP_AVANCA);
         int[] hum = {0};
         Vec3 front = t0.subtract(fwd.scale(1.1));
         // The dash: blue copies of him left on the way (the preview's afterimages) and the speed lines.
         SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), start, front.subtract(start), caster.getBbHeight(), 2, 0);
-        DbCommon.screen(level, start, 61);
+        GokuNet.velho(() -> DbCommon.screen(level, start, 61));
         holds[0] = Freeze.holdLookFree(caster, IP_HOLD, a -> cp[0]);
         Runnable release = () -> {
             for (Runnable r : holds) {
@@ -783,6 +814,7 @@ public final class Vegeta {
                 over[0] = true;
                 MoveSound.release(level, hum[0]);
                 release.run();
+                cena(level, caster, VegetaNet.IMPACTO, GokuNet.CORTOU, cp[0], 0, 0);
                 unstick(level, caster, tp[0], fwd, start);
                 SubNet.send(level, SubNet.KI_BALL, ballId, cp[0], Vec3.ZERO, 0, Db.GOLD, 1);
                 caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, false, false));
@@ -814,6 +846,7 @@ public final class Vegeta {
                 if (com.starkinhon.battlegroundsmod.combat.Defense.blockGrab(target, caster)) {
                     over[0] = true;
                     release.run();
+                    cena(level, caster, VegetaNet.IMPACTO, GokuNet.CORTOU, cp[0], 0, 0);
                     SubCommon.pose(caster, "");
                     return true;
                 }
@@ -822,7 +855,7 @@ public final class Vegeta {
                 // Turned to him: its animation is made facing the blows.
                 Freeze.face(target, (float) (Math.atan2(fwd.x, -fwd.z) * 180 / Math.PI), 0);
                 SubCommon.pose(target, "vegeta.rush_alvo");
-                blow(caster, level, target, 4, 0.9f, 12, ModSounds.VEGETA_IP_BARRIGA);
+                blow(caster, level, target, tp[0], 0, 4, 0.9f, 12, ModSounds.VEGETA_IP_BARRIGA);
                 stop[0] = STOP_STOMACH;
             }
             if (age > IP_STOMACH && age <= IP_STOMACH + 3) {
@@ -831,7 +864,7 @@ public final class Vegeta {
             }
             for (int i = 0; i < IP_PUNCHES.length; i++) {
                 if (age == IP_PUNCHES[i]) {
-                    blow(caster, level, target, 2.5f, 0.55f, i % 2 == 0 ? 15 : 8, ModSounds.VEGETA_IP_SOCO);
+                    blow(caster, level, target, tp[0], 1 + i, 2.5f, 0.55f, i % 2 == 0 ? 15 : 8, ModSounds.VEGETA_IP_SOCO);
                     stop[0] = STOP_PUNCH;
                 }
                 if (age > IP_PUNCHES[i] && age <= IP_PUNCHES[i] + 2) {
@@ -844,7 +877,7 @@ public final class Vegeta {
                 face(caster, tp[0]);
             }
             if (age == IP_UPPER) {
-                blow(caster, level, target, 5, 1f, 14, ModSounds.VEGETA_IP_SOBE);
+                blow(caster, level, target, tp[0], 5, 5, 1f, 14, ModSounds.VEGETA_IP_SOBE);
                 apex[0] = tp[0].add(fwd.scale(1.2)).add(0, 10, 0);
                 hammerFrom[0] = tp[0];
                 stop[0] = STOP_UPPER;
@@ -859,7 +892,8 @@ public final class Vegeta {
                 tp[0] = blocked(level, tp[0].add(0, head, 0), up.add(0, head + 0.1, 0)) ? tp[0] : up;
             }
             if (age == IP_VANISH) {
-                SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                cena(level, caster, VegetaNet.IMPACTO, 2, cp[0], 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0));
                 MoveSound.loose(level, cp[0], ModSounds.VEGETA_IP_SOME);
             }
             if (age > IP_VANISH && age <= IP_ABOVE) {
@@ -874,7 +908,7 @@ public final class Vegeta {
                 // Out of nowhere above it, a little behind (on his own side): the hammer goes FORWARD.
                 above[0] = cp[0];
                 SubNet.send(level, SubNet.AFTERIMAGE, caster.getId(), left[0], above[0].subtract(left[0]), caster.getBbHeight(), 2, 0);
-                SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.VANISH, 0, cp[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0));
             }
             if (age > IP_ABOVE && age <= IP_HAMMER) {
                 // Down onto it with the hammer: on the blow his feet are level with it and both fists reach its belly.
@@ -883,9 +917,9 @@ public final class Vegeta {
                 face(caster, tp[0]);
             }
             if (age == IP_HAMMER) {
-                blow(caster, level, target, 6, 1.3f, 14, ModSounds.VEGETA_IP_MARTELO);
+                blow(caster, level, target, tp[0], 6, 6, 1.3f, 14, ModSounds.VEGETA_IP_MARTELO);
                 hum[0] = MoveSound.held(level, tp[0], ModSounds.VEGETA_IP_CAI, 1);
-                DbCommon.screen(level, tp[0], 61);
+                GokuNet.velho(() -> DbCommon.screen(level, tp[0], 61));
                 // Driven down FORWARD on a diagonal at a steady speed (the preview: 30 down, 24 forward a second), far
                 // from his feet: it lands where that line meets the ground.
                 // The ground is looked for far down (floorBelow): DbCommon.groundY only looks 9.5 blocks down and gave back
@@ -921,8 +955,12 @@ public final class Vegeta {
                 tp[0] = land[0];
                 JjCommon.crater(level, land[0], 2.4, 1.4, 14);
                 MoveSound.release(level, hum[0]);
-                DbCommon.boom(level, land[0].add(0, 0.6, 0), 1.8f, Db.GOLD_W, 3, ModSounds.VEGETA_IP_CHAO);
-                DbCommon.screen(level, land[0], 10);
+                cena(level, caster, VegetaNet.IMPACTO, 3, land[0], 0, 0);
+                GokuNet.velho(() -> {
+                    DbCommon.boom(level, land[0].add(0, 0.6, 0), 1.8f, Db.GOLD_W, 3, null);
+                    DbCommon.screen(level, land[0], 10);
+                });
+                MoveSound.loose(level, land[0].add(0, 0.6, 0), ModSounds.VEGETA_IP_CHAO);
                 SubCommon.pose(caster, "vegeta.rush_palma");
                 SubCommon.pose(target, "vegeta.rush_alvo_chao");
                 stop[0] = STOP_LAND;
@@ -956,8 +994,12 @@ public final class Vegeta {
             if (age == boomAt) {
                 Vec3 at = tp[0].add(0, 0.4, 0);
                 SubNet.send(level, SubNet.KI_BALL, ballId, at, Vec3.ZERO, 0, Db.GOLD, 1);
-                DbCommon.boom(level, at, 3.4f, Db.GOLD, 9, ModSounds.VEGETA_IP_ESTOURA);
-                DbCommon.screen(level, at, 14);
+                cena(level, caster, VegetaNet.IMPACTO, 4, at, 0, 0);
+                GokuNet.velho(() -> {
+                    DbCommon.boom(level, at, 3.4f, Db.GOLD, 9, null);
+                    DbCommon.screen(level, at, 14);
+                });
+                MoveSound.loose(level, at, ModSounds.VEGETA_IP_ESTOURA);
                 Combat.hurtMagic(caster, target, 9);
                 for (LivingEntity e : Combat.inRadius(level, at, 3.4, caster)) {
                     if (e != target) {
@@ -984,12 +1026,15 @@ public final class Vegeta {
     }
 
     // One blow of the rush: damage, the stop-frame flash, its own little shockwave and the sound.
-    private static void blow(LivingEntity caster, ServerLevel level, LivingEntity target, float damage, float size, int preset,
-            java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound) {
+    private static void blow(LivingEntity caster, ServerLevel level, LivingEntity target, Vec3 feet, int which, float damage, float size,
+            int preset, java.util.function.Supplier<net.minecraft.sounds.SoundEvent> sound) {
         Combat.hurt(caster, target, damage);
         Vec3 c = Combat.center(target);
-        DbCommon.hit(level, c, size, Db.GOLD);
-        DbCommon.screen(level, c, preset);
+        cena(level, caster, VegetaNet.IMPACTO, 1, feet.add(0, target.getBbHeight() * 0.5, 0), which, 0);
+        GokuNet.velho(() -> {
+            DbCommon.hit(level, c, size, Db.GOLD);
+            DbCommon.screen(level, c, preset);
+        });
         MoveSound.loose(level, c, sound, 1, MoveSound.vary());
     }
 
@@ -1066,6 +1111,7 @@ public final class Vegeta {
         int left = SubNet.newId();
         int beam = SubNet.newId();
         SubCommon.pose(caster, "vegeta.flash");
+        cena(level, caster, VegetaNet.FINAL_FLASH, 0, caster.position(), right, 0);
         // No aura any more (Stark 2026-11-29, preview approved): thick yellow lightning from the balls, rocks rising round
         // him; fired, a yellow flash and blue lightning round the beam (CargaNet.FINAL_FLASH, drawn by CargaVegeta).
         int me = caster.getId();
@@ -1077,6 +1123,7 @@ public final class Vegeta {
             if (guard.broken()) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "vegeta.flash");
+                cena(level, caster, VegetaNet.FINAL_FLASH, GokuNet.CORTOU, caster.position(), 0, 0);
                 SubNet.send(level, SubNet.KI_BALL, right, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.KI_BALL, left, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
@@ -1110,7 +1157,8 @@ public final class Vegeta {
             if (age == fire) {
                 com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 SubNet.send(level, SubNet.KI_BALL, right, caster.position(), Vec3.ZERO, 0, Db.GOLD, 1);
-                DbCommon.screen(level, Combat.center(caster), 7);
+                cena(level, caster, VegetaNet.FINAL_FLASH, 1, caster.position(), 0, 0);
+                GokuNet.velho(() -> DbCommon.screen(level, Combat.center(caster), 7));
                 MoveSound.loose(level, caster.position(), ModSounds.VEGETA_FF_SOLTA);
                 hum[0] = MoveSound.held(level, caster.position(), ModSounds.VEGETA_FF_FEIXE, 1);
                 start[0] = caster.position();
@@ -1124,6 +1172,7 @@ public final class Vegeta {
             // Clash de poderes: a beam coming the other way (or a ball) locks it into a clash point
             if (Clash.done(beam)) {
                 MoveSound.release(level, hum[0]);
+                cena(level, caster, VegetaNet.FINAL_FLASH, 3, from, 0, 0);
                 SubNet.send(level, SubNet.KI_BEAM, beam, from, Vec3.ZERO, 0, Db.GOLD, 1);
                 return true;
             }
@@ -1139,7 +1188,7 @@ public final class Vegeta {
             if (t == 2 && SubCommon.aboveGround(level, start[0], 3) < 3) {
                 Vec3 flat = SubCommon.flat(dir);
                 double ground = DbCommon.groundY(level, start[0].add(flat.scale(1)));
-                SubNet.send(level, SubNet.SCAR, 0, new Vec3(start[0].x, ground, start[0].z).add(flat), flat.scale(Math.min(40, far.distanceTo(from))), 3, 140, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.SCAR, 0, new Vec3(start[0].x, ground, start[0].z).add(flat), flat.scale(Math.min(40, far.distanceTo(from))), 3, 140, 0));
             }
             hum[0] = MoveSound.renew(level, from, ModSounds.VEGETA_FF_FEIXE, 1, hum[0], t, 62);
             if (t % 2 == 0 && t > 2) {
@@ -1154,7 +1203,10 @@ public final class Vegeta {
                 MoveSound.release(level, hum[0]);
                 // The blast where the beam ends (twice the old 4.3): it hurts round it too, not only along the beam.
                 Clash.forget(beam);
-                DbCommon.boom(level, to, FLASH_BOOM, Db.GOLD, 8, ModSounds.VEGETA_FF_FIM);
+                Vec3 at = to;
+                cena(level, caster, VegetaNet.FINAL_FLASH, 2, at, (float) DbCommon.groundY(level, at), 0);
+                GokuNet.velho(() -> DbCommon.boom(level, at, FLASH_BOOM, Db.GOLD, 8, null));
+                MoveSound.loose(level, at, ModSounds.VEGETA_FF_FIM);
                 DbCommon.hurtRadius(caster, level, to, FLASH_BOOM * 1.2, 14, 1.4, 0.5);
                 double g = DbCommon.groundY(level, to);
                 if (to.y - g < FLASH_BOOM) {
