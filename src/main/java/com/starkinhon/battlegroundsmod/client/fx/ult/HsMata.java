@@ -88,6 +88,23 @@ public final class HsMata {
             linhas.add(f);
         }
 
+        // The server's straight stake: the drawn one bends away from it, and its blocks still have to hide.
+        void reta(Vector3f de, Vector3f d, float len, float raio) {
+            int m = Math.max(2, (int) len);
+            float[] f = new float[(m + 1) * 4];
+            for (int i = 0; i <= m; i++) {
+                float u = i / (float) m, r = raio * (u < .15f ? 1.15f - u : 1 - (float) Math.pow((u - .15f) / .85f, 1.35)), x = de.x + d.x * len * u + .5f, y = de.y + d.y * len * u, z = de.z + d.z * len * u + .5f;
+                SaitamaPecas.poe(f, i * 4, x, y, z, r + .3f);
+                x0 = Math.min(x0, x - r - 3);
+                y0 = Math.min(y0, y - r - 3);
+                z0 = Math.min(z0, z - r - 3);
+                x1 = Math.max(x1, x + r + 3);
+                y1 = Math.max(y1, y + r + 3);
+                z1 = Math.max(z1, z + r + 3);
+            }
+            linhas.add(f);
+        }
+
         // Is this block one of its own?
         boolean tem(BlockPos b) {
             float x = (float) (b.getX() + .5 - zero.x), y = (float) (b.getY() + .5 - zero.y), z = (float) (b.getZ() + .5 - zero.z);
@@ -258,6 +275,7 @@ public final class HsMata {
             float q = Math.max(0, (u - k0) / (1 - k0));
             return g0 * (1 + .45f * UltAto.exp(-q * 9)) * (float) Math.pow(Math.max(1 - Math.pow(q, 1.35 + ov), 0), .82) + (u > .995f ? 0 : .03f);
         }, p).n(n(grossa ? 18 : 12)).passo(.75f).gomos(4 + (int) (3 * r.f())).torce(.05f + .09f * r.f()).nos(.13f).tipo(r.f() < .5f ? 1 : 0).ponta(g0 * 2.8f));
+        gr.reta(base, d, len, raio);
         int nv = grossa ? 4 : r.f() < .6f ? 2 : 1;
         Vector3f Y = new Vector3f(d).cross(lat);
         for (int k = 0; k < nv; k++) {
