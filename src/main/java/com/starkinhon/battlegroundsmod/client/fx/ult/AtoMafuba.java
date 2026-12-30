@@ -117,6 +117,7 @@ final class AtoMafuba extends AtoMestre {
         LivingEntity eu = vivo(), l = vivo(alvo);
         if (l != null && m < 68) {
             p.set(e.dentro(rel(l.getPosition(UltCena.parcial()))));
+            trilho(p);
         }
         if (eu != null && m < 68) {
             mao.set(e.dentro(maos(eu)));
@@ -213,11 +214,23 @@ final class AtoMafuba extends AtoMestre {
         }
         float fino = 1 - .22f * a - .25f * pu;
         pose.pushPose();
+        if (n > 50) {
+            Vector3f aqui = rel(l.getPosition(partial)), la = trilho(e.dentro(new Vector3f(aqui)));
+            la = e.fora(la.x, la.y, la.z).sub(aqui);
+            pose.translate(la.x, la.y, la.z);
+        }
         pose.translate(0, h, 0);
         pose.mulPose(q);
         pose.scale(fino, 1 + .28f * a + .75f * pu, fino);
         pose.translate(0, -h, 0);
         return true;
+    }
+
+    // Its place comes from the server a few ticks late, and on the way into the jar that shows: it is drawn on the same curve
+    // as the white stream, where the server has it.
+    private Vector3f trilho(Vector3f pe) {
+        float k = su(cl((n - 52) / 14, 0, 1));
+        return pe.lerp(curva(k).add(0, .25f * k * k - .9f * (1 - .97f * k), 0), su((n - 50) / 3));
     }
 
     private Vector3f curva(float q) {
