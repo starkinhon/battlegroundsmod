@@ -2,15 +2,19 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx.shig;
 
-import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.starkinhon.battlegroundsmod.client.fx.ult.FimBlocos;
 import com.starkinhon.battlegroundsmod.fx.ModParticles;
 import com.starkinhon.battlegroundsmod.power.powers.shigaraki.Decay;
+
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -34,6 +38,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 // and grey, and get their colour back after a while.
 public final class DecayBlocks {
     private static final int MAX = 120_000, MAX_OVERLAY = 9000, MAX_COPIES = 2600;
+    // what the card can take without the processor in the way
+    private static final int CARD_OVERLAY = 14_000, CARD_COPIES = 4000;
     private static final double OVERLAY_DIST = 110, COPY_DIST = 72;
 
     static final class B {
@@ -54,6 +60,12 @@ public final class DecayBlocks {
         long seen = Long.MIN_VALUE;
         float light;
         int faces;
+        // the game's light in its place, for the copy
+        int packed;
+        // when the first of the sides counted ahead of time opens (before any clock, if one is open now)
+        double opens;
+        // in LIVE already
+        boolean live;
 
         B(BlockPos pos, BlockState st, double at, float rn, float lum, boolean breaks, boolean shell, AABB box) {
             this.pos = pos;
@@ -73,7 +85,16 @@ public final class DecayBlocks {
         }
     }
 
-    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<B> BLOCKS = new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
+    private static final Long2ObjectOpenHashMap<B> BLOCKS = new Long2ObjectOpenHashMap<>();
+    // The ones whose time has come, and the rest by the tick it comes in: tens of thousands wait for a front that is still
+    // far, and nothing has to look at them until then.
+    private static final List<B> LIVE = new ArrayList<>();
+    private static final Long2ObjectOpenHashMap<List<B>> WAITING = new Long2ObjectOpenHashMap<>();
+    private static final long NEVER = -1000;
+    private static long popped = NEVER;
+    // the card draws them (FimBlocos), but for the few copies in SEE_THROUGH
+    private static boolean card;
+    private static final List<B> SEE_THROUGH = new ArrayList<>();
     private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
     private DecayBlocks() {
@@ -85,6 +106,51 @@ public final class DecayBlocks {
 
     static void clear() {
         BLOCKS.clear();
+        LIVE.clear();
+        WAITING.clear();
+        SEE_THROUGH.clear();
+        FimBlocos.clear();
+        card = false;
+    }
+
+    // Half a second before it is reached: a little before anything shows.
+    private static void wait(B b) {
+        long tick = (long) Math.floor((b.at - 0.5) * 20);
+        if (tick <= popped) {
+            b.live = true;
+            LIVE.add(b);
+        } else {
+            WAITING.computeIfAbsent(tick, k -> new ArrayList<>()).add(b);
+        }
+    }
+
+    private static void wake(double now) {
+        long tick = (long) Math.floor(now * 20);
+        if (tick < popped || tick - popped > 40) {
+            // the clock jumped
+            for (long k : WAITING.keySet().toLongArray()) {
+                if (k <= tick) {
+                    wake(WAITING.remove(k));
+                }
+            }
+        } else {
+            for (long k = popped + 1; k <= tick; k++) {
+                wake(WAITING.remove(k));
+            }
+        }
+        popped = tick;
+    }
+
+    private static void wake(List<B> list) {
+        if (list != null) {
+            for (B b : list) {
+                // (one whose time was moved up is in two of them)
+                if (!b.live) {
+                    b.live = true;
+                    LIVE.add(b);
+                }
+            }
+        }
     }
 
     // A seed from the server (Shigaraki.SEED).
@@ -114,6 +180,9 @@ public final class DecayBlocks {
         if (was != null) {
             if (at < was.at) {
                 was.at = at;
+                if (!was.live) {
+                    wait(was);
+                }
             }
             return;
         }
@@ -131,7 +200,9 @@ public final class DecayBlocks {
                 box = shape.bounds();
             }
         }
-        BLOCKS.put(key, new B(pos, st, at, hash(pos), lum, breaks, shell, box));
+        B b = new B(pos, st, at, hash(pos), lum, breaks, shell, box);
+        BLOCKS.put(key, b);
+        wait(b);
     }
 
     static boolean has(BlockPos pos) {
@@ -147,28 +218,32 @@ public final class DecayBlocks {
     // Dust puffing off the crumbling blocks (the preview's DUST_VS): grey, rising and drifting.
     static void tick() {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) {
-            BLOCKS.clear();
+        if (level == null || BLOCKS.isEmpty()) {
+            if (card || popped != NEVER) {
+                clear();
+                popped = NEVER;
+            }
             return;
         }
         double now = ShigFx.clock();
+        wake(now);
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         int puffs = 0;
-        Iterator<B> it = BLOCKS.values().iterator();
-        while (it.hasNext()) {
-            B b = it.next();
+        int kept = 0;
+        for (int i = 0, n = LIVE.size(); i < n; i++) {
+            B b = LIVE.get(i);
             double age = now - b.at;
             if (age > (b.breaks ? 2.4 : 6.5)) {
-                it.remove();
+                BLOCKS.remove(b.pos.asLong());
                 continue;
             }
+            LIVE.set(kept++, b);
             if (b.breaks && !b.dusted && age > 0.55) {
                 b.dusted = true;
                 if (puffs < 260 && cam.distanceToSqr(b.pos.getX(), b.pos.getY(), b.pos.getZ()) < 80 * 80) {
                     puffs++;
                     var r = level.getRandom();
-                    int n = 1 + (b.rn > 0.5f ? 1 : 0);
-                    for (int i = 0; i < n; i++) {
+                    for (int j = b.rn > 0.5f ? 0 : 1; j < 2; j++) {
                         int g = 0x8A + r.nextInt(0x28);
                         int color = g << 16 | (int) (g * 0.94f) << 8 | (int) (g * 0.86f);
                         level.addParticle(ModParticles.dust(color, 1.2f + r.nextFloat() * 1.6f, 28 + r.nextInt(32), 0.93f), b.pos.getX() + r.nextDouble(),
@@ -178,6 +253,67 @@ public final class DecayBlocks {
                 }
             }
         }
+        LIVE.subList(kept, LIVE.size()).clear();
+        if (FimBlocos.on()) {
+            card = true;
+            list(level, cam, now);
+        } else if (card) {
+            card = false;
+            FimBlocos.clear();
+        }
+    }
+
+    // What render() would draw from now to the next tick, for the card.
+    private static void list(ClientLevel level, Vec3 cam, double now) {
+        long tick = level.getGameTime();
+        SEE_THROUGH.clear();
+        FimBlocos.lista(BlockPos.containing(cam), now);
+        int overlays = 0, copies = 0;
+        for (B b : LIVE) {
+            double age = now - b.at;
+            if (age < -0.5 || b.breaks && age > 0.5 + 0.8 + b.rn * 0.7) {
+                continue;
+            }
+            // still deep under others (most of them are)
+            boolean under = b.opens > 0;
+            if (under && now < b.opens - 0.1 && age < 0.4) {
+                continue;
+            }
+            double cx = b.pos.getX() + 0.5 - cam.x, cy = b.pos.getY() + 0.5 - cam.y, cz = b.pos.getZ() + 0.5 - cam.z, d2 = cx * cx + cy * cy + cz * cz;
+            boolean over = b.shell && (!b.breaks || age < 0.5) && overlays < CARD_OVERLAY && d2 < OVERLAY_DIST * OVERLAY_DIST;
+            // (one that breaks before the next tick is both)
+            boolean copy = b.breaks && age > 0.4 && copies < CARD_COPIES && d2 < COPY_DIST * COPY_DIST;
+            if (!over && !copy) {
+                continue;
+            }
+            // around it things change slowly: a look when it starts, at every tick while it is being uncovered, and then each
+            // one in its turn
+            long turn = tick + (int) (b.rn * 64);
+            if (b.seen == Long.MIN_VALUE || turn % 4 == 0 || (copy ? b.light < 0.19f && turn % 2 == 0 : under)) {
+                look(level, b, tick, true);
+            }
+            // (under others until then: it would only take the place of one that shows)
+            if (over && (b.faces == 0 || now < b.opens - 0.1 || !b.breaks && level.getBlockState(b.pos) != b.st)) {
+                over = false;
+            }
+            if (copy) {
+                copies++;
+                if (b.packed == 0 || turn % 4 == 0) {
+                    b.packed = LevelRenderer.getLightColor(level, b.pos);
+                }
+                if (b.st.getRenderShape() == RenderShape.MODEL && b.st.getFluidState().isEmpty()
+                        && !FimBlocos.copia(b.st, b.pos, b.at, b.rn, b.packed)) {
+                    SEE_THROUGH.add(b);
+                }
+            }
+            if (over) {
+                overlays++;
+            }
+            if (over || copy && b.shell) {
+                FimBlocos.casca(b.pos, b.at, b.rn, b.lum, b.light, b.faces, b.breaks, copy, over, b.hx, b.hy, b.hz, b.ox, b.oy, b.oz);
+            }
+        }
+        FimBlocos.pronta();
     }
 
     static void render(Vec3 camera) {
@@ -188,6 +324,13 @@ public final class DecayBlocks {
             return;
         }
         double now = ShigFx.clock();
+        boolean byCard = card && FimBlocos.on();
+        if (byCard) {
+            FimBlocos.desenha(camera, now, ShigDraw.origin(camera));
+            if (SEE_THROUGH.isEmpty()) {
+                return;
+            }
+        }
         long tick = level.getGameTime();
         float[] o = ShigDraw.origin(camera);
         sh.safeGetUniform("Origin").set(o[0], o[1], o[2]);
@@ -196,7 +339,7 @@ public final class DecayBlocks {
         PoseStack pose = new PoseStack();
         BufferBuilder over = ShigDraw.begin();
         int overlays = 0, copies = 0;
-        for (B b : BLOCKS.values()) {
+        for (B b : byCard ? SEE_THROUGH : LIVE) {
             double age = now - b.at;
             if (age <= -0.4) {
                 continue;
@@ -204,7 +347,7 @@ public final class DecayBlocks {
             double cx = b.pos.getX() + 0.5 - camera.x, cy = b.pos.getY() + 0.5 - camera.y, cz = b.pos.getZ() + 0.5 - camera.z;
             double d2 = cx * cx + cy * cy + cz * cz;
             if (!b.breaks || age < 0.5) {
-                if (!b.shell) {
+                if (!b.shell || byCard) {
                     continue;
                 }
                 if (overlays >= MAX_OVERLAY || d2 > OVERLAY_DIST * OVERLAY_DIST) {
@@ -213,7 +356,7 @@ public final class DecayBlocks {
                 if (!b.breaks && level.getBlockState(b.pos) != b.st) {
                     continue;
                 }
-                look(level, b, tick);
+                look(level, b, tick, false);
                 if (b.faces == 0) {
                     continue;
                 }
@@ -233,7 +376,7 @@ public final class DecayBlocks {
             if (k >= 1 || copies >= MAX_COPIES || d2 > COPY_DIST * COPY_DIST) {
                 continue;
             }
-            look(level, b, tick);
+            look(level, b, tick, false);
             Vector3f ax = new Vector3f(b.rn - 0.5f, 0.35f, (b.rn * 7.3f) % 1 - 0.5f).normalize();
             float an = k * (1.5f + b.rn * 2);
             Quaternionf q = new Quaternionf().rotationAxis(an, ax);
@@ -248,7 +391,7 @@ public final class DecayBlocks {
                 com.starkinhon.battlegroundsmod.client.fx.WorldBlocks.single(mc.getBlockRenderer(), b.st, pose, source, LevelRenderer.getLightColor(level, b.pos));
                 pose.popPose();
             }
-            if (b.shell) {
+            if (b.shell && !byCard) {
                 cube(over, (float) cx, (float) (cy - drop), (float) cz, s * 1.006f, q, (float) age, b, b.light, 1, 63);
             }
             copies++;
@@ -261,24 +404,37 @@ public final class DecayBlocks {
     private static final BlockPos.MutableBlockPos BESIDE = new BlockPos.MutableBlockPos();
 
     // The light around the block, and which sides of its shell can be seen: one against a solid block is inside of it.
-    private static void look(ClientLevel level, B b, long tick) {
+    // ahead: a side whose block goes before this one does counts as seen from now on (until then that block hides it).
+    private static void look(ClientLevel level, B b, long tick, boolean ahead) {
         if (b.seen == tick) {
             return;
         }
         b.seen = tick;
         int raw = 0, faces = 0;
+        double opens = Double.MAX_VALUE;
         for (int i = 0; i < 6; i++) {
             BESIDE.setWithOffset(b.pos, SIDES[i]);
             BlockState st = level.getBlockState(BESIDE);
             boolean solid = st.isSolidRender(level, BESIDE);
             if (!solid || !b.full) {
                 faces |= 1 << i;
+                opens = -Double.MAX_VALUE;
+            } else if (ahead) {
+                B by = BLOCKS.get(BESIDE.asLong());
+                if (by != null && by.breaks && by.at < b.at + 0.15) {
+                    faces |= 1 << i;
+                    opens = Math.min(opens, by.at + 0.5);
+                }
             }
-            raw = Math.max(raw, level.getMaxLocalRawBrightness(BESIDE));
+            // (no light gets into a solid block)
+            if (!solid || st.getLightEmission(level, BESIDE) > 0) {
+                raw = Math.max(raw, level.getMaxLocalRawBrightness(BESIDE));
+            }
         }
         float l = raw / 15f;
         b.light = 0.18f + 0.82f * l * l;
         b.faces = faces;
+        b.opens = opens;
     }
 
     // The six faces, two triangles each: corners as signs, in SIDES' order.
