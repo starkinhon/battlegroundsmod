@@ -284,7 +284,7 @@ public final class HsEpic {
                 born[i] = true;
                 Vec3 base = new Vec3(t.x0() + 0.5, t.g0(), t.z0() + 0.5);
                 // the earth tears round the foot as the trunk comes out
-                RuinNet.debris(level, base, t.r0() * 3.2, 22, 0, 10, 1.4);
+                earth(level, base, t.r0() * 3.2, 22, 0, 10, 1.4);
                 if (i % 3 == 0) {
                     HsNet.old(() -> RuinNet.dust(level, base, 8 + t.r0() * 2, 9 + t.r0() * 2, 64, 10, 0x7A6450));
                     SubCommon.sound(level, base, SoundEvents.WOOD_BREAK, 2.4f, 0.4f + Hashirama.RNG.nextFloat() * 0.2f);
@@ -310,6 +310,15 @@ public final class HsEpic {
         });
     }
 
+    // Blocks of the ground thrown up where his wood comes out: never the wood itself, which is drawn alive.
+    static void earth(ServerLevel level, Vec3 at, double radius, double speed, double heat, int count, double size) {
+        if (com.starkinhon.battlegroundsmod.combat.BlocosVoando.on(level)) {
+            com.starkinhon.battlegroundsmod.combat.BlocosVoando.crater(level, at, radius, speed, count, s -> !s.is(net.minecraft.tags.BlockTags.LOGS));
+        } else {
+            RuinNet.debris(level, at, radius, speed, heat, count, size);
+        }
+    }
+
     // ================= Dragões de Madeira =================
     static final double DS = 3, DRAG_SPEED = 45;
     // the page's plans: where each digs from and where it bursts out (page frame, -z = towards the target)
@@ -328,6 +337,7 @@ public final class HsEpic {
         SubCommon.pose(caster, "nr.selo_cruz");
         SubCommon.busy(caster, 20);
         SubCommon.sound(level, o, SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.4f);
+        HsNet.scene(level, caster, HsNet.S_DRAGONS, 0, o, dir, 0, 0);
         for (int k = 0; k < 3; k++) {
             int kk = k;
             double[] p = PLANS[k];
@@ -352,6 +362,7 @@ public final class HsEpic {
         double L = Math.hypot(out.x - from.x, out.z - from.z);
         int dig = Math.max(4, (int) Math.round(L / DRAG_SPEED * 20));
         Ruin.trench(level, from, out, 3, 3, dig, 0, Ruin.opts().lip(2.2).seed(k + 3));
+        HsNet.scene(level, caster, HsNet.S_DRAGONS, 1, from, out, k, 0);
         RuinNet.tremor(level, from, 0.6, DRAG_SPEED, L + 6);
         RuinNet.debrisLine(level, from, out, 70, 14);
         double g = out.y;
@@ -374,10 +385,11 @@ public final class HsEpic {
             if (state[0] == 0) {
                 state[0] = 1;
                 SubNet.send(level, HsNet.DRAGON, id, hp[0], new Vec3(0, 1, 0), 0, 1, (float) DS);
+                HsNet.scene(level, caster, HsNet.S_DRAGONS, 2, out, Vec3.ZERO, k, 0);
                 Ruin.bowl(level, out.x, out.z, 9, 5, 6, 0, Ruin.opts());
                 RuinNet.debris(level, out, 9, 26, 0, 60, 1.3);
-                RuinNet.dust(level, out, 14, 10, 64, 10, 0x7A6450);
-                RuinNet.ring(level, out, 34, 3, false, 28, 0xB8A890);
+                HsNet.old(() -> RuinNet.dust(level, out, 14, 10, 64, 10, 0x7A6450));
+                HsNet.old(() -> RuinNet.ring(level, out, 34, 3, false, 28, 0xB8A890));
                 quake(level, out, 1.3, false);
                 SubCommon.sound(level, out, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
                 for (LivingEntity e : Hashirama.near(level, out, 9, 2, 8, caster)) {
@@ -452,11 +464,12 @@ public final class HsEpic {
                     at[0] = t;
                     Vec3 c = new Vec3(hp[0].x, gg, hp[0].z);
                     SubNet.send(level, HsNet.DRAGON, id, hp[0], cur, 3, 1, (float) DS);
+                    HsNet.scene(level, caster, HsNet.S_DRAGONS, 3, c, Vec3.ZERO, k, 0);
                     Ruin.bowl(level, c.x, c.z, 12, 7, 7, 0, Ruin.opts());
                     Ruin.fissures(level, c.x, c.z, 11, 30, 2.5, 4, 2, Ruin.opts().seed(k * 5 + 1));
                     RuinNet.debris(level, c, 12, 30, 0, 90, 1.4);
-                    RuinNet.dust(level, c, 18, 13, 70, 9, 0x7C6652);
-                    RuinNet.ring(level, c, 46, 3.5, false, 30, 0xB8A890);
+                    HsNet.old(() -> RuinNet.dust(level, c, 18, 13, 70, 9, 0x7C6652));
+                    HsNet.old(() -> RuinNet.ring(level, c, 46, 3.5, false, 30, 0xB8A890));
                     quake(level, c, 2, k == 1);
                     SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
                     SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.4f);

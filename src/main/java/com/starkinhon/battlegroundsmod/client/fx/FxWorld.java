@@ -187,6 +187,7 @@ public final class FxWorld {
         com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena.depois();
         com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.desenha(event);
         if (!flat) {
+            com.starkinhon.battlegroundsmod.client.fx.hs.HsFx.sculptures(event);
             FxPost.captureScene();
             // the big ults' sky, light and smoke go under everything else
             com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event);

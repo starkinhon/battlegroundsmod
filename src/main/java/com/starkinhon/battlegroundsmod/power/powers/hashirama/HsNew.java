@@ -168,7 +168,7 @@ public final class HsNew {
                 double w = 6 + 14 * Math.min(1, trav[0] / SEA_LEN);
                 Vec3 P = F[0], Dd = D[0];
                 // the warning: the ground swells where the row will burst
-                RuinNet.debris(level, P, w * 0.4, 6, 0, 6, 0.6);
+                HsEpic.earth(level, P, w * 0.4, 6, 0, 6, 0.6);
                 RuinNet.tremor(level, P, 0.35, 20, w);
                 SubCommon.sound(level, P, SoundEvents.ROOTED_DIRT_BREAK, 1.6f, 0.6f);
                 int k = (int) (trav[0] / 3);
@@ -203,7 +203,7 @@ public final class HsNew {
         }
         b.start(level, Hashirama.WOOD_KEEP);
         Ruin.bowl(level, at.x, at.z, w * 0.4, 1.2, 3, 0, Ruin.opts().rim(0.4));
-        RuinNet.debris(level, at, w * 0.5, 16, 0, 14, 1.0);
+        HsEpic.earth(level, at, w * 0.5, 16, 0, 14, 1.0);
         if (k % 3 == 0) {
             HsNet.old(() -> RuinNet.dust(level, at, w * 0.55, 6, 48, 8, 0x7A6450));
         }
@@ -232,7 +232,7 @@ public final class HsNew {
         b.start(level, Hashirama.WOOD_KEEP);
         Ruin.bowl(level, c.x, c.z, 8, 4, 6, 0, Ruin.opts());
         Ruin.fissures(level, c.x, c.z, 7, 24, 2, 0, 2, Ruin.opts().seed(6));
-        RuinNet.debris(level, c, 8, 26, 0, 60, 1.4);
+        HsEpic.earth(level, c, 8, 26, 0, 60, 1.4);
         HsNet.old(() -> {
             RuinNet.dust(level, c, 16, 14, 80, 10, 0x7C6652);
             RuinNet.ring(level, c, 40, 3, false, 28, 0xB8A890);
@@ -326,7 +326,7 @@ public final class HsNew {
         }
         gone.forEach(p.placed::remove);
         Vec3 c = Vec3.atCenterOf(at);
-        RuinNet.debris(p.level, c, 3, 14, 0, 40, 0.9);
+        HsEpic.earth(p.level, c, 3, 14, 0, 40, 0.9);
         RuinNet.dust(p.level, c, 5, 5, 36, 5, 0x8A7058);
         quake(p.level, c, 1.0, true);
         SubCommon.sound(p.level, c, SoundEvents.WOOD_BREAK, 3f, 0.5f);
@@ -345,7 +345,7 @@ public final class HsNew {
         SubNet.send(p.level, HsNet.TOWER, 0, p.c, Vec3.ZERO, 1, 0, 0);
         HsNet.old(() -> {
             RuinNet.dust(p.level, p.c, 14, 20, 70, 14, 0x86735E);
-            RuinNet.debris(p.level, p.c.add(0, 12, 0), 9, 12, 0, 80, 1.3);
+            HsEpic.earth(p.level, p.c.add(0, 12, 0), 9, 12, 0, 80, 1.3);
         });
         SubCommon.sound(p.level, p.c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
         Tasks.add(age -> {
@@ -572,6 +572,7 @@ public final class HsNew {
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 14);
         SubCommon.sound(level, base, SoundEvents.BEACON_ACTIVATE, 1.4f, 0.5f);
+        HsNet.scene(level, caster, HsNet.S_GOLEM, 0, base, face, 0, 0);
         int[] next = {G_RISE + 8};
         int[] act = {0, 0, 0};       // 0 idle, 1 punch, 2 grab; start tick; which (punch/grab count)
         Vec3[] pt = {null, null};
@@ -580,11 +581,12 @@ public final class HsNew {
             if (age == 8) {
                 SubCommon.pose(caster, "nr.mao_chao");
                 SubNet.send(level, HsNet.GOLEM, id, base, face, 0, 0, 0);
+                HsNet.scene(level, caster, HsNet.S_GOLEM, 1, base, face, 0, 0);
                 Ruin.bowl(level, base.x, base.z, 14, 6, 12, 0, Ruin.opts().rim(0.5));
                 Ruin.fissures(level, base.x, base.z, 12, 34, 1.5, 0, 3, Ruin.opts().seed(2));
                 RuinNet.debris(level, base, 14, 24, 0, 120, 2.0);
-                RuinNet.dust(level, base, 20, 16, 90, 24, 0x86735E);
-                RuinNet.ring(level, base, 50, 4, false, 36, 0xB8A890);
+                HsNet.old(() -> RuinNet.dust(level, base, 20, 16, 90, 24, 0x86735E));
+                HsNet.old(() -> RuinNet.ring(level, base, 50, 4, false, 36, 0xB8A890));
                 RuinNet.tremor(level, base, 1.1, 24, 40);
                 quake(level, base, 1.4, true);
                 SubCommon.sound(level, base, SoundEvents.WARDEN_EMERGE, 3f, 0.4f);
@@ -597,8 +599,9 @@ public final class HsNew {
             boolean over = age >= G_LIFE || !caster.isAlive();
             if (over && act[0] == 0) {
                 SubNet.send(level, HsNet.GOLEM, id, base, face, 6, 0, 0);
+                HsNet.scene(level, caster, HsNet.S_GOLEM, 6, base, face, 0, 0);
                 SubCommon.sound(level, base, SoundEvents.ROOTED_DIRT_BREAK, 3f, 0.4f);
-                RuinNet.dust(level, base, 16, 10, 60, 10, 0x86735E);
+                HsNet.old(() -> RuinNet.dust(level, base, 16, 10, 60, 10, 0x86735E));
                 return true;
             }
             if (act[0] == 0 && age >= next[0] && target.isAlive() && !over) {
@@ -616,11 +619,13 @@ public final class HsNew {
                     pt[0] = SubCommon.ground(level, tp.add(side.scale(-20)).add(face.scale(-3)));
                     pt[1] = SubCommon.ground(level, tp.add(side.scale(8)));
                     SubNet.send(level, HsNet.GOLEM, id, pt[0], pt[1], 2, 0, 0);
+                    HsNet.scene(level, caster, HsNet.S_GOLEM, 3, pt[0], pt[1], 0, 0);
                     SubCommon.sound(level, pt[0], SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.4f);
                 } else {
                     act[0] = 1;
                     pt[0] = tp;
                     SubNet.send(level, HsNet.GOLEM, id, tp, face, 1, 0, 0);
+                    HsNet.scene(level, caster, HsNet.S_GOLEM, 2, tp, face, 0, 0);
                     SubCommon.sound(level, base, SoundEvents.WOOD_HIT, 3f, 0.3f);
                 }
                 return false;
@@ -631,8 +636,8 @@ public final class HsNew {
                 Ruin.bowl(level, c.x, c.z, 10, 5, 6, 0, Ruin.opts());
                 Ruin.fissures(level, c.x, c.z, 9, 30, 2.5, 0, 3, Ruin.opts().seed(8));
                 RuinNet.debris(level, c, 10, 28, 0, 80, 1.6);
-                RuinNet.dust(level, c, 16, 12, 76, 9, 0x7C6652);
-                RuinNet.ring(level, c, 44, 3.5, false, 30, 0xB8A890);
+                HsNet.old(() -> RuinNet.dust(level, c, 16, 12, 76, 9, 0x7C6652));
+                HsNet.old(() -> RuinNet.ring(level, c, 44, 3.5, false, 30, 0xB8A890));
                 RuinNet.tremor(level, c, 1.2, 30, 36);
                 quake(level, c, 2, true);
                 SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
@@ -660,6 +665,7 @@ public final class HsNew {
                     if (k > 0.2 && target.isAlive() && Math.hypot(target.getX() - hand.x, target.getZ() - hand.z) < 3.6 && Math.abs(target.getY() - hand.y) < 4) {
                         if (Defense.blockGrab(target, caster)) {
                             SubNet.send(level, HsNet.GOLEM, id, hand, face, 4, 0, 0);
+                            HsNet.scene(level, caster, HsNet.S_GOLEM, 7, hand, face, 0, 0);
                             SubCommon.sound(level, hand, SoundEvents.WOOD_HIT, 3f, 0.6f);
                             quake(level, hand, 0.9, true);
                             act[0] = 0;
@@ -679,6 +685,7 @@ public final class HsNew {
                         Capture.trap(target, br);
                         act[1] = age - G_GRAB_W - 1;
                         SubNet.send(level, HsNet.GOLEM, id, target.position(), face, 3, 0, 0);
+                        HsNet.scene(level, caster, HsNet.S_GOLEM, 4, target.position(), face, 0, 0);
                         SubCommon.sound(level, hand, SoundEvents.WOOD_BREAK, 2.4f, 0.6f);
                         return false;
                     }
@@ -699,10 +706,11 @@ public final class HsNew {
                     }
                     Ruin.bowl(level, slam.x, slam.z, 7, 4, 5, 0, Ruin.opts());
                     RuinNet.debris(level, slam, 7, 22, 0, 50, 1.3);
-                    RuinNet.dust(level, slam, 11, 9, 60, 8, 0x7C6652);
+                    HsNet.old(() -> RuinNet.dust(level, slam, 11, 9, 60, 8, 0x7C6652));
                     quake(level, slam, 1.8, true);
                     SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
                     SubNet.send(level, HsNet.GOLEM, id, slam, face, 5, 0, 0);
+                    HsNet.scene(level, caster, HsNet.S_GOLEM, 5, slam, face, 0, 0);
                     act[0] = 0;
                     next[0] = age + 50;
                 }
@@ -714,6 +722,7 @@ public final class HsNew {
                 release[0].run();
             }
             SubNet.send(level, HsNet.GOLEM, id, base, face, 6, 0, 0);
+            HsNet.scene(level, caster, HsNet.S_GOLEM, 6, base, face, 0, 0);
         });
         return true;
     }

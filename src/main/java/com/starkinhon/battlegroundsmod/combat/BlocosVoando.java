@@ -164,12 +164,17 @@ public final class BlocosVoando {
     // place of RuinNet.debris (the same spread as the clients' EpicFx.crater). count is the copies the clients drew; real
     // blocks are fewer and bigger in the eye, so a share of them flies.
     public static void crater(ServerLevel level, Vec3 at, double radius, double speed, int count) {
+        crater(level, at, radius, speed, count, s -> true);
+    }
+
+    // The same, only with the blocks that are asked for.
+    public static void crater(ServerLevel level, Vec3 at, double radius, double speed, int count, java.util.function.Predicate<BlockState> which) {
         int n = Math.min(64, Math.max(3, (int) Math.round(count * 0.3)));
         for (int i = 0; i < n; i++) {
             double a = RANDOM.nextDouble() * Math.PI * 2, u = Math.sqrt(RANDOM.nextDouble());
             int x = Mth.floor(at.x + Math.cos(a) * u * radius), z = Mth.floor(at.z + Math.sin(a) * u * radius);
             BlockPos p = top(level, x, z, at.y);
-            if (p == null) {
+            if (p == null || !which.test(level.getBlockState(p))) {
                 continue;
             }
             double sp = speed * (0.55 + 0.45 * (1 - u)) * (0.3 + 0.7 * RANDOM.nextDouble());

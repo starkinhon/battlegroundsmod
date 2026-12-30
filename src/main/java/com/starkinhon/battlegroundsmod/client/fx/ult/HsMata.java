@@ -403,7 +403,7 @@ public final class HsMata {
                 if (g.tem(p)) {
                     if (agora > g.morre - 3) {
                         g.morre = Math.min(g.morre, agora);
-                    } else {
+                    } else if (!g.torre || agora > g.nasceu + 1.5) { // the four pits under the prison's corners open as it rises: they take no bite of the roots
                         g.fura(p);
                     }
                 }

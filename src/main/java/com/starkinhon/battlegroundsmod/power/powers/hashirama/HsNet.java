@@ -53,7 +53,10 @@ public final class HsNet {
     // SCENE's a = 10 * move + moment. S_FOREST 0 seal, 1 palm. S_STAKES 0 seal, 1 palm, 2 a row (b = how wide, c = which), 3 the flower.
     // S_PRISON 0 the ground cracks (pos = middle, dir = from him to it), 1 rises, 2 the stakes inside, 3 comes down.
     // S_SWAP 0 he is wood, 1 it bursts (dir = the place he comes out at), 2 the stake (pos = under the target, dir = its way).
-    public static final int S_FOREST = 1, S_STAKES = 2, S_PRISON = 3, S_SWAP = 4;
+    // S_DRAGONS 0 seal, then for each of the three (b) 1 it digs (dir = where it comes out), 2 bursts out, 3 strikes the ground.
+    // S_GOLEM (pos of 0 and 1 = its feet) 0 seal, 1 rises, 2 punches (pos), 3 sweeps (dir = where to), 4 caught, 5 slams (pos), 6 goes back, 7 blocked.
+    // The Buda's moments are SAGE, BUDDHA and SLAM themselves.
+    public static final int S_FOREST = 1, S_STAKES = 2, S_PRISON = 3, S_SWAP = 4, S_DRAGONS = 5, S_GOLEM = 6, S_BUDDHA = 7;
     // What goes in the id of the effects the new look takes the place of (see FzNet.SELO).
     public static final int SELO = -7434;
     public static final int LAST = 459;

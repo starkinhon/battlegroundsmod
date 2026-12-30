@@ -391,6 +391,19 @@ public final class UltCena {
         return !AtoHashirama.fica(kind, a, b);
     }
 
+    // Is one of his moves on the screen in the new look?
+    public static boolean hashiramaVivo() {
+        if (!freeza()) {
+            return false;
+        }
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoHashirama) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // One of the trees of his Floresta Profunda comes out there in so many seconds (HsMata).
     static void arvore(Vec3 pos, float atraso, float alto) {
         for (UltAto x : ATOS) {

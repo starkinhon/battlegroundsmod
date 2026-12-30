@@ -31,6 +31,7 @@ abstract class AtoHashirama extends UltAto {
     float falou;
     final List<Peca> pecas = new ArrayList<>();
     final List<Galhos> galhos = new ArrayList<>();
+    private final List<Peca> breves = new ArrayList<>();
     final List<Copa> copas = new ArrayList<>();
     // how much of the living wood is gone
     float some;
@@ -69,6 +70,7 @@ abstract class AtoHashirama extends UltAto {
         return switch (kind) {
             case HsNet.SCENE -> (int) a / 10;
             case HsNet.LANCE, HsNet.DOME, HsNet.FLOWERS -> kind;
+            case HsNet.SAGE, HsNet.BUDDHA, HsNet.SLAM -> HsNet.S_BUDDHA;
             default -> -1;
         };
     }
@@ -81,8 +83,11 @@ abstract class AtoHashirama extends UltAto {
                 case HsNet.S_STAKES -> new AtoEstacas(dono, pos, dir, agora);
                 case HsNet.S_PRISON -> new AtoPrisao(dono, pos, dir, agora);
                 case HsNet.S_SWAP -> new AtoSubstituicao(dono, pos, dir, agora);
+                case HsNet.S_DRAGONS -> new AtoDragoes(dono, pos, dir, agora);
+                case HsNet.S_GOLEM -> new AtoGolem(dono, pos, dir, agora);
                 default -> null;
             };
+            case HsNet.SAGE -> a == 1 ? new AtoBuda(dono, pos, dir, agora) : null;
             case HsNet.LANCE -> a == 0 && b == 0 ? new AtoLanca(dono, pos, dir, agora) : null;
             case HsNet.DOME -> a == 0 ? new AtoCupula(dono, pos, dir, agora) : null;
             case HsNet.FLOWERS -> c == 0 ? new AtoFlores(dono, pos, dir, agora) : null;
@@ -94,6 +99,7 @@ abstract class AtoHashirama extends UltAto {
     static boolean comeca(int kind, float a, float b, float c) {
         return switch (kind) {
             case HsNet.SCENE -> a % 10 == 0;
+            case HsNet.SAGE -> a == 1;
             case HsNet.LANCE -> a == 0 && b == 0;
             case HsNet.DOME -> a == 0;
             case HsNet.FLOWERS -> c == 0;
@@ -103,7 +109,7 @@ abstract class AtoHashirama extends UltAto {
 
     // Does the old look have to hear of this event too (the parts that stay)?
     static boolean fica(int kind, float a, float b) {
-        return kind == HsNet.LANCE && a == 0 && b == 0;
+        return kind == HsNet.LANCE && a == 0 && b == 0 || kind == HsNet.BUDDHA || kind == HsNet.SLAM;
     }
 
     @Override
@@ -142,6 +148,12 @@ abstract class AtoHashirama extends UltAto {
     <T extends Peca> T peca(T p) {
         pecas.add(p);
         return p;
+    }
+
+    // One that is freed as soon as its last bit is gone: the long moves keep making more.
+    <T extends Peca> T temporaria(T p) {
+        breves.add(p);
+        return peca(p);
     }
 
     Galhos madeira(List<HashiramaPecas.Galho> l, float sem) {
@@ -188,6 +200,14 @@ abstract class AtoHashirama extends UltAto {
 
     @Override
     void malhas() {
+        breves.removeIf(p -> {
+            if (t < p.fim) {
+                return false;
+            }
+            p.livra();
+            pecas.remove(p);
+            return true;
+        });
         for (Galhos g : galhos) {
             g.desenha(this, tc, some());
         }

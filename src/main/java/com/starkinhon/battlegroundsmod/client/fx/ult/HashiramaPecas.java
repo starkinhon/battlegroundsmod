@@ -373,7 +373,7 @@ final class HashiramaPecas {
 
         @Override
         Mesh forma() {
-            return UltGl.cube();
+            return cubo();
         }
 
         @Override
@@ -433,6 +433,28 @@ final class HashiramaPecas {
             source.endBatch();
             return true;
         }
+    }
+
+    // A cube of side 1 with the normals of its faces (UltGl.cube has none).
+    static Mesh cubo() {
+        float[] p = new float[72], nn = new float[72];
+        int[] ix = new int[36];
+        for (int f = 0; f < 6; f++) {
+            int e = f / 2, u = (e + 1) % 3, w = (e + 2) % 3;
+            float l = (f & 1) * 2 - 1;
+            for (int i = 0; i < 4; i++) {
+                int o = f * 12 + i * 3;
+                p[o + e] = l * .5f;
+                p[o + u] = (i & 1) - .5f;
+                p[o + w] = (i >> 1) - .5f;
+                nn[o + e] = l;
+            }
+            int[] q = l > 0 ? new int[] {0, 1, 2, 1, 3, 2} : new int[] {0, 2, 1, 1, 2, 3};
+            for (int i = 0; i < 6; i++) {
+                ix[f * 6 + i] = f * 4 + q[i];
+            }
+        }
+        return new Mesh(ix).data(0, 3, p).data(1, 3, nn);
     }
 
     // A flat sheet from -1 to 1 cut in nx by ny, with its uv.
