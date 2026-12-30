@@ -28,6 +28,8 @@ final class AtoKyoka extends AtoAizen {
     private final Brasas po;
     private boolean quebrou, foto;
 
+    static final Reiatsu.Pronta VIDRO = new Reiatsu.Pronta(77, (r, leve) -> Reiatsu.cacos(r, RAIO * 2 * Math.PI, ALT, 74, 0, .12, .012).malha());
+
     AtoKyoka(int dono, int clone, Vec3 pes, Vec3 frente, double agora) {
         super("kyoka", dono, pes, agora, X2);
         this.clone = clone;
@@ -35,8 +37,9 @@ final class AtoKyoka extends AtoAizen {
             rumo(frente.x, frente.z);
         }
         casa.em(pe, rx, rz, 1);
-        Sorte r = new Sorte(77);
-        vidro = bota("aizen_espelho", Reiatsu.cacos(r, RAIO * 2 * Math.PI, ALT, 74, 0, .12, .012).malha(), 0, UltGl.SOLIDA, 4, casa);
+        Sorte r = VIDRO.dado();
+        vidro = bota("aizen_espelho", VIDRO.malha(), 0, UltGl.SOLIDA, 4, casa);
+        vidro.fica = true;
         List<Brasa> l = new ArrayList<>();
         for (int i = 0; i < 150; i++) {
             float a = r.f() * 6.283f, y = .1f + 2.3f * r.f();

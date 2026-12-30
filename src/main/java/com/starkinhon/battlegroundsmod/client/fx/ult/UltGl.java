@@ -699,6 +699,11 @@ public final class UltGl {
             s = seed;
         }
 
+        // Another one that goes on from where this one is.
+        Sorte igual() {
+            return new Sorte(s);
+        }
+
         double d() {
             s += 0x6D2B79F5;
             int t = (s ^ s >>> 15) * (1 | s);
@@ -775,7 +780,26 @@ public final class UltGl {
             b.floats = floats;
         }
 
+        // Puts it on the card ahead of its first use.
+        void sobe() {
+            if (vao == 0) {
+                manda();
+                GlStateManager._glBindVertexArray(0);
+                BufferUploader.invalidate();
+            }
+        }
+
         void draw(int count) {
+            manda();
+            int quantos = usa < 0 ? index.length : Math.min(usa, index.length);
+            if (count > 0) {
+                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L, count);
+            } else {
+                GL11.glDrawElements(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L);
+            }
+        }
+
+        private void manda() {
             if (vao == 0) {
                 vao = GlStateManager._glGenVertexArrays();
                 ibo = GlStateManager._glGenBuffers();
@@ -814,12 +838,6 @@ public final class UltGl {
                         }
                     }
                 }
-            }
-            int quantos = usa < 0 ? index.length : Math.min(usa, index.length);
-            if (count > 0) {
-                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L, count);
-            } else {
-                GL11.glDrawElements(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L);
             }
         }
 

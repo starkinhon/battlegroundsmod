@@ -31,6 +31,7 @@ final class AtoHogyoku extends AtoAizen {
     private static final Vector3f PEITO = new Vector3f(0, 1.32f, .16f);
     // each lobe of a wing: how many feathers
     private static final int[] PENAS = {11, 7, 7};
+    static final Reiatsu.Pronta CASULO = new Reiatsu.Pronta(43, AtoHogyoku::casulo);
 
     // where it hatched; the drops of the end, two blocks up in the page
     private final Espaco ninho = espaco(), acima = espaco();
@@ -50,8 +51,9 @@ final class AtoHogyoku extends AtoAizen {
         bloom = .20f;
         ninho.em(pe, rx, rz, 1);
         vol.set("uEsq", 2).set("uPal", 5);
-        Sorte r = new Sorte(43);
-        casulo = bota("aizen_casulo", casulo(r), 0, UltGl.SOLIDA, 5, ninho);
+        Sorte r = CASULO.dado();
+        casulo = bota("aizen_casulo", CASULO.malha(), 0, UltGl.SOLIDA, 5, ninho);
+        casulo.fica = true;
         casulo.u.set("uPal", 5);
         // see-through only for their own eyes; they cover what is behind them all the same
         asa = bota("aizen_asa", leque(), 0, UltGl.VEU, 15, casa);
@@ -78,20 +80,18 @@ final class AtoHogyoku extends AtoAizen {
     }
 
     // The plate of silk in shards, each cut finer so it bends with the cocoon.
-    private static Mesh casulo(Sorte r) {
+    private static Mesh casulo(Sorte r, boolean leve) {
+        int vezes = leve ? 1 : 2;
         Reiatsu.Cacos g = Reiatsu.cacos(r, RC * 2 * Math.PI, AC * .995, 84, .02, -.03, .02);
-        List<Float> out = new ArrayList<>();
-        for (int i = 0; i < g.ix.size(); i += 3) {
-            parte(out, canto(g, g.ix.get(i)), canto(g, g.ix.get(i + 1)), canto(g, g.ix.get(i + 2)), Reiatsu.leve() ? 1 : 2);
-        }
-        int n = out.size() / 12;
+        int n = g.ix.size() << 2 * vezes;
         float[][] d = new float[4][n * 3];
         int[] ix = new int[n];
         for (int i = 0; i < n; i++) {
             ix[i] = i;
-            for (int k = 0; k < 12; k++) {
-                d[k / 3][i * 3 + k % 3] = out.get(i * 12 + k);
-            }
+        }
+        int o = 0;
+        for (int i = 0; i < g.ix.size(); i += 3) {
+            o = parte(d, o, canto(g, g.ix.get(i)), canto(g, g.ix.get(i + 1)), canto(g, g.ix.get(i + 2)), vezes);
         }
         return new Mesh(ix).data(0, 3, d[0]).data(4, 3, d[1]).data(3, 3, d[2]).data(6, 3, d[3]);
     }
@@ -107,20 +107,21 @@ final class AtoHogyoku extends AtoAizen {
         return f;
     }
 
-    private static void parte(List<Float> out, float[] a, float[] b, float[] c, int vezes) {
+    private static int parte(float[][] out, int o, float[] a, float[] b, float[] c, int vezes) {
         if (vezes == 0) {
             for (float[] q : new float[][] {a, b, c}) {
-                for (float x : q) {
-                    out.add(x);
+                for (int k = 0; k < 12; k++) {
+                    out[k / 3][o * 3 + k % 3] = q[k];
                 }
+                o++;
             }
-            return;
+            return o;
         }
         float[] ab = meio(a, b), bc = meio(b, c), ca = meio(c, a);
-        parte(out, a, ab, ca, vezes - 1);
-        parte(out, ab, b, bc, vezes - 1);
-        parte(out, ca, bc, c, vezes - 1);
-        parte(out, ab, bc, ca, vezes - 1);
+        o = parte(out, o, a, ab, ca, vezes - 1);
+        o = parte(out, o, ab, b, bc, vezes - 1);
+        o = parte(out, o, ca, bc, c, vezes - 1);
+        return parte(out, o, ab, bc, ca, vezes - 1);
     }
 
     private static float[] meio(float[] a, float[] b) {
