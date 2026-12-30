@@ -1,0 +1,1456 @@
+# Toji (chefe): os sons do Sumiço, da Lança e da Nuvem, numa cidadezinha montada na hora. Mundo plano, gravando o áudio.
+espera 40
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 0 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 0 0 0 3 false @s
+/soul escolher one_punch
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -2
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:toji ^ ^ ^7 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+espera 10
+/execute at @s positioned ~ ~ ~7 run fill ~-60 ~-1 ~-60 ~60 ~-1 ~60 gray_concrete
+/effect give @s minecraft:resistance 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 3
+/soul carregar
+/tick rate 20
+espera 3
+/devc marca GOLPE aquece
+/dev skill b @e[tag=alvo]
+espera 40
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 400 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 400 0 0 3 false @s
+/soul escolher one_punch
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -2
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:toji ^ ^ ^22 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+espera 10
+/execute at @s positioned ~ ~ ~22 run fill ~-60 ~-1 ~-60 ~60 ~-1 ~60 gray_concrete
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~0 ~-42 ~-30 ~4 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~-42 ~-32 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~-30 ~-32 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~1 ~-40 ~-42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~1 ~-40 ~-30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~4 ~-42 ~-30 ~8 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~-42 ~-32 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~-30 ~-32 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~5 ~-40 ~-42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~5 ~-40 ~-30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~8 ~-42 ~-30 ~12 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~-42 ~-32 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~-30 ~-32 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~9 ~-40 ~-42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~9 ~-40 ~-30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~12 ~-42 ~-30 ~16 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~-42 ~-32 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~-30 ~-32 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~13 ~-40 ~-42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~13 ~-40 ~-30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~16 ~-42 ~-30 ~20 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~-42 ~-32 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~-30 ~-32 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~17 ~-40 ~-42 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~17 ~-40 ~-30 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~0 ~-18 ~-30 ~4 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~-18 ~-32 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~-6 ~-32 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~1 ~-16 ~-42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~1 ~-16 ~-30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~4 ~-18 ~-30 ~8 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~-18 ~-32 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~-6 ~-32 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~5 ~-16 ~-42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~5 ~-16 ~-30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~8 ~-18 ~-30 ~12 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~-18 ~-32 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~-6 ~-32 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~9 ~-16 ~-42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~9 ~-16 ~-30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~12 ~-18 ~-30 ~16 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~-18 ~-32 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~-6 ~-32 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~13 ~-16 ~-42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~13 ~-16 ~-30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~16 ~-18 ~-30 ~20 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~-18 ~-32 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~-6 ~-32 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~17 ~-16 ~-42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~17 ~-16 ~-30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~20 ~-18 ~-30 ~24 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~-18 ~-32 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~-6 ~-32 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~21 ~-16 ~-42 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~21 ~-16 ~-30 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~24 ~-18 ~-30 ~28 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~25 ~-18 ~-32 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~25 ~-6 ~-32 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~25 ~-16 ~-42 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~25 ~-16 ~-30 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~0 ~6 ~-30 ~4 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~6 ~-32 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~18 ~-32 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~1 ~8 ~-42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~1 ~8 ~-30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~4 ~6 ~-30 ~8 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~6 ~-32 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~18 ~-32 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~5 ~8 ~-42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~5 ~8 ~-30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~8 ~6 ~-30 ~12 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~6 ~-32 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~18 ~-32 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~9 ~8 ~-42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~9 ~8 ~-30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~12 ~6 ~-30 ~16 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~6 ~-32 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~18 ~-32 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~13 ~8 ~-42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~13 ~8 ~-30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~16 ~6 ~-30 ~20 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~6 ~-32 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~18 ~-32 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~17 ~8 ~-42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~17 ~8 ~-30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~20 ~6 ~-30 ~24 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~6 ~-32 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~18 ~-32 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~21 ~8 ~-42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~21 ~8 ~-30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~0 ~30 ~-30 ~4 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~30 ~-32 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~1 ~42 ~-32 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~1 ~32 ~-42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~1 ~32 ~-30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~4 ~30 ~-30 ~8 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~30 ~-32 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~5 ~42 ~-32 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~5 ~32 ~-42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~5 ~32 ~-30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~8 ~30 ~-30 ~12 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~30 ~-32 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~9 ~42 ~-32 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~9 ~32 ~-42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~9 ~32 ~-30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~12 ~30 ~-30 ~16 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~30 ~-32 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~13 ~42 ~-32 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~13 ~32 ~-42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~13 ~32 ~-30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~16 ~30 ~-30 ~20 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~30 ~-32 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~17 ~42 ~-32 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~17 ~32 ~-42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~17 ~32 ~-30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~20 ~30 ~-30 ~24 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~30 ~-32 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~21 ~42 ~-32 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~21 ~32 ~-42 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~21 ~32 ~-30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~24 ~30 ~-30 ~28 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~25 ~30 ~-32 ~26 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~25 ~42 ~-32 ~26 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~25 ~32 ~-42 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~25 ~32 ~-30 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~28 ~30 ~-30 ~32 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~29 ~30 ~-32 ~30 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-40 ~29 ~42 ~-32 ~30 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-42 ~29 ~32 ~-42 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-30 ~29 ~32 ~-30 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~0 ~-42 ~-6 ~4 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~-42 ~-8 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~-30 ~-8 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~1 ~-40 ~-18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~1 ~-40 ~-6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~4 ~-42 ~-6 ~8 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~-42 ~-8 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~-30 ~-8 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~5 ~-40 ~-18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~5 ~-40 ~-6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~8 ~-42 ~-6 ~12 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~-42 ~-8 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~-30 ~-8 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~9 ~-40 ~-18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~9 ~-40 ~-6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~12 ~-42 ~-6 ~16 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~-42 ~-8 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~-30 ~-8 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~13 ~-40 ~-18 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~13 ~-40 ~-6 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~16 ~-42 ~-6 ~20 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~-42 ~-8 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~-30 ~-8 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~17 ~-40 ~-18 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~17 ~-40 ~-6 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~20 ~-42 ~-6 ~24 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~21 ~-42 ~-8 ~22 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~21 ~-30 ~-8 ~22 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~21 ~-40 ~-18 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~21 ~-40 ~-6 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~0 ~-18 ~-6 ~4 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~-18 ~-8 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~-6 ~-8 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~1 ~-16 ~-18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~1 ~-16 ~-6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~4 ~-18 ~-6 ~8 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~-18 ~-8 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~-6 ~-8 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~5 ~-16 ~-18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~5 ~-16 ~-6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~8 ~-18 ~-6 ~12 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~-18 ~-8 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~-6 ~-8 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~9 ~-16 ~-18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~9 ~-16 ~-6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~12 ~-18 ~-6 ~16 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~-18 ~-8 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~-6 ~-8 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~13 ~-16 ~-18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~13 ~-16 ~-6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~16 ~-18 ~-6 ~20 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~-18 ~-8 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~-6 ~-8 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~17 ~-16 ~-18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~17 ~-16 ~-6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~20 ~-18 ~-6 ~24 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~21 ~-18 ~-8 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~21 ~-6 ~-8 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~21 ~-16 ~-18 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~21 ~-16 ~-6 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~24 ~-18 ~-6 ~28 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~25 ~-18 ~-8 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~25 ~-6 ~-8 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~25 ~-16 ~-18 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~25 ~-16 ~-6 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~28 ~-18 ~-6 ~32 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~29 ~-18 ~-8 ~30 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~29 ~-6 ~-8 ~30 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~29 ~-16 ~-18 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~29 ~-16 ~-6 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~0 ~6 ~-6 ~4 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~6 ~-8 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~18 ~-8 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~1 ~8 ~-18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~1 ~8 ~-6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~4 ~6 ~-6 ~8 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~6 ~-8 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~18 ~-8 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~5 ~8 ~-18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~5 ~8 ~-6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~8 ~6 ~-6 ~12 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~6 ~-8 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~18 ~-8 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~9 ~8 ~-18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~9 ~8 ~-6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~0 ~30 ~-6 ~4 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~30 ~-8 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~1 ~42 ~-8 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~1 ~32 ~-18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~1 ~32 ~-6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~4 ~30 ~-6 ~8 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~30 ~-8 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~5 ~42 ~-8 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~5 ~32 ~-18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~5 ~32 ~-6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~8 ~30 ~-6 ~12 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~30 ~-8 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~9 ~42 ~-8 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~9 ~32 ~-18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~9 ~32 ~-6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~12 ~30 ~-6 ~16 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~30 ~-8 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~13 ~42 ~-8 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~13 ~32 ~-18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~13 ~32 ~-6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~16 ~30 ~-6 ~20 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~30 ~-8 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-16 ~17 ~42 ~-8 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-18 ~17 ~32 ~-18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~-6 ~17 ~32 ~-6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~0 ~-42 ~18 ~4 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~-42 ~16 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~-30 ~16 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~1 ~-40 ~6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~1 ~-40 ~18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~4 ~-42 ~18 ~8 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~-42 ~16 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~-30 ~16 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~5 ~-40 ~6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~5 ~-40 ~18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~8 ~-42 ~18 ~12 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~-42 ~16 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~-30 ~16 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~9 ~-40 ~6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~9 ~-40 ~18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~0 ~-18 ~18 ~4 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~-18 ~16 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~-6 ~16 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~1 ~-16 ~6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~1 ~-16 ~18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~4 ~-18 ~18 ~8 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~-18 ~16 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~-6 ~16 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~5 ~-16 ~6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~5 ~-16 ~18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~8 ~-18 ~18 ~12 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~-18 ~16 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~-6 ~16 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~9 ~-16 ~6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~9 ~-16 ~18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~12 ~-18 ~18 ~16 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~-18 ~16 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~-6 ~16 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~13 ~-16 ~6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~13 ~-16 ~18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~16 ~-18 ~18 ~20 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~17 ~-18 ~16 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~17 ~-6 ~16 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~17 ~-16 ~6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~17 ~-16 ~18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~0 ~6 ~18 ~4 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~6 ~16 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~18 ~16 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~1 ~8 ~6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~1 ~8 ~18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~4 ~6 ~18 ~8 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~6 ~16 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~18 ~16 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~5 ~8 ~6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~5 ~8 ~18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~8 ~6 ~18 ~12 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~6 ~16 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~18 ~16 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~9 ~8 ~6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~9 ~8 ~18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~12 ~6 ~18 ~16 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~6 ~16 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~18 ~16 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~13 ~8 ~6 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~13 ~8 ~18 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~0 ~30 ~18 ~4 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~30 ~16 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~1 ~42 ~16 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~1 ~32 ~6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~1 ~32 ~18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~4 ~30 ~18 ~8 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~30 ~16 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~5 ~42 ~16 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~5 ~32 ~6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~5 ~32 ~18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~8 ~30 ~18 ~12 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~30 ~16 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~9 ~42 ~16 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~9 ~32 ~6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~9 ~32 ~18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~12 ~30 ~18 ~16 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~30 ~16 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~13 ~42 ~16 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~13 ~32 ~6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~13 ~32 ~18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~16 ~30 ~18 ~20 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~17 ~30 ~16 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~8 ~17 ~42 ~16 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~6 ~17 ~32 ~6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~18 ~17 ~32 ~18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~0 ~-42 ~42 ~4 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~-42 ~40 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~-30 ~40 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~1 ~-40 ~30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~1 ~-40 ~42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~4 ~-42 ~42 ~8 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~-42 ~40 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~-30 ~40 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~5 ~-40 ~30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~5 ~-40 ~42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~8 ~-42 ~42 ~12 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~-42 ~40 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~-30 ~40 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~9 ~-40 ~30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~9 ~-40 ~42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~12 ~-42 ~42 ~16 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~-42 ~40 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~-30 ~40 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~13 ~-40 ~30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~13 ~-40 ~42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~0 ~-18 ~42 ~4 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~-18 ~40 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~-6 ~40 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~1 ~-16 ~30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~1 ~-16 ~42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~4 ~-18 ~42 ~8 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~-18 ~40 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~-6 ~40 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~5 ~-16 ~30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~5 ~-16 ~42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~8 ~-18 ~42 ~12 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~-18 ~40 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~-6 ~40 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~9 ~-16 ~30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~9 ~-16 ~42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~12 ~-18 ~42 ~16 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~-18 ~40 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~-6 ~40 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~13 ~-16 ~30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~13 ~-16 ~42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~16 ~-18 ~42 ~20 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~-18 ~40 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~-6 ~40 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~17 ~-16 ~30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~17 ~-16 ~42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~0 ~6 ~42 ~4 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~6 ~40 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~18 ~40 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~1 ~8 ~30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~1 ~8 ~42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~4 ~6 ~42 ~8 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~6 ~40 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~18 ~40 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~5 ~8 ~30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~5 ~8 ~42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~8 ~6 ~42 ~12 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~6 ~40 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~18 ~40 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~9 ~8 ~30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~9 ~8 ~42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~12 ~6 ~42 ~16 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~6 ~40 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~18 ~40 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~13 ~8 ~30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~13 ~8 ~42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~16 ~6 ~42 ~20 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~6 ~40 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~18 ~40 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~17 ~8 ~30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~17 ~8 ~42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~20 ~6 ~42 ~24 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~21 ~6 ~40 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~21 ~18 ~40 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~21 ~8 ~30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~21 ~8 ~42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~24 ~6 ~42 ~28 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~25 ~6 ~40 ~26 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~25 ~18 ~40 ~26 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~25 ~8 ~30 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~25 ~8 ~42 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~0 ~30 ~42 ~4 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~30 ~40 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~1 ~42 ~40 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~1 ~32 ~30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~1 ~32 ~42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~4 ~30 ~42 ~8 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~30 ~40 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~5 ~42 ~40 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~5 ~32 ~30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~5 ~32 ~42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~8 ~30 ~42 ~12 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~30 ~40 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~9 ~42 ~40 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~9 ~32 ~30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~9 ~32 ~42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~12 ~30 ~42 ~16 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~30 ~40 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~13 ~42 ~40 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~13 ~32 ~30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~13 ~32 ~42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~16 ~30 ~42 ~20 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~30 ~40 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~17 ~42 ~40 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~17 ~32 ~30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~17 ~32 ~42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~20 ~30 ~42 ~24 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~21 ~30 ~40 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~32 ~21 ~42 ~40 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~30 ~21 ~32 ~30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~22 run fill ~42 ~21 ~32 ~42 ~22 ~40 light_blue_stained_glass
+espera 160
+/effect give @s minecraft:resistance 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 3
+/soul carregar
+/tick rate 20
+espera 3
+/devc marca GOLPE z
+/dev skill z @e[tag=alvo]
+espera 110
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 800 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 800 0 0 3 false @s
+/soul escolher one_punch
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -2
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:toji ^ ^ ^7 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+espera 10
+/execute at @s positioned ~ ~ ~7 run fill ~-60 ~-1 ~-60 ~60 ~-1 ~60 gray_concrete
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~0 ~-42 ~-30 ~4 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~-42 ~-32 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~-30 ~-32 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~1 ~-40 ~-42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~1 ~-40 ~-30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~4 ~-42 ~-30 ~8 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~-42 ~-32 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~-30 ~-32 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~5 ~-40 ~-42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~5 ~-40 ~-30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~8 ~-42 ~-30 ~12 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~-42 ~-32 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~-30 ~-32 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~9 ~-40 ~-42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~9 ~-40 ~-30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~12 ~-42 ~-30 ~16 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~-42 ~-32 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~-30 ~-32 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~13 ~-40 ~-42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~13 ~-40 ~-30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~16 ~-42 ~-30 ~20 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~-42 ~-32 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~-30 ~-32 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~17 ~-40 ~-42 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~17 ~-40 ~-30 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~0 ~-18 ~-30 ~4 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~-18 ~-32 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~-6 ~-32 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~1 ~-16 ~-42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~1 ~-16 ~-30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~4 ~-18 ~-30 ~8 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~-18 ~-32 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~-6 ~-32 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~5 ~-16 ~-42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~5 ~-16 ~-30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~8 ~-18 ~-30 ~12 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~-18 ~-32 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~-6 ~-32 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~9 ~-16 ~-42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~9 ~-16 ~-30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~12 ~-18 ~-30 ~16 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~-18 ~-32 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~-6 ~-32 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~13 ~-16 ~-42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~13 ~-16 ~-30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~16 ~-18 ~-30 ~20 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~-18 ~-32 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~-6 ~-32 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~17 ~-16 ~-42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~17 ~-16 ~-30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~20 ~-18 ~-30 ~24 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~-18 ~-32 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~-6 ~-32 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~21 ~-16 ~-42 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~21 ~-16 ~-30 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~24 ~-18 ~-30 ~28 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~25 ~-18 ~-32 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~25 ~-6 ~-32 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~25 ~-16 ~-42 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~25 ~-16 ~-30 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~0 ~6 ~-30 ~4 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~6 ~-32 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~18 ~-32 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~1 ~8 ~-42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~1 ~8 ~-30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~4 ~6 ~-30 ~8 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~6 ~-32 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~18 ~-32 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~5 ~8 ~-42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~5 ~8 ~-30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~8 ~6 ~-30 ~12 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~6 ~-32 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~18 ~-32 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~9 ~8 ~-42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~9 ~8 ~-30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~12 ~6 ~-30 ~16 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~6 ~-32 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~18 ~-32 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~13 ~8 ~-42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~13 ~8 ~-30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~16 ~6 ~-30 ~20 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~6 ~-32 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~18 ~-32 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~17 ~8 ~-42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~17 ~8 ~-30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~20 ~6 ~-30 ~24 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~6 ~-32 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~18 ~-32 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~21 ~8 ~-42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~21 ~8 ~-30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~0 ~30 ~-30 ~4 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~30 ~-32 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~1 ~42 ~-32 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~1 ~32 ~-42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~1 ~32 ~-30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~4 ~30 ~-30 ~8 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~30 ~-32 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~5 ~42 ~-32 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~5 ~32 ~-42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~5 ~32 ~-30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~8 ~30 ~-30 ~12 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~30 ~-32 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~9 ~42 ~-32 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~9 ~32 ~-42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~9 ~32 ~-30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~12 ~30 ~-30 ~16 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~30 ~-32 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~13 ~42 ~-32 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~13 ~32 ~-42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~13 ~32 ~-30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~16 ~30 ~-30 ~20 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~30 ~-32 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~17 ~42 ~-32 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~17 ~32 ~-42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~17 ~32 ~-30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~20 ~30 ~-30 ~24 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~30 ~-32 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~21 ~42 ~-32 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~21 ~32 ~-42 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~21 ~32 ~-30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~24 ~30 ~-30 ~28 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~25 ~30 ~-32 ~26 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~25 ~42 ~-32 ~26 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~25 ~32 ~-42 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~25 ~32 ~-30 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~28 ~30 ~-30 ~32 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~29 ~30 ~-32 ~30 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-40 ~29 ~42 ~-32 ~30 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-42 ~29 ~32 ~-42 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-30 ~29 ~32 ~-30 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~0 ~-42 ~-6 ~4 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~-42 ~-8 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~-30 ~-8 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~1 ~-40 ~-18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~1 ~-40 ~-6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~4 ~-42 ~-6 ~8 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~-42 ~-8 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~-30 ~-8 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~5 ~-40 ~-18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~5 ~-40 ~-6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~8 ~-42 ~-6 ~12 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~-42 ~-8 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~-30 ~-8 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~9 ~-40 ~-18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~9 ~-40 ~-6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~12 ~-42 ~-6 ~16 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~-42 ~-8 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~-30 ~-8 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~13 ~-40 ~-18 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~13 ~-40 ~-6 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~16 ~-42 ~-6 ~20 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~-42 ~-8 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~-30 ~-8 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~17 ~-40 ~-18 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~17 ~-40 ~-6 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~20 ~-42 ~-6 ~24 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~21 ~-42 ~-8 ~22 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~21 ~-30 ~-8 ~22 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~21 ~-40 ~-18 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~21 ~-40 ~-6 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~0 ~-18 ~-6 ~4 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~-18 ~-8 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~-6 ~-8 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~1 ~-16 ~-18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~1 ~-16 ~-6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~4 ~-18 ~-6 ~8 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~-18 ~-8 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~-6 ~-8 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~5 ~-16 ~-18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~5 ~-16 ~-6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~8 ~-18 ~-6 ~12 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~-18 ~-8 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~-6 ~-8 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~9 ~-16 ~-18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~9 ~-16 ~-6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~12 ~-18 ~-6 ~16 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~-18 ~-8 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~-6 ~-8 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~13 ~-16 ~-18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~13 ~-16 ~-6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~16 ~-18 ~-6 ~20 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~-18 ~-8 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~-6 ~-8 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~17 ~-16 ~-18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~17 ~-16 ~-6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~20 ~-18 ~-6 ~24 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~21 ~-18 ~-8 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~21 ~-6 ~-8 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~21 ~-16 ~-18 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~21 ~-16 ~-6 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~24 ~-18 ~-6 ~28 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~25 ~-18 ~-8 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~25 ~-6 ~-8 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~25 ~-16 ~-18 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~25 ~-16 ~-6 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~28 ~-18 ~-6 ~32 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~29 ~-18 ~-8 ~30 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~29 ~-6 ~-8 ~30 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~29 ~-16 ~-18 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~29 ~-16 ~-6 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~0 ~6 ~-6 ~4 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~6 ~-8 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~18 ~-8 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~1 ~8 ~-18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~1 ~8 ~-6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~4 ~6 ~-6 ~8 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~6 ~-8 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~18 ~-8 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~5 ~8 ~-18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~5 ~8 ~-6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~8 ~6 ~-6 ~12 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~6 ~-8 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~18 ~-8 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~9 ~8 ~-18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~9 ~8 ~-6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~0 ~30 ~-6 ~4 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~30 ~-8 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~1 ~42 ~-8 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~1 ~32 ~-18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~1 ~32 ~-6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~4 ~30 ~-6 ~8 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~30 ~-8 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~5 ~42 ~-8 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~5 ~32 ~-18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~5 ~32 ~-6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~8 ~30 ~-6 ~12 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~30 ~-8 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~9 ~42 ~-8 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~9 ~32 ~-18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~9 ~32 ~-6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~12 ~30 ~-6 ~16 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~30 ~-8 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~13 ~42 ~-8 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~13 ~32 ~-18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~13 ~32 ~-6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~16 ~30 ~-6 ~20 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~30 ~-8 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-16 ~17 ~42 ~-8 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-18 ~17 ~32 ~-18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~-6 ~17 ~32 ~-6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~0 ~-42 ~18 ~4 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~-42 ~16 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~-30 ~16 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~1 ~-40 ~6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~1 ~-40 ~18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~4 ~-42 ~18 ~8 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~-42 ~16 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~-30 ~16 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~5 ~-40 ~6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~5 ~-40 ~18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~8 ~-42 ~18 ~12 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~-42 ~16 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~-30 ~16 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~9 ~-40 ~6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~9 ~-40 ~18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~0 ~-18 ~18 ~4 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~-18 ~16 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~-6 ~16 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~1 ~-16 ~6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~1 ~-16 ~18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~4 ~-18 ~18 ~8 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~-18 ~16 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~-6 ~16 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~5 ~-16 ~6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~5 ~-16 ~18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~8 ~-18 ~18 ~12 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~-18 ~16 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~-6 ~16 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~9 ~-16 ~6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~9 ~-16 ~18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~12 ~-18 ~18 ~16 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~-18 ~16 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~-6 ~16 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~13 ~-16 ~6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~13 ~-16 ~18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~16 ~-18 ~18 ~20 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~17 ~-18 ~16 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~17 ~-6 ~16 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~17 ~-16 ~6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~17 ~-16 ~18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~0 ~6 ~18 ~4 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~6 ~16 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~18 ~16 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~1 ~8 ~6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~1 ~8 ~18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~4 ~6 ~18 ~8 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~6 ~16 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~18 ~16 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~5 ~8 ~6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~5 ~8 ~18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~8 ~6 ~18 ~12 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~6 ~16 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~18 ~16 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~9 ~8 ~6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~9 ~8 ~18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~12 ~6 ~18 ~16 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~6 ~16 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~18 ~16 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~13 ~8 ~6 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~13 ~8 ~18 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~0 ~30 ~18 ~4 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~30 ~16 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~1 ~42 ~16 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~1 ~32 ~6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~1 ~32 ~18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~4 ~30 ~18 ~8 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~30 ~16 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~5 ~42 ~16 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~5 ~32 ~6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~5 ~32 ~18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~8 ~30 ~18 ~12 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~30 ~16 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~9 ~42 ~16 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~9 ~32 ~6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~9 ~32 ~18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~12 ~30 ~18 ~16 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~30 ~16 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~13 ~42 ~16 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~13 ~32 ~6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~13 ~32 ~18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~16 ~30 ~18 ~20 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~17 ~30 ~16 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~8 ~17 ~42 ~16 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~6 ~17 ~32 ~6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~18 ~17 ~32 ~18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~0 ~-42 ~42 ~4 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~-42 ~40 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~-30 ~40 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~1 ~-40 ~30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~1 ~-40 ~42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~4 ~-42 ~42 ~8 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~-42 ~40 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~-30 ~40 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~5 ~-40 ~30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~5 ~-40 ~42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~8 ~-42 ~42 ~12 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~-42 ~40 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~-30 ~40 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~9 ~-40 ~30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~9 ~-40 ~42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~12 ~-42 ~42 ~16 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~-42 ~40 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~-30 ~40 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~13 ~-40 ~30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~13 ~-40 ~42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~0 ~-18 ~42 ~4 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~-18 ~40 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~-6 ~40 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~1 ~-16 ~30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~1 ~-16 ~42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~4 ~-18 ~42 ~8 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~-18 ~40 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~-6 ~40 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~5 ~-16 ~30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~5 ~-16 ~42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~8 ~-18 ~42 ~12 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~-18 ~40 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~-6 ~40 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~9 ~-16 ~30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~9 ~-16 ~42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~12 ~-18 ~42 ~16 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~-18 ~40 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~-6 ~40 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~13 ~-16 ~30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~13 ~-16 ~42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~16 ~-18 ~42 ~20 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~-18 ~40 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~-6 ~40 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~17 ~-16 ~30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~17 ~-16 ~42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~0 ~6 ~42 ~4 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~6 ~40 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~18 ~40 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~1 ~8 ~30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~1 ~8 ~42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~4 ~6 ~42 ~8 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~6 ~40 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~18 ~40 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~5 ~8 ~30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~5 ~8 ~42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~8 ~6 ~42 ~12 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~6 ~40 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~18 ~40 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~9 ~8 ~30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~9 ~8 ~42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~12 ~6 ~42 ~16 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~6 ~40 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~18 ~40 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~13 ~8 ~30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~13 ~8 ~42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~16 ~6 ~42 ~20 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~6 ~40 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~18 ~40 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~17 ~8 ~30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~17 ~8 ~42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~20 ~6 ~42 ~24 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~21 ~6 ~40 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~21 ~18 ~40 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~21 ~8 ~30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~21 ~8 ~42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~24 ~6 ~42 ~28 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~25 ~6 ~40 ~26 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~25 ~18 ~40 ~26 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~25 ~8 ~30 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~25 ~8 ~42 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~0 ~30 ~42 ~4 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~30 ~40 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~1 ~42 ~40 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~1 ~32 ~30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~1 ~32 ~42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~4 ~30 ~42 ~8 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~30 ~40 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~5 ~42 ~40 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~5 ~32 ~30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~5 ~32 ~42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~8 ~30 ~42 ~12 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~30 ~40 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~9 ~42 ~40 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~9 ~32 ~30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~9 ~32 ~42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~12 ~30 ~42 ~16 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~30 ~40 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~13 ~42 ~40 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~13 ~32 ~30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~13 ~32 ~42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~16 ~30 ~42 ~20 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~30 ~40 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~17 ~42 ~40 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~17 ~32 ~30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~17 ~32 ~42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~20 ~30 ~42 ~24 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~21 ~30 ~40 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~32 ~21 ~42 ~40 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~30 ~21 ~32 ~30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~7 run fill ~42 ~21 ~32 ~42 ~22 ~40 light_blue_stained_glass
+espera 160
+/effect give @s minecraft:resistance 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 3
+/soul carregar
+/tick rate 20
+espera 3
+/devc marca GOLPE b
+/dev skill b @e[tag=alvo]
+espera 90
+/tick rate 20
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/tick rate 20
+/dev soltar
+/tp @s 1200 200 0
+espera 60
+/kill @e[type=!player]
+/devc fechar
+/spreadplayers 1200 0 0 3 false @s
+/soul escolher one_punch
+espera 40
+/soul carregar
+/gamemode creative
+/devc vista terceira
+/devc hud off
+/devc olhar 0 -2
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:toji ^ ^ ^12 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+espera 10
+/execute at @s positioned ~ ~ ~12 run fill ~-60 ~-1 ~-60 ~60 ~-1 ~60 gray_concrete
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~0 ~-42 ~-30 ~4 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~-42 ~-32 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~-30 ~-32 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~1 ~-40 ~-42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~1 ~-40 ~-30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~4 ~-42 ~-30 ~8 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~-42 ~-32 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~-30 ~-32 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~5 ~-40 ~-42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~5 ~-40 ~-30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~8 ~-42 ~-30 ~12 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~-42 ~-32 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~-30 ~-32 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~9 ~-40 ~-42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~9 ~-40 ~-30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~12 ~-42 ~-30 ~16 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~-42 ~-32 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~-30 ~-32 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~13 ~-40 ~-42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~13 ~-40 ~-30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~16 ~-42 ~-30 ~20 ~-30 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~-42 ~-32 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~-30 ~-32 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~17 ~-40 ~-42 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~17 ~-40 ~-30 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~0 ~-18 ~-30 ~4 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~-18 ~-32 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~-6 ~-32 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~1 ~-16 ~-42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~1 ~-16 ~-30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~4 ~-18 ~-30 ~8 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~-18 ~-32 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~-6 ~-32 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~5 ~-16 ~-42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~5 ~-16 ~-30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~8 ~-18 ~-30 ~12 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~-18 ~-32 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~-6 ~-32 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~9 ~-16 ~-42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~9 ~-16 ~-30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~12 ~-18 ~-30 ~16 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~-18 ~-32 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~-6 ~-32 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~13 ~-16 ~-42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~13 ~-16 ~-30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~16 ~-18 ~-30 ~20 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~-18 ~-32 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~-6 ~-32 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~17 ~-16 ~-42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~17 ~-16 ~-30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~20 ~-18 ~-30 ~24 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~-18 ~-32 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~-6 ~-32 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~21 ~-16 ~-42 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~21 ~-16 ~-30 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~24 ~-18 ~-30 ~28 ~-6 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~25 ~-18 ~-32 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~25 ~-6 ~-32 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~25 ~-16 ~-42 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~25 ~-16 ~-30 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~0 ~6 ~-30 ~4 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~6 ~-32 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~18 ~-32 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~1 ~8 ~-42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~1 ~8 ~-30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~4 ~6 ~-30 ~8 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~6 ~-32 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~18 ~-32 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~5 ~8 ~-42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~5 ~8 ~-30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~8 ~6 ~-30 ~12 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~6 ~-32 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~18 ~-32 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~9 ~8 ~-42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~9 ~8 ~-30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~12 ~6 ~-30 ~16 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~6 ~-32 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~18 ~-32 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~13 ~8 ~-42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~13 ~8 ~-30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~16 ~6 ~-30 ~20 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~6 ~-32 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~18 ~-32 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~17 ~8 ~-42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~17 ~8 ~-30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~20 ~6 ~-30 ~24 ~18 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~6 ~-32 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~18 ~-32 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~21 ~8 ~-42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~21 ~8 ~-30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~0 ~30 ~-30 ~4 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~30 ~-32 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~1 ~42 ~-32 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~1 ~32 ~-42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~1 ~32 ~-30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~4 ~30 ~-30 ~8 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~30 ~-32 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~5 ~42 ~-32 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~5 ~32 ~-42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~5 ~32 ~-30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~8 ~30 ~-30 ~12 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~30 ~-32 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~9 ~42 ~-32 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~9 ~32 ~-42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~9 ~32 ~-30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~12 ~30 ~-30 ~16 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~30 ~-32 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~13 ~42 ~-32 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~13 ~32 ~-42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~13 ~32 ~-30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~16 ~30 ~-30 ~20 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~30 ~-32 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~17 ~42 ~-32 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~17 ~32 ~-42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~17 ~32 ~-30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~20 ~30 ~-30 ~24 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~30 ~-32 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~21 ~42 ~-32 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~21 ~32 ~-42 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~21 ~32 ~-30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~24 ~30 ~-30 ~28 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~25 ~30 ~-32 ~26 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~25 ~42 ~-32 ~26 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~25 ~32 ~-42 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~25 ~32 ~-30 ~26 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~28 ~30 ~-30 ~32 ~42 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~29 ~30 ~-32 ~30 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-40 ~29 ~42 ~-32 ~30 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-42 ~29 ~32 ~-42 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-30 ~29 ~32 ~-30 ~30 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~0 ~-42 ~-6 ~4 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~-42 ~-8 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~-30 ~-8 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~1 ~-40 ~-18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~1 ~-40 ~-6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~4 ~-42 ~-6 ~8 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~-42 ~-8 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~-30 ~-8 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~5 ~-40 ~-18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~5 ~-40 ~-6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~8 ~-42 ~-6 ~12 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~-42 ~-8 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~-30 ~-8 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~9 ~-40 ~-18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~9 ~-40 ~-6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~12 ~-42 ~-6 ~16 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~-42 ~-8 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~-30 ~-8 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~13 ~-40 ~-18 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~13 ~-40 ~-6 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~16 ~-42 ~-6 ~20 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~-42 ~-8 ~18 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~-30 ~-8 ~18 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~17 ~-40 ~-18 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~17 ~-40 ~-6 ~18 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~20 ~-42 ~-6 ~24 ~-30 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~21 ~-42 ~-8 ~22 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~21 ~-30 ~-8 ~22 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~21 ~-40 ~-18 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~21 ~-40 ~-6 ~22 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~0 ~-18 ~-6 ~4 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~-18 ~-8 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~-6 ~-8 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~1 ~-16 ~-18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~1 ~-16 ~-6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~4 ~-18 ~-6 ~8 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~-18 ~-8 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~-6 ~-8 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~5 ~-16 ~-18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~5 ~-16 ~-6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~8 ~-18 ~-6 ~12 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~-18 ~-8 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~-6 ~-8 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~9 ~-16 ~-18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~9 ~-16 ~-6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~12 ~-18 ~-6 ~16 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~-18 ~-8 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~-6 ~-8 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~13 ~-16 ~-18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~13 ~-16 ~-6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~16 ~-18 ~-6 ~20 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~-18 ~-8 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~-6 ~-8 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~17 ~-16 ~-18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~17 ~-16 ~-6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~20 ~-18 ~-6 ~24 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~21 ~-18 ~-8 ~22 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~21 ~-6 ~-8 ~22 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~21 ~-16 ~-18 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~21 ~-16 ~-6 ~22 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~24 ~-18 ~-6 ~28 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~25 ~-18 ~-8 ~26 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~25 ~-6 ~-8 ~26 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~25 ~-16 ~-18 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~25 ~-16 ~-6 ~26 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~28 ~-18 ~-6 ~32 ~-6 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~29 ~-18 ~-8 ~30 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~29 ~-6 ~-8 ~30 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~29 ~-16 ~-18 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~29 ~-16 ~-6 ~30 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~0 ~6 ~-6 ~4 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~6 ~-8 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~18 ~-8 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~1 ~8 ~-18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~1 ~8 ~-6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~4 ~6 ~-6 ~8 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~6 ~-8 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~18 ~-8 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~5 ~8 ~-18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~5 ~8 ~-6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~8 ~6 ~-6 ~12 ~18 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~6 ~-8 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~18 ~-8 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~9 ~8 ~-18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~9 ~8 ~-6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~0 ~30 ~-6 ~4 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~30 ~-8 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~1 ~42 ~-8 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~1 ~32 ~-18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~1 ~32 ~-6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~4 ~30 ~-6 ~8 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~30 ~-8 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~5 ~42 ~-8 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~5 ~32 ~-18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~5 ~32 ~-6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~8 ~30 ~-6 ~12 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~30 ~-8 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~9 ~42 ~-8 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~9 ~32 ~-18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~9 ~32 ~-6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~12 ~30 ~-6 ~16 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~30 ~-8 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~13 ~42 ~-8 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~13 ~32 ~-18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~13 ~32 ~-6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~16 ~30 ~-6 ~20 ~42 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~30 ~-8 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-16 ~17 ~42 ~-8 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-18 ~17 ~32 ~-18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~-6 ~17 ~32 ~-6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~0 ~-42 ~18 ~4 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~-42 ~16 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~-30 ~16 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~1 ~-40 ~6 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~1 ~-40 ~18 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~4 ~-42 ~18 ~8 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~-42 ~16 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~-30 ~16 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~5 ~-40 ~6 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~5 ~-40 ~18 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~8 ~-42 ~18 ~12 ~-30 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~-42 ~16 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~-30 ~16 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~9 ~-40 ~6 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~9 ~-40 ~18 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~0 ~-18 ~18 ~4 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~-18 ~16 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~-6 ~16 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~1 ~-16 ~6 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~1 ~-16 ~18 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~4 ~-18 ~18 ~8 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~-18 ~16 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~-6 ~16 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~5 ~-16 ~6 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~5 ~-16 ~18 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~8 ~-18 ~18 ~12 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~-18 ~16 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~-6 ~16 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~9 ~-16 ~6 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~9 ~-16 ~18 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~12 ~-18 ~18 ~16 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~-18 ~16 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~-6 ~16 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~13 ~-16 ~6 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~13 ~-16 ~18 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~16 ~-18 ~18 ~20 ~-6 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~17 ~-18 ~16 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~17 ~-6 ~16 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~17 ~-16 ~6 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~17 ~-16 ~18 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~0 ~6 ~18 ~4 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~6 ~16 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~18 ~16 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~1 ~8 ~6 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~1 ~8 ~18 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~4 ~6 ~18 ~8 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~6 ~16 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~18 ~16 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~5 ~8 ~6 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~5 ~8 ~18 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~8 ~6 ~18 ~12 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~6 ~16 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~18 ~16 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~9 ~8 ~6 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~9 ~8 ~18 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~12 ~6 ~18 ~16 ~18 light_gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~6 ~16 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~18 ~16 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~13 ~8 ~6 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~13 ~8 ~18 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~0 ~30 ~18 ~4 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~30 ~16 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~1 ~42 ~16 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~1 ~32 ~6 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~1 ~32 ~18 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~4 ~30 ~18 ~8 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~30 ~16 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~5 ~42 ~16 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~5 ~32 ~6 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~5 ~32 ~18 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~8 ~30 ~18 ~12 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~30 ~16 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~9 ~42 ~16 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~9 ~32 ~6 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~9 ~32 ~18 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~12 ~30 ~18 ~16 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~30 ~16 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~13 ~42 ~16 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~13 ~32 ~6 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~13 ~32 ~18 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~16 ~30 ~18 ~20 ~42 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~17 ~30 ~16 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~8 ~17 ~42 ~16 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~6 ~17 ~32 ~6 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~18 ~17 ~32 ~18 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~0 ~-42 ~42 ~4 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~-42 ~40 ~2 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~-30 ~40 ~2 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~1 ~-40 ~30 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~1 ~-40 ~42 ~2 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~4 ~-42 ~42 ~8 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~-42 ~40 ~6 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~-30 ~40 ~6 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~5 ~-40 ~30 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~5 ~-40 ~42 ~6 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~8 ~-42 ~42 ~12 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~-42 ~40 ~10 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~-30 ~40 ~10 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~9 ~-40 ~30 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~9 ~-40 ~42 ~10 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~12 ~-42 ~42 ~16 ~-30 bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~-42 ~40 ~14 ~-42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~-30 ~40 ~14 ~-30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~13 ~-40 ~30 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~13 ~-40 ~42 ~14 ~-32 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~0 ~-18 ~42 ~4 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~-18 ~40 ~2 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~-6 ~40 ~2 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~1 ~-16 ~30 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~1 ~-16 ~42 ~2 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~4 ~-18 ~42 ~8 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~-18 ~40 ~6 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~-6 ~40 ~6 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~5 ~-16 ~30 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~5 ~-16 ~42 ~6 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~8 ~-18 ~42 ~12 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~-18 ~40 ~10 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~-6 ~40 ~10 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~9 ~-16 ~30 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~9 ~-16 ~42 ~10 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~12 ~-18 ~42 ~16 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~-18 ~40 ~14 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~-6 ~40 ~14 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~13 ~-16 ~30 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~13 ~-16 ~42 ~14 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~16 ~-18 ~42 ~20 ~-6 gray_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~-18 ~40 ~18 ~-18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~-6 ~40 ~18 ~-6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~17 ~-16 ~30 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~17 ~-16 ~42 ~18 ~-8 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~0 ~6 ~42 ~4 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~6 ~40 ~2 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~18 ~40 ~2 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~1 ~8 ~30 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~1 ~8 ~42 ~2 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~4 ~6 ~42 ~8 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~6 ~40 ~6 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~18 ~40 ~6 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~5 ~8 ~30 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~5 ~8 ~42 ~6 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~8 ~6 ~42 ~12 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~6 ~40 ~10 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~18 ~40 ~10 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~9 ~8 ~30 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~9 ~8 ~42 ~10 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~12 ~6 ~42 ~16 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~6 ~40 ~14 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~18 ~40 ~14 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~13 ~8 ~30 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~13 ~8 ~42 ~14 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~16 ~6 ~42 ~20 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~6 ~40 ~18 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~18 ~40 ~18 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~17 ~8 ~30 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~17 ~8 ~42 ~18 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~20 ~6 ~42 ~24 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~21 ~6 ~40 ~22 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~21 ~18 ~40 ~22 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~21 ~8 ~30 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~21 ~8 ~42 ~22 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~24 ~6 ~42 ~28 ~18 white_concrete hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~25 ~6 ~40 ~26 ~6 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~25 ~18 ~40 ~26 ~18 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~25 ~8 ~30 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~25 ~8 ~42 ~26 ~16 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~0 ~30 ~42 ~4 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~30 ~40 ~2 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~1 ~42 ~40 ~2 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~1 ~32 ~30 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~1 ~32 ~42 ~2 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~4 ~30 ~42 ~8 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~30 ~40 ~6 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~5 ~42 ~40 ~6 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~5 ~32 ~30 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~5 ~32 ~42 ~6 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~8 ~30 ~42 ~12 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~30 ~40 ~10 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~9 ~42 ~40 ~10 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~9 ~32 ~30 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~9 ~32 ~42 ~10 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~12 ~30 ~42 ~16 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~30 ~40 ~14 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~13 ~42 ~40 ~14 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~13 ~32 ~30 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~13 ~32 ~42 ~14 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~16 ~30 ~42 ~20 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~30 ~40 ~18 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~17 ~42 ~40 ~18 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~17 ~32 ~30 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~17 ~32 ~42 ~18 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~20 ~30 ~42 ~24 ~42 stone_bricks hollow
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~21 ~30 ~40 ~22 ~30 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~32 ~21 ~42 ~40 ~22 ~42 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~30 ~21 ~32 ~30 ~22 ~40 light_blue_stained_glass
+/execute at @s positioned ~ ~ ~12 run fill ~42 ~21 ~32 ~42 ~22 ~40 light_blue_stained_glass
+espera 160
+/effect give @s minecraft:resistance 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 3
+/soul carregar
+/tick rate 20
+espera 3
+/devc marca GOLPE x
+/dev skill x @e[tag=alvo]
+espera 200
+/tick rate 20
+espera 40
+/devc sair
