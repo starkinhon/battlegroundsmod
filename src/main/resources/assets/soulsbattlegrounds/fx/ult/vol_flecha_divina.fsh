@@ -19,13 +19,13 @@ float grao(){ return fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))
 void sai(vec3 acc, float T){ o=vec4(mix(acc,vec3(dot(acc,vec3(.3,.55,.15))),uCinza),1.-T); }
 vec3 pinta(float h){ vec3 c=vec3(.27,.014,.016); c=mix(c,vec3(.80,.085,.018),ss(.09,.13,h)); c=mix(c,vec3(.98,.36,.03),ss(.29,.33,h)); c=mix(c,vec3(1.04,.70,.12),ss(.52,.56,h)); return mix(c,vec3(1.16,1.04,.70),ss(.80,.84,h)); }
 uniform float uChao;
-uniform vec4 uCu,uCv,uCw,uPl,uSu,uBo[11]; uniform float uBq[11];
+uniform vec4 uCu,uCv,uCw,uPl,uSu,uBo[11]; uniform float uBq[11]; uniform float uMorre;
 // uCw = casca escura, luz nas fendas, casca abrindo, raios | uPl = altura do pilar, grossura, força, tampa | uSu = raio da enxurrada, altura, força
 float corpo(vec3 p, out float ht, out float vi){ float a=length(p)-.93, b=9.; ht=0.; for(int i=0;i<11;i++){ if(uBo[i].w<.02) continue; float d=length(p-uBo[i].xyz)-uBo[i].w; if(d<a){ b=a; a=d; ht=uBq[i]; } else b=min(b,d); } vi=b-a; float h=max(.09-vi,0.)/.09; return a-h*h*.022; }
 float forma(vec3 p, out float ht, out float vi, out float n1, out float n2){ float d=corpo(p,ht,vi); n1=0.; n2=0.; if(d>.26+.55*uCw.z) return d-.15-.5*uCw.z; vec3 g=vec3(p.x,p.y*.72-uCv.x*.13,p.z); n1=gn(g*2.3)*.66+gn(g*5.1+3.)*.36; g=vec3(p.x*9.,p.y*5.2-uCv.x*1.15,p.z*9.); n2=gn(g+n1*1.4)*.62+gn(g*2.2+n1*2.)*.40; float jz=0.; if(uCw.z>0.){ vec3 u=normalize(p); jz=uCw.z*.42*pot(max(1.-abs(gn(u*2.7+7.)*2.1),0.),2.)*(1.+.8*n1); } return d-jz-n1*.075-n2*(.030+.045*ss(.35,1.1,p.y)); }
 void main(){ vec3 rd; float cena=raio(rd); if(rd.y<0.&&uCam.y>uChao) cena=min(cena,(uCam.y-uChao+1.5)/-rd.y); o=vec4(0.); float R=uCu.w; vec3 C=uCu.xyz, oc=(uCam-C)/R; float ht,vi,n1,n2; float g=grao(), T=1., te=1e5; vec3 acc=vec3(0.);
  if(corpo(oc,ht,vi)<.02){ // dentro: parede de chama correndo em volta de quem olha
-  vec3 e=rd*1.9; float q=fbm3(vec3(e.x*1.5,e.y*.9-uCv.x*1.6,e.z*1.5)), q2=gn(vec3(e.x*4.4,e.y*1.7-uCv.x*3.1,e.z*4.4)+q*2.); float h=.52+q*.85+q2*.42+.16*uCv.z; o=vec4(pinta(clamp(h,.03,1.1)),ss(0.,R*.10,cena)*.4+.6); o.rgb*=o.a; return; }
+  vec3 e=rd*1.9; float q=fbm3(vec3(e.x*1.5,e.y*.9-uCv.x*1.6,e.z*1.5)), q2=gn(vec3(e.x*4.4,e.y*1.7-uCv.x*3.1,e.z*4.4)+q*2.); float h=.52+q*.85+q2*.42+.16*uCv.z, a=ss(0.,R*.10,cena)*.4+.6; if(uMorre>0.){ float x=(q*1.15+q2*.55)*(1.-.6*uMorre*uMorre)-rd.y*.45+.95-uMorre*2.6; if(x<0.) return; h-=.62*uMorre+.35*ss(.22,0.,x); a=mix(a,1.,ss(0.,.25,uMorre)); } o=vec4(pinta(clamp(h,.03,1.1)),a); o.rgb*=o.a; return; }
  float ce=cena/R, b=dot(oc,rd), h=b*b-dot(oc,oc)+2.1+1.3*uCw.z; float perto=9.;
  if(h>0.){ h=sqrt(h); float t=max(-b-h,0.)+g*.01, t1=min(-b+h,ce); bool ac=false; for(int i=0;i<34;i++){ if(t>t1) break; float f=forma(oc+rd*t,ht,vi,n1,n2); perto=min(perto,f); if(f<.003){ ac=true; break; } t+=max(f*.74,.004); }
   if(ac){ te=t*R; vec3 p=oc+rd*t, u=normalize(p); float x0,x1; vec2 e=vec2(.01,0.); float d0=corpo(p,x0,x1); vec3 n=normalize(vec3(corpo(p+e.xyy,x0,x1)-d0,corpo(p+e.yxy,x0,x1)-d0,corpo(p+e.yyx,x0,x1)-d0)); float fr=max(dot(n,-rd),0.);

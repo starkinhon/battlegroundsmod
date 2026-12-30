@@ -120,6 +120,21 @@ final class Fogo {
         }
     }
 
+    // What is left of a big fire: low flames standing on the ground round c, from ini on; the later they light the smaller and
+    // the further apart they are, so the fire dies down instead of going out at once.
+    static void restos(Fios f, UltGl.Sorte dado, net.minecraft.world.phys.Vec3 ancora, Vector3f c, float raio, int n, float ini, float dura, float alto) {
+        for (int i = 0; i < n; i++) {
+            float u = (float) Math.pow(i / (double) n, 1.45), a = dado.f() * 6.283f, r = raio * (float) Math.sqrt(.015f + .985f * dado.f()) * (1 - .3f * u), k = (1 - .72f * u) * (.55f + .6f * dado.f());
+            float x = c.x + (float) Math.cos(a) * r, z = c.z + (float) Math.sin(a) * r, y = UltCena.chao(ancora, x, z, -1000);
+            if (Math.abs(y - c.y) > 14) {
+                continue;
+            }
+            Vector3f p = new Vector3f(x, y - .15f, z);
+            f.poe(p, new Vector3f(p).add((dado.f() - .5f) * alto * .35f, alto * k, (dado.f() - .5f) * alto * .35f), (dado.f() - .5f) * 2.6f, ini + dura * u, .75f + .55f * dado.f(),
+                    .7f + .25f * dado.f(), alto * k * (.10f + .07f * dado.f()));
+        }
+    }
+
     // Along (0 to 1) and round (radians).
     private static Mesh tubo(int ns, int nc) {
         float[] p = new float[(ns + 1) * (nc + 1) * 3];
