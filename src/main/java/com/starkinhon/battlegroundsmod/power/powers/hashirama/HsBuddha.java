@@ -155,8 +155,8 @@ public final class HsBuddha {
                 Ruin.bowl(level, base.x, base.z, 18, 6, 14, 0, Ruin.opts().rim(0.5));
                 Ruin.fissures(level, base.x, base.z, 16, 44, 1.5, 2, 3, Ruin.opts().seed(9));
                 RuinNet.debris(level, base, 18, 24, 0, 160, 2.2);
-                RuinNet.dust(level, base, 26, 18, 100, 32, 0x86735E);
-                RuinNet.ring(level, base, 70, 5, false, 44, 0xB8A890);
+                HsNet.old(() -> RuinNet.dust(level, base, 26, 18, 100, 32, 0x86735E));
+                HsNet.old(() -> RuinNet.ring(level, base, 70, 5, false, 44, 0xB8A890));
                 RuinNet.tremor(level, base, 1.3, 26, 60);
                 HsEpic.quake(level, base, 1.6, true);
                 s.base = base;
@@ -248,9 +248,9 @@ public final class HsBuddha {
                 Ruin.palm(level, g.x, g.z, yaw, 24, 9, 7, 0, Ruin.opts().lip(2.4).left(left));
                 Ruin.fissures(level, g.x, g.z, 16, 72, 3, 3, 5, Ruin.opts().width(0.16).seed(4));
                 RuinNet.debris(level, g, 26, 30, 0, 220, 2.6);
-                RuinNet.dust(level, g, 40, 22, 110, 12, 0x88755F);
-                RuinNet.ring(level, g, 90, 6, false, 44, 0xB8A890);
-                RuinNet.ring(level, g.add(0, 18, 0), 70, 3, true, 26, 0xFFF3DC);
+                HsNet.old(() -> RuinNet.dust(level, g, 40, 22, 110, 12, 0x88755F));
+                HsNet.old(() -> RuinNet.ring(level, g, 90, 6, false, 44, 0xB8A890));
+                HsNet.old(() -> RuinNet.ring(level, g.add(0, 18, 0), 70, 3, true, 26, 0xFFF3DC));
                 RuinNet.tremor(level, g, 2, 34, 80);
                 RuinNet.tremor(level, g, 1.2, 24, 60);
                 HsEpic.quake(level, g, 2.6, true);
@@ -258,8 +258,8 @@ public final class HsBuddha {
             } else {
                 Ruin.palm(level, g.x, g.z, yaw, 7, 3.5, 3, 0, Ruin.opts().lip(1.4).left(left));
                 RuinNet.debris(level, g, 7, 22, 0, 40, 1.2);
-                RuinNet.dust(level, g, 11, 7, 52, 7, 0x8C7A64);
-                RuinNet.ring(level, g, 26, 2.2, false, 22, 0xB8A890);
+                HsNet.old(() -> RuinNet.dust(level, g, 11, 7, 52, 7, 0x8C7A64));
+                HsNet.old(() -> RuinNet.ring(level, g, 26, 2.2, false, 22, 0xB8A890));
                 HsEpic.quake(level, g, 0.9, false);
                 MoveSound.loose(level, g, ModSounds.HASHIRAMA_SV_MAO, 1, MoveSound.vary());
             }

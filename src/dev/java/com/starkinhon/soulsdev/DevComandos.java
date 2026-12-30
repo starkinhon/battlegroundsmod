@@ -125,6 +125,17 @@ public final class DevComandos {
                         .executes(c -> ult(c, List.of(c.getSource().getEntityOrException())))
                         .then(Commands.argument("quem", EntityArgument.entities())
                                 .executes(c -> ult(c, EntityArgument.getEntities(c, "quem"))))));
+        // o próximo X ou C destes (chefe Hashirama) é o gigante: /dev epico <quem> e /dev skill <x|c> <quem>
+        root.then(Commands.literal("epico")
+                .then(Commands.argument("quem", EntityArgument.entities())
+                        .executes(c -> {
+                            for (net.minecraft.world.entity.Entity e : EntityArgument.getEntities(c, "quem")) {
+                                if (e instanceof net.minecraft.world.entity.LivingEntity vivo) {
+                                    com.starkinhon.battlegroundsmod.power.BossOrder.give(vivo, com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNew.epicOrder());
+                                }
+                            }
+                            return 1;
+                        })));
         // o próximo Shift+C destes (chefe Gilgamesh, que não tem barra) é a Porta dos Deuses: /dev porta <quem> e /dev skill c shift <quem>
         root.then(Commands.literal("porta")
                 .then(Commands.argument("quem", EntityArgument.entities())
@@ -562,10 +573,6 @@ public final class DevComandos {
                 boolean[] ok = {false};
                 // Travado não solta nada (sem IA); a skill pedida aqui roda mesmo assim, mas o dano dele continua
                 // bloqueado se estiver travado/passivo. Pra ver o boss acertar, solte antes.
-                // com a tag "epico" o Hashirama solta a versão gigante do X e do C, que no jogo só a tática dele pede
-                if (living.getTags().contains("epico")) {
-                    com.starkinhon.battlegroundsmod.power.BossOrder.give(living, com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNew.epicOrder());
-                }
                 Tasks.as(living, () -> ok[0] = PowerLogic.cast(living, slot));
                 dizer(source, "skill " + (shift ? "Shift+" : "") + tecla.toUpperCase() + " (" + nome + ") de " + e.getName().getString()
                         + (ok[0] ? ": soltou" : ": não soltou (recarga, ocupado, sem alvo?)"));

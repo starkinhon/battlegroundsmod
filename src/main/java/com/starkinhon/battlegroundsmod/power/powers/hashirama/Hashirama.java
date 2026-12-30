@@ -450,7 +450,7 @@ public final class Hashirama {
             if (a == 0) {
                 SubNet.send(level, HsNet.FLOWERS, caster.getId(), C, dir, 0, 0, 0);
                 DbCommon.screen(level, C, 4);
-                dust(level, C, 7);
+                HsNet.old(() -> dust(level, C, 7));
                 MoveSound.loose(level, C, ModSounds.HASHIRAMA_SZ_BROTA);
                 Vec3 o = C;
                 for (int i = 0; i < 9; i++) {
@@ -591,7 +591,7 @@ public final class Hashirama {
         SubCommon.busy(caster, 52);
         d.release = Freeze.hold(caster, 60, a -> at);
         JjCommon.crater(level, at, 2.6 * PU, 0.5, 6);
-        dust(level, at, 3.6f);
+        HsNet.old(() -> dust(level, at, 3.6f));
         DbCommon.screen(level, at, 4);
         MoveSound.loose(level, at, ModSounds.HASHIRAMA_SX_FECHA);
         Tasks.add(age -> {
@@ -601,7 +601,7 @@ public final class Hashirama {
                 d.counterAt = age;
                 SubNet.send(level, HsNet.DOME, caster.getId(), at, d.side, 2, 0, 0);
                 DbCommon.screen(level, at, 8);
-                dust(level, at.add(d.side.scale(1.9 * PU)), 3);
+                HsNet.old(() -> dust(level, at.add(d.side.scale(1.9 * PU)), 3));
                 MoveSound.loose(level, at, ModSounds.HASHIRAMA_SX_ESTACAS);
                 for (LivingEntity e : near(level, at, 5.5, 2, 5, caster)) {
                     Vec3 to = SubCommon.flat(e.position().subtract(at));

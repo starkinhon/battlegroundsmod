@@ -1,4 +1,4 @@
-# Hashirama (chefe): os sons dos 10 golpes, com ele parado de frente pro jogador. A tag "epico" pede a versão gigante do X e do C.
+# Hashirama (chefe): os sons dos 10 golpes, com ele parado de frente pro jogador. `/dev epico` pede a versão gigante do X e do C.
 # Mundo plano. Mesmo jeito de gravar do freeza-total-sons.
 espera 40
 /devc fechar
@@ -65,7 +65,7 @@ espera 50
 espera 20
 /devc hud off
 /devc olhar 0 0
-/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo","epico"]}
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
 espera 30
 /dev travar @e[tag=alvo]
 /effect give @s minecraft:resistance 999 4 true
@@ -74,6 +74,7 @@ espera 30
 /execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
 espera 40
 /devc marca GOLPE x epico
+/dev epico @e[tag=alvo]
 /dev skill x @e[tag=alvo]
 espera 110
 /clear @s
@@ -109,7 +110,7 @@ espera 50
 espera 20
 /devc hud off
 /devc olhar 0 0
-/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^15 {PersistenceRequired:1b,Tags:["alvo","epico"]}
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^15 {PersistenceRequired:1b,Tags:["alvo"]}
 espera 30
 /dev travar @e[tag=alvo]
 /effect give @s minecraft:resistance 999 4 true
@@ -118,6 +119,7 @@ espera 30
 /execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
 espera 40
 /devc marca GOLPE c epico, quebra a parede
+/dev epico @e[tag=alvo]
 /dev skill c @e[tag=alvo]
 espera 32
 /tp @s ~ ~ ~5.4 0 0

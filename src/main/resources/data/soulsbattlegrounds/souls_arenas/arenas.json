@@ -116,26 +116,32 @@
   "nome": "Plataforma do metrô"
  },
  "freeza": {
-  "R": 66,
-  "altura": 60,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -22
+   -28
   ],
   "neblina": [
-   75,
-   230
+   150,
+   420
   ],
   "noite": false,
-  "minY": -37,
-  "maxY": 66,
-  "nome": "Namek explodindo"
+  "minY": -42,
+  "maxY": 64,
+  "nome": "Namek explodindo",
+  "queda": -48,
+  "luz": [
+   1.0,
+   0.8,
+   0.82
+  ]
  },
  "gaara": {
   "R": 63,
@@ -211,26 +217,27 @@
   "queda": -48
  },
  "goku": {
-  "R": 47,
-  "altura": 60,
+  "R": 92,
+  "altura": 80,
   "jogador": [
    0,
-   -1,
-   13
+   1,
+   30
   ],
   "desafiante": [
    0,
-   0,
-   -4
+   1,
+   -26
   ],
   "neblina": [
-   90,
-   240
+   190,
+   480
   ],
   "noite": false,
-  "minY": -115,
-  "maxY": 3,
-  "nome": "Planeta do Senhor Kaioh"
+  "minY": -162,
+  "maxY": 36,
+  "nome": "Planeta do Senhor Kaioh",
+  "queda": -56
  },
  "ino": {
   "R": 45,
@@ -378,26 +385,27 @@
   "nome": "Campo de treino 3"
  },
  "kame": {
-  "R": 54,
-  "altura": 40,
+  "R": 88,
+  "altura": 80,
   "jogador": [
    0,
-   2,
-   18
+   1,
+   30
   ],
   "desafiante": [
    0,
-   3,
-   -2
+   1,
+   -20
   ],
   "neblina": [
-   90,
-   260
+   150,
+   330
   ],
   "noite": false,
-  "minY": -39,
-  "maxY": 13,
-  "nome": "Ilha da Kame House"
+  "minY": -42,
+  "maxY": 49,
+  "nome": "Ilha da Kame House",
+  "queda": -48
  },
  "kokushibo": {
   "R": 110,
@@ -430,26 +438,27 @@
   ]
  },
  "kuririn": {
-  "R": 54,
-  "altura": 40,
+  "R": 104,
+  "altura": 90,
   "jogador": [
    0,
-   3,
-   16
+   1,
+   28
   ],
   "desafiante": [
    0,
-   3,
-   -16
+   1,
+   -28
   ],
   "neblina": [
-   90,
-   240
+   170,
+   460
   ],
   "noite": false,
-  "minY": -34,
-  "maxY": 17,
-  "nome": "Torneio de Artes Marciais"
+  "minY": -42,
+  "maxY": 74,
+  "nome": "Torneio de Artes Marciais",
+  "queda": -48
  },
  "madara": {
   "R": 110,
@@ -613,26 +622,27 @@
   "nome": "Vila da Folha devastada"
  },
  "piccolo": {
-  "R": 66,
-  "altura": 60,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
-   2,
+   1,
    28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   80,
-   230
+   170,
+   460
   ],
   "noite": false,
-  "minY": -37,
-  "maxY": 57,
-  "nome": "Planalto rochoso"
+  "minY": -42,
+  "maxY": 69,
+  "nome": "Ermo do treino do Gohan",
+  "queda": -48
  },
  "rukia": {
   "R": 63,
@@ -814,25 +824,26 @@
   "nome": "Vale do Fim"
  },
  "vegeta": {
-  "R": 66,
-  "altura": 60,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
-   0,
+   1,
    28
   ],
   "desafiante": [
    0,
-   2,
-   -24
+   1,
+   -28
   ],
   "neblina": [
-   80,
-   230
+   150,
+   420
   ],
   "noite": false,
-  "minY": -39,
-  "maxY": 49,
-  "nome": "Deserto dos Saiyajins"
+  "minY": -42,
+  "maxY": 61,
+  "nome": "Deserto Gizard",
+  "queda": -48
  }
 }

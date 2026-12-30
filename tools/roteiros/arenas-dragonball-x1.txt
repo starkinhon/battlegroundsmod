@@ -1,0 +1,15 @@
+# Modo X1 nas arenas novas do Goku e do Kame, as de chao que nao e todo plano.
+espera 20
+devc janela 1280 720
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot bills goku goku
+espera fase 5 1800
+espera 20
+devc print dbx1/inicio
+espera 200
+devc print dbx1/luta_01
+espera 240
+devc print dbx1/luta_02
+data get entity @s Pos
+espera 20
+sair
