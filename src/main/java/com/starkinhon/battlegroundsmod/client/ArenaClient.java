@@ -29,20 +29,31 @@ public final class ArenaClient {
 
     static {
         for (int i = 0; i < 16; i++) {
-            float l = i / 15f, want = (float) Math.pow(.06 + .94 * Math.pow(l / (4 - 3 * l), .55), 1 / 2.2), low = 0, high = 1;
-            for (int k = 0; k < 20; k++) {
-                float x = (low + high) / 2, seen = x + .5f * (1 - (float) Math.pow(1 - x, 4) - x);
-                if (seen < want) {
-                    low = x;
-                } else {
-                    high = x;
-                }
-            }
-            LIGHT[i] = high;
+            float l = i / 15f;
+            LIGHT[i] = under((float) Math.pow(.06 + .94 * Math.pow(l / (4 - 3 * l), .55), 1 / 2.2));
         }
     }
 
     private ArenaClient() {
+    }
+
+    // What the game makes of a light after the hook (brightness at the middle of its slider), and the light that ends up as one wanted.
+    private static float seen(float x) {
+        float y = (1 - x) * (1 - x);
+        return x + .5f * (1 - y * y - x);
+    }
+
+    private static float under(float want) {
+        float low = 0, high = 1;
+        for (int k = 0; k < 14; k++) {
+            float x = (low + high) / 2;
+            if (seen(x) < want) {
+                low = x;
+            } else {
+                high = x;
+            }
+        }
+        return high;
     }
 
     // Whether the camera is in a night arena that keeps its preview's sky and light (ArenaTemplate.Meta.clara).
@@ -59,6 +70,20 @@ public final class ArenaClient {
         Vec3 at = mc.gameRenderer.getMainCamera().getPosition();
         ArenaTemplate.Meta meta = ArenaTemplate.meta(ChallengeArenas.arenaAt(at.x, at.z));
         return meta != null && meta.clara() ? meta : null;
+    }
+
+    // The colour a day arena's sky leaves on the ground (arenas.json "luz"): the red moon's over Madara's desert, the storm's...
+    private static float[] dayTint(ClientLevel level) {
+        if (!ChallengeArenas.isArena(level.dimension())) {
+            return null;
+        }
+        Vec3 at = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        ArenaTemplate.Meta meta = ArenaTemplate.meta(ChallengeArenas.arenaAt(at.x, at.z));
+        return meta != null && !meta.clara() ? meta.luz() : null;
+    }
+
+    private static float linear(float tint) {
+        return (float) Math.pow(tint, 1 / 2.2);
     }
 
     public static void onRegisterEffects(RegisterDimensionSpecialEffectsEvent event) {
@@ -92,9 +117,14 @@ public final class ArenaClient {
                                 colors.set(light, light, light);
                             } else {
                                 // the page multiplies it in linear light
-                                colors.set(light * (float) Math.pow(tint[0], 1 / 2.2), light * (float) Math.pow(tint[1], 1 / 2.2),
-                                        light * (float) Math.pow(tint[2], 1 / 2.2));
+                                colors.set(light * linear(tint[0]), light * linear(tint[1]), light * linear(tint[2]));
                             }
+                            return;
+                        }
+                        float[] tint = block >= 15 ? null : dayTint(level);
+                        if (tint != null) {
+                            colors.set(under(seen(Math.min(1, colors.x)) * linear(tint[0])), under(seen(Math.min(1, colors.y)) * linear(tint[1])),
+                                    under(seen(Math.min(1, colors.z)) * linear(tint[2])));
                         }
                     }
 
@@ -115,8 +145,13 @@ public final class ArenaClient {
         if (meta == null || meta.neblina() == null || meta.neblina().length < 2) {
             return;
         }
-        float far = Math.min(meta.neblina()[1], event.getFarPlaneDistance());
-        float near = Math.min(meta.neblina()[0], far * 0.75f);
+        float plane = event.getFarPlaneDistance(), far = meta.neblina()[1], near = meta.neblina()[0];
+        if (far > plane) {
+            // The last chunks fade, but only so far: gone whole into one colour, the towers and hills at the end of the view stand
+            // as flat cut-outs in front of a sky that has its own drawing (ArenaSky).
+            far = plane * 1.12f;
+            near = Math.min(near, plane * .82f);
+        }
         event.setNearPlaneDistance(near);
         event.setFarPlaneDistance(far);
         event.setCanceled(true);

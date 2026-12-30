@@ -13,8 +13,8 @@
    -24
   ],
   "neblina": [
-   90,
-   280
+   170,
+   420
   ],
   "noite": false,
   "minY": -34,
@@ -41,7 +41,12 @@
   "noite": false,
   "minY": -52,
   "maxY": 135,
-  "nome": "Marineford"
+  "nome": "Marineford",
+  "luz": [
+   0.8,
+   0.86,
+   0.96
+  ]
  },
  "bills": {
   "R": 110,
@@ -175,7 +180,12 @@
   "minY": -54,
   "maxY": 137,
   "nome": "Uruk, a Cidade do Rei",
-  "clara": true
+  "clara": true,
+  "luz": [
+   1.05,
+   0.92,
+   0.84
+  ]
  },
  "gojo": {
   "R": 110,
@@ -338,7 +348,12 @@
   "minY": -70,
   "maxY": 121,
   "nome": "Topo de Onigashima",
-  "queda": -48
+  "queda": -48,
+  "luz": [
+   0.7,
+   0.72,
+   0.9
+  ]
  },
  "kakashi": {
   "R": 57,
@@ -457,7 +472,12 @@
   "minY": -42,
   "maxY": 64,
   "nome": "Deserto da Quarta Guerra",
-  "queda": -48
+  "queda": -48,
+  "luz": [
+   0.8,
+   0.55,
+   0.53
+  ]
  },
  "makima": {
   "R": 110,
@@ -478,7 +498,7 @@
   ],
   "noite": false,
   "minY": -42,
-  "maxY": 102,
+  "maxY": 49,
   "nome": "Cemitério das Cruzes",
   "queda": -48
  },
@@ -695,8 +715,8 @@
    -19
   ],
   "neblina": [
-   40,
-   170
+   170,
+   420
   ],
   "noite": false,
   "minY": -39,

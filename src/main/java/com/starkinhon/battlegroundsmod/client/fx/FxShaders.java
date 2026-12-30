@@ -134,6 +134,8 @@ public final class FxShaders {
     // The living skies of two arenas (ArenaSky): Jupiter over Io, the pink sky of Beerus's planet.
     static ShaderInstance ioSky;
     static ShaderInstance billsSky;
+    // The other arenas' (tools/arenas/ceus.py), by the arena's id.
+    static final java.util.Map<String, ShaderInstance> arenaSkies = new java.util.HashMap<>();
 
     // Shibuya's Telão (client/TelaoRenderer).
     static ShaderInstance telao;
@@ -340,6 +342,9 @@ public final class FxShaders {
         try {
             register(event, "souls_io_sky", DefaultVertexFormat.POSITION, s -> ioSky = s);
             register(event, "souls_bills_sky", DefaultVertexFormat.POSITION, s -> billsSky = s);
+            for (String arena : new String[] {"madara", "pain", "aizen", "barbanegra", "joy_boy", "gojo", "sukuna", "shigaraki", "makima", "gilgamesh"}) {
+                register(event, "souls_ceu_" + arena, DefaultVertexFormat.POSITION, s -> arenaSkies.put(arena, s));
+            }
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the arena skies", e);
         }

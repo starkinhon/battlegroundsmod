@@ -1,0 +1,88 @@
+# Os ceus das outras dez arenas: norte e sul de cada um, vistos por quem luta. Com o meteoro do Madara cobrindo.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/soul semcooldown true
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios livre gilgamesh
+espera arena gilgamesh 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/gilgamesh_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/gilgamesh_s
+/tp @s ~ ~ ~ 180 -20
+/soul escolher uchiha_ghost
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla v 4
+espera 60
+/devc print ceus/gilgamesh_golpe1
+espera 40
+/devc print ceus/gilgamesh_golpe2
+espera 200
+/devc print ceus/gilgamesh_depois
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre joy_boy
+espera arena joy_boy 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/joy_boy_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/joy_boy_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre gojo
+espera arena gojo 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/gojo_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/gojo_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre sukuna
+espera arena sukuna 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/sukuna_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/sukuna_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre shigaraki
+espera arena shigaraki 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/shigaraki_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/shigaraki_s
+/devc hud on
+/soul desafios sair
+espera 80
+sair
