@@ -29,6 +29,7 @@ final class AtoQueda extends AtoDestruicao {
         super("esfera", dono, UltCena.embaixo(bola.pos()), agora);
         this.bola = bola;
         bloom = .24f;
+        passos = 96;
         ouro();
         ceu(new float[] {.085f, .025f, .045f}, new float[] {.42f, .12f, .045f}, new float[] {.95f, .36f, .12f});
         v.set("uAmb", .30f, .19f, .21f).set("uFogE", .50f, .19f, .07f).set("uPal", Energia.OURO).set("uR", 38);

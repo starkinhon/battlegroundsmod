@@ -36,6 +36,7 @@ final class AtoEsfera extends AtoDestruicao {
     AtoEsfera(int dono, Vec3 pes, double agora) {
         super("esfera", dono, pes, agora);
         bloom = .24f;
+        passos = 96;
         ouro();
         ceu(new float[] {.055f, .022f, .060f}, new float[] {.38f, .12f, .05f}, new float[] {.90f, .37f, .13f});
         v.set("uAmb", .27f, .19f, .24f).set("uFogE", .36f, .14f, .07f).set("uPal", Energia.OURO);
