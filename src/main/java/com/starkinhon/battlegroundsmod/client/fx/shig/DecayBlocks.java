@@ -92,6 +92,8 @@ public final class DecayBlocks {
     private static final Long2ObjectOpenHashMap<List<B>> WAITING = new Long2ObjectOpenHashMap<>();
     private static final long NEVER = -1000;
     private static long popped = NEVER;
+    // no list in WAITING is for a tick before this one
+    private static long first = Long.MAX_VALUE;
     // the card draws them (FimBlocos), but for the few copies in SEE_THROUGH
     private static boolean card;
     private static final List<B> SEE_THROUGH = new ArrayList<>();
@@ -111,6 +113,7 @@ public final class DecayBlocks {
         SEE_THROUGH.clear();
         FimBlocos.clear();
         card = false;
+        first = Long.MAX_VALUE;
     }
 
     // Half a second before it is reached: a little before anything shows.
@@ -120,23 +123,18 @@ public final class DecayBlocks {
             b.live = true;
             LIVE.add(b);
         } else {
+            first = Math.min(first, tick);
             WAITING.computeIfAbsent(tick, k -> new ArrayList<>()).add(b);
         }
     }
 
     private static void wake(double now) {
         long tick = (long) Math.floor(now * 20);
-        if (tick < popped || tick - popped > 40) {
-            // the clock jumped
-            for (long k : WAITING.keySet().toLongArray()) {
-                if (k <= tick) {
-                    wake(WAITING.remove(k));
-                }
-            }
-        } else {
-            for (long k = popped + 1; k <= tick; k++) {
-                wake(WAITING.remove(k));
-            }
+        for (long k = Math.max(first, popped + 1); k <= tick && !WAITING.isEmpty(); k++) {
+            wake(WAITING.remove(k));
+        }
+        if (first <= tick) {
+            first = tick + 1;
         }
         popped = tick;
     }
