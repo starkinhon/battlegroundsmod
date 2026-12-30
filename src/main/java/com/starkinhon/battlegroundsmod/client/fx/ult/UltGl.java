@@ -49,14 +49,17 @@ public final class UltGl {
     static final int FUNDO = 6, PUXA = 7;
     // only how deep it is, no colour: what comes next in ALFA shows just its nearest skin
     static final int FUNDURA = 8;
+    // over, and it hides what comes after it: a see-through thing with a body (a plate of light, a wing)
+    static final int VEU = 10;
+
     // solid laid on the very same faces the game drew: no more than it takes to win (PUXA's pull grows with the slope, and
     // faces hidden in the ground would show through it, seen from low)
     static final int COLA = 9;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
-            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
+            "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha", "g5_tinta", "g5_crista", "g5_luar",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
@@ -69,18 +72,20 @@ public final class UltGl {
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
             "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne",
+            "aizen_fio", "aizen_brasa", "aizen_raio", "aizen_nucleo", "aizen_caixa", "aizen_lanca", "aizen_espelho", "aizen_placa", "aizen_prato", "aizen_lamina", "aizen_vento", "aizen_peso", "aizen_aura",
+            "aizen_casulo", "aizen_asa", "aizen_cauda", "aizen_chama", "aizen_dragao", "aizen_manto",
             "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
+    private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
-            {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"},
+            {6, "aN"}, {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"},
             {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
-            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
+            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -110,6 +115,12 @@ public final class UltGl {
                 values.put(name, v);
             }
             m.get(v);
+            return this;
+        }
+
+        // the other's numbers go over these
+        Vals junta(Vals o) {
+            values.putAll(o.values);
             return this;
         }
 
@@ -261,7 +272,7 @@ public final class UltGl {
                     GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise());
                 } else {
                     // a picture of this act's own goes in its numbers
-                    float[] dela = u.name().equals("uTorr") ? common.all("uTorr") : null;
+                    float[] dela = u.name().equals("uTorr") ? common.all("uTorr") : u.name().equals("uIm") && own != null ? own.all("uIm") : null;
                     GlStateManager._bindTexture(dela != null ? (int) dela[0] : TEXTURES.getOrDefault(u.name(), 0));
                 }
                 continue;
@@ -349,7 +360,7 @@ public final class UltGl {
         if (mode == FUNDURA) {
             RenderSystem.colorMask(false, false, false, false);
         }
-        RenderSystem.depthMask(solida);
+        RenderSystem.depthMask(solida || mode == VEU);
         if (solida) {
             RenderSystem.disableBlend();
         } else {

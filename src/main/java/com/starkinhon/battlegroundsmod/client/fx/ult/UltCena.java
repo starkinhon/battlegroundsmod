@@ -16,6 +16,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.fx.BnFx;
@@ -158,7 +159,7 @@ public final class UltCena {
             case "clarao", "estrela", "anelChao", "fogo", "faiscas", "bolinha", "rachaduras", "pilares", "plasma", "nuvem", "jatoFogo", "rastroBoca" -> cobre(skill);
             case "olho", "anelCabeca", "olhoChao" -> skill != null && skill.startsWith("madara.") && cobre(skill);
             case "raios", "bracoEspada", "corte" -> skill != null && dos3(skill) && cobre(skill);
-            case "anel" -> (gojo(skill) || bills(skill) || skill != null && skill.startsWith("madara.")) && cobre(skill);
+            case "anel" -> (gojo(skill) || bills(skill) || aizen(skill) || skill != null && skill.startsWith("madara.")) && cobre(skill);
             default -> false;
         };
     }
@@ -194,6 +195,10 @@ public final class UltCena {
         return skill.equals("madara.susanoo") || skill.equals("madara.susanoo_corte") || skill.equals("madara.agarrao");
     }
 
+    private static boolean aizen(String skill) {
+        return skill != null && skill.startsWith("aizen.");
+    }
+
     private static boolean gojo(String skill) {
         return skill != null && (skill.equals("gojo.azul") || skill.equals("gojo.vermelho") || skill.equals("gojo.azul_black_flash"));
     }
@@ -203,6 +208,10 @@ public final class UltCena {
     public static boolean dispensa(String skill, String tipo) {
         if ((tipo.equals("distorcao") || skill != null && (olhos(skill) || dos3(skill)) && (tipo.equals("blurRadial") || tipo.equals("flash"))) && madara(skill) && on() && (!apagado || ATOS.isEmpty())) {
             return true;
+        }
+        if (aizen(skill)) {
+            // his scenes bend the air themselves, and his one finger has no flash
+            return (tipo.equals("distorcao") || tipo.equals("flash") && skill.startsWith(AtoDedo.SKILL)) && on() && (!apagado || ATOS.isEmpty());
         }
         if (tipo.equals("distorcao") && on() && (bills(skill) && (!apagado || ATOS.isEmpty()) || AtoQueda.SKILL.equals(skill) && cobre(skill))) {
             return true;
@@ -381,6 +390,9 @@ public final class UltCena {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
+        }
+        if (skill.equals(AtoCaixa.SKILL)) {
+            caixaDe = id;
         }
         double now = agora();
         for (UltAto a : ATOS) {
@@ -711,12 +723,19 @@ public final class UltCena {
     }
 
     public static void bloco(BlockPos p, net.minecraft.world.level.block.state.BlockState era, net.minecraft.world.level.block.state.BlockState vira) {
+        if (vira.isAir() && !ATOS.isEmpty()) {
+            int z = p.getZ() - mapaZ;
+            sujaDe = Math.min(sujaDe, z);
+            sujaAte = Math.max(sujaAte, z);
+        }
         for (UltAto a : ATOS) {
             if (a instanceof AtoIzanami z) {
                 z.bloco(p, era, vira);
             } else if (vira.isAir() && a instanceof AtoTalho k) {
                 k.bloco(p, era);
             } else if (vira.isAir() && a instanceof AtoAgarrao k) {
+                k.bloco(p, era);
+            } else if (vira.isAir() && a instanceof AtoAizen k) {
                 k.bloco(p, era);
             } else if (vira.isAir() && a instanceof AtoDestruicao k) {
                 k.bloco(p, era);
@@ -813,9 +832,135 @@ public final class UltCena {
         }
     }
 
-    // Hadō 99 (AizenKit.Goryu): who, from where, where they land and how wide.
-    public static void hado(int id, Vec3 pes, Vec3 alvo, float raio) {
-        poe(new AtoHado(id, pes, alvo, raio, agora()));
+    // ---------- Aizen ----------
+
+    // who asked for the last Black Box here (the box itself doesn't say)
+    private static int caixaDe = -1;
+
+    // Everything Aizen's kit tells (AizenNet), before its old timeline hears it.
+    public static void aizen(int kind, int id, Vec3 pos, Vec3 dir, float a, float b) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !on()) {
+            return;
+        }
+        double now = agora();
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoAizen) {
+                x.tempo(now);
+            }
+        }
+        Entity e = level.getEntity(id);
+        Vec3 pes = e == null ? pos : e.position();
+        switch (kind) {
+            case AizenNet.RAIKO -> {
+                AtoRaikoho r = acha(AtoRaikoho.class, id);
+                if (a < 1 || r == null || !r.espera()) {
+                    if (r != null && r.espera()) {
+                        r.corta(now);
+                    }
+                    poe(r = new AtoRaikoho(id, pes, now));
+                }
+                if (a >= 1) {
+                    r.dispara(pos, dir, now);
+                }
+            }
+            case AizenNet.SOKA -> poe(new AtoSokatsui(id, pos, dir, a, now));
+            case AizenNet.DEDO_STOP -> poe(new AtoDedo(id, pos, dir, now));
+            case AizenNet.DEDO_CUT -> {
+                AtoDedo d = acha(AtoDedo.class, id);
+                if (d == null || d.cortou()) {
+                    poe(d = new AtoDedo(id, pos.add(0, .5, 0), dir.scale(-1), now));
+                }
+                d.corta(pos, dir, now);
+            }
+            case AizenNet.DANKU -> {
+                AtoDanku d = acha(AtoDanku.class, id);
+                if (a < .5f) {
+                    if (d != null) {
+                        d.quebra(now);
+                    }
+                    poe(new AtoDanku(id, pos, dir, now));
+                } else if (d != null) {
+                    if (a < 1.5f) {
+                        d.bate(now);
+                    } else {
+                        d.quebra(now);
+                    }
+                }
+            }
+            case AizenNet.FRAGOR -> poe(new AtoFragor(id, pos, dir, a, now));
+            case AizenNet.HADO99 -> poe(new AtoHado99(id, pos, dir, a, now));
+            case AizenNet.PRESS -> {
+                AtoPressao p = acha(AtoPressao.class, id);
+                if (p == null || p.soltou()) {
+                    poe(p = new AtoPressao(id, pos, now));
+                }
+                p.segura(pos, a, b, now);
+            }
+            case AizenNet.PRESS_BOOM -> {
+                AtoPressao p = acha(AtoPressao.class, id);
+                if (p != null && !p.soltou()) {
+                    p.solta(pos, a, b, now);
+                }
+            }
+            case AizenNet.HOGYOKU -> {
+                AtoHogyoku h = acha(AtoHogyoku.class, id);
+                if (h == null || h.acabada()) {
+                    poe(new AtoHogyoku(id, pes, a / 20, now));
+                } else {
+                    h.idade(a / 20, now);
+                }
+            }
+            case AizenNet.HOGYOKU_END -> {
+                AtoHogyoku h = acha(AtoHogyoku.class, id);
+                if (h != null) {
+                    h.acaba();
+                }
+            }
+            case AizenNet.MIRROR_CRACK, AizenNet.MIRROR_BREAK -> {
+                AtoKyoka k = null;
+                for (UltAto x : ATOS) {
+                    if (x instanceof AtoKyoka y && y.clone == id) {
+                        k = y;
+                    }
+                }
+                if (k == null) {
+                    int dono = e instanceof com.starkinhon.battlegroundsmod.power.powers.aizen.AizenIllusion c
+                            ? c.owner().map(level::getPlayerByUUID).map(Entity::getId).orElse(id) : id;
+                    poe(k = new AtoKyoka(dono, id, pos, dir, now));
+                }
+                if (kind == AizenNet.MIRROR_BREAK) {
+                    k.quebra(now);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    // The Black Box, every tick of it (BlackBoxRenderer.box): half as wide, how tall and how charged; mode 1 = shut, 2 = gone.
+    public static void caixa(int id, int modo, Vec3 base, Vec3 tamanho, boolean desperto) {
+        AtoCaixa c = null;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoCaixa x && x.caixa == id) {
+                c = x;
+            }
+        }
+        double now = agora();
+        if (c == null) {
+            if (modo != 0 || !on()) {
+                return;
+            }
+            poe(c = new AtoCaixa(id, caixaDe, base, (float) tamanho.x, (float) tamanho.y, desperto, now));
+        }
+        c.tempo(now);
+        if (modo == 2) {
+            c.corta(now);
+        } else if (modo == 1) {
+            c.fecha((float) tamanho.x, (float) tamanho.y, now);
+        } else {
+            c.cresce((float) tamanho.x, (float) tamanho.y, now);
+        }
     }
 
     // Soco Sério (OpmFx.receive): 0 he winds up, 1 the fist lands, 2 he was stopped.
@@ -1238,14 +1383,19 @@ public final class UltCena {
         }
         Lente c = new Lente();
         a.camera(c, nivel);
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (Math.abs(c.gira) > .05f && a.livre() && p != null && (p.input.leftImpulse != 0 || p.input.forwardImpulse != 0 || p.input.jumping)) {
+            // they want to walk: nobody walks with the camera looking at their face
+            solta(a, now);
+        }
         return c;
     }
 
     // What the combat camera adds to its place: behind, side, up (blocks), up-tilt (degrees) and how much of that tilt the
-    // camera's place follows; the last one: 1 = on top of the Gear's camera. Null = nothing going on.
+    // camera's place follows; then 1 = on top of the Gear's camera, and how far round them it is (radians). Null = nothing going on.
     public static float[] ombro(float partial) {
         Lente c = lente(partial);
-        return c == null ? null : new float[] {c.d - 4, c.lado - .95f, c.alto - .15f, c.sobe, c.orb, c.soma ? 1 : 0};
+        return c == null ? null : new float[] {c.d - 4, c.lado - .95f, c.alto - .15f, c.sobe, c.orb, c.soma ? 1 : 0, c.gira};
     }
 
     public static void onFov(ViewportEvent.ComputeFov event) {
@@ -1366,6 +1516,8 @@ public final class UltCena {
                 x.quadro(now);
                 comuns(x, event, level, camera, cam, now, dia, mc);
                 x.malhas();
+                x.meio();
+                x.frente();
             }
         }
     }
@@ -1564,7 +1716,12 @@ public final class UltCena {
     private static float[] cor(UltAto a) {
         return switch (a.nome) {
             case "terremoto" -> new float[] {.56f, .24f, 1.05f};
-            case "hado" -> new float[] {1.1f, .66f, .3f};
+            case "caixa", "pressao", "dedo" -> new float[] {.5f, .24f, 1.05f};
+            case "raikoho" -> new float[] {1.12f, .92f, .4f};
+            case "sokatsui", "danku" -> new float[] {.16f, .52f, 1.1f};
+            case "hogyoku" -> new float[] {.95f, .88f, 1.1f};
+            case "fragor" -> new float[] {1.12f, .6f, .16f};
+            case "hado99" -> new float[] {.86f, .28f, 1};
             case "enuma" -> new float[] {1.15f, .16f, .14f};
             case "meteoro" -> new float[] {1.15f, .5f, .16f};
             case "roxo", "irrestrito" -> new float[] {.74f, .3f, 1.15f};
@@ -1799,6 +1956,11 @@ public final class UltCena {
             x.solidas = false;
             x.malhas();
             solidas |= x.solidas;
+        }
+        for (UltAto x : ATOS) {
+            if (!x.naFila() && !(coberto && fica(x))) {
+                x.meio();
+            }
         }
         // the volume at half size (a third on big screens), stopped by whatever is in front of it
         boolean medio = FxConfig.effectQuality() < 2;
@@ -2044,6 +2206,8 @@ public final class UltCena {
 
     private static int mapaX, mapaZ;
     private static double mapaY, mapaEm;
+    // the rows where blocks went away since they were last read (the ground sinking under Aizen's weight stayed in its own old shadow)
+    private static int sujaDe = MAP, sujaAte = -1;
 
     private static void mapa(ClientLevel level, UltAto a, double now) {
         if (alturas == 0) {
@@ -2061,11 +2225,23 @@ public final class UltCena {
             faixa(level, 0, MAP);
             UltGl.rows(alturas, MAP, 0, MAP, ALTURA);
             linha = 0;
+            sujaDe = MAP;
+            sujaAte = -1;
         } else {
             // blocks break and grow: a few rows a frame keep it true
             faixa(level, linha, 16);
             UltGl.rows(alturas, MAP, linha, 16, ALTURA);
             linha = (linha + 16) % MAP;
+            int de = Math.max(0, sujaDe), n = Math.min(64, Math.min(MAP - 1, sujaAte) - de + 1);
+            if (n > 0) {
+                faixa(level, de, n);
+                UltGl.rows(alturas, MAP, de, n, ALTURA);
+                sujaDe = de + n;
+            }
+        }
+        if (sujaDe > Math.min(MAP - 1, sujaAte)) {
+            sujaDe = MAP;
+            sujaAte = -1;
         }
     }
 

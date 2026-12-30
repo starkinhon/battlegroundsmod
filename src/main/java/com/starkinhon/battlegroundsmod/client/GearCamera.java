@@ -72,7 +72,7 @@ public final class GearCamera {
         return k <= 0.001 ? new double[3] : new double[] {BACK * k, SIDE * aside, up};
     }
 
-    // What the camera adds to its place, as UltCena.ombro gives it (behind, side, up, tilt, orbit): the big attack's light
+    // What the camera adds to its place, (behind, side, up, tilt, orbit, turn round them): the big attack's light
     // camera and the Gear's together. They don't pile up: whichever asks for more room wins. Null = nothing going on.
     // free = how much of the way behind has no wall (0 to 1): against a wall it doesn't go up and aside either, or it
     // would sit over his head.
@@ -80,17 +80,17 @@ public final class GearCamera {
         float[] ult = UltCena.ombro(partial);
         double k = CutsceneCamera.anyOpen() ? 0 : open();
         if (k <= 0.001) {
-            return ult;
+            return ult == null ? null : new float[] {ult[0], ult[1], ult[2], ult[3], ult[4], ult[6]};
         }
         float back = (float) (BACK * k), side = (float) (SIDE * aside * free), high = (float) (up * free);
         if (ult == null) {
-            return new float[] {back, side, high, 0, 0};
+            return new float[] {back, side, high, 0, 0, 0};
         }
         if (ult[5] > 0) {
             // an attack of the Gear itself (Luffy's Kaminari): it starts from the Gear's camera and comes back to it
-            return new float[] {ult[0] + back, ult[1] + side, ult[2] + high, ult[3], ult[4]};
+            return new float[] {ult[0] + back, ult[1] + side, ult[2] + high, ult[3], ult[4], ult[6]};
         }
-        return new float[] {Math.max(ult[0], back), Math.max(ult[1], side), Math.max(ult[2], high), ult[3], ult[4]};
+        return new float[] {Math.max(ult[0], back), Math.max(ult[1], side), Math.max(ult[2], high), ult[3], ult[4], ult[6]};
     }
 
     // A stun or slowness narrows vanilla's field of view to half: that zoomed in on his big body again and pushed it off

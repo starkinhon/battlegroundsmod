@@ -131,8 +131,12 @@ public final class AizenFx {
             }
             case AizenNet.CUT -> CUTS.add(new Cut(pos, dir.toVector3f().normalize(), now, a, b));
             case AizenNet.SLASH -> SLASHES.add(new Slash(pos, dir.toVector3f().normalize(), now, a, Math.max(1, b)));
-            case AizenNet.MIRROR_CRACK -> MIRRORS.put(entityId, new Mirror(pos, now, Math.max(1, a), new double[] {-1}, new Vector3f[2]));
+            case AizenNet.MIRROR_CRACK -> {
+                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.aizen(kind, entityId, pos, dir, a, b);
+                MIRRORS.put(entityId, new Mirror(pos, now, Math.max(1, a), new double[] {-1}, new Vector3f[2]));
+            }
             case AizenNet.MIRROR_BREAK -> {
+                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.aizen(kind, entityId, pos, dir, a, b);
                 Mirror m = MIRRORS.computeIfAbsent(entityId, k -> new Mirror(pos, now - 1, 1, new double[] {-1}, new Vector3f[2]));
                 m.breakAt()[0] = now;
             }
@@ -198,6 +202,9 @@ public final class AizenFx {
             drawSlash(sl, camera, (float) (now - sl.born()), glow);
         }
         for (Map.Entry<Integer, Mirror> en : MIRRORS.entrySet()) {
+            if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("aizen.kyoka")) {
+                break;
+            }
             drawMirror(en.getValue(), camera, now, glow);
         }
     }
