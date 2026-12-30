@@ -21,6 +21,7 @@ import com.starkinhon.battlegroundsmod.client.FalaRender;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape.Frame;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena;
+import com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 
 import net.minecraft.client.Camera;
@@ -129,6 +130,8 @@ public final class LuffyFx {
         Vec3 hand = Vec3.ZERO;
         double jointsAt = -100;
         double flip = -1, spin, lift, balloon;
+        // the Fusen is LuffyPele's: his arms and legs open round the balloon
+        boolean fusenNew;
         int lookLv;
         double lookK;
         // Boundman's steam (forja/luffy-vapor/g4m.html, the middle ground approved 2026-11-26): the page's light turned
@@ -599,8 +602,11 @@ public final class LuffyFx {
                         }
                     }
                 }
+                if (size == 1) {
+                    LuffyPele.nasce(id, key, gear, pos, t != null ? front(t.position(), t, pos) : fallback,
+                            t != null ? t.position() : new Vec3(fallback.x, groundY(fallback.x, fallback.z), fallback.z));
+                }
                 if (key == 3 && gear == 3) {
-                    UltCena.kong(id, false, pos, dir);
                     OpmBlocks.remember(f, -3, 3, 0, 46, (x, z) -> true);
                 }
             }
@@ -664,12 +670,14 @@ public final class LuffyFx {
             case SubNet.LUFFY_DENT -> {
                 if (c > 1.5f) {
                     // the Fusen sent something back: BOING, the air going out the way it came
-                    Frame keep = F;
-                    F = Frame.of(pos, dir);
-                    NOW = now;
-                    burst(pos, dir, 1.8, 0.22, 0, 10, 0, 0, 0xE8D8C0, 0);
-                    jetLine(pos, pos.add(dir.scale(6)), 0.9, 0, true);
-                    F = keep;
+                    if (!LuffyPele.devolve(pos, dir)) {
+                        Frame keep = F;
+                        F = Frame.of(pos, dir);
+                        NOW = now;
+                        burst(pos, dir, 1.8, 0.22, 0, 10, 0, 0, 0xE8D8C0, 0);
+                        jetLine(pos, pos.add(dir.scale(6)), 0.9, 0, true);
+                        F = keep;
+                    }
                     OpmFx.shake(pos, 1.2);
                     OpmFx.lines(now);
                     for (Body bd : BODIES.values()) {
@@ -952,6 +960,7 @@ public final class LuffyFx {
             bd.flip = -1;
             bd.lift = 0;
             bd.balloon = 0;
+            bd.fusenNew = false;
             if (e == null || e.isRemoved()) {
                 if (!bd.holding && bd.move == null && bd.g5Until < now) {
                     it.remove();
@@ -1175,6 +1184,9 @@ public final class LuffyFx {
         // the caption (Japanese over Portuguese)
         double a = u < 0.08 ? u / 0.08 : u < 0.75 ? 1 : Math.max(0, 1 - (u - 0.75) / 0.25);
         OpmFx.caption(FEET, JP[m.key][lv], PT[m.key][lv], (float) a);
+        if (lv < 4 && GS == 1 && pele(bd, m, lv)) {
+            return;
+        }
         switch (m.key) {
             case 0 -> pistol(m, lv);
             case 1 -> gatling(m, lv);
@@ -1192,6 +1204,65 @@ public final class LuffyFx {
 
     private static boolean at(double t) {
         return PU < t && U >= t;
+    }
+
+    // When each move that has the black and white frames lands, by Gear and key (0 = none: with no Gear it is only rubber).
+    private static final double[][] PELE_HIT = {{0, 0, 0, 0}, {0.02, 0.9, 0.14, 0.3}, {0.42, 1.3, 0.67, 0}, {0.07, 1.1, 0.5, 0.07}};
+
+    // The point a blow lands on: the target's chest, on his side of it.
+    private static Vec3 front(Vec3 feet, Entity t, Vec3 from) {
+        Vec3 p = feet.add(0, t.getBbHeight() * 0.58, 0), d = new Vec3(p.x - from.x, 0, p.z - from.z);
+        double gap = t.getBbWidth() * 0.47;
+        return d.length() < gap + 0.3 ? p : p.subtract(d.normalize().scale(gap));
+    }
+
+    // The moves before the Gear 5 in their new look (LuffyPele, 2026-12-30): it draws the move; the body, the squashed target
+    // and the black and white frames stay here. False = it isn't drawing this one, so the old look is.
+    private static boolean pele(Body bd, Move m, int lv) {
+        LuffyPele.Corpo c = LuffyPele.segue(bd.id, shoulderOf(1), shoulderOf(-1), FEET, TGT != null ? front(TP, TGT, FEET) : C,
+                TGT != null ? TP : TG);
+        if (c == null) {
+            return false;
+        }
+        bd.armOn |= c.semDireito();
+        bd.hideArms |= c.semEsquerdo();
+        // the frames of a heavy blow, and what it does to who takes it
+        double hit = PELE_HIT[lv][m.key];
+        if (hit > 0 && at(hit)) {
+            impact(C, lv == 3 ? m.key == 3 ? I9 : I7 : m.key == 3 ? I5 : I3, lv == 1 ? 0xFFD0D0 : lv == 3 ? 0xFFE6E0 : 0xFFFFFF);
+            OpmFx.lines(NOW);
+        }
+        if (lv == 3) {
+            // Boundman's steam boils over with each blow
+            steamG4(0.85, m.key == 0 || m.key == 3 ? 2.2 : 2, m.key == 1 ? 0.2 * Math.abs(Math.sin(U * 7.5)) : 0.15);
+            collar(1);
+            // the king's lightning at the size of the blow (the server's own burst is the same for all of them)
+            if (m.key > 1 && at(hit)) {
+                HakiFx.hit(C, D(0, 0, 1), false, m.key == 3 ? 2.7 : 1.45);
+            } else if (m.key == 3 && at(0.34)) {
+                HakiFx.hit(C.add(D(0, 0.5, 3)), D(0, 0, 1), false, 2.1);
+            }
+        }
+        if (lv == 2 && m.key == 3) {
+            // the balloon: his head, arms and legs go out with it (post)
+            B.lift = 0.78 * Math.min(1, c.incha());
+            B.balloon = c.incha();
+            B.fusenNew = true;
+        } else if (lv == 2 && m.key < 2 && at(hit)) {
+            squash(m.key == 0 ? BURY : BURY2);
+        }
+        if (lv == 1 && m.key == 3) {
+            if (at(0.3)) {
+                squash(BURY);
+            }
+            // gone for a moment, then upside down, then a flip back
+            if (U >= 0.02 && U < 0.05) {
+                B.hidden = true;
+            } else if (U >= 0.05) {
+                B.flip = U < 0.75 ? 0 : smooth((U - 0.75) / 0.5);
+            }
+        }
+        return true;
     }
 
     // ---------- Z: Pistol ----------
@@ -1307,16 +1378,13 @@ public final class LuffyFx {
                 shock(c, 4.5f, 0xFFE2E8, 0.9f);
                 OpmFx.lines(NOW);
                 Vec3 g0 = new Vec3(FEET.x, groundY(FEET.x, FEET.z), FEET.z);
-                if (!king || !UltCena.cobre("luffy.v4")) {
-                    ring(g0, 10, 0.8f);
-                }
+                ring(g0, 10, 0.8f);
                 for (int i = 0; i < 260; i++) {
                     double an = (rnd() - 0.5) * 1.1, sp = 14 + rnd() * 30;
                     deb(g0, (rnd() - 0.5) * 2, 0.2, 2 + rnd() * 8, Math.sin(an) * sp, 3 + rnd() * 9, Math.cos(an) * sp, 0.08 + Math.pow(rnd(), 2.4) * 0.6, false,
                             false);
                 }
                 if (king) {
-                    UltCena.kong(m.id, true, c, m.look);
                     shock(c, 6, 0xFFD0D0, 1.1f);
                     for (int i = 0; i < 420; i++) {
                         double an = (rnd() - 0.5) * 1.3, sp = 18 + rnd() * 40;
@@ -1336,7 +1404,7 @@ public final class LuffyFx {
                 a.L = lerp(m.L, 0.3, k);
             }
         }
-        if (king && m.holeT >= 0 && !UltCena.cobre("luffy.v4")) {
+        if (king && m.holeT >= 0) {
             double ht = (NOW - m.holeT) / 20, fade = 1 - smooth((U - (END[3][3] - 1)) / 1);
             Frame f = Frame.of(m.from0, m.look);
             OpmFx.clouds(f, 0, 240, 260 * (1 - Math.exp(-ht * 1.4)) * fade, TIME, CAM);
@@ -2376,8 +2444,21 @@ public final class LuffyFx {
                 int light = packedLight;
                 Object[][] moved = {{m.head, 0f, 1.3f}, {m.hat, 0f, 1.3f}, {m.rightArm, 1.35f, 0.25f}, {m.rightSleeve, 1.35f, 0.25f}, {m.leftArm, -1.35f, 0.25f},
                         {m.leftSleeve, -1.35f, 0.25f}, {m.rightLeg, 0.45f, 0f}, {m.rightPants, 0.45f, 0f}, {m.leftLeg, -0.45f, 0f}, {m.leftPants, -0.45f, 0f}};
-                for (Object[] o : moved) {
+                boolean novo = bd.fusenNew;
+                double t = (ScreenFx.now() + partialTick) / 20;
+                for (int i = 0; i < moved.length; i++) {
+                    Object[] o = moved[i];
                     ModelPart p = (ModelPart) o[0];
+                    float side = Math.signum((float) o[1]), xr = p.xRot, zr = p.zRot;
+                    if (novo) {
+                        // head higher, arms straight out, legs apart under it, all of them swaying (the page's Fusen)
+                        boolean arm = i > 1 && i < 6;
+                        o[2] = i < 2 ? 1.5f : arm ? 0.57f : -0.78f;
+                        if (i > 1) {
+                            p.xRot = Mth.lerp(k, xr, (float) (arm ? -0.2 + 0.12 * Math.sin(t * 26) : -0.15 + 0.1 * Math.sin(t * 22 + side)));
+                            p.zRot = Mth.lerp(k, zr, side * (arm ? 1.75f : 0.5f));
+                        }
+                    }
                     pose.pushPose();
                     pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
                     // his right is -x here, before the model's own flip
@@ -2387,6 +2468,8 @@ public final class LuffyFx {
                     pose.translate(0, -1.501, 0);
                     p.render(pose, buf, light, OverlayTexture.NO_OVERLAY);
                     pose.popPose();
+                    p.xRot = xr;
+                    p.zRot = zr;
                 }
             } finally {
                 if (cpm != null) {

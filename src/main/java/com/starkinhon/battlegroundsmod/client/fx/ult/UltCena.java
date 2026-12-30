@@ -832,6 +832,11 @@ public final class UltCena {
         }
     }
 
+    // The sky of Luffy's Leo Bazooka and King Kong Gun (LuffyPele).
+    static void tarde(LfGolpe g) {
+        poe(new AtoTarde(g, agora()));
+    }
+
     // Saitama's normal moves (OpmFx.normal, 0 = the barrage): true = the new air is drawn, the old one stays out.
     public static boolean saitama(int sub, int id, Vec3 pos, Vec3 dir, int other) {
         if (!on()) {
@@ -960,18 +965,6 @@ public final class UltCena {
         }
         if (qual == 1) {
             a.espirra(pos, dir, agora());
-        }
-    }
-
-    // King Kong Gun (LuffyFx): the arm goes, then the fist gets there (pos = where).
-    public static void kong(int id, boolean bateu, Vec3 pos, Vec3 frente) {
-        if (!bateu) {
-            poe(new AtoKong(id, pos, frente, agora()));
-            return;
-        }
-        AtoKong a = acha(AtoKong.class, id);
-        if (a != null) {
-            a.bate(pos, agora());
         }
     }
 
@@ -1227,12 +1220,17 @@ public final class UltCena {
         double now = (ScreenFx.now() + partial) / 20.0;
         UltAto a = meu(now);
         if (a == null) {
-            // no ult of theirs: the Gear 5's own moves open it too, and Makima's
+            // no ult of theirs: the Gear 5's own moves open it too
             if (!FxConfig.get(FxConfig.ULT_CAMERA) || CutsceneCamera.anyOpen()) {
                 return null;
             }
-            Lente g5 = G5Cena.lente(Minecraft.getInstance().player, partial);
-            return g5 != null ? g5 : MakimaPele.lente(Minecraft.getInstance().player);
+            // and so do Luffy's heavy moves before it
+            Lente g = G5Cena.lente(Minecraft.getInstance().player, partial);
+            if (g == null) {
+                g = LuffyPele.lente(Minecraft.getInstance().player);
+            }
+            // and Makima's
+            return g != null ? g : MakimaPele.lente(Minecraft.getInstance().player);
         }
         float nivel = a.cameraSolta < 0 ? 1 : 1 - UltAto.lento((float) (now - a.cameraSolta) / .6f);
         if (nivel <= .001f || a.t > a.fim()) {
@@ -1578,7 +1576,7 @@ public final class UltCena {
             case "genki" -> new float[] {.28f, .68f, 1.15f};
             case "soco", "sa_modo", "sa_mesa" -> new float[] {.95f, .97f, 1};
             case "sa_omni", "sa_espirro" -> new float[] {1.1f, .95f, .6f};
-            case "kong" -> new float[] {1.15f, .3f, .2f};
+            case "tarde" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
             case "gigante", "luag5" -> new float[] {.38f, .78f, 1.15f};
             case "surra", "azul" -> new float[] {.16f, .5f, 1.15f};
