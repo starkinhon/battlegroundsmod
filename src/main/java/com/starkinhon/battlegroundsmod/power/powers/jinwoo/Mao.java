@@ -122,7 +122,7 @@ final class Mao {
         c.hear(3, ModSounds.JINWOO_MAO_ARRASTA, there);
         c.hear(3.86, ModSounds.JINWOO_MAO_FECHA, there);
         c.hear(4.42, ModSounds.JINWOO_MAO_PUNHO, there);
-        Jinwoo.cooldown(caster, SLOT, 340);
+        Jinwoo.recharge(caster, SLOT, 600, 340);
     }
 
     // The wheel brings the hand closer or takes it further.
@@ -173,7 +173,7 @@ final class Mao {
             t = 0;
             send();
         }
-        Jinwoo.cooldown(caster, SLOT, 320);
+        Jinwoo.recharge(caster, SLOT, 600, 320);
     }
 
     private void to(int s) {

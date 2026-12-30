@@ -155,5 +155,5 @@ const V2 = [0x4a574332, 0x4a574d32], V3 = [0x4a574333, 0x4a574d33];
 function fecha(b) { const k = V2.indexOf(b.readInt32BE(0)); if (k < 0) return b; const c = new Cod(); if (k) malhas(c, apertaMalhas(le2malhas(b))); else clipe(c, aperta(le2(b))); const h = Buffer.alloc(4); h.writeInt32BE(V3[k]); return Buffer.concat([h, c.fim()]); }
 function abre(b) { const k = V3.indexOf(b.readInt32BE(0)); if (k < 0) return b; const c = new Cod(b.subarray(4)); return k ? escreve2malhas(soltaMalhas(malhas(c))) : escreve2(solta(clipe(c))); }
 const le = arq => abre(fs.readFileSync(arq)), grava = (arq, b) => fs.writeFileSync(arq, fecha(b));
-module.exports = { abre, fecha, le, grava, em, le2, le2malhas, apertaMalhas, malhas, Cod };
+module.exports = { abre, fecha, le, grava, em, le2, escreve2, le2malhas, apertaMalhas, malhas, Cod };
 if (require.main === module) { const d = process.argv[2]; let a = 0, n = 0; for (const f of ['malhas.bin', ...fs.readdirSync(path.join(d, 'clipes')).filter(x => x.endsWith('.jwc')).map(x => 'clipes/' + x)]) { const p = path.join(d, f), x = fs.readFileSync(p), y = fecha(x); a += x.length; n += y.length; if (y !== x) fs.writeFileSync(p, y); } console.log('de', a, 'pra', n); }

@@ -83,7 +83,7 @@ final class Corrida {
             c.go();
             return true;
         });
-        Jinwoo.cooldown(caster, Danca.SLOT, 340);
+        Jinwoo.recharge(caster, Danca.SLOT, 500, 340);
     }
 
     private void go() {
