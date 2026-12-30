@@ -30,6 +30,8 @@ public final class GokuNet {
     public static final int FZ_BEAM = 10, FZ_TELE = 11, FZ_DISCO = 12, FZ_NOVA = 13, FZ_PSYCHO = 14;
     // Mestre Kame's (forja/kame-remake, client/fx/ult/AtoMestre).
     public static final int SUIKEN = 20, PALMA = 21, FORCA = 22, KAME_MAX = 23, CHOQUE = 24, MAFUBA = 25;
+    // Piccolo's go the same way (client/fx/ult/AtoPiccolo, forja/piccolo-remake).
+    public static final int MASENKO = 40, BRACO = 41, HELLZONE = 42, MAKANKO = 43;
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.
