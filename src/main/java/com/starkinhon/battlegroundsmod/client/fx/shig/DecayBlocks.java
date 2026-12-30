@@ -90,8 +90,15 @@ public final class DecayBlocks {
         Entity caster = casterId < 0 ? null : level.getEntity(casterId);
         double sx = caster == null ? 0 : caster.getX(), sz = caster == null ? 0 : caster.getZ();
         double now = ShigFx.clock();
+        boolean pele = com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele.on();
         Decay.walk(level, p, (float) dir.x, (float) dir.y, Math.round(mode), dir.z, sx, sz, caster == null ? 0 : safeR,
-                hit -> add(level, hit.pos(), hit.state(), now + hit.delay(), breaks));
+                hit -> {
+                    if (pele && !has(hit.pos())) {
+                        com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele.bloco(hit.pos(), hit.state(), now + hit.delay(), breaks);
+                    } else {
+                        add(level, hit.pos(), hit.state(), now + hit.delay(), breaks);
+                    }
+                });
     }
 
     // One block taken at a given time (the Fim do Mundo's front feeds these too).

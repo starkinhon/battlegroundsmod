@@ -466,7 +466,7 @@ public final class Tinta {
     private static TextureTarget fumaca;
 
     // How lit the air is there: the dust has no light of its own.
-    private static float luz(Vec3 p) {
+    static float luz(Vec3 p) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return 1;
@@ -539,12 +539,9 @@ public final class Tinta {
             return;
         }
         FxPost.refreshDepth();
-        int prof = FxPost.sceneDepth();
-        if (prof == 0) {
+        if (FxPost.sceneDepth() == 0) {
             return;
         }
-        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
-        int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3);
         // the newest three: more than that is only fog
         for (int i = Math.max(0, POEIRAS.size() - 3); i < POEIRAS.size(); i++) {
             Poeira p = POEIRAS.get(i);
@@ -575,24 +572,30 @@ public final class Tinta {
                         .set("uVS", (float) m.x, (lo + hi) / 2 + .6f, (float) m.z, (float) (Math.max(zz - p.ini, 1) / 2 + 3 * p.E + p.abre + (hi - lo) / 2));
                 shader = "vol_corte";
             }
-            Vals todos = junta(c, v);
-            float[] onde = UltCena.quadro(todos);
-            if (onde != null && onde[2] <= onde[0]) {
-                continue;
-            }
-            fumaca = UltGl.fit(fumaca, w, h, false);
-            fumaca.setClearColor(0, 0, 0, 0);
-            fumaca.clear(Minecraft.ON_OSX);
-            fumaca.bindWrite(true);
-            UltCena.recorta(onde, w, h, 1);
-            UltGl.texture("uProf", prof);
-            UltGl.screen(shader, c, v, false);
-            tela.bindWrite(true);
-            UltCena.recorta(onde, tela.width, tela.height, 4);
-            UltGl.texture("uE", fumaca.getColorTextureId());
-            UltGl.screen("mistura", c, new Vals().set("uGan", p.luz), true);
-            RenderSystem.disableScissor();
+            volume(shader, c, v, p.luz);
         }
+    }
+
+    // A cloud into the finished world: marched small, laid over. v says where it is (uVS) and how it is seen; luz: how lit.
+    static void volume(String shader, Vals c, Vals v, float luz) {
+        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
+        int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3), prof = FxPost.sceneDepth();
+        float[] onde = UltCena.quadro(junta(c, v));
+        if (prof == 0 || onde != null && onde[2] <= onde[0]) {
+            return;
+        }
+        fumaca = UltGl.fit(fumaca, w, h, false);
+        fumaca.setClearColor(0, 0, 0, 0);
+        fumaca.clear(Minecraft.ON_OSX);
+        fumaca.bindWrite(true);
+        UltCena.recorta(onde, w, h, 1);
+        UltGl.texture("uProf", prof);
+        UltGl.screen(shader, c, v, false);
+        tela.bindWrite(true);
+        UltCena.recorta(onde, tela.width, tela.height, 4);
+        UltGl.texture("uE", fumaca.getColorTextureId());
+        UltGl.screen("mistura", c, new Vals().set("uGan", luz), true);
+        RenderSystem.disableScissor();
     }
 
     // ---------- the faces a cut has just opened: white hot, cooling (the page's uAceso) ----------

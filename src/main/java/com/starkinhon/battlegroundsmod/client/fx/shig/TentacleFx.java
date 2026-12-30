@@ -43,6 +43,7 @@ public final class TentacleFx {
         // the entity the tentacles follow (+1; 0 = none)
         final int mark;
         double cutAt = -1;
+        boolean burst;
 
         Cast(int caster, double start, Vec3 feet, float yaw, int mark) {
             this.mark = mark;
@@ -277,6 +278,15 @@ public final class TentacleFx {
         try {
             for (Cast c : CASTS) {
                 float t = (float) (now - c.start);
+                if (!c.burst && t > 0.5f) {
+                    // the ring of smoke of the burst out of his back (Tentaculos.blast), part of this older look only
+                    c.burst = true;
+                    var here = net.minecraft.client.Minecraft.getInstance().level;
+                    if (here != null && c.cutAt < 0) {
+                        com.starkinhon.battlegroundsmod.fx.Smoke.shockwave(here, c.feet.add(0, 0.1, 0), 0x5A0E0E,
+                                com.starkinhon.battlegroundsmod.power.powers.shigaraki.Tentaculos.BLAST_RADIUS);
+                    }
+                }
                 float cut = c.cutAt < 0 ? 1 : 1 - ShigDraw.smooth((float) (now - c.cutAt) / 0.8f);
                 double yr = Math.toRadians(c.yaw);
                 float cs = (float) Math.cos(yr), sn = (float) Math.sin(yr);

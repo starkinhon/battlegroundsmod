@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 // The smoke of each context, built from the procedural smoke (SmokeOptions / SmokeParticle). A copy of the emitters
@@ -37,13 +38,19 @@ public final class Smoke {
         return RANDOM.nextInt(bound);
     }
 
-    private static void put(ServerLevel level, int style, int color, double alpha, double size, double grow, int life, double friction,
+    // On the server everybody near sees it; on a client only that player does.
+    private static void put(Level level, int style, int color, double alpha, double size, double grow, int life, double friction,
             double gravity, double flat, double stretch, Vec3 pos, Vec3 velocity) {
-        Fx.moving(level, ModParticles.fx(style, color, (float) alpha, (float) size, (float) grow, life, (float) friction, (float) gravity,
-                (float) flat, (float) stretch), pos, velocity);
+        var options = ModParticles.fx(style, color, (float) alpha, (float) size, (float) grow, life, (float) friction, (float) gravity,
+                (float) flat, (float) stretch);
+        if (level instanceof ServerLevel server) {
+            Fx.moving(server, options, pos, velocity);
+        } else {
+            level.addParticle(options, true, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
+        }
     }
 
-    private static void decal(ServerLevel level, int style, int color, double alpha, double size, double endScale, int life, int fade, Vec3 at) {
+    private static void decal(Level level, int style, int color, double alpha, double size, double endScale, int life, int fade, Vec3 at) {
         put(level, style, color, alpha, size, endScale, life, 1, 0, 1, fade, at, Vec3.ZERO);
     }
 
@@ -293,7 +300,7 @@ public final class Smoke {
 
     // The burst that ends an entrance or a phase change: a ring of smoke rolling out along the ground, a dark
     // column going up and a wave of light in the soul color.
-    public static void shockwave(ServerLevel level, Vec3 at, int soul, double radius) {
+    public static void shockwave(Level level, Vec3 at, int soul, double radius) {
         int smoke = mix(0x332F36, soul, 0.15);
         for (int i = 0; i < 30; i++) {
             double a = i / 30.0 * TAU + r() * 0.2;
