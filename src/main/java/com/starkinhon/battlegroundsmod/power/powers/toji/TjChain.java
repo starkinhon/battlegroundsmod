@@ -5,18 +5,20 @@ package com.starkinhon.battlegroundsmod.power.powers.toji;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 // Toji's Corrente de Mil Milhas as the approved fan (Stark 2026-11-22: "ele fica girando a lança com a corrente nessa
@@ -52,7 +54,8 @@ final class TjChain {
         Toji.weapon(caster, ItemStack.EMPTY);
         Toji.armor(caster, END + 10);
         SubCommon.pose(caster, "db.lanca_alto");
-        SubCommon.sound(level, c, SoundEvents.CHAIN_PLACE, 2.5f, 0.5f);
+        // one recording for the whole move, its turns in step with the chain's
+        int[] som = {MoveSound.held(level, c, ModSounds.TOJI_C_GIRO, 1)};
         double[] th = {Math.atan2(target.getZ() - c.z, target.getX() - c.x) + 2.4};
         Ruin.Cutter cut = Ruin.cutter(level);
         Map<Integer, Long> hitAt = new HashMap<>();
@@ -60,9 +63,14 @@ final class TjChain {
         Runnable end = () -> {
             Toji.send(level, TjNet.FAN, fan, c, Vec3.ZERO, 0, 0, TjNet.CHEFE);
             cut.close();
+            MoveSound.release(level, som[0]);
+            som[0] = 0;
             Toji.weapon(caster, Toji.spear());
         };
         Tasks.add(age -> {
+            if (age > END) {
+                som[0] = 0;    // it ended by itself: nothing to fade
+            }
             if (guard.broken() || !caster.isAlive() || age > END) {
                 if (age <= END) {
                     TjNet.cortou(level, caster, TjNet.CORRENTE);
@@ -98,12 +106,21 @@ final class TjChain {
             // (the cut stops at CUT_MAX, the chain still hits out to its tip: the blocks are what weigh on the CPU)
             if (R > 5) {
                 double da = th[0] - prev;
+                int fell = 0;
                 for (double r = 4; r <= Math.min(R, CUT_MAX); r += 0.8) {
                     int steps = Math.max(1, Mth.ceil(Math.abs(da) * r / 0.8));
                     for (int s = 0; s <= steps; s++) {
                         double an = prev + da * s / steps;
-                        cut.add(Mth.floor(c.x + Math.cos(an) * r), Mth.floor(c.z + Math.sin(an) * r), cutY);
+                        int x = Mth.floor(c.x + Math.cos(an) * r), z = Mth.floor(c.z + Math.sin(an) * r);
+                        if (cut.add(x, z, cutY) && level.hasChunk(x >> 4, z >> 4)) {
+                            fell += Math.max(0, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1 - cutY);
+                        }
                     }
+                }
+                // through a building, not a lamp post
+                if (fell > 40 && MoveSound.paced(level, caster, "tj_corta", 8)) {
+                    double m = Math.min(R, CUT_MAX) * 0.7;
+                    MoveSound.loose(level, new Vec3(c.x + Math.cos(th[0]) * m, cutY, c.z + Math.sin(th[0]) * m), ModSounds.TOJI_C_CORTA, 0.9f, MoveSound.vary());
                 }
             }
             // whoever it catches
@@ -136,11 +153,6 @@ final class TjChain {
             if (R > 20 && age % 3 == 0) {
                 double a = th[0] - 0.3 - Toji.RNG.nextDouble() * 0.8, r = R * (0.4 + Toji.RNG.nextDouble() * 0.6);
                 TjNet.velho(() -> RuinNet.dust(level, new Vec3(c.x + Math.cos(a) * r, street + 1, c.z + Math.sin(a) * r), 7 + Toji.RNG.nextDouble() * 6, 5, 48, 6, Toji.DUST));
-            }
-            if (age % 5 == 0) {
-                Vec3 tipAt = new Vec3(c.x + Math.cos(th[0]) * R, c.y + sy, c.z + Math.sin(th[0]) * R);
-                SubCommon.sound(level, tipAt, SoundEvents.PLAYER_ATTACK_SWEEP, 2.5f, 0.5f + (float) (om / 13));
-                SubCommon.sound(level, c, SoundEvents.CHAIN_HIT, 1.5f, 0.6f);
             }
             if (age % 8 == 0) {
                 TjNet.velho(() -> RuinNet.quake(level, c, R > 20 ? 0.8 : 0.3, false, 0xFFFFFF));

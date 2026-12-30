@@ -59,7 +59,7 @@ public final class TjNet {
 
     static void acerto(ServerLevel level, LivingEntity dono, int golpe, LivingEntity quem) {
         cena(level, dono, golpe, ACERTO, quem.position(), Vec3.ZERO, quem.getBbHeight(), 0);
-        velho(() -> Toji.hitFx(level, quem));
+        velho(() -> Toji.pega(dono, level, quem));
     }
 
     static void cortou(ServerLevel level, LivingEntity dono, int golpe) {
