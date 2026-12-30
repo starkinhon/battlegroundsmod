@@ -1,0 +1,16 @@
+# Buraco até o void no próprio ponto de nascimento do souls-x1: cai, morre e renasce em chão firme.
+# gradlew runClient -Pmundo=souls-x1 -Proteiro=torneio-void-c
+espera 40
+data get entity @s Pos
+gamerule spawnRadius 0
+fill ~-12 -64 ~-12 ~12 -58 ~12 air
+setworldspawn ~ -60 ~
+spawnpoint @s ~ -60 ~
+gamemode survival
+espera 200
+devc renascer
+espera 60
+data get entity @s Pos
+data get entity @s Health
+espera 20
+sair
