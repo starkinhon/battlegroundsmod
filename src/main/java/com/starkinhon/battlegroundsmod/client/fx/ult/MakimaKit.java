@@ -1035,12 +1035,10 @@ final class MakimaKit {
             return;
         }
         FxPost.refreshDepth();
-        int prof = FxPost.sceneDepth();
-        if (prof == 0) {
+        if (FxPost.sceneDepth() == 0) {
             return;
         }
-        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
-        int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3), feitos = 0;
+        int feitos = 0;
         // the ones near each other share a march, the newest first
         while (!vivos.isEmpty() && feitos++ < 3) {
             Jato um = vivos.removeLast();
@@ -1075,7 +1073,7 @@ final class MakimaKit {
             Vector3f m = new Vector3f(lo).add(hi).mul(.5f);
             x.set("uJp", jp).set("uJd", jd).set("uJdur", (float) JATO).set("uCxA", lo.x, lo.y, lo.z).set("uCxB", hi.x, hi.y, hi.z).set("uVS", m.x, m.y, m.z, hi.distance(lo) / 2)
                     .set("uPiso", -40).set("uPassos", 26);
-            Tinta.volume("vol_makima", x, prof, w, h, c, Tinta.luz(onde));
+            Tinta.volume("vol_makima", c, x, Tinta.luz(onde));
         }
     }
 
@@ -1218,7 +1216,7 @@ final class MakimaKit {
             ratos = rato(8, RATOS);
             ratosLonge = rato(3, RATOS);
         }
-        Lote l = cam.distanceToSqr(p) < 100 ? ratos : ratosLonge;
+        Lote l = cam.distanceToSqr(p) < 49 ? ratos : ratosLonge;
         if (l.cheio()) {
             return;
         }
@@ -1419,7 +1417,7 @@ final class MakimaKit {
             for (Mao m : MAOS) {
                 Tinta.olho(m.v, m.onde, cam);
                 clareia(m.v, m.c);
-                UltGl.mesh("makima_mao", m.m, 0, UltGl.PUXA, c, m.v.set("uM", (float) (m.c.x - m.onde.x + m.fx * .2), (float) (m.c.z - m.onde.z + m.fz * .2), 2.5f, (float) m.k).set("uH", (float) m.fecha, (float) m.pulso)
+                UltGl.mesh("makima_mao", m.m, 0, UltGl.COLA, c, m.v.set("uM", (float) (m.c.x - m.onde.x + m.fx * .2), (float) (m.c.z - m.onde.z + m.fz * .2), 2.5f, (float) m.k).set("uH", (float) m.fecha, (float) m.pulso)
                         .set("uR", m.fx, m.fz));
             }
             for (Iterator<Poca> it = POCAS.iterator(); it.hasNext();) {
@@ -1442,7 +1440,7 @@ final class MakimaKit {
                 Tinta.olho(p.v, p.onde, cam);
                 clareia(p.v, p.c);
                 acende(p.v, p.onde);
-                UltGl.mesh("makima_poca", p.m, 0, UltGl.PUXA, c, p.v.set("uPc", (float) (p.c.x - p.onde.x), (float) (p.c.z - p.onde.z), (float) p.R, (float) k)
+                UltGl.mesh("makima_poca", p.m, 0, UltGl.COLA, c, p.v.set("uPc", (float) (p.c.x - p.onde.x), (float) (p.c.z - p.onde.z), (float) p.R, (float) k)
                         .set("uPx", p.sem, p.poco ? 1 : 0, (float) (q * p.anda), (float) p.aceso.em(q)));
             }
             for (Lote l : FERRO) {

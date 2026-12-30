@@ -49,6 +49,9 @@ public final class UltGl {
     static final int FUNDO = 6, PUXA = 7;
     // only how deep it is, no colour: what comes next in ALFA shows just its nearest skin
     static final int FUNDURA = 8;
+    // solid laid on the very same faces the game drew: no more than it takes to win (PUXA's pull grows with the slope, and
+    // faces hidden in the ground would show through it, seen from low)
+    static final int COLA = 9;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
@@ -62,13 +65,15 @@ public final class UltGl {
             "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "corte_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho", "madara_barba", "madara_rocha", "madara_olho", "madara_tomoe", "madara_fita", "madara_eco",
             "madara_braco", "madara_manto", "madara_estouro", "madara_lua", "madara_rasto", "madara_leque", "madara_vento", "madara_risco", "madara_coroa",
             "lua_lamina", "lua_lasca", "lua_foice",
+            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne",
             "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_makima", "makima_cinza"};
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito", "vol_makima", "makima_cinza"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
-            {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {9, "iT"}, {10, "iB"}};
+            {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"},
+            {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
             Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
@@ -336,7 +341,7 @@ public final class UltGl {
         }
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(mode == ATRAS ? GL11.GL_GREATER : mode == FRENTE ? GL11.GL_ALWAYS : GL11.GL_LEQUAL);
-        boolean solida = mode == SOLIDA || mode == CONTORNO || mode == FUNDO || mode == PUXA || mode == FUNDURA;
+        boolean solida = mode == SOLIDA || mode == CONTORNO || mode == FUNDO || mode == PUXA || mode == COLA || mode == FUNDURA;
         if (mode == FUNDURA) {
             RenderSystem.colorMask(false, false, false, false);
         }
@@ -353,9 +358,9 @@ public final class UltGl {
         }
         if (mode == FUNDO) {
             GL11.glCullFace(GL11.GL_FRONT);
-        } else if (mode == PUXA) {
+        } else if (mode == PUXA || mode == COLA) {
             RenderSystem.enablePolygonOffset();
-            RenderSystem.polygonOffset(-4, -4);
+            RenderSystem.polygonOffset(mode == COLA ? -.2f : -4, mode == COLA ? -14 : -4);
         }
         mesh.draw(count);
         if (mode == FUNDURA) {
@@ -366,7 +371,7 @@ public final class UltGl {
         }
         if (mode == FUNDO) {
             GL11.glCullFace(GL11.GL_BACK);
-        } else if (mode == PUXA) {
+        } else if (mode == PUXA || mode == COLA) {
             RenderSystem.polygonOffset(0, 0);
             RenderSystem.disablePolygonOffset();
         }

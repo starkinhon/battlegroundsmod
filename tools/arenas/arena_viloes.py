@@ -304,7 +304,7 @@ def vila_da_folha_devastada():
     F = mr + 22
     meta = dict(universo='naruto', personagem='Pain', lugar='Vila da Folha devastada', nome='Vila da Folha devastada',
                 canon='A Vila da Folha logo depois do Shinra Tensei gigante: uma cratera enorme onde ficava a vila, casas arremessadas e meio enterradas apontando pra fora, a borda com os prédios rasgados, o monte de pedra atrás de tudo e a bola de pedra do Chibaku Tensei no céu.',
-                R=R, altura=90, ceu=['#7fa6cf', '#d9cdb8'], neblina=[170, 430],
+                R=R, altura=90, ceu=['#6f97bd', '#c2b095'], neblina=[170, 430],
                 jogador=[0, 1, 26], desafiante=[0, 1, -22], camLado=[96, 74, 132], alvoY=12, aberto=True,
                 tints=dict(grass=(122, 158, 74), foliage=(96, 142, 62)),
                 flutua=[(mx - F, my - F, mz - F, mx + F, my + F, mz + F)])
@@ -723,6 +723,6 @@ def marineford():
             v.set(x, g, z, 'netherrack'); v.set(x, g + 1, z, FIRE)
     meta = dict(universo='onepiece', personagem='Barba Negra', lugar='Marineford', nome='Marineford',
                 canon='A praça de Marineford no fim da guerra: o palanque da execução na frente da fortaleza da Marinha, a baía em meia-lua congelada com os navios presos, as duas ondas congeladas, o muro de cerco rasgado, a ilha rachada pela Gura Gura e a primeira poça da Yami Yami no chão.',
-                R=R, altura=70, ceu=['#5d86b3', '#c9d3da'], neblina=[180, 440],
+                R=R, altura=70, ceu=['#1c2740', '#5f7389'], luz=[0.8, 0.86, 0.96], neblina=[180, 440],
                 jogador=[0, 1, 28], desafiante=[0, 1, -26], camLado=[104, 70, 118], alvoY=14, aberto=True)
     return v, meta

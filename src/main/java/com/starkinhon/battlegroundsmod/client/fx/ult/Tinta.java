@@ -539,12 +539,9 @@ public final class Tinta {
             return;
         }
         FxPost.refreshDepth();
-        int prof = FxPost.sceneDepth();
-        if (prof == 0) {
+        if (FxPost.sceneDepth() == 0) {
             return;
         }
-        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
-        int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3);
         // the newest three: more than that is only fog
         for (int i = Math.max(0, POEIRAS.size() - 3); i < POEIRAS.size(); i++) {
             Poeira p = POEIRAS.get(i);
@@ -575,20 +572,21 @@ public final class Tinta {
                         .set("uVS", (float) m.x, (lo + hi) / 2 + .6f, (float) m.z, (float) (Math.max(zz - p.ini, 1) / 2 + 3 * p.E + p.abre + (hi - lo) / 2));
                 shader = "vol_corte";
             }
-            volume(shader, v, prof, w, h, c, p.luz);
+            volume(shader, c, v, p.luz);
         }
     }
 
     // How grey the world is right now (MakimaPele): the dust greys with it.
     static float cinza;
 
-    // A volume marched at a third of the screen, only where its ball (uVS) shows, and laid over the world.
-    static void volume(String shader, Vals v, int prof, int w, int h, Vals c, float luz) {
+    // A cloud into the finished world: marched small, laid over. v says where it is (uVS) and how it is seen; luz: how lit.
+    static void volume(String shader, Vals c, Vals v, float luz) {
+        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
+        int w = Math.max(2, tela.width / 3), h = Math.max(2, tela.height / 3), prof = FxPost.sceneDepth();
         float[] onde = UltCena.quadro(junta(c, v));
-        if (onde != null && onde[2] <= onde[0]) {
+        if (prof == 0 || onde != null && onde[2] <= onde[0]) {
             return;
         }
-        RenderTarget tela = Minecraft.getInstance().getMainRenderTarget();
         fumaca = UltGl.fit(fumaca, w, h, false);
         fumaca.setClearColor(0, 0, 0, 0);
         fumaca.clear(Minecraft.ON_OSX);

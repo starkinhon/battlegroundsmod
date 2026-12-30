@@ -445,6 +445,8 @@ public final class FxWorld {
             com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.render(camera);
             // Makima's chains, blood, rats and the rest, her remake (client/fx/ult/MakimaPele).
             com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele.render(camera);
+            // Shigaraki's kit, his remake (client/fx/ult/ShigPele): before the dust below, which goes over what is behind it.
+            com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele.render(camera);
             // The same moves in ink, his remake (client/fx/ult/Tinta).
             com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).

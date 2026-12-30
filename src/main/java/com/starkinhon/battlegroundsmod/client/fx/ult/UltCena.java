@@ -1592,8 +1592,13 @@ public final class UltCena {
         if (s == null) {
             return null;
         }
-        Vector3f c = new Matrix4f().set(v.all("viewMatrix")).transformPosition(new Vector3f(s[0], s[1], s[2]));
-        float r = s[3] * 1.02f, d = -c.z;
+        return quadro(new Matrix4f().set(v.all("viewMatrix")), new Matrix4f().set(v.all("projectionMatrix")), new Vec3(s[0], s[1], s[2]), s[3]);
+    }
+
+    // The same for a ball seen by this view and this projection.
+    public static float[] quadro(Matrix4f vista, Matrix4f p, Vec3 centro, float raio) {
+        Vector3f c = vista.transformPosition(centro.toVector3f());
+        float r = raio * 1.02f, d = -c.z;
         if (d + r < .05f) {
             return new float[4];
         }
@@ -1601,7 +1606,6 @@ public final class UltCena {
             return null;
         }
         // the eight corners of the box round it, never closer than the box itself: a little loose, always enough
-        Matrix4f p = new Matrix4f().set(v.all("projectionMatrix"));
         float[] o = {1, 1, 0, 0};
         for (int i = 0; i < 8; i++) {
             org.joml.Vector4f q = p.transform(new org.joml.Vector4f(c.x + ((i & 1) == 0 ? -r : r), c.y + ((i & 2) == 0 ? -r : r), c.z + ((i & 4) == 0 ? -r : r), 1));
