@@ -486,7 +486,7 @@ public final class UltCena {
         return parcial;
     }
 
-    private static double agora() {
+    static double agora() {
         return (ScreenFx.now() + parcial) / 20.0;
     }
 
@@ -830,6 +830,7 @@ public final class UltCena {
     }
 
     public static void bloco(BlockPos p, net.minecraft.world.level.block.state.BlockState era, net.minecraft.world.level.block.state.BlockState vira) {
+        HsMata.bloco(p, era, vira);
         if (vira.isAir() && !ATOS.isEmpty()) {
             int z = p.getZ() - mapaZ;
             sujaDe = Math.min(sujaDe, z);

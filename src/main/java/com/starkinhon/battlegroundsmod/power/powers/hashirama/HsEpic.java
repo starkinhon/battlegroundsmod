@@ -42,14 +42,15 @@ public final class HsEpic {
     private HsEpic() {
     }
 
-    static final class RandomSourceHolder {
+    // Also replayed by the client (HsMata), number by number.
+    public static final class RandomSourceHolder {
         long s = 1;
 
-        void seed(long v) {
+        public void seed(long v) {
             s = (v * 2654435761L) & 0xFFFFFFFFL;
         }
 
-        double next() {
+        public double next() {
             s = (s * 1103515245L + 12345L) & 0x7FFFFFFFL;
             return s / (double) 0x7FFFFFFFL;
         }
@@ -83,6 +84,7 @@ public final class HsEpic {
     static Tree colossal(ServerLevel level, Ruin.Build b, int x0, int z0, int tb, int seed, double hmax) {
         R.seed(seed);
         int g0 = Ruin.ground(level, x0, z0) + 1;
+        SubNet.send(level, HsNet.TREE, tb, new Vec3(x0, g0, z0), Vec3.ZERO, seed, (float) hmax, Hashirama.WOOD_KEEP);
         int ht = (int) Math.round(hmax * (0.75 + R.next() * 0.45));
         double r0 = 1.6 + R.next() * 1.2, vy = 55 + R.next() * 20;
         Tree t = new Tree(x0, z0, g0, ht, r0, tb, vy, (R.next() - 0.5) * 0.35, (R.next() - 0.5) * 0.35, R.next() * 6.28, 0.08 + R.next() * 0.06);

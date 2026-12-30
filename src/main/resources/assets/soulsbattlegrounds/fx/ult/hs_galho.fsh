@@ -32,4 +32,4 @@ void main(){ vec3 N=normalize(vN), V=normalize(uCam-vW); float tp=vI.z, se=vI.y*
  float mu=ss(.05,.45,gn(vW*.42+2.)*.7+N.y*.55-.12+gn(vW*1.6)*.25)*(tp<.5?.80:tp<1.5?.12:.55); vec3 mc=mix(vec3(.10,.14,.045),mix(vec3(.27,.36,.12),vec3(.50,.58,.22),ss(.45,.9,h)),ss(.15,.5,h)); k=mix(k,mc,mu);
  float nova=ss(5.,0.,vF)*step(vF,90.); k=mix(k,mix(vec3(.55,.38,.20),vec3(.98,.84,.58),ss(.2,.8,h)),nova*.8);
  k=mix(k,mix(vec3(.50,.35,.19),vec3(.93,.76,.50),ss(.2,.8,h)),ss(.55,.05,fu)*.85); if(uSeiva>.003) k+=uSei*uSeiva*max(sul,fen)*(.5+.5*sin(vI.x*.55-uT*7.+se))*1.4;
- vec3 r=ilumina(k,vW,N,1.02,1.,1.); if(uSome>0.) r+=vec3(.50,.52,.18)*ss(.09,.0,so)*.7; o=vec4(uCru>.5?r*uBri:neblina(r,vW),1.); }
+ vec3 r=ilumina(k,vW,N,1.02,1.,1.); if(uSome>0.) r+=vec3(.50,.52,.18)*ss(.09,.0,so)*.7; o=vec4(neblina(uCru>.5?r*uBri:r,vW),1.); }

@@ -97,6 +97,10 @@ public final class HsFx {
             Debris.splinters(pos, dir, (int) a);
             return;
         }
+        if (kind >= HsNet.TREE && kind <= HsNet.STUMP) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.planta(kind, id, pos, dir, a, b, c);
+            return;
+        }
         // the new look (forja/hashirama-remake); what follows is drawn with it off: low effects, shader packs
         if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.hashirama(kind, id, pos, dir, a, b, c)) {
             return;

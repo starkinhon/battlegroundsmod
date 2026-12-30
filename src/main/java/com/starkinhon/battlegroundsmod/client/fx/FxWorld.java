@@ -153,7 +153,7 @@ public final class FxWorld {
         FxPost.newFrame();
         Warm.frame();
         ScreenFx.capture(event);
-        boolean world = MalevolentShrineRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
+        boolean world = MalevolentShrineRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.G5Cena.active() || com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.active() || !PIECES.isEmpty() || MeteorRenderer.hasTrails() || Aura.active() || KatonBallRenderer.active() || AshDeath.hasSparks() || SoulCeremonyFx.active()
                 || SpaceScene.active() || EsferaRenderer.active() || HakaiRenderer.active() || EnergyRenderer.active() || BlackBoxRenderer.active() || AzulRenderer.active() || VermelhoRenderer.active() || BlackFlashRenderer.active() || RoxoRenderer.active() || AizenFx.active() || AizenKit.active() || SwordFx.active() || MoonSlashRenderer.active() || MoonFormsRenderer.active() || PunchFxRenderer.active() || SubFx.active() || MakimaFx.active()
                 || SphereRenderer.active() || SusanooArm.active() || DomainScene.active() || VoidFlashScene.active() || FugaRenderer.active() || DismantleRenderer.active() || SukunaCutsRenderer.active() || com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.active() || com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.active() || com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele.active() || com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele.active() || SukunaDomainScene.active() || ShrineOpenScene.active() || ItadoriDomainScene.active()
                 || ClivarRenderer.active() || CravadaRenderer.active() || FlightFx.active() || OpmFx.active() || com.starkinhon.battlegroundsmod.client.fx.shig.ShigFx.active()
@@ -185,6 +185,7 @@ public final class FxWorld {
         FugaRenderer.darken();
         boolean flat = FxShaders.flat();
         com.starkinhon.battlegroundsmod.client.fx.ult.VazioCena.depois();
+        com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.desenha(event);
         if (!flat) {
             FxPost.captureScene();
             // the big ults' sky, light and smoke go under everything else

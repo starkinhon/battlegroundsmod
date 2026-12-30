@@ -76,9 +76,10 @@ public final class HsNew {
     }
 
     // ---------- a colossal stake of blocks: tilted axis, sharp point, each block born at its own tick ----------
-    static void stake(Ruin.Build b, Set<Long> put, ServerLevel level, double x0, double z0, Vec3 dir, double tilt, double len, double r, int tb, double speed) {
+    static void stake(Ruin.Build b, Set<Long> put, ServerLevel level, double x0, double z0, Vec3 dir, double tilt, double len, double r, int tb, double speed, int keep) {
         double g0 = Ruin.ground(level, Mth.floor(x0), Mth.floor(z0)) - 0.5;
         Vec3 ax = new Vec3(dir.x * Math.sin(tilt), Math.cos(tilt), dir.z * Math.sin(tilt)).normalize();
+        SubNet.send(level, HsNet.STAKE, tb, new Vec3(x0, g0 + 0.5, z0), new Vec3(dir.x, tilt, dir.z), (float) len, (float) r, Math.round(speed) + 1000 * keep);
         for (double s = 0; s < len; s += 0.45) {
             double u = s / len, rr = r * (u < 0.15 ? 1.15 - u : 1 - Math.pow((u - 0.15) / 0.85, 1.35));
             Vec3 c = new Vec3(x0, g0, z0).add(ax.scale(s));
@@ -195,7 +196,7 @@ public final class HsNew {
             double x = at.x + side.x * off + dir.x * (HsEpic.R.next() - 0.5) * 2, z = at.z + side.z * off + dir.z * (HsEpic.R.next() - 0.5) * 2;
             double tilt = 0.18 + HsEpic.R.next() * 0.38, len = 10 + HsEpic.R.next() * 9 * (0.5 + w / 20), r = 1.1 + HsEpic.R.next() * 0.8 + w / 26;
             Vec3 d2 = dir.add(side.scale(off / w * 0.9)).normalize();
-            stake(b, put, level, x, z, d2, tilt, len, r, 0, 70 + HsEpic.R.next() * 30);
+            stake(b, put, level, x, z, d2, tilt, len, r, 0, 70 + HsEpic.R.next() * 30, Hashirama.WOOD_KEEP);
         }
         b.start(level, Hashirama.WOOD_KEEP);
         Ruin.bowl(level, at.x, at.z, w * 0.4, 1.2, 3, 0, Ruin.opts().rim(0.4));
@@ -221,9 +222,9 @@ public final class HsNew {
         Ruin.Build b = new Ruin.Build();
         for (int i = 0; i < 11; i++) {
             double a = i / 11.0 * Math.PI * 2, rr = 7.5;
-            stake(b, put, level, c.x + Math.cos(a) * rr, c.z + Math.sin(a) * rr, new Vec3(-Math.cos(a), 0, -Math.sin(a)), 0.55, 22, 2.3, i / 2, 80);
+            stake(b, put, level, c.x + Math.cos(a) * rr, c.z + Math.sin(a) * rr, new Vec3(-Math.cos(a), 0, -Math.sin(a)), 0.55, 22, 2.3, i / 2, 80, Hashirama.WOOD_KEEP);
         }
-        stake(b, put, level, c.x, c.z, new Vec3(0, 0, -1), 0.05, 16, 2.6, 1, 90);
+        stake(b, put, level, c.x, c.z, new Vec3(0, 0, -1), 0.05, 16, 2.6, 1, 90, Hashirama.WOOD_KEEP);
         b.start(level, Hashirama.WOOD_KEEP);
         Ruin.bowl(level, c.x, c.z, 8, 4, 6, 0, Ruin.opts());
         Ruin.fissures(level, c.x, c.z, 7, 24, 2, 0, 2, Ruin.opts().seed(6));
@@ -388,6 +389,7 @@ public final class HsNew {
             }
             if (age == CRACK) {
                 SubCommon.pose(caster, "nr.mao_chao");
+                SubNet.send(level, HsNet.TOWER, 0, new Vec3(Mth.floor(c.x) + 0.5, Math.floor(c.y) + 1, Mth.floor(c.z) + 0.5), Vec3.ZERO, 0, 0, 0);
                 build(p, level);
                 PRISONS.add(p);
                 caught[0] = target.isAlive() && p.inside(target);
@@ -418,9 +420,9 @@ public final class HsNew {
                 Set<Long> put = new HashSet<>(p.placed.keySet());
                 for (int i = 0; i < 9; i++) {
                     double a = i / 9.0 * Math.PI * 2;
-                    stake(b, put, level, c.x + Math.cos(a) * (HALFW - 2.5), c.z + Math.sin(a) * (HALFW - 2.5), new Vec3(-Math.cos(a), 0, -Math.sin(a)), 0.6, 13, 1.6, i / 3, 90);
+                    stake(b, put, level, c.x + Math.cos(a) * (HALFW - 2.5), c.z + Math.sin(a) * (HALFW - 2.5), new Vec3(-Math.cos(a), 0, -Math.sin(a)), 0.6, 13, 1.6, i / 3, 90, 120);
                 }
-                stake(b, put, level, c.x, c.z, new Vec3(0, 0, -1), 0, 15, 2, 0, 90);
+                stake(b, put, level, c.x, c.z, new Vec3(0, 0, -1), 0, 15, 2, 0, 90, 120);
                 b.start(level, 120);
                 quake(level, c, 1.4, true);
                 RuinNet.dust(level, c, 9, 14, 60, 6, 0x7C6652);
@@ -735,6 +737,7 @@ public final class HsNew {
                         }
                     }
                 }
+                SubNet.send(level, HsNet.STUMP, 0, new Vec3(x, y, z), Vec3.ZERO, 0, 0, 400);
                 b.start(level, 400);
                 // behind the target
                 Vec3 back = Combat.flatLook(target).reverse();
@@ -761,7 +764,7 @@ public final class HsNew {
                 Vec3 p = spot[0];
                 Ruin.Build b = new Ruin.Build();
                 Vec3 d = Combat.flatLook(caster);
-                stake(b, new HashSet<>(), level, p.x - d.x * 1.5, p.z - d.z * 1.5, d, 0.5, 9, 1.1, 0, 80);
+                stake(b, new HashSet<>(), level, p.x - d.x * 1.5, p.z - d.z * 1.5, d, 0.5, 9, 1.1, 0, 80, 300);
                 b.start(level, 300);
                 Ruin.bowl(level, p.x, p.z, 2.5, 1, 2, 0, Ruin.opts());
                 RuinNet.debris(level, p, 2.5, 12, 0, 16, 0.8);
