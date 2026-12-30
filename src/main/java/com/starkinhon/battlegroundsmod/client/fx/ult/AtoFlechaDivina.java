@@ -29,6 +29,9 @@ import net.minecraft.world.phys.Vec3;
 final class AtoFlechaDivina extends UltAto {
     private static final float ABR = 3.2f, RUA = 4.6f, JUN = 7.4f, TG = 9.9f, SAI = 13.8f, VOO = 1.6f, SEGURA = 4, YF = (float) Fuga.HIGH, G0 = 8.6f;
     private static final float DOM = (float) Fuga.DOM, SEG = (float) Fuga.SEG, BRA = (float) Fuga.BRA, ALT = .92f;
+    // how long the wall of fire takes to die after the picture is handed back; it stays whole for TROCA, while the
+    // expansion's own sky and cuts leave behind it
+    private static final float MORRE = 2.8f, TROCA = .55f;
     private static final float MIRA = SAI - 1.25f, RAIO = 200, TRECHO = 12, MAX = 134;
     private static final float[] ALTO = {.8f, 2.2f, 3, 3.6f, 6, 4.6f};
     // Where each bubble breaks the shell: round, up, when, size, how far out.
@@ -52,7 +55,8 @@ final class AtoFlechaDivina extends UltAto {
     // in the closed expansion's own space: no blocks, its floor is only painted
     private final boolean fechada;
     private final Fogo.Flecha flecha = new Fogo.Flecha(7.7f);
-    private final Fogo.Fios junta = new Fogo.Fios(11, 0, true), sai = new Fogo.Fios(12, 0, false);
+    private final Fogo.Fios junta = new Fogo.Fios(11, 0, true), sai = new Fogo.Fios(12, 0, false), restos = new Fogo.Fios(16, .06f, false);
+    private boolean acesos;
     private final Fogo.Brasas brasas = new Fogo.Brasas(3, 1.2f), cinza = new Fogo.Brasas(4, -.8f);
     private final List<Pedaco> trechos = new ArrayList<>();
     private final List<No> caminho = new ArrayList<>();
@@ -315,7 +319,7 @@ final class AtoFlechaDivina extends UltAto {
 
     @Override
     float fim() {
-        return bateu >= 0 ? bateu + DOM + BRA + (fechada ? .1f : 4.6f) : tiro >= 0 ? t + 5 : Math.max(t + 5, SAI + SEGURA + 6);
+        return bateu >= 0 ? bateu + DOM + BRA + (fechada ? .1f : 6) : tiro >= 0 ? t + 5 : Math.max(t + 5, SAI + SEGURA + 6);
     }
 
     @Override
@@ -325,7 +329,7 @@ final class AtoFlechaDivina extends UltAto {
 
     @Override
     boolean manda() {
-        return qd() < BRA + .3f;
+        return qd() < BRA + 1;
     }
 
     @Override
@@ -438,7 +442,7 @@ final class AtoFlechaDivina extends UltAto {
     private void luzes() {
         float q = q(), qd = qd(), br = breu(), am = 1 - .985f * br, some = corta, c = super.cc;
         float nasce = nasce(), ar = t - TG, la = su((t - JUN + .4f) / 1.6f), pul = 1 + .07f * (float) (Math.sin(t * 31) * Math.sin(t * 17.3));
-        v.set("uDark", .94f * su(t / 1.4f) * (1 - su((qd - BRA - 1.4f) / 2)) * c).set("uAmb", .40f * am, .125f * am, .095f * am).set("uFogE", .20f * am, .032f * am, .02f * am)
+        v.set("uDark", .94f * su(t / 1.4f) * (1 - su((qd - BRA - 2.2f) / 2.6f)) * c).set("uAmb", .40f * am, .125f * am, .095f * am).set("uFogE", .20f * am, .032f * am, .02f * am)
                 .set("uBreu", br).set("uChao", bateu >= 0 ? meio.y : pe.y).set("uChaoT", su(t / 1.2f) * (fechada ? c : 1));
         // the streets light from outside in, and die the same way as he pulls it all
         float su1 = su((t - JUN - .6f) / 3.2f);
@@ -464,7 +468,7 @@ final class AtoFlechaDivina extends UltAto {
         if (qd > BRA - .5f && !fechada) {
             v.set("uQ1", .30f, .045f, .02f).set("uQ2", .78f, .24f, .05f).set("uBrasa", .62f * exp(-Math.max(0, qd - BRA - .5f) * .75f)).set("uR", 190).set("uImp", meio.x, meio.y, meio.z);
         }
-        if (qd > 0 && qd < BRA + .5f) {
+        if (qd > 0 && qd < BRA + (fechada ? .5f : MORRE)) {
             explosao(qd);
         }
         if (tiro >= 0 && q < 0 && voo < .35f) {
@@ -479,6 +483,8 @@ final class AtoFlechaDivina extends UltAto {
     // The volume's numbers, in the expansion's frame.
     private void explosao(float qd) {
         volLiga = true;
+        // everyone is back on the ground inside it: the wall of fire round them tears and cools until nothing is left
+        v.set("uMorre", fechada ? 0 : cl((qd - BRA - TROCA) / (MORRE - TROCA), 0, 1));
         Vector3f c = centroDela(qd);
         float r = Math.max(.5f, raio(qd)) * respira(qd), ra = su((qd - BRA + .9f) / 1.3f), pr = su((qd - 2.7f) / .5f), s2 = qd - SEG, ab = s2 > 0 ? tranca(s2, 0, 1.25f) : 0;
         v.set("uCu", c.x, c.y, c.z, r).set("uCv", qd, ra, 1 - .8f * pr + (s2 > 0 ? .8f * ab : 0), su((qd - .7f) / .9f) * (1 - pr * (1 - ab)))
@@ -649,6 +655,18 @@ final class AtoFlechaDivina extends UltAto {
         if (qd > BRA - 1) {
             cinza.desenha(this, qd, Fogo.MUNDO, -1);
         }
+        if (qd > BRA && !fechada) {
+            if (!acesos) {
+                acesos = true;
+                // (round who watches, not the camera: that one may still be on its way down)
+                Entity eu = Minecraft.getInstance().getCameraEntity();
+                Vector3f o = eu == null ? new Vector3f(1e6f, 0, 0) : rel(eu.position());
+                if (Math.hypot(o.x - meio.x, o.z - meio.z) < RAIO - 20) {
+                    Fogo.restos(restos, dado, ancora, new Vector3f(o.x, meio.y, o.z), 80, 260, BRA, 3.8f, 5.5f);
+                }
+            }
+            restos.desenha(this, qd, Fogo.MUNDO, null, -1);
+        }
     }
 
     // A flame in his palms, a ball that swells and stretches, then the head comes out thin and opens its wings.
@@ -673,6 +691,7 @@ final class AtoFlechaDivina extends UltAto {
     void livra() {
         junta.livra();
         sai.livra();
+        restos.livra();
         brasas.livra();
         cinza.livra();
         trechos.forEach(Pedaco::livra);

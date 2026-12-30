@@ -48,7 +48,7 @@ final class AtoFlecha extends UltAto {
     }
 
     private final Fogo.Flecha flecha = new Fogo.Flecha(3.1f);
-    private final Fogo.Fios chega = new Fogo.Fios(1, 0, true), sai = new Fogo.Fios(2, 0, false), lingua = new Fogo.Fios(5, 0, false);
+    private final Fogo.Fios chega = new Fogo.Fios(1, 0, true), sai = new Fogo.Fios(2, 0, false), lingua = new Fogo.Fios(5, 0, false), restos = new Fogo.Fios(6, .06f, false);
     private final Fogo.Brasas brasas = new Fogo.Brasas(1, .5f), estouro = new Fogo.Brasas(2, .6f);
     private final List<Pedaco> trechos = new ArrayList<>();
     private final List<No> caminho = new ArrayList<>();
@@ -56,6 +56,8 @@ final class AtoFlecha extends UltAto {
     private final UltGl.Sorte dado = new UltGl.Sorte(404);
     private final AttackClock relogio = new AttackClock();
     private boolean montada;
+    // it burst on the ground: what is left goes on burning there. Lit once the crater is open
+    private boolean noChao, acesos;
     // where the fists end up when the arrow is ready, in his frame
     private Vector3f frenteFim = new Vector3f(), trasFim = new Vector3f();
     private Vector3f mira = new Vector3f(0, 0, 1);
@@ -119,7 +121,7 @@ final class AtoFlecha extends UltAto {
         Vector3f h = rel(pos);
         float chao = UltCena.chao(ancora, h.x, h.z, h.y);
         // on the ground it stands on it; up high (a wall, a body in the air) the egg opens round the place it hit
-        boolean noChao = Math.abs(h.y - chao) < 3.5f;
+        noChao = Math.abs(h.y - chao) < 3.5f;
         base = new Vector3f(h.x, noChao ? Math.min(chao, h.y) : h.y - 36 * .4f, h.z);
         monta(base);
         Vec3 cam = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
@@ -282,7 +284,7 @@ final class AtoFlecha extends UltAto {
 
     @Override
     float fim() {
-        return bateu >= 0 ? bateu + 3.9f : tiro >= 0 ? t + 5 : Math.max(t + 5, SAI + SEGURA + 6);
+        return bateu >= 0 ? bateu + 5.9f : tiro >= 0 ? t + 5 : Math.max(t + 5, SAI + SEGURA + 6);
     }
 
     @Override
@@ -350,7 +352,7 @@ final class AtoFlecha extends UltAto {
     private void luzes() {
         boolean voa = tiro >= 0;
         float q = bateu < 0 ? -1 : t - bateu, vt = voa ? voo : 0;
-        float esc = su((t - TD) / 2.4f) * (1 - su((q - 2.2f) / 1.5f));
+        float esc = su((t - TD) / 2.4f) * (1 - su((q - 3) / 2));
         v.set("uDark", esc * .94f * cc());
         nasce = (float) Math.pow(su((t - TB) / 1.9f), .75);
         cc = su((t - TC - .25f) / .95f);
@@ -376,10 +378,11 @@ final class AtoFlecha extends UltAto {
             v.set("uBola", base.x, base.y + 13, base.z).set("uBr", 14).set("uLuz", 2.3f * su(q / .05f) * exp(-Math.max(0, q - 1) * .9f) * pul).set("uAlc", 52);
             poe("uImp", base);
             v.set("uOnda", q * 62).set("uOndaF", 1.2f * exp(-q * 3.2f)).set("uBrasa", exp(-Math.max(0, q - 1.2f) * .55f));
-            volLiga = q > 0 && q < 2.7f;
+            volLiga = q > 0 && q < 4.1f;
+            // it tears slower and slower while it cools, down to the last small pieces
             if (volLiga) {
-                float cr = 1 - exp(-q * 8.5f), ra = su((q - .75f) / 1.9f), rm = 23 * cr * (1 + .05f * q), h = Math.max(.8f, 36 * (1 - exp(-q * 6.2f)) * (1 + .10f * q));
-                v.set("uOv", base.x, base.y - 1.5f, base.z, q).set("uOt", Math.max(.6f, rm), h, ra, .56f + .55f * exp(-q * 6) - .36f * su((q - .35f) / 1.9f))
+                float cr = 1 - exp(-q * 8.5f), ra = .38f * su((q - .65f) / 1.2f) + .62f * cl((q - 1.6f) / 2.5f, 0, 1), rm = 23 * cr * (1 + .05f * q), h = Math.max(.8f, 36 * (1 - exp(-q * 6.2f)) * (1 + .10f * q));
+                v.set("uOv", base.x, base.y - 1.5f, base.z, q).set("uOt", Math.max(.6f, rm), h, ra, .56f + .55f * exp(-q * 6) - .30f * su((q - .35f) / 1.9f) - .10f * su((q - 1.7f) / 1.8f))
                         .set("uVS", base.x, base.y + h * .48f, base.z, Math.max(rm * 1.45f, h * .78f)).set("uPiso", base.y - 9);
             }
             if (q < .6f) {
@@ -483,6 +486,11 @@ final class AtoFlecha extends UltAto {
         }
         if (q > 0) {
             lingua.desenha(this, q, Fogo.MUNDO, null, -1);
+            if (!acesos && noChao && q > 1.1f) {
+                acesos = true;
+                Fogo.restos(restos, dado, ancora, base, 21, 190, 1.2f, 3.4f, 7.5f);
+            }
+            restos.desenha(this, q, Fogo.MUNDO, null, -1);
             estouro.desenha(this, q, Fogo.MUNDO, -1);
         }
     }
@@ -515,6 +523,7 @@ final class AtoFlecha extends UltAto {
         chega.livra();
         sai.livra();
         lingua.livra();
+        restos.livra();
         brasas.livra();
         estouro.livra();
         trechos.forEach(Pedaco::livra);

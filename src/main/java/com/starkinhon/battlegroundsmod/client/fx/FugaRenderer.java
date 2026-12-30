@@ -119,6 +119,11 @@ public final class FugaRenderer {
             return big > 0 ? Fuga.flownGrande(ticks) : Fuga.flown(ticks);
         }
 
+        // the open one's fire goes on dying for a while after the expansion is gone
+        double dying() {
+            return big > 0 && big != Fuga.FECHADA && hitAt >= 0 ? 40 : 0;
+        }
+
         double end() {
             if (stopAt >= 0) {
                 return stopAt;
@@ -126,7 +131,7 @@ public final class FugaRenderer {
             if (clock.clashing()) {
                 return Double.MAX_VALUE / 4;
             }
-            return hitAt >= 0 ? hitAt + (big > 0 ? (Fuga.DOM + Fuga.BRA) * 20 : POST * SLOW) : shotAt >= 0 ? shotAt + 200 : start + fire() + Fuga.HOLD_MAX + 60;
+            return hitAt >= 0 ? hitAt + (big > 0 ? (Fuga.DOM + Fuga.BRA) * 20 + dying() : POST * SLOW) : shotAt >= 0 ? shotAt + 200 : start + fire() + Fuga.HOLD_MAX + 60;
         }
     }
 
@@ -286,7 +291,7 @@ public final class FugaRenderer {
     // His arrow is eating his own expansion: the domain's cuts and noises are out (ShrineOpenScene, SukunaDomainScene).
     public static boolean divina(int id) {
         Cast c = CASTS.get(id);
-        return c != null && c.big > 0 && c.stopAt < 0 && now() < c.end() + 10;
+        return c != null && c.big > 0 && c.stopAt < 0 && now() < c.end() - c.dying() + 10;
     }
 
     // The camera from up high over the burst: where it is in it (seconds after the burst opened), the middle of the expansion
@@ -1017,8 +1022,11 @@ public final class FugaRenderer {
         float crR = c.big > 0 ? 0.5f : (float) Fuga.CRATER_R, crD = c.big > 0 ? 0.1f : (float) Fuga.CRATER_DEPTH;
         double seg = eh * SLOW / 20 - Fuga.DOM - Fuga.SEG, wide = c.big > 0 ? 1.7 + 1.6 * easeOut(cl(seg / 0.8, 0, 1)) : 1;
         // the dome: it fills the screen, then shrinks
-        double dR = DOME_R * wide * easeOut(cl(eh / 14, 0, 1)) * (1 + 0.04 * Math.sin(time * 3)) * (1 - (c.big > 0 ? 0 : 0.55) * smooth(34, 52, eh));
-        double gone = (Fuga.DOM + Fuga.BRA) * 20 / SLOW, da = c.big > 0 ? 1 - smooth(gone - 14, gone, eh) : 1 - smooth(46, 64, eh);
+        double gone = (Fuga.DOM + Fuga.BRA) * 20 / SLOW, tail = c.dying() / SLOW;
+        // it shrinks down to nothing, never cut while there is still fire to see
+        double dies = c.big > 0 ? smooth(gone - 14, gone + tail, eh) : smooth(44, 72, eh);
+        double dR = DOME_R * wide * (1 - dies) * easeOut(cl(eh / 14, 0, 1)) * (1 + 0.04 * Math.sin(time * 3)) * (1 - (c.big > 0 ? 0 : 0.55) * smooth(34, 52, eh));
+        double da = 1 - 0.7 * dies;
         if (da > 0.01 && dR > 0.2) {
             ShaderInstance sh = field(2, ref, camera, time);
             sh.safeGetUniform("C").set(0f, -0.2f, 0f);
