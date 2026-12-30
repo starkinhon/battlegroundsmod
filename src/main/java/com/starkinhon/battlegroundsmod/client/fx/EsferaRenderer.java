@@ -10,6 +10,8 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -48,7 +50,48 @@ public final class EsferaRenderer {
 
     // A sun on top of the target, pushing it down for ticks (gone when it lands).
     public static void ride(int targetId, Vec3 lastHead, int ticks, float radius) {
-        FALLS.add(new Fall(targetId, lastHead, lastHead, Math.max(1, ticks), radius, ScreenFx.now(), true));
+        Fall fall = new Fall(targetId, lastHead, lastHead, Math.max(1, ticks), radius, ScreenFx.now(), true);
+        FALLS.add(fall);
+        UltCena.sol(targetId, new Riding(fall));
+    }
+
+    // The same sun, for the big ults' scene.
+    private static final class Riding implements UltCena.Bola {
+        private final Fall fall;
+        private Vec3 pos;
+
+        private Riding(Fall fall) {
+            this.fall = fall;
+            pos = center(fall, fall.lastHead(), 0);
+        }
+
+        @Override
+        public void em(double now) {
+            var level = Minecraft.getInstance().level;
+            if (viva() && level != null && level.getEntity(fall.target()) instanceof Entity e && e.isAlive()) {
+                pos = center(fall, e.getPosition((float) (now - ScreenFx.now())).add(0, e.getBbHeight(), 0), 0);
+            }
+        }
+
+        @Override
+        public Vec3 pos() {
+            return pos;
+        }
+
+        @Override
+        public float raio() {
+            return fall.radius();
+        }
+
+        @Override
+        public Vec3 vel() {
+            return new Vec3(0, -1, 0);
+        }
+
+        @Override
+        public boolean viva() {
+            return FALLS.contains(fall);
+        }
     }
 
     // The server says the target landed (or is gone): its sun is done, right now.
@@ -143,7 +186,11 @@ public final class EsferaRenderer {
         }
         // A riding sun goes with its target: dead, removed or out of sight, it is not left hanging where it was.
         FALLS.removeIf(f -> now - f.born() > f.ticks() + 1 || f.ride() && !(level.getEntity(f.target()) instanceof Entity e && e.isAlive()));
+        boolean scene = UltCena.cobre(com.starkinhon.battlegroundsmod.power.powers.bills.Esfera.SKILL);
         for (Fall f : FALLS) {
+            if (scene && f.ride()) {
+                continue;
+            }
             Entity target = level.getEntity(f.target());
             Vec3 head = target != null && target.isAlive() ? target.getPosition(partial).add(0, target.getBbHeight(), 0) : f.lastHead();
             double k = (now - f.born()) / f.ticks();

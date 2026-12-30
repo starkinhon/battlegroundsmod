@@ -7,6 +7,8 @@ import java.util.Map;
 
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -32,6 +34,9 @@ public final class EnergyRenderer {
     private static final float[] PALE = FxDraw.rgb(0xF1E6FF);
     // Past this many blocks a big ball is drawn like a small one.
     private static final double FAR = 48;
+
+    // How much bigger the rain's balls look than they are, when they are drawn whole.
+    private static final float WHOLE = 1.25f;
 
     private EnergyRenderer() {
     }
@@ -79,12 +84,18 @@ public final class EnergyRenderer {
             Vec3 world = b.track().pos();
             Vector3f at = world.subtract(camera).toVector3f();
             int seed = entry.getKey() * 2027 + 7;
-            boolean light = b.small() || world.distanceTo(camera) > FAR;
+            // The rain's balls are the Z's, whole (Stark 2026-12-30: "bota o destruction energia atual nele q fica perfeito");
+            // on low quality they stay the light ones.
+            boolean whole = b.small() && UltCena.on();
+            if (whole) {
+                r *= WHOLE;
+            }
+            boolean light = b.small() && !whole || world.distanceTo(camera) > FAR;
             Vec3 step = b.track().velocity();
             if (step.lengthSqr() > 0.04 && grow >= 1) {
-                trail(at, step, r, b.small());
+                trail(at, step, r, b.small() && !whole);
             }
-            draw(at, r, age, seed, grow, light, left, up, look);
+            draw(at, r, age, seed, grow, light, whole, left, up, look);
         }
     }
 
@@ -98,7 +109,8 @@ public final class EnergyRenderer {
     }
 
     // grow: 0 to 1 while it forms. light: fewer rings, rays and ring segments (the small balls, or a big one far away).
-    private static void draw(Vector3f at, float r, float age, int seed, float grow, boolean light, Vector3f left, Vector3f up, Vector3f look) {
+    // merged: each ring is one ribbon with its three lights in it instead of three (forty balls at once).
+    private static void draw(Vector3f at, float r, float age, int seed, float grow, boolean light, boolean merged, Vector3f left, Vector3f up, Vector3f look) {
         float g = smooth(grow);
         float pulse = 1 + 0.04f * Mth.sin(age * 0.25f) + 0.02f * Mth.sin(age * 0.71f);
         // The purple glow and halo behind it, kept small and soft so it doesn't wash the screen out in game.
@@ -119,7 +131,7 @@ public final class EnergyRenderer {
             FxDraw.ribbon(new Vector3f(d).mul(r * 0.9f).add(at), new Vector3f(d).mul(length).add(at), r * (0.08f + 0.1f * FxWorld.hash(seed, k, 5)),
                     FxDraw.STREAK, 0.5f, FxWorld.hash(seed, k, 6) < 0.4f ? PALE : LILAC, 0.25f * flick * g, true);
         }
-        rings(at, r, age, seed, grow, light, look);
+        rings(at, r, age, seed, grow, light, merged, look);
         // The ball of light: a blown out white core with a lilac edge.
         FxDraw.billboard(at, r * 1.8f * pulse, 0, FxDraw.SOFT, 0.3f, LILAC, 0.45f * g, true);
         FxDraw.billboard(at, r * 1.2f * pulse, 0, FxDraw.SOFT, 0.7f, PALE, 0.75f * g, true);
@@ -130,9 +142,9 @@ public final class EnergyRenderer {
     // Each ring on its own tilted plane that slowly turns; the light runs along it, strong at the head and fading to the
     // tail. They open one after another while the ball forms, spinning three times faster until they are open. The part
     // passing behind the ball is dimmed.
-    private static void rings(Vector3f at, float r, float age, int seed, float grow, boolean light, Vector3f look) {
+    private static void rings(Vector3f at, float r, float age, int seed, float grow, boolean light, boolean merged, Vector3f look) {
         int count = light ? 4 : 6;
-        int segments = light ? 24 : 72;
+        int segments = light || merged ? 24 : 72;
         for (int k = 0; k < count; k++) {
             float open = smooth((grow * count - k * 0.6f) / 1.5f);
             if (open <= 0) {
@@ -160,6 +172,11 @@ public final class EnergyRenderer {
                     float depth = off.dot(look);
                     if (depth > 0 && new Vector3f(off).sub(new Vector3f(look).mul(depth)).length() < r * 1.1f) {
                         bright *= 0.35f;
+                    }
+                    if (merged && !light) {
+                        FxDraw.ribbon(last, point, width * 4, FxDraw.RING_BEAM, 0, WHITE, bright * open, true);
+                        last = point;
+                        continue;
                     }
                     FxDraw.ribbon(last, point, width * 4, FxDraw.BEAM, 0, VIOLET, 0.25f * bright * open, true);
                     if (!light) {
