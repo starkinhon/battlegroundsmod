@@ -91,7 +91,7 @@ final class AtoEspirro extends AtoSerio {
         }
         if (q > 0 && q < 4.4f) {
             float l = Math.min(F, 200);
-            volume(44, 0, 5, l / 2, l * .62f + 20, -21);
+            volume(34, 0, 5, l / 2, l * .62f + 20, -21);
             v.set("uEp", F, q, 0, 0);
         }
         float f = su((pc() - INICIO)) * volta(), ab = q > 0 ? 1 - su((q - 1.4f) / 2.2f) : 1;
