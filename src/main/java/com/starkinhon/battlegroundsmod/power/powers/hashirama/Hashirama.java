@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
@@ -19,6 +20,7 @@ import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
@@ -197,7 +199,7 @@ public final class Hashirama {
         Vec3 dir0 = aimDir(caster, target);
         SubCommon.pose(caster, "nr.mao_chao");
         SubCommon.busy(caster, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.ROOTED_DIRT_PLACE, 1.6f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_X_SELO);
         // 0.32 s seal + 0.14 s slap, then the front runs
         int start = 9;
         Vec3[] F = {null};
@@ -214,6 +216,7 @@ public final class Hashirama {
             if (age == start) {
                 F[0] = SubCommon.ground(level, caster.position().add(dir0.scale(1.4 * PU)));
                 dust(level, F[0], 2.5f);
+                MoveSound.loose(level, F[0], ModSounds.HASHIRAMA_X_CORRE, 0.6f, 1.1f);
                 DbCommon.screen(level, F[0], 4);
             }
             double dt = 0.05;
@@ -253,7 +256,7 @@ public final class Hashirama {
                     JjCommon.crater(level, p, 1.8 * PU, 1.2, 9);
                     dust(level, p, 5.5f);
                     DbCommon.screen(level, p, 10);
-                    SubCommon.sound(level, p, SoundEvents.WOOD_BREAK, 2.4f, 0.4f);
+                    MoveSound.loose(level, p, ModSounds.HASHIRAMA_X_PONTA);
                     for (LivingEntity e : near(level, p, 2.6 * PU, 1.5, 5, caster)) {
                         if (hit.add(e.getId())) {
                             Combat.hurt(caster, e, 26);
@@ -267,7 +270,10 @@ public final class Hashirama {
                     if (RNG.nextBoolean()) {
                         dust(level, p, 1.6f + big);
                     }
-                    SubCommon.sound(level, p, SoundEvents.WOOD_PLACE, 1.4f, 0.6f + RNG.nextFloat() * 0.3f);
+                    // a row comes up more than once a tick: one crack in three is enough
+                    if (MoveSound.paced(level, caster, "hs_x", 3)) {
+                        MoveSound.loose(level, p, ModSounds.HASHIRAMA_X_FILA, 0.7f, MoveSound.vary() * 1.1f);
+                    }
                     for (LivingEntity e : near(level, p, 1.4 * PU * Math.max(1, big), 1.5, 4, caster)) {
                         if (hit.add(e.getId())) {
                             Combat.hurt(caster, e, 18);
@@ -304,7 +310,7 @@ public final class Hashirama {
         SubNet.send(level, HsNet.PRISON, id, c, aimDir(caster, target), 0, 0, 0);
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 18);
-        SubCommon.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 1.6f, 0.6f);
+        MoveSound.own(level, c, ModSounds.HASHIRAMA_C_RACHA);
         double half = 1.9 * PU + 0.35;
         int close = 18, last = close + 60;
         Runnable[] release = {null};
@@ -320,7 +326,7 @@ public final class Hashirama {
             }
             if (age == close) {
                 JjCommon.crater(level, c, 1.2, 0.5, 4);
-                SubCommon.sound(level, c, SoundEvents.WOOD_PLACE, 2f, 0.5f);
+                MoveSound.loose(level, c, ModSounds.HASHIRAMA_C_FECHA);
                 dust(level, c, 3f);
                 boolean in = target.isAlive() && Math.abs(target.getX() - c.x) < half && Math.abs(target.getZ() - c.z) < half && Math.abs(target.getY() - c.y) < 3.5
                         && !held(target);
@@ -343,6 +349,9 @@ public final class Hashirama {
             boolean done = !target.isAlive() || age >= last || !Capture.trapped(target);
             if (target.getHealth() < hp[0] - 0.01f) {
                 hits[0]++;
+                if (hits[0] < 3) {
+                    MoveSound.loose(level, c, ModSounds.HASHIRAMA_C_MURRO, 1, MoveSound.vary());
+                }
             }
             hp[0] = target.getHealth();
             if (hits[0] >= 3) {
@@ -355,7 +364,7 @@ public final class Hashirama {
                 }
                 SubNet.send(level, HsNet.PRISON, id, c, Vec3.ZERO, hits[0] >= 3 ? 1 : 2, 0, 0);
                 if (hits[0] >= 3) {
-                    SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 2f, 0.6f);
+                    MoveSound.loose(level, c, ModSounds.HASHIRAMA_C_ARROMBA, 0.8f, 1.1f);
                 }
                 return true;
             }
@@ -374,7 +383,7 @@ public final class Hashirama {
         SubNet.send(level, HsNet.LANCE, caster.getId(), Combat.handPos(caster), aimDir(caster, target), 0, 0, 0);
         SubCommon.pose(caster, "db.apontar");
         SubCommon.busy(caster, 20);
-        SubCommon.sound(level, caster.position(), SoundEvents.WOOD_HIT, 1.4f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_B_BRACO);
         int fire = 11, stab = fire + 8;
         Vec3[] T0 = {null};
         Tasks.add(age -> {
@@ -388,7 +397,7 @@ public final class Hashirama {
                 Vec3 H = Combat.handPos(caster);
                 T0[0] = target.position().add(0, 1.1 * PU, 0);
                 SubNet.send(level, HsNet.LANCE, caster.getId(), H, T0[0], 1, 0, 0);
-                SubCommon.sound(level, H, SoundEvents.TRIDENT_THROW.value(), 1.6f, 0.5f);
+                MoveSound.loose(level, H, ModSounds.HASHIRAMA_B_LANCA);
                 DbCommon.screen(level, H, 4);
                 return false;
             }
@@ -406,11 +415,12 @@ public final class Hashirama {
                     stun(caster, e, 25);
                     DbCommon.screen(level, Combat.center(e), 17);
                 }
-                SubCommon.sound(level, g, SoundEvents.TRIDENT_HIT, 2f, 0.6f);
+                MoveSound.loose(level, g, ModSounds.HASHIRAMA_B_CRAVA);
             } else {
                 JjCommon.crater(level, g, 1.5 * PU, 0.9, 7);
                 dust(level, g, 4f);
                 splinters(level, T0[0], 5, 8);
+                MoveSound.loose(level, g, ModSounds.HASHIRAMA_B_ERRA);
                 DbCommon.screen(level, g, 4);
             }
             return true;
@@ -426,7 +436,9 @@ public final class Hashirama {
         double RF = 7.5;
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 10);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_SZ_SELO);
         int seal = 8;
+        int[] pollen = {0};
         Map<UUID, float[]> sleep = new HashMap<>();
         Map<UUID, LivingEntity> who = new HashMap<>();
         Set<UUID> struck = new HashSet<>();
@@ -439,7 +451,7 @@ public final class Hashirama {
                 SubNet.send(level, HsNet.FLOWERS, caster.getId(), C, dir, 0, 0, 0);
                 DbCommon.screen(level, C, 4);
                 dust(level, C, 7);
-                SubCommon.sound(level, C, SoundEvents.AZALEA_LEAVES_PLACE, 2f, 0.5f);
+                MoveSound.loose(level, C, ModSounds.HASHIRAMA_SZ_BROTA);
                 Vec3 o = C;
                 for (int i = 0; i < 9; i++) {
                     double an = i / 9.0 * 6.283, r = i == 0 ? 0 : 4.5;
@@ -447,7 +459,14 @@ public final class Hashirama {
                 }
             }
             if (a == 26) {
-                SubCommon.sound(level, C, SoundEvents.SPORE_BLOSSOM_PLACE, 2f, 0.6f);
+                MoveSound.loose(level, C, ModSounds.HASHIRAMA_SZ_ABRE);
+            }
+            if (a == 46) {
+                pollen[0] = MoveSound.held(level, C, ModSounds.HASHIRAMA_SZ_POLEN, 1);
+            }
+            if (a == 176) {
+                MoveSound.release(level, pollen[0]);
+                MoveSound.loose(level, C, ModSounds.HASHIRAMA_SZ_MURCHA);
             }
             double tp = a / 20.0 - 2.3;
             if (tp >= 0 && tp <= 6.5) {
@@ -478,6 +497,7 @@ public final class Hashirama {
                             s[0] = 0.99f;
                         } else {
                             s[1] = 0;
+                            MoveSound.loose(level, e.position(), ModSounds.HASHIRAMA_SZ_DORME);
                             Freeze.hold(e, 24);
                             Stun.apply(e, Math.max(24, JjCommon.control(caster, e, 24)));
                         }
@@ -492,7 +512,7 @@ public final class Hashirama {
                         stun(caster, e, 25);
                         JjCommon.crater(level, p, 1.4 * PU, 1, 8);
                         DbCommon.screen(level, p, 10);
-                        SubCommon.sound(level, p, SoundEvents.WOOD_BREAK, 2f, 0.5f);
+                        MoveSound.loose(level, p, ModSounds.HASHIRAMA_SZ_ESTACA);
                     }
                     if (s[1] > 1.2f) {
                         s[0] = Math.max(0, s[0] - 0.05f);
@@ -552,7 +572,9 @@ public final class Hashirama {
             d.creakAt = d.age;
             SubNet.send(d.level, HsNet.DOME, owner.getId(), d.at, d.side, 1, 0, 0);
             splinters(d.level, owner.position().add(d.side.scale(1.9 * PU)).add(0, 1.2, 0), 3, 6);
-            SubCommon.sound(d.level, d.at, SoundEvents.WOOD_HIT, 2f, 0.4f);
+            MoveSound.loose(d.level, d.at, ModSounds.HASHIRAMA_SX_BATE);
+        } else if (MoveSound.paced(d.level, owner, "hs_dome", 6)) {
+            MoveSound.loose(d.level, d.at, ModSounds.HASHIRAMA_SX_BATE, 0.6f, MoveSound.vary());
         }
         return true;
     }
@@ -571,7 +593,7 @@ public final class Hashirama {
         JjCommon.crater(level, at, 2.6 * PU, 0.5, 6);
         dust(level, at, 3.6f);
         DbCommon.screen(level, at, 4);
-        SubCommon.sound(level, at, SoundEvents.WOOD_PLACE, 2f, 0.5f);
+        MoveSound.loose(level, at, ModSounds.HASHIRAMA_SX_FECHA);
         Tasks.add(age -> {
             d.age = age;
             boolean gone = !caster.isAlive();
@@ -580,7 +602,7 @@ public final class Hashirama {
                 SubNet.send(level, HsNet.DOME, caster.getId(), at, d.side, 2, 0, 0);
                 DbCommon.screen(level, at, 8);
                 dust(level, at.add(d.side.scale(1.9 * PU)), 3);
-                SubCommon.sound(level, at, SoundEvents.WOOD_BREAK, 2.4f, 0.5f);
+                MoveSound.loose(level, at, ModSounds.HASHIRAMA_SX_ESTACAS);
                 for (LivingEntity e : near(level, at, 5.5, 2, 5, caster)) {
                     Vec3 to = SubCommon.flat(e.position().subtract(at));
                     if (to.lengthSqr() > 1.0E-4 && to.normalize().dot(d.side) < 0.1) {
@@ -596,6 +618,7 @@ public final class Hashirama {
             boolean open = d.counterAt >= 0 ? age >= d.counterAt + 38 : d.creakAt < 0 && age >= 52;
             if (open || gone || age > 120) {
                 SubNet.send(level, HsNet.DOME, caster.getId(), at, Vec3.ZERO, 3, 0, 0);
+                MoveSound.loose(level, at, ModSounds.HASHIRAMA_SX_ABRE);
                 DOMES.remove(caster.getId());
                 if (d.release != null) {
                     d.release.run();
