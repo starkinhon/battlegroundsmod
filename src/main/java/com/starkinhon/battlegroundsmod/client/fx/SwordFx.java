@@ -57,6 +57,10 @@ public final class SwordFx {
     private static final float[] WHITE = {1, 1, 1};
 
     private record Sample(double time, Vec3 base, Vec3 tip) {
+        Vec3 dir() {
+            return tip.subtract(base).normalize();
+        }
+
     }
 
     private static final class Trail {
@@ -96,7 +100,7 @@ public final class SwordFx {
             case COLOR -> COLORS.put(entityId, color);
             case GLINT -> GLINTS.add(new Glint(entityId, now));
             case MOON -> {
-                MoonSlashRenderer.receive(pos, dir, (int) a);
+                MoonSlashRenderer.receive(pos, dir, (int) a, entityId);
                 com.starkinhon.battlegroundsmod.client.FormKanji.cast(entityId, 1);
             }
             case MOON_HIT -> MoonSlashRenderer.hit(pos);
@@ -123,6 +127,7 @@ public final class SwordFx {
         ORIGINS.clear();
         MoonSlashRenderer.clear();
         MoonFormsRenderer.clear();
+        com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.clear();
     }
 
     private static Vec3 unit(Vec3 v) {
@@ -320,7 +325,8 @@ public final class SwordFx {
                 continue;
             }
             int color = colorOf(trail.entityId);
-            if (trailShown(trail, camera)) {
+            // during his forms Kokushibo's blade leaves its own steel trail (LuaPele)
+            if (trailShown(trail, camera) && !com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.espada(trail.entityId)) {
                 drawTrail(trail, camera, now, color);
             }
             drawCharge(trail, camera, now, color);
@@ -341,6 +347,42 @@ public final class SwordFx {
         double range = FxConfig.effectRange();
         Sample last = trail.samples.peekLast();
         return range >= Double.MAX_VALUE || last == null || last.base().distanceToSqr(camera) < range * range;
+    }
+
+    // Where this one's blade went in its last ticks, in n + 1 even steps from the oldest: a point near its tip and the way it
+    // points. Null if it left no trail (or trails are off).
+    public static Vec3[][] passou(int entityId, double ticks, int n) {
+        Trail trail = TRAILS.get(entityId);
+        if (trail == null || trail.samples.size() < 2 || !trailShown(trail, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition())) {
+            return null;
+        }
+        List<Sample> s = new ArrayList<>(trail.samples);
+        double now = now(), ate = s.get(s.size() - 1).time(), de = Math.max(now - ticks, s.get(0).time());
+        // only since the swing last turned back: a strip folded over itself isn't a cut
+        for (int i = s.size() - 2; i > 0 && s.get(i).time() > de; i--) {
+            Vec3 b = s.get(i).tip();
+            if (s.get(i + 1).tip().subtract(b).dot(b.subtract(s.get(i - 1).tip())) < 0) {
+                de = s.get(i).time();
+            }
+        }
+        if (ate - de < 0.2 || now - ate > 2) {
+            return null;
+        }
+        Vec3[][] out = new Vec3[n + 1][];
+        int k = 0;
+        for (int i = 0; i <= n; i++) {
+            double t = Mth.lerp(i / (double) n, de, ate);
+            while (k < s.size() - 2 && s.get(k + 1).time() < t) {
+                k++;
+            }
+            Sample a = s.get(Math.max(0, k - 1)), b = s.get(k), c = s.get(k + 1), d = s.get(Math.min(s.size() - 1, k + 2));
+            float u = (float) Mth.clamp((t - b.time()) / Math.max(1.0E-4, c.time() - b.time()), 0, 1);
+            Vec3 base = new Vec3(catmull(a.base(), b.base(), c.base(), d.base(), u, b.base())).add(b.base());
+            // the blade turns: smoothing which way it points (not where its tip is) keeps the sweep round at any frame rate
+            Vec3 dir = new Vec3(catmull(a.dir(), b.dir(), c.dir(), d.dir(), u, Vec3.ZERO)).normalize();
+            out[i] = new Vec3[] {base.add(dir.scale(b.tip().distanceTo(b.base()) * 0.78)), dir};
+        }
+        return out;
     }
 
     // The swept strip, smoothed (Catmull-Rom through the frames' samples) and faded by age and by speed.

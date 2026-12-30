@@ -2,6 +2,7 @@
 // Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 // The dust that opens in a ring, raymarched (from forja/sukuna-remake by extrair-mod.js: change the page, not this file).
+// By hand on 2026-12-30: ponto() asks if it is inside the ring before reading any noise (same picture, far fewer reads).
 float pot(float a,float b){ return pow(max(abs(a),1e-7),b); } vec2 pot(vec2 a,vec2 b){ return pow(max(abs(a),1e-7),b); } vec3 pot(vec3 a,vec3 b){ return pow(max(abs(a),1e-7),b); }
 
 uniform float uT,uBr,uLuz,uAlc,uDark,uRedem,uFrente,uOnda,uOndaF,uBrasa,uR,uBuraco,uVento; uniform vec3 uCam,uBola,uCorL,uImp,uGoku; uniform vec2 uFog; uniform sampler3D uN3; uniform sampler2D uAlt;
@@ -17,7 +18,7 @@ float fbm3(vec3 p){ float s=0.,w=.5; for(int q=0;q<3;q++){ s+=w*gn(p); p=ROT*p*2
 float fbm4(vec3 p){ float s=0.,w=.5; for(int q=0;q<4;q++){ s+=w*gn(p); p=ROT*p*2.03; w*=.5; } return s; }
 uniform vec4 uPo,uPq; void fatia(float o,float d,float a,float b,inout float t0,inout float t1){ d=abs(d)<1e-5?1e-5:d; float u=(a-o)/d, v=(b-o)/d; t0=max(t0,min(u,v)); t1=min(t1,max(u,v)); }
 void recorta(vec3 rd, inout float t0, inout float t1){ float l=uPo.z+1.5*uPq.x; fatia(uCam.y,rd.y,uPq.w,uPq.w+1.5*uPq.x,t0,t1); fatia(uCam.x,rd.x,uPo.x-l,uPo.x+l,t0,t1); fatia(uCam.z,rd.z,uPo.y-l,uPo.y+l,t0,t1); }
-void ponto(vec3 p, float t, out float D, out vec3 C){ D=0.; C=vec3(0.); float E=uPq.x, k=uPo.w/uPq.z; if(k<0.||k>1.) return; vec2 v=p.xz-uPo.xy; float r=length(v), y=(p.y-uPq.w)/E; vec3 g=vec3(v*(1.-.25*k),p.y); float n=gn(vec3(g.xy/E*1.5,p.y/E*2.-uT*.6))*.8+gn(vec3(g.xy/E*3.9,p.y/E*4.4-uT)+4.)*.5; float al=.2+.75*(1.-exp(-uPo.w*5.)); vec2 q=vec2((r-uPo.z)/(E*(.3+.55*k)),(y-al*.35)/(al+.06)); float b=length(q); if(b>1.9) return; float d=ss(0.,.16,.9-b+n*1.2-k*1.7)*ss(1.,.4,k); if(d<.004) return; float s=floor(ss(-.45,.6,n+y*.5)*3.+.5)/3.; C=mix(vec3(.40,.35,.30),vec3(.84,.78,.70),s); D=d*4./E; }
+void ponto(vec3 p, float t, out float D, out vec3 C){ D=0.; C=vec3(0.); float E=uPq.x, k=uPo.w/uPq.z; if(k<0.||k>1.) return; vec2 v=p.xz-uPo.xy; float r=length(v), y=(p.y-uPq.w)/E; vec3 g=vec3(v*(1.-.25*k),p.y); float al=.2+.75*(1.-exp(-uPo.w*5.)); vec2 q=vec2((r-uPo.z)/(E*(.3+.55*k)),(y-al*.35)/(al+.06)); float b=length(q); if(b>min(1.9,2.1-k*1.7)) return; float n=gn(vec3(g.xy/E*1.5,p.y/E*2.-uT*.6))*.8+gn(vec3(g.xy/E*3.9,p.y/E*4.4-uT)+4.)*.5; float d=ss(0.,.16,.9-b+n*1.2-k*1.7)*ss(1.,.4,k); if(d<.004) return; float s=floor(ss(-.45,.6,n+y*.5)*3.+.5)/3.; C=mix(vec3(.40,.35,.30),vec3(.84,.78,.70),s); D=d*4./E; }
 void main(){ vec4 a=uIP*vec4(vT*2.-1.,1.,1.); vec3 rd=normalize(mat3(uIV)*(a.xyz/a.w)); float z=texture(uProf,vT).r; vec4 v=uIP*vec4(vT*2.-1.,z*2.-1.,1.); vec3 wp=(uIV*vec4(v.xyz/v.w,1.)).xyz; float cena=z>=1.?1e4:length(wp-uCam);
  vec3 oc=uCam-uVS.xyz; float b=dot(oc,rd), c=dot(oc,oc)-uVS.w*uVS.w, h=b*b-c; o=vec4(0.); if(h<0.) return; h=sqrt(h); float t0=max(-b-h,0.), t1=min(-b+h,cena); if(rd.y<0.) t1=min(t1,(uCam.y-uPiso)/-rd.y); if(rd.y>0.&&uCam.y<uPiso) t0=max(t0,(uPiso-uCam.y)/rd.y); if(t1<=t0) return;
  recorta(rd,t0,t1); if(t1<=t0) return; float dt=(t1-t0)/float(uPassos), t=t0+dt*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))); float T=1.; vec3 acc=vec3(0.);

@@ -177,7 +177,7 @@ public final class Tinta {
                 LAMINAS.add(l);
             }
         }
-        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0, false));
+        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0, 0));
     }
 
     private static void desenha(Lamina l, double t, Vec3 cam, Vals c) {
@@ -472,7 +472,8 @@ public final class Tinta {
             return 1;
         }
         int l = LevelRenderer.getLightColor(level, BlockPos.containing(p.x, p.y + 1, p.z));
-        float ceu = (l >> 20 & 15) / 15f * UltCena.dia(level), bloco = (l >> 4 & 15) / 15f;
+        // the moon lights too: with only the floor of .16 the dust turned black smoke at night
+        float ceu = (l >> 20 & 15) / 15f * (.35f + .65f * UltCena.dia(level)), bloco = (l >> 4 & 15) / 15f;
         return Mth.clamp(.16f + .84f * Math.max(ceu, bloco * .8f), 0, 1);
     }
 
@@ -597,7 +598,7 @@ public final class Tinta {
     // ---------- the faces a cut has just opened: white hot, cooling (the page's uAceso) ----------
 
     // Where blocks that vanish were cut by him. a null: anywhere within S of the line; else only in the blade's own plane.
-    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia, boolean ouro) {
+    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia, int cor) {
         boolean tem(double t, Vec3 p) {
             if (t < t0 - .2 || t > fim) {
                 return false;
@@ -614,7 +615,7 @@ public final class Tinta {
         }
     }
 
-    private record Vaga(BlockPos pos, double t, boolean ouro) {
+    private record Vaga(BlockPos pos, double t, int cor) {
     }
 
     private static final int FACES = 6000;
@@ -622,26 +623,33 @@ public final class Tinta {
     private static final List<Area> AREAS = new ArrayList<>();
     private static final ArrayDeque<Vaga> VAGAS = new ArrayDeque<>();
     private static Mesh brasas;
-    private static final float[] fPos = new float[FACES * 12], fLado = new float[FACES * 12], fHora = new float[FACES * 4];
+    private static final float[] fPos = new float[FACES * 12], fLado = new float[FACES * 12], fHora = new float[FACES * 8];
     private static int faces, proxima;
     private static Vec3 fAncora = Vec3.ZERO;
     private static double fEpoca, fUltima = -99;
 
     private static void areas(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc, boolean mundo) {
         double t = agora();
-        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, false));
+        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, 0));
     }
 
     // The same for Madara's Susanoo: the stone it opens is born gold.
     static void ouro(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc) {
         double t = agora();
-        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, true));
+        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, 3));
     }
 
     // Blocks that vanish within r of c in the next seconds are his cuts' too.
     public static void corta(Vec3 c, double r, double segundos) {
         double t = agora();
-        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, false));
+        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, 0));
+    }
+
+    // The same for someone else's cuts, in their colour (corte_brasa: 1 the moon's gold, 2 the awakened moon's lilac, 3 Madara's gold): within r
+    // of c, or of the line that runs alc blocks from c along d.
+    static void quente(Vec3 c, Vec3 d, double r, double alc, double segundos, int cor) {
+        double t = agora();
+        AREAS.add(new Area(t, t + segundos, c, d, null, r / (d == null ? 1 : 1.414), alc, 0, cor));
     }
 
     // A block changed (ClientLevelCutMixin): is it one he cut?
@@ -657,7 +665,7 @@ public final class Tinta {
         }
         for (Area a : AREAS) {
             if (a.tem(t, p)) {
-                VAGAS.add(new Vaga(pos.immutable(), t, a.ouro));
+                VAGAS.add(new Vaga(pos.immutable(), t, a.cor));
                 return;
             }
         }
@@ -700,7 +708,8 @@ public final class Tinta {
                     fLado[o + k * 3] = -d.getStepX();
                     fLado[o + k * 3 + 1] = -d.getStepY();
                     fLado[o + k * 3 + 2] = -d.getStepZ();
-                    fHora[proxima * 4 + k] = (float) (g.ouro ? fEpoca - g.t : g.t - fEpoca);
+                    fHora[(proxima * 4 + k) * 2] = (float) (g.t - fEpoca);
+                    fHora[(proxima * 4 + k) * 2 + 1] = g.cor;
                 }
                 proxima = (proxima + 1) % FACES;
                 faces = Math.min(FACES, faces + 1);
@@ -719,11 +728,11 @@ public final class Tinta {
                     ix[q + 4] = b + 3;
                     ix[q + 5] = b;
                 }
-                brasas = new Mesh(ix).data(0, 3, fPos).data(3, 3, fLado).data(4, 1, fHora);
+                brasas = new Mesh(ix).data(0, 3, fPos).data(3, 3, fLado).data(4, 2, fHora);
             }
             brasas.change(0, faces * 12);
             brasas.change(3, faces * 12);
-            brasas.change(4, faces * 4);
+            brasas.change(4, faces * 8);
             brasas.usa = faces * 6;
         }
     }
@@ -745,7 +754,7 @@ public final class Tinta {
         }
         olho(BRASA, fAncora, cam);
         BRASA.set("uK", (float) (t - fEpoca));
-        UltGl.mesh("sukuna_brasa", brasas, 0, UltGl.ALFA, c, BRASA);
+        UltGl.mesh("corte_brasa", brasas, 0, UltGl.ALFA, c, BRASA);
     }
 
     // ---------- the screen ----------
@@ -886,11 +895,11 @@ public final class Tinta {
 
     // ---------- the shapes ----------
 
-    private interface Ponto {
+    interface Ponto {
         float[] em(double a, double b);
     }
 
-    private static Mesh grade(int ns, int nc, Ponto f) {
+    static Mesh grade(int ns, int nc, Ponto f) {
         float[] p = new float[(ns + 1) * (nc + 1) * 3];
         int[] ix = new int[ns * nc * 6];
         int q = 0, L = nc + 1;
@@ -969,7 +978,7 @@ public final class Tinta {
         return seg == 3 ? m.data(5, 4, coluna(p, 9, 4)) : m;
     }
 
-    private static float[] coluna(List<float[]> p, int de, int n) {
+    static float[] coluna(List<float[]> p, int de, int n) {
         float[] o = new float[p.size() * n];
         for (int i = 0; i < p.size(); i++) {
             System.arraycopy(p.get(i), de, o, i * n, n);
