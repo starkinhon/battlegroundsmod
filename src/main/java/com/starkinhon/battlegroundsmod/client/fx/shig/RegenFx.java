@@ -14,6 +14,8 @@ import org.joml.Vector3f;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.starkinhon.battlegroundsmod.client.fx.ult.ShigCarne;
+import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 
 import net.minecraft.client.Minecraft;
@@ -159,7 +161,7 @@ public final class RegenFx {
         ACTIVE.values().removeIf(r -> time(r, now) > LEN + 0.2f);
         var me = Minecraft.getInstance().player;
         R r = me == null ? null : ACTIVE.get(me.getId());
-        if (r != null) {
+        if (r != null && !ShigPele.on()) {
             float t = time(r, now);
             float v = (0.25f + 0.75f * hb(t)) * (1 - ShigDraw.smooth((t - 3.6f) / 0.6f));
             ScreenFx.vignette(0xB0101A, 0.55f * v, 3);
@@ -173,6 +175,9 @@ public final class RegenFx {
         R r = ACTIVE.get(event.getEntity().getId());
         if (r == null || !(event.getRenderer().getModel() instanceof HumanoidModel<?> m)) {
             return;
+        }
+        if (ShigPele.on() && time(r, ShigFx.clock()) > 2.75f) {
+            return; // the skin is all back: the game draws his arm again
         }
         m.rightArm.visible = false;
         if (m instanceof PlayerModel<?> p) {
@@ -204,7 +209,7 @@ public final class RegenFx {
         if (pm != null) {
             pm.rightSleeve.visible = true;
         }
-        if (skin > 0.001f) {
+        if (skin > 0.001f && !ShigPele.on()) {
             ResourceLocation tex = ((LivingEntityRenderer) event.getRenderer()).getTextureLocation(e);
             var buf = event.getMultiBufferSource().getBuffer(RenderType.entityTranslucent(tex));
             float ys = m.rightArm.yScale;
@@ -227,12 +232,15 @@ public final class RegenFx {
         r.body = new Matrix4f(ps.last().pose());
         ps.popPose();
         ps.popPose();
+        if (ShigPele.on() && t < 3.4f) {
+            ShigCarne.pose(e, t, hb(t) * (1 - ShigDraw.smooth((t - 3.2f) / 0.8f)), r.arm, r.body, m, ((LivingEntityRenderer) event.getRenderer()).getTextureLocation(e));
+        }
     }
 
     // ---------- drawing (with the world effects, from the matrices read above) ----------
 
     static void render(Vec3 camera) {
-        if (ACTIVE.isEmpty()) {
+        if (ACTIVE.isEmpty() || ShigPele.on()) {
             return;
         }
         double now = ShigFx.clock();

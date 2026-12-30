@@ -31,7 +31,12 @@ final class Lascas {
 
     // Round a point of the ground: how many, how far out, when the first one starts (each later the further it is).
     Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca) {
-        this(semente, meio, quantas, raio, comeca, 1.6f, 1.5f, 13, .18f, .5f);
+        this(semente, meio, quantas, raio, comeca, 1, 1);
+    }
+
+    // tam, alto: smaller stones that don't go so high (1 = the big attacks')
+    Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca, float tam, float alto) {
+        this(semente, meio, quantas, raio, comeca, 1.6f * alto, 1.5f * alto, 13 * alto, .18f * tam, .5f * tam);
     }
 
     // ... and within how long they all go, how high (at least, and up to how much more) and how big.
