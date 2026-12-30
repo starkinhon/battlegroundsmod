@@ -20,9 +20,10 @@ vec3 vapor(float l){ l=clamp(l,0.,1.); float s=mix(floor(l*4.+.5)/4.,l,.35); ret
 vec3 terra(float l){ l=clamp(l,0.,1.); float s=mix(floor(l*4.+.5)/4.,l,.35); return mix(mix(vec3(.33,.27,.21),vec3(.68,.59,.47),ss(.05,.5,s)),vec3(.98,.93,.82),ss(.5,1.,s)); }
 void fatia(float o,float d,float a,float b,inout float t0,inout float t1){ d=abs(d)<1e-5?1e-5:d; float u=(a-o)/d, v=(b-o)/d; t0=max(t0,min(u,v)); t1=min(t1,max(u,v)); }
 uniform vec4 uSo; uniform float uTe; void recorta(vec3 rd, inout float t0, inout float t1){ fatia(uCam.y,rd.y,-1.2,5.5,t0,t1); fatia(uCam.x,rd.x,-8.5,8.5,t0,t1); fatia(uCam.z,rd.z,uSo.x+.8,uSo.x+20.,t0,t1); }
-void ponto(vec3 p, float t, out float D, out vec3 C){ D=0.; C=vec3(0.); float z=p.z-uSo.x-1.2; if(z<0.) return; float x=abs(p.x), s=sign(p.x); float ra=uSo.y*ss(9.5,6.,z)*ss(0.,1.2,z); vec3 g=vec3(p.x*.55-s*uSo.w*1.2,p.y*.7-uSo.w*1.4,z*.34-uSo.w*2.6); float n=gn(g)*.9+gn(g*2.3+3.)*.5+gn(g*5.+7.)*.24;
- float c1=.65+z*.17, d1=1.-length(vec2((x-c1)/(.34+.09*z),(p.y-.15)/(.35+.13*z)))+n*.95; float d=ss(0.,.3,d1)*ra*.75;
- if(uSo.z>0.){ float q=uSo.z, id=q-z/52.; if(id>0.){ float k=id/1.75, ab=1.-exp(-id*4.2); float H=(.7+.16*z)*(1.+1.5*ab), c2=(.5+.10*z)+(1.6+.20*z)*ab; float e=1.-length(vec2((x-c2)/(.55+.09*z+.9*ab),(p.y-H*.38)/(H*.72))); d1=e+n*1.05-k*2.1; d=max(d,ss(0.,.28,d1)*ss(1.,.55,k)*ss(18.,12.,z)*1.1); } }
+void ponto(vec3 p, float t, out float D, out vec3 C){ D=0.; C=vec3(0.); float z=p.z-uSo.x-1.2; if(z<0.) return; float x=abs(p.x), s=sign(p.x); float ra=uSo.y*ss(9.5,6.,z)*ss(0.,1.2,z); vec3 g=vec3(p.x*.55-s*uSo.w*1.2,p.y*.7-uSo.w*1.4,z*.34-uSo.w*2.6); float n=0., d2=-9., dd=0., d=0.;
+ float c1=.65+z*.17, d1=1.-length(vec2((x-c1)/(.34+.09*z),(p.y-.15)/(.35+.13*z))); if(ra<=.004) d1=-9.;
+ if(uSo.z>0.){ float q=uSo.z, id=q-z/52.; if(id>0.){ float k=id/1.75, ab=1.-exp(-id*4.2); float H=(.7+.16*z)*(1.+1.5*ab), c2=(.5+.10*z)+(1.6+.20*z)*ab; float e=1.-length(vec2((x-c2)/(.55+.09*z+.9*ab),(p.y-H*.38)/(H*.72))); dd=ss(1.,.55,k)*ss(18.,12.,z)*1.1; if(dd>0.) d2=e-k*2.1; } }
+ if(max(d1,d2)<-1.7) return; n=gn(g)*.9+gn(g*2.3+3.)*.5+gn(g*5.+7.)*.24; d=max(ss(0.,.3,d1+n*.95)*ra*.75,ss(0.,.28,d2+n*1.05)*dd);
  if(d<.004) return; C=terra(.42+n*.55+p.y*.13); D=d*1.7*uTe; }
 void main(){ vec4 a=uIP*vec4(vT*2.-1.,1.,1.); vec3 rd=normalize(mat3(uIV)*(a.xyz/a.w)); float z=texture(uProf,vT).r; vec4 v=uIP*vec4(vT*2.-1.,z*2.-1.,1.); vec3 wp=(uIV*vec4(v.xyz/v.w,1.)).xyz; float cena=z>=1.?1e4:length(wp-uCam);
  vec3 oc=uCam-uVS.xyz; float b=dot(oc,rd), c=dot(oc,oc)-uVS.w*uVS.w, h=b*b-c; o=vec4(0.); if(h<0.) return; h=sqrt(h); float t0=max(-b-h,0.), t1=min(-b+h,cena); if(rd.y<0.) t1=min(t1,(uCam.y-uPiso)/-rd.y); if(rd.y>0.&&uCam.y<uPiso) t0=max(t0,(uPiso-uCam.y)/rd.y); if(t1<=t0) return;

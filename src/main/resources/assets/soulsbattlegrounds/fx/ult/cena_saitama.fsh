@@ -35,7 +35,7 @@ float fb(vec3 p){ return texture(uN3,p).r*.55+texture(uN3,p*2.1+.3).g*.3+texture
 vec3 brilho(vec3 d){ float g=max(dot(d,normalize(uBola-uCam)),0.), k=max(dot(d,normalize(uBola2-uCam)),0.); return uCorL*uLuz*(.1+.25*uDark)*(pot(g,7.)*.42+pot(g,60.)*.5)+uCorL2*uLuz2*(.1+.25*uDark)*(pot(k,7.)*.42+pot(k,60.)*.5); }
 // the ceiling of clouds, laid over the real sky (gCena)
 vec3 ceu(vec3 d){ vec3 s; d=gira(d);
- float y=max(d.y,0.); vec3 dia=azul(d); vec2 c0=planoR(d,96.); dia=mix(dia,vec3(1.),bloco(planoR(d,104.))*some(d,104.)*(uMo.z>0.?0.:1.)); dia=mix(dia,vec3(1.,.97,.82),solQ(d));
+ float y=max(d.y,0.); vec3 dia=azul(d); vec2 c0=planoR(d,96.); dia=mix(dia,vec3(1.),bloco(planoR(d,104.))*some(d,104.)*(uMo.z>0.?0.:1.)); dia=mix(dia,vec3(1.,.97,.82),solQ(d)); if(uMo.x<=0.) return max(dia,vec3(0.));
  vec3 e=vec3(c0*.0046,.3+uT*.010); vec3 w=texture(uN3,e*.7).rgb-.5; float n=fb(e+w*.22), n2=fb(vec3(c0*.016,.7)+w*.3); float al=n*.65+n2*.35; float ton=ss(.42,.435,al)*.5+ss(.51,.525,al)*.3+ss(.59,.605,al)*.2; vec3 f=mix(vec3(.15,.17,.21),vec3(.60,.63,.67),mix(ton,ss(.34,.66,al),.45)); f=mix(vec3(.52,.55,.59),f,some(d,96.)); float r=length(c0)*.0055, ab=ss(uMo.x*1.35-.25,uMo.x*1.35,1.-r*.55+(n2-.5)*.9);
  float ic=1.; if(uMo.z>0.){ vec2 q=c0-uMc; float R=length(q), x; if(uMo.w<.5) x=R-uMo.z+(n2-.5)*uMo.z*.35+(n-.5)*30.; else { float an=abs(atan(q.x,q.y)); x=max((an-.62)*max(R,30.)+(n2-.5)*(14.+R*.07),(R-uMo.z)*.6+(n-.5)*60.); } float bo=uMo.w<.5?4.:4.+R*.05; ic=ss(-bo,bo,x); f+=vec3(1.,.96,.88)*exp(-max(x,0.)*.045)*(.12+.42*ss(.4,.6,al)); f=mix(f,vec3(1.),ss(9.,0.,x)*.6); if(d.y<.03) ic=mix(1.,ic,ss(.0,.03,d.y)); }
  s=mix(dia,f*mix(1.,.45,(1.-uDia)),(1.-ab)*step(.001,uMo.x)*ss(0.,.12,uMo.x)*ic);
@@ -50,6 +50,6 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); gCena=texelFetch(uCena,px,0).rgb; 
  vec3 vN=face(px,vW,z); float corpo=0.; for(int i=0;i<uCorpos;i++){ vec3 q=vW-uCorpo[i].xyz; if(q.y>-.02&&q.y<uCorpo[i].w+.45&&length(q.xz)<.95&&!(q.y<.06&&vN.y>.9)) corpo=1.; }
  vec3 bl=floor(vW-vN*.5)+.5; vec3 c=ilumina(gCena,vW+vN*.01,vN,1.,1.,corpo>.5?.25:1.);
 
- float f=ss(uLonge.x,uLonge.y,length(vW.xz-uCam.xz)); vec3 fg=uFogE; vec3 v=normalize(vW-uCam); fg+=uCorL*.16*uLuz*pot(max(dot(v,normalize(uBola-uCam)),0.),6.); c=mix(c,fg,f*uDark); c=mix(c,ceu(normalize(vec3(d.x,max(d.y,.015),d.z))),ss(.5,1.,f)*(1.-corpo));
+ float f=ss(uLonge.x,uLonge.y,length(vW.xz-uCam.xz)); vec3 fg=uFogE; vec3 v=normalize(vW-uCam); fg+=uCorL*.16*uLuz*pot(max(dot(v,normalize(uBola-uCam)),0.),6.); c=mix(c,fg,f*uDark); if(f>.5&&corpo<1.) c=mix(c,ceu(normalize(vec3(d.x,max(d.y,.015),d.z))),ss(.5,1.,f)*(1.-corpo));
  c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.95,.94,1.),uCinza*(corpo>.5?.25:1.));
  o=vec4(max(c,vec3(0.)),1.); }
