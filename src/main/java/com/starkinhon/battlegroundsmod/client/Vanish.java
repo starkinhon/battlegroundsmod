@@ -13,6 +13,9 @@ import net.neoforged.neoforge.client.event.RenderLivingEvent;
 public final class Vanish {
     private static final Map<Integer, Long> HIDDEN = new HashMap<>();
 
+    // A copy of the body is being taken (fx/ult/GokuPecas.Corpo): nothing reaches the screen, so it may be seen.
+    public static boolean mostra;
+
     private Vanish() {
     }
 
@@ -33,7 +36,7 @@ public final class Vanish {
 
     public static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
         Long until = HIDDEN.get(event.getEntity().getId());
-        if (until == null) {
+        if (until == null || mostra) {
             return;
         }
         if (event.getEntity().level().getGameTime() >= until) {

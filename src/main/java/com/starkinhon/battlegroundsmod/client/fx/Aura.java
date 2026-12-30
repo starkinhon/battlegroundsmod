@@ -700,6 +700,24 @@ public final class Aura {
         return true;
     }
 
+    // The body as it is posed now, given to whoever wants its points (fx/ult/GokuPecas): nothing is drawn. Only what wears its skin.
+    public static void copia(LivingEntity entity, Vec3 rel, float partial, VertexConsumer para) {
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        ResourceLocation pele = pele(dispatcher, entity);
+        boolean antes = drawing;
+        drawing = true;
+        try {
+            draw(dispatcher, entity, rel, partial, type -> pele.equals(FxRenderTypes.textureOf(type)) ? para : new Nothing());
+        } finally {
+            drawing = antes;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ResourceLocation pele(EntityRenderDispatcher dispatcher, LivingEntity entity) {
+        return ((net.minecraft.client.renderer.entity.EntityRenderer<LivingEntity>) dispatcher.getRenderer(entity)).getTextureLocation(entity);
+    }
+
     private static void draw(EntityRenderDispatcher dispatcher, LivingEntity entity, Vec3 rel, float partial) {
         MultiBufferSource mask = type -> {
             ResourceLocation texture = FxRenderTypes.textureOf(type);
@@ -714,6 +732,10 @@ public final class Aura {
             }
             return buffers.getBuffer(FxRenderTypes.auraMask(texture));
         };
+        draw(dispatcher, entity, rel, partial, mask);
+    }
+
+    private static void draw(EntityRenderDispatcher dispatcher, LivingEntity entity, Vec3 rel, float partial, MultiBufferSource mask) {
         int hurtTime = entity.hurtTime;
         entity.hurtTime = 0;
         // No shadow: with Sodium/Iris installed the blob shadow under the feet reached this redirect with the body's own

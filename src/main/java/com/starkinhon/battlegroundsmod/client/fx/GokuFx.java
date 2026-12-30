@@ -14,6 +14,7 @@ import java.util.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.client.Vanish;
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
 import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
@@ -161,7 +162,9 @@ public final class GokuFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         long now = ScreenFx.now();
-        if (kind == GokuNet.CHARGE) {
+        if (kind == GokuNet.CENA) {
+            UltCena.goku(id, (int) a % 100, (int) a / 100, pos, dir, b, c);
+        } else if (kind == GokuNet.CHARGE) {
             Charge ch = CHARGES.get(id);
             if (ch == null) {
                 if (c >= 1) {
@@ -568,7 +571,12 @@ public final class GokuFx {
 
     private static Light light(float partial) {
         Light best = null;
-        for (Charge ch : CHARGES.values()) {
+        for (Map.Entry<Integer, Charge> e : CHARGES.entrySet()) {
+            Charge ch = e.getValue();
+            if (UltCena.guarda(SubNet.KI_BALL, e.getKey())) {
+                // the new Kamehameha lights the place itself
+                continue;
+            }
             float amt = ch.ambPrev + (ch.amb - ch.ambPrev) * partial;
             if (ch.pos != null && amt > 0.002f && (best == null || amt > best.amt)) {
                 best = new Light(ch.pos, ch.red ? LIGHT_RED : LIGHT_BLUE, amt, 11, 0.42f, 0);

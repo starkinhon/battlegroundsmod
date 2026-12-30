@@ -364,6 +364,30 @@ public final class UltCena {
         }
     }
 
+    // The SubAlma Goku (GokuNet.CENA), and whoever fights with his moves.
+    public static void goku(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
+        double now = agora();
+        AtoGoku a = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f)) {
+                a = g;
+            }
+        }
+        if (a == null) {
+            if (fase == 0 && freeza() && (a = AtoGoku.novo(golpe, id, pos, dir, b, c, now)) != null) {
+                poe(a);
+            }
+            return;
+        }
+        a.ouve(now);
+        if (fase == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.CORTOU) {
+            a.corta(now);
+        } else {
+            // another level of the Kaioken goes on with the act that is up
+            a.fase(fase == 0 ? 2 : fase, pos, dir, b, c);
+        }
+    }
+
     // Toji, the final boss (TjNet.CENA), the same way.
     public static void toji(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
         double now = agora();
@@ -477,7 +501,7 @@ public final class UltCena {
             return false;
         }
         for (UltAto a : ATOS) {
-            if (a instanceof AtoFreeza f && f.guarda(kind, id)) {
+            if (a instanceof AtoFreeza f && f.guarda(kind, id) || a instanceof AtoGoku g && g.guarda(kind, id)) {
                 return true;
             }
         }

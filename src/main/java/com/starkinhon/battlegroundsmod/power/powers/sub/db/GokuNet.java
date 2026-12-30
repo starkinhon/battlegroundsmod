@@ -2,6 +2,12 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.sub.db;
 
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
 // Goku's own look, approved by Stark on the preview (2026-11-29, goku-previa: "agora sim garotao, perfeito"): the
 // Kamehameha's charge as light rays and threads in place of the aura, and the Kaioken's thin liquid outline on the body.
 // SubNet kinds in their own range 680-699 (faixas memory), drawn by client/fx/GokuFx. The Genki Dama's extras (motes,
@@ -14,8 +20,30 @@ public final class GokuNet {
     public static final int CHARGE = 680;
     // The Kaioken's outline on id's body: a = how many ticks it stays at most (0 takes it off now).
     public static final int OUTLINE = 681;
+    // The new look of his moves (client/fx/ult/AtoGoku, forja/goku-remake): id = who, a = move + 100 * moment, pos, dir, b and c as
+    // each move says. Moment 0 starts it.
+    public static final int CENA = 682;
+    public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
+    // The moment that says the move was cut short.
+    public static final int CORTOU = 9;
+    // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.
+    public static final int SELO = -7682;
     public static final int LAST = 699;
 
     private GokuNet() {
+    }
+
+    // Everything sent inside carries the mark.
+    static void velho(Runnable manda) {
+        SubNet.selo = SELO;
+        try {
+            manda.run();
+        } finally {
+            SubNet.selo = 0;
+        }
+    }
+
+    static void cena(ServerLevel level, LivingEntity dono, int golpe, int momento, Vec3 pos, Vec3 dir, float b, float c) {
+        SubNet.send(level, CENA, dono.getId(), pos, dir, golpe + 100 * momento, b, c);
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 // Where an effect that follows an entity is this frame: a point on its body (seguir) and where it looks.
-final class FxAnchor {
+public final class FxAnchor {
     private FxAnchor() {
     }
 
@@ -37,7 +37,7 @@ final class FxAnchor {
     }
 
     // True when this is the camera's own body seen from inside (first person).
-    static boolean firstPersonSelf(int id) {
+    public static boolean firstPersonSelf(int id) {
         Minecraft mc = Minecraft.getInstance();
         return id >= 0 && mc.getCameraEntity() != null && mc.getCameraEntity().getId() == id && mc.options.getCameraType().isFirstPerson();
     }
