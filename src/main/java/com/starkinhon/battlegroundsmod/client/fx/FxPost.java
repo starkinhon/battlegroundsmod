@@ -31,6 +31,7 @@ public final class FxPost {
 
     private static TextureTarget scene;
     private static TextureTarget glow;
+    private static TextureTarget foto;
     private static TextureTarget bleachGlow;
     private static TextureTarget auraMask;
     private static TextureTarget kaioMask;
@@ -85,6 +86,18 @@ public final class FxPost {
     // The world as it was when this frame's effects began (UltCena repaints it).
     public static int sceneColor() {
         return depthThisFrame && scene != null ? scene.getColorTextureId() : 0;
+    }
+
+    // The picture as it is right now, at half its size, kept until the next one is taken (the mirror of Kyoka Suigetsu).
+    public static int fotografa() {
+        RenderTarget main = main();
+        int w = Math.max(1, main.width / 2), h = Math.max(1, main.height / 2);
+        foto = fit(foto, w, h, false);
+        GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, foto.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, w, h, GL_COLOR_BUFFER_BIT, org.lwjgl.opengl.GL11.GL_LINEAR);
+        main.bindWrite(false);
+        return foto.getColorTextureId();
     }
 
     private static void copyColor() {

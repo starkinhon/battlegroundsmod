@@ -65,6 +65,8 @@ public final class ShoulderCam {
     private static double side = 1;
     private static double reachShoulder = 1;
     private static double reachBehind = 1;
+    // how far up it went to see over what stands between it and their face
+    private static double lift;
     // The last frame's camera and aimed point (the crosshair is drawn from them), and the field of view it used.
     private static Vec3 aimPoint = Vec3.ZERO;
     private static Vec3 camPosition = Vec3.ZERO;
@@ -135,14 +137,23 @@ public final class ShoulderCam {
         double out = SIDE * side, high = UP;
         float tilt = 0;
         Vec3 view = look, viewUp = up, orbit = look;
+        float round = 0;
         float[] ult = GearCamera.add(partialTick, reachBehind);
         if (ult != null) {
             back += ult[0];
             out += ult[1] * side;
             high += ult[2];
             float pitch = player.getViewXRot(partialTick), turn = player.getViewYRot(partialTick);
+            round = (float) Math.toDegrees(ult[5]);
+            if (round != 0) {
+                // round to their front, looking level: the shoulder turns with it
+                turn += round;
+                pitch *= 1 - Math.min(1, Math.abs(ult[5]));
+                left = Vec3.directionFromRotation(0, turn - 90);
+                up = Vec3.directionFromRotation(pitch - 90, turn);
+            }
             tilt = Math.min(ult[3], pitch + 85);
-            tilt = Math.max(tilt, Math.max(-15, pitch - 85));
+            tilt = Math.max(tilt, Math.max(round == 0 ? -15 : -30, pitch - 85));
             view = Vec3.directionFromRotation(pitch - tilt, turn);
             viewUp = Vec3.directionFromRotation(pitch - tilt - 90, turn);
             orbit = Vec3.directionFromRotation(pitch - tilt * ult[4], turn);
@@ -155,6 +166,24 @@ public final class ShoulderCam {
         Vec3 pivot = eye.add(shoulder.scale(reachShoulder));
         reachBehind = ease(reachBehind, freeFraction(mc, player, pivot, behind), dt);
         Vec3 position = pivot.add(behind.scale(reachBehind));
+        // looking at their face: up over whatever stands in between (the ground an attack left standing), a little more down
+        double over = 0;
+        if (Math.abs(round) > 30) {
+            while (over < 4 && freeFraction(mc, player, eye, position.add(0, over, 0).subtract(eye)) < 0.97) {
+                over += 0.8;
+            }
+            if (over > 0 && freeFraction(mc, player, position, new Vec3(0, over, 0)) < 0.97) {
+                over = 0;
+            }
+        }
+        lift = wasActive ? lift + (over - lift) * (1 - Math.exp(-dt * 7)) : over;
+        float down = lift < 0.01 ? 0 : (float) Math.toDegrees(Math.atan2(lift, Math.max(2, back))) * 0.9f;
+        position = position.add(0, lift, 0);
+        if (down > 0) {
+            float p = player.getViewXRot(partialTick) * (1 - Math.min(1, Math.abs(round) * Mth.DEG_TO_RAD)) - tilt + down, t = player.getViewYRot(partialTick) + round;
+            view = Vec3.directionFromRotation(p, t);
+            viewUp = Vec3.directionFromRotation(p - 90, t);
+        }
         hideBody = position.distanceTo(eye) < HIDE_BODY;
 
         // the point the player's own look hits (from the real eyes, the ones the game aims from, not the smoothed ones
@@ -166,8 +195,8 @@ public final class ShoulderCam {
         camLeft = left;
         camUp = viewUp;
         active = true;
-        float yaw = player.getViewYRot(partialTick);
-        float pitch = player.getViewXRot(partialTick) - tilt;
+        float yaw = player.getViewYRot(partialTick) + round;
+        float pitch = player.getViewXRot(partialTick) * (1 - Math.min(1, Math.abs(round) * Mth.DEG_TO_RAD)) - tilt + down;
         return new Pose(position, yaw, pitch);
     }
 

@@ -125,7 +125,10 @@ public final class Warm {
             case "gilgamesh" -> GgGl.warm();
             case "jinwoo" -> JwWarm.start();
             case "kakashi" -> EscModel.warm("kakashi_susanoo");
-            case "manipulator" -> EscModel.warm("dragao_aizen");
+            case "manipulator" -> {
+                EscModel.warm("dragao_aizen");
+                AizenDragao.aquece();
+            }
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");
             case "sukuna" -> ShrineModel.warm();
