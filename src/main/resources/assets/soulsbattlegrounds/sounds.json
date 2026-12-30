@@ -5698,6 +5698,189 @@
       }
     ]
   },
+  "sukuna_aberta_gesto": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gesto",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gesto"
+    ]
+  },
+  "sukuna_aberta_preto": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_preto",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_preto"
+    ]
+  },
+  "sukuna_aberta_maos": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_maos",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_maos"
+    ]
+  },
+  "sukuna_aberta_pilares": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_pilares",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_pilares"
+    ]
+  },
+  "sukuna_aberta_fecha": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_fecha",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_fecha"
+    ]
+  },
+  "sukuna_aberta_incha": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_incha",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_incha"
+    ]
+  },
+  "sukuna_aberta_estoura": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_estoura",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_estoura"
+    ]
+  },
+  "sukuna_aberta_queda": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_queda",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_queda"
+    ]
+  },
+  "sukuna_aberta_caveiras": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_caveiras",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_caveiras"
+    ]
+  },
+  "sukuna_aberta_cidade": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_cidade",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_cidade"
+    ]
+  },
+  "sukuna_aberta_corte": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_corte",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_corte"
+    ]
+  },
+  "sukuna_aberta_desliza": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_desliza",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_desliza"
+    ]
+  },
+  "sukuna_aberta_chuva": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_chuva",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_chuva"
+    ]
+  },
+  "sukuna_aberta_come": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_come",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_come"
+    ]
+  },
+  "sukuna_aberta_pouso": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_pouso",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_pouso"
+    ]
+  },
+  "sukuna_aberta_gigante_1": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gigante",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gigante_1"
+    ]
+  },
+  "sukuna_aberta_gigante_2": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gigante",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gigante_2"
+    ]
+  },
+  "sukuna_aberta_gigante_3": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gigante",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gigante_3"
+    ]
+  },
+  "sukuna_aberta_gigante_4": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gigante",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gigante_4"
+    ]
+  },
+  "sukuna_aberta_gigante_5": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_gigante",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_gigante_5"
+    ]
+  },
+  "sukuna_aberta_ceu_1": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_ceu",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_ceu_1"
+    ]
+  },
+  "sukuna_aberta_ceu_2": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_ceu",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_ceu_2"
+    ]
+  },
+  "sukuna_aberta_ceu_3": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_ceu",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_ceu_3"
+    ]
+  },
+  "sukuna_aberta_laminas": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_laminas",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_laminas",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_aberta_fundo": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_fundo",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_fundo",
+        "stream": true
+      }
+    ]
+  },
+  "sukuna_aberta_fim": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_fim",
+    "sounds": [
+      "soulsbattlegrounds:sukuna/aberta_fim"
+    ]
+  },
+  "sukuna_aberta_pega": {
+    "subtitle": "subtitles.soulsbattlegrounds.sukuna_aberta_pega",
+    "sounds": [
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_pega_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_pega_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_pega_3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "soulsbattlegrounds:sukuna/aberta_pega_4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
   "sukuna_dominio_cortes": {
     "subtitle": "subtitles.soulsbattlegrounds.sukuna_dominio_cortes",
     "sounds": [

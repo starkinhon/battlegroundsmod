@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -31,6 +32,7 @@ import com.starkinhon.battlegroundsmod.power.powers.DomainEscape;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.VazioRelampago;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
@@ -39,8 +41,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -202,7 +202,6 @@ public final class ShrineOpen {
         Freeze.place(caster, center, active.yaw, 0);
         Freeze.face(caster, active.yaw, 0);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), POSE, false));
-        level.playSound(null, center.x, center.y, center.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 1.4f, 0.6f);
         tell(active);
         Tasks.addLasting(age -> tick(active, age), () -> finish(active));
         return true;
@@ -458,6 +457,7 @@ public final class ShrineOpen {
         int tier = Tiers.of(active.caster);
         double life = Tiers.playerHealth(tier) / Tiers.damageMultiplier(active.caster) / (1 - Tiers.resistance(tier));
         float cut = (float) (life * CUT_SHARE), clivar = (float) (life * CLIVAR_SHARE);
+        int mobs = 0;
         for (LivingEntity v : List.copyOf(active.caught)) {
             if (!v.isAlive() || v.isRemoved() || v.level() != active.level) {
                 continue;
@@ -468,7 +468,10 @@ public final class ShrineOpen {
             if (Math.floorMod(p + v.getId(), CLIVAR_EVERY) == 0) {
                 Combat.hurtQuiet(active.caster, v, clivar);
                 Vimana.carved(v);
-                active.level.playSound(null, v.getX(), v.getY() + 1, v.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.6f + 0.3f * (p % 3));
+                // every player is heard, of a crowd of mobs only a couple at a time
+                if (v instanceof Player || mobs++ < 2) {
+                    MoveSound.loose(active.level, v.position().add(0, 1, 0), ModSounds.SUKUNA_ABERTA_PEGA, 0.8f, MoveSound.vary());
+                }
             }
         }
     }

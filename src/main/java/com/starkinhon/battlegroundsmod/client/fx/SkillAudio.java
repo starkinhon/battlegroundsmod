@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.DoubleSupplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -48,6 +49,15 @@ public final class SkillAudio {
         play(key, sound);
     }
 
+    // A loop that lies under a scene, its loudness (0 to 1) read every tick, until stop(key).
+    public static void bed(Object key, ResourceLocation id, DoubleSupplier volume) {
+        // never quite 0: the game does not start a silent sound
+        Fading sound = new Fading(id, .01f, 1, RandomSource.create().nextLong(), null);
+        sound.loop(true);
+        sound.live = volume;
+        play(key, sound);
+    }
+
     // How long a cut-off sound takes to fade away: short enough to read as a cut, long enough not to click (Stark
     // 2026-12-02: the domain's sounds had to stop clean when it is closed or broken).
     private static final int FADE_TICKS = 4;
@@ -56,7 +66,8 @@ public final class SkillAudio {
 
     // A move's sound that can fade out instead of stopping dead.
     private static final class Fading extends AbstractTickableSoundInstance {
-        private final float full;
+        private float full;
+        private DoubleSupplier live;
         private int fade = -1;
         private int fadeTicks = FADE_TICKS;
 
@@ -89,6 +100,9 @@ public final class SkillAudio {
         @Override
         public void tick() {
             if (fade < 0) {
+                if (live != null) {
+                    volume = full = Math.max(.01f, (float) live.getAsDouble());
+                }
                 return;
             }
             fade++;

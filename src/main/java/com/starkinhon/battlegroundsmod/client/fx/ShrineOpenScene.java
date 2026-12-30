@@ -23,7 +23,6 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ClipContext;
@@ -55,9 +54,10 @@ public final class ShrineOpenScene {
         public final Vec3 left, front;
         final double start;
         final ShrineSliceFx slices = new ShrineSliceFx(this);
+        final ShrineOpenSound sound = new ShrineOpenSound(this);
         double closeAt = -1, goneAt = -1, closedAt;
         double before;
-        boolean camera, hidden, raining;
+        boolean camera, hidden;
         Vec3 fromPos;
         float fromYaw, fromPitch;
 
@@ -68,7 +68,8 @@ public final class ShrineOpenScene {
             this.start = start;
             front = Vec3.directionFromRotation(0, yaw);
             left = new Vec3(front.z, 0, -front.x);
-            before = at(now() - start);
+            // just opened: from before the first moment, which is not to be missed
+            before = now() - start < 10 ? 0 : at(now() - start);
         }
 
         // A point of the preview (x to his left, y up, z ahead) in the world.
@@ -207,14 +208,10 @@ public final class ShrineOpenScene {
     }
 
     private static void drop(Open o) {
-        SkillAudio.stop(rainKey(o));
+        o.sound.stop();
         endCamera(o);
         shown(o);
         o.slices.close();
-    }
-
-    private static Object rainKey(Open o) {
-        return "sukuna_open_rain:" + o.caster;
     }
 
     public static void clear() {
@@ -242,21 +239,14 @@ public final class ShrineOpenScene {
                 continue;
             }
             double t = o.scene();
-            boolean near = Math.hypot(cam.x - o.center.x, cam.z - o.center.z) < RADIUS + 40 && !elsewhere();
+            boolean here = !elsewhere(), near = here && Math.hypot(cam.x - o.center.x, cam.z - o.center.z) < RADIUS + 40;
             if (near && t > o.before && o.closeAt < 0) {
                 flashes(o, o.before, t);
-                sounds(o, o.before, t);
             }
+            o.sound.tick(cam, o.before, t, here);
             o.before = t;
             if (near && t > CORTE && o.end() < VAZIO && !UltCena.on() && !FugaRenderer.divina(o.caster)) {
                 plainCuts(mc.level.random, o, cam, t);
-            }
-            if (o.raining && (o.end() > VAZIO + .2 || !near || FugaRenderer.divina(o.caster))) {
-                SkillAudio.stop(rainKey(o));
-                o.raining = false;
-            } else if (!o.raining && near && t > CHUVA + .8 && o.end() < VAZIO && !FugaRenderer.divina(o.caster)) {
-                SkillAudio.screen(rainKey(o), sound("sukuna_dominio_cortes"), .75f, true);
-                o.raining = true;
             }
             Entity e = mc.level.getEntity(o.caster);
             if (e != null && t < PULO + SALTO + .4 && o.closeAt < 0) {
@@ -325,27 +315,6 @@ public final class ShrineOpenScene {
         if (passed(a, b, CHUVA)) {
             ScreenFx.flash(0xFFFFFF, .5f, 3);
         }
-    }
-
-    // Stand-ins until this attack has sounds of its own (Stark 2026-12-29): the ones of his other cuts.
-    private static void sounds(Open o, double a, double b) {
-        if (passed(a, b, CORTE)) {
-            play(o, "sukuna_mundo_corta", 1);
-        }
-        if (passed(a, b, CHUVA)) {
-            play(o, "sukuna_desm_grande_1", .8f);
-        }
-        if (passed(a, b, CHUVA + .6)) {
-            play(o, "sukuna_desm_grande_2", .8f);
-        }
-    }
-
-    private static void play(Open o, String name, float volume) {
-        SkillAudio.play(o.caster, sound(name), o.center, volume, 1, true, ScreenFx.now());
-    }
-
-    private static ResourceLocation sound(String name) {
-        return ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, name);
     }
 
     // Is this viewer in the space of a closed Domain, where nothing of the world is seen?

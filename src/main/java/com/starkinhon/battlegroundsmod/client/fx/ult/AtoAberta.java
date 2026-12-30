@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 // What is seen of Sukuna's open Domain (ShrineOpenScene has its clock, his place and his camera): the approved preview's
 // quadro() (forja/sukuna-aberta-v2, golpes/aberta.js) as it is, in its own space: x to his left, y up from where he
 // opened it, z ahead of him. The shaders are taken from the same page by mod/extrair-aberta.js.
-final class AtoAberta extends UltAto {
+public final class AtoAberta extends UltAto {
     private static final int PILARES = 13, LAMINAS = 480, MARCAS = 8;
     // the plane of the first cut (ShrineSlices.PLANE)
     private static final double[] PL = normal(Math.sin(.27), Math.cos(.27), .05);
@@ -107,6 +107,15 @@ final class AtoAberta extends UltAto {
                     (56 + 34 * hh(a, 5)) * g, (.9 + .8 * hh(a, 6)) * g, 6, 1.3 + .5 * hh(a, 7));
             q += i % 4 == 1 ? .42 : 1.7 + 1.3 * hh(a, 8);
         }
+    }
+
+    // When each giant of the red part opens, and each tear in its sky (the sounds follow them).
+    public static List<Double> giants() {
+        return List.copyOf(VAGAS);
+    }
+
+    public static List<Double> tears() {
+        return FENDAS.stream().map(Fenda::q).filter(q -> q > BRANCO).toList();
     }
 
     private static void fenda(double q, double x, double y, double z, double a, double l, double w) {
@@ -422,7 +431,7 @@ final class AtoAberta extends UltAto {
     }
 
     // a chuva respira: afrouxa entre um gigante e outro e aperta quando ele abre
-    private static double folego(double t) {
+    public static double breath(double t) {
         if (t < BRANCO) {
             return 1;
         }
@@ -686,7 +695,7 @@ final class AtoAberta extends UltAto {
     private void chuva(int i, int sorte, double[] alvo, double fr, double lu) {
         boolean longe = i >= 74, perto = alvo != null;
         double gr = longe ? 2.1 : 1, vi = .26 + .32 * hh(sorte, 11), ph = s / vi + hh(sorte, 12), cy = Math.floor(ph), u = ph - cy, a = sorte * 13 + cy * 7.7;
-        if (h(a, 9) > (.3 + .7 * lu) * folego(s - vi * u)) {
+        if (h(a, 9) > (.3 + .7 * lu) * breath(s - vi * u)) {
             return;
         }
         double an = h(a, 1) * 6.283, r = perto ? 1.2 + h(a, 2) * 2.6 : longe ? 80 + (RADIUS - 78) * Math.sqrt(h(a, 2)) : 13 + Math.pow(h(a, 2), .7) * Math.max(40, Math.min(fr, 104) * 1.02);
