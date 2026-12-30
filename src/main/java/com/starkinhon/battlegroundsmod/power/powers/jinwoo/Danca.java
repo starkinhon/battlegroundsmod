@@ -77,7 +77,7 @@ final class Danca {
         c.hear(burst - .62, ModSounds.JINWOO_DANCA_DESCE);
         c.hear(burst, ModSounds.JINWOO_DANCA_ESTOURA);
         c.hear(x, ModSounds.JINWOO_DANCA_X);
-        Jinwoo.cooldown(caster, SLOT, 240);
+        Jinwoo.recharge(caster, SLOT, 400, 240);
     }
 
     // Nobody there: only the dash, as far as there is room for it, and soon ready again.

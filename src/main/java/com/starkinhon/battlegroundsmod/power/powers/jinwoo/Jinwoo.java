@@ -34,10 +34,10 @@ public final class Jinwoo {
         return new Power(ID, COLOR, 1.35f, List.of(
                 new Ability(0, 0, Danca::use),
                 new Ability(300, 0, Mao::use),
-                new Ability(320, 0, Maos::use),
+                new Ability(500, 0, Maos::use),
                 new Ability(4000, 0, Dominio::use),
                 new Ability(0, 0, Sombras::use)),
-                List.of(new Ability(0, 0, Troca::use), new Ability(0, 0, Soltas::use), new Ability(360, 0, Queima::use),
+                List.of(new Ability(0, 0, Troca::use), new Ability(0, 0, Soltas::use), new Ability(500, 0, Queima::use),
                         new Ability(4800, 0, Dominio::purple), new Ability(0, 0, Extracao::use)));
     }
 
@@ -204,6 +204,12 @@ public final class Jinwoo {
         if (caster instanceof net.minecraft.server.level.ServerPlayer player) {
             com.starkinhon.battlegroundsmod.power.PowerLogic.sync(player);
         }
+    }
+
+    // A player waits longer than a mob, whose waits are in souls_bosses: the four that hold used to come back in 12 to 18 s and could be
+    // chained for some 21 (Stark 2026-12-29).
+    static void recharge(LivingEntity caster, int slot, int player, int mob) {
+        cooldown(caster, slot, caster instanceof net.minecraft.world.entity.player.Player ? player : mob);
     }
 
     public static boolean is(Entity e) {
