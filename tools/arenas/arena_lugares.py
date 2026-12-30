@@ -30,11 +30,12 @@ class Land:
         out = np.full(self.r.shape, self.g.id(base), np.uint16)
         for m, b in pairs: out = np.where(m, self.g.id(b), out)
         return out
-    def lay(self, h, top, beds, reach=206):
-        """beds: [(block, thickness)...] from the top down; the last one goes on to the bottom."""
+    def lay(self, h, top, beds, reach=206, base=0):
+        """beds: [(block, thickness)...] from the top down; the last one goes on to the bottom. Outside the fight the ground is a
+        crust 8 thick; base: solid down to there instead, for what digs that far out."""
         g = self.g; self.h = h = h.astype(int); y = np.arange(g.lo[1], max(1, int(h.max()) + 1))[None, :, None]; H = h[:, None, :]; rr = self.r[:, None, :]
         col = [b for b, n in beds for _ in range(n)]; lay = np.array([g.id(b) for b in col])
-        m = (y <= H) & (y >= np.where(rr <= FLAT + 3, -DEEP, H - 7)) & (rr < reach)
+        m = (y <= H) & (y >= np.where(rr <= FLAT + 3, -DEEP, np.minimum(H - 7, base) if base else H - 7)) & (rr < reach)
         w = (fbm(self.xs, O, self.xs, 30, 2, self.seed + 50)[:, 0, :][:, None, :] * 3).astype(int)
         k = np.clip(H - y - 1 + np.where(H - y > 3, w, 0), 0, len(col) - 1); v = lay[k]
         v = np.where(y == H, top[:, None, :], v); v = np.where((y == -DEEP) & (rr <= FLAT + 3), g.id('bedrock'), v)
@@ -366,7 +367,7 @@ def io():
     for x, z, s in ((-52, 40, 17), (58, 22, 22), (-34, -58, 20), (40, -70, 13), (6, 78, 12), (-84, -14, 11), (82, -34, 9)):
         d = np.hypot(X - x, Z - z) + n3 * 2; rings |= np.abs(d - s) < 1.3; pit |= d < s
     top = L.ids((n2 > .1, 'smooth_sandstone'), (n2 + ph * .5 > .5, 'orange_terracotta'), (n2 < -.4, 'end_stone'), (pit & (n3 > -.2), 'yellow_terracotta'), (n3 + ph > .72, 'white_terracotta'), (rings, 'brown_terracotta'), (dark, 'blackstone'), (dark & (n3 > .1), 'basalt'), (dark & (n3 < -.3), 'brown_terracotta'), base='yellow_terracotta')
-    L.lay(h, top, [('yellow_terracotta', 2), ('orange_terracotta', 3), ('terracotta', 3), ('brown_terracotta', 5), ('blackstone', 6), ('basalt', 6), ('blackstone', 5), ('magma_block', 2), ('blackstone', 14)])
+    L.lay(h, top, [('yellow_terracotta', 2), ('orange_terracotta', 3), ('terracotta', 3), ('brown_terracotta', 5), ('blackstone', 6), ('basalt', 6), ('blackstone', 5), ('magma_block', 2), ('blackstone', 14)], base=-20)   # the Serious Sneeze digs 17 deep out there
     # in the middle: slabs of the moon turned up on end, all leaning one way as if the ground had been flipped
     beds = np.array([g.id(b) for b in ('blackstone', 'blackstone', 'basalt', 'blackstone', 'brown_terracotta', 'blackstone', 'basalt', 'orange_terracotta')])
     def slab(x, z, s, H, y0=0, lean=.45):

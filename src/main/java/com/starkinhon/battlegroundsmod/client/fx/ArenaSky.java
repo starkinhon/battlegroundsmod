@@ -17,6 +17,8 @@ import com.starkinhon.battlegroundsmod.client.fx.jw.JwDominio;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.opm.OpmShape;
 
+import java.lang.ref.WeakReference;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,6 +38,8 @@ public final class ArenaSky {
     // (chapter 168), and the planet stays like that for a good while; leaving the arena brings it back whole.
     private static final double REACH = .9 * 20, TORN = 180 * 20, HEAL = 14 * 20;
     private static double hit = -1;
+    // the visit it happened in: going out and back in makes another level
+    private static WeakReference<ClientLevel> visit = new WeakReference<>(null);
 
     private ArenaSky() {
     }
@@ -50,6 +54,7 @@ public final class ArenaSky {
         double t = now - hit;
         if (hit < 0 || t > TORN || t < 0) {
             hit = now + REACH;
+            visit = new WeakReference<>(level);
         }
     }
 
@@ -75,7 +80,7 @@ public final class ArenaSky {
     // Draws it when the camera is in one of those arenas; false: the game's own sky.
     public static boolean render(ClientLevel level, float ticks, Matrix4f view, Camera camera, Matrix4f projection) {
         ShaderInstance sh = ChallengeArenas.isArena(level.dimension()) ? shader(camera) : null;
-        if (sh == null || sh != FxShaders.ioSky) {
+        if (sh == null || sh != FxShaders.ioSky || visit.get() != level) {
             hit = -1;
         }
         if (sh == null) {

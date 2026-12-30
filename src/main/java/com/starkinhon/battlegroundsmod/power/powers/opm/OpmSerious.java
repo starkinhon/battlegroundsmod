@@ -927,6 +927,8 @@ public final class OpmSerious {
                 double half = Math.sin(OpmShape.FAN) * end + 1;
                 double feet = f.origin().y;
                 double from = dug[0];
+                // In an arena the hills and buildings round it go whole: cut at 17 their tops would hang in the air.
+                boolean arena = com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension());
                 columns(f, -half, half, Math.max(0, from * Math.cos(OpmShape.FAN) - 1), end, (wx, wz, lx, lz) -> {
                     double r = Math.hypot(lx, lz - 0.5);
                     if (r < from || r >= end) {
@@ -936,7 +938,7 @@ public final class OpmSerious {
                     if (d <= 0.05) {
                         return;
                     }
-                    dig.add(wx, wz, Mth.floor(feet - d + 0.5), Mth.floor(feet + 1.5 + Math.min(16, r * 0.15)));
+                    dig.add(wx, wz, Mth.floor(feet - d + 0.5), Mth.floor(feet + (arena && r > 40 ? 160 : 1.5 + Math.min(16, r * 0.15))));
                 });
                 dug[0] = end;
             }
