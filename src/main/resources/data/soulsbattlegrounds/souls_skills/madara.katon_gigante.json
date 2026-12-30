@@ -117,11 +117,7 @@
       "momento": "explosao",
       "sequencia": [
         "branco",
-        "cor",
-        "invertido",
-        "manga",
-        "cor",
-        "branco"
+        "invertido"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff5a10",
@@ -231,9 +227,7 @@
       "momento": "explosaoPequena",
       "sequencia": [
         "branco",
-        "cor",
-        "invertido",
-        "branco"
+        "invertido"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff5a10",

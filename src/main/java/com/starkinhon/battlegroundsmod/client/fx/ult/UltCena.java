@@ -138,10 +138,15 @@ public final class UltCena {
     // The old pieces of a skill's vfx list (FxWorld) the new scene does instead. Screen things (shake, impact frame) stay.
     public static boolean esconde(String skill, String tipo) {
         return switch (tipo) {
-            case "clarao", "estrela", "anelChao", "fogo", "faiscas", "fumaca", "bolinha", "rachaduras", "pilares", "plasma", "nuvem" -> cobre(skill);
-            case "anel" -> gojo(skill) && cobre(skill);
+            case "clarao", "estrela", "anelChao", "fogo", "faiscas", "fumaca", "bolinha", "rachaduras", "pilares", "plasma", "nuvem", "jatoFogo", "rastroBoca" -> cobre(skill);
+            case "anel" -> (gojo(skill) || skill != null && skill.startsWith("madara.")) && cobre(skill);
             default -> false;
         };
+    }
+
+    // Madara's moves that bend the air their own way.
+    private static boolean madara(String skill) {
+        return skill != null && (skill.equals("madara.katon") || skill.equals("madara.katon_gigante"));
     }
 
     private static boolean gojo(String skill) {
@@ -151,6 +156,9 @@ public final class UltCena {
     // Things of the screen in a skill's vfx list that Gojo's new Blue and Red do their own way (the space they bend) or
     // left out (the Blue has no flash and no blur). Asked when the piece is born, which may be before the ball is here.
     public static boolean dispensa(String skill, String tipo) {
+        if (tipo.equals("distorcao") && madara(skill) && on() && (!apagado || ATOS.isEmpty())) {
+            return true;
+        }
         if (!gojo(skill) || !on() || apagado && !ATOS.isEmpty()) {
             return false;
         }
@@ -323,6 +331,8 @@ public final class UltCena {
         Vec3 p = e.position();
         UltAto novo = switch (skill) {
             case "madara.meteoro", "madara.meteoro_duplo" -> new AtoMeteoro(id, p, now, skill);
+            case "madara.katon" -> new AtoKaton(id, p, now);
+            case "madara.katon_gigante" -> new AtoBola(id, p, now);
             case "bills.destruction_touch" -> new AtoBills(id, p, now);
             case "pain.vila" -> new AtoVila(id, embaixo(level, p), now);
             case "goku.genki" -> new AtoGenki(id, embaixo(level, p), now);
@@ -348,6 +358,35 @@ public final class UltCena {
         AtoMeteoro m = new AtoMeteoro(-1, pedra.chao(), agora() - 1, pedra.skill());
         m.recebe(pedra, agora());
         poe(m);
+    }
+
+    // Madara's Great Fireball (KatonBallRenderer.update): 0 it grows over his head, 1 it flies, 2 it is gone (radius over 0: it
+    // burst there).
+    public static void bola(int id, int dono, int modo, Vec3 pos, Vec3 vel, float raio, float maior, int ticks) {
+        AtoBola b = null;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoBola x && !x.cortado() && (x.bola == id || modo < 2 && x.bola < 0 && x.dono == dono)) {
+                b = x;
+            }
+        }
+        double now = agora();
+        if (b == null) {
+            if (modo == 2 || !on()) {
+                return;
+            }
+            Entity e = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(dono);
+            b = new AtoBola(dono, e == null ? pos : e.position(), now);
+            poe(b);
+        }
+        if (modo == 0) {
+            b.cresce(id, (float) pos.y, raio, maior, Math.max(1, ticks), now);
+        } else if (modo == 1) {
+            b.lanca(id, pos, vel, raio, Math.max(1, ticks), now);
+        } else if (raio > 0) {
+            b.explode(pos, raio, now);
+        } else {
+            b.some(now);
+        }
     }
 
     // A piece of a skill's vfx list is born (FxWorld.spawn).
@@ -1029,7 +1068,7 @@ public final class UltCena {
             case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
-            case "flecha", "flecha_divina" -> new float[] {1.15f, .42f, .1f};
+            case "flecha", "flecha_divina", "katon", "bola" -> new float[] {1.15f, .42f, .1f};
             default -> new float[] {1, 1, 1};
         };
     }

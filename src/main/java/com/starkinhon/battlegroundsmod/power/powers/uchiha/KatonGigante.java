@@ -170,7 +170,8 @@ public final class KatonGigante {
             if (hit) {
                 done[0] = true;
                 attack.end();
-                send(level, at, new ModPayloads.KatonBall(id, caster.getId(), 2, at, Vec3.ZERO, 0, 0, 0));
+                // with its radius: it burst here (none = it was erased)
+                send(level, at, new ModPayloads.KatonBall(id, caster.getId(), 2, at, Vec3.ZERO, (float) radius, 0, 0));
                 explode(caster, level, spec, at, radius, charge, awakened);
                 return;
             }

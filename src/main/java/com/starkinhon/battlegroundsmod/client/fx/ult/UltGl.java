@@ -57,15 +57,16 @@ final class UltGl {
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
             "gojo_fagulha", "gojo_laco", "gojo_vento", "gojo_caco", "gojo_aura", "gojo_bola", "gojo_pensa", "gojo_puxa",
             "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo",
-            "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "sukuna_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho"};
+            "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "sukuna_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho", "madara_barba"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel"};
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
             {6, "iC"}, {7, "iD"}, {8, "iN"}, {9, "iA"}, {10, "iB"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
-    private static final Map<String, Integer> UNITS = Map.of("uCena", 0, "uProf", 1, "uAlt", 2, "uE", 3, "uA", 4, "uB", 5, "uC", 6, "uN3", 7, "uAtlas", 8, "uLuzes", 9);
+    private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
+            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -245,7 +246,9 @@ final class UltGl {
                 if (u.type() == GL20.GL_SAMPLER_3D) {
                     GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise());
                 } else {
-                    GlStateManager._bindTexture(TEXTURES.getOrDefault(u.name(), 0));
+                    // a picture of this act's own goes in its numbers
+                    float[] dela = common.all(u.name());
+                    GlStateManager._bindTexture(dela != null ? (int) dela[0] : TEXTURES.getOrDefault(u.name(), 0));
                 }
                 continue;
             }
@@ -370,7 +373,7 @@ final class UltGl {
         GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
         RenderSystem.activeTexture(GL13.GL_TEXTURE0 + UNITS.get("uN3"));
         GL11.glBindTexture(GL12.GL_TEXTURE_3D, 0);
-        for (int unit = 0; unit < 10; unit++) {
+        for (int unit = 0; unit < 11; unit++) {
             RenderSystem.activeTexture(GL13.GL_TEXTURE0 + unit);
             GlStateManager._bindTexture(0);
         }
@@ -429,6 +432,18 @@ final class UltGl {
         GlStateManager._texImage2D(GL11.GL_TEXTURE_2D, 0, GL30.GL_R32F, size, size, 0, GL11.GL_RED, GL11.GL_FLOAT, null);
         GlStateManager._bindTexture(0);
         return id;
+    }
+
+    // A map read between its points instead of at each of them.
+    static void lisa(int texture) {
+        GlStateManager._bindTexture(texture);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
+        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+        GlStateManager._bindTexture(0);
+    }
+
+    static void apaga(int texture) {
+        GlStateManager._deleteTexture(texture);
     }
 
     static void rows(int texture, int size, int from, int many, float[] data) {
