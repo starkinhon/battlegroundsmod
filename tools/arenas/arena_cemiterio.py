@@ -7,9 +7,8 @@ import numpy as np
 from grid import Grid, fbm
 
 R, FLAT, DEEP, EXT = 110, 119, 42, 212
-WHITE = [('smooth_quartz', 5), ('calcite', 2), ('white_concrete', 2)]
 
-def cross(g, x, y, z, h, arm, w, dark=False):
+def cross(g, x, y, z, h, arm, w):
     """A cross standing at (x, y, z), facing north and south: w blocks thick, h tall, arms of `arm` blocks each side."""
     a = y + h - max(2, round(h * .32)); b = 'smooth_quartz'
     g.box(x, y - 2, z, x + w - 1, y + h - 1, z + w - 1, b); g.box(x - arm, a, z, x + w - 1 + arm, a + w - 1, z + w - 1, b)
