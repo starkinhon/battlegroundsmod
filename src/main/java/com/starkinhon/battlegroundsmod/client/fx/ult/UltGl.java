@@ -68,15 +68,16 @@ public final class UltGl {
             "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
-            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne"};
+            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne",
+            "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
-            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera"};
+            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
             {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"},
-            {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}};
+            {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
             Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));

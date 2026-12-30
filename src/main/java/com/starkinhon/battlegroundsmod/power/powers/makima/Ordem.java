@@ -76,6 +76,7 @@ public final class Ordem {
                 Makima.gray(level, caster.position(), 50, 0.8f);
                 Vec3 mouth = caster.getEyePosition().add(0, -0.1, 0);
                 MkNet.send(level, MkNet.VOICE, caster.getId(), mouth, target.getEyePosition().subtract(mouth), 0, 0, 0);
+                MkNet.send(level, MkNet.ORDER, caster.getId(), caster.position(), new Vec3(target.getId(), 0, 0), kind.ordinal(), kind.length, 0);
                 MoveSound.loose(level, Combat.center(caster), ModSounds.MAKIMA_ORDEM_VOZ);
             }
             if (age == HIT) {

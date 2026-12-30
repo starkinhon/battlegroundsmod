@@ -39,7 +39,7 @@ public final class MkNet {
     public static final int DUST = 348;
     // Bang: id = caster, pos = the fingertip, dir = to the hit, a = 1 a shot, 2 the finisher, b = shot index.
     public static final int BANG = 349;
-    // The eyes' mark over a target: id = target, a = ticks, b = 0 Bang's lock, 1 the Ritual's mark.
+    // The eyes' mark over a target: id = target, a = ticks, b = 0 Bang's lock, 1 the Ritual's mark (c = the caster's id).
     public static final int MARK = 350;
     // A puppet's leash, from her back to its nape (every 10 ticks while it lasts): id = puppet, a = owner id, b = 0 a mob,
     // 1 a soul (its body bound by two more chains), c = ticks since it rose.
@@ -75,6 +75,9 @@ public final class MkNet {
     // Primeiro-Ministro: a paid blow closing on her body (golden glow rising feet to head): id = Makima, a = ticks. A new
     // blow while it lasts only stretches it.
     public static final int MEND = 365;
+    // One of her four words: id = caster, dir.x = target entity id, a = which (Ordem.Kind: 0 come, 1 kneel, 2 bark, 3 die), b = how
+    // long the whole order lasts, in ticks from the cast (sent when she speaks).
+    public static final int ORDER = 366;
     // The end of Makima's range.
     public static final int LAST = 379;
 
