@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 // stones hang in the air for a moment. The cracks are the server's own; only where blocks can't break they are drawn.
 final class AtoModo extends AtoSerio {
     // when the sky lets go
-    private static final float LARGA = 3;
+    private static final float LARGA = 3.5f;
 
     private final Vec3 pes;
     private final Lascas pedras;

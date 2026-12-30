@@ -992,6 +992,21 @@ public final class OpmFx {
 
     // ---------- C: Virada de Mesa Seria ----------
 
+    // the slab is drawn already this frame, under the scene of the ults (its light and its dust fall on it)
+    private static boolean placaCedo;
+
+    public static boolean placaCedo(Vec3 cam, double now) {
+        placaCedo = false;
+        for (Move m : MOVES) {
+            double t = (now - m.start) / 20, ang = OpmShape.slabAngle(t);
+            if (m.kind == SubNet.OPM_MESA && ang > 0.01 && t < OpmShape.MC + 1.2) {
+                OpmBlocks.SLAB.draw(cam, ang);
+                placaCedo = true;
+            }
+        }
+        return placaCedo;
+    }
+
     private static void mesa(Move m, double t, double prev, double dt, double now, double time, Vec3 cam) {
         Frame f = m.f;
         silence(m, t, OpmShape.MF, 1.35, "マジちゃぶ台返し", "caption.soulsbattlegrounds.opm.mesa");
@@ -1034,7 +1049,10 @@ public final class OpmFx {
             }
         }
         if (ang > 0.01 && t < OpmShape.MC + 1.2) {
-            OpmBlocks.SLAB.draw(cam, ang);
+            if (!placaCedo) {
+                OpmBlocks.SLAB.draw(cam, ang);
+            }
+            placaCedo = false;
         } else if (t >= OpmShape.MC + 1.2) {
             OpmBlocks.SLAB.close();
         }

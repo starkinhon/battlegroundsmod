@@ -1534,7 +1534,7 @@ public final class UltCena {
         RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
         try {
             main.bindWrite(true);
-            mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam) | com.starkinhon.battlegroundsmod.client.fx.LuffyFx.blocosCedo(cam, now * 20);
+            mexeu = EpicFx.blocosCedo(cam) | BnFx.blocosCedo(cam) | OpmBlocks.blocosCedo(cam) | com.starkinhon.battlegroundsmod.client.fx.OpmFx.placaCedo(cam, now * 20) | com.starkinhon.battlegroundsmod.client.fx.LuffyFx.blocosCedo(cam, now * 20);
             for (UltAto x : ATOS) {
                 if (!coberto && x.centro().distanceTo(cam) < 260) {
                     main.bindWrite(true);
