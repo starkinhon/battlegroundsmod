@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Capture;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -19,13 +20,13 @@ import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
@@ -115,7 +116,7 @@ public final class HsNew {
         Vec3 dir0 = Hashirama.aimDir(caster, target);
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.ROOTED_DIRT_PLACE, 2f, 0.4f);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_X_SELO);
         HsNet.scene(level, caster, HsNet.S_STAKES, 0, SubCommon.ground(level, caster.position()), dir0, 0, 0);
         Vec3[] F = {null};
         Vec3[] D = {dir0};
@@ -139,7 +140,7 @@ public final class HsNew {
                 HsNet.scene(level, caster, HsNet.S_STAKES, 1, o, dir0, 0, 0);
                 Ruin.bowl(level, F[0].x, F[0].z, 4, 1.5, 4, 0, Ruin.opts());
                 quake(level, o, 1.2, true);
-                SubCommon.sound(level, o, SoundEvents.WOOD_BREAK, 2.4f, 0.5f);
+                MoveSound.loose(level, o, ModSounds.HASHIRAMA_X_CORRE);
                 return false;
             }
             if (trav[0] >= SEA_LEN) {
@@ -170,7 +171,6 @@ public final class HsNew {
                 // the warning: the ground swells where the row will burst
                 HsEpic.earth(level, P, w * 0.4, 6, 0, 6, 0.6);
                 RuinNet.tremor(level, P, 0.35, 20, w);
-                SubCommon.sound(level, P, SoundEvents.ROOTED_DIRT_BREAK, 1.6f, 0.6f);
                 int k = (int) (trav[0] / 3);
                 Tasks.add(a2 -> {
                     if (a2 < 6) {
@@ -208,7 +208,7 @@ public final class HsNew {
             HsNet.old(() -> RuinNet.dust(level, at, w * 0.55, 6, 48, 8, 0x7A6450));
         }
         quake(level, at, 0.5, false);
-        SubCommon.sound(level, at, SoundEvents.WOOD_BREAK, 2f, 0.5f + Hashirama.RNG.nextFloat() * 0.2f);
+        MoveSound.loose(level, at, ModSounds.HASHIRAMA_X_FILA, 1, MoveSound.vary());
         for (LivingEntity e : Hashirama.near(level, at, w * 0.55, 2, 6, caster)) {
             if (!hit.add(e.getId())) {
                 continue;
@@ -218,6 +218,7 @@ public final class HsNew {
             Hashirama.stun(caster, e, 25);
             Hashirama.splinters(level, Combat.center(e), 6, 8);
             quake(level, Combat.center(e), 0.8, true);
+            MoveSound.loose(level, Combat.center(e), ModSounds.HASHIRAMA_X_PEGA, 1, MoveSound.vary());
         }
     }
 
@@ -238,8 +239,7 @@ public final class HsNew {
             RuinNet.ring(level, c, 40, 3, false, 28, 0xB8A890);
         });
         quake(level, c, 1.8, true);
-        SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
-        SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
+        MoveSound.loose(level, c, ModSounds.HASHIRAMA_X_FLOR);
         for (LivingEntity e : Hashirama.near(level, c, 8.5, 2, 12, caster)) {
             Combat.hurt(caster, e, hit.contains(e.getId()) ? 24 : 45);
             Combat.push(e, dir, 0.3, 2.0);
@@ -257,6 +257,7 @@ public final class HsNew {
         final Map<Long, BlockState> placed = new HashMap<>();
         final Map<Integer, Integer> wallHits = new HashMap<>();
         boolean open, down;
+        int creak;
 
         Prison(ServerLevel level, Vec3 c) {
             this.level = level;
@@ -301,7 +302,7 @@ public final class HsNew {
             int n = p.wallHits.merge(w, 1, Integer::sum);
             Vec3 at = Vec3.atCenterOf(pos);
             Hashirama.splinters(p.level, at, 4, 6);
-            SubCommon.sound(p.level, at, SoundEvents.WOOD_HIT, 1.8f, 0.5f + n * 0.1f);
+            MoveSound.loose(p.level, at, ModSounds.HASHIRAMA_C_MURRO, 1, MoveSound.vary());
             if (n >= 3 && !p.open) {
                 p.open = true;
                 burst(p, pos);
@@ -329,8 +330,7 @@ public final class HsNew {
         HsEpic.earth(p.level, c, 3, 14, 0, 40, 0.9);
         RuinNet.dust(p.level, c, 5, 5, 36, 5, 0x8A7058);
         quake(p.level, c, 1.0, true);
-        SubCommon.sound(p.level, c, SoundEvents.WOOD_BREAK, 3f, 0.5f);
-        SubCommon.sound(p.level, c, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.8f);
+        MoveSound.loose(p.level, c, ModSounds.HASHIRAMA_C_ARROMBA);
     }
 
     private static void collapse(Prison p) {
@@ -347,7 +347,8 @@ public final class HsNew {
             RuinNet.dust(p.level, p.c, 14, 20, 70, 14, 0x86735E);
             HsEpic.earth(p.level, p.c.add(0, 12, 0), 9, 12, 0, 80, 1.3);
         });
-        SubCommon.sound(p.level, p.c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
+        MoveSound.release(p.level, p.creak);
+        MoveSound.loose(p.level, p.c, ModSounds.HASHIRAMA_C_CAI);
         Tasks.add(age -> {
             int n = 0;
             while (k[0] < all.size() && n++ < 600) {
@@ -379,7 +380,7 @@ public final class HsNew {
         Prison p = new Prison(level, c);
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, CRACK + 6);
-        SubCommon.sound(level, c, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
+        MoveSound.own(level, c, ModSounds.HASHIRAMA_C_RACHA);
         RuinNet.tremor(level, c, 0.5, 18, HALFW + 6);
         // the middle of the block, like the blocks of the tower
         Vec3 mid = new Vec3(Mth.floor(c.x) + 0.5, c.y, Mth.floor(c.z) + 0.5);
@@ -408,8 +409,7 @@ public final class HsNew {
                 caught[0] = target.isAlive() && p.inside(target);
                 HsNet.old(() -> RuinNet.ring(level, c, 30, 3, false, 24, 0xB8A890));
                 quake(level, c, 1.6, true);
-                SubCommon.sound(level, c, SoundEvents.WOOD_PLACE, 3f, 0.4f);
-                SubCommon.sound(level, c, SoundEvents.WARDEN_EMERGE, 2f, 0.6f);
+                MoveSound.loose(level, c, ModSounds.HASHIRAMA_C_TORRE);
                 for (int sx = -1; sx <= 1; sx += 2) {
                     for (int sz = -1; sz <= 1; sz += 2) {
                         Vec3 q = c.add(sx * HALFW, 0, sz * HALFW);
@@ -421,6 +421,9 @@ public final class HsNew {
                     Combat.hurt(caster, target, 10);
                 }
                 return false;
+            }
+            if (age == CRACK + 12) {
+                p.creak = MoveSound.held(level, c, ModSounds.HASHIRAMA_C_RANGE, 1);
             }
             // whoever is still inside after 3 s: the cell of stakes
             if (age == CRACK + INSIDE) {
@@ -440,7 +443,8 @@ public final class HsNew {
                 HsNet.scene(level, caster, HsNet.S_PRISON, 2, mid, Vec3.ZERO, 0, 0);
                 quake(level, c, 1.4, true);
                 HsNet.old(() -> RuinNet.dust(level, c, 9, 14, 60, 6, 0x7C6652));
-                SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.5f);
+                MoveSound.release(level, p.creak);
+                MoveSound.loose(level, c, ModSounds.HASHIRAMA_C_ESTACAS);
                 for (LivingEntity e : in) {
                     if (punished.add(e.getId())) {
                         Combat.hurt(caster, e, 42);
@@ -571,12 +575,13 @@ public final class HsNew {
         int id = SubNet.newId();
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, 14);
-        SubCommon.sound(level, base, SoundEvents.BEACON_ACTIVATE, 1.4f, 0.5f);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_SC_SELO);
         HsNet.scene(level, caster, HsNet.S_GOLEM, 0, base, face, 0, 0);
         int[] next = {G_RISE + 8};
         int[] act = {0, 0, 0};       // 0 idle, 1 punch, 2 grab; start tick; which (punch/grab count)
         Vec3[] pt = {null, null};
         Runnable[] release = {null};
+        int[] sweep = {0};
         Tasks.add(age -> {
             if (age == 8) {
                 SubCommon.pose(caster, "nr.mao_chao");
@@ -589,18 +594,20 @@ public final class HsNew {
                 HsNet.old(() -> RuinNet.ring(level, base, 50, 4, false, 36, 0xB8A890));
                 RuinNet.tremor(level, base, 1.1, 24, 40);
                 quake(level, base, 1.4, true);
-                SubCommon.sound(level, base, SoundEvents.WARDEN_EMERGE, 3f, 0.4f);
-                SubCommon.sound(level, base, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
+                MoveSound.loose(level, base, ModSounds.HASHIRAMA_SC_SOBE);
                 return false;
             }
             if (age < 8) {
                 return false;
             }
+            if (age == 43 && caster.isAlive()) {
+                MoveSound.loose(level, base.add(0, 20, 0), ModSounds.HASHIRAMA_SC_RUGE);
+            }
             boolean over = age >= G_LIFE || !caster.isAlive();
             if (over && act[0] == 0) {
                 SubNet.send(level, HsNet.GOLEM, id, base, face, 6, 0, 0);
                 HsNet.scene(level, caster, HsNet.S_GOLEM, 6, base, face, 0, 0);
-                SubCommon.sound(level, base, SoundEvents.ROOTED_DIRT_BREAK, 3f, 0.4f);
+                MoveSound.loose(level, base, ModSounds.HASHIRAMA_SC_VOLTA);
                 HsNet.old(() -> RuinNet.dust(level, base, 16, 10, 60, 10, 0x86735E));
                 return true;
             }
@@ -620,13 +627,13 @@ public final class HsNew {
                     pt[1] = SubCommon.ground(level, tp.add(side.scale(8)));
                     SubNet.send(level, HsNet.GOLEM, id, pt[0], pt[1], 2, 0, 0);
                     HsNet.scene(level, caster, HsNet.S_GOLEM, 3, pt[0], pt[1], 0, 0);
-                    SubCommon.sound(level, pt[0], SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.4f);
+                    sweep[0] = MoveSound.held(level, pt[0].lerp(pt[1], 0.6), ModSounds.HASHIRAMA_SC_VARRE, 1);
                 } else {
                     act[0] = 1;
                     pt[0] = tp;
                     SubNet.send(level, HsNet.GOLEM, id, tp, face, 1, 0, 0);
                     HsNet.scene(level, caster, HsNet.S_GOLEM, 2, tp, face, 0, 0);
-                    SubCommon.sound(level, base, SoundEvents.WOOD_HIT, 3f, 0.3f);
+                    MoveSound.loose(level, base.lerp(tp, 0.5), ModSounds.HASHIRAMA_SC_ARMA);
                 }
                 return false;
             }
@@ -640,8 +647,7 @@ public final class HsNew {
                 HsNet.old(() -> RuinNet.ring(level, c, 44, 3.5, false, 30, 0xB8A890));
                 RuinNet.tremor(level, c, 1.2, 30, 36);
                 quake(level, c, 2, true);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
-                SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
+                MoveSound.loose(level, c, ModSounds.HASHIRAMA_SC_SOCO);
                 for (LivingEntity e : Hashirama.near(level, c, 10, 2, 10, caster)) {
                     double d = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
                     Combat.hurt(caster, e, (float) (d < 4 ? 55 : 55 - (d - 4) * 4));
@@ -666,7 +672,8 @@ public final class HsNew {
                         if (Defense.blockGrab(target, caster)) {
                             SubNet.send(level, HsNet.GOLEM, id, hand, face, 4, 0, 0);
                             HsNet.scene(level, caster, HsNet.S_GOLEM, 7, hand, face, 0, 0);
-                            SubCommon.sound(level, hand, SoundEvents.WOOD_HIT, 3f, 0.6f);
+                            MoveSound.release(level, sweep[0]);
+                            MoveSound.loose(level, hand, ModSounds.HASHIRAMA_SC_BLOQUEIA);
                             quake(level, hand, 0.9, true);
                             act[0] = 0;
                             next[0] = age + 50;
@@ -686,7 +693,8 @@ public final class HsNew {
                         act[1] = age - G_GRAB_W - 1;
                         SubNet.send(level, HsNet.GOLEM, id, target.position(), face, 3, 0, 0);
                         HsNet.scene(level, caster, HsNet.S_GOLEM, 4, target.position(), face, 0, 0);
-                        SubCommon.sound(level, hand, SoundEvents.WOOD_BREAK, 2.4f, 0.6f);
+                        MoveSound.release(level, sweep[0]);
+                        MoveSound.loose(level, hand, ModSounds.HASHIRAMA_SC_AGARRA);
                         return false;
                     }
                     if (t == G_GRAB_W) {
@@ -708,7 +716,7 @@ public final class HsNew {
                     RuinNet.debris(level, slam, 7, 22, 0, 50, 1.3);
                     HsNet.old(() -> RuinNet.dust(level, slam, 11, 9, 60, 8, 0x7C6652));
                     quake(level, slam, 1.8, true);
-                    SubCommon.sound(level, slam, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+                    MoveSound.loose(level, slam, ModSounds.HASHIRAMA_SC_CRAVA);
                     SubNet.send(level, HsNet.GOLEM, id, slam, face, 5, 0, 0);
                     HsNet.scene(level, caster, HsNet.S_GOLEM, 5, slam, face, 0, 0);
                     act[0] = 0;
@@ -741,7 +749,7 @@ public final class HsNew {
         Intangible.hold(caster, WOOD_TICKS + 2);
         SubCommon.busy(caster, WOOD_TICKS + STAKE_AFTER);
         HsNet.scene(level, caster, HsNet.S_SWAP, 0, SubCommon.ground(level, caster.position()), Hashirama.aimDir(caster, target), 0, 0);
-        SubCommon.sound(level, caster.position(), SoundEvents.WOOD_PLACE, 2f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.HASHIRAMA_SB_MADEIRA);
         Vec3[] spot = {null};
         Tasks.add(age -> {
             if (!caster.isAlive()) {
@@ -753,7 +761,7 @@ public final class HsNew {
                     Hashirama.splinters(level, from.add(0, 1, 0), 7, 26);
                     RuinNet.dust(level, from, 2.4, 3, 30, 4, 0x8A7058);
                 });
-                SubCommon.sound(level, from, SoundEvents.WOOD_BREAK, 2.4f, 0.7f);
+                MoveSound.loose(level, from, ModSounds.HASHIRAMA_SB_ESTOURA);
                 // the stump that stays where he stood
                 Ruin.Build b = new Ruin.Build();
                 int x = Mth.floor(from.x), y = Mth.floor(from.y) + 1, z = Mth.floor(from.z);
@@ -798,7 +806,7 @@ public final class HsNew {
                 Ruin.bowl(level, p.x, p.z, 2.5, 1, 2, 0, Ruin.opts());
                 RuinNet.debris(level, p, 2.5, 12, 0, 16, 0.8);
                 quake(level, p, 1.0, true);
-                SubCommon.sound(level, p, SoundEvents.WOOD_BREAK, 2.4f, 0.5f);
+                MoveSound.loose(level, p, ModSounds.HASHIRAMA_SB_ESTACA);
                 if (target.isAlive() && Math.hypot(target.getX() - p.x, target.getZ() - p.z) < 2.2) {
                     Combat.hurt(caster, target, 30);
                     Combat.push(target, d, 0.4, 1.5);

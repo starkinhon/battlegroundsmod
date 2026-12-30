@@ -9,18 +9,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -47,7 +48,7 @@ public final class HsBuddha {
         final Vec3 o;
         final double yaw;
         int age, hits, count;
-        Vec3 perch;
+        Vec3 perch, base;    // base = where the Buddha stands, once it is out
         boolean ended;
 
         Summon(LivingEntity boss, ServerLevel level, Vec3 o, double yaw) {
@@ -99,7 +100,10 @@ public final class HsBuddha {
         s.boss.setNoGravity(false);
         if (knocked && s.boss.isAlive()) {
             DbCommon.screen(s.level, s.boss.position(), 10);
-            SubCommon.sound(s.level, s.boss.position(), SoundEvents.WOOD_BREAK, 3f, 0.4f);
+            MoveSound.loose(s.level, s.boss.position(), ModSounds.HASHIRAMA_SV_DERRUBA);
+        }
+        if (s.base != null) {
+            MoveSound.loose(s.level, s.base.add(0, 20, 0), ModSounds.HASHIRAMA_SV_SOME);
         }
         if (s.boss instanceof com.starkinhon.battlegroundsmod.boss.HashiramaEntity h) {
             // the boss lands spent (Stark 2026-11-25, "fica meio impossível de matar"): 3 s if he was thrown off, 2 s if
@@ -130,7 +134,7 @@ public final class HsBuddha {
         DbCommon.screen(level, caster.position(), 21);
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, SAGE + CLAP + LEAP_FROM + LEAP);
-        SubCommon.sound(level, o, SoundEvents.BEACON_ACTIVATE, 1.6f, 0.6f);
+        MoveSound.own(level, o, ModSounds.HASHIRAMA_SV_SABIO);
         Vec3 base = SubCommon.ground(level, Hashirama.toWorld(o, yaw, 0, 0, HsNet.BUDDHA_Z * SB));
         Vec3 head = Hashirama.toWorld(o, yaw, 0, HsNet.TOP * SB, (HsNet.BUDDHA_Z + HsNet.HEAD_Z + 0.15) * SB);
         List<double[]> plan = new ArrayList<>();
@@ -155,8 +159,14 @@ public final class HsBuddha {
                 HsNet.old(() -> RuinNet.ring(level, base, 70, 5, false, 44, 0xB8A890));
                 RuinNet.tremor(level, base, 1.3, 26, 60);
                 HsEpic.quake(level, base, 1.6, true);
-                SubCommon.sound(level, base, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.35f);
-                SubCommon.sound(level, base, SoundEvents.WARDEN_EMERGE, 4f, 0.45f);
+                s.base = base;
+                MoveSound.loose(level, base.add(0, 10, 0), ModSounds.HASHIRAMA_SV_SOBE);
+            }
+            if (r == LEAP_FROM) {
+                MoveSound.own(level, o, ModSounds.HASHIRAMA_SV_SALTA);
+            }
+            if (r == RISE) {
+                MoveSound.loose(level, head, ModSounds.HASHIRAMA_SV_SINO);
             }
             if (r > 0 && r < RISE && r % 6 == 0) {
                 HsEpic.quake(level, base, 0.8 * (1 - r / (double) RISE), false);
@@ -225,8 +235,10 @@ public final class HsBuddha {
         double R = big ? 26 : 7;
         double yaw = Math.atan2(g.x - base.x, -(g.z - base.z));
         boolean left = (s.count & 1) == 0;
+        int fall = MoveSound.held(level, g.add(0, big ? 20 : 8, 0), big ? ModSounds.HASHIRAMA_SV_ARMA : ModSounds.HASHIRAMA_SV_CAI, big ? 1 : MoveSound.vary());
         Tasks.add(age -> {
             if (s.ended) {
+                MoveSound.release(level, fall);
                 return true;
             }
             if (age < land) {
@@ -242,16 +254,14 @@ public final class HsBuddha {
                 RuinNet.tremor(level, g, 2, 34, 80);
                 RuinNet.tremor(level, g, 1.2, 24, 60);
                 HsEpic.quake(level, g, 2.6, true);
-                SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.3f);
-                SubCommon.sound(level, g, SoundEvents.WOOD_BREAK, 4f, 0.3f);
+                MoveSound.loose(level, g, ModSounds.HASHIRAMA_SV_TOPO);
             } else {
                 Ruin.palm(level, g.x, g.z, yaw, 7, 3.5, 3, 0, Ruin.opts().lip(1.4).left(left));
                 RuinNet.debris(level, g, 7, 22, 0, 40, 1.2);
                 HsNet.old(() -> RuinNet.dust(level, g, 11, 7, 52, 7, 0x8C7A64));
                 HsNet.old(() -> RuinNet.ring(level, g, 26, 2.2, false, 22, 0xB8A890));
                 HsEpic.quake(level, g, 0.9, false);
-                SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 2.4f, 0.6f);
-                SubCommon.sound(level, g, SoundEvents.WOOD_BREAK, 2f, 0.4f);
+                MoveSound.loose(level, g, ModSounds.HASHIRAMA_SV_MAO, 1, MoveSound.vary());
             }
             for (LivingEntity e : Hashirama.near(level, g, R, 2, big ? 14 : 6, caster)) {
                 Combat.hurt(caster, e, big ? 75 : 30);

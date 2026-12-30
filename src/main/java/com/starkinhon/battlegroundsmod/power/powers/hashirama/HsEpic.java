@@ -7,16 +7,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
@@ -181,7 +182,7 @@ public final class HsEpic {
         double yaw = Hashirama.yawOf(dir);
         SubCommon.pose(caster, "nr.selo");
         SubCommon.busy(caster, SEAL + SLAP + 6);
-        SubCommon.sound(level, o, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.4f);
+        MoveSound.own(level, o, ModSounds.HASHIRAMA_Z_SELO);
         HsNet.scene(level, caster, HsNet.S_FOREST, 0, o, dir, 0, 0);
         RuinNet.tremor(level, o, 0.35, 18, 14);
         // where the target stands when the seal starts: a tree will burst there
@@ -212,8 +213,7 @@ public final class HsEpic {
     private static void plant(LivingEntity caster, ServerLevel level, Vec3 o, double yaw, Vec3 dir, Vec3 spot) {
         quake(level, o, 1.6, true);
         HsNet.scene(level, caster, HsNet.S_FOREST, 1, o, dir, 0, 0);
-        SubCommon.sound(level, o, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
-        SubCommon.sound(level, o, SoundEvents.WARDEN_EMERGE, 3f, 0.5f);
+        MoveSound.loose(level, o, ModSounds.HASHIRAMA_Z_FLORESTA);
         // the sites: spaced (never one inside another), away from him, denser in front
         R.seed(caster.getId() * 31L + level.getGameTime());
         List<double[]> sites = new ArrayList<>();
@@ -287,7 +287,7 @@ public final class HsEpic {
                 earth(level, base, t.r0() * 3.2, 22, 0, 10, 1.4);
                 if (i % 3 == 0) {
                     HsNet.old(() -> RuinNet.dust(level, base, 8 + t.r0() * 2, 9 + t.r0() * 2, 64, 10, 0x7A6450));
-                    SubCommon.sound(level, base, SoundEvents.WOOD_BREAK, 2.4f, 0.4f + Hashirama.RNG.nextFloat() * 0.2f);
+                    MoveSound.loose(level, base, ModSounds.HASHIRAMA_Z_ARVORE, 1, MoveSound.vary());
                 }
                 // who stands where a trunk bursts is thrown high, away from the trunk
                 for (LivingEntity e : Hashirama.near(level, base, t.r0() * 1.6 + 1.2, 2, 6, caster)) {
@@ -300,6 +300,7 @@ public final class HsEpic {
                     Combat.push(e, away, 0.9, 2.1);
                     Hashirama.stun(caster, e, 25);
                     quake(level, Combat.center(e), 1.0, true);
+                    MoveSound.loose(level, Combat.center(e), ModSounds.HASHIRAMA_Z_PEGA, 1, MoveSound.vary());
                     Hashirama.splinters(level, Combat.center(e), 7, 10);
                 }
             }
@@ -336,7 +337,7 @@ public final class HsEpic {
         double dist = Math.max(20, Math.min(70, SubCommon.flat(target.position().subtract(o)).length()));
         SubCommon.pose(caster, "nr.selo_cruz");
         SubCommon.busy(caster, 20);
-        SubCommon.sound(level, o, SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.4f);
+        MoveSound.own(level, o, ModSounds.HASHIRAMA_V_SELO);
         HsNet.scene(level, caster, HsNet.S_DRAGONS, 0, o, dir, 0, 0);
         for (int k = 0; k < 3; k++) {
             int kk = k;
@@ -373,11 +374,12 @@ public final class HsEpic {
         int[] state = {0};
         int[] at = {0};
         Set<Integer> struck = new HashSet<>();
+        // the digging, the body climbing and the dive each stop with what they are the sound of
+        int[] voice = {MoveSound.held(level, from.lerp(out, 0.6), ModSounds.HASHIRAMA_V_CAVA, 1), 0, 0};
         Tasks.add(age -> {
             if (age < dig) {
                 if (age % 4 == 0) {
                     quake(level, out, 0.35, false);
-                    SubCommon.sound(level, from.lerp(out, age / (double) dig), SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.5f);
                 }
                 return false;
             }
@@ -391,7 +393,9 @@ public final class HsEpic {
                 HsNet.old(() -> RuinNet.dust(level, out, 14, 10, 64, 10, 0x7A6450));
                 HsNet.old(() -> RuinNet.ring(level, out, 34, 3, false, 28, 0xB8A890));
                 quake(level, out, 1.3, false);
-                SubCommon.sound(level, out, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.5f);
+                MoveSound.release(level, voice[0]);
+                MoveSound.loose(level, out, ModSounds.HASHIRAMA_V_ROMPE);
+                voice[1] = MoveSound.held(level, out.add(0, 20, 0), ModSounds.HASHIRAMA_V_CORPO, 1);
                 for (LivingEntity e : Hashirama.near(level, out, 9, 2, 8, caster)) {
                     if (struck.add(e.getId())) {
                         Combat.hurt(caster, e, 28);
@@ -414,8 +418,7 @@ public final class HsEpic {
                     double q = Mth.clamp((t - D1) / D2, 0, 1), e = q * q * (3 - 2 * q);
                     want = sA[0].add(dirT[0].scale(12 * e)).add(0, 6 * Math.sin(Math.min(1, q * 1.4) * Math.PI * 0.5) - 4 * q * q * q, 0);
                     if (t == (int) D1 + 5) {
-                        SubCommon.sound(level, want, SoundEvents.RAVAGER_ROAR, 4f, 0.4f);
-                        SubCommon.sound(level, want, SoundEvents.ENDER_DRAGON_GROWL, 2.4f, 0.5f);
+                        MoveSound.loose(level, want, ModSounds.HASHIRAMA_V_RUGE);
                         quake(level, want, 0.5, false);
                     }
                 }
@@ -426,6 +429,7 @@ public final class HsEpic {
                 hp[0] = want;
                 if (t >= D1 + D2) {
                     state[0] = 2;
+                    voice[2] = MoveSound.held(level, hp[0].lerp(target.position(), 0.5), ModSounds.HASHIRAMA_V_MERGULHA, 1);
                 }
             } else if (state[0] == 2) {
                 // the dive: turns slowly at the target (offset per dragon), 52 blocks/s
@@ -471,8 +475,9 @@ public final class HsEpic {
                     HsNet.old(() -> RuinNet.dust(level, c, 18, 13, 70, 9, 0x7C6652));
                     HsNet.old(() -> RuinNet.ring(level, c, 46, 3.5, false, 30, 0xB8A890));
                     quake(level, c, 2, k == 1);
-                    SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
-                    SubCommon.sound(level, c, SoundEvents.WOOD_BREAK, 3f, 0.4f);
+                    MoveSound.release(level, voice[1]);
+                    MoveSound.release(level, voice[2]);
+                    MoveSound.loose(level, c, ModSounds.HASHIRAMA_V_CRAVA);
                     for (LivingEntity e : Hashirama.near(level, c, 12, 2, 10, caster)) {
                         if (!struck.add(e.getId())) {
                             continue;
@@ -489,15 +494,13 @@ public final class HsEpic {
                 int t2 = t - at[0];
                 hp[0] = hp[0].add(vel[0].scale(52 * dt * 0.7 * Math.max(0, 1 - t2 / 18.0)));
                 if (t2 > 70) {
+                    MoveSound.loose(level, hp[0], ModSounds.HASHIRAMA_V_SOME, 1, MoveSound.vary());
                     SubNet.send(level, HsNet.DRAGON, id, hp[0], vel[0], 7, 1, (float) DS);
                     return true;
                 }
                 return false;
             }
             SubNet.send(level, HsNet.DRAGON, id, hp[0], vel[0], 2, 1, (float) DS);
-            if (t % 5 == 0) {
-                SubCommon.sound(level, hp[0], SoundEvents.WOOD_STEP, 3f, 0.35f);
-            }
             return false;
         });
     }
