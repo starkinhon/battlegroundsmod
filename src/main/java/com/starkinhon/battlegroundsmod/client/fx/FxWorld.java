@@ -443,6 +443,8 @@ public final class FxWorld {
             CravadaRenderer.render(camera);
             // Kokushibo's forms in steel, his remake (client/fx/ult/LuaPele).
             com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele.render(camera);
+            // Shigaraki's kit, his remake (client/fx/ult/ShigPele): before the dust below, which goes over what is behind it.
+            com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele.render(camera);
             // The same moves in ink, his remake (client/fx/ult/Tinta).
             com.starkinhon.battlegroundsmod.client.fx.ult.Tinta.render(camera);
             // Shigaraki's kit: the Decadência, the hands, the scream, the power, the dust (client/fx/shig).

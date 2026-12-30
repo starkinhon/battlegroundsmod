@@ -47,6 +47,8 @@ final class Terra {
     private final int comeco, fim;
     private final List<Anel> aneis = new ArrayList<>();
     private int proximo;
+    // only inside a fan (its way x z, the cosine of half of it), or null
+    private float[] leque;
     // the ring being read: its columns and how many are done
     private int[] colunas;
     private int lidas;
@@ -61,6 +63,11 @@ final class Terra {
         this.comeco = comeco;
         this.fim = fim;
         proximo = comeco;
+    }
+
+    Terra leque(double x, double z, double meio) {
+        leque = new float[] {(float) x, (float) z, (float) Math.cos(meio)};
+        return this;
     }
 
     // Reads what is coming and drops what passed. frente: how far the wave is.
@@ -109,7 +116,7 @@ final class Terra {
         for (int z = Mth.floor(cz - ate) - 1; z <= cz + ate; z++) {
             for (int x = Mth.floor(cx - ate) - 1; x <= cx + ate; x++) {
                 double d = Math.hypot(x + .5 - cx, z + .5 - cz);
-                if (d >= de && d < ate) {
+                if (d >= de && d < ate && (leque == null || (x + .5 - cx) * leque[0] + (z + .5 - cz) * leque[1] > leque[2] * d - 1)) {
                     if (n + 2 > out.length) {
                         out = Arrays.copyOf(out, out.length * 2);
                     }
@@ -232,6 +239,9 @@ final class Terra {
         UltGl.texture("uLuzes", RenderSystem.getShaderTexture(2));
         UltGl.texture("uAtlas", mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getId());
         Vals own = new Vals().set("uOla", frente, altura, largo).set("uCentro", centro.x, quebra ? 1.5f : -1.0e6f, centro.z);
+        if (leque != null) {
+            own.set("uLeque", leque);
+        }
         for (Anel a : aneis) {
             if (a.malha != null && a.de + GROSSO > frente - DEPOIS && a.de < frente + ANTES) {
                 UltGl.mesh("terra", a.malha, 0, UltGl.SOLIDA, v, own);

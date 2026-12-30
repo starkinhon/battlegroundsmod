@@ -5,9 +5,8 @@
 // Burn: 0 = the normal skin, 1 = charred black with glowing cracks.
 // Progress: 0 = whole body, 1 = all crumbled away, top first, along a ragged glowing edge.
 // Style 2: stone, see main.
-// Style 3: Shigaraki's Decadência (client/fx/shig), the preview's look on the voxels: from Touch the body dries to a
-// pale grey and cracks (Front = how far it has got, in blocks); Recover brings the colour back; Progress crumbles it to
-// dust from the touch out, bit by bit.
+// Style 3: Shigaraki's Decadência (client/fx/shig), see main: from Touch the body dries to a pale grey and cracks (Front =
+// how far it has got, in blocks); Recover brings the colour back; Progress takes it apart from the touch out, plate by plate.
 // Style 4: a curse exorcised (animal/jjmob, the preview's JJFX.patch): it darkens, then evaporates from the top down
 // along a ragged edge (see main); the vapour is CurseVapor's.
 // Bright is the light where it lies (no lightmap here).
@@ -75,6 +74,28 @@ vec2 voronoi(vec3 p) {
     return vec2(d1, d2);
 }
 
+// The preview's plates: distance to the two nearest cell points and the nearest one's own number.
+vec3 plate(vec3 p) {
+    vec3 i = floor(p), f = p - i;
+    float a = 9.0, b = 9.0, id = 0.0;
+    for (int x = -1; x < 2; x++) {
+        for (int y = -1; y < 2; y++) {
+            for (int z = -1; z < 2; z++) {
+                vec3 g = vec3(x, y, z), r = g + hash3(i + g) * 0.92 - f;
+                float d = dot(r, r);
+                if (d < a) {
+                    b = a;
+                    a = d;
+                    id = hash(i + g + 5.0);
+                } else if (d < b) {
+                    b = d;
+                }
+            }
+        }
+    }
+    return vec3(sqrt(a), sqrt(b), id);
+}
+
 void main() {
     vec4 tex = texture(Sampler0, texCoord);
     if (tex.a < 0.1) {
@@ -112,31 +133,33 @@ void main() {
         return;
     }
     if (Style > 2.5) {
+        // Shigaraki's Decadencia (his remake, forja/shigaraki-remake: carne.js veste): from the touch out the body dries
+        // to a pale grey and cracks in plates with a lilac light leaking between them; if it dies of it the plates go one
+        // by one (Progress), else the light dies down and the colour comes back.
         vec3 skin = tex.rgb * vertexColor.rgb;
-        float lit = 0.62 + 0.38 * max(dot(normalize(normal), normalize(vec3(0.35, 0.85, -0.3))), 0.0);
+        float lit = (0.72 + 0.28 * normalize(normal).y) * Bright;
         float d = distance(local, Touch);
-        float n1 = noise(local * 3.3), n2 = noise(local * 9.0);
-        float dd = d * (0.8 + 0.45 * n2) + (n1 - 0.5) * 0.35 - Front;
-        if (Progress > 0.001) {
-            float cf = Progress * (AshHeight + 1.2) * 1.25;
-            float e = d + (n1 - 0.5) * 0.3 - cf;
-            vec3 cell = floor(local * 16.0 + 0.001);
-            float bit = hash(cell + vec3(5.3, 1.7, 9.1));
-            if (e < 0.0 || bit < smoothstep(0.25, 0.0, e) * 0.9) {
-                discard;
-            }
+        float ag = (Front - d) / 1.25;
+        vec3 q = (floor(local * 16.0) + 0.5) / 16.0;
+        vec3 v = plate(q * 4.8 + (vec3(noise(q * 5.0), noise(q * 5.0 + 9.0), noise(q * 5.0 + 21.0)) - 0.5) * 0.9);
+        float ed = v.y - v.x, id = v.z;
+        float dying = step(0.0005, Progress);
+        float gone = Progress * 1.7 - d / 2.8, when = 0.10 + 0.62 * id;
+        if (dying > 0.5 && gone > when) {
+            discard;
         }
-        float k = smoothstep(0.0, 0.3, -dd) * (1.0 - Recover);
+        float back = 1.0 - Recover;
+        float k = smoothstep(-0.45, 0.10, ag + 0.18 * (id - 0.5)) * back;
+        float w = max(0.001, (0.03 + 0.15 * smoothstep(0.0, 0.5, ag)) * smoothstep(-0.30, -0.02, ag) * back);
+        float cr = smoothstep(w, w * 0.45, ed) * step(0.004, w);
+        float hot = smoothstep(0.02, 0.30, ag) * mix(1.0 - 0.75 * smoothstep(0.7, 2.2, ag), 1.0, dying) * back;
         float lum = dot(skin, vec3(0.3, 0.55, 0.15));
-        vec3 dry = vec3(0.70, 0.66, 0.60) * (lum * 1.3 + 0.25) * (0.9 + 0.2 * noise(local * 6.2));
-        vec2 v = voronoi(local * 5.0);
-        float crack = 1.0 - smoothstep(0.02, 0.06 + 0.04 * k, v.y - v.x);
-        vec3 c = mix(skin, dry, k * 0.9);
-        c = mix(c, vec3(0.07, 0.05, 0.04), crack * k);
-        // the dark seam right at the front, where it is drying now
-        float seam = (1.0 - smoothstep(0.0, 0.07, abs(dd))) * step(0.001, Front) * (1.0 - Recover);
-        c = mix(c, vec3(0.09, 0.06, 0.05), seam * 0.8);
-        fragColor = vec4(c * lit, 1.0);
+        vec3 dry = vec3(0.74, 0.705, 0.68) * (lum * 1.15 + 0.30) * (0.9 + 0.2 * id);
+        dry *= mix(1.0, 0.62, dying * smoothstep(when - 0.26, when, gone));
+        vec3 c = mix(skin, dry, k * 0.94);
+        c = mix(c, vec3(0.085, 0.065, 0.075), cr * (1.0 - 0.5 * hot));
+        vec3 leak = vec3(0.66, 0.52, 0.90) * (cr * hot * 0.92 + exp(-ed * 12.0) * hot * 0.15);
+        fragColor = vec4(c * lit + leak, 1.0);
         return;
     }
     if (Style > 1.5) {
