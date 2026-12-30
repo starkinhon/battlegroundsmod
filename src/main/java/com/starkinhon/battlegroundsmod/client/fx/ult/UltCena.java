@@ -2259,7 +2259,8 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             peso = Math.max(peso, coberto && fica(x) ? 0 : x.peso());
         }
-        UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso).set("uFica", mundoFica ? 1 : 0), false);
+        // uFica 2: a solid light in front of the sky and of the ground at once shows no line of the horizon through it
+        UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso).set("uFica", !mundoFica ? 0 : a.brilhoSo ? 2 : 1), false);
         if (solidas) {
             main.copyDepthFrom(hdr);
             FxPost.refreshDepth();
