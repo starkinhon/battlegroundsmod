@@ -45,10 +45,10 @@ final class AtoFsRaio extends AtoFreezaSub {
             tiro = t;
             mao.set(a);
             ultimo = fim ? t : ultimo;
-            // through his own eyes it leaves lower, further out and thinner: whom he aims at stays in sight
+            // through his own eyes it is thinner: whom he aims at stays in sight
             boolean eu = FxAnchor.firstPersonSelf(dono);
-            Vector3f de = eu ? FreezaSubPecas.mais(a, d, .9f).sub(0, .12f, 0) : a;
-            raios.um(t, de, f, t, fim ? .46f : .30f + .06f * r.f(), (fim ? .105f : .062f + .018f * r.f()) * (eu ? .6f : 1), r.f());
+            Vector3f de = eu ? FreezaSubPecas.mais(a, d, -.35f).sub(0, .08f, 0) : a;
+            raios.um(t, de, f, t, fim ? .46f : .30f + .06f * r.f(), (fim ? .105f : .062f + .018f * r.f()) * (eu ? .5f : 1), r.f());
             ag.ouri(r, t, n(9), a, d, .3f, fim ? .8f : .5f, .022f, t, .03f, .14f, 26, .3f, 0);
             if (c > .5f) {
                 fura = t;
