@@ -420,6 +420,8 @@ public final class Ruin {
                     // a hill or a pit the cuts never reached: only its top turns to glass
                     target = h;
                 }
+                // a flat world is three blocks deep: the bowl stops on its last one, bedrock does not turn to glass
+                target = Math.max(target, Math.min(h, level.getMinBuildHeight() + 1));
                 lower(level, x, z, h, target);
                 BlockPos p = new BlockPos(x, target, z);
                 if (level.getBlockState(p).getFluidState().isEmpty()) {

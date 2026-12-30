@@ -5,7 +5,9 @@ package com.starkinhon.battlegroundsmod.boss;
 import com.starkinhon.battlegroundsmod.combat.Combat;
 import com.starkinhon.battlegroundsmod.movement.Movement;
 import com.starkinhon.battlegroundsmod.power.BossOrder;
+import com.starkinhon.battlegroundsmod.power.powers.duel.DomainDuel;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.ModelBar;
+import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,15 +21,22 @@ import net.minecraft.world.phys.Vec3;
 //   combo), the cuts on the opponent (Shift+Z) and the Clivar. No Fuga, no domain, no chant.
 // - Serious (phase 2, half life, or as a plain mob): everything. The chant (Desmantelar held to a stage), the Fuga from
 //   far away (v27: no stun needed; he charges it rooted and lets it go at where the target will be), the B slam on whoever
-//   jumps or flees, the Clivar on whoever stands with a wall at their back (the wall breaks with them), the Domain
-//   Expansion once per fight when the target is between 40% and 70% (or he is low), and the World Cutting Slash only
-//   with the Modelo bar full, sooner when the target keeps defending (that is what fills it).
-// If the target is a Gojo and opens his domain, the Sukuna answers with his own (DomainDuel's bots), into the duel.
+//   jumps or flees, the Clivar on whoever stands with a wall at their back (the wall breaks with them), the open Domain
+//   Expansion (Shift+V) once per fight when the target is between 40% and 70% (or he is low), and the World Cutting Slash
+//   only with the Modelo bar full, sooner when the target keeps defending (that is what fills it).
+// - In his open expansion he fights on with everything, and once the cuts have worked for a while he ends it with the big
+//   fire arrow (the Fuga in there bursts over the whole expansion).
+// The closed expansion (V) has one use left (Stark 2026-12-29: "só em alguma situação mt especifica"): the answer to a
+// Gojo's domain, into the duel (DomainDuel's bots), which the open one is not part of.
 final class SukunaTactics extends TacticsBase {
     // Waiting for the first hit at most this long before he gets bored and attacks.
     private static final int BORED = 120;
     // The domain: life range of the target where he opens it, and only once per fight.
     private static final double DOMAIN_LOW = 0.4, DOMAIN_HIGH = 0.7;
+    // Inside his open expansion the fire arrow waits until the cuts ran for this long, sooner on someone far away; from
+    // ARROW_END on it is what he wants most (the cuts last 600 ticks and it takes 14 s to form).
+    private static final int ARROW_FROM = 100, ARROW_END = 240;
+    private static final double ARROW_FAR = 14;
     // The World Cutting Slash is his signature (Stark 2026-11-20: "mal usa corte que corta o mundo"). Filling the Modelo
     // bar only by landed cuts (the player's rule) almost never got there in a boss fight. Serious, his bar also fills on
     // its own: empty to full in MODEL_FILL ticks (on top of the cuts), and it starts at least at MODEL_START when he gets
@@ -35,9 +44,13 @@ final class SukunaTactics extends TacticsBase {
     private static final int MODEL_FILL = 400;
     private static final float MODEL_START = 0.5f;
 
+    // The Fuga's key (C).
+    private static final int FUGA = 2;
+
     private boolean provoked;
     private int waited;
     private boolean domainUsed;
+    private boolean arrowKept;
     private long lastFight = -100_000;
     private int guardedHits;
     private boolean wasSerious;
@@ -72,6 +85,14 @@ final class SukunaTactics extends TacticsBase {
         }
         lastFight = ai.now();
         fillModel(ai);
+        int cutting = ShrineOpen.cutting(boss);
+        if (cutting < 0) {
+            arrowKept = false;
+        } else if (!arrowKept) {
+            // A bot can't save its Fuga for the expansion the way a player does: it has it ready when the cuts begin.
+            arrowKept = true;
+            boss.powerData().cooldowns[FUGA] = 0;
+        }
         if (boss.getHealth() < boss.getMaxHealth() - 0.5f || boss.hurtTime > 0) {
             provoked = true;
         }
@@ -104,7 +125,13 @@ final class SukunaTactics extends TacticsBase {
         boolean serious = serious();
         switch (name) {
             case "dominio" -> {
-                if (domainUsed || !serious) {
+                if (!DomainDuel.canClash(boss)) {
+                    return 0;
+                }
+                m = 10;
+            }
+            case "dominio_aberto" -> {
+                if (domainUsed || !serious || ShrineOpen.open(boss)) {
                     return 0;
                 }
                 boolean window = theirLife >= DOMAIN_LOW && theirLife <= DOMAIN_HIGH || myLife <= 0.3;
@@ -165,6 +192,14 @@ final class SukunaTactics extends TacticsBase {
                 if (!serious) {
                     return 0;
                 }
+                if (ShrineOpen.open(boss)) {
+                    int cutting = ShrineOpen.cutting(boss);
+                    if (cutting < ARROW_FROM) {
+                        return 0;
+                    }
+                    m = cutting >= ARROW_END ? 12 : distance >= ARROW_FAR ? 3 : 0.5;
+                    break;
+                }
                 // v27 (carrega e solta): no stun needed, but he stands rooted 11 s charging it, so he starts it from far
                 // away, where nobody can cut it off in time (the blast is 22 blocks: running out of it is the answer),
                 // almost never up close.
@@ -191,7 +226,7 @@ final class SukunaTactics extends TacticsBase {
         read(ai);
         String combo = ai.combo();
         return switch (name) {
-            case "dominio" -> {
+            case "dominio_aberto" -> {
                 domainUsed = true;
                 yield null;
             }
