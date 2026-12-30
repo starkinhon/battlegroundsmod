@@ -182,6 +182,19 @@
       "avisoCor": "#c8321e",
       "avisoSom": "minecraft:block.beacon.power_select"
     },
+    "dominio_aberto": {
+      "slot": 11,
+      "tipo": "ult",
+      "peso": 1.5,
+      "recargaTicks": 8000,
+      "recargaMaxTicks": 10000,
+      "avisoTicks": 16,
+      "distanciaMin": 0,
+      "distanciaMax": 48,
+      "giroGrausPorTick": 30,
+      "avisoCor": "#c8321e",
+      "avisoSom": "minecraft:block.beacon.power_select"
+    },
     "forte": {
       "slot": 4,
       "tipo": "golpe",
@@ -319,6 +332,7 @@
         "cravada",
         "fuga",
         "dominio",
+        "dominio_aberto",
         "forte",
         "barragem"
       ],

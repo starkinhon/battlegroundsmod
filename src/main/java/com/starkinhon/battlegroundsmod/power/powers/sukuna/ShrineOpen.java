@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
 import com.starkinhon.battlegroundsmod.ModEffects;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -31,6 +32,7 @@ import com.starkinhon.battlegroundsmod.power.powers.DomainEscape;
 import com.starkinhon.battlegroundsmod.power.powers.gilgamesh.Vimana;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.InfiniteVoid;
 import com.starkinhon.battlegroundsmod.power.powers.gojo.VazioRelampago;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.ItadoriDomain;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
@@ -39,8 +41,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -202,7 +202,6 @@ public final class ShrineOpen {
         Freeze.place(caster, center, active.yaw, 0);
         Freeze.face(caster, active.yaw, 0);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(caster, new ModPayloads.PlaySkillAnimation(caster.getId(), POSE, false));
-        level.playSound(null, center.x, center.y, center.z, SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 1.4f, 0.6f);
         tell(active);
         Tasks.addLasting(age -> tick(active, age), () -> finish(active));
         return true;
@@ -246,7 +245,7 @@ public final class ShrineOpen {
         if (!active.closing()) {
             boolean gone = !caster.isAlive() || caster.isRemoved() || caster.level() != active.level;
             boolean taken = !gone && (InfiniteVoid.insideAny(caster) || ShrineDomain.insideAny(caster) || ItadoriDomain.insideAny(caster));
-            if (gone || taken || active.cancelled || age >= T_END) {
+            if (gone || taken || active.cancelled || age >= T_END && !Fuga.burning(caster)) {
                 close(active);
             }
         }
@@ -291,7 +290,7 @@ public final class ShrineOpen {
         if (age >= T_LAND && !active.landed) {
             land(active);
         }
-        if (age > T_LAND) {
+        if (age > T_LAND && !Fuga.burning(caster)) {
             cut(active, age - T_LAND);
         }
         return false;
@@ -355,7 +354,7 @@ public final class ShrineOpen {
     }
 
     // Up in the space of somebody's Domain: not in the same world as the cuts.
-    private static boolean elsewhere(LivingEntity v) {
+    static boolean elsewhere(LivingEntity v) {
         return InfiniteVoid.insideAny(v) || ShrineDomain.insideAny(v) || ItadoriDomain.insideAny(v);
     }
 
@@ -458,6 +457,7 @@ public final class ShrineOpen {
         int tier = Tiers.of(active.caster);
         double life = Tiers.playerHealth(tier) / Tiers.damageMultiplier(active.caster) / (1 - Tiers.resistance(tier));
         float cut = (float) (life * CUT_SHARE), clivar = (float) (life * CLIVAR_SHARE);
+        int mobs = 0;
         for (LivingEntity v : List.copyOf(active.caught)) {
             if (!v.isAlive() || v.isRemoved() || v.level() != active.level) {
                 continue;
@@ -468,7 +468,10 @@ public final class ShrineOpen {
             if (Math.floorMod(p + v.getId(), CLIVAR_EVERY) == 0) {
                 Combat.hurtQuiet(active.caster, v, clivar);
                 Vimana.carved(v);
-                active.level.playSound(null, v.getX(), v.getY() + 1, v.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 0.6f + 0.3f * (p % 3));
+                // every player is heard, of a crowd of mobs only a couple at a time
+                if (v instanceof Player || mobs++ < 2) {
+                    MoveSound.loose(active.level, v.position().add(0, 1, 0), ModSounds.SUKUNA_ABERTA_PEGA, 0.8f, MoveSound.vary());
+                }
             }
         }
     }
@@ -574,6 +577,28 @@ public final class ShrineOpen {
         send(active, M_CLOSE);
     }
 
+    // The middle of its floor once he is back on the ground, or null (his arrow in it, Fuga).
+    static Vec3 stage(LivingEntity caster) {
+        for (Active a : ACTIVE) {
+            if (a.caster == caster && a.landed && !a.closing() && !a.cancelled) {
+                return a.center;
+            }
+        }
+        return null;
+    }
+
+    // Burnt whole by his own arrow (Fuga.burst): gone at once, and his technique burns out as in any close.
+    static void consume(LivingEntity caster) {
+        for (Active a : List.copyOf(ACTIVE)) {
+            if (a.caster == caster) {
+                if (!a.closing()) {
+                    close(a);
+                }
+                finish(a);
+            }
+        }
+    }
+
     // Over for good, wherever it was.
     private static void finish(Active active) {
         if (!ACTIVE.remove(active)) {
@@ -637,6 +662,16 @@ public final class ShrineOpen {
         return false;
     }
 
+    // Ticks since he came down from the mouth and the cuts began, or -1 without his open Domain (his bot's plan).
+    public static int cutting(LivingEntity caster) {
+        for (Active a : ACTIVE) {
+            if (a.caster == caster && a.landed && !a.closing()) {
+                return a.age - T_LAND;
+            }
+        }
+        return -1;
+    }
+
     // Shift+V closes it now: only once he is back on the ground.
     public static boolean pressable(LivingEntity caster) {
         for (Active a : ACTIVE) {
@@ -651,7 +686,7 @@ public final class ShrineOpen {
     public static boolean press(LivingEntity caster) {
         for (Active a : ACTIVE) {
             if (a.caster == caster && !a.closing()) {
-                if (a.landed) {
+                if (a.landed && !Fuga.burning(caster)) {
                     a.cancelled = true;
                 }
                 return true;

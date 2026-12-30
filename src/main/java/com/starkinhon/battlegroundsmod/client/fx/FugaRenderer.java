@@ -81,6 +81,9 @@ public final class FugaRenderer {
     private static final class Cast {
         final int id;
         final double start;
+        // the one inside his own expansion (Fuga.NORMAL, ABERTA, FECHADA), and the middle of it once it hit
+        int big;
+        Vec3 mid;
         Vec3 feet;
         float yaw;
         float pitch;
@@ -108,6 +111,14 @@ public final class FugaRenderer {
             this.feet = feet;
         }
 
+        int fire() {
+            return Fuga.fireTick(big > 0);
+        }
+
+        double flown(double ticks) {
+            return big > 0 ? Fuga.flownGrande(ticks) : Fuga.flown(ticks);
+        }
+
         double end() {
             if (stopAt >= 0) {
                 return stopAt;
@@ -115,7 +126,7 @@ public final class FugaRenderer {
             if (clock.clashing()) {
                 return Double.MAX_VALUE / 4;
             }
-            return hitAt >= 0 ? hitAt + POST * SLOW : shotAt >= 0 ? shotAt + 200 : start + Fuga.FIRE_TICK + Fuga.HOLD_MAX + 60;
+            return hitAt >= 0 ? hitAt + (big > 0 ? (Fuga.DOM + Fuga.BRA) * 20 : POST * SLOW) : shotAt >= 0 ? shotAt + 200 : start + fire() + Fuga.HOLD_MAX + 60;
         }
     }
 
@@ -142,11 +153,13 @@ public final class FugaRenderer {
         Cast c = CASTS.get(casterId);
         switch (phase) {
             case Fuga.START -> {
-                CASTS.put(casterId, new Cast(casterId, now, pos));
+                c = new Cast(casterId, now, pos);
+                c.big = (int) amount;
+                CASTS.put(casterId, c);
                 var player = Minecraft.getInstance().player;
                 if (player != null && player.getId() == casterId) {
                     // the one casting it watches the formation in the cinema camera (FugaCinema)
-                    FugaCinema.start(casterId, now, pos, player.getYHeadRot(), player.getXRot());
+                    FugaCinema.start(casterId, now, pos, player.getYHeadRot(), player.getXRot(), c.big > 0);
                 }
             }
             case Fuga.SHOT -> {
@@ -165,6 +178,11 @@ public final class FugaRenderer {
                 if (c != null) {
                     c.hitAt = now;
                     c.hitPos = pos;
+                    if (c.big > 0) {
+                        // (dir is the middle of the expansion)
+                        c.mid = dir;
+                        dir = pos.subtract(dir).lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : pos.subtract(dir);
+                    }
                     if (c.shotAt < 0) {
                         c.shotAt = now;
                         c.shotPos = pos;
@@ -256,6 +274,43 @@ public final class FugaRenderer {
     // His palms while it forms (0 right, 1 left), in his own frame, at this game tick. Null = no track.
     public static org.joml.Vector3f hand(double tick, int which) {
         return !loadTrack() || track.length == 0 ? null : trackAt(tick, which).get(new org.joml.Vector3f());
+    }
+
+    public static org.joml.Vector3f hand(double tick, int which, boolean big) {
+        if (!big) {
+            return hand(tick, which);
+        }
+        return !loadBig() ? null : trackAt(bigTrack, tick, which).get(new org.joml.Vector3f());
+    }
+
+    // His arrow is eating his own expansion: the domain's cuts and noises are out (ShrineOpenScene, SukunaDomainScene).
+    public static boolean divina(int id) {
+        Cast c = CASTS.get(id);
+        return c != null && c.big > 0 && c.stopAt < 0 && now() < c.end() + 10;
+    }
+
+    // The camera from up high over the burst: where it is in it (seconds after the burst opened), the middle of the expansion
+    // and the arrow's way; null when there is none for whoever is watching.
+    record Burst(double time, Vec3 mid, Vec3 way) {
+    }
+
+    static Burst burst() {
+        var player = Minecraft.getInstance().player;
+        if (CASTS.isEmpty() || player == null) {
+            return null;
+        }
+        for (Cast c : CASTS.values()) {
+            if (c.big > 0 && c.hitAt >= 0 && c.stopAt < 0 && c.mid != null) {
+                double q = (now() - c.hitAt) / 20 - Fuga.DOM;
+                boolean in = Math.abs(player.getY() - c.mid.y) < 200
+                        && player.position().subtract(c.mid).horizontalDistance() < (c.big == Fuga.FECHADA ? 60 : com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineOpen.RADIUS);
+                if (in && q > -Fuga.DOM && q < Fuga.BRA) {
+                    Vec3 w = new Vec3(c.shotDir.x, 0, c.shotDir.z);
+                    return new Burst(q, c.mid, w.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : w.normalize());
+                }
+            }
+        }
+        return null;
     }
 
     // For FugaCinema: the clock the casts run on.
@@ -505,6 +560,26 @@ public final class FugaRenderer {
 
     // Point k (0 right hand, 1 left hand, 2 the hips) of the baked path at game tick g.
     private static Vector3d trackAt(double g, int k) {
+        return trackAt(track, g, k);
+    }
+
+    private static float[][] bigTrack;
+
+    // The hands' path of the big one, from its own pose.
+    private static boolean loadBig() {
+        if (bigTrack == null) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/sukuna_fuga_expansao_track.json");
+            try (Reader reader = Minecraft.getInstance().getResourceManager().openAsReader(id)) {
+                bigTrack = new com.google.gson.Gson().fromJson(JsonParser.parseReader(reader).getAsJsonObject().get("t"), float[][].class);
+            } catch (Exception e) {
+                BattlegroundsMod.LOGGER.error("Bad Fuga track {}", id, e);
+                bigTrack = new float[0][];
+            }
+        }
+        return bigTrack.length > 0;
+    }
+
+    private static Vector3d trackAt(float[][] track, double g, int k) {
         int n = track.length - 1;
         double c = cl(g, 0, n);
         int i = (int) Math.floor(c);
@@ -766,12 +841,12 @@ public final class FugaRenderer {
                 // the body is kept square with the head while the move plays (SkillAnimations), so this is where it faces
                 c.yaw = ent instanceof net.minecraft.world.entity.LivingEntity living ? living.getYHeadRot() : ent.getYRot();
                 c.pitch = ent.getViewXRot(partial);
-            } else if (c.shotAt < 0 && ent == null && e < Fuga.FIRE_TICK) {
+            } else if (c.shotAt < 0 && ent == null && e < c.fire()) {
                 // out of sight: only its darkness reaches here
                 continue;
             }
             if (c.shotAt >= 0) {
-                c.fly = c.clock.age(now - c.shotAt, a -> c.shotPos.add(c.shotDir.scale(Fuga.flown(a))));
+                c.fly = c.clock.age(now - c.shotAt, a -> c.shotPos.add(c.shotDir.scale(c.flown(a))));
                 if (c.clock.dead()) {
                     // held by a clash de poderes that ended: the clash made the blast, the arrow is gone
                     c.stopAt = now;
@@ -779,15 +854,15 @@ public final class FugaRenderer {
                 }
             }
             double tGame = e;
-            if (c.shotAt < 0 && tGame > Fuga.FIRE_TICK) {
+            if (c.shotAt < 0 && tGame > c.fire()) {
                 // waiting for the second press (the server's release): hold the drawn bow
-                tGame = Fuga.FIRE_TICK;
+                tGame = c.fire();
             } else if (c.shotAt >= 0) {
                 // after the release the move goes on from the bow, however long it was held
-                tGame = Fuga.FIRE_TICK + (now - c.shotAt);
+                tGame = c.fire() + (now - c.shotAt);
             }
             // these stages were drawn for a slower forming: they keep their order and end with the hands
-            double t = warp(tGame * STAGES / Fuga.FIRE_TICK / SLOW);
+            double t = warp(tGame * STAGES / c.fire() / SLOW);
             if (c.shotAt >= 0) {
                 t = Math.max(t, T_FIRE + Math.min(T_HIT - T_FIRE, c.fly / SLOW) + 1e-3);
             }
@@ -938,10 +1013,12 @@ public final class FugaRenderer {
             return;
         }
         Vec3 ref = c.hitPos;
-        float crR = (float) Fuga.CRATER_R, crD = (float) Fuga.CRATER_DEPTH;
+        // (the expansion's arrow leaves no bowl: the floor turns to glass, and its dome comes in two bursts)
+        float crR = c.big > 0 ? 0.5f : (float) Fuga.CRATER_R, crD = c.big > 0 ? 0.1f : (float) Fuga.CRATER_DEPTH;
+        double seg = eh * SLOW / 20 - Fuga.DOM - Fuga.SEG, wide = c.big > 0 ? 1.7 + 1.6 * easeOut(cl(seg / 0.8, 0, 1)) : 1;
         // the dome: it fills the screen, then shrinks
-        double dR = DOME_R * easeOut(cl(eh / 14, 0, 1)) * (1 + 0.04 * Math.sin(time * 3)) * (1 - 0.55 * smooth(34, 52, eh));
-        double da = 1 - smooth(46, 64, eh);
+        double dR = DOME_R * wide * easeOut(cl(eh / 14, 0, 1)) * (1 + 0.04 * Math.sin(time * 3)) * (1 - (c.big > 0 ? 0 : 0.55) * smooth(34, 52, eh));
+        double gone = (Fuga.DOM + Fuga.BRA) * 20 / SLOW, da = c.big > 0 ? 1 - smooth(gone - 14, gone, eh) : 1 - smooth(46, 64, eh);
         if (da > 0.01 && dR > 0.2) {
             ShaderInstance sh = field(2, ref, camera, time);
             sh.safeGetUniform("C").set(0f, -0.2f, 0f);
@@ -954,7 +1031,7 @@ public final class FugaRenderer {
             fieldBox(sh, ref, camera, new float[] {-w, -crD - 0.7f, -w}, new float[] {w, (float) dR * 1.3f, w});
         }
         // what the dome leaves: the crater's rim on fire, leaning in, patches on its floor
-        double aa = smooth(30, 48, eh) * (1 - smooth(150, 185, eh));
+        double aa = c.big > 0 ? 0 : smooth(30, 48, eh) * (1 - smooth(150, 185, eh));
         if (aa > 0.01) {
             ShaderInstance sh = field(4, ref, camera, time);
             sh.safeGetUniform("C").set(0f, -0.2f, 0f);

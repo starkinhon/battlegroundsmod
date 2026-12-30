@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 // What is seen of Sukuna's open Domain (ShrineOpenScene has its clock, his place and his camera): the approved preview's
 // quadro() (forja/sukuna-aberta-v2, golpes/aberta.js) as it is, in its own space: x to his left, y up from where he
 // opened it, z ahead of him. The shaders are taken from the same page by mod/extrair-aberta.js.
-final class AtoAberta extends UltAto {
+public final class AtoAberta extends UltAto {
     private static final int PILARES = 13, LAMINAS = 480, MARCAS = 8;
     // the plane of the first cut (ShrineSlices.PLANE)
     private static final double[] PL = normal(Math.sin(.27), Math.cos(.27), .05);
@@ -109,6 +109,15 @@ final class AtoAberta extends UltAto {
         }
     }
 
+    // When each giant of the red part opens, and each tear in its sky (the sounds follow them).
+    public static List<Double> giants() {
+        return List.copyOf(VAGAS);
+    }
+
+    public static List<Double> tears() {
+        return FENDAS.stream().map(Fenda::q).filter(q -> q > BRANCO).toList();
+    }
+
     private static void fenda(double q, double x, double y, double z, double a, double l, double w) {
         Vector3f c = vec(x, y, z).normalize(), ex = new Vector3f(0, 1, 0).cross(c).normalize(), ey = new Vector3f(c).cross(ex);
         Vector3f n = new Vector3f(ex).mul((float) -Math.sin(a)).add(ey.mul((float) Math.cos(a)));
@@ -134,6 +143,10 @@ final class AtoAberta extends UltAto {
     private final Vector3f lado = new Vector3f(1, 0, 0), alto = new Vector3f(0, 1, 0);
     private final List<double[]> alvos = new ArrayList<>();
     private int nc, nl;
+    // his fire arrow eating all of it (AtoFlechaDivina), how quiet that makes this, and the moment it began
+    private AtoFlechaDivina fogo;
+    private float cala;
+    private double calou = Double.MAX_VALUE;
     private final float[] ca = new float[48], cb = new float[48], cw = new float[12];
 
     AtoAberta(ShrineOpenScene.Open o, double agora) {
@@ -228,8 +241,19 @@ final class AtoAberta extends UltAto {
 
     @Override
     void depois(Vec3 cam) {
+        fogo = UltCena.divina(dono);
+        cala = fogo == null ? 0 : fogo.cala();
+        calou = fogo == null ? Double.MAX_VALUE : Math.min(calou, s);
         espaco();
         cor();
+        if (fogo != null) {
+            // what is left of it (the Santuário) in the fire's light
+            Vec3 b = fogo.bolaNoMundo();
+            float[] p = new float[4];
+            poe(p, 0, b, 0);
+            fogo.luzPra(v, new Vector3f(p[0], p[1], p[2]));
+            v.set("uVerm", vermelho * (1 - cala)).set("uNanq", nanquim * (1 - cala));
+        }
         pessoas(cam);
         marcas();
         po();
@@ -403,11 +427,11 @@ final class AtoAberta extends UltAto {
     }
 
     private double luta() {
-        return s > CHUVA ? su((s - CHUVA) / 1.1) * (1 - su((x - VAZIO + .4) / 1.1)) : 0;
+        return s > CHUVA ? su((s - CHUVA) / 1.1) * (1 - su((x - VAZIO + .4) / 1.1)) * (1 - cala) : 0;
     }
 
     // a chuva respira: afrouxa entre um gigante e outro e aperta quando ele abre
-    private static double folego(double t) {
+    public static double breath(double t) {
         if (t < BRANCO) {
             return 1;
         }
@@ -428,7 +452,7 @@ final class AtoAberta extends UltAto {
             return;
         }
         double fv = o.eaten(), r = Math.min(fv > 900 ? RADIUS + 6 : fv - 6, RADIUS + 6);
-        double w = su((s - COME) / 1) * (1 - .55 * su((s - BRANCO + .3) / 2.5)) * (1 - su((x - VAZIO - .4) / 2.4));
+        double w = (1 - cala) * su((s - COME) / 1) * (1 - .55 * su((s - BRANCO + .3) / 2.5)) * (1 - su((x - VAZIO - .4) / 2.4));
         v.set("uPo", (float) r, (float) ((11 + 6 * cl((r - 60) / 120)) * w), su((s - COME - .6) / 1.5) * (1 - su((x - VAZIO - .6) / 2.4)), (float) (.085 * Math.max(w, .001)))
                 .set("uVS", 0, 0, 0, (float) RADIUS + 24).set("uPiso", -1);
         volLiga = w >= .01;
@@ -444,8 +468,8 @@ final class AtoAberta extends UltAto {
             poca();
             escuro();
         }
-        double q = su((s - CHUVA - .2) / 1.8) * (1 - su((x - VAZIO + .1) / .9)), z = su((s - DENTRO + .2) / 1.2) * (1 - su((x - VAZIO - .5) / 1.5));
-        double an = su((s - COME) / .8) * (1 - su((x - VAZIO) / .5));
+        double q = su((s - CHUVA - .2) / 1.8) * (1 - su((x - VAZIO + .1) / .9)) * (1 - cala), z = (1 - cala) * su((s - DENTRO + .2) / 1.2) * (1 - su((x - VAZIO - .5) / 1.5));
+        double an = su((s - COME) / .8) * (1 - su((x - VAZIO) / .5)) * (1 - cala);
         if (an > .01) {
             tracos = tracos != null ? tracos : sorteio(fuso(2), 2800, 77);
             desenha("aberta_traco", tracos, 2800, UltGl.SOLIDA, new Vals().set("uModo", 0).set("uFr", (float) Math.min(o.eaten(), RADIUS + 4)).set("uQt", (float) an)
@@ -477,7 +501,8 @@ final class AtoAberta extends UltAto {
             {"RimDir", .8, .2, -.7, .75, .25, -.75, .7, .4, -.7}, {"Lampada", 1.0, 1.15, .7}, {"Claro", 1.0, 1.12, 1.0}};
 
     private void santuario() {
-        if (s <= BUM || x > FIM) {
+        float luz = fogo == null ? 1 : fogo.santuario();
+        if (s <= BUM || x > FIM || luz <= 0) {
             return;
         }
         if (santuario == null) {
@@ -488,7 +513,7 @@ final class AtoAberta extends UltAto {
             santuario = new Mesh(m.triangles()).data(0, 3, m.position()).data(1, 3, m.normal()).data(4, 4, m.color()).data(5, 4, m.group());
             riscadas = m.lined();
         }
-        float sobe = (float) ShrineOpenScene.rise(s), sant = 1 - su((x - VAZIO - .6) / 2);
+        float sobe = (float) ShrineOpenScene.rise(s), sant = (1 - su((x - VAZIO - .6) / 2)) * (1 - cala), rubro = Math.max(vermelho, cala);
         Vals u = new Vals().set("uSob", sobe, sobe, su((s - CAVE + .1) / 1.3), 0).set("uAbre", 2.6f * (1 - freia((s - BUM - .12) / .42, 3))).set("uEsc2", (float) ShrineOpenScene.SCALE)
                 .set("uPe", 0, -34 * (float) ShrineOpenScene.sink(x), (float) ShrineOpenScene.SHRINE_Z).set("uSant", sant).set("uMolha", .9f * (1 - su((s - CAVE - .8) / 2.2)))
                 .set("uTampa", -20).set("uGorda", 0);
@@ -496,8 +521,8 @@ final class AtoAberta extends UltAto {
             int n = (c.length - 1) / 3;
             float[] k = new float[n];
             for (int i = 0; i < n; i++) {
-                double nanq = (Double) c[1 + i], verm = (Double) c[1 + n + i], dia = (Double) c[1 + 2 * n + i], fora = dia + (verm - dia) * vermelho;
-                k[i] = (float) (fora + (nanq - fora) * sant);
+                double nanq = (Double) c[1 + i], verm = (Double) c[1 + n + i], dia = (Double) c[1 + 2 * n + i], fora = dia + (verm - dia) * rubro;
+                k[i] = (float) (fora + (nanq - fora) * sant) * (luz < 1 && !((String) c[0]).endsWith("Dir") ? luz : 1);
             }
             u.set((String) c[0], k);
         }
@@ -624,7 +649,7 @@ final class AtoAberta extends UltAto {
     // --- lâminas no ar
     private void laminas() {
         nl = 0;
-        double kc = (s - CORTE) / .5, lu = luta(), ate = o.until();
+        double kc = (s - CORTE) / .5, lu = luta(), ate = Math.min(o.until(), calou);
         if (kc > 0 && kc < 1) {
             double zb = frenteCorte(kc);
             lamina(0, yb(zb), zb, PL[1], -PL[0], 0, 120, .16 + .4 * cl(kc * 3), .5, 0, .2);
@@ -670,7 +695,7 @@ final class AtoAberta extends UltAto {
     private void chuva(int i, int sorte, double[] alvo, double fr, double lu) {
         boolean longe = i >= 74, perto = alvo != null;
         double gr = longe ? 2.1 : 1, vi = .26 + .32 * hh(sorte, 11), ph = s / vi + hh(sorte, 12), cy = Math.floor(ph), u = ph - cy, a = sorte * 13 + cy * 7.7;
-        if (h(a, 9) > (.3 + .7 * lu) * folego(s - vi * u)) {
+        if (h(a, 9) > (.3 + .7 * lu) * breath(s - vi * u)) {
             return;
         }
         double an = h(a, 1) * 6.283, r = perto ? 1.2 + h(a, 2) * 2.6 : longe ? 80 + (RADIUS - 78) * Math.sqrt(h(a, 2)) : 13 + Math.pow(h(a, 2), .7) * Math.max(40, Math.min(fr, 104) * 1.02);

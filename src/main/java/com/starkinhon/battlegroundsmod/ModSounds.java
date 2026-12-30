@@ -293,6 +293,8 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> SUKUNA_DESM_GRANDE_2 = register("sukuna_desm_grande_2", 192);
     public static final Supplier<SoundEvent> SUKUNA_DESM_GRANDE_3 = register("sukuna_desm_grande_3", 256);
     public static final Supplier<SoundEvent> SUKUNA_DESM_ACERTA = register("sukuna_desm_acerta", 80);
+    // The rest of the open Domain is the client's (ShrineOpenSound).
+    public static final Supplier<SoundEvent> SUKUNA_ABERTA_PEGA = register("sukuna_aberta_pega", 48);
     public static final Supplier<SoundEvent> SUKUNA_CANTO_1 = register("sukuna_canto_1", 64);
     public static final Supplier<SoundEvent> SUKUNA_CANTO_2 = register("sukuna_canto_2", 64);
     public static final Supplier<SoundEvent> SUKUNA_CANTO_3 = register("sukuna_canto_3", 64);

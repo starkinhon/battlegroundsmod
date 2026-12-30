@@ -1,0 +1,30 @@
+# O torneio pelo menu inicial, com o jogador salvo caindo no void (torneio-void-a): tem que abrir em chão firme e lutar.
+# gradlew runClient -Pmundo=menu -Proteiro=torneio-void-b
+devc alvo botao .x1
+devc clique
+espera alvo m4 200
+espera 10
+devc alvo m4
+devc clique
+espera 50
+devc alvo ok
+devc clique
+espera 20
+devc print tv/01-tamanho
+devc alvo tam 4
+devc clique
+espera 20
+devc alvo sortear
+devc clique
+espera 10
+devc print tv/02-carrega
+espera alvo lutar 1500
+espera 20
+devc print tv/03-chave
+data get entity @s Pos
+data get entity @s Health
+devc alvo lutar
+devc clique
+espera fase 5 900
+devc print tv/04-luta
+sair

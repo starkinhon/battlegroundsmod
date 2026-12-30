@@ -117,6 +117,11 @@ abstract class UltAto {
         return false;
     }
 
+    // Its scene stands even in an expansion's own space, where the world is not drawn.
+    boolean noVazio() {
+        return false;
+    }
+
     // After the camera, the light of the place and the heights are in v: the last word on this frame's numbers.
     void depois(Vec3 cam) {
     }
