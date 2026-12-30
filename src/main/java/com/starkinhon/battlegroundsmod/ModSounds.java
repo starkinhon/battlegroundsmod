@@ -719,6 +719,52 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FREEZA_NOVA_VOO = register("freeza_nova_voo", 192);
     public static final Supplier<SoundEvent> FREEZA_NOVA_ESTOURA = register("freeza_nova_estoura", 480);
 
+    // Freeza Poder Total, the boss (tools/sounds/freeza_total_sounds.py).
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_FORMA = register("freeza_total_z_forma", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_LANCA = register("freeza_total_z_lanca", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_VOO = register("freeza_total_z_voo", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_CORTA = register("freeza_total_z_corta", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_PEDRA = register("freeza_total_z_pedra", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_PROPRIO = register("freeza_total_z_proprio", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_X_RACHA = register("freeza_total_x_racha", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_X_ARRANCA = register("freeza_total_x_arranca", 192);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_X_LANCA = register("freeza_total_x_lanca", 192);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_X_ESMAGA = register("freeza_total_x_esmaga", 400);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_X_QUEBRA = register("freeza_total_x_quebra", 192);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_C_MIRA = register("freeza_total_c_mira", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_C_RAJADA = register("freeza_total_c_rajada", 128);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_C_PEGA = register("freeza_total_c_pega", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_B_SOME = register("freeza_total_b_some", 48);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_B_RABO = register("freeza_total_b_rabo", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_B_ACERTA = register("freeza_total_b_acerta", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_B_VOLTA = register("freeza_total_b_volta", 48);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_B_CALCANHAR = register("freeza_total_b_calcanhar", 160);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SZ_JUNTA = register("freeza_total_sz_junta", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SZ_ONDA = register("freeza_total_sz_onda", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_V_SOBE = register("freeza_total_v_sobe", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_V_BOLA = register("freeza_total_v_bola", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_V_BATE = register("freeza_total_v_bate", 112);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_SOBE = register("freeza_total_sx_sobe", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_JUNTA = register("freeza_total_sx_junta", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_SOLTA = register("freeza_total_sx_solta", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_VOO = register("freeza_total_sx_voo", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_ENCOSTA = register("freeza_total_sx_encosta", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SX_EXPLODE = register("freeza_total_sx_explode", 480);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SC_SOBE = register("freeza_total_sc_sobe", 80);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SC_VARRE = register("freeza_total_sc_varre", 224);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SC_CORRENTE = register("freeza_total_sc_corrente", 320);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SC_ULTIMA = register("freeza_total_sc_ultima", 480);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SB_GESTO = register("freeza_total_sb_gesto", 96);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SB_RACHA = register("freeza_total_sb_racha", 160);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SB_SOBE = register("freeza_total_sb_sobe", 480);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_INCHA = register("freeza_total_sv_incha", 128);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_PULSO = register("freeza_total_sv_pulso", 256);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_BOLINHA = register("freeza_total_sv_bolinha", 64);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_ENTRA = register("freeza_total_sv_entra", 128);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_ABRE = register("freeza_total_sv_abre", 480);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_AVISO = register("freeza_total_sv_aviso", 40);
+    public static final Supplier<SoundEvent> FREEZA_TOTAL_SV_JORRO = register("freeza_total_sv_jorro", 96);
+
     // Piccolo (tools/sounds/dragonball_sounds.py).
     public static final Supplier<SoundEvent> PICCOLO_MAS_CARGA = register("piccolo_mas_carga", 64);
     public static final Supplier<SoundEvent> PICCOLO_MAS_SOLTA = register("piccolo_mas_solta", 112);
