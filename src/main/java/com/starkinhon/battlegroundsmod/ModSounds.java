@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.core.registries.Registries;
@@ -718,6 +719,33 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> FREEZA_NOVA_LANCA = register("freeza_nova_lanca", 192);
     public static final Supplier<SoundEvent> FREEZA_NOVA_VOO = register("freeza_nova_voo", 192);
     public static final Supplier<SoundEvent> FREEZA_NOVA_ESTOURA = register("freeza_nova_estoura", 480);
+
+    // Toji, the boss (tools/sounds/toji_sounds.py). The lists play in order: his six landings, three buildings.
+    public static final Supplier<SoundEvent> TOJI_Z_AGACHA = register("toji_z_agacha", 96);
+    public static final Supplier<SoundEvent> TOJI_Z_SOME = register("toji_z_some", 128);
+    public static final List<Supplier<SoundEvent>> TOJI_Z_PISA = List.of(register("toji_z_pisa_1", 160), register("toji_z_pisa_2", 160), register("toji_z_pisa_3", 160), register("toji_z_pisa_4", 160), register("toji_z_pisa_5", 160), register("toji_z_pisa_6", 160));
+    public static final Supplier<SoundEvent> TOJI_Z_ATRAS = register("toji_z_atras", 96);
+    public static final Supplier<SoundEvent> TOJI_Z_CHUTE = register("toji_z_chute", 256);
+    public static final Supplier<SoundEvent> TOJI_X_ARMA = register("toji_x_arma", 128);
+    public static final Supplier<SoundEvent> TOJI_X_GIRO = register("toji_x_giro", 240);
+    public static final Supplier<SoundEvent> TOJI_X_DESABA = register("toji_x_desaba", 240);
+    public static final Supplier<SoundEvent> TOJI_X_PULO = register("toji_x_pulo", 160);
+    public static final Supplier<SoundEvent> TOJI_X_PANCADA = register("toji_x_pancada", 320);
+    public static final Supplier<SoundEvent> TOJI_X_TUFAO = register("toji_x_tufao", 200);
+    public static final Supplier<SoundEvent> TOJI_X_SOLTA = register("toji_x_solta", 480);
+    public static final Supplier<SoundEvent> TOJI_C_GIRO = register("toji_c_giro", 240);
+    public static final Supplier<SoundEvent> TOJI_C_CORTA = register("toji_c_corta", 240);
+    public static final Supplier<SoundEvent> TOJI_B_QUEBRA = register("toji_b_quebra", 256);
+    public static final Supplier<SoundEvent> TOJI_B_AVANCA = register("toji_b_avanca", 128);
+    public static final Supplier<SoundEvent> TOJI_B_ESTOCA = register("toji_b_estoca", 256);
+    public static final Supplier<SoundEvent> TOJI_V_MIRA = register("toji_v_mira", 200);
+    public static final Supplier<SoundEvent> TOJI_V_CORRE = register("toji_v_corre", 240);
+    public static final Supplier<SoundEvent> TOJI_V_SALTA = register("toji_v_salta", 280);
+    public static final Supplier<SoundEvent> TOJI_V_CAI = register("toji_v_cai", 320);
+    public static final Supplier<SoundEvent> TOJI_V_CRAVA = register("toji_v_crava", 480);
+    public static final List<Supplier<SoundEvent>> TOJI_V_TOMBA = List.of(register("toji_v_tomba_1", 320), register("toji_v_tomba_2", 320), register("toji_v_tomba_3", 320));
+    public static final List<Supplier<SoundEvent>> TOJI_V_CHAO = List.of(register("toji_v_chao_1", 320), register("toji_v_chao_2", 320), register("toji_v_chao_3", 320));
+    public static final Supplier<SoundEvent> TOJI_PEGA = register("toji_pega", 96);
 
     // Freeza Poder Total, the boss (tools/sounds/freeza_total_sounds.py).
     public static final Supplier<SoundEvent> FREEZA_TOTAL_Z_FORMA = register("freeza_total_z_forma", 64);

@@ -1,0 +1,63 @@
+# A pergunta antes de sair do torneio: ESC abre, ESC de novo e Continuar ficam, Sair vai embora. Na luta: Desistir pergunta tambem.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-sair
+espera 60
+devc janela 1280 720
+soul escolher madara
+devc pausa
+espera 10
+devc alvo botao .x1
+devc clique
+espera alvo m4 200
+espera 10
+devc alvo m4
+devc clique
+espera 50
+devc alvo ok
+devc clique
+espera 20
+devc alvo tam 4
+devc clique
+espera 20
+devc alvo sortear
+devc clique
+espera 40
+devc fechar esc
+espera 10
+devc print ts/01-no-sorteio
+devc fechar esc
+espera alvo lutar 600
+espera 20
+devc fechar esc
+espera 10
+devc print ts/02-pronto
+devc alvo fica
+devc clique
+espera 10
+devc print ts/03-ficou
+devc alvo lutar
+devc clique
+espera fase 5 1500
+espera 10
+devc pausa
+espera 10
+devc alvo botao .desistir
+devc clique
+espera 10
+devc print ts/04-desistir
+devc alvo botao .confirma_fica
+devc clique
+espera 10
+devc print ts/05-pausa
+devc fechar
+espera 10
+devc print ts/06-luta
+devc pausa
+espera 10
+devc alvo botao .desistir
+devc clique
+espera 10
+devc alvo botao .x1.sair
+devc clique
+espera 200
+devc print ts/07-saiu
+sair
