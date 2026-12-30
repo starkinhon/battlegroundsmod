@@ -75,8 +75,37 @@ https://soundeffect-lab.info/ (uso livre dentro de jogos; os arquivos originais 
 
 | Nome no script | Arquivo |
 |---|---|
+| canhao1 | 大砲1.mp3 |
+| canhao2 | 大砲2.mp3 |
+| casa1 | 建物が少し崩れる1.mp3 |
+| casa2 | 建物が少し崩れる2.mp3 |
+| chutao | 大キック.mp3 |
+| espadao | 大剣で斬る.mp3 |
+| faca | ナイフで突き刺す1.mp3 |
+| grande1 | 大爆発1.mp3 |
+| manto | マントを翻す.mp3 |
+| monstro | 怪獣の足音.mp3 |
+| parede | パンチで壁を破壊.mp3 |
+| passo | 全力で踏み込む.mp3 |
+| predio1 | 建物が大きく崩れる1.mp3 |
+| predio2 | 建物が大きく崩れる2.mp3 |
+| racha | 岩が真っ二つに割れる.mp3 |
+| robo2 | ロボットを強く殴る2.mp3 |
+| robo_a | ロボットを殴る1.mp3 |
+| saca | 剣を抜く.mp3 |
+| sniper | 狙撃銃で撃たれる（スロー演出）.mp3 |
+| socao | 大パンチ.mp3 |
+| soco1 | 重いパンチ1.mp3 |
+| soco3 | 重いパンチ3.mp3 |
+| soco_ar1 | パンチの素振り2.mp3 |
+| soco_ar2 | パンチの素振り3.mp3 |
+| soco_l2 | 軽いパンチ2.mp3 |
+| soco_lento1 | パンチの風切り音（スローモーション）1.mp3 |
+| soco_lento3 | パンチの風切り音（スローモーション）3.mp3 |
+| soco_lento4 | パンチの風切り音（スローモーション）4.mp3 |
+| terra2 | 地震魔法2.mp3 |
+| tremor | 地響き.mp3 |
+| vidro | ガラスが割れる2.mp3 |
 
-
-Também da pasta do Stark, com licença dele: canhao1, canhao2, casa1, casa2, chutao, espadao, faca, grande1, manto, monstro, parede, passo, predio1, predio2, racha, robo2, robo_a, saca, sniper, socao, soco1, soco3, soco_ar1, soco_ar2, soco_l2, soco_lento1, soco_lento3, soco_lento4, terra2, tremor, vidro.
 
 O grave reforçado (`grave`, `ronco`, `boom`) é sintetizado nos próprios scripts.
