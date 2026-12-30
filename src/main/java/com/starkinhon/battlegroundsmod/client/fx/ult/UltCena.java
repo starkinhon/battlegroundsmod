@@ -66,9 +66,10 @@ public final class UltCena {
     // The moon night of a Gear 5's fight. Not one of the ATOS: it takes the place of the real world's picture, and whatever
     // ult is up paints over it.
     private static AtoLuaG5 noiteG5;
-    // over a moment ago: what the old effects still had to fade stays out too, or their sky would blink in after ours
+    // over a while ago: the old effects count their own time underneath, some for seconds longer (the clouds of Saitama's
+    // Sneeze, 4 s), and what they still had to show stays out too, or it would come back after ours
     private static final Map<UltAto, Double> FINDOS = new HashMap<>();
-    private static final double SOBRA = 4;
+    private static final double SOBRA = 160;
 
     private static TextureTarget hdr, outro, segundo, fumaca, base;
     private static final TextureTarget[] DESCE = new TextureTarget[NIVEIS], SOBE = new TextureTarget[NIVEIS];
