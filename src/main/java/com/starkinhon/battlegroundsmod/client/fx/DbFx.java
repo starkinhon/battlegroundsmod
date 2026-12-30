@@ -394,7 +394,10 @@ public final class DbFx {
                     }
                 } else if ((int) a == 52) {
                     // Piccolo throws off the cape, turban and pads (pos = feet, dir = ground Y and yaw).
-                    SHOTS.add(new Fx(GEAR, id, pos, dir, a, b, c, now));
+                    // (the remade Makankosappo, AtoMakanko, has clothes of its own)
+                    if (!ScreenFx.soTreme()) {
+                        SHOTS.add(new Fx(GEAR, id, pos, dir, a, b, c, now));
+                    }
                 } else {
                     screen((int) a, pos);
                 }

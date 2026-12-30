@@ -237,6 +237,10 @@ abstract class AtoGoku extends UltAto {
             case GokuNet.RUSH -> new AtoRush(dono, pos, dir, agora);
             case GokuNet.KAIO -> new AtoKaio(dono, pos, (int) b, agora);
             case GokuNet.MINI -> new AtoMini(dono, pos, dir, (int) b, agora);
+            case GokuNet.MASENKO -> new AtoMasenko(dono, pos, dir, (int) b, (int) c, agora);
+            case GokuNet.BRACO -> new AtoBraco(dono, pos, dir, agora);
+            case GokuNet.HELLZONE -> new AtoHellzone(dono, pos, dir, agora);
+            case GokuNet.MAKANKO -> new AtoMakanko(dono, pos, dir, (int) c, agora);
             default -> null;
         };
     }

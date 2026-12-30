@@ -129,6 +129,11 @@ public final class ScreenFx {
         }
     }
 
+    // Inside shakeOnly.
+    static boolean soTreme() {
+        return shakeOnly;
+    }
+
     public static void impactFrame(int[] modes, int ticksPerFrame, int tint, Vec3 pos, int delay) {
         if (modes.length > 0 && !shakeOnly) {
             impact = new Impact(modes, Math.max(1, ticksPerFrame), rgb(tint), pos, ticks + delay);

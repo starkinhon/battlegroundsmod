@@ -72,6 +72,7 @@ public final class UltGl {
             "lua_lamina", "lua_lasca", "lua_foice",
             "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
             "gk_raio", "gk_luz", "gk_jato", "gk_bola", "gk_crista", "gk_farpa", "gk_poeira", "gk_gota", "gk_rastro", "gk_espiral", "gk_fantasma", "gk_tira",
+            "pc_bola", "pc_halo", "pc_feixe", "pc_coroa", "pc_saia", "pc_torrao", "pc_mamona", "pc_broca", "pc_espiral", "pc_raio", "pc_agulha", "pc_funil", "pc_rolha", "pc_braco", "pc_roupa",
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
             "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne", "fim_casca", "fim_bloco",

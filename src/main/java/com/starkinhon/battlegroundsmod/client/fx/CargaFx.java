@@ -172,8 +172,16 @@ public final class CargaFx {
         }
     }
 
+    // Piccolo's remade Makankosappo (AtoMakanko) has a charge and a ray of its own, and leaves the sky alone.
+    private static boolean guardado(Fx f) {
+        return f instanceof CargaPiccolo && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(CargaNet.PICCOLO, f.id);
+    }
+
     static void draw(Vec3 camera, float partial, boolean render) {
         for (Fx f : ALL.values()) {
+            if (guardado(f)) {
+                continue;
+            }
             f.draw(camera, partial, render);
         }
     }
@@ -200,7 +208,7 @@ public final class CargaFx {
     static GokuFx.Light light(float partial) {
         GokuFx.Light best = null;
         for (Fx f : ALL.values()) {
-            GokuFx.Light l = f.light(partial);
+            GokuFx.Light l = guardado(f) ? null : f.light(partial);
             if (l != null && l.pos() != null && (l.amt() > 0.002f || l.dark() > 0.002f || l.skyAmt() > 0.002f) && (best == null || l.amt() > best.amt())) {
                 best = l;
             }
