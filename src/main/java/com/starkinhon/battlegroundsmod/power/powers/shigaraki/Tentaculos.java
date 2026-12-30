@@ -36,13 +36,12 @@ public final class Tentaculos {
     // The shockwave as the tentacles burst out of his back (Stark, 2026-11-13): whoever is within BLAST_RADIUS flies some
     // 30-40 blocks away, so the homing tentacles have the room to chase them down.
     private static final int BLAST = 10;
-    private static final double BLAST_RADIUS = 12, BLAST_SPEED = 3.4, BLAST_UP = 0.7;
+    public static final double BLAST_RADIUS = 12, BLAST_SPEED = 3.4, BLAST_UP = 0.7;
 
     private Tentaculos() {
     }
 
     private static void blast(ServerLevel level, LivingEntity caster, Vec3 feet) {
-        com.starkinhon.battlegroundsmod.fx.Smoke.shockwave(level, feet.add(0, 0.1, 0), 0x5A0E0E, BLAST_RADIUS);
         SubCommon.sound(level, feet, SoundEvents.GENERIC_EXPLODE.value(), 2.5f, 0.55f);
         SubCommon.sound(level, feet, SoundEvents.WARDEN_SONIC_BOOM, 1.6f, 0.6f);
         for (LivingEntity e : Combat.inRadius(level, feet, BLAST_RADIUS, caster)) {
