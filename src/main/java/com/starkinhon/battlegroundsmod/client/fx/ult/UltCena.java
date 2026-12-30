@@ -913,7 +913,12 @@ public final class UltCena {
         UltAto a = meu(now);
         if (a == null) {
             // no ult of theirs: the Gear 5's own moves open it too
-            return FxConfig.get(FxConfig.ULT_CAMERA) && !CutsceneCamera.anyOpen() ? G5Cena.lente(Minecraft.getInstance().player, partial) : null;
+            if (!FxConfig.get(FxConfig.ULT_CAMERA) || CutsceneCamera.anyOpen()) {
+                return null;
+            }
+            // and so do Luffy's heavy moves before it
+            Lente g = G5Cena.lente(Minecraft.getInstance().player, partial);
+            return g != null ? g : LuffyPele.lente(Minecraft.getInstance().player);
         }
         float nivel = a.cameraSolta < 0 ? 1 : 1 - UltAto.lento((float) (now - a.cameraSolta) / .6f);
         if (nivel <= .001f || a.t > a.fim()) {

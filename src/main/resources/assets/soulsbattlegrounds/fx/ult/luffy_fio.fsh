@@ -1,0 +1,13 @@
+#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+float pot(float a,float b){ return pow(max(abs(a),1e-7),b); }
+uniform sampler3D uN3; uniform float uT,uNoite,uEscuro;
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float ss(float a,float b,float x){ return smoothstep(a,b,x); }
+float gn(vec3 p){ return (texture(uN3,p*.125).r-.5)*2.47; }
+uniform float uTom; vec3 cinco(vec3 a,vec3 b,vec3 c,vec3 d,vec3 e,float h){ vec3 k=mix(a,b,ss(.10,.15,h)); k=mix(k,c,ss(.29,.34,h)); k=mix(k,d,ss(.52,.58,h)); return mix(k,e,ss(.80,.88,h)); }
+vec3 noite5(vec3 c){ return c*mix(vec3(1.),vec3(.46,.52,.72),uNoite)*mix(vec3(1.),vec3(.78,.74,.80),uEscuro*(1.-uNoite)); }
+// Luffy: 5 ar morno (base), 6 ar com vapor rosado (Gear 2), 7 Haki (preto e vermelho), 8 poeira, 9 vento branco (Gear 3)
+vec3 pinta(float h){ if(int(uTom)==5) return noite5(cinco(vec3(.62,.55,.47),vec3(.79,.73,.64),vec3(.92,.88,.80),vec3(1.02,.99,.93),vec3(1.16,1.13,1.04),h)); if(int(uTom)==6) return noite5(cinco(vec3(.76,.56,.62),vec3(.90,.74,.78),vec3(.99,.88,.90),vec3(1.05,.97,.97),vec3(1.18,1.15,1.13),h)); if(int(uTom)==7) return cinco(vec3(.030,.006,.014),vec3(.17,.008,.028),vec3(.66,.035,.07),vec3(1.05,.22,.20),vec3(1.20,1.02,.98),h); if(int(uTom)==8) return noite5(cinco(vec3(.33,.27,.21),vec3(.49,.41,.33),vec3(.66,.57,.47),vec3(.81,.73,.62),vec3(.93,.87,.77),h)); if(int(uTom)==9) return noite5(cinco(vec3(.55,.60,.68),vec3(.72,.77,.84),vec3(.86,.90,.95),vec3(.98,1.,1.03),vec3(1.14,1.15,1.16),h)); if(int(uTom)==1) return cinco(vec3(.085,.008,.13),vec3(.33,.03,.52),vec3(.62,.10,.86),vec3(.90,.44,1.02),vec3(1.12,.98,1.14),h); if(int(uTom)==2) return cinco(vec3(.60,.11,.01),vec3(.95,.31,.015),vec3(1.02,.57,.04),vec3(1.06,.83,.22),vec3(1.16,1.08,.82),h); if(int(uTom)==3) return cinco(vec3(.26,.01,.17),vec3(.80,.06,.52),vec3(1.02,.26,.80),vec3(1.06,.68,.97),vec3(1.14,1.05,1.12),h); if(int(uTom)==4) return cinco(vec3(.50,.46,.62),vec3(.68,.65,.80),vec3(.83,.81,.93),vec3(.95,.94,1.02),vec3(1.06,1.05,1.10),h); return cinco(vec3(.11,.02,.32),vec3(.27,.06,.72),vec3(.50,.22,1.),vec3(.78,.60,1.04),vec3(1.10,1.05,1.14),h); }
+uniform float uFrio,uK; in vec3 vQ; flat in float vS; flat in float vK; out vec4 o; void main(){ float n=gn(vec3(vQ.x*7.-uK*3.,vQ.y*1.3,vS*50.))*.7+gn(vec3(vQ.x*17.-uK*5.,vQ.y*2.6,vS*50.+4.))*.35; float b=vQ.x*1.25-.10; float corta=ss(.45,.0,vQ.x)*.55+ss(.55,1.,vK)*.7; if(n+.62<corta) discard; float h=.18+.62*b+n*.45-.38*pot(abs(vQ.y),4.)-uFrio-ss(.6,1.,vK)*.35; o=vec4(pinta(max(h,.02)),1.); }

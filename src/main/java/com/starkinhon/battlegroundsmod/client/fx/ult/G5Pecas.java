@@ -31,7 +31,7 @@ import net.minecraft.resources.ResourceLocation;
 // What the Gear 5 moves share (forja/luffy-g5-kit g5.js): the rubber arm along any path in his own skin, fist and palm, the
 // eyes of the fist, the cartoon cloud, the ring of air, the star of a blow, bolts and streaks, words and doodles.
 // One of these per move going on. Everything is in the scene's own frame (feet at the start, +z ahead).
-final class G5Pecas {
+class G5Pecas {
     static final double S = G5Boneco.S;
     static final float[] VERM = {1, .10f, .10f}, OURO = {1, .62f, .10f}, BRANCO = {1, 1, 1};
     static final ResourceLocation PALAVRAS = tex("luffy_g5_palavras"), RABISCOS = tex("luffy_ono_doodles");
