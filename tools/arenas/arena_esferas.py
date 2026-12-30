@@ -115,7 +115,7 @@ def namek():
         if L.at(x, z) >= 0 and g.get(x, L.at(x, z) + 1, z) is None: ajisa(L, x, z, int(rng.integers(12, 24)), rng.uniform(3.2, 5))
     return end(L, universo='dragonball', personagem='Freeza', lugar='Namek explodindo', nome='Namek explodindo',
                canon='Os últimos cinco minutos de Namek: o gramado azul da luta com o Goku, as mesas de pedra lilás, as árvores redondas, a nave do Freeza tombada e o mar que virou lava debaixo do céu vermelho.',
-               ceu=['#1c0406', '#c23a12'], luz=[1.0, .74, .78], neblina=[150, 420], tints=dict(grass=(84, 164, 255), foliage=(76, 140, 255), water=(63, 191, 122)))
+               ceu=['#1c0406', '#e8451a'], luz=[1.0, .80, .82], neblina=[150, 420], tints=dict(grass=(84, 164, 255), foliage=(76, 140, 255), water=(63, 191, 122)))
 
 # ---- Vegeta -----------------------------------------------------------------------------------------------------------
 def gizard():
@@ -153,7 +153,7 @@ def gizard():
         t = rng.uniform(0, 6.3); q = rng.uniform(116, 175); bush(round(math.cos(t) * q), round(math.sin(t) * q), rng.uniform(2, 3.6))
     return end(L, universo='dragonball', personagem='Vegeta', lugar='Deserto Gizard', nome='Deserto Gizard',
                canon='O Deserto Gizard, onde o Goku enfrenta o Vegeta pela primeira vez: as pilhas de pedra laranja em fatias, a areia clara e as manchas de mato turquesa.',
-               ceu=['#0f8296', '#e6c6da'], neblina=[150, 420], tints=dict(grass=(84, 178, 158), foliage=(60, 140, 104), water=(70, 170, 190)))
+               ceu=['#0f8296', '#f0d2d6'], neblina=[150, 420], tints=dict(grass=(84, 178, 158), foliage=(60, 140, 104), water=(70, 170, 190)))
 
 # ---- Piccolo ----------------------------------------------------------------------------------------------------------
 def ermo():
@@ -200,7 +200,7 @@ def ermo():
     core_solid(g, (LEAF,), 'green_concrete')
     return end(L, universo='dragonball', personagem='Piccolo', lugar='Ermo do treino', nome='Ermo do treino do Gohan',
                canon='O ermo onde o Piccolo larga o Gohan pra treinar: o gramado aberto, os paredões vermelhos com mato em cima, as árvores redondas e o lago.',
-               ceu=['#1797ad', '#bfeae4'], neblina=[170, 460], tints=dict(grass=(132, 236, 124), foliage=(74, 186, 116), water=(66, 210, 196)))
+               ceu=['#1797ad', '#c0ede6'], neblina=[170, 460], tints=dict(grass=(132, 236, 124), foliage=(74, 186, 116), water=(66, 210, 196)))
 
 # ---- Mestre Kame ------------------------------------------------------------------------------------------------------
 FONT = dict(K='101 110 100 110 101', A='010 101 111 101 101', M='10001 11011 10101 10001 10001', E='111 100 110 100 111', H='101 101 111 101 101', O='111 101 101 101 111', U='101 101 101 101 111', S='111 100 111 001 111')
@@ -277,7 +277,7 @@ def ilha():
     for u in (-38, -22): g.box(u, 1, 27, u + 2, 1, 34, 'white_wool'); g.box(u, 2, 27, u + 2, 3, 27, 'white_wool')
     v, m = end(L, universo='dragonball', personagem='Mestre Kame', lugar='Ilha da Kame House', nome='Ilha da Kame House',
                canon='A ilhota do Mestre Kame: a casa rosa de telhado vermelho com o nome na frente, os coqueiros, o gramado, a faixa de areia e o mar em volta até sumir.',
-               ceu=['#1187c4', '#58b4dc'], neblina=[150, 330], camLado=[34, 34, 74], tints=dict(grass=(150, 232, 104), foliage=(90, 180, 74), water=(56, 176, 236)))
+               ceu=['#1187c4', '#62c2dc'], neblina=[150, 330], camLado=[34, 34, 74], tints=dict(grass=(150, 232, 104), foliage=(90, 180, 74), water=(56, 176, 236)))
     m['R'] = rk; m['jogador'] = [0, 1, 30]; m['desafiante'] = [0, 1, -20]; m['altura'] = 80
     return v, m
 
@@ -365,14 +365,15 @@ def torneio():
     core_solid(g, (S + 'folhas_da_folha[persistent=true]', S + 'folhas_da_folha_clara[persistent=true]'), 'green_concrete')
     v, m = end(L, universo='dragonball', personagem='Kuririn', lugar='Torneio de Artes Marciais', nome='Torneio de Artes Marciais',
                canon='O Torneio de Artes Marciais na Ilha Papaya: o ringue de lajes com a borda azul, o portão partido, o salão de telhado de palha com a placa, as bandeiras curvas e as arquibancadas cheias.',
-               ceu=['#075f86', '#a8dcdc'], neblina=[170, 460], camLado=[58, 46, 92], tints=dict(grass=(118, 204, 74), foliage=(70, 160, 60), water=(63, 150, 220)))
+               ceu=['#075f86', '#9fe0de'], neblina=[170, 460], camLado=[58, 46, 92], tints=dict(grass=(118, 204, 74), foliage=(70, 160, 60), water=(63, 150, 220)))
     m['R'] = rt; return v, m
 
 # ---- Goku -------------------------------------------------------------------------------------------------------------
 def kaioh():
     rp, r0, B = 92, 66, 84; W = r0 + B                                                        # a ball with its top pressed flat: flat out to r0, then the curve of radius B
     g = Grid((-W - 26, -2 * B - 26, -W - 26), (W + 26, 66, W + 26), 9360); rng = g.rng; GR, RD, HO, HL = (S + b for b in ('kaioh_grama', 'kaioh_lajota', 'kaioh_casa', 'kaioh_casa_clara'))
-    def d(X, Y, Z): return np.hypot(np.maximum(np.hypot(X, Z) - r0, 0), Y - .5 + B) - B - .5
+    LOW = 1.35                                                                                # the under side is shorter: whole, the ball pushed the fight's ceiling out of the world (256)
+    def d(X, Y, Z): y = Y - .5 + B; return np.hypot(np.maximum(np.hypot(X, Z) - r0, 0), np.where(y < 0, y * LOW, y)) - B - .5
     def surf(x, z): q = max(0, math.hypot(x, z) - r0); return int(math.floor(-B + math.sqrt(max(0, B * B - q * q)) + .5)) if q < B else -B
     def way(X, Y, Z): return X * .20 + Z * .93 + (Y + B) * .06 - 8.
     beds = [('dirt', 3), ('stone', 5), ('andesite', 4), ('stone', 8), ('tuff', 6), ('deepslate', 60)]; col = np.array([g.id(b) for b, n in beds for _ in range(n)])
@@ -421,14 +422,14 @@ def kaioh():
         g.fill(e - s * 2.2, e + s * 2.4, lambda X, Y, Z: np.any([((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) < q * q for c, q in lobes], axis=0), lf, 'air')
     for x, z, s, k in ((-74, -46, 9, 10), (48, -72, 9, 10), (-6, -94, 7, 8), (70, -40, 8, 9), (-68, 12, 7.5, 8), (54, 44, 7.5, 9), (-42, 56, 7, 8), (18, 70, 6.5, 8), (40, -24, 5.5, 7), (-16, 46, 5, 6)): tree((x, surf(x, z) + 1, z), (0, 1, 0), s, k)
     for az, el in ((.4, 20), (1.5, -5), (2.6, 24), (3.7, -20), (4.6, 12), (5.6, -30), (.9, -50), (3.1, -62), (5.1, -58)):
-        e = math.radians(el); c, s = math.cos(az), math.sin(az); tree(((r0 + B * math.cos(e)) * c, -B + B * math.sin(e), (r0 + B * math.cos(e)) * s), (math.cos(e) * c, math.sin(e), math.cos(e) * s), 9, 9)
+        e = math.radians(el); c, s = math.cos(az), math.sin(az); tree(((r0 + B * math.cos(e)) * c, -B + B * math.sin(e) / (LOW if e < 0 else 1), (r0 + B * math.cos(e)) * s), (math.cos(e) * c, math.sin(e), math.cos(e) * s), 9, 9)
     core_solid(g, LV, 'green_concrete')
     # flowers here and there on the lawn
     for _ in range(260):
         x, z = (int(t) for t in rng.integers(-104, 105, 2)); y = surf(x + .5, z + .5)
         if math.hypot(x, z) < 104 and g.get(x, y, z) == GR and g.get(x, y + 1, z) is None: g.set(x, y + 1, z, rng.choice(['white_tulip', 'pink_tulip', 'oxeye_daisy']))
     m = dict(universo='dragonball', personagem='Goku', lugar='Planeta do Senhor Kaioh', nome='Planeta do Senhor Kaioh', canon='O planetinha do Senhor Kaioh, onde o Goku treina: a bola verde com a estrada de lajotas dando a volta, a casa redonda e a garagem laranja, o carro vermelho e as árvores de copa redonda, boiando no céu rosa em cima das nuvens amarelas.',
-             R=rp, raioFixo=True, altura=80, fundo=True, aberto=True, queda=-56, jogador=[0, 1, 30], desafiante=[0, 1, -26], camLado=[96, 70, 150], camCima=[.5, 190, 150], ceu=['#e58ad0', '#f9c6e6'], neblina=[190, 480], tints=dict(grass=(138, 206, 72), foliage=(90, 180, 70), water=(63, 118, 228)))
+             R=rp, raioFixo=True, altura=80, fundo=True, aberto=True, queda=-56, jogador=[0, 1, 30], desafiante=[0, 1, -26], camLado=[96, 70, 150], camCima=[.5, 190, 150], ceu=['#e58ad0', '#fbbfd2'], neblina=[190, 480], tints=dict(grass=(138, 206, 72), foliage=(90, 180, 70), water=(63, 118, 228)))
     return g.to_vox(), m
 
 ESFERAS = dict(freeza=namek, vegeta=gizard, piccolo=ermo, kame=ilha, kuririn=torneio, goku=kaioh)

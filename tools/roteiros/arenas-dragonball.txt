@@ -1,0 +1,124 @@
+# As seis arenas de Dragon Ball refeitas: cada uma vazia (voce, geral, sul) e a luta nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-dragonball
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre freeza
+espera arena freeza 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/freeza_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/freeza_sul
+/devc camera fixa 5204 108 8284 138 20
+espera 80
+/devc print db/freeza_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre vegeta
+espera arena vegeta 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/vegeta_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/vegeta_sul
+/devc camera fixa 4180 108 8284 138 20
+espera 80
+/devc print db/vegeta_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre piccolo
+espera arena piccolo 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/piccolo_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/piccolo_sul
+/devc camera fixa 1108 108 8284 138 20
+espera 80
+/devc print db/piccolo_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre kame
+espera arena kame 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/kame_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/kame_sul
+/devc camera fixa 2132 108 8284 138 20
+espera 80
+/devc print db/kame_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre kuririn
+espera arena kuririn 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/kuririn_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/kuririn_sul
+/devc camera fixa 84 108 8284 138 20
+espera 80
+/devc print db/kuririn_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios livre goku
+espera arena goku 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print db/goku_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print db/goku_sul
+/devc camera fixa 3156 208 8284 138 20
+espera 80
+/devc print db/goku_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+sair
