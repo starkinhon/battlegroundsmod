@@ -100,7 +100,7 @@ final class AtoOnda extends AtoFreeza {
             // calor is how whole it still is: it comes apart from the outside in
             bolha.mais(c, rb, null, 0, .4f, giro * .9f, al, al);
         }
-        anel(new Vector3f(pe).add(0, .1f, 0), q - .05f, 1.8f, 9, 2.4f, 20);
+        anel(new Vector3f(pe).add(0, .1f, 0), q - .05f, 1.8f, 9, 2.4f, 26);
         luz(c, Math.max(.7f, rb), q < 0 ? 4 : 9, q < 0 ? .9f * su((t - INI) / .5f) : 2.1f * (al * .7f + .3f * exp(-q * 3)));
         escuro(.40f * su((t - INI) / .4f) * (1 - su((q - .5f) / .8f)));
         v.set("uOnda", q > 0 ? q * 26 : -1).set("uOndaF", q > 0 ? .8f * exp(-q * 3) : 0).set("uVento", q > 0 ? 2.2f * exp(-q * 2) : .5f * su((t - INI) / .4f)).set("uBrasa", q > 0 ? .7f * exp(-q * 1.3f) : 0);

@@ -183,9 +183,9 @@ final class AtoTotal extends AtoFreeza {
             bolinha.mais(c, .22f * su((t - BAIXA) / .3f) * corta, new Vector3f(furo).sub(mao(.3f)).normalize(), u > 0 ? 1.4f * su(u / .3f) : 0, .2f, t * 4, 0, 0);
         }
         if (qs > 0) {
-            anel(new Vector3f(furo).add(0, .1f, 0), qs, 1.6f, 6, 2.4f, 18);
+            anel(new Vector3f(furo).add(0, .1f, 0), qs, 1.6f, 6, 2.4f, 24);
         } else {
-            anel(new Vector3f(pe).add(0, .1f, 0), qp, 1.6f, 9, 2.2f, 18);
+            anel(new Vector3f(pe).add(0, .1f, 0), qp, 1.6f, 9, 2.2f, 24);
         }
         Vector3f p = pes(), imp = qe > 0 ? furo : pe;
         if (qe < 0) {

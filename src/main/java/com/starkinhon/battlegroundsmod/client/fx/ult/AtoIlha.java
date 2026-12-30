@@ -112,9 +112,9 @@ final class AtoIlha extends AtoFreeza {
         v.set("uImp", (voa || bate < 0 ? chao : alvo).x, (bate < 0 ? chao : alvo).y, (bate < 0 ? chao : alvo).z).set("uR", 16);
         volLiga = false;
         if (qb > 0) {
-            anel(new Vector3f(alvo).add(0, .1f, 0), qb, 3.2f, 26, 7, 26);
+            anel(new Vector3f(alvo).add(0, .1f, 0), qb, 3.2f, 26, 7, 30);
         } else {
-            anel(new Vector3f(chao).add(0, .1f, 0), t - RASGA, 1.3f, 7, 3.2f, 20);
+            anel(new Vector3f(chao).add(0, .1f, 0), t - RASGA, 1.3f, 7, 3.2f, 24);
         }
         v.set("uSomb", c.x, c.y - 4, c.z, raio).set("uSombF", voa ? .8f * su((t - RASGA) / .5f) : 0);
         luz(new Vector3f(c).add(0, -12, 0), 5, 13, bate < 0 ? 1.1f * vivo : 0);

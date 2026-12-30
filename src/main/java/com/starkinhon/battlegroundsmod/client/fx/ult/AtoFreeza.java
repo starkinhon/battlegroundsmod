@@ -150,7 +150,8 @@ abstract class AtoFreeza extends UltAto {
         volLiga = true;
         this.passos = passos;
         float r = .3f + abre * (1 - exp(-q * 5 / (float) Math.sqrt(dura)));
-        v.set("uPo", c.x, c.z, r, q).set("uPq", e, abre, dura, c.y).set("uVS", c.x, c.y + .6f, c.z, r + 3 * e).set("uPiso", c.y - 2);
+        // at night it is only as light as the sky lets it be
+        v.set("uPoN", 1 - v.get("uDia")).set("uPo", c.x, c.z, r, q).set("uPq", e, abre, dura, c.y).set("uVS", c.x, c.y + .6f, c.z, r + 3 * e).set("uPiso", c.y - 2);
     }
 
     private static final float[] SEM_COLUNA = {0, 0, 0, 0};

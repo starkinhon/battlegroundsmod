@@ -102,7 +102,7 @@ final class AtoBlitz extends AtoFreeza {
         volLiga = false;
         float qc = chute < 0 ? -1 : t - chute;
         if (qc > .1f) {
-            anel(new Vector3f(bate).add(0, -.7f, 0), qc - .1f, 1.5f, 7, 2, 18);
+            anel(new Vector3f(bate).add(0, -.7f, 0), qc - .1f, 1.5f, 7, 2, 26);
         }
         float l = (hit < 0 ? 0 : bate(t - hit, 1.4f, 7)) + bate(qc, 2, 4.5f) + (some >= 0 && hit < 0 ? .5f * su((t - some) / .3f) * (1 - su((t - falou - .5f) / .5f)) : 0);
         luz(bate, .6f, 7, l);
