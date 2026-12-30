@@ -214,7 +214,7 @@ final class AtoTotal extends AtoFreeza {
                 luz2(new Vector3f(p).add(0, 1.8f, 0), 5, acaba < 0 ? 1 : nam);
             }
         }
-        v.set("uDark", Math.max(.50f * su((t - INI) / 1.4f) * (qe < 0 ? cc : nam), .94f * nam)).set("uFogoC", .30f * su((qe - .3f) / 1.6f) * nam);
+        v.set("uDark", Math.max(.50f * su((t - INI) / 1.4f) * (acaba < 0 ? cc : nam), .94f * nam)).set("uFogoC", .30f * su((qe - .3f) / 1.6f) * nam);
         v.set("uImp", imp.x, imp.y, imp.z).set("uRacha", qe > 0 ? 5 + 34 * eo(qe / 2.2f, 1.6f) : 0).set("uRachaF", qe > 0 ? su(qe / .3f) * nam : 0)
                 .set("uBrasa", qs > 0 ? .75f * nam : qp > 0 && qe < 0 ? .7f * exp(-qp * 1.4f) : 0).set("uOnda", qp > 0 && qe < 0 ? qp * 30 : -1).set("uOndaF", qp > 0 && qe < 0 ? .9f * exp(-qp * 2.6f) : 0)
                 .set("uVento", qp > 0 ? (.5f + 2 * exp(-qp * 2)) * (qe < 0 ? 1 : nam) : .8f * fa * cc);

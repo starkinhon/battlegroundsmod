@@ -117,13 +117,28 @@ public final class ScreenFx {
         }
     }
 
+    private static boolean shakeOnly;
+
+    // Whatever runs in here leaves the manga frame and the flash out (a move whose blows are all drawn in the world).
+    public static void shakeOnly(Runnable run) {
+        shakeOnly = true;
+        try {
+            run.run();
+        } finally {
+            shakeOnly = false;
+        }
+    }
+
     public static void impactFrame(int[] modes, int ticksPerFrame, int tint, Vec3 pos, int delay) {
-        if (modes.length > 0) {
+        if (modes.length > 0 && !shakeOnly) {
             impact = new Impact(modes, Math.max(1, ticksPerFrame), rgb(tint), pos, ticks + delay);
         }
     }
 
     public static void flash(int color, float alpha, int life) {
+        if (shakeOnly) {
+            return;
+        }
         flash = new Timed(Mth.clamp(alpha, 0, 1), rgb(color), Vec3.ZERO, ticks, Math.max(1, life));
     }
 

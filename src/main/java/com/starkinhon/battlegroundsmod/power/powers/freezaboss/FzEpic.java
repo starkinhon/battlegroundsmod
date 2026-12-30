@@ -209,7 +209,7 @@ public final class FzEpic {
             FreezaTotal.hurt(caster, e, dmg);
             Combat.pushFrom(e, g, 1.6, 1.4);
             FreezaTotal.stun(caster, e, 30);
-            DbCommon.hit(level, Combat.center(e), 1.4f, Db.ORANGE);
+            FzNet.velho(() -> DbCommon.hit(level, Combat.center(e), 1.4f, Db.ORANGE));
         }
     }
 
@@ -243,16 +243,17 @@ public final class FzEpic {
             if (age <= 9) {
                 hold(caster, caster.position().lerp(hover, 0.3));
                 caster.lookAt(EntityAnchorArgument.Anchor.EYES, A);
+                if (age == 9) {
+                    // the sweep starts: the trench opens behind it
+                    FzNet.cena(level, caster, FzNet.CORTE, 1, A, B.subtract(A), 0, 0);
+                    Ruin.trench(level, A, B, 2.6, 7, 18, 0, Ruin.opts().lip(2).seed(5).scorch(1));
+                    RuinNet.tremor(level, A, 0.5, 60, 90);
+                    SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
+                }
                 return false;
             }
             int t = age - 9;
             hold(caster, caster.position());
-            if (t == 0) {
-                FzNet.cena(level, caster, FzNet.CORTE, 1, A, B.subtract(A), 0, 0);
-                Ruin.trench(level, A, B, 2.6, 7, 18, 0, Ruin.opts().lip(2).seed(5).scorch(1));
-                RuinNet.tremor(level, A, 0.5, 60, 90);
-                SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
-            }
             if (t <= 18) {
                 Vec3 P = SubCommon.ground(level, A.lerp(B, t / 18.0));
                 Vec3 tip = DbCommon.hand(caster);
@@ -378,7 +379,7 @@ public final class FzEpic {
                 Combat.push(e, SubCommon.flat(e.position().subtract(C)).lengthSqr() > 1.0E-4 ? SubCommon.flat(e.position().subtract(C)).normalize() : Vec3.ZERO,
                         0.5, d < 10 ? 2.0 : 1.2);
                 FreezaTotal.stun(caster, e, d < 10 ? 35 : 25);
-                DbCommon.hit(level, Combat.center(e), 1.2f, Db.ORANGE);
+                FzNet.velho(() -> DbCommon.hit(level, Combat.center(e), 1.2f, Db.ORANGE));
             }
             return true;
         });

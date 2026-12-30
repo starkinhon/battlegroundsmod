@@ -115,7 +115,8 @@ final class AtoCorte extends AtoFreeza {
             bolas.mais(new Vector3f(fim).add(0, .3f, 0), 1.5f * (1 + .10f * sin(t * 71)), null, 0, .7f, t * 6, 0, 0);
         }
         if (fim != null) {
-            Vector3f b = new Vector3f(fim).add(0, -2.5f, 0);
+            // he is low and far: aimed any deeper it would go under the grass on the way
+            Vector3f b = new Vector3f(fim).add(0, -.2f, 0);
             if (feixe < 0) {
                 feixe = raio.mais(t, mao, b, V0, 1.5f, .55f, .05f);
             } else {

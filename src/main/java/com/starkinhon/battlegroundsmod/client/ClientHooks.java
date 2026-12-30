@@ -483,6 +483,11 @@ public final class ClientHooks {
             // an old effect of Freeza Poder Total's: his new look has its own, only the shake of the ground stays
             id = 0;
             if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+                if (kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.SCREEN) {
+                    com.starkinhon.battlegroundsmod.client.fx.ScreenFx.shakeOnly(() ->
+                            com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, 0, pos, dir, a, 0, 0));
+                    return;
+                }
                 if (kind != com.starkinhon.battlegroundsmod.combat.RuinNet.QUAKE) {
                     return;
                 }

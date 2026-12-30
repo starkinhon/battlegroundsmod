@@ -590,8 +590,13 @@ public final class FzFx {
 
     // ---------- Namek falling apart: the red sky ----------
 
+    // The new look brings its own red sky: this one only shows where that one does not.
+    private static float doomSky() {
+        return doomNow <= 0 ? 0 : doomNow * (1 - com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.tomaCeu());
+    }
+
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
-        float s = doomNow;
+        float s = doomSky();
         if (s <= 0) {
             return;
         }
@@ -602,7 +607,7 @@ public final class FzFx {
     }
 
     public static void onFog(ViewportEvent.RenderFog event) {
-        float s = doomNow;
+        float s = doomSky();
         if (s <= 0) {
             return;
         }
