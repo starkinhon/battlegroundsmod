@@ -274,7 +274,7 @@ final class LfGear2 {
             P.jatos(6, 0, List.of(jato(v(0, 1, 0), Q, .6, .01, .5).vai(.045).arco(v(0, 2.2, -1.6)).sem(2), jato(Q.clone().add(0, .8, 0), G.clone().add(0, -1, 0), 1.15, DESCE - .01, .5).vai(.07).boca(.35).sem(3.3)));
             P.fios(6, 6, riscos(r, 26, Q.clone().add(0, 1.5, 0), G, o(DESCE).r0(.7).r1(1.1).g(.07).dura(.26).vai(.05).giro(.2).de(.8)));
             P.estouros(6, 32, List.of(estouro(G.clone().add(0, .3, 0), 1.7, B, .42, .47).chato(.75)));
-            P.vapor(POEIRA, 2, .5, .9, 5, 2.4, assenta(junta(leva(r, 10, v(0, 0, 0), o(.02).forca(5).R(.22).dura(.6).vy(.7)), leva(r, 30, v(0, 0, Zt), o(B + .02).forca(8).raio(2).R(.62).dura(1.3).vy(5)),
+            P.vapor(POEIRA, 2, .5, .9, 4, 2.4, assenta(junta(leva(r, 10, v(0, 0, 0), o(.02).forca(5).R(.22).dura(.6).vy(.7)), leva(r, 30, v(0, 0, Zt), o(B + .02).forca(8).raio(2).R(.62).dura(1.3).vy(5)),
                     leva(r, 7, v(0, 0, Zt - 4), o(B + .95).forca(2.4).R(.26).dura(.6))))).chao();
             // the steam of his body is born where he is at each moment
             List<It> l = new ArrayList<>();

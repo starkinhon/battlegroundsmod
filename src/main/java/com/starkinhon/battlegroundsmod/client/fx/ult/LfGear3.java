@@ -88,7 +88,7 @@ final class LfGear3 {
                 V.add(gomo(p, w, .22 + .3 * r.d(), B + .5 + q * .42, dura).cresce(1.4));
             }
             P.vapor(VAPOR, 8, 1.2, .85, V);
-            P.vapor(POEIRA, 4, .5, .92, 5, 2.4, assenta(junta(leva(r, 40, v(0, 0, Zt), o(B + .02).forca(11).raio(2.6).R(.85).dura(1.5).vy(5.5)), leva(r, 12, v(0, 0, 0), o(B + .06).forca(4).R(.28).dura(.7)),
+            P.vapor(POEIRA, 4, .5, .92, 4, 2.4, assenta(junta(leva(r, 40, v(0, 0, Zt), o(B + .02).forca(11).raio(2.6).R(.85).dura(1.5).vy(5.5)), leva(r, 12, v(0, 0, 0), o(B + .06).forca(4).R(.28).dura(.7)),
                     leva(r, 12, v(0, 0, Zt), o(B + FICA).forca(6).leque(1.2).R(.5).dura(.9))))).chao();
         }
 
@@ -216,7 +216,7 @@ final class LfGear3 {
                 g.addAll(leva(r, 3, v(k.aim.x, 0, k.aim.z + 1.5), o(k.bate()).forca(6).R(.42).dura(.7).vy(2.5)));
             }
             g.addAll(leva(r, 38, v(0, 0, Zt), o(D + .02).forca(11).raio(2.6).R(.82).dura(1.4).vy(5.5)));
-            P.vapor(POEIRA, 5, .5, .9, 5, 2.4, assenta(g)).chao();
+            P.vapor(POEIRA, 5, .5, .9, 4, 2.4, assenta(g)).chao();
         }
 
         @Override
@@ -327,7 +327,7 @@ final class LfGear3 {
             }
             g.addAll(leva(r, 14, v(0, 0, 0), o(B).forca(5).R(.3).dura(.7)));
             g.addAll(leva(r, 14, v(0, 0, -5), o(.1).espalha(.3).forca(3).R(.34).dura(.7)));
-            P.vapor(POEIRA, 3, .5, .9, 5, 2.4, assenta(g)).chao();
+            P.vapor(POEIRA, 3, .5, .9, 4, 2.4, assenta(g)).chao();
             for (int i = 0; i < 40; i++) {
                 int l = i % 2 == 1 ? 1 : -1;
                 double q = i / 40.0;
