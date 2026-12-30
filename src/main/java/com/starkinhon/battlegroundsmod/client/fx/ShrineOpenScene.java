@@ -80,7 +80,9 @@ public final class ShrineOpenScene {
         // The moment of the scene now. Closed before the rain of cuts began it stops where it was; after, it goes on and
         // only the end comes early (end()).
         public double scene() {
-            return closeAt >= 0 && closedAt < CHUVA ? closedAt : at(now() - start);
+            double t = closeAt >= 0 && closedAt < CHUVA ? closedAt : at(now() - start);
+            // his fire arrow is eating it: it stands until that is over (Fuga)
+            return closeAt < 0 && t > VAZIO - .5 && FugaRenderer.divina(caster) ? VAZIO - .5 : t;
         }
 
         // The clock everything that ends reads.
@@ -243,7 +245,7 @@ public final class ShrineOpenScene {
             }
             o.sound.tick(cam, o.before, t, here);
             o.before = t;
-            if (near && t > CORTE && o.end() < VAZIO && !UltCena.on()) {
+            if (near && t > CORTE && o.end() < VAZIO && !UltCena.on() && !FugaRenderer.divina(o.caster)) {
                 plainCuts(mc.level.random, o, cam, t);
             }
             Entity e = mc.level.getEntity(o.caster);
@@ -593,7 +595,7 @@ public final class ShrineOpenScene {
                     + (t < BUM ? .05 * Math.pow(Mth.clamp((t - INCHA - .5) / .8, 0, 1), 2) : 0) + jolt(t, POCA - .02, .5, 7) + jolt(t, BUM, .95, 5)
                     + jolt(t, QUEDA, .75, 5.5) + jolt(t, PILAR + .05, .14, 9) + jolt(t, PILAR + .18, .14, 9) + jolt(t, PILAR + .5, .2, 9) + jolt(t, CORTE, .12, 9)
                     + .05 * held(t, DESL + .2, CHUVA + 1, .5) + jolt(t, CHUVA, .3, 5) + jolt(t, CHUVA + .6, .18, 6) + jolt(t, PULO + SALTO, .14, 9)
-                    + .035 * sm((t - COME) / .6) * (1 - sm((x - VAZIO) / .6));
+                    + .035 * sm((t - COME) / .6) * (FugaRenderer.divina(o.caster) ? 0 : 1 - sm((x - VAZIO) / .6));
             q *= o.weight(cam) * (1 - sm((Math.hypot(cam.x - o.center.x, cam.z - o.center.z) - RADIUS) / 60));
             if (q > a) {
                 a = q;

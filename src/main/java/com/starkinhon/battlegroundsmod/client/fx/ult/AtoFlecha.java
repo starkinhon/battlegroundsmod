@@ -403,7 +403,7 @@ final class AtoFlecha extends UltAto {
     private void ondas() {
         pulso = gR = gF = 0;
         double[] w;
-        for (int i = 0; (w = Fuga.wave(i)) != null; i++) {
+        for (int i = 0; (w = Fuga.wave(false, i)) != null; i++) {
             float a = t - (float) w[0];
             if (a <= 0 || tiro >= 0 && w[0] > tiro || cortado() && w[0] > tc) {
                 break;
@@ -412,7 +412,7 @@ final class AtoFlecha extends UltAto {
                 onda = i + 1;
                 treme(ancora.add(pe.x, pe.y, pe.z), .035f * (float) w[1], 7);
             }
-            float k = a / (float) Fuga.WAVE_LIFE, r = (float) Fuga.waveRadius(w[2], a), f = (float) w[1];
+            float k = a / (float) Fuga.WAVE_LIFE, r = (float) Fuga.waveRadius(false, w[2], a), f = (float) w[1];
             if (k >= 1) {
                 continue;
             }
@@ -450,12 +450,12 @@ final class AtoFlecha extends UltAto {
             brasas.desenha(this, t, lugar, ate);
         }
         double[] w;
-        for (int i = 0; (w = Fuga.wave(i)) != null && w[0] < t; i++) {
+        for (int i = 0; (w = Fuga.wave(false, i)) != null && w[0] < t; i++) {
             if (tiro >= 0 && w[0] > tiro || cortado() && w[0] > tc) {
                 break;
             }
             float a = t - (float) w[0];
-            Fogo.onda(this, pe, (float) Fuga.waveRadius(w[2], a), a / (float) Fuga.WAVE_LIFE, .5f + .75f * (float) w[1], i * 7.3f + 1);
+            Fogo.onda(this, pe, (float) Fuga.waveRadius(false, w[2], a), a / (float) Fuga.WAVE_LIFE, .5f + .75f * (float) w[1], i * 7.3f + 1);
         }
         if (!voa) {
             return;

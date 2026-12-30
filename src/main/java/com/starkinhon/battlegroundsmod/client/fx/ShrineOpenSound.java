@@ -60,6 +60,8 @@ final class ShrineOpenSound {
     // One key for what plays once, one for the two beds.
     private final Object once = new Object(), beds = new Object();
     private float near;
+    // His arrow hushes the cuts while it is on (Fuga in here): 1 = heard, 0 = not.
+    private double cuts = 1;
     private boolean bedsOn, cut, ended;
 
     ShrineOpenSound(ShrineOpenScene.Open o) {
@@ -83,7 +85,9 @@ final class ShrineOpenSound {
                 SkillAudio.stop(once);
             }
         }
-        if (!silent && !o.closing()) {
+        boolean arrow = FugaRenderer.divina(o.caster);
+        cuts = Math.clamp(cuts + (arrow ? -.15 : .1), 0, 1);
+        if (!silent && !o.closing() && !arrow) {
             for (Cue c : CUES) {
                 if (a < c.at && b >= c.at) {
                     play(c.name, c.volume);
@@ -98,8 +102,8 @@ final class ShrineOpenSound {
         }
         boolean on = !silent && b > BEDS && o.end() < VAZIO;
         if (on && !bedsOn) {
-            SkillAudio.bed(beds, id("fundo"), () -> near * su((o.scene() - BEDS) / 4));
-            SkillAudio.bed(beds, id("laminas"), () -> near * su((o.scene() - BEDS) / 2.5) * (.3 + .55 * AtoAberta.breath(o.scene())));
+            SkillAudio.bed(beds, id("fundo"), () -> near * cuts * su((o.scene() - BEDS) / 4));
+            SkillAudio.bed(beds, id("laminas"), () -> near * cuts * su((o.scene() - BEDS) / 2.5) * (.3 + .55 * AtoAberta.breath(o.scene())));
         } else if (!on && bedsOn) {
             SkillAudio.stop(beds);
         }

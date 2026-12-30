@@ -2,6 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
 import com.starkinhon.battlegroundsmod.client.ShoulderCam;
@@ -30,13 +31,24 @@ public final class FugaCinema {
             {1.7, 118, 2.25, 1.38, -0.18, 1.2, 0.45, 52}, {2.8, 170, 2.15, 1.25, -0.04, 1.2, 0.45, 48}, {4.1, 208, 2.25, 1.15, 0, 1.24, 0.5, 49},
             {5.5, 240, 2.75, 1.05, 0, 1.38, 0.5, 52}, {6.7, 262, 3.1, 1.2, 0, 1.42, 0.9, 55}, {7.7, 278, 3.3, 1.35, 0, 1.42, 1.15, 57},
             {8.4, 292, 3.4, 1.5, 0, 1.44, 1.4, 59}, {9.2, 328, 3.2, 1.7, 0, 1.44, 2.2, 66}, {9.9, 365, 3, 1.77, 0, 1.4, 3, 70}};
+    // The one inside his own expansion (site/golpes/flecha_divina.js, "volta"): it goes up until the whole city shows, burning.
+    private static final double[][] BIG = {{-0.6, 24, 3, 1.77, 0, 1.45, 1.1, 66}, {0, 25, 3, 1.77, 0, 1.45, 1.1, 66}, {1, 66, 2.75, 1.6, 0, 1.4, 0.6, 59},
+            {2.2, 142, 2.35, 1.42, 0, 1.42, 0.4, 51}, {3.2, 172, 2.2, 1.38, 0, 1.4, 0.4, 47}, {4.1, 184, 2.3, 1.42, 0, 1.32, 0.4, 48}, {4.6, 188, 3.4, 2.6, 0, 1.25, 0.5, 50},
+            {5.1, 190.5, 13, 14, 0, 1.1, 0.9, 55}, {5.9, 190, 60, 76, 0, 0.3, 3.5, 64}, {6.8, 188, 82, 105, 0, 0, 6, 68}, {7.6, 190, 80, 101, 0, 0, 6, 68},
+            {8.5, 203, 45, 44, 0, 2.6, 9, 65}, {9.4, 224, 29, 13, 0, 4, 11, 61}, {10.3, 241, 25, 6.4, 0, 3.6, 13, 62}, {11.4, 258, 22, 5, 0, 3.4, 14, 65},
+            {12.4, 274, 19.5, 4.2, 0, 3.4, 15, 67}, {13.1, 306, 12.5, 3.4, 0, 3.2, 20, 73}, {13.8, 352, 8, 3, 0, 3.6, 42, 79}, {14.4, 370, 7.2, 2.9, 0, 4.6, 66, 80}};
     private static final double LAG = 0.16, STEP = 1 / 60.0;
-    // The glide home: it starts as the camera turns back to his shoulder and is over when the arrow is ready.
-    private static final double OUT_TO = Fuga.FIRE_TICK / 20.0, OUT_FROM = OUT_TO - 1.25;
+    // The glide home lasts this: it starts as the camera turns back to his shoulder and is over when the arrow is ready.
+    private static final double OUT = 1.25;
+    // While the big one bursts, everybody in the expansion sees it from up high (Stark approved it in the preview): from this
+    // long after it opened to the end.
+    private static final double HIGH_FROM = 0.92, HIGH_FOV = 74;
+    private static final String HIGH = "fuga_alto";
     // the first moment comes from where his own camera was
     private static final double IN = 0.7;
 
-    private static double[][] path;
+    private static final double[][][] PATHS = new double[2][][];
+    private static boolean big, high;
     private static int casterId = -1;
     private static double start;
     private static Vec3 feet;
@@ -52,7 +64,7 @@ public final class FugaCinema {
     }
 
     // The local player started a Fuga (FugaRenderer.receive).
-    public static void start(int id, double at, Vec3 feetAt, float yawAt, float pitchAt) {
+    public static void start(int id, double at, Vec3 feetAt, float yawAt, float pitchAt, boolean bigOne) {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.getMainCamera();
         fromPosition = camera.getPosition();
@@ -63,6 +75,7 @@ public final class FugaCinema {
             CutsceneCamera.begin("fuga");
         }
         casterId = id;
+        big = bigOne;
         start = at;
         feet = feetAt;
         yaw = yawAt;
@@ -83,7 +96,21 @@ public final class FugaCinema {
     }
 
     public static boolean active() {
-        return casterId >= 0;
+        return casterId >= 0 || high();
+    }
+
+    private static boolean high() {
+        FugaRenderer.Burst b = FugaRenderer.burst();
+        // (the simple look has no fire on that scale to see from up there)
+        return b != null && b.time() >= HIGH_FROM && UltCena.on();
+    }
+
+    private static double outTo() {
+        return Fuga.fireTick(big) / 20.0;
+    }
+
+    private static double outFrom() {
+        return outTo() - OUT;
     }
 
     // Seconds since he started.
@@ -94,16 +121,28 @@ public final class FugaCinema {
     // Every client tick: holds his look while the camera frames him; from the glide on the HUD, the aim and his own camera
     // underneath are back.
     public static void tick() {
+        if (high() != high) {
+            high = !high;
+            if (high) {
+                CutsceneCamera.begin(HIGH);
+            } else {
+                CutsceneCamera.end(HIGH);
+            }
+        }
+        if (high) {
+            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            Minecraft.getInstance().options.hideGui = true;
+        }
         if (casterId < 0) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.getId() != casterId || age() > OUT_TO) {
+        if (player == null || player.getId() != casterId || age() > outTo()) {
             stop();
             return;
         }
-        if (age() < OUT_FROM) {
+        if (age() < outFrom()) {
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             minecraft.options.hideGui = true;
             player.setYRot(yaw);
@@ -122,7 +161,7 @@ public final class FugaCinema {
     }
 
     // The curve through the keys (cubic, its slope at a key goes from the one before to the one after).
-    private static double[] raw(double t) {
+    private static double[] raw(double[][] KEYS, double t) {
         int i = 0;
         while (i < KEYS.length - 2 && KEYS[i + 1][0] <= t) {
             i++;
@@ -137,19 +176,25 @@ public final class FugaCinema {
     }
 
     private static double[] cinema(double t) {
+        boolean far = big && UltCena.on();
+        if (big && !far) {
+            // the simple look lights no streets: the plain arrow's framing, over the longer time this one takes
+            t *= (double) Fuga.fireTick(false) / Fuga.fireTick(true);
+        }
+        double[][] keys = far ? BIG : KEYS, path = PATHS[far ? 1 : 0];
         if (path == null) {
-            int n = (int) ((KEYS[KEYS.length - 1][0] + LAG * 8) / STEP) + 1;
+            int n = (int) ((keys[keys.length - 1][0] + LAG * 8) / STEP) + 1;
             double k = 1 - Math.exp(-STEP / LAG);
             double[][] made = new double[n][];
-            made[0] = raw(0);
+            made[0] = raw(keys, 0);
             for (int i = 1; i < n; i++) {
-                double[] to = raw(i * STEP);
+                double[] to = raw(keys, i * STEP);
                 made[i] = new double[7];
                 for (int j = 0; j < 7; j++) {
                     made[i][j] = made[i - 1][j] + (to[j] - made[i - 1][j]) * k;
                 }
             }
-            path = made;
+            path = PATHS[far ? 1 : 0] = made;
         }
         double x = Mth.clamp(t / STEP, 0, path.length - 1.001);
         int i = (int) x;
@@ -166,7 +211,7 @@ public final class FugaCinema {
 
     // How much of the frame is the cinema's (1) against his own view (0).
     private static double blend() {
-        return 1 - smooth((age() - OUT_FROM) / (OUT_TO - OUT_FROM));
+        return 1 - smooth((age() - outFrom()) / (OUT));
     }
 
     // Closer to what it looks at when a wall stands between: in at once, back out softly.
@@ -195,6 +240,9 @@ public final class FugaCinema {
     public static FaceCutscene.Shot shot(Camera camera, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        if (high()) {
+            return above(FugaRenderer.burst());
+        }
         if (casterId < 0 || player == null || minecraft.level == null) {
             return null;
         }
@@ -214,7 +262,7 @@ public final class FugaCinema {
             camPitch = (float) Mth.lerp(in, fromPitch, camPitch);
         }
         double b = blend();
-        if (t >= OUT_FROM) {
+        if (t >= outFrom()) {
             // his own camera, whichever it is: the combat one, the game's or another mod's
             ShoulderCam.Pose own = ShoulderCam.apply(camera, player, partialTick, false, player.getEyePosition(partialTick));
             Vec3 to = own != null ? own.position() : camera.getPosition();
@@ -225,6 +273,23 @@ public final class FugaCinema {
         return new FaceCutscene.Shot(position, camYaw, camPitch);
     }
 
+    // Up behind the shot and to its right, backing off and up as it bursts again.
+    private static FaceCutscene.Shot above(FugaRenderer.Burst b) {
+        double u = slow((b.time() - HIGH_FROM) / (Fuga.BRA - HIGH_FROM)), v = smooth((b.time() - Fuga.SEG + 0.55) / 1.5);
+        Vec3 f = b.way(), from = high(b.mid(), f, -216 - 26 * u - 62 * v, 64 + 66 * u + 62 * v, -196 - 22 * u - 56 * v), at = high(b.mid(), f, 0, 40 + 34 * u + 14 * v, 10);
+        Vec3 look = at.subtract(from);
+        return new FaceCutscene.Shot(from, (float) (Mth.atan2(look.z, look.x) * Mth.RAD_TO_DEG) - 90, (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    private static Vec3 high(Vec3 mid, Vec3 f, double x, double y, double z) {
+        return mid.add(x * f.z + z * f.x, y, -x * f.x + z * f.z);
+    }
+
+    private static double slow(double x) {
+        x = Mth.clamp(x, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+    }
+
     // Rooted while it forms, vanilla would narrow the field of view and push him and the arrow out of the picture.
     public static void onFovModifier(ComputeFovModifierEvent event) {
         if (event.getNewFovModifier() < 1 && FugaRenderer.holding(event.getPlayer().getId())) {
@@ -233,6 +298,10 @@ public final class FugaCinema {
     }
 
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
+        if (event.usedConfiguredFov() && high()) {
+            event.setFOV(HIGH_FOV);
+            return;
+        }
         if (casterId < 0 || !event.usedConfiguredFov()) {
             return;
         }
