@@ -259,7 +259,7 @@ public final class DevCliente {
             return ok(c, "tela fechada");
         }).then(Commands.literal("esc").executes(c -> {      // como o jogador fecha, com a animação da tela
             if (Minecraft.getInstance().screen != null) {
-                Minecraft.getInstance().screen.onClose();
+                Minecraft.getInstance().screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE, 0, 0);
             }
             return ok(c, "esc");
         })));
