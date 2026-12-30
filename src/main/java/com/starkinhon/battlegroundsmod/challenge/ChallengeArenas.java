@@ -93,7 +93,7 @@ public final class ChallengeArenas {
     // on z), with its acts side by side on x (INTRO_ACTS, one arena build each). Nothing else is ever built there.
     public static final int INTRO_Z = ROW_Z + 2 * SPACING;
     public static final int INTRO_ROWS = 64;
-    public static final List<String> INTRO_ACTS = List.of("madara", "vegeta", "itadori", "choso");
+    public static final List<String> INTRO_ACTS = List.of("vale_do_fim", "vegeta", "itadori", "choso");
     private static final int FLOOR_Y = 64;
     // Server time per tick spent putting an arena back (the tick has 50 ms). Stark's PC test 2026-11-13: a fixed 40k
     // blocks per tick ate 200-460 ms per tick, mostly generating the void chunks on the main thread; now the chunks are

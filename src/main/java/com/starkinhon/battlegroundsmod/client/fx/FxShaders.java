@@ -130,6 +130,10 @@ public final class FxShaders {
     static ShaderInstance esferaPlanet;
     static ShaderInstance esferaSun;
 
+    // The living skies of two arenas (ArenaSky): Jupiter over Io, the pink sky of Beerus's planet.
+    static ShaderInstance ioSky;
+    static ShaderInstance billsSky;
+
     // Shibuya's Telão (client/TelaoRenderer).
     static ShaderInstance telao;
 
@@ -329,6 +333,13 @@ public final class FxShaders {
             register(event, "souls_esfera_sun", DefaultVertexFormat.POSITION_TEX, s -> esferaSun = s);
         } catch (Exception e) {
             BattlegroundsMod.LOGGER.error("Could not load the Esfera space shaders", e);
+        }
+        // On their own: without them those arenas keep the plain sky of their biome.
+        try {
+            register(event, "souls_io_sky", DefaultVertexFormat.POSITION, s -> ioSky = s);
+            register(event, "souls_bills_sky", DefaultVertexFormat.POSITION, s -> billsSky = s);
+        } catch (Exception e) {
+            BattlegroundsMod.LOGGER.error("Could not load the arena skies", e);
         }
         // Shigaraki's (each on its own inside).
         com.starkinhon.battlegroundsmod.client.fx.shig.ShigShaders.register(event);

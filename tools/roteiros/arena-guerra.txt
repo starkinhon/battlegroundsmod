@@ -1,0 +1,54 @@
+# Deserto da Quarta Guerra: a arena vazia e a luta do Madara nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-guerra
+# O centro da arena é x = 13 * 1024 = 13312, z = 8192 e o chão dela y = 64.
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre madara
+espera arena madara 3600
+espera 400
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/devc print madara/jogador
+/devc camera fixa 13396 108 8284 138 20
+espera 60
+/devc print madara/geral
+/devc camera fixa 13332 67 8342 175 -4
+espera 60
+/devc print madara/pilares
+/devc camera fixa 13292 67 8050 20 -4
+espera 60
+/devc print madara/portas
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# a luta de verdade
+/soul desafios ir madara
+espera arena madara 3600
+espera 200
+/devc hud on
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 30 10
+espera 120
+/devc print madara/luta_01
+espera 160
+/devc print madara/luta_02
+espera 160
+/devc print madara/luta_03
+espera 160
+/devc print madara/luta_04
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:madara,limit=1] Pos
+/damage @e[type=soulsbattlegrounds:madara,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print madara/venceu
+espera 60
+sair

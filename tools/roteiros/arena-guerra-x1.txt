@@ -1,0 +1,17 @@
+# Modo X1 no Deserto da Quarta Guerra: o round começa, os dois lutam e ninguém cai.
+espera 20
+devc janela 1280 720
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot joy_boy madara madara
+espera fase 5 1800
+espera 20
+devc print madarax1/inicio
+espera 200
+devc print madarax1/luta_01
+espera 200
+devc print madarax1/luta_02
+espera 200
+devc print madarax1/luta_03
+data get entity @s Pos
+espera 20
+sair
