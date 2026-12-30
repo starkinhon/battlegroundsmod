@@ -58,6 +58,8 @@ abstract class LfGolpe {
     // what his body does: how far up it is drawn, gone, how far through the flip (-1 = not), how much of a balloon he is
     double pulo, giro = -1, incha;
     boolean some;
+    // in his own eyes: what is nearer than this thins out (the giant fists need more room)
+    float perto = 1.6f;
     // how much the move has darkened the sky
     double escuro;
 

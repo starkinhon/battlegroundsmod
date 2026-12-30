@@ -64,6 +64,7 @@ final class LfGear3 {
 
         Pistol(Pedido p) {
             super(p, 37, .42, 3.4, true);
+            perto = 3;
         }
 
         @Override
@@ -161,6 +162,7 @@ final class LfGear3 {
 
         Gatling(Pedido p) {
             super(p, 53, D, 3.2, true);
+            perto = 3;
         }
 
         @Override
@@ -282,6 +284,7 @@ final class LfGear3 {
 
         Magnum(Pedido p) {
             super(p, 61, .67, 3.4, true);
+            perto = 3;
         }
 
         @Override
@@ -475,6 +478,10 @@ final class LfGear3 {
             double passa = s < ENCHE ? su(s / ENCHE) * (1 + .12 * sin(cl(s / ENCHE) * PI)) : 1 + .05 * exp(-(s - ENCHE) * 7) * cos((s - ENCHE) * 34), K = passa * (1 - su((s - MUR) / (ACABA - MUR)));
             incha = K;
             ba.pos.set(0, mx(1.05, Y0, K) + .04 * sin(s * 9) * K, 0);
+            if (G5Cena.nosOlhos(dono)) {
+                // from his own eyes: he looks over his belly, not from inside it
+                ba.pos.add(0, -2.2 * K, 1.2 * K);
+            }
             ba.u.set("uR", (float) mx(.36, R, K)).set("uMu", (float) (s > MUR ? sin(cl((s - MUR) / .25) * PI) : .5 * (1 - su(s / .16)))).set("uT2", (float) s);
             for (int i = 0; i < 3; i++) {
                 double q = s - quando[i], w = q <= 0 || q > .6 ? 0 : q < PRESO ? .52 * sin(cl(q / PRESO) * PI * .5) : .52 * exp(-(q - PRESO) * 13) * cos((q - PRESO) * 40);

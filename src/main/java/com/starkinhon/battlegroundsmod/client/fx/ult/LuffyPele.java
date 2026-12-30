@@ -216,6 +216,6 @@ public final class LuffyPele {
                 .set("uBola", (float) l.x, (float) l.y, (float) l.z).set("uBr", .3f).set("uAlc", (float) Math.max(1, g.alcance)).set("uLuz", (float) g.luz).set("uCorL", g.cor)
                 .set("uLuz2", 0).set("uAlc2", 1).set("uBola2", SEM).set("uCorL2", SEM).set("uSombF", 0).set("uCinza", 0)
                 // in first person, what is stuck to his own eyes thins out
-                .set("uPerto", G5Cena.nosOlhos(g.dono) ? 1.6f : 0);
+                .set("uPerto", G5Cena.nosOlhos(g.dono) ? g.perto : 0);
     }
 }

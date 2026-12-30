@@ -65,6 +65,7 @@ final class LfGear4 {
 
         Kong(Pedido p) {
             super(p, 43, .07, 2.4);
+            perto = 3.2f;
             cor = new float[] {1, .35f, .28f};
         }
 
@@ -163,6 +164,7 @@ final class LfGear4 {
 
         Organ(Pedido p) {
             super(p, 67, D, 2.6);
+            perto = 3.2f;
             cor = new float[] {1, .5f, .42f};
         }
 
@@ -317,6 +319,7 @@ final class LfGear4 {
 
         Leo(Pedido p) {
             super(p, 73, .5, 3.2, true);
+            perto = 3.2f;
             cor = new float[] {1, .42f, .32f};
             ceu = true;
         }
@@ -486,6 +489,7 @@ final class LfGear4 {
 
         King(Pedido p) {
             super(p, 79, .07, 4.4, true);
+            perto = 3.2f;
             cor = new float[] {1, .34f, .26f};
             ceu = true;
         }
