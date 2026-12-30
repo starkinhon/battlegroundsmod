@@ -7,10 +7,15 @@ import net.minecraft.world.phys.Vec3;
 // A serious move of Saitama: the clouds close in a ring over him, the place goes dark and quiet, and the blow tears them open.
 abstract class AtoSerio extends AtoSaitama {
     private final float claro;
+    // on Io (Saitama's arena) there is no cloud to close, and the sneeze has to be seen tearing Jupiter (ArenaSky)
+    private final boolean io;
 
     AtoSerio(String nome, String skill, int dono, Vec3 onde, double agora, float quando, float claro) {
         super(nome, skill, dono, onde, agora, quando);
-        this.claro = claro;
+        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+        io = level != null && com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.isArena(level.dimension())
+                && "saitama".equals(com.starkinhon.battlegroundsmod.challenge.ChallengeArenas.arenaAt(onde.x, onde.z));
+        this.claro = io ? claro * .3f : claro;
         cena = "saitama";
         v.set("uAmb", .64f, .68f, .76f).set("uDes", .3f).set("uFog", 170, 290).set("uMo", 0, 0, 0, 0).set("uMc", 0, 0);
     }
@@ -39,6 +44,11 @@ abstract class AtoSerio extends AtoSaitama {
     }
 
     @Override
+    boolean deixaCeu() {
+        return io;
+    }
+
+    @Override
     boolean ceuFica() {
         return true;
     }
@@ -55,7 +65,7 @@ abstract class AtoSerio extends AtoSaitama {
 
     // fecha: how far the clouds closed; abre: how far they are open again; leque: 1 opens like a fan ahead of him
     void ceu(float fecha, float abre, float leque, float mx, float mz) {
-        v.set("uMo", fecha, t, abre, leque).set("uMc", mx, mz);
+        v.set("uMo", io ? 0 : fecha, t, abre, leque).set("uMc", mx, mz);
     }
 
     // The server stopped him: the sky goes back.

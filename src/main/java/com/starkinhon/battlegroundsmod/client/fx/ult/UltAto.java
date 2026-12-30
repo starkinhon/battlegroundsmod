@@ -140,6 +140,11 @@ abstract class UltAto {
         return false;
     }
 
+    // It leaves an arena's own living sky in place (ArenaSky).
+    boolean deixaCeu() {
+        return false;
+    }
+
     // Its sky is still a sight after its dark is gone (clouds torn open): it keeps its side to the end.
     boolean ceuFica() {
         return false;

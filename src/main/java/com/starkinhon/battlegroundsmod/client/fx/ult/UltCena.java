@@ -121,7 +121,9 @@ public final class UltCena {
             return d;
         }
         for (UltAto a : ATOS) {
-            d = Math.max(d, a.escuro * UltAto.su(a.foco));
+            if (!a.deixaCeu()) {
+                d = Math.max(d, a.escuro * UltAto.su(a.foco));
+            }
         }
         return UltAto.su(d / .45f);
     }
