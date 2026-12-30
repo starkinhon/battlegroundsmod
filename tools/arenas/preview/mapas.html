@@ -49,7 +49,7 @@ let NOMES={gojo:'Gojo',sukuna:'Sukuna',madara:'Madara',bills:'Bills',aizen:'Aize
 const st={luz:'joy_boy',cam:'lado',parede:false};let M,m,group;
 const vtx=`attribute vec4 col;centroid varying vec2 vUv;varying vec4 vC;varying float vD;void main(){vUv=uv;vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);vD=-mv.z;gl_Position=projectionMatrix*mv;}`;
 const frg=`uniform sampler2D map;uniform vec3 fogC;uniform vec3 tom;uniform vec2 fogR;uniform float cut;centroid varying vec2 vUv;varying vec4 vC;varying float vD;
-void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;gl_FragColor=vec4(mix(t.rgb*vC.rgb*tom,fogC,smoothstep(fogR.x,fogR.y,vD)),t.a);
+void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;gl_FragColor=vec4(mix(t.rgb*vC.rgb*mix(tom,vec3(1.),vC.a),fogC,smoothstep(fogR.x,fogR.y,vD)),t.a);
 #include <colorspace_fragment>
 }`;
 const sky=(night,C)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1600,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
@@ -62,7 +62,7 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}));s.renderOrder=-1;s.frustumCulled=false;return s;};
 const mat=(tr,atlas,m,k)=>new THREE.ShaderMaterial({vertexShader:vtx,fragmentShader:frg,transparent:tr,depthWrite:!tr,side:m.fechada?THREE.BackSide:THREE.DoubleSide,
-  uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(m.ceu[1])},tom:{value:new THREE.Vector3(...(m.luz||[1,1,1]))},fogR:{value:new THREE.Vector2(Math.max(170,m.neblina[0]),Math.max(420,m.neblina[1]))},cut:{value:tr?.02:.5}}});
+  uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(m.ceu[1])},tom:{value:new THREE.Vector3(...(m.luz||[1,1,1]))},fogR:{value:new THREE.Vector2(m.luz?m.neblina[0]:Math.max(170,m.neblina[0]),m.luz?m.neblina[1]:Math.max(420,m.neblina[1]))},cut:{value:tr?.02:.5}}});
 function person(color){const g=new THREE.Group(),mt=new THREE.MeshBasicMaterial({color});
   for(const [w,h,d,x,y] of [[.5,.5,.5,0,1.55],[.5,.75,.25,0,.95],[.25,.75,.25,-.375,.95],[.25,.75,.25,.375,.95],[.25,.6,.25,-.125,.3],[.25,.6,.25,.125,.3]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);b.position.set(x,y,0);g.add(b);}return g;}
 async function build(kind){const m=M[kind];
@@ -87,7 +87,7 @@ async function luz(k){const n=++vez;st.luz=k;m=M[k];mark();$('#t').textContent=M
   if(n!==vez){solta(g);return;}
   if(group){scene.remove(group);solta(group);}                       // one arena in memory at a time
   group=g;g.children.forEach(o=>{if(o.name==='wall')o.visible=st.parede;});scene.add(g);cam(st.cam);$('#load').hidden=true;}
-const CAMS={voce:()=>[[m.jogador[0]+.5,m.jogador[1]+((st.luz==='kokushibo'||st.luz==='hoje'&&m.R===80&&!m.fechada)?2.2:3.4),m.jogador[2]+((st.luz==='kokushibo'||st.luz==='hoje'&&m.R===80&&!m.fechada)?-1:7)],[m.desafiante[0]+.5,m.jogador[1]+5,m.desafiante[2]-16]],lado:()=>m.camLado?[m.camLado,[0,8,-20]]:[[m.R*.35,m.R*1.25,m.R*1.75],[0,0,-m.R*.15]],cima:()=>[[.5,m.R*2.7,m.R*.6],[.5,0,-4]]};
+const CAMS={voce:()=>[[m.jogador[0]+.5,m.jogador[1]+((st.luz==='kokushibo'||st.luz==='hoje'&&m.R===80&&!m.fechada)?2.2:3.4),m.jogador[2]+((st.luz==='kokushibo'||st.luz==='hoje'&&m.R===80&&!m.fechada)?-1:7)],[m.desafiante[0]+.5,m.jogador[1]+5,m.desafiante[2]-16]],lado:()=>m.camLado?[m.camLado,[0,8,-20]]:[[m.R*.35,m.R*1.25,m.R*1.75],[0,0,-m.R*.15]],cima:()=>m.camCima?[m.camCima,[.5,0,0]]:[[.5,m.R*2.7,m.R*.6],[.5,0,-4]]};
 function cam(k){st.cam=k;const [p,t]=CAMS[k]();camera.position.set(...p);const d=new THREE.Vector3(...t).sub(camera.position);
   controls.target.copy(['voce'].includes(k)?camera.position.clone().addScaledVector(d.normalize(),.5):new THREE.Vector3(...t));controls.update();mark();}
 function mark(){document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[b.dataset.k]===b.dataset.v));$('#parede').setAttribute('aria-pressed',st.parede);}

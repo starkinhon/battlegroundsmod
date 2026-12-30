@@ -1,29 +1,18 @@
-"""The Infinity Castle, second version (Stark 2026-12-29: the first one needed no explanation of why it was bad). The old
-hall was a 88 wide square inside a circle of radius 80: 60% of the fight was a 95 block drop, with six columns in the
-middle. Now the whole circle is one flat tatami floor, the top of a solid tower of rooms, and the castle is what one sees
-round it: a canyon of lit rooms, some upside down and some on their side, that goes on up and down."""
+"""Kokushibo's room in the Infinity Castle (Stark 2026-12-29: "recriar a arena do kokushibo no castelo infinito, so q bem
+grande", and no moon symbol). A huge dark hall: grey stone floor, a forest of columns that runs out of sight, small golden
+lamps on them, low lattice lamps glowing orange between them, cold light from the ceiling, and the lit rooms of the castle on
+the walls far behind. The fight stands in a clearing of that forest: one flat solid floor of radius 110 with nothing on it
+(the first arena was a 88 wide square inside a circle of 80: more than half of the fight was a 95 block drop)."""
 import math
 import numpy as np
 from grid import Grid, fbm
-from arena_onigashima import torre
 
-R, HALF, CUT, WALL, DEEP = 80, 88, 122, 121, 42       # HALF/CUT: the octagon of the floor; WALL: where the rooms start
-BOT, TOP, EXT = -84, 112, 139
+R, FLAT, DEEP = 110, 116, 42                          # the fight, the solid ground under it
+WALL, EXT = 178, 196                                  # where the rooms of the castle start and end
+BOT, TOP = 0, 130                                     # floor and ceiling
 D0 = 12                                               # facade depth index of the wall plane (0..D0 stands out into the hall)
 LAMP, PAPER = 'ochre_froglight[axis=y]', 'smooth_sandstone'
-DARK, BEAM = 'dark_oak_planks', 'stripped_dark_oak_log[axis=y]'
-
-def octa(X, Z):
-    return np.maximum(np.maximum(np.abs(X), np.abs(Z)) - HALF, (np.abs(X) + np.abs(Z) - CUT) * .7071)
-
-def tatami(g, X, Z):
-    """Ids of a floor of 16 x 8 mats with a dark border, laid in pairs that turn: light, and no two spots alike."""
-    I = g.id; x, z = np.floor(X).astype(int), np.floor(Z).astype(int)
-    cx, cz = np.floor_divide(x + 8, 16), np.floor_divide(z + 8, 16); turn = (cx + cz) % 2 == 0
-    u, w = (np.where(turn, x, z) + 8) % 16, (np.where(turn, z, x) + 8) % 16
-    tone = np.sin(cx * 12.9 + cz * 78.2 + (w // 8) * 37.7) * 43758.5; tone = tone - np.floor(tone)
-    f = np.where(tone < .55, I('bamboo_mosaic'), np.where(turn, I('stripped_bamboo_block[axis=x]'), I('stripped_bamboo_block[axis=z]')))
-    return np.where((w % 8 == 0) | (u == 0), I('spruce_planks'), f)
+DARK = 'dark_oak_planks'
 
 class Face:
     """One wall of the canyon, drawn flat: u along it, y up, d outwards (0 = the wall plane, negative = into the hall)."""
@@ -178,136 +167,148 @@ class Face:
             ok = (s != 0) & (U[:, None] if nx else U[None, :])
             t[ok] = s[ok]
 
-def tower(g, at, tiers, turn, over=5, rise=5):
-    """A castle tower whose foot is glued to the ceiling (turn 'down') or to a wall ('x+', 'x-': pointing that way)."""
-    q = Grid((-60, -2, -60), (60, 90, 60), 3); torre(q, 0, 0, 0, tiers, over, rise)
-    I = np.argwhere(q.a > 0); sw = {'dark_prismarine': 'deepslate_tiles', 'cyan_terracotta': 'polished_blackstone', 'white_concrete': 'smooth_quartz'}
-    for (i, j, k), n in zip(I.tolist(), q.a[tuple(I.T)].tolist()):
-        b = q.pal[n]; x, y, z = i - 60, j - 2, k - 60
-        if 'slab' in b:
-            if turn != 'down': continue
-            b = 'deepslate_tile_slab[type=top]'
-        b = sw.get(b, b)
-        if turn == 'down': g.set(at[0] + x, at[1] - y, at[2] + z, b)
-        else: s = 1 if turn == 'x+' else -1; g.set(at[0] + s * y, at[1] + x, at[2] + z, b)
+def slabs(g, X, Z, xs, zs):
+    """The paving: big grey slabs, each of one stone, a worn joint between them, a lighter way through the middle."""
+    I = g.id; x, z = np.floor(X).astype(int), np.floor(Z).astype(int)
+    cz = np.floor_divide(z + 5, 10); off = (cz % 2) * 7; cx = np.floor_divide(x + 7 + off, 14)
+    tone = np.sin(cx * 12.9898 + cz * 78.233) * 43758.5453; tone = tone - np.floor(tone)
+    f = np.where(tone < .40, I('polished_andesite'), np.where(tone < .68, I('smooth_stone'), np.where(tone < .86, I('stone'), I('andesite'))))
+    f = np.where(((x + 7 + off) % 14 == 0) | ((z + 5) % 10 == 0), I('stone_bricks'), f)
+    way = np.abs(x) <= 6
+    f = np.where(way, np.where((z % 8 == 0) | (np.abs(x) == 6), I('polished_deepslate'), I('smooth_stone')), f)
+    return f
+
+def column(g, x, z, r, rng):
+    """One column up to the ceiling: thin ones 3 wide, thick ones round. Small golden lamps hang on it at odd heights."""
+    if r == 1:
+        wood = rng.random() < .3
+        g.box(x - 1, 1, z - 1, x + 1, TOP - 1, z + 1, 'dark_oak_log[axis=y]' if wood else 'basalt[axis=y]'); s = 'stripped_dark_oak_log[axis=y]' if wood else 'polished_basalt[axis=y]'
+        g.box(x, 1, z - 1, x, TOP - 1, z + 1, s); g.box(x - 1, 1, z, x + 1, TOP - 1, z, s)
+        g.box(x - 2, 1, z - 2, x + 2, 1, z + 2, 'polished_blackstone')
+        for y in sorted(rng.choice(np.arange(12, TOP - 16), 2, False)):
+            g.box(x - 1, y + 3, z - 1, x + 1, y + 3, z + 1, 'gold_block')
+            for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)) if y % 3 else ((2, 0), (-2, 0)):
+                g.box(x + dx, y + 1, z + dz, x + dx, y + 2, z + dz, 'shroomlight'); g.set(x + dx, y + 3, z + dz, 'gold_block')
+        return
+    def ids(X, Y, Z, ax):
+        an = np.arctan2(Z - z - .5, X - x - .5); y = np.floor(Y)
+        v = np.where(np.floor(an / math.pi * 8) % 2 == 0, g.id('basalt[axis=y]'), g.id('polished_basalt[axis=y]'))
+        v = np.where((y % 40 == 13) & (np.floor(an / math.pi * 4 + .5) % 2 == 0), g.id('shroomlight'), v)
+        return np.where((y % 40 == 12) | (y % 40 == 14), g.id('gold_block'), np.where(y < 4, g.id('polished_blackstone'), v))
+    g.fill((x - r - 2, 1, z - r - 2), (x + r + 2, TOP - 1, z + r + 2), lambda X, Y, Z: np.hypot(X - x - .5, Z - z - .5) < r + .6 + .9 * ((np.floor(Y) < 4) | (np.abs(np.floor(Y) % 40 - 13) < 2)), ids)
+
+def andon(g, x, z, along, n):
+    """A long low lattice lamp standing on the floor: the orange glow at the feet of the columns."""
+    def b(t, y, w, s): g.set(*((x + t, y, z + w) if along else (x + w, y, z + t)), s.replace('axis=U', 'axis=x' if along else 'axis=z'))
+    for t in range(-n, n + 1):
+        for w in (-1, 0, 1):
+            b(t, 1, w, 'polished_blackstone'); b(t, 8, w, 'dark_oak_log[axis=U]')
+            for y in range(2, 8):
+                f = (t + n) % 4 == 0 or y in (2, 7) or abs(t) == n
+                b(t, y, w, DARK if f else 'shroomlight' if (t + n) % 4 == 2 or y == 4 else 'orange_terracotta')
+
+def stand(g, x, z, along):
+    """A golden candle stand with three arms."""
+    g.box(x - 1, 1, z - 1, x + 1, 1, z + 1, 'gold_block'); g.box(x, 2, z, x, 7, z, 'gold_block'); g.set(x, 4, z, 'polished_blackstone')
+    for t in (-2, -1, 0, 1, 2): g.set(*((x + t, 7, z) if along else (x, 7, z + t)), 'gold_block')
+    for t in (-2, 0, 2):
+        p = (x + t, z) if along else (x, z + t); h = 9 if t == 0 else 8
+        g.set(p[0], 8, p[1], 'gold_block'); g.set(p[0], h, p[1], 'gold_block'); g.set(p[0], h + 1, p[1], 'shroomlight')
 
 def castelo():
-    g = Grid((-EXT, BOT, -EXT), (EXT, TOP + 2, EXT), 4402); I = g.id
-    xs = zs = np.arange(-EXT, EXT + 1) + .5; X, Z = np.meshgrid(xs, zs, indexing='ij'); O = octa(X, Z); r = np.hypot(X, Z)
-    # ---- the canyon of rooms; the north wall keeps a place for the round window
-    keep = (-36, 8, 36, 88)
+    g = Grid((-EXT, -DEEP - 1, -EXT), (EXT, TOP + 2, EXT), 4402); I = g.id; rng = g.rng; oy = DEEP + 1
+    xs = zs = np.arange(-EXT, EXT + 1) + .5; X, Z = np.meshgrid(xs, zs, indexing='ij'); r = np.hypot(X, Z)
+    # ---- the castle on the four walls, far behind the columns
     for side in range(4):
-        f = Face(g, 910 + side * 7); f.build(keep if side == 0 else None); f.put(side)
-    # ---- the round window behind the challenger: a paper moon in its lattice
-    cy = 48; W = -WALL - 1
-    g.box(-37, 8, W - 2, 37, 88, W + 1, 'white_terracotta')
-    def moon(X_, Y, Z_, ax):
-        x, y = np.floor(X_), np.floor(Y) - cy; q = np.hypot(x, y); inner = np.hypot(x - 10, y - 9)
-        lat = (np.abs(x) % 8 == 0) | (np.abs(y) % 8 == 0); cres = (q < 26) & (inner > 21)
-        lamp = ((np.abs(x) % 8 == 4) & (np.abs(y) % 8 == 4))
-        v = np.where(cres, np.where(((x % 4 == 0) & (y % 4 == 0)), I(LAMP), I('smooth_sandstone')), np.where(lat, I(DARK), np.where(lamp, I(LAMP), np.where((x * 7 + y * 13) % 29 == 0, I('pearlescent_froglight[axis=y]'), I('purple_terracotta')))))
-        v = np.where(q >= 29, I('gold_block'), v)
-        return np.where((q >= 31), I('polished_blackstone'), v).astype(np.uint16) + 0 * Z_.astype(np.uint16)
-    g.fill((-34, cy - 34, W), (34, cy + 34, W + 3), lambda x, y, z: (np.hypot(np.floor(x), np.floor(y) - cy) < 33) & ((z < W + 1.9 + 0) | (np.hypot(np.floor(x), np.floor(y) - cy) >= 29)), moon)
-    for x in (-33, -27, 27, 33):
-        for y in (16, 80): g.box(x - 1, y - 1, W + 2, x + 1, y + 1, W + 3, 'dark_oak_planks'); g.box(x, y, W + 4, x, y, W + 4, 'shroomlight')
-    for x in range(-36, 37, 6):                                       # plaster and posts round it
-        for y in range(8, 89):
-            if math.hypot(x, y - cy) > 33: g.box(x, y, W + 2, x, y, W + 2, 'dark_oak_log[axis=y]')
-    for y in (8, 88): g.box(-37, y, W + 1, 37, y, W + 3, 'dark_oak_log[axis=x]')
-    # ---- the stage under it, with golden screens
-    g.box(-26, 4, -121, 26, 5, -104, DARK); g.box(-25, 6, -121, 25, 6, -105, 'bamboo_mosaic'); g.box(-26, 6, -104, 26, 6, -104, 'stripped_mangrove_log[axis=x]')
-    for x in range(-24, 25, 8):
-        for y in range(-20, 4): g.set(x, y, -105, 'dark_oak_log[axis=y]')
-        g.box(x, y, -120, x, 3, -105, 'dark_oak_log[axis=z]')
-    for x in range(-22, 23):
-        if abs(x) > 6: g.box(x, 7, -116 - x % 2, x, 12, -116 - x % 2, 'red_terracotta' if x % 5 == 0 else 'gold_block')
-    for x in range(-26, 27, 4):
-        if abs(x) > 5: g.box(x, 7, -104, x, 8, -104, 'mangrove_planks'); g.set(x, 9, -104, 'shroomlight')
-    # ---- the hall: a solid tower of storeys, its top one flat floor
-    fl = g.a[:, 0 - BOT, :]; inn = O <= 0; T = tatami(g, X, Z)
-    band = (np.abs(r - 40) < .8) | (np.abs(r - 78.6) < 1.5)
-    F = np.where(band, np.where(r > 60, I('red_terracotta'), I('stripped_dark_oak_wood[axis=y]')), T)
-    F = np.where(O > -3, I('stripped_dark_oak_wood[axis=y]'), F)
-    lay = [('stripped_spruce_wood[axis=y]', 3), ('dark_oak_planks', 1), ('packed_mud', 4), ('stripped_oak_wood[axis=y]', 1), ('white_terracotta', 3), ('dark_oak_planks', 1)]
+        f = Face(g, 910 + side * 7); f.build((-30, 0, 30, 60) if side == 0 else None); f.put(side)
+    ins = np.maximum(np.abs(X), np.abs(Z)) < WALL + 1; every = np.maximum(np.abs(X), np.abs(Z)) <= EXT
+    # ---- the floor, and the solid ground under the fight
+    F = slabs(g, X, Z, xs, zs); g.a[:, oy, :][ins] = F[ins]
+    for k in (1, 2): g.a[:, oy - k, :][ins] = I('polished_deepslate')
+    lay = [('stone', 3), ('dark_oak_planks', 1), ('andesite', 4), ('stripped_dark_oak_wood[axis=y]', 1), ('tuff', 4), ('dark_oak_planks', 1), ('deepslate', 4)]
     seq = [b for b, n in lay for _ in range(n)]
-    for k in range(1, DEEP + 1):
-        b = I('bedrock') if k == DEEP else I(seq[(k - 1) % len(seq)])
-        L = np.full(X.shape, b, np.uint16)
-        if k < DEEP and seq[(k - 1) % len(seq)] in ('white_terracotta', 'packed_mud'):    # posts inside the storeys
-            L[(np.floor(X) % 9 == 0) & (np.floor(Z) % 9 == 0)] = I('dark_oak_log[axis=y]')
-        g.a[:, -k - BOT, :] = np.where(inn, L, g.a[:, -k - BOT, :])
-    fl[inn] = F[inn]
-    # its outside, all the way down: windows storey by storey under tiled eaves
-    A = np.where(np.abs(np.abs(X) - np.abs(Z)) < CUT - 2 * (CUT - HALF) + 2, (X - Z) if True else 0, np.where(np.abs(X) > np.abs(Z), Z, X))
-    corner = (np.abs(X) + np.abs(Z) - CUT) * .7071 >= np.maximum(np.abs(X), np.abs(Z)) - HALF
-    U = np.floor(np.where(corner, np.where(X * Z > 0, X - Z, X + Z) / 2, np.where(np.abs(X) > np.abs(Z), Z, X))).astype(int)
-    for y in range(BOT, 0):
-        s = -y % 13; g_ = g.a[:, y - BOT, :]; shell = (O > -1.2) & (O <= 0) if y < -DEEP else (O > -1.01) & (O <= 0)
-        k = U % 6
-        if s in (3, 4): b = np.full(X.shape, I(DARK), np.uint16)
-        elif s in (5, 9, 12) or s < 3: b = np.where(k == 0, I('dark_oak_log[axis=y]'), I(DARK))
-        else: b = np.where(k == 0, I('dark_oak_log[axis=y]'), np.where((s == 7) & (k == 3), I(LAMP), np.where(k == 3, I(DARK) if s != 7 else I(LAMP), I(PAPER))))
-        if y != -DEEP: g_[shell] = np.broadcast_to(b, X.shape)[shell]
-        out = {1: 1.5, 2: 3.0, 3: 4.6}.get(s)
-        if out and y > BOT + 4 and y < -2:
-            e = (O > 0) & (O <= out) & (g_ == 0); g_[e] = np.where(U % 3 == 0, I('cyan_terracotta'), I('deepslate_tiles'))[e]
-            if s == 3: e = (O > 3.6) & (O <= 4.6); g_[e] = I('polished_blackstone')
-        if y < -DEEP: pass
-    rail = (O > -1.2) & (O <= 0); gate = ((np.abs(X) < 6) | (np.abs(Z) < 6))
-    y1 = g.a[:, 1 - BOT, :]; y1[rail & ~gate] = np.where(U % 6 == 0, I('mangrove_planks'), I('mangrove_fence'))[rail & ~gate]
-    post = rail & ~gate & (U % 12 == 0); g.a[:, 2 - BOT, :][post] = I('mangrove_planks'); g.a[:, 3 - BOT, :][post] = I('shroomlight'); g.a[:, 4 - BOT, :][post] = I('polished_blackstone_slab[type=bottom]')
-    # ---- four bridges from the hall to the walls
-    for ax in range(4):
-        for t in range(HALF, WALL + 1):
-            y = int(round((t - HALF) / 16 * 6 * min(1, 1))) if ax == 0 else int(round(5 * math.sin((t - HALF) / (WALL - HALF) * math.pi)))
-            y = min(y, 6) if ax == 0 else y
-            if ax == 0 and t > 104: continue
-            for w in range(-6, 7):
-                p = {0: (w, -t - 1), 1: (w, t), 2: (-t - 1, w), 3: (t, w)}[ax]; e = abs(w) == 6
-                g.set(p[0], y, p[1], 'stripped_mangrove_wood[axis=y]' if e else 'spruce_planks'); g.set(p[0], y - 1, p[1], DARK)
-                if abs(w) in (3, 5): g.set(p[0], y - 2, p[1], DARK)
-                if e:
-                    g.set(p[0], y + 1, p[1], 'mangrove_fence' if t % 6 else 'mangrove_planks')
-                    if t % 12 == 6: g.set(p[0], y + 2, p[1], 'mangrove_planks'); g.set(p[0], y + 3, p[1], 'shroomlight')
-    # ---- the pillars that run out of sight
-    for x, z in [(sx * a, sz * b) for sx in (-1, 1) for sz in (-1, 1) for a, b in ((103, 103), (105, 46), (46, 105))]:
-        if z == -105: x = int(math.copysign(58, x))
-        def ids(X_, Y, Z_, ax_):
-            an = np.arctan2(Z_ - z - .5, X_ - x - .5); y = np.floor(Y)
-            v = np.where(np.floor(an / math.pi * 6) % 2 == 0, I('stripped_mangrove_log[axis=y]'), I('mangrove_planks'))
-            return np.where((y % 32 == 5) & (np.floor(an / math.pi * 4 + .5) % 2 == 0), I('shroomlight'), np.where(y % 32 < 2, I('gold_block'), np.where((y % 32 == 2) | (y % 32 == 31), I('polished_blackstone'), v)))
-        g.fill((x - 5, BOT, z - 5), (x + 5, TOP, z + 5), lambda X_, Y, Z_: np.hypot(X_ - x - .5, Z_ - z - .5) < 3.6 + .8 * (np.floor(Y) % 32 < 3), ids)
-    # ---- covered corridors across the canyon, over and under the hall
-    for ax, at, y in (('x', 100, 34), ('x', 110, 74), ('x', -108, -34), ('x', -100, 96), ('z', -102, 58), ('z', 100, 46), ('z', 108, 88), ('z', -104, -26), ('x', 101, -30), ('z', 102, -58)):
-        def b(t, dy, w, s): g.set(*((t, y + dy, at + w) if ax == 'x' else (at + w, y + dy, t)), s.replace('axis=U', 'axis=' + ax))
-        for t in range(-WALL, WALL + 1):
-            for w in range(-4, 5):
-                b(t, 0, w, 'dark_oak_log[axis=U]' if abs(w) == 4 else DARK); b(t, 9, w, DARK); b(t, -1, w, DARK) if abs(w) < 4 and t % 6 < 2 else None
-                b(t, 10, w, 'cyan_terracotta' if t % 3 == 0 else 'deepslate_tiles')
-                if abs(w) < 3: b(t, 11, w, 'cyan_terracotta' if t % 3 == 0 else 'deepslate_tiles')
-                if w == 0: b(t, 12, w, 'polished_blackstone')
-            for w in (-5, 5): b(t, 9, w, 'polished_blackstone' if t % 9 else 'gold_block')
-            for w in (-4, 4):
-                for dy in range(1, 9):
-                    k = t % 6
-                    b(t, dy, w, 'dark_oak_log[axis=y]' if k == 0 else DARK if dy in (1, 2, 8) or k == 3 and dy != 5 else LAMP if k == 3 else PAPER)
-    # ---- the castle hangs upside down from the ceiling, and grows sideways out of two walls
-    tower(g, (0, TOP - 3, 0), [(17, 14, 8), (11, 9, 6)], 'down', 5, 4)
-    for sx, sz in ((-1, -1), (1, 1), (-1, 1), (1, -1)):
-        tower(g, (sx * 62, TOP - 3, sz * 62), [(10, 10, 9), (7, 7, 7), (5, 5, 6)] if sx * sz > 0 else [(8, 8, 7), (5, 5, 6)], 'down', 4, 4)
-    tower(g, (-WALL, 26, -66), [(10, 11, 8), (7, 7, 6)], 'x+', 4, 3); tower(g, (WALL, 62, 24), [(11, 11, 8), (7, 7, 6)], 'x-', 4, 3); tower(g, (WALL, -40, -44), [(12, 10, 8), (8, 7, 6)], 'x-', 4, 3); tower(g, (-WALL, 74, 58), [(10, 10, 8), (7, 6, 6)], 'x+', 4, 3)
-    # ---- ceiling and bottom: the same courts, one of them the wrong way up
-    fx, fz = np.floor(X).astype(int), np.floor(Z).astype(int); a, c = fx % 16, fz % 16
-    beam = (a < 2) | (c < 2); lat = (a % 5 == 4) | (c % 5 == 4); lamp = (a % 5 == 1) & (c % 5 == 1) & ~beam
-    ins = np.maximum(np.abs(X), np.abs(Z)) < WALL + 1; q = np.where(beam | lat, I(DARK), np.where(lamp, I(LAMP), I(PAPER))).astype(np.uint16)
-    for y, l in ((TOP + 1, np.full(X.shape, I(DARK), np.uint16)), (TOP, q)): g.a[:, y - BOT, :][ins] = l[ins]
-    for y in (TOP - 1, TOP - 2): t = g.a[:, y - BOT, :]; e = ins & beam & (t == 0); t[e] = I('dark_oak_log[axis=x]')
-    t = g.a[:, 0, :]; e = ins & (t == 0) | ins & (O > 0); t[e] = np.where(lamp & ((fx // 16 + fz // 16) % 3 == 0), I(LAMP), T)[e]
+    for k in range(1, DEEP + 1): g.a[:, oy - k, :][r <= FLAT] = I('bedrock') if k == DEEP else I(seq[(k - 1) % len(seq)])
+    # ---- the columns: sixteen thick ones round the clearing, the forest behind them
+    thick = []
+    for k in range(16):
+        an = (k + .5) / 16 * 2 * math.pi; x, z = int(round(math.cos(an) * 122)), int(round(math.sin(an) * 122)); thick.append((x, z)); column(g, x, z, 4, rng)
+    thin = []
+    for i in range(-10, 11):
+        for k in range(-10, 11):
+            x = int(i * 17 + (k % 2) * 7 + rng.integers(-3, 4)); z = int(k * 17 + rng.integers(-3, 4)); q = math.hypot(x, z)
+            if q < 126 or max(abs(x), abs(z)) > WALL - 14 or abs(x) < 15 and abs(z) > 100: continue
+            if any(math.hypot(x - a, z - b) < 10 for a, b in thick): continue
+            thin.append((x, z)); column(g, x, z, 1, rng)
+    # ---- the lamps on the floor between them
+    busy = lambda x, z, d: any(max(abs(x - a), abs(z - b)) < d for a, b in thick + thin)
+    for ring, n, ln in ((131, 26, 6), (152, 32, 5)):
+        for k in range(n):
+            an = (k + .5) / n * 2 * math.pi; x, z = int(math.cos(an) * ring), int(math.sin(an) * ring); al = abs(math.sin(an)) > abs(math.cos(an))
+            if abs(x) < 17 and abs(z) > 100 or max(abs(x), abs(z)) > WALL - 12: continue
+            for t in range(9):                                        # slide it until it stands clear of the columns
+                d = (t + 1) // 2 * (1 if t % 2 else -1); px, pz = (x + d, z) if al else (x, z + d)
+                if all(abs(px - a) > (ln + 3 if al else 4) or abs(pz - b) > (4 if al else ln + 3) for a, b in thin) and all(max(abs(px - a), abs(pz - b)) > ln + 6 for a, b in thick): andon(g, px, pz, al, ln); break
+    for k in range(16):
+        an = k / 16 * 2 * math.pi; x, z = int(round(math.cos(an) * 119)), int(round(math.sin(an) * 119))
+        if abs(x) > 12: stand(g, x, z, abs(math.sin(an)) > abs(math.cos(an)))
+        else:
+            for sx in (-13, 13): stand(g, sx, z, True)
+    # ---- the head of the hall: a stage before great sliding doors
+    N = -WALL
+    g.box(-30, 0, N - 2, 30, 60, N + 1, DARK)
+    for i in range(4):                                                # four leaves of paper in a tight lattice, lit from behind
+        u0 = -28 + i * 14
+        for x in range(u0, u0 + 15):
+            for y in range(8, 50):
+                fr = x in (u0, u0 + 14) or y in (8, 49, 20); u, w = x - u0, y - 20
+                b = 'stripped_dark_oak_log[axis=y]' if fr else 'orange_terracotta' if y < 20 else DARK if u % 7 == 0 or w % 6 == 0 else LAMP if u % 7 in (3, 4) and w % 6 == 3 else PAPER
+                g.set(x, y, N + 2, b)
+    for y in (51, 59): g.box(-31, y, N + 2, 31, y + 1, N + 4, 'dark_oak_log[axis=x]')
+    for x in range(-28, 29):                                          # openwork over the doors
+        for y in range(53, 59): g.set(x, y, N + 2, DARK if x % 4 == 0 or y % 3 == 2 else 'shroomlight' if x % 4 == 2 and y % 3 == 0 else 'orange_terracotta')
+    for sx in (-1, 1): g.fill((sx * 33 - 4, 1, N), (sx * 33 + 4, 66, N + 9), lambda X_, Y, Z_: np.hypot(X_ - sx * 33 - .5, Z_ - N - 4) < 3.6, 'stripped_mangrove_log[axis=y]')
+    for k in range(4): g.box(-30 + k, 1 + k, N + 3, 30 - k, 1 + k, N + 26 - k * 2, DARK if k < 3 else 'spruce_planks')
+    for x in range(-24, 25, 12):
+        if x: g.box(x, 5, N + 18, x, 6, N + 18, 'gold_block'); g.set(x, 7, N + 18, 'shroomlight')
+    # ---- the ceiling: dark coffers, and over the clearing a great lattice of cold paper, the light of the hall
+    fx, fz = np.floor(X).astype(int), np.floor(Z).astype(int); a, c = (fx + 1) % 18, (fz + 1) % 18
+    beam = (a < 3) | (c < 3); m = np.maximum(np.abs(X), np.abs(Z)); sky = m < 54
+    lat = (a % 5 == 2) | (c % 5 == 2); cold = (a % 5 == 0) & (c % 5 == 0) & ~beam
+    q = np.where(sky, np.where(beam | lat, I(DARK), np.where(cold, I('sea_lantern'), I('light_blue_terracotta'))), np.where(beam, I('dark_oak_log[axis=x]'), np.where(lat, I(DARK), I('spruce_planks')))).astype(np.uint16)
+    g.a[:, oy + TOP + 1, :][every] = I(DARK); g.a[:, oy + TOP, :][ins] = q[ins]
+    for d in (1, 2, 3): t = g.a[:, oy + TOP - d, :]; e = ins & beam & (t == 0); t[e] = I('dark_oak_log[axis=x]')
+    # ---- the castle comes through that ceiling: rooms hanging upside down among the columns
+    for x, z in ((-92, -132), (96, -128), (134, 88), (-134, 74), (128, -40), (-128, -48), (72, 138), (-66, 140)):
+        w, d, h = int(rng.integers(8, 12)), int(rng.integers(7, 10)), int(rng.integers(9, 13)); y1 = TOP - 3; y0 = y1 - h - int(rng.integers(6, 26))
+        g.box(x - 1, y0 + h, z - 1, x + 1, y1, z + 1, 'dark_oak_log[axis=y]')
+        for X0 in range(x - w, x + w + 1):
+            for Z0 in range(z - d, z + d + 1):
+                ed = X0 in (x - w, x + w) or Z0 in (z - d, z + d); al = X0 - x if Z0 in (z - d, z + d) else Z0 - z
+                g.set(X0, y0 + h, Z0, DARK); g.set(X0, y0, Z0, 'dark_oak_log[axis=x]')
+                if ed:
+                    for y in range(y0 + 1, y0 + h):
+                        fr = al % 4 == 0 or (y - y0) % 4 == 0 or abs(X0 - x) == w and abs(Z0 - z) == d
+                        g.set(X0, y, Z0, DARK if fr else LAMP if al % 4 == 2 and (y - y0) % 4 == 2 and (al // 4 + (y - y0) // 4) % 2 else PAPER)
+        for k in range(1, 6):                                         # its roof points down
+            g.box(x - w - 3 + k * 2, y0 - k, z - d - 3 + k * 2, x + w + 3 - k * 2, y0 - k, z + d + 3 - k * 2, 'deepslate_tiles' if k > 1 else 'polished_blackstone')
+    # ---- the light: a low even layer over the fight, a sparser one above it, a few between the columns (clear of the invisible wall)
+    lamp = I('light[level=14]'); free = lambda x, y, z: g.a[x + EXT, y + oy, z + EXT] == 0
+    def lights(step, y, ok):
+        for i, x in enumerate(range(-WALL + 4, WALL - 3, step)):
+            for z in range(-WALL + 4 + (i % 2) * step // 2, WALL - 3, step):
+                q = math.hypot(x, z)
+                if abs(q - R - .5) > 3 and ok(q) and free(x, y, z): g.a[x + EXT, y + oy, z + EXT] = lamp
+    lights(6, 2, lambda q: q < 118)
+    for i, y in enumerate(range(12, 100, 11)): lights(12, y, lambda q: q < 116)
+    for y in range(4, TOP - 6, 15): lights(13, y, lambda q: q > 116)
+    for i, (x, z) in enumerate(thick):                                # the side of the thick columns that faces the fight
+        an = (i + .5) / 16 * 2 * math.pi
+        for y in range(6, TOP - 6, 11):
+            for da in (-.055, 0, .055): x, z = int(math.cos(an + da) * 115), int(math.sin(an + da) * 115); g.a[x + EXT, y + oy, z + EXT] = lamp if free(x, y, z) else g.a[x + EXT, y + oy, z + EXT]
     v = g.to_vox()
     meta = dict(universo='demonslayer', personagem='Kokushibo', lugar='Castelo Infinito', nome='Castelo Infinito',
-                canon='A fortaleza do Muzan: um salão de tatame no meio de um cânion sem fim de salas acesas, algumas de lado e outras de cabeça para baixo.',
-                R=R, raioFixo=True, altura=70, ceu=['#1c0d08', '#3a1c0f'], neblina=[150, 420], skyLight=0, clara=True, luzAlvo=(10, 15), luzFora=8,
-                fundo=True, aberto=True, queda=-48, luz=[1, .88, .70], camLado=[78, 38, 80], jogador=[0, 1, 26], desafiante=[0, 1, -26],
-                flutua=[(-300, -300, -300, 300, 300, 300)])     # the castle's rooms hang in the void: that is the place
+                canon='O salão do Kokushibo no Castelo Infinito: chão de pedra, uma floresta de pilares que some de vista e as salas acesas do castelo ao fundo.',
+                R=R, raioFixo=True, altura=100, ceu=['#070b16', '#0c1424'], neblina=[170, 430], skyLight=0, clara=True, luz=[.74, .86, 1], luzAlvo=(0, 14),
+                fundo=True, aberto=True, queda=-48, camLado=[84, 44, 92], camCima=[.5, 122, 74], jogador=[0, 1, 28], desafiante=[0, 1, -28],
+                flutua=[(-300, -300, -300, 300, 300, 300)])
     return v, meta
