@@ -133,6 +133,7 @@ public final class Warm {
             case "manipulator" -> {
                 EscModel.warm("dragao_aizen");
                 AizenDragao.aquece();
+                com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.aquecerAizen();
             }
             case "sasuke" -> EscModel.warm("kirin");
             case "gaara" -> EscModel.warm("mao_areia");

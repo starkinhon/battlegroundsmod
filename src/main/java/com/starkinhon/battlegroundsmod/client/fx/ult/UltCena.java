@@ -399,6 +399,14 @@ public final class UltCena {
         UltGl.warm(false);
     }
 
+    // What Aizen's attacks draw that takes long to put together.
+    public static void aquecerAizen() {
+        AtoHogyoku.CASULO.aquece();
+        AtoCaixa.PLACAS.aquece();
+        AtoKyoka.VIDRO.aquece();
+        AtoDanku.PLACA.aquece();
+    }
+
     // The game's files were read (again): this is the loading screen, the best moment to hand the shaders to the card.
     public static void reload() {
         UltGl.reload();

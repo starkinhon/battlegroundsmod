@@ -25,14 +25,17 @@ final class AtoDanku extends AtoAizen {
     private final Brasas brasa, casca;
     private boolean bateu, quebrou;
 
+    static final Reiatsu.Pronta PLACA = new Reiatsu.Pronta(19, (r, leve) -> Reiatsu.cacos(r, LX, LY, 84, HX, HY, .035).malha());
+
     AtoDanku(int dono, Vec3 pe, Vec3 rosto, double agora) {
         super("danku", dono, pe.subtract(rosto.x * Z, 0, rosto.z * Z), agora, INI);
         rumo(rosto.x, rosto.z);
         casa.em(this.pe, rx, rz, 1);
         bloom = .20f;
         v.set("uCorL", .30f, .62f, 1).set("uTinge", 0).set("uCorL2", 1, .72f, .2f);
-        Sorte r = new Sorte(19);
-        placa = bota("aizen_placa", Reiatsu.cacos(r, LX, LY, 84, HX, HY, .035).malha(), 0, UltGl.VEU, 20, casa);
+        Sorte r = PLACA.dado();
+        placa = bota("aizen_placa", PLACA.malha(), 0, UltGl.VEU, 20, casa);
+        placa.fica = true;
         placa.u.set("uPal", 6);
         prato = bota("aizen_prato", UltGl.ball(Reiatsu.leve() ? 14 : 22, false), 0, UltGl.SOLIDA, 6, casa);
         prato.u.set("uPal", 2);
