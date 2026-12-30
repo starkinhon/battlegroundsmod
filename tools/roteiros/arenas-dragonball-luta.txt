@@ -1,0 +1,93 @@
+# As seis arenas de Dragon Ball: a luta de verdade em cada uma, ate vencer.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-dragonball-luta
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios ir freeza
+espera arena freeza 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/freeza_luta1
+espera 240
+/devc print db/freeza_luta2
+/damage @e[type=soulsbattlegrounds:freeza,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/freeza_venceu
+espera 240
+/soul desafios ir vegeta
+espera arena vegeta 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/vegeta_luta1
+espera 240
+/devc print db/vegeta_luta2
+/damage @e[type=soulsbattlegrounds:vegeta,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/vegeta_venceu
+espera 240
+/soul desafios ir piccolo
+espera arena piccolo 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/piccolo_luta1
+espera 240
+/devc print db/piccolo_luta2
+/damage @e[type=soulsbattlegrounds:piccolo,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/piccolo_venceu
+espera 240
+/soul desafios ir kame
+espera arena kame 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/kame_luta1
+espera 240
+/devc print db/kame_luta2
+/damage @e[type=soulsbattlegrounds:kame,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/kame_venceu
+espera 240
+/soul desafios ir kuririn
+espera arena kuririn 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/kuririn_luta1
+espera 240
+/devc print db/kuririn_luta2
+/damage @e[type=soulsbattlegrounds:kuririn,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/kuririn_venceu
+espera 240
+/soul desafios ir goku
+espera arena goku 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print db/goku_luta1
+espera 240
+/devc print db/goku_luta2
+/damage @e[type=soulsbattlegrounds:goku,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print db/goku_venceu
+espera 240
+sair

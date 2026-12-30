@@ -1,0 +1,54 @@
+# O que mais usa as arenas de Dragon Ball: a viagem ao planeta do Kaioh, os recortes no livro, um poder que toma o ceu
+# por cima do ceu vivo. Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-dragonball-resto
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/soul semcooldown true
+espera 60
+/soul escolher goku
+espera 40
+/attribute @s minecraft:generic.gravity base set 0
+/tp @s 0 620 0
+espera 400
+/attribute @s minecraft:generic.gravity base set 0.08
+espera 60
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:npc_kaioh,limit=1] Pos
+/devc print dbr/kaioh1
+/tp @s ~ ~ ~ 180 -5
+espera 10
+/devc print dbr/kaioh2
+/tp @s ~ -120 ~
+espera 60
+/data get entity @s Pos
+/data get entity @s Dimension
+/gamerule sendCommandFeedback false
+/soul desafios livre kame
+espera arena kame 3600
+espera 200
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+/soul escolher uchiha_ghost
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla v 4
+espera 60
+/devc print dbr/ceu1
+espera 40
+/devc print dbr/ceu2
+espera 200
+/devc print dbr/ceu3
+/devc hud on
+/soul desafios sair
+espera 80
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 120
+/devc print dbr/livro
+/devc fechar
+sair
