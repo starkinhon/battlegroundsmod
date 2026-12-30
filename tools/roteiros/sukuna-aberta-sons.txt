@@ -1,0 +1,57 @@
+# Sukuna, expansao aberta (Shift+V): os sons, no servidor dedicado com um segundo jogador (Alvo) dentro dela, ou sozinho.
+# 1 = sai do mundo antes dos cortes (tem que calar), 2 = inteira, 3 = morre no meio dos cortes (eles param e toca o fim).
+# Durante a cutscene o /kill nao pega nele. Mesmo jeito de gravar do gojo-sons.
+/devc fechar
+/devc janela 426 240
+/dev preparar
+/gamerule soulsBlockDestruction false
+/gamerule sendCommandFeedback false
+/gamerule keepInventory true
+/gamemode survival @a
+/soul semcooldown true
+/soul escolher sukuna
+espera 60
+
+/tp @a 700 -60 0 0 0
+espera 60
+/soul carregar
+espera 40
+/devc marca ABERTA cedo
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 200
+/devc marca SAI
+/execute in minecraft:the_nether run tp @s 0 100 0
+espera 100
+/execute in minecraft:overworld run tp @s 2100 -60 0 0 0
+espera 60
+
+/tp @a 2100 -60 0 0 0
+/tp Alvo 2106 -60 26 180 0
+/summon husk 2096 -60 24 {PersistenceRequired:1b,NoAI:1b,attributes:[{id:"minecraft:generic.max_health",base:900}],Health:900f}
+espera 60
+/soul carregar
+espera 40
+/devc marca ABERTA inteira
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 1180
+espera 160
+
+/tp @a 3500 -60 0 0 0
+/tp Alvo 3506 -60 26 180 0
+espera 60
+/soul carregar
+espera 40
+/devc marca ABERTA meio
+/devc tecla shift 12
+espera 3
+/devc tecla v 2
+espera 640
+/devc marca MORRE
+/kill @s
+espera 200
+/devc marca FIM
+/devc sair
