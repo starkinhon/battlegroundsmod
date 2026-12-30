@@ -1,0 +1,48 @@
+"""The living skies of the arenas (client/fx/ArenaSky): each ceus/<arena>.glsl, as approved in the web preview, turned into the
+game's shader souls_ceu_<arena>. Run it again after changing one. Io and Beerus's planet have theirs written by hand.
+A file may also have `vec3 stars(vec3 d, float t, vec3 c)`: points too small for the small picture, always worked out in full."""
+import json, os
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/../../src/main/resources/assets/soulsbattlegrounds/shaders/core/'
+HEAD = '''#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+// Made by tools/arenas/ceus.py from tools/arenas/ceus/%s.glsl: change it there.
+uniform float Time;
+uniform vec4 Veil;
+// the same sky drawn first in a smaller picture (ArenaSky); SmallSize 0: this is that drawing
+uniform sampler2D Small;
+uniform vec2 SmallSize;
+uniform vec2 Picture;
+in vec3 vD;
+out vec4 fragColor;
+'''
+TAIL = '''// Where the four small pixels round this one agree, what lies between them is known; only where they don't is the sky worked out.
+vec3 between() {
+    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5)), m = ivec2(SmallSize) - 1;
+    vec3 a = texelFetch(Small, clamp(i, ivec2(0), m), 0).rgb, b = texelFetch(Small, clamp(i + ivec2(1, 0), ivec2(0), m), 0).rgb;
+    vec3 c = texelFetch(Small, clamp(i + ivec2(0, 1), ivec2(0), m), 0).rgb, d = texelFetch(Small, clamp(i + 1, ivec2(0), m), 0).rgb;
+    vec3 r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
+    return max(r.r, max(r.g, r.b)) > .021 ? sky(normalize(vD), Time) : texture(Small, at).rgb;
+}
+void main() {
+    if (Veil.a >= 1.) { fragColor = vec4(Veil.rgb, 1.); return; }
+    vec3 c = SmallSize.x > 0. ? between() : sky(normalize(vD), Time);
+    if (SmallSize.x > 0.) c += stars(normalize(vD), Time, c);
+    fragColor = vec4(mix(c, Veil.rgb, Veil.a), 1.);
+}
+'''
+NONE = 'vec3 stars(vec3 d, float t, vec3 c) { return vec3(0.); }\n'
+eye = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+def u(n, *v): return dict(name=n, type='float', count=len(v), values=list(v))
+JSON = dict(vertex='soulsbattlegrounds:souls_arena_sky', fragment='', samplers=[dict(name='Small')], uniforms=[
+    dict(name='ModelViewMat', type='matrix4x4', count=16, values=eye), dict(name='ProjMat', type='matrix4x4', count=16, values=eye),
+    u('Time', 0.), u('Veil', 0., 0., 0., 0.), u('SmallSize', 0., 0.), u('Picture', 1., 1.)])
+if __name__ == '__main__':
+    base = open(HERE + '/ceus/base.glsl').read()
+    for f in sorted(os.listdir(HERE + '/ceus')):
+        k = f[:-5]
+        if k == 'base': continue
+        s = open(HERE + '/ceus/' + f).read(); n = 'souls_ceu_' + k
+        open(OUT + n + '.fsh', 'w').write(HEAD % k + base + s + ('' if 'vec3 stars(' in s else NONE) + TAIL)
+        json.dump(dict(JSON, fragment='soulsbattlegrounds:' + n), open(OUT + n + '.json', 'w'), indent=4)
+        print(n)
