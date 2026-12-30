@@ -1,6 +1,6 @@
 # Sons do Livro dos Desafios
 
-Aprovados pelo Stark em 28/12/2026, na prévia. Quem vira o quê: `desafios_sounds.py`.
+Aprovados pelo Stark em 28/12/2026, na prévia; refeitos mais claros em 30/12, porque no jogo soavam abafados. Quem vira o quê: `desafios_sounds.py`.
 
 ## Freesound, licença CC0
 
