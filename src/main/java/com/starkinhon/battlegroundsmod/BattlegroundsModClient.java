@@ -310,6 +310,9 @@ public class BattlegroundsModClient {
         // The Dragon Ball charges (CargaFx): the Saibaman swelling, Master Roshi's throb (pushed last, always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.CargaFx::onRenderPost);
+        // Piccolo's own body in his moves: no right arm while the stretched one is out, a streak when he shows up somewhere else.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ult.PiccoloCorpo::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.ult.PiccoloCorpo::onRenderPost);
         // Todo's V: the target squashed by the fist in the slow motion (pushed last, always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPost);

@@ -129,7 +129,8 @@ public final class ScreenFx {
         }
     }
 
-    public static boolean onlyShakes() {
+    // Inside shakeOnly.
+    static boolean soTreme() {
         return shakeOnly;
     }
 

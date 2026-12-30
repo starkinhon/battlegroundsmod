@@ -516,6 +516,18 @@ public final class UltCena {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
     }
 
+    // Piccolo's move that is up on this body, when it is being shown.
+    static AtoPiccolo piccolo(int id) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return null;
+        }
+        AtoPiccolo p = null;
+        for (UltAto a : ATOS) {
+            p = a instanceof AtoPiccolo x && x.dono == id && !x.cortado() ? x : p;
+        }
+        return p;
+    }
+
     // Is this ball, disc, beam or aura of the server's drawn by one of his moves now?
     public static boolean guarda(int kind, int id) {
         if (ATOS.isEmpty() || apagado || !on()) {

@@ -172,9 +172,10 @@ public final class CargaFx {
         }
     }
 
-    // The new look of the move draws it (client/fx/ult): this one stays out.
+    // The new look of the move draws it (client/fx/ult): this one stays out, Piccolo's magenta sky with it.
     private static boolean fora(Fx f) {
-        return f instanceof CargaFreeza && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(CargaNet.SUPERNOVA, f.id);
+        int golpe = f instanceof CargaFreeza ? CargaNet.SUPERNOVA : f instanceof CargaPiccolo ? CargaNet.PICCOLO : -1;
+        return golpe >= 0 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(golpe, f.id);
     }
 
     static void draw(Vec3 camera, float partial, boolean render) {

@@ -414,7 +414,10 @@ public final class DbFx {
                     }
                 } else if ((int) a == 52) {
                     // Piccolo throws off the cape, turban and pads (pos = feet, dir = ground Y and yaw).
-                    SHOTS.add(new Fx(GEAR, id, pos, dir, a, b, c, now));
+                    // (the remade Makankosappo, AtoMakanko, has clothes of its own)
+                    if (!ScreenFx.soTreme()) {
+                        SHOTS.add(new Fx(GEAR, id, pos, dir, a, b, c, now));
+                    }
                 } else {
                     screen((int) a, pos);
                 }
@@ -3208,7 +3211,7 @@ public final class DbFx {
             // The Mini Genki Dama bursting into its column of light: four manga frames (negative, positive) and a short quake.
             // The preview's speedLines(): white speed lines shot in from the edges, fading out in 0.4 s (Vegeta's rush).
             case 61 -> {
-                if (ScreenFx.onlyShakes()) {
+                if (ScreenFx.soTreme()) {
                     return;
                 }
                 linesAt = ScreenFx.now();
