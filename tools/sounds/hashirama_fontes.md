@@ -113,4 +113,4 @@ Também da pasta do Stark, com licença dele (`meus/a`): dash, launch, swing, tp
 
 O grave reforçado (`grave`, `ronco`, `boom`) é sintetizado nos próprios scripts.
 
-Sem voz: todas as gravações e todos os oggs passaram por um detector de voz (YAMNet). Duas gravações têm fala em outro trecho e só podem ser usadas a partir daqui: 438683 depois dos 6 s, 885067 depois dos 7 s.
+Sem voz: todos os oggs prontos passaram por um detector de voz (YAMNet). Duas gravações têm fala em outro trecho e só podem ser usadas a partir daqui: 438683 depois dos 6 s, 885067 depois dos 7 s.
