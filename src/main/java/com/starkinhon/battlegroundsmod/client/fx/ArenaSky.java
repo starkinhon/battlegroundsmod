@@ -4,7 +4,11 @@ package com.starkinhon.battlegroundsmod.client.fx;
 
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -27,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 
 // The arenas whose sky is alive (Stark 2026-12-30: "em vez de fzr com bloco, vc poderia só fzr no céu"): Jupiter over Io
 // (Saitama) and the worlds round Beerus's planet. It takes the place of the game's own sky, so it is the first thing in the
-// picture: every attack that paints the sky is drawn later and covers it. Six faces and one pass, no texture.
+// picture: every attack that paints the sky is drawn later and covers it. Six faces, no texture.
 public final class ArenaSky {
     private static final float[][] BOX = {
             {-1, -1, -1, 1, -1, -1, 1, 1, -1, -1, 1, -1}, {-1, -1, 1, -1, 1, 1, 1, 1, 1, 1, -1, 1},
@@ -77,6 +81,54 @@ public final class ArenaSky {
         return "saitama".equals(arena) ? FxShaders.ioSky : "bills".equals(arena) ? FxShaders.billsSky : null;
     }
 
+    // The dear ones are drawn first in a picture SMALLER times smaller, and the shader takes from it every pixel it can (between()
+    // in the .fsh). Beerus's cost 3 ms a frame on an RTX 5060 without this (2026-12-30).
+    private static final int SMALLER = 3;
+    private static TextureTarget small;
+
+    private static void small(ShaderInstance sh, float r, float g, float b, float veil) {
+        sh.setSampler("Small", null);
+        sh.safeGetUniform("SmallSize").set(0f, 0f);
+        if (veil >= 1) {
+            return;
+        }
+        // whatever is being drawn into (the game's picture, a panorama's, Iris's) goes back as it was
+        int into = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        int[] view = new int[4];
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, view);
+        int w = Math.max(1, view[2] / SMALLER), h = Math.max(1, view[3] / SMALLER);
+        if (small == null) {
+            small = new TextureTarget(w, h, false, Minecraft.ON_OSX);
+            small.setFilterMode(GL11.GL_LINEAR);
+        } else if (small.width != w || small.height != h) {
+            small.resize(w, h, Minecraft.ON_OSX);
+            small.setFilterMode(GL11.GL_LINEAR);
+        }
+        try {
+            small.bindWrite(true);
+            sh.safeGetUniform("Veil").set(r, g, b, 0f);
+            box(sh);
+        } finally {
+            GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, into);
+            GlStateManager._viewport(view[0], view[1], view[2], view[3]);
+        }
+        sh.safeGetUniform("Veil").set(r, g, b, veil);
+        sh.setSampler("Small", small.getColorTextureId());
+        sh.safeGetUniform("SmallSize").set((float) w, (float) h);
+        sh.safeGetUniform("Picture").set((float) view[2], (float) view[3]);
+    }
+
+    private static void box(ShaderInstance sh) {
+        RenderSystem.setShader(() -> sh);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        for (float[] f : BOX) {
+            for (int i = 0; i < 12; i += 3) {
+                b.addVertex(f[i] * 50, f[i + 1] * 50, f[i + 2] * 50);
+            }
+        }
+        BufferUploader.drawWithShader(b.buildOrThrow());
+    }
+
     // Draws it when the camera is in one of those arenas; false: the game's own sky.
     public static boolean render(ClientLevel level, float ticks, Matrix4f view, Camera camera, Matrix4f projection) {
         ShaderInstance sh = ChallengeArenas.isArena(level.dimension()) ? shader(camera) : null;
@@ -106,14 +158,10 @@ public final class ArenaSky {
         RenderSystem.disableCull();
         RenderSystem.disableBlend();
         try {
-            RenderSystem.setShader(() -> sh);
-            BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            for (float[] f : BOX) {
-                for (int i = 0; i < 12; i += 3) {
-                    b.addVertex(f[i] * 50, f[i + 1] * 50, f[i + 2] * 50);
-                }
+            if (sh == FxShaders.billsSky) {
+                small(sh, (float) plain.x, (float) plain.y, (float) plain.z, Math.min(1, veil));
             }
-            BufferUploader.drawWithShader(b.buildOrThrow());
+            box(sh);
         } finally {
             RenderSystem.enableCull();
             RenderSystem.depthMask(true);
