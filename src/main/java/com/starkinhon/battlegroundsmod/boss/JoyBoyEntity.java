@@ -35,8 +35,9 @@ public class JoyBoyEntity extends SoulBoss {
     private static final double LONGE_DELE = 8;
     // Before the Gear 5 he is a very strong SubAlma, not a divine soul (Stark 2026-12-29: a second life made the whole fight too
     // much; "menos vida, pra ser mais rapido de matar, e um pouco menos d dano"). His share of a divine boss's life and damage.
-    private static final double VIDA_ANTES = .45;
-    private static final float DANO_ANTES = .8f;
+    // (Stark 2026-12-30, after 264 fights against the divine bosses: beaten down here, giving it back in the Gear 5.)
+    private static final double VIDA_ANTES = .35;
+    private static final float DANO_ANTES = .5f;
     private JoyBoyTactics tactics;
     private boolean segunda;
     // beaten, until the second fight starts: waiting for what beat him to let go of him, and then the scene itself

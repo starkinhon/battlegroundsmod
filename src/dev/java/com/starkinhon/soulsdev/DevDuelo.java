@@ -13,6 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.starkinhon.battlegroundsmod.boss.JoyBoyEntity;
 import com.starkinhon.battlegroundsmod.boss.SoulBoss;
 import com.starkinhon.battlegroundsmod.fight.FightRod;
 
@@ -35,6 +36,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 // Torneio automático entre almas divinas (só teste, servidor dedicado): -Dsoulsdev.duelos=pain,barbanegra|madara,bills
 // (antes da barra: os que estão sendo equilibrados, lutam entre si e contra os de depois), -Dsoulsdev.rodadas=4,
 // -Dsoulsdev.maxSeg=240. Liga allbossestier0, roda tudo em /tick sprint, cada luta num lugar novo do mapa, e escreve
+// joy_boy@g5 = o Luffy já entra na segunda fase, com o outro de vida cheia. joy_boy inteiro escreve no fim da linha o tempo e o
+// dano de cada fase (antes do Gear 5 | Gear 5).
 // soulsdev_duelos.csv (vencedor, tempo, vida, dano por técnica, maior golpe). Depois fecha o servidor.
 public final class DevDuelo {
     private static final String NS = "soulsbattlegrounds:";
@@ -102,7 +105,7 @@ public final class DevDuelo {
         rules.getRule(com.starkinhon.battlegroundsmod.boss.BossRules.ALL_BOSSES_TIER0).set(true, server);
         saida = server.getServerDirectory().resolve("soulsdev_duelos.csv");
         try {
-            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB;distMedia;humorA;humorB;golpesA;golpesB;presoA;presoB\n");
+            Files.writeString(saida, "luta;a;b;vencedor;seg;vidaA%;vidaB%;maiorGolpeA%;golpeA;maiorGolpeB%;golpeB;danoA;danoB;distMedia;humorA;humorB;golpesA;golpesB;presoA;presoB;luffySeg1;luffySeg2;outroVidaNoG5%;danoLuffy1%;danoLuffy2%;levouLuffy1%;levouLuffy2%;golpesLuffy1;golpesLuffy2\n");
         } catch (IOException e) {
             SoulsDev.log("duelo: não escreveu csv " + e);
         }
@@ -129,6 +132,16 @@ public final class DevDuelo {
             return;
         }
         idade++;
+        if (idade == 38) {
+            for (int i = 0; i < 2; i++) {
+                if ((i == 0 ? nomeA : nomeB).endsWith("@g5") && (i == 0 ? ladoA : ladoB) instanceof JoyBoyEntity j) {
+                    j.levanta();
+                }
+            }
+        }
+        if (idade > 40) {
+            fases();
+        }
         if (idade > 40) {
             amostrar();
         }
@@ -146,6 +159,35 @@ public final class DevDuelo {
         if (!vivoA || !vivoB || idade >= maxTicks + 40) {
             terminar(level, vivoA, vivoB);
         }
+    }
+
+    // ---- as duas fases do Luffy: ticks lutando, dano que deu e que levou, em cada uma
+    private static final int[] LUTOU = new int[2];
+    private static final double[] DEU = new double[2];
+    private static final double[] LEVOU = new double[2];
+    private static final List<Map<String, Double>> COMO = List.of(new LinkedHashMap<>(), new LinkedHashMap<>());
+    private static double vidaNoG5;
+
+    private static JoyBoyEntity luffy() {
+        return ladoA instanceof JoyBoyEntity a ? a : ladoB instanceof JoyBoyEntity b ? b : null;
+    }
+
+    private static void fases() {
+        JoyBoyEntity j = luffy();
+        if (j == null || j.caido()) {
+            return;
+        }
+        int f = j.segunda() ? 1 : 0;
+        if (f == 1 && LUTOU[1] == 0) {
+            Mob o = j == ladoA ? ladoB : ladoA;
+            vidaNoG5 = o.getHealth() / o.getMaxHealth();
+        }
+        LUTOU[f]++;
+    }
+
+    private static String fasesTexto() {
+        return luffy() == null ? ";;;;;;;;" : String.format(java.util.Locale.ROOT, "%.1f;%.1f;%.0f;%.0f;%.0f;%.0f;%.0f;%s;%s", LUTOU[0] / 20.0, LUTOU[1] / 20.0,
+                vidaNoG5 * 100, DEU[0] * 100, DEU[1] * 100, LEVOU[0] * 100, LEVOU[1] * 100, mapa(COMO.get(0)), mapa(COMO.get(1)));
     }
 
     private static void comecar(ServerLevel level, Par par) {
@@ -166,6 +208,11 @@ public final class DevDuelo {
         GOLPES_A.clear();
         GOLPES_B.clear();
         somaDist = 0;
+        java.util.Arrays.fill(LUTOU, 0);
+        java.util.Arrays.fill(DEU, 0);
+        java.util.Arrays.fill(LEVOU, 0);
+        COMO.forEach(Map::clear);
+        vidaNoG5 = -1;
         presoA = presoB = 0;
         ultimoA = ultimoB = "";
         maiorA = maiorB = 0;
@@ -180,7 +227,7 @@ public final class DevDuelo {
     }
 
     private static Mob criar(ServerLevel level, String nome, BlockPos onde) {
-        EntityType<?> type = EntityType.byString(NS + nome).orElse(null);
+        EntityType<?> type = EntityType.byString(NS + nome.split("@")[0]).orElse(null);
         if (type == null) {
             return null;
         }
@@ -208,10 +255,10 @@ public final class DevDuelo {
         } else {
             vencedor = "tempo:" + (vidaA >= vidaB ? nomeA : nomeB);
         }
-        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s;%.1f;%s;%s;%s;%s;%.1f;%.1f\n", indice, nomeA, nomeB,
+        String linha = String.format(java.util.Locale.ROOT, "%d;%s;%s;%s;%.1f;%.0f;%.0f;%.0f;%s;%.0f;%s;%s;%s;%.1f;%s;%s;%s;%s;%.1f;%.1f;%s\n", indice, nomeA, nomeB,
                 vencedor, Math.max(0, idade - 40) / 20.0, vidaA * 100, vidaB * 100, maiorA * 100, maiorGolpeA, maiorB * 100,
                 maiorGolpeB, mapa(DANO_A), mapa(DANO_B), somaDist / Math.max(1, idade - 40), segundos(HUMOR_A), segundos(HUMOR_B),
-                GOLPES_A, GOLPES_B, presoA / 20.0, presoB / 20.0);
+                GOLPES_A, GOLPES_B, presoA / 20.0, presoB / 20.0, fasesTexto());
         try {
             Files.writeString(saida, linha, StandardOpenOption.APPEND);
         } catch (IOException e) {
@@ -313,6 +360,16 @@ public final class DevDuelo {
             golpe = "outro:" + event.getSource().getMsgId();
         }
         double frac = event.getNewDamage() / vitima.getMaxHealth();
+        JoyBoyEntity j = luffy();
+        if (j != null) {
+            int f = j.segunda() || j.caido() ? 1 : 0;
+            if (vitima == j) {
+                LEVOU[f] += frac;
+            } else {
+                DEU[f] += frac;
+                COMO.get(f).merge(golpe, frac, Double::sum);
+            }
+        }
         // o dano conta pra quem bateu
         Map<String, Double> m = emB ? DANO_A : DANO_B;
         m.merge(golpe, frac, Double::sum);
