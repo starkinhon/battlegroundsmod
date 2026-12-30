@@ -3,6 +3,7 @@
 package com.starkinhon.battlegroundsmod.power.powers.freezaboss;
 
 import java.util.ArrayList;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.combat.clash.Clash;
 import java.util.HashSet;
 import java.util.List;
@@ -13,6 +14,7 @@ import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -21,7 +23,6 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NrCommon;
 
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -84,7 +85,8 @@ public final class FzEpic {
         int ball = SubNet.newId();
         FzNet.cena(level, caster, FzNet.BOLA, 0, start, FreezaTotal.aimDir(caster, target), ball, 0);
         FreezaTotal.armor(caster, 120);
-        SubCommon.sound(level, start, SoundEvents.BEACON_ACTIVATE, 2f, 0.5f);
+        MoveSound.own(level, start.add(0, 8, 0), ModSounds.FREEZA_TOTAL_SX_SOBE);
+        int[] bola = {0};
         Vec3[] bp = {null};
         Vec3[] from = {null};
         Vec3[] to = {null};
@@ -92,12 +94,14 @@ public final class FzEpic {
         Tasks.add(age -> {
             if (clash[0] != null && clash[0].gone()) {
                 // Taken by a clash de poderes (it made the blast): nothing more here.
+                MoveSound.release(level, bola[0]);
                 FzNet.cena(level, caster, FzNet.BOLA, FzNet.CORTOU, start);
                 caster.setNoGravity(false);
                 return true;
             }
             if (guard.broken() || !caster.isAlive()) {
                 FzNet.cena(level, caster, FzNet.BOLA, FzNet.CORTOU, start);
+                MoveSound.release(level, bola[0]);
                 caster.setNoGravity(false);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0] != null ? bp[0] : caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -113,9 +117,11 @@ public final class FzEpic {
             }
             if (t < 48) {
                 hold(caster, hover);
+                if (t == 1) {
+                    bola[0] = MoveSound.held(level, hover, ModSounds.FREEZA_TOTAL_SX_JUNTA, 1);
+                }
                 if (t == 0) {
                     SubCommon.pose(caster, "db.dedo_ceu");
-                    SubCommon.sound(level, hover, SoundEvents.WARDEN_SONIC_CHARGE, 3f, 0.4f);
                     Vec3 g = SubCommon.ground(level, start);
                     FzNet.velho(() -> RuinNet.ring(level, g, 40, 3, false, 44, 0xB8A890));
                     FzNet.velho(() -> RuinNet.dust(level, g, 16, 6, 80, 20, 0x9A8670));
@@ -126,7 +132,6 @@ public final class FzEpic {
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) r, 0, 0);
                 if (t % 8 == 0) {
                     abala(level, bp[0], 0.25 * k + 0.1, false);
-                    SubCommon.sound(level, bp[0], SoundEvents.FIRE_AMBIENT, 3f, 0.4f);
                 }
                 return false;
             }
@@ -139,7 +144,9 @@ public final class FzEpic {
                 clash[0] = Destructible.trackClash(level, caster, bp[0], RB,
                         () -> SubNet.send(level, SubNet.DEATH_BALL, ball, clash[0].pos(), Vec3.ZERO, (float) RB, 0, 1)).clash(Clash.BOSS, 0xFF4A30, 30f)
                         .clashDraw(p -> SubNet.send(level, SubNet.DEATH_BALL, ball, p, Vec3.ZERO, (float) RB, 0, 0));
-                SubCommon.sound(level, bp[0], SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.5f);
+                MoveSound.release(level, bola[0]);
+                MoveSound.loose(level, bp[0], ModSounds.FREEZA_TOTAL_SX_SOLTA);
+                bola[0] = MoveSound.held(level, bp[0].lerp(to[0], 0.6), ModSounds.FREEZA_TOTAL_SX_VOO, 1);
             }
             hold(caster, hover);
             double L = Math.max(1, from[0].distanceTo(to[0]));
@@ -169,6 +176,8 @@ public final class FzEpic {
                     abala(level, g, 1.2, true);
                     FreezaTotal.mark(level, g, 30, 18, 6);
                     FzNet.cena(level, caster, FzNet.BOLA, 2, g);
+                    MoveSound.release(level, bola[0]);
+                    MoveSound.loose(level, g, ModSounds.FREEZA_TOTAL_SX_ENCOSTA);
                 }
                 return false;
             }
@@ -183,7 +192,10 @@ public final class FzEpic {
             caster.setNoGravity(false);
             explode(caster, level, g);
             return true;
-        }, () -> caster.setNoGravity(false));
+        }, () -> {
+            MoveSound.release(level, bola[0]);
+            caster.setNoGravity(false);
+        });
         return true;
     }
 
@@ -199,8 +211,7 @@ public final class FzEpic {
         Tasks.later(8, () -> RuinNet.tremor(level, g, 1.6, 30, 90));
         Tasks.later(16, () -> RuinNet.tremor(level, g, 1.1, 22, 70));
         abala(level, g, 3.2, true);
-        SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.3f);
-        SubCommon.sound(level, g, SoundEvents.WARDEN_SONIC_BOOM, 5f, 0.4f);
+        MoveSound.loose(level, g, ModSounds.FREEZA_TOTAL_SX_EXPLODE);
         FreezaTotal.boom(level, g.add(0, 0.5, 0), 8f, Db.ORANGE);
         FzNet.cena(level, caster, FzNet.BOLA, 3, g);
         for (LivingEntity e : FreezaTotal.near(level, g, 46, 4, 40, caster)) {
@@ -230,7 +241,7 @@ public final class FzEpic {
         FzNet.cena(level, caster, FzNet.CORTE, 0, T, f, beam, 0);
         FreezaTotal.armor(caster, 40);
         SubCommon.pose(caster, "db.apontar");
-        SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 2f, 1.6f);
+        MoveSound.own(level, caster.position().add(0, 4, 0), ModSounds.FREEZA_TOTAL_SC_SOBE);
         Set<Integer> hit = new HashSet<>();
         List<double[]> chain = new ArrayList<>();
         Tasks.add(age -> {
@@ -248,7 +259,7 @@ public final class FzEpic {
                     FzNet.cena(level, caster, FzNet.CORTE, 1, A, B.subtract(A), 0, 0);
                     Ruin.trench(level, A, B, 2.6, 7, 18, 0, Ruin.opts().lip(2).seed(5).scorch(1));
                     RuinNet.tremor(level, A, 0.5, 60, 90);
-                    SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
+                    MoveSound.own(level, A.lerp(B, 0.5), ModSounds.FREEZA_TOTAL_SC_VARRE);
                 }
                 return false;
             }
@@ -262,7 +273,6 @@ public final class FzEpic {
                 RuinNet.debris(level, P, 2.5, 18, 0.9, 6, 0.9);
                 if (t % 3 == 0) {
                     abala(level, P, 0.6, false);
-                    SubCommon.sound(level, P, SoundEvents.GENERIC_EXPLODE.value(), 2f, 1.4f);
                 }
                 for (LivingEntity e : Combat.alongLine(level, tip, P, 1.4, caster)) {
                     if (hit.add(e.getId())) {
@@ -306,7 +316,12 @@ public final class FzEpic {
                     FzNet.velho(() -> RuinNet.ring(level, p, R * 3.2, 2.5, false, 24, 0xB8A890));
                 }
                 abala(level, p, big ? 2.2 : 1.1, big);
-                SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), big ? 5f : 3f, big ? 0.4f : 0.6f);
+                if (big) {
+                    MoveSound.loose(level, p, ModSounds.FREEZA_TOTAL_SC_ULTIMA);
+                } else if (c[1] == 0) {
+                    // the ten blasts running down the trench are one recording
+                    MoveSound.loose(level, A.lerp(B, 0.5), ModSounds.FREEZA_TOTAL_SC_CORRENTE);
+                }
                 for (LivingEntity e : FreezaTotal.near(level, p, R + 2, 3, R, caster)) {
                     FreezaTotal.hurt(caster, e, big ? 70 : 45);
                     Combat.pushFrom(e, p, 1.0, 1.0);
@@ -336,7 +351,7 @@ public final class FzEpic {
         FreezaTotal.armor(caster, 44);
         SubCommon.pose(caster, "db.dedo_ceu");
         SubCommon.busy(caster, 12);
-        SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 2f, 0.6f);
+        MoveSound.own(level, caster.position(), ModSounds.FREEZA_TOTAL_SB_GESTO);
         FzNet.cena(level, caster, FzNet.DEDOS, 0, C, FreezaTotal.aimDir(caster, target), 0, 0);
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
@@ -349,7 +364,7 @@ public final class FzEpic {
                 FreezaTotal.mark(level, C, DR, 30, 6);
                 FzNet.cena(level, caster, FzNet.DEDOS, 1, C);
                 RuinNet.tremor(level, C, 0.6, 25, DR + 6);
-                SubCommon.sound(level, C, SoundEvents.ROOTED_DIRT_BREAK, 3f, 0.4f);
+                MoveSound.own(level, C, ModSounds.FREEZA_TOTAL_SB_RACHA);
             }
             if (age > 6 && age < 36) {
                 double k = (age - 6) / 30.0;
@@ -371,7 +386,7 @@ public final class FzEpic {
             FzNet.velho(() -> RuinNet.ring(level, C.add(0, 40, 0), 60, 3, true, 28, 0xFFE8D0));
             RuinNet.tremor(level, C, 2, 32, 70);
             abala(level, C, 2.8, true);
-            SubCommon.sound(level, C, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.35f);
+            MoveSound.loose(level, C, ModSounds.FREEZA_TOTAL_SB_SOBE);
             SubCommon.pose(caster, "db.gesto");
             for (LivingEntity e : FreezaTotal.near(level, C, DR, 3, 30, caster)) {
                 double d = Math.hypot(e.getX() - C.x, e.getZ() - C.z);
