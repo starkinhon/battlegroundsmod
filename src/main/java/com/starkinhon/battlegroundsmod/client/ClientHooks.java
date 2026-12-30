@@ -392,6 +392,7 @@ public final class ClientHooks {
         }
         // The cutscene approved with Stark on 2026-11-26 has its own camera (no Editor de Cutscenes on top of it).
         EsferaCutscene.start(casterId, targetId, awakened);
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.espaco(casterId, targetId);
     }
 
     public static void esferaFall(int targetId, Vec3 start, Vec3 lastHead, boolean awakened, int ticks) {
