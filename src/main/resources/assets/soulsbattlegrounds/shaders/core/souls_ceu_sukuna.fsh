@@ -28,6 +28,7 @@ vec4 puffs(vec3 d, float scale, float cover, vec2 wind, vec2 sun, vec3 lit, vec3
 }
 // Shibuya under the Curtain, seen from inside: ink that runs down the dome all night, the city's lights beyond it
 vec3 sky(vec3 d, float t) {
+    if (d.y < -.055) return vec3(.060, .034, .066);
     float h = d.y, az = atan(d.x, -d.z), v = 1. - clamp(h, 0., 1.); vec3 c = mix(vec3(.050, .034, .072), vec3(.010, .009, .020), smoothstep(0., .42, h));
     // the lights of the streets outside, thinned by the ink: a glow, towers and their windows
     float glow = exp(-max(h, 0.) * 11.); c += vec3(.20, .085, .13) * glow * (.55 + .6 * vn(vec3(az * 3., 1., 1.)));
@@ -48,17 +49,22 @@ vec3 sky(vec3 d, float t) {
     // the skin of the dome catches a light that has no source: a wide violet sheen that goes round
     float s = pow(max(dot(d, normalize(vec3(sin(t * .03) * .8, .62, -cos(t * .03) * .8))), 0.), 5.); c += vec3(.085, .045, .165) * s * (.6 + .8 * n1);
     // where it was closed: a small ring of darker, slower ink straight overhead
-    float r = length(d.xz) / max(h, .01), ring = fb(vec3(d.xz * 9., t * .05)); c = mix(c, vec3(.004, .003, .009), smoothstep(.34, .10, r + (ring - .5) * .25) * step(0., h));
+    float r = length(d.xz) / max(h, .01); if (r < .47) { float ring = fb(vec3(d.xz * 9., t * .05)); c = mix(c, vec3(.004, .003, .009), smoothstep(.34, .10, r + (ring - .5) * .25) * step(0., h)); }
     return mix(c, vec3(.060, .034, .066), smoothstep(-.035, -.055, d.y));
 }
 vec3 stars(vec3 d, float t, vec3 c) { return vec3(0.); }
-// Where the four small pixels round this one agree, what lies between them is known; only where they don't is the sky worked out.
+// What lies between the small pixels is known where they run straight on from one to the next, however fast; only where they bend
+// (an edge, a thread of light) is the sky worked out.
+vec3 px(ivec2 i) { return texelFetch(Small, clamp(i, ivec2(0), ivec2(SmallSize) - 1), 0).rgb; }
 vec3 between() {
-    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5)), m = ivec2(SmallSize) - 1;
-    vec3 a = texelFetch(Small, clamp(i, ivec2(0), m), 0).rgb, b = texelFetch(Small, clamp(i + ivec2(1, 0), ivec2(0), m), 0).rgb;
-    vec3 c = texelFetch(Small, clamp(i + ivec2(0, 1), ivec2(0), m), 0).rgb, d = texelFetch(Small, clamp(i + 1, ivec2(0), m), 0).rgb;
-    vec3 r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
-    return max(r.r, max(r.g, r.b)) > .021 ? sky(normalize(vD), Time) : texture(Small, at).rgb;
+    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5));
+    vec3 a = px(i), b = px(i + ivec2(1, 0)), c = px(i + ivec2(0, 1)), d = px(i + 1), r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
+    if (max(r.r, max(r.g, r.b)) > .021) {
+        vec3 x = max(max(abs(px(i + ivec2(-1, 0)) + b - 2. * a), abs(a + px(i + ivec2(2, 0)) - 2. * b)), max(abs(px(i + ivec2(-1, 1)) + d - 2. * c), abs(c + px(i + ivec2(2, 1)) - 2. * d)));
+        vec3 y = max(max(abs(px(i + ivec2(0, -1)) + c - 2. * a), abs(a + px(i + ivec2(0, 2)) - 2. * c)), max(abs(px(i + ivec2(1, -1)) + d - 2. * b), abs(b + px(i + ivec2(1, 2)) - 2. * d)));
+        x += y; if (max(x.r, max(x.g, x.b)) > .080) return sky(normalize(vD), Time);
+    }
+    return texture(Small, at).rgb;
 }
 void main() {
     if (Veil.a >= 1.) { fragColor = vec4(Veil.rgb, 1.); return; }

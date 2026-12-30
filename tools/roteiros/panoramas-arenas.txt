@@ -1,0 +1,26 @@
+# Fundos do menu inicial tirados das arenas (arena_madara, arena_makima): refazer sempre que uma delas mudar.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=panoramas-arenas ; depois tools/panorama/empacotar.py <pasta> --nome arena_<id>
+/devc fechar
+/dev preparar
+/devc hud off
+/gamemode creative
+/gamerule sendCommandFeedback false
+/effect give @s minecraft:invisibility infinite 0 true
+espera 60
+/soul desafios livre madara
+espera arena madara 3600
+espera 200
+/gamemode spectator
+/tp @s ~ ~5 ~ 180 0
+espera 20
+souls panorama
+espera 200
+/soul desafios livre makima
+espera arena makima 3600
+espera 200
+/gamemode spectator
+/tp @s ~ ~5 ~ 180 0
+espera 20
+souls panorama
+espera 200
+sair
