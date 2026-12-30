@@ -1,0 +1,88 @@
+# Os ceus das outras dez arenas: norte e sul de cada um, vistos por quem luta. Com o meteoro do Madara cobrindo.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/soul semcooldown true
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios livre barbanegra
+espera arena barbanegra 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/barbanegra_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/barbanegra_s
+/tp @s ~ ~ ~ 180 -20
+/soul escolher uchiha_ghost
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla v 4
+espera 60
+/devc print ceus/barbanegra_golpe1
+espera 40
+/devc print ceus/barbanegra_golpe2
+espera 200
+/devc print ceus/barbanegra_depois
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre madara
+espera arena madara 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/madara_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/madara_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre pain
+espera arena pain 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/pain_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/pain_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre aizen
+espera arena aizen 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/aizen_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/aizen_s
+/devc hud on
+/soul desafios sair
+espera 80
+/soul desafios livre makima
+espera arena makima 3600
+espera 260
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+espera 20
+/devc print ceus/makima_n
+/tp @s ~ ~ ~ 0 -20
+espera 20
+/devc print ceus/makima_s
+/devc hud on
+/soul desafios sair
+espera 80
+sair

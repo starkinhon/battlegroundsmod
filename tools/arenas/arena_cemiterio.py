@@ -49,23 +49,11 @@ def cemiterio():
     for x in range(-196, 197, 6):
         for z in range(-196, 197, 6):
             if 146 <= math.hypot(x, z) < 191: cross(g, x, at(x, z) + 1, z, 5, 1, 1)
-    # ---- the clouds: great summer heaps standing behind the hills
-    def heap(an, dist, y, s):
-        cx, cz = math.cos(an) * dist, math.sin(an) * dist; tx, tz = -math.sin(an), math.cos(an); balls = []
-        for _ in range(150):                                          # a heap: round shoulders, small curls along the edge, no holes
-            u = rng.uniform(-1, 1); roof = (1 - abs(u) ** 2.2) * (.66 + .34 * math.sin(u * 6.3 + s) * math.cos(u * 3.1)); up = math.sqrt(rng.random()) * roof
-            balls.append((cx + tx * u * s * 1.8, y + up * s * 1.05, cz + tz * u * s * 1.8, s * rng.uniform(.13, .30) * (1.15 - .45 * up)))
-        B = np.array(balls); lo = (B[:, :3] - B[:, 3:]).min(0) - 1; hi = (B[:, :3] + B[:, 3:]).max(0) + 1; lo[1] = y - 6
-        def f(P, Y, Q):
-            d = np.full(np.broadcast_shapes(P.shape, Y.shape, Q.shape), 1e6, np.float32)
-            for bx, by, bz, br in balls: d = np.minimum(d, np.sqrt((P - bx) ** 2 + (Y - by) ** 2 + (Q - bz) ** 2) - br)
-            return (d <= 0) & ((d > -3) | (np.hypot(P, Q) < 186)) & (np.hypot(P, Q) < EXT - 1) & (np.hypot(P, Q) > 183)
-        g.fill(lo, hi, f, 'snow_block')
-    for an, y, s in ((-2.1, 26, 46), (-1.35, 34, 58), (-.62, 30, 38), (.05, 24, 50), (.75, 24, 36), (1.35, 26, 54), (2.15, 24, 40), (2.85, 24, 56), (3.6, 24, 38)): heap(an, 196, y, s)
+    # (the clouds are the living sky's: ceus/makima.glsl)
     v = g.to_vox()
     meta = dict(universo='chainsawman', personagem='Makima', lugar='Cemitério', nome='Cemitério das Cruzes',
                 canon='O cemitério da última luta contra a Makima: cruzes brancas em fileiras até o horizonte, subindo as colinas, debaixo de um céu de verão.',
-                R=R, raioFixo=True, altura=90, ceu=['#5f9fe6', '#cfe4f5'], neblina=[170, 460], fundo=True, aberto=True, queda=-48,
+                R=R, raioFixo=True, altura=90, ceu=['#5f9fe6', '#bde4f5'], neblina=[170, 460], fundo=True, aberto=True, queda=-48,
                 tints=dict(grass=(150, 164, 92), foliage=(120, 150, 70), water=(63, 118, 228)),
                 jogador=[0, 1, 28], desafiante=[0, 1, -28], camLado=[84, 44, 92], camCima=[.5, 130, 96], flutua=[(-300, 45, -300, 300, 300, 300)])
     return v, meta
