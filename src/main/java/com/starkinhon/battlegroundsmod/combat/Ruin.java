@@ -799,11 +799,13 @@ public final class Ruin {
         private final Set<Long> seen = new HashSet<>();
         private boolean closed;
 
-        // Everything at (x, z) above y goes (once per column).
-        public void add(int x, int z, int y) {
-            if (!closed && seen.add(BlockPos.asLong(x, 0, z))) {
-                queue.add(new long[] {x, z, y});
+        // Everything at (x, z) above y goes (once per column). True = a column not asked for before.
+        public boolean add(int x, int z, int y) {
+            if (closed || !seen.add(BlockPos.asLong(x, 0, z))) {
+                return false;
             }
+            queue.add(new long[] {x, z, y});
+            return true;
         }
 
         public void close() {

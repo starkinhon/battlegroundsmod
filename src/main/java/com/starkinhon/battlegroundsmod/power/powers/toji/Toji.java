@@ -4,11 +4,13 @@ package com.starkinhon.battlegroundsmod.power.powers.toji;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 import com.starkinhon.battlegroundsmod.ModItems;
+import com.starkinhon.battlegroundsmod.ModSounds;
 import com.starkinhon.battlegroundsmod.boss.TojiEntity;
 import com.starkinhon.battlegroundsmod.combat.BlockRules;
 import com.starkinhon.battlegroundsmod.combat.Combat;
@@ -23,6 +25,7 @@ import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.PowerLogic;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.MoveSound;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
@@ -206,6 +209,14 @@ public final class Toji {
         SubCommon.sound(level, e.position(), SoundEvents.ANVIL_LAND, 0.7f, 1.6f);
     }
 
+    // The boss's own hit (hitFx is what the tournament's Toji, TjDivino, still sounds like).
+    static void pega(LivingEntity caster, ServerLevel level, LivingEntity e) {
+        dust(level, e.position(), 5, 4, 32);
+        if (MoveSound.paced(level, caster, "tj_pega", 2)) {
+            MoveSound.loose(level, Combat.center(e), ModSounds.TOJI_PEGA, 0.85f, MoveSound.vary());
+        }
+    }
+
     // ---------- the buildings ----------
 
     // The buildings round (cx, cz) between r0 and r1: upright boxes standing at least minH over the street, found column
@@ -261,6 +272,12 @@ public final class Toji {
     // A building falls over whole the way dirCode says (0 +x, 1 -x, 2 +z, 3 -z): the client draws it from a copy of its
     // blocks, the server takes them away as it starts and crushes whatever it lands on.
     static void topple(ServerLevel level, LivingEntity caster, int[] b, int street, int dirCode, int delay, int seed) {
+        topple(level, caster, b, street, dirCode, delay, seed, -1);
+    }
+
+    // som: which of the boss's falling-building sounds it takes (0 to 2), 3 = none (six at once are only noise),
+    // -1 = Minecraft's (TjDivino).
+    static void topple(ServerLevel level, LivingEntity caster, int[] b, int street, int dirCode, int delay, int seed, int som) {
         if (!BlockRules.canBreak(level)) {
             return;
         }
@@ -270,6 +287,10 @@ public final class Toji {
         }
         send(level, TjNet.TOPPLE, seed, new Vec3(b[0], street + 1, b[1]), new Vec3(b[2] - b[0] + 1, h, b[3] - b[1] + 1), dirCode, delay, seed);
         Ruin.clearBox(level, b[0], b[1], b[2], b[3], street, delay + 2);
+        if (som >= 0 && som < 3) {
+            Vec3 foot = new Vec3((b[0] + b[2]) * 0.5 + 0.5, street + 1, (b[1] + b[3]) * 0.5 + 0.5);
+            Tasks.later(delay, () -> MoveSound.loose(level, foot, ModSounds.TOJI_V_TOMBA.get(som), 0.9f, 1));
+        }
         // it takes about 1.3 s to come down (the client's fall), then lies along the ground
         int fall = delay + 26;
         int lx0, lz0, lx1, lz1;
@@ -287,8 +308,12 @@ public final class Toji {
             RuinNet.dust(level, mid, Math.max(10, h * 0.45), 8, 90, 12, DUST);
             RuinNet.tremor(level, mid, 0.9, 30, 50);
             RuinNet.quake(level, mid, 1.1, false, 0xFFFFFF);
-            SubCommon.sound(level, mid, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
-            SubCommon.sound(level, far, SoundEvents.ANVIL_LAND, 3f, 0.4f);
+            if (som < 0) {
+                SubCommon.sound(level, mid, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.45f);
+                SubCommon.sound(level, far, SoundEvents.ANVIL_LAND, 3f, 0.4f);
+            } else if (som < 3) {
+                MoveSound.loose(level, mid, ModSounds.TOJI_V_CHAO.get(som), 0.9f, 1);
+            }
             for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(fx0, street, fz0, fx1 + 1, street + 8, fz1 + 1), e -> Combat.isTarget(e, caster))) {
                 hurt(caster, e, 40);
                 stun(caster, e, 25);
@@ -313,6 +338,7 @@ public final class Toji {
         int street = base(caster);
         armor(caster, 60);
         SubCommon.pose(caster, "nr.salto");
+        MoveSound.own(level, start, ModSounds.TOJI_Z_AGACHA);
         Vec3[] hops = new Vec3[6];
         double a0 = RNG.nextDouble() * Mth.TWO_PI, turn = RNG.nextBoolean() ? 1 : -1;
         int[] hi = {0};
@@ -335,7 +361,7 @@ public final class Toji {
                 Ruin.bowl(level, start.x, start.z, 5, 2, 4, 0, Ruin.opts().rim(0.1));
                 RuinNet.ring(level, start, 32, 2.5, false, 20, DUST_LIGHT);
                 dust(level, start, 7, 4, 40);
-                SubCommon.sound(level, start, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 1.4f);
+                MoveSound.loose(level, start, ModSounds.TOJI_Z_SOME);
                 Vec3 tc = target.position();
                 for (int i = 0; i < 6; i++) {
                     double a = a0 + turn * i * Mth.TWO_PI / 6 + (RNG.nextDouble() - 0.5) * 0.5, r = 18 + RNG.nextDouble() * 20;
@@ -358,8 +384,7 @@ public final class Toji {
                     dust(level, p, 8, 5, 48);
                     RuinNet.tremor(level, p, 0.4, 30, 30);
                     RuinNet.quake(level, p, 0.6, false, 0xFFFFFF);
-                    SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), 2.2f, 1.2f);
-                    SubCommon.sound(level, p, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.6f);
+                    MoveSound.loose(level, p, ModSounds.TOJI_Z_PISA.get(hi[0]));
                     Vec3 next = hi[0] < 5 ? hops[hi[0] + 1] : target.position();
                     send(level, TjNet.GHOST, caster.getId(), p, Vec3.ZERO, yaw(next.subtract(p)), hi[0] % 2, 0);
                     hi[0]++;
@@ -377,7 +402,7 @@ public final class Toji {
                 caster.setInvisible(false);
                 face(caster, look);
                 SubCommon.pose(caster, "nr.chute_giro");
-                SubCommon.sound(level, behind[0], SoundEvents.ENDERMAN_TELEPORT, 1.2f, 0.5f);
+                MoveSound.own(level, behind[0], ModSounds.TOJI_Z_ATRAS);
                 return false;
             }
             int k = t - 24;
@@ -393,7 +418,7 @@ public final class Toji {
                 hurt(caster, e, 40);
                 stun(caster, e, 25);
                 Combat.push(e, kickDir[0], 3.4, 0.55);
-                hitFx(level, e);
+                pega(caster, level, e);
                 hitTarget |= e == target;
             }
             // the kick's wind splits every building in a line down to the street
@@ -402,8 +427,7 @@ public final class Toji {
             RuinNet.ring(level, from, 30, 2, false, 16, DUST_LIGHT);
             dust(level, from, 6, 4, 32);
             RuinNet.quake(level, from, 1.4, true, 0xFFFFFF);
-            SubCommon.sound(level, from, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 3f, 0.4f);
-            SubCommon.sound(level, from, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.7f);
+            MoveSound.loose(level, from, ModSounds.TOJI_Z_CHUTE);
             for (int i = 1; i <= 6; i++) {
                 Vec3 q = from.add(kickDir[0].scale(i * 20));
                 Tasks.later(i * 3, () -> dust(level, q, 7, 5, 46));
@@ -439,16 +463,19 @@ public final class Toji {
         weapon(caster, new ItemStack(ModItems.PLAYFUL_CLOUD.get()));
         armor(caster, 110);
         SubCommon.pose(caster, "nuvem.forte_carga");
-        SubCommon.sound(level, c, SoundEvents.CHAIN_PLACE, 2f, 0.6f);
+        MoveSound.own(level, c, ModSounds.TOJI_X_ARMA);
         Vec3 dir0 = flatDir(c, target.position(), caster);
         face(caster, dir0);
         Vec3[] slamDir = {dir0};
         Vec3[] slamAt = {c};
         float[] spin = {yaw(dir0)};
+        int[] tufao = {0};
+        boolean[] cai = {false};
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
                 caster.setNoGravity(false);
                 weapon(caster, spear());
+                MoveSound.release(level, tufao[0]);
                 return true;
             }
             // ---- 1. the spin (0.35 s back, a full turn in 0.5 s) ----
@@ -457,13 +484,13 @@ public final class Toji {
                 if (age == 7) {
                     SubCommon.pose(caster, "nuvem.combo3");
                     double a0 = Math.atan2(dir0.z, dir0.x);
+                    cai[0] = tops(level, c, street);
                     Ruin.shear(level, c.x, c.z, 12, 44, a0, -Mth.TWO_PI, street + 3, 0.16, 10, 0);
                     RuinNet.ring(level, c.add(0, 4, 0), 70, 3, true, 14, 0xD8D4DC);
                     RuinNet.ring(level, c, 50, 3, false, 28, DUST_LIGHT);
                     RuinNet.tremor(level, c, 0.5, 40, 50);
                     RuinNet.quake(level, c, 1.4, false, 0xFFFFFF);
-                    SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 3f, 0.5f);
-                    SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 1.6f);
+                    MoveSound.loose(level, c, ModSounds.TOJI_X_GIRO);
                 }
                 if (age >= 7 && age <= 17) {
                     spin[0] -= 36;
@@ -478,13 +505,13 @@ public final class Toji {
                         if (r <= 6) {
                             hurt(caster, e, 30);
                             Combat.pushFrom(e, c, 1.6, 0.5);
-                            hitFx(level, e);
+                            pega(caster, level, e);
                         } else if (e.getY() < cut + 1.5 && e.getY() + e.getBbHeight() > cut - 0.5) {
                             // caught in the cut's plane (up on a roof, or jumping): sliced with the buildings
                             hurt(caster, e, 26);
                             stun(caster, e, 25);
                             Combat.pushFrom(e, c, 1.2, 0.4);
-                            hitFx(level, e);
+                            pega(caster, level, e);
                         }
                     }
                 }
@@ -492,13 +519,16 @@ public final class Toji {
                     slamDir[0] = flatDir(c, target.position(), caster);
                     face(caster, slamDir[0]);
                     SubCommon.pose(caster, "nuvem.forte_golpe");
-                    SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_STRONG, 2f, 0.5f);
+                    MoveSound.own(level, c, ModSounds.TOJI_X_PULO);
                 }
                 return false;
             }
             // ---- 2. the leap and the slam ----
             if (age < 56) {
                 int t = age - 30;
+                if (t == 5 && cai[0]) {
+                    MoveSound.loose(level, c, ModSounds.TOJI_X_DESABA);
+                }
                 face(caster, slamDir[0]);
                 if (t < 9) {
                     hold(caster, c.add(0, 12 * Math.sin(t / 9.0 * Math.PI / 2), 0));
@@ -522,13 +552,12 @@ public final class Toji {
                     RuinNet.tremor(level, A, 1.4, 40, 70);
                     RuinNet.quake(level, A, 2.2, true, 0xFFFFFF);
                     RuinNet.debrisLine(level, A, B, 80, 1.1);
-                    SubCommon.sound(level, A, SoundEvents.GENERIC_EXPLODE.value(), 4f, 0.5f);
-                    SubCommon.sound(level, A, SoundEvents.ANVIL_LAND, 3f, 0.5f);
+                    MoveSound.loose(level, A, ModSounds.TOJI_X_PANCADA);
                     for (LivingEntity e : line(level, A, B, 3.5, street - 4, street + 14, caster)) {
                         hurt(caster, e, 42);
                         stun(caster, e, 25);
                         Combat.push(e, slamDir[0], 0.6, 1.0);
-                        hitFx(level, e);
+                        pega(caster, level, e);
                     }
                 }
                 if (t == 25) {
@@ -541,8 +570,8 @@ public final class Toji {
                 still(caster);
                 spin[0] += 40;
                 caster.setYBodyRot(spin[0]);
-                if (age % 4 == 0) {
-                    SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 2.5f, 0.4f + (age - 56) / 60f);
+                if (age == 56) {
+                    tufao[0] = MoveSound.held(level, c, ModSounds.TOJI_X_TUFAO, 1);
                 }
                 if (age % 3 == 0) {
                     double a = RNG.nextDouble() * Mth.TWO_PI, r = 10 + RNG.nextDouble() * 34;
@@ -578,14 +607,14 @@ public final class Toji {
                 Tasks.later(8, () -> RuinNet.tremor(level, c, 1.2, 26, 60));
                 RuinNet.quake(level, c, 2.8, false, 0xFFFFFF);
                 RuinNet.debris(level, c, 30, 34, 0, 120, 1.3);
-                SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.4f);
-                SubCommon.sound(level, c, SoundEvents.WARDEN_SONIC_BOOM, 3f, 0.6f);
+                tufao[0] = 0;    // it dies out by itself under the blast
+                MoveSound.loose(level, c, ModSounds.TOJI_X_SOLTA);
                 for (LivingEntity e : near(level, c, 30, 6, 40, caster)) {
                     double r = Math.hypot(e.getX() - c.x, e.getZ() - c.z);
                     hurt(caster, e, (float) Math.max(25, 50 - r * 0.85));
                     stun(caster, e, 25);
                     Combat.pushFrom(e, c, 2.2, 1.0);
-                    hitFx(level, e);
+                    pega(caster, level, e);
                 }
                 return false;
             }
@@ -598,8 +627,28 @@ public final class Toji {
         }, () -> {
             caster.setNoGravity(false);
             weapon(caster, spear());
+            MoveSound.release(level, tufao[0]);
         });
         return true;
+    }
+
+    // Do the spin's cut take the top off anything? (only then the tops come crashing down)
+    private static boolean tops(ServerLevel level, Vec3 c, int street) {
+        if (!BlockRules.canBreak(level)) {
+            return false;
+        }
+        int n = 0;
+        for (int dz = -44; dz <= 44; dz += 4) {
+            for (int dx = -44; dx <= 44; dx += 4) {
+                double r = Math.sqrt(dx * dx + dz * dz);
+                int x = Mth.floor(c.x) + dx, z = Mth.floor(c.z) + dz;
+                if (r <= 44 && level.hasChunk(x >> 4, z >> 4)
+                        && level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1 > street + 6 + 0.16 * r && ++n >= 4) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ================= B: Lança Invertida do Céu =================
@@ -620,12 +669,11 @@ public final class Toji {
             DomainSpace.release(caster, true);
             Vec3 at = target.position().add(0, 6, 0);
             send(level, TjNet.SHARDS, 0, at, Vec3.ZERO, 22, RNG.nextInt(1000), 0);
-            SubCommon.sound(level, at, SoundEvents.GLASS_BREAK, 4f, 0.5f);
-            SubCommon.sound(level, at, SoundEvents.GLASS_BREAK, 4f, 0.8f);
-            SubCommon.sound(level, at, SoundEvents.WARDEN_SONIC_BOOM, 2f, 1.4f);
+            MoveSound.loose(level, at, ModSounds.TOJI_B_QUEBRA);
             RuinNet.ring(level, at, 110, 5, true, 28, 0xC9D2F0);
         }
         Vec3 start = caster.position();
+        MoveSound.own(level, start, ModSounds.TOJI_B_AVANCA);
         Vec3[] dir = {flatDir(start, target.position(), caster)};
         double close = Math.max(0, caster.distanceTo(target) - 3.2);
         Tasks.add(age -> {
@@ -640,7 +688,6 @@ public final class Toji {
                 face(caster, dir[0]);
                 if (age == 3) {
                     SubCommon.pose(caster, "sub.estocada");
-                    SubCommon.sound(level, p, SoundEvents.TRIDENT_RIPTIDE_1.value(), 2f, 0.7f);
                 }
                 return false;
             }
@@ -668,15 +715,14 @@ public final class Toji {
                 }
                 stun(caster, e, 25);
                 Combat.push(e, dir[0], 2.6, 0.4);
-                hitFx(level, e);
+                pega(caster, level, e);
             }
             Ruin.trench(level, A, B, 7, 2, 14, 0, Ruin.opts().base(street).lip(1).seed(12));
             RuinNet.debrisLine(level, A, B, 70, 1.3);
             RuinNet.tremor(level, A, 0.9, 50, 60);
             RuinNet.quake(level, A, 1.8, true, 0xFFFFFF);
             RuinNet.ring(level, A.add(0, 2, 0), 40, 2, true, 14, 0xEEF0F4);
-            SubCommon.sound(level, A, SoundEvents.TRIDENT_THROW.value(), 3f, 0.5f);
-            SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 2.5f, 1.2f);
+            MoveSound.loose(level, A, ModSounds.TOJI_B_ESTOCA);
             for (int i = 0; i < 9; i++) {
                 Vec3 q = A.add(dir[0].scale(140 * i / 9.0));
                 double R = 7 + i * 0.8;
@@ -718,7 +764,7 @@ public final class Toji {
         Vec3 S = start;
         caster.teleportTo(S.x, S.y, S.z);
         caster.setDeltaMovement(Vec3.ZERO);
-        SubCommon.sound(level, from, SoundEvents.ENDERMAN_TELEPORT, 1.5f, 0.5f);
+        MoveSound.own(level, S, ModSounds.TOJI_V_MIRA);
         send(level, TjNet.GHOST, caster.getId(), from, Vec3.ZERO, caster.getYRot(), 0, 0);
         SubCommon.pose(caster, "jj.dash_charge");
         com.starkinhon.battlegroundsmod.combat.UltPrep.hold(caster, 16);
@@ -741,7 +787,6 @@ public final class Toji {
                 }
                 if (age == 1) {
                     RuinNet.ring(level, S, 40, 3, false, 24, DUST_LIGHT);
-                    SubCommon.sound(level, S, SoundEvents.WARDEN_HEARTBEAT, 3f, 0.6f);
                 }
                 return false;
             }
@@ -756,7 +801,7 @@ public final class Toji {
                 Ruin.trench(level, S.add(runDir[0].scale(2)), jump[0], 6, 3, 14, 0, Ruin.opts().base(Math.min(S.y, tg.y) - 1).lip(1.5).seed(21));
                 RuinNet.debrisLine(level, S, jump[0], 90, 1.2);
                 SubCommon.pose(caster, "jj.dash_run");
-                SubCommon.sound(level, S, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.8f);
+                MoveSound.loose(level, S, ModSounds.TOJI_V_CORRE);
             }
             if (age <= 30) {
                 double k = (age - 16) / 14.0;
@@ -774,7 +819,7 @@ public final class Toji {
                         stun(caster, e, 25);
                         Vec3 side = new Vec3(-runDir[0].z, 0, runDir[0].x);
                         Combat.push(e, side.scale(Math.signum((e.getX() - p.x) * side.x + (e.getZ() - p.z) * side.z + 1.0E-4)), 2.0, 0.8);
-                        hitFx(level, e);
+                        pega(caster, level, e);
                     }
                 }
                 if (age % 2 == 0) {
@@ -791,7 +836,7 @@ public final class Toji {
                 RuinNet.ring(level, J, 36, 3, false, 20, DUST_LIGHT);
                 RuinNet.tremor(level, J, 0.8, 40, 40);
                 SubCommon.pose(caster, "jj.slam_leap");
-                SubCommon.sound(level, J, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.9f);
+                MoveSound.loose(level, J, ModSounds.TOJI_V_SALTA);
                 // his shadow on the ground: where he comes down
                 SubNet.send(level, FzNet.MARK, 0, SubCommon.ground(level, land[0]), Vec3.ZERO, 12, 28, 3);
                 jump[0] = J;
@@ -811,6 +856,9 @@ public final class Toji {
                 return false;
             }
             if (age < 59) {
+                if (age == 52) {
+                    MoveSound.own(level, G, ModSounds.TOJI_V_CAI);
+                }
                 double k = Math.pow((age - 51) / 7.0, 2);
                 hold(caster, G.add(0, 70 * (1 - k), 0));
                 return false;
@@ -834,11 +882,14 @@ public final class Toji {
         List<int[]> blds = buildings(level, G.x, G.z, 32, 62, street, 14, 6);
         Ruin.bowl(level, G.x, G.z, 26, 12, 15, 0, Ruin.opts().rim(0.32).base(street).seed(21));
         Ruin.fissures(level, G.x, G.z, 24, 80, 3.5, 3, 7, Ruin.opts().width(0.085).seed(21));
-        int seed = RNG.nextInt(1 << 20);
+        // three of them are heard: the first to go, one halfway and the last
+        blds.sort(Comparator.comparingDouble(b -> Math.hypot((b[0] + b[2]) * 0.5 - G.x, (b[1] + b[3]) * 0.5 - G.z)));
+        int seed = RNG.nextInt(1 << 20), i = 0, last = blds.size() - 1;
         for (int[] b : blds) {
             double cx = (b[0] + b[2]) * 0.5, cz = (b[1] + b[3]) * 0.5;
             double d = Math.hypot(cx - G.x, cz - G.z);
-            topple(level, caster, b, street, dirCode(cx - G.x, cz - G.z), 4 + (int) Math.round((d - 32) * 0.5), seed++);
+            topple(level, caster, b, street, dirCode(cx - G.x, cz - G.z), 4 + (int) Math.round((d - 32) * 0.5), seed++, i == 0 ? 0 : i == last ? 2 : i == blds.size() / 2 ? 1 : 3);
+            i++;
         }
         RuinNet.dust(level, G, 46, 24, 130, 14, 0x6A666E);
         RuinNet.boom(level, G.add(0, 2, 0), 22, 46, 140, 40, RuinNet.MODE_DUST, RuinNet.SHAPE_MUSHROOM, 0, 0x57535B);
@@ -849,16 +900,14 @@ public final class Toji {
         Tasks.later(8, () -> RuinNet.tremor(level, G, 1.7, 30, 90));
         Tasks.later(16, () -> RuinNet.tremor(level, G, 1.0, 20, 70));
         RuinNet.quake(level, G, 3.4, true, 0xFFFFFF);
-        SubCommon.sound(level, G, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.3f);
-        SubCommon.sound(level, G, SoundEvents.WARDEN_SONIC_BOOM, 5f, 0.5f);
-        SubCommon.sound(level, G, SoundEvents.ANVIL_LAND, 4f, 0.3f);
+        MoveSound.loose(level, G, ModSounds.TOJI_V_CRAVA);
         for (LivingEntity e : near(level, G, 32, 6, 40, caster)) {
             double r = Math.hypot(e.getX() - G.x, e.getZ() - G.z);
             float dmg = (float) (r < 8 ? 110 : Math.max(40, 110 - (r - 8) * 2.9));
             hurt(caster, e, dmg);
             stun(caster, e, 30);
             Combat.pushFrom(e, G, 1.8, 1.2);
-            hitFx(level, e);
+            pega(caster, level, e);
         }
     }
 }
