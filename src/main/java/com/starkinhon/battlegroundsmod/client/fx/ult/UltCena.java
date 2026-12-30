@@ -321,6 +321,7 @@ public final class UltCena {
         perde = null;
         alturasDe = null;
         aberto = 1;
+        tapado = 0;
     }
 
     // The world is about to turn back (ClientHooks.rewind drops every effect): what has to outlive that, and its way back in.
@@ -990,6 +991,17 @@ public final class UltCena {
         }
         if (!on() || escondido(camera)) {
             apagado = true;
+            if (noiteG5 != null && !coberto && on() && !SpaceScene.active() && camera.getFluidInCamera() == FogType.WATER) {
+                try {
+                    noiteNaAgua(event, mc, level, camera, cam, now, dt);
+                } catch (RuntimeException e) {
+                    BattlegroundsMod.LOGGER.error("The moon night failed to draw under water", e);
+                    clear();
+                    UltGl.falhou();
+                } finally {
+                    UltGl.end();
+                }
+            }
             return;
         }
         escolhe(cam, dt);
@@ -1259,6 +1271,58 @@ public final class UltCena {
         };
     }
 
+    // How long (seconds) the sky has been out of reach.
+    private static float tapado;
+
+    // From inside a cave the sky's dark doesn't reach. It is a cave only when neither the camera nor who is watching sees any sky,
+    // and for longer than a moment: a scene's camera crossing a rock or a roof made the night drop and the day's blue sky burst in.
+    private static void abre(ClientLevel level, Minecraft mc, Vec3 cam, float dt) {
+        float quer = 1;
+        if (!coberto && level.dimensionType().hasSkyLight()) {
+            int luz = level.getBrightness(LightLayer.SKY, BlockPos.containing(cam));
+            if (mc.player != null) {
+                luz = Math.max(luz, level.getBrightness(LightLayer.SKY, BlockPos.containing(mc.player.getEyePosition())));
+            }
+            quer = UltAto.su(luz / 6f);
+        }
+        tapado = quer < 1 ? tapado + dt : 0;
+        if (quer >= aberto || tapado > 1.5f) {
+            aberto += (quer - aberto) * (1 - (float) Math.exp(-dt * 4));
+        }
+    }
+
+    // The camera under water: the ults stay out, but the moon night goes on in there. Without it the water flashed the day's blue
+    // every time the camera dipped.
+    private static void noiteNaAgua(RenderLevelStageEvent event, Minecraft mc, ClientLevel level, Camera camera, Vec3 cam, double now, float dt) {
+        RenderTarget main = mc.getMainRenderTarget();
+        AtoLuaG5 n = noiteG5;
+        vista = event.getModelViewMatrix();
+        lente = event.getProjectionMatrix();
+        float dia = dia(level);
+        abre(level, mc, cam, dt);
+        n.noite = 1 - dia;
+        n.quadro(now);
+        comuns(n, event, level, camera, cam, now, dia, mc);
+        n.foco = 1;
+        pesa(n, (float) n.centro().distanceTo(cam));
+        mapa(level, n, now);
+        alturasPra(n);
+        n.v.set("uAgua", 1);
+        UltGl.begin();
+        base = UltGl.fit(base, main.width, main.height, false);
+        base.bindWrite(true);
+        UltGl.texture("uProf", FxPost.sceneDepth());
+        UltGl.texture("uAlt", alturas);
+        UltGl.texture("uCena", FxPost.sceneColor());
+        UltGl.screen("cena_luag5", n.v, null, false);
+        n.v.set("uAgua", 0);
+        main.bindWrite(true);
+        UltGl.texture("uA", base.getColorTextureId());
+        UltGl.texture("uB", base.getColorTextureId());
+        UltGl.texture("uC", FxPost.sceneColor());
+        UltGl.screen("sai", n.v, new Vals().set("uK", 0).set("uForca", n.peso()), false);
+    }
+
     // What the weight of the scene in front takes down.
     private static final String[] PESAM = {"uDark", "uLuz", "uLuz2", "uSombF", "uCinza", "uOndaF", "uRachaF", "uBrasa"};
 
@@ -1272,10 +1336,7 @@ public final class UltCena {
         float dia = coberto ? 1 : dia(level);
         // the scene of this expansion's own space is the void itself
         boolean vazio = coberto && !a.noVazio();
-        boolean teto = level.dimensionType().hasSkyLight();
-        // from inside a cave the sky's dark doesn't reach
-        float quer = teto ? UltAto.su(level.getBrightness(LightLayer.SKY, BlockPos.containing(cam)) / 6f) : 1;
-        aberto += ((coberto ? 1 : quer) - aberto) * (1 - (float) Math.exp(-dt * 4));
+        abre(level, mc, cam, dt);
         for (UltAto x : ATOS) {
             x.noite = 1 - dia;
             x.passa(now);

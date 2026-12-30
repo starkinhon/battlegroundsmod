@@ -26,14 +26,15 @@ vec3 ilumina(vec3 base, vec3 wp, vec3 n, float face, float ao, float sombra){
   return c; }
 
 in vec2 vT; out vec4 o;
-uniform vec4 uLu; uniform vec3 uLd; uniform float uClr,uCri,uPeso,uVultoT; uniform vec4 uVulto;
+uniform vec4 uLu; uniform vec3 uLd; uniform float uClr,uCri,uPeso,uVultoT,uAgua; uniform vec4 uVulto;
 float nuv(vec3 d, float s){ vec3 q=d*vec3(1.5,2.6,1.5)+vec3(uT*.006,s,0.); return texture(uN3,q*.42).r*.58+texture(uN3,q*1.1+.3).g*.29+texture(uN3,q*2.9+.6).b*.13; }
 // one bank of cloud, all the way round: k = seed, height, detail, speed (heights and widths in moons, from the moon)
 vec4 banco(vec2 h, vec2 p, vec4 k, vec3 c1, vec3 c2, vec3 c3){ float e=k.z, sob=clamp(uCri*1.45-.45*(.5+.5*sin(p.x*1.3+k.x*23.)),0.,1.); vec2 C=h/uLu.z*e+uT*k.w*vec2(.8,.6); float y=p.y*e;
  float a=texture(uN3,vec3(C*.16,k.x)).r-.5, b=texture(uN3,vec3(C.x*.34,y*.34+k.x+uT*.004,C.y*.34)).g-.5, c=texture(uN3,vec3(C.x*.95,y*.95+k.x+.4,C.y*.95)).b-.5;
  float top=k.y-(1.-sob)*1.5+(a*1.15)/e-.95*ss(2.2,9.,p.x), d=(top-p.y)*e+b*.85+c*.24, w=fwidth(p.y)*e*1.5+.004, m=ss(0.,w,d); if(m<=0.) return vec4(0.);
  float lu=exp(-(p.x*p.x*.42+p.y*p.y*.6)); vec3 col=mix(c2,c1,ss(.40,.42,d+c*.5)); col=mix(col,c3,ss(.105,.09,d)*(.18+.82*lu)); col*=mix(.42,1.,lu)*mix(.5,1.,uLu.w); return vec4(col,m*ss(0.,.12,sob)*ss(-3.4,-1.7,p.y)); }
-vec3 ceu(vec3 d){ float an=acos(clamp(dot(d,uLd),-1.,1.)), hal=exp(-max(an-uLu.z,0.)/.045), lar=exp(-max(an-uLu.z,0.)/.42);
+// (from under water there is no sky to see, only the water itself, which gets as dark as the night)
+vec3 ceu(vec3 d){ if(uAgua>.5) return gCena*mix(vec3(1.),vec3(.16,.24,.42),uLu.y*uPeso); float an=acos(clamp(dot(d,uLd),-1.,1.)), hal=exp(-max(an-uLu.z,0.)/.045), lar=exp(-max(an-uLu.z,0.)/.42);
  vec3 no=mix(vec3(.006,.016,.070),vec3(.012,.060,.23),ss(-.1,.9,d.y));
  no=mix(no,vec3(.0,.24,.66),lar*.85*uLu.w); no=mix(no,vec3(.02,.60,.98),hal*.9*uLu.w);
  { vec3 g=d*70.; vec3 c=floor(g); float h=h1(c+3.); vec3 e=vec3(h1(c+11.),h1(c+23.),h1(c+37.))*.6+.2; float r=length(fract(g)-e); no+=vec3(.75,.9,1.)*step(.86,h)*ss(.10+.10*h1(c+51.),.02,r)*(.55+.45*sin(uT*(1.+3.*h1(c+61.))+h*90.))*(1.-hal); }
