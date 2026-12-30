@@ -625,8 +625,14 @@ public final class GokuFx {
         float[] sky = l.sky() != null ? l.sky() : LIGHT_BLUE;
         sh.safeGetUniform("SkyCol").set(sky[0], sky[1], sky[2]);
         sh.safeGetUniform("SkyAmt").set(l.sky() != null ? Mth.clamp(l.skyAmt(), 0, 1) : 0);
+        // the light ends at its radius: outside of it nothing changes, so only that piece of the screen is worked on
+        float[] onde = stage == 0 && l.dark() <= 0 && l.sky() == null
+                ? com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event.getModelViewMatrix(), event.getProjectionMatrix(), at, l.radius()) : null;
+        if (onde != null && (onde[2] <= onde[0] || onde[3] <= onde[1])) {
+            return;
+        }
         FxPost.beginPasses();
-        FxPost.pass(sh);
+        FxPost.pass(sh, onde);
         FxPost.endPasses();
     }
 

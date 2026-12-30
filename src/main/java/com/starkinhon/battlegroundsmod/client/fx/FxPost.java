@@ -115,12 +115,25 @@ public final class FxPost {
     // One screen pass: the shader reads the frame as it is now (DiffuseSampler) and the scene depth (DepthSampler).
     // Call between beginPasses and endPasses.
     public static void pass(ShaderInstance shader) {
+        pass(shader, null);
+    }
+
+    // onde: the piece of the screen it can change (0 to 1: left, bottom, right, top); null = all of it.
+    static void pass(ShaderInstance shader, float[] onde) {
         copyColor();
         shader.setSampler("DiffuseSampler", scene.getColorTextureId());
         int depth = sceneDepth();
         shader.setSampler("DepthSampler", depth > 0 ? depth : scene.getColorTextureId());
-        main().bindWrite(false);
+        RenderTarget main = main();
+        main.bindWrite(false);
+        if (onde != null) {
+            int x = (int) Math.floor(onde[0] * main.width), y = (int) Math.floor(onde[1] * main.height);
+            RenderSystem.enableScissor(x, y, Math.max(1, (int) Math.ceil(onde[2] * main.width) - x), Math.max(1, (int) Math.ceil(onde[3] * main.height) - y));
+        }
         fullScreen(shader);
+        if (onde != null) {
+            RenderSystem.disableScissor();
+        }
     }
 
     private static void fullScreen(ShaderInstance shader) {

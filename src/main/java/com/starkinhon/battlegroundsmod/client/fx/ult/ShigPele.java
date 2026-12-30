@@ -1346,7 +1346,12 @@ public final class ShigPele {
                 d = v(d.x, Math.abs(d.y) * 1.1, d.z);
                 b.add(brasa(onde.add(d.scale(.8)), d.scale(4 + 9 * r.d()), bate + .05 * r.d(), .8 + 1.8 * r.d(), .03 + .07 * r.d() * r.d(), 1));
             }
-            bota(ShigPecas.estouros(l, 7, FxConfig.effectQuality() > 1 ? 18 : 12));
+            // the small ones do not need the big one's detail; the seed goes by their place in the whole list
+            for (int i = 1; i < l.size(); i++) {
+                l.get(i)[6] = ShigPecas.ha(i + 3.3);
+            }
+            bota(ShigPecas.estouros(l.subList(0, 1), 7, FxConfig.effectQuality() > 1 ? 18 : 12));
+            bota(ShigPecas.estouros(l.subList(1, l.size()), 7, FxConfig.effectQuality() > 1 ? 12 : 9));
             bota(ShigPecas.fumos(f, 6, new float[] {.33f, .29f, .28f}, new float[] {.17f, .145f, .15f}));
             bota(ShigPecas.brasas(b, 5, 7, .9f, true));
             if (piso > -900) {
