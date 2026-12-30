@@ -1,7 +1,8 @@
 """Kokushibo's room in the Infinity Castle, after the manga (chapters 164 to 178; Stark 2026-12-29: "recriar a arena do
 kokushibo no castelo infinito, so q bem grande", no moon symbol): a wooden floor laid in diamonds, black lacquered columns on
-golden lotus feet in straight rows, lattice doors under heavy black beams, a ceiling of pale paper. The fight stands in a
-clearing of those rows: one flat solid floor of radius 110 with nothing on it."""
+golden lotus feet in straight rows, lattice doors under heavy black beams, a ceiling of pale paper. The fight is one flat
+solid floor of radius 110; inside it the rows open up to twelve columns far apart (Stark 2026-12-30: things to break in the
+middle are good, as long as there is room to move between them)."""
 import math
 import numpy as np
 from grid import Grid, fbm
@@ -216,7 +217,8 @@ def castelo():
     for k in range(1, DEEP + 1): g.a[:, oy - k, :][r <= FLAT] = I('bedrock') if k == DEEP else I(seq[(k - 1) % len(seq)])
     # ---- the columns, row after row, outside the clearing
     line = [PITCH // 2 + PITCH * k for k in range(-8, 8)]; cols = [(x, z) for x in line for z in line if math.hypot(x, z) > R + 9]
-    for x, z in cols: column(g, x, z, 3)
+    mid = [(x, z) for x in (-77, -33, 33, 77) for z in (-77, -33, 33, 77) if math.hypot(x, z) < R - 9]   # twelve of them stand in the fight, 44 and 66 apart: something to break, room to move
+    for x, z in cols + mid: column(g, x, z, 3)
     # ---- the lattice doors: here and there from column to column, and all along the walls
     has = set(cols)
     for x, z in cols:

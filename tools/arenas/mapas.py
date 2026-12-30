@@ -77,9 +77,8 @@ def mesh(out, name, v, m, tints, sky, top=None):
 def one(a):
     out, aid = a; m = json.load(open(RES + 'souls_arenas/arenas.json'))[aid]; v = read_bin(RES + 'souls_arenas/%s.bin' % aid)
     e = json.load(open(RES + 'worldgen/biome/arena_%s.json' % aid))['effects']; rgb = lambda n: (n >> 16, n >> 8 & 255, n & 255)
-    old = aid == 'kokushibo' and not m.get('fechada')       # the first castle: its ceiling would hide it all from above
     m = mesh(out, aid, v, m, dict(grass=rgb(e['grass_color']), foliage=rgb(e['foliage_color']), water=rgb(e['water_color'])),
-             0 if m.get('fechada') else 11 if old else 7 if m['noite'] else 15, 84 if old else None)
+             0 if m.get('fechada') else 7 if m['noite'] else 15, None)
     m['ceu'] = ['#%06x' % e['sky_color'], '#%06x' % e['fog_color']]
     return aid, m
 
