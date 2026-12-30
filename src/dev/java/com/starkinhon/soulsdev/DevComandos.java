@@ -562,6 +562,10 @@ public final class DevComandos {
                 boolean[] ok = {false};
                 // Travado não solta nada (sem IA); a skill pedida aqui roda mesmo assim, mas o dano dele continua
                 // bloqueado se estiver travado/passivo. Pra ver o boss acertar, solte antes.
+                // com a tag "epico" o Hashirama solta a versão gigante do X e do C, que no jogo só a tática dele pede
+                if (living.getTags().contains("epico")) {
+                    com.starkinhon.battlegroundsmod.power.BossOrder.give(living, com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNew.epicOrder());
+                }
                 Tasks.as(living, () -> ok[0] = PowerLogic.cast(living, slot));
                 dizer(source, "skill " + (shift ? "Shift+" : "") + tecla.toUpperCase() + " (" + nome + ") de " + e.getName().getString()
                         + (ok[0] ? ": soltou" : ": não soltou (recarga, ocupado, sem alvo?)"));
