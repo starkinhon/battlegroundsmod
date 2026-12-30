@@ -13,7 +13,6 @@ import com.starkinhon.battlegroundsmod.combat.Destructible;
 import com.starkinhon.battlegroundsmod.combat.Freeze;
 import com.starkinhon.battlegroundsmod.combat.Fx;
 import com.starkinhon.battlegroundsmod.combat.Intangible;
-import com.starkinhon.battlegroundsmod.combat.Ruin;
 import com.starkinhon.battlegroundsmod.combat.Stun;
 import com.starkinhon.battlegroundsmod.combat.Tasks;
 import com.starkinhon.battlegroundsmod.network.ModPayloads;
@@ -178,9 +177,6 @@ public final class UmDedo {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(attacker, new ModPayloads.Hitstop(attacker.getId(), STOP));
         MoveSound.loose(level, finger, ModSounds.AIZEN_DEDO_PARA);
         AizenNet.send(level, AizenNet.DEDO_STOP, caster.getId(), finger, dir, attacker.getId(), 0);
-        // The pressure cracks the ground round them.
-        Vec3 mid = AizenHit.ground(level, caster.position().add(dir.scale(0.9)));
-        Ruin.bowl(level, mid.x, mid.z, 3.2, 0.8, 3, 0, Ruin.opts().rim(0.15));
 
         Tasks.later(VANISH, () -> {
             if (!caster.isAlive()) {

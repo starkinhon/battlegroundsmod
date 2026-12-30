@@ -186,7 +186,7 @@ public final class AizenMesh {
 
     // Queues a piece on a mesh; model places it relative to the camera.
     public static void queue(Geo geo, Matrix4f model, Piece p) {
-        if (!ready() || geo == null || geo.empty() || p.alpha <= 0.002f) {
+        if (AizenKit.mudo || !ready() || geo == null || geo.empty() || p.alpha <= 0.002f) {
             return;
         }
         Vector3f c = model.getTranslation(new Vector3f());

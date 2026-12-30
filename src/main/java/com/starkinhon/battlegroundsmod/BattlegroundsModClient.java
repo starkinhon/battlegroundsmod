@@ -944,6 +944,7 @@ public class BattlegroundsModClient {
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.PainSoul<>(renderer));
                 renderer.addLayer(new com.starkinhon.battlegroundsmod.client.fx.PainLauncher<>(renderer));
+                com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele.ossos(renderer);
             }
         }
         // Freeza's telekinesis outline goes on every living body (mobs and bosses too), not only players.
@@ -961,6 +962,7 @@ public class BattlegroundsModClient {
             living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.ItadoriSoul(living));
             living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.PainSoul(living));
             living.addLayer(new com.starkinhon.battlegroundsmod.client.fx.PainLauncher(living));
+            com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele.ossos(living);
         }
     }
 

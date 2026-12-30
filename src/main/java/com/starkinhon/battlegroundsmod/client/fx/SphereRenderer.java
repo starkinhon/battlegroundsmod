@@ -10,6 +10,7 @@ import java.util.Map;
 import org.joml.Vector3f;
 
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.skill.DestructionSphereSpec;
 
 import net.minecraft.client.Camera;
@@ -57,13 +58,18 @@ public final class SphereRenderer {
 
     public static void sphere(int id, int mode, Vec3 pos, float radius, boolean giant) {
         if (mode == 2) {
-            BALLS.remove(id);
+            Ball gone = BALLS.remove(id);
+            if (gone != null) {
+                gone.track().end();
+            }
             return;
         }
         long now = ScreenFx.now();
         Ball old = BALLS.get(id);
         if (old == null) {
-            BALLS.put(id, new Ball(new SmoothTrack(pos, radius), radius, radius, giant, now, now, -1));
+            SmoothTrack track = new SmoothTrack(pos, radius);
+            BALLS.put(id, new Ball(track, radius, radius, giant, now, now, -1));
+            UltCena.esfera(track);
             return;
         }
         long burst = giant && !old.giant() ? now : old.burst();
@@ -72,6 +78,7 @@ public final class SphereRenderer {
     }
 
     public static void blast(Vec3 pos, boolean awakened) {
+        UltCena.esferaExplode(pos, awakened);
         BLASTS.add(new Blast(pos, awakened, ScreenFx.now(), (seeds++ * 7919) ^ 0x5F3759DF));
     }
 
@@ -80,6 +87,7 @@ public final class SphereRenderer {
     }
 
     public static void clear() {
+        BALLS.values().forEach(b -> b.track().end());
         BALLS.clear();
         BLASTS.clear();
     }
@@ -89,12 +97,25 @@ public final class SphereRenderer {
             clear();
             return;
         }
-        BALLS.values().removeIf(b -> now - b.updated() > 6);
+        BALLS.values().removeIf(b -> {
+            boolean lost = now - b.updated() > 6;
+            if (lost) {
+                b.track().end();
+            }
+            return lost;
+        });
+        // the big ults' scene draws the sun and its explosion itself; what is left here is the shaking near it
+        boolean scene = UltCena.cobre(com.starkinhon.battlegroundsmod.power.powers.bills.DestructionSphere.SKILL);
         for (Map.Entry<Integer, Ball> entry : BALLS.entrySet()) {
-            drawBall(entry.getValue(), entry.getKey() * 2027 + 11, camera, now, partial);
+            if (!scene) {
+                drawBall(entry.getValue(), entry.getKey() * 2027 + 11, camera, now, partial);
+            } else {
+                entry.getValue().track().sample(now);
+            }
+            tremble(entry.getValue(), camera);
         }
         BLASTS.removeIf(b -> now - b.born() > spec(b.awakened()).explosao().total() + 2);
-        for (Blast b : BLASTS) {
+        for (Blast b : scene ? List.<Blast>of() : BLASTS) {
             drawBlast(b, camera, (float) (now - b.born()));
         }
     }
@@ -151,12 +172,16 @@ public final class SphereRenderer {
                 FxDraw.billboard(at, r * (2 + 1.2f * out), 0, FxDraw.SOFT, 0.5f, HOT, (1 - k) * 0.6f, true);
                 FxDraw.disk(new Vector3f(at), new Vector3f(0.15f, 1, 0.1f), r * (2.5f + 7 * out), FxDraw.RING, 0.03f, PALE, (1 - k) * 0.7f, true);
             }
-            // Close to it while it is huge, the screen shakes (less the farther away).
-            DestructionSphereSpec.Tremor tremor = spec(false).tremor();
-            double reach = Math.max(1, tremor.alcance()) + r;
-            if (b.giant() && distance < reach && tremor.forca() > 0) {
-                ScreenShake.start((float) (tremor.forca() * (1 - distance / reach)), 4);
-            }
+        }
+    }
+
+    // Close to it while it is huge, the screen shakes (less the farther away).
+    private static void tremble(Ball b, Vec3 camera) {
+        DestructionSphereSpec.Tremor tremor = spec(false).tremor();
+        double reach = Math.max(1, tremor.alcance()) + b.track().radius();
+        double distance = b.track().pos().distanceTo(camera);
+        if (b.burst() >= 0 && b.giant() && distance < reach && tremor.forca() > 0) {
+            ScreenShake.start((float) (tremor.forca() * (1 - distance / reach)), 4);
         }
     }
 

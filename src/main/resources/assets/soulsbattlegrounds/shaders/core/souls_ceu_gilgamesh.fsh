@@ -42,13 +42,18 @@ vec3 stars(vec3 d, float t, vec3 c) {
     vec3 q = d * 120., k = floor(q); float s = h31(k), h = d.y; if (s < .9925 || h < .3) return vec3(0.);
     return vec3(1., .92, .78) * smoothstep(.22, .02, length(fract(q) - vec3(h31(k + 3.), h31(k + 5.), h31(k + 9.)) * .5 - .25)) * smoothstep(.30, .70, h) * (.75 + .25 * sin(t * 1.6 + s * 9e3)) * smoothstep(.62, .40, c.r);
 }
-// Where the four small pixels round this one agree, what lies between them is known; only where they don't is the sky worked out.
+// What lies between the small pixels is known where they run straight on from one to the next, however fast; only where they bend
+// (an edge, a thread of light) is the sky worked out.
+vec3 px(ivec2 i) { return texelFetch(Small, clamp(i, ivec2(0), ivec2(SmallSize) - 1), 0).rgb; }
 vec3 between() {
-    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5)), m = ivec2(SmallSize) - 1;
-    vec3 a = texelFetch(Small, clamp(i, ivec2(0), m), 0).rgb, b = texelFetch(Small, clamp(i + ivec2(1, 0), ivec2(0), m), 0).rgb;
-    vec3 c = texelFetch(Small, clamp(i + ivec2(0, 1), ivec2(0), m), 0).rgb, d = texelFetch(Small, clamp(i + 1, ivec2(0), m), 0).rgb;
-    vec3 r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
-    return max(r.r, max(r.g, r.b)) > .021 ? sky(normalize(vD), Time) : texture(Small, at).rgb;
+    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5));
+    vec3 a = px(i), b = px(i + ivec2(1, 0)), c = px(i + ivec2(0, 1)), d = px(i + 1), r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
+    if (max(r.r, max(r.g, r.b)) > .021) {
+        vec3 x = max(max(abs(px(i + ivec2(-1, 0)) + b - 2. * a), abs(a + px(i + ivec2(2, 0)) - 2. * b)), max(abs(px(i + ivec2(-1, 1)) + d - 2. * c), abs(c + px(i + ivec2(2, 1)) - 2. * d)));
+        vec3 y = max(max(abs(px(i + ivec2(0, -1)) + c - 2. * a), abs(a + px(i + ivec2(0, 2)) - 2. * c)), max(abs(px(i + ivec2(1, -1)) + d - 2. * b), abs(b + px(i + ivec2(1, 2)) - 2. * d)));
+        x += y; if (max(x.r, max(x.g, x.b)) > .080) return sky(normalize(vD), Time);
+    }
+    return texture(Small, at).rgb;
 }
 void main() {
     if (Veil.a >= 1.) { fragColor = vec4(Veil.rgb, 1.); return; }

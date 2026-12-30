@@ -79,16 +79,22 @@ public final class ShoulderSurfingUlt {
         double side = from.dot(left), high = from.dot(up), back = -from.dot(look);
         // away from the shoulder it already is on (to the right when it is right behind the player)
         double away = side > .05 ? 1 : -1;
-        float tilt = Math.min(ult[3], basePitch + 85);
-        tilt = Math.max(tilt, Math.max(-15, basePitch - 85));
-        Vec3 orbit = Vec3.directionFromRotation(basePitch - tilt * ult[4], baseYaw);
+        float round = (float) Math.toDegrees(ult[5]), yaw = baseYaw + round, pitch = basePitch * (1 - Math.min(1, Math.abs(ult[5])));
+        if (round != 0) {
+            // round to their front, looking level: the shoulder turns with it
+            left = Vec3.directionFromRotation(0, yaw - 90);
+            up = Vec3.directionFromRotation(pitch - 90, yaw);
+        }
+        float tilt = Math.min(ult[3], pitch + 85);
+        tilt = Math.max(tilt, Math.max(-15, pitch - 85));
+        Vec3 orbit = Vec3.directionFromRotation(pitch - tilt * ult[4], yaw);
         Vec3 target = eye.add(left.scale(side + ult[1] * away)).add(up.scale(high + ult[2])).subtract(orbit.scale(back + ult[0]));
         // walls: only the way from its place to the new one, so close to a wall it stays where Shoulder Surfing had it
         Vec3 way = target.subtract(basePosition);
         double free = ShoulderCam.freeFraction(mc, player, basePosition, way);
         reach = !wasMoved || free < reach ? free : reach + (free - reach) * (1 - Math.exp(-dt * 6));
         moved = true;
-        return new ShoulderCam.Pose(basePosition.add(way.scale(reach)), baseYaw, basePitch - tilt);
+        return new ShoulderCam.Pose(basePosition.add(way.scale(reach)), yaw, pitch - tilt);
     }
 
     // ---------- its own view, for a move that turns the player's (KaminariFx) ----------

@@ -31,6 +31,7 @@ public final class FxPost {
 
     private static TextureTarget scene;
     private static TextureTarget glow;
+    private static TextureTarget foto;
     private static TextureTarget bleachGlow;
     private static TextureTarget auraMask;
     private static TextureTarget kaioMask;
@@ -87,6 +88,18 @@ public final class FxPost {
         return depthThisFrame && scene != null ? scene.getColorTextureId() : 0;
     }
 
+    // The picture as it is right now, at half its size, kept until the next one is taken (the mirror of Kyoka Suigetsu).
+    public static int fotografa() {
+        RenderTarget main = main();
+        int w = Math.max(1, main.width / 2), h = Math.max(1, main.height / 2);
+        foto = fit(foto, w, h, false);
+        GlStateManager._glBindFramebuffer(GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL_DRAW_FRAMEBUFFER, foto.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, w, h, GL_COLOR_BUFFER_BIT, org.lwjgl.opengl.GL11.GL_LINEAR);
+        main.bindWrite(false);
+        return foto.getColorTextureId();
+    }
+
     private static void copyColor() {
         RenderTarget main = main();
         scene = fit(scene, main.width, main.height, true);
@@ -115,12 +128,25 @@ public final class FxPost {
     // One screen pass: the shader reads the frame as it is now (DiffuseSampler) and the scene depth (DepthSampler).
     // Call between beginPasses and endPasses.
     public static void pass(ShaderInstance shader) {
+        pass(shader, null);
+    }
+
+    // onde: the piece of the screen it can change (0 to 1: left, bottom, right, top); null = all of it.
+    static void pass(ShaderInstance shader, float[] onde) {
         copyColor();
         shader.setSampler("DiffuseSampler", scene.getColorTextureId());
         int depth = sceneDepth();
         shader.setSampler("DepthSampler", depth > 0 ? depth : scene.getColorTextureId());
-        main().bindWrite(false);
+        RenderTarget main = main();
+        main.bindWrite(false);
+        if (onde != null) {
+            int x = (int) Math.floor(onde[0] * main.width), y = (int) Math.floor(onde[1] * main.height);
+            RenderSystem.enableScissor(x, y, Math.max(1, (int) Math.ceil(onde[2] * main.width) - x), Math.max(1, (int) Math.ceil(onde[3] * main.height) - y));
+        }
         fullScreen(shader);
+        if (onde != null) {
+            RenderSystem.disableScissor();
+        }
     }
 
     private static void fullScreen(ShaderInstance shader) {

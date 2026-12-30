@@ -51,6 +51,11 @@ public final class FzEpic {
         RuinNet.quake(level, at, s, impact, PINK_TINT);
     }
 
+    // The new look shakes the camera the same, without the impact frame.
+    static void abala(ServerLevel level, Vec3 at, double s, boolean impact) {
+        FzNet.velho(() -> quake(level, at, s, impact));
+    }
+
     // Holds him still in the air at p this tick (the Chuva de Ki's way).
     private static void hold(LivingEntity caster, Vec3 p) {
         caster.setNoGravity(true);
@@ -77,6 +82,7 @@ public final class FzEpic {
         Vec3 start = caster.position();
         Vec3 hover = start.add(0, 20, 0);
         int ball = SubNet.newId();
+        FzNet.cena(level, caster, FzNet.BOLA, 0, start, FreezaTotal.aimDir(caster, target), ball, 0);
         FreezaTotal.armor(caster, 120);
         SubCommon.sound(level, start, SoundEvents.BEACON_ACTIVATE, 2f, 0.5f);
         Vec3[] bp = {null};
@@ -86,10 +92,12 @@ public final class FzEpic {
         Tasks.add(age -> {
             if (clash[0] != null && clash[0].gone()) {
                 // Taken by a clash de poderes (it made the blast): nothing more here.
+                FzNet.cena(level, caster, FzNet.BOLA, FzNet.CORTOU, start);
                 caster.setNoGravity(false);
                 return true;
             }
             if (guard.broken() || !caster.isAlive()) {
+                FzNet.cena(level, caster, FzNet.BOLA, FzNet.CORTOU, start);
                 caster.setNoGravity(false);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0] != null ? bp[0] : caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -109,15 +117,15 @@ public final class FzEpic {
                     SubCommon.pose(caster, "db.dedo_ceu");
                     SubCommon.sound(level, hover, SoundEvents.WARDEN_SONIC_CHARGE, 3f, 0.4f);
                     Vec3 g = SubCommon.ground(level, start);
-                    RuinNet.ring(level, g, 40, 3, false, 44, 0xB8A890);
-                    RuinNet.dust(level, g, 16, 6, 80, 20, 0x9A8670);
+                    FzNet.velho(() -> RuinNet.ring(level, g, 40, 3, false, 44, 0xB8A890));
+                    FzNet.velho(() -> RuinNet.dust(level, g, 16, 6, 80, 20, 0x9A8670));
                 }
                 // 2 s gathering: the ball grows over his finger
                 double k = ease(t / 40.0), r = 0.3 + RB * k;
                 bp[0] = DbCommon.raised(caster).add(0, r + 0.4, 0);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) r, 0, 0);
                 if (t % 8 == 0) {
-                    quake(level, bp[0], 0.25 * k + 0.1, false);
+                    abala(level, bp[0], 0.25 * k + 0.1, false);
                     SubCommon.sound(level, bp[0], SoundEvents.FIRE_AMBIENT, 3f, 0.4f);
                 }
                 return false;
@@ -126,6 +134,7 @@ public final class FzEpic {
                 SubCommon.pose(caster, "db.gesto");
                 from[0] = bp[0];
                 to[0] = SubCommon.ground(level, target.isAlive() ? target.position() : start).add(0, RB * 0.6, 0);
+                FzNet.cena(level, caster, FzNet.BOLA, 1, to[0].add(0, -RB * 0.6, 0));
                 // Clash de poderes (Stark 2026-11-21): on its way down a beam or a ball can stop it, weight 2.2.
                 clash[0] = Destructible.trackClash(level, caster, bp[0], RB,
                         () -> SubNet.send(level, SubNet.DEATH_BALL, ball, clash[0].pos(), Vec3.ZERO, (float) RB, 0, 1)).clash(Clash.BOSS, 0xFF4A30, 30f)
@@ -145,7 +154,7 @@ public final class FzEpic {
                 }
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) RB, 0, 0);
                 if (tt % 4 == 0) {
-                    quake(level, bp[0], 0.3, false);
+                    abala(level, bp[0], 0.3, false);
                 }
                 // whoever it runs into on the way down
                 for (LivingEntity e : FreezaTotal.near(level, bp[0].add(0, -RB, 0), RB * 0.8, 0, RB * 2, caster)) {
@@ -157,8 +166,9 @@ public final class FzEpic {
                     // it touches down: the ground glows and cracks, it starts to sink
                     Ruin.bowl(level, g.x, g.z, 12, 9, 12, 0, Ruin.opts().scorch(1.2));
                     RuinNet.tremor(level, g, 0.8, 30, 40);
-                    quake(level, g, 1.2, true);
+                    abala(level, g, 1.2, true);
                     FreezaTotal.mark(level, g, 30, 18, 6);
+                    FzNet.cena(level, caster, FzNet.BOLA, 2, g);
                 }
                 return false;
             }
@@ -166,7 +176,7 @@ public final class FzEpic {
             if (sink < 18) {
                 bp[0] = new Vec3(to[0].x, to[0].y - RB * 1.6 * SubCommon.smooth(sink / 18f), to[0].z);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) RB, 0, 0);
-                quake(level, g, 0.8 + 1.2 * sink / 18.0, false);
+                abala(level, g, 0.8 + 1.2 * sink / 18.0, false);
                 return false;
             }
             SubNet.send(level, SubNet.DEATH_BALL, ball, bp[0], Vec3.ZERO, (float) RB, 0, 1);
@@ -178,27 +188,28 @@ public final class FzEpic {
     }
 
     private static void explode(LivingEntity caster, ServerLevel level, Vec3 g) {
-        RuinNet.boom(level, g, 46, 30, 120, 18, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.1, 0);
-        Tasks.later(32, () -> RuinNet.boom(level, g.add(0, 4, 0), 22, 75, 160, 60, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A));
+        FzNet.velho(() -> RuinNet.boom(level, g, 46, 30, 120, 18, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1.1, 0));
+        Tasks.later(32, () -> FzNet.velho(() -> RuinNet.boom(level, g.add(0, 4, 0), 22, 75, 160, 60, RuinNet.MODE_SMOKE, RuinNet.SHAPE_MUSHROOM, 0.7, 0x4A3F3A)));
         Ruin.bowl(level, g.x, g.z, 36, 15, 18, 0, Ruin.opts().scorch(1.45).rim(0.3).lava(0.4).base(g.y));
         Ruin.fissures(level, g.x, g.z, 30, 95, 2.75, 5, 5, Ruin.opts().lava(1).width(0.09).seed(7));
         RuinNet.debris(level, g, 36, 40, 1, 260, 1.6);
-        RuinNet.ring(level, g, 130, 7, false, 52, 0xB8A890);
-        RuinNet.ring(level, g.add(0, 34, 0), 110, 4, true, 36, 0xFFE8D0);
+        FzNet.velho(() -> RuinNet.ring(level, g, 130, 7, false, 52, 0xB8A890));
+        FzNet.velho(() -> RuinNet.ring(level, g.add(0, 34, 0), 110, 4, true, 36, 0xFFE8D0));
         RuinNet.tremor(level, g, 2.4, 40, 110);
         Tasks.later(8, () -> RuinNet.tremor(level, g, 1.6, 30, 90));
         Tasks.later(16, () -> RuinNet.tremor(level, g, 1.1, 22, 70));
-        quake(level, g, 3.2, true);
+        abala(level, g, 3.2, true);
         SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.3f);
         SubCommon.sound(level, g, SoundEvents.WARDEN_SONIC_BOOM, 5f, 0.4f);
-        DbCommon.boom(level, g.add(0, 0.5, 0), 8f, Db.ORANGE, FreezaTotal.RNG.nextInt(50));
+        FreezaTotal.boom(level, g.add(0, 0.5, 0), 8f, Db.ORANGE);
+        FzNet.cena(level, caster, FzNet.BOLA, 3, g);
         for (LivingEntity e : FreezaTotal.near(level, g, 46, 4, 40, caster)) {
             double d = Math.hypot(e.getX() - g.x, e.getZ() - g.z);
             float dmg = (float) (d < 12 ? 120 : Math.max(25, 120 - (d - 12) * 2.8));
             FreezaTotal.hurt(caster, e, dmg);
             Combat.pushFrom(e, g, 1.6, 1.4);
             FreezaTotal.stun(caster, e, 30);
-            DbCommon.hit(level, Combat.center(e), 1.4f, Db.ORANGE);
+            FzNet.velho(() -> DbCommon.hit(level, Combat.center(e), 1.4f, Db.ORANGE));
         }
     }
 
@@ -216,6 +227,7 @@ public final class FzEpic {
         Vec3 A = SubCommon.ground(level, T.add(side.scale(-42)).add(f.scale(9))), B = SubCommon.ground(level, T.add(side.scale(42)).add(f.scale(-9)));
         Vec3 hover = caster.position().add(0, 8, 0);
         int beam = SubNet.newId();
+        FzNet.cena(level, caster, FzNet.CORTE, 0, T, f, beam, 0);
         FreezaTotal.armor(caster, 40);
         SubCommon.pose(caster, "db.apontar");
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_POWER_SELECT, 2f, 1.6f);
@@ -223,6 +235,7 @@ public final class FzEpic {
         List<double[]> chain = new ArrayList<>();
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
+                FzNet.cena(level, caster, FzNet.CORTE, FzNet.CORTOU, T);
                 caster.setNoGravity(false);
                 SubNet.send(level, SubNet.KI_BEAM, beam, caster.position(), Vec3.ZERO, 0, Db.PINK, 1);
                 return true;
@@ -230,15 +243,17 @@ public final class FzEpic {
             if (age <= 9) {
                 hold(caster, caster.position().lerp(hover, 0.3));
                 caster.lookAt(EntityAnchorArgument.Anchor.EYES, A);
+                if (age == 9) {
+                    // the sweep starts: the trench opens behind it
+                    FzNet.cena(level, caster, FzNet.CORTE, 1, A, B.subtract(A), 0, 0);
+                    Ruin.trench(level, A, B, 2.6, 7, 18, 0, Ruin.opts().lip(2).seed(5).scorch(1));
+                    RuinNet.tremor(level, A, 0.5, 60, 90);
+                    SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
+                }
                 return false;
             }
             int t = age - 9;
             hold(caster, caster.position());
-            if (t == 0) {
-                Ruin.trench(level, A, B, 2.6, 7, 18, 0, Ruin.opts().lip(2).seed(5).scorch(1));
-                RuinNet.tremor(level, A, 0.5, 60, 90);
-                SubCommon.sound(level, A, SoundEvents.WARDEN_SONIC_BOOM, 3f, 1.2f);
-            }
             if (t <= 18) {
                 Vec3 P = SubCommon.ground(level, A.lerp(B, t / 18.0));
                 Vec3 tip = DbCommon.hand(caster);
@@ -246,7 +261,7 @@ public final class FzEpic {
                 SubNet.send(level, SubNet.KI_BEAM, beam, tip, P.subtract(tip), 1.1f, Db.PINK, t == 18 ? 1 : 0);
                 RuinNet.debris(level, P, 2.5, 18, 0.9, 6, 0.9);
                 if (t % 3 == 0) {
-                    quake(level, P, 0.6, false);
+                    abala(level, P, 0.6, false);
                     SubCommon.sound(level, P, SoundEvents.GENERIC_EXPLODE.value(), 2f, 1.4f);
                 }
                 for (LivingEntity e : Combat.alongLine(level, tip, P, 1.4, caster)) {
@@ -254,7 +269,7 @@ public final class FzEpic {
                         FreezaTotal.hurt(caster, e, 45);
                         Combat.push(e, side, 0.8, 0.6);
                         FreezaTotal.stun(caster, e, 25);
-                        quake(level, Combat.center(e), 1.2, true);
+                        abala(level, Combat.center(e), 1.2, true);
                     }
                 }
                 for (LivingEntity e : FreezaTotal.near(level, P, 2.8, 2, 4, caster)) {
@@ -283,13 +298,14 @@ public final class FzEpic {
                 boolean big = c[2] > 0;
                 Vec3 p = SubCommon.ground(level, A.lerp(B, c[1]));
                 double R = big ? 14 : 8 + FreezaTotal.RNG.nextDouble() * 2;
-                RuinNet.boom(level, p, R, R * 0.75, 64, 7, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1, 0);
+                FzNet.velho(() -> RuinNet.boom(level, p, R, R * 0.75, 64, 7, RuinNet.MODE_FIRE, RuinNet.SHAPE_DOME, 1, 0));
+                FzNet.cena(level, caster, FzNet.CORTE, 2, p, Vec3.ZERO, (float) R, (float) (c[1] * 10));
                 Ruin.bowl(level, p.x, p.z, R * 0.85, big ? 12 : 9, 5, 0, Ruin.opts().scorch(1.3));
                 RuinNet.debris(level, p, R * 0.85, 28, 0.9, 30, 1.4);
                 if (i % 3 == 0 || big) {
-                    RuinNet.ring(level, p, R * 3.2, 2.5, false, 24, 0xB8A890);
+                    FzNet.velho(() -> RuinNet.ring(level, p, R * 3.2, 2.5, false, 24, 0xB8A890));
                 }
-                quake(level, p, big ? 2.2 : 1.1, big);
+                abala(level, p, big ? 2.2 : 1.1, big);
                 SubCommon.sound(level, p, SoundEvents.GENERIC_EXPLODE.value(), big ? 5f : 3f, big ? 0.4f : 0.6f);
                 for (LivingEntity e : FreezaTotal.near(level, p, R + 2, 3, R, caster)) {
                     FreezaTotal.hurt(caster, e, big ? 70 : 45);
@@ -321,21 +337,24 @@ public final class FzEpic {
         SubCommon.pose(caster, "db.dedo_ceu");
         SubCommon.busy(caster, 12);
         SubCommon.sound(level, caster.position(), SoundEvents.ILLUSIONER_CAST_SPELL, 2f, 0.6f);
+        FzNet.cena(level, caster, FzNet.DEDOS, 0, C, FreezaTotal.aimDir(caster, target), 0, 0);
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
+                FzNet.cena(level, caster, FzNet.DEDOS, FzNet.CORTOU, C);
                 return true;
             }
             if (age == 6) {
                 // the area cracks red-hot: the exact reach of the blast
                 Ruin.fissures(level, C.x, C.z, 0, DR, 3, 0, 1, Ruin.opts().lava(1).width(0.2).seed(11));
                 FreezaTotal.mark(level, C, DR, 30, 6);
+                FzNet.cena(level, caster, FzNet.DEDOS, 1, C);
                 RuinNet.tremor(level, C, 0.6, 25, DR + 6);
                 SubCommon.sound(level, C, SoundEvents.ROOTED_DIRT_BREAK, 3f, 0.4f);
             }
             if (age > 6 && age < 36) {
                 double k = (age - 6) / 30.0;
                 if (age % 3 == 0) {
-                    quake(level, C, 0.4 + 0.6 * k, false);
+                    abala(level, C, 0.4 + 0.6 * k, false);
                     RuinNet.debris(level, C, DR, 5, 0.3, 4, 0.6);
                 }
                 return false;
@@ -343,14 +362,15 @@ public final class FzEpic {
             if (age < 36) {
                 return false;
             }
-            RuinNet.boom(level, C, 18, 64, 120, 22, RuinNet.MODE_FIRE, RuinNet.SHAPE_MUSHROOM, 1.1, 0);
-            RuinNet.dust(level, C, 32, 14, 100, 10, 0x8A7564);
+            FzNet.velho(() -> RuinNet.boom(level, C, 18, 64, 120, 22, RuinNet.MODE_FIRE, RuinNet.SHAPE_MUSHROOM, 1.1, 0));
+            FzNet.cena(level, caster, FzNet.DEDOS, 2, C);
+            FzNet.velho(() -> RuinNet.dust(level, C, 32, 14, 100, 10, 0x8A7564));
             Ruin.bowl(level, C.x, C.z, DR, 14, 6, 0, Ruin.opts().scorch(1.3).rim(0.35));
             RuinNet.debris(level, C, DR * 0.9, 40, 0.6, 160, 2.6);
-            RuinNet.ring(level, C, 90, 5, false, 40, 0xB8A890);
-            RuinNet.ring(level, C.add(0, 40, 0), 60, 3, true, 28, 0xFFE8D0);
+            FzNet.velho(() -> RuinNet.ring(level, C, 90, 5, false, 40, 0xB8A890));
+            FzNet.velho(() -> RuinNet.ring(level, C.add(0, 40, 0), 60, 3, true, 28, 0xFFE8D0));
             RuinNet.tremor(level, C, 2, 32, 70);
-            quake(level, C, 2.8, true);
+            abala(level, C, 2.8, true);
             SubCommon.sound(level, C, SoundEvents.GENERIC_EXPLODE.value(), 6f, 0.35f);
             SubCommon.pose(caster, "db.gesto");
             for (LivingEntity e : FreezaTotal.near(level, C, DR, 3, 30, caster)) {
@@ -359,7 +379,7 @@ public final class FzEpic {
                 Combat.push(e, SubCommon.flat(e.position().subtract(C)).lengthSqr() > 1.0E-4 ? SubCommon.flat(e.position().subtract(C)).normalize() : Vec3.ZERO,
                         0.5, d < 10 ? 2.0 : 1.2);
                 FreezaTotal.stun(caster, e, d < 10 ? 35 : 25);
-                DbCommon.hit(level, Combat.center(e), 1.2f, Db.ORANGE);
+                FzNet.velho(() -> DbCommon.hit(level, Combat.center(e), 1.2f, Db.ORANGE));
             }
             return true;
         });

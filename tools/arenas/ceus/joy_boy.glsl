@@ -15,8 +15,11 @@ vec3 sky(vec3 d, float t) {
     // the flame clouds Kaido carries the island with: three ribbons that burn violet, curling at the upper edge
     for (int i = 0; i < 3; i++) {
         float F = float(i), y0 = .105 + .115 * F + .035 * sin(az * 2. + F * 2.1 + t * .05), a = az + t * (.020 + .006 * F) * (i == 1 ? -1. : 1.), y = (d.y - y0) / (.026 - .004 * F);
-        float body = fb(vec3(cos(a) * 6., sin(a) * 6., F * 5. + t * .05)), cut = smoothstep(.36, .50, vn(vec3(cos(a) * 2.2, sin(a) * 2.2, F * 9.))), w = fb(vec3(cos(a) * 15., sin(a) * 15., y * .45 - t * .5 + F)), lick = max(y, 0.) * .34 + max(-y, 0.) * .85;
-        float e = .35 + .75 * body + (w - .5) * 1.7 - lick - (1. - cut) * 1.6; if (e < -.35) continue;
+        // a ribbon is a thin thing: as soon as it is known not to reach here, on to the next
+        float lick = max(y, 0.) * .34 + max(-y, 0.) * .85; if (lick > 2.25) continue;
+        float cut = smoothstep(.36, .50, vn(vec3(cos(a) * 2.2, sin(a) * 2.2, F * 9.))); lick += (1. - cut) * 1.6; if (lick > 2.25) continue;
+        float body = fb(vec3(cos(a) * 6., sin(a) * 6., F * 5. + t * .05)); if (1.51 + .75 * body < lick) continue;
+        float w = fb(vec3(cos(a) * 15., sin(a) * 15., y * .45 - t * .5 + F)), e = .35 + .75 * body + (w - .5) * 1.7 - lick; if (e < -.35) continue;
         c += vec3(.30, .13, .62) * smoothstep(-.35, .5, e) * .30 * smoothstep(-.03, .04, d.y); c = mix(c, mix(vec3(.36, .17, .74), vec3(.86, .70, 1.), smoothstep(.20, .62, e)), smoothstep(.06, .20, e) * .92 * smoothstep(-.03, .02, d.y));
     }
     return c;

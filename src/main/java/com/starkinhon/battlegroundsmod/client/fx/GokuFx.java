@@ -17,6 +17,9 @@ import org.joml.Vector3f;
 import com.starkinhon.battlegroundsmod.client.Vanish;
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
 import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
+import com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele;
+import com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele;
+import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
@@ -583,8 +586,23 @@ public final class GokuFx {
         }
         // Kokushibo's cuts light the place up, without leaning the whole screen
         LuaPele.Luz lua = LuaPele.luz();
+        // and Shigaraki's kit too
+        LuaPele.Luz shig = ShigPele.luz();
+        if (shig != null && (lua == null || shig.forca() > lua.forca())) {
+            lua = shig;
+        }
         if (lua != null && (best == null || lua.forca() > best.amt())) {
             best = new Light(lua.pos(), lua.cor(), lua.forca(), lua.alcance(), 0, 0);
+        }
+        // and Makima's hot iron and crushed bodies
+        LuaPele.Luz ferro = MakimaPele.luz();
+        if (ferro != null && (best == null || ferro.forca() > best.amt())) {
+            best = new Light(ferro.pos(), ferro.cor(), ferro.forca(), ferro.alcance(), 0, 0);
+        }
+        // and Luffy's blows, for an instant
+        LuaPele.Luz soco = LuffyPele.luz();
+        if (soco != null && (best == null || soco.forca() > best.amt())) {
+            best = new Light(soco.pos(), soco.cor(), soco.forca(), soco.alcance(), 0, 0);
         }
         return best;
     }
@@ -596,7 +614,7 @@ public final class GokuFx {
     // stage 0: the ground and the bodies near the ball take its color (before the effects are drawn); stage 1: the whole
     // screen leans to it (after them). Needs the scene's depth (FxPost.captureScene).
     static void lightPass(RenderLevelStageEvent event, Vec3 camera, float partial, int stage) {
-        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active()) || stage == 0 && FxPost.sceneDepth() <= 0) {
+        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !LuffyPele.active() && !ShigPele.active() && MakimaPele.luz() == null) || stage == 0 && FxPost.sceneDepth() <= 0) {
             return;
         }
         Light l = light(partial);
@@ -619,8 +637,14 @@ public final class GokuFx {
         float[] sky = l.sky() != null ? l.sky() : LIGHT_BLUE;
         sh.safeGetUniform("SkyCol").set(sky[0], sky[1], sky[2]);
         sh.safeGetUniform("SkyAmt").set(l.sky() != null ? Mth.clamp(l.skyAmt(), 0, 1) : 0);
+        // the light ends at its radius: outside of it nothing changes, so only that piece of the screen is worked on
+        float[] onde = stage == 0 && l.dark() <= 0 && l.sky() == null
+                ? com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.quadro(event.getModelViewMatrix(), event.getProjectionMatrix(), at, l.radius()) : null;
+        if (onde != null && (onde[2] <= onde[0] || onde[3] <= onde[1])) {
+            return;
+        }
         FxPost.beginPasses();
-        FxPost.pass(sh);
+        FxPost.pass(sh, onde);
         FxPost.endPasses();
     }
 

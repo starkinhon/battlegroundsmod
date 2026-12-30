@@ -19,6 +19,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.skill.BlackBoxSpec;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
+
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -85,6 +87,7 @@ public final class BlackBoxRenderer {
 
     public static void box(int id, int mode, Vec3 base, Vec3 size, boolean awakened) {
         long now = ScreenFx.now();
+        UltCena.caixa(id, mode, base, size, awakened);
         Box b = BOXES.get(id);
         if (b == null) {
             if (mode == 2) {
@@ -207,6 +210,8 @@ public final class BlackBoxRenderer {
             return;
         }
         long tick = ScreenFx.now();
+        // its new look (ult/AtoCaixa) is drawing it: only who is shut in still sees the dark of this one (renderGui)
+        boolean nova = UltCena.cobre("aizen.black_box");
         Iterator<Box> it = BOXES.values().iterator();
         while (it.hasNext()) {
             Box b = it.next();
@@ -217,6 +222,9 @@ public final class BlackBoxRenderer {
             Look l = look(b, now, partial);
             if (l == null) {
                 it.remove();
+                continue;
+            }
+            if (nova) {
                 continue;
             }
             Vector3f min = new Vector3f(l.min()).sub(camera.toVector3f());
@@ -283,6 +291,9 @@ public final class BlackBoxRenderer {
     // ---------- the dark parts and the thin lines over them ----------
 
     static void overlay(Vec3 camera, double now, float partial) {
+        if (UltCena.cobre("aizen.black_box")) {
+            return;
+        }
         for (Box b : BOXES.values()) {
             Look l = look(b, now, partial);
             if (l == null) {

@@ -140,6 +140,11 @@ abstract class UltAto {
         return false;
     }
 
+    // It leaves an arena's own living sky in place (ArenaSky).
+    boolean deixaCeu() {
+        return false;
+    }
+
     // Its sky is still a sight after its dark is gone (clouds torn open): it keeps its side to the end.
     boolean ceuFica() {
         return false;
@@ -189,12 +194,21 @@ abstract class UltAto {
     void frente() {
     }
 
+    // Between everyone's meshes and everyone's smoke.
+    void meio() {
+    }
+
     // The numbers its volume is drawn with, over v (an act drawn in the preview's own space turns the camera here).
     Vals doVolume(Vals own) {
         return own;
     }
 
     void livra() {
+    }
+
+    // Its camera goes round them and they may walk again by now: walking brings it back.
+    boolean livre() {
+        return false;
     }
 
     // Is this pose part of the same attack?
@@ -218,6 +232,8 @@ abstract class UltAto {
 
     static final class Lente {
         float d = 4, lado = .95f, alto = .15f, sobe, orb = .25f, fov = 70;
+        // how far round its owner the camera has gone (radians, half a turn = facing them); the aim stays where it was
+        float gira;
         // goes on top of his Gear's camera (GearCamera) instead of the further of the two winning
         boolean soma;
     }

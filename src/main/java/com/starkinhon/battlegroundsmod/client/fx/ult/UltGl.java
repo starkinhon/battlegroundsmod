@@ -22,7 +22,9 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.ARBInstancedArrays;
+import org.lwjgl.opengl.ARBParallelShaderCompile;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.KHRParallelShaderCompile;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -49,11 +51,17 @@ public final class UltGl {
     static final int FUNDO = 6, PUXA = 7;
     // only how deep it is, no colour: what comes next in ALFA shows just its nearest skin
     static final int FUNDURA = 8;
+    // over, and it hides what comes after it: a see-through thing with a body (a plate of light, a wing)
+    static final int VEU = 10;
+
+    // solid laid on the very same faces the game drew: no more than it takes to win (PUXA's pull grows with the slope, and
+    // faces hidden in the ground would show through it, seen from low)
+    static final int COLA = 9;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
-            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
+            "bn_furo", "bn_domo", "bn_caco", "terra", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha", "g5_tinta", "g5_crista", "g5_luar",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
@@ -61,16 +69,26 @@ public final class UltGl {
             "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo",
             "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "corte_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho", "madara_barba", "madara_rocha", "madara_olho", "madara_tomoe", "madara_fita", "madara_eco",
             "madara_braco", "madara_manto", "madara_estouro", "madara_lua", "madara_rasto", "madara_leque", "madara_vento", "madara_risco", "madara_coroa",
-            "lua_lamina", "lua_lasca", "lua_foice"};
+            "lua_lamina", "lua_lasca", "lua_foice",
+            "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
+            "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
+            "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
+            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne", "fim_casca", "fim_bloco",
+            "aizen_fio", "aizen_brasa", "aizen_raio", "aizen_nucleo", "aizen_caixa", "aizen_lanca", "aizen_espelho", "aizen_placa", "aizen_prato", "aizen_lamina", "aizen_vento", "aizen_peso", "aizen_aura",
+            "aizen_casulo", "aizen_asa", "aizen_cauda", "aizen_chama", "aizen_dragao", "aizen_manto",
+            "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul",
+            "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao"};
+    private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
+            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
-            {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"}};
+            {6, "aN"}, {6, "iC"}, {7, "iD"}, {8, "iN"}, {6, "iP"}, {7, "iQ"}, {8, "iM"}, {9, "iA"}, {10, "iB"},
+            {3, "aQ"}, {4, "aP2"}, {5, "aN2"}, {4, "aAnc"}, {3, "aAnt"}, {4, "aSeg"}, {5, "aX"}, {6, "iO"}, {8, "iS"}, {9, "iT"}};
     // Each picture has its own texture unit; the 3D noise has one to itself (the game never binds a 3D texture).
     private static final Map<String, Integer> UNITS = Map.ofEntries(Map.entry("uCena", 0), Map.entry("uProf", 1), Map.entry("uAlt", 2), Map.entry("uE", 3), Map.entry("uA", 4), Map.entry("uB", 5), Map.entry("uC", 6),
-            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
+            Map.entry("uN3", 7), Map.entry("uAtlas", 8), Map.entry("uSkin", 8), Map.entry("uIm", 8), Map.entry("uLuzes", 9), Map.entry("uTorr", 10));
 
     private static final Map<String, Program> PROGRAMS = new HashMap<>();
     private static final Map<String, Integer> TEXTURES = new HashMap<>();
@@ -103,6 +121,12 @@ public final class UltGl {
             return this;
         }
 
+        // the other's numbers go over these
+        Vals junta(Vals o) {
+            values.putAll(o.values);
+            return this;
+        }
+
         float get(String name) {
             float[] v = values.get(name);
             return v == null ? 0 : v[0];
@@ -126,8 +150,26 @@ public final class UltGl {
         broken = true;
     }
 
-    // Reads and compiles what is still missing, one shader per frame, before anybody needs it.
-    static void warm() {
+    // One that the card is still working on: asked for, not looked at yet.
+    private record Espera(String frag, int v, int f, int id) {
+    }
+
+    private static final Map<String, Espera> ESPERAS = new HashMap<>();
+    // whether the card compiles on threads of its own and says when it is done
+    private static Boolean aoLado;
+    private static boolean aquecido;
+    private static int vazio;
+
+    // Everything ready before anybody needs it (Stark 2026-12-30: the first attack after an update stopped the game, while the
+    // card compiled). With the game still loading, the card gets them all at once and works on them by itself; later (Warm)
+    // each one is asked whether it is done and, still out of a world, used once on a tiny picture, as some cards leave the last
+    // part for that.
+    // carregando: the loading screen is up; otherwise they go one per frame.
+    static void warm(boolean carregando) {
+        if (aquecido) {
+            return;
+        }
+        aquecido = true;
         List<String[]> all = new ArrayList<>();
         for (String p : PASSES) {
             all.add(new String[] {"tela", p});
@@ -142,16 +184,87 @@ public final class UltGl {
         for (String p : PECAS) {
             all.add(new String[] {p, p});
         }
-        for (String[] s : all) {
-            Warm.add(() -> {
-                program(s[0], s[1]);
-                return true;
-            });
-        }
+        long desde = System.nanoTime();
         Warm.add(() -> {
             noise();
             return true;
         });
+        int[] falta = {all.size()};
+        for (String[] s : all) {
+            if (carregando) {
+                pedido(s[0], s[1]);
+            }
+            Warm.add(() -> {
+                boolean feito = estreia(s[0], s[1]);
+                if (feito && --falta[0] == 0) {
+                    BattlegroundsMod.LOGGER.info("{} attack shaders ready after {} ms", all.size(), (System.nanoTime() - desde) / 1_000_000);
+                }
+                return feito;
+            });
+        }
+        if (carregando) {
+            BattlegroundsMod.LOGGER.info("{} attack shaders sent to the card in {} ms", all.size(), (System.nanoTime() - desde) / 1_000_000);
+        }
+    }
+
+    private static void pedido(String vert, String frag) {
+        try {
+            ESPERAS.put(frag, pede(vert, frag));
+        } catch (Exception e) {
+            falha(frag, e);
+        }
+    }
+
+    // Whether this one is done with.
+    private static boolean estreia(String vert, String frag) {
+        if (PROGRAMS.containsKey(frag)) {
+            return true;
+        }
+        Espera e = ESPERAS.get(frag);
+        if (e == null) {
+            pedido(vert, frag);
+            return false;
+        }
+        if (aoLado() && GL20.glGetProgrami(e.id(), KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == GL11.GL_FALSE) {
+            return false;
+        }
+        // the first use can be slow by itself: out of a world only, in the middle of a fight it would be the very stop this avoids
+        if (program(vert, frag) == null || Minecraft.getInstance().level != null) {
+            return true;
+        }
+        TextureTarget um = new TextureTarget(2, 2, true, Minecraft.ON_OSX);
+        begin();
+        try {
+            um.bindWrite(true);
+            if (use(vert, frag, new Vals(), null)) {
+                RenderSystem.disableBlend();
+                RenderSystem.disableDepthTest();
+                if (vazio == 0) {
+                    vazio = GlStateManager._glGenVertexArrays();
+                }
+                GlStateManager._glBindVertexArray(vazio);
+                GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
+            }
+        } finally {
+            end();
+            um.destroyBuffers();
+        }
+        return true;
+    }
+
+    private static boolean aoLado() {
+        if (aoLado == null) {
+            var c = GL.getCapabilities();
+            aoLado = c.GL_KHR_parallel_shader_compile || c.GL_ARB_parallel_shader_compile;
+            // some of the processor stays for the game
+            int fios = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 3));
+            if (c.GL_KHR_parallel_shader_compile) {
+                KHRParallelShaderCompile.glMaxShaderCompilerThreadsKHR(fios);
+            } else if (c.GL_ARB_parallel_shader_compile) {
+                ARBParallelShaderCompile.glMaxShaderCompilerThreadsARB(fios);
+            }
+        }
+        return aoLado;
     }
 
     // F3+T: read them again.
@@ -162,7 +275,13 @@ public final class UltGl {
             }
         }
         PROGRAMS.clear();
+        for (Espera e : ESPERAS.values()) {
+            larga(e);
+        }
+        ESPERAS.clear();
         broken = false;
+        // (what Warm still had to ask about the old ones finds the new ones)
+        aquecido = false;
     }
 
     private static Program program(String vert, String frag) {
@@ -171,32 +290,51 @@ public final class UltGl {
         }
         Program made = null;
         try {
-            made = build(vert, frag);
+            Espera e = ESPERAS.remove(frag);
+            made = pronto(e != null ? e : pede(vert, frag));
         } catch (Exception e) {
-            // one that doesn't compile on this card turns the new look off: the attacks go back to the effects they had
-            broken = true;
-            BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
+            falha(frag, e);
         }
         PROGRAMS.put(frag, made);
         return made;
     }
 
-    private static Program build(String vert, String frag) throws Exception {
-        int v = compile(GL20.GL_VERTEX_SHADER, vert + ".vsh"), f = compile(GL20.GL_FRAGMENT_SHADER, frag + ".fsh");
-        int id = GL20.glCreateProgram();
+    // One that doesn't compile on this card turns the new look off: the attacks go back to the effects they had.
+    private static void falha(String frag, Exception e) {
+        broken = true;
+        PROGRAMS.put(frag, null);
+        BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
+    }
+
+    // Hands it to the card, and asks nothing: any question would wait for the answer.
+    private static Espera pede(String vert, String frag) throws java.io.IOException {
+        aoLado();
+        String tv = texto(vert + ".vsh"), tf = texto(frag + ".fsh");
+        int v = compile(GL20.GL_VERTEX_SHADER, tv), f = compile(GL20.GL_FRAGMENT_SHADER, tf), id = GL20.glCreateProgram();
         GL20.glAttachShader(id, v);
         GL20.glAttachShader(id, f);
         for (Object[] a : ATTRIBUTES) {
             GL20.glBindAttribLocation(id, (Integer) a[0], (String) a[1]);
         }
         GL20.glLinkProgram(id);
-        GL20.glDeleteShader(v);
-        GL20.glDeleteShader(f);
+        return new Espera(frag, v, f, id);
+    }
+
+    private static void larga(Espera e) {
+        GL20.glDeleteShader(e.v());
+        GL20.glDeleteShader(e.f());
+        GL20.glDeleteProgram(e.id());
+    }
+
+    private static Program pronto(Espera e) {
+        int id = e.id();
         if (GL20.glGetProgrami(id, GL20.GL_LINK_STATUS) == 0) {
-            String log = GL20.glGetProgramInfoLog(id);
-            GL20.glDeleteProgram(id);
+            String log = e.frag() + ": " + GL20.glGetShaderInfoLog(e.v()) + GL20.glGetShaderInfoLog(e.f()) + GL20.glGetProgramInfoLog(id);
+            larga(e);
             throw new IllegalStateException(log);
         }
+        GL20.glDeleteShader(e.v());
+        GL20.glDeleteShader(e.f());
         List<Uniform> uniforms = new ArrayList<>();
         int count = GL20.glGetProgrami(id, GL20.GL_ACTIVE_UNIFORMS);
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -212,21 +350,17 @@ public final class UltGl {
         return new Program(id, uniforms);
     }
 
-    private static int compile(int kind, String file) throws Exception {
-        ResourceLocation at = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/ult/" + file);
-        String source;
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(at)) {
-            source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
+    private static int compile(int kind, String source) {
         int id = GL20.glCreateShader(kind);
         GL20.glShaderSource(id, source);
         GL20.glCompileShader(id);
-        if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == 0) {
-            String log = GL20.glGetShaderInfoLog(id);
-            GL20.glDeleteShader(id);
-            throw new IllegalStateException(file + ": " + log);
-        }
         return id;
+    }
+
+    private static String texto(String file) throws java.io.IOException {
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/ult/" + file))) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     // ---------- drawing ----------
@@ -251,7 +385,7 @@ public final class UltGl {
                     GL11.glBindTexture(GL12.GL_TEXTURE_3D, noise());
                 } else {
                     // a picture of this act's own goes in its numbers
-                    float[] dela = u.name().equals("uTorr") ? common.all("uTorr") : null;
+                    float[] dela = u.name().equals("uTorr") ? common.all("uTorr") : u.name().equals("uIm") && own != null ? own.all("uIm") : null;
                     GlStateManager._bindTexture(dela != null ? (int) dela[0] : TEXTURES.getOrDefault(u.name(), 0));
                 }
                 continue;
@@ -335,11 +469,11 @@ public final class UltGl {
         }
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(mode == ATRAS ? GL11.GL_GREATER : mode == FRENTE ? GL11.GL_ALWAYS : GL11.GL_LEQUAL);
-        boolean solida = mode == SOLIDA || mode == CONTORNO || mode == FUNDO || mode == PUXA || mode == FUNDURA;
+        boolean solida = mode == SOLIDA || mode == CONTORNO || mode == FUNDO || mode == PUXA || mode == COLA || mode == FUNDURA;
         if (mode == FUNDURA) {
             RenderSystem.colorMask(false, false, false, false);
         }
-        RenderSystem.depthMask(solida);
+        RenderSystem.depthMask(solida || mode == VEU);
         if (solida) {
             RenderSystem.disableBlend();
         } else {
@@ -352,9 +486,9 @@ public final class UltGl {
         }
         if (mode == FUNDO) {
             GL11.glCullFace(GL11.GL_FRONT);
-        } else if (mode == PUXA) {
+        } else if (mode == PUXA || mode == COLA) {
             RenderSystem.enablePolygonOffset();
-            RenderSystem.polygonOffset(-4, -4);
+            RenderSystem.polygonOffset(mode == COLA ? -.2f : -4, mode == COLA ? -14 : -4);
         }
         mesh.draw(count);
         if (mode == FUNDURA) {
@@ -365,7 +499,7 @@ public final class UltGl {
         }
         if (mode == FUNDO) {
             GL11.glCullFace(GL11.GL_BACK);
-        } else if (mode == PUXA) {
+        } else if (mode == PUXA || mode == COLA) {
             RenderSystem.polygonOffset(0, 0);
             RenderSystem.disablePolygonOffset();
         }
@@ -565,6 +699,11 @@ public final class UltGl {
             s = seed;
         }
 
+        // Another one that goes on from where this one is.
+        Sorte igual() {
+            return new Sorte(s);
+        }
+
         double d() {
             s += 0x6D2B79F5;
             int t = (s ^ s >>> 15) * (1 | s);
@@ -606,6 +745,15 @@ public final class UltGl {
             return this;
         }
 
+        // The shape's own numbers, for another mesh with other copies of it.
+        float[] pontos() {
+            return buffers.get(0).data;
+        }
+
+        int[] faces() {
+            return index;
+        }
+
         // One value per copy instead of per vertex. size 16 = a matrix.
         Mesh each(int location, int size, float... values) {
             data(location, size, values);
@@ -632,7 +780,26 @@ public final class UltGl {
             b.floats = floats;
         }
 
+        // Puts it on the card ahead of its first use.
+        void sobe() {
+            if (vao == 0) {
+                manda();
+                GlStateManager._glBindVertexArray(0);
+                BufferUploader.invalidate();
+            }
+        }
+
         void draw(int count) {
+            manda();
+            int quantos = usa < 0 ? index.length : Math.min(usa, index.length);
+            if (count > 0) {
+                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L, count);
+            } else {
+                GL11.glDrawElements(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L);
+            }
+        }
+
+        private void manda() {
             if (vao == 0) {
                 vao = GlStateManager._glGenVertexArrays();
                 ibo = GlStateManager._glGenBuffers();
@@ -671,12 +838,6 @@ public final class UltGl {
                         }
                     }
                 }
-            }
-            int quantos = usa < 0 ? index.length : Math.min(usa, index.length);
-            if (count > 0) {
-                GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L, count);
-            } else {
-                GL11.glDrawElements(GL11.GL_TRIANGLES, quantos, GL11.GL_UNSIGNED_INT, 0L);
             }
         }
 

@@ -13,9 +13,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 // The end-game bosses' destruction (Hashirama and Freeza Poder Total, approved page forja/escala-fim-de-jogo,
@@ -384,11 +386,22 @@ public final class Ruin {
                     int lift = (int) Math.round(depth * o.rim * Math.exp(-Math.pow((u - 1.08) / 0.14, 2)) * (0.7 + 0.6 * (n + 0.5)));
                     if (lift > 0) {
                         lift(level, x, z, h, lift, torn(r));
+                        carry(level, x, z, h, lift);
                     }
                 }
             }
             return k[0] >= cells.length;
         });
+    }
+
+    // Whoever stands on a column of the rim rises with it: it used to come up around them and leave them buried.
+    private static void carry(ServerLevel level, int x, int z, int h, int n) {
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(x, h + 1, z, x + 1, h + 1 + n, z + 1), e -> !e.noPhysics && !e.isPassenger())) {
+            double up = h + n + 1.01 - e.getY();
+            if (up > 0 && level.noBlockCollision(e, e.getBoundingBox().move(0, up, 0))) {
+                e.teleportRelative(0, up, 0);
+            }
+        }
     }
 
     private static final BlockState GLASS = Blocks.POLISHED_BLACKSTONE.defaultBlockState(), GLASS_DARK = Blocks.BLACK_CONCRETE.defaultBlockState();

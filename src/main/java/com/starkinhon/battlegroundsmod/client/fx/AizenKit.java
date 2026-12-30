@@ -35,6 +35,9 @@ public final class AizenKit {
     private static float clock;
     private static Vec3 cam = Vec3.ZERO;
     private static float partial;
+    // The new scenes (ult/AtoAizen) are drawing this skill now: its timeline goes on for what is of the screen (the manga frame,
+    // the speed lines, the shake), and none of its pieces are queued.
+    static boolean mudo;
     // the people of the page are 2 blocks tall; the game's 1.8
     private static final float PS = 0.9f;
 
@@ -124,9 +127,18 @@ public final class AizenKit {
         return g < at.y - 7 ? at.y - drop : g;
     }
 
+    // The same for the scenes over it (ult/AtoAizen): NaN when there is none within seven blocks.
+    public static double chao(Vec3 at) {
+        double g = BleachFx.groundAt(at.x, at.y + 1, at.z);
+        return g < at.y - 7 ? Double.NaN : g;
+    }
+
     // ---------- the screen (the page's shock, speedLines, mangaFrame, shake), only felt close by ----------
 
     static void shock(Vec3 at, float pow, int tint) {
+        if (mudo) {
+            return;
+        }
         BleachFx.shock(at, pow, tint);
     }
 
@@ -152,6 +164,9 @@ public final class AizenKit {
     }
 
     static void blast(Matrix4f m, float r, float life, int color, float seed, boolean smoke, float flat) {
+        if (mudo) {
+            return;
+        }
         if (life >= 1 || r <= 0.02f) {
             return;
         }
@@ -167,6 +182,9 @@ public final class AizenKit {
     }
 
     static void ring(Vec3 floor, float ringR, float max, float life, int tint, float seed) {
+        if (mudo) {
+            return;
+        }
         if (life >= 1 || max <= 0.05f) {
             return;
         }
@@ -202,7 +220,7 @@ public final class AizenKit {
             }
             t += dt;
             float f = t / dur;
-            if (f >= 1) {
+            if (f >= 1 || mudo) {
                 return;
             }
             KiMesh.P p = KiMesh.p(KiMesh.FLASH);
@@ -219,6 +237,9 @@ public final class AizenKit {
     }
 
     static void spark(Vec3 p, Vec3 v, float life, float size, int a, int b, float grav, float drag) {
+        if (mudo) {
+            return;
+        }
         SPARKS.add(new Spark(p, v, clock, life, size, rnd(), rgb(a), rgb(b), grav, drag));
         if (SPARKS.size() > 2600) {
             SPARKS.remove(0);
@@ -282,7 +303,9 @@ public final class AizenKit {
         s.f0 = f0;
         s.f1 = f1;
         s.floorY = (float) floor(p, 30);
-        SHARDS.add(s);
+        if (!mudo) {
+            SHARDS.add(s);
+        }
         while (SHARDS.size() > 320) {
             SHARDS.remove(0);
         }
@@ -404,6 +427,21 @@ public final class AizenKit {
             return new Quaternionf(rot).conjugate().transform(v);
         }
 
+        String skill() {
+            return switch (this) {
+                case Raiko r -> "aizen.raikoho";
+                case Soka r -> "aizen.sokatsui";
+                case Dedo r -> "aizen.um_dedo";
+                case Cut r -> "aizen.um_dedo";
+                case Danku r -> "aizen.danku";
+                case Fragor r -> "aizen.fragor";
+                case Goryu r -> "aizen.hado99";
+                case Press r -> "aizen.reiatsu";
+                case Evo r -> "aizen.hogyoku";
+                default -> null;
+            };
+        }
+
         // the page frame placed relative to the camera
         Matrix4f frame() {
             return new Matrix4f().translation(rel(origin)).rotate(rot);
@@ -432,27 +470,15 @@ public final class AizenKit {
         return null;
     }
 
-    // Hadō 99 as it is now, for the scene over it (ult/AtoHado): its clock, how long ago they landed (-1: not yet), the middle
-    // of the heads that are out (null: none yet) and whether he fell before it.
-    public record Voo(float t, float bateu, Vec3 meio, boolean caiu) {
+    // Sokatsui's fire as it is now, for the scene over it: the hand it leaves, where it points and how far it reaches.
+    public record Fogo(Vec3 mao, Vec3 dir, float len) {
     }
 
-    public static Voo voo(int id) {
+    public static Fogo fogo(int id) {
         for (int i = RUNS.size() - 1; i >= 0; i--) {
-            if (!(RUNS.get(i) instanceof Goryu g) || g.caster != id) {
-                continue;
+            if (RUNS.get(i) instanceof Soka s && s.caster == id) {
+                return new Fogo(s.firePos, s.dir, s.len);
             }
-            float x = 0, y = 0, z = 0;
-            int n = 0;
-            for (Dragon d : g.dragons) {
-                if (d.spawned && d.alpha > 0) {
-                    x += d.p[0].x;
-                    y += d.p[0].y;
-                    z += d.p[0].z;
-                    n++;
-                }
-            }
-            return new Voo(g.t, g.boom ? g.kBoom : -1, n == 0 ? null : g.world(x / n * g.s, y / n * g.s, z / n * g.s), g.caiu >= 0);
         }
         return null;
     }
@@ -468,12 +494,12 @@ public final class AizenKit {
     // Kyoka Suigetsu (Stark 2026-11-25: "realmente invisível, independente do que esteja na mão"): while the real one walks
     // unseen nothing worn on his body is drawn (the Hogyoku's orb, cocoon and wings, the Reiatsu's shell), for anyone,
     // himself in third person too; the clone wears it instead (cloneOf).
-    static boolean unseen(Entity e, int id) {
+    public static boolean unseen(Entity e, int id) {
         return e.isInvisible() || com.starkinhon.battlegroundsmod.client.Vanish.isHidden(id);
     }
 
     // The Kyoka clone standing in for this caster on this client, or null.
-    static Entity cloneOf(Entity e) {
+    public static Entity cloneOf(Entity e) {
         if (e == null || e.level() == null) {
             return null;
         }
@@ -501,6 +527,30 @@ public final class AizenKit {
     }
 
     public static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b) {
+        UltCena.aizen(kind, id, pos, dir, a, b);
+        mudo = UltCena.cobre(skill(kind));
+        try {
+            started(kind, id, pos, dir, a, b);
+        } finally {
+            mudo = false;
+        }
+    }
+
+    private static String skill(int kind) {
+        return switch (kind) {
+            case AizenNet.RAIKO -> "aizen.raikoho";
+            case AizenNet.SOKA, AizenNet.SOKA_AIM -> "aizen.sokatsui";
+            case AizenNet.DEDO_STOP, AizenNet.DEDO_BEHIND, AizenNet.DEDO_CUT -> "aizen.um_dedo";
+            case AizenNet.DANKU -> "aizen.danku";
+            case AizenNet.FRAGOR -> "aizen.fragor";
+            case AizenNet.HADO99 -> "aizen.hado99";
+            case AizenNet.PRESS, AizenNet.PRESS_BOOM -> "aizen.reiatsu";
+            case AizenNet.HOGYOKU, AizenNet.HOGYOKU_END -> "aizen.hogyoku";
+            default -> null;
+        };
+    }
+
+    private static void started(int kind, int id, Vec3 pos, Vec3 dir, float a, float b) {
         switch (kind) {
             case AizenNet.RAIKO -> {
                 Raiko r = (Raiko) find(Raiko.class, id);
@@ -629,6 +679,7 @@ public final class AizenKit {
             Run r = it.next();
             if (!r.done) {
                 r.t += dt;
+                mudo = UltCena.cobre(r.skill());
                 r.update(dt);
             }
             if (r.done) {
@@ -636,6 +687,7 @@ public final class AizenKit {
                 it.remove();
             }
         }
+        mudo = false;
         stepShards(dt);
         stepSparks();
     }
@@ -1604,7 +1656,9 @@ public final class AizenKit {
             halo.alpha = alpha * 0.9f;
             AizenMesh.queue(tube.geo, base, halo.piece(true));
             Matrix4f model = new Matrix4f(base).scale(size);
-            EscModel.queue(glow -> sculpted(model, time, glow));
+            if (!mudo) {
+                EscModel.queue(glow -> sculpted(model, time, glow));
+            }
         }
 
         // The dragon itself, sculpted (EscModel "dragao_aizen", tools/escultura/dragao.py), laid on the same line as the
@@ -1667,7 +1721,6 @@ public final class AizenKit {
             super(new Vec3(target.x, floor(target, 0), target.z), target.subtract(feet));
             caster = id;
             this.r = Math.max(8, r);
-            UltCena.hado(id, feet, origin, r);
             this.s = this.r / 32f;
             own(pillar.geo);
             pillarE.fadeEnds = 1;

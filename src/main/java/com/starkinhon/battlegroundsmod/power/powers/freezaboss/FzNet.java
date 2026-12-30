@@ -2,6 +2,15 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.freezaboss;
 
+import com.starkinhon.battlegroundsmod.network.ModPayloads;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
 // Freeza Poder Total's own effects (client/fx/FzFx), sent through SubNet in their range 460-479 (faixas memory). The
 // rest of his kit reuses the Dragon Ball effects already in the game (SAW for the Kienzan, DEATH_BEAM, DEATH_BALL,
 // KI_BOOM, KI_AURA, VANISH, HIT, SLASH), as the approved preview does (forja/freeza-boss).
@@ -28,8 +37,41 @@ public final class FzNet {
     public static final int DOOM = 465;
     // The tail whip: pos = Freeza's hips, dir = the way it sweeps (flat), a = side (1 or -1).
     public static final int WHIP = 466;
+    // The new look of Freeza Poder Total's moves (client/fx/ult, forja/freeza-boss-remake): id = who, a = move + 100 * phase, pos, dir,
+    // b and c as each move says (AtoFreeza and its children). Seen from as far as the big blasts.
+    public static final int CENA = 467;
+    public static final int KIENZAN = 0, ILHA = 1, RAJADA = 2, BLITZ = 3, ONDA = 4, CHUVA = 5, BOLA = 6, CORTE = 7, DEDOS = 8, TOTAL = 9;
+    // The phase that says the move was cut short.
+    public static final int CORTOU = 9;
+    // What goes in the id of the effects the new look takes the place of: with it on the client leaves them out, with it off
+    // (low effects, shader packs) it draws them as before. The Freeza Divino and the soul use the same ones without it.
+    public static final int SELO = -7467;
+    private static final double VIEW = 320;
     public static final int LAST = 479;
 
     private FzNet() {
+    }
+
+    // Everything sent inside carries the mark.
+    static void velho(Runnable manda) {
+        SubNet.selo = SELO;
+        try {
+            manda.run();
+        } finally {
+            SubNet.selo = 0;
+        }
+    }
+
+    static void cena(ServerLevel level, LivingEntity dono, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
+        ModPayloads.SubFx payload = new ModPayloads.SubFx(CENA, dono.getId(), pos, dir, golpe + 100 * fase, b, c);
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(pos) < VIEW * VIEW) {
+                PacketDistributor.sendToPlayer(player, payload);
+            }
+        }
+    }
+
+    static void cena(ServerLevel level, LivingEntity dono, int golpe, int fase, Vec3 pos) {
+        cena(level, dono, golpe, fase, pos, Vec3.ZERO, 0, 0);
     }
 }
