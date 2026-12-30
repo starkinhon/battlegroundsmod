@@ -56,13 +56,17 @@ final class TjChain {
         double[] th = {Math.atan2(target.getZ() - c.z, target.getX() - c.x) + 2.4};
         Ruin.Cutter cut = Ruin.cutter(level);
         Map<Integer, Long> hitAt = new HashMap<>();
+        TjNet.cena(level, caster, TjNet.CORRENTE, 0, c, Vec3.ZERO, (float) th[0], 0);
         Runnable end = () -> {
-            Toji.send(level, TjNet.FAN, fan, c, Vec3.ZERO, 0, 0, 0);
+            Toji.send(level, TjNet.FAN, fan, c, Vec3.ZERO, 0, 0, TjNet.CHEFE);
             cut.close();
             Toji.weapon(caster, Toji.spear());
         };
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive() || age > END) {
+                if (age <= END) {
+                    TjNet.cortou(level, caster, TjNet.CORRENTE);
+                }
                 end.run();
                 return true;
             }
@@ -89,7 +93,7 @@ final class TjChain {
             double sy = 3.2 + Math.sin(th[0] * 2) * 1.2 + (R < 12 ? (12 - R) * 0.6 : 0);
             // he turns with it, the arm up
             Toji.face(caster, new Vec3(Math.cos(th[0]), 0, Math.sin(th[0])));
-            Toji.send(level, TjNet.FAN, fan, c, new Vec3(th[0], R, sy), 1, (float) om, 0);
+            Toji.send(level, TjNet.FAN, fan, c, new Vec3(th[0], R, sy), 1, (float) om, TjNet.CHEFE);
             // the cut: every column the chain swept since last tick, 3 blocks over the street
             // (the cut stops at CUT_MAX, the chain still hits out to its tip: the blocks are what weigh on the CPU)
             if (R > 5) {
@@ -121,17 +125,17 @@ final class TjChain {
                 Toji.stun(caster, e, 25);
                 Vec3 tan = new Vec3(-Math.sin(th[0]), 0, Math.cos(th[0]));
                 Combat.push(e, tan.add(dx / r * 0.6, 0, dz / r * 0.6), 2.4, 0.7);
-                Toji.hitFx(level, e);
+                TjNet.acerto(level, caster, TjNet.CORRENTE, e);
             }
             // each turn at full reach: the ring of wind, the ground shaking
             if (Math.floor(prev / Mth.TWO_PI) != Math.floor(th[0] / Mth.TWO_PI) && R > 15) {
-                RuinNet.ring(level, c.add(0, 3, 0), R + 6, 3, true, 16, 0xCFCBD6);
-                RuinNet.ring(level, c, R + 10, 4, false, 28, Toji.DUST_LIGHT);
-                RuinNet.tremor(level, c, 0.4, 50, R + 10);
+                TjNet.velho(() -> RuinNet.ring(level, c.add(0, 3, 0), R + 6, 3, true, 16, 0xCFCBD6));
+                TjNet.velho(() -> RuinNet.ring(level, c, R + 10, 4, false, 28, Toji.DUST_LIGHT));
+                TjNet.velho(() -> RuinNet.tremor(level, c, 0.4, 50, R + 10));
             }
             if (R > 20 && age % 3 == 0) {
                 double a = th[0] - 0.3 - Toji.RNG.nextDouble() * 0.8, r = R * (0.4 + Toji.RNG.nextDouble() * 0.6);
-                RuinNet.dust(level, new Vec3(c.x + Math.cos(a) * r, street + 1, c.z + Math.sin(a) * r), 7 + Toji.RNG.nextDouble() * 6, 5, 48, 6, Toji.DUST);
+                TjNet.velho(() -> RuinNet.dust(level, new Vec3(c.x + Math.cos(a) * r, street + 1, c.z + Math.sin(a) * r), 7 + Toji.RNG.nextDouble() * 6, 5, 48, 6, Toji.DUST));
             }
             if (age % 5 == 0) {
                 Vec3 tipAt = new Vec3(c.x + Math.cos(th[0]) * R, c.y + sy, c.z + Math.sin(th[0]) * R);
@@ -139,10 +143,13 @@ final class TjChain {
                 SubCommon.sound(level, c, SoundEvents.CHAIN_HIT, 1.5f, 0.6f);
             }
             if (age % 8 == 0) {
-                RuinNet.quake(level, c, R > 20 ? 0.8 : 0.3, false, 0xFFFFFF);
+                TjNet.velho(() -> RuinNet.quake(level, c, R > 20 ? 0.8 : 0.3, false, 0xFFFFFF));
             }
             return false;
-        }, end);
+        }, () -> {
+            TjNet.cortou(level, caster, TjNet.CORRENTE);
+            end.run();
+        });
         return true;
     }
 }
