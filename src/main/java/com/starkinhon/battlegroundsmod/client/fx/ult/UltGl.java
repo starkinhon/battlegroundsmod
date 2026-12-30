@@ -61,9 +61,11 @@ public final class UltGl {
             "aberta_santuario", "aberta_risco", "aberta_agua", "aberta_coroa", "aberta_gota", "aberta_domo", "aberta_espinho", "aberta_pilar", "aberta_lasca", "aberta_lamina", "aberta_traco", "aberta_bolha", "aberta_borda", "aberta_cinza", "aberta_halo",
             "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "corte_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho", "madara_barba", "madara_rocha", "madara_olho", "madara_tomoe", "madara_fita", "madara_eco",
             "madara_braco", "madara_manto", "madara_estouro", "madara_lua", "madara_rasto", "madara_leque", "madara_vento", "madara_risco", "madara_coroa",
-            "lua_lamina", "lua_lasca", "lua_foice"};
+            "lua_lamina", "lua_lasca", "lua_foice",
+            "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao"};
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao",
+            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},

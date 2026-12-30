@@ -648,6 +648,137 @@ public final class UltCena {
         }
     }
 
+    // Saitama's normal moves (OpmFx.normal, 0 = the barrage): true = the new air is drawn, the old one stays out.
+    public static boolean saitama(int sub, int id, Vec3 pos, Vec3 dir, int other) {
+        if (!on()) {
+            return false;
+        }
+        double now = agora();
+        Vec3 plano = new Vec3(dir.x, 0, dir.z);
+        plano = plano.lengthSqr() < 1.0e-6 ? new Vec3(0, 0, 1) : plano.normalize();
+        switch (sub) {
+            case 0 -> poe(new AtoSocos(id, pos, dir, now));
+            case 1 -> poe(new AtoGancho(id, pos, plano, now));
+            case 2 -> poe(new AtoChute(id, pos, plano, now));
+            case 3 -> poe(new AtoCounter(id, other, pos, plano, now));
+            case 4 -> {
+                AtoCounter a = acha(AtoCounter.class, id);
+                if (a == null) {
+                    return false;
+                }
+                a.peteleco(pos, plano);
+            }
+            case 5 -> poe(new AtoSocoAr(id, pos, dir, now));
+            case 6 -> poe(new AtoPulo(id, pos.subtract(dir), pos, other > 0 ? other : com.starkinhon.battlegroundsmod.power.powers.opm.OpmNormal.PJ_LAND, now));
+            case 7, 8 -> {
+                AtoPulo a = acha(AtoPulo.class, id);
+                if (a == null) {
+                    return false;
+                }
+                if (sub == 7) {
+                    a.cai(pos, plano);
+                } else {
+                    a.estoura();
+                }
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // One of the hits of his normal moves (OpmFx, OPM_FLASH and OPM_RING): true = the move near it draws its own light.
+    public static boolean saitamaAcerto(int id, Vec3 pos, float quanto) {
+        AtoSaitama perto = null;
+        if (on()) {
+            for (UltAto a : ATOS) {
+                if (a instanceof AtoSaitama s && s.camada() && !s.cortado() && (perto == null || s.centro().distanceToSqr(pos) < perto.centro().distanceToSqr(pos))
+                        && s.centro().distanceToSqr(pos) < 40 * 40) {
+                    perto = s;
+                }
+            }
+            if (id > 0) {
+                for (UltAto a : ATOS) {
+                    // whoever was flicked comes down far from him
+                    if (a == perto || a instanceof AtoCounter) {
+                        ((AtoSaitama) a).acerto(id, pos, quanto);
+                    }
+                }
+            }
+        }
+        return perto != null;
+    }
+
+    // Modo Sério (OpmFx.wake).
+    public static boolean saitamaSerio(int id, Vec3 pos, Vec3 olha) {
+        if (!on()) {
+            return false;
+        }
+        Vec3 plano = new Vec3(olha.x, 0, olha.z);
+        poe(new AtoModo(id, pos, plano.lengthSqr() < 1.0e-6 ? new Vec3(0, 0, 1) : plano.normalize(), agora()));
+        return true;
+    }
+
+    // Omni: 0 he winds up, 1 the slam (dir.y = how high the target goes, pegou = there is one), 2 he was stopped.
+    public static void omni(int id, int qual, Vec3 pos, Vec3 dir, boolean pegou) {
+        AtoOmni a = acha(AtoOmni.class, id);
+        if (qual == 2) {
+            if (a != null) {
+                a.corta(agora());
+            }
+            return;
+        }
+        if (a == null) {
+            if (!on()) {
+                return;
+            }
+            a = new AtoOmni(id, pos, new Vec3(dir.x, 0, dir.z).normalize(), agora());
+            poe(a);
+        }
+        if (qual == 1) {
+            a.bate(pos, dir, pegou ? (float) dir.y : 0, agora());
+        }
+    }
+
+    // One hop of it, from rock to rock.
+    public static void omniSalto(int id, int i, Vec3 de, Vec3 para) {
+        AtoOmni a = acha(AtoOmni.class, id);
+        if (a != null) {
+            a.salta(i, de, para);
+        }
+    }
+
+    // Virada de Mesa: it starts, or he was stopped.
+    public static void mesa(int id, boolean corta, Vec3 pos, Vec3 dir) {
+        if (!corta && on()) {
+            poe(new AtoMesa(id, pos, dir, agora()));
+        } else if (corta && acha(AtoMesa.class, id) != null) {
+            acha(AtoMesa.class, id).corta(agora());
+        }
+    }
+
+    // Espirro: 0 he pulls the air in, 1 the sneeze, 2 he was stopped.
+    public static void espirro(int id, int qual, Vec3 pos, Vec3 dir) {
+        AtoEspirro a = acha(AtoEspirro.class, id);
+        if (qual == 2) {
+            if (a != null) {
+                a.corta(agora());
+            }
+            return;
+        }
+        if (a == null) {
+            if (!on()) {
+                return;
+            }
+            a = new AtoEspirro(id, pos, dir, agora());
+            poe(a);
+        }
+        if (qual == 1) {
+            a.espirra(pos, dir, agora());
+        }
+    }
+
     // King Kong Gun (LuffyFx): the arm goes, then the fist gets there (pos = where).
     public static void kong(int id, boolean bateu, Vec3 pos, Vec3 frente) {
         if (!bateu) {
@@ -1255,7 +1386,8 @@ public final class UltCena {
             case "vila" -> new float[] {.72f, .74f, 1.05f};
             case "fim" -> new float[] {.78f, .68f, .55f};
             case "genki" -> new float[] {.28f, .68f, 1.15f};
-            case "soco" -> new float[] {.95f, .97f, 1};
+            case "soco", "sa_modo", "sa_mesa" -> new float[] {.95f, .97f, 1};
+            case "sa_omni", "sa_espirro" -> new float[] {1.1f, .95f, .6f};
             case "kong" -> new float[] {1.15f, .3f, .2f};
             case "kaminari" -> new float[] {1.15f, .92f, .42f};
             case "gigante", "luag5" -> new float[] {.38f, .78f, 1.15f};
@@ -1550,7 +1682,8 @@ public final class UltCena {
 
     private static void volume(UltAto x, String shader, Vals own, int w, int h) {
         // a small one only touches the piece of the screen its ball is on
-        float[] onde = x.bolaCerta() ? quadro(x.v, own.all("uVS") == null ? x.v.all("uVS") : own.all("uVS")) : null;
+        // (an act drawn in the preview's own space gives its ball in there, with its own way of looking at it)
+        float[] onde = x.bolaCerta() ? quadro(x.v, own.all("uVS") == null ? x.v.all("uVS") : own.all("uVS"), own.all("viewMatrix")) : null;
         if (onde != null && onde[2] <= onde[0]) {
             return;
         }
@@ -1581,14 +1714,14 @@ public final class UltCena {
 
     // The piece of the screen (0 to 1: left, bottom, right, top) the ball uVS can show on. Null = any of it; empty = none.
     static float[] quadro(Vals v) {
-        return quadro(v, v.all("uVS"));
+        return quadro(v, v.all("uVS"), null);
     }
 
-    private static float[] quadro(Vals v, float[] s) {
+    private static float[] quadro(Vals v, float[] s, float[] vista) {
         if (s == null) {
             return null;
         }
-        Vector3f c = new Matrix4f().set(v.all("viewMatrix")).transformPosition(new Vector3f(s[0], s[1], s[2]));
+        Vector3f c = new Matrix4f().set(vista == null ? v.all("viewMatrix") : vista).transformPosition(new Vector3f(s[0], s[1], s[2]));
         float r = s[3] * 1.02f, d = -c.z;
         if (d + r < .05f) {
             return new float[4];

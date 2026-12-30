@@ -59,6 +59,8 @@ public final class OpmFx {
         double prevT = -1, ghostT, armT;
         int target = -1, hopI = -1, levTick = -1;
         boolean landSnap, cut;
+        // the scene of the ults draws its air, its light and its dust (ult/AtoSaitama)
+        boolean nova;
         double[][] hops;
         double fPrev;
         Vec3 hitAt, hitDir;
@@ -176,12 +178,16 @@ public final class OpmFx {
                     }
                     if (kind == SubNet.OPM_SOCO) {
                         UltCena.soco(id, 2, pos, dir);
+                    } else {
+                        UltCena.espirro(id, 2, pos, dir);
                     }
                     return;
                 }
                 Frame f = Frame.of(pos, dir);
                 if (kind == SubNet.OPM_SOCO) {
                     UltCena.soco(id, b > 0.5f ? 1 : 0, f.origin(), f.forward());
+                } else {
+                    UltCena.espirro(id, b > 0.5f ? 1 : 0, f.origin(), f.forward());
                 }
                 if (m == null) {
                     m = new Move(kind, id, seed, now, f);
@@ -229,6 +235,7 @@ public final class OpmFx {
                 int seed = (int) a;
                 Move m = find(kind, id, seed);
                 if (c >= 1.5f) {
+                    UltCena.mesa(id, true, pos, dir);
                     if (m != null) {
                         drop(m);
                         MOVES.remove(m);
@@ -239,6 +246,7 @@ public final class OpmFx {
                 m = new Move(kind, id, seed, now, Frame.of(pos, dir));
                 m.breaks = c > 0.5f;
                 MOVES.add(m);
+                UltCena.mesa(id, false, m.f.origin(), m.f.forward());
                 EYES.put(id, now);
                 net.minecraft.core.BlockPos o = net.minecraft.core.BlockPos.containing(pos);
                 OpmBlocks.SLAB.start(o, (int) Math.round(dir.x), (int) Math.round(dir.z));
@@ -246,14 +254,19 @@ public final class OpmFx {
             case SubNet.OPM_SOCOS -> {
                 Move m = new Move(kind, id, 0, now, Frame.of(pos, dir));
                 m.target = (int) a;
+                m.nova = UltCena.saitama(0, id, pos, dir, 0);
                 MOVES.add(m);
             }
             case SubNet.OPM_FLASH -> {
-                FLASHES.add(new Flash(pos, a, now, (float) (rnd() * 10)));
+                // (the small one is the Counter's, a moment before the move itself is told)
+                boolean nova = UltCena.saitamaAcerto(id, pos, a) || b < 1 && a < 0.5f && UltCena.on();
+                if (!nova) {
+                    FLASHES.add(new Flash(pos, a, now, (float) (rnd() * 10)));
+                }
                 if (b >= 1) {
                     shock(pos, 0.8f, 0xFFF2D6, 0.4f);
                     lines(now);
-                    puff(pos, 14, 1.2);
+                    puff(pos, nova ? 5 : 14, 1.2);
                     shake(pos, b >= 2 ? 1.6 : 1.0);
                 }
                 // every skill's blow gets its impact frame (Stark 2026-11-11): the normal ones (last of the Socos, Gancho,
@@ -262,7 +275,11 @@ public final class OpmFx {
                     ScreenFx.impactFrame(b >= 2 ? new int[] {4, 3, 4, 3, 4} : new int[] {4, 3, 4}, 1, 0xFFFFFF, pos, 0);
                 }
             }
-            case SubNet.OPM_RING -> RINGS.add(new Ring(pos, a, b, now, (float) (rnd() * 10)));
+            case SubNet.OPM_RING -> {
+                if (!UltCena.saitamaAcerto(-1, pos, a)) {
+                    RINGS.add(new Ring(pos, a, b, now, (float) (rnd() * 10)));
+                }
+            }
             case SubNet.OPM_LAUNCH -> LAUNCHES.add(new Launch(id, pos, now, new Vec3[] {pos}));
             case SubNet.OPM_SERIO -> {
                 if (a > 1.5f) {
@@ -411,6 +428,7 @@ public final class OpmFx {
             return;
         }
         Vec3 at = who.position();
+        boolean nova = UltCena.saitamaSerio(id, at, who.getLookAngle());
         int top = Mth.floor(at.y) - 1;
         double R = OpmShape.WAKE_R;
         for (int x = Mth.floor(at.x - R); x <= Mth.floor(at.x + R); x++) {
@@ -422,7 +440,7 @@ public final class OpmFx {
                 if (st.isAir() || !st.getFluidState().isEmpty()) {
                     continue;
                 }
-                for (int j = 0; j < 2; j++) {
+                for (int j = 0; j < (nova ? 1 : 2); j++) {
                     Vec3 p = new Vec3(x + 0.5 + (rnd() - 0.5) * 0.6, top + 0.9, z + 0.5 + (rnd() - 0.5) * 0.6);
                     Vec3 out = new Vec3(p.x - at.x, 0, p.z - at.z).normalize();
                     OpmBlocks.spawn(st, p, new Vec3(out.x * (1 + rnd() * 3), 4 + rnd() * 7, out.z * (1 + rnd() * 3)), 0.15 + Math.pow(rnd(), 2) * 0.4, false, 0);
@@ -430,7 +448,9 @@ public final class OpmFx {
             }
         }
         shock(at.add(0, 1, 0), 3, 0xFFF2D6, 0.6f);
-        RINGS.add(new Ring(at, 10, 1.4f, now, (float) (rnd() * 10)));
+        if (!nova) {
+            RINGS.add(new Ring(at, 10, 1.4f, now, (float) (rnd() * 10)));
+        }
         shake(at, 1.2);
         lines(now);
     }
@@ -573,6 +593,17 @@ public final class OpmFx {
         }
     }
 
+    // The scene of the ults is drawing this serious move: the sky's own dark is its silence.
+    private static boolean cena(Move m) {
+        return UltCena.cobre(switch (m.kind) {
+            case SubNet.OPM_SOCO -> "opm.soco_serio";
+            case SubNet.OPM_MESA -> "opm.mesa";
+            case SubNet.OPM_ESPIRRO -> "opm.espirro";
+            case SubNet.OPM_OMNI -> "opm.omni";
+            default -> null;
+        });
+    }
+
     // A serious move's silence (sil 0..1), from its clock: on after the face turns, off silEnd seconds in.
     private static void silence(Move m, double t, double silEnd, double capEnd, String jp, String pt) {
         Vec3 o = m.f.origin();
@@ -580,7 +611,7 @@ public final class OpmFx {
             return;
         }
         double s = t < silEnd ? smooth((t - OpmShape.T_FACE) / 0.5) : 1 - smooth((t - silEnd) / 0.35);
-        if (s > sil && !(m.kind == SubNet.OPM_SOCO && UltCena.cobre("opm.soco_serio"))) {
+        if (s > sil && !cena(m)) {
             sil = (float) s;
             silAt = o;
         }
@@ -965,7 +996,7 @@ public final class OpmFx {
         Frame f = m.f;
         silence(m, t, OpmShape.MF, 1.35, "マジちゃぶ台返し", "caption.soulsbattlegrounds.opm.mesa");
         double L = OpmShape.HINGE, X = OpmShape.SLAB_X, Z0 = OpmShape.SLAB_Z0 - 0.5, T = OpmShape.SLAB_DEEP;
-        boolean close = near(f.origin(), 120);
+        boolean close = near(f.origin(), 120), cena = cena(m);
         if (t >= OpmShape.MG && t < OpmShape.MF) {
             double w = smooth((t - OpmShape.MG) / 0.3);
             if (rnd() < dt * 8) {
@@ -1013,7 +1044,7 @@ public final class OpmFx {
             shock(land, 9, 0xFFE8C8, 1.3f);
             whiteCut(land, now);
             double far = 2 * L - Z0;
-            for (int i = 0; i < 900; i++) {
+            for (int i = 0; i < (cena ? 450 : 900); i++) {
                 double x = -X - 2 + rnd() * (2 * X + 4), z = L + rnd() * (L - Z0), side = x < 0 ? -1 : 1;
                 double edge = Math.min(Math.min(Math.abs(x + X), Math.abs(x - X)), Math.min(Math.abs(z - L), Math.abs(z - far)));
                 double pw = (0.4 + rnd() * rnd() * 1.4) * (edge < 3 ? 1.3 : 0.6);
@@ -1024,7 +1055,7 @@ public final class OpmFx {
                         0.3 + Math.pow(rnd(), 2.2) * 2.0, false, 0);
             }
         }
-        if (t >= OpmShape.MC) {
+        if (t >= OpmShape.MC && !cena) {
             dustRing(f.world(0, T, L + (L - Z0) / 2), t - OpmShape.MC, 85, 2.8, m.seedDust, cam);
         }
     }
@@ -1035,7 +1066,7 @@ public final class OpmFx {
         Frame f = m.f;
         silence(m, t, OpmShape.EX + 0.2, 1.0, "マジくしゃみ", "caption.soulsbattlegrounds.opm.espirro");
         Vec3 H = f.world(0, 1.75, 0.3);
-        boolean close = near(f.origin(), 96);
+        boolean close = near(f.origin(), 96), cena = cena(m);
         if (prev < OpmShape.E1 && t >= OpmShape.E1) {
             say(m.id, 1);
         }
@@ -1085,7 +1116,7 @@ public final class OpmFx {
         }
         double F = OpmShape.snFront(tp);
         Matrix4f M = frame(f, cam);
-        if (tp < 3.9) {
+        if (tp < 3.9 && !cena) {
             OpmMesh.P p = OpmMesh.p(OpmMesh.SNEEZE);
             p.len = (float) Math.max(1, F);
             p.tp = (float) tp;
@@ -1094,8 +1125,10 @@ public final class OpmFx {
             p.alpha = (float) (1 - smooth((tp - 3.0) / 0.9));
             OpmMesh.queue(OpmMesh.Mesh.SNEEZE, M, p, OpmMesh.BOTH, 22);
         }
-        dustRing(f.origin(), tp, 70, 2.6, m.seedDust, cam);
-        clouds(f, 0, 230, 300 * (1 - Math.pow(1 - clamp((tp - 0.3) / 2.6, 0, 1), 2.4)) * (1 - smooth((tp - 7) / 3)), time, cam);
+        if (!cena) {
+            dustRing(f.origin(), tp, 70, 2.6, m.seedDust, cam);
+            clouds(f, 0, 230, 300 * (1 - Math.pow(1 - clamp((tp - 0.3) / 2.6, 0, 1), 2.4)) * (1 - smooth((tp - 7) / 3)), time, cam);
+        }
         // the fan of ground blown away
         if (F > m.fPrev) {
             for (double r = Math.max(3, m.fPrev); r < Math.min(F, OpmShape.SN_L); r += 0.5) {
@@ -1156,7 +1189,7 @@ public final class OpmFx {
         Vec3 look = caster.getViewVector(1).normalize();
         Vec3 chest = caster.getEyePosition().add(look.scale(2.2)).add(0, -0.2, 0);
         Frame body = Frame.of(caster.position(), fwd);
-        if (t >= ns0 && t < nsf) {
+        if (t >= ns0 && t < nsf && !m.nova) {
             m.ghostT += dt;
             if (m.ghostT > 0.03) {
                 m.ghostT = 0;
@@ -1170,7 +1203,7 @@ public final class OpmFx {
             }
             boolean last = i == OpmNormal.NSN - 1;
             // every punch: 3 arms at once, each lands where it reaches (a flash there)
-            for (int q = 0; q < 3; q++) {
+            for (int q = 0; q < (m.nova ? 0 : 3); q++) {
                 double side = rnd() < 0.5 ? -1 : 1;
                 Vec3 sh = body.world(side * (0.28 + rnd() * 0.3), 1.2 + rnd() * 0.55, 0.08 + rnd() * 0.22);
                 Vec3 aim = chest.add(body.dir((rnd() - 0.5) * 1.1, (rnd() - 0.4) * 1.3, -0.25));
@@ -1187,7 +1220,9 @@ public final class OpmFx {
             m.pu[s + 2] = last ? 1.8f : (float) (0.5 + rnd() * 0.5);
             if (last) {
                 m.big = 0;
-                FLASHES.add(new Flash(chest.add(fwd.scale(-0.45)), 1.1f, now, (float) (rnd() * 10)));
+                if (!m.nova) {
+                    FLASHES.add(new Flash(chest.add(fwd.scale(-0.45)), 1.1f, now, (float) (rnd() * 10)));
+                }
             } else {
                 shake(chest, 0.35);
             }
@@ -1202,7 +1237,7 @@ public final class OpmFx {
             }
         }
         // the corridor: comes with the punches, stretches and goes after the last
-        if (t >= ns0 - 0.05) {
+        if (t >= ns0 - 0.05 && !m.nova) {
             double fade, len, r0;
             if (m.big < 0) {
                 fade = smooth((t - ns0 + 0.05) / 0.1);
@@ -1297,31 +1332,38 @@ public final class OpmFx {
         m.aim = dir;
         m.hitDir = dir.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : dir.normalize();
         m.target = other;
+        boolean nova = m.nova = UltCena.saitama(sub, id, pos, dir, other);
         MOVES.add(m);
         switch (sub) {
             case 1 -> {
                 // Gancho: the ground round the target thrown up with it
-                burst(pos, 140, 22, 4, 0.4, null, 0);
+                burst(pos, nova ? 50 : 140, 22, 4, nova ? 0.5 : 0.4, null, 0);
                 shock(pos.add(0, 1.6, 0), 1.1f, 0xFFF2D6, 0.45f);
                 lines(now);
             }
             case 2 -> {
                 shock(pos.add(0, 1, 0).add(m.hitDir.scale(1.5)), 1.1f, 0xFFF2D6, 0.45f);
-                RINGS.add(new Ring(pos.add(m.hitDir.scale(1.5)), 5, 0.7f, now, (float) (rnd() * 10)));
+                if (!nova) {
+                    RINGS.add(new Ring(pos.add(m.hitDir.scale(1.5)), 5, 0.7f, now, (float) (rnd() * 10)));
+                }
                 lines(now);
             }
             case 4 -> lines(now);
             case 5 -> {
-                FLASHES.add(new Flash(pos, 0.7f, now, (float) (rnd() * 10)));
+                if (!nova) {
+                    FLASHES.add(new Flash(pos, 0.7f, now, (float) (rnd() * 10)));
+                }
                 shake(pos, 1.0);
                 shock(pos, 0.9f, 0xE6F3FF, 0.4f);
                 lines(now);
             }
             case 7 -> {
-                FLASHES.add(new Flash(pos.add(0, 0.3, 0), 1.0f, now, (float) (rnd() * 10)));
+                if (!nova) {
+                    FLASHES.add(new Flash(pos.add(0, 0.3, 0), 1.0f, now, (float) (rnd() * 10)));
+                }
                 impact(pos, 3);
                 shake(pos, 2);
-                burst(pos, 70, 10, 4, 0.35, null, 0);
+                burst(pos, nova ? 30 : 70, 10, 4, 0.35, null, 0);
                 shock(pos.add(0, 0.6, 0), 1.2f, 0xFFF2D6, 0.4f);
                 double rr = OpmNormal.PJ_R + 2;
                 OpmBlocks.remember(Frame.of(pos, dir), -rr, rr, -rr, rr, (x, z) -> x * x + z * z < rr * rr);
@@ -1340,7 +1382,7 @@ public final class OpmFx {
                     OpmBlocks.spawn(OpmBlocks.stateAt(x, z, rnd() < 0.4), new Vec3(x, y, z),
                             new Vec3(Math.cos(g) * (1 + rnd() * 4), 7 + rnd() * 14 * (1 - r / R * 0.5), Math.sin(g) * (1 + rnd() * 4)), 0.8 + rnd() * 1.6, false, 0);
                 }
-                for (int j = 0; j < 420; j++) {
+                for (int j = 0; j < (nova ? 60 : 420); j++) {
                     double g = rnd() * 6.283, r = Math.sqrt(rnd()) * R, x = pos.x + Math.cos(g) * r, z = pos.z + Math.sin(g) * r;
                     OpmBlocks.spawn(OpmBlocks.stateAt(x, z, rnd() < 0.3), new Vec3(x, pos.y, z),
                             new Vec3(Math.cos(g) * (2 + rnd() * 6), 8 + rnd() * 18, Math.sin(g) * (2 + rnd() * 6)), 0.1 + Math.pow(rnd(), 2) * 0.6, false, 0.3);
@@ -1369,7 +1411,7 @@ public final class OpmFx {
         switch (m.seed) {
             case 1 -> {
                 // the spiral column: up 26 blocks, its front up in 0.3 s
-                if (t < 1.0) {
+                if (t < 1.0 && !m.nova) {
                     float sc = (float) (2.2 + 1.2 * smooth(t / 0.5));
                     OpmMesh.P p = OpmMesh.p(OpmMesh.HELIX);
                     p.fwd = (float) smooth(t / 0.3);
@@ -1382,7 +1424,7 @@ public final class OpmFx {
             }
             case 2 -> {
                 // the crescent flying 15 blocks over the ground, and the groove it opens (16 blocks in 0.4 s)
-                if (t < 0.6) {
+                if (t < 0.6 && !m.nova) {
                     double k = smooth(t / 0.45);
                     float sc = (float) (1.3 + 2.2 * k);
                     OpmMesh.P p = OpmMesh.p(OpmMesh.CRESCENT);
@@ -1394,7 +1436,7 @@ public final class OpmFx {
                 double front = 16 * smooth(t / 0.4);
                 for (; m.fPrev < front; m.fPrev += 1) {
                     double z = 1.5 + m.fPrev;
-                    for (int j = 0; j < 8; j++) {
+                    for (int j = 0; j < (m.nova ? 2 : 8); j++) {
                         double sd = rnd() < 0.5 ? -1 : 1;
                         Vec3 at = f.world(sd * (0.6 + rnd() * 1.2), 0.1, z + rnd());
                         OpmBlocks.spawn(OpmBlocks.stateAt(at.x, at.z, false), at, f.dir(sd * (3 + rnd() * 6), 3 + rnd() * 7, 4 + rnd() * 6),
@@ -1404,7 +1446,7 @@ public final class OpmFx {
             }
             case 3, 4 -> {
                 // the snap of air: a ball of spikes that opens and is gone in 0.3 s
-                if (t < 0.32) {
+                if (t < 0.32 && !m.nova) {
                     double s = 0.2 + (m.seed == 3 ? 0.9 : 3.4) * smooth(t / 0.18);
                     OpmMesh.P p = OpmMesh.p(OpmMesh.SNAP);
                     p.life = (float) clamp(t / 0.32, 0, 1);
@@ -1415,7 +1457,7 @@ public final class OpmFx {
             case 5 -> {
                 // the fist of wind: 40 blocks a second for 25, the ground under it torn up where it runs low
                 double len = OpmNormal.SN_LEN, z = Math.min(len, 40 * t);
-                if (t < len / 40 + 0.25) {
+                if (t < len / 40 + 0.25 && !m.nova) {
                     OpmMesh.P p = OpmMesh.p(OpmMesh.WIND_FIST);
                     p.life = (float) clamp((t - len / 40) / 0.25, 0, 1);
                     p.t = (float) time;
@@ -1431,7 +1473,7 @@ public final class OpmFx {
                     if (at.y - gy > 2.5 || at.y - gy < -1) {
                         continue;
                     }
-                    for (int j = 0; j < 5; j++) {
+                    for (int j = 0; j < (m.nova ? 1 : 5); j++) {
                         double sd = rnd() < 0.5 ? -1 : 1;
                         Vec3 side = new Vec3(dir.z, 0, -dir.x).normalize();
                         Vec3 g = new Vec3(at.x, gy + 0.1, at.z).add(side.scale(sd * rnd() * 1.2));
@@ -1446,7 +1488,7 @@ public final class OpmFx {
                 double up = OpmNormal.PJ_UP / 20.0, land = (m.target > 0 ? m.target : OpmNormal.PJ_LAND) / 20.0;
                 Vec3 from = pos.subtract(m.aim);
                 if (prev < up && t >= up) {
-                    burst(from, 60, 12, 5, 0.3, null, 0);
+                    burst(from, m.nova ? 20 : 60, 12, 5, 0.3, null, 0);
                     shake(from, 1.2);
                     shock(from.add(0, 0.5, 0), 0.9f, 0xFFF2D6, 0.4f);
                 }
@@ -1463,7 +1505,7 @@ public final class OpmFx {
                 double R = OpmNormal.PJ_R * smooth(t / 0.5);
                 if (t < 0.6) {
                     Minecraft mc = Minecraft.getInstance();
-                    int n = (int) (dt * 260);
+                    int n = (int) (dt * (m.nova ? 70 : 260));
                     for (int j = 0; j < n; j++) {
                         double g = rnd() * 6.283, r = R * (0.85 + rnd() * 0.15), x = pos.x + Math.cos(g) * r, z = pos.z + Math.sin(g) * r;
                         double y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
@@ -1480,6 +1522,9 @@ public final class OpmFx {
             }
             case 8 -> {
                 // the dust ring and the dome of air off the blown ground
+                if (m.nova) {
+                    return;
+                }
                 dustRing(pos, t, OpmNormal.PJ_R + 4, 1.3, m.seedDust, cam);
                 double dl = clamp(t / 0.9, 0, 1);
                 if (dl < 1) {
@@ -1512,6 +1557,7 @@ public final class OpmFx {
     private static void omni(int id, Vec3 pos, Vec3 dir, int seed, int caught, int phase, double now) {
         Minecraft mc = Minecraft.getInstance();
         Move m = find(SubNet.OPM_OMNI, id, seed);
+        UltCena.omni(id, phase, pos, dir, caught >= 0);
         if (phase == 2) {
             if (m != null) {
                 omniDrop(m);
@@ -1539,9 +1585,12 @@ public final class OpmFx {
         lines(now);
         shock(pos.add(0, 0.5, 0), 3, 0xFFF2D6, 0.7f);
         whiteCut(pos, now);
-        burst(pos, 420, 40, 10, 0.7, null, 0);
-        RINGS.add(new Ring(pos, 44, 1.8f, now, (float) (rnd() * 10)));
-        RINGS.add(new Ring(pos, (float) OpmOmni.CRATER_R, 0.8f, now, (float) (rnd() * 10)));
+        boolean cena = cena(m);
+        burst(pos, cena ? 200 : 420, 40, 10, 0.7, null, 0);
+        if (!cena) {
+            RINGS.add(new Ring(pos, 44, 1.8f, now, (float) (rnd() * 10)));
+            RINGS.add(new Ring(pos, (float) OpmOmni.CRATER_R, 0.8f, now, (float) (rnd() * 10)));
+        }
         if (caught < 0) {
             m.slamOnly = true;
             return;
@@ -1623,7 +1672,7 @@ public final class OpmFx {
         }
         Vec3 oc = m.oc;
         Entity target = mc.level.getEntity(m.target);
-        boolean seen = near(oc, 160) || close;
+        boolean seen = near(oc, 160) || close, cena = cena(m);
         // the rocks
         for (Rock r : m.rocks) {
             if (r.free) {
@@ -1693,15 +1742,26 @@ public final class OpmFx {
                 double pr = h / (double) (OpmOmni.OHN - 1);
                 Rock r = m.hopR.get(h);
                 Vec3 to = onRock(m, r, t), from = h == 0 ? m.hopFrom : onRock(m, m.hopR.get(h - 1), t);
-                beam(from, to, 0.25 + rnd() * 0.3, 0.9 + rnd() * 0.6);
                 r.jolt = 1;
-                FLASHES.add(new Flash(to, (float) (1.0 + rnd() * 0.7), now, (float) (rnd() * 10)));
+                if (cena) {
+                    UltCena.omniSalto(m.id, h, from, to);
+                } else {
+                    beam(from, to, 0.25 + rnd() * 0.3, 0.9 + rnd() * 0.6);
+                    FLASHES.add(new Flash(to, (float) (1.0 + rnd() * 0.7), now, (float) (rnd() * 10)));
+                }
                 shake(oc, 0.45);
                 for (int j = 0; j < 4; j++) {
                     OpmBlocks.spawn(OpmBlocks.stateAt(to.x, to.z, true), to, new Vec3((rnd() - 0.5) * 12, (rnd() - 0.5) * 12, (rnd() - 0.5) * 12),
                             0.15 + rnd() * 0.4, false, 0.6);
                 }
                 float life = (float) Mth.lerp(pr, 0.8, 2.4);
+                if (cena) {
+                    // one instant of him crouched on each rock; the light says the rest
+                    if (seen) {
+                        OpmGhosts.crouch(m.id, to, oc, 0.95f, (float) Mth.lerp(pr, 0.2, 0.35));
+                    }
+                    continue;
+                }
                 if (seen) {
                     // on the rock: crouched, ready for the next hop; mid-beam: Stark's dive, already aimed at the target
                     OpmGhosts.crouch(m.id, to, oc, 0.95f, life);
@@ -1712,7 +1772,7 @@ public final class OpmFx {
                 Vec3 tc = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : oc;
                 FLASHES.add(new Flash(tc.add((rnd() - 0.5) * 1.5, (rnd() - 0.5) * 1.5, (rnd() - 0.5) * 1.5), 0.6f, now, (float) (rnd() * 10)));
             }
-            if (seen) {
+            if (seen && !cena) {
                 double sk = smooth((t - OpmOmni.OH0) / 1.2);
                 vig = Math.max(vig, (float) (0.75 * sk));
                 if (0.55 * sk > sil) {
@@ -1735,7 +1795,8 @@ public final class OpmFx {
                 }
             }
             if (seen) {
-                double rad = Mth.lerp(smooth(k), 16, 2.6);
+                // the new ones come in like the page's: slow far away, all at once at the end
+                double rad = cena ? 2.6 + 17 * Math.pow(1 - clamp((t - OpmOmni.OR + 0.5) / 0.5, 0, 1), 1.5) : Mth.lerp(smooth(k), 16, 2.6);
                 for (int j = 0; j < 50; j++) {
                     double kk = clamp((t - OpmOmni.OHF - m.ringAt[j]) / 0.25, 0, 1);
                     if (kk > 0) {
@@ -1743,8 +1804,8 @@ public final class OpmFx {
                         OpmGhosts.dive(m.id, oc.add(d.scale(Math.max(1.6, rad - 1.2))), d.reverse(), (float) (0.85 * kk), 0);
                     }
                 }
-                vig = Math.max(vig, 0.8f);
-                if (0.55f > sil) {
+                vig = Math.max(vig, cena ? 0 : 0.8f);
+                if (0.55f > sil && !cena) {
                     sil = 0.55f;
                     silAt = oc;
                 }
@@ -1753,7 +1814,7 @@ public final class OpmFx {
         if (prev < OpmOmni.OR && t >= OpmOmni.OR) {
             impact(oc, 3);
             shake(oc, 5);
-            if (m.ringDir != null) {
+            if (m.ringDir != null && !cena) {
                 for (Vec3 d : m.ringDir) {
                     FLASHES.add(new Flash(oc.add(d.scale(2.0)), (float) (1.4 + rnd()), now, (float) (rnd() * 10)));
                 }
@@ -1762,7 +1823,7 @@ public final class OpmFx {
         if (t >= OpmOmni.OR) {
             double b = t - OpmOmni.OR;
             // the pressure of the 50's punch: a shell with waves running out, torn by noise as it grows
-            if (b < 1.4) {
+            if (b < 1.4 && !cena) {
                 double e = 1 - Math.pow(1 - clamp(b / 0.7, 0, 1), 3);
                 OpmMesh.P p = OpmMesh.p(OpmMesh.BOOM);
                 p.life = (float) clamp(b / 1.4, 0, 1);
@@ -1772,7 +1833,9 @@ public final class OpmFx {
             // it reaches the ground below: a ring of dust, the ground thrown out (the server sinks it and fells the trees)
             if (b > 0.35) {
                 double g = b - 0.35;
-                dustRing(slam, g, 90, 2.2, m.seedDust, cam);
+                if (!cena) {
+                    dustRing(slam, g, 90, 2.2, m.seedDust, cam);
+                }
                 if (!m.boomGround) {
                     m.boomGround = true;
                     shake(slam, 3);
@@ -1804,7 +1867,7 @@ public final class OpmFx {
                 Vec3 o = new Vec3(r.d.px, r.d.py, r.d.pz).subtract(oc).normalize();
                 OpmBlocks.release(r.d, o.scale(45 + rnd() * 60), 0.15, 3);
             }
-            for (int j = 0; j < 400; j++) {
+            for (int j = 0; j < (cena ? 160 : 400); j++) {
                 Vec3 o = new Vec3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize();
                 OpmBlocks.spawn(OpmBlocks.stateAt(oc.x, oc.z, true), oc.add(o.scale(rnd() * 4)), o.scale(20 + rnd() * 50), 0.15 + Math.pow(rnd(), 2) * 0.9, false,
                         0.25);
@@ -1812,7 +1875,7 @@ public final class OpmFx {
         }
         if (t >= OpmOmni.OF) {
             double b = t - OpmOmni.OF;
-            if (b < 1.1) {
+            if (b < 1.1 && !cena) {
                 KiMesh.P p = KiMesh.p(KiMesh.BLAST);
                 p.life = (float) clamp(b / 1.1, 0, 1);
                 p.seed = m.seedTube;
@@ -1821,21 +1884,25 @@ public final class OpmFx {
                 KiMesh.queue(KiMesh.Mesh.BLAST, KiMesh.sphere(oc.subtract(cam).toVector3f(), (float) (1 + 26 * (1 - Math.pow(1 - clamp(b / 0.4, 0, 1), 3)))), p,
                         KiMesh.BOTH, 14);
             }
-            if (seen) {
+            if (seen && !cena) {
                 vig = Math.max(vig, (float) (0.8 * (1 - smooth(b / 1.5))));
             }
             // the way back: the same beam of light as on the rocks, from the target down to where he stood (no teleport)
             if (prev - OpmOmni.OF < OpmOmni.BACK0 && b >= OpmOmni.BACK0) {
                 Vec3 to = m.home.add(0, 1.2, 0);
-                beam(oc, to, 0.7, 1.4);
-                beam(oc.add(0.6, 0, 0), to, 0.3, 1.1);
+                if (!cena) {
+                    beam(oc, to, 0.7, 1.4);
+                    beam(oc.add(0.6, 0, 0), to, 0.3, 1.1);
+                }
                 for (int j = 1; j <= 5; j++) {
                     Vec3 q = oc.lerp(to, j / 6.0), d = to.subtract(q).normalize();
                     OpmGhosts.dive(m.id, q, d, (float) (0.5 + 0.08 * j), (float) (0.5 + 0.1 * j));
                 }
-                FLASHES.add(new Flash(to, 1.6f, now, (float) (rnd() * 10)));
+                if (!cena) {
+                    FLASHES.add(new Flash(to, 1.6f, now, (float) (rnd() * 10)));
+                }
                 shake(to, 1.5);
-                burst(m.home, 120, 12, 6, 0.4, null, 0);
+                burst(m.home, cena ? 40 : 120, 12, 6, 0.4, null, 0);
                 shock(to, 1.2f, 0xE6F3FF, 0.4f);
             }
         }

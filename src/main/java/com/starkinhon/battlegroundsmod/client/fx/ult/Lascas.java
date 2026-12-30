@@ -30,6 +30,11 @@ final class Lascas {
 
     // Round a point of the ground: how many, how far out, when the first one starts (each later the further it is).
     Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca) {
+        this(semente, meio, quantas, raio, comeca, 1, 1);
+    }
+
+    // tam, alto: smaller stones that don't go so high (1 = the big attacks')
+    Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca, float tam, float alto) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -48,7 +53,7 @@ final class Lascas {
             if (b.isAir() || !b.getFluidState().isEmpty()) {
                 continue;
             }
-            pedras.add(new Pedra(b, new Vec3(x + .5, y + .5, z + .5), comeca + n + (float) l * .012f, h, s, g0, g1, g2, LevelRenderer.getLightColor(level, p.above())));
+            pedras.add(new Pedra(b, new Vec3(x + .5, y + .5, z + .5), comeca + n * alto + (float) l * .012f, h * alto, s * tam, g0, g1, g2, LevelRenderer.getLightColor(level, p.above())));
         }
     }
 
