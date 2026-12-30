@@ -365,8 +365,8 @@ public final class DbCommon {
             event.setCanceled(true);
             Vec3 side = SubCommon.flat(target.position().subtract(attacker.position())).cross(new Vec3(0, 1, 0));
             Vec3 c = Combat.center(target);
-            SubNet.send(level, SubNet.STREAK, 0, c.add(side.scale(0.5)).add(target.position().subtract(attacker.position()).normalize().scale(-1)),
-                    target.position().subtract(attacker.position()).normalize().scale(1.4), 0.25f, Db.WHITE, 6);
+            GokuNet.velho(() -> SubNet.send(level, SubNet.STREAK, 0, c.add(side.scale(0.5)).add(target.position().subtract(attacker.position()).normalize().scale(-1)),
+                    target.position().subtract(attacker.position()).normalize().scale(1.4), 0.25f, Db.WHITE, 6));
             // Both see it was a dodge (test with friends, 2026-11-25: the 60% was invisible, the blow just "did nothing").
             MoveSound.loose(level, c, ModSounds.KAME_ESQUIVA, 1, MoveSound.vary());
             SubCommon.warn(target, "kame.suiken_dodge");
@@ -378,7 +378,9 @@ public final class DbCommon {
             long now = level.getGameTime();
             if (attacker instanceof LivingEntity enemy && (last == null || now - last >= 10)) {
                 LAST_COUNTER.put(target.getId(), now);
-                Kame.palm(target, level, enemy);
+                Kame.palm(target, level, enemy, true);
+            } else if (attacker instanceof LivingEntity enemy) {
+                Kame.palmaCena(target, level, enemy, true, false);
             }
             return;
         }
