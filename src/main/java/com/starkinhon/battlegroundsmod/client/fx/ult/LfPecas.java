@@ -705,6 +705,14 @@ class LfPecas extends G5Pecas {
         }
     }
 
+    // His giant hands take the night like the arm they end.
+    @Override
+    Peca mao(Pele pele, boolean punho) {
+        Peca p = super.mao(pele, punho);
+        p.u.set("uAmb", -.30f, -.28f, -.12f);
+        return p;
+    }
+
     // His open hand gone black (the Leo Bazooka).
     Peca maoHaki(double sem) {
         Peca p = new Peca("luffy_haki", forma("palma", G5Pecas::palmaG), UltGl.SOLIDA, 0, false);
