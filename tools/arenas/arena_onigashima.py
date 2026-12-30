@@ -26,26 +26,19 @@ def _strata(g, ax):
     return ids[k]
 
 def _floor(g, X, Z, xs, zs):
-    """The paving: pale stone (dark fighters and coloured techniques both stand out on it), a sun in the middle, broad
-    rings and ribs that tell where one stands, burnt scars of the old fight. All of it flat."""
+    """The paving: pale stone (dark fighters and coloured techniques both stand out on it), broad rings that
+    tell where one stands, cracks of the old fight. All of it flat (Stark 2026-12-29: no sun in the middle)."""
     r = np.hypot(X, Z); a = np.arctan2(Z, X); I = g.id
     n = fbm(xs, np.array([0.]), zs, 11, 3, 5)[:, 0, :]; n2 = fbm(xs, np.array([0.]), zs, 26, 3, 6)[:, 0, :]
     course = np.floor(r / 5).astype(int); per = np.maximum(8, np.round(course * 5 * 2 * math.pi / 8)); slab = np.floor((a / (2 * math.pi) + course * .37) * per)
     tone = np.sin(slab * 12.9898 + course * 78.233) * 43758.5453; tone = tone - np.floor(tone)
     f = np.where(tone < .72, I('smooth_stone'), np.where(tone < .88, I('stone'), I('polished_andesite')))
     f = np.where(n > .46, I('andesite'), f)
-    # the sun: a disc and sixteen curved flames, in warm stone
-    tw = (a + r * .021) / (2 * math.pi) * 16; q = np.abs(tw - np.round(tw)) * 2
-    lon = np.where(np.floor(tw + .5).astype(int) % 2 == 0, 33., 25.)
-    ray = (r > 13) & (q < .82 * (1 - (r - 13) / (lon - 13)))
-    f = np.where(ray, np.where(q < .40 * (1 - (r - 13) / (lon - 13)), I('smooth_red_sandstone'), I('orange_terracotta')), f)
-    f = np.where((r < 13) & (r >= 11.4), I('red_terracotta'), f); f = np.where(r < 11.4, I('smooth_sandstone'), f)
-    f = np.where((r < 7.4) & (r > 6.2), I('orange_terracotta'), f)
     for r0, w in ((37, 1.1), (54, 1.1), (69.5, 2.0)):
         f = np.where(np.abs(r - r0) < w, I('polished_deepslate') if r0 < 60 else I('red_terracotta'), f)
     # scars: only the colour of the stone changes
     cr = np.abs(fbm(xs, np.array([0.]), zs, 34, 3, 9)[:, 0, :])
-    f = np.where((cr < .012) & (r > 39) & (n2 > .12), I('cobbled_deepslate'), f)
+    f = np.where((cr < .012) & (r > 8) & (n2 > .12), I('cobbled_deepslate'), f)
     f = np.where((r > 72), np.where(n > .1, I('andesite'), np.where(n > -.2, I('stone'), I('cobblestone'))), f)
     return f.astype(np.uint16)
 
