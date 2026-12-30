@@ -3,7 +3,7 @@
   "skill": "madara.mangekyo",
   "nome": "Mangekyo",
   "tempo": {
-    "atrasoTicks": 40
+    "atrasoTicks": 17
   },
   "forma": {
     "tipo": "linha",
@@ -23,7 +23,7 @@
     "duracaoTicks": 50,
     "aproximarTicks": 19,
     "voltarTicks": 15,
-    "particulasTicks": 20,
+    "particulasTicks": 17,
     "distanciaInicio": 3,
     "distanciaFim": 0.6,
     "altura": 0.05,
@@ -73,16 +73,12 @@
       "tipo": "impactFrame",
       "momento": "particulas",
       "sequencia": [
-        "mangaInvertido",
-        "nada",
-        "mangaInvertido",
-        "cor",
-        "mangaInvertido",
-        "nada"
+        "preto",
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#d10a0a",
-      "alcance": 30
+      "alcance": 45
     },
     {
       "tipo": "clarao",

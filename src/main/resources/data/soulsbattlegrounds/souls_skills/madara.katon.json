@@ -30,7 +30,7 @@
   },
   "camadas": {
     "inicio": {
-      "ativa": true,
+      "ativa": false,
       "particula": "chama",
       "emissor": "explosao",
       "quantidade": 39,
@@ -63,7 +63,7 @@
       ]
     },
     "fumaca": {
-      "ativa": true,
+      "ativa": false,
       "particula": "fumaca_grande",
       "emissor": "ponta",
       "quantidade": 5,
@@ -72,7 +72,7 @@
       "altura": 2
     },
     "lava": {
-      "ativa": true,
+      "ativa": false,
       "particula": "lava",
       "emissor": "ponta",
       "quantidade": 5,
@@ -159,12 +159,7 @@
       "tipo": "impactFrame",
       "momento": "explosao",
       "sequencia": [
-        "branco",
-        "cor",
-        "invertido",
-        "manga",
-        "cor",
-        "branco"
+        "preto"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff5a10",

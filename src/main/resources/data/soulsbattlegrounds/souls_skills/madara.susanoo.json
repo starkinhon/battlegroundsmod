@@ -99,12 +99,7 @@
     {
       "tipo": "impactFrame",
       "momento": "agarrar",
-      "sequencia": [
-        "cor",
-        "manga",
-        "invertido",
-        "manga"
-      ],
+      "sequencia": ["preto", "negativo"],
       "ticksPorQuadro": 1,
       "cor": "#38bdff",
       "alcance": 40
@@ -160,12 +155,7 @@
     {
       "tipo": "impactFrame",
       "momento": "arremesso",
-      "sequencia": [
-        "branco",
-        "invertido",
-        "manga",
-        "branco"
-      ],
+      "sequencia": ["preto", "negativo"],
       "ticksPorQuadro": 1,
       "cor": "#38bdff",
       "alcance": 40

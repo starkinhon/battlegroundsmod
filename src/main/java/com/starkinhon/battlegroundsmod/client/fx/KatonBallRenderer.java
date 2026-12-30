@@ -30,6 +30,7 @@ public final class KatonBallRenderer {
     }
 
     public static void update(int id, int caster, int mode, Vec3 pos, Vec3 velocity, float radius, float maxRadius, int ticks) {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.bola(id, caster, mode, pos, velocity, radius, maxRadius, ticks);
         if (mode == 2) {
             BALLS.remove(id);
             return;
@@ -58,6 +59,10 @@ public final class KatonBallRenderer {
             return;
         }
         BALLS.values().removeIf(b -> b.mode() == 1 && (b.clock().dead() || b.clock().peek(now - b.start()) > b.ticks() + 2) || now - b.start() > 20 * 60);
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre("madara.katon_gigante")) {
+            // the new look draws them
+            return;
+        }
         for (var entry : BALLS.entrySet()) {
             Ball b = entry.getValue();
             float age = (float) (now - b.start());

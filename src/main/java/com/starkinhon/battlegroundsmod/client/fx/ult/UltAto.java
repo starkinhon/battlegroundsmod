@@ -70,6 +70,10 @@ abstract class UltAto {
         cc = th < 0 ? 1 : 1 - su(th / 1.3f);
     }
 
+    // Once a frame, right before it is drawn: what adds up its own steps counts them here.
+    void passa(double agora) {
+    }
+
     // The server's moment is here: what comes next is counted from it, however late the packet was.
     void acerta(double agora, float quando) {
         nasceu = agora - quando;
@@ -150,6 +154,21 @@ abstract class UltAto {
     // It takes its place in the line of the small ones by distance, though it has a sky of its own.
     boolean naFila() {
         return camada();
+    }
+
+    // The ball uVS holds all of its volume: only the piece of the screen it shows on is worked out.
+    boolean bolaCerta() {
+        return naFila();
+    }
+
+    // It still goes on but touches nothing of the world now: only its pieces are drawn, straight on the game's picture.
+    boolean quieto() {
+        return false;
+    }
+
+    // Several small volumes of the same shader, each with its own numbers and its own ball uVS (null = just the one).
+    java.util.List<Vals> muitos() {
+        return null;
     }
 
     // Both lights of the scene are its own.

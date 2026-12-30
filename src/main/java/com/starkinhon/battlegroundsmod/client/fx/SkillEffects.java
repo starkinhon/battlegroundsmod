@@ -41,6 +41,7 @@ public final class SkillEffects {
             BattlegroundsMod.LOGGER.warn("No effects for {}", skill, e);
             return;
         }
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.momento(skill, momento, pos, dir, entity, ticks);
         if (efeitos == null) {
             return;
         }
@@ -203,7 +204,7 @@ public final class SkillEffects {
     }
 
     // "branco", "cor", "invertido", "manga", "mangaInvertido", and the Black Flash's "bfInvertido", "bfManga", "bfVermelho",
-    // "bfVermelhoInvertido"; anything else is a normal frame in between.
+    // "bfVermelhoInvertido", and the plain "preto" and "negativo"; anything else is a normal frame in between.
     private static int[] modes(List<String> sequencia) {
         if (sequencia == null || sequencia.isEmpty()) {
             return new int[] {0, 2, 1, 3, 4, 0};
@@ -222,6 +223,9 @@ public final class SkillEffects {
                 case "bfManga" -> 7;
                 case "bfVermelho" -> 8;
                 case "bfVermelhoInvertido" -> 9;
+                // black and white, nothing else (Madara's)
+                case "preto" -> 23;
+                case "negativo" -> 24;
                 default -> -1;
             };
         }

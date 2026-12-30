@@ -38,6 +38,16 @@ public abstract class LevelRendererMixin {
             net.minecraft.world.level.block.state.BlockState oldState, net.minecraft.world.level.block.state.BlockState newState, int flags,
             CallbackInfo ci) {
         com.starkinhon.battlegroundsmod.client.fx.ShibuyaAirFx.blockChanged(pos);
+        // the blocks the Izanami puts back come flying in
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.bloco(pos, oldState, newState);
+    }
+
+    // Caught in Madara's Mangekyo: the world goes dark on its own terms there (cena_madara) and the sky must stay.
+    @Inject(method = "doesMobEffectBlockSky", at = @At("HEAD"), cancellable = true, require = 0)
+    private void soulsbattlegrounds$mangekyoSky(net.minecraft.client.Camera camera, CallbackInfoReturnable<Boolean> cir) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cega()) {
+            cir.setReturnValue(false);
+        }
     }
 
     // Under Shenlong's storm the Mine's flat clouds would hang in front of the storm sky (it is drawn at the far plane).

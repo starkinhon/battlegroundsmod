@@ -7,4 +7,9 @@ uniform float uT,uBr,uLuz,uAlc,uDark,uRedem,uFrente,uOnda,uOndaF,uBrasa,uR,uBura
 uniform int uForma; uniform vec3 uEixo,uAmb,uFogD,uFogE,uBola2,uCorL2,uSombD,uOndaC,uQ1,uQ2; uniform vec4 uSomb; uniform float uRacha,uRachaF,uRaso,uEsc,uDes,uTinge,uCinza,uLuz2,uAlc2,uSombF,uTreme;
 float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float ss(float a,float b,float x){ return smoothstep(a,b,x); }
-uniform float uK; in vec3 vW; in float vI_; out vec4 o; void main(){ float ag=uK-vI_; if(ag<0.) discard; ag*=1.; float q=h1(floor(vW+.001)+7.), v=texture(uN3,floor(vW*4.+.01)/4.*.085).g, veio=pot(1.-abs(v-.5)*2.,9.); float k=.9*exp(-ag*(1.1+.7*q)); float a=k*(.3+.35*q); vec3 c=mix(vec3(.05,.05,.06),vec3(1.,1.,1.04),k)*a+vec3(.62,.62,.65)*veio*k*1.2+vec3(1.,1.,1.04)*exp(-ag*9.)*.3; o=vec4(c,clamp(a+k*.25*veio,0.,1.)); if(a<.01) discard; }
+
+float gn(vec3 p){ return (texture(uN3,p*.125).r-.5)*2.47; }
+const mat3 ROT=mat3(0.00,0.80,0.60,-0.80,0.36,-0.48,-0.60,-0.48,0.64);
+float fbm3(vec3 p){ float s=0.,w=.5; for(int q=0;q<3;q++){ s+=w*gn(p); p=ROT*p*2.03; w*=.5; } return s; }
+float fbm4(vec3 p){ float s=0.,w=.5; for(int q=0;q<4;q++){ s+=w*gn(p); p=ROT*p*2.03; w*=.5; } return s; }
+uniform vec3 uEc;  in vec3 vW,vN,vO; out vec4 o; void main(){ vec3 n=normalize(vN), v=normalize(uCam-vW); float f=1.-abs(dot(n,v)); float a=gn(vW*vec3(2.1,1.3,2.1)+vec3(0.,-uT*.5,uEc.x*7.))*.7+gn(vW*vec3(5.6,3.2,5.6)+vec3(0.,-uT*.9,uEc.x*3.))*.45; float k=a+.62-uEc.y*1.5-(1.-uEc.z)*1.4; if(k<0.) discard; float b=ss(.20,.10,k); float ve=pot(max(0.,1.-abs(a-.08)*3.2),3.); vec3 c=mix(vec3(.10,.004,.010),vec3(.62,.012,.02),ve); c=mix(c,vec3(1.,.13,.07),max(b,ss(.62,.8,f)*.7)); o=vec4(c,1.); }

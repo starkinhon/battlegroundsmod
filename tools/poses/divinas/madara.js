@@ -123,18 +123,18 @@ const SKILLS = [
         { t: 86, ...REPOUSO, hip: [0, 12, 3], fr: [-2, 0, 3], fl: [2, 0, 3], ease: 'inout' });
       return k;
     })() },
-  { id: 'madara.mangekyo_olhar', nome: 'Mangekyo', tecla: 'X', fim: 58, livre: 50, nova: 1, alvo: 1,
-    marcas: [{ t: 20, n: 'olhos acendem', hit: 1 }, { t: 40, n: 'a maldição pega', hit: 1 }],
+  { id: 'madara.mangekyo_olhar', nome: 'Mangekyo', tecla: 'X', fim: 55.5, livre: 50, nova: 1, alvo: 1,
+    marcas: [{ t: 15, n: 'olhos acendem', hit: 1 }, { t: 17, n: 'a maldição pega', hit: 1 }],
     chaves: [
       { t: 0, ...PE, hip: [0, 11.8, 0], lean: 5, hp: 14, ra: [6, -80], la: [-6, -80] },
-      { t: 4, nome: 'Baixa o rosto', hip: [0, 11.6, 0], lean: 12, hp: 32, ra: [16, -74], la: [-16, -74], ease: 'out' },
-      { t: 17, lean: 14, hp: 35, ease: 'linear' },
-      { t: 20, nome: 'Abre os olhos', hip: [0, 12, .8], lean: -3, hp: -4, ra: [34, -62], la: [-34, -62], ease: 'in' },
-      { t: 22, lean: -6, hp: -8, ra: [40, -58], la: [-40, -58], ease: 'out' },
-      { t: 37, lean: -5, hp: -6, ease: 'linear' },
-      { t: 40, nome: 'Prende', hip: [0, 11.6, 1.2], cy: 0, lean: 7, hp: 4, ra: [24, -78], la: [-24, -78], ease: 'in' },
-      { t: 48, lean: 5, hp: 3, ease: 'inout' },
-      { t: 58, ...REPOUSO, ease: 'inout' },
+      { t: 3.4, nome: 'Baixa o rosto', hip: [0, 11.6, 0], lean: 12, hp: 32, ra: [16, -74], la: [-16, -74], ease: 'out' },
+      { t: 14.5, lean: 14, hp: 35, ease: 'linear' },
+      { t: 17.5, nome: 'Abre os olhos', hip: [0, 12, .8], lean: -3, hp: -4, ra: [34, -62], la: [-34, -62], ease: 'in' },
+      { t: 19.5, lean: -6, hp: -8, ra: [40, -58], la: [-40, -58], ease: 'out' },
+      { t: 34.5, lean: -5, hp: -6, ease: 'linear' },
+      { t: 37.5, nome: 'Prende', hip: [0, 11.6, 1.2], cy: 0, lean: 7, hp: 4, ra: [24, -78], la: [-24, -78], ease: 'in' },
+      { t: 45.5, lean: 5, hp: 3, ease: 'inout' },
+      { t: 55.5, ...REPOUSO, ease: 'inout' },
     ] },
   { id: 'madara.izanami_uso', nome: 'Izanami: grava', tecla: 'Shift+X', fim: 30, livre: 8, nova: 1,
     marcas: [{ t: 0, n: 'começa a gravar', hit: 1 }],
@@ -213,6 +213,13 @@ function EXPORTA(grava, B, T) {
   // quem foi pego: o servidor segura os pés a 0,45 bloco, desce em 3 ticks e deixa preso no chão mais 50
   const raiz = t => new T.Vector3(0, t < BATE - 3 ? ALT : ALT * (1 - Math.min(1, (t - BATE + 3) / 3) ** 2), LONGE);
   grava('madara.agarrao_alvo', A.vitima, 83, { quando, raiz, mira: false, reto: true });
+  // quem o Mangekyo pega: o corpo trava, as mãos vão pra cabeça e ele cai de joelho até soltar (tick 100)
+  const S = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, L = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); }, mx = (a, b, u) => a + (b - a) * u, preso = [];
+  for (let t = 0; t <= 114; t++) {
+    const q = t / 20, x = S(q / .06) * (1 - S((q - 5) / .5)), jo = L((q - .5) / 1.1) * (1 - L((q - 5) / .7));
+    preso.push({ t, hip: [0, 11.9 - .5 * x - 3.6 * jo, -1.2 * jo], lean: mx(-9 * x, 20, jo), tilt: 3 * jo * Math.sin(q * 1.3), ra: [mx(30, 42, x), mx(-84 + 22 * x, 58, jo)], la: [mx(-30, -42, x), mx(-84 + 22 * x, 52, jo)], hp: mx(-14 * x, 22, jo), fr: [-2.6, 0, .6 - 5 * jo], fl: [2.6, 0, -.6 + 5 * jo], ease: 'linear' });
+  }
+  grava('madara.mangekyo_preso', preso, 114, { mira: false, enxuga: true, livre: 104 });
   return ['madara.agarrao'];
 }
 const api = { EXPORTA, SKILLS }; if (typeof module !== 'undefined') module.exports = api; else root.Golpes = api;

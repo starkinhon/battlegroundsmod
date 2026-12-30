@@ -151,6 +151,16 @@
       "onde": "usuario"
     },
     {
+      "tipo": "impactFrame",
+      "momento": "agarrar",
+      "sequencia": [
+        "preto"
+      ],
+      "ticksPorQuadro": 1,
+      "cor": "#ffffff",
+      "alcance": 40
+    },
+    {
       "nome": "Pescoço",
       "som": "soulsbattlegrounds:madara_agarrao_pega",
       "momento": "agarrar",
@@ -243,11 +253,9 @@
       "tipo": "impactFrame",
       "momento": "esmagar",
       "sequencia": [
-        "branco",
-        "invertido",
-        "manga",
-        "mangaInvertido",
-        "invertido"
+        "preto",
+        "negativo",
+        "preto"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ffffff",

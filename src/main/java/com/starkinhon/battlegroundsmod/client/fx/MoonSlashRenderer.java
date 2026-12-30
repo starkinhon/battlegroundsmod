@@ -16,6 +16,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
 import com.starkinhon.battlegroundsmod.power.powers.kokushibo.YoruNoMiya;
 
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -55,7 +56,11 @@ public final class MoonSlashRenderer {
     private MoonSlashRenderer() {
     }
 
-    public static void receive(Vec3 eye, Vec3 look, int seed) {
+    public static void receive(Vec3 eye, Vec3 look, int seed, int casterId) {
+        if (LuaPele.desenha(1)) {
+            LuaPele.primeira(eye, look, seed, casterId);
+            return;
+        }
         Vec3[] fr = YoruNoMiya.frame(eye, look);
         List<Moon> moons = new ArrayList<>();
         List<Spark> sparks = new ArrayList<>();
@@ -88,6 +93,9 @@ public final class MoonSlashRenderer {
     // The blow landing on someone with the cut: the impact frame in the moon's gold,
     // a light flash and a harder shake.
     public static void hit(Vec3 pos) {
+        if (LuaPele.bate(pos)) {
+            return;
+        }
         if (!near(pos)) {
             return;
         }
