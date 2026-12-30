@@ -54,9 +54,9 @@ public final class UltGl {
     static final int COLA = 9;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
-    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "kong", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
+    private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "hado", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
     private static final String[] PECAS = {"disco", "po", "bolinha", "rastro", "pilar", "cinza",
-            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "kong_raio", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
+            "bn_furo", "bn_domo", "bn_caco", "terra", "hado_coluna", "soco_tubo", "soco_anel", "genki_bola", "genki_halo", "genki_fio", "genki_cort",
             "kaminari_raio", "kaminari_fita", "kaminari_marca", "kaminari_teia", "kaminari_letra",
             "g5_braco", "g5_mao", "g5_liso", "g5_estrela", "g5_barriga", "g5_disco", "g5_bloco", "g5_nuvem", "g5_onda", "g5_clarao", "g5_fita", "g5_carta", "g5_fogo", "g5_bola", "g5_palha", "g5_tinta", "g5_crista", "g5_luar",
             "surra_estalo", "surra_lasca", "surra_borrao", "surra_vento", "surra_fagulha",
@@ -65,11 +65,12 @@ public final class UltGl {
             "sukuna_lamina", "sukuna_rastro", "sukuna_lasca", "sukuna_risco", "sukuna_farpa", "corte_brasa", "sukuna_flecha", "sukuna_fio", "sukuna_braseiro", "sukuna_onda", "sukuna_entulho", "madara_barba", "madara_rocha", "madara_olho", "madara_tomoe", "madara_fita", "madara_eco",
             "madara_braco", "madara_manto", "madara_estouro", "madara_lua", "madara_rasto", "madara_leque", "madara_vento", "madara_risco", "madara_coroa",
             "lua_lamina", "lua_lasca", "lua_foice",
+            "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
             "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne"};
     // Whole-screen ones that don't come in a pair of scene and volume.
-    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
+    private static final String[] AVULSAS = {"vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
@@ -612,6 +613,15 @@ public final class UltGl {
             b.floats = values.length;
             b.dirty = true;
             return this;
+        }
+
+        // The shape's own numbers, for another mesh with other copies of it.
+        float[] pontos() {
+            return buffers.get(0).data;
+        }
+
+        int[] faces() {
+            return index;
         }
 
         // One value per copy instead of per vertex. size 16 = a matrix.

@@ -1,0 +1,19 @@
+#version 150
+// Souls / Battlegrounds Mod - Copyright (c) 2026 Stark (starkinhon). All Rights Reserved. Creditos: Stark e Claude.
+// Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
+// Streaks of wind along a punch (from forja/luffy-remake by extrair-luffy.js: change the page, not this file).
+float pot(float a,float b){ return pow(max(abs(a),1e-7),b); }
+uniform mat4 projectionMatrix,viewMatrix; in vec3 position;
+uniform sampler3D uN3; uniform float uT,uNoite,uEscuro;
+float h1(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
+float ss(float a,float b,float x){ return smoothstep(a,b,x); }
+float gn(vec3 p){ return (texture(uN3,p*.125).r-.5)*2.47; }
+uniform float uTom; vec3 cinco(vec3 a,vec3 b,vec3 c,vec3 d,vec3 e,float h){ vec3 k=mix(a,b,ss(.10,.15,h)); k=mix(k,c,ss(.29,.34,h)); k=mix(k,d,ss(.52,.58,h)); return mix(k,e,ss(.80,.88,h)); }
+vec3 noite5(vec3 c){ return c*mix(vec3(1.),vec3(.46,.52,.72),uNoite)*mix(vec3(1.),vec3(.78,.74,.80),uEscuro*(1.-uNoite)); }
+// Luffy: 5 ar morno (base), 6 ar com vapor rosado (Gear 2), 7 Haki (preto e vermelho), 8 poeira, 9 vento branco (Gear 3)
+vec3 pinta(float h){ if(int(uTom)==5) return noite5(cinco(vec3(.62,.55,.47),vec3(.79,.73,.64),vec3(.92,.88,.80),vec3(1.02,.99,.93),vec3(1.16,1.13,1.04),h)); if(int(uTom)==6) return noite5(cinco(vec3(.76,.56,.62),vec3(.90,.74,.78),vec3(.99,.88,.90),vec3(1.05,.97,.97),vec3(1.18,1.15,1.13),h)); if(int(uTom)==7) return cinco(vec3(.030,.006,.014),vec3(.17,.008,.028),vec3(.66,.035,.07),vec3(1.05,.22,.20),vec3(1.20,1.02,.98),h); if(int(uTom)==8) return noite5(cinco(vec3(.33,.27,.21),vec3(.49,.41,.33),vec3(.66,.57,.47),vec3(.81,.73,.62),vec3(.93,.87,.77),h)); if(int(uTom)==9) return noite5(cinco(vec3(.55,.60,.68),vec3(.72,.77,.84),vec3(.86,.90,.95),vec3(.98,1.,1.03),vec3(1.14,1.15,1.16),h)); if(int(uTom)==1) return cinco(vec3(.085,.008,.13),vec3(.33,.03,.52),vec3(.62,.10,.86),vec3(.90,.44,1.02),vec3(1.12,.98,1.14),h); if(int(uTom)==2) return cinco(vec3(.60,.11,.01),vec3(.95,.31,.015),vec3(1.02,.57,.04),vec3(1.06,.83,.22),vec3(1.16,1.08,.82),h); if(int(uTom)==3) return cinco(vec3(.26,.01,.17),vec3(.80,.06,.52),vec3(1.02,.26,.80),vec3(1.06,.68,.97),vec3(1.14,1.05,1.12),h); if(int(uTom)==4) return cinco(vec3(.50,.46,.62),vec3(.68,.65,.80),vec3(.83,.81,.93),vec3(.95,.94,1.02),vec3(1.06,1.05,1.10),h); return cinco(vec3(.11,.02,.32),vec3(.27,.06,.72),vec3(.50,.22,1.),vec3(.78,.60,1.04),vec3(1.10,1.05,1.14),h); }
+in vec4 iP,iQ,iM; uniform float uK,uPresa; uniform vec3 uAlvo; out vec3 vQ; flat out float vS; flat out float vK;
+vec3 cam_(float q){ vec3 b=iQ.xyz+uAlvo*uPresa, d=b-iP.xyz; float L=length(d)+1e-4; d/=L; vec3 x=normalize(cross(abs(d.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.),d)), y=cross(d,x); float s=iP.w, e=q*q*(1.6-.6*q); float a=s*6.28+q*iQ.w, r=L*.24*sin(3.14159*pot(q,.8))*step(.01,abs(iQ.w)); vec3 p=mix(iP.xyz,b,mix(q,e,uPresa))+(x*cos(a)+y*sin(a))*r; p+=(vec3(gn(vec3(q*2.2,s*37.,uK*.5)),gn(vec3(q*2.2+9.,s*37.,uK*.5)),gn(vec3(q*2.2+17.,s*37.,uK*.5))))*L*.10*(1.-q*uPresa); return p; }
+void main(){ float k=(uK-iM.x)/iM.y, s=iP.w, u=position.x; vK=k; vS=s; if(k<=0.||k>=1.){ gl_Position=vec4(2.,2.,2.,0.); vQ=vec3(0.); return; } float q=clamp(k*(1.+iM.z)-iM.z*(1.-u),0.,1.), q2=clamp(k*(1.+iM.z)-iM.z*(1.-u)+.02,0.,1.); if(q2<=q) q=q2-.02; vec3 p=cam_(q), t=normalize(cam_(q2)-p+1e-5);
+ float g=s*21.+u*3.5+uK*2.; vec3 x=normalize(cross(abs(t.y)>.93?vec3(1.,0.,0.):vec3(0.,1.,0.),t)), y=cross(t,x); vec3 X=x*cos(g)+y*sin(g), Y=cross(t,X); float w=iM.w*pot(max(sin(3.14159*pot(u,1.5)),0.),.7)*(.62+.75*gn(vec3(u*5.+s*40.,uK*1.4,s*9.))+.45*gn(vec3(u*13.,uK*2.4,s*31.)));
+ float vis=ss(0.,.1,k)*ss(1.,.72,k); float real=k*(1.+iM.z)-iM.z*(1.-u); if(real<0.||real>1.) vis=0.; w*=vis; float a=position.y; p+=X*cos(a)*w+Y*sin(a)*w*.42; vQ=vec3(u,cos(a),sin(a)); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }

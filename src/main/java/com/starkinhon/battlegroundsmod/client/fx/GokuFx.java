@@ -17,6 +17,7 @@ import org.joml.Vector3f;
 import com.starkinhon.battlegroundsmod.client.Vanish;
 import com.starkinhon.battlegroundsmod.client.compat.IrisCompat;
 import com.starkinhon.battlegroundsmod.client.fx.ult.LuaPele;
+import com.starkinhon.battlegroundsmod.client.fx.ult.LuffyPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.ShigPele;
 import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
@@ -592,6 +593,11 @@ public final class GokuFx {
         if (lua != null && (best == null || lua.forca() > best.amt())) {
             best = new Light(lua.pos(), lua.cor(), lua.forca(), lua.alcance(), 0, 0);
         }
+        // and Luffy's blows, for an instant
+        LuaPele.Luz soco = LuffyPele.luz();
+        if (soco != null && (best == null || soco.forca() > best.amt())) {
+            best = new Light(soco.pos(), soco.cor(), soco.forca(), soco.alcance(), 0, 0);
+        }
         return best;
     }
 
@@ -602,7 +608,7 @@ public final class GokuFx {
     // stage 0: the ground and the bodies near the ball take its color (before the effects are drawn); stage 1: the whole
     // screen leans to it (after them). Needs the scene's depth (FxPost.captureScene).
     static void lightPass(RenderLevelStageEvent event, Vec3 camera, float partial, int stage) {
-        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !ShigPele.active()) || stage == 0 && FxPost.sceneDepth() <= 0) {
+        if (!lightOn() || (CHARGES.isEmpty() && GENKIS.isEmpty() && !CargaFx.active() && !LuaPele.active() && !LuffyPele.active() && !ShigPele.active()) || stage == 0 && FxPost.sceneDepth() <= 0) {
             return;
         }
         Light l = light(partial);
