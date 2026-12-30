@@ -335,11 +335,15 @@ public final class UltCena {
     }
 
     public static void warm() {
-        UltGl.warm();
+        UltGl.warm(false);
     }
 
+    // The game's files were read (again): this is the loading screen, the best moment to hand the shaders to the card.
     public static void reload() {
         UltGl.reload();
+        if (FxConfig.attackLight() && FxConfig.effectQuality() > 0 && !com.starkinhon.battlegroundsmod.client.compat.IrisCompat.packOn()) {
+            UltGl.warm(true);
+        }
     }
 
     public static void clear() {

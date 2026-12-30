@@ -2,9 +2,7 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.client.fx.shig;
 
-import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Map;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -21,6 +19,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,7 +47,13 @@ public final class DecayBlocks {
         // fences and other partial solid blocks get a shell the size of their own shape.
         final boolean shell;
         final float hx, hy, hz, ox, oy, oz;
+        // fills its whole place
+        final boolean full;
         boolean dusted;
+        // what is around it, looked at once per tick: its light, and the faces no solid block covers
+        long seen = Long.MIN_VALUE;
+        float light;
+        int faces;
 
         B(BlockPos pos, BlockState st, double at, float rn, float lum, boolean breaks, boolean shell, AABB box) {
             this.pos = pos;
@@ -58,6 +63,7 @@ public final class DecayBlocks {
             this.lum = lum;
             this.breaks = breaks;
             this.shell = shell;
+            this.full = box.getXsize() > .999 && box.getYsize() > .999 && box.getZsize() > .999;
             this.hx = (float) (box.maxX - box.minX) / 2;
             this.hy = (float) (box.maxY - box.minY) / 2;
             this.hz = (float) (box.maxZ - box.minZ) / 2;
@@ -67,7 +73,7 @@ public final class DecayBlocks {
         }
     }
 
-    private static final Map<Long, B> BLOCKS = new HashMap<>();
+    private static final it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<B> BLOCKS = new it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap<>();
     private static final AABB FULL = new AABB(0, 0, 0, 1, 1, 1);
 
     private DecayBlocks() {
@@ -182,6 +188,7 @@ public final class DecayBlocks {
             return;
         }
         double now = ShigFx.clock();
+        long tick = level.getGameTime();
         float[] o = ShigDraw.origin(camera);
         sh.safeGetUniform("Origin").set(o[0], o[1], o[2]);
         // the copies falling apart, drawn with the game's own block models
@@ -196,7 +203,6 @@ public final class DecayBlocks {
             }
             double cx = b.pos.getX() + 0.5 - camera.x, cy = b.pos.getY() + 0.5 - camera.y, cz = b.pos.getZ() + 0.5 - camera.z;
             double d2 = cx * cx + cy * cy + cz * cz;
-            float light = light(level, b.pos);
             if (!b.breaks || age < 0.5) {
                 if (!b.shell) {
                     continue;
@@ -207,6 +213,10 @@ public final class DecayBlocks {
                 if (!b.breaks && level.getBlockState(b.pos) != b.st) {
                     continue;
                 }
+                look(level, b, tick);
+                if (b.faces == 0) {
+                    continue;
+                }
                 float fade = b.breaks ? 1 : 1 - ShigDraw.smooth((float) (age - 4.5) / 1.5f);
                 float sx = 0, sz = 0;
                 if (age > 0 && age < 0.5) {
@@ -214,7 +224,7 @@ public final class DecayBlocks {
                     sx = (float) Math.sin(t * 61 + b.rn * 30) * k;
                     sz = (float) Math.cos(t * 53 + b.rn * 17) * k;
                 }
-                cube(over, (float) cx + sx, (float) cy, (float) cz + sz, 1.004f, null, (float) age, b, light, fade);
+                cube(over, (float) cx + sx, (float) cy, (float) cz + sz, 1.004f, null, (float) age, b, b.light, fade, b.faces);
                 overlays++;
                 continue;
             }
@@ -223,6 +233,7 @@ public final class DecayBlocks {
             if (k >= 1 || copies >= MAX_COPIES || d2 > COPY_DIST * COPY_DIST) {
                 continue;
             }
+            look(level, b, tick);
             Vector3f ax = new Vector3f(b.rn - 0.5f, 0.35f, (b.rn * 7.3f) % 1 - 0.5f).normalize();
             float an = k * (1.5f + b.rn * 2);
             Quaternionf q = new Quaternionf().rotationAxis(an, ax);
@@ -238,7 +249,7 @@ public final class DecayBlocks {
                 pose.popPose();
             }
             if (b.shell) {
-                cube(over, (float) cx, (float) (cy - drop), (float) cz, s * 1.006f, q, (float) age, b, light, 1);
+                cube(over, (float) cx, (float) (cy - drop), (float) cz, s * 1.006f, q, (float) age, b, b.light, 1, 63);
             }
             copies++;
         }
@@ -246,44 +257,75 @@ public final class DecayBlocks {
         ShigDraw.draw(over, sh, ShigDraw.ALPHA, false, false);
     }
 
-    private static float light(ClientLevel level, BlockPos pos) {
-        int raw = 0;
-        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
-            raw = Math.max(raw, level.getMaxLocalRawBrightness(pos.relative(d)));
+    private static final Direction[] SIDES = {Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN, Direction.SOUTH, Direction.NORTH};
+    private static final BlockPos.MutableBlockPos BESIDE = new BlockPos.MutableBlockPos();
+
+    // The light around the block, and which sides of its shell can be seen: one against a solid block is inside of it.
+    private static void look(ClientLevel level, B b, long tick) {
+        if (b.seen == tick) {
+            return;
+        }
+        b.seen = tick;
+        int raw = 0, faces = 0;
+        for (int i = 0; i < 6; i++) {
+            BESIDE.setWithOffset(b.pos, SIDES[i]);
+            BlockState st = level.getBlockState(BESIDE);
+            boolean solid = st.isSolidRender(level, BESIDE);
+            if (!solid || !b.full) {
+                faces |= 1 << i;
+            }
+            raw = Math.max(raw, level.getMaxLocalRawBrightness(BESIDE));
         }
         float l = raw / 15f;
-        return 0.18f + 0.82f * l * l;
+        b.light = 0.18f + 0.82f * l * l;
+        b.faces = faces;
     }
 
-    // The block's shell box scaled by size around the block centre (cx, cy, cz), turned by q, carrying the block's
-    // numbers for souls_shig_decay. A full block is the old cube of side size.
-    private static void cube(BufferBuilder b, float cx, float cy, float cz, float size, Quaternionf q, float age, B blk, float light, float fade) {
-        float[] h = {blk.hx * size, blk.hy * size, blk.hz * size};
-        float[] off = {blk.ox * size, blk.oy * size, blk.oz * size};
-        float[][] n = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-        Vector3f p = new Vector3f(), nn = new Vector3f();
-        for (float[] f : n) {
+    // The six faces, two triangles each: corners as signs, in SIDES' order.
+    private static final float[][] NORMALS = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+    private static final float[][] CORNERS = new float[6][18];
+
+    static {
+        int[][] s = {{-1, -1}, {1, -1}, {1, 1}, {-1, -1}, {1, 1}, {-1, 1}};
+        for (int n = 0; n < 6; n++) {
+            float[] f = NORMALS[n];
             // two axes across the face
             float[] u = f[0] != 0 ? new float[] {0, 1, 0} : new float[] {1, 0, 0};
             float[] w = {f[1] * u[2] - f[2] * u[1], f[2] * u[0] - f[0] * u[2], f[0] * u[1] - f[1] * u[0]};
-            float[][] c = new float[4][3];
-            int[][] s = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 6; i++) {
                 for (int k = 0; k < 3; k++) {
-                    c[i][k] = (f[k] + u[k] * s[i][0] + w[k] * s[i][1]) * h[k] + off[k];
+                    CORNERS[n][i * 3 + k] = f[k] + u[k] * s[i][0] + w[k] * s[i][1];
                 }
             }
-            nn.set(f[0], f[1], f[2]);
+        }
+    }
+
+    // The block's shell box scaled by size around the block centre (cx, cy, cz), turned by q, carrying the block's
+    // numbers for souls_shig_decay. A full block is the old cube of side size. faces: which ones, a bit each.
+    private static void cube(BufferBuilder b, float cx, float cy, float cz, float size, Quaternionf q, float age, B blk, float light, float fade, int faces) {
+        float hx = blk.hx * size, hy = blk.hy * size, hz = blk.hz * size, ox = blk.ox * size, oy = blk.oy * size, oz = blk.oz * size;
+        Vector3f p = q == null ? null : new Vector3f();
+        for (int n = 0; n < 6; n++) {
+            if ((faces & 1 << n) == 0) {
+                continue;
+            }
+            float[] f = NORMALS[n], c = CORNERS[n];
+            float nx = f[0], ny = f[1], nz = f[2];
             if (q != null) {
-                nn.rotate(q);
+                p.set(nx, ny, nz).rotate(q);
+                nx = p.x;
+                ny = p.y;
+                nz = p.z;
             }
-            int[] order = {0, 1, 2, 0, 2, 3};
-            for (int i : order) {
-                p.set(c[i][0], c[i][1], c[i][2]);
+            for (int i = 0; i < 18; i += 3) {
+                float x = c[i] * hx + ox, y = c[i + 1] * hy + oy, z = c[i + 2] * hz + oz;
                 if (q != null) {
-                    p.rotate(q);
+                    p.set(x, y, z).rotate(q);
+                    x = p.x;
+                    y = p.y;
+                    z = p.z;
                 }
-                ShigDraw.v(b, cx + p.x, cy + p.y, cz + p.z, blk.lum, light, fade, 1, age, blk.rn, 0, 0, 0, 0, nn.x, nn.y, nn.z);
+                ShigDraw.v(b, cx + x, cy + y, cz + z, blk.lum, light, fade, 1, age, blk.rn, 0, 0, 0, 0, nx, ny, nz);
             }
         }
     }
