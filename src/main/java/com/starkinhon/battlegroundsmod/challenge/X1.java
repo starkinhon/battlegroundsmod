@@ -42,6 +42,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -61,6 +62,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
@@ -305,6 +307,11 @@ public final class X1 {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, X1::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, X1::onLogin);
         NeoForge.EVENT_BUS.addListener(X1::onLogout);
+        NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) {
+                firmGround(p);
+            }
+        });
     }
 
     public static void resetStatics() {
@@ -1548,8 +1555,56 @@ public final class X1 {
                 giveBack(player);
                 player.displayClientMessage(text("voltou"), false);
             }
+            firmGround(player);
             send(player);
         }
+    }
+
+    // The world the title menu's X1 keeps for itself (its folder).
+    public static final String WORLD = "souls-x1";
+
+    // That world has to open ready for a fight: whoever was saved falling into the void, or dead, starts on firm ground, alive
+    // (else they die behind the bracket's screen, which waits for a player who is free). Any other world is left alone.
+    private static void firmGround(ServerPlayer player) {
+        java.nio.file.Path folder = player.server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).normalize().getFileName();
+        if (player.server.isDedicatedServer() || folder == null || !WORLD.equals(folder.toString())
+                || ChallengeArenas.isArena(player.level().dimension())) {
+            return;
+        }
+        boolean dead = player.isDeadOrDying();
+        if (dead) {
+            player.setHealth(player.getMaxHealth());
+            player.deathTime = 0;
+        }
+        if (!dead && groundBelow(player.serverLevel(), player.blockPosition())) {
+            return;
+        }
+        ServerLevel level = player.server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        // the nearest ground around the spawn: what is left there may be a hole down to the void
+        for (int far = 0; far <= 1024; far += 16) {
+            for (int side = 0; side < (far == 0 ? 1 : 8); side++) {
+                double turn = side * Math.PI / 4;
+                int x = spawn.getX() + (int) Math.round(Math.cos(turn) * far), z = spawn.getZ() + (int) Math.round(Math.sin(turn) * far);
+                level.getChunk(x >> 4, z >> 4);
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (y > level.getMinBuildHeight() && level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
+                    player.teleportTo(level, x + 0.5, y, z + 0.5, player.getYRot(), player.getXRot());
+                    player.setDeltaMovement(Vec3.ZERO);
+                    player.resetFallDistance();
+                    return;
+                }
+            }
+        }
+    }
+
+    private static boolean groundBelow(ServerLevel level, BlockPos at) {
+        for (int y = Math.min(at.getY(), level.getMaxBuildHeight() - 1); y >= level.getMinBuildHeight(); y--) {
+            if (level.getBlockState(at.atY(y)).blocksMotion()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // Leaving the game gives the fight up; X1_BACKUP goes in their save, and onLogin puts the character back.

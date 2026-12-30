@@ -1,0 +1,7 @@
+# Sai do mundo souls-x1 caindo no void. Depois: torneio-void-b.
+# gradlew runClient -Pmundo=souls-x1 -Proteiro=torneio-void-a
+espera 60
+fill ~-12 -64 ~-12 ~12 -58 ~12 air
+gamemode survival
+espera 45
+sair

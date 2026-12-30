@@ -110,7 +110,7 @@ public final class X1Client {
     private static int esperou;
     private static boolean mandou;
 
-    static final String MUNDO = "souls-x1";
+    static final String MUNDO = X1.WORLD;
 
     private X1Client() {
     }
