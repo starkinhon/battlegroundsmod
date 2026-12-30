@@ -1,0 +1,66 @@
+{
+    "vertex": "soulsbattlegrounds:souls_sd_mist",
+    "fragment": "soulsbattlegrounds:souls_sd_mistup",
+    "uniforms": [
+        {
+            "name": "ModelViewMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        },
+        {
+            "name": "ProjMat",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        },
+        {
+            "name": "Size",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1,
+                1
+            ]
+        }
+    ],
+    "samplers": [
+        {
+            "name": "Sampler0"
+        }
+    ]
+}

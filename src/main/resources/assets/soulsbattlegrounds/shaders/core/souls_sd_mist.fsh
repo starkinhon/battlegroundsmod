@@ -66,7 +66,8 @@ void main() {
             col += (1.0 - A) * a * cr;
             A += (1.0 - A) * a;
         }
-        if (Low > 0.0) {
+        // each of them only works out its noise where it can show: over its own height, and for the streaks where there is wind
+        if (Low > 0.0 && p.y < 1.6) {
             float f = fb3(vec3(p.x * 0.12 + T * 0.004, p.y * 0.5, p.z * 0.12));
             float dL = Low * 0.06 * smoothstep(1.6, 0.0, p.y) * smoothstep(0.35, 0.7, f);
             float a = 1.0 - exp(-dL * dt);
@@ -77,11 +78,14 @@ void main() {
             vec3 w = p;
             w.xz = rot2(T * 0.22 + 2.6 / (1.0 + r * 0.09)) * p.xz;
             float g = fb3(vec3(w.x * 0.09, T * 0.05, w.z * 0.09));
+            if (p.y < 4.2) {
             float f = fb3(vec3(w.x * 0.2, p.y * 0.65 - T * 0.04, w.z * 0.2) + vec3(g * 1.6));
             float dW = Wind * 0.55 * smoothstep(4.2, 0.0, p.y) * smoothstep(0.36, 0.74, f) * (0.5 + 0.9 * g);
             float a = 1.0 - exp(-dW * dt);
             col += (1.0 - A) * a * mix(vec3(0.16, 0.02, 0.03), vec3(0.55, 0.1, 0.12), smoothstep(0.5, 0.85, f + g * 0.2));
             A += (1.0 - A) * a;
+            }
+            if (g > 0.45 && p.y < 5.5 && S < 0.18) {
             vec2 tq = vec2(atan(w.z, w.x) * r * 0.5, r);
             float st = fb3(vec3(tq.x * 0.06, tq.y * 1.9 + g * 3.0, p.y * 1.3 + T * 0.03));
             float streak = smoothstep(0.69, 0.8, st) * smoothstep(5.5, 0.6, p.y) * smoothstep(0.45, 0.7, g) * Wind;
@@ -91,6 +95,7 @@ void main() {
             S += a2;
             col += (1.0 - A) * a2 * vec3(0.95, 0.55, 0.55);
             A += (1.0 - A) * a2 * 0.6;
+            }
         }
         if (A > 0.97) break;
         t += dt;

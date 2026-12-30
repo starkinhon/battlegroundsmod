@@ -40,7 +40,7 @@ import net.minecraft.resources.ResourceLocation;
 // forja/ults-camera/extrair.js) compiled as they are, with the previews' own uniform and attribute names. The game's
 // ShaderInstance can't take them: they need 3D noise, arrays of vec4 and instanced matrices. Everything it changes in the
 // graphics state it puts back in end().
-final class UltGl {
+public final class UltGl {
     // how a mesh lands on the picture: solid (writes depth), added light, premultiplied over, solid with only its far side
     // (an ink outline: the same shape a little bigger, behind the shape), over but only where something hides it, over whatever
     // stands there
@@ -405,7 +405,7 @@ final class UltGl {
     // ---------- pictures to draw on ----------
 
     // A target with half-float color, so light over 1 isn't lost before the glow.
-    static TextureTarget fit(TextureTarget target, int w, int h, boolean depth) {
+    public static TextureTarget fit(TextureTarget target, int w, int h, boolean depth) {
         w = Math.max(2, w);
         h = Math.max(2, h);
         if (target != null && target.width == w && target.height == h) {

@@ -104,6 +104,7 @@ public final class FxShaders {
     static ShaderInstance sdFloor;
     static ShaderInstance sdCol;
     static ShaderInstance sdMist;
+    static ShaderInstance sdMistUp;
     static ShaderInstance sdEmber;
     static ShaderInstance sdLine;
     static ShaderInstance sdScar;
@@ -295,6 +296,7 @@ public final class FxShaders {
             register(event, "souls_sd_floor", DefaultVertexFormat.POSITION, s -> sdFloor = s);
             register(event, "souls_sd_col", DefaultVertexFormat.POSITION_TEX, s -> sdCol = s);
             register(event, "souls_sd_mist", DefaultVertexFormat.POSITION, s -> sdMist = s);
+            register(event, "souls_sd_mistup", DefaultVertexFormat.POSITION, s -> sdMistUp = s);
             register(event, "souls_sd_ember", DefaultVertexFormat.POSITION_TEX_COLOR, s -> sdEmber = s);
             register(event, "souls_sd_line", DefaultVertexFormat.POSITION_TEX, s -> sdLine = s);
             register(event, "souls_sd_scar", DefaultVertexFormat.POSITION_TEX, s -> sdScar = s);
