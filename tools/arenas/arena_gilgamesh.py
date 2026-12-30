@@ -826,7 +826,7 @@ def uruk():
             del v.b[(x, y, z)]
     meta = dict(universo='fate', personagem='Gilgamesh', lugar='Uruk', nome='Uruk, a Cidade do Rei',
                 canon='A cidade do Rei dos Heróis: o zigurate com o trono no topo, o Portão de Ishtar, os Portões da Babilônia abertos no céu, armas da última chuva cravadas na praça e o cofre do tesouro escondido embaixo do chão.',
-                R=R, altura=100, ceu=['#0b1030', '#2a2a55'], neblina=[240, 580], skyLight=4, clara=True,
+                R=R, altura=100, ceu=['#8a4a86', '#eda552'], luz=[1.05, 0.92, 0.84], neblina=[240, 580], skyLight=4, clara=True,
                 jogador=[0, 1, 28], desafiante=[0, 1, -26], camLado=[118, 78, 150], alvoY=22, aberto=True,
                 tints=dict(grass=(150, 170, 70), foliage=(104, 158, 58), water=(46, 150, 190), spruce=(97, 153, 97)),
                 flutua=[(lo[0], 45, lo[2], hi[0], hi[1], hi[2])])
