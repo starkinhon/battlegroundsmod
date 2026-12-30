@@ -18,6 +18,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzIsland;
 import com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet;
 
@@ -157,6 +158,7 @@ public final class FzFx {
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
         switch (kind) {
+            case FzNet.CENA -> UltCena.freeza(id, (int) a % 100, (int) a / 100, pos, dir, b, c);
             case FzNet.ISLAND -> island(id, pos, dir, a, b, c, now);
             case FzNet.DOOM -> {
                 Doom d = DOOMS.computeIfAbsent(id, k -> new Doom());
@@ -246,8 +248,10 @@ public final class FzFx {
                 }
             }
         }
-        for (Island is : ISLANDS.values()) {
-            islandGlow(is, now, partial, t);
+        for (Map.Entry<Integer, Island> e : ISLANDS.entrySet()) {
+            if (!UltCena.guarda(FzNet.ISLAND, e.getKey())) {
+                islandGlow(e.getValue(), now, partial, t);
+            }
         }
     }
 
@@ -488,6 +492,25 @@ public final class FzFx {
         return is.prev.add(is.pos.subtract(is.prev).scale(k));
     }
 
+    // Where one of the islands in the air is now (null = not there): the new look's ki holds it (fx/ult/AtoIlha).
+    public record Ilha(Vec3 pos, float yaw) {
+    }
+
+    public static Ilha ilha(int id, float partial) {
+        Island is = ISLANDS.get(id);
+        if (is == null || is.endAt >= 0) {
+            return null;
+        }
+        double now = ScreenFx.now();
+        return new Ilha(islandPos(is, now, partial), Mth.lerp(Mth.clamp((float) (now - is.updated) + partial, 0, 1), is.prevYaw, is.yaw));
+    }
+
+    // Is Namek falling apart by this one's hand?
+    public static boolean morre(int id) {
+        Doom d = DOOMS.get(id);
+        return d != null && d.want > 0;
+    }
+
     // The psychic glow round the island and the earth crumbling off it (the page's psy shell and falling soil).
     private static void islandGlow(Island is, double now, float partial, float t) {
         if (is.endAt >= 0 || is.pos.distanceToSqr(is.origin) < 0.01) {
@@ -567,8 +590,13 @@ public final class FzFx {
 
     // ---------- Namek falling apart: the red sky ----------
 
+    // The new look brings its own red sky: this one only shows where that one does not.
+    private static float doomSky() {
+        return doomNow <= 0 ? 0 : doomNow * (1 - com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.tomaCeu());
+    }
+
     public static void onFogColor(ViewportEvent.ComputeFogColor event) {
-        float s = doomNow;
+        float s = doomSky();
         if (s <= 0) {
             return;
         }
@@ -579,7 +607,7 @@ public final class FzFx {
     }
 
     public static void onFog(ViewportEvent.RenderFog event) {
-        float s = doomNow;
+        float s = doomSky();
         if (s <= 0) {
             return;
         }
