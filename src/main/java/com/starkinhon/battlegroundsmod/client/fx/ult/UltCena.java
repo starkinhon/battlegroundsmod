@@ -912,8 +912,12 @@ public final class UltCena {
         double now = (ScreenFx.now() + partial) / 20.0;
         UltAto a = meu(now);
         if (a == null) {
-            // no ult of theirs: the Gear 5's own moves open it too
-            return FxConfig.get(FxConfig.ULT_CAMERA) && !CutsceneCamera.anyOpen() ? G5Cena.lente(Minecraft.getInstance().player, partial) : null;
+            // no ult of theirs: the Gear 5's own moves open it too, and Makima's
+            if (!FxConfig.get(FxConfig.ULT_CAMERA) || CutsceneCamera.anyOpen()) {
+                return null;
+            }
+            Lente g5 = G5Cena.lente(Minecraft.getInstance().player, partial);
+            return g5 != null ? g5 : MakimaPele.lente(Minecraft.getInstance().player);
         }
         float nivel = a.cameraSolta < 0 ? 1 : 1 - UltAto.lento((float) (now - a.cameraSolta) / .6f);
         if (nivel <= .001f || a.t > a.fim()) {

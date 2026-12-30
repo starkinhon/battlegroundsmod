@@ -280,7 +280,7 @@ public final class Ritual {
                 Makima.sayText(caster, realOf(first), Makima.VOICE);
                 Makima.gray(level, caster.position(), end - T_SAY + 30, 0.82f);
                 for (LivingEntity t : count.keySet()) {
-                    MkNet.send(level, MkNet.MARK, t.getId(), t.position(), end - T_SAY + 30, 1, 0);
+                    MkNet.send(level, MkNet.MARK, t.getId(), t.position(), end - T_SAY + 30, 1, caster.getId());
                 }
                 MoveSound.loose(level, Combat.center(caster), ModSounds.MAKIMA_RITUAL_DIZ);
             }

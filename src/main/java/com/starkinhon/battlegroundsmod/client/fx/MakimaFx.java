@@ -19,6 +19,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import com.starkinhon.battlegroundsmod.client.fx.ult.MakimaPele;
 import com.starkinhon.battlegroundsmod.power.powers.makima.MkNet;
 
 import net.minecraft.client.Minecraft;
@@ -136,6 +137,10 @@ public final class MakimaFx {
     // ---------- messages ----------
 
     public static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        // the remake (client/fx/ult/MakimaPele) takes most of it; what comes back here moves the bodies
+        if (MakimaPele.recebe(kind, id, pos, dir, a, b, c)) {
+            return;
+        }
         double now = ScreenFx.now();
         switch (kind) {
             case MkNet.EYES -> {
@@ -361,6 +366,7 @@ public final class MakimaFx {
         SINKS.clear();
         CRUSHED.clear();
         HUD_BANGS.clear();
+        MakimaPele.clear();
         visionUntil = -1;
     }
 
@@ -389,6 +395,10 @@ public final class MakimaFx {
         VertexConsumer solid = source.getBuffer(FxRenderTypes.SOLID);
         prune(now);
         grades(now, cam);
+        if (MakimaPele.on()) {
+            mends(cam, now, partial);
+            return;
+        }
         for (XChain x : X.values()) {
             xChain(solid, x, cam, now, partial);
         }
@@ -476,12 +486,22 @@ public final class MakimaFx {
                 at = f.pos;
             }
         }
+        if (MakimaPele.on()) {
+            // drawn under her pieces, so the eyes over the rats keep their gold
+            MakimaPele.visao(mc() == visionCaster ? vision(now) : 0);
+            return;
+        }
         float vis = vision(now);
         if (vis > 0.004f) {
             ScreenFx.sustainGrade(13, vis, 0xFF2238, cam);
         } else if (gray > 0.004f) {
             ScreenFx.sustainGrade(12, gray, 0xA3122A, at);
         }
+    }
+
+    private static int mc() {
+        var p = Minecraft.getInstance().player;
+        return p == null ? -1 : p.getId();
     }
 
     private static float vision(double now) {
@@ -1346,6 +1366,9 @@ public final class MakimaFx {
                 float d = (float) (now - s.born() - s.ticks());
                 return d < 6 ? (float) Math.exp(-d * 0.4) * 0.07f * Mth.sin(d * 1.5f) : 0;
             }
+            if (MakimaPele.on()) {
+                return -depth * (1 - MakimaPele.sobe(t, s.ticks() > 24));
+            }
             float q = (float) Math.floor(Mth.clamp(t, 0, 1) * 10) / 10f;
             return -depth * (1 - q * (2 - q));
         }
@@ -1354,7 +1377,7 @@ public final class MakimaFx {
     }
 
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
-        if (event.isCanceled() || (SINKS.isEmpty() && CRUSHED.isEmpty())) {
+        if (event.isCanceled() || (SINKS.isEmpty() && CRUSHED.isEmpty() && !MakimaPele.active())) {
             return;
         }
         LivingEntity e = event.getEntity();
@@ -1370,7 +1393,12 @@ public final class MakimaFx {
             sy = 1 - (1 - sq) * keep - bump * 0.5f;
             sxz = 1 + (1 - sy) * 0.45f;
         }
-        if (off == 0 && sy == 1) {
+        float[] novo = MakimaPele.amassa(e.getId(), c == null ? 0 : ScreenFx.now() + event.getPartialTick() - c[0], c == null ? 0 : (int) c[1]);
+        if (novo != null) {
+            sy = novo[0];
+            sxz = novo[1];
+        }
+        if (off == 0 && sy == 1 && sxz == 1) {
             return;
         }
         PoseStack pose = event.getPoseStack();
