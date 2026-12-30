@@ -73,7 +73,7 @@ public final class UltGl {
             "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
-            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne",
+            "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne", "fim_casca", "fim_bloco",
             "aizen_fio", "aizen_brasa", "aizen_raio", "aizen_nucleo", "aizen_caixa", "aizen_lanca", "aizen_espelho", "aizen_placa", "aizen_prato", "aizen_lamina", "aizen_vento", "aizen_peso", "aizen_aura",
             "aizen_casulo", "aizen_asa", "aizen_cauda", "aizen_chama", "aizen_dragao", "aizen_manto",
             "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul",

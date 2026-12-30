@@ -39,6 +39,8 @@ public final class EndFx {
         boolean breaks;
         // the columns around the camera already handed to DecayBlocks (by ring, like the server)
         final it.unimi.dsi.fastutil.longs.LongOpenHashSet done = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        // whether each kind of block goes: asking it of every block, one by one, was most of the cost here
+        final java.util.IdentityHashMap<BlockState, Boolean> goes = new java.util.IdentityHashMap<>();
 
         E(int caster, double start) {
             this.caster = caster;
@@ -155,7 +157,11 @@ public final class EndFx {
                     }
                     at.set(x, y, z);
                     BlockState st = level.getBlockState(at);
-                    if (!Decay.decays(level, at, st)) {
+                    Boolean goes = e.goes.get(st);
+                    if (goes == null) {
+                        e.goes.put(st, goes = Decay.decays(level, at, st));
+                    }
+                    if (!goes) {
                         continue;
                     }
                     float when = DecayNoise.wave(px, y + 0.5f, pz, dh, e.speed, y + 0.5f - e.gy, 12);

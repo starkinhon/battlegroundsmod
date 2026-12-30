@@ -17,6 +17,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,7 +36,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 // instead of once per flying block and frame: thousands of blocks in the air asked for the same few models over and over
 // (Stark 2026-12-27). Same vertices, same order, same light and normals; only the tint
 // is the biome's.
-final class BlockQuads {
+public final class BlockQuads {
     // x, y, z, u, v of each vertex
     private static final int F = 5;
 
@@ -53,11 +54,46 @@ final class BlockQuads {
     private BlockQuads() {
     }
 
-    static void single(BlockRenderDispatcher blocks, BlockState state, PoseStack pose, MultiBufferSource source, int light) {
+    // A block's faces for a mesh of its own (fx/ult/FimBlocos): x, y, z, u, v and the baked light of each vertex, and of each
+    // face its normal and whether the biome tints it.
+    public record Forma(float[] at, int[] light, float[] normal, boolean[] tinted) {
+    }
+
+    // null for what single() draws in some other way than solid or cut out.
+    public static Forma forma(BlockRenderDispatcher blocks, BlockState state) {
         if (state.getRenderShape() != RenderShape.MODEL) {
-            blocks.renderSingleBlock(state, pose, source, light, OverlayTexture.NO_OVERLAY);
-            return;
+            return null;
         }
+        Cooked c = cooked(blocks, state);
+        int faces = 0;
+        for (Layer l : c.layers) {
+            if (l.type != Sheets.solidBlockSheet() && l.type != Sheets.cutoutBlockSheet()) {
+                return null;
+            }
+            faces += l.tinted.length;
+        }
+        float[] at = new float[faces * 4 * F], normal = new float[faces * 3];
+        int[] light = new int[faces * 4];
+        boolean[] tinted = new boolean[faces];
+        int o = 0;
+        for (Layer l : c.layers) {
+            int n = l.tinted.length;
+            System.arraycopy(l.at, 0, at, o * 4 * F, n * 4 * F);
+            System.arraycopy(l.normal, 0, normal, o * 3, n * 3);
+            System.arraycopy(l.light, 0, light, o * 4, n * 4);
+            System.arraycopy(l.tinted, 0, tinted, o, n);
+            o += n;
+        }
+        return new Forma(at, light, normal, tinted);
+    }
+
+    // The biome's colour where the camera is.
+    public static int tint(BlockState state) {
+        int i = Minecraft.getInstance().getBlockColors().getColor(state, Minecraft.getInstance().level, ONDE.set(Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition()), 0);
+        return 0xFF000000 | channel(i >> 16) << 16 | channel(i >> 8) << 8 | channel(i);
+    }
+
+    private static Cooked cooked(BlockRenderDispatcher blocks, BlockState state) {
         BakedModel model = blocks.getBlockModel(state);
         Cooked c = CACHE.get(state);
         if (c == null || c.model != model) {
@@ -65,11 +101,16 @@ final class BlockQuads {
             c = cook(state, model);
             CACHE.put(state, c);
         }
-        int tint = -1;
-        if (c.tint) {
-            int i = Minecraft.getInstance().getBlockColors().getColor(state, Minecraft.getInstance().level, ONDE.set(Minecraft.getInstance().gameRenderer.getMainCamera().getBlockPosition()), 0);
-            tint = 0xFF000000 | channel(i >> 16) << 16 | channel(i >> 8) << 8 | channel(i);
+        return c;
+    }
+
+    static void single(BlockRenderDispatcher blocks, BlockState state, PoseStack pose, MultiBufferSource source, int light) {
+        if (state.getRenderShape() != RenderShape.MODEL) {
+            blocks.renderSingleBlock(state, pose, source, light, OverlayTexture.NO_OVERLAY);
+            return;
         }
+        Cooked c = cooked(blocks, state);
+        int tint = c.tint ? tint(state) : -1;
         int block = light & 0xFFFF, sky = light >> 16 & 0xFFFF;
         Matrix4f m = pose.last().pose();
         Matrix3f turn = pose.last().normal();
