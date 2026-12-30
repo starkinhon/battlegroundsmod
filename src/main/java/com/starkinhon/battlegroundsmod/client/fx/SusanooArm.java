@@ -37,9 +37,12 @@ public final class SusanooArm {
     private static final float[] MIST = FxDraw.rgb(0x7A6AD8);
 
     // Bones of the model.
-    private static final int UPPER = 0, ELBOW = 1, WRIST = 2, KNUCKLE = 3, JOINT = 7, THUMB = 11, BLADE = 12, SHIELD = 13, BONES = 14;
-    // Triangles per bone: 9 floats of position, 3 of normal each.
-    private static final List<List<float[]>> MESH = new ArrayList<>();
+    public static final int UPPER = 0, ELBOW = 1, WRIST = 2, KNUCKLE = 3, JOINT = 7, THUMB = 11, BLADE = 12, SHIELD = 13, BONES = 14;
+    // Triangles per bone: 9 floats of position, 3 of normal, 3 saying which of its sides (bc, ca, ab) are edges of the shape.
+    public static final List<List<float[]>> MESH = new ArrayList<>();
+
+    // which sides of a triangle take the light line: none, all
+    private static final int[] NADA = {0, 0, 0}, TODOS = {1, 1, 1};
 
     static {
         for (int b = 0; b < BONES; b++) {
@@ -96,6 +99,7 @@ public final class SusanooArm {
             default -> {
             }
         }
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.susanoo(caster, target, phase);
     }
 
     public static boolean active() {
@@ -119,15 +123,44 @@ public final class SusanooArm {
         }
         COUNTERS.values().removeIf(c -> level.getEntity(c.caster) == null || now - c.guardStart > 20 * 30
                 || c.endStart >= 0 && now - c.endStart > 14 || c.throwStart >= 0 && now - c.throwStart > 36);
+        // the new look draws the same arm by itself (client/fx/ult/AtoContra)
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(Susanoo.SKILL)) {
+            return;
+        }
         for (Counter c : COUNTERS.values()) {
             counter(buffers, flat, c, camera, now, partial);
         }
     }
 
     private static void counter(MultiBufferSource buffers, boolean flat, Counter c, Vec3 camera, double now, float partial) {
+        Quadro q = quadro(c, camera, now, partial);
+        if (q == null) {
+            return;
+        }
+        if (q.held != null && q.hit > 0) {
+            FxDraw.billboard(q.held, 2.2f + q.hit, 0, FxDraw.SOFT, 0.4f, COR, (0.35f + 0.3f * q.hit) * q.form, true);
+        }
+        float opacity = FxAnchor.firstPersonSelf(c.caster) ? 0.35f : 1;
+        emit(buffers, flat, q.pose, q.shield, q.pose.shoulder, q.form * 14, opacity, q.hit, true, false);
+        flames(points(q.pose, q.shield), (float) now, 1.15f, q.form * opacity, c.caster * 31 + 9);
+        mist(q.feet, (float) now, q.form * opacity);
+    }
+
+    // The arm of the counter this frame, measured from "from". held: who it holds, null while it holds nobody.
+    public record Quadro(Pose pose, Shield shield, float form, float hit, Vector3f feet, Vector3f held) {
+    }
+
+    // Null = this one has no counter up.
+    public static Quadro quadro(int caster, Vec3 from) {
+        Counter c = COUNTERS.get(caster);
+        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        return c == null ? null : quadro(c, from, ScreenFx.now() + partial, partial);
+    }
+
+    private static Quadro quadro(Counter c, Vec3 camera, double now, float partial) {
         Entity caster = FxAnchor.entity(c.caster);
         if (caster == null) {
-            return;
+            return null;
         }
         SusanooSpec spec = SkillSpecs.get(Susanoo.SKILL, SusanooSpec.class, false);
         Vec3 feetW = caster.getPosition(partial);
@@ -157,6 +190,7 @@ public final class SusanooArm {
         float grip;
         float bend = 0.2f;
         float hit = 0;
+        Vector3f preso = null;
         Vector3f pole = fr.dir(-1, -0.6f, 0);
         Vector3f facing = fr.dir(0, 0.1f, 1);
         if (c.grabStart < 0) {
@@ -192,17 +226,11 @@ public final class SusanooArm {
                     hand.add(fr.dir(hash(c.caster, (int) now, 1) - 0.5f, hash(c.caster, (int) now, 2) - 0.5f, 0).mul(0.25f * pulse));
                 }
                 grip = g < c.reach ? 0 : 1 + 0.35f * pulse;
-                if (pulse > 0) {
-                    FxDraw.billboard(held, 2.2f + pulse, 0, FxDraw.SOFT, 0.4f, COR, (0.35f + 0.3f * pulse) * form, true);
-                }
+                preso = held;
             }
         }
-        float opacity = FxAnchor.firstPersonSelf(c.caster) ? 0.35f : 1;
         Pose p = pose(shoulder, hand, pole, s, grip, bend);
-        Shield sh = shield(p, facing, s);
-        emit(buffers, flat, p, sh, shoulder, form * 14, opacity, hit, true, false);
-        flames(points(p, sh), (float) now, s, form * opacity, c.caster * 31 + 9);
-        mist(feet, (float) now, form * opacity);
+        return new Quadro(p, shield(p, facing, s), form, hit, feet, preso);
     }
 
     // ---------------------------------------------------------------- Shift + C: the arm with the blade
@@ -254,6 +282,23 @@ public final class SusanooArm {
         mist(feet, age, form);
     }
 
+    // The arm with the blade at this moment of the swing (ticks), or with the blade at th when it is given.
+    public static Pose swordPose(Vector3f feet, Vector3f look, float age, float golpe, float scale) {
+        return swordAt(feet, look, swordAngle(age, golpe), scale);
+    }
+
+    public static Pose swordAt(Vector3f feet, Vector3f look, float th, float scale) {
+        Vector3f f = new Vector3f(look.x, 0, look.z);
+        if (f.lengthSquared() < 1.0E-4f) {
+            f.set(0, 0, 1);
+        }
+        f.normalize();
+        Vector3f left = new Vector3f(f.z, 0, -f.x);
+        float s = 1.2f * scale;
+        Vector3f shoulder = new Vector3f(feet).add(0, 4.2f * s, 0).add(new Vector3f(f).mul(-0.6f * s)).add(new Vector3f(left).mul(-1.6f * s));
+        return pose(shoulder, swordHand(shoulder, f, left, th, s), swordPole(f, left, th), s, 1, -0.15f);
+    }
+
     private static float swordAngle(float a, float golpe) {
         return a < golpe ? Mth.lerp(FxWorld.easeOut(a / golpe), -1.0f, -2.1f) : Mth.lerp(FxWorld.easeOut(Math.min(1, (a - golpe) / 4)), -2.1f, 1.4f);
     }
@@ -280,10 +325,10 @@ public final class SusanooArm {
         }
     }
 
-    private record Pose(Matrix4f[] bones, Vector3f shoulder, Vector3f elbow, Vector3f wrist, Vector3f bladeBase, Vector3f tip, float scale) {
+    public record Pose(Matrix4f[] bones, Vector3f shoulder, Vector3f elbow, Vector3f wrist, Vector3f bladeBase, Vector3f tip, float scale) {
     }
 
-    private record Shield(Matrix4f m, Vector3f center, Vector3f up, Vector3f side) {
+    public record Shield(Matrix4f m, Vector3f center, Vector3f up, Vector3f side) {
     }
 
     // Shoulder at shoulder, hand reaching for hand (two bones), the elbow bent toward pole. grip 0 = open hand,
@@ -470,7 +515,7 @@ public final class SusanooArm {
         for (float x : new float[] {-1.3f, 1.3f}) {
             box(SHIELD, at(x, 0, bow(x) + 0.02f).rotateY(-(float) Math.atan(0.18f * x)), 0.14f, 3.3f, 0.2f);
         }
-        ico(SHIELD, at(0, 0, 0.14f), 0.34f);
+        ico(SHIELD, at(0, 0, 0.14f), 0.34f, TODOS);
     }
 
     private static float bow(float x) {
@@ -482,6 +527,10 @@ public final class SusanooArm {
     }
 
     private static void tri(int bone, Matrix4f m, float[] a, float[] b, float[] c) {
+        tri(bone, m, a, b, c, NADA);
+    }
+
+    private static void tri(int bone, Matrix4f m, float[] a, float[] b, float[] c, int[] liga) {
         Vector3f pa = m.transformPosition(a[0], a[1], a[2], new Vector3f());
         Vector3f pb = m.transformPosition(b[0], b[1], b[2], new Vector3f());
         Vector3f pc = m.transformPosition(c[0], c[1], c[2], new Vector3f());
@@ -490,12 +539,17 @@ public final class SusanooArm {
             return;
         }
         n.normalize();
-        MESH.get(bone).add(new float[] {pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, pc.x, pc.y, pc.z, n.x, n.y, n.z});
+        MESH.get(bone).add(new float[] {pa.x, pa.y, pa.z, pb.x, pb.y, pb.z, pc.x, pc.y, pc.z, n.x, n.y, n.z, liga[0], liga[1], liga[2]});
     }
 
     private static void quad(int bone, Matrix4f m, float[] a, float[] b, float[] c, float[] d) {
-        tri(bone, m, a, b, c);
-        tri(bone, m, a, c, d);
+        quad(bone, m, a, b, c, d, 1, 1, 1, 1);
+    }
+
+    // l0 to l3: is the side ab, bc, cd, da an edge of the shape?
+    private static void quad(int bone, Matrix4f m, float[] a, float[] b, float[] c, float[] d, int l0, int l1, int l2, int l3) {
+        tri(bone, m, a, b, c, new int[] {l1, 0, l0});
+        tri(bone, m, a, c, d, new int[] {l2, l3, 0});
     }
 
     private static float[] v(float x, float y, float z) {
@@ -519,7 +573,7 @@ public final class SusanooArm {
             float a0 = i * Mth.TWO_PI / sides, a1 = (i + 1) * Mth.TWO_PI / sides;
             float[] t0 = v(Mth.sin(a0) * rTop, h / 2, Mth.cos(a0) * rTop), t1 = v(Mth.sin(a1) * rTop, h / 2, Mth.cos(a1) * rTop);
             float[] b0 = v(Mth.sin(a0) * rBottom, -h / 2, Mth.cos(a0) * rBottom), b1 = v(Mth.sin(a1) * rBottom, -h / 2, Mth.cos(a1) * rBottom);
-            quad(bone, m, b0, b1, t1, t0);
+            quad(bone, m, b0, b1, t1, t0, 1, 0, h < 1 ? 1 : 0, 0);
             if (!open) {
                 tri(bone, m, v(0, h / 2, 0), t0, t1);
                 tri(bone, m, v(0, -h / 2, 0), b1, b0);
@@ -532,12 +586,16 @@ public final class SusanooArm {
         for (int i = 0; i < sides; i++) {
             float a0 = i * Mth.TWO_PI / sides, a1 = (i + 1) * Mth.TWO_PI / sides;
             float[] b0 = v(Mth.sin(a0) * r, -h / 2, Mth.cos(a0) * r), b1 = v(Mth.sin(a1) * r, -h / 2, Mth.cos(a1) * r);
-            tri(bone, m, b0, b1, v(0, h / 2, 0));
+            tri(bone, m, b0, b1, v(0, h / 2, 0), TODOS);
             tri(bone, m, v(0, -h / 2, 0), b1, b0);
         }
     }
 
     private static void ico(int bone, Matrix4f m, float r) {
+        ico(bone, m, r, NADA);
+    }
+
+    private static void ico(int bone, Matrix4f m, float r, int[] liga) {
         float t = (1 + Mth.sqrt(5)) / 2;
         float[][] p = {v(-1, t, 0), v(1, t, 0), v(-1, -t, 0), v(1, -t, 0), v(0, -1, t), v(0, 1, t), v(0, -1, -t), v(0, 1, -t), v(t, 0, -1), v(t, 0, 1),
                 v(-t, 0, -1), v(-t, 0, 1)};
@@ -550,7 +608,7 @@ public final class SusanooArm {
         int[] f = {0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8,
                 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1};
         for (int i = 0; i < f.length; i += 3) {
-            tri(bone, m, p[f[i]], p[f[i + 1]], p[f[i + 2]]);
+            tri(bone, m, p[f[i]], p[f[i + 1]], p[f[i + 2]], liga);
         }
     }
 
@@ -559,12 +617,13 @@ public final class SusanooArm {
         float[][] shape = {{-w * 0.5f, 0}, {w * 0.5f, 0}, {w * 0.42f, -len * 0.82f}, {0, -len}, {-w * 0.36f, -len * 0.78f}};
         float z = 0.07f;
         for (int i = 1; i < shape.length - 1; i++) {
-            tri(bone, m, v(shape[0][0], shape[0][1], z), v(shape[i][0], shape[i][1], z), v(shape[i + 1][0], shape[i + 1][1], z));
-            tri(bone, m, v(shape[0][0], shape[0][1], -z), v(shape[i + 1][0], shape[i + 1][1], -z), v(shape[i][0], shape[i][1], -z));
+            int fim = i == 3 ? 1 : 0, ini = i == 1 ? 1 : 0;
+            tri(bone, m, v(shape[0][0], shape[0][1], z), v(shape[i][0], shape[i][1], z), v(shape[i + 1][0], shape[i + 1][1], z), new int[] {1, fim, ini});
+            tri(bone, m, v(shape[0][0], shape[0][1], -z), v(shape[i + 1][0], shape[i + 1][1], -z), v(shape[i][0], shape[i][1], -z), new int[] {1, ini, fim});
         }
         for (int i = 0; i < shape.length; i++) {
             float[] a = shape[i], b = shape[(i + 1) % shape.length];
-            quad(bone, m, v(a[0], a[1], -z), v(b[0], b[1], -z), v(b[0], b[1], z), v(a[0], a[1], z));
+            quad(bone, m, v(a[0], a[1], -z), v(b[0], b[1], -z), v(b[0], b[1], z), v(a[0], a[1], z), 0, 0, 0, 0);
         }
     }
 

@@ -90,6 +90,12 @@ public final class FaceCutscene {
         double distance = Mth.lerp(smooth(t / zoom), spec.distanciaInicio(), spec.distanciaFim());
 
         Vec3 eyes = entity.getEyePosition(partialTick);
+        // Madara's new eyes know where the face really is, leaning forward or not
+        Vec3 real = com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.meio(entityId);
+        if (real != null) {
+            eyes = real;
+            distance += .3;
+        }
         Vec3 facing = Vec3.directionFromRotation(0, entity.getViewYRot(partialTick));
         Vec3 position = eyes.add(facing.scale(distance)).add(0, spec.altura(), 0);
         Vec3 toFace = eyes.subtract(position);

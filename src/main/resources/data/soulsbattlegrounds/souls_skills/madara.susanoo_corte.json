@@ -94,17 +94,7 @@
     {
       "tipo": "impactFrame",
       "momento": "corte",
-      "sequencia": [
-        "branco",
-        "branco",
-        "mangaInvertido",
-        "cor",
-        "invertido",
-        "manga",
-        "mangaInvertido",
-        "cor",
-        "branco"
-      ],
+      "sequencia": ["negativo", "preto"],
       "ticksPorQuadro": 1,
       "cor": "#2f8fff",
       "alcance": 40
@@ -157,6 +147,16 @@
       "forca": 6,
       "vidaTicks": 10,
       "alcance": 20
+    },
+    {
+      "tipo": "impactFrame",
+      "momento": "acerto",
+      "sequencia": [
+        "preto"
+      ],
+      "ticksPorQuadro": 1,
+      "cor": "#ffffff",
+      "alcance": 40
     },
     {
       "tipo": "faiscas",

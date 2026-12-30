@@ -383,27 +383,34 @@
   "nome": "Ilha da Kame House"
  },
  "kokushibo": {
-  "R": 80,
-  "altura": 26,
+  "R": 110,
+  "altura": 100,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   40,
-   150
+   120,
+   420
   ],
   "noite": true,
-  "minY": -95,
-  "maxY": 96,
+  "minY": -42,
+  "maxY": 131,
   "nome": "Castelo Infinito",
-  "queda": -42
+  "queda": -48,
+  "clara": true,
+  "fechada": true,
+  "luz": [
+   1,
+   0.97,
+   0.95
+  ]
  },
  "kuririn": {
   "R": 54,
@@ -450,27 +457,27 @@
   "nome": "Vale do Fim"
  },
  "makima": {
-  "R": 45,
-  "altura": 30,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   20
+   28
   ],
   "desafiante": [
    0,
    1,
-   -18
+   -28
   ],
   "neblina": [
-   100,
-   320
+   170,
+   460
   ],
   "noite": false,
-  "minY": -83,
-  "maxY": 99,
-  "nome": "Telhado da Segurança Pública",
-  "queda": -36
+  "minY": -42,
+  "maxY": 102,
+  "nome": "Cemitério das Cruzes",
+  "queda": -48
  },
  "miwa": {
   "R": 54,

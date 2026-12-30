@@ -1,0 +1,54 @@
+# Castelo Infinito: a arena vazia e a luta do Kokushibo nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-castelo
+# O centro da arena é x = 26 * 1024 = 26624, z = 8192 e o chão dela y = 64.
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre kokushibo
+espera arena kokushibo 3600
+espera 400
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/devc print cas/jogador
+/devc camera fixa 26708 108 8284 138 20
+espera 60
+/devc print cas/geral
+/devc camera fixa 26604 68 8252 -160 -8
+espera 60
+/devc print cas/pilares
+/devc camera fixa 26728 70 8202 -120 -4
+espera 60
+/devc print cas/portas
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# a luta de verdade
+/soul desafios ir kokushibo
+espera arena kokushibo 3600
+espera 200
+/devc hud on
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 30 10
+espera 120
+/devc print cas/luta_01
+espera 160
+/devc print cas/luta_02
+espera 160
+/devc print cas/luta_03
+espera 160
+/devc print cas/luta_04
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:kokushibo,limit=1] Pos
+/damage @e[type=soulsbattlegrounds:kokushibo,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print cas/venceu
+espera 60
+sair

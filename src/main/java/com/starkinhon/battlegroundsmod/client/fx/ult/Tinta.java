@@ -633,13 +633,19 @@ public final class Tinta {
         AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, 0));
     }
 
+    // The same for Madara's Susanoo: the stone it opens is born gold.
+    static void ouro(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc) {
+        double t = agora();
+        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, 3));
+    }
+
     // Blocks that vanish within r of c in the next seconds are his cuts' too.
     public static void corta(Vec3 c, double r, double segundos) {
         double t = agora();
         AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, 0));
     }
 
-    // The same for someone else's cuts, in their colour (corte_brasa: 1 the moon's gold, 2 the awakened moon's lilac): within r
+    // The same for someone else's cuts, in their colour (corte_brasa: 1 the moon's gold, 2 the awakened moon's lilac, 3 Madara's gold): within r
     // of c, or of the line that runs alc blocks from c along d.
     static void quente(Vec3 c, Vec3 d, double r, double alc, double segundos, int cor) {
         double t = agora();

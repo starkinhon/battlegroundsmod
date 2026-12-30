@@ -51,6 +51,9 @@ public final class Meteoro {
     private static final int SECOND_DELAY = 40;
     // How many ticks the crater takes to open, from the middle out (spread out so the server doesn't freeze).
     private static final int CRATER_TICKS = 6;
+    // What a piece of the broken rock does to who it hits.
+    private static final float PIECE_DAMAGE = 15;
+    private static final double PIECE_PUSH = 1.2;
     // Players this far from the target still see the meteor fall.
     private static final double VIEW_DISTANCE = 512;
 
@@ -206,8 +209,29 @@ public final class Meteoro {
             }
         }
         shockwave(player, level, pos, impacto, damageMult);
+        pieces(player, level, pos, spec.meteoro().raio(), damageMult);
         MeteoroFx.impact(level, skill, spec, pos);
         Fx.effects(level, skill, player.getData(ModAttachments.POWER).awakened, "impacto", pos, new Vec3(0, 1, 0));
+    }
+
+    // The rock breaks up and its pieces fly off (Stark 2026-12-30): each one hurts and shoves who it hits on its way, and
+    // nobody is hit by more than one piece of the same meteor.
+    private static void pieces(LivingEntity player, ServerLevel level, Vec3 pos, double radius, float damageMult) {
+        List<MeteoroPedacos.Pedaco> flying = new ArrayList<>(MeteoroPedacos.de(pos, radius));
+        Set<LivingEntity> hit = new HashSet<>();
+        Tasks.repeat((int) (MeteoroPedacos.VOO * 20), age -> {
+            double q = age / 20.0;
+            flying.removeIf(piece -> {
+                Vec3 at = piece.em(q);
+                for (LivingEntity target : Combat.inRadius(level, at, piece.raio() + 1.2, player)) {
+                    if (hit.add(target)) {
+                        AshKill.hurt(player, target, PIECE_DAMAGE * damageMult);
+                        Combat.push(target, piece.vai(), PIECE_PUSH, 0.45);
+                    }
+                }
+                return piece.desce(q) && MeteoroPedacos.chao(level, at, piece.raio());
+            });
+        });
     }
 
     // The shockwave: a ring running out along the ground at velocidade blocks per tick. Everyone its front passes is

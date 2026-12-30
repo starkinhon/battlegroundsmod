@@ -298,7 +298,8 @@ public final class Aura {
             }
             return;
         }
-        if (other) {
+        if (other || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
+            // the new look of his grab has a red of its own (AtoAgarrao)
             return;
         }
         for (Power power : Powers.all()) {
@@ -432,7 +433,9 @@ public final class Aura {
             }
         }
         for (Map.Entry<Integer, AuraSpec> entry : EYE_LOOK.entrySet()) {
-            eyes(entry.getValue(), entry.getKey(), camera, now);
+            if (!com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.tem(entry.getKey())) {
+                eyes(entry.getValue(), entry.getKey(), camera, now);
+            }
         }
     }
 
