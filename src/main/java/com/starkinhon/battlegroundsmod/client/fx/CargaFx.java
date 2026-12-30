@@ -172,14 +172,15 @@ public final class CargaFx {
         }
     }
 
-    // Piccolo's remade Makankosappo (AtoMakanko) has a charge and a ray of its own, and leaves the sky alone.
-    private static boolean guardado(Fx f) {
-        return f instanceof CargaPiccolo && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(CargaNet.PICCOLO, f.id);
+    // The new look of the move draws it (client/fx/ult): this one stays out, Piccolo's magenta sky with it.
+    private static boolean fora(Fx f) {
+        int golpe = f instanceof CargaFreeza ? CargaNet.SUPERNOVA : f instanceof CargaPiccolo ? CargaNet.PICCOLO : -1;
+        return golpe >= 0 && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(golpe, f.id);
     }
 
     static void draw(Vec3 camera, float partial, boolean render) {
         for (Fx f : ALL.values()) {
-            if (guardado(f)) {
+            if (fora(f)) {
                 continue;
             }
             f.draw(camera, partial, render);
@@ -200,6 +201,9 @@ public final class CargaFx {
         BlockRenderDispatcher blocks = mc.getBlockRenderer();
         PoseStack pose = new PoseStack();
         for (Fx f : ALL.values()) {
+            if (fora(f)) {
+                continue;
+            }
             f.blocks(camera, partial, pose, source, blocks);
         }
         source.endBatch();
@@ -208,7 +212,10 @@ public final class CargaFx {
     static GokuFx.Light light(float partial) {
         GokuFx.Light best = null;
         for (Fx f : ALL.values()) {
-            GokuFx.Light l = guardado(f) ? null : f.light(partial);
+            if (fora(f)) {
+                continue;
+            }
+            GokuFx.Light l = f.light(partial);
             if (l != null && l.pos() != null && (l.amt() > 0.002f || l.dark() > 0.002f || l.skyAmt() > 0.002f) && (best == null || l.amt() > best.amt())) {
                 best = l;
             }
@@ -226,6 +233,9 @@ public final class CargaFx {
             return;
         }
         for (Fx f : ALL.values()) {
+            if (fora(f)) {
+                continue;
+            }
             float line = f.outline(partial), fill = f.fill(partial);
             if (line < 0.01f && fill < 0.01f) {
                 continue;
@@ -270,12 +280,16 @@ public final class CargaFx {
     private static final java.util.Set<Integer> SCALED = new java.util.HashSet<>();
 
     public static void onRenderPre(RenderLivingEvent.Pre<?, ?> event) {
-        if (ALL.isEmpty() || event.isCanceled()) {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.moldaPre(event);
+        if (event.isCanceled()) {
             return;
         }
         LivingEntity e = event.getEntity();
-        float s = 1;
+        float s = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.incha(e.getId());
         for (Fx f : ALL.values()) {
+            if (fora(f)) {
+                continue;
+            }
             if (f.id == e.getId()) {
                 s *= f.scale(event.getPartialTick());
             }
@@ -293,6 +307,7 @@ public final class CargaFx {
         if (SCALED.remove(event.getEntity().getId())) {
             event.getPoseStack().popPose();
         }
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.moldaPost(event);
     }
 
     // ---------- the pieces (positions relative to the camera), as the previews' px queue ----------

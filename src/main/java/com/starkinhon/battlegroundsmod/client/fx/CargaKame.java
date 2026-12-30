@@ -195,14 +195,25 @@ final class CargaKame extends CargaFx.Fx {
         return ending && puffs.isEmpty() && rings.isEmpty();
     }
 
+    // The new look (fx/ult/AtoForca and AtoKameMax) has its own steam, dust and throb.
+    private boolean novo() {
+        return com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(com.starkinhon.battlegroundsmod.power.powers.sub.db.CargaNet.KAME_MAX, id);
+    }
+
     @Override
     float scale(float partial) {
+        if (novo()) {
+            return 1;
+        }
         return 1 + 0.06f * (throbPrev + (throb - throbPrev) * partial);
     }
 
     // The mod's smoke (the souls_vfx smoke of the explosions and KiMesh's dust ring on the ground) in place of drawn puffs.
     @Override
     void draw(Vec3 camera, float partial, boolean render) {
+        if (novo()) {
+            return;
+        }
         for (Ring r : rings) {
             float a = r.age + partial, max = (2.2f + 2.0f * r.s) * r.scale;
             DbFx.dustRing(rel(new Vec3(r.o.x, ground, r.o.z), camera), max * 0.86f * easeOut(a / 14), max, clamp(a / 26, 0, 1), DUST_RING, r.seed);

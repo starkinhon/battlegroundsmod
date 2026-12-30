@@ -58,7 +58,7 @@ public final class Freeza {
                 new Ability(160, 0, Freeza::deathBeam),
                 new Ability(220, 0, Freeza::telekinesis),
                 new Ability(260, 0, Freeza::saucer),
-                new Ability(1100, 0, Freeza::deathBall),
+                new Ability(1100, 0, (caster, level) -> deathBall(caster, level, true)),
                 new Ability(600, 0, Freeza::psychoBomb)));
     }
 
@@ -68,6 +68,7 @@ public final class Freeza {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int bossShots = 1 + SubCommon.RANDOM.nextInt(8);
         SubCommon.pose(caster, "freeza.beam");
+        GokuNet.cena(level, caster, GokuNet.FZ_BEAM, 0, DbCommon.hand(caster), caster.getLookAngle(), 0, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "freeza.beam");
@@ -110,22 +111,26 @@ public final class Freeza {
         }
         Vec3 end = DbCommon.beamEnd(caster, level, tip, dir, 40, 0.4, true);
         DbScar.along(caster, level, tip, end, 0.4);
-        SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0);
+        GokuNet.velho(() -> SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0));
         MoveSound.loose(level, tip, last ? ModSounds.FREEZA_RAIO_FIM : ModSounds.FREEZA_RAIO, 1, MoveSound.vary());
         boolean hitSomeone = false;
+        Vec3 aim = dir;
         for (LivingEntity t : Combat.alongLine(level, tip, end, 0.45, caster)) {
             hitSomeone = true;
             Combat.hurtMagic(caster, t, 5.5f);
-            DbCommon.hit(level, Combat.center(t), 0.5f, Db.PINK);
+            GokuNet.velho(() -> DbCommon.hit(level, Combat.center(t), 0.5f, Db.PINK));
+            GokuNet.cena(level, caster, GokuNet.FZ_BEAM, 2, Combat.center(t), aim, last ? 1 : 0, 0);
             if (last) {
                 t.setDeltaMovement(t.getDeltaMovement().add(dir.x * 1.1, 0.35, dir.z * 1.1));
                 t.hurtMarked = true;
             }
         }
         if (last && hitSomeone) {
-            DbCommon.screen(level, end, 12);
+            GokuNet.velho(() -> DbCommon.screen(level, end, 12));
         }
-        if (!hitSomeone && end.distanceTo(tip) < 39.5 && SubCommon.solid(level, end.add(dir.scale(0.3)))) {
+        boolean hole = !hitSomeone && end.distanceTo(tip) < 39.5 && SubCommon.solid(level, end.add(dir.scale(0.3)));
+        GokuNet.cena(level, caster, GokuNet.FZ_BEAM, 1, tip, end.subtract(tip), last ? 1 : 0, hole ? 1 : 0);
+        if (hole) {
             JjCommon.crater(level, end, 0.6, 1.5, 3);
         }
     }
@@ -195,6 +200,7 @@ public final class Freeza {
         Runnable release = Freeze.hold(target, most + 4, a -> feet[0]);
         PowerLogic.seal(target, most + 4);
         limp(target, ModPayloads.Limp.PULL, 0, 0);
+        GokuNet.cena(level, caster, GokuNet.FZ_TELE, 0, start, caster.getLookAngle(), target.getId(), 0);
         Tasks.add(age -> {
             boolean let = player ? !SubCommon.held(caster, age, 0) : age >= most;
             if (guard.broken() || !target.isAlive() || target.isRemoved() || age >= most || (age > 2 && let)) {
@@ -208,6 +214,7 @@ public final class Freeza {
                 release.run();
                 target.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).sealedUntil = 0;
                 SubNet.send(level, SubNet.TELEKINESIS, target.getId(), Combat.center(target), DbCommon.hand(caster), 0, 2, 1);
+                GokuNet.cena(level, caster, GokuNet.FZ_TELE, 3, Combat.center(target), Vec3.ZERO, 0, 0);
                 if (guard.broken()) {
                     SubCommon.cutPose(caster, "freeza.telecinese");
                 } else {
@@ -286,8 +293,11 @@ public final class Freeza {
                         dealt[0] += d;
                     }
                     limp(target, ModPayloads.Limp.JOLT, 0, 0.8f);
-                    DbCommon.hit(level, Combat.center(target), 0.9f, Db.WHITE);
-                    DbCommon.screen(level, Combat.center(target), 4);
+                    GokuNet.velho(() -> {
+                        DbCommon.hit(level, Combat.center(target), 0.9f, Db.WHITE);
+                        DbCommon.screen(level, Combat.center(target), 4);
+                    });
+                    GokuNet.cena(level, caster, GokuNet.FZ_TELE, 1, Combat.center(target), step, 1, 0);
                     MoveSound.loose(level, Combat.center(target), ModSounds.FREEZA_TELE_PAREDE);
                 }
             }
@@ -314,8 +324,12 @@ public final class Freeza {
                     dealt[0] += d;
                 }
                 limp(target, ModPayloads.Limp.JOLT, 0, Math.min(1, 0.3f + broke * 0.1f));
-                DbCommon.hit(level, Combat.center(target), 0.5f + Math.min(1, broke * 0.1f), Db.WHITE);
-                DbCommon.screen(level, Combat.center(target), 4);
+                float force = 0.5f + Math.min(1, broke * 0.1f);
+                GokuNet.velho(() -> {
+                    DbCommon.hit(level, Combat.center(target), force, Db.WHITE);
+                    DbCommon.screen(level, Combat.center(target), 4);
+                });
+                GokuNet.cena(level, caster, GokuNet.FZ_TELE, 1, Combat.center(target), vel[0], broke, 0);
                 if (MoveSound.paced(level, target, "freeza_fura", 4)) {
                     MoveSound.loose(level, Combat.center(target), ModSounds.FREEZA_TELE_FURA, 1, MoveSound.vary());
                 }
@@ -324,6 +338,7 @@ public final class Freeza {
             double flat = Math.hypot(vel[0].x, vel[0].z);
             if (next.y - ground < 0.45 && flat > 0.22 && age % 2 == 0) {
                 JjCommon.crater(level, next, 0.7, 0.55, 2);
+                GokuNet.cena(level, caster, GokuNet.FZ_TELE, 4, next, vel[0], 0, 0);
                 if (dealt[0] < TELE_DAMAGE_MAX) {
                     Combat.hurt(caster, target, 1);
                     dealt[0] += 1;
@@ -351,9 +366,12 @@ public final class Freeza {
         }
         Stun.apply(target, 25);
         limp(target, ModPayloads.Limp.JOLT, 0, 1);
-        DbCommon.hit(level, at.add(0, 0.5, 0), 1.2f, Db.WHITE);
-        DbCommon.screen(level, at, 10);
-        SubNet.send(level, SubNet.KI_BOOM, 0, at.add(0, 0.5, 0), new Vec3(at.y, 0, 0), (float) (r * 0.6), Db.PURPLE, 1000);
+        GokuNet.velho(() -> {
+            DbCommon.hit(level, at.add(0, 0.5, 0), 1.2f, Db.WHITE);
+            DbCommon.screen(level, at, 10);
+            SubNet.send(level, SubNet.KI_BOOM, 0, at.add(0, 0.5, 0), new Vec3(at.y, 0, 0), (float) (r * 0.6), Db.PURPLE, 1000);
+        });
+        GokuNet.cena(level, caster, GokuNet.FZ_TELE, 2, at, Vec3.ZERO, (float) r, 0);
         MoveSound.loose(level, at, ModSounds.FREEZA_TELE_ESMAGA);
         JjCommon.crater(level, at, r, deep, (int) (6 + sp * 0.3));
     }
@@ -407,6 +425,7 @@ public final class Freeza {
         Vec3 start = target.position();
         double half = target.getBbHeight() * 0.5;
         SubCommon.pose(caster, "freeza.psycho");
+        GokuNet.cena(level, caster, GokuNet.FZ_PSYCHO, 0, start, caster.getLookAngle(), target.getId(), ballId);
         SubCommon.busy(caster, swell + 4);
         Runnable[] hold = {null};
         Vec3[] at = {start};
@@ -419,6 +438,7 @@ public final class Freeza {
             if (guard.broken() || !target.isAlive() || target.isRemoved()) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "freeza.psycho");
+                GokuNet.cena(level, caster, GokuNet.FZ_PSYCHO, GokuNet.CORTOU, at[0], Vec3.ZERO, 0, 0);
                 if (hold[0] != null) {
                     hold[0].run();
                     target.getData(com.starkinhon.battlegroundsmod.ModAttachments.POWER).sealedUntil = 0;
@@ -432,7 +452,8 @@ public final class Freeza {
                 // Held: the rim, the sparks, stuck where it stands.
                 hold[0] = Freeze.hold(target, swell - point + 2, a -> at[0]);
                 PowerLogic.seal(target, swell - point + 2);
-                DbCommon.screen(level, Combat.center(target), 9);
+                GokuNet.velho(() -> DbCommon.screen(level, Combat.center(target), 9));
+                GokuNet.cena(level, caster, GokuNet.FZ_PSYCHO, 1, start, Vec3.ZERO, 0, 0);
                 MoveSound.own(level, start, ModSounds.FREEZA_BOMBA_PRENDE);
             }
             if (age >= grip && age < rise) {
@@ -450,6 +471,7 @@ public final class Freeza {
                 // He closes the hand: it swells with light from inside.
                 if (age == swell - 9) {
                     SubCommon.letGo(caster, "freeza.psycho");
+                    GokuNet.cena(level, caster, GokuNet.FZ_PSYCHO, 2, at[0], Vec3.ZERO, 0, 0);
                     MoveSound.release(level, hum[0]);
                     MoveSound.own(level, at[0], ModSounds.FREEZA_BOMBA_FECHA);
                 }
@@ -471,11 +493,14 @@ public final class Freeza {
             Vec3 c = at[0].add(0, half, 0);
             SubNet.send(level, SubNet.TELEKINESIS, target.getId(), c, DbCommon.hand(caster), 0, 3, 1);
             SubNet.send(level, SubNet.KI_BALL, ballId, c, Vec3.ZERO, 0, Db.PINK, 1);
-            DbCommon.boom(level, c, finish ? 8 : 3.2f, Db.PINK, 11, finish ? ModSounds.FREEZA_BOMBA_ESTOURA_G : ModSounds.FREEZA_BOMBA_ESTOURA);
-            DbCommon.screen(level, c, finish ? 11 : 6);
+            GokuNet.velho(() -> {
+                DbCommon.boom(level, c, finish ? 8 : 3.2f, Db.PINK, 11, finish ? ModSounds.FREEZA_BOMBA_ESTOURA_G : ModSounds.FREEZA_BOMBA_ESTOURA);
+                DbCommon.screen(level, c, finish ? 11 : 6);
+            });
+            GokuNet.cena(level, caster, GokuNet.FZ_PSYCHO, 3, c, Vec3.ZERO, finish ? 1 : 0, 0);
             if (finish) {
                 // the second shockwave a moment later (its blast is inside the same recording)
-                Tasks.later(5, () -> DbCommon.boom(level, c, 6, Db.PINK_W, 12, null));
+                Tasks.later(5, () -> GokuNet.velho(() -> DbCommon.boom(level, c, 6, Db.PINK_W, 12, null)));
             }
             Combat.hurtMagic(caster, target, finish ? Math.max(PSYCHO_DAMAGE, target.getHealth() + 1) : PSYCHO_DAMAGE);
             for (LivingEntity e : Combat.inRadius(level, c, finish ? 8 : 3.2, caster)) {
@@ -509,6 +534,7 @@ public final class Freeza {
         LivingEntity target = SubCommon.aimed(caster, SAUCER_RANGE);
         SubCommon.setState(caster, SAUCER, 200);
         SubCommon.pose(caster, "freeza.disco");
+        GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 0, DbCommon.raised(caster).add(0, 0.45, 0), caster.getLookAngle(), id, 0);
         SubCommon.busy(caster, form);
         MoveSound.own(level, caster.position(), ModSounds.FREEZA_DISCO_FORMA);
         int[] hum = {0};
@@ -526,6 +552,7 @@ public final class Freeza {
         Tasks.add(age -> {
             if (disc[0] != null && disc[0].gone()) {
                 MoveSound.release(level, hum[0]);
+                GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 3, p[0], Vec3.ZERO, 0, 0);
                 SubCommon.clearState(caster, SAUCER);
                 DbCommon.cooldown(caster, 2, 260);
                 return true;
@@ -534,6 +561,7 @@ public final class Freeza {
             if (age < form) {
                 if (guard.broken()) {
                     SubCommon.cutPose(caster, "freeza.disco");
+                    GokuNet.cena(level, caster, GokuNet.FZ_DISCO, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                     SubCommon.clearState(caster, SAUCER);
                     SubNet.send(level, SubNet.SAW, id, DbCommon.raised(caster), new Vec3(0, 1, 0), 0, Db.PINK, 1);
                     DbCommon.cooldown(caster, 2, 130);
@@ -547,6 +575,7 @@ public final class Freeza {
                 p[0] = DbCommon.raised(caster).add(0, 0.45, 0);
                 goal[0] = target != null ? Combat.center(target) : SubCommon.aimPoint(caster, SAUCER_RANGE).add(0, 1, 0);
                 MoveSound.loose(level, p[0], ModSounds.FREEZA_DISCO_LANCA);
+                GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 1, p[0], goal[0].subtract(p[0]), 0, 0);
                 hum[0] = MoveSound.flying(level, p[0], ModSounds.FREEZA_DISCO_VOO, 1);
                 disc[0] = Destructible.trackLoose(level, caster, p[0], 0.6,
                         () -> SubNet.send(level, SubNet.SAW, id, p[0], new Vec3(0, 1, 0), 0.6f, Db.PINK, 1));
@@ -556,7 +585,8 @@ public final class Freeza {
                 MoveSound.release(level, hum[0]);
                 // C again: it bursts before coming back (no second cut).
                 SubNet.send(level, SubNet.SAW, id, p[0], new Vec3(0, 1, 0), 0.6f, Db.PINK, 1);
-                DbCommon.boom(level, p[0], 1.2f, Db.PINK, 21, ModSounds.FREEZA_DISCO_POP);
+                GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 3, p[0], Vec3.ZERO, 1, 0);
+                GokuNet.velho(() -> DbCommon.boom(level, p[0], 1.2f, Db.PINK, 21, ModSounds.FREEZA_DISCO_POP));
                 DbCommon.hurtRadius(caster, level, p[0], 1.6, 6, 0.6, 0.2);
                 DbCommon.cooldown(caster, 2, 260);
                 return true;
@@ -638,14 +668,18 @@ public final class Freeza {
                     e.invulnerableTime = 0;
                     e.hurt(level.damageSources().magic(), 14 * com.starkinhon.battlegroundsmod.power.Tiers.damageMultiplier(caster) * com.starkinhon.battlegroundsmod.combat.Combat.subScale(caster));
                     Stun.apply(e, 26);
-                    DbCommon.screen(level, c, 13);
+                    GokuNet.velho(() -> DbCommon.screen(level, c, 13));
                 } else {
                     Combat.hurtMagic(caster, e, 15);
                     Stun.apply(e, 14);
-                    DbCommon.screen(level, c, 12);
+                    GokuNet.velho(() -> DbCommon.screen(level, c, 12));
                 }
-                SubNet.send(level, SubNet.SLASH, 0, c, next.subtract(prev).normalize().add(0, 0.25, 0), 0.75f, 0.12f, SubNet.STYLE_PINK);
-                DbCommon.hit(level, c, 0.8f, Db.PINK);
+                Vec3 way = next.subtract(prev).normalize();
+                GokuNet.velho(() -> {
+                    SubNet.send(level, SubNet.SLASH, 0, c, way.add(0, 0.25, 0), 0.75f, 0.12f, SubNet.STYLE_PINK);
+                    DbCommon.hit(level, c, 0.8f, Db.PINK);
+                });
+                GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 2, c, way, self ? 1.5f : 1, 0);
                 MoveSound.loose(level, c, ModSounds.FREEZA_DISCO_CORTA, 1, MoveSound.vary());
             }
             boolean gone = t > 240 || (phase[0] == 2 && cutBack.contains(caster.getId()) && next.distanceTo(Combat.center(caster)) > 6)
@@ -653,6 +687,7 @@ public final class Freeza {
             if (gone) {
                 MoveSound.release(level, hum[0]);
                 disc[0].end();
+                GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 3, next, Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.SAW, id, next, new Vec3(0, 1, 0), 0.6f, Db.PINK, 1);
                 SubCommon.clearState(caster, SAUCER);
                 DbCommon.cooldown(caster, 2, 260);
@@ -674,10 +709,11 @@ public final class Freeza {
 
     // The Freeza Poder Total boss throws it too (FreezaTotal.chuva, asked with an order by its tactics).
     public static boolean supernova(LivingEntity caster, ServerLevel level) {
-        return deathBall(caster, level);
+        return deathBall(caster, level, false);
     }
 
-    private static boolean deathBall(LivingEntity caster, ServerLevel level) {
+    // soul: thrown by the SubAlma, with its new look (AtoFsNova); the boss' keeps the one he has.
+    private static boolean deathBall(LivingEntity caster, ServerLevel level, boolean soul) {
         SubCommon.Guard guard = SubCommon.guard(caster);
         int id = SubNet.newId();
         int grow = 110;
@@ -707,6 +743,9 @@ public final class Freeza {
             }
         }
         double up = lift;
+        if (soul) {
+            GokuNet.cena(level, caster, GokuNet.FZ_NOVA, 0, feet, caster.getLookAngle(), id, 0);
+        }
         // One hold for the whole charge, along the rise. A player's own client flies him up (the velocity sent each tick,
         // no gravity meanwhile) and the server only puts him back when he drifts: a new 2-tick hold every tick, as before,
         // left him on the ground on his own screen and then snapped him up all at once before the throw (Stark
@@ -720,6 +759,9 @@ public final class Freeza {
             if (age < grow) {
                 if (guard.broken() || !caster.isAlive() || caster.isRemoved()) {
                     SubCommon.cutPose(caster, "freeza.supernova");
+                    if (soul) {
+                        GokuNet.cena(level, caster, GokuNet.FZ_NOVA, GokuNet.CORTOU, feet, Vec3.ZERO, 0, 0);
+                    }
                     SubNet.send(level, SubNet.DEATH_BALL, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                     SubNet.send(level, CargaNet.SUPERNOVA, sun, caster.position(), feet, 0, 0, 2);
                     hoverHold[0].run();
@@ -759,6 +801,9 @@ public final class Freeza {
                             SubNet.send(level, SubNet.DEATH_BALL, id, p, Vec3.ZERO, R, 0, 0);
                             SubNet.send(level, CargaNet.SUPERNOVA, sun, p, feet, R, 1, 1);
                         });
+                if (soul) {
+                    GokuNet.cena(level, caster, GokuNet.FZ_NOVA, 1, pos[0], vel[0], 0, 0);
+                }
                 MoveSound.loose(level, pos[0], ModSounds.FREEZA_NOVA_LANCA);
                 hum[0] = MoveSound.held(level, pos[0], ModSounds.FREEZA_NOVA_VOO, 1);
             }
@@ -766,6 +811,9 @@ public final class Freeza {
             if (ball[0] != null && ball[0].gone()) {
                 MoveSound.release(level, hum[0]);
                 SubNet.send(level, CargaNet.SUPERNOVA, sun, ball[0].pos(), feet, R, 1, 2);
+                if (soul) {
+                    GokuNet.cena(level, caster, GokuNet.FZ_NOVA, GokuNet.CORTOU, ball[0].pos(), Vec3.ZERO, 0, 0);
+                }
                 return true;
             }
             // Homing: it turns at most 1.5 rad/s toward the target and speeds up to 24 blocks/s, so it visibly curves but
@@ -805,7 +853,7 @@ public final class Freeza {
             SubNet.send(level, SubNet.DEATH_BALL, id, at, Vec3.ZERO, R, 0, 1);
             SubNet.send(level, CargaNet.SUPERNOVA, sun, at, feet, R, 1, 2);
             MoveSound.release(level, hum[0]);
-            nova(caster, level, at);
+            nova(caster, level, at, soul);
             return true;
         });
         return true;
@@ -842,11 +890,19 @@ public final class Freeza {
         return 1 + (NOVA_R - 2.5) * easeOut4(s / 1.5) + 1.5 * Math.max(0, Math.min(1, (s - 1.5) / 6));
     }
 
-    private static void nova(LivingEntity caster, ServerLevel level, Vec3 at) {
+    private static void nova(LivingEntity caster, ServerLevel level, Vec3 at, boolean soul) {
         double ground = DbCommon.groundY(level, at);
         Vec3 c = new Vec3(at.x, ground, at.z);
-        SubNet.send(level, SubNet.SUPERNOVA, 0, c, new Vec3(ground, 0, 0), 1, 0, 0);
-        DbCommon.screen(level, c, 11);
+        Runnable look = () -> {
+            SubNet.send(level, SubNet.SUPERNOVA, 0, c, new Vec3(ground, 0, 0), 1, 0, 0);
+            DbCommon.screen(level, c, 11);
+        };
+        if (soul) {
+            GokuNet.velho(look);
+            GokuNet.cena(level, caster, GokuNet.FZ_NOVA, 2, c, Vec3.ZERO, 0, 0);
+        } else {
+            look.run();
+        }
         // One recording for the whole landing: the blasts 5 and 9 ticks later, the tremors and the fire are inside.
         MoveSound.loose(level, c, ModSounds.FREEZA_NOVA_ESTOURA);
         boolean breaks = com.starkinhon.battlegroundsmod.combat.BlockRules.canBreak(level);
@@ -871,7 +927,11 @@ public final class Freeza {
                         Combat.hurtMagic(caster, e, (float) (40 * k));
                         Combat.pushFrom(e, c, 0.8 + 1.6 * k, 0.45 + 0.6 * k);
                         Stun.apply(e, 20);
-                        DbCommon.hit(level, ec, 1.2f, Db.ORANGE);
+                        if (soul) {
+                            GokuNet.velho(() -> DbCommon.hit(level, ec, 1.2f, Db.ORANGE));
+                        } else {
+                            DbCommon.hit(level, ec, 1.2f, Db.ORANGE);
+                        }
                     } else if (t % 10 == 0) {
                         Vec3 motion = e.getDeltaMovement();
                         Combat.hurtMagic(caster, e, 2.5f);
@@ -1033,7 +1093,8 @@ public final class Freeza {
             }
         }
         if (cut > 0) {
-            DbCommon.hit(level, next, 0.45f, Db.PINK);
+            GokuNet.velho(() -> DbCommon.hit(level, next, 0.45f, Db.PINK));
+            GokuNet.cena(level, caster, GokuNet.FZ_DISCO, 4, next, step, cut, 0);
             if (MoveSound.paced(level, caster, "freeza_serra", 4)) {
                 MoveSound.loose(level, next, ModSounds.FREEZA_DISCO_PEDRA, 1, MoveSound.vary());
             }
