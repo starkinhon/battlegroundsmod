@@ -205,11 +205,23 @@ public final class FreezaTotal {
     }
 
     static void dust(ServerLevel level, Vec3 at, float size) {
-        SubNet.send(level, SubNet.DUST, 0, at, Vec3.ZERO, size, 0, 0);
+        FzNet.velho(() -> SubNet.send(level, SubNet.DUST, 0, at, Vec3.ZERO, size, 0, 0));
+    }
+
+    static void boom(ServerLevel level, Vec3 at, float radius, int color) {
+        FzNet.velho(() -> DbCommon.boom(level, at, radius, color, RNG.nextInt(50)));
+    }
+
+    static void slash(ServerLevel level, Vec3 at, Vec3 dir, float half, float width) {
+        FzNet.velho(() -> SubNet.send(level, SubNet.SLASH, 0, at, dir, half, width, SubNet.STYLE_PINK));
+    }
+
+    private static void vanish(ServerLevel level, Vec3 at) {
+        FzNet.velho(() -> SubNet.send(level, SubNet.VANISH, 0, at, Vec3.ZERO, 0, 0, 0));
     }
 
     static void mark(ServerLevel level, Vec3 at, double radius, int ticks, int style) {
-        SubNet.send(level, FzNet.MARK, 0, at, Vec3.ZERO, (float) radius, ticks, style);
+        FzNet.velho(() -> SubNet.send(level, FzNet.MARK, 0, at, Vec3.ZERO, (float) radius, ticks, style));
     }
 
     private static Vec3 lerp(Vec3 a, Vec3 b, double k) {
@@ -241,6 +253,7 @@ public final class FreezaTotal {
         SubCommon.sound(level, caster.position(), SoundEvents.BEACON_ACTIVATE, 1.4f, 1.8f);
         int form = 15;
         int[] ids = {SubNet.newId(), SubNet.newId()};
+        FzNet.cena(level, caster, FzNet.KIENZAN, 0, caster.position(), aimDir(caster, target), ids[0], ids[1]);
         Vec3[] p = new Vec3[2];
         Vec3[] v = new Vec3[2];
         boolean[] dead = new boolean[2];
@@ -250,6 +263,7 @@ public final class FreezaTotal {
         Tasks.add(age -> {
             if (age < form) {
                 if (guard.broken()) {
+                    FzNet.cena(level, caster, FzNet.KIENZAN, FzNet.CORTOU, caster.position());
                     for (int i = 0; i < 2; i++) {
                         SubNet.send(level, SubNet.SAW, ids[i], DbCommon.raised(caster), UP, 0, Db.PINK, 1);
                     }
@@ -317,8 +331,9 @@ public final class FreezaTotal {
                     hurt(caster, e, 30);
                     Combat.push(e, v[i], 0.9, 0.55);
                     stun(caster, e, 25);
-                    SubNet.send(level, SubNet.SLASH, 0, c, v[i].normalize().add(0, 0.25, 0), 0.75f, 0.12f, SubNet.STYLE_PINK);
-                    DbCommon.hit(level, c, 0.9f, Db.PINK);
+                    slash(level, c, v[i].normalize().add(0, 0.25, 0), 0.75f, 0.12f);
+                    FzNet.velho(() -> DbCommon.hit(level, c, 0.9f, Db.PINK));
+                    FzNet.cena(level, caster, FzNet.KIENZAN, 1, c, v[i], i, 0);
                     DbCommon.screen(level, c, 12);
                     SubCommon.sound(level, c, SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 1.1f);
                     dead[i] = true;
@@ -326,7 +341,8 @@ public final class FreezaTotal {
                 boolean wall = SubCommon.solid(level, next);
                 if (wall) {
                     JjCommon.crater(level, next, 0.9, 0.8, 2);
-                    DbCommon.boom(level, next, 0.9f, Db.PINK, RNG.nextInt(50));
+                    boom(level, next, 0.9f, Db.PINK);
+                    FzNet.cena(level, caster, FzNet.KIENZAN, 1, next, v[i], i, 1);
                     dead[i] = true;
                 }
                 if (life[i] > 90) {
@@ -348,8 +364,9 @@ public final class FreezaTotal {
         if (!held(caster)) {
             Freeze.hold(caster, 60);
         }
-        SubNet.send(level, SubNet.SLASH, 0, at, dir.normalize().add(0, 0.25, 0), 0.9f, 0.14f, SubNet.STYLE_PINK);
-        DbCommon.hit(level, at, 1.2f, Db.PINK);
+        slash(level, at, dir.normalize().add(0, 0.25, 0), 0.9f, 0.14f);
+        FzNet.velho(() -> DbCommon.hit(level, at, 1.2f, Db.PINK));
+        FzNet.cena(level, caster, FzNet.KIENZAN, 1, at, dir, 2, 0);
         DbCommon.screen(level, at, 13);
         SubCommon.sound(level, at, SoundEvents.PLAYER_ATTACK_SWEEP, 2f, 0.8f);
         BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.cortado");
@@ -417,6 +434,7 @@ public final class FreezaTotal {
         armor(caster, 24);
         // 0.6 s: the ground cracks in a circle and shakes
         mark(level, S, R + 0.6, 12, 4);
+        FzNet.cena(level, caster, FzNet.ILHA, 0, S, f, id, (float) R);
         SubCommon.sound(level, S, SoundEvents.ROOTED_DIRT_BREAK, 2f, 0.4f);
         List<BlockState> torn = new ArrayList<>();
         Vec3[] TG = {null};
@@ -432,9 +450,11 @@ public final class FreezaTotal {
             if (age == 12) {
                 SubNet.send(level, FzNet.ISLAND, id, S, Vec3.ZERO, 0, (float) R, (float) D);
                 ISLANDS.add(is);
-                RuinNet.dust(level, S.add(0, 6, 0), 18, 10, 70, 10, 0x86745F);
-                RuinNet.ring(level, S.add(0, -6, 0), 50, 3, false, 32, 0xB8A890);
-                FzEpic.quake(level, S, 1.6, false);
+                FzNet.velho(() -> {
+                    RuinNet.dust(level, S.add(0, 6, 0), 18, 10, 70, 10, 0x86745F);
+                    RuinNet.ring(level, S.add(0, -6, 0), 50, 3, false, 32, 0xB8A890);
+                });
+                FzEpic.abala(level, S, 1.6, false);
                 SubCommon.sound(level, S, SoundEvents.GENERIC_EXPLODE.value(), 1.6f, 0.5f);
                 SubCommon.sound(level, S, SoundEvents.ROOTED_DIRT_BREAK, 2.4f, 0.3f);
                 return false;
@@ -451,7 +471,8 @@ public final class FreezaTotal {
                 ISLANDS.remove(is);
                 Vec3 c = is.pos.add(0, -1.2, 0);
                 SubNet.send(level, FzNet.ISLAND, id, is.pos, Vec3.ZERO, 3, 0, 0);
-                DbCommon.boom(level, c, 3.6f, Db.ORANGE, RNG.nextInt(50));
+                boom(level, c, 3.6f, Db.ORANGE);
+                FzNet.cena(level, caster, FzNet.ILHA, 3, c);
                 DbCommon.screen(level, c, 8);
                 SubCommon.sound(level, c, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.7f);
                 // the rocks rain down where it was: only 8
@@ -476,6 +497,7 @@ public final class FreezaTotal {
                     TG[0] = SubCommon.ground(level, target.isAlive() ? target.position() : S.add(f.scale(10)));
                     // 1.4 s: the shadow grows where it will land
                     mark(level, TG[0], 16, 28, 3);
+                    FzNet.cena(level, caster, FzNet.ILHA, 1, TG[0]);
                     SubCommon.pose(caster, "db.empurra");
                 }
             } else if (t <= 48) {
@@ -497,10 +519,13 @@ public final class FreezaTotal {
                 SubNet.send(level, FzNet.ISLAND, id, g, Vec3.ZERO, 2, 0, 0);
                 Ruin.bowl(level, g.x, g.z, 16, 8, 7, 0, Ruin.opts().rim(0.4));
                 RuinNet.debris(level, g, 16, 30, 0, 200, 2);
-                RuinNet.dust(level, g, 26, 16, 90, 10, 0x86745F);
-                RuinNet.ring(level, g, 70, 4, false, 36, 0xB8A890);
+                FzNet.velho(() -> {
+                    RuinNet.dust(level, g, 26, 16, 90, 10, 0x86745F);
+                    RuinNet.ring(level, g, 70, 4, false, 36, 0xB8A890);
+                });
+                FzNet.cena(level, caster, FzNet.ILHA, 2, g);
                 RuinNet.tremor(level, g, 1.6, 28, 60);
-                FzEpic.quake(level, g, 2.6, true);
+                FzEpic.abala(level, g, 2.6, true);
                 SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 5f, 0.4f);
                 SubCommon.sound(level, g, SoundEvents.ROOTED_DIRT_BREAK, 4f, 0.3f);
                 for (LivingEntity e : near(level, g, 16, 2, 10, caster)) {
@@ -585,8 +610,11 @@ public final class FreezaTotal {
             // the fan turned half a gap, so one line runs right at the target
             double a = base + (i / 5.0 - 0.5) * 2 * span + span / 5;
             dirs[i] = new Vec3(Math.sin(a), 0, Math.cos(a));
-            SubNet.send(level, FzNet.AIM, 0, feet.add(0, 0.06, 0), dirs[i].scale(L), 2.4f + i * 0.6f, 12.4f, 0);
+            Vec3 ao = dirs[i].scale(L);
+            float espera = 2.4f + i * 0.6f;
+            FzNet.velho(() -> SubNet.send(level, FzNet.AIM, 0, feet.add(0, 0.06, 0), ao, espera, 12.4f, 0));
         }
+        FzNet.cena(level, caster, FzNet.RAJADA, 0, feet, f, 0, 0);
         SubCommon.pose(caster, "db.apontar");
         SubCommon.busy(caster, 22);
         armor(caster, 22);
@@ -594,6 +622,7 @@ public final class FreezaTotal {
         Set<Integer> hit = new HashSet<>();
         Tasks.add(age -> {
             if (guard.broken()) {
+                FzNet.cena(level, caster, FzNet.RAJADA, FzNet.CORTOU, feet);
                 return true;
             }
             if (age < 15) {
@@ -605,20 +634,21 @@ public final class FreezaTotal {
             }
             int n = age - 15;
             if (n < 6) {
-                fireBeam(caster, level, feet, dirs[ORDER[n]], L, hit);
+                fireBeam(caster, level, feet, dirs[ORDER[n]], L, hit, n);
             }
             return n >= 5;
         });
         return true;
     }
 
-    private static void fireBeam(LivingEntity caster, ServerLevel level, Vec3 feet, Vec3 dir, double L, Set<Integer> hit) {
+    private static void fireBeam(LivingEntity caster, ServerLevel level, Vec3 feet, Vec3 dir, double L, Set<Integer> hit, int n) {
         Vec3 tip = DbCommon.hand(caster).add(dir.scale(0.3));
         Vec3 E = SubCommon.ground(level, feet.add(dir.scale(L)));
         Vec3 to = E.subtract(tip);
         Vec3 end = DbCommon.beamEnd(caster, level, tip, to.normalize(), to.length(), 0.4, true);
         DbScar.along(caster, level, tip, end, 0.4);
-        SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0);
+        FzNet.velho(() -> SubNet.send(level, SubNet.DEATH_BEAM, 0, tip, end.subtract(tip), 0, 0, 0));
+        FzNet.cena(level, caster, FzNet.RAJADA, 1, tip, end.subtract(tip), n, 0);
         SubCommon.sound(level, tip, SoundEvents.TRIDENT_THROW.value(), 1.3f, 2f);
         for (LivingEntity t : Combat.alongLine(level, tip, end, 0.55, caster)) {
             if (!hit.add(t.getId())) {
@@ -631,7 +661,7 @@ public final class FreezaTotal {
             DbCommon.screen(level, Combat.center(t), 12);
         }
         JjCommon.crater(level, end, 0.9, 1.4, 3);
-        DbCommon.boom(level, end.add(0, 0.3, 0), 1.3f, Db.PINK, RNG.nextInt(50));
+        boom(level, end.add(0, 0.3, 0), 1.3f, Db.PINK);
     }
 
     // ================= B: Blitz da Cauda =================
@@ -647,8 +677,10 @@ public final class FreezaTotal {
         Vec3[] P = {null};
         Vec3[] apex = {null};
         boolean[] struck = {false};
+        FzNet.cena(level, caster, FzNet.BLITZ, 0, caster.position(), aimDir(caster, target), target.getId(), 0);
         Tasks.add(age -> {
             if (guard.broken() || !target.isAlive()) {
+                FzNet.cena(level, caster, FzNet.BLITZ, FzNet.CORTOU, caster.position());
                 caster.setInvisible(false);
                 caster.setNoGravity(false);
                 return true;
@@ -658,7 +690,7 @@ public final class FreezaTotal {
             }
             if (age == 4) {
                 // gone: a purple afterimage; he is already where he will come out, unseen
-                SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, caster.position().add(0, 1, 0));
                 SubCommon.sound(level, caster.position(), SoundEvents.ENDERMAN_TELEPORT, 1.2f, 1.6f);
                 Vec3 away = SubCommon.flat(target.position().subtract(caster.position()));
                 away = away.lengthSqr() < 1.0E-6 ? aimDir(caster, target) : away.normalize();
@@ -667,6 +699,7 @@ public final class FreezaTotal {
                 caster.teleportTo(P[0].x, P[0].y, P[0].z);
                 // 0.35 s: the circle closing behind the target, his shimmer in it
                 mark(level, P[0], 1.5, 7, 0);
+                FzNet.cena(level, caster, FzNet.BLITZ, 1, P[0], away, 0, 0);
                 return false;
             }
             if (age < 11) {
@@ -680,7 +713,8 @@ public final class FreezaTotal {
                 if (caster instanceof FreezaTotalEntity fe) {
                     fe.whip();
                 }
-                SubNet.send(level, FzNet.WHIP, caster.getId(), P[0].add(0, 0.9, 0), aimDir(caster, target), 1, 0, 0);
+                FzNet.velho(() -> SubNet.send(level, FzNet.WHIP, 0, P[0].add(0, 0.9, 0), aimDir(caster, target), 1, 0, 0));
+                FzNet.cena(level, caster, FzNet.BLITZ, 2, P[0], aimDir(caster, target), 0, 0);
                 SubCommon.sound(level, P[0], SoundEvents.PLAYER_ATTACK_SWEEP, 1.8f, 0.6f);
                 return false;
             }
@@ -692,7 +726,8 @@ public final class FreezaTotal {
                     target.setDeltaMovement(target.getDeltaMovement().x * 0.2, 1.05, target.getDeltaMovement().z * 0.2);
                     target.hurtMarked = true;
                     stun(caster, target, 30);
-                    DbCommon.hit(level, Combat.center(target), 0.9f, Db.PURPLE);
+                    FzNet.velho(() -> DbCommon.hit(level, Combat.center(target), 0.9f, Db.PURPLE));
+                    FzNet.cena(level, caster, FzNet.BLITZ, 3, Combat.center(target));
                     DbCommon.screen(level, Combat.center(target), 12);
                     SubCommon.sound(level, P[0], SoundEvents.PLAYER_ATTACK_KNOCKBACK, 2f, 0.7f);
                     return false;
@@ -707,7 +742,8 @@ public final class FreezaTotal {
                 return age > 14;
             }
             if (age == 17) {
-                SubNet.send(level, SubNet.VANISH, 0, caster.position().add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, caster.position().add(0, 1, 0));
+                FzNet.cena(level, caster, FzNet.BLITZ, 4, caster.position());
                 caster.setInvisible(true);
                 return false;
             }
@@ -720,7 +756,8 @@ public final class FreezaTotal {
                 caster.setNoGravity(true);
                 caster.setInvisible(false);
                 SubCommon.pose(caster, "db.joelhada");
-                SubNet.send(level, SubNet.VANISH, 0, apex[0].add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+                vanish(level, apex[0].add(0, 1, 0));
+                FzNet.cena(level, caster, FzNet.BLITZ, 5, apex[0]);
             }
             if (age < 26) {
                 caster.setPos(apex[0].x, apex[0].y, apex[0].z);
@@ -735,7 +772,8 @@ public final class FreezaTotal {
             stun(caster, target, 30);
             Vec3 g = SubCommon.ground(level, target.position());
             JjCommon.crater(level, g, 2.2, 1.6, 8);
-            DbCommon.boom(level, g.add(0, 0.4, 0), 1.8f, Db.PURPLE, RNG.nextInt(50));
+            boom(level, g.add(0, 0.4, 0), 1.8f, Db.PURPLE);
+            FzNet.cena(level, caster, FzNet.BLITZ, 6, g, Combat.center(target).subtract(g), 0, 0);
             dust(level, g, 7);
             DbCommon.screen(level, g, 10);
             SubCommon.sound(level, g, SoundEvents.GENERIC_EXPLODE.value(), 2f, 0.8f);
@@ -754,10 +792,12 @@ public final class FreezaTotal {
         armor(caster, 14);
         // 0.6 s: the ring of cracks of 6.4 blocks (the exact reach) and the aura rising
         mark(level, c, R, 7, 4);
+        FzNet.cena(level, caster, FzNet.ONDA, 0, c, aimDir(caster, null), (float) R, 0);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), 26, Db.PURPLE, 1.2f);
         SubCommon.sound(level, c, SoundEvents.BEACON_ACTIVATE, 2f, 0.6f);
         Tasks.add(age -> {
             if (guard.broken()) {
+                FzNet.cena(level, caster, FzNet.ONDA, FzNet.CORTOU, c);
                 caster.setNoGravity(false);
                 return true;
             }
@@ -771,7 +811,8 @@ public final class FreezaTotal {
                 return false;
             }
             caster.setNoGravity(false);
-            DbCommon.boom(level, c.add(0, 0.6, 0), (float) R, Db.PURPLE, RNG.nextInt(50));
+            boom(level, c.add(0, 0.6, 0), (float) R, Db.PURPLE);
+            FzNet.cena(level, caster, FzNet.ONDA, 1, c, Vec3.ZERO, (float) R, 0);
             DbCommon.bigCrater(level, c, R * 0.92, 1.6, 6);
             dust(level, c, (float) (R * 2.2));
             DbCommon.screen(level, c, 6);
@@ -807,11 +848,13 @@ public final class FreezaTotal {
         armor(caster, 150);
         int ball = SubNet.newId();
         List<double[]> landing = new ArrayList<>();
+        FzNet.cena(level, caster, FzNet.CHUVA, 0, start, aimDir(caster, target), 0, 0);
         int[] shot = {0};
         Vec3[] BT = {null};
         Vec3[] BA = {null};
         Tasks.add(age -> {
             if (guard.broken()) {
+                FzNet.cena(level, caster, FzNet.CHUVA, FzNet.CORTOU, start);
                 caster.setNoGravity(false);
                 SubNet.send(level, SubNet.DEATH_BALL, ball, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -840,7 +883,8 @@ public final class FreezaTotal {
                 Vec3 lead = SubCommon.flat(target.getDeltaMovement()).scale(12);
                 Vec3 B = SubCommon.ground(level, target.position().add(lead).add((RNG.nextDouble() - 0.5) * 3.5, 0, (RNG.nextDouble() - 0.5) * 3.5));
                 mark(level, B, 1.2, 12, 2);
-                SubNet.send(level, FzNet.KI_RAIN, 0, A, B.subtract(A), 12, 0, 0);
+                FzNet.velho(() -> SubNet.send(level, FzNet.KI_RAIN, 0, A, B.subtract(A), 12, 0, 0));
+                FzNet.cena(level, caster, FzNet.CHUVA, 1, A, B.subtract(A), shot[0], 0);
                 landing.add(new double[] {age + 12, B.x, B.y, B.z});
                 shot[0]++;
                 SubCommon.sound(level, A, SoundEvents.BLAZE_SHOOT, 0.9f, 1.6f + RNG.nextFloat() * 0.3f);
@@ -852,7 +896,7 @@ public final class FreezaTotal {
                 }
                 landing.remove(i--);
                 Vec3 B = new Vec3(l[1], l[2], l[3]);
-                DbCommon.boom(level, B.add(0, 0.3, 0), 1.1f, Db.PINK, RNG.nextInt(50));
+                boom(level, B.add(0, 0.3, 0), 1.1f, Db.PINK);
                 JjCommon.crater(level, B, 0.8, 1, 1);
                 // 12, no knockback: only a jolt
                 for (LivingEntity e : near(level, B, 1.2, 1.5, 3, caster)) {
@@ -869,6 +913,7 @@ public final class FreezaTotal {
             }
             // the Death Ball is its own move now (FzEpic.deathBall, at the end-game scale): the rain ends here
             if (tb >= 0) {
+                FzNet.cena(level, caster, FzNet.CHUVA, 2, start);
                 caster.setNoGravity(false);
                 return true;
             }
@@ -904,7 +949,7 @@ public final class FreezaTotal {
             SubNet.send(level, SubNet.DEATH_BALL, ball, BT[0].add(0, 1, 0), Vec3.ZERO, 1.6f, 0, 1);
             caster.setNoGravity(false);
             Vec3 g = BT[0];
-            DbCommon.boom(level, g.add(0, 0.2, 0), 5.8f, Db.ORANGE, RNG.nextInt(50));
+            boom(level, g.add(0, 0.2, 0), 5.8f, Db.ORANGE);
             DbCommon.bigCrater(level, g, 5, 3, 8);
             dust(level, g, 16);
             DbCommon.screen(level, g, 6);
@@ -935,6 +980,7 @@ public final class FreezaTotal {
         armor(caster, 116);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1.3, 0, 0), 240, Db.PURPLE, 1.35f);
         mark(level, c, 9, 44, 5);
+        FzNet.cena(level, caster, FzNet.TOTAL, 0, c, f, ball, 0);
         SubCommon.sound(level, c, SoundEvents.WARDEN_ROAR, 2f, 1.3f);
         BossFalas.sayNow(caster, "fala.soulsbattlegrounds.freeza_total.poder_total");
         List<double[]> cracks = new ArrayList<>();
@@ -953,7 +999,8 @@ public final class FreezaTotal {
                 }
                 if (age == 46) {
                     // the pulse at 100%
-                    DbCommon.boom(level, c.add(0, 1.2, 0), 2.2f, Db.WHITE, RNG.nextInt(50));
+                    boom(level, c.add(0, 1.2, 0), 2.2f, Db.WHITE);
+                    FzNet.cena(level, caster, FzNet.TOTAL, 1, c);
                     JjCommon.crater(level, c, 3.5, 1, 14);
                     dust(level, c, 9);
                     DbCommon.screen(level, c, 6);
@@ -983,6 +1030,7 @@ public final class FreezaTotal {
                 SubNet.send(level, SubNet.DEATH_BALL, ball, hole.add(0, -1.2, 0), Vec3.ZERO, 0.22f, 0, 1);
                 JjCommon.crater(level, hole, 0.9, 2, 4);
                 mark(level, hole, 34, 44, 6);
+                FzNet.cena(level, caster, FzNet.TOTAL, 2, hole);
                 startTotal(caster, level, hole);
                 if (BlockRules.canBreak(level)) {
                     cracks.addAll(lavaCracks());
@@ -991,7 +1039,8 @@ public final class FreezaTotal {
                 return false;
             }
             if (age == 75) {
-                DbCommon.boom(level, hole.add(0, 0.5, 0), 3f, Db.ORANGE, RNG.nextInt(50));
+                boom(level, hole.add(0, 0.5, 0), 3f, Db.ORANGE);
+                FzNet.cena(level, caster, FzNet.TOTAL, 3, hole);
                 dust(level, hole, 10);
                 DbCommon.screen(level, hole, 10);
                 SubCommon.sound(level, hole, SoundEvents.GENERIC_EXPLODE.value(), 3f, 0.4f);
@@ -1061,6 +1110,7 @@ public final class FreezaTotal {
                 }
                 at = SubCommon.ground(level, at.add(0, 2, 0));
                 mark(level, at, 1.6, 16, 1);
+                FzNet.cena(level, caster, FzNet.TOTAL, 4, at);
                 geysers.add(new double[] {age + 16, at.x, at.y, at.z});
             }
             for (int i = 0; i < geysers.size(); i++) {
@@ -1070,7 +1120,9 @@ public final class FreezaTotal {
                 }
                 geysers.remove(i--);
                 Vec3 p = new Vec3(g[1], g[2], g[3]);
-                SubNet.send(level, FzNet.GEYSER, 0, p, Vec3.ZERO, 6 + RNG.nextFloat() * 4, RNG.nextInt(1000), 0);
+                float alto = 6 + RNG.nextFloat() * 4;
+                FzNet.velho(() -> SubNet.send(level, FzNet.GEYSER, 0, p, Vec3.ZERO, alto, RNG.nextInt(1000), 0));
+                FzNet.cena(level, caster, FzNet.TOTAL, 5, p, Vec3.ZERO, alto, 0);
                 JjCommon.crater(level, p, 0.9, 1.2, 2);
                 DbCommon.screen(level, p, 4);
                 SubCommon.sound(level, p, SoundEvents.LAVA_POP, 2.5f, 0.6f);

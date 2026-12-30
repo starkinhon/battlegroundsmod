@@ -479,6 +479,16 @@ public final class ClientHooks {
     }
 
     public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (id == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.SELO) {
+            // an old effect of Freeza Poder Total's: his new look has its own, only the shake of the ground stays
+            id = 0;
+            if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
+                if (kind != com.starkinhon.battlegroundsmod.combat.RuinNet.QUAKE) {
+                    return;
+                }
+                b = 0;
+            }
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 

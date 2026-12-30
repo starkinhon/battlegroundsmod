@@ -618,8 +618,11 @@ public final class SubNet {
         return nextId++;
     }
 
+    // What an effect of nobody's (id 0) carries instead while it is being sent (FzNet.velho); 0 = nothing.
+    public static int selo;
+
     public static void send(ServerLevel level, int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, id, pos, dir, a, b, c);
+        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, id == 0 ? selo : id, pos, dir, a, b, c);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos) < VIEW_DISTANCE * VIEW_DISTANCE) {
                 PacketDistributor.sendToPlayer(player, payload);

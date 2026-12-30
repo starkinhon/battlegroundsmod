@@ -110,6 +110,24 @@ public final class DbFx {
         }
     }
 
+    // Where one of the server's balls, discs or beams is now, between two of its ticks (fim: it is over).
+    public record Ponto(Vec3 pos, float raio, boolean fim) {
+    }
+
+    public static Ponto ponto(int kind, int id, float partial) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null) {
+            return null;
+        }
+        Vec3 antes = null, agora = f.pos;
+        for (Iterator<Vec3> it = f.trail.descendingIterator(); it.hasNext() && antes == null;) {
+            Vec3 p = it.next();
+            antes = p == agora ? null : p;
+        }
+        float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
+        return new Ponto(antes == null ? agora : antes.lerp(agora, k), f.a, f.endAt >= 0);
+    }
+
     // Piccolo's heavy gear thrown off before the Makankosappo (sent as screen preset 52; drawn here, not a SubNet kind).
     private static final int GEAR = -52;
     // Mestre Kame's Bankoku Bikkuri Sho: bolts from id's hands to the entity b (screen preset 54).
@@ -524,7 +542,7 @@ public final class DbFx {
         for (Fx f : TRACKED.values()) {
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
-            if (out <= 0 && f.kind != SubNet.JAR) {
+            if (out <= 0 && f.kind != SubNet.JAR || UltCena.guarda(f.kind, f.id)) {
                 continue;
             }
             switch (f.kind) {

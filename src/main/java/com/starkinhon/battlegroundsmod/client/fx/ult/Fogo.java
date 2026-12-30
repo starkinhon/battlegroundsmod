@@ -136,7 +136,7 @@ final class Fogo {
     }
 
     // Along (0 to 1) and round (radians).
-    private static Mesh tubo(int ns, int nc) {
+    static Mesh tubo(int ns, int nc) {
         float[] p = new float[(ns + 1) * (nc + 1) * 3];
         int[] ix = new int[ns * nc * 6];
         int o = 0, q = 0;

@@ -27,9 +27,16 @@ final class Lascas {
     }
 
     private final List<Pedra> pedras = new ArrayList<>();
+    private final Vec3 meio;
 
     // Round a point of the ground: how many, how far out, when the first one starts (each later the further it is).
     Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca) {
+        this(semente, meio, quantas, raio, comeca, 1.6f, 1.5f, 13, .18f, .5f);
+    }
+
+    // ... and within how long they all go, how high (at least, and up to how much more) and how big.
+    Lascas(int semente, Vec3 meio, int quantas, float raio, float comeca, float atraso, float alto, float mais, float tam, float maior) {
+        this.meio = meio;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) {
             return;
@@ -38,7 +45,7 @@ final class Lascas {
         for (int i = 0; i < quantas; i++) {
             double a = r.d() * 6.283, l = Math.sqrt(r.d()) * raio;
             int x = Mth.floor(meio.x + Math.cos(a) * l), z = Mth.floor(meio.z + Math.sin(a) * l);
-            float n = r.f() * 1.6f, h = 1.5f + r.f() * r.f() * 13, s = .18f + r.f() * .5f, g0 = (r.f() - .5f) * 2, g1 = (r.f() - .5f) * 2, g2 = r.f() * 6;
+            float n = r.f() * atraso, h = alto + r.f() * r.f() * mais, s = tam + r.f() * maior, g0 = (r.f() - .5f) * 2, g1 = (r.f() - .5f) * 2, g2 = r.f() * 6;
             int y = ClientHeights.noLeaves(level, x, z) - 1;
             BlockPos p = new BlockPos(x, y, z);
             if (Math.abs(y - meio.y) > 24 || !level.isLoaded(p)) {
@@ -50,6 +57,32 @@ final class Lascas {
             }
             pedras.add(new Pedra(b, new Vec3(x + .5, y + .5, z + .5), comeca + n + (float) l * .012f, h, s, g0, g1, g2, LevelRenderer.getLightColor(level, p.above())));
         }
+    }
+
+    // The blow came at the time ate: they go out this far, this high over where they were, and wane by k.
+    void joga(Vec3 cam, float t, float ate, float fora, float cima, float k) {
+        Minecraft mc = Minecraft.getInstance();
+        MultiBufferSource.BufferSource source = mc.renderBuffers().bufferSource();
+        PoseStack pose = new PoseStack();
+        for (Pedra o : pedras) {
+            float s = o.tam * UltAto.su((ate - o.nasce) / .3f) * k;
+            if (s <= .01f) {
+                continue;
+            }
+            double x = o.de.x - meio.x, z = o.de.z - meio.z, l = Math.max(.5, Math.sqrt(x * x + z * z)), y = o.de.y + o.sobe * UltAto.eo((ate - o.nasce) / 2.6f, 2) + cima;
+            if (y < o.de.y - .4) {
+                continue;
+            }
+            float a = t * o.g0 + o.g2 + (t - ate) * 6;
+            pose.pushPose();
+            pose.translate(o.de.x + x / l * fora - cam.x, y - cam.y, o.de.z + z / l * fora - cam.z);
+            pose.mulPose(new Quaternionf().rotationXYZ(a, t * o.g1, a * .6f));
+            pose.scale(s, s, s);
+            pose.translate(-.5, -.5, -.5);
+            WorldBlocks.single(mc.getBlockRenderer(), o.bloco, pose, source, o.luz);
+            pose.popPose();
+        }
+        source.endBatch();
     }
 
     // t: the attack's time; tc: the same, stopped where it was cut; th: since the cut (-1 = not cut)
