@@ -20,8 +20,8 @@ import net.minecraft.world.phys.Vec3;
 // follow the punch instead of floating at a fixed spot in front of the chest.
 public final class HandTrack {
     private static final class Arms {
-        // per arm: pivot x y z, rot x y z, scale x y z (right 0..8, left 9..17)
-        final float[] v = new float[18];
+        // per part: pivot x y z, rot x y z, scale x y z (right arm 0..8, left arm 9..17, then the legs, the body and the head)
+        final float[] v = new float[54];
         long time;
     }
 
@@ -41,6 +41,10 @@ public final class HandTrack {
         Arms a = ARMS.computeIfAbsent(e.getId(), k -> new Arms());
         put(a.v, 0, m.rightArm);
         put(a.v, 9, m.leftArm);
+        put(a.v, 18, m.rightLeg);
+        put(a.v, 27, m.leftLeg);
+        put(a.v, 36, m.body);
+        put(a.v, 45, m.head);
         a.time = e.level().getGameTime();
     }
 
@@ -97,11 +101,16 @@ public final class HandTrack {
     // The arm's own place in the world, from the feet: blocks, y up the arm, x to their left, z ahead (the way a mesh made for a
     // preview is held). Null when the model was not drawn lately.
     public static org.joml.Matrix4f held(LivingEntity e, boolean right, float partial) {
+        return part(e, right ? 0 : 1, partial);
+    }
+
+    // The same for any part: 0 right arm, 1 left arm, 2 right leg, 3 left leg, 4 body, 5 head.
+    public static org.joml.Matrix4f part(LivingEntity e, int which, float partial) {
         Arms a = ARMS.get(e.getId());
         if (a == null || e.level() == null || e.level().getGameTime() - a.time > 3) {
             return null;
         }
-        int o = right ? 0 : 9;
+        int o = which * 9;
         float s = 0.9375f, yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
         org.joml.Matrix4f m = new org.joml.Matrix4f();
         if (e instanceof Player && e.isCrouching()) {

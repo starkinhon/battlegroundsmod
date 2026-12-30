@@ -388,6 +388,27 @@ public final class UltCena {
         }
     }
 
+    private static final java.util.Set<Integer> MOLDADOS = new java.util.HashSet<>();
+
+    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes.
+    public static void moldaPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+        if (ATOS.isEmpty() || apagado || event.isCanceled()) {
+            return;
+        }
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoMestre a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+                MOLDADOS.add(event.getEntity().getId());
+                return;
+            }
+        }
+    }
+
+    public static void moldaPost(net.neoforged.neoforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+        if (MOLDADOS.remove(event.getEntity().getId())) {
+            event.getPoseStack().popPose();
+        }
+    }
+
     // Toji, the final boss (TjNet.CENA), the same way.
     public static void toji(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
         double now = agora();

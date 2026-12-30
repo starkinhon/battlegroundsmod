@@ -262,6 +262,7 @@ public final class CargaFx {
     private static final java.util.Set<Integer> SCALED = new java.util.HashSet<>();
 
     public static void onRenderPre(RenderLivingEvent.Pre<?, ?> event) {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.moldaPre(event);
         if (ALL.isEmpty() || event.isCanceled()) {
             return;
         }
@@ -285,6 +286,7 @@ public final class CargaFx {
         if (SCALED.remove(event.getEntity().getId())) {
             event.getPoseStack().popPose();
         }
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.moldaPost(event);
     }
 
     // ---------- the pieces (positions relative to the camera), as the previews' px queue ----------
