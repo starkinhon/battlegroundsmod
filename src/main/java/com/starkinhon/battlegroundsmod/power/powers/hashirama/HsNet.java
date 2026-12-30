@@ -2,6 +2,8 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.power.powers.hashirama;
 
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
+
 // Hashirama's effects (client/fx/hs/HsFx), sent through SubNet in their own range 420-459 (faixas memory). Every event
 // carries the page's frame: pos = where the page's origin sits on the ground, dir = where the page's -z points (flat),
 // so the client draws the approved preview's wood in the same place and timing.
@@ -43,9 +45,37 @@ public final class HsNet {
     // where the fist lands), 2 grab sweep (pos = start, dir = end), 3 caught (pos = the target), 4 blocked (pos = hand),
     // 5 slam (pos), 6 goes back into the ground.
     public static final int GOLEM = 433;
+    // The new look (forja/hashirama-remake). SCENE: a moment of a move the other events don't tell, id = Hashirama, a = which (the
+    // constants S_ below). The wood that stays in the world, sent right before its blocks, id = ticks until it starts: TREE pos = foot,
+    // a = seed, b = height asked, c = ticks it stays; STAKE pos = foot, dir = (way x, lean, way z), a = length, b = radius,
+    // c = blocks/s + 1000 * ticks it stays; TOWER pos = middle of the floor, a = 0 rises, 1 comes down; STUMP pos = foot, c = ticks.
+    public static final int SCENE = 434, TREE = 435, STAKE = 436, TOWER = 437, STUMP = 438;
+    // SCENE's a = 10 * move + moment. S_FOREST 0 seal, 1 palm. S_STAKES 0 seal, 1 palm, 2 a row (b = how wide, c = which), 3 the flower.
+    // S_PRISON 0 the ground cracks (pos = middle, dir = from him to it), 1 rises, 2 the stakes inside, 3 comes down.
+    // S_SWAP 0 he is wood, 1 it bursts (dir = the place he comes out at), 2 the stake (pos = under the target, dir = its way).
+    // S_DRAGONS 0 seal, then for each of the three (b) 1 it digs (dir = where it comes out), 2 bursts out, 3 strikes the ground.
+    // S_GOLEM (pos of 0 and 1 = its feet) 0 seal, 1 rises, 2 punches (pos), 3 sweeps (dir = where to), 4 caught, 5 slams (pos), 6 goes back, 7 blocked.
+    // The Buda's moments are SAGE, BUDDHA and SLAM themselves.
+    public static final int S_FOREST = 1, S_STAKES = 2, S_PRISON = 3, S_SWAP = 4, S_DRAGONS = 5, S_GOLEM = 6, S_BUDDHA = 7;
+    // What goes in the id of the effects the new look takes the place of (see FzNet.SELO).
+    public static final int SELO = -7434;
     public static final int LAST = 459;
     public static final double PU = 0.9, BUDDHA_Z = 6.5, TOP = 17.2, HEAD_Z = -0.65;
 
     private HsNet() {
+    }
+
+    static void scene(net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.LivingEntity who, int move, int moment, net.minecraft.world.phys.Vec3 pos, net.minecraft.world.phys.Vec3 dir, double b, double c) {
+        SubNet.send(level, SCENE, who.getId(), pos, dir, move * 10 + moment, (float) b, (float) c);
+    }
+
+    // Everything sent inside is left out by whoever has the new look on.
+    static void old(Runnable sends) {
+        SubNet.selo = SELO;
+        try {
+            sends.run();
+        } finally {
+            SubNet.selo = 0;
+        }
     }
 }

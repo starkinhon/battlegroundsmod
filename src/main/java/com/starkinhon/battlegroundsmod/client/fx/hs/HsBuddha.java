@@ -151,6 +151,9 @@ final class HsBuddha extends HsFx.Fx {
                     HsFx.shadow(frame, -s.to.x, (float) BZ - s.to.z, (float) r, (float) k, s.seed);
                 } else if (!s.landed && t - s.at >= warn + (s.big ? 0.26 : 0.15)) {
                     s.landed = true;
+                    if (HsFx.early) {
+                        continue;
+                    }
                     Vec3 at = toWorld(-s.to.x * size, (s.to.y + 0.2) * size, (BZ - s.to.z) * size);
                     HsFx.Debris.splinters(at, new Vec3(0, (s.big ? 20 : 9) * HsWood.PU, 0), s.big ? 40 : 12);
                 }

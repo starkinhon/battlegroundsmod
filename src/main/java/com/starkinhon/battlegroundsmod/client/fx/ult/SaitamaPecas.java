@@ -167,6 +167,16 @@ final class SaitamaPecas {
             suja = true;
         }
 
+        // What had not been born yet never comes (every kind keeps its time in the last place of b).
+        void cala(float t) {
+            for (int i = 3; i < n * 4; i += 4) {
+                if (b[i] > t) {
+                    b[i] = 1.0e6f;
+                }
+            }
+            suja = true;
+        }
+
         void desenha(String shader, float t, int modo) {
             Mesh m = pronta(t);
             if (m != null) {
@@ -343,11 +353,14 @@ final class SaitamaPecas {
 
         // x, z in the page (or from the anchor when there is no page), y over the ground there; it takes that ground's colour.
         void mais(float x, float y, float z, Vector3f v, float t, float dura, float g) {
-            int i = n;
             float h = palco == null ? UltCena.chao(ato.ancora, x, z, 0) : palco.chao(x, z);
-            float[] cor = cor(x, h, z);
-            int o = abre();
-            poe(a, o, x, h + y, z, ha(i * 2.11 + sem));
+            solto(x, h + y, z, h, cor(x, h, z), v, t, dura, g);
+        }
+
+        // From that very height, of that colour, down to h.
+        void solto(float x, float y, float z, float h, float[] cor, Vector3f v, float t, float dura, float g) {
+            int i = n, o = abre();
+            poe(a, o, x, y, z, ha(i * 2.11 + sem));
             poe(b, o, v.x, v.y, v.z, t);
             float br = .85f + .3f * ha(i * 3.3 + 1);
             poe(c, o, cor[0] * br, cor[1] * br, cor[2] * br, dura);

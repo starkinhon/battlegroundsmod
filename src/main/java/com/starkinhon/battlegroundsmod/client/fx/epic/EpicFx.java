@@ -21,6 +21,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.client.fx.FxShaders;
 import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
+import com.starkinhon.battlegroundsmod.client.fx.ult.HsMata;
 import com.starkinhon.battlegroundsmod.combat.RuinNet;
 
 import net.minecraft.client.Minecraft;
@@ -251,6 +252,15 @@ public final class EpicFx {
         if (!s.isAir() && (s.canBeReplaced() || !s.getFluidState().isEmpty())) {
             p = p.below();
             s = level.getBlockState(p);
+        }
+        // nor are the blocks Hashirama's living wood stands in for: nothing of them is drawn, lifted or not
+        if (HsMata.sumido(p.getX(), p.getY(), p.getZ())) {
+            BlockPos.MutableBlockPos m = p.mutable();
+            for (int i = 0; i < 120 && m.getY() > level.getMinBuildHeight() && (s.isAir() || HsMata.sumido(x, m.getY(), z)); i++) {
+                m.move(0, -1, 0);
+                s = level.getBlockState(m);
+            }
+            p = m.immutable();
         }
         yOut[0] = p.getY();
         return s;

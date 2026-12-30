@@ -1,0 +1,328 @@
+# Hashirama (chefe): os sons dos 10 golpes, com ele parado de frente pro jogador. `/dev epico` pede a versão gigante do X e do C.
+# Mundo plano. Mesmo jeito de gravar do freeza-total-sons.
+espera 40
+/devc fechar
+/devc janela 854 480
+/dev preparar
+/gamemode creative
+/gamerule soulsProgressao false
+/gamerule soulsBlockDestruction true
+/gamerule sendCommandFeedback false
+/soul semcooldown true
+/devc chat off
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 0 200 0
+espera 50
+/spreadplayers 0 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^15 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE b aquece
+/dev skill b @e[tag=alvo]
+espera 50
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 400 200 0
+espera 50
+/spreadplayers 400 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^24 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE z 
+/dev skill z @e[tag=alvo]
+espera 130
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 800 200 0
+espera 50
+/spreadplayers 800 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^30 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE x epico
+/dev epico @e[tag=alvo]
+/dev skill x @e[tag=alvo]
+espera 110
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 1200 200 0
+espera 50
+/spreadplayers 1200 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^22 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE x 
+/dev skill x @e[tag=alvo]
+espera 90
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 1500 200 0
+espera 50
+/spreadplayers 1500 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^15 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE c epico, quebra a parede
+/dev epico @e[tag=alvo]
+/dev skill c @e[tag=alvo]
+espera 32
+/tp @s ~ ~ ~5.4 0 0
+espera 6
+/devc tecla ataque 2
+espera 10
+/devc tecla ataque 2
+espera 10
+/devc tecla ataque 2
+espera 112
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 1800 200 0
+espera 50
+/spreadplayers 1800 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^12 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE c tres pancadas
+/dev skill c @e[tag=alvo]
+espera 1
+/gamemode survival
+/effect clear @s
+espera 31
+/damage @s 2
+espera 14
+/damage @s 2
+espera 14
+/damage @s 2
+espera 40
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 2100 200 0
+espera 50
+/spreadplayers 2100 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^15 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE b 
+/dev skill b @e[tag=alvo]
+espera 60
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 2500 200 0
+espera 50
+/spreadplayers 2500 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^40 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE v 
+/dev skill v @e[tag=alvo]
+espera 200
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 2900 200 0
+espera 50
+/spreadplayers 2900 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^14 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE z shift 
+/dev skill z shift @e[tag=alvo]
+espera 220
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 3200 200 0
+espera 50
+/spreadplayers 3200 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^5 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE x shift 
+/dev skill x shift @e[tag=alvo]
+espera 14
+/damage @e[tag=alvo,limit=1] 5 minecraft:player_attack by @p
+espera 16
+/damage @e[tag=alvo,limit=1] 5 minecraft:player_attack by @p
+espera 60
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 3500 200 0
+espera 50
+/spreadplayers 3500 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^26 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE c shift 
+/dev skill c shift @e[tag=alvo]
+espera 350
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 3900 200 0
+espera 50
+/spreadplayers 3900 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^5 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE b shift 
+/dev skill b shift @e[tag=alvo]
+espera 60
+/clear @s
+/gamemode creative
+/time set 6000
+/dev soltar
+/kill @e[type=!player]
+/tp @s 4300 200 0
+espera 50
+/spreadplayers 4300 0 0 3 false @s
+espera 20
+/devc hud off
+/devc olhar 0 0
+/execute at @s rotated 0 0 run summon soulsbattlegrounds:hashirama ^ ^ ^40 {PersistenceRequired:1b,Tags:["alvo"]}
+espera 30
+/dev travar @e[tag=alvo]
+/effect give @s minecraft:resistance 999 4 true
+/effect give @s minecraft:regeneration 999 4 true
+/execute as @e[tag=alvo] run data merge entity @s {NoAI:1b}
+/execute as @e[tag=alvo] at @s facing entity @p eyes run tp @s ~ ~ ~ ~ ~
+espera 40
+/devc marca GOLPE v shift 
+/dev skill v shift @e[tag=alvo]
+espera 440
+/damage @e[tag=alvo,limit=1] 5 minecraft:player_attack by @p
+espera 15
+/damage @e[tag=alvo,limit=1] 5 minecraft:player_attack by @p
+espera 15
+/damage @e[tag=alvo,limit=1] 5 minecraft:player_attack by @p
+espera 50
+/devc sair
