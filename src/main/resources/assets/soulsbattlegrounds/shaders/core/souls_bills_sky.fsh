@@ -6,6 +6,10 @@
 // worlds that float round it. What stands between the marks is the web preview's too (tools/arenas/previa.py).
 uniform float Time;
 uniform vec4 Veil;
+// the same sky drawn first in a picture three times smaller (ArenaSky); SmallSize 0: this is that drawing
+uniform sampler2D Small;
+uniform vec2 SmallSize;
+uniform vec2 Picture;
 in vec3 vD;
 out vec4 fragColor;
 //<bills>
@@ -53,6 +57,16 @@ vec3 bills(vec3 d, float t) {
     return c;
 }
 //</bills>
+// Where the four small pixels round this one agree, what lies between them is known (at 1080p, within one or two steps of
+// colour); only where they don't, at the edge of a world or a cloud, is the sky worked out again. A sixth of the work.
+vec3 between() {
+    vec2 at = gl_FragCoord.xy / Picture; ivec2 i = ivec2(floor(at * SmallSize - .5)), m = ivec2(SmallSize) - 1;
+    vec3 a = texelFetch(Small, clamp(i, ivec2(0), m), 0).rgb, b = texelFetch(Small, clamp(i + ivec2(1, 0), ivec2(0), m), 0).rgb;
+    vec3 c = texelFetch(Small, clamp(i + ivec2(0, 1), ivec2(0), m), 0).rgb, d = texelFetch(Small, clamp(i + 1, ivec2(0), m), 0).rgb;
+    vec3 r = max(max(a, b), max(c, d)) - min(min(a, b), min(c, d));
+    return max(r.r, max(r.g, r.b)) > .021 ? bills(normalize(vD), Time) : texture(Small, at).rgb;
+}
 void main() {
-    fragColor = vec4(mix(bills(normalize(vD), Time), Veil.rgb, Veil.a), 1.0);
+    vec3 c = Veil.a >= 1. ? Veil.rgb : SmallSize.x > 0. ? between() : bills(normalize(vD), Time);
+    fragColor = vec4(mix(c, Veil.rgb, Veil.a), 1.0);
 }

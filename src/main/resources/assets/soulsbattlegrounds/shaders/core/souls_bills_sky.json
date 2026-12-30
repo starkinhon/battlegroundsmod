@@ -1,7 +1,11 @@
 {
     "vertex": "soulsbattlegrounds:souls_arena_sky",
     "fragment": "soulsbattlegrounds:souls_bills_sky",
-    "samplers": [],
+    "samplers": [
+        {
+            "name": "Small"
+        }
+    ],
     "uniforms": [
         {
             "name": "ModelViewMat",
@@ -66,6 +70,24 @@
                 0.0,
                 0.0,
                 0.0
+            ]
+        },
+        {
+            "name": "SmallSize",
+            "type": "float",
+            "count": 2,
+            "values": [
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "Picture",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1.0,
+                1.0
             ]
         }
     ]
