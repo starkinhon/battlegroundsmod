@@ -552,7 +552,11 @@ public final class DbFx {
                 case SubNet.FLEX -> flex(f, age);
                 case SubNet.SCAR -> scar(f, age);
                 case GEAR -> gear(f, age);
-                case SHOCK -> shockBolts(f, age, partial);
+                case SHOCK -> {
+                    if (!UltCena.guarda(SHOCK, f.id)) {
+                        shockBolts(f, age, partial);
+                    }
+                }
                 default -> {
                 }
             }

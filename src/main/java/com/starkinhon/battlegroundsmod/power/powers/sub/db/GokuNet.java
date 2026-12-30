@@ -24,6 +24,8 @@ public final class GokuNet {
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
+    // Mestre Kame's (forja/kame-remake, client/fx/ult/AtoMestre).
+    public static final int SUIKEN = 20, PALMA = 21, FORCA = 22, KAME_MAX = 23, CHOQUE = 24, MAFUBA = 25;
     // The moment that says the move was cut short.
     public static final int CORTOU = 9;
     // What goes in the id of the effects the new look takes the place of (as FzNet.SELO): with it off they are drawn as before.
