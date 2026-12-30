@@ -293,6 +293,30 @@ public final class ShrineDomain {
         }
     }
 
+    // The middle of the floor of his Santuário while everyone in it moves freely, or null (his arrow in it, Fuga).
+    static Vec3 stage(LivingEntity caster) {
+        for (Active active : ACTIVE) {
+            if (active.caster == caster && active.inside && !active.closing && !active.yielded && active.cut() >= CUT_PLAY) {
+                return active.arena;
+            }
+        }
+        return null;
+    }
+
+    // Burnt whole by his own arrow (Fuga.burst): gone at once, with no glass, and his technique burns out as in any close.
+    static void consume(LivingEntity caster) {
+        for (Active active : List.copyOf(ACTIVE)) {
+            if (active.caster == caster && !active.yielded) {
+                active.yielded = true;
+                release(active);
+                comeBack(active);
+                burnout(active);
+                send(active, M_GONE, 0, -1);
+                ACTIVE.remove(active);
+            }
+        }
+    }
+
     // Gone right now, whatever point it was at (DomainSpace.end).
     public static void end(LivingEntity caster) {
         for (Active active : List.copyOf(ACTIVE)) {
@@ -323,7 +347,7 @@ public final class ShrineDomain {
             boolean gone = !caster.isAlive() || caster.isRemoved() || caster.level() != level;
             int end = WAVE + (active.quick ? (CUT_RED - QUICK_FROM) : CUT_PLAY) + FREE_TICKS;
             boolean allDead = active.deadAt >= 0 && age >= active.deadAt + 40;
-            if (!active.closing && (gone || active.cancelled || allDead || (active.decided && age >= end))) {
+            if (!active.closing && (gone || active.cancelled || allDead && !Fuga.burning(caster) || (active.decided && age >= end && !Fuga.burning(caster)))) {
                 close(active);
             }
             if (active.closing) {
@@ -606,7 +630,8 @@ public final class ShrineDomain {
             release(active);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(active.caster, new ModPayloads.PlaySkillAnimation(active.caster.getId(), "", false));
         }
-        if (c < CUT_PLAY) {
+        if (c < CUT_PLAY || Fuga.burning(active.caster)) {
+            // (his fire arrow takes all of it: the cuts stop, Stark 2026-12-29)
             return;
         }
         int p = (int) Math.round(c - CUT_PLAY);
@@ -858,6 +883,10 @@ public final class ShrineDomain {
         for (Active active : ACTIVE) {
             if (active.caster != caster || active.closing || active.cancelled) {
                 continue;
+            }
+            if (Fuga.burning(caster)) {
+                // it ends with the arrow
+                return true;
             }
             if (!active.decided && active.age <= DOUBLE_TAP) {
                 if (!active.quick) {

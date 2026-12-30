@@ -53,7 +53,7 @@ final class Fogo {
             Vector3f y = new Vector3f(d).cross(x);
             Matrix4f m = new Matrix4f(lugar).mul(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, d.x, d.y, d.z, 0, frente.x, frente.y, frente.z, 1));
             Matrix4f vp = new Matrix4f().set(a.v.all("projectionMatrix")).mul(new Matrix4f().set(a.v.all("viewMatrix")));
-            float r = Math.max(Math.max(rb * 1.6f, rc * 2.4f), .05f), k = Math.max(1, ab), h = Math.max(r, g * 1.35f * k), w = Math.max(r, g * .85f * k);
+            float r = Math.max(Math.max(rb * 1.6f, rc * 2.4f), .05f), k = Math.max(1, ab), h = Math.max(r, g * 1.95f * k), w = Math.max(r, g * 1.0f * k);
             Vals v = new Vals().mat("uMat", m).mat("uInv", new Matrix4f(m).invert()).mat("uVP", vp).set("uE", l).set("uRc", rc).set("uRb", rb).set("uG", g).set("uAb", ab)
                     .set("uSol", sol).set("uEs", es).set("uSem", sem).set("uApaga", apaga).set("uB0", -w, -h, Math.min(-l - r, -1.7f * g)).set("uB1", w, h, Math.max(r, 1.4f * g));
             if (caixa == null) {

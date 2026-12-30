@@ -246,7 +246,7 @@ public final class ShrineOpen {
         if (!active.closing()) {
             boolean gone = !caster.isAlive() || caster.isRemoved() || caster.level() != active.level;
             boolean taken = !gone && (InfiniteVoid.insideAny(caster) || ShrineDomain.insideAny(caster) || ItadoriDomain.insideAny(caster));
-            if (gone || taken || active.cancelled || age >= T_END) {
+            if (gone || taken || active.cancelled || age >= T_END && !Fuga.burning(caster)) {
                 close(active);
             }
         }
@@ -291,7 +291,7 @@ public final class ShrineOpen {
         if (age >= T_LAND && !active.landed) {
             land(active);
         }
-        if (age > T_LAND) {
+        if (age > T_LAND && !Fuga.burning(caster)) {
             cut(active, age - T_LAND);
         }
         return false;
@@ -355,7 +355,7 @@ public final class ShrineOpen {
     }
 
     // Up in the space of somebody's Domain: not in the same world as the cuts.
-    private static boolean elsewhere(LivingEntity v) {
+    static boolean elsewhere(LivingEntity v) {
         return InfiniteVoid.insideAny(v) || ShrineDomain.insideAny(v) || ItadoriDomain.insideAny(v);
     }
 
@@ -574,6 +574,28 @@ public final class ShrineOpen {
         send(active, M_CLOSE);
     }
 
+    // The middle of its floor once he is back on the ground, or null (his arrow in it, Fuga).
+    static Vec3 stage(LivingEntity caster) {
+        for (Active a : ACTIVE) {
+            if (a.caster == caster && a.landed && !a.closing() && !a.cancelled) {
+                return a.center;
+            }
+        }
+        return null;
+    }
+
+    // Burnt whole by his own arrow (Fuga.burst): gone at once, and his technique burns out as in any close.
+    static void consume(LivingEntity caster) {
+        for (Active a : List.copyOf(ACTIVE)) {
+            if (a.caster == caster) {
+                if (!a.closing()) {
+                    close(a);
+                }
+                finish(a);
+            }
+        }
+    }
+
     // Over for good, wherever it was.
     private static void finish(Active active) {
         if (!ACTIVE.remove(active)) {
@@ -651,7 +673,7 @@ public final class ShrineOpen {
     public static boolean press(LivingEntity caster) {
         for (Active a : ACTIVE) {
             if (a.caster == caster && !a.closing()) {
-                if (a.landed) {
+                if (a.landed && !Fuga.burning(caster)) {
                     a.cancelled = true;
                 }
                 return true;

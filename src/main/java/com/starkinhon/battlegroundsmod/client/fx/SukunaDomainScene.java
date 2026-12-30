@@ -397,7 +397,7 @@ public final class SukunaDomainScene {
         while (it.hasNext()) {
             Dom d = it.next();
             double age = age(d, now);
-            if ((d.goneAt >= 0 && now > d.goneAt + 12) || age > ShrineDomain.WAVE + ShrineDomain.CUT_LEN + ShrineDomain.FREE_TICKS + 200 || mc.level == null) {
+            if ((d.goneAt >= 0 && now > d.goneAt + 12) || age > ShrineDomain.WAVE + ShrineDomain.CUT_LEN + ShrineDomain.FREE_TICKS + 200 && !FugaRenderer.divina(d.caster) || mc.level == null) {
                 d.silence();
                 endCamera(d);
                 it.remove();
@@ -467,6 +467,13 @@ public final class SukunaDomainScene {
             // not in it (or no longer: dead, or put back in the world while it stands): none of its sound
             if (d.played.add(90009)) {
                 d.silence();
+            }
+            return;
+        }
+        if (c >= ShrineDomain.CUT_PLAY && FugaRenderer.divina(d.caster)) {
+            // his fire arrow: the cuts and the hum stop, and come back if it is cut
+            if (d.played.remove(INSIDE)) {
+                SkillAudio.stop(d.insideKey());
             }
             return;
         }
@@ -693,7 +700,7 @@ public final class SukunaDomainScene {
             return;
         }
         Dom in = insideNow(now);
-        if (in != null) {
+        if (in != null && !FugaRenderer.divina(in.caster)) {
             double s = src(cut(in, now));
             event.setFOV(event.getFOV() + quake(s) * 1.75 * PLAY_SHAKE);
         }
@@ -725,7 +732,7 @@ public final class SukunaDomainScene {
             return null;
         }
         Dom d = insideNow(now);
-        if (d == null) {
+        if (d == null || FugaRenderer.divina(d.caster)) {
             return null;
         }
         double s = src(cut(d, now));
@@ -796,6 +803,10 @@ public final class SukunaDomainScene {
 
     private static boolean nearArena(Dom d, Vec3 p) {
         double dx = p.x - d.arena.x, dz = p.z - d.arena.z;
+        if (FugaRenderer.divina(d.caster)) {
+            // his fire arrow bursting in it is seen from far and high (FugaCinema)
+            return p.y > d.arena.y - 40 && p.y < d.arena.y + 320 && dx * dx + dz * dz < 480 * 480;
+        }
         return p.y > d.arena.y - 40 && p.y < d.arena.y + 80 && dx * dx + dz * dz < (ShrineDomain.RADIUS + 24) * (ShrineDomain.RADIUS + 24);
     }
 
@@ -1113,7 +1124,7 @@ public final class SukunaDomainScene {
                     continue;
                 }
                 Vec3 rel = entity.getPosition(partial).subtract(camera);
-                if (victim && s >= T_PLAY - 6) {
+                if (victim && s >= T_PLAY - 6 && !FugaRenderer.divina(d.caster)) {
                     // Clivar jolts the body at each cut (homing: it can't get away)
                     double jolt = clivarJolt(s);
                     double kl = Math.floor((s - CLV0) / CLV_DT);
@@ -1507,7 +1518,7 @@ public final class SukunaDomainScene {
         if (s >= T_LIT) {
             embers(s, camL);
         }
-        if (s >= LCUT0) {
+        if (s >= LCUT0 && !FugaRenderer.divina(d.caster)) {
             lines(d, c, s, camL, victims, partial, camera);
             clivar(d, c, s, victims, partial, camera);
         }
