@@ -16,6 +16,9 @@ import arena_novos  # noqa: E402,F401
 import arena_viloes  # noqa: E402,F401
 import arena_gilgamesh  # noqa: E402,F401
 import arena_jinwoo  # noqa: E402
+import arena_onigashima  # noqa: E402
 
 # Of the three places drawn for the Jinwoo (jinwoo.py) Stark picked Beru's cave (2026-12-25)
 ARENAS['jinwoo'] = lambda: arena_jinwoo.caverna()[:2]
+# Stark 2026-12-29: the first Onigashima (a castle roof) was unbearable to fight on
+ARENAS['joy_boy'] = arena_onigashima.onigashima

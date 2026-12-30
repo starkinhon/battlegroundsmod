@@ -1,0 +1,79 @@
+# Topo de Onigashima: a arena vazia, a luta e a segunda fase do Luffy nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-onigashima
+# O centro da arena é x = 14 * 1024 = 14336, z = 8192 e o chão dela y = 72 (2 - minY).
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre joy_boy
+espera arena joy_boy 3600
+espera 400
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/devc print oni/jogador
+/devc camera fixa 14336 128 8330 180 28
+espera 60
+/devc print oni/geral
+/devc camera fixa 14250 100 8270 -135 18
+espera 60
+/devc print oni/lado
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# a luta de verdade
+/soul desafios ir joy_boy
+espera arena joy_boy 3600
+espera 200
+/devc hud on
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 30 10
+espera 120
+/devc print oni/luta_01
+espera 160
+/devc print oni/luta_02
+espera 160
+/devc print oni/luta_03
+espera 160
+/devc print oni/luta_04
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:joy_boy,limit=1] Pos
+# segunda fase: a cena da lua e a chegada do Gigante
+/devc camera jogador
+/devc vista primeira
+/damage @e[type=soulsbattlegrounds:joy_boy,limit=1] 5000 minecraft:player_attack by @s
+espera 40
+/devc print oni/lua_01
+espera 80
+/devc print oni/lua_02
+espera 80
+/devc print oni/lua_03
+espera 80
+/devc print oni/lua_04
+espera 60
+/devc print oni/lua_05
+espera 60
+/devc print oni/lua_06
+espera 60
+/devc print oni/lua_07
+espera 100
+/devc print oni/g5_01
+/devc camera duelo 30 14
+espera 160
+/devc print oni/g5_02
+espera 160
+/devc print oni/g5_03
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:joy_boy,limit=1] Pos
+/data get entity @e[type=soulsbattlegrounds:joy_boy,limit=1] Health
+/damage @e[type=soulsbattlegrounds:joy_boy,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print oni/venceu
+espera 60
+sair
