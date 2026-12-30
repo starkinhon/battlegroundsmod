@@ -15,6 +15,7 @@ import java.util.Map;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltCena;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.KaiohNet;
 
 import net.minecraft.util.Mth;
@@ -113,6 +114,15 @@ public final class KaiohFx {
         bl.updated = now;
     }
 
+    // Where a ball of the hand or in flight is now, between two ticks (null: it is over).
+    public record Onde(Vec3 pos, float raio) {
+    }
+
+    public static Onde onde(int id, float partial) {
+        Ball bl = BALLS.get(id);
+        return bl == null || bl.state == 2 || bl.endAt >= 0 ? null : new Onde(bl.prev.lerp(bl.pos, partial), bl.r);
+    }
+
     private static void prune(double now) {
         Iterator<Ball> it = BALLS.values().iterator();
         while (it.hasNext()) {
@@ -135,8 +145,11 @@ public final class KaiohFx {
         if (!KiMesh.ready()) {
             return;
         }
-        for (Ball bl : BALLS.values()) {
-            ball(bl, now, partial);
+        for (Map.Entry<Integer, Ball> bl : BALLS.entrySet()) {
+            // the new look (ult/AtoMini) draws its own
+            if (!UltCena.guarda(KaiohNet.MINI_GENKI, bl.getKey())) {
+                ball(bl.getValue(), now, partial);
+            }
         }
         for (Boom bm : BOOMS) {
             boom(bm, (float) (now - bm.born()) + partial);

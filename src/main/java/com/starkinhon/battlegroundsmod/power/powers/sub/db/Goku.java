@@ -117,6 +117,8 @@ public final class Goku {
         int bossCharge = 20 + SubCommon.RANDOM.nextInt(40);
         int bossBeam = 20 + SubCommon.RANDOM.nextInt(40);
         SubCommon.pose(caster, "goku.kame_carga");
+        int golpe = kaioken ? GokuNet.KAME_KAIO : GokuNet.KAME;
+        GokuNet.cena(level, caster, golpe, 0, DbCommon.hands(caster), DbCommon.aim(caster), ball, beam);
         // The charge has no aura any more (Stark 2026-11-29, preview approved): light rays leak out of the ball in a crown
         // round the aim, three thin threads circle it and the place turns blue (GokuNet.CHARGE, drawn by GokuFx). It
         // also stops the old charge aura from switching the Kaioken's own aura off when the beam fired.
@@ -131,6 +133,7 @@ public final class Goku {
             if (guard.broken()) {
                 MoveSound.release(level, hum[0]);
                 SubCommon.cutPose(caster, "goku.kame");
+                GokuNet.cena(level, caster, golpe, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.KI_BALL, ball, DbCommon.cupped(caster, age, false), Vec3.ZERO, 0, color, 1);
                 SubNet.send(level, SubNet.KI_BEAM, beam, DbCommon.hands(caster), Vec3.ZERO, 0, color, 1);
                 if (fired[0] < 0) {
@@ -159,7 +162,8 @@ public final class Goku {
                 SubNet.send(level, SubNet.KI_BALL, ball, cup, Vec3.ZERO, 0, color, 1);
                 SubNet.send(level, GokuNet.CHARGE, ball, cup, DbCommon.aim(caster), charge[0], color, 1);
                 SubCommon.pose(caster, "goku.kame");
-                DbCommon.screen(level, hm, 45);
+                GokuNet.cena(level, caster, golpe, 1, hm, DbCommon.aim(caster), charge[0], 0);
+                GokuNet.velho(() -> DbCommon.screen(level, hm, 45));
                 MoveSound.release(level, hum[0]);
                 MoveSound.loose(level, hm, ModSounds.GOKU_KAME_SOLTA, 1, voice);
                 hum[0] = MoveSound.held(level, hm, ModSounds.GOKU_KAME_FEIXE, voice);
@@ -178,6 +182,7 @@ public final class Goku {
                 MoveSound.release(level, hum[0]);
                 SubCommon.letGo(caster, "goku.kame");
                 SubNet.send(level, SubNet.KI_BEAM, beam, hm, Vec3.ZERO, 0, color, 1);
+                GokuNet.cena(level, caster, golpe, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 return true;
             }
             // in a clash: a special (Stark 2026-12-03: full charge 1.6, let go at once 60% of it), and the Kaioken's level
@@ -212,7 +217,9 @@ public final class Goku {
                 SubCommon.letGo(caster, "goku.kame");
                 // The blast at the end (Stark, 2026-11-09: a bit bigger), growing with how thick the beam got.
                 float blast = (3.6f + 0.9f * thick) * (kaioken ? 1.4f : 1);
-                DbCommon.boom(level, to, blast, color, 4, null);
+                GokuNet.cena(level, caster, golpe, 2, to, dir, blast, thick / big);
+                Vec3 fim = to;
+                GokuNet.velho(() -> DbCommon.boom(level, fim, blast, color, 4, null));
                 MoveSound.loose(level, to, ModSounds.GOKU_KAME_FIM, 1, voice);
                 // The ground under the end is torn up: a bowl of blocks, some thrown out.
                 double ground = DbCommon.groundY(level, to);
@@ -247,7 +254,8 @@ public final class Goku {
         // same tick and appears behind the target, and the punch lands two ticks later: heavy, a real stun.
         SubCommon.Guard guard = SubCommon.guard(caster);
         SubCommon.busy(caster, 10);
-        SubNet.send(level, SubNet.SPARKS, SubNet.newId(), DbCommon.forehead(caster), Vec3.ZERO, 0.25f, Db.GOLD_W, 1);
+        int faisca = SubNet.newId();
+        Vec3 testa = DbCommon.forehead(caster);
         Vec3 from = caster.position();
         Vec3 behind = target.position().subtract(SubCommon.flat(target.getLookAngle()).scale(1.2));
         // In the air the soul's body faces where it flies, not who it fights (in the 2026-11-13 test Goku came out in
@@ -257,17 +265,21 @@ public final class Goku {
         if (flier || SubCommon.solid(level, behind.add(0, 0.5, 0)) || SubCommon.solid(level, behind.add(0, 1.5, 0))) {
             behind = target.position().add(SubCommon.flat(target.position().subtract(from)).scale(1.2));
         }
-        SubNet.send(level, SubNet.VANISH, 0, from.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
         MoveSound.loose(level, behind, ModSounds.GOKU_TELE_SOME);
         Vec3 face = target.position().subtract(behind);
         float yaw = (float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG);
+        // before he goes: whoever sees it copies his body as it stands
+        GokuNet.cena(level, caster, GokuNet.TELE, 0, from, behind.subtract(from), yaw, faisca);
+        SubNet.send(level, SubNet.SPARKS, faisca, testa, Vec3.ZERO, 0.25f, Db.GOLD_W, 1);
+        GokuNet.velho(() -> SubNet.send(level, SubNet.VANISH, 0, from.add(0, 1, 0), Vec3.ZERO, 0, 0, 0));
         if (caster instanceof ServerPlayer player) {
             player.teleportTo(level, behind.x, behind.y, behind.z, yaw, player.getXRot());
         } else {
             caster.teleportTo(behind.x, behind.y, behind.z);
             caster.setYRot(yaw);
         }
-        SubNet.send(level, SubNet.VANISH, 0, behind.add(0, 1, 0), Vec3.ZERO, 0, 0, 0);
+        Vec3 la = behind;
+        GokuNet.velho(() -> SubNet.send(level, SubNet.VANISH, 0, la.add(0, 1, 0), Vec3.ZERO, 0, 0, 0));
         // One move: the right fingers still on the forehead, the left fist gets there on tick 2.
         SubCommon.pose(caster, "goku.teletransporte");
         Tasks.later(2, () -> {
@@ -289,9 +301,13 @@ public final class Goku {
                 }
             });
             Vec3 c = Combat.center(target);
-            DbCommon.hit(level, c, 1.6f, Db.KAME_W);
-            DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4, ModSounds.GOKU_TELE_SOCO);
-            DbCommon.screen(level, c, 56);
+            GokuNet.cena(level, caster, GokuNet.TELE, 1, c, away, 0, 0);
+            GokuNet.velho(() -> {
+                DbCommon.hit(level, c, 1.6f, Db.KAME_W);
+                DbCommon.boom(level, c, 1.6f, Db.KAME_W, 4, null);
+                DbCommon.screen(level, c, 56);
+            });
+            MoveSound.loose(level, c, ModSounds.GOKU_TELE_SOCO);
         });
         return true;
     }
@@ -313,7 +329,7 @@ public final class Goku {
         SubCommon.setState(caster, DbCommon.KAIOKEN, RUSH_KAIOKEN_TICKS);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), RUSH_KAIOKEN_TICKS, Db.RED, 1);
         outline(level, caster, RUSH_KAIOKEN_TICKS);
-        DbCommon.screen(level, Combat.center(caster), 2);
+        GokuNet.velho(() -> DbCommon.screen(level, Combat.center(caster), 2));
         MoveSound.loose(level, caster.position(), ModSounds.GOKU_KAIO_ACENDE);
         Tasks.add(age -> {
             if (kaiokenLevel(caster) > 0) {
@@ -369,6 +385,7 @@ public final class Goku {
                 c0.add(side.scale(-0.7)).add(fwd.scale(-0.8)), c0.add(fwd.scale(-0.95))};
         int[] hits = {4, 10, 16, 22};
         Vec3[] prev = {caster.position().add(0, 1, 0)};
+        GokuNet.cena(level, caster, GokuNet.RUSH, 0, caster.position(), c0.subtract(caster.position()), 0, 0);
         for (int i = 0; i < 5; i++) {
             int k = i;
             int at = i < 4 ? hits[i] - 3 : 27;
@@ -376,6 +393,7 @@ public final class Goku {
                 if (guard.broken() || !tgt.isAlive()) {
                     SubCommon.cutPose(caster, "goku.rush");
                     SubCommon.cutPose(tgt, "goku.rush");
+                    GokuNet.cena(level, caster, GokuNet.RUSH, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                     return;
                 }
                 Vec3 spot = spots[k];
@@ -384,28 +402,34 @@ public final class Goku {
                 }
                 Vec3 face = tgt.position().subtract(spot);
                 float yaw = (float) (Mth.atan2(-face.x, face.z) * Mth.RAD_TO_DEG);
+                GokuNet.cena(level, caster, GokuNet.RUSH, 1, caster.position(), spot.subtract(caster.position()), k, yaw);
                 if (caster instanceof ServerPlayer player) {
                     player.teleportTo(level, spot.x, spot.y, spot.z, yaw, player.getXRot());
                 } else {
                     caster.teleportTo(spot.x, spot.y, spot.z);
                     caster.setYRot(yaw);
                 }
-                SubNet.send(level, SubNet.STREAK, 0, prev[0], spot.add(0, 1, 0).subtract(prev[0]), 0.9f, Db.RED, 4);
-                prev[0] = spot.add(0, 1, 0);
+                Vec3 de = prev[0];
+                Vec3 ate = spot.add(0, 1, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.STREAK, 0, de, ate.subtract(de), 0.9f, Db.RED, 4));
+                prev[0] = ate;
                 MoveSound.loose(level, spot, ModSounds.GOKU_KAIO_PISCA, 1, MoveSound.vary());
             });
             Tasks.later(at + 3, () -> {
                 if (!tgt.isAlive() || !caster.isAlive()) {
                     return;
                 }
+                GokuNet.cena(level, caster, GokuNet.RUSH, 2, Combat.center(tgt), tgt.position().subtract(caster.position()), k, 0);
                 if (k < 4) {
                     Combat.hurt(caster, tgt, 4);
                     Stun.apply(tgt, 12);
                     // A short stop on each of the four (the last one a little longer, the kick comes next).
                     hitstop(caster, k == 3 ? 3 : 2);
                     hitstop(tgt, k == 3 ? 3 : 2);
-                    DbCommon.hit(level, Combat.center(tgt), 0.7f, Db.RED);
-                    DbCommon.screen(level, Combat.center(tgt), 4);
+                    GokuNet.velho(() -> {
+                        DbCommon.hit(level, Combat.center(tgt), 0.7f, Db.RED);
+                        DbCommon.screen(level, Combat.center(tgt), 4);
+                    });
                     MoveSound.loose(level, tgt.position(), ModSounds.GOKU_KAIO_SOCO, 1, MoveSound.vary());
                 } else {
                     Combat.hurt(caster, tgt, 8);
@@ -418,8 +442,10 @@ public final class Goku {
                             Combat.push(tgt, away, 1.6, 0.7);
                         }
                     });
-                    DbCommon.hit(level, Combat.center(tgt), 1.2f, Db.RED);
-                    DbCommon.screen(level, Combat.center(tgt), 3);
+                    GokuNet.velho(() -> {
+                        DbCommon.hit(level, Combat.center(tgt), 1.2f, Db.RED);
+                        DbCommon.screen(level, Combat.center(tgt), 3);
+                    });
                     MoveSound.loose(level, tgt.position(), ModSounds.GOKU_KAIO_CHUTE);
                     SubCommon.clearState(caster, DbCommon.KAIOKEN);
                 }
@@ -648,8 +674,12 @@ public final class Goku {
         float scale = lv == 1 ? 1.15f : lv == 2 ? 1.35f : 1.6f;
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), new Vec3(1, 0, 0), LEVEL_TICKS, Db.RED, scale);
         Vec3 c = Combat.center(caster);
-        DbCommon.screen(level, c, 2);
-        DbCommon.hit(level, c, 0.8f + 0.4f * lv, Db.RED);
+        int nivel = lv;
+        GokuNet.cena(level, caster, GokuNet.KAIO, 0, caster.position(), Vec3.ZERO, nivel, 0);
+        GokuNet.velho(() -> {
+            DbCommon.screen(level, c, 2);
+            DbCommon.hit(level, c, 0.8f + 0.4f * nivel, Db.RED);
+        });
         MoveSound.loose(level, caster.position(), lv == 1 ? ModSounds.GOKU_KAIOX_1 : lv == 2 ? ModSounds.GOKU_KAIOX_2 : ModSounds.GOKU_KAIOX_3);
         if (caster instanceof ServerPlayer player) {
             player.displayClientMessage(Component.translatable("message.soulsbattlegrounds.goku.kaioken_x", TIMES[lv])
@@ -709,6 +739,7 @@ public final class Goku {
         SubCommon.clearState(caster, DbCommon.KAIOKEN);
         SubNet.send(level, SubNet.KI_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, Db.RED, 1);
         outline(level, caster, 0);
+        GokuNet.cena(level, caster, GokuNet.KAIO, 1, caster.position(), Vec3.ZERO, 0, 0);
         // Stark 2026-11-30: 40 s once it ends (was 30 s), "ele praticamente define uma luta"
         DbCommon.cooldown(caster, PowerData.SLOT_EXTRA, 800);
         if (!caster.isAlive()) {
@@ -735,6 +766,7 @@ public final class Goku {
         int id = SubNet.newId();
         int bossHold = 24 + SubCommon.RANDOM.nextInt(20);
         SubCommon.pose(caster, "goku.mini");
+        GokuNet.cena(level, caster, GokuNet.MINI, 0, DbCommon.hand(caster), caster.getLookAngle(), id, 0);
         int[] hum = {MoveSound.held(level, caster.position(), ModSounds.GOKU_MINI_CARGA, 1)};
         int[] thrown = {-1};
         Vec3[] at = {null};
@@ -751,6 +783,7 @@ public final class Goku {
                 if (guard.broken()) {
                     // Hit while charging: it is lost.
                     SubCommon.cutPose(caster, "goku.mini");
+                    GokuNet.cena(level, caster, GokuNet.MINI, GokuNet.CORTOU, hand, Vec3.ZERO, 0, 0);
                     SubNet.send(level, KaiohNet.MINI_GENKI, id, hand, ground, size[0], 2, 0);
                     MoveSound.release(level, hum[0]);
                     MoveSound.loose(level, hand, ModSounds.GOKU_GENKI_PERDE, 0.7f, 1.4f);
@@ -785,6 +818,7 @@ public final class Goku {
                         .hakai().clash(Clash.ESPECIAL, 0x9FE4FF, 8 + 6 * charge[0])
                         .clashDraw(p -> SubNet.send(level, KaiohNet.MINI_GENKI, id, p, caster.position(), (float) ball[0].radius(), 1, 0));
                 SubCommon.pose(caster, "goku.mini_lanca");
+                GokuNet.cena(level, caster, GokuNet.MINI, 1, hand, vel[0], size[0], 0);
                 MoveSound.release(level, hum[0]);
                 MoveSound.loose(level, hand, ModSounds.GOKU_MINI_LANCA);
                 hum[0] = MoveSound.held(level, hand, ModSounds.GOKU_MINI_VOO, 1);
@@ -864,7 +898,9 @@ public final class Goku {
         boolean low = at.y - ground < 4;
         Vec3 c = low ? new Vec3(at.x, ground, at.z) : at;
         float size = 0.7f + 0.5f * charge;
-        SubNet.send(level, KaiohNet.MINI_GENKI_BOOM, 0, c, new Vec3(low ? ground : at.y - 1, at.y, 0), size, SubCommon.RANDOM.nextInt(1000), 0);
+        Vec3 pe = new Vec3(low ? ground : at.y - 1, at.y, 0);
+        GokuNet.cena(level, caster, GokuNet.MINI, 2, at, pe, size, charge);
+        GokuNet.velho(() -> SubNet.send(level, KaiohNet.MINI_GENKI_BOOM, 0, c, pe, size, SubCommon.RANDOM.nextInt(1000), 0));
         MoveSound.loose(level, at, ModSounds.GOKU_MINI_SUGA);
         for (LivingEntity e : Combat.inRadius(level, at, 2.5, caster)) {
             Stun.apply(e, 30);
@@ -874,7 +910,7 @@ public final class Goku {
             double column = 2.2 * size;
             double top = c.y + 14 * size;
             float dmg = 10 + 22 * charge;
-            DbCommon.screen(level, c, 60);
+            GokuNet.velho(() -> DbCommon.screen(level, c, 60));
             MoveSound.loose(level, c, ModSounds.GOKU_MINI_ESTOURA);
             java.util.Set<LivingEntity> hit = new java.util.HashSet<>(Combat.inRadius(level, at, radius, caster));
             // The column hits whoever is in it, up to its top (a flier over the blast too).

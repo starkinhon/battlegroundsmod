@@ -480,8 +480,9 @@ public final class ClientHooks {
     }
 
     public static void subFx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        if (id == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.SELO || id == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.SELO) {
-            // an old effect of Freeza Poder Total's or of Hashirama's: the new look has its own, only the shake of the ground stays
+        if (id == com.starkinhon.battlegroundsmod.power.powers.freezaboss.FzNet.SELO || id == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.SELO
+                || id == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.SELO) {
+            // an old effect of Freeza Poder Total's, of Hashirama's or of Goku's: the new look has its own, only the shake of the ground stays
             id = 0;
             if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza()) {
                 if (kind == com.starkinhon.battlegroundsmod.power.powers.sub.SubNet.SCREEN) {

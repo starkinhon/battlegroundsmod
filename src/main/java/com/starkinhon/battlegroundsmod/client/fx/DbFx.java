@@ -75,6 +75,8 @@ public final class DbFx {
         final int id;
         Vec3 pos;
         Vec3 dir;
+        // the way it went the tick before (a beam still growing)
+        Vec3 dirAntes;
         float a;
         float b;
         float c;
@@ -101,6 +103,7 @@ public final class DbFx {
             this.id = id;
             this.pos = pos;
             this.dir = dir;
+            this.dirAntes = dir;
             this.a = a;
             this.b = b;
             this.c = c;
@@ -126,6 +129,20 @@ public final class DbFx {
         }
         float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
         return new Ponto(antes == null ? agora : antes.lerp(agora, k), f.a, f.endAt >= 0);
+    }
+
+    // One of the server's beams now, between two of its ticks: where it leaves, where it gets to.
+    public record Feixe(Vec3 de, Vec3 ate, float raio, boolean fim) {
+    }
+
+    public static Feixe feixe(int id, float partial) {
+        Ponto p = ponto(SubNet.KI_BEAM, id, partial);
+        if (p == null) {
+            return null;
+        }
+        Fx f = TRACKED.get(key(SubNet.KI_BEAM, id));
+        float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
+        return new Feixe(p.pos, p.pos.add(f.dirAntes.lerp(f.dir, k)), p.raio, p.fim);
     }
 
     // Piccolo's heavy gear thrown off before the Makankosappo (sent as screen preset 52; drawn here, not a SubNet kind).
@@ -289,6 +306,7 @@ public final class DbFx {
                 TRACKED.put(key(kind, id), f);
             }
             f.pos = pos;
+            f.dirAntes = f.dir;
             f.dir = dir;
             f.a = a;
             f.b = b;
