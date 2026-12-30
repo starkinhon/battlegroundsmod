@@ -12,7 +12,9 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
+import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -26,6 +28,7 @@ import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
 import com.starkinhon.battlegroundsmod.client.FaceCutscene;
+import com.starkinhon.battlegroundsmod.client.fx.ult.UltGl;
 import com.starkinhon.battlegroundsmod.power.powers.sukuna.ShrineDomain;
 import com.starkinhon.battlegroundsmod.skill.DominioSpec;
 
@@ -81,6 +84,7 @@ public final class SukunaDomainScene {
     private static final double SHRINE_Z = -8.6, SHRINE_SCALE = 0.424;
     private static final double NEVOA = 1.6;
     private static final double MIST_R = 46;
+    private static TextureTarget mist;
     private static final int LPOOL = 72;
     private static final double LCUT0 = T_PLAY - 6, LCUT_DT = 0.12;
     private static final double SCAR0 = T_PLAY - 2, SCAR_DT = 0.5;
@@ -1502,10 +1506,33 @@ public final class SukunaDomainScene {
             RenderSystem.enableCull();
             GL11.glCullFace(GL11.GL_FRONT);
             premult();
-            sphere(m, Vec3.ZERO, (float) MIST_R, 24, 48);
+            mist(m);
             GL11.glCullFace(GL11.GL_BACK);
             RenderSystem.disableCull();
         }
+    }
+
+    // The mist is most of what the domain costs (its rays walk up to 40 steps) and it is all soft: worked out at half the
+    // size, then laid over the picture at full size, where the depth test still cuts it on the people and the shrine.
+    private static void mist(ShaderInstance m) {
+        int before = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+        int[] view = new int[4];
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, view);
+        mist = UltGl.fit(mist, (view[2] + 1) / 2, (view[3] + 1) / 2, false);
+        mist.setClearColor(0, 0, 0, 0);
+        mist.clear(Minecraft.ON_OSX);
+        mist.bindWrite(true);
+        RenderSystem.disableDepthTest();
+        RenderSystem.disableBlend();
+        sphere(m, Vec3.ZERO, (float) MIST_R, 24, 48);
+        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, before);
+        RenderSystem.viewport(view[0], view[1], view[2], view[3]);
+        RenderSystem.enableDepthTest();
+        premult();
+        ShaderInstance up = FxShaders.sdMistUp;
+        up.safeGetUniform("Size").set((float) view[2], (float) view[3]);
+        RenderSystem.setShaderTexture(0, mist.getColorTextureId());
+        sphere(up, Vec3.ZERO, (float) MIST_R, 24, 48);
     }
 
     // Inside, over everything: embers, the Desmantelar lines, Clivar.
@@ -2085,7 +2112,7 @@ public final class SukunaDomainScene {
     // ---------- helpers ----------
 
     private static boolean shadersReady() {
-        return FxShaders.sdSky != null && FxShaders.sdFloor != null && FxShaders.sdCol != null && FxShaders.sdMist != null
+        return FxShaders.sdSky != null && FxShaders.sdFloor != null && FxShaders.sdCol != null && FxShaders.sdMist != null && FxShaders.sdMistUp != null
                 && FxShaders.sdEmber != null && FxShaders.sdLine != null && FxShaders.sdScar != null
                 && FxShaders.sdBlood != null && FxShaders.sdAbyss != null && FxShaders.sdOv != null && FxShaders.sdUwBack != null && FxShaders.sdUwSurf != null
                 && FxShaders.sdBubble != null && FxShaders.sdDrop != null && FxShaders.sdWave != null;
