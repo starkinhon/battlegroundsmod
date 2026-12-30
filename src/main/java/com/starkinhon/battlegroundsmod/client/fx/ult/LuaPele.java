@@ -204,7 +204,7 @@ public final class LuaPele {
     public static Luz luz() {
         Golpe melhor = null;
         for (Golpe g : GOLPES) {
-            if (g.luzEm != null && g.luz > .01f && (melhor == null || g.luz > melhor.luz)) {
+            if (g.luzEm != null && g.luz > 0 && (melhor == null || g.luz > melhor.luz)) {
                 melhor = g;
             }
         }
@@ -233,8 +233,9 @@ public final class LuaPele {
         }
         var level = Minecraft.getInstance().level;
         double noite = level == null ? 0 : 1 - UltCena.dia(level);
-        g.luz = (float) (f * (g.cor == 1 ? .50 : .62) * (1 + .7 * noite));
-        g.luzEm = f < .01 ? null : g.base.world(new double[] {p[0], p[1] + 1.2, p[2]});
+        // its last breath can't be seen, and a light on costs a pass over the whole screen
+        g.luz = (float) Math.max(0, f * (g.cor == 1 ? .50 : .62) * (1 + .7 * noite) - .035);
+        g.luzEm = g.luz <= 0 ? null : g.base.world(new double[] {p[0], p[1] + 1.2, p[2]});
     }
 
     // ---------- the cuts, into the texture ----------
@@ -378,7 +379,7 @@ public final class LuaPele {
         }
     }
 
-    private static Luas perto, longe;
+    private static Luas perto, longe, fundo;
     // each moon's own tilt and sway, by its index
     private static final Map<Integer, float[]> TOMBOS = new HashMap<>();
     private static final Matrix3f M3 = new Matrix3f();
@@ -388,6 +389,7 @@ public final class LuaPele {
         if (perto == null) {
             perto = new Luas(26);
             longe = new Luas(12);
+            fundo = new Luas(8);
         }
         for (Moon m : fr.moons()) {
             double diss = m.diss();
@@ -397,7 +399,7 @@ public final class LuaPele {
             double[] p = m.p();
             double r = m.r() * (1 - .85 * Math.max(0, diss - .35)), dx = p[0] - olho[0], dy = p[1] - olho[1], dz = p[2] - olho[2];
             double tam = r / Math.sqrt(dx * dx + dy * dy + dz * dz + .01);
-            Luas em = tam > .045 ? perto : longe;
+            Luas em = tam > .045 ? perto : tam > .010 ? longe : fundo;
             // smaller than a dot on the screen
             if (tam < .0012 || em.n >= LUAS) {
                 continue;
@@ -436,6 +438,7 @@ public final class LuaPele {
         }
         perto.desenha(c, g.v);
         longe.desenha(c, g.v);
+        fundo.desenha(c, g.v);
     }
 
     private static void quatro(float[] d, int o, double a, double b, double c, double e) {
@@ -451,8 +454,7 @@ public final class LuaPele {
     // the most triangles one shard has
     private static final Map<Integer, int[]> ATE = new HashMap<>();
 
-    private static Mesh lamina(int fino, boolean leve) {
-        int nc = leve ? 4 : 8, ns = leve ? fino * 2 / 3 : fino;
+    private static Mesh lamina(int ns, int nc) {
         return LAMINAS.computeIfAbsent(ns * 16 + nc, k -> Tinta.grade(ns, nc, (a, b) -> new float[] {(float) a, (float) (b * Math.PI * 2), 0}));
     }
 
@@ -547,8 +549,9 @@ public final class LuaPele {
         int n = cortes(g, t, fr);
         if (n > 0) {
             UltGl.texture("uFita", g.fita);
-            boolean leve = g.j.cortes > 20 || o.lengthSqr() > 70 * 70 || FxConfig.effectQuality() < 2;
-            UltGl.mesh("lua_lamina", lamina(g.j.fino, leve), n, UltGl.SOLIDA, c, g.v);
+            // many blades, or far ones: four sides are already the whole wedge (edge, crease, back), eight only round it
+            boolean longe = o.lengthSqr() > 70 * 70 || FxConfig.effectQuality() < 2, muitas = g.j.cortes > 20 || g.forma == 10;
+            UltGl.mesh("lua_lamina", lamina(longe || muitas ? g.j.fino * 2 / 3 : g.j.fino, longe || g.j.cortes > 8 ? 4 : 8), n, UltGl.SOLIDA, c, g.v);
             if (FxConfig.effectQuality() > 1 && o.lengthSqr() < 90 * 90) {
                 UltGl.mesh("lua_lasca", lascas(g, n), 0, UltGl.SOLIDA, c, g.v);
             }
