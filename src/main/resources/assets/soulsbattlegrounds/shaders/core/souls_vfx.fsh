@@ -1764,6 +1764,15 @@ void main() {
             base = xc;
             alpha = al;
         }
+    } else if (shape == 77) {
+        // The Destruction Energy's ring: what three BEAM ribbons add up to (width 4, 2.2 and 1).
+        float y = abs(p.y);
+        float y2 = y * 1.818;
+        vec3 c = vec3(0.604, 0.361, 1.0) * pow(max(0.0, 1.0 - y), 1.6) * 0.25;
+        c += mix(vec3(0.804, 0.690, 1.0), vec3(1.0), smoothstep(0.12, 0.0, y2)) * pow(max(0.0, 1.0 - y2), 1.6) * 0.45;
+        c += vec3(pow(max(0.0, 1.0 - y * 4.0), 1.6));
+        alpha = max(c.r, max(c.g, c.b));
+        base = c / max(alpha, 1.0e-4);
     } else {
         alpha = 1.0;
     }

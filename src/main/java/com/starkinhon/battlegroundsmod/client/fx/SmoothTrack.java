@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 // packet is put on its own timeline, one tick apart (the server sends one per tick), and the ball is drawn a little
 // behind the newest one, on a clock that runs with the frames. So it always has two points to slide between, and moves
 // at a steady speed even when packets arrive bunched up.
-final class SmoothTrack {
+final class SmoothTrack implements com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.Bola {
     private record Snap(double t, Vec3 pos, float radius) {
     }
 
@@ -33,6 +33,7 @@ final class SmoothTrack {
     private Vec3 pos = Vec3.ZERO;
     private float radius;
     private Vec3 velocity = Vec3.ZERO;
+    private boolean ended;
 
     // FxWorld calls it once per frame, before drawing.
     static void frame(double now) {
@@ -61,6 +62,31 @@ final class SmoothTrack {
         while (snaps.size() > KEEP) {
             snaps.removeFirst();
         }
+    }
+
+    // The server is done with it: whoever still looks at it knows it is gone.
+    void end() {
+        ended = true;
+    }
+
+    @Override
+    public boolean viva() {
+        return !ended;
+    }
+
+    @Override
+    public void em(double now) {
+        sample(now);
+    }
+
+    @Override
+    public float raio() {
+        return radius;
+    }
+
+    @Override
+    public Vec3 vel() {
+        return velocity;
     }
 
     // Moves the clock to this frame and works out where the ball is. Safe to call more than once per frame.
@@ -137,7 +163,8 @@ final class SmoothTrack {
         return it.next();
     }
 
-    Vec3 pos() {
+    @Override
+    public Vec3 pos() {
         return pos;
     }
 
