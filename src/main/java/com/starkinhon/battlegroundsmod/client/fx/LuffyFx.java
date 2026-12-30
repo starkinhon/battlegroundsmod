@@ -1236,6 +1236,12 @@ public final class LuffyFx {
             // Boundman's steam boils over with each blow
             steamG4(0.85, m.key == 0 || m.key == 3 ? 2.2 : 2, m.key == 1 ? 0.2 * Math.abs(Math.sin(U * 7.5)) : 0.15);
             collar(1);
+            // the king's lightning at the size of the blow (the server's own burst is the same for all of them)
+            if (m.key > 1 && at(hit)) {
+                HakiFx.hit(C, D(0, 0, 1), false, m.key == 3 ? 2.7 : 1.45);
+            } else if (m.key == 3 && at(0.34)) {
+                HakiFx.hit(C.add(D(0, 0.5, 3)), D(0, 0, 1), false, 2.1);
+            }
         }
         if (lv == 2 && m.key == 3) {
             // the balloon: his head, arms and legs go out with it (post)
@@ -2447,7 +2453,7 @@ public final class LuffyFx {
                     if (novo) {
                         // head higher, arms straight out, legs apart under it, all of them swaying (the page's Fusen)
                         boolean arm = i > 1 && i < 6;
-                        o[2] = i < 2 ? 1.5f : arm ? 0.57f : -0.62f;
+                        o[2] = i < 2 ? 1.5f : arm ? 0.57f : -0.78f;
                         if (i > 1) {
                             p.xRot = Mth.lerp(k, xr, (float) (arm ? -0.2 + 0.12 * Math.sin(t * 26) : -0.15 + 0.1 * Math.sin(t * 22 + side)));
                             p.zRot = Mth.lerp(k, zr, side * (arm ? 1.75f : 0.5f));
