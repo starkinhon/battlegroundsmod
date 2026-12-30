@@ -555,6 +555,12 @@ public final class OpmBlocks {
             return level.getLightEngine();
         }
 
+        // what was deep in the ground is out in the open by the time anybody sees it
+        @Override
+        public int getBrightness(net.minecraft.world.level.LightLayer layer, BlockPos pos) {
+            return layer == net.minecraft.world.level.LightLayer.SKY ? 15 : level.getBrightness(layer, pos);
+        }
+
         @Override
         public int getBlockTint(BlockPos pos, ColorResolver resolver) {
             return level.getBlockTint(pos, resolver);
