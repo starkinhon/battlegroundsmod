@@ -1077,6 +1077,7 @@ public final class OpmFx {
             shock(f.world(0, 1.75, 3.3), 6, 0xEEF6FF, 1.0f);
             lines(now);
             whiteCut(f.origin(), now);
+            ArenaSky.sneeze(f.origin(), f.forward(), now);
             for (OpmBlocks.Deb d : m.pebbles) {
                 OpmBlocks.release(d, f.dir((rnd() - 0.5) * 8, 3 + rnd() * 5, 35 + rnd() * 30), 0.5, 1);
             }

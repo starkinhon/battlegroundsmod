@@ -15,7 +15,7 @@ from arenas_all import ARENAS
 # Stark 2026-11-13: the fight circles were a cage with a lion. The heavy hitters (Saitama's punches, Shigaraki's decay,
 # Madara's meteors, Gojo's Purple, Sukuna's arrows...) wreck a 40 block circle in seconds and leave nowhere to run, so
 # their circle is twice as wide and everyone else's half again, as far as the scenery around still has ground.
-BIG = ('shigaraki', 'bills', 'saitama', 'madara', 'joy_boy', 'kokushibo', 'gojo', 'sukuna')
+BIG = ('shigaraki', 'bills', 'saitama', 'madara', 'joy_boy', 'kokushibo', 'gojo', 'sukuna', 'vale_do_fim')
 
 def grow(aid, v, m):
     import math

@@ -1,0 +1,54 @@
+# Praça de Shinjuku: a arena vazia e a luta do Gojo nela.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arena-shinjuku
+# O centro da arena é x = 21 * 1024 = 21504, z = 8192 e o chão dela y = 64.
+
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios livre gojo
+espera arena gojo 3600
+espera 400
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/devc print gojo/jogador
+/devc camera fixa 21588 108 8104 42 20
+espera 60
+/devc print gojo/geral
+/devc camera fixa 21524 67 8342 175 -4
+espera 60
+/devc print gojo/pilares
+/devc camera fixa 21484 67 8050 20 -4
+espera 60
+/devc print gojo/portas
+/devc camera jogador
+/soul desafios sair
+espera 60
+
+# a luta de verdade
+/soul desafios ir gojo
+espera arena gojo 3600
+espera 200
+/devc hud on
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 30 10
+espera 120
+/devc print gojo/luta_01
+espera 160
+/devc print gojo/luta_02
+espera 160
+/devc print gojo/luta_03
+espera 160
+/devc print gojo/luta_04
+/data get entity @s Pos
+/data get entity @e[type=soulsbattlegrounds:gojo,limit=1] Pos
+/damage @e[type=soulsbattlegrounds:gojo,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print gojo/venceu
+espera 60
+sair

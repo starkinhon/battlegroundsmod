@@ -22,7 +22,7 @@ def boulder(v, c, r, n, pick, moss=0.5, rng=None):
                         b = 'moss_block'
                     v.set(*p, b)
 
-@arena('madara')
+@arena('vale_do_fim')          # only the playable introduction fights here now
 def vale_do_fim():
     """Vale do Fim: the river canyon carved by Hashirama and Madara, the waterfall between their two statues."""
     v = Vox(); n = Noise(1101); rng = np.random.default_rng(1101)

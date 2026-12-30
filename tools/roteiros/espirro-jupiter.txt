@@ -1,0 +1,61 @@
+# O Espirro Serio do Saitama em Io: virado pro norte, sopra Jupiter embora; de costas, nao.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/soul semcooldown true
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios livre saitama
+espera arena saitama 3600
+espera 500
+/soul escolher one_punch
+espera 60
+/devc hud off
+/tp @s 30720 65 8230 0 -10
+espera 20
+/soul carregar
+/devc tecla v 4
+espera 120
+/devc tecla v 4
+espera 110
+/devc camera fixa 30720 70 8230 180 -14
+espera 20
+/devc print espirro/costas
+/devc camera jogador
+/tp @s 30720 65 8230 180 -18
+espera 20
+/soul carregar
+/devc tecla v 4
+espera 120
+/devc print espirro/antes
+/soul carregar
+/devc tecla v 4
+espera 40
+/devc print espirro/e0
+espera 12
+/devc print espirro/e1
+espera 12
+/devc print espirro/e2
+espera 12
+/devc print espirro/e3
+espera 20
+/devc print espirro/e4
+espera 60
+/devc print espirro/e5
+/devc camera fixa 30720 70 8230 180 -14
+espera 20
+/devc print espirro/depois
+/devc fps ceu espirro
+espera 200
+/devc fps parar
+/soul desafios sair
+espera 100
+/soul desafios livre saitama
+espera arena saitama 3600
+espera 200
+/devc camera fixa 30720 70 8230 180 -14
+espera 40
+/devc print espirro/de_volta
+sair

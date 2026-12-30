@@ -5,6 +5,7 @@ package com.starkinhon.battlegroundsmod.client;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.challenge.ArenaTemplate;
 import com.starkinhon.battlegroundsmod.challenge.ChallengeArenas;
+import com.starkinhon.battlegroundsmod.client.fx.ArenaSky;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -76,7 +77,7 @@ public final class ArenaClient {
                             Matrix4f projection, boolean foggy, Runnable setupFog) {
                         // a cave: only the fog's color behind it, no moon nor stars
                         ArenaTemplate.Meta meta = clearMeta();
-                        return meta != null && meta.fechada();
+                        return meta != null && meta.fechada() || ArenaSky.render(level, ticks + partial, view, camera, projection);
                     }
 
                     @Override

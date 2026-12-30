@@ -44,26 +44,27 @@
   "nome": "Marineford"
  },
  "bills": {
-  "R": 76,
-  "altura": 60,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   30
+   28
   ],
   "desafiante": [
    0,
    1,
-   -22
+   -28
   ],
   "neblina": [
-   90,
-   260
+   170,
+   460
   ],
   "noite": false,
-  "minY": -74,
-  "maxY": 76,
-  "nome": "Planeta do Bills"
+  "minY": -42,
+  "maxY": 134,
+  "nome": "Planeta do Bills",
+  "queda": -48
  },
  "byakuya": {
   "R": 60,
@@ -177,8 +178,8 @@
   "clara": true
  },
  "gojo": {
-  "R": 88,
-  "altura": 60,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
@@ -187,16 +188,17 @@
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   70,
-   220
+   170,
+   460
   ],
   "noite": false,
-  "minY": -59,
-  "maxY": 65,
-  "nome": "Shinjuku"
+  "minY": -42,
+  "maxY": 130,
+  "nome": "Praça de Shinjuku",
+  "queda": -48
  },
  "goku": {
   "R": 47,
@@ -435,26 +437,27 @@
   "nome": "Torneio de Artes Marciais"
  },
  "madara": {
-  "R": 80,
-  "altura": 44,
+  "R": 110,
+  "altura": 90,
   "jogador": [
-   -15,
+   0,
    1,
-   24
+   28
   ],
   "desafiante": [
-   13,
+   0,
    1,
-   -20
+   -28
   ],
   "neblina": [
-   70,
-   210
+   170,
+   460
   ],
   "noite": false,
-  "minY": -37,
-  "maxY": 83,
-  "nome": "Vale do Fim"
+  "minY": -42,
+  "maxY": 64,
+  "nome": "Deserto da Quarta Guerra",
+  "queda": -48
  },
  "makima": {
   "R": 110,
@@ -634,26 +637,27 @@
   "nome": "Las Noches"
  },
  "saitama": {
-  "R": 72,
-  "altura": 50,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   24
+   28
   ],
   "desafiante": [
    0,
    1,
-   -22
+   -28
   ],
   "neblina": [
-   80,
-   260
+   190,
+   480
   ],
   "noite": false,
-  "minY": -38,
-  "maxY": 44,
-  "nome": "Cidade Z depois do meteoro"
+  "minY": -42,
+  "maxY": 76,
+  "nome": "Io, a lua de Júpiter",
+  "queda": -48
  },
  "sasuke": {
   "R": 57,
@@ -722,26 +726,28 @@
   "nome": "Floresta dos Nara"
  },
  "sukuna": {
-  "R": 84,
-  "altura": 50,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
   ],
   "neblina": [
-   50,
-   180
+   150,
+   420
   ],
   "noite": true,
-  "minY": -59,
-  "maxY": 64,
-  "nome": "Shibuya destruída"
+  "minY": -42,
+  "maxY": 95,
+  "nome": "Shibuya apagada",
+  "queda": -48,
+  "clara": true
  },
  "todo": {
   "R": 54,
@@ -764,6 +770,28 @@
   "minY": -36,
   "maxY": 50,
   "nome": "Floresta do intercâmbio"
+ },
+ "vale_do_fim": {
+  "R": 80,
+  "altura": 44,
+  "jogador": [
+   -15,
+   1,
+   24
+  ],
+  "desafiante": [
+   13,
+   1,
+   -20
+  ],
+  "neblina": [
+   70,
+   210
+  ],
+  "noite": false,
+  "minY": -37,
+  "maxY": 83,
+  "nome": "Vale do Fim"
  },
  "vegeta": {
   "R": 66,

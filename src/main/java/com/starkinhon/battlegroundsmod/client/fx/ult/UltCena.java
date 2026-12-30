@@ -113,6 +113,19 @@ public final class UltCena {
         return noiteG5 == null || coberto || !on() ? 0 : noiteG5.quanta();
     }
 
+    // How far the attacks have taken the sky over, 0 to 1: they paint on top of the world's and let a little of it through, so
+    // whatever moves in an arena's own sky (ArenaSky) makes way for them.
+    public static float tomaCeu() {
+        float d = noite();
+        if (coberto || !active()) {
+            return d;
+        }
+        for (UltAto a : ATOS) {
+            d = Math.max(d, a.escuro * UltAto.su(a.foco));
+        }
+        return UltAto.su(d / .45f);
+    }
+
     // Is the new scene showing this one now? (Then the old pieces it takes the place of stay out.)
     public static boolean cobre(String skill) {
         if (ATOS.isEmpty() && FINDOS.isEmpty() || apagado || skill == null || !on()) {

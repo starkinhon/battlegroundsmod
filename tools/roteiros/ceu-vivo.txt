@@ -1,0 +1,150 @@
+# Os ceus vivos (Io e planeta do Bills): o ceu sozinho, o FPS dele, e golpes que pintam o ceu cobrindo o ceu da arena.
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/soul semcooldown true
+/gamerule sendCommandFeedback false
+espera 60
+/soul desafios livre saitama
+espera arena saitama 3600
+espera 500
+/devc hud off
+/devc camera fixa 30720 70 8230 180 -14
+espera 40
+/devc print ceu/saitama_norte
+/devc camera fixa 30720 70 8150 0 -18
+espera 40
+/devc print ceu/saitama_sul
+/devc camera fixa 30720 70 8230 180 -14
+/devc fps ceu saitama
+espera 200
+/devc fps parar
+/soul escolher one_punch
+espera 60
+/soul carregar
+/devc print ceu/soco_antes
+/devc tecla v 40
+espera 25
+/devc print ceu/soco_0
+espera 25
+/devc print ceu/soco_1
+espera 25
+/devc print ceu/soco_2
+espera 25
+/devc print ceu/soco_3
+espera 25
+/devc print ceu/soco_4
+espera 120
+/devc print ceu/soco_depois
+/soul escolher uchiha_ghost
+espera 60
+/soul carregar
+/devc print ceu/meteoro_antes
+/devc tecla shift 12
+espera 4
+/devc tecla v 4
+espera 30
+/devc print ceu/meteoro_0
+espera 30
+/devc print ceu/meteoro_1
+espera 30
+/devc print ceu/meteoro_2
+espera 30
+/devc print ceu/meteoro_3
+espera 30
+/devc print ceu/meteoro_4
+espera 120
+/devc print ceu/meteoro_depois
+/soul escolher gilgamesh
+espera 60
+/soul carregar
+/devc print ceu/porta_antes
+/devc tecla shift 12
+espera 4
+/devc tecla c 2
+espera 40
+/devc print ceu/porta_0
+espera 40
+/devc print ceu/porta_1
+espera 40
+/devc print ceu/porta_2
+espera 40
+/devc print ceu/porta_3
+espera 40
+/devc print ceu/porta_4
+espera 120
+/devc print ceu/porta_depois
+/devc camera jogador
+/soul desafios sair
+espera 80
+/soul desafios livre bills
+espera arena bills 3600
+espera 500
+/devc hud off
+/devc camera fixa 6144 70 8230 180 -14
+espera 40
+/devc print ceu/bills_norte
+/devc camera fixa 6144 70 8150 0 -18
+espera 40
+/devc print ceu/bills_sul
+/devc camera fixa 6144 70 8230 180 -14
+/devc fps ceu bills
+espera 200
+/devc fps parar
+/soul escolher destruction_god
+espera 60
+/soul carregar
+/devc print ceu/toque_antes
+/devc tecla b 4
+espera 25
+/devc print ceu/toque_0
+espera 25
+/devc print ceu/toque_1
+espera 25
+/devc print ceu/toque_2
+espera 25
+/devc print ceu/toque_3
+espera 25
+/devc print ceu/toque_4
+espera 120
+/devc print ceu/toque_depois
+/soul escolher sukuna
+espera 60
+/soul carregar
+/devc print ceu/flecha_antes
+/devc tecla c 40
+espera 25
+/devc print ceu/flecha_0
+espera 25
+/devc print ceu/flecha_1
+espera 25
+/devc print ceu/flecha_2
+espera 25
+/devc print ceu/flecha_3
+espera 25
+/devc print ceu/flecha_4
+espera 120
+/devc print ceu/flecha_depois
+/soul escolher rubber_boy
+espera 60
+/soul carregar
+/devc print ceu/lua_antes
+/devc tecla v 4
+espera 25
+/devc print ceu/lua_0
+espera 25
+/devc print ceu/lua_1
+espera 25
+/devc print ceu/lua_2
+espera 25
+/devc print ceu/lua_3
+espera 25
+/devc print ceu/lua_4
+espera 120
+/devc print ceu/lua_depois
+/devc camera jogador
+/soul desafios sair
+espera 80
+sair
