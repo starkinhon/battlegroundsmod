@@ -35,6 +35,8 @@ abstract class UltAto {
     int passos2 = 60;
     final Vals v2 = new Vals();
     float bloom = .3f, ganhoVol = 1;
+    // only what is brighter than white leaks light; a strong color alone does not (the page's brilhoSo)
+    boolean brilhoSo;
     // It writes depth over the game's (a rock, ash): the picture's depth has to go back to the game.
     boolean solidas;
     float foco;

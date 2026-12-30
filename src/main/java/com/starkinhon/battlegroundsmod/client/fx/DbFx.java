@@ -3211,6 +3211,9 @@ public final class DbFx {
             // The Mini Genki Dama bursting into its column of light: four manga frames (negative, positive) and a short quake.
             // The preview's speedLines(): white speed lines shot in from the edges, fading out in 0.4 s (Vegeta's rush).
             case 61 -> {
+                if (ScreenFx.soTreme()) {
+                    return;
+                }
                 linesAt = ScreenFx.now();
                 linesNear = near;
                 linesPos = pos;

@@ -388,6 +388,15 @@ final class GokuPecas {
             a.desenha("gk_fantasma", malha(), 0, UltGl.SOLIDA, new Vals().set("uPal", VERMELHO).mat("modelMatrix", new Matrix4f().translation(p)).set("uFm", k));
         }
 
+        // The blue image Vegeta leaves on his way, that goes in little blocks: k 0 whole, 1 gone.
+        void copia(UltAto a, float k) {
+            if (k >= 1) {
+                return;
+            }
+            UltGl.texture("uSkin", pele);
+            a.desenha("vg_fantasma", malha(), 0, UltGl.SOLIDA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uVida", k));
+        }
+
         // The body in thin strips that slide away: k 0 whole, 1 gone; lado: which way.
         void tiras(UltAto a, float k, Vector3f lado, float abre) {
             if (k <= .001f || k >= .999f) {
