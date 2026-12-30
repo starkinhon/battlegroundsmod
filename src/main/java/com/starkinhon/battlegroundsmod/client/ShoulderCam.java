@@ -169,14 +169,14 @@ public final class ShoulderCam {
         // looking at their face: up over whatever stands in between (the ground an attack left standing), a little more down
         double over = 0;
         if (Math.abs(round) > 30) {
-            while (over < 4 && freeFraction(mc, player, eye, position.add(0, over, 0).subtract(eye)) < 0.97) {
+            while (over < 3 && freeFraction(mc, player, eye, position.add(0, over, 0).subtract(eye)) < 0.97) {
                 over += 0.8;
             }
             if (over > 0 && freeFraction(mc, player, position, new Vec3(0, over, 0)) < 0.97) {
                 over = 0;
             }
         }
-        lift = wasActive ? lift + (over - lift) * (1 - Math.exp(-dt * 7)) : over;
+        lift = wasActive ? lift + (over - lift) * (1 - Math.exp(-dt * 12)) : over;
         float down = lift < 0.01 ? 0 : (float) Math.toDegrees(Math.atan2(lift, Math.max(2, back))) * 0.9f;
         position = position.add(0, lift, 0);
         if (down > 0) {
