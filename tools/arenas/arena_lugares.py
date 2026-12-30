@@ -301,6 +301,12 @@ def planeta():
     for _ in range(620):
         t = rng.uniform(0, 2 * math.pi); q = rng.uniform(124, 197); x, z = int(math.cos(t) * q), int(math.sin(t) * q)
         if not water[x + EXT, z + EXT] and lake[x + EXT, z + EXT] < .25 and math.hypot(x, z + 168) > 27: bush(x, z, rng.uniform(5, 8) + (3 if q > 170 else 0))
+    # What no eye reaches inside the crowns is solid: with Fancy leaves the game draws every face between two leaves, and these
+    # woods alone were 3.4 million of them, 3 ms a frame on an RTX 5060 (2026-12-30). One layer of leaves stays all round.
+    full = np.isin(g.a, [g.id(b) for b in (LEAF, 'dark_oak_log')]); core = full.copy()
+    for ax in range(3):
+        for way in (1, -1): core &= np.roll(full, way, ax)
+    g.a[core & (g.a == g.id(LEAF))] = g.id('blue_terracotta')
     # the giant bare tree of the planet, behind the challenger
     T = (0., -168.); y0 = L.at(0, -168); wood = [('light_gray_terracotta', 3), ('terracotta', 2), ('brown_terracotta', 1)]
     def trunk(X, Y, Z):
