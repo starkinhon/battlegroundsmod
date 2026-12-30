@@ -129,7 +129,7 @@ public final class AbsorbFx {
     }
 
     // The power the client sees on someone (the server's Absorver.elementOf without the soul: by what it is).
-    static int elementOf(Entity e) {
+    public static int elementOf(Entity e) {
         EntityType<?> t = e.getType();
         if (t == EntityType.BLAZE || t == EntityType.MAGMA_CUBE || t == EntityType.GHAST || t == EntityType.STRIDER || t == EntityType.WITHER_SKELETON
                 || t == EntityType.PIGLIN || t == EntityType.HOGLIN || t == EntityType.ZOMBIFIED_PIGLIN) {

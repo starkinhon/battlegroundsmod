@@ -123,7 +123,7 @@ public final class Olhos {
     }
 
     @SuppressWarnings("unchecked")
-    private static int pele(net.minecraft.world.entity.Entity e) {
+    static int pele(net.minecraft.world.entity.Entity e) {
         Minecraft mc = Minecraft.getInstance();
         ResourceLocation r = ((EntityRenderer<net.minecraft.world.entity.Entity>) mc.getEntityRenderDispatcher().getRenderer(e)).getTextureLocation(e);
         return mc.getTextureManager().getTexture(r).getId();
