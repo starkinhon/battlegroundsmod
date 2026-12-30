@@ -22,6 +22,8 @@ final class FxDraw {
     static final int SOLID = 7;
     static final int DISC = 8;
     static final int SUN = 9;
+    // A ring of the Destruction Energy, violet, lilac and white light in one ribbon.
+    static final int RING_BEAM = 77;
     // Infinite Void's black hole (DomainScene): photon ring and swirling rings around the hole; param = the hole's size.
     static final int BLACK_HOLE = 10;
     // An ink splash with tendrils and droplets; param = which one.
