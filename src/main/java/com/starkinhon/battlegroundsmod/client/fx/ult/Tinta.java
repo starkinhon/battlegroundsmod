@@ -177,7 +177,7 @@ public final class Tinta {
                 LAMINAS.add(l);
             }
         }
-        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0));
+        AREAS.add(new Area(t, t + alc / vel + 1.5, o, d, null, lado, alc, 0, false));
     }
 
     private static void desenha(Lamina l, double t, Vec3 cam, Vals c) {
@@ -597,7 +597,7 @@ public final class Tinta {
     // ---------- the faces a cut has just opened: white hot, cooling (the page's uAceso) ----------
 
     // Where blocks that vanish were cut by him. a null: anywhere within S of the line; else only in the blade's own plane.
-    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia) {
+    private record Area(double t0, double fim, Vec3 o, Vec3 d, Vec3 n, double S, double alc, double meia, boolean ouro) {
         boolean tem(double t, Vec3 p) {
             if (t < t0 - .2 || t > fim) {
                 return false;
@@ -614,7 +614,7 @@ public final class Tinta {
         }
     }
 
-    private record Vaga(BlockPos pos, double t) {
+    private record Vaga(BlockPos pos, double t, boolean ouro) {
     }
 
     private static final int FACES = 6000;
@@ -629,13 +629,19 @@ public final class Tinta {
 
     private static void areas(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc, boolean mundo) {
         double t = agora();
-        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9));
+        AREAS.add(new Area(t, t + alc / vel + (mundo ? 3 : .8), o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, mundo ? 2.4 : 1.9, false));
+    }
+
+    // The same for Madara's Susanoo: the stone it opens is born gold.
+    static void ouro(Vec3 o, Vec3 d, Vec3 a, double S, double vel, double alc) {
+        double t = agora();
+        AREAS.add(new Area(t, t + alc / vel + .8, o, d, a.cross(d).normalize(), S * 1.15 + 1, alc, 2.4, true));
     }
 
     // Blocks that vanish within r of c in the next seconds are his cuts' too.
     public static void corta(Vec3 c, double r, double segundos) {
         double t = agora();
-        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0));
+        AREAS.add(new Area(t, t + segundos, c, null, null, r, 0, 0, false));
     }
 
     // A block changed (ClientLevelCutMixin): is it one he cut?
@@ -651,7 +657,7 @@ public final class Tinta {
         }
         for (Area a : AREAS) {
             if (a.tem(t, p)) {
-                VAGAS.add(new Vaga(pos.immutable(), t));
+                VAGAS.add(new Vaga(pos.immutable(), t, a.ouro));
                 return;
             }
         }
@@ -694,7 +700,7 @@ public final class Tinta {
                     fLado[o + k * 3] = -d.getStepX();
                     fLado[o + k * 3 + 1] = -d.getStepY();
                     fLado[o + k * 3 + 2] = -d.getStepZ();
-                    fHora[proxima * 4 + k] = (float) (g.t - fEpoca);
+                    fHora[proxima * 4 + k] = (float) (g.ouro ? fEpoca - g.t : g.t - fEpoca);
                 }
                 proxima = (proxima + 1) % FACES;
                 faces = Math.min(FACES, faces + 1);

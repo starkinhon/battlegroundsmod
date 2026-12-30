@@ -116,12 +116,8 @@
       "tipo": "impactFrame",
       "momento": "explosao",
       "sequencia": [
-        "branco",
-        "cor",
-        "invertido",
-        "manga",
-        "cor",
-        "branco"
+        "preto",
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff5a10",
@@ -230,10 +226,8 @@
       "tipo": "impactFrame",
       "momento": "explosaoPequena",
       "sequencia": [
-        "branco",
-        "cor",
-        "invertido",
-        "branco"
+        "preto",
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff5a10",

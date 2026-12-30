@@ -22,5 +22,7 @@ public class AuraEyesLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         Aura.recordEyes(entity, poseStack, getParentModel().head, partialTick);
         // the Naruto kit's glowing eyes (Sage, Sharingan, Ino) follow the posed head too
         NrFx.recordEyes(entity, poseStack, getParentModel().head);
+        // Madara's Mangekyo in the skin's own eyes, and the shapes the Izanami leaves behind
+        com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.corpo(entity, poseStack, getParentModel());
     }
 }

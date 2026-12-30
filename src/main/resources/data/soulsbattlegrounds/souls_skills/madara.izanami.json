@@ -19,20 +19,6 @@
   },
   "vfx": [
     {
-      "tipo": "impactFrame",
-      "momento": "uso",
-      "sequencia": [
-        "mangaInvertido",
-        "nada",
-        "mangaInvertido",
-        "cor",
-        "nada"
-      ],
-      "ticksPorQuadro": 1,
-      "cor": "#d10a0a",
-      "alcance": 30
-    },
-    {
       "tipo": "clarao",
       "momento": "uso",
       "seguir": "cabeca",
@@ -80,14 +66,9 @@
     },
     {
       "tipo": "impactFrame",
-      "momento": "olhos",
+      "momento": "cutscene",
       "sequencia": [
-        "mangaInvertido",
-        "nada",
-        "mangaInvertido",
-        "cor",
-        "mangaInvertido",
-        "nada"
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#d10a0a",
@@ -132,9 +113,8 @@
       "tipo": "impactFrame",
       "momento": "fim",
       "sequencia": [
-        "branco",
-        "invertido",
-        "branco"
+        "preto",
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#d10a0a",

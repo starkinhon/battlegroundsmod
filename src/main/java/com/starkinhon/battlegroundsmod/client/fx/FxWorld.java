@@ -102,6 +102,7 @@ public final class FxWorld {
     }
 
     public static void tick() {
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.tick();
         long now = ScreenFx.now();
         PIECES.removeIf(p -> age(p, now - p.start()) > p.life());
         CLOCKS.keySet().removeIf(seed -> PIECES.stream().noneMatch(p -> p.seed() == seed));

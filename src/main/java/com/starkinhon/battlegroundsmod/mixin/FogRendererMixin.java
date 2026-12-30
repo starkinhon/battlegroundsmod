@@ -9,6 +9,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.starkinhon.battlegroundsmod.client.fx.BiomeColorEase;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.world.phys.Vec3;
@@ -22,5 +24,13 @@ public abstract class FogRendererMixin {
             require = 0)
     private static Vec3 soulsbattlegrounds$easeFog(Vec3 at, CubicSampler.Vec3Fetcher fetcher, Operation<Vec3> original) {
         return BiomeColorEase.FOG.ease(at, original.call(at, fetcher));
+    }
+
+    // The same for the fog of the blindness (LevelRendererMixin, the Mangekyo's sky).
+    @org.spongepowered.asm.mixin.injection.Inject(method = "getPriorityFogFunction", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void soulsbattlegrounds$mangekyoFog(CallbackInfoReturnable<Object> cir) {
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cega()) {
+            cir.setReturnValue(null);
+        }
     }
 }
