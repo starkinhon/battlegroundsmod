@@ -288,8 +288,9 @@ def _():
 
 @som('sz_onda', -8.2)
 def _():
-    # .6 s: a bolha estoura para fora. Um estrondo sonico duplo, seco, e o chao indo embora com ela
-    m = mix(3.2, (0, 3, src(668561, 1.88, 3.6, .9, fo=2.2)), (0, 2, src(437881, .5, 1.6, .8, fo=1)), (0, 5, grave(2.6, 38, 3.4, 3.7, .05)), (0, 1, src(468904, 0, 5, .95, fo=3)), (.02, 1, src('launch', 0, 1.8, .7, fo=1)), (.04, 1, leva(702903, 8, 2.4, .9, cai(2.4, .08))), (0, 0, dobra(422245, 6, 1.4, [(0, 2), (1.4, .4)], cai(1.4))), *pedras(2, 14, -8, .1))
+    # .6 s: a bolha estoura para fora. Um estrondo sonico duplo, seco, e o chao indo embora com ela.
+    # 437881: de .3 a 1.2 s o locutor fala o nome do efeito; o estrondo so comeca em 2.15
+    m = mix(3.2, (0, 3, src(668561, 1.88, 3.6, .9, fo=2.2)), (0, 2, src(437881, 2.15, 2.8, .8, fo=2)), (.01, -1, faisca(1.1, cai(1.1, .02), .7, 6)), (0, 5, grave(2.6, 38, 3.4, 3.7, .05)), (0, 1, src(468904, 0, 5, .95, fo=3)), (.02, 1, src('launch', 0, 1.8, .7, fo=1)), (.04, 1, leva(702903, 8, 2.4, .9, cai(2.4, .08))), (0, 0, dobra(422245, 6, 1.4, [(0, 2), (1.4, .4)], cai(1.4))), *pedras(2, 14, -8, .1))
     return desenha(sala(reforca(m, 2.8), 2.1, .23), (0, 0), (.45, 0), (1.4, -6), (9, -10))
 
 
