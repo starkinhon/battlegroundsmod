@@ -201,6 +201,11 @@ abstract class AtoGoku extends UltAto {
     }
 
     @Override
+    boolean mundoFica() {
+        return true;
+    }
+
+    @Override
     boolean deixaCeu() {
         return true;
     }
@@ -245,6 +250,9 @@ abstract class AtoGoku extends UltAto {
             case GokuNet.BRACO -> new AtoBraco(dono, pos, dir, agora);
             case GokuNet.HELLZONE -> new AtoHellzone(dono, pos, dir, agora);
             case GokuNet.MAKANKO -> new AtoMakanko(dono, pos, dir, (int) c, agora);
+            case GokuNet.KIENZAN, GokuNet.GUIADO -> new AtoDisco(golpe == GokuNet.GUIADO, dono, pos, dir, (int) b, (int) c, agora);
+            case GokuNet.TAIYOKEN -> new AtoTaiyoken(dono, pos, dir, agora);
+            case GokuNet.KAKUSAN -> new AtoKakusan(dono, pos, dir, agora);
             case GokuNet.SUIKEN -> new AtoSuiken(dono, pos, dir, b > .5f, agora);
             case GokuNet.PALMA -> new AtoPalma(dono, pos, dir, b, (int) c, agora);
             case GokuNet.FORCA -> new AtoForca(dono, pos, agora);

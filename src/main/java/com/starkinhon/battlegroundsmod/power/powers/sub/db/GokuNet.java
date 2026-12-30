@@ -24,6 +24,8 @@ public final class GokuNet {
     // each move says. Moment 0 starts it.
     public static final int CENA = 682;
     public static final int KAME = 0, KAME_KAIO = 1, TELE = 2, RUSH = 3, KAIO = 4, MINI = 5;
+    // Kuririn's moves go the same way (client/fx/ult/AtoKuririn, forja/kuririn-remake).
+    public static final int KIENZAN = 30, GUIADO = 31, TAIYOKEN = 32, KAKUSAN = 33;
     // The SubAlma Freeza's, by the same road (client/fx/ult/AtoFreezaSub, forja/freeza-sub-remake).
     public static final int FZ_BEAM = 10, FZ_TELE = 11, FZ_DISCO = 12, FZ_NOVA = 13, FZ_PSYCHO = 14;
     // Mestre Kame's (forja/kame-remake, client/fx/ult/AtoMestre).

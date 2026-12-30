@@ -140,6 +140,12 @@ abstract class UltAto {
         return false;
     }
 
+    // The finished picture keeps the world's own brightness (a soul never touches the sky): only what the act adds glows and is
+    // held back.
+    boolean mundoFica() {
+        return false;
+    }
+
     // It leaves an arena's own living sky in place (ArenaSky).
     boolean deixaCeu() {
         return false;

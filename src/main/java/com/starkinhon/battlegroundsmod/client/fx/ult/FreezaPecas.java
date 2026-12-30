@@ -121,13 +121,18 @@ final class FreezaPecas {
             suja = true;
         }
 
+        // Is any of them on now?
+        boolean vivo(float t) {
+            return n > 0 && t > ini && t < fim;
+        }
+
         void zera() {
             n = 0;
             suja = true;
         }
 
         void desenha(UltAto a, float t) {
-            if (n > 0 && t > ini && t < fim) {
+            if (vivo(t)) {
                 desenha(a, t, u, modo);
             }
         }
