@@ -259,6 +259,6 @@ def cidade_jaku():
                         v.set(x + dx, g + 2, z + dz, 'gray_stained_glass' if dz == 0 else col)
     meta = dict(universo='mha', personagem='Shigaraki', lugar='Cidade Jaku', nome='Cidade Jaku em pó',
                 canon='Cidade Jaku depois da Decadência: onde a mão do Shigaraki tocou o chão tudo virou pó, as rachaduras correm do meio pra fora e os prédios vão desmanchando até ficarem inteiros lá longe.',
-                R=R, altura=40, ceu=['#3a3432', '#a39283'], neblina=[40, 170],
+                R=R, altura=40, ceu=['#3f6ab0', '#ada08f'], neblina=[170, 420],
                 jogador=[0, 1, 22], desafiante=[0, 1, -20], camLado=[40, 30, 58], alvoY=0)
     return v, meta
