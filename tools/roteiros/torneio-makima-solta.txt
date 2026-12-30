@@ -1,0 +1,73 @@
+# A alma que a Makima chamou no V some depois do "Morram." mesmo quando ele acaba a luta (antes ela ficava solta, invisivel,
+# batia na dona e ia atras dela na arena seguinte). No meio, com as almas fora, o Ctrl 2x e os socos dela nao pegam nas proprias almas.
+# Fim da luta 2: o dev info depois da marca "acabou" so mostra quem perdeu, nenhuma alma.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-makima-solta
+devc janela 640 360
+gamerule soulsBlockDestruction false
+clear @s
+soul escolher makima
+espera 40
+soul torneio sortear makima 8
+soul torneio lutar
+espera fase 5 1500
+espera 20
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 6 300
+espera fase 5 900
+espera 15
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 8 400
+espera 20
+soul torneio lutar
+espera fase 5 1500
+espera 5
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 6 300
+espera fase 5 900
+devc marca golpe de 200 nela
+execute as @e[type=!player,distance=..200,limit=1] run damage @p 200 minecraft:mob_attack by @s
+data get entity @s Health
+espera 30
+data get entity @s Health
+effect give @s minecraft:resistance infinite 4 true
+soul carregar
+tag @e[type=!player,distance=..200] add rival
+execute as @e[tag=rival] run dev travar @s
+espera 20
+devc tecla v 2
+espera 60
+devc marca almas fora
+dev info @e[type=!player,distance=..200]
+execute as @e[type=!player,tag=!rival,distance=..200,limit=1] run dev travar @s
+execute at @s run tp @e[type=!player,tag=!rival,distance=..200] ^ ^ ^10
+execute at @s run tp @e[tag=rival] ^ ^ ^-25
+execute at @e[type=!player,tag=!rival,distance=..200,limit=1] run dev mirar @e[type=!player,tag=!rival,distance=..200,limit=1]
+data get entity @s Pos
+espera 2
+dev teleporte
+espera 10
+devc marca depois do Ctrl 2x
+data get entity @s Pos
+dev soltar @e[type=!player,distance=..200]
+execute as @e[tag=rival] run data merge entity @s {Health:10f}
+execute at @s run tp @e[tag=rival] ^ ^ ^6
+espera 5
+devc tecla v 2
+espera fase 8 400
+espera 40
+devc marca acabou
+dev info @e[type=!player,distance=..200]
+devc print tm/solta-1
+espera 100
+dev info @e[type=!player,distance=..200]
+soul torneio lutar
+espera fase 5 1500
+espera 60
+devc marca outra arena
+dev info @e[type=!player,distance=..200]
+devc print tm/solta-2
+espera 100
+dev info @e[type=!player,distance=..200]
+soul torneio sair
+espera fase 0 300
+sair

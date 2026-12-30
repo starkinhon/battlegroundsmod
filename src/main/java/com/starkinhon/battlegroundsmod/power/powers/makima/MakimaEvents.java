@@ -124,9 +124,11 @@ public final class MakimaEvents {
     }
 
     // Whether her contract pays with stamina now (not resting after it hit the red). Her hits don't give stamina back
-    // while it's on (combat/Stamina.gain).
+    // while it's on (combat/Stamina.gain). Never for a player in the tournament (Stark 2026-12-30: "ela ta invencivel
+    // quase"): there the blows on her stay with her. The bot Makima keeps it.
     public static boolean contractOn(LivingEntity makima) {
-        return !STAMINA_READY.containsKey(makima.getUUID());
+        return !STAMINA_READY.containsKey(makima.getUUID())
+                && !(makima instanceof ServerPlayer && com.starkinhon.battlegroundsmod.challenge.X1.tournament(makima));
     }
     // How long after a blow on her the stamina's out-of-combat refill stays off: the same 30 s combat mode lingers.
     private static final int REGEN_HOLD_TICKS = com.starkinhon.battlegroundsmod.combat.CombatMode.LINGER_TICKS;

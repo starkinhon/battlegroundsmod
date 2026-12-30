@@ -37,6 +37,7 @@ Roteiro: um comando por linha (com ou sem `/`), `# comentário`, `espera <ticks>
 | `/dev fx <efeito> [a] [b] [c] [dist] [altura] [ticks]` | efeito das almas (SubNet: genki, ki_ball, getsuga, death_ball...) PARADO na frente. a/b/c: ver `SubNet.java`. ticks 0 = uma vez. `/dev fx parar` |
 | `/dev repetir <ticks> <comando>` / `parar` | roda o comando a cada N ticks |
 | `/dev depois <ticks> <comando>` | roda uma vez daqui N ticks |
+| `/dev teleporte` | o teleporte do Ctrl 2x, sem depender do toque duplo |
 | `/dev preparar` | meio-dia fixo, sem chuva, sem mobs nascendo |
 | `/dev info <alvos>` | vida, posição, alvo, travas (no log também) |
 
