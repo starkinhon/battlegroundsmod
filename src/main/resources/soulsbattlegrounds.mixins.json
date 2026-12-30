@@ -8,6 +8,8 @@
     "CameraMixin",
     "CpmPlayerMixin",
     "ClientPacketListenerMixin",
+    "RenderChunkRegionMixin",
+    "SodiumLevelSliceMixin",
     "ClientLevelCutMixin",
     "ClientLevelSkyMixin",
     "FogRendererMixin",

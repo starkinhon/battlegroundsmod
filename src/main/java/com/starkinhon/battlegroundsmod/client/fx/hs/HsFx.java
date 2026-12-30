@@ -18,6 +18,8 @@ import com.starkinhon.battlegroundsmod.client.fx.hs.WoodGeo.Geo;
 import com.starkinhon.battlegroundsmod.client.fx.hs.WoodGeo.Rng;
 import com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -97,6 +99,14 @@ public final class HsFx {
             Debris.splinters(pos, dir, (int) a);
             return;
         }
+        if (kind >= HsNet.TREE && kind <= HsNet.STUMP) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.HsMata.planta(kind, id, pos, dir, a, b, c);
+            return;
+        }
+        // the new look (forja/hashirama-remake); what follows is drawn with it off: low effects, shader packs
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.hashirama(kind, id, pos, dir, a, b, c)) {
+            return;
+        }
         if (kind == HsNet.LANCE && a == 0) {
             ARMS.put(id, new double[] {now, -1});
             return;
@@ -148,6 +158,14 @@ public final class HsFx {
         f.event(kind, pos, dir, a, b, c, now);
     }
 
+    // The new look's lance: his arm goes back to flesh this many seconds from now.
+    public static void arm(int id, float seconds) {
+        double[] arm = ARMS.get(id);
+        if (arm != null) {
+            arm[1] = seconds() + seconds;
+        }
+    }
+
     static double seconds() {
         Minecraft mc = Minecraft.getInstance();
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -166,15 +184,55 @@ public final class HsFx {
         sleep = 0;
     }
 
+    // The sculptures (dragons, golem, Buda) already drawn this frame, and whether they go on.
+    private static final Map<Fx, Boolean> DRAWN = new HashMap<>();
+    // true while they are drawn for the new look, which has its own shadow and splinters
+    static boolean early;
+
+    // With the new look they are drawn before its scene (FxWorld), so that its light, shadow and dust fall on them.
+    public static void sculptures(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        Vec3 cam = event.getCamera().getPosition();
+        DRAWN.clear();
+        if (LIVE.isEmpty() || !com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.hashiramaVivo()) {
+            return;
+        }
+        nowS = seconds();
+        early = true;
+        org.joml.Matrix4fStack view = RenderSystem.getModelViewStack();
+        view.pushMatrix();
+        view.set(event.getModelViewMatrix());
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), com.mojang.blaze3d.vertex.VertexSorting.DISTANCE_TO_ORIGIN);
+        try {
+            for (Fx f : LIVE) {
+                if (f instanceof HsDragon || f instanceof HsGolem || f instanceof HsBuddha) {
+                    f.bright = HsWood.bright(f.pos.add(0, 1, 0));
+                    DRAWN.put(f, f.draw(nowS - f.born, cam));
+                }
+            }
+        } catch (RuntimeException e) {
+            com.starkinhon.battlegroundsmod.BattlegroundsMod.LOGGER.error("Hashirama's sculptures failed to draw early", e);
+        } finally {
+            RenderSystem.restoreProjectionMatrix();
+            view.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            early = false;
+        }
+    }
+
     // Once a frame (FxWorld), before HsWood draws what was queued.
     public static void render(Vec3 cam) {
         nowS = seconds();
         for (Iterator<Fx> it = LIVE.iterator(); it.hasNext();) {
             Fx f = it.next();
-            f.bright = HsWood.bright(f.pos.add(0, 1, 0));
             boolean on;
+            Boolean drawn = DRAWN.remove(f);
             try {
-                on = f.draw(nowS - f.born, cam);
+                if (drawn == null) {
+                    f.bright = HsWood.bright(f.pos.add(0, 1, 0));
+                }
+                on = drawn != null ? drawn : f.draw(nowS - f.born, cam);
             } catch (RuntimeException e) {
                 com.starkinhon.battlegroundsmod.BattlegroundsMod.LOGGER.error("Hashirama effect failed", e);
                 on = false;
@@ -239,6 +297,9 @@ public final class HsFx {
 
     // The hand's shadow (the page's makeShadow) at page (x, z), radius r, closing k.
     static void shadow(Matrix4f m, float x, float z, float r, float k, float seed) {
+        if (early) {
+            return;
+        }
         HsWood.Tris t = new HsWood.Tris();
         t.ground(x - r, z - r, x + r, z + r, 0.05f);
         HsWood.imm(5, m, t, false, sh -> {

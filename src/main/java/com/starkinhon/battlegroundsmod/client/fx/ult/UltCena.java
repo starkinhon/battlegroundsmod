@@ -357,6 +357,63 @@ public final class UltCena {
         }
     }
 
+    // Hashirama (HsNet): the new look of his moves takes the server's own events. false = draw this one the old way.
+    public static boolean hashirama(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!freeza()) {
+            return false;
+        }
+        double now = agora();
+        if (kind == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.STAKES && c == 2) {
+            for (UltAto x : ATOS) {
+                if (x instanceof AtoFlores f && f.estaca(pos, now)) {
+                    return true;
+                }
+            }
+        }
+        int golpe = AtoHashirama.golpe(kind, a);
+        if (golpe < 0) {
+            return false;
+        }
+        AtoHashirama ato = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoHashirama h && h.dono == id && h.golpe == golpe && !h.cortado()) {
+                ato = h;
+            }
+        }
+        if (ato == null || AtoHashirama.comeca(kind, a, b, c)) {
+            ato = AtoHashirama.novo(kind, id, pos, dir, a, b, c, now);
+            if (ato == null) {
+                return false;
+            }
+            poe(ato);
+        }
+        ato.evento(kind, pos, dir, a, b, c, now);
+        return !AtoHashirama.fica(kind, a, b);
+    }
+
+    // Is one of his moves on the screen in the new look?
+    public static boolean hashiramaVivo() {
+        if (!freeza()) {
+            return false;
+        }
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoHashirama) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // One of the trees of his Floresta Profunda comes out there in so many seconds (HsMata).
+    static void arvore(Vec3 pos, float atraso, float alto) {
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoFloresta f && !f.cortado() && f.centro().distanceTo(pos) < 120) {
+                f.arvore(pos, atraso, alto);
+                return;
+            }
+        }
+    }
+
     // Do the effects of his the new look takes the place of stay out?
     public static boolean freeza() {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
@@ -452,7 +509,7 @@ public final class UltCena {
         return parcial;
     }
 
-    private static double agora() {
+    static double agora() {
         return (ScreenFx.now() + parcial) / 20.0;
     }
 
@@ -796,6 +853,7 @@ public final class UltCena {
     }
 
     public static void bloco(BlockPos p, net.minecraft.world.level.block.state.BlockState era, net.minecraft.world.level.block.state.BlockState vira) {
+        HsMata.bloco(p, era, vira);
         if (vira.isAir() && !ATOS.isEmpty()) {
             int z = p.getZ() - mapaZ;
             sujaDe = Math.min(sujaDe, z);
@@ -1787,6 +1845,9 @@ public final class UltCena {
 
     // The colour each one's cloud and lightning take where the two skies meet.
     private static float[] cor(UltAto a) {
+        if (a instanceof AtoHashirama h) {
+            return h.cor();
+        }
         if (a instanceof AtoFreeza f) {
             return f.cor();
         }
