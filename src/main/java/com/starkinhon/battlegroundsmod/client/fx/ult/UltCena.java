@@ -529,6 +529,17 @@ public final class UltCena {
         return false;
     }
 
+    // How much bigger than itself one of his moves draws this one now (the Psycho Bomb swells it from inside).
+    public static float incha(int id) {
+        float s = 1;
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoFreezaSub f && !apagado && on()) {
+                s *= f.incha(id);
+            }
+        }
+        return s;
+    }
+
     // How red Namek's sky is because of this one.
     static float namek(int dono) {
         float k = 0;

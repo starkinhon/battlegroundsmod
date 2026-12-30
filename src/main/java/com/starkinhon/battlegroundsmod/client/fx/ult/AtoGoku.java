@@ -255,7 +255,7 @@ abstract class AtoGoku extends UltAto {
             case GokuNet.KAME_MAX -> new AtoKameMax(dono, pos, dir, (int) b, (int) c, agora);
             case GokuNet.CHOQUE -> new AtoChoque(dono, pos, dir, (int) b, agora);
             case GokuNet.MAFUBA -> new AtoMafuba(dono, pos, dir, (int) b, (int) c, agora);
-            default -> null;
+            default -> AtoFreezaSub.novo(golpe, dono, pos, dir, b, c, agora);
         };
     }
 }
