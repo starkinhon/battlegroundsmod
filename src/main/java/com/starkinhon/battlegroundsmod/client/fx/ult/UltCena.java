@@ -232,7 +232,7 @@ public final class UltCena {
 
     // Is this one's open Domain what is on the screen now? (Then its plain version stays out.)
     public static boolean aberta(int dono) {
-        return !apagado && !coberto && on() && palco instanceof AtoAberta a && a.dono == dono;
+        return !apagado && !coberto && on() && (palco instanceof AtoAberta || palco instanceof AtoFlechaDivina && acha(AtoAberta.class, dono) != null) && palco.dono == dono;
     }
 
     // Is a scene that takes the whole world up? (Then nothing else colours the picture.)
@@ -244,7 +244,17 @@ public final class UltCena {
     public static void flecha(int id, int fase, Vec3 pos, Vec3 dir, float quanto) {
         double now = agora();
         if (fase == com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.START) {
-            poe(new AtoFlecha(id, pos, now));
+            poe(quanto > 0 ? new AtoFlechaDivina(id, pos, quanto == com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.FECHADA, now) : new AtoFlecha(id, pos, now));
+            return;
+        }
+        AtoFlechaDivina d = acha(AtoFlechaDivina.class, id);
+        if (d != null && !d.cortado()) {
+            switch (fase) {
+                case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.SHOT -> d.dispara(pos, dir, now);
+                case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.TURN -> d.vira(pos, dir, quanto);
+                case com.starkinhon.battlegroundsmod.power.powers.sukuna.Fuga.HIT -> d.explode(pos, dir, now);
+                default -> d.corta(now);
+            }
             return;
         }
         AtoFlecha a = acha(AtoFlecha.class, id);
@@ -811,7 +821,23 @@ public final class UltCena {
 
     private static float nota(UltAto a, Vec3 cam) {
         double d = a.centro().distanceTo(cam);
-        return a.fora || d > 320 || coberto && a.manda() ? 0 : (float) (a.peso() * a.vale() * (1 + (a == palco ? .4 : 0)) / (60 + d));
+        return a.fora || d > 320 || coberto && fica(a) ? 0 : (float) (a.peso() * a.vale() * (1 + (a == palco ? .4 : 0)) / (60 + d));
+    }
+
+    // An act that takes the whole world stays out of an expansion's own space, unless it is made for it.
+    private static boolean fica(UltAto a) {
+        return a.manda() && !a.noVazio();
+    }
+
+    // His big arrow over his own open Domain: the arrow has the scene, the Santuário goes on under it.
+    private static boolean maior(UltAto a, UltAto b) {
+        return a instanceof AtoFlechaDivina && b instanceof AtoAberta && a.dono == b.dono;
+    }
+
+    // Sukuna's arrow eating this one's expansion, or null.
+    static AtoFlechaDivina divina(int dono) {
+        AtoFlechaDivina a = acha(AtoFlechaDivina.class, dono);
+        return a == null || a.cala() <= 0 ? null : a;
     }
 
     // It was cut, or what is left of it is just enough for the line to run over it.
@@ -824,11 +850,24 @@ public final class UltCena {
     private static void escolhe(Vec3 cam, float dt) {
         UltAto dono = null;
         for (UltAto a : ATOS) {
-            if (a.manda() && nota(a, cam) > 0 && (dono == null || a.dono == Minecraft.getInstance().player.getId())) {
+            if (a.manda() && nota(a, cam) > 0 && !(a instanceof AtoFlechaDivina && a.cortado() && !coberto)
+                    && (dono == null || maior(a, dono) || a.dono == Minecraft.getInstance().player.getId() && !maior(dono, a))) {
                 dono = a;
             }
         }
         if (dono != null) {
+            if (palco != null && palco != dono && (maior(dono, palco) || maior(palco, dono)) && palco.peso() > 0) {
+                // one scene of his gives way to the other
+                if (vem != dono) {
+                    vem = dono;
+                    vem.foco = 1;
+                    virada = 0;
+                }
+                par = perde = null;
+                if ((virada += dt * 1.25f) < 1) {
+                    return;
+                }
+            }
             palco = dono;
             palco.foco = 1;
             par = vem = perde = null;
@@ -990,7 +1029,7 @@ public final class UltCena {
             case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
-            case "flecha" -> new float[] {1.15f, .42f, .1f};
+            case "flecha", "flecha_divina" -> new float[] {1.15f, .42f, .1f};
             default -> new float[] {1, 1, 1};
         };
     }
@@ -1006,6 +1045,8 @@ public final class UltCena {
         lente = event.getProjectionMatrix();
         // whoever is in an expansion is fully lit, whatever the hour outside
         float dia = coberto ? 1 : dia(level);
+        // the scene of this expansion's own space is the void itself
+        boolean vazio = coberto && !a.noVazio();
         boolean teto = level.dimensionType().hasSkyLight();
         // from inside a cave the sky's dark doesn't reach
         float quer = teto ? UltAto.su(level.getBrightness(LightLayer.SKY, BlockPos.containing(cam)) / 6f) : 1;
@@ -1013,7 +1054,7 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             x.noite = 1 - dia;
             x.quadro(now);
-            if (coberto) {
+            if (coberto && !x.noVazio()) {
                 // the expansion's own sky and floor stay as they are
                 x.v.set("uDark", 0).set("uBrasa", 0);
             }
@@ -1116,7 +1157,7 @@ public final class UltCena {
         if (par != null) {
             outro = UltGl.fit(outro, w, h, false);
             outro.bindWrite(true);
-            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false);
+            UltGl.screen("cena_" + (vazio ? "gojo" : a.cena), v, null, false);
             segundo = UltGl.fit(segundo, w, h, false);
             segundo.bindWrite(true);
             UltGl.screen("cena_" + par.cena, par.v, null, false);
@@ -1128,7 +1169,7 @@ public final class UltCena {
             UltGl.screen("divide", v, new Vals().set("uPA", mx - ex, 0, mz - ez).set("uPB", mx + ex, 0, mz + ez).set("uCor1", cor(a)).set("uCor2", cor(par))
                     .set("uDiv", divisa).set("uChoque", choque * aberto).set("uT", relogio), false);
         } else {
-            UltGl.screen("cena_" + (coberto ? "gojo" : a.cena), v, null, false, !coberto && a.manda());
+            UltGl.screen("cena_" + (vazio ? "gojo" : a.cena), v, null, false, !coberto && a.manda() && !(a instanceof AtoFlechaDivina));
         }
         if (vem != null) {
             outro = UltGl.fit(outro, w, h, false);
@@ -1141,7 +1182,7 @@ public final class UltCena {
         boolean solidas = false;
         List<UltAto> camadas = new ArrayList<>();
         for (UltAto x : ATOS) {
-            if (coberto && x.manda()) {
+            if (coberto && fica(x)) {
                 continue;
             }
             if (x.naFila()) {
@@ -1156,13 +1197,13 @@ public final class UltCena {
         boolean medio = FxConfig.effectQuality() < 2;
         int parte = (h > 1200 ? 3 : 2) + (medio ? 1 : 0);
         for (UltAto x : ATOS) {
-            if (x.naFila() || x.centro().distanceTo(cam) > 420 || coberto && x.manda()) {
+            if (x.naFila() || x.centro().distanceTo(cam) > 420 || coberto && fica(x)) {
                 continue;
             }
             volumes(x, w, h, parte, medio);
         }
         for (UltAto x : ATOS) {
-            if (!x.naFila() && !(coberto && x.manda())) {
+            if (!x.naFila() && !(coberto && fica(x))) {
                 x.frente();
             }
         }
@@ -1186,7 +1227,7 @@ public final class UltCena {
         UltGl.texture("uC", mundo);
         float peso = palco == null ? noiteG5.peso() : 0;
         for (UltAto x : ATOS) {
-            peso = Math.max(peso, coberto && x.manda() ? 0 : x.peso());
+            peso = Math.max(peso, coberto && fica(x) ? 0 : x.peso());
         }
         UltGl.screen("sai", v, new Vals().set("uK", !brilha ? 0 : par != null ? UltAto.mx(par.bloom, a.bloom, UltAto.cl(divisa * .5f + .5f, 0, 1)) : vem == null ? a.bloom : UltAto.mx(a.bloom, vem.bloom, UltAto.su(virada))).set("uForca", peso), false);
         if (solidas) {

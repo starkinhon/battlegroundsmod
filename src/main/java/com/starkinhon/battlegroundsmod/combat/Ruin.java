@@ -391,6 +391,45 @@ public final class Ruin {
         });
     }
 
+    private static final BlockState GLASS = Blocks.POLISHED_BLACKSTONE.defaultBlockState(), GLASS_DARK = Blocks.BLACK_CONCRETE.defaultBlockState();
+
+    // What is left of the open Domain of Sukuna when his fire arrow bursts in it (Fuga.burst): a very shallow bowl of black
+    // glass of radius R round mid, whole where he stands (keep). front: how far the burst has got, in blocks, at each tick; it
+    // starts at from and ends up round mid.
+    public static void glass(ServerLevel level, Vec3 mid, double R, Vec3 keep, java.util.function.IntToDoubleFunction front, Vec3 from) {
+        if (!BlockRules.canBreak(level)) {
+            return;
+        }
+        int[][] cells = disk(R);
+        int x0 = Mth.floor(mid.x), z0 = Mth.floor(mid.z), base = Mth.floor(mid.y - 0.01);
+        double off = Math.hypot(from.x - mid.x, from.z - mid.z);
+        int[] k = {0};
+        job(level, age -> {
+            // the middle opens first, wherever it hit: the burst hides the ground until it is all glass
+            double reach = Math.max(0, front.applyAsDouble(age) - off * Math.max(0, 1 - age / 40.0)) * 64;
+            while (k[0] < cells.length && (cells[k[0]][2] <= reach || age > 100) && spend(level)) {
+                int[] c = cells[k[0]++];
+                int x = x0 + c[0], z = z0 + c[1];
+                double u = c[2] / 64.0 / R;
+                if (!loaded(level, x, z) || u > 0.985 + 0.03 * (noise(x * 0.11, 0, z * 0.11, 5) - 0.5)) {
+                    continue;
+                }
+                double near = Mth.clamp((Math.hypot(x + 0.5 - keep.x, z + 0.5 - keep.z) - 5) / 16, 0, 1);
+                int h = ground(level, x, z), target = Math.min(h, base - (int) Math.round(near * near * (3 - 2 * near) * (1 - u) * (1 - u) * 8 + 0.6 * noise(x * 0.06, 3, z * 0.06, 2)));
+                if (Math.abs(h - base) > 40) {
+                    // a hill or a pit the cuts never reached: only its top turns to glass
+                    target = h;
+                }
+                lower(level, x, z, h, target);
+                BlockPos p = new BlockPos(x, target, z);
+                if (level.getBlockState(p).getFluidState().isEmpty()) {
+                    put(level, p, rnd(x, z, 41) < 0.7f ? GLASS : GLASS_DARK);
+                }
+            }
+            return k[0] >= cells.length;
+        });
+    }
+
     // Cracks running out from r0 to r1 at speed blocks a tick: depth blocks deep, width the share of the angle's noise.
     public static void fissures(ServerLevel level, double cx, double cz, double r0, double r1, double speed, int delay, double depth, Opts o) {
         if (!BlockRules.canBreak(level)) {
