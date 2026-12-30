@@ -357,6 +357,40 @@ public final class UltCena {
         }
     }
 
+    // Hashirama (HsNet): the new look of his moves takes the server's own events. false = draw this one the old way.
+    public static boolean hashirama(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!freeza()) {
+            return false;
+        }
+        double now = agora();
+        if (kind == com.starkinhon.battlegroundsmod.power.powers.hashirama.HsNet.STAKES && c == 2) {
+            for (UltAto x : ATOS) {
+                if (x instanceof AtoFlores f && f.estaca(pos, now)) {
+                    return true;
+                }
+            }
+        }
+        int golpe = AtoHashirama.golpe(kind);
+        if (golpe < 0) {
+            return false;
+        }
+        AtoHashirama ato = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoHashirama h && h.dono == id && h.golpe == golpe && !h.cortado()) {
+                ato = h;
+            }
+        }
+        if (ato == null || AtoHashirama.comeca(kind, a, b, c)) {
+            ato = AtoHashirama.novo(kind, id, pos, dir, a, b, c, now);
+            if (ato == null) {
+                return false;
+            }
+            poe(ato);
+        }
+        ato.evento(kind, pos, dir, a, b, c, now);
+        return !AtoHashirama.fica(kind, a, b);
+    }
+
     // Do the effects of his the new look takes the place of stay out?
     public static boolean freeza() {
         return on() && !escondido(Minecraft.getInstance().gameRenderer.getMainCamera()) && !coberto;
@@ -1787,6 +1821,9 @@ public final class UltCena {
 
     // The colour each one's cloud and lightning take where the two skies meet.
     private static float[] cor(UltAto a) {
+        if (a instanceof AtoHashirama h) {
+            return h.cor();
+        }
         if (a instanceof AtoFreeza f) {
             return f.cor();
         }

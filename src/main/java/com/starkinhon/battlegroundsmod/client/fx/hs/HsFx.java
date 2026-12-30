@@ -97,6 +97,10 @@ public final class HsFx {
             Debris.splinters(pos, dir, (int) a);
             return;
         }
+        // the new look (forja/hashirama-remake); what follows is drawn with it off: low effects, shader packs
+        if (com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.hashirama(kind, id, pos, dir, a, b, c)) {
+            return;
+        }
         if (kind == HsNet.LANCE && a == 0) {
             ARMS.put(id, new double[] {now, -1});
             return;
@@ -146,6 +150,14 @@ public final class HsFx {
         LIVE.add(f);
         BY_ID.put(key(kind, id), f);
         f.event(kind, pos, dir, a, b, c, now);
+    }
+
+    // The new look's lance: his arm goes back to flesh this many seconds from now.
+    public static void arm(int id, float seconds) {
+        double[] arm = ARMS.get(id);
+        if (arm != null) {
+            arm[1] = seconds() + seconds;
+        }
     }
 
     static double seconds() {

@@ -77,10 +77,12 @@ public final class UltGl {
             "aizen_fio", "aizen_brasa", "aizen_raio", "aizen_nucleo", "aizen_caixa", "aizen_lanca", "aizen_espelho", "aizen_placa", "aizen_prato", "aizen_lamina", "aizen_vento", "aizen_peso", "aizen_aura",
             "aizen_casulo", "aizen_asa", "aizen_cauda", "aizen_chama", "aizen_dragao", "aizen_manto",
             "makima_elo", "makima_argola", "makima_olho", "makima_cara", "makima_sangue", "makima_poca", "makima_mao", "makima_ar", "makima_letra", "makima_aureola", "makima_rato", "makima_lamina", "makima_azul",
-            "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira"};
+            "fz_fio", "fz_brasa", "fz_orbe", "fz_cauda", "fz_foice", "fz_estouro", "fz_disco", "fz_halo", "fz_feixe", "fz_coluna", "fz_aura", "fz_marca", "fz_mira",
+            "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen"};
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
-            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila"};
+            "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
+            "cena_hashirama", "vol_hs_terra"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
