@@ -89,6 +89,11 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         }
     }
 
+    // A player's army is weaker than a mob's: a whole one had the life of eleven players and beat a divine soul by itself in one or two
+    // minutes. As many of them as before, but a strong blow sweeps the troop (Stark 2026-12-29). The legion of the V too.
+    private static final double NAMED_LIFE = .5, TROOP_LIFE = .25;
+    private static final float TROOP_BLOW = .5f;
+
     private LivingEntity lord;
     private Cena scene;
     private int step, rest, big = 60, stuck, slot;
@@ -134,7 +139,8 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         entityData.set(LORD, lord.getId());
         entityData.set(RISE, rise);
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(kind.speed);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Mth.clamp(Tiers.health(Tiers.of(lord)) * kind.life, 12, 1024));
+        double part = !(lord instanceof Player) ? 1 : kind.named() ? NAMED_LIFE : TROOP_LIFE;
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(12, Math.min(Tiers.health(Tiers.of(lord)) * kind.life, 1024) * part));
         if (kind.named()) {
             getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(.85);
         }
@@ -593,6 +599,10 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         yBodyRot = yHeadRot = yaw;
     }
 
+    private static float troop(LivingEntity lord) {
+        return lord instanceof Player ? TROOP_BLOW : 1;
+    }
+
     private boolean sword(ServerLevel level, LivingEntity t, double gap) {
         if (rest > 0 || gap > 1.9 || Math.abs(t.getY() - getY()) > 2.2) {
             return false;
@@ -609,7 +619,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
         LivingEntity by = lord;
         Tasks.later(land, () -> {
             if (isAlive() && t.isAlive() && distanceTo(t) < 3.6 + t.getBbWidth() / 2 && Stun.canAttack(this)) {
-                if (Combat.hurtBarrage(by, t, Jinwoo.frac(m == LEAP ? .010 : .005) * (post != null ? Dominio.might(by) * .3f : Sombras.might(by)))) {
+                if (Combat.hurtBarrage(by, t, Jinwoo.frac(m == LEAP ? .010 : .005) * troop(by) * (post != null ? Dominio.might(by) * .3f : Sombras.might(by)))) {
                     Sombras.distract(this, t);
                     if (MoveSound.paced(level, by, "jwtropa", 2)) {
                         MoveSound.loose(level, Combat.center(t), post != null ? ModSounds.JINWOO_LEGIAO_CORTE : ModSounds.JINWOO_TROPA_CORTE, m == LEAP ? .75f : .5f, MoveSound.vary());
@@ -647,7 +657,7 @@ public class SombraEntity extends PathfinderMob implements OwnableEntity {
                 double R = strong ? 3 : 2.1;
                 MoveSound.loose(level, b, ModSounds.JINWOO_MAGO_ESTOURA, strong ? 1 : .7f, strong ? .9f : MoveSound.vary());
                 for (LivingEntity e : Combat.inRadius(level, b, R + .4, by)) {
-                    if (Cena.ok(by).test(e) && Combat.hurtBarrage(by, e, Jinwoo.frac(strong ? .012 : .007) * Sombras.might(by))) {
+                    if (Cena.ok(by).test(e) && Combat.hurtBarrage(by, e, Jinwoo.frac(strong ? .012 : .007) * troop(by) * Sombras.might(by))) {
                         Sombras.distract(this, e);
                     }
                 }
