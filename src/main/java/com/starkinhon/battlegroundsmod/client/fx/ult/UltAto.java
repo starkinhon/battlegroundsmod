@@ -152,6 +152,21 @@ abstract class UltAto {
         return camada();
     }
 
+    // The ball uVS holds all of its volume: only the piece of the screen it shows on is worked out.
+    boolean bolaCerta() {
+        return naFila();
+    }
+
+    // It still goes on but touches nothing of the world now: only its pieces are drawn, straight on the game's picture.
+    boolean quieto() {
+        return false;
+    }
+
+    // Several small volumes of the same shader, each with its own numbers and its own ball uVS (null = just the one).
+    java.util.List<Vals> muitos() {
+        return null;
+    }
+
     // Both lights of the scene are its own.
     boolean duasLuzes() {
         return false;

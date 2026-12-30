@@ -110,14 +110,10 @@
       "tipo": "impactFrame",
       "momento": "impacto",
       "sequencia": [
-        "branco",
-        "invertido",
-        "cor",
-        "manga",
-        "mangaInvertido",
-        "branco",
-        "invertido",
-        "manga"
+        "preto",
+        "negativo",
+        "preto",
+        "negativo"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ff3020",

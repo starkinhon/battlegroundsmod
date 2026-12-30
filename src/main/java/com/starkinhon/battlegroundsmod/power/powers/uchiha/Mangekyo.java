@@ -34,12 +34,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-// Mangekyo: everyone in Madara's area is caught in a genjutsu. A short cutscene shows his face while he and the
-// targets are frozen; the eyes flash after the zoom lands, and when it ends the targets get fatigue, blindness
-// and their skills locked. Values come from souls_skills/madara.mangekyo.json (with a "despertado" block).
+// Mangekyo: everyone in Madara's area is caught in a genjutsu. He and the targets are frozen while his
+// head comes forward; as his eyes open the targets are caught (fatigue, blindness, their skills locked) and a short
+// cutscene fills their screen with his face. Values come from souls_skills/madara.mangekyo.json (with a "despertado" block).
 public final class Mangekyo {
     public static final String SKILL = "madara.mangekyo";
     private static final String ANIM = "madara.mangekyo_olhar";
+    private static final String ANIM_CAUGHT = "madara.mangekyo_preso";
 
     // Used when the file has no "sons" list: the Forja's starting sounds.
     private static final List<Som> DEFAULT_SOUNDS = List.of(
@@ -79,14 +80,6 @@ public final class Mangekyo {
         }
         if (cutscene.ativa()) {
             Fx.effects(level, SKILL, data.awakened, "cutscene", player, cutscene.duracaoTicks());
-            if (player instanceof ServerPlayer self) {
-                startCutscene(player, self, data.awakened);
-            }
-            for (LivingEntity target : targets) {
-                if (target instanceof ServerPlayer hitPlayer) {
-                    startCutscene(player, hitPlayer, data.awakened);
-                }
-            }
         }
         sounds(level, player, spec, targets);
         Tasks.later(cutscene.particlesTick(), () -> {
@@ -103,6 +96,11 @@ public final class Mangekyo {
             for (LivingEntity target : targets) {
                 if (target.isAlive() && !target.isRemoved()) {
                     stun(target, spec.efeitos());
+                    // the face fills their screen from the moment it takes hold; whoever used it keeps their own view
+                    if (cutscene.ativa() && target instanceof ServerPlayer hitPlayer) {
+                        startCutscene(player, hitPlayer, data.awakened);
+                    }
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(target, new ModPayloads.PlaySkillAnimation(target.getId(), ANIM_CAUGHT, data.awakened));
                     // Ring over the head and the eye under the feet stay for as long as the stun does.
                     Fx.effects(level, SKILL, data.awakened, "stun", target, spec.efeitos().duracaoTicks());
                 }

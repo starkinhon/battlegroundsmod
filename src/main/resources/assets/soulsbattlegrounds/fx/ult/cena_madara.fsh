@@ -28,8 +28,12 @@ float some(vec3 d, float h){ return ss(560.,150.,(h-uCam.y)/max(d.y,.012))*ss(.0
 float fb(vec3 p){ return texture(uN3,p).r*.55+texture(uN3,p*2.1+.3).g*.3+texture(uN3,p*4.3+.6).b*.15; }
 vec3 brilho(vec3 d){ if(uTinge>.5) return vec3(0.); float g=max(dot(d,normalize(uBola-uCam)),0.), k=max(dot(d,normalize(uBola2-uCam)),0.); return uCorL*uLuz*(.1+.25*uDark)*(pot(g,7.)*.42+pot(g,60.)*.5)+uCorL2*uLuz2*(.1+.25*uDark)*(pot(k,7.)*.42+pot(k,60.)*.5); }
 // the golpe's sky, laid over the real one (gCena) as it reacts
-
-vec3 ceu(vec3 d){ vec3 s=gCena; if(uDark>.002){ float y=max(d.y,0.); vec3 r=mix(vec3(.40,.055,.02),vec3(.045,.008,.012),pot(y,.42)); float n=fb(vec3(d.xz/(abs(d.y)+.32)*.16,uT*.006)); r*=.55+ss(.40,.62,n); s=mix(s,r,uDark); } s+=brilho(d); return max(s,vec3(0.)); }
+uniform vec3 uOlho,uOD,uCeu1,uCeu2; uniform float uCeuF;
+float seg3(vec2 p, out float a){ a=atan(p.y,p.x); float k=6.28318/3.; a=mod(a,k)-k*.5; return length(p); }
+float mang(vec2 p, float g){ float c=cos(g), s=sin(g); p=mat2(c,-s,s,c)*p; float w=fwidth(p.x)+fwidth(p.y)+.004, a, r=seg3(p,a); vec2 q=vec2(cos(a),sin(a))*r; float cb=length(q-vec2(.615,0.));
+ float d=max(max(.23-r,r-.50-.03*cos(a*3.+1.)),.215-cb); d=min(d,cb-.128); d=min(d,max(abs(r-.835-.03*a)-.105*max(1.-pot(abs(a+.06)/.74,2.6),-.2),.21-cb));
+ return smoothstep(w,-w,d); }
+vec3 ceu(vec3 d){ vec3 s=gCena; if(uDark>.002) s=mix(s,mix(uCeu1,uCeu2,pot(max(d.y,0.),.45))*mix(.55,1.,uDia),uDark*uCeuF); if(uOlho.x>.002){ float y=max(d.y,0.), n=fb(vec3(d.xz/(y+.35)*.13,uT*.012)); vec3 c=mix(vec3(.42,.012,.02),vec3(.05,.0,.008),pot(y,.38)); c*=.5+1.3*ss(.40,.66,n); float es=fb(vec3(atan(d.z,d.x)*1.1,y*.18-uT*.02,.4)); c+=vec3(.5,.02,.02)*pot(max(0.,1.-abs(es-.5)*9.),2.)*ss(.55,.02,y)*.5; vec3 X=normalize(cross(vec3(0.,1.,0.),uOD)), Y=cross(uOD,X); float z=dot(d,uOD); vec2 p=vec2(-dot(d,X),dot(d,Y))/max(z,.05)/.66; if(z>.1){ float ab=uOlho.x, xx=p.x/1.95, pal=abs(p.y)-ab*1.02*max(0.,1.-xx*xx)*(p.y>0.?1.08:.86); float r=length(p), an=atan(p.y,p.x); float f1=fb(vec3(cos(an)*.9,sin(an)*.9,r*.22-uT*.01)), f2=fb(vec3(cos(an)*2.6,sin(an)*2.6,r*.5+3.)); vec3 ir=mix(vec3(.17,.0,.008),vec3(.86,.03,.02),ss(1.,.25,r)); ir*=.45+1.35*ss(.34,.66,f1); ir+=vec3(.95,.22,.08)*pot(max(0.,1.-abs(f2-.5)*7.),2.)*ss(1.,.4,r)*.5*uOlho.z; float m=mang(p*1.03,uOlho.y); vec3 ol=mix(vec3(.012,.0,.004)+vec3(.10,.0,.01)*ss(.5,.62,f1),ir,m); ol+=vec3(.9,.10,.04)*exp(-abs(r-1.)*16.)*.7; float vb=pot(max(0.,1.-abs(fb(vec3(p*.21,1.7))-.5)*11.),3.)+pot(max(0.,1.-abs(fb(vec3(p*.5,4.7))-.5)*9.),3.)*.6; vec3 br=mix(vec3(.20,.03,.04),vec3(.34,.10,.10),ss(1.9,.9,r))*(.75+.5*f2)+vec3(.55,.01,.015)*vb*ss(.9,1.7,r); vec3 e=mix(ol,br,ss(.985,1.015,r)); e*=.25+.75*ss(0.,-.34,pal); c=mix(c,vec3(.02,.0,.004),ss(.20,.0,pal)*ab); c+=vec3(.9,.06,.03)*exp(-abs(pal)*26.)*ab*.9; c=mix(c,e,ss(.006,-.006,pal)); } s=mix(s,c,ss(0.,.25,uOlho.x)); } s+=brilho(d); return max(s,vec3(0.)); }
 // scorched ground, block by block, with veins of ember that go out. uTorr: how deep inside the fire each block has been
 // uTorrR = the map's corner, size and floor; uTorrD = where he stands, how alive the ember is, strength
 uniform sampler2D uTorr; uniform vec4 uTorrR,uTorrD; uniform float uFuli;
@@ -50,5 +54,6 @@ void main(){ ivec2 px=ivec2(gl_FragCoord.xy); gCena=texelFetch(uCena,px,0).rgb; 
  if(uBrasa>.003&&corpo<.5&&bl.y<uImp.y+1.&&vW.y>uImp.y-uR){ float q=h1(bl+7.); float m=ss(uR*1.02,uR*.2,dw)*ss(uImp.y+1.2,uImp.y-.6,vW.y); float v=texture(uN3,floor(vW*4.)/4.*.085).g; float veio=pot(1.-abs(v-.5)*2.,10.); float a=ss(q*.75+.02,q*.75+.24,uBrasa*(.45+.75*m))*m; c=mix(c,mix(uQ1,uQ2,uBrasa*.8),a*(.42+.4*q)); c+=mix(uQ1,uQ2,.75)*veio*m*uBrasa*1.1; }
 
  float f=ss(uLonge.x,uLonge.y,length(vW.xz-uCam.xz)); vec3 fg=uFogE; vec3 v=normalize(vW-uCam); fg+=uCorL*.16*uLuz*pot(max(dot(v,normalize(uBola-uCam)),0.),6.); c=mix(c,fg,f*uDark); c=mix(c,ceu(normalize(vec3(d.x,max(abs(d.y),.015),d.z))),ss(.5,1.,f)*(1.-corpo));
+ if(uCega>.003) c=mix(c,vec3(.010,.001,.003),uCega*ss(3.4,8.,dist));
  c=mix(c,vec3(dot(c,vec3(.3,.55,.15)))*vec3(.95,.94,1.),uCinza*(corpo>.5?.25:1.));
  o=vec4(max(c,vec3(0.)),1.); }

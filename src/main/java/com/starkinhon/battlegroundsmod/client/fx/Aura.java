@@ -432,7 +432,9 @@ public final class Aura {
             }
         }
         for (Map.Entry<Integer, AuraSpec> entry : EYE_LOOK.entrySet()) {
-            eyes(entry.getValue(), entry.getKey(), camera, now);
+            if (!com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.tem(entry.getKey())) {
+                eyes(entry.getValue(), entry.getKey(), camera, now);
+            }
         }
     }
 

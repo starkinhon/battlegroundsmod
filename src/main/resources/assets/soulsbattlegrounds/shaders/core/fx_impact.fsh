@@ -294,6 +294,18 @@ void main() {
         fragColor = vec4(g, 1.0);
         return;
     }
+    // Modes 23 and 24: two flat tones, black and white, and the same turned over (forja/madara-remake/site/fx.js SAI). The
+    // cut follows how bright the whole frame is, so a night is not one black sheet.
+    if (Mode > 22.5 && Mode < 24.5) {
+        float m = 0.0;
+        for (int i = 0; i < 25; i++) {
+            m += lum(texture(DiffuseSampler, vec2(float(i % 5) + 0.5, float(i / 5) + 0.5) / 5.0).rgb) / 25.0;
+        }
+        float a = smoothstep(0.36, 0.42, l * clamp(0.42 / max(m, 0.02), 1.0, 9.0));
+        vec3 pb = Mode < 23.5 ? mix(vec3(0.02), vec3(1.0), a) : mix(vec3(1.0), vec3(0.02), a);
+        fragColor = vec4(Reduced > 0.5 ? mix(c, vec3(0.35 + 0.3 * pb.r), 0.45) : pb, 1.0);
+        return;
+    }
     // Modes 19-22: the port's second batch (client/fx/Jj2Fx), each a grade over the real frame.
     // 19: Nanami's Overtime, the warm end of the afternoon (preview: sepia 0.35, saturate 1.25, contrast 1.12).
     // 20: Itadori's Marca na Alma blink (forja/itadori-kit/shinjuku.js lids): Tint.x how open the black eyelids are (soft

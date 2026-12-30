@@ -37,6 +37,11 @@ abstract class AtoMadara extends UltAto {
         return su(t / .3f) * (cortado() ? 1 - su((th - 1.1f) / .5f) : 1 - su((t - fim() + .6f) / .6f));
     }
 
+    @Override
+    boolean bolaCerta() {
+        return true;
+    }
+
     boolean primeiraPessoa() {
         Minecraft mc = Minecraft.getInstance();
         return mc.getCameraEntity() != null && mc.getCameraEntity().getId() == dono && mc.options.getCameraType().isFirstPerson();

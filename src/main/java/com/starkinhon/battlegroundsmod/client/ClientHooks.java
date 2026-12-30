@@ -294,6 +294,8 @@ public final class ClientHooks {
 
     // The Izanami turned time back: whatever skill effects were still showing never happened.
     public static void rewind() {
+        // (the Izanami itself is what turns everything back: its scene goes on)
+        var izanami = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda();
         com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.clear();
         SkillEffects.clear();
         MeteorRenderer.clear();
@@ -322,6 +324,7 @@ public final class ClientHooks {
         com.starkinhon.battlegroundsmod.client.fx.PunchFxRenderer.clear();
         com.starkinhon.battlegroundsmod.client.fx.SubFx.clear();
         com.starkinhon.battlegroundsmod.client.x1.X1Client.limpa();
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.devolve(izanami);
     }
 
     public static void hideEntity(int entityId, int ticks) {

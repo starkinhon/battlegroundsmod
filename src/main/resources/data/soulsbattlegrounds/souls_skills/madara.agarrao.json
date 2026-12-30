@@ -243,11 +243,9 @@
       "tipo": "impactFrame",
       "momento": "esmagar",
       "sequencia": [
-        "branco",
-        "invertido",
-        "manga",
-        "mangaInvertido",
-        "invertido"
+        "preto",
+        "negativo",
+        "preto"
       ],
       "ticksPorQuadro": 1,
       "cor": "#ffffff",
