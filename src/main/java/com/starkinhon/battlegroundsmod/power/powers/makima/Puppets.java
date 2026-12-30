@@ -62,6 +62,8 @@ public final class Puppets {
     }
 
     private static final Map<UUID, Entry> PUPPETS = new HashMap<>();
+    // Off the registry and going down into the ground (sink): still its owner's until it is gone.
+    private static final Map<UUID, LivingEntity> SINKING = new HashMap<>();
     // Who each owner fights now (the last one she hit, or who hit her), and since when.
     private static final Map<UUID, LivingEntity> FOE = new HashMap<>();
     private static final Map<UUID, Long> FOE_TIME = new HashMap<>();
@@ -87,8 +89,18 @@ public final class Puppets {
     }
 
     public static LivingEntity ownerOf(LivingEntity e) {
-        Entry entry = e == null ? null : PUPPETS.get(e.getUUID());
-        return entry == null ? null : entry.owner;
+        if (e == null || PUPPETS.isEmpty() && SINKING.isEmpty()) {
+            return null;
+        }
+        Entry entry = PUPPETS.get(e.getUUID());
+        return entry == null ? SINKING.get(e.getUUID()) : entry.owner;
+    }
+
+    // Two of the same Makima's (she and a puppet, or two puppets): none is a target for the other, whatever move it is
+    // (Combat.isTarget). Stark 2026-12-30: his teleport and his punches went for his own souls.
+    public static boolean ours(Entity a, Entity b) {
+        LivingEntity x = a instanceof LivingEntity p ? ownerOf(p) : null, y = b instanceof LivingEntity q ? ownerOf(q) : null;
+        return (x != null || y != null) && (x == null ? a : x) == (y == null ? b : y);
     }
 
     static Entry entry(LivingEntity e) {
@@ -140,10 +152,18 @@ public final class Puppets {
             MoveSound.loose(level, at, ModSounds.MAKIMA_FANTOCHE_AFUNDA);
         }
         com.starkinhon.battlegroundsmod.combat.Freeze.hold(p, 22);
-        com.starkinhon.battlegroundsmod.combat.Tasks.later(20, () -> {
+        // Not a move's task: the end of an X1 cuts those, and a "Morram." that won the fight left the soul there, loose,
+        // unseen (already under the ground) and after her (Stark 2026-12-30, the Shigaraki of the tournament).
+        SINKING.put(p.getUUID(), e.owner);
+        com.starkinhon.battlegroundsmod.combat.Tasks.addSystem(age -> {
+            if (age < 20) {
+                return false;
+            }
+            SINKING.remove(p.getUUID());
             if (!p.isRemoved()) {
                 p.discard();
             }
+            return true;
         });
         if (!keep) {
             return;
@@ -448,6 +468,15 @@ public final class Puppets {
         MkNet.send(level, MkNet.SINK, mob.getId(), at, 1, 16, 0);
     }
 
+    // Every one of hers out goes back to her: the fight is over (challenge/X1.finish).
+    public static void recall(LivingEntity owner) {
+        for (Entry e : new ArrayList<>(PUPPETS.values())) {
+            if (e.owner == owner) {
+                sink(e);
+            }
+        }
+    }
+
     // Spent (crushed by the Ritual): out of the registry, never back to her stock.
     static void forgetPuppet(LivingEntity puppet) {
         PUPPETS.remove(puppet.getUUID());
@@ -470,6 +499,7 @@ public final class Puppets {
 
     public static void clear() {
         PUPPETS.clear();
+        SINKING.clear();
         FOE.clear();
         FOE_TIME.clear();
     }

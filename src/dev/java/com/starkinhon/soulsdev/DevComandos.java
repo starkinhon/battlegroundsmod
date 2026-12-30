@@ -201,6 +201,11 @@ public final class DevComandos {
             }
             return 1;
         }));
+        // o mesmo do Ctrl 2x (o toque duplo pela tecla falha em máquina lenta)
+        root.then(Commands.literal("teleporte").executes(c -> {
+            com.starkinhon.battlegroundsmod.movement.Movement.teleport(c.getSource().getPlayerOrException());
+            return 1;
+        }));
         root.then(Commands.literal("info")
                 .then(Commands.argument("alvos", EntityArgument.entities())
                         .executes(c -> info(c.getSource(), EntityArgument.getEntities(c, "alvos")))));

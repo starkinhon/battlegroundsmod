@@ -38,6 +38,8 @@ public final class Combat {
                 && !ownClone(entity, owner)
                 // Jinwoo and his shadows, whatever move it is (power/powers/jinwoo/Sombras)
                 && !com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras.ours(com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner), entity)
+                // Makima and her puppets and souls (power/powers/makima/Puppets)
+                && !com.starkinhon.battlegroundsmod.power.powers.makima.Puppets.ours(com.starkinhon.battlegroundsmod.challenge.ArenaParty.controller(owner), entity)
                 // a mate of the group is never caught by his friends' moves (ArenaParty.friendly)
                 && (allies > 0 || !com.starkinhon.battlegroundsmod.challenge.ArenaParty.friendly(owner, entity));
     }

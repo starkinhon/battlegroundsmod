@@ -1677,7 +1677,7 @@
   "biome.soulsbattlegrounds.vila_da_chuva": "Rain Village",
   "power.soulsbattlegrounds.makima": "Control Devil",
   "power.soulsbattlegrounds.makima.short": "Control",
-  "power.soulsbattlegrounds.makima.desc": "Makima, the Control Devil. Not strong or destructive: she controls, manipulates and makes others fight for her. Bang on Z, Chain on X, Order on Shift+X, Puppet on C, Rats on Shift+C, the Souls on V and the Ritual of Names on B. Passive Prime Minister: every blow on her closes in 1 s and the price comes out of her puppets' life, then her stamina (while it's on, her hits don't give stamina back; at the red it rests 60 s). With neither, the blow stays with her. Bang, Chain and Order cost no stamina.",
+  "power.soulsbattlegrounds.makima.desc": "Makima, the Control Devil. Not strong or destructive: she controls, manipulates and makes others fight for her. Bang on Z, Chain on X, Order on Shift+X, Puppet on C, Rats on Shift+C, the Souls on V and the Ritual of Names on B. Passive Prime Minister: every blow on her closes in 1 s and the price comes out of her puppets' life, then her stamina (while it's on, her hits don't give stamina back; at the red it rests 60 s). With neither, the blow stays with her. In the tournament, a player's Makima fights without this passive. Bang, Chain and Order cost no stamina.",
   "power.soulsbattlegrounds.makima.livro": "Not the strongest. She controls, manipulates and makes others fight for her.",
   "item.soulsbattlegrounds.soul_makima": "Soul: Control Devil",
   "ability.soulsbattlegrounds.makima.0": "Bang",

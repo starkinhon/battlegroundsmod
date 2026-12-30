@@ -33,6 +33,7 @@ import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Almas;
 import com.starkinhon.battlegroundsmod.power.powers.makima.Makima;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Puppets;
 import com.starkinhon.battlegroundsmod.power.powers.uchiha.Izanami;
 import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 import com.starkinhon.battlegroundsmod.universe.EnergyControl;
@@ -361,6 +362,12 @@ public final class X1 {
     // One of the two of an X1, player or bot (server only).
     public static boolean fights(Entity e) {
         return of(e) != null;
+    }
+
+    // In a fight of the tournament (server only): only fight() sets who hears its end.
+    public static boolean tournament(Entity e) {
+        Match m = of(e);
+        return m != null && m.onEnd != null;
     }
 
     public static boolean clientRival(net.minecraft.world.entity.player.Player p) {
@@ -1406,6 +1413,7 @@ public final class X1 {
             LivingEntity f = m.fighter(k);
             settle(f);
             if (f != null) {
+                Puppets.recall(f);
                 hold(m, k);
             }
         }

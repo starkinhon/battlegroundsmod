@@ -1685,7 +1685,7 @@
   "biome.soulsbattlegrounds.vila_da_chuva": "Vila da Chuva",
   "power.soulsbattlegrounds.makima": "Demônio do Controle",
   "power.soulsbattlegrounds.makima.short": "Controle",
-  "power.soulsbattlegrounds.makima.desc": "Makima, o Demônio do Controle. Não é forte nem destrutiva: controla, manipula e faz os outros lutarem por ela. Bang no Z, Corrente no X, Ordem no Shift+X, Fantoche no C, Ratos no Shift+C, as Almas no V e o Ritual dos Nomes no B. Passiva Primeiro-Ministro: todo golpe nela fecha em 1 s e o preço sai da vida dos fantoches, depois da estamina dela (com ela ativa, os golpes dela não recuperam estamina; no vermelho ela desliga por 60 s). Sem os dois, o golpe fica nela. Bang, Corrente e Ordem não gastam estamina.",
+  "power.soulsbattlegrounds.makima.desc": "Makima, o Demônio do Controle. Não é forte nem destrutiva: controla, manipula e faz os outros lutarem por ela. Bang no Z, Corrente no X, Ordem no Shift+X, Fantoche no C, Ratos no Shift+C, as Almas no V e o Ritual dos Nomes no B. Passiva Primeiro-Ministro: todo golpe nela fecha em 1 s e o preço sai da vida dos fantoches, depois da estamina dela (com ela ativa, os golpes dela não recuperam estamina; no vermelho ela desliga por 60 s). Sem os dois, o golpe fica nela. No torneio, a Makima do jogador luta sem essa passiva. Bang, Corrente e Ordem não gastam estamina.",
   "power.soulsbattlegrounds.makima.livro": "Não é a mais forte. Ela controla, manipula e faz os outros lutarem por ela.",
   "item.soulsbattlegrounds.soul_makima": "Alma: Demônio do Controle",
   "ability.soulsbattlegrounds.makima.0": "Bang",
