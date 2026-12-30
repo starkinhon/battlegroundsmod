@@ -316,27 +316,27 @@
   ]
  },
  "joy_boy": {
-  "R": 68,
-  "altura": 60,
+  "R": 72,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   22
+   24
   ],
   "desafiante": [
    0,
    1,
-   -20
+   -24
   ],
   "neblina": [
-   90,
-   280
+   190,
+   520
   ],
   "noite": false,
-  "minY": -106,
-  "maxY": 86,
-  "nome": "Telhado do Domo da Caveira",
-  "queda": -49
+  "minY": -70,
+  "maxY": 121,
+  "nome": "Topo de Onigashima",
+  "queda": -48
  },
  "kakashi": {
   "R": 57,

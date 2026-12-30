@@ -1,10 +1,31 @@
 """Arenas of the bosses that came after the first 26 (Stark 2026-11-12: "esqueceu dos mobs novos"): Shigaraki (My Hero
-Academia), Joy Boy (One Piece), Makima (Chainsaw Man) and Saitama (One Punch Man). Same rules as the others: the
+Academia), Makima (Chainsaw Man) and Saitama (One Punch Man). Same rules as the others: the
 canon place of the fight, everything procedural, nothing copied twice."""
 import math
 import numpy as np
 from arenas_all import arena
 from lib import Vox, Noise, Pick, terrain, seal_fluids
+
+# ---- Joy Boy ----------------------------------------------------------------------------------------------------------
+def _np_sculpt(v, box, sdf, block, shell=2.5):
+    """Voxelize a numpy SDF (vectorised over the whole box) as a shell, for the very large shapes."""
+    (x0, y0, z0), (x1, y1, z1) = box
+    xs = np.arange(x0, x1 + 1) + 0.5; ys = np.arange(y0, y1 + 1) + 0.5; zs = np.arange(z0, z1 + 1) + 0.5
+    X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
+    d = sdf(X, Y, Z)
+    m = (d <= 0) & (d > -shell)
+    for ix, iy, iz in zip(*np.nonzero(m)):
+        x, y, z = int(xs[ix] - 0.5), int(ys[iy] - 0.5), int(zs[iz] - 0.5)
+        if v.get(x, y, z) is None:
+            v.set(x, y, z, block(x, y, z) if callable(block) else block)
+
+
+def _seg(X, Y, Z, a, b, ra, rb):
+    pa = np.stack([X - a[0], Y - a[1], Z - a[2]]); ba = np.array(b, float) - np.array(a, float)
+    h = np.clip((pa[0] * ba[0] + pa[1] * ba[1] + pa[2] * ba[2]) / (ba @ ba), 0, 1)
+    d = np.sqrt((pa[0] - ba[0] * h) ** 2 + (pa[1] - ba[1] * h) ** 2 + (pa[2] - ba[2] * h) ** 2)
+    return d - (ra + (rb - ra) * h)
+
 
 # ---- shared city pieces -----------------------------------------------------------------------------------------------
 def tower(v, x0, z0, w, d, y0, h, rng, n, wall, trim, glass, roof, storey=4, lit=0.0, cut=None, backing='black_concrete'):
@@ -240,181 +261,6 @@ def cidade_jaku():
                 canon='Cidade Jaku depois da Decadência: onde a mão do Shigaraki tocou o chão tudo virou pó, as rachaduras correm do meio pra fora e os prédios vão desmanchando até ficarem inteiros lá longe.',
                 R=R, altura=40, ceu=['#3a3432', '#a39283'], neblina=[40, 170],
                 jogador=[0, 1, 22], desafiante=[0, 1, -20], camLado=[40, 30, 58], alvoY=0)
-    return v, meta
-
-# ---- Joy Boy ----------------------------------------------------------------------------------------------------------
-def _np_sculpt(v, box, sdf, block, shell=2.5):
-    """Voxelize a numpy SDF (vectorised over the whole box) as a shell, for the very large shapes."""
-    (x0, y0, z0), (x1, y1, z1) = box
-    xs = np.arange(x0, x1 + 1) + 0.5; ys = np.arange(y0, y1 + 1) + 0.5; zs = np.arange(z0, z1 + 1) + 0.5
-    X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
-    d = sdf(X, Y, Z)
-    m = (d <= 0) & (d > -shell)
-    for ix, iy, iz in zip(*np.nonzero(m)):
-        x, y, z = int(xs[ix] - 0.5), int(ys[iy] - 0.5), int(zs[iz] - 0.5)
-        if v.get(x, y, z) is None:
-            v.set(x, y, z, block(x, y, z) if callable(block) else block)
-
-def _seg(X, Y, Z, a, b, ra, rb):
-    pa = np.stack([X - a[0], Y - a[1], Z - a[2]]); ba = np.array(b, float) - np.array(a, float)
-    h = np.clip((pa[0] * ba[0] + pa[1] * ba[1] + pa[2] * ba[2]) / (ba @ ba), 0, 1)
-    d = np.sqrt((pa[0] - ba[0] * h) ** 2 + (pa[1] - ba[1] * h) ** 2 + (pa[2] - ba[2] * h) ** 2)
-    return d - (ra + (rb - ra) * h)
-
-@arena('joy_boy')
-def telhado_de_onigashima():
-    """The roof of the Skull Dome on Onigashima at dawn, where Luffy in Gear 5 beat Kaido: the wide tiled roof, eaves
-    turned up at the corners, the castle burning in tiers below, the two great horns of the skull rising either side
-    and the sea far down."""
-    v = Vox(); n = Noise(9201); rng = np.random.default_rng(9201)
-    R = 34
-    AX, AZ = 46, 40                       # half size of the top roof
-    tiles = Pick(n, [('deepslate_tiles', 6), ('polished_blackstone_bricks', 3), ('cracked_deepslate_tiles', 2),
-                     ('deepslate_bricks', 1)], 6)
-    def sq(x, z, ax, az):
-        """Superellipse distance: < 1 inside."""
-        return (abs(x) / ax) ** 4 + (abs(z) / az) ** 4
-    # top roof: tile courses running along x, a little wavy from the fight
-    for x in range(-AX - 1, AX + 2):
-        for z in range(-AZ - 1, AZ + 2):
-            q = sq(x, z, AX, AZ)
-            if q > 1:
-                continue
-            b = 'polished_deepslate' if z % 5 == 0 else tiles.at(x, 0, z)
-            if math.hypot(x, z) < 26 and n.f2(x, z, 7, 3) > 0.42:
-                b = 'cracked_deepslate_tiles'
-            v.set(x, 0, z, b)
-            v.set(x, -1, z, 'dark_oak_planks')
-    # broken spots: craters from Kaido's club and Luffy's punches
-    for i in range(5):
-        a = rng.uniform(0, 2 * math.pi); r = rng.uniform(8, R - 6)
-        cx, cz = math.cos(a) * r, math.sin(a) * r; rr = rng.uniform(2.5, 4.5)
-        if abs(cz - 22) < 6 and abs(cx) < 6:
-            continue
-        for x in range(int(cx - rr - 2), int(cx + rr + 3)):
-            for z in range(int(cz - rr - 2), int(cz + rr + 3)):
-                d = math.hypot(x - cx, z - cz)
-                if d < rr * 0.6:
-                    v.set(x, 0, z, 'dark_oak_slab[type=top]' if (x + z) % 2 else 'stripped_dark_oak_log[axis=x]')
-                elif d < rr:
-                    v.set(x, 0, z, 'cracked_deepslate_tiles' if (x * 7 + z) % 3 else 'deepslate_tile_slab[type=bottom]')
-                elif d < rr + 1.5 and rng.random() < 0.3:
-                    v.set(x, 1, z, 'deepslate_tile_slab[type=bottom]')
-    # eaves sloping down and turning up at the corners
-    def facing(x, z):
-        if abs(x) / AX > abs(z) / AZ:
-            return 'west' if x > 0 else 'east'
-        return 'north' if z > 0 else 'south'
-    def skirt(ax, az, y_top, out, wall_h, wall_y, curl):
-        for x in range(-ax - out - 2, ax + out + 3):
-            for z in range(-az - out - 2, az + out + 3):
-                q = sq(x, z, ax, az)
-                if q <= 1:
-                    continue
-                # distance outward from the roof edge, in blocks
-                s = q ** 0.25
-                d = (s - 1) * min(ax, az)
-                if d > out:
-                    continue
-                corner = (abs(x) / ax) ** 2 * (abs(z) / az) ** 2      # 0 on the sides, ~1 at the corners
-                y = y_top - int(d * 0.75) + int(curl * corner * (d / out) ** 2 * 2.2)
-                v.set(x, y, z, 'deepslate_tile_stairs[facing=%s,half=bottom,shape=straight]' % facing(x, z))
-                v.set(x, y - 1, z, 'dark_oak_planks')
-                if d > out - 1.2:
-                    v.set(x, y, z, 'gold_block' if corner > 0.8 else 'polished_blackstone')
-                    if corner > 0.8:
-                        v.set(x, y + 1, z, 'gold_block')
-        # walls under the eaves: red lacquered posts, white plaster, dark beams
-        for x in range(-ax, ax + 1):
-            for z in range(-az, az + 1):
-                q = sq(x, z, ax - 1.5, az - 1.5)
-                if q <= 1 or sq(x, z, ax, az) > 1:
-                    continue
-                along = x if abs(z) / az > abs(x) / ax else z
-                for y in range(wall_y - wall_h, wall_y + 1):
-                    if along % 7 == 0:
-                        b = 'red_terracotta'
-                    elif y == wall_y or y == wall_y - wall_h or (y - wall_y) % 5 == 0:
-                        b = 'dark_oak_planks'
-                    elif along % 7 in (2, 3, 4) and (y - wall_y) % 5 in (-2, -3, 2, 3):
-                        b = 'ochre_froglight[axis=y]' if n.f3(x, y, z, 4) > 0.15 else 'black_stained_glass'
-                    else:
-                        b = 'white_terracotta'
-                    v.set(x, y, z, b)
-                # the wall stands on something: a stone foundation down to whatever is below (Stark 2026-11-13)
-                for y in range(wall_y - wall_h - 1, wall_y - wall_h - 41, -1):
-                    if v.get(x, y, z) is not None:
-                        break
-                    v.set(x, y, z, 'polished_blackstone_bricks')
-        # the storeys behind the windows: plank floors every 5 blocks, a band 10 deep inside the wall, and the rooms
-        # behind them read as dark (Stark 2026-11-13: "plataformas de tábua pra simular uns 3 andares de piso")
-        for x in range(-ax, ax + 1):
-            for z in range(-az, az + 1):
-                if sq(x, z, ax - 1.5, az - 1.5) > 1 or sq(x, z, ax - 11, az - 11) <= 1:
-                    continue
-                for y in range(wall_y - wall_h, wall_y + 1):
-                    if (y - wall_y) % 5 == 0:
-                        if v.get(x, y, z) is None:
-                            v.set(x, y, z, 'spruce_planks')
-                    elif sq(x, z, ax - 3.5, az - 3.5) <= 1 and sq(x, z, ax - 4.6, az - 4.6) > 1 and v.get(x, y, z) is None:
-                        v.set(x, y, z, 'black_concrete')
-    skirt(AX, AZ, -1, 7, 8, -2, 3)
-    # lower tiers: wider, burning
-    tiers = [(AX + 14, AZ + 12, -12, 8, 9, -13), (AX + 28, AZ + 24, -24, 9, 10, -25)]
-    for (ax, az, yt, out, wh, wy) in tiers:
-        skirt(ax, az, yt, out, wh, wy, 4)
-        # the roof between this tier and the one above
-        for x in range(-ax, ax + 1):
-            for z in range(-az, az + 1):
-                if sq(x, z, ax, az) <= 1 and v.get(x, yt, z) is None and sq(x, z, ax - 16, az - 14) > 1:
-                    v.set(x, yt, z, tiles.at(x, yt, z))
-    for i in range(40):
-        a = rng.uniform(0, 2 * math.pi)
-        for (ax, az, yt, *_r) in tiers:
-            x = int(math.cos(a) * (ax - 6)); z = int(math.sin(a) * (az - 5))
-            if v.get(x, yt, z) and v.get(x, yt + 1, z) is None and rng.random() < 0.5:
-                v.set(x, yt, z, 'netherrack')
-                v.set(x, yt + 1, z, 'fire[age=0,east=false,north=false,south=false,up=false,west=false]')
-            if rng.random() < 0.3 and v.get(x, yt + 1, z) is None:
-                v.set(x, yt + 1, z, 'lantern[hanging=false]')
-    # the skull rock under the castle and the two horns
-    bone = Pick(n, [('calcite', 5), ('bone_block[axis=y]', 3), ('diorite', 2), ('smooth_basalt', 1)], 9)
-    def rock(X, Y, Z):
-        brow = np.sqrt((X / 120.0) ** 2 + ((Y + 70) / 46.0) ** 2 + ((Z + 6) / 110.0) ** 2) - 1
-        brow = brow * 40
-        return np.maximum(brow, Y + 40)
-    _np_sculpt(v, ((-130, -80, -122), (130, -39, 112)), rock, lambda x, y, z: bone.at(x, y, z), shell=3)
-    def horns(X, Y, Z):
-        d = None
-        for sgn in (-1, 1):
-            pts = [(sgn * 52, -50, -20), (sgn * 82, -12, -28), (sgn * 96, 22, -32), (sgn * 90, 52, -28),
-                   (sgn * 74, 74, -20), (sgn * 56, 86, -12)]
-            rs = [17, 13, 10, 7, 4, 1.0]
-            for i in range(len(pts) - 1):
-                s = _seg(X, Y, Z, pts[i], pts[i + 1], rs[i], rs[i + 1])
-                d = s if d is None else np.minimum(d, s)
-        return d
-    hornp = Pick(n, [('bone_block[axis=y]', 4), ('calcite', 3), ('diorite', 1), ('polished_diorite', 1)], 7)
-    def horn_block(x, y, z):
-        # weathered grooves curling round the horn, not stripes
-        g = (y * 0.5 + math.atan2(z + 28, abs(x) - 84) * 3 + n.f3(x, y, z, 9) * 4) % 7
-        return 'smooth_basalt' if g < 0.6 and n.f3(x, y, z, 5) > 0 else hornp.at(x, y, z)
-    for sgn in (-1, 1):
-        lo, hi = (30, 116) if sgn > 0 else (-116, -30)
-        _np_sculpt(v, ((lo, -70, -60), (hi, 92, 10)), horns, horn_block, shell=3)
-    # sea all round, far below
-    for x in range(-170, 171):
-        for z in range(-170, 171):
-            r = math.hypot(x, z)
-            if r > 170 or v.get(x, -72, z):
-                continue
-            v.set(x, -72, z, 'water')
-    seal_fluids(v, 'stone')
-    meta = dict(universo='onepiece', personagem='Joy Boy', lugar='Onigashima', nome='Telhado do Domo da Caveira',
-                canon='O telhado do Domo da Caveira em Onigashima, ao amanhecer, onde o Luffy de Gear 5 derrubou o Kaido: as telhas largas, os beirais virados pra cima, o castelo pegando fogo em andares lá embaixo, os chifres da caveira dos dois lados e o mar.',
-                R=R, altura=60, ceu=['#272250', '#f2a066'], neblina=[90, 280],
-                salas=(8, -47, -47, 'minecraft:blackstone'), queda=-49,
-                jogador=[0, 1, 22], desafiante=[0, 1, -20], camLado=[64, 44, 92], alvoY=0)
     return v, meta
 
 # ---- Makima -----------------------------------------------------------------------------------------------------------
