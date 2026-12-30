@@ -37,6 +37,8 @@ import net.neoforged.fml.ModList;
 public final class Warm {
     // what one frame may spend on it
     private static final long BUDGET = 1_500_000;
+    // the same outside of a world, where nobody is fighting
+    private static final long TITLE = 20_000_000;
 
     private static final Set<String> SEEN = new HashSet<>();
     private static final ArrayDeque<BooleanSupplier> STEPS = new ArrayDeque<>();
@@ -83,6 +85,9 @@ public final class Warm {
             read(Warm::classes);
         }
         if (level == null) {
+            if (common) {
+                frame(TITLE);
+            }
             return;
         }
         for (Entity e : level.entitiesForRendering()) {
@@ -98,7 +103,7 @@ public final class Warm {
 
     // Whose ults have the scene of their own (client/fx/ult).
     private static final java.util.Set<String> ULTS = java.util.Set.of("uchiha_ghost", "strongest", "destruction_god", "pain", "shigaraki", "goku", "gilgamesh", "barbanegra",
-            "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon");
+            "manipulator", "one_punch", "rubber_boy", "jinwoo", "moon_demon", "sukuna", "makima");
 
     private static void start(String power) {
         switch (power) {
@@ -187,10 +192,14 @@ public final class Warm {
 
     // Once per frame, on the render thread.
     public static void frame() {
+        frame(BUDGET);
+    }
+
+    private static void frame(long budget) {
         if (STEPS.isEmpty()) {
             return;
         }
-        long until = System.nanoTime() + BUDGET;
+        long until = System.nanoTime() + budget;
         for (int left = STEPS.size(); left > 0 && System.nanoTime() < until; left--) {
             BooleanSupplier s = STEPS.poll();
             try {

@@ -38,7 +38,7 @@ public final class EndFx {
         int gy;
         boolean breaks;
         // the columns around the camera already handed to DecayBlocks (by ring, like the server)
-        final java.util.Set<Long> done = new java.util.HashSet<>();
+        final it.unimi.dsi.fastutil.longs.LongOpenHashSet done = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
 
         E(int caster, double start) {
             this.caster = caster;
@@ -134,15 +134,18 @@ public final class EndFx {
         for (int dx = -NEAR; dx <= NEAR && added < 900; dx++) {
             for (int dz = -NEAR; dz <= NEAR && added < 900; dz++) {
                 int x = cx + dx, z = cz + dz;
+                // most of them went in an earlier tick: that is asked before anything that costs
+                long key = BlockPos.asLong(x, 0, z);
+                if (e.done.contains(key)) {
+                    continue;
+                }
                 float px = x + 0.5f, pz = z + 0.5f;
-                float dh = (float) Math.hypot(px - e.c.x, pz - e.c.z);
+                double ex = px - e.c.x, ez = pz - e.c.z;
+                float dh = (float) Math.sqrt(ex * ex + ez * ez);
                 if (dh > upTo || dh > e.reach + DecayNoise.vn(px * 0.33f, e.gy * 0.33f, pz * 0.33f) * 4) {
                     continue;
                 }
-                long key = BlockPos.asLong(x, 0, z);
-                if (!e.done.add(key)) {
-                    continue;
-                }
+                e.done.add(key);
                 added++;
                 boolean safe = caster != null && (px - caster.getX()) * (px - caster.getX()) + (pz - caster.getZ()) * (pz - caster.getZ()) < 2.2 * 2.2;
                 int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;

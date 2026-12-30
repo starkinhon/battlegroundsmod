@@ -22,7 +22,9 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.ARBInstancedArrays;
+import org.lwjgl.opengl.ARBParallelShaderCompile;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.KHRParallelShaderCompile;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -148,8 +150,26 @@ public final class UltGl {
         broken = true;
     }
 
-    // Reads and compiles what is still missing, one shader per frame, before anybody needs it.
-    static void warm() {
+    // One that the card is still working on: asked for, not looked at yet.
+    private record Espera(String frag, int v, int f, int id) {
+    }
+
+    private static final Map<String, Espera> ESPERAS = new HashMap<>();
+    // whether the card compiles on threads of its own and says when it is done
+    private static Boolean aoLado;
+    private static boolean aquecido;
+    private static int vazio;
+
+    // Everything ready before anybody needs it (Stark 2026-12-30: the first attack after an update stopped the game, while the
+    // card compiled). With the game still loading, the card gets them all at once and works on them by itself; later (Warm)
+    // each one is asked whether it is done and, still out of a world, used once on a tiny picture, as some cards leave the last
+    // part for that.
+    // carregando: the loading screen is up; otherwise they go one per frame.
+    static void warm(boolean carregando) {
+        if (aquecido) {
+            return;
+        }
+        aquecido = true;
         List<String[]> all = new ArrayList<>();
         for (String p : PASSES) {
             all.add(new String[] {"tela", p});
@@ -164,16 +184,87 @@ public final class UltGl {
         for (String p : PECAS) {
             all.add(new String[] {p, p});
         }
-        for (String[] s : all) {
-            Warm.add(() -> {
-                program(s[0], s[1]);
-                return true;
-            });
-        }
+        long desde = System.nanoTime();
         Warm.add(() -> {
             noise();
             return true;
         });
+        int[] falta = {all.size()};
+        for (String[] s : all) {
+            if (carregando) {
+                pedido(s[0], s[1]);
+            }
+            Warm.add(() -> {
+                boolean feito = estreia(s[0], s[1]);
+                if (feito && --falta[0] == 0) {
+                    BattlegroundsMod.LOGGER.info("{} attack shaders ready after {} ms", all.size(), (System.nanoTime() - desde) / 1_000_000);
+                }
+                return feito;
+            });
+        }
+        if (carregando) {
+            BattlegroundsMod.LOGGER.info("{} attack shaders sent to the card in {} ms", all.size(), (System.nanoTime() - desde) / 1_000_000);
+        }
+    }
+
+    private static void pedido(String vert, String frag) {
+        try {
+            ESPERAS.put(frag, pede(vert, frag));
+        } catch (Exception e) {
+            falha(frag, e);
+        }
+    }
+
+    // Whether this one is done with.
+    private static boolean estreia(String vert, String frag) {
+        if (PROGRAMS.containsKey(frag)) {
+            return true;
+        }
+        Espera e = ESPERAS.get(frag);
+        if (e == null) {
+            pedido(vert, frag);
+            return false;
+        }
+        if (aoLado() && GL20.glGetProgrami(e.id(), KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == GL11.GL_FALSE) {
+            return false;
+        }
+        // the first use can be slow by itself: out of a world only, in the middle of a fight it would be the very stop this avoids
+        if (program(vert, frag) == null || Minecraft.getInstance().level != null) {
+            return true;
+        }
+        TextureTarget um = new TextureTarget(2, 2, true, Minecraft.ON_OSX);
+        begin();
+        try {
+            um.bindWrite(true);
+            if (use(vert, frag, new Vals(), null)) {
+                RenderSystem.disableBlend();
+                RenderSystem.disableDepthTest();
+                if (vazio == 0) {
+                    vazio = GlStateManager._glGenVertexArrays();
+                }
+                GlStateManager._glBindVertexArray(vazio);
+                GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
+            }
+        } finally {
+            end();
+            um.destroyBuffers();
+        }
+        return true;
+    }
+
+    private static boolean aoLado() {
+        if (aoLado == null) {
+            var c = GL.getCapabilities();
+            aoLado = c.GL_KHR_parallel_shader_compile || c.GL_ARB_parallel_shader_compile;
+            // some of the processor stays for the game
+            int fios = Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() / 3));
+            if (c.GL_KHR_parallel_shader_compile) {
+                KHRParallelShaderCompile.glMaxShaderCompilerThreadsKHR(fios);
+            } else if (c.GL_ARB_parallel_shader_compile) {
+                ARBParallelShaderCompile.glMaxShaderCompilerThreadsARB(fios);
+            }
+        }
+        return aoLado;
     }
 
     // F3+T: read them again.
@@ -184,7 +275,13 @@ public final class UltGl {
             }
         }
         PROGRAMS.clear();
+        for (Espera e : ESPERAS.values()) {
+            larga(e);
+        }
+        ESPERAS.clear();
         broken = false;
+        // (what Warm still had to ask about the old ones finds the new ones)
+        aquecido = false;
     }
 
     private static Program program(String vert, String frag) {
@@ -193,32 +290,51 @@ public final class UltGl {
         }
         Program made = null;
         try {
-            made = build(vert, frag);
+            Espera e = ESPERAS.remove(frag);
+            made = pronto(e != null ? e : pede(vert, frag));
         } catch (Exception e) {
-            // one that doesn't compile on this card turns the new look off: the attacks go back to the effects they had
-            broken = true;
-            BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
+            falha(frag, e);
         }
         PROGRAMS.put(frag, made);
         return made;
     }
 
-    private static Program build(String vert, String frag) throws Exception {
-        int v = compile(GL20.GL_VERTEX_SHADER, vert + ".vsh"), f = compile(GL20.GL_FRAGMENT_SHADER, frag + ".fsh");
-        int id = GL20.glCreateProgram();
+    // One that doesn't compile on this card turns the new look off: the attacks go back to the effects they had.
+    private static void falha(String frag, Exception e) {
+        broken = true;
+        PROGRAMS.put(frag, null);
+        BattlegroundsMod.LOGGER.error("The ults' shader {} failed; their sky and light are off", frag, e);
+    }
+
+    // Hands it to the card, and asks nothing: any question would wait for the answer.
+    private static Espera pede(String vert, String frag) throws java.io.IOException {
+        aoLado();
+        String tv = texto(vert + ".vsh"), tf = texto(frag + ".fsh");
+        int v = compile(GL20.GL_VERTEX_SHADER, tv), f = compile(GL20.GL_FRAGMENT_SHADER, tf), id = GL20.glCreateProgram();
         GL20.glAttachShader(id, v);
         GL20.glAttachShader(id, f);
         for (Object[] a : ATTRIBUTES) {
             GL20.glBindAttribLocation(id, (Integer) a[0], (String) a[1]);
         }
         GL20.glLinkProgram(id);
-        GL20.glDeleteShader(v);
-        GL20.glDeleteShader(f);
+        return new Espera(frag, v, f, id);
+    }
+
+    private static void larga(Espera e) {
+        GL20.glDeleteShader(e.v());
+        GL20.glDeleteShader(e.f());
+        GL20.glDeleteProgram(e.id());
+    }
+
+    private static Program pronto(Espera e) {
+        int id = e.id();
         if (GL20.glGetProgrami(id, GL20.GL_LINK_STATUS) == 0) {
-            String log = GL20.glGetProgramInfoLog(id);
-            GL20.glDeleteProgram(id);
+            String log = e.frag() + ": " + GL20.glGetShaderInfoLog(e.v()) + GL20.glGetShaderInfoLog(e.f()) + GL20.glGetProgramInfoLog(id);
+            larga(e);
             throw new IllegalStateException(log);
         }
+        GL20.glDeleteShader(e.v());
+        GL20.glDeleteShader(e.f());
         List<Uniform> uniforms = new ArrayList<>();
         int count = GL20.glGetProgrami(id, GL20.GL_ACTIVE_UNIFORMS);
         try (MemoryStack stack = MemoryStack.stackPush()) {
@@ -234,21 +350,17 @@ public final class UltGl {
         return new Program(id, uniforms);
     }
 
-    private static int compile(int kind, String file) throws Exception {
-        ResourceLocation at = ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/ult/" + file);
-        String source;
-        try (InputStream in = Minecraft.getInstance().getResourceManager().open(at)) {
-            source = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
+    private static int compile(int kind, String source) {
         int id = GL20.glCreateShader(kind);
         GL20.glShaderSource(id, source);
         GL20.glCompileShader(id);
-        if (GL20.glGetShaderi(id, GL20.GL_COMPILE_STATUS) == 0) {
-            String log = GL20.glGetShaderInfoLog(id);
-            GL20.glDeleteShader(id);
-            throw new IllegalStateException(file + ": " + log);
-        }
         return id;
+    }
+
+    private static String texto(String file) throws java.io.IOException {
+        try (InputStream in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "fx/ult/" + file))) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     // ---------- drawing ----------
