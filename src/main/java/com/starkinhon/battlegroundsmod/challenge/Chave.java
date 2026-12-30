@@ -26,6 +26,7 @@ public final class Chave {
             Map.entry("hashirama", 102), Map.entry("freeza_total", 102), Map.entry("toji", 102));
     public static final int BOA = 50, DIVINA = 80;
     private static final int MEIO = 45;
+    public static final String MAKIMA = "makima";
 
     // fases[0] = everyone, in pairs; each next one half as long, null while nobody got there; the last one is the champion.
     private final String[][] fases;
@@ -63,7 +64,10 @@ public final class Chave {
 
     // The chance of a against b, from 0 to 1.
     public static float chance(String a, String b) {
-        int fa = FORCA.getOrDefault(a, MEIO), fb = FORCA.getOrDefault(b, MEIO);
+        return chance(FORCA.getOrDefault(a, MEIO), FORCA.getOrDefault(b, MEIO));
+    }
+
+    private static float chance(int fa, int fb) {
         float zebra = zebra(Math.min(fa, fb), Math.abs(fa - fb));
         return fa < fb ? zebra : 1 - zebra;
     }
@@ -80,6 +84,30 @@ public final class Chave {
             return Math.max(p, 0.08f);
         }
         return forca < BOA ? 0 : Math.max(p, Math.clamp(0.1f - (d - 16) * 0.0025f, 0.03f, 0.1f));
+    }
+
+    // Whoever this soul beat on its way to this round, the first one first.
+    public List<String> venceu(int fase, String alma) {
+        List<String> l = new ArrayList<>();
+        for (int r = 0; r < fase; r++) {
+            int i = onde(r, alma);
+            if (i >= 0 && alma.equals(fases[r + 1][i / 2])) {
+                l.add(fases[r][i ^ 1]);
+            }
+        }
+        return l;
+    }
+
+    // Makima fights with the ones she beat as her pets (Stark 2026-12-29: "acho q da uma buffada nela em torneio"): each one makes
+    // her stronger, a divine one more.
+    private int forca(int fase, String alma) {
+        int f = FORCA.getOrDefault(alma, MEIO);
+        if (alma.equals(MAKIMA)) {
+            for (String pet : venceu(fase, alma)) {
+                f += FORCA.getOrDefault(pet, MEIO) >= DIVINA ? 3 : 1;
+            }
+        }
+        return f;
     }
 
     public int rodadas() {
@@ -119,7 +147,7 @@ public final class Chave {
 
     // A fight between two bots; gives back the side that won.
     public int decide(int fase, int j, Random r) {
-        int lado = r.nextFloat() < chance(fases[fase][j * 2], fases[fase][j * 2 + 1]) ? 0 : 1;
+        int lado = r.nextFloat() < chance(forca(fase, fases[fase][j * 2]), forca(fase, fases[fase][j * 2 + 1])) ? 0 : 1;
         vence(fase, j, lado);
         return lado;
     }

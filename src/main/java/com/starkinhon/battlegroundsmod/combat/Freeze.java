@@ -10,12 +10,16 @@ import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.UnaryOperator;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.RelativeMovement;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 // Holds entities completely still for a while (used during cutscenes): no walking, turning, attacking or skills.
@@ -441,6 +445,49 @@ public final class Freeze {
             mob.setNoAi(hold.hadNoAi);
             mob.removeTag(FROZEN_TAG);
         }
+        if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            Vec3 at = living.position(), over = overBedrock(living, at, 1);
+            if (over != at) {
+                if (living instanceof ServerPlayer player) {
+                    lookFreeTeleport(player, over);
+                } else {
+                    living.setPos(over.x, over.y, over.z);
+                }
+            }
+        }
+    }
+
+    // at, or up to max higher when that would leave entity's feet inside a block that never breaks (bedrock, a barrier).
+    // Whoever is let go with the feet even a little inside a block falls through it, and under the bedrock there is only
+    // the void (Stark 2026-12-29, the Bajrang Gun). Gives back at itself when there is nothing to do.
+    public static Vec3 overBedrock(LivingEntity entity, Vec3 at, double max) {
+        Level level = entity.level();
+        double w = entity.getBbWidth() / 2 - 1.0E-4, y = at.y;
+        for (int i = 0; i < 24; i++) {
+            AABB box = new AABB(at.x - w, y + 1.0E-4, at.z - w, at.x + w, y + entity.getBbHeight() - 1.0E-4, at.z + w);
+            double top = y;
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+                BlockState state = level.getBlockState(p);
+                if (state.isAir() || state.getDestroySpeed(level, p) >= 0) {
+                    continue;
+                }
+                for (AABB part : state.getCollisionShape(level, p).toAabbs()) {
+                    AABB solid = part.move(p);
+                    if (solid.intersects(box)) {
+                        top = Math.max(top, solid.maxY);
+                    }
+                }
+            }
+            if (top <= y) {
+                return y == at.y ? at : new Vec3(at.x, y, at.z);
+            }
+            if (top > at.y + max + 1.0E-6) {
+                // beside a wall of it, not standing in the floor
+                return at;
+            }
+            y = top;
+        }
+        return at;
     }
 
     public static void clear() {

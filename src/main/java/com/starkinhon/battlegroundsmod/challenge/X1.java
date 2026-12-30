@@ -31,6 +31,8 @@ import com.starkinhon.battlegroundsmod.power.SoulSync;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 import com.starkinhon.battlegroundsmod.power.powers.DomainSpace;
 import com.starkinhon.battlegroundsmod.power.powers.jinwoo.Sombras;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Almas;
+import com.starkinhon.battlegroundsmod.power.powers.makima.Makima;
 import com.starkinhon.battlegroundsmod.power.powers.uchiha.Izanami;
 import com.starkinhon.battlegroundsmod.skill.ChallengeSpec;
 import com.starkinhon.battlegroundsmod.universe.EnergyControl;
@@ -172,6 +174,8 @@ public final class X1 {
         java.util.function.IntConsumer onEnd;
         // rounds to win the fight
         int need = WINS;
+        // the souls a Makima of this fight comes with (in a tournament: whoever she beat on the way)
+        List<String> pets = List.of();
 
         Match(MinecraftServer server, boolean bot, int size) {
             this.server = server;
@@ -278,7 +282,7 @@ public final class X1 {
                 ServerPlayer p = player(k);
                 if (p != null) {
                     borrow(p);
-                    lend(p, pick[k]);
+                    lend(p, pick[k], pets);
                     release(this, k);
                     ChallengeArenas.x1Place(this, k, p);
                     hold(this, k);
@@ -789,9 +793,9 @@ public final class X1 {
     // A fight asked for by code (the tournament), against a bot (friend null) or another player, won with need rounds. onEnd hears
     // which side won (0 = player) when it is over, with everyone still in the arena; it is not called when somebody gives up.
     // Called again from there, with the same people, it goes straight to the next fight; quit(player) takes them home. arena "" =
-    // any that is free. False: it could not start.
+    // any that is free. pets: the souls Makima brings, if she is one of the two. False: it could not start.
     public static boolean fight(ServerPlayer player, String soul, ServerPlayer friend, String foe, String arena, boolean breaks, int need,
-                                java.util.function.IntConsumer onEnd) {
+                                List<String> pets, java.util.function.IntConsumer onEnd) {
         List<String> souls = souls();
         if (friend == player || !souls.contains(soul) || !souls.contains(foe) && (friend != null || !INTRUDERS.contains(foe))) {
             return false;
@@ -820,6 +824,7 @@ public final class X1 {
         m.breaks = breaks;
         m.ok[0] = m.ok[1] = true;
         m.need = Math.max(1, need);
+        m.pets = pets;
         m.onEnd = onEnd;
         for (ServerPlayer p : m.players()) {
             MATCHES.put(p.getUUID(), m);
@@ -940,13 +945,16 @@ public final class X1 {
             effects.add(effect.save());
         }
         extra.put("efeitos", effects);
+        extra.put("makima", Makima.kept(player));
         player.setData(ModAttachments.X1_EXTRA, extra);
         player.setData(ModAttachments.X1_BACKUP, Dungeon.capture(player));
         player.setGameMode(GameType.SURVIVAL);
     }
 
     // The chosen soul on, as new: top tier, the whole kit awake, full life, no cooldowns.
-    private static void lend(ServerPlayer player, String soul) {
+    private static void lend(ServerPlayer player, String soul, List<String> pets) {
+        // the puppets and souls of their own Makima stay home (borrow kept them)
+        Makima.reset(player);
         Power power = powerOf(soul);
         PowerData old = player.getData(ModAttachments.POWER);
         PowerData fresh = new PowerData();
@@ -979,6 +987,9 @@ public final class X1 {
             SoulSync.completeAll(player, power);
             player.getInventory().selected = 0;
             PowerLogic.lend(player, power);
+            if (Makima.is(player)) {
+                Almas.give(player, pets);
+            }
             player.connection.send(new ClientboundSetCarriedItemPacket(0));
         }
         Tiers.apply(player);
@@ -999,6 +1010,8 @@ public final class X1 {
         }
         closeMenu(player);
         player.setData(ModAttachments.ARSENAL, extra.getCompound("arsenal"));
+        Makima.reset(player);
+        player.getPersistentData().merge(extra.getCompound("makima"));
         Dungeon.putBack(player, backup);
         EnergyControl.sync(player);
         player.setXRot(extra.getFloat("pitch"));
@@ -1119,6 +1132,9 @@ public final class X1 {
         m.bodies[k] = ChallengeArenas.x1Bot(m, k, m.pick[k]);
         if (m.bodies[k] instanceof SoulBoss boss) {
             boss.x1Fight();
+            if (m.pick[k].equals(Chave.MAKIMA)) {          // (its power only comes with its first tick)
+                Almas.give(boss, m.pets);
+            }
             // the player comes in with the ult bar empty: the bot doesn't open the round with an expansion either
             int[] waits = boss.powerData().cooldowns;
             for (int slot = 0; slot < waits.length; slot++) {
@@ -1285,7 +1301,7 @@ public final class X1 {
         for (int k = 0; k < m.spots; k++) {
             ServerPlayer p = m.player(k);
             if (p != null) {
-                lend(p, m.pick[k]);
+                lend(p, m.pick[k], m.pets);
                 ChallengeArenas.x1Place(m, k, p);
                 hold(m, k);
             } else if (m.bots[k]) {
@@ -1308,6 +1324,9 @@ public final class X1 {
             LivingEntity f = m.fighter(k);
             if (f instanceof ServerPlayer p) {
                 CombatMode.enter(p);
+                if (Makima.is(p)) {
+                    Almas.tell(p);
+                }
             } else if (f instanceof Mob mob) {
                 mob.setTarget(prey(m, k));
             }

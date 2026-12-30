@@ -1,0 +1,42 @@
+# A Makima de bot chega na final com quem ela venceu e chama eles no V.
+# JAVA_TOOL_OPTIONS=-Dsoulsdev.torneio=makima gradlew runClient -Pmundo=SoulsDev -Proteiro=torneio-makima-bot
+devc janela 1280 720
+gamerule soulsBlockDestruction false
+clear @s
+soul torneio sortear gojo 4
+soul torneio lutar
+espera fase 5 1500
+espera 15
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 6 300
+espera fase 5 900
+espera 15
+damage @e[type=!player,distance=..200,limit=1,sort=nearest] 5000 minecraft:player_attack by @s
+espera fase 8 400
+espera 20
+soul torneio lutar
+espera fase 5 1500
+espera 10
+effect give @s minecraft:resistance infinite 4 true
+execute as @e[type=soulsbattlegrounds:makima] run data get entity @s NeoForgeData.makima_souls
+espera 160
+devc print tm/21-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 160
+devc print tm/22-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 160
+devc print tm/23-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 160
+devc print tm/24-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 160
+devc print tm/25-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+espera 160
+devc print tm/26-bot
+execute as @e[type=!player,distance=..200] run data get entity @s Health
+soul torneio sair
+espera fase 0 300
+sair

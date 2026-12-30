@@ -14,6 +14,7 @@ import com.starkinhon.battlegroundsmod.power.Ability;
 import com.starkinhon.battlegroundsmod.power.Power;
 import com.starkinhon.battlegroundsmod.power.Tiers;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +53,28 @@ public final class Makima {
 
     public static boolean is(LivingEntity entity) {
         return entity != null && entity.hasData(ModAttachments.POWER) && ID.equals(entity.getData(ModAttachments.POWER).power);
+    }
+
+    private static final List<String> KEPT = List.of(Almas.STOCK, Fantoche.STOCK, Fantoche.PLAYER_SEEDED);
+
+    // Everything she keeps in her shadow, to be put back later (Modo X1).
+    public static CompoundTag kept(LivingEntity owner) {
+        CompoundTag tag = new CompoundTag(), data = owner.getPersistentData();
+        for (LivingEntity e : Puppets.of(owner, -1)) {
+            Puppets.sink(Puppets.entry(e));      // the ones out go back to her first
+        }
+        for (String k : KEPT) {
+            if (data.contains(k)) {
+                tag.put(k, data.get(k).copy());
+            }
+        }
+        return tag;
+    }
+
+    // Nobody out, nobody kept.
+    public static void reset(LivingEntity owner) {
+        Puppets.dismiss(owner);
+        KEPT.forEach(owner.getPersistentData()::remove);
     }
 
     // V: the souls she has killed, or the chains out of the ground when she has none (the boss too).

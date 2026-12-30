@@ -83,7 +83,7 @@ public final class Torneio {
     }
 
     private static final float INTRUSO = 0.1f;
-    // for the test scripts: "intruso" (always comes; with a name, that one; "rival" = against who opened it), "juntos" (two friends start against each other)
+    // for the test scripts: "intruso" (always comes; with a name, that one; "rival" = against who opened it), "juntos" (two friends start against each other), "makima" (a bot Makima wins every fight up to the final)
     private static final String TESTE = System.getProperty("soulsdev.torneio", "");
 
     private static final class Copa {
@@ -315,6 +315,10 @@ public final class Torneio {
                 && chave.onde(0, c.gente.get(1).alma) != (chave.onde(0, alma) ^ 1); k++) {
             chave = Chave.sorteia(c.gente.stream().map(j -> j.alma).toList(), almas(filtro), tamanho, DADO);
         }
+        for (int k = 0; k < 500 && chave != null && TESTE.contains("makima") && !alma.equals(Chave.MAKIMA)
+                && (chave.onde(0, Chave.MAKIMA) < 0 || chave.onde(0, Chave.MAKIMA) * 2 / tamanho == chave.onde(0, alma) * 2 / tamanho); k++) {
+            chave = Chave.sorteia(c.gente.stream().map(j -> j.alma).toList(), almas(filtro), tamanho, DADO);
+        }
         if (chave == null) {
             return false;
         }
@@ -388,7 +392,7 @@ public final class Torneio {
             b.lutando = b.amigo = true;
         }
         int lado1 = c.lugar(um) % 2;
-        boolean foi = p != null && (dois == null || q != null) && X1.fight(p, um.alma, q, c.rival(um), onde, c.quebra, c.rounds, lado -> {
+        boolean foi = p != null && (dois == null || q != null) && X1.fight(p, um.alma, q, c.rival(um), onde, c.quebra, c.rounds, c.chave.venceu(fase, Chave.MAKIMA), lado -> {
             if (c.numero == numero && c.fase == fase && c.chave != null && !c.chave.decidida(fase, k)) {
                 acabou(c, k, lado == 0 ? lado1 : 1 - lado1);
             }
@@ -444,6 +448,10 @@ public final class Torneio {
     // Every fight of this round nobody plays, and on to the next round.
     private static void resto(Copa c) {
         for (int j = 0; j < c.chave.lutas(c.fase); j++) {
+            int dela = TESTE.contains("makima") ? c.chave.onde(c.fase, Chave.MAKIMA) : -1;
+            if (dela >= 0 && dela / 2 == j && !c.chave.decidida(c.fase, j)) {
+                c.chave.vence(c.fase, j, dela % 2);
+            }
             if (!c.chave.decidida(c.fase, j)) {
                 c.chave.decide(c.fase, j, DADO);
             }
