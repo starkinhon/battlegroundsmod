@@ -57,6 +57,8 @@ public final class UltGl {
     // solid laid on the very same faces the game drew: no more than it takes to win (PUXA's pull grows with the slope, and
     // faces hidden in the ground would show through it, seen from low)
     static final int COLA = 9;
+    // over, in two passes: its far side first and then the near one (a shell seen through)
+    static final int DUAS = 11;
 
     private static final String[] PASSES = {"mistura", "troca", "divide", "desce", "sobe", "sai"};
     private static final String[] CENAS = {"meteoro", "roxo", "bills", "vila", "fim", "genki", "enuma", "terremoto", "soco", "dominio", "lua", "kaminari", "gigante", "surra", "aberta", "flecha", "flecha_divina"};
@@ -73,6 +75,7 @@ public final class UltGl {
             "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
             "gk_raio", "gk_luz", "gk_jato", "gk_bola", "gk_crista", "gk_farpa", "gk_poeira", "gk_gota", "gk_rastro", "gk_espiral", "gk_fantasma", "gk_tira",
             "kr_chapa", "kr_lamina", "kr_halo", "kr_aro", "kr_folha", "kr_corte", "kr_faisca", "kr_farpa", "kr_poeira", "kr_tenta", "kr_bola", "kr_poca", "kr_raio", "kr_brilho", "kr_tonto", "kr_silhueta",
+            "km_coroa", "km_rasteira", "km_tora", "km_bolha", "km_risco", "km_farpa", "km_raio", "km_rastro", "km_feixe", "km_bola", "km_estouro", "km_pele", "km_vento", "km_luz", "km_brecha", "km_pote", "km_borda",
             "bills_fio", "bills_brasa", "bills_orbe", "bills_cauda", "bills_foice", "bills_estouro", "bills_raiada", "bills_estrela",
             "sa_sopro", "sa_estalo", "sa_lasca", "sa_braco", "sa_punho", "sa_lamina", "sa_disco", "sa_risco", "sa_casca", "sa_fenda",
             "shig_placa", "shig_fumo", "shig_bloco", "shig_mao", "shig_tenta", "shig_furo", "shig_fio", "shig_brasa", "shig_bola", "shig_cauda", "shig_estouro", "shig_lingua", "shig_raio", "shig_cristal", "shig_cordao", "shig_fibra", "shig_carne", "fim_casca", "fim_bloco",
@@ -85,7 +88,7 @@ public final class UltGl {
     // Whole-screen ones that don't come in a pair of scene and volume.
     private static final String[] AVULSAS = {"cena_aizen", "vol_caixa", "vol_sokatsui", "vol_raikoho", "vol_pressao", "vol_hogyoku", "vol_fragor", "vol_hado99", "vol_kaminari2", "vol_gigante2", "vol_gigante3", "cena_luag5", "cena_gojo", "cena_irrestrito", "cena_vazio", "vol_flash", "vol_irrestrito", "vol_azul", "vol_vermelho", "vol_corte", "vol_anel", "cena_madara", "cena_luffy", "vol_katon", "vol_bola", "vol_olhar", "vol_talho", "vol_agarrao", "vol_grito",
             "cena_saitama", "vol_sa_socos", "vol_sa_normal", "vol_sa_gancho", "vol_sa_chute", "vol_sa_pulo", "vol_sa_counter", "vol_sa_modo", "vol_sa_omni", "vol_sa_mesa", "vol_sa_espirro", "cena_hakai", "vol_esfera", "vol_makima", "makima_cinza", "cena_freeza", "vol_fz_fogo", "vol_fz_fila",
-            "cena_hashirama", "vol_hs_terra", "cena_goku"};
+            "cena_hashirama", "vol_hs_terra", "cena_goku", "vol_kame"};
     // Attributes sit at the same place in every shader, so one mesh works with any of them.
     private static final Object[][] ATTRIBUTES = {{0, "position"}, {1, "normal"}, {2, "uv"}, {3, "aP"}, {3, "aL"}, {3, "aF"}, {3, "aS"}, {3, "aA"}, {3, "aU"},
             {4, "aV"}, {4, "aT"}, {4, "aM"}, {4, "aC"}, {4, "aD"}, {4, "aE"}, {5, "aH"}, {6, "aK"}, {5, "aR"}, {5, "aB"}, {8, "instanceMatrix"},
@@ -486,8 +489,13 @@ public final class UltGl {
             RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE,
                     mode == SOMA ? GlStateManager.DestFactor.ONE : GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         }
-        if (mode == CONTORNO || mode == FUNDO) {
+        if (mode == CONTORNO || mode == FUNDO || mode == DUAS) {
             RenderSystem.enableCull();
+        }
+        if (mode == DUAS) {
+            GL11.glCullFace(GL11.GL_FRONT);
+            mesh.draw(count);
+            GL11.glCullFace(GL11.GL_BACK);
         }
         if (mode == FUNDO) {
             GL11.glCullFace(GL11.GL_FRONT);
@@ -499,7 +507,7 @@ public final class UltGl {
         if (mode == FUNDURA) {
             RenderSystem.colorMask(true, true, true, true);
         }
-        if (mode == CONTORNO || mode == FUNDO) {
+        if (mode == CONTORNO || mode == FUNDO || mode == DUAS) {
             RenderSystem.disableCull();
         }
         if (mode == FUNDO) {

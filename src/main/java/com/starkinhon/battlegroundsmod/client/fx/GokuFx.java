@@ -396,8 +396,9 @@ public final class GokuFx {
     // motes' bloom); else the pass after the glow (the motes and the wide rays added onto the picture without bloom, as
     // the preview draws them into the scene).
     static void draw(Vec3 camera, float partial, boolean render) {
-        for (Charge ch : CHARGES.values()) {
-            if (ch.pos != null && render) {
+        for (Map.Entry<Integer, Charge> e : CHARGES.entrySet()) {
+            Charge ch = e.getValue();
+            if (ch.pos != null && render && !UltCena.guarda(GokuNet.CHARGE, e.getKey())) {
                 drawCharge(ch, camera, partial);
             }
         }

@@ -32,7 +32,11 @@ abstract class AtoGoku extends UltAto {
     private boolean dupla;
 
     AtoGoku(int golpe, int dono, Vec3 onde, Vec3 dir, double agora) {
-        super("anel", dono, onde, agora);
+        this("anel", golpe, dono, onde, dir, agora);
+    }
+
+    AtoGoku(String volume, int golpe, int dono, Vec3 onde, Vec3 dir, double agora) {
+        super(volume, dono, onde, agora);
         this.golpe = golpe;
         cena = "goku";
         t = falou = INI;
@@ -245,6 +249,12 @@ abstract class AtoGoku extends UltAto {
             case GokuNet.KIENZAN, GokuNet.GUIADO -> new AtoDisco(golpe == GokuNet.GUIADO, dono, pos, dir, (int) b, (int) c, agora);
             case GokuNet.TAIYOKEN -> new AtoTaiyoken(dono, pos, dir, agora);
             case GokuNet.KAKUSAN -> new AtoKakusan(dono, pos, dir, agora);
+            case GokuNet.SUIKEN -> new AtoSuiken(dono, pos, dir, b > .5f, agora);
+            case GokuNet.PALMA -> new AtoPalma(dono, pos, dir, b, (int) c, agora);
+            case GokuNet.FORCA -> new AtoForca(dono, pos, agora);
+            case GokuNet.KAME_MAX -> new AtoKameMax(dono, pos, dir, (int) b, (int) c, agora);
+            case GokuNet.CHOQUE -> new AtoChoque(dono, pos, dir, (int) b, agora);
+            case GokuNet.MAFUBA -> new AtoMafuba(dono, pos, dir, (int) b, (int) c, agora);
             default -> null;
         };
     }

@@ -413,6 +413,12 @@ final class GokuPecas {
             RenderSystem.disablePolygonOffset();
         }
 
+        // A line of light round him: the same body a little bigger, only what sticks out behind it.
+        void borda(UltAto a, float grossa, float... cor) {
+            Vector3f p = a.rel(onde);
+            a.desenha("km_borda", malha(), 0, UltGl.FUNDO, new Vals().mat("modelMatrix", new Matrix4f().translation(p)).set("uG", grossa).set("uCor", cor));
+        }
+
         float yaw() {
             return yaw;
         }
