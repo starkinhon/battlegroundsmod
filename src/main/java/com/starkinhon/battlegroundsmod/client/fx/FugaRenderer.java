@@ -97,6 +97,8 @@ public final class FugaRenderer {
         int flowQ = -1;
         float fx, fy;
         boolean shook;
+        // the new scene showed this one: when it is over, nothing of this version comes back to finish it
+        boolean nova;
         // the furrow under the flight (worked out at the release): from tS (s0 blocks along it) to tE (s1)
         boolean trench;
         Vec3 tS, tE;
@@ -273,7 +275,18 @@ public final class FugaRenderer {
 
     // The new scene (client/fx/ult/AtoFlecha) is the one showing it: everything here stays out.
     private static boolean covered() {
-        return com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(Fuga.SKILL);
+        boolean yes = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(Fuga.SKILL);
+        if (yes) {
+            for (Cast c : CASTS.values()) {
+                c.nova = true;
+            }
+        }
+        return yes;
+    }
+
+    // Shown by the new scene to its end, which comes seconds before this version's.
+    private static boolean over(Cast c) {
+        return c.nova && (c.hitAt >= 0 || c.stopAt >= 0) && !com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.temFlecha(c.id);
     }
 
     // His palms while it forms (0 right, 1 left), in his own frame, at this game tick. Null = no track.
@@ -346,6 +359,7 @@ public final class FugaRenderer {
         }
         frameNow = now;
         float best = 0, orange = 0;
+        boolean covered = covered();
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         Iterator<Cast> it = CASTS.values().iterator();
@@ -354,6 +368,9 @@ public final class FugaRenderer {
             double end = c.end();
             if (now > end + 40) {
                 it.remove();
+                continue;
+            }
+            if (over(c)) {
                 continue;
             }
             double in = smooth(0, 20, now - c.start);
@@ -371,7 +388,7 @@ public final class FugaRenderer {
                 orange = (float) Math.max(orange, smooth(0, 10, eh) * (1 - smooth(150, 185, eh)) * near);
             }
         }
-        if (best > 0 && covered()) {
+        if (covered) {
             best = orange = 0;
         }
         frameDark = best;
@@ -837,7 +854,7 @@ public final class FugaRenderer {
         double inv = 0, flash = 0, tint = 0;
         for (Cast c : CASTS.values()) {
             double e = now - c.start;
-            if (c.stopAt >= 0 || now > c.end() + 10) {
+            if (c.stopAt >= 0 || now > c.end() + 10 || over(c)) {
                 continue;
             }
             Entity ent = FxAnchor.entity(c.id);
