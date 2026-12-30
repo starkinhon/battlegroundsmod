@@ -1371,7 +1371,11 @@ public final class UltCena {
             }
             // and so do Luffy's heavy moves before it
             Lente g = G5Cena.lente(Minecraft.getInstance().player, partial);
-            return g != null ? g : LuffyPele.lente(Minecraft.getInstance().player);
+            if (g == null) {
+                g = LuffyPele.lente(Minecraft.getInstance().player);
+            }
+            // and Makima's
+            return g != null ? g : MakimaPele.lente(Minecraft.getInstance().player);
         }
         float nivel = a.cameraSolta < 0 ? 1 : 1 - UltAto.lento((float) (now - a.cameraSolta) / .6f);
         if (nivel <= .001f || a.t > a.fim()) {
