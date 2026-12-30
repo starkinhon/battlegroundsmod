@@ -128,8 +128,20 @@ final class X1Menu {
         int y = em - sobe + 4;
         if (lutando) {
             event.addListener(Button.builder(Component.translatable("screen.soulsbattlegrounds.x1.desistir").withStyle(net.minecraft.ChatFormatting.RED), b -> {
-                X1Client.manda(X1.QUIT);
-                Minecraft.getInstance().setScreen(null);
+                Minecraft mc = Minecraft.getInstance();
+                if (TorneioClient.passo == 0) {
+                    X1Client.manda(X1.QUIT);
+                    mc.setScreen(null);
+                    return;
+                }
+                // in a tournament the whole bracket goes with the fight
+                mc.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(sim -> {
+                    if (sim) {
+                        X1Client.manda(X1.QUIT);
+                    }
+                    mc.setScreen(sim ? null : s);
+                }, Component.translatable("screen.soulsbattlegrounds.torneio.confirma"), Component.translatable("screen.soulsbattlegrounds.torneio.confirma_perde"),
+                        Component.translatable("screen.soulsbattlegrounds.x1.sair"), Component.translatable("screen.soulsbattlegrounds.torneio.confirma_fica")));
             }).bounds(mid - 102, y, 204, 20).build());
         } else {
             event.addListener(new Faixa(mid - 102, y, 204, h, () -> Minecraft.getInstance().setScreen(new X1Screen(s))));

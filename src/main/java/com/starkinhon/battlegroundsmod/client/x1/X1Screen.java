@@ -1368,7 +1368,7 @@ public final class X1Screen extends Screen {
             ok[0] = false;
             passo(0);
             a.toca("fecha", -9);
-        } else if (tela == Tela.ESCOLHA || tela == Tela.FIM || tela == Tela.VS && X1Client.fase == X1.LOAD && te >= ESPERA && X1Client.desde(X1Client.faseAt) > 10_000) {
+        } else if (tela == Tela.ESCOLHA || tela == Tela.FIM || tela == Tela.VS && X1Client.fase == X1.LOAD && te >= ESPERA && X1Client.desde(X1Client.faseAt) > (TorneioClient.passo != 0 ? 30_000 : 10_000)) {
             sair();
         }
     }

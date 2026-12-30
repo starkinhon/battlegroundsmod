@@ -117,6 +117,9 @@ final class TorneioScreen extends Screen {
     private String chamado = "", aviso = "";
     private float avisoT = 9999;
     private boolean lista, saindo, esperando;
+    // asking whether to leave the bracket for good (the bracket stands still meanwhile), and for how long
+    private boolean confirma;
+    private float confirmaT;
 
     // comeco: opened by the player, from the choice of the mode, under its ink; else over the arena, after a fight.
     TorneioScreen(boolean comeco) {
@@ -166,6 +169,7 @@ final class TorneioScreen extends Screen {
             TorneioClient.tela.fecha();
         }
         TorneioClient.tela = this;
+        confirma = false;
         a.mede();
         TorneioArte.adianta(n());
         if (tela == Tela.JOGO && rasgo < 0 && TorneioClient.passo != 0) {
@@ -500,6 +504,7 @@ final class TorneioScreen extends Screen {
             if (!rasgoOk && rasgo >= 260) {
                 rasgoOk = true;
                 tela = rasgoTela;
+                confirma = false;
                 te = 0;
                 hov = null;
                 mx = -1;
@@ -523,7 +528,8 @@ final class TorneioScreen extends Screen {
                 }
             }
         }
-        if (tela != Tela.CHAVE || rasgo >= 0 && !rasgoOk) {
+        confirmaT += d;
+        if (tela != Tela.CHAVE || confirma || rasgo >= 0 && !rasgoOk) {
             return;
         }
         float antes = ct;
@@ -1568,6 +1574,9 @@ final class TorneioScreen extends Screen {
             float al = Math.min(slamT / 80, (1250 - slamT) / 200);
             a.titulo(slam, 320, slamY, Math.round(mix(22, 12, sai(slamT / 170))), OURO, 0xFFEEAA, PAPEL, lim(al));
         }
+        if (confirma) {
+            pergunta();
+        }
     }
 
     // The next fight: each side in its soul's color.
@@ -1851,6 +1860,16 @@ final class TorneioScreen extends Screen {
         if (rasgo >= 0 || a == null || esperando) {
             return;
         }
+        if (confirma) {
+            if ("sim".equals(k)) {
+                confirma = false;
+                sair();
+            } else if ("fica".equals(k)) {
+                confirma = false;
+                a.toca("clica", -9);
+            }
+            return;
+        }
         if (tela == Tela.CHAVE && (modo == Fase.SORTEIO || modo == Fase.RESOLVE || modo == Fase.INTRUSO) && !"sair".equals(k)) {
             pressa = true;
             return;
@@ -1960,10 +1979,36 @@ final class TorneioScreen extends Screen {
                 TorneioClient.manda(Torneio.SALA);
                 troca(k.equals("novo") ? Tela.TAMANHO : Tela.ALMA, () -> nasce = 0);
             }
-            case "sair" -> sair();
+            case "sair" -> {
+                if (tela == Tela.CHAVE && vivo()) {
+                    confirma = true;
+                    confirmaT = 0;
+                    a.toca("fecha", -9);
+                } else {
+                    sair();
+                }
+            }
             default -> {
             }
         }
+    }
+
+    // Leaving the bracket throws it away: asked first (Stark 2026-12-30: an ESC by mistake lost him a whole tournament). Whoever
+    // is already out has nothing left to lose.
+    private void pergunta() {
+        areas.clear();
+        hov = hv("fica") || hv("sim") ? hov : null;
+        a.p.solta();
+        a.cobre(TINTA, .72f * lim(confirmaT / 120));
+        float w = 340, h = 122, x = 320 - w / 2, y = 180 - h / 2 - (1 - passa(confirmaT / 200, 1.4f)) * 24;
+        c(TINTA, x - 4, y - 4, w + 8, h + 8);
+        c(FERRO, x - 2, y - 2, w + 4, h + 4);
+        c(0x2A2024, x, y, w, h);
+        String t = tr("confirma"), s = tr("confirma_perde");
+        a.esc(t, 320, y + 14, PAPEL, cabe(t, w - 24, 8, 4, true), 0, 1, true, TINTA);
+        a.esc(s, 320, y + 44, 0xD6C4BE, cabe(s, w - 24, 4, 3, false), 0, 1, false, -1);
+        botao(tr("confirma_fica"), x + 16, y + 74, 186, 30, "fica", pulsa(PAPEL), FERRO, 6, true, TINTA, false);
+        escuro(X1Arte.tr("sair"), x + 224, y + 78, 88, 22, "sim", 4);
     }
 
     private void sair() {
@@ -2024,7 +2069,9 @@ final class TorneioScreen extends Screen {
         }
         switch (k) {
             case GLFW.GLFW_KEY_ESCAPE -> {
-                if (lista) {
+                if (confirma) {
+                    aperta("fica");
+                } else if (lista) {
                     lista = false;
                 } else if (tela == Tela.TAMANHO) {
                     aperta("voltar");
@@ -2038,7 +2085,7 @@ final class TorneioScreen extends Screen {
             case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D -> anda(1, 0);
             case GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_W -> anda(0, -1);
             case GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_S -> anda(0, 1);
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> aperta(switch (tela) {
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_SPACE -> aperta(confirma ? "fica" : switch (tela) {
                 case ALMA -> minhaAlmaPronta() ? null : "ok";
                 case TAMANHO -> "sortear";
                 case CAMPEAO -> te > 1300 && TorneioClient.dono() ? "novo" : null;
