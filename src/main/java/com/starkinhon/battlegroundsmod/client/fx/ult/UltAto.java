@@ -70,6 +70,10 @@ abstract class UltAto {
         cc = th < 0 ? 1 : 1 - su(th / 1.3f);
     }
 
+    // Once a frame, right before it is drawn: what adds up its own steps counts them here.
+    void passa(double agora) {
+    }
+
     // The server's moment is here: what comes next is counted from it, however late the packet was.
     void acerta(double agora, float quando) {
         nasceu = agora - quando;

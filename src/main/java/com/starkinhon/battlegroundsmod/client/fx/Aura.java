@@ -298,7 +298,8 @@ public final class Aura {
             }
             return;
         }
-        if (other) {
+        if (other || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.cobre(skill)) {
+            // the new look of his grab has a red of its own (AtoAgarrao)
             return;
         }
         for (Power power : Powers.all()) {

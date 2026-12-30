@@ -41,7 +41,7 @@ public final class SkillEffects {
             BattlegroundsMod.LOGGER.warn("No effects for {}", skill, e);
             return;
         }
-        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.momento(skill, momento, pos, entity, ticks);
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.momento(skill, momento, pos, dir, entity, ticks);
         if (efeitos == null) {
             return;
         }

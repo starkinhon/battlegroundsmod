@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 abstract class AtoMadara extends UltAto {
     Torra torra;
     private double antes = -1;
-    // seconds since the last frame
+    // seconds since the last frame drawn (tempo may run more than once a frame: the camera asks for it too)
     float dt;
 
     AtoMadara(String nome, int dono, Vec3 onde, double agora) {
@@ -26,8 +26,7 @@ abstract class AtoMadara extends UltAto {
     }
 
     @Override
-    void tempo(double agora) {
-        super.tempo(agora);
+    void passa(double agora) {
         dt = antes < 0 ? 0 : (float) Math.max(0, Math.min(.1, agora - antes));
         antes = agora;
     }

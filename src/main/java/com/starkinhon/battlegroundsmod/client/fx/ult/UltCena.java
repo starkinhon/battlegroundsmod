@@ -140,6 +140,7 @@ public final class UltCena {
         return switch (tipo) {
             case "clarao", "estrela", "anelChao", "fogo", "faiscas", "fumaca", "bolinha", "rachaduras", "pilares", "plasma", "nuvem", "jatoFogo", "rastroBoca" -> cobre(skill);
             case "olho", "anelCabeca", "olhoChao" -> skill != null && skill.startsWith("madara.") && cobre(skill);
+            case "raios", "bracoEspada", "corte" -> skill != null && dos3(skill) && cobre(skill);
             case "anel" -> (gojo(skill) || skill != null && skill.startsWith("madara.")) && cobre(skill);
             default -> false;
         };
@@ -147,11 +148,16 @@ public final class UltCena {
 
     // Madara's moves that bend the air their own way.
     private static boolean madara(String skill) {
-        return skill != null && (skill.equals("madara.katon") || skill.equals("madara.katon_gigante") || olhos(skill));
+        return skill != null && (skill.equals("madara.katon") || skill.equals("madara.katon_gigante") || olhos(skill) || dos3(skill));
     }
 
     private static boolean olhos(String skill) {
         return skill.equals(AtoOlhar.SKILL) || skill.equals(AtoIzanami.SKILL);
+    }
+
+    // The Susanoo's two and the neck grab.
+    private static boolean dos3(String skill) {
+        return skill.equals("madara.susanoo") || skill.equals("madara.susanoo_corte") || skill.equals("madara.agarrao");
     }
 
     private static boolean gojo(String skill) {
@@ -161,7 +167,7 @@ public final class UltCena {
     // Things of the screen in a skill's vfx list that Gojo's new Blue and Red do their own way (the space they bend) or
     // left out (the Blue has no flash and no blur). Asked when the piece is born, which may be before the ball is here.
     public static boolean dispensa(String skill, String tipo) {
-        if ((tipo.equals("distorcao") || skill != null && olhos(skill) && (tipo.equals("blurRadial") || tipo.equals("flash"))) && madara(skill) && on() && (!apagado || ATOS.isEmpty())) {
+        if ((tipo.equals("distorcao") || skill != null && (olhos(skill) || dos3(skill)) && (tipo.equals("blurRadial") || tipo.equals("flash"))) && madara(skill) && on() && (!apagado || ATOS.isEmpty())) {
             return true;
         }
         if (!gojo(skill) || !on() || apagado && !ATOS.isEmpty()) {
@@ -358,6 +364,8 @@ public final class UltCena {
             case "madara.katon_gigante" -> new AtoBola(id, p, now);
             case "madara.mangekyo_olhar" -> new AtoOlhar(id, p, now);
             case "madara.izanami_uso" -> new AtoIzanami(id, p, now);
+            case "madara.susanoo_corte" -> new AtoTalho(id, p, now);
+            case "madara.agarrao_dash" -> new AtoAgarrao(id, p, now);
             case "bills.destruction_touch" -> new AtoBills(id, p, now);
             case "pain.vila" -> new AtoVila(id, embaixo(level, p), now);
             case "goku.genki" -> new AtoGenki(id, embaixo(level, p), now);
@@ -414,8 +422,50 @@ public final class UltCena {
         }
     }
 
+    // Madara's counter, phase by phase (SusanooArm.update).
+    public static void susanoo(int id, int alvo, int fase) {
+        AtoContra a = acha(AtoContra.class, id);
+        boolean nova = fase == com.starkinhon.battlegroundsmod.client.fx.SusanooArm.GUARD;
+        if (nova || a == null) {
+            Entity e = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+            if (e == null || !on() || !nova && fase != com.starkinhon.battlegroundsmod.client.fx.SusanooArm.GRAB) {
+                return;
+            }
+            if (a != null) {
+                a.corta(agora());
+            }
+            a = new AtoContra(id, e.position(), agora());
+            poe(a);
+        }
+        if (!nova) {
+            a.fase(fase, alvo, agora());
+        }
+    }
+
     // A moment of a skill the server tells (SkillEffects.play): on whom, for how many ticks.
-    public static void momento(String skill, String momento, Vec3 pos, int id, int ticks) {
+    public static void momento(String skill, String momento, Vec3 pos, Vec3 dir, int id, int ticks) {
+        if (skill.equals("madara.susanoo_corte")) {
+            for (int i = ATOS.size() - 1; i >= 0; i--) {
+                if (ATOS.get(i) instanceof AtoTalho a && (momento.equals("corte") ? a.espera() && a.centro().distanceToSqr(pos) < 100 : momento.equals("acerto") && a.voa(pos))) {
+                    if (momento.equals("corte")) {
+                        a.solta(pos, dir, agora());
+                    } else {
+                        a.acerta(pos, agora());
+                    }
+                    return;
+                }
+            }
+            return;
+        }
+        if (skill.equals("madara.agarrao")) {
+            for (int i = ATOS.size() - 1; i >= 0; i--) {
+                if (ATOS.get(i) instanceof AtoAgarrao a && a.espera() && (id >= 0 ? a.dono == id : a.centro().distanceToSqr(pos) < 100)) {
+                    a.momento(momento, pos, agora());
+                    return;
+                }
+            }
+            return;
+        }
         if (skill.equals(AtoOlhar.SKILL)) {
             if (momento.equals("stun")) {
                 double now = agora();
@@ -468,6 +518,10 @@ public final class UltCena {
         for (UltAto a : ATOS) {
             if (a instanceof AtoIzanami z) {
                 z.bloco(p, era, vira);
+            } else if (vira.isAir() && a instanceof AtoTalho k) {
+                k.bloco(p, era);
+            } else if (vira.isAir() && a instanceof AtoAgarrao k) {
+                k.bloco(p, era);
             }
         }
     }
@@ -496,6 +550,8 @@ public final class UltCena {
         for (UltAto a : ATOS) {
             if (a instanceof AtoBills b && b.minha(skill)) {
                 b.apaga(agora());
+            } else if (a instanceof AtoTalho k && k.minha(skill)) {
+                k.apaga(agora());
             }
         }
     }
@@ -964,6 +1020,7 @@ public final class UltCena {
         for (UltAto x : ATOS) {
             if (x.quieto()) {
                 apagado = false;
+                x.passa(now);
                 x.quadro(now);
                 comuns(x, event, level, camera, cam, now, dia, mc);
                 x.malhas();
@@ -1181,6 +1238,8 @@ public final class UltCena {
             case "vermelho" -> new float[] {1.15f, .16f, .14f};
             case "dominio" -> new float[] {.16f, .5f, 1.15f};
             case "lua" -> new float[] {.6f, .5f, 1.1f};
+            case "contra", "talho" -> new float[] {.16f, .5f, 1.15f};
+            case "agarrao" -> new float[] {.9f, .74f, .6f};
             case "olhar", "izanami" -> new float[] {1.05f, .08f, .08f};
             case "flecha", "flecha_divina", "katon", "bola" -> new float[] {1.15f, .42f, .1f};
             default -> new float[] {1, 1, 1};
@@ -1206,6 +1265,7 @@ public final class UltCena {
         aberto += ((coberto ? 1 : quer) - aberto) * (1 - (float) Math.exp(-dt * 4));
         for (UltAto x : ATOS) {
             x.noite = 1 - dia;
+            x.passa(now);
             x.quadro(now);
             if (coberto && !x.noVazio()) {
                 // the expansion's own sky and floor stay as they are
