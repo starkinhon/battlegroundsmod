@@ -146,6 +146,28 @@ final class SoulsGround {
         return q < 1.6 ? 2 : q < 3.4 ? 1 : 0;
     }
 
+    // Whether a spot of the Terras do Jogo is off the volcano's mouth and has no fire within four blocks.
+    static boolean cold(SoulsLand land, int x, int z) {
+        SoulsLand.Tile t = land.tile(x >> 4, z >> 4);
+        int i = (x & 15) << 4 | z & 15;
+        if (t.biome[i] != SoulsLand.JOGO || Reliefs.fireFar(x + land.landX, z + land.landZ, t.far[i]) < 76) {
+            return false;
+        }
+        for (int a = -4; a <= 4; a += 2) {
+            for (int b = -4; b <= 4; b += 2) {
+                if (Math.abs(a) + Math.abs(b) <= 6 && fire(land, land.tile(x + a >> 4, z + b >> 4), x + a, z + b) != 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    // The colour a bed of rock has at a block, for what is built of the same rock.
+    static BlockState band(BlockState[] of, int thick, double sway, int x, int y, int z) {
+        return of[Math.floorMod(Math.floorDiv(y - SoulsLand.SEA + (int) Math.rint(wave(x, z, 26, 2, 951) * sway), thick), of.length)];
+    }
+
     static Column column(SoulsLand land, SoulsLand.Tile t, int x, int z, int i, int k, int top, int drop) {
         Column c = new Column();
         int h = top - SoulsLand.SEA;

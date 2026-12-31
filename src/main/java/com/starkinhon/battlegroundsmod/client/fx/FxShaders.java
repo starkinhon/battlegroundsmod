@@ -341,7 +341,10 @@ public final class FxShaders {
                     "itadori", "todo", "nobara", "miwa", "inumaki",
                     "byakuya", "rukia",
                     // not arenas: Namek, and by day the lands of the Earth (the Mar do Sul takes the Kame arena's)
-                    "namek", "paozu", "terras", "karin", "deserto"}) {
+                    "namek", "paozu", "terras", "karin", "deserto",
+                    // the biomes made anew (LandSkies)
+                    "folha", "morte", "vale", "chuva", "myoboku", "nevoa", "vento", "templos", "kyoto", "aldeia", "dagon", "jogo",
+                    "hanami", "negra", "shibuya", "colonia", "norte", "picos"}) {
                 register(event, "souls_ceu_" + arena, DefaultVertexFormat.POSITION, s -> arenaSkies.put(arena, s));
             }
         } catch (Exception e) {

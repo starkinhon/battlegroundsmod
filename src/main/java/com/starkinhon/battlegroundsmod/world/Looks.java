@@ -44,6 +44,30 @@ final class Looks {
         return true;
     }
 
+    // The steepest the ground gets two blocks round a spot.
+    static int slope(SoulsLand land, int x, int z) {
+        int y = land.ground(x, z);
+        return Math.max(Math.max(Math.abs(land.ground(x + 2, z) - y), Math.abs(land.ground(x - 2, z) - y)),
+                Math.max(Math.abs(land.ground(x, z + 2) - y), Math.abs(land.ground(x, z - 2) - y)));
+    }
+
+    // Room for a great place: the biome all around at "reach", and the ground, on two rings inside it, never farther than "slope" from the
+    // middle's, which stands between two heights over the sea.
+    static boolean level(SoulsLand land, int biome, int x, int z, int reach, int slope, int low, int high) {
+        if (!fits(land, biome, x, z, reach, 9, slope, low, high)) {
+            return false;
+        }
+        int y = land.ground(x, z);
+        for (int a = 0; a < 16; a++) {
+            double t = a * Math.PI / 8, r = reach * (a % 2 == 0 ? .42 : .75);
+            int g = land.ground(x + (int) Math.round(Math.cos(t) * r), z + (int) Math.round(Math.sin(t) * r));
+            if (Math.abs(g - y) > slope || g < SoulsLand.SEA + low - 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // How far a column stands over its lowest neighbour.
     static int drop(SoulsLand land, int x, int z) {
         int top = land.ground(x, z);

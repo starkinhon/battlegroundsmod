@@ -75,6 +75,8 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         // the preview's water is at 0 and its ground is the top block: here the water's top is at sea level - 1
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
@@ -93,7 +95,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 any = true;
-                if (h < sea || !level.getBlockState(pos.set(x, h + 1, z)).getFluidState().isEmpty()) {
+                if (full || h < sea || !level.getBlockState(pos.set(x, h + 1, z)).getFluidState().isEmpty()) {
                     continue;
                 }
                 BlockState top = level.getBlockState(pos.set(x, h, z));
@@ -113,6 +115,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
 
         // 2. The temples that reach the chunk, into the chunk's own map first (the preview's order of who wins).
         TemploGen.Vox w = new TemploGen.Vox(x0, z0, x1, z1);
+        w.full = full;
         List<Built> temples = new ArrayList<>();
         int r = Math.max(TemploGen.TEMPLE_REACH, TemploGen.ESCOLA_REACH) + 26;
         for (int ci = Math.floorDiv(x0 - r, TemploGen.SITE_CELL); ci <= Math.floorDiv(x1 + r, TemploGen.SITE_CELL); ci++) {
@@ -151,7 +154,8 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(s.x(), s.z());
-                if (!treeGood(s.x(), s.z(), h, sea, seed, temples, ground, generator, random)) {
+                if (!treeGood(s.x(), s.z(), h, sea, seed, temples, ground, generator, random)
+                        || full && (h > sea + 60 || Looks.slope(land, s.x(), s.z()) > 4)) {
                     continue;
                 }
                 if (s.kind() == TemploGen.Spot.PLANT) {
@@ -163,7 +167,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         // 4. The loose ferns and shrubs.
-        for (int x = x0; x <= x1; x++) {
+        for (int x = x0; x <= x1 && !full; x++) {
             for (int z = z0; z <= z1; z++) {
                 byte p = TemploGen.scatterAt(x, z, seed);
                 if (p == TemploGen.AIR) {
@@ -192,7 +196,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
                     continue;
                 }
                 int h = ground.applyAsInt(x, z);
-                if (h < sea + 1 || !biomeAt(generator, random, x, h, z)) {
+                if (h < sea + 1 || !biomeAt(generator, random, x, h, z) || full && Looks.slope(land, x, z) > 3) {
                     continue;
                 }
                 // the space over the shrine is cleared of everything, also the world's own trees (Stark 2026-11-13: a
@@ -234,7 +238,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
                 level.setBlock(pos, door(w, x, y, z), 2);
                 return;
             }
-            edges.set(level, pos, block(t, x, y, z), 2);
+            edges.set(level, pos, !full ? block(t, x, y, z) : t == TemploGen.SAKURA0 ? SoulsGround.of("folhas_de_sakura_rosa_cheia") : Looks.closed(block(t, x, y, z)), 2);
         });
         edges.apply(level, 2);
         return true;
@@ -265,6 +269,19 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
+    // The temples near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) throws ExecutionException {
+        for (int ci = Math.floorDiv(p.x0() - reach, TemploGen.SITE_CELL); ci <= Math.floorDiv(p.x1() + reach, TemploGen.SITE_CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, TemploGen.SITE_CELL); cj <= Math.floorDiv(p.z1() + reach, TemploGen.SITE_CELL); cj++) {
+                TemploGen.Site s = site(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.spot(x, z) - 1, p.maxY());
+                if (s != null) {
+                    out.add(new int[] {s.cx(), s.cz(), TemploGen.isEscolaSite(s, p.worldKey() ^ SALT) ? 64 : 40});
+                }
+            }
+        }
+    }
+
     private static int slope(IntBinaryOperator ground, int x, int z, int h) {
         return Math.max(Math.abs(ground.applyAsInt(x + 1, z) - h), Math.abs(ground.applyAsInt(x, z + 1) - h));
     }
@@ -290,7 +307,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
                 return false;
             }
         }
-        byte top = TemploGen.groundTop(x, h, z, slope(ground, x, z, h), seed);
+        byte top = SoulsWorld.land(generator, random) != null ? TemploGen.GRASS : TemploGen.groundTop(x, h, z, slope(ground, x, z, h), seed);
         if (top == TemploGen.STONE || top == TemploGen.MOSSY_STONE) {
             return false;
         }
@@ -328,6 +345,7 @@ public final class TemploFeature extends Feature<NoneFeatureConfiguration> {
             }
             return TEMPLES.get(key, () -> {
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = SoulsWorld.land(generator, random) != null;
                 int[] npcs = {};
                 boolean school = TemploGen.isEscolaSite(site, seed);
                 if (school) {
