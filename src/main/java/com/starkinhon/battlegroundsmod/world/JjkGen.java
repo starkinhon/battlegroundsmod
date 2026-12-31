@@ -114,6 +114,10 @@ public final class JjkGen {
                             continue;
                         }
                         int x = floor(cx + ox), y = floor(cy + oy), z = floor(cz + oz);
+                        // (outside the box: see FlorestaNegraGen.blackTree)
+                        if (!w.in(x, z)) {
+                            continue;
+                        }
                         byte tt = t.at(x, y, z);
                         if (soft) {
                             w.set(x, y, z, tt);

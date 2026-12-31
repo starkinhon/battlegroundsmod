@@ -103,6 +103,11 @@ public final class FlorestaNegraGen {
                     for (int dy = -3; dy <= 3; dy++) {
                         for (int dz = -6; dz <= 6; dz++) {
                             int px = floor(tx) + dx, py = floor(ty) + dy, pz = floor(tz) + dz;
+                            // outside the box nothing is kept: skipped before the noise, not after (most of a tree is outside the chunk being
+                            // built, and that noise was three quarters of a Floresta Negra chunk's time, profile of 2026-12-31)
+                            if (!w.in(px, pz)) {
+                                continue;
+                            }
                             double d = hypot((px - tx) / rx, (py - ty) / ry, (pz - tz) / rx) + (hash3(px, py, pz, seed + 7) - 0.5) * 0.5;
                             if (d > 1) {
                                 continue;
