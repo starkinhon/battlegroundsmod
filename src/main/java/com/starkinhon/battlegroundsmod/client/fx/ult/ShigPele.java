@@ -138,6 +138,15 @@ public final class ShigPele {
         v.set("uBola", (float) b.x, (float) b.y, (float) b.z).set("uCorL", m.cor).set("uBr", (float) m.br).set("uLuz", (float) m.luz).set("uAlc", (float) m.alc);
     }
 
+    static void luzes() {
+        int dono = UltCena.donoDe(AtoFim.class);
+        for (Cena c : CENAS) {
+            if (c.luz > .003) {
+                Luzes.poe(c.mundo(c.foco), c.cor, (float) c.luz, (float) c.alc, dono);
+            }
+        }
+    }
+
     public static LuaPele.Luz luz() {
         Cena m = null;
         for (Cena c : CENAS) {

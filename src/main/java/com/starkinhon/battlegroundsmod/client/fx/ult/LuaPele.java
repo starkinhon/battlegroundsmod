@@ -211,6 +211,14 @@ public final class LuaPele {
         return melhor == null ? null : new Luz(melhor.luzEm, LUZ[melhor.cor], melhor.luz, (float) melhor.j.luz[5] * 1.9f);
     }
 
+    static void luzes() {
+        for (Golpe g : GOLPES) {
+            if (g.luzEm != null && g.luz > 0) {
+                Luzes.poe(g.luzEm, LUZ[g.cor], g.luz * 1.6f, (float) g.j.luz[5], g.dono);
+            }
+        }
+    }
+
     private static void ilumina(Golpe g, double t, Frame fr) {
         double[] q = g.j.luz, p;
         double f = q[0] * Tinta.su((t - q[1]) / q[2]) * (g.forma == 5 || g.forma == 14 ? 1 - Tinta.su((t - q[3]) * q[4]) : Math.exp(-Math.max(0, t - q[3]) * q[4]));
