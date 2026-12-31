@@ -47,7 +47,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // Shenlong in the game (Stark 2026-11-11, the approved preview forja/shenlong): with the seven balls, right click puts
 // them down in front of the player and the cutscene plays for everyone near (client/fx/ShenlongScene, the same
 // timeline as the preview). The summoner is held still and can't be hurt while it plays. At 22 s his own menu opens
-// (client/ShenlongWishScreen); the wish comes back here, Shenlong answers, turns to light and the seven balls fly off,
+// (client/x1/ShenlongWishScreen); the wish comes back here, Shenlong answers, turns to light and the seven balls fly off,
 // each its own way, and land far out in the world (Stark: "espalham pelo mundo"), to be hunted again with the radar.
 public final class ShenlongServer {
     // The wishes of the menu, in its order (remake, Stark 2026-12-04: universe/shenlong/Wishes). "dominar" is the joke:

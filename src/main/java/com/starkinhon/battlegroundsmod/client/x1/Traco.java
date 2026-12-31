@@ -129,7 +129,7 @@ public final class Traco {
     private static final Map<ResourceLocation, Tela> CINZAS = new LinkedHashMap<>(16, .75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<ResourceLocation, Tela> e) {
-            if (size() > 40) {
+            if (size() > 96) {
                 e.getValue().fecha();
                 return true;
             }
