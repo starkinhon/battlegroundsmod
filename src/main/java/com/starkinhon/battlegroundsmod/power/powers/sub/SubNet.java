@@ -620,9 +620,13 @@ public final class SubNet {
 
     // What an effect of nobody's (id 0) carries instead while it is being sent (FzNet.velho); 0 = nothing.
     public static int selo;
+    // While on, an old effect that needs its own id (a stream, somebody's aura) goes out marked too, by its kind: the client drops it
+    // when the new look draws the move (ClientHooks.subFx).
+    public static boolean antigo;
+    public static final int ANTIGO = 100000;
 
     public static void send(ServerLevel level, int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
-        ModPayloads.SubFx payload = new ModPayloads.SubFx(kind, id == 0 ? selo : id, pos, dir, a, b, c);
+        ModPayloads.SubFx payload = new ModPayloads.SubFx(antigo && id != 0 ? kind + ANTIGO : kind, id == 0 ? selo : id, pos, dir, a, b, c);
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos) < VIEW_DISTANCE * VIEW_DISTANCE) {
                 PacketDistributor.sendToPlayer(player, payload);

@@ -44,8 +44,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 // approved): what he learned in Shinjuku.
 // Z Punho Divergente (mode, Stark's test 2026-11-28): the cursed energy lights both fists (dense, blue inside, black
 //   edge) and lags behind them. No cooldown while it lasts (8 s): it starts when the mode ends. Every plain punch (a click
-//   of the combo) lands twice, the punch and a moment later the echo, with the nails' first-hit burst (Nobara's) on the
-//   target. After the 4th punch the Black Flash ring closes round the target: Z right when it closes is the 5th blow, a
+//   of the combo) lands twice, the punch and a moment later the echo. After the 4th punch the Black Flash ring closes round the target: Z right when it closes is the 5th blow, a
 //   Black Flash (the new one, Gojo's look without the cracks on the ground) that throws them far. Missed or late: the
 //   mode ends.
 // X Teia de Tesoura: his palm on the ground and a web of thin faint threads opens round him; a pair of scissors runs along
@@ -63,6 +62,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 //   tears it out: whatever they were doing is undone and they have no power for 3 s.
 // Shift+Z Escama Vermelha (Choso's, inherited): fist on the chest, the heart beats, the veins light up under the skin once
 //   (0.9 s). 10 s faster and heavier, for 8% of his life.
+// Everything seen on a move has a new look (ItadoriNet, client/fx/ult/AtoItadori, 2026-12-31); the old one goes out inside
+// ItadoriNet.velho, for low quality, "Luz dos ataques" off or a shader pack.
 public final class Itadori {
     // The Divergent mode: 8 s to land the 4 punches; its cooldown only starts when it ends.
     private static final int MODE_TICKS = 160;
@@ -147,7 +148,10 @@ public final class Itadori {
         // Under the Escama the buff shows in the punches (the preview: nothing stays on his body): a red flash with the
         // red shock ring on the screen, and more blood.
         if (plain && SubCommon.hasState(itadori, ESCAMA)) {
-            SubNet.send(level, Jj2Net.ITA_SCALE_HIT, 0, JjCommon.contact(itadori, target), Vec3.ZERO, 0, 0, 0);
+            Vec3 onde = JjCommon.contact(itadori, target);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_SCALE_HIT, 0, onde, Vec3.ZERO, 0, 0, 0));
+            ItadoriNet.cena(level, itadori, ItadoriNet.ESCAMA, 0, onde, target.position().subtract(itadori.position()), 1,
+                    com.starkinhon.battlegroundsmod.combat.Blood.color(target));
             com.starkinhon.battlegroundsmod.combat.Blood.mark(target, com.starkinhon.battlegroundsmod.combat.Blood.PUNCH, 0.6f, itadori);
         }
         // The marked soul: a strong blow tears it out (a technique, or a punch thrown sprinting or falling).
@@ -160,9 +164,11 @@ public final class Itadori {
             return;
         }
         m.punches++;
-        // the punch lands with the nails' first-hit burst (Stark 2026-11-28: "combina com o punho divergente")
+        // the old look lands with the nails' first-hit burst; the new one has no nails (Stark 2026-12-31)
         Vec3 at = JjCommon.contact(itadori, target);
-        SubNet.send(level, SubNet.NB_BURST, 0, at, at.subtract(itadori.getEyePosition()).normalize(), 0.22f, 0.4f, 0);
+        ItadoriNet.velho(() -> SubNet.send(level, SubNet.NB_BURST, 0, at, at.subtract(itadori.getEyePosition()).normalize(), 0.22f, 0.4f, 0));
+        ItadoriNet.cena(level, itadori, ItadoriNet.PUNHO, 1, at, target.position().subtract(itadori.position()), 0,
+                com.starkinhon.battlegroundsmod.combat.Blood.color(target));
         Tasks.later(ECHO, () -> echo(itadori, level, target, false));
         if (m.punches == RING_PUNCH) {
             // the ring opens once the 4th punch's echo has landed
@@ -201,7 +207,8 @@ public final class Itadori {
         SubCommon.pose(caster, "itadori.punho");
         SubCommon.busy(caster, 6);
         MoveSound.own(level, caster.position(), ModSounds.ITADORI_PUNHO_LIGA);
-        SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, MODE_TICKS + RING + 20, 0, 0);
+        ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, MODE_TICKS + RING + 20, 0, 0));
+        ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 0, caster.position(), caster.getLookAngle(), 0, 0);
         // no cooldown while the mode lasts (it was set by the press itself: taken back next tick)
         Tasks.later(1, () -> {
             if (MODES.get(id) == m) {
@@ -219,7 +226,8 @@ public final class Itadori {
                 if (m.ringOn != null) {
                     closeRing(level, m, 2);
                 }
-                SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+                ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_AURA, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0));
+                ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 7, caster.position(), Vec3.ZERO, 0, 0);
                 cooldownAtLeast(caster, 0, COOLDOWN);
                 return true;
             }
@@ -242,7 +250,8 @@ public final class Itadori {
             echoing = false;
         }
         Combat.push(t, dir, big ? 0.6 : 0.35, 0.1);
-        SubNet.send(level, Jj2Net.ITA_ECHO, 0, c, dir, big ? 1 : 0, 0, 0);
+        ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_ECHO, 0, c, dir, big ? 1 : 0, 0, 0));
+        ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 2, c, dir, 0, 0);
         MoveSound.loose(level, c, ModSounds.ITADORI_ECO);
     }
 
@@ -264,7 +273,8 @@ public final class Itadori {
         int win = WINDOW + lag(caster);
         m.casterId = caster.getId();
         // dir.x carries the target: the ring is drawn round them (on the fist it jumped about with a barrage)
-        SubNet.send(level, Jj2Net.ITA_RING, caster.getId(), Combat.center(t), new Vec3(t.getId(), 0, 0), RING, WINDOW, 0);
+        ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_RING, caster.getId(), Combat.center(t), new Vec3(t.getId(), 0, 0), RING, WINDOW, 0));
+        ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 3, Combat.center(t), new Vec3(t.getId(), 0, 0), RING, WINDOW);
         m.voice = MoveSound.held(level, t.position(), ModSounds.ITADORI_ANEL, 1);
         boolean mob = !(caster instanceof Player);
         int mobPress = RING + (SubCommon.RANDOM.nextFloat() < 0.65f ? 0 : (SubCommon.RANDOM.nextBoolean() ? -5 : 5));
@@ -289,7 +299,12 @@ public final class Itadori {
     // The ring ends (how 1 = the Black Flash, 2 = missed) and with it the mode.
     private static void closeRing(ServerLevel level, Mode m, int how) {
         if (m.ringOn != null) {
-            SubNet.send(level, Jj2Net.ITA_RING, m.casterId, Combat.center(m.ringOn), new Vec3(m.ringOn.getId(), 0, 0), 0, 0, how);
+            Vec3 onde = Combat.center(m.ringOn);
+            Vec3 quem = new Vec3(m.ringOn.getId(), 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_RING, m.casterId, onde, quem, 0, 0, how));
+            if (level.getEntity(m.casterId) instanceof LivingEntity caster) {
+                ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 4, onde, Vec3.ZERO, how, 0);
+            }
         }
         MoveSound.release(level, m.voice);
         m.voice = 0;
@@ -335,9 +350,11 @@ public final class Itadori {
         SubCommon.busy(caster, fit + 6);
         Freeze.hold(caster, fit);
         Freeze.hold(target, fit + 2, a -> hold);
+        // first: the client asks the new look if it draws this one
+        ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 5, contact, dir, target.getId(), 0);
         sendFlash(level, new ModPayloads.BlackFlash(31, caster.getId(), contact, dir, 1f, fit));
         // the impact: the screen's red shock ring and a heavy shake, both bodies stopped on the fist
-        SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.9f, 0xFF2A3A, 1.3f);
+        ItadoriNet.velho(() -> SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.9f, 0xFF2A3A, 1.3f));
         hitstop(caster, 6);
         hitstop(target, 6);
         Defense.breakGuard(target, caster);
@@ -355,8 +372,9 @@ public final class Itadori {
             }
             if (a == fit) {
                 Freeze.free(target);
+                ItadoriNet.cena(level, caster, ItadoriNet.PUNHO, 6, contact, dir, target.getId(), com.starkinhon.battlegroundsmod.combat.Blood.color(target));
                 sendFlash(level, new ModPayloads.BlackFlash(32, caster.getId(), contact, dir, 1f, 0));
-                SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.6f, 0xFF2A3A, 0.8f);
+                ItadoriNet.velho(() -> SubNet.send(level, TodoNet.SHOCK, 0, contact, Vec3.ZERO, 0.6f, 0xFF2A3A, 0.8f));
                 echoing = true;
                 try {
                     Combat.hurtMagic(caster, target, 14);
@@ -436,6 +454,7 @@ public final class Itadori {
         Vec3 fwd = SubCommon.flat(caster.getLookAngle());
         fwd = fwd.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0, caster.getYRot()) : fwd.normalize();
         Vec3 center = SubCommon.ground(level, caster.position().add(fwd.scale(1.1)));
+        Vec3 rumo = fwd;
         int seed = SubCommon.RANDOM.nextInt(1 << 20);
         SubCommon.pose(caster, "itadori.teia");
         SubCommon.busy(caster, BURST + 4);
@@ -443,11 +462,17 @@ public final class Itadori {
         Tasks.add(age -> {
             if (guard.broken()) {
                 Freeze.free(caster);
+                if (age > PALM) {
+                    ItadoriNet.corta(level, caster, ItadoriNet.TEIA);
+                }
                 return true;
             }
             if (age == PALM) {
-                SubNet.send(level, Jj2Net.ITA_WEB, seed, center, Vec3.ZERO, big ? 1 : 0, 0, 0);
-                DbCommon.screen(level, center, 24);
+                ItadoriNet.velho(() -> {
+                    SubNet.send(level, Jj2Net.ITA_WEB, seed, center, Vec3.ZERO, big ? 1 : 0, 0, 0);
+                    DbCommon.screen(level, center, 24);
+                });
+                ItadoriNet.cena(level, caster, ItadoriNet.TEIA, 0, center, rumo, seed, big ? 1 : 0);
                 // (the scissors running along the threads until the burst are in it)
                 MoveSound.own(level, center, ModSounds.ITADORI_TEIA_PALMA);
             }
@@ -463,10 +488,13 @@ public final class Itadori {
     // The web cuts: whoever stands on a thread is cut and thrown up, and the ground jumps along every thread.
     private static void burstWeb(LivingEntity caster, ServerLevel level, Vec3 center, int seed, boolean big) {
         List<ItadoriWeb.Line> lines = ItadoriWeb.lines(seed, big);
-        DbCommon.screen(level, center.add(0, 1, 0), 27);
+        ItadoriNet.cena(level, caster, ItadoriNet.TEIA, 1, center, Vec3.ZERO, 0, 0);
         // the cuts bursting: a shock ring on the screen and a shake, bigger for the held (big) web (Stark 2026-11-28: "tá
         // muito sem impacto")
-        shock(level, center.add(0, 0.6, 0), big ? 1.0f : 0.6f, 0x9CC6FF, big ? 1.4f : 0.8f);
+        ItadoriNet.velho(() -> {
+            DbCommon.screen(level, center.add(0, 1, 0), 27);
+            shock(level, center.add(0, 0.6, 0), big ? 1.0f : 0.6f, 0x9CC6FF, big ? 1.4f : 0.8f);
+        });
         MoveSound.loose(level, center, ModSounds.ITADORI_TEIA_ESTOURA, big ? 1 : 0.85f, big ? 0.92f : 1.06f);
         for (LivingEntity e : Combat.inRadius(level, center.add(0, 0.5, 0), ItadoriWeb.radius(big) + 1.2, caster)) {
             if (Math.abs(e.getY() - center.y) > 2.5) {
@@ -491,7 +519,8 @@ public final class Itadori {
             Stun.apply(e, 25);
             e.setDeltaMovement(e.getDeltaMovement().add(0, 0.95, 0));
             e.hurtMarked = true;
-            SubNet.send(level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), 2, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), 2, 0, 0));
+            ItadoriNet.golpe(level, caster, ItadoriNet.TEIA, 2, e, new Vec3(0, 1, 0), 0);
             hitstop(e, big ? 3 : 2);
         }
         if (!BlockRules.canBreak(level)) {
@@ -570,18 +599,23 @@ public final class Itadori {
         SubCommon.pose(caster, "itadori.cortes");
         SubCommon.busy(caster, 12);
         MoveSound.own(level, caster.position(), ModSounds.ITADORI_CORTE_ARMA);
+        ItadoriNet.cena(level, caster, ItadoriNet.CORTE, 0, Combat.center(t), t.position().subtract(caster.position()), t.getId(), 0);
         Tasks.add(age -> {
             if (guard.broken() || !t.isAlive()) {
+                ItadoriNet.corta(level, caster, ItadoriNet.CORTE);
                 return true;
             }
             if (age == 4 || age == 7) {
                 Vec3 c = Combat.center(t);
-                SubNet.send(level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), age == 4 ? 0 : 1, 0, 0);
+                ItadoriNet.velho(() -> {
+                    SubNet.send(level, Jj2Net.ITA_CUT, 0, c, caster.position().subtract(c), age == 4 ? 0 : 1, 0, 0);
+                    // each cut landing: a small shock and a light shake, the body caught for a tick
+                    shock(level, c, 0.3f, 0xFFFFFF, 0.35f);
+                });
+                ItadoriNet.golpe(level, caster, ItadoriNet.CORTE, age == 4 ? 1 : 2, t, t.position().subtract(caster.position()), 0);
                 Combat.hurtMagic(caster, t, 6);
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 0.5f, caster);
                 Stun.apply(t, 8);
-                // each cut landing: a small shock and a light shake, the body caught for a tick
-                shock(level, c, 0.3f, 0xFFFFFF, 0.35f);
                 hitstop(t, 1);
                 MoveSound.loose(level, c, ModSounds.ITADORI_CORTE);
             }
@@ -592,8 +626,11 @@ public final class Itadori {
                 Stun.apply(t, 25);
                 Combat.push(t, dir, 0.6, 0.35);
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(t, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 0.6f, caster);
-                DbCommon.screen(level, c, 24);
-                shock(level, c, 0.5f, 0xFFFFFF, 0.55f);
+                ItadoriNet.velho(() -> {
+                    DbCommon.screen(level, c, 24);
+                    shock(level, c, 0.5f, 0xFFFFFF, 0.55f);
+                });
+                ItadoriNet.golpe(level, caster, ItadoriNet.CORTE, 3, t, dir, 0);
                 hitstop(t, 2);
                 MoveSound.loose(level, c, ModSounds.ITADORI_CORTE_X);
                 return true;
@@ -611,7 +648,8 @@ public final class Itadori {
         int close = 10;
         SubCommon.pose(caster, "itadori.clivar_carga");
         SubCommon.busy(caster, charge + dash + close + 6);
-        SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, charge + 2, 0, 0);
+        ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, charge + 2, 0, 0));
+        ItadoriNet.cena(level, caster, ItadoriNet.CLIVAR, 0, caster.position(), caster.getLookAngle(), charge, 0);
         MoveSound.own(level, caster.position(), ModSounds.ITADORI_CLIV_CARGA);
         int loopId = SubNet.newId();
         LivingEntity[] t = {null};
@@ -620,10 +658,11 @@ public final class Itadori {
         Tasks.add(age -> {
             if (guard.broken() || (t[0] != null && !t[0].isAlive())) {
                 SubCommon.cutPose(caster, "itadori.clivar");
+                ItadoriNet.corta(level, caster, ItadoriNet.CLIVAR);
                 Freeze.free(caster);
-                SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+                ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0));
                 if (t[0] != null) {
-                    SubNet.send(level, SubNet.CUT_LOOP, loopId, t[0].position(), new Vec3(loopR(t[0]), 1, t[0].getId()), 1, 0, 1);
+                    ItadoriNet.velho(() -> SubNet.send(level, SubNet.CUT_LOOP, loopId, t[0].position(), new Vec3(loopR(t[0]), 1, t[0].getId()), 1, 0, 1));
                     Freeze.free(t[0]);
                 }
                 return true;
@@ -634,11 +673,12 @@ public final class Itadori {
                 return false;
             }
             if (age == charge) {
-                SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+                ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_HAND_SCISSORS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0));
                 // reach 12 x 1.6 (Stark 2026-11-29: he had to be too close to catch someone with it)
                 t[0] = JjCommon.target(caster, CLIVAR_REACH);
                 if (t[0] == null) {
                     SubCommon.cutPose(caster, "itadori.clivar");
+                    ItadoriNet.corta(level, caster, ItadoriNet.CLIVAR);
                     SubCommon.warn(caster, "itadori.miss");
                     JjCommon.shorten(caster, 2, 60);
                     return true;
@@ -646,6 +686,8 @@ public final class Itadori {
                 from[0] = caster.position();
                 SubCommon.pose(caster, "itadori.clivar_corre");
                 JjCommon.carry(caster, dash, at);
+                Vec3 vai = t[0].position().subtract(caster.position());
+                ItadoriNet.cena(level, caster, ItadoriNet.CLIVAR, 1, caster.position(), vai, (float) Math.max(1, vai.length() - 1.1), 0);
                 MoveSound.own(level, caster.position(), ModSounds.ITADORI_CLIV_CORRE);
             }
             LivingEntity target = t[0];
@@ -662,29 +704,35 @@ public final class Itadori {
                 Freeze.hold(target, JjCommon.control(caster, target, close + 2));
                 // (the scissors closing at 6 are in it)
                 MoveSound.own(level, target.position(), ModSounds.ITADORI_CLIV_PRENDE);
-                DbCommon.hit(level, JjCommon.contact(caster, target), 0.6f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
-                // the preview's contact: speed lines on the screen (no trail behind the dash, it never had one)
-                DbCommon.screen(level, JjCommon.contact(caster, target), 61);
+                ItadoriNet.velho(() -> {
+                    DbCommon.hit(level, JjCommon.contact(caster, target), 0.6f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
+                    // the preview's contact: speed lines on the screen (no trail behind the dash, it never had one)
+                    DbCommon.screen(level, JjCommon.contact(caster, target), 61);
+                });
+                ItadoriNet.cena(level, caster, ItadoriNet.CLIVAR, 2, target.position(), target.position().subtract(caster.position()), target.getId(), target.getBbWidth());
             }
             int c = d - dash;
             float k = c < 6 ? 0 : Math.min(1, (c - 6) / 4f);
-            SubNet.send(level, SubNet.CUT_LOOP, loopId, target.position(), new Vec3(loopR(target), 1, target.getId()), k, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, SubNet.CUT_LOOP, loopId, target.position(), new Vec3(loopR(target), 1, target.getId()), k, 0, 0));
             if (c < close) {
                 return false;
             }
-            SubNet.send(level, SubNet.CUT_LOOP, loopId, target.position(), new Vec3(loopR(target), 1, target.getId()), 1, 0, 1);
+            ItadoriNet.velho(() -> SubNet.send(level, SubNet.CUT_LOOP, loopId, target.position(), new Vec3(loopR(target), 1, target.getId()), 1, 0, 1));
             Freeze.free(target);
             Vec3 tc = Combat.center(target);
             Vec3 dir = SubCommon.flat(target.position().subtract(caster.position()));
             float reach = 8.5f;
-            SubNet.send(level, Jj2Net.ITA_CLIVAR, 0, tc, dir, reach, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_CLIVAR, 0, tc, dir, reach, 0, 0));
+            ItadoriNet.golpe(level, caster, ItadoriNet.CLIVAR, 3, target, dir, 0);
             Defense.breakGuard(target, caster);
             Combat.hurtMagic(caster, target, 26);
             com.starkinhon.battlegroundsmod.combat.Blood.mark(target, com.starkinhon.battlegroundsmod.combat.Blood.CLEAVE, 0.9f, caster);
             Stun.apply(target, JjCommon.isBoss(target) ? 52 : 40);
             Combat.push(target, dir, 1.0, 0.45);
-            DbCommon.screen(level, tc, 27);
-            shock(level, tc, 0.9f, 0x6FA8FF, 1.2f);
+            ItadoriNet.velho(() -> {
+                DbCommon.screen(level, tc, 27);
+                shock(level, tc, 0.9f, 0x6FA8FF, 1.2f);
+            });
             hitstop(caster, 3);
             hitstop(target, 3);
             MoveSound.loose(level, tc, ModSounds.ITADORI_CLIV_CORTA);
@@ -735,31 +783,40 @@ public final class Itadori {
         float[] aim = {0, 0};
         Vec3[] groove = {null};
         Set<Integer> hit = new HashSet<>();
+        ItadoriNet.cena(level, caster, ItadoriNet.SANGUE, 0, caster.position(), caster.getLookAngle(), 0, 0);
         Tasks.add(age -> {
             Vec3 hands = DbCommon.hands(caster);
             if (guard.broken()) {
                 MoveSound.release(level, voice);
                 SubCommon.cutPose(caster, "itadori.sangue");
-                SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
-                SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
-                SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 0, 0, 1);
+                ItadoriNet.velho(() -> {
+                    SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
+                    SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, Vec3.ZERO, 0, 0, 1);
+                    SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 0, 0, 1);
+                });
+                ItadoriNet.corta(level, caster, ItadoriNet.SANGUE);
                 return true;
             }
             if (fired[0] < 0) {
                 boolean held = SubCommon.held(caster, age, bossHold);
                 if (age < press) {
                     // the ball compressed between the palms, trembling
-                    SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.22f, 0.3f * age / press, 0);
+                    ItadoriNet.velho(() -> SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.22f, 0.3f * age / press, 0));
                     caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
                     return false;
                 }
                 if (held && age < press + full) {
                     // the Convergence: blood pulled from his body to the hands, the ball growing
                     k[0] = (age - press) / (float) full;
+                    if (!thick[0]) {
+                        ItadoriNet.cena(level, caster, ItadoriNet.SANGUE, 1, hands, Vec3.ZERO, 0, 0);
+                    }
                     thick[0] = true;
                     Charge.report(caster, k[0]);
-                    SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, k[0], 0, 0);
-                    SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.3f + 0.25f * k[0], k[0], 0);
+                    ItadoriNet.velho(() -> {
+                        SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, k[0], 0, 0);
+                        SubNet.send(level, SubNet.BLOOD_BALL, id, hands, caster.getLookAngle(), 0.3f + 0.25f * k[0], k[0], 0);
+                    });
                     caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 2, false, false));
                     return false;
                 }
@@ -767,11 +824,13 @@ public final class Itadori {
                 com.starkinhon.battlegroundsmod.combat.UltPrep.done(caster);
                 thick[0] = thick[0] && k[0] > 0.3f;
                 pour[0] = thick[0] ? 18 : 6;
-                SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
-                SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
+                ItadoriNet.velho(() -> {
+                    SubNet.send(level, SubNet.BLOOD_BALL, id, hands, Vec3.ZERO, 0, 0, 1);
+                    SubNet.send(level, SubNet.MAX_CHARGE, caster.getId(), hands, Vec3.ZERO, 1, 0, 1);
+                    DbCommon.screen(level, hands, thick[0] ? 30 : 29);
+                });
                 SubCommon.pose(caster, "itadori.sangue_jato");
                 SubCommon.busy(caster, pour[0] + 4);
-                DbCommon.screen(level, hands, thick[0] ? 30 : 29);
                 MoveSound.release(level, voice);
                 MoveSound.own(level, hands, thick[0] ? ModSounds.ITADORI_SAN_JATO : ModSounds.ITADORI_SAN_TIRO);
                 aim[0] = caster.getYRot();
@@ -796,7 +855,12 @@ public final class Itadori {
             }
             // no boring: the jet is made to meet the ground far ahead and rake it (its groove), not to dig a well
             Vec3 end = DbCommon.beamEnd(caster, level, hands, dir, len, thick[0] ? 1.2 : 0.5, true, false);
-            SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, end.subtract(hands), thick[0] ? 0.55f : 0.06f, 0, last ? 1 : 0);
+            ItadoriNet.velho(() -> SubNet.send(level, SubNet.BLOOD_SWEEP, id, hands, end.subtract(hands), thick[0] ? 0.55f : 0.06f, 0, last ? 1 : 0));
+            if (t == 0) {
+                ItadoriNet.cena(level, caster, ItadoriNet.SANGUE, 2, hands, end.subtract(hands), thick[0] ? 1 : 0, 0);
+            } else {
+                ItadoriNet.cena(level, caster, ItadoriNet.SANGUE, 3, hands, end.subtract(hands), last ? 1 : 0, 0);
+            }
             if (thick[0] && end.distanceTo(hands) < len - 0.5) {
                 // where it meets the ground: the groove, cut every half block from the last point to this one, and the
                 // blood spilling there
@@ -809,8 +873,9 @@ public final class Itadori {
                     }
                     groove[0] = g;
                     if (t % 2 == 0) {
-                        SubNet.send(level, SubNet.BLOOD_POOL, SubNet.newId(), g, Vec3.ZERO, 200, 0.7f + 0.4f * SubCommon.RANDOM.nextFloat(), 1);
+                        ItadoriNet.velho(() -> SubNet.send(level, SubNet.BLOOD_POOL, SubNet.newId(), g, Vec3.ZERO, 200, 0.7f + 0.4f * SubCommon.RANDOM.nextFloat(), 1));
                     }
+                    ItadoriNet.cena(level, caster, ItadoriNet.SANGUE, 5, g, dir, 0, 0);
                 }
             }
             for (LivingEntity e : Combat.alongLine(level, hands, end, thick[0] ? 1.3 : 0.6, caster)) {
@@ -829,6 +894,7 @@ public final class Itadori {
                 Combat.push(e, dir, thick[0] ? 1.4 : 0.3, thick[0] ? 0.4 : 0.05);
                 // the blood goes out the back (the mod's own blood, Stark 2026-11-28: nothing glowing)
                 com.starkinhon.battlegroundsmod.combat.Blood.mark(e, com.starkinhon.battlegroundsmod.combat.Blood.PIERCE, thick[0] ? 1f : 0.6f, dir, Vec3.ZERO);
+                ItadoriNet.golpe(level, caster, ItadoriNet.SANGUE, 4, e, dir, thick[0] ? 1 : 0);
             }
             if (t % 3 == 0) {
                 if (MoveSound.paced(level, caster, "itadori_respinga", 6)) {
@@ -859,7 +925,8 @@ public final class Itadori {
         LivingEntity old = MARKED.get(id);
         if (old != null && old != t && SubCommon.hasState(old, SOUL_MARK)) {
             SubCommon.clearState(old, SOUL_MARK);
-            SubNet.send(level, Jj2Net.ITA_SOUL, old.getId(), old.position(), Vec3.ZERO, 0, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_SOUL, old.getId(), old.position(), Vec3.ZERO, 0, 0, 0));
+            ItadoriNet.corta(level, old, ItadoriNet.ALMA);
         }
         // the soul shows when his eyes open (0.22 s)
         Tasks.later(4, () -> {
@@ -868,7 +935,10 @@ public final class Itadori {
             }
             SubCommon.setState(t, SOUL_MARK, SOUL_TICKS);
             MARKED.put(id, t);
-            SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, SOUL_TICKS, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, SOUL_TICKS, 0, 0));
+            // (of the marked one, whoever marked them: marked again, the one from before goes)
+            ItadoriNet.corta(level, t, ItadoriNet.ALMA);
+            ItadoriNet.cena(level, t, ItadoriNet.ALMA, 0, t.position(), t.position().subtract(caster.position()), 0, 0);
             MoveSound.loose(level, t.position(), ModSounds.ITADORI_ALMA_MARCA);
             Tasks.add(age -> {
                 if (MARKED.get(id) != t) {
@@ -876,7 +946,8 @@ public final class Itadori {
                 }
                 if (!t.isAlive() || !SubCommon.hasState(t, SOUL_MARK)) {
                     MARKED.remove(id);
-                    SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
+                    ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0));
+                    ItadoriNet.corta(level, t, ItadoriNet.ALMA);
                     return true;
                 }
                 return false;
@@ -891,12 +962,15 @@ public final class Itadori {
         MARKED.remove(caster.getUUID());
         SubCommon.clearState(t, SOUL_MARK);
         Vec3 dir = SubCommon.flat(t.position().subtract(caster.position()));
-        SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
-        SubNet.send(level, Jj2Net.ITA_RIP, t.getId(), t.position(), dir, 0, 0, 0);
         int ticks = JjCommon.control(caster, t, 60);
+        ItadoriNet.cena(level, t, ItadoriNet.ALMA, 1, t.position(), dir, ticks, 0);
         PowerLogic.seal(t, ticks);
         Vec3 c = Combat.center(t);
-        DbCommon.hit(level, c, 1.2f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
+        ItadoriNet.velho(() -> {
+            SubNet.send(level, Jj2Net.ITA_SOUL, t.getId(), t.position(), Vec3.ZERO, 0, 0, 0);
+            SubNet.send(level, Jj2Net.ITA_RIP, t.getId(), t.position(), dir, 0, 0, 0);
+            DbCommon.hit(level, c, 1.2f, com.starkinhon.battlegroundsmod.power.powers.sub.db.Db.WHITE);
+        });
         MoveSound.loose(level, c, ModSounds.ITADORI_ALMA_ARRANCA);
         if (caster instanceof Player player) {
             SubCommon.warn(player, "itadori.alma", Math.round(ticks / 20f));
@@ -917,7 +991,8 @@ public final class Itadori {
             if (guard.broken() || !caster.isAlive()) {
                 return;
             }
-            SubNet.send(level, Jj2Net.ITA_VEINS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0);
+            ItadoriNet.velho(() -> SubNet.send(level, Jj2Net.ITA_VEINS, caster.getId(), caster.position(), Vec3.ZERO, 0, 0, 0));
+            ItadoriNet.cena(level, caster, ItadoriNet.ESCAMA, 0, caster.position(), caster.getLookAngle(), 0, 0);
             SubCommon.setState(caster, ESCAMA, ticks);
             caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, ticks, 1, false, false));
             caster.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, ticks, 2, false, false));
