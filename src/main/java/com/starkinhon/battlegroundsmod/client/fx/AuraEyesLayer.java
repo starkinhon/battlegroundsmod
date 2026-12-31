@@ -24,5 +24,7 @@ public class AuraEyesLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         NrFx.recordEyes(entity, poseStack, getParentModel().head);
         // Madara's Mangekyo in the skin's own eyes, and the shapes the Izanami leaves behind
         com.starkinhon.battlegroundsmod.client.fx.ult.Olhos.corpo(entity, poseStack, getParentModel());
+        // the Sage Mode's, painted on the face
+        com.starkinhon.battlegroundsmod.client.fx.ult.NarutoCorpo.olhos(entity, poseStack, getParentModel(), buffer, packedLight);
     }
 }

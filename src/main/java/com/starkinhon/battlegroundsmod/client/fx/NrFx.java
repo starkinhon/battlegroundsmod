@@ -318,6 +318,41 @@ public final class NrFx {
         }
     }
 
+    // ---------- for the new look of Naruto's moves (client/fx/ult) ----------
+
+    // Where one of the server's balls, discs or shurikens is now, between its last two ticks; null when it is over.
+    public static Vec3 ponto(int kind, int id, float partial) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null || f.endAt >= 0) {
+            return null;
+        }
+        Iterator<Vec3> it = f.trail.descendingIterator();
+        Vec3 agora = it.next(), antes = it.hasNext() ? it.next() : agora;
+        return antes.lerp(agora, Mth.clamp(ScreenFx.now() - f.updated + partial, 0, 1));
+    }
+
+    // How open the Sage's eyes of this one are, 0 to 1.
+    public static float sabio(int id) {
+        Fx f = TRACKED.isEmpty() ? null : TRACKED.get(key(SubNet.EYES, id));
+        if (f == null || (int) f.b != 0) {
+            return 0;
+        }
+        double now = ScreenFx.now();
+        return smooth((float) (now - f.born) / 2) * (f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f)));
+    }
+
+    // The false rocks standing now (the ground under each).
+    public static List<Vec3> pedras() {
+        List<Vec3> l = List.of();
+        for (Fx f : TRACKED.values()) {
+            if (f.kind == SubNet.HENGE && f.a < 0.5f && f.endAt < 0) {
+                l = l.isEmpty() ? new ArrayList<>() : l;
+                l.add(f.pos);
+            }
+        }
+        return l;
+    }
+
     static void draw(double now, float partial) {
         boolean glow = DbFx.pass;
         if (glow) {
@@ -355,7 +390,11 @@ public final class NrFx {
                 }
             }
         }
+        boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : TRACKED.values()) {
+            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || f.kind == SubNet.EYES && (int) f.b == 0)) {
+                continue;
+            }
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
             if (out <= 0) {
