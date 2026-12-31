@@ -173,7 +173,7 @@ final class X1Menu {
     static void chamada(X1Arte a, boolean mouse) {
         BOTOES.clear();
         String de = X1Client.convite;
-        String um = X1Arte.tr("chamou", de), dois = X1Arte.tr(X1Client.conviteTam == X1Client.TORNEIO ? "chamou2_torneio" : X1Client.conviteTam == X1Client.GAUNTLET ? "chamou2_gauntlet" : X1Client.conviteTam > 1 ? "chamou2_" + X1Client.conviteTam : "chamou2");
+        String um = X1Arte.tr("chamou", de), dois = X1Arte.tr(X1Client.conviteTam == 0 ? "chamou2_torneio" : X1Client.conviteTam > 1 ? "chamou2_" + X1Client.conviteTam : "chamou2");
         float w = Math.max(202, a.p.larg(um) + 72), e = X1Arte.passa(X1Client.desde(X1Client.conviteAt) / 320, 1.4f), x = a.x1 - (w + 12 + a.lado) * e, y = a.y0 + 12 + a.fora;
         int[] r = X1Arte.fichas().get(X1Arte.indice("madara")).r();
         a.p.caixa(X1Arte.TINTA, x - 3, y - 3, w + 6, 60);
@@ -229,9 +229,7 @@ final class X1Menu {
         for (float[] b : BOTOES) {
             if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) {
                 a.toca(b[4] == 0 ? "liga" : "fecha", -7);
-                if (X1Client.conviteTam == X1Client.GAUNTLET) {
-                    GauntletClient.manda(b[4] == 0 ? com.starkinhon.battlegroundsmod.challenge.Gauntlet.ACEITAR : com.starkinhon.battlegroundsmod.challenge.Gauntlet.RECUSAR);
-                } else if (X1Client.conviteTam == X1Client.TORNEIO) {
+                if (X1Client.conviteTam == 0) {
                     TorneioClient.manda(b[4] == 0 ? com.starkinhon.battlegroundsmod.challenge.Torneio.ACEITAR : com.starkinhon.battlegroundsmod.challenge.Torneio.RECUSAR);
                 } else {
                     X1Client.manda(b[4] == 0 ? X1.ACCEPT : X1.DECLINE, X1Client.convite);
