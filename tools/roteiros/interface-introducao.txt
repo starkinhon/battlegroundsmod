@@ -1,0 +1,81 @@
+# A introdução sem jogar: a pergunta, as lições, o lugar, a fala e o alvo do canto.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-introducao
+espera 30
+devc fechar
+devc janela 1920 1080
+/gamemode creative
+/gamerule sendCommandFeedback false
+/soul escolher madara
+/tp @s 900 -60 900 0 0
+devc chat off
+espera 20
+/devc beira intro ask - 1 0
+espera 30
+devc print icon/i01-pergunta
+devc alvo iq_sim
+espera 10
+devc print icon/i02-pergunta
+devc janela 2560 1080
+espera 14
+devc print icon/i03-ultra
+devc janela 1280 1009
+espera 14
+devc print icon/i04-1009
+devc janela 1920 1080
+devc fechar
+/devc beira intro card golpes 0 0
+espera 22
+devc print icon/i05-golpes
+espera 5
+devc print icon/i06-golpes
+devc fechar
+/devc beira intro card movimento 0 0
+espera 22
+devc print icon/i07-movimento
+devc fechar
+/devc beira intro card defesa 0 0
+espera 22
+devc print icon/i08-defesa
+devc fechar
+/devc beira intro card katon 0 0
+espera 22
+devc print icon/i09-katon
+devc fechar
+/devc beira intro card alma 0 0
+espera 22
+devc print icon/i10-alma
+devc fechar
+/devc beira intro card aereo 0 0
+espera 22
+devc print icon/i11-aereo
+devc janela 1280 1009
+espera 10
+devc print icon/i12-1009
+devc janela 1280 720
+espera 10
+devc print icon/i13-720
+devc fechar
+/devc beira intro card voo 0 0
+espera 22
+devc print icon/i14-voo
+devc janela 1920 1080
+devc fechar
+/devc beira intro title vale 80 0
+espera 30
+devc print icon/i15-vale
+espera 70
+/devc beira intro title shibuya 80 0
+/devc beira intro goal siga_gojo 0 1
+espera 30
+devc print icon/i16-shibuya
+espera 70
+/devc beira intro goal combo 2 5
+/devc beira intro say dica1 100 0
+espera 60
+devc print icon/i17-fala
+/devc beira intro goal combo 5 5
+espera 6
+devc print icon/i18-alvo
+espera 60
+/devc beira intro clear - 0 0
+sair

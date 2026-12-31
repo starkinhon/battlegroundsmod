@@ -5,7 +5,7 @@ package com.starkinhon.battlegroundsmod.client.ui;
 import com.mojang.blaze3d.platform.NativeImage;
 
 // A small picture painted pixel by pixel in memory (the web preview's R and P, with alpha blending), turned into a
-// texture once and then drawn with one blit (client/ui/Art). Used for the paper, wood, plastic and folders of the
+// texture once and then drawn with one blit. Used for the paper, wood, plastic and folders of the
 // universe themed screens, which would cost thousands of fills a frame if painted live.
 public final class Canvas {
     public final int w, h;

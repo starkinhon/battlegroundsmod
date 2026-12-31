@@ -209,7 +209,7 @@ public class SoulsSettingsScreen extends Screen {
             }));
             list.add(new Opt("rpg", offOn, () -> b(FxConfig.hudRpg()), v -> FxConfig.set(FxConfig.HUD_RPG, v == 1)));
             list.add(new Opt("hints", offOn, () -> b(FxConfig.hints()), v -> FxConfig.set(FxConfig.HINTS, v == 1)));
-            // the Diário's light and the first-time tips (DiarioTutorial, FirstTips) show once per PC; this brings them back
+            // the Diário's light and the first-time tips (x1/Diario, FirstTips) show once per PC; this brings them back
             list.add(new Opt("hints_again", labels("seen", "again"), () -> FxConfig.anySeen() ? 0 : 1, v -> {
                 if (v == 1) {
                     FxConfig.resetSeen();
