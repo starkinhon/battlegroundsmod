@@ -83,7 +83,7 @@ public final class UniverseItems {
             Map.entry("chapeu_cogumelo", "naruto"), Map.entry("petala_carnivora", "naruto"),
             Map.entry("petala_carnivora_pintada", "naruto"), Map.entry("boca_carnivora", "naruto"),
             Map.entry("folhas_podres", "naruto"), Map.entry("raizes_expostas", "naruto"), Map.entry("cogumelo_brilhante", "naruto"),
-            Map.entry("camada_de_areia", "naruto"), Map.entry("capim_seco", "naruto"),
+            Map.entry("camada_de_areia", "naruto"), Map.entry("camada_de_areia_dourada", "naruto"), Map.entry("capim_seco", "naruto"),
             Map.entry("folhas_de_pinheiro", "naruto"), Map.entry("folhas_de_pinheiro_escura", "naruto"), Map.entry("corda", "naruto"),
             Map.entry("metal_da_chuva", "naruto"), Map.entry("metal_da_chuva_escuro", "naruto"), Map.entry("anel_de_metal", "naruto"),
             Map.entry("ferrugem", "naruto"), Map.entry("ferrugem_clara", "naruto"),
@@ -113,6 +113,10 @@ public final class UniverseItems {
     // The universe id, or null for general/other items.
     public static String universe(Item item) {
         String id = BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (id.endsWith("_cheia")) {
+            // a closed leaf goes with the leaf it closes (the cherry's pink is only closed)
+            id = id.equals("folhas_de_sakura_rosa_cheia") ? "folhas_de_sakura_clara" : id.substring(0, id.length() - "_cheia".length());
+        }
         String found = ITEMS.get(id);
         if (found != null) {
             return found;

@@ -91,7 +91,9 @@ public final class FlorestaNegraGen {
             tube(w, from, mid, R * 0.55, R * 0.35, BARK);
             tube(w, mid, end, R * 0.35, 0.4, BARK);
             tips.add(end);
-            tips.add(mid);
+            if (!w.full) {
+                tips.add(mid);
+            }
         }
         tips.add(p3(top[0], top[1] + 1, top[2]));
         // the dead one keeps only its dry branches, a hole in the crown where a thread of light comes in
@@ -99,6 +101,22 @@ public final class FlorestaNegraGen {
             for (double[] tp : tips) {
                 double tx = tp[0], ty = tp[1], tz = tp[2];
                 double rx = rng.range(3.2, 5.0) * (size == 2 ? 1.2 : 1), ry = rng.range(1.6, 2.6);
+                if (w.full) {
+                    boolean violet = hash3(ox, 5, oz, seed) < 0.14;
+                    CrownGen.head(w::set, tx, ty, tz, rx * 1.12, ry * 0.9, 0.35, seed + 7, violet ? LEAF_VIOLET : LEAF2, violet ? LEAF_VIOLET : LEAF, LEAF);
+                    for (int i = 0; i < 2; i++) {
+                        double a = hash3(floor(tx), i, floor(tz), seed + 9) * 6.283, l = rx * (0.35 + 0.6 * hash3(floor(tx), i + 9, floor(tz), seed + 9));
+                        int vx = floor(tx + cos(a) * l), vz = floor(tz + sin(a) * l), vy = floor(ty);
+                        while (vy > ty - 6 && w.get(vx, vy, vz) != 0) {
+                            vy--;
+                        }
+                        int len = 2 + floor(hash3(vx, 4, vz, seed + 9) * 9);
+                        for (int k = 0; k < len && vy - k > oy + 2; k++) {
+                            w.set(vx, vy - k, vz, VINE);
+                        }
+                    }
+                    continue;
+                }
                 for (int dx = -6; dx <= 6; dx++) {
                     for (int dy = -3; dy <= 3; dy++) {
                         for (int dz = -6; dz <= 6; dz++) {
@@ -127,7 +145,7 @@ public final class FlorestaNegraGen {
             }
         }
         // eyes on the trunk: pairs side by side (sometimes three) 2 to 4 up, looking out
-        if (rng.next() < 0.16) {
+        if (rng.next() < (w.full ? 0.3 : 0.16)) {
             double a = rng.range(0, Math.PI * 2);
             int ey = oy + rng.nextInt(2, 4);
             int ex = floor(ox + 0.5 + cos(a) * (R + 0.6)), ez = floor(oz + 0.5 + sin(a) * (R + 0.6));

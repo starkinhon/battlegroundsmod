@@ -61,6 +61,8 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT;
+        SoulsLand land = SoulsWorld.land(level.getLevel()); // the worlds with the new land wear the biome's new look; null in an older one
+        boolean full = land != null;
         int sea = generator.getSeaLevel() - 1;
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
@@ -78,7 +80,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                     continue;
                 }
                 any = true;
-                if (h < sea || !level.getBlockState(pos.set(x, h + 1, z)).getFluidState().isEmpty()) {
+                if (full || h < sea || !level.getBlockState(pos.set(x, h + 1, z)).getFluidState().isEmpty()) {
                     continue;
                 }
                 if (!level.getBlockState(pos.set(x, h, z)).is(BlockTags.DIRT)) {
@@ -109,6 +111,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
 
         // 2. The black trees: every grid spot whose tree can reach the chunk, in the preview's order.
         TemploGen.Vox w = new TemploGen.Vox(x0, z0, x1, z1);
+        w.full = full;
         int tr = FlorestaNegraGen.TREE_REACH;
         for (int gx = Math.floorDiv(x0 - tr - 6, 6) * 6; gx <= x1 + tr; gx += 6) {
             for (int gz = Math.floorDiv(z0 - tr - 6, 6) * 6; gz <= z1 + tr; gz += 6) {
@@ -117,8 +120,9 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                     continue;
                 }
                 int h = ground.applyAsInt(s[0], s[1]);
-                if (h < sea + 1 || FlorestaNegraGen.groundTop(s[0], s[1], seed) == FlorestaNegraGen.BLACK_WATER
-                        || !biomeAt(generator, random, s[0], h, s[1])) {
+                if (h < sea + 1 || !full && FlorestaNegraGen.groundTop(s[0], s[1], seed) == FlorestaNegraGen.BLACK_WATER
+                        || !biomeAt(generator, random, s[0], h, s[1])
+                        || full && (JjkGen.hash3(s[0], 8, s[1], seed) > .74 || Looks.slope(land, s[0], s[1]) > 5)) {
                     continue;
                 }
                 FlorestaNegraGen.tree(w, s[0], h, s[1], seed);
@@ -129,6 +133,9 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
         for (int x = x0 - 2; x <= x1 + 2; x++) {
             for (int z = z0 - 2; z <= z1 + 2; z++) {
                 int sc = FlorestaNegraGen.scatterAt(x, z, seed);
+                if (full && sc == FlorestaNegraGen.SCATTER_NONE && JjkGen.hash3(x, 10, z, seed + 30) < .16 && JjkGen.valueNoise(x, z, seed + 44, 9) > .62) {
+                    sc = FlorestaNegraGen.SCATTER_FUNGUS;
+                }
                 if (sc == FlorestaNegraGen.SCATTER_NONE || kept(x, z, lairs)) {
                     continue;
                 }
@@ -136,7 +143,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                     continue;
                 }
                 int h = ground.applyAsInt(x, z);
-                if (h < sea + 1 || w.get(x, h + 1, z) != 0 || FlorestaNegraGen.groundTop(x, z, seed) == FlorestaNegraGen.BLACK_WATER
+                if (h < sea + 1 || w.get(x, h + 1, z) != 0 || !full && FlorestaNegraGen.groundTop(x, z, seed) == FlorestaNegraGen.BLACK_WATER
                         || !biomeAt(generator, random, x, h, z)) {
                     continue;
                 }
@@ -156,7 +163,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                     continue;
                 }
                 int h = ground.applyAsInt(lm[0], lm[1]);
-                if (h < sea + 1 || !biomeAt(generator, random, lm[0], h, lm[1])) {
+                if (h < sea + 1 || !biomeAt(generator, random, lm[0], h, lm[1]) || full && Looks.slope(land, lm[0], lm[1]) > 3) {
                     continue;
                 }
                 FlorestaNegraGen.placeLandmark(w, lm, ground, seed);
@@ -207,7 +214,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
             if (soft(t) && !open) {
                 return; // leaves and plants only grow into the air, as the preview's set
             }
-            edges.set(level, pos, block(t), 2);
+            edges.set(level, pos, full ? Looks.closed(block(t)) : block(t), 2);
         });
         edges.apply(level, 2);
         return true;
@@ -243,6 +250,17 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                 if (JjkGen.hash3(ci, 61, cj, seed) > 0.45) {
                     return NONE;
                 }
+                SoulsLand land = SoulsWorld.land(generator, random);
+                for (int t = 0; land != null && t < 14; t++) {
+                    int x = ci * LAIR_CELL + 50 + JjkGen.floor(JjkGen.hash3(ci, 212 + t, cj, seed) * (LAIR_CELL - 100));
+                    int z = cj * LAIR_CELL + 50 + JjkGen.floor(JjkGen.hash3(ci, 312 + t, cj, seed) * (LAIR_CELL - 100));
+                    if (Looks.level(land, SoulsLand.BLACK, x, z, FlorestaNegraGen.LAIR_KEEP, 9, 1, 40)) {
+                        return new int[] {x, z};
+                    }
+                }
+                if (land != null) {
+                    return NONE;
+                }
                 int cx = ci * LAIR_CELL + 70 + JjkGen.floor(JjkGen.hash3(ci, 62, cj, seed) * (LAIR_CELL - 140));
                 int cz = cj * LAIR_CELL + 70 + JjkGen.floor(JjkGen.hash3(ci, 63, cj, seed) * (LAIR_CELL - 140));
                 int gy = spot.applyAsInt(cx, cz);
@@ -263,6 +281,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
             }
             return LAIRS.get(key, () -> {
                 TemploGen.Vox v = new TemploGen.Vox();
+                v.full = SoulsWorld.land(generator, random) != null;
                 int ls = JjkGen.hashInt(ci, cj, 61, seed);
                 FlorestaNegraGen.lair(v, site[0], site[1], ground, ls, false);
                 return new Built(v.pack(), site[0], site[1], ls);
@@ -280,6 +299,19 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
             for (int cj = Math.floorDiv(p.z0() - r, LAIR_CELL); cj <= Math.floorDiv(p.z1() + r, LAIR_CELL); cj++) {
                 lair(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(), ground, spot,
                         p.maxY());
+            }
+        }
+    }
+
+    // The lairs near a box, for what grows round them (SoulsLooksFeature): {x, z, how far to keep}.
+    static void sites(Ahead.Place p, int reach, List<int[]> out) {
+        for (int ci = Math.floorDiv(p.x0() - reach, LAIR_CELL); ci <= Math.floorDiv(p.x1() + reach, LAIR_CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - reach, LAIR_CELL); cj <= Math.floorDiv(p.z1() + reach, LAIR_CELL); cj++) {
+                Built b = lair(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(),
+                        (x, z) -> p.height(x, z) - 1, (x, z) -> p.spot(x, z) - 1, p.maxY());
+                if (b != null) {
+                    out.add(new int[] {b.cx(), b.cz(), 46});
+                }
             }
         }
     }
