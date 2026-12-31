@@ -58,6 +58,7 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         IntBinaryOperator ground = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z);
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z); // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
         // 1. The ground.
@@ -97,7 +98,7 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
         }
 
         // 2. Towers, stumps and pipes.
-        List<RainGen.Obj> objs = RainGen.objectsNear(x0, z0, x1, z1, seed, o -> goodKept(o, worldKey, generator, random, ground, sea));
+        List<RainGen.Obj> objs = RainGen.objectsNear(x0, z0, x1, z1, seed, o -> goodKept(o, worldKey, generator, random, spot, sea));
         objs.sort((a, b) -> Integer.compare(order(a), order(b)));
         for (RainGen.Obj o : objs) {
             int foot = o.kind() == RainGen.Kind.LINK ? 0 : ground.applyAsInt(o.x(), o.z());
@@ -168,6 +169,12 @@ public final class RainVillageFeature extends Feature<NoneFeatureConfiguration> 
             case RainGen.SPIKE -> ModBlocks.RAIN_SPIKE.get().defaultBlockState();
             default -> Blocks.STONE.defaultBlockState();
         };
+    }
+
+    // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
+    static void ahead(Ahead.Place p) {
+        RainGen.objectsNear(p.x0(), p.z0(), p.x1(), p.z1(), p.worldKey() ^ 0x0A3E6A,
+                o -> goodKept(o, p.worldKey(), p.generator(), p.random(), p::spot, p.generator().getSeaLevel()));
     }
 
     private static int[] voxels(RainGen.Obj o, int foot, IntBinaryOperator ground) {

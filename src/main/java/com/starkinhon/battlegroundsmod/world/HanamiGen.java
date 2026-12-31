@@ -68,6 +68,10 @@ public final class HanamiGen {
         for (int a = -ri; a <= ri; a++) {
             for (int b = -rj; b <= rj; b++) {
                 for (int c = -ri; c <= ri; c++) {
+                    // (outside the box: see FlorestaNegraGen.blackTree)
+                    if (!w.in(cx + a, cz + c)) {
+                        continue;
+                    }
                     double d = hypot(a / rx, b / ry, c / rx) + (hash3(cx + a, cy + b, cz + c, seed) - 0.5) * 0.45;
                     if (d > 1) {
                         continue;

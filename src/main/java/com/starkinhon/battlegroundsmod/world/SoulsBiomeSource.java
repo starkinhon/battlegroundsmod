@@ -118,8 +118,13 @@ public final class SoulsBiomeSource extends BiomeSource {
     // The band and biome of every patch looked at, per world (the key holds the world's salt): a patch is asked for
     // hundreds of times while its chunks generate.
     private final Map<Long, Integer> patches = new ConcurrentHashMap<>();
-    // The last world's sampler and salt (compared by identity: the sampler's own equals walks its whole noise tree).
-    private volatile Object[] lastSalt = {null, 0L};
+    // The last sampler each thread asked with and its world's salt (compared by identity: the sampler's own equals walks its
+    // whole noise tree). Per thread: every chunk comes with a sampler of its own, and with one memory for all of them the
+    // chunks made at the same time kept throwing each other's out, the salt worked out again for almost every point.
+    private record Salt(java.lang.ref.WeakReference<Climate.Sampler> sampler, long salt) {
+    }
+
+    private static final ThreadLocal<Salt> LAST_SALT = new ThreadLocal<>();
 
     private SoulsBiomeSource(HolderGetter<Biome> biomes) {
         List<Pair<Climate.ParameterPoint, Holder<Biome>>> points = new ArrayList<>();
@@ -213,12 +218,12 @@ public final class SoulsBiomeSource extends BiomeSource {
 
     // A number of the world's own (from its noise: the biome source does not know the seed), so the patches differ per world.
     private long salt(Climate.Sampler sampler) {
-        Object[] last = lastSalt;
-        if (last[0] == sampler) {
-            return (Long) last[1];
+        Salt last = LAST_SALT.get();
+        if (last != null && last.sampler().refersTo(sampler)) {
+            return last.salt();
         }
         long salt = saltOf(sampler);
-        lastSalt = new Object[] {sampler, salt};
+        LAST_SALT.set(new Salt(new java.lang.ref.WeakReference<>(sampler), salt));
         return salt;
     }
 
@@ -302,21 +307,23 @@ public final class SoulsBiomeSource extends BiomeSource {
     // The patch a block column belongs to: the nearest cell point to the column, the column bent by the weirdness noise.
     private int patchAt(Climate.Sampler sampler, int x, int z) {
         long salt = salt(sampler);
-        long[] last = LAST_COLUMN.get();
-        if (last[0] == x && last[1] == z && last[2] == salt && last[4] == 1) {
-            return (int) last[3];
+        long[] cache = PATCH_COLUMNS.get();
+        int slot = ((x >> 2) & 15 | ((z >> 2) & 15) << 4) * 4;
+        if (cache[slot] == x && cache[slot + 1] == z && cache[slot + 2] == salt && cache[slot + 3] != 0) {
+            return (int) cache[slot + 3] - 1;
         }
         int patch = findPatch(sampler, salt, x, z);
-        last[0] = x;
-        last[1] = z;
-        last[2] = salt;
-        last[3] = patch;
-        last[4] = 1;
+        cache[slot] = x;
+        cache[slot + 1] = z;
+        cache[slot + 2] = salt;
+        cache[slot + 3] = patch + 1;
         return patch;
     }
 
-    // The last column each thread asked about (x, z, salt, patch, set): a chunk asks for every quart up a column in a row.
-    private static final ThreadLocal<long[]> LAST_COLUMN = ThreadLocal.withInitial(() -> new long[5]);
+    // The last columns each thread asked about (x, z, salt, patch + 1), 256 slots by the column's low bits: a chunk asks
+    // for all its 16 columns at one height, then all of them again at the next, 96 times. With only the last column kept,
+    // the patch was worked out again every time: two thirds of what a chunk's biomes cost.
+    private static final ThreadLocal<long[]> PATCH_COLUMNS = ThreadLocal.withInitial(() -> new long[256 * 4]);
 
     private int findPatch(Climate.Sampler sampler, long salt, int x, int z) {
         long[] cell = nearestCell(sampler, salt, x, z);
