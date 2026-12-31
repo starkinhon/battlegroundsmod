@@ -23,6 +23,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -1004,7 +1005,7 @@ public final class FlorestaAirFx {
         // eyes, the fungi and the light shafts stay
         boolean amb = FxConfig.ambient();
         if (amb) {
-            renderMist(area, last, cam, t, fade);
+            renderMist(area, last, cam, event.getFrustum(), t, fade);
         }
         renderBreath(area, last, cam, fade);
         if (amb) {
@@ -1094,7 +1095,17 @@ public final class FlorestaAirFx {
     // the mist: soft flat discs lying on the ground (no edge, no seam or triangle showing), in 3 heights
     private static final double[][] LAYERS = {{0.3, 0.42, 0.06, 2.6}, {1.0, 0.26, 0.1, 3.2}, {2.0, 0.13, 0.15, 3.8}};
 
-    private static void renderMist(VertexConsumer out, PoseStack.Pose last, Vec3 cam, double t, float fade) {
+    // the mist's discs have 10 sides
+    private static final double[] COS = new double[11], SIN = new double[11];
+
+    static {
+        for (int q = 0; q <= 10; q++) {
+            COS[q] = Math.cos(q / 10.0 * Math.PI * 2);
+            SIN[q] = Math.sin(q / 10.0 * Math.PI * 2);
+        }
+    }
+
+    private static void renderMist(VertexConsumer out, PoseStack.Pose last, Vec3 cam, Frustum view, double t, float fade) {
         if (mistX == Integer.MIN_VALUE) {
             return;
         }
@@ -1112,6 +1123,9 @@ public final class FlorestaAirFx {
                     // each disc in a slightly drawn place (fixed for the cell), so it doesn't make a grid
                     double jx = (hsh(i + mistX, j + mistZ + L * 7) - 0.5) * 2, jz = (hsh(j + mistZ, i + mistX - L * 7) - 0.5) * 2;
                     double x = mistX + i + jx, z = mistZ + j + jz, y = gp.y + hgt;
+                    if (!FxView.sees(view, x, y, z, rad)) {
+                        continue;
+                    }
                     double m = vnoise(x * 0.09 + t * sp, z * 0.09 - t * sp * 0.6) * 0.6 + vnoise(x * 0.23 - t * sp * 1.4, z * 0.23 + t * sp * 0.4) * 0.4;
                     double k = clamp01((m - 0.25) / 0.5);
                     k = k * k * (3 - 2 * k);
@@ -1121,15 +1135,12 @@ public final class FlorestaAirFx {
                     if (a < 0.004) {
                         continue;
                     }
-                    double px = x + rad, pz = z;
-                    for (int q = 1; q <= 10; q++) {
-                        double ang = q / 10.0 * Math.PI * 2, nx = x + Math.cos(ang) * rad, nz = z + Math.sin(ang) * rad;
+                    // two slices of the disc in each quad (middle, edge, edge, edge)
+                    for (int q = 0; q < 10; q += 2) {
                         v(out, last, cam, x, y, z, r, g, b, (float) a);
-                        v(out, last, cam, px, y, pz, r, g, b, 0);
-                        v(out, last, cam, nx, y, nz, r, g, b, 0);
-                        v(out, last, cam, nx, y, nz, r, g, b, 0);
-                        px = nx;
-                        pz = nz;
+                        v(out, last, cam, x + COS[q] * rad, y, z + SIN[q] * rad, r, g, b, 0);
+                        v(out, last, cam, x + COS[q + 1] * rad, y, z + SIN[q + 1] * rad, r, g, b, 0);
+                        v(out, last, cam, x + COS[q + 2] * rad, y, z + SIN[q + 2] * rad, r, g, b, 0);
                     }
                 }
             }
