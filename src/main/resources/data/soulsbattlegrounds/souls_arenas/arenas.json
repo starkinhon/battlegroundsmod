@@ -94,26 +94,35 @@
   "nome": "Colina Sokyoku"
  },
  "choso": {
-  "R": 39,
-  "altura": 7,
+  "R": 110,
+  "altura": 31,
   "jogador": [
-   -18,
    0,
-   3
+   1,
+   28
   ],
   "desafiante": [
-   18,
    0,
-   3
+   1,
+   -28
   ],
   "neblina": [
-   30,
-   110
+   110,
+   340
   ],
   "noite": true,
-  "minY": -35,
-  "maxY": 177,
-  "nome": "Plataforma do metrô"
+  "minY": -42,
+  "maxY": 36,
+  "nome": "Estação de Shibuya, subsolo",
+  "queda": -48,
+  "clara": true,
+  "fechada": true,
+  "luzMinima": 8,
+  "luz": [
+   0.95,
+   1,
+   1
+  ]
  },
  "freeza": {
   "R": 110,
@@ -261,29 +270,29 @@
   "maxY": 31,
   "nome": "Salão das preliminares"
  },
- "inumaki": {
-  "R": 54,
-  "altura": 40,
+ "intro_metro": {
+  "R": 39,
+  "altura": 7,
   "jogador": [
+   -18,
    0,
-   1,
-   26
+   3
   ],
   "desafiante": [
+   18,
    0,
-   1,
-   -24
+   3
   ],
   "neblina": [
-   70,
-   210
+   30,
+   110
   ],
-  "noite": false,
-  "minY": -34,
-  "maxY": 46,
-  "nome": "Escola Jujutsu de Tóquio"
+  "noite": true,
+  "minY": -35,
+  "maxY": 177,
+  "nome": "Plataforma do metrô"
  },
- "itadori": {
+ "intro_shibuya": {
   "R": 54,
   "altura": 40,
   "jogador": [
@@ -304,6 +313,57 @@
   "minY": -59,
   "maxY": 81,
   "nome": "Cruzamento de Shibuya"
+ },
+ "inumaki": {
+  "R": 110,
+  "altura": 90,
+  "jogador": [
+   0,
+   1,
+   28
+  ],
+  "desafiante": [
+   0,
+   1,
+   -28
+  ],
+  "neblina": [
+   205,
+   480
+  ],
+  "noite": false,
+  "minY": -42,
+  "maxY": 108,
+  "nome": "Escola Jujutsu de Tóquio",
+  "queda": -48
+ },
+ "itadori": {
+  "R": 110,
+  "altura": 90,
+  "jogador": [
+   0,
+   1,
+   28
+  ],
+  "desafiante": [
+   0,
+   1,
+   -28
+  ],
+  "neblina": [
+   150,
+   420
+  ],
+  "noite": false,
+  "minY": -42,
+  "maxY": 40,
+  "nome": "Colégio Sugisawa à noite",
+  "queda": -48,
+  "luz": [
+   0.6,
+   0.74,
+   0.82
+  ]
  },
  "jinwoo": {
   "R": 92,
@@ -512,48 +572,63 @@
   "queda": -48
  },
  "miwa": {
-  "R": 54,
-  "altura": 40,
+  "R": 110,
+  "altura": 90,
   "jogador": [
    0,
    1,
-   26
+   28
   ],
   "desafiante": [
    0,
    1,
-   -24
+   -28
+  ],
+  "neblina": [
+   215,
+   480
+  ],
+  "noite": false,
+  "minY": -42,
+  "maxY": 76,
+  "nome": "Escola Jujutsu de Kyoto",
+  "queda": -48,
+  "luz": [
+   1,
+   0.97,
+   0.93
+  ]
+ },
+ "nanami": {
+  "R": 110,
+  "altura": 50,
+  "jogador": [
+   0,
+   1,
+   28
+  ],
+  "desafiante": [
+   0,
+   1,
+   -28
   ],
   "neblina": [
    70,
-   210
+   260
   ],
-  "noite": false,
-  "minY": -34,
-  "maxY": 46,
-  "nome": "Escola Jujutsu de Kyoto"
- },
- "nanami": {
-  "R": 42,
-  "altura": 12,
-  "jogador": [
-   0,
-   1,
-   16
-  ],
-  "desafiante": [
-   0,
-   1,
-   -16
-  ],
-  "neblina": [
-   25,
-   100
-  ],
-  "noite": false,
-  "minY": -34,
-  "maxY": 17,
-  "nome": "Esgoto"
+  "noite": true,
+  "minY": -42,
+  "maxY": 62,
+  "nome": "Esgoto do Mahito",
+  "queda": -48,
+  "clara": true,
+  "fechada": true,
+  "luzMinima": 8,
+  "luz": [
+   0.86,
+   0.97,
+   0.9
+  ]
  },
  "naruto": {
   "R": 60,
@@ -578,26 +653,32 @@
   "nome": "Estádio das finais"
  },
  "nobara": {
-  "R": 57,
-  "altura": 13,
+  "R": 110,
+  "altura": 90,
   "jogador": [
-   -11,
+   0,
    1,
-   15
+   28
   ],
   "desafiante": [
-   13,
+   0,
    1,
-   -21
+   -28
   ],
   "neblina": [
-   60,
-   200
+   140,
+   420
   ],
   "noite": false,
-  "minY": -34,
-  "maxY": 20,
-  "nome": "Ponte Yasohachi"
+  "minY": -42,
+  "maxY": 96,
+  "nome": "Vale da ponte Yasohachi",
+  "queda": -48,
+  "luz": [
+   0.62,
+   0.6,
+   0.9
+  ]
  },
  "pain": {
   "R": 99,
@@ -780,26 +861,32 @@
   "clara": true
  },
  "todo": {
-  "R": 54,
-  "altura": 34,
+  "R": 110,
+  "altura": 90,
   "jogador": [
+   0,
    1,
-   1,
-   24
+   28
   ],
   "desafiante": [
    0,
    1,
-   -22
+   -28
   ],
   "neblina": [
-   30,
-   120
+   130,
+   400
   ],
   "noite": false,
-  "minY": -36,
-  "maxY": 50,
-  "nome": "Floresta do intercâmbio"
+  "minY": -42,
+  "maxY": 75,
+  "nome": "Floresta do intercâmbio",
+  "queda": -48,
+  "luz": [
+   1.0,
+   0.86,
+   0.72
+  ]
  },
  "vale_do_fim": {
   "R": 80,

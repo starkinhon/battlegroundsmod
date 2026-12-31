@@ -225,7 +225,7 @@ def lamps(g, ok, layers, level=14, near=113):
                 if abs(q - R - .5) > 3 and ok(x, z) and g.a[x - lo[0], y - lo[1], z - lo[2]] == 0: g.a[x - lo[0], y - lo[1], z - lo[2]] = lamp
 
 def closed(L, **m):
-    base = dict(skyLight=0, clara=True, luzAlvo=(0, 14), flutua=[(-300, -300, -300, 300, 300, 300)]); base.update(m); return end(L, **base)
+    base = dict(skyLight=0, clara=True, luzMinima=8, luzAlvo=(0, 14), flutua=[(-300, -300, -300, 300, 300, 300)]); base.update(m); return end(L, **base)
 
 def esgoto():
     L = Land(9420, 66); g = L.g; rng = g.rng; I = g.id; X, Z, r, a = L.X, L.Z, L.r, L.a; n1, n2, n3 = L.n(40, 3, 1), L.n(13, 3, 2), L.n(5, 2, 3)
