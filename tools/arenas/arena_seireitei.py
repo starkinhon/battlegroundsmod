@@ -153,7 +153,7 @@ def colina():
                ceu=['#0d4fa8', '#cfe0ea'], neblina=[150, 360], tints=dict(grass=(112, 168, 72), foliage=(74, 138, 58), water=(63, 118, 228)))
 
 # ---- Rukia ------------------------------------------------------------------------------------------------------------
-SNOW, PACK, BLUE, SLAB, RIME, LIT = 'snow_block', S + 'gelo_de_hakka', S + 'gelo_de_hakka_fundo', S + 'laje_congelada', S + 'laje_com_geada', S + 'gelo_aceso'
+SNOW, PACK, BLUE, SLAB, RIME, LIT, GLOW = 'snow_block', S + 'gelo_de_hakka', S + 'gelo_de_hakka_fundo', S + 'laje_congelada', S + 'laje_com_geada', S + 'gelo_aceso', S + 'neve_acesa'
 
 def crystal(g, p, d, q, n, mats=(SNOW, PACK, BLUE, BLUE)):
     """A six sided crystal of ice: from p along d, n long, radius q, its end cut to a point; every face its own tone."""
@@ -273,12 +273,12 @@ def geada():
         if g.get(x, L.at(x, z) + 2, z) is None and not (abs(x) < 15 and z < 0): burst(x, z, int(rng.integers(3, 6)), rng.uniform(7, 17), L.at(x, z))
     # Hakka no Togame: the white column at the end of the avenue and its disc, hung with needles
     px, pz, dy = 0, -166, 112
-    g.fill((px - 34, 0, pz - 34), (px + 34, 40, pz + 34), lambda X, Y, Z: np.hypot(X - px - .5, Z - pz - .5) < 4.6 + 26 * np.exp(-Y / 7.5) + 1.6 * np.sin(np.arctan2(Z - pz, X - px) * 11 + Y * .1) * np.exp(-Y / 16), lambda X, Y, Z, ax: np.where(np.sin(np.arctan2(Z - pz, X - px) * 11 + Y * .1) < -.45, g.id(LIT), g.id(SNOW)))
-    g.fill((px - 9, 1, pz - 9), (px + 9, 174, pz + 9), lambda X, Y, Z: np.hypot(X - px - .5, Z - pz - .5) < 4.8 + 1.0 * np.sin(np.arctan2(Z - pz, X - px) * 6) - np.clip(Y - 128, 0, 60) * .075, lambda X, Y, Z, ax: np.where(np.sin(np.arctan2(Z - pz, X - px) * 6) < -.35, g.id(LIT), g.id(SNOW)))
+    g.fill((px - 34, 0, pz - 34), (px + 34, 40, pz + 34), lambda X, Y, Z: np.hypot(X - px - .5, Z - pz - .5) < 4.6 + 26 * np.exp(-Y / 7.5) + 1.6 * np.sin(np.arctan2(Z - pz, X - px) * 11 + Y * .1) * np.exp(-Y / 16), lambda X, Y, Z, ax: np.where(np.sin(np.arctan2(Z - pz, X - px) * 11 + Y * .1) < -.45, g.id(LIT), g.id(GLOW)))
+    g.fill((px - 9, 1, pz - 9), (px + 9, 174, pz + 9), lambda X, Y, Z: np.hypot(X - px - .5, Z - pz - .5) < 4.8 + 1.0 * np.sin(np.arctan2(Z - pz, X - px) * 6) - np.clip(Y - 128, 0, 60) * .075, lambda X, Y, Z, ax: np.where(np.sin(np.arctan2(Z - pz, X - px) * 6) < -.35, g.id(LIT), g.id(GLOW)))
     dn = fbm(L.xs, np.array([0.]), L.xs, 2.6, 2, 9425)[:, 0, :]; X2, Z2 = X, Z; q = np.hypot(X - px - .5, Z - pz - .5); D = 44
     for y in range(dy - 16, dy + 3):
         m = q < D - (y - dy) * 1.5 if y >= dy else (q < D) & (dy - y < 2.2 + np.clip((q - 14) / 28, 0, 1) * (6 + 17 * np.clip(dn + .12, 0, 1))) & (dy - y < 3 + (D - q) * 4)
-        pl = g.a[:, y - g.lo[1], :]; m = m & (pl == 0) & (r < 211); ray = np.sin(np.arctan2(Z2 - pz, X2 - px) * 12) > .80; pl[m] = np.where((y < dy) & ray & (q < D - 3), g.id(LIT), np.where((dy - y > 4) & (dn < .28), g.id(PACK), g.id(SNOW)))[m]
+        pl = g.a[:, y - g.lo[1], :]; m = m & (pl == 0) & (r < 211); ray = np.sin(np.arctan2(Z2 - pz, X2 - px) * 12) > .80; pl[m] = np.where((y < dy) & ray & (q < D - 3), g.id(LIT), np.where(y >= dy, g.id(SNOW), g.id(GLOW)))[m]
     return end(L, universo='bleach', personagem='Rukia', lugar='Seireitei congelada', nome='Seireitei congelada',
                canon='A cidade dos Quincy que tomou o lugar da Seireitei, congelada pelo Hakka no Togame contra o Äs Nödt: fachadas góticas debaixo do gelo, a coluna branca com o disco e a flor de gelo no chão da praça.',
                ceu=['#0d0208', '#4f94c4'], luz=[.84, .93, 1.0], neblina=[120, 330], tints=dict(grass=(150, 190, 210), foliage=(150, 190, 210), water=(90, 160, 220)))

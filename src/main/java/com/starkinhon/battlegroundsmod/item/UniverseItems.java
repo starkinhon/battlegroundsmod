@@ -97,7 +97,7 @@ public final class UniverseItems {
             Map.entry("selo_de_papel", "naruto"), Map.entry("fio_de_chakra", "naruto"),
             Map.entry("petala_gigante", "naruto"), Map.entry("petala_gigante_ponta", "naruto"), Map.entry("miolo_de_flor", "naruto"),
             // Bleach: a cidade congelada da Rukia.
-            Map.entry("gelo_de_hakka", "bleach"), Map.entry("gelo_de_hakka_fundo", "bleach"), Map.entry("gelo_aceso", "bleach"),
+            Map.entry("gelo_de_hakka", "bleach"), Map.entry("gelo_de_hakka_fundo", "bleach"), Map.entry("gelo_aceso", "bleach"), Map.entry("neve_acesa", "bleach"),
             Map.entry("laje_congelada", "bleach"), Map.entry("laje_com_geada", "bleach"),
             // Jujutsu: Templos Antigos.
             Map.entry("madeira_vermelha", "jujutsu"), Map.entry("laca_preta", "jujutsu"), Map.entry("cascalho_branco", "jujutsu"),

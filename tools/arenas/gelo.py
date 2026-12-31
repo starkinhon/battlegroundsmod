@@ -1,4 +1,4 @@
-# gelo.py: draws the five blocks of the frozen city (all our own pixels) and writes texture, model and blockstate
+# gelo.py: draws the six blocks of the frozen city (all our own pixels) and writes texture, model and blockstate
 import json, os, numpy as np
 from PIL import Image
 A = os.path.join(os.path.dirname(__file__), '../../src/main/resources/assets/soulsbattlegrounds/')
@@ -22,4 +22,6 @@ draw('gelo_de_hakka', 3, (184, 212, 232), (216, 235, 247), [(3, 1, .35), (12, -1
 draw('gelo_de_hakka_fundo', 5, (112, 152, 192), (150, 187, 219), [(6, 1, .4), (13, 1, .55), (4, -1, .5)], (206, 230, 246))
 draw('laje_congelada', 8, (62, 78, 99), (78, 96, 119), [(9, 2, .62)], (118, 144, 170))
 draw('laje_com_geada', 9, (92, 114, 139), (124, 149, 175), [(5, -1, .6)], (178, 204, 224), 1.35)
-draw('gelo_aceso', 11, (150, 214, 250), (206, 240, 255), [(3, 1, .4), (11, -1, .5)], (246, 254, 255))                # shines: light 12 in the game
+# these two shine by themselves and light nothing around: the game's block light is yellow, it would dirty the snow
+draw('gelo_aceso', 11, (112, 186, 236), (160, 216, 248), [(3, 1, .4), (11, -1, .5)], (246, 254, 255))
+draw('neve_acesa', 12, (190, 211, 227), (212, 228, 240), [], (255, 255, 255))

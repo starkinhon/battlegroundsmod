@@ -21,7 +21,7 @@ espera 20
 /tp @s ~ ~ ~ 0 -8
 espera 20
 /devc print bl/byakuya_sul
-/devc camera fixa 25684 128 8284 138 20
+/devc camera fixa 24660 128 8284 138 20
 espera 80
 /devc print bl/byakuya_geral
 /devc camera jogador
@@ -56,7 +56,7 @@ espera 20
 /tp @s ~ ~ ~ 0 -8
 espera 20
 /devc print bl/rukia_sul
-/devc camera fixa 24660 128 8284 138 20
+/devc camera fixa 23636 128 8284 138 20
 espera 80
 /devc print bl/rukia_geral
 /devc camera jogador
