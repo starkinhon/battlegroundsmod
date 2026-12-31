@@ -90,6 +90,7 @@ public final class UltGl {
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
             "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
+            "ch_gota", "ch_poeira", "ch_espinho", "ch_lencol", "ch_jato", "ch_bola", "ch_fios", "ch_poca", "ch_orbes", "ch_agulha", "ch_corda", "ch_garra", "ch_cortina", "ch_meteoro", "ch_rabo", "ch_marca",
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
             "it_luz", "it_brilho", "it_raio", "it_nucleo", "it_anel", "it_tesoura", "it_costura", "it_sangue", "it_bola", "it_alma", "it_veia", "it_saia", "it_torrao",
             "mw_agua", "mw_beirada", "mw_talho", "mw_fio", "mw_esteira", "mw_corte", "mw_vaza", "mw_bainha", "mw_gota", "mw_reflexo", "mw_lamina",

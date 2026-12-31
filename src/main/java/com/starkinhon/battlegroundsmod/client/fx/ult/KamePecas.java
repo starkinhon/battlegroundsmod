@@ -42,8 +42,13 @@ final class KamePecas {
         private final Matrix4f m = new Matrix4f(), volta = new Matrix4f();
 
         Espaco poe(Vector3f o, float rx, float rz) {
+            return poe(o, rx, rz, 1);
+        }
+
+        // s: how much bigger than the page's.
+        Espaco poe(Vector3f o, float rx, float rz, float s) {
             // columns: the page's x, y and z
-            m.set(rz, 0, -rx, 0, 0, 1, 0, 0, rx, 0, rz, 0, o.x, o.y, o.z, 1);
+            m.set(rz * s, 0, -rx * s, 0, 0, s, 0, 0, rx * s, 0, rz * s, 0, o.x, o.y, o.z, 1);
             m.invert(volta);
             return this;
         }
@@ -120,12 +125,17 @@ final class KamePecas {
 
     static final class Casca {
         private final String shader;
-        private final int nu, nv, nc;
+        private final int nu, nv, nc, modo;
         private Mesh m;
         final Vals u = new Vals();
 
         Casca(String shader, int nu, int nv, int nc) {
+            this(shader, nu, nv, nc, UltGl.DUAS);
+        }
+
+        Casca(String shader, int nu, int nv, int nc, int modo) {
             this.shader = shader;
+            this.modo = modo;
             this.nu = nu;
             this.nv = nv;
             this.nc = nc;
@@ -143,7 +153,7 @@ final class KamePecas {
             if (e != null) {
                 e.olha(a, com);
             }
-            a.desenha(shader, m, 0, UltGl.DUAS, com);
+            a.desenha(shader, m, 0, modo, com);
         }
 
         void livra() {
