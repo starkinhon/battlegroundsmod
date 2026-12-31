@@ -1,5 +1,5 @@
-# Combate aéreo refeito: combo parte 2: os golpes do mob e a troca de socos.
-# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2-mob
+# Combate aéreo refeito: defesa, parry e parry no agarrão contra os golpes do mob.
+# Mundo SoulsAereo (técnica voo aprendida). gradlew runClient -Pmundo=SoulsAereo -Proteiro=combate-aereo-v2-defesa
 /devc fechar
 /dev soltar
 /kill @e[type=!player]
