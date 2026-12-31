@@ -431,12 +431,12 @@ public final class SoulsLand {
         return best;
     }
 
-    // Whether a column is on a place's level ground.
+    // Whether a column is on a place's level ground, or so near that a yard's square corner would cut a tree down there.
     boolean built(int x, int z) {
-        for (int i = Math.floorDiv(x - 50, CELL); i <= Math.floorDiv(x + 50, CELL); i++) {
-            for (int k = Math.floorDiv(z - 50, CELL); k <= Math.floorDiv(z + 50, CELL); k++) {
+        for (int i = Math.floorDiv(x - 60, CELL); i <= Math.floorDiv(x + 60, CELL); i++) {
+            for (int k = Math.floorDiv(z - 60, CELL); k <= Math.floorDiv(z + 60, CELL); k++) {
                 Spot s = spot(i, k);
-                if (s != null && Math.hypot(x - s.x, z - s.z) < s.radius) {
+                if (s != null && Math.hypot(x - s.x, z - s.z) < s.radius + 8) {
                     return true;
                 }
             }
