@@ -145,7 +145,7 @@ final class AtoRaiju extends AtoKakashi {
         boolean sai = nasce >= 0;
         // before the hand hits the ground there is nothing to let go of
         float vivo = cortado() && !sai ? Math.max(0, 1 - th / .12f) : 1, dm = ticks(morde);
-        NrFx.Ponto o = NrFx.ponto(SubNet.KK_HOUND, cao, UltCena.parcial());
+        NrFx.Fluxo o = NrFx.fluxo(SubNet.KK_HOUND, cao, UltCena.parcial());
         if (o != null) {
             ha = !o.fim();
             if (ha) {

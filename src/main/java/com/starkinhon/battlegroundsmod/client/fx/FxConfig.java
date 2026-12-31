@@ -132,6 +132,10 @@ public final class FxConfig {
             .comment("The skills column on the right one GUI scale smaller (at GUI scale 4 it looks like scale 3).")
             .define("compactSkillColumn", false);
 
+    public static final ModConfigSpec.BooleanValue HUD_RPG = BUILDER
+            .comment("Life and food as slanted bars instead of Minecraft's hearts and food.")
+            .define("hudRpg", false);
+
     // The mod's own combat camera (client/ShoulderCam, Stark 2026-12-03): over the shoulder in place of the F5 back view.
     // Off with Shoulder Surfing installed (that one runs).
     public static final ModConfigSpec.BooleanValue COMBAT_CAMERA = BUILDER
@@ -315,6 +319,10 @@ public final class FxConfig {
 
     public static boolean cooldownNumbers() {
         return on(COOLDOWN_NUMBERS);
+    }
+
+    public static boolean hudRpg() {
+        return on(HUD_RPG);
     }
 
     public static boolean compactColumn() {

@@ -120,7 +120,7 @@ public final class MapPlaces {
         if (level.getChunkSource().getGenerator() instanceof MapChunkGenerator drawn) {
             return drawn.mapName();
         }
-        // Namek's terrain is generated now (tools/biomes/namek.py), but its places and pads are still its map's
+        // Namek's land is generated (NamekGenerator), but its places and pads are still its map's
         return level.dimension() == NamekWorld.LEVEL ? NamekWorld.MAP : null;
     }
 
@@ -236,7 +236,7 @@ public final class MapPlaces {
     public static void start(ServerLevel level, Place place, boolean now) {
         String key = level.dimension().location() + "/" + place.id();
         Data data = data(level);
-        if (data.built.contains(place.id())) {
+        if (data.built.contains(place.id()) || old(level, place.id())) {
             return;
         }
         if (QUEUED.contains(key) && !now) {
@@ -317,6 +317,14 @@ public final class MapPlaces {
                 any = true;
             }
             return any;
+        }
+        if (put.turf()) {
+            // grass over the dirt or the rock a cut left bare
+            if (!level.getBlockState(put.pos()).isSolidRender(level, put.pos()) || !level.getBlockState(put.pos().above()).isAir()) {
+                return false;
+            }
+            set(level, put.pos(), put.state());
+            return true;
         }
         if (put.state().isAir() && level.getBlockState(put.pos()).isAir()) {
             return false;
@@ -404,6 +412,11 @@ public final class MapPlaces {
         }
     }
 
+    // A place of a Namek from before 2026-12-31 (NamekWorld.NOW): the building of then stays, and the new one is not put over it.
+    private static boolean old(ServerLevel level, String id) {
+        return id.endsWith(NamekWorld.NOW) && data(level).built.contains(id.substring(0, id.length() - NamekWorld.NOW.length()));
+    }
+
     public static boolean built(ServerLevel level, String id) {
         return data(level).built.contains(id);
     }
@@ -458,6 +471,9 @@ public final class MapPlaces {
             }
         }
         Place target = destMap == null || on.toPlace() == null ? null : place(destMap, on.toPlace());
+        if (NamekWorld.PAD_PLACE.equals(on.toPlace()) && built(dest, NamekWorld.OLD_PAD)) {
+            to = NamekWorld.besideOldPad();
+        }
         if (target != null) {
             start(dest, target, true);
         }

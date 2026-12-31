@@ -22,8 +22,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 
-// The survival inventory drawn as the crystal cluster in the soul's color (CrystalInventory). If that fails it returns
-// false and vanilla draws its own background. A row of buttons in the screen's top right corner picks dark slots, light slots or Minecraft's
+// The survival inventory in the soul's color (CrystalInventory). If that fails it returns
+// false and vanilla draws its own background. A row of buttons in the screen's top left corner picks the dark one, the light one or Minecraft's
 // default look. require = 0: if the methods ever change, the vanilla inventory stays.
 @Mixin(InventoryScreen.class)
 public abstract class InventoryScreenMixin extends EffectRenderingInventoryScreen<InventoryMenu> {
@@ -65,7 +65,6 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
             this.battlegrounds$recipeButton.setPosition(this.leftPos + TierInventoryInfo.RECIPE_X, this.topPos + TierInventoryInfo.RECIPE_Y);
         }
         if (CrystalInventory.renderBg(graphics, this.leftPos, this.topPos, mouseX, mouseY, this.menu)) {
-            TierInventoryInfo.draw(graphics, this.leftPos, this.topPos);
             ci.cancel();
         }
     }
@@ -76,11 +75,10 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
         TierInventoryInfo.draw(graphics, this.leftPos, this.topPos);
     }
 
-    // The "Crafting" title in the soul style color: light on the dark plate, dark on the light one.
+    // The soul's inventory has no "Crafting" title.
     @Inject(method = "renderLabels", at = @At("HEAD"), cancellable = true, require = 0)
-    private void battlegrounds$lightTitle(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void battlegrounds$noTitle(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
         if (CrystalInventory.active()) {
-            graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, CrystalInventory.labelColor(), CrystalInventory.labelShadow());
             ci.cancel();
         }
     }

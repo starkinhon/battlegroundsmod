@@ -7,6 +7,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 import com.starkinhon.battlegroundsmod.ModAttachments;
+import com.starkinhon.battlegroundsmod.client.x1.LutaArte;
 import com.starkinhon.battlegroundsmod.power.PowerData;
 import com.starkinhon.battlegroundsmod.skill.StaminaSpec;
 
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 // The attack stamina bar (combat/Stamina). Third person (front or back): a curved bar floating on the right of the
 // player, facing the camera, like a ")" that empties from the top down. First person: a straight bar on the left
-// side of the screen. White (Stark 2026-11-21, web preview "Barra de estamina branca"): a cool white gradient, thin
+// side of the screen (x1/LutaArte). White (Stark 2026-11-21, web preview "Barra de estamina branca"): a cool white gradient, thin
 // dark outline, glassy track, soft glow, a lit tip and a mark every 25%; the curve's ends taper. Blinks light red when
 // low, dark red filling back up while exhausted. A faded white trail shows what was just spent. Full and out of combat
 // it fades out. Values in padrao.estamina.json ("barra").
@@ -112,7 +113,7 @@ public final class StaminaBar {
         }
         float spark = 0.5f + 0.5f * Mth.sin(time * 5);
         if (minecraft.options.getCameraType().isFirstPerson()) {
-            side(graphics, spec, fill, exhausted, spark);
+            LutaArte.estamina(graphics, shown, trail, exhausted, target * 100 < spec.baixaAbaixoDePct(), alpha);
         } else if (captured) {
             float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
             arc(graphics, player, player.getPosition(partial), spec, fill, exhausted, spark);
@@ -125,42 +126,6 @@ public final class StaminaBar {
 
     private static final int OUTLINE = 0x06080C;
     private static final int COOL = 0xD6E0EE;
-
-    // First person: straight bar on the left, filled from the bottom.
-    private static void side(GuiGraphics graphics, StaminaSpec.Barra spec, int fill, boolean exhausted, float spark) {
-        float h = spec.primeiraPessoaAltura();
-        float w = spec.primeiraPessoaLargura();
-        float x = spec.primeiraPessoaX();
-        float top = graphics.guiHeight() / 2f - h / 2;
-        float bottom = top + h;
-        // Thin dark outline and a glassy track with a light left edge.
-        GuiDraw.rect(graphics, x - 1, top - 1, x + w + 1, bottom + 1, a(158, OUTLINE));
-        GuiDraw.rect(graphics, x, top, x + w, bottom, a(26, 0xFFFFFF));
-        GuiDraw.rect(graphics, x, top, x + 1, bottom, a(46, 0xFFFFFF));
-        if (trail > shown) {
-            GuiDraw.rect(graphics, x, bottom - h * trail, x + w, bottom - h * shown, a(97, 0xFFFFFF));
-        }
-        if (shown > 0) {
-            float y = bottom - h * shown;
-            // Soft glow, then the fill: white on the left, cool on the right.
-            GuiDraw.rect(graphics, x - 3, y - 2, x + w + 3, bottom + 2, a(exhausted ? 10 : 18, fill));
-            GuiDraw.rect(graphics, x - 2, y - 1, x + w + 2, bottom + 1, a(exhausted ? 15 : 31, fill));
-            int cool = GuiDraw.mix(fill, COOL, 0.7f);
-            GuiDraw.quad(graphics, x, y, x, bottom, x + w, bottom, x + w, y, a(255, fill), a(255, fill), a(255, cool), a(255, cool));
-            // The lit tip, a little wider than the bar, and a spark blinking on it.
-            GuiDraw.rect(graphics, x - 1, y, x + w + 1, Math.min(bottom, y + 1), a(255, 0xFFFFFF));
-            if (!exhausted) {
-                int s = a(Math.round(90 + 140 * spark), 0xFFFFFF);
-                GuiDraw.rect(graphics, x + w / 2 - 0.5f, y - 3, x + w / 2 + 0.5f, y - 1, s);
-                GuiDraw.rect(graphics, x + w / 2 - 0.5f, y + 2, x + w / 2 + 0.5f, y + 3, s);
-            }
-        }
-        // A mark every 25%.
-        for (int k = 1; k < 4; k++) {
-            float yy = Math.round(bottom - h * k / 4f);
-            GuiDraw.rect(graphics, x, yy, x + w, yy + 1, a(115, OUTLINE));
-        }
-    }
 
     // Third person: the curve beside the body, drawn in world space and projected, so it sizes with the distance. The
     // ends taper a little.

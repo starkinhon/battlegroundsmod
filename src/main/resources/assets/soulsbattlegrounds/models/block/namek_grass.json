@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "soulsbattlegrounds:block/namek_grass_top", "side": "soulsbattlegrounds:block/namek_grass_side", "bottom": "soulsbattlegrounds:block/namek_rock"}}

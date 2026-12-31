@@ -40,7 +40,7 @@ final class GokuPecas {
         return new Vector3f((float) x, (float) y, (float) z);
     }
 
-    private static Mesh fita(int n) {
+    static Mesh fita(int n) {
         float[] p = new float[(n + 1) * 6];
         int[] ix = new int[n * 6];
         for (int i = 0, q = 0; i <= n; i++) {
@@ -435,6 +435,33 @@ final class GokuPecas {
             a.desenha("kr_silhueta", malha(), 0, UltGl.ALFA, new Vals().set("uC", p.x, p.y, p.z).set("uSil", k));
             RenderSystem.polygonOffset(0, 0);
             RenderSystem.disablePolygonOffset();
+        }
+
+        // The copy the Sharingan leaves (Sasuke), moved by desloca: k 0 whole, 1 gone, torn from corte on.
+        void vulto(UltAto a, float k, float forte, Vector3f corte, Vector3f desloca) {
+            if (k <= 0 || k >= 1) {
+                return;
+            }
+            UltGl.texture("uSkin", pele);
+            a.desenha("sk_vulto", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde).add(desloca))).set("uVida", k).set("uForte", forte)
+                    .set("uCorte", corte.x, corte.y, corte.z).set("uCorA", .34f, .015f, .03f).set("uCorB", 1.25f, .10f, .12f));
+        }
+
+        // Current running over the skin; so: only round this point (x, y, z, radius), 0 = all of him.
+        void corrente(UltAto a, float t, float k, float gor, float... so) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_corrente", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", gor).set("uForte", k).set("uK", t)
+                        .set("uSo", so.length == 4 ? so : new float[4]));
+            }
+        }
+
+        // The thin red line round whoever the Sharingan read.
+        void marca(UltAto a, float t, float k) {
+            if (k > .01f) {
+                UltGl.texture("uSkin", pele);
+                a.desenha("sk_marca", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uGor", .028f).set("uForte", k).set("uK", t));
+            }
         }
 
         // A line of light round him: the same body a little bigger, only what sticks out behind it.

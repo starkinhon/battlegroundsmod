@@ -372,7 +372,8 @@ public final class UltCena {
         double now = agora();
         AtoGoku a = null;
         for (UltAto x : ATOS) {
-            if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f)) {
+            if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO)) {
                 a = g;
             }
         }
@@ -386,7 +387,7 @@ public final class UltCena {
         if (fase == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.CORTOU) {
             a.corta(now);
         } else {
-            // another level of the Kaioken goes on with the act that is up
+            // another level of the Kaioken (or puff of a clone's smoke) goes on with the act that is up
             a.fase(fase == 0 ? 2 : fase, pos, dir, b, c);
         }
     }
@@ -531,6 +532,43 @@ public final class UltCena {
         return p;
     }
 
+    // Naruto's moves: how a body turns and shakes in them (null = as it stands), his meditation, the stones they lift.
+    static org.joml.Quaternionf giraNaruto(Entity e, float parcial) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                org.joml.Quaternionf q = a instanceof AtoNaruto n ? n.corpo(e, parcial) : null;
+                if (q != null) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
+    static Vector3f tremeNaruto(Entity e) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                Vector3f q = a instanceof AtoNaruto n ? n.treme(e) : null;
+                if (q != null) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
+    static AtoSabio sabio(int id) {
+        return acha(AtoSabio.class, id);
+    }
+
+    static void pedrasNaruto(Vec3 cam) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoNaruto n) {
+                n.pedras(cam);
+            }
+        }
+    }
+
     // Is this ball, disc, beam or aura of the server's drawn by one of his moves now?
     public static boolean guarda(int kind, int id) {
         if (ATOS.isEmpty() || apagado || !on()) {
@@ -542,6 +580,28 @@ public final class UltCena {
             }
         }
         return false;
+    }
+
+    // The effects of Sasuke's that carry an id of their own (SasukeNet.daCena): true = his new look took this one.
+    public static boolean sasuke(int kind, int id, Vec3 pos, float b, float c) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSasuke s && s.recebe(kind, id, pos, b, c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The Chidori went through this one: the Senbon that held them lets go.
+    static void solta(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSenbon s) {
+                s.solta(id);
+            }
+        }
     }
 
     // How much bigger than itself one of his moves draws this one now (the Psycho Bomb swells it from inside).

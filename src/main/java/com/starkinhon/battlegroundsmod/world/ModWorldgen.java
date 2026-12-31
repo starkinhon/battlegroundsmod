@@ -52,12 +52,6 @@ public final class ModWorldgen {
     // The Montanhas Paozu: the karst spires (worldgen/placed_feature/karst_spire).
     public static final Supplier<KarstSpireFeature> KARST_SPIRE = FEATURES.register("karst_spire",
             () -> new KarstSpireFeature(NoneFeatureConfiguration.CODEC));
-    // Namek's rock towers and trees (worldgen/placed_feature/namek_spire, namek_tree; tools/biomes/namek.py).
-    public static final Supplier<NamekSpireFeature> NAMEK_SPIRE = FEATURES.register("namek_spire",
-            () -> new NamekSpireFeature(NoneFeatureConfiguration.CODEC));
-    public static final Supplier<NamekTreeFeature> NAMEK_TREE = FEATURES.register("namek_tree",
-            () -> new NamekTreeFeature(NoneFeatureConfiguration.CODEC));
-
     // The woods of the Floresta da Folha: its giant and medium trees, logs, bushes and ground, chunk by chunk
     // (worldgen/placed_feature/leaf_forest; LeafTreeGen).
     public static final Supplier<LeafForestFeature> LEAF_FOREST = FEATURES.register("leaf_forest",
@@ -150,6 +144,7 @@ public final class ModWorldgen {
     }
 
     public static final Supplier<MapCodec<MapChunkGenerator>> MAP = CHUNK_GENERATORS.register("map", () -> MapChunkGenerator.CODEC);
+    public static final Supplier<MapCodec<NamekGenerator>> NAMEK_LAND = CHUNK_GENERATORS.register("namek", () -> NamekGenerator.CODEC);
     public static final Supplier<MapCodec<MapBiomeSource>> MAP_BIOMES = BIOME_SOURCES.register("map", () -> MapBiomeSource.CODEC);
     // The "Souls" world type's overworld: only the universe biomes (worldgen/world_preset/souls.json, SoulsWorld).
     public static final Supplier<MapCodec<SoulsBiomeSource>> SOULS_BIOMES = BIOME_SOURCES.register("souls", () -> SoulsBiomeSource.CODEC);

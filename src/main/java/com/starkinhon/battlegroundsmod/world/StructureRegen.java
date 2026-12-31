@@ -194,15 +194,9 @@ public final class StructureRegen {
             RETRY_AT.put(key, level.getGameTime() + RETRY * 10);
             return;
         }
-        // Namek's buildings sit on the ground found when they were built (NamekWorld.groundAt): made again later, the
-        // ground under them is the building itself. Their floor is kept when built, and the plan moved onto it; one
-        // built before that was kept is left alone (it would come back at the wrong height).
+        // (a floor kept from when a place was built, if it was at another height than its plan)
         Integer floor = data(level).floors.get(place.id());
         int dy = floor != null ? floor - build.y : 0;
-        if (floor == null && level.dimension() == NamekWorld.LEVEL && !NamekWorld.PAD_PLACE.equals(place.id())) {
-            RETRY_AT.put(key, Long.MAX_VALUE);
-            return;
-        }
         LongSet keep = NarutoSites.questSpots(level, place.id());
         LongArrayList pos = new LongArrayList();
         List<BlockState> state = new ArrayList<>();
@@ -225,7 +219,7 @@ public final class StructureRegen {
                 continue;
             }
             long at = dy == 0 ? put.pos().asLong() : BlockPos.asLong(put.pos().getX(), put.pos().getY() + dy, put.pos().getZ());
-            if (!seen.add(at) || put.fill() || put.down() || keep.contains(at)) {
+            if (!seen.add(at) || put.fill() || put.down() || put.turf() || keep.contains(at)) {
                 continue;
             }
             pos.add(at);

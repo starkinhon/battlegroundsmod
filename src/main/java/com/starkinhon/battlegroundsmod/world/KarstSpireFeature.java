@@ -35,6 +35,9 @@ public final class KarstSpireFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
+        if (WorldSites.homeNear(level.getLevel(), origin.getX(), origin.getZ(), 84)) {
+            return false;
+        }
         int ground = Integer.MAX_VALUE;
         for (int dx = -4; dx <= 4; dx += 4) {
             for (int dz = -4; dz <= 4; dz += 4) {

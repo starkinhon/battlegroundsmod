@@ -1,0 +1,23 @@
+# A HUD nova e a pausa dentro de uma luta do X1: com a barra do X1 na tela a coluna fica sem nome, e a pausa tem o Desistir.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-x1
+espera 20
+devc janela 1920 1080
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot madara bills bills
+espera fase 5 1800
+espera 160
+devc print ix1/01-luta
+devc tecla shift 30
+espera 16
+devc print ix1/02-shift
+espera 30
+devc pausa
+espera 40
+devc print ix1/03-pausa
+devc alvo botao desistir
+espera 4
+devc print ix1/04-desistir
+devc clique
+espera 60
+devc print ix1/05-saiu
+sair

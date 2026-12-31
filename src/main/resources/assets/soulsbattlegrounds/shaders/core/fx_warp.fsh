@@ -104,11 +104,13 @@ void main() {
             float r2 = r + f * q * 0.62 * gulp;
             vec2 u = d / max(len, 1.0e-5);
             u = vec2(u.x * cos(turn) - u.y * sin(turn), u.x * sin(turn) + u.y * cos(turn));
-            // what stands nearer than it (himself, his Susanoo) is never dragged into the spiral
+            // what stands nearer than it (himself, his Susanoo) is never dragged into the spiral: it takes the next bit of the arm
             vec2 to = u * r2 * size;
             if (DepthOn > 0.5) {
-                float near = max(away - radius * 0.3, 0.1);
-                to = mix(d, to, smoothstep(0.80, 1.02, behind(uv + (to - d) / vec2(aspect, 1.0)) / near));
+                float near = max(away - radius * 0.3, 0.1) * 0.6;
+                for (int k = 0; k < 6 && behind(uv + (to - d) / vec2(aspect, 1.0)) < near; k++) {
+                    to = k == 5 ? d : mat2(0.8776, 0.4794, -0.4794, 0.8776) * to;
+                }
             }
             kamuiOff += to - d;
             float a = atan(u.y, u.x);

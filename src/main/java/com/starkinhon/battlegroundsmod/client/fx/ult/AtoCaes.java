@@ -114,7 +114,7 @@ final class AtoCaes extends AtoKakashi {
     @Override
     void quadro(double agora) {
         volLiga = false;
-        NrFx.Ponto o = NrFx.ponto(SubNet.KK_SEAL, id, UltCena.parcial());
+        NrFx.Fluxo o = NrFx.fluxo(SubNet.KK_SEAL, id, UltCena.parcial());
         if (o != null && !o.fim() && pega < 0) {
             falou = t;
         }
