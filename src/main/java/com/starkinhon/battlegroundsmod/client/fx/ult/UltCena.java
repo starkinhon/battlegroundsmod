@@ -373,7 +373,7 @@ public final class UltCena {
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
-                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO)) {
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
                 a = g;
             }
         }
@@ -394,13 +394,13 @@ public final class UltCena {
 
     private static final java.util.Set<Integer> MOLDADOS = new java.util.HashSet<>();
 
-    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes.
+    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes. Kakashi's Kamui swallows them.
     public static void moldaPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         if (ATOS.isEmpty() || apagado || event.isCanceled()) {
             return;
         }
         for (UltAto x : ATOS) {
-            if (x instanceof AtoMestre a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+            if (x instanceof AtoGoku a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
                 MOLDADOS.add(event.getEntity().getId());
                 return;
             }
@@ -566,6 +566,27 @@ public final class UltCena {
 
     static AtoSabio sabio(int id) {
         return acha(AtoSabio.class, id);
+    }
+
+    // Shikamaru's: is his shadow out after somebody, and is this one of his papers, drawn by the new look?
+    static boolean sombra(int dono) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoShika s && s.dono == dono && s.corre()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean papel(int id, Vec3 pos) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                if (a instanceof AtoPapeis p && p.tem(id, pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     static void pedrasNaruto(Vec3 cam) {
@@ -1163,8 +1184,12 @@ public final class UltCena {
         }
     }
 
+    static boolean temAto(UltAto a) {
+        return ATOS.contains(a);
+    }
+
     // The newest one of a kind this person is still in the middle of.
-    private static <T extends UltAto> T acha(Class<T> tipo, int id) {
+    static <T extends UltAto> T acha(Class<T> tipo, int id) {
         for (int i = ATOS.size() - 1; i >= 0; i--) {
             if (ATOS.get(i).dono == id && tipo.isInstance(ATOS.get(i)) && !ATOS.get(i).cortado()) {
                 return tipo.cast(ATOS.get(i));

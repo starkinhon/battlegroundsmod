@@ -237,6 +237,9 @@ public final class ModBlocks {
     public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.KameSignBlock> KAME_SIGN = BLOCKS.register("letreiro_kame",
             () -> new com.starkinhon.battlegroundsmod.world.KameSignBlock(BlockBehaviour.Properties.ofFullCopy(
                     net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).noLootTable()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.CapsuleSignBlock> CAPSULE_SIGN = BLOCKS.register("letreiro_capsula",
+            () -> new com.starkinhon.battlegroundsmod.world.CapsuleSignBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).noLootTable()));
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES = fullLeaves("folhas_da_folha_cheia");
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES_LIGHT = fullLeaves("folhas_da_folha_clara_cheia");
     public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> NAMEK_LEAVES = fullLeaves("namek_leaves");

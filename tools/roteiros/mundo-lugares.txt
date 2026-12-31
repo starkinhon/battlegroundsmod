@@ -1,0 +1,30 @@
+# Os lugares de Dragon Ball da 2ª leva do Mundo Souls num mundo novo: acha, espera construir e tira um print de cada (runClient -PmundoTipo=soulsbattlegrounds:souls).
+espera 40
+soul intro pular
+devc fechar
+dev preparar
+gamemode spectator @s
+devc hud off
+espera 100
+soul estruturadb capsula
+espera 420
+devc print lugares/capsula
+soul estruturadb cell
+espera 420
+devc print lugares/cell
+soul estruturadb buu
+espera 420
+devc print lugares/buu
+soul estruturadb karin
+espera 420
+devc print lugares/karin
+soul estruturadb babidi
+espera 420
+devc print lugares/babidi
+soul estruturadb nave
+espera 420
+devc print lugares/nave
+soul estruturadb raditz
+espera 420
+devc print lugares/raditz
+sair
