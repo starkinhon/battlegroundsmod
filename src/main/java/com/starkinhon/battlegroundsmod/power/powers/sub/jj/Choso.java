@@ -636,7 +636,7 @@ public final class Choso {
                 // Clash de poderes (Stark 2026-11-21): a beam or a ball can stop it in the air; a hakaizinho erases it.
                 ball[0] = Destructible.trackClash(level, caster, from[0], 0.7,
                         () -> SubNet.send(level, SubNet.METEOR, id, ball[0].pos(), Vec3.ZERO, 0.7f, 0, 1))
-                        .hakai().clash(Clash.ESPECIAL, 0xC0141E, 10f)
+                        .hakai().clash(Clash.CARREGADO, 0xC0141E, 10f)
                         .clashDraw(p -> SubNet.send(level, SubNet.METEOR, id, p, Vec3.ZERO, 0.7f, 0, 0));
                 voice[0] = MoveSound.flying(level, from[0].lerp(goal[0], 0.5), ModSounds.CHOSO_MET_VOO, 1);
             }

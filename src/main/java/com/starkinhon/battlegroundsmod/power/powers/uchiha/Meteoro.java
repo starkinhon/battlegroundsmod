@@ -149,7 +149,7 @@ public final class Meteoro {
                             () -> Destructible.sendErase(level, skill, attack[0].pos(), attack[0].radius()))
                             // Clash de poderes (Stark 2026-11-21, "segurar o meteoro"): a beam or a ball can hold it up;
                             // winning blows it up in the sky, losing brings it down on you.
-                            .clash(Clash.DIVINA_ULT, 0xFF5020, 30f).clashFalls();
+                            .clash(Clash.ULT, 0xFF5020, 30f).clashFalls();
                 }
                 attack[0].move(center);
             }

@@ -142,7 +142,7 @@ public final class FzEpic {
                 FzNet.cena(level, caster, FzNet.BOLA, 1, to[0].add(0, -RB * 0.6, 0));
                 // Clash de poderes (Stark 2026-11-21): on its way down a beam or a ball can stop it, weight 2.2.
                 clash[0] = Destructible.trackClash(level, caster, bp[0], RB,
-                        () -> SubNet.send(level, SubNet.DEATH_BALL, ball, clash[0].pos(), Vec3.ZERO, (float) RB, 0, 1)).clash(Clash.BOSS, 0xFF4A30, 30f)
+                        () -> SubNet.send(level, SubNet.DEATH_BALL, ball, clash[0].pos(), Vec3.ZERO, (float) RB, 0, 1)).clash(Clash.ULT, 0xFF4A30, 30f)
                         .clashDraw(p -> SubNet.send(level, SubNet.DEATH_BALL, ball, p, Vec3.ZERO, (float) RB, 0, 0));
                 MoveSound.release(level, bola[0]);
                 MoveSound.loose(level, bp[0], ModSounds.FREEZA_TOTAL_SX_SOLTA);
