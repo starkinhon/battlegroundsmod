@@ -1,0 +1,15 @@
+# Modo X1 na cidade congelada da Rukia: a arena com mais coisa no meio.
+espera 20
+devc janela 1280 720
+effect give @s minecraft:resistance 6000 4 true
+soul x1 bot byakuya rukia rukia
+espera fase 5 1800
+espera 20
+devc print blx1/inicio
+espera 200
+devc print blx1/luta_01
+espera 240
+devc print blx1/luta_02
+data get entity @s Pos
+espera 20
+sair

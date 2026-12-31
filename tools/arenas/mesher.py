@@ -123,7 +123,7 @@ def variants(state):
 TRANSLUCENT_HINT = ('glass', 'ice', 'slime_block', 'honey_block', 'water')
 EMISSIVE = ('glowstone', 'sea_lantern', 'shroomlight', 'froglight', 'lantern', 'torch', 'lava', 'magma_block', 'fire',
             'jack_o_lantern', 'redstone_lamp[lit=true', 'end_rod', 'beacon', 'crying_obsidian', 'campfire',
-            'amethyst_cluster', 'glow_lichen', 'light_block', 'respawn_anchor', 'ochre_froglight', 'torneio_luz')
+            'amethyst_cluster', 'glow_lichen', 'light_block', 'respawn_anchor', 'ochre_froglight', 'torneio_luz', 'gelo_aceso', 'neve_acesa')
 
 def leafy(name):
     return 'leaves' in name or name.startswith('folhas') or name.startswith('folha_')

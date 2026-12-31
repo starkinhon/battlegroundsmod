@@ -1,0 +1,109 @@
+# As arenas do Byakuya e da Rukia: cada uma vazia (voce, sul, geral), a luta ate vencer, um poder que toma o ceu por cima
+# do ceu vivo e os recortes no livro.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-bleach
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamemode creative
+/gamerule sendCommandFeedback false
+espera 100
+/gamemode creative
+/soul desafios livre byakuya
+espera arena byakuya 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print bl/byakuya_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print bl/byakuya_sul
+/devc camera fixa 24660 128 8284 138 20
+espera 80
+/devc print bl/byakuya_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios ir byakuya
+espera arena byakuya 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print bl/byakuya_luta1
+espera 240
+/devc print bl/byakuya_luta2
+/damage @e[type=soulsbattlegrounds:byakuya,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print bl/byakuya_venceu
+espera 240
+/devc camera jogador
+/gamemode creative
+/soul desafios livre rukia
+espera arena rukia 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 20
+/devc print bl/rukia_voce
+/tp @s ~ ~ ~ 0 -8
+espera 20
+/devc print bl/rukia_sul
+/devc camera fixa 23636 128 8284 138 20
+espera 80
+/devc print bl/rukia_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/soul desafios ir rukia
+espera arena rukia 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print bl/rukia_luta1
+espera 240
+/devc print bl/rukia_luta2
+/damage @e[type=soulsbattlegrounds:rukia,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print bl/rukia_venceu
+espera 240
+/devc camera jogador
+/gamemode creative
+/soul semcooldown true
+/soul desafios livre rukia
+espera arena rukia 3600
+espera 200
+/devc hud off
+/tp @s ~ ~ ~ 180 -20
+/soul escolher uchiha_ghost
+espera 60
+/soul carregar
+/devc tecla shift 12
+espera 4
+/devc tecla v 4
+espera 60
+/devc print bl/ceu1
+espera 40
+/devc print bl/ceu2
+espera 200
+/devc print bl/ceu3
+/devc hud on
+/soul desafios sair
+espera 80
+/item replace entity @s hotbar.0 with soulsbattlegrounds:livro_desafios
+espera 20
+/devc tecla usar 2
+espera 120
+/devc print bl/livro
+/devc fechar
+sair
