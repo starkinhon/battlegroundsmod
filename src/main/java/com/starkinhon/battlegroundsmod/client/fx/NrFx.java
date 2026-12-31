@@ -92,6 +92,8 @@ public final class NrFx {
         final double born;
         double updated;
         double endAt = -1;
+        // the word before the last, for what is drawn between the two (Gaara's hand)
+        float a0, b0;
         final ArrayDeque<Vec3> trail = new ArrayDeque<>();
 
         Fx(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c, double now) {
@@ -141,6 +143,14 @@ public final class NrFx {
         };
     }
 
+    // What of Gaara's sand his new look draws (UltCena.gaara). The hand stays: it is sculpted, only its sand is new.
+    private static boolean areia(int kind) {
+        return switch (kind) {
+            case SubNet.GA_COFFIN, SubNet.GA_STREAM, SubNet.GA_PLAT, SubNet.GA_QUICK, SubNet.GA_WAVE, SubNet.SAND_WALL -> true;
+            default -> false;
+        };
+    }
+
     // Kinds that last a while on one message, following an entity (a = ticks, 0 stops).
     private static boolean timed(int kind) {
         return kind == SubNet.EYES || kind == SubNet.PARALYZE || kind == SubNet.CONFUSED;
@@ -148,6 +158,9 @@ public final class NrFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.GA_HAND || areia(kind)) {
+            com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.gaara(kind, id, pos, dir, a, b, c);
+        }
         if (kind == SubNet.GA_PLAT) {
             // sent every tick while it flies (b = 0); crumbling (b > 0) or gone (c = 1) it no longer carries him
             Minecraft mc = Minecraft.getInstance();
@@ -197,7 +210,12 @@ public final class NrFx {
             }
             if (f == null || f.endAt >= 0) {
                 f = new Fx(kind, id, pos, dir, a, b, c, now);
+                f.a0 = a;
+                f.b0 = b;
                 TRACKED.put(key(kind, id), f);
+            } else {
+                f.a0 = f.a;
+                f.b0 = f.b;
             }
             f.pos = pos;
             f.dir = dir;
@@ -358,9 +376,10 @@ public final class NrFx {
         if (glow) {
             prune(now);
         }
+        boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : SHOTS) {
             float age = (float) (now - f.born);
-            if (age < 0) {
+            if (age < 0 || f.kind == SubNet.SAND_WALL && novo) {
                 continue;
             }
             switch (f.kind) {
@@ -390,9 +409,8 @@ public final class NrFx {
                 }
             }
         }
-        boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : TRACKED.values()) {
-            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || f.kind == SubNet.EYES && (int) f.b == 0)) {
+            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || areia(f.kind) || f.kind == SubNet.EYES && (int) f.b == 0)) {
                 continue;
             }
             float age = (float) (now - f.born);
@@ -425,7 +443,7 @@ public final class NrFx {
                 case SubNet.KK_VORTEX -> bigVortex(f, age, out);
                 case SubNet.KK_SEAL -> seal(f, age, out);
                 case SubNet.KK_DOGS -> dogs(f, age, out);
-                case SubNet.GA_HAND -> gaHand(f, age, out);
+                case SubNet.GA_HAND -> gaHand(f, age, partial, out, novo);
                 case SubNet.GA_COFFIN -> gaCoffin(f, age, out);
                 case SubNet.GA_STREAM -> gaStream(f, age, out);
                 case SubNet.GA_PLAT -> gaPlat(f, age, partial, out);
@@ -1797,7 +1815,7 @@ public final class NrFx {
 
     // The hand sculpted out of sand (EscModel "mao_areia"): wrist at height wy, leaning forward, fingers closing, and the
     // forearm lying on a curve down to the mound it comes out of. Shown up to the height rise, crumbled by dis.
-    private static void sandHand(Matrix4f frame, float t, float wy, float lean, float[] curls, float rise, float dis, float bright) {
+    private static void sandHand(Matrix4f frame, float t, float wy, float lean, float[] curls, float rise, float dis, float bright, Vector3f moon) {
         EscModel m = EscModel.get("mao_areia");
         if (m == null) {
             return;
@@ -1842,6 +1860,7 @@ public final class NrFx {
             m.set("Desfaz", dis);
             m.set("Corre", 0.8f);
             m.set("Claro", bright);
+            m.set("Luar", moon.x, moon.y, moon.z);
             m.solid(0, 1, 0.020f, mat -> true);
         } catch (RuntimeException e) {
             m.fail(e);
@@ -1917,24 +1936,38 @@ public final class NrFx {
     // Z Sand Hand: palm, four fingers of three joints each its own size, the thumb, held to the ground by a forearm of sand
     // (the page's makeSandHand + place). pos = the ground under the wrist, dir = (lean, curl, wrist height in page units),
     // a = facing, b = crumble, c = -(how high it has come up + 1) or 1 gone.
-    private static void gaHand(Fx f, float t, float out) {
+    // novo: the sand round it is the new look's (AtoMao).
+    private static void gaHand(Fx f, float t, float partial, float out, boolean novo) {
         if (DbFx.pass) {
             return;
         }
-        Vector3f g = rel(f.pos);
-        Vector3f fwd = fwdOf(f.a);
+        float entre = Mth.clamp((float) (ScreenFx.now() - f.updated) + partial, 0, 1);
+        Vec3 onde = f.pos;
+        if (f.trail.size() > 1) {
+            Iterator<Vec3> it = f.trail.descendingIterator();
+            it.next();
+            onde = it.next().lerp(f.pos, entre);
+        }
+        // the hole it digs as it runs is not for it to fall into, and the night is on it as on the sand round it
+        float[] luz = novo ? com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.maoGaara(f.id) : null;
+        if (luz != null) {
+            onde = onde.add(0, luz[0], 0);
+        }
+        Vector3f g = rel(onde);
+        Vector3f fwd = fwdOf(f.a0 + (float) Math.IEEEremainder(f.a - f.a0, Math.PI * 2) * entre);
         float lean = (float) f.dir.x, curl = (float) f.dir.y, wy = (float) f.dir.z;
         float rise = f.c < 0 ? -f.c - 1 : 4;
-        float dis = Math.max(f.b, 1 - out);
+        float dis = Math.max(Mth.lerp(entre, f.b0, f.b), 1 - out);
         Matrix4f F = GaaraSand.frame(g, fwd);
         if (dis < 1) {
             SandHand h = SAND_HANDS.computeIfAbsent(f.id, id -> new SandHand());
             h.step(t, wy, lean, curl, rise);
-            sandHand(F, t, h.wy, h.lean, h.finger, rise, dis, com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 1, 0)));
+            float bright = luz == null ? com.starkinhon.battlegroundsmod.client.fx.hs.HsWood.bright(f.pos.add(0, 1, 0)) : luz[1];
+            sandHand(F, t, h.wy, h.lean, h.finger, rise, dis, bright, luz == null ? v(1, 1, 1) : v(luz[2], luz[3], luz[4]));
         }
         // sand pouring off it all the time
         double floor = f.pos.y;
-        if (dis < 1) {
+        if (dis < 1 && !novo) {
             for (int i = rate(rise < 3.9f ? 420 : 300); i > 0; i--) {
                 Vec3 p = world(F, (rnd() - 0.5f) * 1.8f, wy * (0.2f + 0.9f * rnd()), (rnd() - 0.2f) * 2);
                 GaaraSand.grain(p, new Vec3((rnd() - 0.5f) * 0.9, rise < 3.9f ? 2 + 3 * rnd() : -0.9, (rnd() - 0.5f) * 0.9), floor);
