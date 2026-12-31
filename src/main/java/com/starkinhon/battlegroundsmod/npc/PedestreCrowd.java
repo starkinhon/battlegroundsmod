@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Random;
 
 import com.starkinhon.battlegroundsmod.ModEntities;
+import com.starkinhon.battlegroundsmod.world.Loaded;
 import com.starkinhon.battlegroundsmod.world.ModWorldgen;
 import com.starkinhon.battlegroundsmod.world.ShibuyaFeature;
 import com.starkinhon.battlegroundsmod.world.ShibuyaGen;
@@ -188,7 +189,7 @@ public final class PedestreCrowd {
     // feet and head free.
     static boolean intact(ServerLevel level, int x, int z, int seed, int cityY) {
         BlockPos g = new BlockPos(x, cityY, z);
-        if (!level.isLoaded(g)) {
+        if (!Loaded.at(level, g)) {
             return false;
         }
         int t = ShibuyaGen.groundAt(x, z, seed);

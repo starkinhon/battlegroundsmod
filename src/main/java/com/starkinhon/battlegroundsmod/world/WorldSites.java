@@ -56,7 +56,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class WorldSites {
     private static final int CELL = SoulsLand.CELL;
     private static final int MARGIN = 80;
-    private static final double TRIGGER = 170;
+    // started from past what the player sees: its chunks are waited for now, and it should stand before they get there
+    private static final double TRIGGER = 240;
+    // one tower in 1200 blocks, the first the player comes by: which one is decided from as near as always
+    private static final double KARIN_TRIGGER = 170;
     private static final int LOOKOUT_Y = 281;
     private static final int LOOKOUT_OFFSET = 110;
     public static final int KORIN_FLOOR = 162;
@@ -140,6 +143,12 @@ public final class WorldSites {
             data.restored = true;
             for (Site site : data.sites()) {
                 links(level, site);
+                if (MapPlaces.pending(level, id(site))) {
+                    MapPlaces.startAt(level, place(site));
+                }
+                if (KARIN.equals(site.kind()) && MapPlaces.pending(level, lookoutId(site))) {
+                    MapPlaces.startAt(level, lookoutPlace(site));
+                }
             }
         }
         podChestsForOldCraters(level, data);
@@ -159,6 +168,9 @@ public final class WorldSites {
                         continue;
                     }
                     String kind = kindAt(level, spot[0], spot[1], spot[2]);
+                    if (KARIN.equals(kind) && dx * dx + dz * dz > KARIN_TRIGGER * KARIN_TRIGGER) {
+                        continue;
+                    }
                     if (KARIN.equals(kind) && near(level, KARIN, new BlockPos(spot[0], 64, spot[1]), 1200) != null) {
                         kind = GOKU;
                     }
@@ -354,7 +366,7 @@ public final class WorldSites {
                         : site.green() && CAPSULE.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -46, -46, 46, 46)
                         : site.green() && CELL_RING.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -34, -34, 34, 34)
                         : site.green() && BUU.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3])
-                        : null);
+                        : null, 0, 48, true);
     }
 
     // The slope around a yard (x and z of two corners) takes trunks away and the canopies hang on past its edge (the mod's leaves never rot): every leaf
@@ -412,7 +424,7 @@ public final class WorldSites {
         int lz = site.lookoutZ();
         return new MapPlaces.Place(lookoutId(site), site.x(), lz,
                 map -> new Build(site.x(), LOOKOUT_Y, lz, 280).template(site.remade() ? "dragonball/kami_palace" : "dragonball/kami_lookout", 0, 0, 0),
-                site.remade() ? WorldSites::underPalace : null);
+                site.remade() ? WorldSites::underPalace : null, 0, 16, true);
     }
 
     // Unseen lights over the treetops: the forest under the great disc is no cave (tools/mundo/karin.py, terra).
@@ -420,7 +432,7 @@ public final class WorldSites {
         for (int i = -40; i <= 40; i += 8) {
             for (int k = -40; k <= 40; k += 8) {
                 BlockPos at = new BlockPos(b.x + i, 0, b.z + k);
-                if (Math.hypot(i, k) > 42 || !level.isLoaded(at)) {
+                if (Math.hypot(i, k) > 42 || !Loaded.at(level, at)) {
                     continue;
                 }
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
@@ -741,7 +753,7 @@ public final class WorldSites {
                 continue;
             }
             BlockPos pos = podChestPos(site);
-            if (!level.isLoaded(pos)) {
+            if (!Loaded.at(level, pos)) {
                 continue;
             }
             data.pods.add(id(site));

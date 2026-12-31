@@ -89,6 +89,12 @@ soma das alturas, das colunas inteiras e dos biomas: numa mudança só de veloci
 blocos de cada chunk (`soulsdev_gera_blocos.txt`) NÃO serve de prova: já varia sozinha, pela ordem em que os chunks são decorados.
 Outros mods pra testar junto vão em `<pasta>/mods`.
 
+Travadas do servidor voando por terreno novo: `gradlew runServer -PnoDevMods -PsoDev -PservidorDir=<pasta> -Pvoo=capsula,karin,folha
+-PvooVezes=1` (ou `-Pvoo=tudo`) passa um jogador de mentira por cima de cada lugar a 22 blocos/s, sem cliente, e escreve no log os
+piores ticks, onde o servidor ficou parado (`ESPERA CHUNK` = leu um pedaço que ainda estava sendo gerado), a que distância o prédio
+ficou pronto e quantos blocos saíram diferentes da planta. Pra comparar duas versões, rodar as duas AO MESMO TEMPO. `level.isLoaded` e
+`hasChunk` já respondem sim pra pedaço que só está a caminho: código que roda sozinho em volta do jogador pergunta a `world/Loaded`.
+
 Dois jogadores numa LAN, na mesma máquina: quem hospeda usa `/devc lan` no roteiro (abre na porta 25565 sem pedir conta) e o
 convidado é outro cliente. `/devc aparencia` liga a Aparência da Alma e `/devc skins` diz que skin aquele cliente desenha em cada um.
 `-Pcpm` põe o Customizable Player Models nos dois.

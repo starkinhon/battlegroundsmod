@@ -54,7 +54,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class NarutoSites {
     private static final int CELL = 560;
     private static final int MARGIN = 110;
-    private static final double TRIGGER = 180;
+    // started from past what the player sees: its chunks are waited for now, and it should stand before they get there
+    private static final double TRIGGER = 240;
 
     public static final String VALE = "vale";
 
@@ -254,9 +255,9 @@ public final class NarutoSites {
 
     private static MapPlaces.Place place(ServerLevel level, Site site) {
         if (VALE.equals(site.kind())) {
-            return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> valeBuild(level, site), (l, b) -> done(l, site));
+            return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> valeBuild(level, site), (l, b) -> done(l, site), 96, 0, false);
         }
-        return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> build(level, site), (l, b) -> done(l, site));
+        return new MapPlaces.Place(site.id(), site.x(), site.z(), map -> build(level, site), (l, b) -> done(l, site), 0, 0, true);
     }
 
     private static void done(ServerLevel level, Site site) {
@@ -267,7 +268,9 @@ public final class NarutoSites {
 
     // The build of a known place, made again without placing anything (StructureLoot's /soul bau).
     static Build buildOf(ServerLevel level, Site s) {
-        return build(level, s);
+        Build b = build(level, s);
+        b.known();
+        return b;
     }
 
     private static Build build(ServerLevel level, Site s) {
@@ -309,11 +312,12 @@ public final class NarutoSites {
             marks.put(name, out);
         });
         Site site = new Site(s.kind(), s.x(), floor, s.z(), s.rot(), s.seed(), marks);
-        Data data = data(level);
-        data.sites.put(site.id(), site);
-        data.setDirty();
-
         Build b = new Build(s.x(), 0, s.z(), s.seed());
+        b.found = () -> {
+            Data data = data(level);
+            data.sites.put(site.id(), site);
+            data.setDirty();
+        };
         BlockState air = Blocks.AIR.defaultBlockState();
         for (int[] c : res.columns) {
             b.puts.add(new Build.Put(new BlockPos(wx(s, c[0], c[2]), c[1] + 1, wz(s, c[0], c[2])), air, true));

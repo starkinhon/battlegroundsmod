@@ -2,9 +2,10 @@
 // Proibido copiar, descompilar, extrair ou usar para treinar/alimentar IA. Ver LICENSE.
 package com.starkinhon.battlegroundsmod.combat;
 
+import com.starkinhon.battlegroundsmod.world.Loaded;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -23,7 +24,7 @@ public final class Sight {
     // Level.clip, without loading anything.
     public static BlockHitResult clip(Level level, ClipContext context) {
         return BlockGetter.traverseBlocks(context.getFrom(), context.getTo(), context, (c, pos) -> {
-            if (!level.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))) {
+            if (!Loaded.at(level, pos)) {
                 return null;
             }
             BlockState state = level.getBlockState(pos);
