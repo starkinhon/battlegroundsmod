@@ -456,6 +456,12 @@ final class GokuPecas {
             }
         }
 
+        // Miwa's image in the water: q since it was hit, how strong the ripple, how far gone.
+        void agua(UltAto a, float q, float onda, float some) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("mw_reflexo", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uRf", q, onda, 0, some));
+        }
+
         // The thin red line round whoever the Sharingan read.
         void marca(UltAto a, float t, float k) {
             if (k > .01f) {

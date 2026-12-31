@@ -447,6 +447,13 @@ public final class UltCena {
                 MOLDADOS.add(event.getEntity().getId());
                 return;
             }
+            if (x instanceof AtoMiwa m && m.sumiu(event.getEntity().getId())) {
+                // Miwa is between one place and the other
+                event.getPoseStack().pushPose();
+                event.getPoseStack().scale(.001f, .001f, .001f);
+                MOLDADOS.add(event.getEntity().getId());
+                return;
+            }
         }
     }
 
