@@ -1,0 +1,73 @@
+# Os desejos do Shenlong com o dragão vivo: espera, olhar pros dois lados, recusa, segurar e soltar, amigo sozinho, pedir.
+# gradlew runClient -Pmundo=SoulsDev -Proteiro=interface-shenlong
+espera 40
+devc janela 1920 1080
+gamemode survival
+time set noon
+tp @s ~ ~ ~ 0 0
+clear @s
+give @s soulsbattlegrounds:esfera_dragao_1
+give @s soulsbattlegrounds:esfera_dragao_2
+give @s soulsbattlegrounds:esfera_dragao_3
+give @s soulsbattlegrounds:esfera_dragao_4
+give @s soulsbattlegrounds:esfera_dragao_5
+give @s soulsbattlegrounds:esfera_dragao_6
+give @s soulsbattlegrounds:esfera_dragao_7
+espera 10
+devc tecla usar
+espera 270
+devc print ishen/00-rugido
+espera 185
+devc print ishen/01-menu
+espera 30
+devc print ishen/02-parado
+espera 20
+devc print ishen/03-parado
+devc alvo w poder
+espera 30
+devc print ishen/04-poder
+devc alvo w dragao
+espera 30
+devc alvo w reviver
+espera 30
+devc print ishen/05-reviver
+devc alvo w dominar
+espera 8
+devc clique
+espera 8
+devc print ishen/06-dominar
+devc alvo w amigo
+devc segurar
+espera 30
+devc soltar
+espera 34
+devc print ishen/07-amigo
+devc alvo w senzu
+devc segurar
+espera 11
+devc print ishen/08-segurando
+devc soltar
+espera 10
+devc print ishen/09-soltou
+devc janela 1280 720
+espera 20
+devc print ishen/10-720
+devc janela 1920 1009
+espera 20
+devc print ishen/11-1009
+devc janela 1920 1080
+espera 10
+devc fps ishen
+espera 60
+devc fps parar
+devc segurar
+espera 32
+devc print ishen/12-pediu
+devc soltar
+espera 6
+devc print ishen/13-pediu
+espera 14
+devc print ishen/14-resposta
+espera 50
+devc print ishen/15-adeus
+sair

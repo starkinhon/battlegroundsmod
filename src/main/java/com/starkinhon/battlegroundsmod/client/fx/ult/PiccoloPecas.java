@@ -45,7 +45,7 @@ final class PiccoloPecas {
 
     // The page's sheet: how far along (0 to 1) and how far round (a turn, or 0 to 1). longe: the strips farthest from the start of
     // the turn come last, so a see-through ring that starts away from the eye covers itself in the right order.
-    private static Mesh grade(int a, int b, boolean volta, boolean longe) {
+    static Mesh grade(int a, int b, boolean volta, boolean longe) {
         float[] p = new float[(a + 1) * (b + 1) * 3];
         int[] ix = new int[a * b * 6];
         int o = 0, q = 0;
@@ -227,6 +227,15 @@ final class PiccoloPecas {
     static final class Saias {
         private Mesh m;
         private final List<Vez> l = new ArrayList<>();
+        private final String shader;
+
+        Saias() {
+            this("pc_saia");
+        }
+
+        Saias(String shader) {
+            this.shader = shader;
+        }
 
         void mais(Vector3f c, float t, float abre, float g, float dura, float sem) {
             l.add(new Vez(t, dura, new Vals().set("uPal", 0).set("uC", c.x, c.y, c.z).set("uAb", abre).set("uEs", g).set("uDu", dura).set("uSe", sem)));
@@ -239,7 +248,7 @@ final class PiccoloPecas {
                     if (m == null) {
                         m = grade(150, 12, true, true);
                     }
-                    a.desenha("pc_saia", m, 0, UltGl.ALFA, v.u.set("uQ", t - v.t));
+                    a.desenha(shader, m, 0, UltGl.ALFA, v.u.set("uQ", t - v.t));
                 }
             }
         }
@@ -285,7 +294,11 @@ final class PiccoloPecas {
         private int k;
 
         Torroes(float sobe) {
-            l = new Lote("pc_torrao", UltGl.ALFA, 0, () -> UltGl.ball(6, false), 3, 4, 5, 4, 4, 3);
+            this("pc_torrao", sobe);
+        }
+
+        Torroes(String shader, float sobe) {
+            l = new Lote(shader, UltGl.ALFA, 0, () -> UltGl.ball(6, false), 3, 4, 5, 4, 4, 3);
             l.u.set("uSobe", sobe);
         }
 

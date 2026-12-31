@@ -188,6 +188,7 @@ public class SoulsSettingsScreen extends Screen {
             list.add(new Opt("blood", labels("off", "little", "medium", "more"), FxConfig::blood, v -> FxConfig.set(FxConfig.BLOOD, v)));
             list.add(new Opt("gore", offOn, () -> b(FxConfig.gore()), v -> FxConfig.set(FxConfig.GORE, v == 1)));
             list.add(new Opt("attacklight", offOn, () -> b(FxConfig.attackLight()), v -> FxConfig.set(FxConfig.ATTACK_LIGHT, v == 1)));
+            list.add(new Opt("attackblend", offOn, () -> b(FxConfig.attackBlend()), v -> FxConfig.set(FxConfig.ATTACK_BLEND, v == 1)));
             list.add(new Opt("ultcamera", offOn, () -> b(FxConfig.get(FxConfig.ULT_CAMERA)), v -> FxConfig.set(FxConfig.ULT_CAMERA, v == 1)));
             list.add(new Opt("nightsight", offOn, () -> b(FxConfig.autoNightVision()), v -> FxConfig.set(FxConfig.AUTO_NIGHT_VISION, v == 1)));
             list.add(new Opt("ambient", offOn, () -> b(FxConfig.ambient()), v -> FxConfig.set(FxConfig.AMBIENT, v == 1)));

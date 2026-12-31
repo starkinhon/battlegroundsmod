@@ -112,6 +112,22 @@
             ]
         },
         {
+            "name": "uCrina",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "uVida",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
             "name": "CamL",
             "type": "float",
             "count": 3,

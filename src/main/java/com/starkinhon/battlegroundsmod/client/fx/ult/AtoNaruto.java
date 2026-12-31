@@ -69,7 +69,10 @@ abstract class AtoNaruto extends AtoGoku {
     }
 
     Poeira poeira(int sem) {
-        Poeira p = new Poeira(sem);
+        return poeira(new Poeira(sem));
+    }
+
+    Poeira poeira(Poeira p) {
         p.l.u.set("uCl", .93f, .86f, .76f).set("uEs", .56f, .47f, .39f);
         lote(p.l);
         poeiras.add(p);

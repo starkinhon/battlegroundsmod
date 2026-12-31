@@ -13,8 +13,6 @@ import com.starkinhon.battlegroundsmod.client.FormKanji;
 import com.starkinhon.battlegroundsmod.client.GrabCutscene;
 import com.starkinhon.battlegroundsmod.client.HakaiCutscene;
 import com.starkinhon.battlegroundsmod.client.JwTela;
-import com.starkinhon.battlegroundsmod.client.MakimaSheet;
-import com.starkinhon.battlegroundsmod.client.MakimaWheel;
 import com.starkinhon.battlegroundsmod.client.ScreenShake;
 import com.starkinhon.battlegroundsmod.client.ShoulderCutscene;
 import com.starkinhon.battlegroundsmod.client.SkillAnimations;

@@ -116,6 +116,21 @@ public final class Roteiro {
             case "print" -> "print " + Gravador.print(p[2]);
             case "alvo" -> TelaMouse.alvo(p[2], p.length > 3 ? p[3] : "");
             case "clique" -> TelaMouse.clicar(true, true);
+            case "segurar" -> TelaMouse.clicar(true, false);
+            case "soltar" -> TelaMouse.clicar(false, true);
+            case "mouse" -> {
+                TelaMouse.mover(Double.parseDouble(p[2]), Double.parseDouble(p[3]));
+                yield "mouse";
+            }
+            case "janela" -> {
+                DevCliente.tamanho(Integer.parseInt(p[2]), Integer.parseInt(p[3]));
+                yield "janela " + p[2] + "x" + p[3];
+            }
+            case "tecla" -> {
+                Teclas.apertar(p[2], 2);
+                yield "tecla " + p[2];
+            }
+            case "fps" -> p[2].equals("parar") ? Medidor.fechar() : p[2].equals("livre") ? Medidor.livre() : Medidor.comecar(p[2]);
             default -> "ERRO sem mundo: " + comando;
         });
     }

@@ -209,7 +209,7 @@ public final class Smoke {
     }
 
     // Dust kicked back in a half moon, low and rolling on the ground. scale* come from the move's "poeira" settings.
-    public static void kick(ServerLevel level, Vec3 feet, Vec3 dir, int color, double sizeScale, double lifeScale, double speedScale, int count) {
+    public static void kick(Level level, Vec3 feet, Vec3 dir, int color, double sizeScale, double lifeScale, double speedScale, int count) {
         Vec3 side = side(dir);
         for (int i = 0; i < count; i++) {
             double a = (r() - 0.5) * 2.4;
@@ -222,12 +222,12 @@ public final class Smoke {
     }
 
     // Each tick of a dash on the ground: a short trail of dust at the feet (first ticks) and wind along the body.
-    public static void dashTrail(ServerLevel level, Vec3 feet, Vec3 dir, int color, int tick) {
+    public static void dashTrail(Level level, Vec3 feet, Vec3 dir, int color, int tick) {
         dashTrail(level, feet, dir, color, tick, 1);
     }
 
     // Same for a body s times bigger (the Tita card): everything grows and spreads with him.
-    public static void dashTrail(ServerLevel level, Vec3 feet, Vec3 dir, int color, int tick, double s) {
+    public static void dashTrail(Level level, Vec3 feet, Vec3 dir, int color, int tick, double s) {
         Vec3 d = flat(dir, new Vec3(0, 0, 1));
         Vec3 side = side(d);
         if (tick <= 3) {
@@ -244,7 +244,7 @@ public final class Smoke {
 
     // A kicked stone flying (Todo's B, Stark 29/11: "colocar rastro neles para ser mais visivel"): along the stretch it
     // covered this tick, a smear of dust in the ground's colour and long white wind streaks behind it. s = the stone's size.
-    public static void bulletTrail(ServerLevel level, Vec3 from, Vec3 to, int color, double s) {
+    public static void bulletTrail(Level level, Vec3 from, Vec3 to, int color, double s) {
         Vec3 path = to.subtract(from);
         double len = path.length();
         if (len < 1.0e-3) {
@@ -334,7 +334,7 @@ public final class Smoke {
     }
 
     // Dust wave of a hit on the ground: rolling low along the ground, a lighter layer above and grains of dirt.
-    public static void groundWave(ServerLevel level, Vec3 at, int color, double speed) {
+    public static void groundWave(Level level, Vec3 at, int color, double speed) {
         for (int i = 0; i < 40; i++) {
             double a = i / 40.0 * TAU + r() * 0.1;
             double sp = speed * (0.85 + r() * 0.3);
