@@ -345,6 +345,18 @@ public final class EscModel {
         VertexBuffer.unbind();
     }
 
+    // One part: its material, its two bones as they are posed, what it is made of (position, uv, colour, normal).
+    public interface Parte {
+        void da(int mat, Matrix4f a, Matrix4f b, VertexBuffer vbo);
+    }
+
+    // For who paints it with a shader of their own (client/fx/ult): the pose is the one solve() left.
+    public void pecas(Parte faz) {
+        for (Piece p : pieces) {
+            faz.da(p.mat, bones.get(p.a).m, bones.get(p.b).m, p.vbo);
+        }
+    }
+
     public static void premul() {
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE,
                 GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);

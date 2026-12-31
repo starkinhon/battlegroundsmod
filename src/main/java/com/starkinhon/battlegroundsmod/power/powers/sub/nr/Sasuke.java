@@ -24,6 +24,7 @@ import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.Db;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbCommon;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.DbScar;
+import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.jj.JjCommon;
 
 import net.minecraft.core.BlockPos;
@@ -63,6 +64,11 @@ public final class Sasuke {
                 new Ability(240, 0, Sasuke::read)));
     }
 
+    // The new look is told each moment (SasukeNet).
+    private static void cena(ServerLevel level, LivingEntity caster, int move, int moment, Vec3 pos, Vec3 dir, double b, double c) {
+        GokuNet.cena(level, caster, move, moment, pos, dir, (float) b, (float) c);
+    }
+
     static Vec3 lowHand(LivingEntity caster) {
         Vec3 look = SubCommon.flat(caster.getLookAngle());
         Vec3 right = look.cross(new Vec3(0, 1, 0));
@@ -87,11 +93,13 @@ public final class Sasuke {
         SubCommon.pose(caster, "sasuke.katon");
         SubCommon.busy(caster, out + 3);
         Freeze.holdLookFree(caster, out);
+        cena(level, caster, SasukeNet.KATON, 0, caster.position(), caster.getLookAngle(), id, 0);
         MoveSound.own(level, caster.getEyePosition(), ModSounds.SASUKE_KAT_CARGA);
         Tasks.add(age -> {
             if (guard.broken() || !caster.isAlive()) {
                 Freeze.free(caster);
                 SubCommon.cutPose(caster, "sasuke.katon");
+                cena(level, caster, SasukeNet.KATON, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.KATON, id, caster.getEyePosition(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -136,10 +144,14 @@ public final class Sasuke {
         Vec3 tail = dir.scale(-1);
         int voice = MoveSound.held(level, start.add(dir.scale(6)), ModSounds.SASUKE_KAT_VOO, 1);
         boolean[] done = {false};
+        cena(level, caster, SasukeNet.KATON, 1, start, dir, 0, 0);
         // Erased in flight (the hakaizinho): the ball is gone with no explosion.
         Vec3[] held = {start};
         Destructible.Attack attack = Destructible.track(level, caster, start, KATON_BALL,
-                () -> SubNet.send(level, SubNet.KATON, id, held[0], Vec3.ZERO, 0, 0, 1))
+                () -> {
+                    cena(level, caster, SasukeNet.KATON, 3, held[0], Vec3.ZERO, 0, 0);
+                    SubNet.send(level, SubNet.KATON, id, held[0], Vec3.ZERO, 0, 0, 1);
+                })
                 // Clash de poderes: held by the clash, the ball is sent from there.
                 .clash(Clash.BASE, 0xFF7A20, 10f).clashDraw(p -> {
                     held[0] = p;
@@ -189,8 +201,11 @@ public final class Sasuke {
         if (low) {
             JjCommon.crater(level, floor, 2.6, 1.3, 14);
         }
-        SubNet.send(level, SubNet.KATON_BOOM, 0, floor, new Vec3(floor.y, 0, 0), (float) KATON_R, 0, SubCommon.RANDOM.nextInt(40));
-        DbCommon.screen(level, at, 58);
+        cena(level, caster, SasukeNet.KATON, 2, at, Vec3.ZERO, floor.y, low ? 1 : 0);
+        GokuNet.velho(() -> {
+            SubNet.send(level, SubNet.KATON_BOOM, 0, floor, new Vec3(floor.y, 0, 0), (float) KATON_R, 0, SubCommon.RANDOM.nextInt(40));
+            DbCommon.screen(level, at, 58);
+        });
         MoveSound.loose(level, at, ModSounds.SASUKE_KAT_ESTOURA);
     }
 
@@ -211,9 +226,11 @@ public final class Sasuke {
         Vec3[] last = {null};
         int[] dashTicks = {8};
         int[] voice = {MoveSound.held(level, caster.position(), ModSounds.SASUKE_CHI_CARGA, 1)};
+        cena(level, caster, SasukeNet.CHIDORI, 0, caster.position(), caster.getLookAngle(), id, 0);
         Tasks.add(age -> {
             if (guard.broken()) {
                 SubCommon.cutPose(caster, "sasuke.chidori");
+                cena(level, caster, SasukeNet.CHIDORI, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 MoveSound.release(level, voice[0]);
                 SubNet.send(level, SubNet.CHIDORI, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
@@ -254,6 +271,7 @@ public final class Sasuke {
                     dir[0] = look;
                     last[0] = Combat.center(caster);
                     SubCommon.pose(caster, "sasuke.chidori_corre");
+                    cena(level, caster, SasukeNet.CHIDORI, 1, start[0], look.scale(dist[0]), dashTicks[0], 0);
                     MoveSound.release(level, voice[0]);
                     voice[0] = MoveSound.flying(level, caster.position().add(look.scale(dist[0] * 0.5)), ModSounds.SASUKE_CHI_CORRE, 1);
                 }
@@ -288,8 +306,11 @@ public final class Sasuke {
                     Stun.apply(t, 30);
                     Combat.push(t, dir[0], 0.6, 0.2);
                     Vec3 c = Combat.center(t);
-                    SubNet.send(level, SubNet.PIERCE, 0, c, dir[0], crit ? 1 : 0, 0, 0);
-                    DbCommon.screen(level, c, 0);
+                    cena(level, caster, SasukeNet.CHIDORI, 2, c, dir[0], crit ? 1 : 0, t.getId());
+                    GokuNet.velho(() -> {
+                        SubNet.send(level, SubNet.PIERCE, 0, c, dir[0], crit ? 1 : 0, 0, 0);
+                        DbCommon.screen(level, c, 0);
+                    });
                     if (hit.size() == 1) {
                         MoveSound.release(level, voice[0]);
                     }
@@ -304,9 +325,10 @@ public final class Sasuke {
             MoveSound.release(level, voice[0]);
             caster.setDeltaMovement(caster.getDeltaMovement().scale(0.2));
             caster.hurtMarked = true;
+            cena(level, caster, SasukeNet.CHIDORI, 3, caster.position(), Vec3.ZERO, 0, 0);
             SubNet.send(level, SubNet.CHIDORI, id, lowHand(caster), Vec3.ZERO, 0, 0, 1);
             Vec3 from = start[0].add(0, 0.9, 0);
-            SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, caster.position().add(0, 0.9, 0).subtract(from), 0.87f, 0, 0);
+            GokuNet.velho(() -> SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, caster.position().add(0, 0.9, 0).subtract(from), 0.87f, 0, 0));
             return true;
         });
         return true;
@@ -328,6 +350,7 @@ public final class Sasuke {
         dodges.put(caster.getId(), 0);
         SubCommon.setState(caster, NrCommon.READ, READ_TICKS);
         SubCommon.pose(caster, "sasuke.leitura");
+        cena(level, caster, SasukeNet.SHARINGAN, 0, caster.position(), caster.getLookAngle(), READ_TICKS, 0);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, READ_TICKS, 1, 0);
         MoveSound.own(level, caster.position(), ModSounds.SASUKE_SHA_ABRE);
         int id = caster.getId();
@@ -392,6 +415,7 @@ public final class Sasuke {
             to = sasuke.position();
         }
         Vec3 left = sasuke.position();
+        cena(level, sasuke, SasukeNet.SHARINGAN, 1, left, to.subtract(left), enemy.getId(), 0);
         SubNet.send(level, SubNet.AFTERIMAGE, sasuke.getId(), left, to.subtract(left), sasuke.getBbHeight(), 1, 0);
         SubCommon.warn(sasuke, "sasuke.read_dodge");
         MoveSound.loose(level, left, ModSounds.SASUKE_SHA_DESVIA);
@@ -412,6 +436,7 @@ public final class Sasuke {
             behind = enemy.position().add(dir.scale(0.8));
         }
         Vec3 left = sasuke.position();
+        cena(level, sasuke, SasukeNet.SHARINGAN, 2, left, behind.subtract(left), enemy.getId(), 0);
         SubNet.send(level, SubNet.AFTERIMAGE, sasuke.getId(), left, behind.subtract(left), sasuke.getBbHeight(), 1, 0);
         SubCommon.warn(sasuke, "sasuke.read_counter");
         MoveSound.loose(level, left, ModSounds.SASUKE_SHA_SOME);
@@ -426,8 +451,11 @@ public final class Sasuke {
             Stun.apply(enemy, 30, true);
             Combat.push(enemy, dir.scale(-1), 1.6, 0.45);
             Vec3 c = Combat.center(enemy);
-            DbCommon.hit(level, c, 0.8f, Db.RED);
-            DbCommon.screen(level, c, 3);
+            cena(level, sasuke, SasukeNet.SHARINGAN, 3, c, dir.scale(-1), 0, 0);
+            GokuNet.velho(() -> {
+                DbCommon.hit(level, c, 0.8f, Db.RED);
+                DbCommon.screen(level, c, 3);
+            });
             MoveSound.loose(level, c, ModSounds.SASUKE_SHA_CHUTE);
         });
     }
@@ -441,9 +469,11 @@ public final class Sasuke {
         int out = 10;
         SubCommon.pose(caster, "sasuke.senbon");
         MoveSound.own(level, caster.position(), ModSounds.SASUKE_SEN_JUNTA);
+        cena(level, caster, SasukeNet.SENBON, 0, caster.position(), caster.getLookAngle(), id, 0);
         SubCommon.busy(caster, out + 4);
         Tasks.add(age -> {
             if (guard.broken()) {
+                cena(level, caster, SasukeNet.SENBON, GokuNet.CORTOU, caster.position(), Vec3.ZERO, 0, 0);
                 SubNet.send(level, SubNet.CHIDORI, id, caster.position(), Vec3.ZERO, 0, 0, 1);
                 return true;
             }
@@ -455,6 +485,7 @@ public final class Sasuke {
             SubNet.send(level, SubNet.CHIDORI, id, hand, Vec3.ZERO, 0, 0, 1);
             MoveSound.loose(level, hand, ModSounds.SASUKE_SEN_LANCA);
             Vec3 look = caster.getLookAngle();
+            cena(level, caster, SasukeNet.SENBON, 1, hand, look, 0, 0);
             Map<LivingEntity, Integer> count = new HashMap<>();
             for (int i = 0; i < 9; i++) {
                 double ang = (i - 4) / 4.0 * 0.52;
@@ -462,7 +493,8 @@ public final class Sasuke {
                 Vec3 far = hand.add(d.scale(14));
                 var clip = level.clip(new ClipContext(hand, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
                 Vec3 end = clip.getType() == HitResult.Type.MISS ? far : clip.getLocation();
-                SubNet.send(level, SubNet.SENBON, 0, hand, end.subtract(hand), 0, 0, 0);
+                cena(level, caster, SasukeNet.SENBON, 2, hand, end.subtract(hand), i, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.SENBON, 0, hand, end.subtract(hand), 0, 0, 0));
                 for (LivingEntity t : Combat.alongLine(level, hand, end, 0.35, caster)) {
                     count.merge(t, 1, Integer::sum);
                 }
@@ -474,10 +506,12 @@ public final class Sasuke {
                         continue;
                     }
                     Combat.hurtMagic(caster, t, 3 * e.getValue());
-                    DbCommon.hit(level, Combat.center(t), 0.6f, Db.BLUE);
+                    boolean holds = e.getValue() >= 2 || SubCommon.hasState(t, NrCommon.MARKED);
+                    cena(level, caster, SasukeNet.SENBON, 3, Combat.center(t), look, t.getId(), holds ? 50 : 0);
+                    GokuNet.velho(() -> DbCommon.hit(level, Combat.center(t), 0.6f, Db.BLUE));
                     // A strong stun (Stark, 2026-11-09: "the Senbon has to stun a lot"), whole on a boss too.
                     // Two needles, or one on someone the Sharingan read.
-                    if (e.getValue() >= 2 || SubCommon.hasState(t, NrCommon.MARKED)) {
+                    if (holds) {
                         SubCommon.clearState(t, NrCommon.MARKED);
                         NrCommon.paralyze(level, t, 50);
                     } else {
@@ -516,14 +550,17 @@ public final class Sasuke {
         SubCommon.pose(caster, "sasuke.kirin");
         SubCommon.busy(caster, seal + 2);
         Freeze.holdLookFree(caster, seal);
+        cena(level, caster, SasukeNet.KIRIN, 0, point, point.subtract(caster.position()), target == null ? -1 : target.getId(), 0);
         SubNet.send(level, SubNet.EYES, caster.getId(), caster.getEyePosition(), Vec3.ZERO, seal + 30, 1, 0);
         Tasks.add(age -> {
             if (age <= seal && guard.broken()) {
                 Freeze.free(caster);
                 SubCommon.cutPose(caster, "sasuke.kirin");
+                cena(level, caster, SasukeNet.KIRIN, GokuNet.CORTOU, point, Vec3.ZERO, 0, 0);
                 return true;
             }
             if (!caster.isAlive()) {
+                cena(level, caster, SasukeNet.KIRIN, GokuNet.CORTOU, point, Vec3.ZERO, 0, 0);
                 MoveSound.release(level, voice[0]);
                 return true;
             }
@@ -531,7 +568,8 @@ public final class Sasuke {
                 at[0] = target.position();
             }
             if (age == seal) {
-                SubNet.send(level, SubNet.STORM, 0, point.add(0, 22, 0), Vec3.ZERO, strike - seal, 12, 0);
+                cena(level, caster, SasukeNet.KIRIN, 1, point, Vec3.ZERO, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.STORM, 0, point.add(0, 22, 0), Vec3.ZERO, strike - seal, 12, 0));
                 MoveSound.loose(level, caster.position(), ModSounds.SASUKE_KIR_CHAMA);
                 voice[0] = MoveSound.held(level, point, ModSounds.SASUKE_KIR_NUVEM, 1);
             }
@@ -545,7 +583,9 @@ public final class Sasuke {
                 }
                 MoveSound.loose(level, at[0], ModSounds.SASUKE_KIR_DESCE);
                 // The dragon comes down where the target is now: it can't be dodged, only blocked.
-                SubNet.send(level, SubNet.KIRIN, 0, point.add(0, 22, 0), at[0].add(0, 0.9, 0).subtract(point.add(0, 22, 0)), (float) KIRIN_R, 0, 0);
+                Vec3 way = at[0].add(0, 0.9, 0).subtract(point.add(0, 22, 0));
+                cena(level, caster, SasukeNet.KIRIN, 2, point.add(0, 22, 0), way, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.KIRIN, 0, point.add(0, 22, 0), way, (float) KIRIN_R, 0, 0));
                 return false;
             }
             if (age < strike) {
@@ -569,15 +609,18 @@ public final class Sasuke {
             if (c.y - ground < 4) {
                 JjCommon.crater(level, new Vec3(c.x, ground, c.z), 6.5, 3.2, 40);
             }
+            cena(level, caster, SasukeNet.KIRIN, 3, c, Vec3.ZERO, ground, c.y - ground < 4 ? 1 : 0);
             // Bolts running out along the ground, each leaving a burnt line.
             for (int i = 0; i < 9; i++) {
                 double ang = i / 9.0 * Math.PI * 2 + Db.hash(i, 7, 3) * 0.5;
                 double len = KIRIN_R * (0.85 + 0.6 * Db.hash(i, 7, 4));
                 Vec3 from = new Vec3(c.x, ground + 0.15, c.z);
-                SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, new Vec3(Math.cos(ang) * len, 0, Math.sin(ang) * len), 0.15f, 0, 0);
+                GokuNet.velho(() -> SubNet.send(level, SubNet.BOLT_TRAIL, 0, from, new Vec3(Math.cos(ang) * len, 0, Math.sin(ang) * len), 0.15f, 0, 0));
             }
-            SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 3.6f, 0, 0);
-            DbCommon.screen(level, c, 34);
+            GokuNet.velho(() -> {
+                SubNet.send(level, SubNet.DUST, 0, c, Vec3.ZERO, 3.6f, 0, 0);
+                DbCommon.screen(level, c, 34);
+            });
             MoveSound.release(level, voice[0]);
             MoveSound.loose(level, c, ModSounds.SASUKE_KIR_CAI);
             return true;

@@ -544,6 +544,28 @@ public final class UltCena {
         return false;
     }
 
+    // The effects of Sasuke's that carry an id of their own (SasukeNet.daCena): true = his new look took this one.
+    public static boolean sasuke(int kind, int id, Vec3 pos, float b, float c) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSasuke s && s.recebe(kind, id, pos, b, c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The Chidori went through this one: the Senbon that held them lets go.
+    static void solta(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSenbon s) {
+                s.solta(id);
+            }
+        }
+    }
+
     // How much bigger than itself one of his moves draws this one now (the Psycho Bomb swells it from inside).
     public static float incha(int id) {
         float s = 1;
