@@ -574,10 +574,19 @@ public final class Clash {
 
     private static void info(Duel duel) {
         Side a = duel.a, b = duel.b;
-        SubNet.send(duel.level, IDS, duel.id, new Vec3(a.beam != null ? a.beam.id : 0, b.beam != null ? b.beam.id : 0, 0),
+        conta(duel, IDS, new Vec3(a.beam != null ? a.beam.id : 0, b.beam != null ? b.beam.id : 0, 0),
                 new Vec3(a.ball != null ? a.ball.radius() : 0, b.ball != null ? b.ball.radius() : 0, 0), a.owner.getId(), b.owner.getId(), 0);
         SubNet.send(duel.level, INFO, duel.id, a.origin, b.origin, a.rgb, b.rgb, flown(duel));
-        SubNet.send(duel.level, NOMES, duel.id, soul(a), soul(b), 0, 0, 0);
+        conta(duel, NOMES, soul(a), soul(b), 0, 0, 0);
+    }
+
+    // To whoever sees the clash. SubNet.send picks them by the first vector, which in these is not a place.
+    private static void conta(Duel duel, int kind, Vec3 um, Vec3 dois, float a, float b, float c) {
+        for (ServerPlayer p : duel.level.players()) {
+            if (p.distanceToSqr(duel.point) < SubNet.VIEW_DISTANCE * SubNet.VIEW_DISTANCE) {
+                SubNet.sendTo(p, kind, duel.id, um, dois, a, b, c);
+            }
+        }
     }
 
     private static void fase(Duel duel, int fase) {
@@ -676,7 +685,7 @@ public final class Clash {
             }
             case DESINT -> {
                 Side lost = duel.loser();
-                duel.point = lost.origin.add(duel.axis.scale((duel.d.quem > 0 ? -1 : 1) * 1.5));
+                duel.point = lost.origin.add(duel.axis.scale((duel.d.quem > 0 ? -1 : 1) * Math.min(chega(duel), duel.len - 2)));
                 if (duel.q >= T_DESINT || !lost.there()) {
                     pega(duel);
                 }
@@ -721,6 +730,18 @@ public final class Clash {
         return false;
     }
 
+    // How far the light is from who it is about to erase: it comes slowly, then stands over them (a ball steps back, or it would
+    // swallow the whole scene).
+    private static double chega(Duel duel) {
+        double q = duel.q * DT, cena = 1.15;
+        boolean bola = duel.winner().ball != null;
+        if (q < cena) {
+            return Mth.lerp(q / cena, bola ? 12 : 14, 5);
+        }
+        double k = 1 - Math.min(1, (q - cena) / 0.9);
+        return bola ? 3.4 + 12 * SubCommon.smooth((float) ((q - cena - 0.3) / 1.1)) : Mth.lerp(1 - k * k, 4, 1.1);
+    }
+
     private static void disputa(Duel duel) {
         Disputa d = duel.d;
         press(duel, duel.a, 0);
@@ -735,7 +756,7 @@ public final class Clash {
         recua(duel, duel.a, -1, Math.max(0, -d.x));
         recua(duel, duel.b, 1, Math.max(0, d.x));
         vala(duel, 4.5 + 14 * SubCommon.smooth((float) ((d.t - 0.4) / 4.2)));
-        SubNet.send(duel.level, HUD, duel.id, new Vec3(d.x, d.t, d.energia[0]), new Vec3(d.energia[1], d.soltando(0), d.soltando(1)),
+        conta(duel, HUD, new Vec3(d.x, d.t, d.energia[0]), new Vec3(d.energia[1], d.soltando(0), d.soltando(1)),
                 d.forcas[0], d.forcas[1], d.forte + 1);
         if (d.fim) {
             rompe(duel);
@@ -1004,6 +1025,8 @@ public final class Clash {
         }
         if (e.isAlive()) {
             Stun.apply(e, deitado, true);
+            // after the stun, which cuts whatever pose there was
+            SubCommon.pose(e, "clash.caido");
             Combat.push(e, way, 0.35, 0.5);
         }
     }

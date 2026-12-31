@@ -58,6 +58,70 @@ public final class LutaArte {
         return I18n.get("hud.soulsbattlegrounds.luta." + k, o);
     }
 
+    // ---------------------------------------------------------------- the clash of powers
+
+    // The board of a clash, from the player's own side: names, moves and strengths, the rope between the two colours (x = -1 to 1),
+    // how much its mark shines, the key going down and how full the Shift is.
+    public record Clash(String eu, String meu, int forca, int cor, String ele, String dele, int forcaDele, int corDele, float x, float brilho,
+            String tecla, boolean baixo, float cheia, String aperta, String shift, String tudo, float entra) {
+    }
+
+    public static void clash(GuiGraphics g, Clash c) {
+        com(g, a -> {
+            Pincel p = a.p;
+            float w = Math.min(290, g.guiWidth() * .94f), x0 = Math.round((g.guiWidth() - w) / 2), y = g.guiHeight() - 8 + (1 - c.entra) * 14, al = c.entra;
+            int cA = mist(c.cor, BRANCO, .3f), cB = mist(c.corDele, BRANCO, .3f);
+            // the two keys, side by side in the middle
+            float h = 27, wa = Math.max(40, Math.max(p.larg(c.tecla, 4, true), p.larg(c.aperta)) + 14), wb = Math.max(56, Math.max(p.larg(c.shift, 4, true), p.larg(c.tudo)) + 14);
+            float bx = Math.round((g.guiWidth() - wa - wb - 6) / 2), by = y - h, d = c.baixo ? 2 : 0;
+            p.caixa(TINTA, bx - 1, by - 1 + d, wa + 2, h + 2 - d, .75f * al);
+            p.caixa(PAPEL, bx, by + d, wa, h - d, al);
+            p.caixa(0xB9B3A6, bx, by + h - (c.baixo ? 1 : 3), wa, c.baixo ? 1 : 3, al);
+            a.esc(c.tecla, bx + wa / 2, by + 2 + d, TINTA, 4, 0, al, true, -1);
+            a.esc(c.aperta, bx + wa / 2, by + 14.5f + d * .5f, TINTA, 3, 0, al, false, -1);
+            float sx = bx + wa + 6;
+            boolean cheio = c.cheia >= 1;
+            p.caixa(cheio ? BRANCO : TINTA, sx - 1, by - 1, wb + 2, h + 2, (cheio ? 1 : .75f) * al);
+            p.caixa(0x3A3F4C, sx, by, wb, h, al);
+            p.caixa(cheio ? pulsa(a, 0xFF5A3C, .25f) : 0xD8452E, sx, by, wb * lim(c.cheia), h, al);
+            p.caixa(TINTA, sx, by + h - 2, wb, 2, .33f * al);
+            a.esc(c.shift, sx + wb / 2, by + 2, BRANCO, 4, 0, al, true, TINTA);
+            a.esc(c.tudo, sx + wb / 2, by + 14.5f, BRANCO, 3, 0, al, false, TINTA);
+            // the rope
+            float ry = by - 12, m = w * (.5f + .46f * c.x);
+            a.placa(x0 - 1, ry - 1, w + 2, 7, TINTA, .8f * al, .44f);
+            a.placa(x0, ry, w, 5, c.corDele, al, .44f);
+            a.placa(x0, ry, m, 5, c.cor, al, .44f);
+            for (int i = 3; i > 0; i--) {
+                float b = c.brilho / 2.6f * i / 3;
+                a.placa(x0 + m - 1 - b, ry - 3 - b * .4f, 2 + b * 2, 11 + b * .8f, BRANCO, .13f * al, .44f);
+            }
+            a.placa(x0 + m - 1, ry - 3, 2, 11, BRANCO, al, .44f);
+            // who, with what and how strong
+            lado(a, c.eu, c.meu, c.forca, cA, x0, ry - 28, -1, w * .46f, al);
+            lado(a, c.ele, c.dele, c.forcaDele, cB, x0 + w, ry - 28, 1, w * .46f, al);
+        });
+    }
+
+    private static void lado(X1Arte a, String nome, String golpe, int forca, int cor, float x, float y, int al, float w, float alfa) {
+        Pincel p = a.p;
+        String f = Integer.toString(forca);
+        float wf = p.larg(f, 5, true) + 5;
+        a.esc(p.cabeLinha(nome, w - wf, 4, true), x, y + 2, BRANCO, 4, al, alfa, true, TINTA);
+        float wn = p.larg(p.cabeLinha(nome, w - wf, 4, true), 4, true) + 5;
+        a.esc(f, x - al * wn, y, cor, 5, al, alfa, true, TINTA);
+        a.esc(p.cabeLinha(golpe, w, 3, false), x, y + 15.5f, cor, 3, al, alfa, false, TINTA);
+    }
+
+    // What the player has to know right now, at the top.
+    public static void clashAviso(GuiGraphics g, String s) {
+        com(g, a -> {
+            float k = a.cabe(s, g.guiWidth() * .6f, 4, 3), w = a.p.larg(s, k, true) + 14, x = Math.round((g.guiWidth() - w) / 2);
+            a.p.caixa(TINTA, x, 7, w, k > 3 ? 17 : 14, .82f);
+            a.esc(s, x + w / 2, k > 3 ? 11 : 10, BRANCO, k, 0, 1, true, -1);
+        });
+    }
+
     private static int pulsa(X1Arte a, int c, float v) {
         return mist(c, BRANCO, Math.max(0, sen(a.t / 280)) * v);
     }

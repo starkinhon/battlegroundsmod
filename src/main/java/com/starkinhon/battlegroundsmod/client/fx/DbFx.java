@@ -162,7 +162,8 @@ public final class DbFx {
         }
         Fx f = TRACKED.get(key(SubNet.KI_BEAM, id));
         float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
-        return new Feixe(p.pos, p.pos.add(f.dirAntes.lerp(f.dir, k)), p.raio, p.fim);
+        Vec3 ponta = p.fim ? null : ClashFx.ponta(id, partial);
+        return new Feixe(p.pos, ponta != null ? ponta : p.pos.add(f.dirAntes.lerp(f.dir, k)), p.raio, p.fim);
     }
 
     // Piccolo's heavy gear thrown off before the Makankosappo (sent as screen preset 52; drawn here, not a SubNet kind).

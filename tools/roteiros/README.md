@@ -30,6 +30,7 @@ Roteiro: um comando por linha (com ou sem `/`), `# comentário`, `espera <ticks>
 | `/dev soltar [alvos]` | tira tudo (sem alvos: o mundo todo) |
 | `/dev invocar <entidade> [dist] [solto]` | nasce na sua frente olhando pra você, já travado |
 | `/dev skill <z\|x\|c\|v\|b> [shift] [quem]` | solta a skill (jogador = igual à tecla; boss/mob = pelo poder dele) |
+| `/dev carga <n>` | o próximo sorteio de 0 a 39 dá n: fixa quanto o mob carrega na `/dev skill` da linha seguinte (Galick = 6 + n ticks), pra dois golpes se encontrarem |
 | `/dev mirar <alvo>` | vira você pro peito do alvo |
 | `/dev acertar <tecla> [shift] <alvo>` | mira e solta a skill na hora |
 | `/dev atordoar <alvos> [ticks]` | stun do mod (padrão 60) |

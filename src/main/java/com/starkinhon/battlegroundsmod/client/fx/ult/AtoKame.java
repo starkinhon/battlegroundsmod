@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 final class AtoKame extends AtoGoku {
     private final boolean kaio;
     private final int bola, feixe, pal;
+    // its beam was seen
+    private boolean saiu;
     private final UltGl.Sorte r;
     private final Raio raio;
     private final Bola ponta, mao, clarao;
@@ -145,7 +147,8 @@ final class AtoKame extends AtoGoku {
                 falou = t;
                 a.set(rel(f.de()));
                 b.set(rel(f.ate()));
-                grosso = f.raio() * (kaio ? .36f : .42f);
+                grosso = f.raio() * (kaio ? .36f : .42f) * com.starkinhon.battlegroundsmod.client.fx.ClashFx.grossura(feixe);
+                saiu = true;
                 // through his own eyes it leaves from lower down and thinner, or he would see nothing else
                 olhos = FxAnchor.firstPersonSelf(dono);
                 if (olhos) {
@@ -160,7 +163,9 @@ final class AtoKame extends AtoGoku {
             rumo.div(l);
         }
         fr = l;
-        rf = grosso * su(q / .06f + .3f) * (1 + .05f * sin(t * 61)) * corta;
+        // a clash took it: it goes out without a blast of its own
+        float some = saiu && w < 0 ? 1 - cl((t - falou - .06f) / .16f, 0, 1) : 1;
+        rf = grosso * su(q / .06f + .3f) * (1 + .05f * sin(t * 61)) * corta * some;
         if (w < 0) {
             if (!cortado() && fr > 4) {
                 rasto(fr);

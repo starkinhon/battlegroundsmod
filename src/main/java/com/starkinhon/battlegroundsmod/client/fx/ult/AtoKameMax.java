@@ -249,7 +249,7 @@ final class AtoKameMax extends AtoMestre {
         }
         if (s >= 0 && temFeixe && q < .28f) {
             float rab = q > 0 ? mx(MA, Math.max(MA, ponta - .6f), eo(q / .26f, 1.6f)) : MA - .15f, k = (q > 0 ? 1 - su(q / .28f) : eo(bt / 3, 2)) * (1 + .06f * sin(t * 26));
-            float g = Math.max(.25f, 1.75f * eo(bt / 4.5f, 1.5f) * (1 + .04f * sin(t * 33))) * (q > 0 ? 1 - .6f * su(q / .28f) : 1) * corta * (olhos ? .6f : 1), p = Math.max(ponta, rab + .3f);
+            float g = Math.max(.25f, 1.75f * eo(bt / 4.5f, 1.5f) * (1 + .04f * sin(t * 33))) * (q > 0 ? 1 - .6f * su(q / .28f) : 1) * corta * (olhos ? .6f : 1) * com.starkinhon.battlegroundsmod.client.fx.ClashFx.grossura(feixe), p = Math.max(ponta, rab + .3f);
             if (g > .02f) {
                 luz.desenha(this, raio, halo.set("uJ", rab, p, CORRE, k).set("uRa", g, 1, 2, 0).set("uCob", .45f));
                 luz.desenha(this, raio, capa.set("uJ", rab, p, CORRE, k).set("uRa", g, 1, 1, 0).set("uCob", .85f));

@@ -193,7 +193,7 @@ final class AtoFinalFlash extends AtoVegeta {
             rumo(d.x, d.z);
         }
         float rr = R * (olhos ? .6f : 1), mo = su((t - ate()) / .34f);
-        grosso = rr * su(q / .08f + .25f) * (1 + .05f * sin(t * 20));
+        grosso = rr * su(q / .08f + .25f) * (1 + .05f * sin(t * 20)) * com.starkinhon.battlegroundsmod.client.fx.ClashFx.grossura(direita + 2);
         if (acaba < 0 && !cortado() && longe > 4) {
             for (int i = agora(r, 75); i > 0; i--) {
                 float z = 3 + (longe - 4) * r.f(), s = r.f() < .5f ? 1 : -1;
