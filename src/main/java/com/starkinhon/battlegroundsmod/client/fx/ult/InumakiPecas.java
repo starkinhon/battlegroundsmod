@@ -116,7 +116,7 @@ final class InumakiPecas {
     }
 
     static final class Ondas {
-        final Lote l = new Lote("in_onda", UltGl.ALFA, 0, () -> disco(26, 72, .10f), 9, 4, 10, 4, 6, 4, 7, 4, 8, 4);
+        final Lote l = new Lote("inu_onda", UltGl.ALFA, 0, () -> disco(26, 72, .10f), 9, 4, 10, 4, 6, 4, 7, 4, 8, 4);
         private int k;
 
         Ondas() {
@@ -220,7 +220,7 @@ final class InumakiPecas {
                 System.arraycopy(new float[] {qual(texto, i), r.mo, r.a, r.h}, 0, s, i * 4, 4);
             }
             if (on) {
-                a.desenha("in_letra", m.da(), n() * CAM, UltGl.VEU, u.set("uG", g).set("uQ", q).set("uS", s).set("uK", t).set("uIm", letras()));
+                a.desenha("inu_letra", m.da(), n() * CAM, UltGl.VEU, u.set("uG", g).set("uQ", q).set("uS", s).set("uK", t).set("uIm", letras()));
             }
         }
 
@@ -267,7 +267,7 @@ final class InumakiPecas {
         // c their feet, r how wide it goes round, abre how much of it is wound, mo how far gone, solta how loose
         void desenha(UltAto a, float t, Vector3f c, float r, float altura, float abre, float giro, float mo, float pulso, float solta) {
             if (abre > .01f && mo < 1) {
-                a.desenha("in_cobra", m.da(), 0, UltGl.VEU, u.set("uC", c.x, c.y, c.z, r).set("uVo", alt * altura, voltas, giro, w * altura).set("uZ", abre * 1.03f, mo, pulso, solta).set("uK", t).set("uIm", letras()));
+                a.desenha("inu_cobra", m.da(), 0, UltGl.VEU, u.set("uC", c.x, c.y, c.z, r).set("uVo", alt * altura, voltas, giro, w * altura).set("uZ", abre * 1.03f, mo, pulso, solta).set("uK", t).set("uIm", letras()));
             }
         }
 
@@ -285,7 +285,7 @@ final class InumakiPecas {
         // rosto: his face's own place (Olhos.rosto)
         void desenha(UltAto a, Matrix4f rosto, float abre, float luz, float quanto, int pal) {
             if (rosto != null && quanto > .01f) {
-                a.desenha("in_selo", m.da(), 0, UltGl.ALFA, u.mat("modelMatrix", new Matrix4f(rosto).translate(0, 1.15f, 4.62f)).set("uB", abre, luz, pal, quanto));
+                a.desenha("inu_selo", m.da(), 0, UltGl.ALFA, u.mat("modelMatrix", new Matrix4f(rosto).translate(0, 1.15f, 4.62f)).set("uB", abre, luz, pal, quanto));
             }
         }
 
@@ -297,7 +297,7 @@ final class InumakiPecas {
     // ---------- blood ----------
 
     static final class Gotas {
-        final Lote l = new Lote("in_gota", UltGl.SOLIDA, 0, UltGl::cube, 9, 4, 10, 4, 6, 4);
+        final Lote l = new Lote("inu_gota", UltGl.SOLIDA, 0, UltGl::cube, 9, 4, 10, 4, 6, 4);
         private int k;
 
         void uma(float agora, Vector3f p, Vector3f v, float t, float dura, float g, float piso) {
@@ -351,7 +351,7 @@ final class InumakiPecas {
 
         void desenha(UltAto a, float t) {
             if (t > ini && t < fim) {
-                a.desenha("in_poeira", m, 0, UltGl.ALFA, u.set("uPo", t, dura, alto, longe));
+                a.desenha("inu_poeira", m, 0, UltGl.ALFA, u.set("uPo", t, dura, alto, longe));
             }
         }
 
@@ -369,7 +369,7 @@ final class InumakiPecas {
 
         // lugar: in pixels of his head, or of his own hands
         void desenha(UltAto a, Matrix4f lugar, float aceso, float luz) {
-            a.desenha("in_mega", m.da(), 0, UltGl.SOLIDA, u.mat("modelMatrix", lugar).set("uV", aceso).set("uLm", luz));
+            a.desenha("inu_mega", m.da(), 0, UltGl.SOLIDA, u.mat("modelMatrix", lugar).set("uV", aceso).set("uLm", luz));
         }
 
         void livra() {

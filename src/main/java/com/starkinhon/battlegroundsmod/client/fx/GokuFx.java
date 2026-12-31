@@ -162,8 +162,10 @@ public final class GokuFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         long now = ScreenFx.now();
-        if (kind == GokuNet.CENA || kind == GokuNet.CENA2) {
-            UltCena.goku(id, (int) a % 100 + (kind == GokuNet.CENA2 ? 100 : 0), (int) a / 100, pos, dir, b, c);
+        if (kind == GokuNet.CENA) {
+            UltCena.goku(id, (int) a % 100, (int) a / 100, pos, dir, b, c);
+        } else if (kind == GokuNet.CENA2) {
+            UltCena.goku(id, 100 + (int) a % 100, (int) a / 100, pos, dir, b, c);
         } else if (kind == GokuNet.CHARGE) {
             Charge ch = CHARGES.get(id);
             if (ch == null) {

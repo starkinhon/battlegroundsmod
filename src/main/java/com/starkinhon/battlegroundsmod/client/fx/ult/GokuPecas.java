@@ -378,6 +378,21 @@ final class GokuPecas {
             return m;
         }
 
+        // Him in another shader, wherever m puts him (the points are from his feet).
+        void outro(UltAto a, String shader, int modo, Matrix4f m, Vals own) {
+            UltGl.texture("uSkin", pele);
+            a.desenha(shader, malha(), 0, modo, own.mat("modelMatrix", m));
+        }
+
+        Vec3 onde() {
+            return onde;
+        }
+
+        // which way his body faced, in degrees
+        float vira() {
+            return yaw;
+        }
+
         // The red image: k 0 whole, 1 gone.
         void fantasma(UltAto a, float k) {
             if (k <= 0 || k >= 1) {
@@ -445,8 +460,14 @@ final class GokuPecas {
         void veias(UltAto a, float t, float k, int pal) {
             if (k > .01f) {
                 UltGl.texture("uSkin", pele);
-                a.desenha("in_veia", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uFo", k).set("uK", t).set("uPal", pal));
+                a.desenha("inu_veia", malha(), 0, UltGl.ALFA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uFo", k).set("uK", t).set("uPal", pal));
             }
+        }
+
+        // Miwa's image in the water: q since it was hit, how strong the ripple, how far gone.
+        void agua(UltAto a, float q, float onda, float some) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("mw_reflexo", malha(), 0, UltGl.VEU, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uRf", q, onda, 0, some));
         }
 
         // The thin red line round whoever the Sharingan read.
@@ -461,6 +482,25 @@ final class GokuPecas {
         void borda(UltAto a, float grossa, float... cor) {
             Vector3f p = a.rel(onde);
             a.desenha("km_borda", malha(), 0, UltGl.FUNDO, new Vals().mat("modelMatrix", new Matrix4f().translation(p)).set("uG", grossa).set("uCor", cor));
+        }
+
+        // The same body by any shader that takes its skin and modelMatrix: longe, how far from him (null = on him); cola, over the very
+        // faces the game drew.
+        void veste(UltAto a, String shader, int modo, Vector3f longe, boolean cola, Vals u) {
+            UltGl.texture("uSkin", pele);
+            Vector3f p = a.rel(onde);
+            if (longe != null) {
+                p.add(longe);
+            }
+            if (cola) {
+                RenderSystem.enablePolygonOffset();
+                RenderSystem.polygonOffset(-.2f, -14);
+            }
+            a.desenha(shader, malha(), 0, modo, u.mat("modelMatrix", new Matrix4f().translation(p)));
+            if (cola) {
+                RenderSystem.polygonOffset(0, 0);
+                RenderSystem.disablePolygonOffset();
+            }
         }
 
         float yaw() {
