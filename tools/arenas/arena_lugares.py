@@ -17,8 +17,9 @@ O = np.array([0.])
 
 class Land:
     """The ground of an arena: heights h(x, z), one top block per column, beds of rock below and bedrock under the fight."""
-    def __init__(self, seed, high=150):
-        self.g = Grid((-EXT, -DEEP - 1, -EXT), (EXT, high, EXT), seed); self.seed = seed
+    def __init__(self, seed, high=150, deep=DEEP):
+        """deep: how far down the grid goes, for land that falls away outside the fight (the fight's bedrock stays at DEEP)."""
+        self.g = Grid((-EXT, -deep - 1, -EXT), (EXT, high, EXT), seed); self.seed = seed
         self.xs = np.arange(-EXT, EXT + 1) + .5; self.X, self.Z = np.meshgrid(self.xs, self.xs, indexing='ij')
         self.r = np.hypot(self.X, self.Z); self.a = np.arctan2(self.Z, self.X)
     def n(self, scale, octaves, k):
@@ -47,13 +48,13 @@ class Land:
         i, k = np.nonzero(mask & (self.r < 200) & (self.g.rng.random(self.r.shape) < chance)); y = self.h[i, k] + 1 - self.g.lo[1]
         ok = self.g.a[i, y, k] == 0; self.g.a[i[ok], y[ok], k[ok]] = self.g.id(block)
 
-def spots(rng, step, jitter, clear=22, edge=12):
+def spots(rng, step, jitter, clear=22, edge=12, lane=(9, 40)):
     """Places for the obstacles: a loose hexagonal net, nothing near the middle nor against the wall."""
     out = []
     for k in range(-5, 6):
         for i in range(-5, 6):
             x = (i + .5 * (k % 2)) * step + rng.uniform(-jitter, jitter); z = k * step * .87 + rng.uniform(-jitter, jitter)
-            if clear < math.hypot(x, z) < R - edge and not (abs(x) < 9 and abs(z) < 40): out.append((x, z))
+            if clear < math.hypot(x, z) < R - edge and not (abs(x) < lane[0] and abs(z) < lane[1]): out.append((x, z))
     return out
 
 def house(g, x, z, w, d, y0, h, wall, win, pat=(4, 2, 5, 3), cut=None, shell=2, roof='smooth_stone', dark='gray_concrete'):
