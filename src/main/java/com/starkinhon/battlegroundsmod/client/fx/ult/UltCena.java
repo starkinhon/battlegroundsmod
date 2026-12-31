@@ -370,6 +370,10 @@ public final class UltCena {
     // The SubAlma Goku (GokuNet.CENA), and whoever fights with his moves.
     public static void goku(int id, int golpe, int fase, Vec3 pos, Vec3 dir, float b, float c) {
         double now = agora();
+        if (golpe == com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.NOBARA) {
+            nobara(id, fase, pos, dir, b, c, now);
+            return;
+        }
         AtoGoku a = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
@@ -614,6 +618,31 @@ public final class UltCena {
             }
         }
         return false;
+    }
+
+    // Nobara's moves are all one act: whatever comes first brings it up.
+    private static void nobara(int id, int fase, Vec3 pos, Vec3 dir, float b, float c, double now) {
+        AtoNobara a = acha(AtoNobara.class, id);
+        if (a == null) {
+            if (!freeza()) {
+                return;
+            }
+            poe(a = new AtoNobara(id, pos, dir, now));
+        }
+        a.ouve(now);
+        a.fase(fase, pos, dir, b, c);
+    }
+
+    // The effects of hers that carry an id of their own (NobaraNet.daCena): true = her new look took this one.
+    public static boolean nobara(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        boolean pegou = false;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoNobara n) {
+                n.ouve(agora());
+                pegou |= n.recebe(kind, id, pos, dir, a, b, c);
+            }
+        }
+        return pegou && !apagado && on();
     }
 
     // The Chidori went through this one: the Senbon that held them lets go.

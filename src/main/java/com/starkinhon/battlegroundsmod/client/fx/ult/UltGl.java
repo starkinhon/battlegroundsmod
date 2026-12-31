@@ -90,6 +90,7 @@ public final class UltGl {
             "vg_aneis", "vg_coroa", "vg_sopro", "vg_geiser", "vg_petala", "vg_gota", "vg_bola", "vg_raio", "vg_fumo", "vg_faisca", "vg_clarao", "vg_domo", "vg_cortina", "vg_fio", "vg_haste", "vg_semente", "vg_fantasma",
             "sk_relampago", "sk_miolo", "sk_clarao", "sk_fagulha", "sk_labareda", "sk_bola", "sk_vulto", "sk_corrente", "sk_marca", "sk_olho", "sk_nuvem", "sk_rastro", "sk_coluna", "sk_agulha", "sk_dragao",
             "hs_galho", "hs_folha", "hs_lasca", "hs_petala", "hs_polen",
+            "nb_espinho", "nb_mancha", "nb_cometa", "nb_veia", "nb_lasca", "nb_risco", "nb_fio", "nb_prego", "nb_palha",
             "nr_rasengan", "nr_fita", "nr_uzumaki", "nr_fumo", "nr_lamina", "nr_esfera", "nr_agulha", "nr_folha", "nr_fuuma",
             "shk_faixa", "shk_garra", "shk_kunai", "shk_fio", "shk_papel", "shk_fumo", "shk_cinza", "shk_selo", "shk_estrela", "shk_clarao", "shk_mar", "shk_homem", "shk_gota", "shk_farpa"};
     // Whole-screen ones that don't come in a pair of scene and volume.

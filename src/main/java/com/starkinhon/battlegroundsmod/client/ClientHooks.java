@@ -504,6 +504,10 @@ public final class ClientHooks {
             // and Sasuke's these
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.NobaraNet.daCena(kind) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.nobara(kind, id, pos, dir, a, b, c)) {
+            // and Nobara's nails, her doll and her thread
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 
