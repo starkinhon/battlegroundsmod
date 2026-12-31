@@ -10,6 +10,11 @@ public final class JwWarm {
     private JwWarm() {
     }
 
+    // With the loading screen up (UltCena.reload).
+    public static void shaders() {
+        JwGl.shaders();
+    }
+
     public static void start() {
         Warm.add(() -> {
             if (!JwGl.ready()) {

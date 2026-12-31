@@ -29,7 +29,6 @@ import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GLCapabilities;
-import org.lwjgl.opengl.KHRParallelShaderCompile;
 import org.lwjgl.system.MemoryUtil;
 
 import com.google.gson.JsonArray;
@@ -41,7 +40,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
+import com.starkinhon.battlegroundsmod.client.fx.Forno;
 import com.starkinhon.battlegroundsmod.client.fx.FxPost;
+import com.starkinhon.battlegroundsmod.client.fx.Warm;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -104,7 +105,7 @@ final class JwGl {
         int lModel, lModelView, lProj, lView, lNormal, lCam, lDepth, lRes, lNear, lFar, lCamF, lRo, lRoI, lRoS, lTm, lGlow, lPx;
         boolean depth, shell, failed;
         final com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga mescla = new com.starkinhon.battlegroundsmod.client.fx.Mescla.Liga();
-        int linking; // the program while the driver is still building it
+        Forno.Pedido linking; // the program while it is still being built
 
         int slot(String name) {
             Integer i = index.get(name);
@@ -170,14 +171,31 @@ final class JwGl {
         return broken;
     }
 
-    private static void load() throws IOException {
+    // What his shaders are made of, without the meshes.
+    private record Base(JsonObject o, Mat[] mats) {
+    }
+
+    private static Base base;
+
+    private static synchronized Base base() {
+        if (base == null) {
+            try {
+                base = materials();
+            } catch (IOException | RuntimeException e) {
+                BattlegroundsMod.LOGGER.error("Could not read Jinwoo's shaders", e);
+            }
+        }
+        return base;
+    }
+
+    private static Base materials() throws IOException {
         JsonObject o;
         try (InputStream in = open("materiais.json")) {
             o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
         JsonArray ms = o.getAsJsonArray("mats");
-        Mat[] mm = new Mat[ms.size()];
-        for (int i = 0; i < mm.length; i++) {
+        Mat[] mm = new Mat[ms.size() + 1];
+        for (int i = 0; i < ms.size(); i++) {
             JsonObject j = ms.get(i).getAsJsonObject();
             Mat m = mm[i] = new Mat();
             m.id = i;
@@ -207,6 +225,24 @@ final class JwGl {
                 m.uniforms.add(u);
             }
         }
+        mm[ms.size()] = soul(mm[o.getAsJsonObject("nomes").getAsJsonObject("soldado_corpo").get("mat").getAsInt()], ms.size());
+        for (Mat m : mm) {
+            if (LIGHT.contains(m.id) || m.id == mm.length - 1) {
+                m.fs = lighten(m.fs);
+            } else if (PALE.contains(m.id)) {
+                m.fs = deep(m.fs);
+            }
+        }
+        return new Base(o, mm);
+    }
+
+    private static void load() throws IOException {
+        Base b = base();
+        if (b == null) {
+            throw new IOException("materiais.json");
+        }
+        JsonObject o = b.o();
+        Mat[] mm = b.mats();
         JsonArray ts = o.getAsJsonArray("tex");
         Tex[] tt = new Tex[ts.size()];
         for (int i = 0; i < tt.length; i++) {
@@ -251,15 +287,7 @@ final class JwGl {
             PIECES.put(e.getKey(), p);
         }
         gg = java.util.Arrays.copyOf(gg, gg.length + 1);
-        mm = java.util.Arrays.copyOf(mm, mm.length + 1);
-        soul(gg, mm);
-        for (Mat m : mm) {
-            if (LIGHT.contains(m.id) || m.id == mm.length - 1) {
-                m.fs = lighten(m.fs);
-            } else if (PALE.contains(m.id)) {
-                m.fs = deep(m.fs);
-            }
-        }
+        soul(gg, mm[mm.length - 1]);
         geos = gg;
         mats = mm;
         texs = tt;
@@ -380,12 +408,16 @@ final class JwGl {
 
     // Somebody else's skin on the soldier's body (JwVeste). The game keeps a skin's first row at the top, the preview kept its own at
     // the bottom; the blue follows how light each pixel is, so the face and the clothes still show; and thin arms are three wide.
-    private static void soul(Geo[] gg, Mat[] mm) {
-        Piece from = PIECES.get("soldado_corpo");
-        Mat a = from.mat, m = mm[mm.length - 1] = copy(a, mm.length - 1);
+    private static Mat soul(Mat a, int id) {
+        Mat m = copy(a, id);
         m.fs = swap(swap(swap(swap(swap(a.fs, "texture2D(tT, u)", "texture2D(tT, vec2(u.x, 1. - u.y))"), "(q.x > .52) != (l.x > .52)", "(q.x > uLimpa) != (l.x > uLimpa)"), "smoothstep(.44, .60, l.x)",
                 "smoothstep(uLimpa - .07, uLimpa + .07, l.x)"), " * (1. - uLimpa * vX)", ""), "mix(vec3(.0018, .003, .008), vec3(.017, .068, .290), cl)",
                 "mix(mix(vec3(.0014, .002, .006), vec3(.011, .044, .165), l.x / uLimpa), mix(vec3(.009, .040, .190), vec3(.040, .165, .600), smoothstep(uLimpa, 1., l.x)), cl)");
+        return m;
+    }
+
+    private static void soul(Geo[] gg, Mat m) {
+        Piece from = PIECES.get("soldado_corpo");
         Geo w = from.geo, g = gg[gg.length - 1] = new Geo();
         g.id = gg.length - 1;
         g.name = "alma_fina";
@@ -479,38 +511,47 @@ final class JwGl {
             void peca_(){ cenaMain(); if (uGlow > 0.) { float l = max(fragColor.r, max(fragColor.g, fragColor.b)); fragColor.rgb = min(fragColor.rgb, vec3(3.)) * smoothstep(.42, 1.05, l) * uGlow * PESO; } }
             """;
 
-    private static int compile(int type, String text) {
-        int s = GL20.glCreateShader(type);
-        GL20.glShaderSource(s, text);
-        GL20.glCompileShader(s);
-        return s;
+    // His shaders alone, with the loading screen still up: asked for when his soul showed up, they came after everybody else's and
+    // the first fight waited for them. Their text is read on another thread.
+    static void shaders() {
+        if (pedidos) {
+            return;
+        }
+        pedidos = true;
+        Warm.read(() -> {
+            Base b = base();
+            if (b != null) {
+                Minecraft.getInstance().execute(() -> {
+                    mats = b.mats();
+                    List<Mat> all = todos();
+                    all.forEach(JwGl::begin);
+                    BattlegroundsMod.LOGGER.info("{} of Jinwoo's shaders asked for early", all.size());
+                });
+            }
+        });
     }
 
-    private static boolean parallel() {
-        GLCapabilities caps = GL.getCapabilities();
-        return caps.GL_KHR_parallel_shader_compile || caps.GL_ARB_parallel_shader_compile;
-    }
+    private static boolean pedidos;
 
-    // Everything on its way to the graphics card before it is needed (JwWarm). Where the driver compiles on its own threads, all the
-    // shaders are handed over first and collected as they come; where it does not, they go one per frame.
-    static void warm() {
+    private static List<Mat> todos() {
         for (int i : BLOWS) {
             light(mats[i]);
         }
         List<Mat> all = new ArrayList<>(List.of(mats));
         all.addAll(LIGHTER.values());
         all.addAll(OWN);
-        if (parallel()) {
-            for (Mat m : all) {
-                com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
-                    begin(m);
-                    return true;
-                });
-            }
-        }
-        for (Mat m : all) {
-            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
-                if (m.program == 0 && m.linking != 0 && parallel() && GL20.glGetProgrami(m.linking, KHRParallelShaderCompile.GL_COMPLETION_STATUS_KHR) == 0) {
+        return all;
+    }
+
+    // Everything on its way to the graphics card before it is needed (JwWarm).
+    static void warm() {
+        for (Mat m : todos()) {
+            Warm.add(() -> {
+                begin(m);
+                return true;
+            });
+            Warm.add(() -> {
+                if (m.program == 0 && m.linking != null && !m.linking.pronto()) {
                     return false;
                 }
                 link(m);
@@ -518,7 +559,7 @@ final class JwGl {
             });
         }
         for (Geo g : geos) {
-            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+            Warm.add(() -> {
                 upload(g);
                 GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
                 return true;
@@ -526,7 +567,7 @@ final class JwGl {
         }
         for (int i = 0; i < texs.length; i++) {
             int t = i;
-            com.starkinhon.battlegroundsmod.client.fx.Warm.add(() -> {
+            Warm.add(() -> {
                 texture(t);
                 return true;
             });
@@ -543,39 +584,14 @@ final class JwGl {
         return com.starkinhon.battlegroundsmod.client.fx.Mescla.veste(FRAG + f.substring(0, i) + "void cenaMain()" + f.substring(i + 11) + GLOW, "uBrm.y");
     }
 
-    // Hands a shader to the driver without asking how it went, which would wait for it.
     private static void begin(Mat m) {
-        if (m.program != 0 || m.linking != 0 || m.failed) {
+        if (m.program != 0 || m.linking != null || m.failed) {
             return;
         }
-        int v = compile(GL20.GL_VERTEX_SHADER, vertexText(m)), f = compile(GL20.GL_FRAGMENT_SHADER, fragmentText(m)), p = GL20.glCreateProgram();
-        GL20.glAttachShader(p, v);
-        GL20.glAttachShader(p, f);
-        GL20.glBindAttribLocation(p, 0, "position");
-        GL30.glBindFragDataLocation(p, 0, "fragColor");
-        GL20.glLinkProgram(p);
-        m.linking = p;
-    }
-
-    private static String problems(int program) {
-        StringBuilder b = new StringBuilder();
-        for (int s : shaders(program)) {
-            b.append('\n').append(GL20.glGetShaderInfoLog(s));
-        }
-        return b.toString();
-    }
-
-    private static int[] shaders(int program) {
-        int[] n = new int[1], s = new int[2];
-        GL20.glGetAttachedShaders(program, n, s);
-        return java.util.Arrays.copyOf(s, n[0]);
-    }
-
-    private static void clean(int program) {
-        for (int s : shaders(program)) {
-            GL20.glDetachShader(program, s);
-            GL20.glDeleteShader(s);
-        }
+        m.linking = Forno.pede(vertexText(m), fragmentText(m), p -> {
+            GL20.glBindAttribLocation(p, 0, "position");
+            GL30.glBindFragDataLocation(p, 0, "fragColor");
+        });
     }
 
     private static boolean link(Mat m) {
@@ -587,11 +603,7 @@ final class JwGl {
         }
         try {
             begin(m);
-            int p = m.linking;
-            if (GL20.glGetProgrami(p, GL20.GL_LINK_STATUS) == 0) {
-                throw new IllegalStateException(GL20.glGetProgramInfoLog(p) + problems(p));
-            }
-            clean(p);
+            int p = m.linking.pega();
             m.program = p;
             m.lModel = GL20.glGetUniformLocation(p, "modelMatrix");
             m.lModelView = GL20.glGetUniformLocation(p, "modelViewMatrix");

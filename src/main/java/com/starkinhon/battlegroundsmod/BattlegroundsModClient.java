@@ -87,6 +87,7 @@ public class BattlegroundsModClient {
                     com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.reload();
                 }));
         modEventBus.addListener(BattlegroundsModClient::onRegisterClientExtensions);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.GameShuttingDownEvent e) -> com.starkinhon.battlegroundsmod.client.fx.Forno.fecha());
         modEventBus.addListener(com.starkinhon.battlegroundsmod.client.ArenaClient::onRegisterEffects);
         modContainer.registerConfig(ModConfig.Type.CLIENT, FxConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
