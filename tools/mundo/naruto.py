@@ -327,7 +327,7 @@ def nevoa(raio=165, cheia=True):
     L = Terra(raio, 112, 20, 76); g = L.g; X, Z = L.X, L.Z; C, E = X + 1500., Z + 2600.; h = np.floor(np.clip(r_nevoa(C, E, 150., 1.), -17, 100)); n1, n2, n3 = onda(X, Z, 40, 2, 901), onda(X, Z, 22, 3, 902), onda(X, Z, 8, 2, 903); dv = queda(h); roch = dv > 3
     topo = L.ids('grass_block', (n2 > .05, 'moss_block'), ((n2 < -.3) & (h < 14), 'podzol'), (roch, 'deepslate'), (roch & (n3 > .3), 'moss_block'), (h < 3, 'gravel'), ((h < 3) & (n2 > .1), 'stone'), (h < -5, 'stone'), ((h < -5) & (n2 > 0), 'gravel')); L.poe(h, topo, L.ids('deepslate', (dv < 2, 'dirt'), (h < 1, 'stone'))); veios(L, 'deepslate', BREU)
     s = np.isin(topo, [g.id('grass_block'), g.id('podzol'), g.id('moss_block')]) & (h > 2) & ~roch; L.planta(s, .20, 'short_grass', 41); L.planta(s & (n2 > 0), .12, 'fern', 42)
-    q = cresce(L, 'Sea', (-1500, 2600), 23, h < -3, dict(PILLAR=(9, 14, -20, -2), ISLET=(18, 14, -20, -2), STACKS=(8, 14, -20, -2), PIER=(14, 12, -20, -1), BRIDGE=(0, 99, -99, 99)), troca={1: 'tuff', 3: 'cobbled_deepslate', 2: 'andesite'} if cheia else None, cheia=cheia); cordas(L, q)
+    q = cresce(L, 'Sea', (-1500, 2600), 23, h < -3, dict(PILLAR=(9, 14, -20, -2), ISLET=(18, 14, -20, -2), STACKS=(8, 14, -20, -2), PIER=(14, 12, -20, -1), BRIDGE=(0, 99, -99, 99)), troca={1: 'tuff', 3: 'cobbled_deepslate', 2: 'andesite'} if cheia else None, cheia=cheia); fios = cordas()
     def planta(x, z, a, b, c, d):
         i, k = x + raio, z + raio; y = int(h[i, k])
         if y < 3:
@@ -344,7 +344,7 @@ def nevoa(raio=165, cheia=True):
         if c > .5 or not -40 < L.em(x, z) < -3: return
         t = a * 6.28; e = 10 + 4 * b; H = 20 + 12 * d; viga(g, [(x - math.cos(t) * e, -14, z - math.sin(t) * e), (x - math.cos(t) * e * .9, H * 1.35, z - math.sin(t) * e * .9), (x + math.cos(t) * e * .7, H * 1.5, z + math.sin(t) * e * .7), (x + math.cos(t) * e, -14, z + math.sin(t) * e)], 5.2, 4, [('deepslate', 3), ('tuff', 2), ('stone', 2), ('cobbled_deepslate', 1)], None, 14)
     if cheia: grade(L, 88, 60, 1630, arco, 20)
-    return g.to_vox(), dict(tints=dict(grass=(92, 128, 92), foliage=(74, 112, 84), water=(52, 100, 108)))
+    return g.to_vox(), dict(tints=dict(grass=(92, 128, 92), foliage=(74, 112, 84), water=(52, 100, 108)), cordas=fios)
 
 def nevoa_antes(): return nevoa(cheia=False)
 

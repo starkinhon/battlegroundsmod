@@ -32,7 +32,9 @@ def nomes(gen):
 def roda(gen, L, off, seed, ok, regras, cheia=True):
     t = tempfile.mkdtemp()
     with open(t + '/i', 'wb') as f: f.write(struct.pack('>4i', L.R, off[0], off[1], seed)); f.write(L.h.astype('>i4').tobytes()); f.write(np.asarray(ok, np.uint8).tobytes())
-    subprocess.run(['java', '-Xmx3g', '-cp', _classes(), 'com.starkinhon.battlegroundsmod.world.Mata', gen, str(int(cheia)), t + '/i', t + '/o'] + ['%s:%d:%d:%d:%d' % (k, *v) for k, v in regras.items()], check=True, env=env); p = np.fromfile(t + '/o', '>i4').reshape(-1, 5).astype(int); shutil.rmtree(t); return p
+    subprocess.run(['java', '-Xmx3g', '-cp', _classes(), 'com.starkinhon.battlegroundsmod.world.Mata', gen, str(int(cheia)), t + '/i', t + '/o'] + ['%s:%d:%d:%d:%d' % (k, *v) for k, v in regras.items()], check=True, env=env); p = np.fromfile(t + '/o', '>i4').reshape(-1, 5).astype(int)
+    if gen == 'Sea': CORDAS[:] = [[float(v) for v in l.split()] for l in open(t + '/o.cordas')]
+    shutil.rmtree(t); return p
 
 def cresce(L, gen, off, seed, ok, regras, troca=None, cheia=True, so_ar=()):
     """so_ar: the kinds that only go into the air. Puts it all in L.g: what is hard takes the place of anything, leaves and vines only of air and plants. Returns the raw rows."""
@@ -76,17 +78,16 @@ def longe(L, off, q, kind, dist):
     for _ in range(dist): k[1:] |= k[:-1].copy(); k[:-1] |= k[1:].copy(); k[:, 1:] |= k[:, :-1].copy(); k[:, :-1] |= k[:, 1:].copy()
     return ~k
 
-def cordas(L, q):
-    """The ropes of the bridges, which the game draws as one curve between the posts (RopeRenderer): here in pieces of rope."""
-    p = q[q[:, 3] == 20][:, :3]; g = L.g
-    for n in range(0, len(p) - 3, 4):
-        a = p[n:n + 4].astype(float); d = lambda i, j: np.linalg.norm(a[i] - a[j]); o = min((1, 2, 3), key=lambda j: d(0, j)); r = [j for j in (1, 2, 3) if j != o]
-        if d(0, r[0]) + d(o, r[1]) > d(0, r[1]) + d(o, r[0]): r = r[::-1]
-        for i, j in ((0, r[0]), (o, r[1])):
-            c = d(i, j); m = int(c * 3); eixo = 'x' if abs(a[i][0] - a[j][0]) > abs(a[i][2] - a[j][2]) else 'z'
-            for t in np.linspace(0, 1, m + 1)[1:-1]:
-                x, y, z = np.round(a[i] + (a[j] - a[i]) * t - (0, (1 + c * .08) * 4 * t * (1 - t), 0)).astype(int)
-                if g.get(x, y, z) is None: g.set(x, y, z, S + 'corda[axis=%s]' % eixo)
+def cordas():
+    """The ropes of the bridges of the last sea grown, as the game's client draws them (RopeRenderer): one curve from post to post. Each is a line of points."""
+    out = []
+    for x, y, z, dx, dy, dz, sag, fa, fb in CORDAS:
+        c = math.hypot(dx, dz); n = max(8, math.ceil(c * 4)); p = []
+        for i in range(n + 1):
+            t = i / n; u = (t - fa) / (1 - fa - fb); deck = 0 if t <= fa else dy if t >= 1 - fb else dy * u - sag * 4 * u * (1 - u); e = min(t, 1 - t) * c / 3; e = 0 if e >= 1 else 1 - e * e * (3 - 2 * e); p += [round(x + .5 + dx * t, 3), round(y + (.6875 if i == 0 else deck + .2 + .4875 * e), 3), round(z + .5 + dz * t, 3)]
+        out.append(p)
+    return out
+CORDAS = []
 
 # ---- the wild Jujutsu biomes -------------------------------------------------------------------------------------------------
 JJ = dict(Templo='Templo', Kyoto='Kyoto', Aldeia='Aldeia', Dagon='Dagon', Jogo='Jogo', Hanami='Hanami', Negra='FlorestaNegra')
