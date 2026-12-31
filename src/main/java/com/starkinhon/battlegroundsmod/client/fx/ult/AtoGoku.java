@@ -12,6 +12,7 @@ import com.starkinhon.battlegroundsmod.client.fx.ScreenFx;
 import com.starkinhon.battlegroundsmod.client.fx.ult.FreezaPecas.Lote;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet;
 import com.starkinhon.battlegroundsmod.power.powers.sub.db.VegetaNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -263,6 +264,8 @@ abstract class AtoGoku extends UltAto {
             // Vegeta's and Freeza's go the same way
             case VegetaNet.LUCORA, VegetaNet.BIG_BANG, VegetaNet.GALICK, VegetaNet.IMPACTO, VegetaNet.FINAL_FLASH, VegetaNet.EXPLOSAO ->
                 AtoVegeta.novo(golpe, dono, pos, dir, b, c, agora);
+            case NarutoNet.RASENGAN, NarutoNet.CLONES, NarutoNet.FUMO, NarutoNet.TROCA, NarutoNet.RENDAN, NarutoNet.SABIO, NarutoNet.EMBOSCA, NarutoNet.RASENSHURIKEN, NarutoNet.FUUMA ->
+                AtoNaruto.novo(golpe, dono, pos, dir, b, c, agora);
             default -> AtoFreezaSub.novo(golpe, dono, pos, dir, b, c, agora);
         };
     }

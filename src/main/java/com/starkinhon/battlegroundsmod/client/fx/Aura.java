@@ -330,7 +330,7 @@ public final class Aura {
     }
 
     // Whether the aura itself is drawing a body again right now (outline pass): not the body's real draw.
-    static boolean redrawing() {
+    public static boolean redrawing() {
         return drawing;
     }
 
