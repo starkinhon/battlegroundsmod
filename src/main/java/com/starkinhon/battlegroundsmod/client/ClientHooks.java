@@ -512,6 +512,10 @@ public final class ClientHooks {
             // Miwa's old ones: her new look has its own
             return;
         }
+        if (com.starkinhon.battlegroundsmod.power.powers.sub.jj.ChosoNet.daCena(kind, c) && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.choso(kind, id, pos, dir, a, b, c)) {
+            // and Choso's blood
+            return;
+        }
         com.starkinhon.battlegroundsmod.client.fx.SubFx.receive(kind, id, pos, dir, a, b, c);
     }
 

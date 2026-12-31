@@ -666,6 +666,32 @@ public final class UltCena {
         return false;
     }
 
+    // Choso's blood (ChosoNet.daCena): his moves take the streams that are theirs; the pools, the claws that come out of them and what
+    // bursts out of who is hit are nobody's. true = the new look took this one.
+    public static boolean choso(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!freeza()) {
+            return false;
+        }
+        AtoSangue chao = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoChoso h && h.recebe(kind, id, pos, dir, a, b, c)) {
+                return true;
+            }
+            chao = x instanceof AtoSangue s && s.perto(pos) ? s : chao;
+        }
+        if (!AtoSangue.meu(kind)) {
+            return false;
+        }
+        if (chao == null) {
+            if (AtoSangue.acaba(kind, a)) {
+                return true;
+            }
+            poe(chao = new AtoSangue(pos, agora()));
+        }
+        chao.vem(kind, id, pos, dir, a, b, c, agora());
+        return true;
+    }
+
     // The Chidori went through this one: the Senbon that held them lets go.
     static void solta(int id) {
         for (UltAto a : ATOS) {
