@@ -59,5 +59,6 @@ public abstract class ItemInHandLayerMixin {
             KokushiboSwordRenderer.turnWrist(pose, wrist, stack);
             SwordFx.atWrist(entity, stack, pose);
         }
+        com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.espada(entity, stack, pose);
     }
 }
