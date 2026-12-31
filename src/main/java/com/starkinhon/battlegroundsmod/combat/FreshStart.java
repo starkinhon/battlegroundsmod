@@ -37,6 +37,7 @@ public final class FreshStart {
     }
 
     public static void of(LivingEntity e) {
+        com.starkinhon.battlegroundsmod.combat.clash.Clash.curaKi(e);
         Capture.forget(e);
         Defense.forget(e);
         Grab.forget(e);

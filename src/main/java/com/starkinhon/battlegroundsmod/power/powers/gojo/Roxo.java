@@ -200,7 +200,7 @@ public final class Roxo {
         // (Stark 2026-12-03), the clients near it drop it at once.
         Destructible.Attack[] held = {null};
         Destructible.Attack ball = Destructible.trackClash(level, caster, from, radius,
-                () -> Destructible.sendErase(level, SKILL, held[0].pos(), held[0].radius())).hakai().clash(Clash.DIVINA_TECNICA, 0xB040FF, 22f);
+                () -> Destructible.sendErase(level, SKILL, held[0].pos(), held[0].radius())).hakai().clash(Clash.CARREGADO, 0xB040FF, 22f);
         held[0] = ball;
         Tasks.add(age -> {
             if (ball.gone()) {

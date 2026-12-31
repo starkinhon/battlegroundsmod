@@ -26,6 +26,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //                                   leva vários segundos achando o lugar), no máximo <max> ticks
 //   espera area <tipo> <valor|-> <max> - espera a área aparecer na tela aberta (a do /devc alvo, com o mouse já nela),
 //                                   no máximo <max> ticks; sem placa de vídeo a tela anda devagar
+//   espera gente <n> <max>        - espera ter n jogadores no servidor: os dois clientes de um teste saem daqui juntos
 //   sair                          - fecha o jogo (salva o mundo)
 //   qualquer outra coisa          - comando, com ou sem "/" (/dev..., /devc..., /soul..., /tp, /tick rate 5...)
 // Cada linha vai pro latest.log com [soulsdev] e o tick, pra casar com os quadros gravados.
@@ -43,6 +44,7 @@ public final class Roteiro {
     private static String esperaAlvo;
     private static String esperaBioma;
     private static String[] esperaArea;
+    private static int esperaGente;
     private static String nome;
     private static boolean pendenteAuto;
 
@@ -172,6 +174,14 @@ public final class Roteiro {
                     espera = 0;
                 }
             }
+            if (esperaGente > 0) {
+                boolean chegou = mc.player.connection.getOnlinePlayers().size() >= esperaGente;
+                if (chegou || espera == 0) {
+                    SoulsDev.log("roteiro " + nome + ": " + esperaGente + " jogadores" + (chegou ? "" : " NAO entraram a tempo"));
+                    esperaGente = 0;
+                    espera = 0;
+                }
+            }
             if (esperaBioma != null) {
                 boolean chegou = mc.level.getBiome(mc.player.blockPosition()).unwrapKey()
                         .map(k -> k.location().toString().equals(esperaBioma)).orElse(false);
@@ -225,6 +235,12 @@ public final class Roteiro {
                     esperaArena = null;
                     erro(numero, "espera arena <id> <max>: " + linha);
                 }
+                return;
+            }
+            if (linha.startsWith("espera gente ")) {
+                String[] p = linha.substring(13).trim().split("\\s+");
+                esperaGente = Integer.parseInt(p[0]);
+                espera = Integer.parseInt(p[1]);
                 return;
             }
             if (linha.startsWith("espera area ")) {

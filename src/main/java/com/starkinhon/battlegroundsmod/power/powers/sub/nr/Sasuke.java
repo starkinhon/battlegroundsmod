@@ -153,7 +153,7 @@ public final class Sasuke {
                     SubNet.send(level, SubNet.KATON, id, held[0], Vec3.ZERO, 0, 0, 1);
                 })
                 // Clash de poderes: held by the clash, the ball is sent from there.
-                .clash(Clash.BASE, 0xFF7A20, 10f).clashDraw(p -> {
+                .clash(Clash.RAPIDO, 0xFF7A20, 10f).clashDraw(p -> {
                     held[0] = p;
                     SubNet.send(level, SubNet.KATON, id, p, tail, (float) KATON_BALL, 2.6f, 0);
                 });

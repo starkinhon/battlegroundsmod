@@ -464,6 +464,12 @@ final class GokuPecas {
                     .set("uBa", p.x, p.y, p.z).set("uLd", lado.x, lado.y, lado.z).set("uLm", luz));
         }
 
+        // Erased in a clash: dark (tinta) and with holes growing in it (vida 0 whole, 1 gone).
+        void desfaz(UltAto a, float vida, float tinta) {
+            UltGl.texture("uSkin", pele);
+            a.desenha("cl_corpo", malha(), 0, UltGl.SOLIDA, new Vals().mat("modelMatrix", new Matrix4f().translation(a.rel(onde))).set("uVida", vida).set("uTinta", tinta));
+        }
+
         // A scratched silhouette over the very body the game drew (Kuririn's Taiyoken): k how much of it.
         void silhueta(UltAto a, float k) {
             if (k <= .003f) {

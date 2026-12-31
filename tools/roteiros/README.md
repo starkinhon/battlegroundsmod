@@ -30,6 +30,7 @@ Roteiro: um comando por linha (com ou sem `/`), `# comentário`, `espera <ticks>
 | `/dev soltar [alvos]` | tira tudo (sem alvos: o mundo todo) |
 | `/dev invocar <entidade> [dist] [solto]` | nasce na sua frente olhando pra você, já travado |
 | `/dev skill <z\|x\|c\|v\|b> [shift] [quem]` | solta a skill (jogador = igual à tecla; boss/mob = pelo poder dele) |
+| `/dev carga <n>` | o próximo sorteio de 0 a 39 dá n: fixa quanto o mob carrega na `/dev skill` da linha seguinte (Galick = 6 + n ticks), pra dois golpes se encontrarem |
 | `/dev mirar <alvo>` | vira você pro peito do alvo |
 | `/dev acertar <tecla> [shift] <alvo>` | mira e solta a skill na hora |
 | `/dev atordoar <alvos> [ticks]` | stun do mod (padrão 60) |
@@ -96,6 +97,10 @@ gradlew runClient -Pusuario=Anfitriao -Pmundo=LanTeste -Proteiro=lan-aparencia-a
 gradlew runClient -Pusuario=Convidado -PclienteDir=run-convidado -PservidorLocal -Proteiro=lan-aparencia-convidado
 ```
 (o segundo só depois do `lan aberta` no log do primeiro)
+
+Dois jogadores num servidor dedicado (clash entre eles, ult contra ult): um `runServer -PnoDevMods -PsoDev -PservidorDir=<pasta>` com os dois
+no `ops.json` e `online-mode=false`, e dois `runClient -PnoDevMods -PsoDev -PservidorLocal -Pusuario=<Dev|Rival> -PclienteDir=<pasta>` com
+`-Proteiro=clash-dois-a` e `clash-dois-b`. `espera gente 2 6000` segura os dois até o outro entrar.
 
 Montar vídeo dos quadros (na nuvem):
 `ffmpeg -framerate 30 -pattern_type glob -i 'f*.png' -pix_fmt yuv420p video.mp4`

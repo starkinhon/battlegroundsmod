@@ -77,6 +77,7 @@ public final class UltGl {
             "madara_braco", "madara_manto", "madara_estouro", "madara_lua", "madara_rasto", "madara_leque", "madara_vento", "madara_risco", "madara_coroa",
             "lua_lamina", "lua_lasca", "lua_foice",
             "luffy_rosca", "luffy_jato", "luffy_vapor", "luffy_fio", "luffy_brasa", "luffy_estouro", "luffy_haki", "luffy_helice", "luffy_flor", "luffy_balao",
+            "cl_leque", "cl_relampago", "cl_fagulha", "cl_nucleo", "cl_jato", "cl_luz", "cl_sol", "cl_corpo", "cl_lasca",
             "gk_raio", "gk_luz", "gk_jato", "gk_bola", "gk_crista", "gk_farpa", "gk_poeira", "gk_gota", "gk_rastro", "gk_espiral", "gk_fantasma", "gk_tira",
             "pc_bola", "pc_halo", "pc_feixe", "pc_coroa", "pc_saia", "pc_torrao", "pc_mamona", "pc_broca", "pc_espiral", "pc_raio", "pc_agulha", "pc_funil", "pc_rolha", "pc_braco", "pc_roupa",
             "kr_chapa", "kr_lamina", "kr_halo", "kr_aro", "kr_folha", "kr_corte", "kr_faisca", "kr_farpa", "kr_poeira", "kr_tenta", "kr_bola", "kr_poca", "kr_raio", "kr_brilho", "kr_tonto", "kr_silhueta",
