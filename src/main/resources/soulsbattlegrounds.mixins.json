@@ -36,6 +36,10 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "AquiferSkyMixin",
+    "StructureStartsMixin",
+    "SurfaceLevelsMixin",
+    "TerrainKeepMixin",
     "ArenaChunksMixin",
     "ArenaLeavesMixin",
     "ChunkMapUnloadMixin",

@@ -151,6 +151,10 @@ public final class AldeiaGen {
         for (int a = -ri; a <= ri; a++) {
             for (int b = -1; b <= 0; b++) {
                 for (int c = -ri; c <= ri; c++) {
+                    // (outside the box: see FlorestaNegraGen.blackTree)
+                    if (!w.in(cx + a, cz + c)) {
+                        continue;
+                    }
                     double d = hypot(a / r, (b + 0.5) / 1.2, c / r) + (hash3(cx + a, cy + b, cz + c, seed) - 0.5) * 0.6;
                     if (d > 1) {
                         continue;

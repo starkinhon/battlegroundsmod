@@ -181,6 +181,10 @@ public final class TemploGen {
             for (int dx = -ri; dx <= ri; dx++) {
                 for (int dz = -ri; dz <= ri; dz++) {
                     int x = (int) Math.round(cx + dx), z = (int) Math.round(cz + dz);
+                    // (outside the box: see FlorestaNegraGen.blackTree)
+                    if (!w.in(x, z)) {
+                        continue;
+                    }
                     double d = hypot(x - cx, z - cz) + (hash3(x, y, z, seed + 3) - 0.5) * 1.3;
                     if (d > r) {
                         continue;
@@ -244,6 +248,10 @@ public final class TemploGen {
                 for (int dy = -3; dy <= 3; dy++) {
                     for (int dz = -5; dz <= 5; dz++) {
                         int px = floor(tx) + dx, py = floor(ty) + dy, pz = floor(tz) + dz;
+                        // (outside the box: see FlorestaNegraGen.blackTree)
+                        if (!w.in(px, pz)) {
+                            continue;
+                        }
                         double d = hypot((px - tx) / rx, (py - ty) / ry, (pz - tz) / rx) + (hash3(px, py, pz, seed + 7) - 0.5) * 0.45;
                         if (d > 1) {
                             continue;
@@ -1178,6 +1186,20 @@ public final class TemploGen {
 
     // ---- the biome's pieces ---------------------------------------------------------------------------------------
 
+    // A courtyard's columns (33 by 29, every 8 and 7), the far ones first.
+    private static final int[][] COURTYARD = courtyardColumns();
+
+    private static int[][] courtyardColumns() {
+        List<int[]> out = new ArrayList<>();
+        for (int a = -16; a <= 16; a += 8) {
+            for (int b = -14; b <= 14; b += 7) {
+                out.add(new int[] {a, b});
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(c -> -c[0] * c[0] - c[1] * c[1]));
+        return out.toArray(new int[0][]);
+    }
+
     // A temple's spot: one per SITE_CELL cell, the flattest of 16 tries, only well above the water. The front looks down
     // the biggest drop. Null when the cell has none.
     public static Site siteIn(int ci, int cj, int seed, IntBinaryOperator ground, int sea) {
@@ -1194,18 +1216,22 @@ public final class TemploGen {
             if (g < sea + 8) {
                 continue;
             }
-            int mx = Integer.MIN_VALUE, mn = Integer.MAX_VALUE;
-            for (int a = -16; a <= 16; a += 8) {
-                for (int b = -14; b <= 14; b += 7) {
-                    int h = ground.applyAsInt(x + a, z + b);
-                    mx = Math.max(mx, h);
-                    mn = Math.min(mn, h);
-                }
-            }
             // up high: a nearly flat courtyard, but with a strong drop to some side (the long stairway)
             int drop = Math.max(Math.max(g - ground.applyAsInt(x, z - 40), g - ground.applyAsInt(x, z + 40)),
                     Math.max(g - ground.applyAsInt(x - 40, z), g - ground.applyAsInt(x + 40, z)));
-            double score = (mx - mn) - 0.7 * drop;
+            // the courtyard's columns from the far ends in; the score only grows with each, so a spot that is already no
+            // better than the best one is left there (each column costs a terrain sample, over 2 ms)
+            int mx = g, mn = g;
+            double score = -0.7 * drop;
+            for (int[] c : COURTYARD) {
+                if (found && score >= bs) {
+                    break;
+                }
+                int h = ground.applyAsInt(x + c[0], z + c[1]);
+                mx = Math.max(mx, h);
+                mn = Math.min(mn, h);
+                score = (mx - mn) - 0.7 * drop;
+            }
             if (!found || score < bs) {
                 found = true;
                 bx = x;

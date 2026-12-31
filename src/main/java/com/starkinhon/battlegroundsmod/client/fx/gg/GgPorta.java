@@ -153,6 +153,8 @@ final class GgPorta {
             g.tip = p.c.y - 23;
         }
         ALL.put(owner, s);
+        // Thrown and still lying there when he used it: the scene opened on a body half buried (Stark 2026-12-30).
+        com.starkinhon.battlegroundsmod.client.LimpBody.stand(owner);
         var me = Minecraft.getInstance().player;
         if (me != null && me.getId() == owner) {
             GgCinema.start(owner, p, s.t0, false);

@@ -38,6 +38,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
     private static final int SALT = 0x3A0B0C;
     private static final Cache<Long, int[]> PIECES = CacheBuilder.newBuilder().maximumSize(400).build();
+    // good() for a piece's spot, kept: every chunk near it asks about the same pieces.
+    private static final Cache<Long, Boolean> GOOD = CacheBuilder.newBuilder().maximumSize(20000).build();
 
     public MyobokuFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -56,6 +58,7 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         // the natural top solid block
         IntBinaryOperator ground = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1; // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
 
@@ -80,7 +83,7 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
         int wide = 34;
         List<MyobokuGen.Obj> cands = new ArrayList<>();
         for (MyobokuGen.Obj o : MyobokuGen.objectsNear(x0 - wide, z0 - wide, x1 + wide, z1 + wide, seed)) {
-            if (good(o, generator, random, ground, sea)) {
+            if (goodKept(o, worldKey, generator, random, spot, sea)) {
                 cands.add(o);
             }
         }
@@ -166,6 +169,16 @@ public final class MyobokuFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         return true;
+    }
+
+    private static boolean goodKept(MyobokuGen.Obj o, int worldKey, ChunkGenerator generator, RandomState random, IntBinaryOperator ground,
+            int sea) {
+        long key = ((long) o.x() << 36) ^ ((long) (o.z() & 0xFFFFFFFL) << 8) ^ o.kind().ordinal() ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
+        try {
+            return GOOD.get(key, () -> good(o, generator, random, ground, sea));
+        } catch (ExecutionException e) {
+            return false;
+        }
     }
 
     private static int[] piece(MyobokuGen.Obj o, int gy, IntBinaryOperator ground) {
