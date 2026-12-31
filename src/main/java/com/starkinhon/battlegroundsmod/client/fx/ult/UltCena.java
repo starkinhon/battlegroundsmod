@@ -672,21 +672,21 @@ public final class UltCena {
         if (!freeza()) {
             return false;
         }
-        AtoSangue chao = null;
+        AtoPocas chao = null;
         for (UltAto x : ATOS) {
             if (x instanceof AtoChoso h && h.recebe(kind, id, pos, dir, a, b, c)) {
                 return true;
             }
-            chao = x instanceof AtoSangue s && s.perto(pos) ? s : chao;
+            chao = x instanceof AtoPocas s && s.perto(pos) ? s : chao;
         }
-        if (!AtoSangue.meu(kind)) {
+        if (!AtoPocas.meu(kind)) {
             return false;
         }
         if (chao == null) {
-            if (AtoSangue.acaba(kind, a)) {
+            if (AtoPocas.acaba(kind, a)) {
                 return true;
             }
-            poe(chao = new AtoSangue(pos, agora()));
+            poe(chao = new AtoPocas(pos, agora()));
         }
         chao.vem(kind, id, pos, dir, a, b, c, agora());
         return true;

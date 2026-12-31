@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 // Perfurante Maximo (V): the Red Scale runs down his face and up his arms while the blood leaves him in thick threads; the jet is a trunk
 // of five twisted cords swept from one side to the other, with a curtain of blood behind it that falls and tears into rags. (The claws
-// its trail comes up in are AtoSangue's.)
+// its trail comes up in are AtoPocas's.)
 final class AtoMaximo extends AtoChoso {
     private static final float AB = 28 * Mth.DEG_TO_RAD, AL = 40, VARRE = 1.6f, SOLTA = .4f, SOBE = 2;
     private static final float PX = .9375f / 16;
