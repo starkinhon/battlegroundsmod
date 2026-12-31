@@ -17,6 +17,7 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.starkinhon.battlegroundsmod.power.powers.aizen.AizenNet;
+import com.starkinhon.battlegroundsmod.power.powers.sub.SubNet;
 import com.starkinhon.battlegroundsmod.power.powers.toji.TjNet;
 import com.starkinhon.battlegroundsmod.BattlegroundsMod;
 import com.starkinhon.battlegroundsmod.client.CutsceneCamera;
@@ -380,7 +381,8 @@ public final class UltCena {
         double now = agora();
         AtoGoku a = null;
         for (UltAto x : ATOS) {
-            if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f)) {
+            if (x instanceof AtoGoku g && g.dono == id && g.golpe == golpe && !g.cortado() && (fase != 0 || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.KAIO && g.t < g.fim() - .9f
+                    || golpe == com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.FUMO || g instanceof AtoShika s && s.junta())) {
                 a = g;
             }
         }
@@ -394,20 +396,70 @@ public final class UltCena {
         if (fase == com.starkinhon.battlegroundsmod.power.powers.sub.db.GokuNet.CORTOU) {
             a.corta(now);
         } else {
-            // another level of the Kaioken goes on with the act that is up
+            // another level of the Kaioken (or puff of a clone's smoke) goes on with the act that is up
             a.fase(fase == 0 ? 2 : fase, pos, dir, b, c);
         }
     }
 
+    // Byakuya's (SubNet.BL_*). False = the old look takes it.
+    public static boolean byakuya(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        return AtoByakuya.recebe(kind, id, pos, dir, a, b, c, agora());
+    }
+
+    static List<AtoByakuya> byakuya(int id) {
+        List<AtoByakuya> l = new ArrayList<>();
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoByakuya b && b.dono == id) {
+                l.add(b);
+            }
+        }
+        return l;
+    }
+
+    static void novo(UltAto a) {
+        poe(a);
+    }
+
+    static boolean temByakuya(int id) {
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoByakuya b && b.dono == id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // His sword while one of his moves has it (ByakuyaEspada): the least of the blade, the most of the light.
+    static float[] espada(int id) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return null;
+        }
+        float[] l = null;
+        for (UltAto x : ATOS) {
+            float[] e = x instanceof AtoByakuya b && b.dono == id && !b.cortado() ? b.espada() : null;
+            if (e != null) {
+                l = l == null ? e : new float[] {Math.min(l[0], e[0]), Math.max(l[1], e[1]), Math.max(l[2], e[2])};
+            }
+        }
+        return l;
+    }
+
     private static final java.util.Set<Integer> MOLDADOS = new java.util.HashSet<>();
 
-    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes.
+    // Mestre Kame's moves squeeze and turn bodies: his own as he swells, and whoever the Mafuba takes. Kakashi's Kamui swallows them.
     public static void moldaPre(net.neoforged.neoforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
         if (ATOS.isEmpty() || apagado || event.isCanceled()) {
             return;
         }
         for (UltAto x : ATOS) {
-            if (x instanceof AtoMestre a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+            if (x instanceof AtoGoku a && a.molda(event.getEntity(), event.getPoseStack(), event.getPartialTick())) {
+                MOLDADOS.add(event.getEntity().getId());
+                return;
+            }
+            if (x instanceof AtoMiwa m && m.sumiu(event.getEntity().getId())) {
+                // Miwa is between one place and the other
+                event.getPoseStack().pushPose();
+                event.getPoseStack().scale(.001f, .001f, .001f);
                 MOLDADOS.add(event.getEntity().getId());
                 return;
             }
@@ -539,6 +591,64 @@ public final class UltCena {
         return p;
     }
 
+    // Naruto's moves: how a body turns and shakes in them (null = as it stands), his meditation, the stones they lift.
+    static org.joml.Quaternionf giraNaruto(Entity e, float parcial) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                org.joml.Quaternionf q = a instanceof AtoNaruto n ? n.corpo(e, parcial) : null;
+                if (q != null) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
+    static Vector3f tremeNaruto(Entity e) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                Vector3f q = a instanceof AtoNaruto n ? n.treme(e) : null;
+                if (q != null) {
+                    return q;
+                }
+            }
+        }
+        return null;
+    }
+
+    static AtoSabio sabio(int id) {
+        return acha(AtoSabio.class, id);
+    }
+
+    // Shikamaru's: is his shadow out after somebody, and is this one of his papers, drawn by the new look?
+    static boolean sombra(int dono) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoShika s && s.dono == dono && s.corre()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean papel(int id, Vec3 pos) {
+        if (!ATOS.isEmpty() && !apagado && on()) {
+            for (UltAto a : ATOS) {
+                if (a instanceof AtoPapeis p && p.tem(id, pos)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static void pedrasNaruto(Vec3 cam) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoNaruto n) {
+                n.pedras(cam);
+            }
+        }
+    }
+
     // Is this ball, disc, beam or aura of the server's drawn by one of his moves now?
     public static boolean guarda(int kind, int id) {
         if (ATOS.isEmpty() || apagado || !on()) {
@@ -550,6 +660,133 @@ public final class UltCena {
             }
         }
         return false;
+    }
+
+    // The effects of Sasuke's that carry an id of their own (SasukeNet.daCena): true = his new look took this one.
+    public static boolean sasuke(int kind, int id, Vec3 pos, float b, float c) {
+        if (ATOS.isEmpty() || apagado || !on()) {
+            return false;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSasuke s && s.recebe(kind, id, pos, b, c)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Rukia's moves (SubNet.BL_*), as the server sends them. true = her new look took this one.
+    public static boolean rukia(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        double now = agora();
+        if (c != 0 && kind != SubNet.BL_ICE) {
+            // what goes on belongs to whichever look began it
+            for (UltAto x : ATOS) {
+                if (x.dono == id && kind == SubNet.BL_SOREN && x instanceof AtoSoren s && !s.cortado() && !s.saiu()) {
+                    s.solta(pos, c, now);
+                    return true;
+                }
+                if (x.dono == id && kind == SubNet.BL_BANKAI && x instanceof AtoBankai k && !k.acabando()) {
+                    k.acaba(now);
+                    return true;
+                }
+            }
+            return false;
+        }
+        AtoEstatuas gelo = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoEstatuas s && (s.cabe(pos) || c != 0)) {
+                gelo = s;
+                if (c == 1 && s.parte(id, now) || c == 2 && s.derrete(id, now)) {
+                    return true;
+                }
+            }
+        }
+        if (c != 0 || !freeza()) {
+            return false;
+        }
+        switch (kind) {
+            case SubNet.BL_TSUKI -> {
+                Entity ela = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity((int) b);
+                poe(new AtoTsukishiro((int) b, pos, ela == null ? null : pos.subtract(ela.position()), a, now));
+            }
+            case SubNet.BL_HAKUREN -> poe(new AtoHakuren(id, pos, dir, now));
+            case SubNet.BL_SHIRAFUNE -> poe(new AtoShirafune(id, pos, dir, a, (int) b, now));
+            case SubNet.BL_RIKU -> poe(new AtoRikujokoro((int) a, id, pos, now));
+            case SubNet.BL_SOREN -> poe(new AtoSoren(id, pos, now));
+            case SubNet.BL_BANKAI -> poe(new AtoBankai(id, pos, now));
+            case SubNet.BL_ICE, SubNet.BL_FLOWER -> {
+                boolean flor = kind == SubNet.BL_FLOWER;
+                int jeito = flor ? SubNet.ICE_FLOWER : (int) b >> 1;
+                // Tsukishiro's 49 ticks, the stake's 40, the flower's 43; the other two break with the move
+                float dura = flor ? 2.15f : jeito == SubNet.ICE_TSUKI ? 2.45f : 2;
+                Entity quem = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+                Vec3 onde = quem == null ? pos : quem.position();
+                for (UltAto x : ATOS) {
+                    if (jeito == SubNet.ICE_HAKUREN && x instanceof AtoHakuren h && AtoHakuren.TP - h.t > .4f && h.centro().distanceToSqr(onde) < 16 * 16) {
+                        dura = AtoHakuren.TP - h.t;
+                    } else if (jeito == SubNet.ICE_SHIRA && x instanceof AtoShirafune s) {
+                        float q = s.fere(pos);
+                        dura = q > 0 ? q : dura;
+                    }
+                }
+                if (gelo == null) {
+                    poe(gelo = new AtoEstatuas(onde, now));
+                }
+                gelo.gela(id, jeito, onde, pos, dura, now);
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Her sword is being drawn in her hand: one of her moves wants to know where.
+    public static void espada(LivingEntity e, net.minecraft.world.item.ItemStack stack, com.mojang.blaze3d.vertex.PoseStack pose) {
+        if (ATOS.isEmpty() || !(stack.getItem() instanceof com.starkinhon.battlegroundsmod.item.SodeNoShirayukiItem) || com.starkinhon.battlegroundsmod.client.compat.IrisCompat.shadowPassNow()) {
+            return;
+        }
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoRukia && a.dono == e.getId()) {
+                RukiaPecas.visto(e, stack, pose);
+                return;
+            }
+        }
+    }
+
+    // Choso's blood (ChosoNet.daCena): his moves take the streams that are theirs; the pools, the claws that come out of them and what
+    // bursts out of who is hit are nobody's. true = the new look took this one.
+    public static boolean choso(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
+        if (!freeza()) {
+            return false;
+        }
+        AtoPocas chao = null;
+        for (UltAto x : ATOS) {
+            if (x instanceof AtoChoso h && h.recebe(kind, id, pos, dir, a, b, c)) {
+                return true;
+            }
+            chao = x instanceof AtoPocas s && s.perto(pos) ? s : chao;
+        }
+        if (!AtoPocas.meu(kind)) {
+            return false;
+        }
+        if (chao == null) {
+            if (AtoPocas.acaba(kind, a)) {
+                return true;
+            }
+            poe(chao = new AtoPocas(pos, agora()));
+        }
+        chao.vem(kind, id, pos, dir, a, b, c, agora());
+        return true;
+    }
+
+    // The Chidori went through this one: the Senbon that held them lets go.
+    static void solta(int id) {
+        for (UltAto a : ATOS) {
+            if (a instanceof AtoSenbon s) {
+                s.solta(id);
+            }
+        }
     }
 
     // How much bigger than itself one of his moves draws this one now (the Psycho Bomb swells it from inside).
@@ -650,6 +887,7 @@ public final class UltCena {
         FINDOS.clear();
         Olhos.limpa();
         LEVOU.clear();
+        RukiaPecas.esquece();
         palco = null;
         noiteG5 = null;
         vem = null;
@@ -1104,8 +1342,12 @@ public final class UltCena {
         }
     }
 
+    static boolean temAto(UltAto a) {
+        return ATOS.contains(a);
+    }
+
     // The newest one of a kind this person is still in the middle of.
-    private static <T extends UltAto> T acha(Class<T> tipo, int id) {
+    static <T extends UltAto> T acha(Class<T> tipo, int id) {
         for (int i = ATOS.size() - 1; i >= 0; i--) {
             if (ATOS.get(i).dono == id && tipo.isInstance(ATOS.get(i)) && !ATOS.get(i).cortado()) {
                 return tipo.cast(ATOS.get(i));
@@ -1611,7 +1853,7 @@ public final class UltCena {
             // the small ones go before a big attack does
             int qual = ATOS.get(0).manda() ? 1 : 0;
             for (int i = ATOS.size() - 2; i >= 0; i--) {
-                qual = ATOS.get(i).camada() ? i : qual;
+                qual = ATOS.get(i).camada() && !ATOS.get(i).dura() ? i : qual;
             }
             UltAto velho = ATOS.remove(qual);
             velho.livra();

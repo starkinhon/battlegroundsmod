@@ -78,6 +78,10 @@ public final class KyotoGen {
                 for (int b = -3; b <= 3; b++) {
                     for (int c = -5; c <= 5; c++) {
                         int px = floor(tx) + a, py = floor(ty) + b, pz = floor(tz) + c;
+                        // (outside the box: see FlorestaNegraGen.blackTree)
+                        if (!w.in(px, pz)) {
+                            continue;
+                        }
                         double d = hypot((px + 0.5 - tx) / rx, (py + 0.5 - ty) / ry, (pz + 0.5 - tz) / rx) + (hash3(px, py, pz, seed) - 0.5) * 0.4;
                         if (d > 1) {
                             continue;
@@ -93,7 +97,7 @@ public final class KyotoGen {
         for (int a = -6; a <= 6; a++) {
             for (int c = -6; c <= 6; c++) {
                 double d = hypot(a, c);
-                if (d > 6 || hash3(x + a, 0, z + c, seed + 2) > 0.85 - d * 0.1) {
+                if (!w.in(x + a, z + c) || d > 6 || hash3(x + a, 0, z + c, seed + 2) > 0.85 - d * 0.1) {
                     continue;
                 }
                 int g = ground.applyAsInt(x + a, z + c);
@@ -116,6 +120,10 @@ public final class KyotoGen {
             double r = (double) (H + 2 - k) / (H - 2) * 4.2 + 0.6;
             for (int a = -5; a <= 5; a++) {
                 for (int c = -5; c <= 5; c++) {
+                    // (outside the box: see FlorestaNegraGen.blackTree)
+                    if (!w.in(x + a, z + c)) {
+                        continue;
+                    }
                     double d = hypot(a, c) + (hash3(x + a, y + k, z + c, seed) - 0.5) * 1.1;
                     if (d > r || (a == 0 && c == 0 && k < H)) {
                         continue;
@@ -126,7 +134,7 @@ public final class KyotoGen {
         }
         for (int a = -5; a <= 5; a++) {
             for (int c = -5; c <= 5; c++) {
-                if (hypot(a, c) > 5 || hash3(x + a, 1, z + c, seed) > 0.6) {
+                if (!w.in(x + a, z + c) || hypot(a, c) > 5 || hash3(x + a, 1, z + c, seed) > 0.6) {
                     continue;
                 }
                 int g = ground.applyAsInt(x + a, z + c), t = w.get(x + a, g, z + c);
@@ -160,6 +168,10 @@ public final class KyotoGen {
             for (int da = -4; da <= 4; da++) {
                 for (int dc = -4; dc <= 4; dc++) {
                     for (int db = 0; db <= 1; db++) {
+                        // (outside the box: see FlorestaNegraGen.blackTree)
+                        if (!w.in(floor(px) + da, floor(pz) + dc)) {
+                            continue;
+                        }
                         double d = hypot(da, dc) + db * 1.2 + (hash3(floor(px) + da, db, floor(pz) + dc, seed) - 0.5) * 0.6;
                         if (d > r) {
                             continue;

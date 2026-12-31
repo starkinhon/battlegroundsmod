@@ -1,0 +1,149 @@
+# As sete arenas de Jujutsu refeitas, vazias: voce, sul e geral.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-jujutsu
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamerule sendCommandFeedback false
+espera 100
+/gamemode creative
+/soul desafios livre itadori
+espera arena itadori 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/itadori_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/itadori_sul
+/devc camera fixa 18516 108 8284 138 20
+espera 300
+/devc print jjk/itadori_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre nanami
+espera arena nanami 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/nanami_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/nanami_sul
+/devc camera fixa 16444 88 8258 138 14
+espera 300
+/devc print jjk/nanami_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre choso
+espera arena choso 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/choso_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/choso_sul
+/devc camera fixa 19516 88 8258 138 14
+espera 300
+/devc print jjk/choso_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre todo
+espera arena todo 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/todo_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/todo_sul
+/devc camera fixa 20564 108 8284 138 20
+espera 300
+/devc print jjk/todo_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre nobara
+espera arena nobara 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/nobara_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/nobara_sul
+/devc camera fixa 14420 108 8284 138 20
+espera 300
+/devc print jjk/nobara_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre miwa
+espera arena miwa 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/miwa_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/miwa_sul
+/devc camera fixa 15444 108 8284 138 20
+espera 300
+/devc print jjk/miwa_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+/gamemode creative
+/soul desafios livre inumaki
+espera arena inumaki 3600
+espera 300
+/data get entity @s Pos
+/devc hud off
+/devc vista primeira
+/tp @s ~ ~ ~ 180 -8
+espera 60
+/devc print jjk/inumaki_voce
+/tp @s ~ ~ ~ 0 -8
+espera 400
+/devc print jjk/inumaki_sul
+/devc camera fixa 17492 108 8284 138 20
+espera 300
+/devc print jjk/inumaki_geral
+/devc camera jogador
+/devc hud on
+/soul desafios sair
+espera 60
+sair

@@ -38,6 +38,8 @@ final class X1Menu {
 
     static void register() {
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, X1Menu::init);
+        Pausa.register();
+        BolsaArte.register();
         NeoForge.EVENT_BUS.addListener(X1Menu::depois);
         NeoForge.EVENT_BUS.addListener(X1Menu::clique);
     }

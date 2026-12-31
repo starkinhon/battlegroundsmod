@@ -225,6 +225,7 @@ public class PowerSelectScreen extends Screen {
             return;
         }
         SkillIcons.reload();
+        com.starkinhon.battlegroundsmod.client.x1.Traco.esquece();
         mc.setScreen(new PowerSelectScreen(once));
         // Singleplayer (not open to LAN): the world freezes while the book is open (isPauseScreen), so freeze
         // the world sounds too, like the ESC menu does. Closing the screen resumes them (Minecraft.setScreen(null)).

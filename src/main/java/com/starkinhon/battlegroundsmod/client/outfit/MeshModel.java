@@ -39,7 +39,7 @@ public final class MeshModel {
     }
 
     // Per vertex x y z u v nx ny nz, three vertices per triangle (FleshSheathe bends it vertex by vertex).
-    float[] data() {
+    public float[] data() {
         return data;
     }
 

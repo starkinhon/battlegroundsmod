@@ -102,6 +102,11 @@ public class BattlegroundsModClient {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.Clone e) -> {
             com.starkinhon.battlegroundsmod.client.SkillAnimations.forget(e.getOldPlayer().getId());
             com.starkinhon.battlegroundsmod.client.SkillAnimations.forget(e.getNewPlayer().getId());
+            // Changing dimension too, and Minecraft gives the new body full life till the server says the real one a tick later:
+            // coming home hurt from an arena, ToroHealth showed the difference as a blow (a red 1664, Stark 2026-12-30).
+            if (e.getOldPlayer().isAlive()) {
+                e.getNewPlayer().setHealth(e.getOldPlayer().getHealth());
+            }
         });
         // Someone flying who leaves sight: their flight is dropped here and sent again when they come back (FlightClient.forget).
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e) -> {
@@ -313,6 +318,12 @@ public class BattlegroundsModClient {
         // Piccolo's own body in his moves: no right arm while the stretched one is out, a streak when he shows up somewhere else.
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ult.PiccoloCorpo::onRenderPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.ult.PiccoloCorpo::onRenderPost);
+        // Naruto's: the one a Rasengan throws turns like a drill; the false rock is made of blocks.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ult.NarutoCorpo::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.ult.NarutoCorpo::onRenderPost);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderLevelStageEvent.class, world(com.starkinhon.battlegroundsmod.client.fx.ult.NarutoCorpo::onStage));
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.ult.ByakuyaEspada::onRenderPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.ult.ByakuyaEspada::onRenderPost);
         // Todo's V: the target squashed by the fist in the slow motion (pushed last, always popped).
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, RenderLivingEvent.Pre.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, RenderLivingEvent.Post.class, com.starkinhon.battlegroundsmod.client.fx.TodoFx::onRenderPost);

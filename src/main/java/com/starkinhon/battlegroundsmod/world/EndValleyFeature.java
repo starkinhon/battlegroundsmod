@@ -52,6 +52,8 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     private static final java.util.Set<Long> PENDING = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static final Cache<Long, Map<Long, int[]>> STATUES = CacheBuilder.newBuilder().maximumSize(16).build();
     private static final Cache<Long, int[]> PIECES = CacheBuilder.newBuilder().maximumSize(400).build();
+    // ok()'s look at the biome around a piece, kept: every chunk near it asks about the same pieces.
+    private static final Cache<Long, Boolean> AROUND = CacheBuilder.newBuilder().maximumSize(20000).build();
     private static final ValeGen.Kind[] FILLERS = {ValeGen.Kind.CRATER, ValeGen.Kind.CUT, ValeGen.Kind.OUTCROP,
             ValeGen.Kind.BOULDER, ValeGen.Kind.TREE};
 
@@ -73,11 +75,12 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         // the natural top solid block (the world's land as vanilla shaped it)
         IntBinaryOperator natural = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1; // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
 
         // the valleys that may reach this chunk or the pieces that decide near it
-        List<ValeGen.Frame> frames = framesNear(x0 - 64, z0 - 64, x1 + 64, z1 + 64, seed, sea, generator, random, natural);
+        List<ValeGen.Frame> frames = framesNear(x0 - 64, z0 - 64, x1 + 64, z1 + 64, seed, sea, generator, random, spot);
         // the ground as the preview sees it: the valley's top where a valley is, the natural land elsewhere
         IntBinaryOperator ground = (x, z) -> {
             for (ValeGen.Frame F : frames) {
@@ -177,7 +180,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         List<ValeGen.Obj> all = ValeGen.objectsNear(x0 - wide, z0 - wide, x1 + wide, z1 + wide, seed, FILLERS);
         List<ValeGen.Obj> cands = new ArrayList<>();
         for (ValeGen.Obj o : all) {
-            if (ok(o, frames, natural, generator, random, sea)) {
+            if (ok(o, frames, spot, generator, random, sea, seed)) {
                 cands.add(o);
             }
         }
@@ -242,6 +245,15 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         return true;
     }
 
+    // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
+    static void ahead(Ahead.Place p) {
+        IntBinaryOperator natural = (x, z) -> p.spot(x, z) - 1;
+        for (ValeGen.Frame F : framesNear(p.x0() - 64, p.z0() - 64, p.x1() + 64, p.z1() + 64, p.worldKey() ^ SALT,
+                p.generator().getSeaLevel(), p.generator(), p.random(), natural)) {
+            statues(F);
+        }
+    }
+
     private static double sq(double a) {
         return a * a;
     }
@@ -260,7 +272,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         RandomState random = level.getChunkSource().randomState();
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
-        IntBinaryOperator natural = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator natural = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1;
         return framesNear(bx0, bz0, bx1, bz1, worldKey ^ SALT, generator.getSeaLevel(), generator, random, natural);
     }
 
@@ -274,7 +286,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT, sea = generator.getSeaLevel();
-        IntBinaryOperator natural = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator natural = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1;
         int size = ValeGen.Kind.VALE.size;
         int fx = from.getX(), fz = from.getZ();
         int ci = Math.floorDiv(fx, size), cj = Math.floorDiv(fz, size);
@@ -322,7 +334,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
         long worldSeed = level.getSeed();
         int worldKey = (int) (worldSeed ^ (worldSeed >>> 32));
         int seed = worldKey ^ SALT, sea = generator.getSeaLevel();
-        IntBinaryOperator natural = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator natural = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1;
         List<ValeGen.Frame> out = new ArrayList<>();
         int size = ValeGen.Kind.VALE.size;
         for (int i = Math.floorDiv(bx0, size) - 1; i <= Math.floorDiv(bx1, size) + 1; i++) {
@@ -464,7 +476,7 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
     // The preview's filter, plus the game's: the biome all around as far as the piece reaches, and outside the valleys
     // dry land.
     private static boolean ok(ValeGen.Obj o, List<ValeGen.Frame> frames, IntBinaryOperator natural, ChunkGenerator generator,
-            RandomState random, int sea) {
+            RandomState random, int sea, int seed) {
         boolean inValley = false;
         for (ValeGen.Frame F : frames) {
             double[] uv = ValeGen.toLocal(F, o.x(), o.z());
@@ -490,6 +502,16 @@ public final class EndValleyFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
         int y = Math.max(g, sea);
+        long key = ((long) o.x() << 36) ^ ((long) (o.z() & 0xFFFFFFFL) << 8) ^ o.reach() ^ ((long) seed * 0x9E3779B97F4A7C15L);
+        try {
+            return AROUND.get(key, () -> around(o, y, generator, random));
+        } catch (ExecutionException e) {
+            return false;
+        }
+    }
+
+    // The biome at the piece and all around it, as far as it reaches.
+    private static boolean around(ValeGen.Obj o, int y, ChunkGenerator generator, RandomState random) {
         if (!biomeAt(generator, random, o.x(), y, o.z())) {
             return false;
         }

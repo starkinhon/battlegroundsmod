@@ -87,6 +87,25 @@ public final class ArenaClient {
     }
 
     public static void onRegisterEffects(RegisterDimensionSpecialEffectsEvent event) {
+        // Namek: its own painted sky, clouds and all (dimension_type/namek.json)
+        event.register(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "namek"),
+                new DimensionSpecialEffects(Float.NaN, true, DimensionSpecialEffects.SkyType.NORMAL, false, false) {
+                    @Override
+                    public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+                        return color;
+                    }
+
+                    @Override
+                    public boolean renderSky(ClientLevel level, int ticks, float partial, Matrix4f view, Camera camera,
+                            Matrix4f projection, boolean foggy, Runnable setupFog) {
+                        return ArenaSky.render(level, ticks + partial, view, camera, projection);
+                    }
+
+                    @Override
+                    public boolean isFoggyAt(int x, int y) {
+                        return false;
+                    }
+                });
         event.register(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "arena"),
                 new DimensionSpecialEffects(Float.NaN, true, DimensionSpecialEffects.SkyType.NORMAL, false, false) {
                     @Override
@@ -111,7 +130,7 @@ public final class ArenaClient {
                         ArenaTemplate.Meta meta = clearMeta();
                         if (meta != null) {
                             // the preview: moonlight of 4, whatever burns over it
-                            float light = LIGHT[Math.max(block, Math.max(0, sky - 11))];
+                            float light = LIGHT[Math.max(meta.luzMinima(), Math.max(block, sky - 11))];
                             float[] tint = meta.luz();
                             if (tint == null || block >= 15) {
                                 colors.set(light, light, light);

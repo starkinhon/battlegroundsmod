@@ -60,6 +60,9 @@ public final class WorldSites {
     private static final int LOOKOUT_Y = 281;
     private static final int LOOKOUT_OFFSET = 110;
     public static final int KORIN_FLOOR = 162;
+    private static final int NEW_KORIN_FLOOR = 123;
+    // the new palace stands over the forest beside the tower, as in the preview
+    private static final int NEW_LOOKOUT_OFFSET = 84;
 
     public static final String CAPSULE = "capsula", GOKU = "goku", KARIN = "karin", CELL_RING = "cell", WRECK = "nave",
             RADITZ = "raditz", BABIDI = "babidi", BUU = "buu", KAME = "kame", LOOKOUT = "lookout";
@@ -77,9 +80,43 @@ public final class WorldSites {
     }
 
     // A built (or chosen) place: its kind and floor.
-    public record Site(String kind, int x, int y, int z) {
+    // look: 0 the building of before 2026-12-31 (an old world keeps it, and StructureRegen mends it with its own plan), 1 the new
+    // Kame House and Goku's house, 2 all the others too, 3 the same on the Red Desert's sand.
+    public record Site(String kind, int x, int y, int z, int look) {
         public BlockPos pos() {
             return new BlockPos(x, y, z);
+        }
+
+        public boolean remade() {
+            return look > 1;
+        }
+
+        // Korin's balcony: the first air over its floor, counted from the site's own floor.
+        public int korinFloor() {
+            return remade() ? NEW_KORIN_FLOOR : KORIN_FLOOR;
+        }
+
+        // The pad to Kami up there.
+        public BlockPos korinPad() {
+            return remade() ? new BlockPos(x, y + NEW_KORIN_FLOOR, z + 10) : new BlockPos(x + 14, y + KORIN_FLOOR, z);
+        }
+
+        public BlockPos besideKorinPad() {
+            return korinPad().offset(0, 0, remade() ? -4 : 3);
+        }
+
+        // Where the one who lives there stands (DbActivities), from the middle.
+        public int[] home(int dx, int dz) {
+            return !remade() ? new int[] {dx, dz} : CAPSULE.equals(kind) ? new int[] {4, 28} : BUU.equals(kind) ? new int[] {5, 14} : new int[] {dx, dz};
+        }
+
+        int lookoutZ() {
+            return z - (remade() ? NEW_LOOKOUT_OFFSET : LOOKOUT_OFFSET);
+        }
+
+        // The pad before the Time Chamber's door.
+        BlockPos chamberPad() {
+            return remade() ? new BlockPos(x, LOOKOUT_Y + 2, lookoutZ() - 27) : new BlockPos(x, LOOKOUT_Y, lookoutZ() - 49);
         }
     }
 
@@ -120,8 +157,9 @@ public final class WorldSites {
                         data.setDirty();
                         continue;
                     }
-                    Site site = new Site(kind, spot[0], floor(level, kind, spot[0], spot[1]), spot[1]);
-                    data.cells.put(key, site.kind() + " " + site.x() + " " + site.y() + " " + site.z());
+                    Site site = new Site(kind, spot[0], floor(level, kind, spot[0], spot[1]), spot[1],
+                            biomeAt(level, spot[0], spot[1]).is(ModWorldgen.DESERTO_VERMELHO) ? 3 : 2);
+                    data.cells.put(key, site.kind() + " " + site.x() + " " + site.y() + " " + site.z() + " " + site.look());
                     data.setDirty();
                     links(level, site);
                     MapPlaces.startAt(level, place(site));
@@ -139,6 +177,27 @@ public final class WorldSites {
         int x = cx * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
         int z = cz * CELL + MARGIN + random.nextInt(CELL - 2 * MARGIN);
         return new int[] {x, z, random.nextInt(1 << 20)};
+    }
+
+    // Whether Goku's house stands (or will) within r blocks of here: the Montanhas Paozu keep their spires off it. Asked from the chunks
+    // being decorated, so what each cell holds is kept.
+    private static final Map<Long, int[]> HOMES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final int[] NONE = {};
+
+    static boolean homeNear(ServerLevel level, int x, int z, int r) {
+        for (int cx = Math.floorDiv(x - r, CELL); cx <= Math.floorDiv(x + r, CELL); cx++) {
+            for (int cz = Math.floorDiv(z - r, CELL); cz <= Math.floorDiv(z + r, CELL); cz++) {
+                int fx = cx, fz = cz;
+                int[] home = HOMES.computeIfAbsent(level.getSeed() * 31 + (cx * 341873128712L ^ cz * 132897987541L), key -> {
+                    int[] s = spot(level, fx, fz);
+                    return GOKU.equals(kindAt(level, s[0], s[1], s[2])) ? s : NONE;
+                });
+                if (home != NONE && Math.hypot(home[0] - x, home[1] - z) < r) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // The biome at a spot from the world's noise alone (nothing is generated or loaded).
@@ -211,16 +270,16 @@ public final class WorldSites {
         if (CAPSULE.equals(site.kind())) {
             // Bulma's ship went to Namek: the pad by Capsule Corp takes you there
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/ir_namek", id(site),
-                    new BlockPos(site.x(), site.y(), site.z() + NAMEK_PAD), NamekWorld.PAD_PLACE, NamekWorld.besidePad(),
+                    new BlockPos(site.x(), site.y(), site.z() + (site.remade() ? NEW_NAMEK_PAD : NAMEK_PAD)), NamekWorld.PAD_PLACE, NamekWorld.besidePad(),
                     "message.soulsbattlegrounds.pad_namek", NamekWorld.MAP));
         }
         if (KARIN.equals(site.kind())) {
             MapPlaces.addWorldPlace(lookoutPlace(site));
-            BlockPos korinPad = new BlockPos(site.x() + 14, site.y() + KORIN_FLOOR, site.z());
-            BlockPos besideKorin = new BlockPos(site.x() + 14, site.y() + KORIN_FLOOR, site.z() + 3);
-            int lx = site.x(), lz = site.z() - LOOKOUT_OFFSET;
-            BlockPos lookoutPad = new BlockPos(lx, LOOKOUT_Y - 1, lz + 40);
-            BlockPos besideLookout = new BlockPos(lx, LOOKOUT_Y - 1, lz + 36);
+            BlockPos korinPad = site.korinPad();
+            BlockPos besideKorin = site.besideKorinPad();
+            int lx = site.x(), lz = site.lookoutZ() + (site.remade() ? 35 : 40);
+            BlockPos lookoutPad = new BlockPos(lx, LOOKOUT_Y - 1, lz);
+            BlockPos besideLookout = new BlockPos(lx, LOOKOUT_Y - 1, lz - 4);
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/ir_kami", id(site), korinPad, lookoutId(site), besideLookout,
                     "message.soulsbattlegrounds.pad_kami"));
             MapPlaces.addWorldPad(new MapPlaces.Pad(id(site) + "/voltar_karin", lookoutId(site), lookoutPad, id(site), besideKorin,
@@ -238,14 +297,98 @@ public final class WorldSites {
 
     private static MapPlaces.Place place(Site site) {
         return new MapPlaces.Place(id(site), site.x(), site.z(), map -> build(site),
-                KARIN.equals(site.kind()) ? (level, b) -> korin(level, b)
-                        : RADITZ.equals(site.kind()) ? (level, b) -> podChest(level, site) : null);
+                KARIN.equals(site.kind()) ? (level, b) -> {
+                    korin(level, b, site);
+                    if (site.remade()) {
+                        looseLeaves(level, b, -30, -30, 30, 30);
+                    }
+                }
+                        : RADITZ.equals(site.kind()) ? (level, b) -> podChest(level, site)
+                        : GOKU.equals(site.kind()) && site.look() > 0 ? (level, b) -> looseLeaves(level, b, GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3])
+                        : site.look() == 2 && CAPSULE.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -46, -46, 46, 46)
+                        : site.look() == 2 && CELL_RING.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, -34, -34, 34, 34)
+                        : site.look() == 2 && BUU.equals(site.kind()) ? (level, b) -> looseLeaves(level, b, BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3])
+                        : null);
+    }
+
+    // The slope around a yard (x and z of two corners) takes trunks away and the canopies hang on past its edge (the mod's leaves never rot): every leaf
+    // that no trunk or ground holds within a few blocks goes too.
+    private static void looseLeaves(ServerLevel level, Build b, int ax, int az, int bx, int bz) {
+        int x0 = b.x + ax - 40, x1 = b.x + bx + 40, z0 = b.z + az - 40, z1 = b.z + bz + 40;
+        java.util.Set<BlockPos> leaves = new java.util.HashSet<>();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+                for (int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z); y < top; y++) {
+                    if (level.getBlockState(p.set(x, y, z)).is(net.minecraft.tags.BlockTags.LEAVES)) {
+                        leaves.add(p.immutable());
+                    }
+                }
+            }
+        }
+        List<BlockPos> held = new java.util.ArrayList<>();
+        for (BlockPos leaf : leaves) {
+            for (Direction side : Direction.values()) {
+                BlockState state = level.getBlockState(p.setWithOffset(leaf, side));
+                if (!state.is(net.minecraft.tags.BlockTags.LEAVES) && state.isSolidRender(level, p)) {
+                    held.add(leaf);
+                    break;
+                }
+            }
+        }
+        held.forEach(leaves::remove);
+        for (int step = 0; step < 6 && !held.isEmpty(); step++) {
+            List<BlockPos> next = new java.util.ArrayList<>();
+            for (BlockPos from : held) {
+                for (int i = -1; i <= 1; i++) {
+                    for (int j = -1; j <= 1; j++) {
+                        for (int k = -1; k <= 1; k++) {
+                            BlockPos to = from.offset(i, j, k);
+                            if (leaves.remove(to)) {
+                                next.add(to);
+                            }
+                        }
+                    }
+                }
+            }
+            held = next;
+        }
+        for (BlockPos leaf : leaves) {
+            // at the rim of the search the trunk may stand just outside it
+            if (leaf.getX() > x0 + 7 && leaf.getX() < x1 - 7 && leaf.getZ() > z0 + 7 && leaf.getZ() < z1 - 7) {
+                level.setBlock(leaf, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
     }
 
     private static MapPlaces.Place lookoutPlace(Site site) {
-        int lz = site.z() - LOOKOUT_OFFSET;
+        int lz = site.lookoutZ();
         return new MapPlaces.Place(lookoutId(site), site.x(), lz,
-                map -> new Build(site.x(), LOOKOUT_Y, lz, 280).template("dragonball/kami_lookout", 0, 0, 0), null);
+                map -> new Build(site.x(), LOOKOUT_Y, lz, 280).template(site.remade() ? "dragonball/kami_palace" : "dragonball/kami_lookout", 0, 0, 0),
+                site.remade() ? WorldSites::underPalace : null);
+    }
+
+    // Unseen lights over the treetops: the forest under the great disc is no cave (tools/mundo/karin.py, terra).
+    private static void underPalace(ServerLevel level, Build b) {
+        for (int i = -40; i <= 40; i += 8) {
+            for (int k = -40; k <= 40; k += 8) {
+                BlockPos at = new BlockPos(b.x + i, 0, b.z + k);
+                if (Math.hypot(i, k) > 42 || !level.isLoaded(at)) {
+                    continue;
+                }
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+                // the palace itself is the highest thing over most of these columns: down from it to the land
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(at.getX(), Math.min(y, LOOKOUT_Y - 42), at.getZ());
+                while (p.getY() > level.getSeaLevel() - 8 && level.getBlockState(p).isAir()) {
+                    p.move(0, -1, 0);
+                }
+                p.move(0, 3, 0);
+                if (level.getBlockState(p).isAir()) {
+                    level.setBlock(p, Blocks.LIGHT.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        }
     }
 
     private static BlockState s(Block block) {
@@ -267,19 +410,145 @@ public final class WorldSites {
         Build b = new Build(site.x(), site.y() + 1, site.z(), (long) site.x() * 31 + site.z());
         BlockState grass = s(Blocks.GRASS_BLOCK), dirt = s(Blocks.DIRT);
         BlockState sand = s(Blocks.RED_SAND), sandstone = s(Blocks.RED_SANDSTONE);
+        if (site.remade() && !GOKU.equals(site.kind()) && !KAME.equals(site.kind())) {
+            return remade(b, site, site.look() == 3 ? s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_SAND.get()) : grass,
+                    site.look() == 3 ? s(com.starkinhon.battlegroundsmod.ModBlocks.DESERT_ROCK.get()) : dirt);
+        }
         return switch (site.kind()) {
-            case CAPSULE -> namekPad(b.clearUp(38, 0, 32).foundation(37, 10, grass, dirt).skirt(37, 16, 0.8, grass, dirt).template("dragonball/capsule_corp", 0, 0, 0));
-            case GOKU -> b.clearUp(24, 0, 24).foundation(23, 10, grass, dirt).skirt(23, 16, 0.8, grass, dirt).template("dragonball/goku_house", 0, 0, 0);
+            case CAPSULE -> namekPad(b.clearUp(38, 0, 32).foundation(37, 10, grass, dirt).skirt(37, 16, 0.8, grass, dirt).template("dragonball/capsule_corp", 0, 0, 0), NAMEK_PAD);
+            case GOKU -> site.look() > 0 ? b.yard(GOKU_YARD[0], GOKU_YARD[1], GOKU_YARD[2], GOKU_YARD[3], 28, grass, dirt).template("dragonball/goku_home", 0, 0, 0)
+                    : b.clearUp(24, 0, 24).foundation(23, 10, grass, dirt).skirt(23, 16, 0.8, grass, dirt).template("dragonball/goku_house", 0, 0, 0);
             case KARIN -> b.clearUp(20, 0, 14).foundation(19, 8, grass, dirt).skirt(19, 16, 0.8, grass, dirt).template("dragonball/korin_tower", 0, 0, 0);
             case CELL_RING -> b.clearUp(34, 0, 48).foundation(33, 10, s(Blocks.STONE), s(Blocks.STONE)).skirt(33, 16, 0.8, s(Blocks.STONE), s(Blocks.STONE))
                     .template("dragonball/cell_arena", 0, 0, 0);
             case BABIDI -> b.clearUp(20, 0, 12).template("dragonball/babidi_ship", 0, 0, 0);
             case BUU -> b.clearUp(17, 0, 18).foundation(16, 10, grass, dirt).skirt(16, 16, 0.8, grass, dirt).template("dragonball/buu_house", 0, 0, 0);
-            case KAME -> kame(b);
+            case KAME -> site.look() > 0 ? island(b) : kame(b);
             case WRECK -> wreck(b, sand, sandstone);
             case RADITZ -> raditz(b);
             default -> b;
         };
+    }
+
+    // The buildings of the preview Stark approved on 2026-12-31 ("caramba, q coisa bonita"), on the ground they had in it: the files come
+    // from tools/mundo/exporta.py (dragao, karin, deserto), the shapes of the ground from terras.py, karin.py and deserto.py.
+    private static Build remade(Build b, Site site, BlockState top, BlockState fill) {
+        return switch (site.kind()) {
+            case CAPSULE -> namekPad(b.round(46, 28, top, fill).template("dragonball/capsule_grounds", 0, 0, 0), NEW_NAMEK_PAD);
+            case KARIN -> b.round(30, 26, top, fill).template("dragonball/karin_tower", 0, 0, 0);
+            case CELL_RING -> b.yard(-34, -34, 34, 34, 26, top, fill).template("dragonball/cell_ring", 0, 0, 0);
+            case BUU -> b.yard(BUU_YARD[0], BUU_YARD[1], BUU_YARD[2], BUU_YARD[3], 26, top, fill).template("dragonball/buu_home", 0, 0, 0);
+            case BABIDI -> pit(b.round(44, 28, top, fill), top).template("dragonball/babidi_spaceship", 0, 0, 0);
+            case WRECK -> fallen(b, top, fill).template("dragonball/capsule_ship_fallen", 0, 0, 0);
+            case RADITZ -> crater(b.round(16, 18, top, fill), top, fill).template("dragonball/saiyan_pod", 0, POD_Y, 0);
+            default -> b;
+        };
+    }
+
+    private static final int[] BUU_YARD = {-18, -14, 44, 18};
+    private static final int NEW_NAMEK_PAD = 43;
+    private static final int POD_Y = -4;
+
+    // The land of a column a hole was dug in: open from its top block up, the top block, then solid ground down to deep.
+    private static void dug(Build b, int i, int k, int h, BlockState top, java.util.function.IntFunction<BlockState> wall, int deep) {
+        b.puts.add(new Build.Put(new BlockPos(b.x + i, b.y + h + 1, b.z + k), s(Blocks.AIR), true));
+        b.set(i, h, k, top);
+        for (int j = h - 1; j >= deep; j--) {
+            b.set(i, j, k, wall.apply(j));
+        }
+    }
+
+    // The bands of the desert's rock (deserto.py, FAIXAS).
+    private static final Block[] BANDS = {Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
+            Blocks.ORANGE_TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.WHITE_TERRACOTTA,
+            Blocks.ORANGE_TERRACOTTA, Blocks.TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA,
+            Blocks.YELLOW_TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE};
+
+    // The pit Babidi's ship stands in: two ledges and a ramp down on the south side.
+    private static Build pit(Build b, BlockState sand) {
+        int n = 41;
+        int[][] h = new int[2 * n + 3][2 * n + 3];
+        for (int i = -n - 1; i <= n + 1; i++) {
+            for (int k = -n - 1; k <= n + 1; k++) {
+                double r = Math.hypot(i, k) + LandNoise.wave(i, k, 42, 3, 702) * 4, n3 = LandNoise.wave(i, k, 9, 2, 703);
+                double low = r < 27.5 ? -13 : r < 32 ? -7 : r < 37 ? -1 : 0;
+                if (Math.abs(i - .5) < 3.2 + .3 * n3 && k > 17) {
+                    low = Math.max(-13, -13 + (k - 24) * .85);
+                }
+                h[i + n + 1][k + n + 1] = (int) Math.floor(Math.min(-1, low));
+            }
+        }
+        for (int i = -n; i <= n; i++) {
+            for (int k = -n; k <= n; k++) {
+                if (Math.hypot(i, k) > n) {
+                    continue;
+                }
+                int x = i + n + 1, z = k + n + 1, y = h[x][z];
+                int step = y - Math.min(Math.min(h[x - 1][z], h[x + 1][z]), Math.min(h[x][z - 1], h[x][z + 1]));
+                double n2 = LandNoise.wave(i, k, 42, 3, 702), n3 = LandNoise.wave(i, k, 9, 2, 703);
+                boolean low = Math.hypot(i, k) + n2 * 4 < 30;
+                BlockState top = step > 1 ? s(Blocks.RED_SANDSTONE) : low && n3 <= .1 ? s(Blocks.PACKED_MUD) : low ? s(Blocks.RED_SAND) : sand;
+                int shift = (int) Math.round(n2 * 2.2) + 7;
+                dug(b, i, k, y, top, j -> s(BANDS[Math.floorMod(j + shift, BANDS.length)]), -17);
+            }
+        }
+        return b;
+    }
+
+    // Raditz's landing: the crater with its raised rim, scorched in the middle.
+    private static Build crater(Build b, BlockState top, BlockState fill) {
+        for (int i = -16; i <= 16; i++) {
+            for (int k = -16; k <= 16; k++) {
+                double r = Math.hypot(i, k);
+                if (r >= 16) {
+                    continue;
+                }
+                int h = (int) Math.floor(-1 - 5 * LandNoise.smooth(9, 4, r) + 2.4 * Math.exp(-Math.pow((r - 10.5) / 2.2, 2)));
+                BlockState ground = r < 6 && LandNoise.wave(i, k, 9, 2, 703) > 0 ? s(Blocks.BLACKSTONE) : r < 9 ? s(Blocks.COARSE_DIRT) : top;
+                dug(b, i, k, h, ground, j -> fill, -10);
+            }
+        }
+        return b;
+    }
+
+    // The ground of the Capsule ship that fell, and the furrow it cut coming down.
+    private static Build fallen(Build b, BlockState top, BlockState fill) {
+        b.plot((i, k) -> {
+            double t = Math.max(0, Math.min(1, (i * 12 + k * 24) / 720.));
+            return Math.max(0, Math.hypot(i - 12 * t, k - 24 * t) - 18);
+        }, -42, -42, 54, 66, 24, top, fill);
+        for (int k = 1; k < 34; k++) {
+            for (int i = -4; i <= 22; i++) {
+                if (Math.abs(i - k * .5) < 4) {
+                    dug(b, i, k, (int) Math.floor(-1 - 2 * LandNoise.smooth(34, 6, k)), top, j -> fill, -7);
+                }
+            }
+        }
+        return b;
+    }
+
+    // Goku's house, Grandpa Gohan's and the yard between them: x and z of two corners (tools/mundo/exporta.py, QUINTAL).
+    private static final int[] GOKU_YARD = {-41, -29, 31, 24};
+
+    // The Kame House on its island (Stark 2026-12-31, "PERFEIÇÃO, talinda"): sand, grass, palms and house are the file's; here the
+    // room for them and the ground they stand on, down to whatever the sea has there.
+    private static Build island(Build b) {
+        BlockState air = s(Blocks.AIR), stone = s(Blocks.SANDSTONE);
+        for (int i = -56; i <= 56; i++) {
+            for (int k = -56; k <= 56; k++) {
+                // how far past the water's edge: the same line as kame.py's ilha()
+                double d = Math.hypot(i * .92, k) - 33 - LandNoise.wave(i, k, 34, 3, 11) * 5 - LandNoise.wave(i, k, 11, 2, 12) * 1.5;
+                if (d >= 16) {
+                    continue;
+                }
+                // a hill of the coast is cut; past the beach only as high as a person walks
+                b.puts.add(new Build.Put(new BlockPos(b.x + i, b.y + (d < 2 ? 0 : (int) (d / 2)), b.z + k), air, true));
+                for (int j = d > 5 ? -4 - (int) Math.round(1 + 15 * Math.pow((d - 5) / 11, 1.4)) : -9; j >= -22; j--) {
+                    b.puts.add(new Build.Put(new BlockPos(b.x + i, b.y + j, b.z + k), stone, false, true));
+                }
+            }
+        }
+        return b.template("dragonball/kame_island", 0, 0, 0);
     }
 
     // The Kame House on its little tropical island (Stark 2026-11-11): a round beach of white sand, the sand going down
@@ -312,18 +581,18 @@ public final class WorldSites {
     // The pad to Namek on Capsule Corp's grounds, toward the edge of its lawn.
     private static final int NAMEK_PAD = 34;
 
-    private static Build namekPad(Build b) {
-        b.disc(0, -1, NAMEK_PAD, 2.6, s(Blocks.SMOOTH_STONE));
-        b.disc(0, -1, NAMEK_PAD, 1.6, s(Blocks.LIGHT_BLUE_CONCRETE));
-        b.set(0, -1, NAMEK_PAD, Blocks.SEA_LANTERN);
+    private static Build namekPad(Build b, int at) {
+        b.disc(0, -1, at, 2.6, s(Blocks.SMOOTH_STONE));
+        b.disc(0, -1, at, 1.6, s(Blocks.LIGHT_BLUE_CONCRETE));
+        b.set(0, -1, at, Blocks.SEA_LANTERN);
         for (int[] c : new int[][] {{2, 2}, {-2, 2}, {2, -2}, {-2, -2}}) {
-            b.set(c[0], 0, NAMEK_PAD + c[1], Blocks.END_ROD);
+            b.set(c[0], 0, at + c[1], Blocks.END_ROD);
         }
         for (int i = -3; i <= 3; i++) {
             for (int k = -3; k <= 3; k++) {
                 for (int j = 0; j < 4; j++) {
                     if (!(Math.abs(i) == 2 && Math.abs(k) == 2 && j == 0)) {
-                        b.set(i, j, NAMEK_PAD + k, Blocks.AIR);
+                        b.set(i, j, at + k, Blocks.AIR);
                     }
                 }
             }
@@ -401,6 +670,9 @@ public final class WorldSites {
 
     // Inside the pod of a crater site (its floor is one below the build's; the pod's middle is 3 under that floor).
     static BlockPos podChestPos(Site site) {
+        if (site.remade()) {
+            return new BlockPos(site.x() - 1, site.y() + 1 + POD_Y, site.z() - 1);
+        }
         return new BlockPos(site.x() + 1, site.y() - 2, site.z());
     }
 
@@ -408,7 +680,7 @@ public final class WorldSites {
         Data data = data(level);
         if (data.pods.add(id(site))) {
             data.setDirty();
-            podChest(level, podChestPos(site));
+            podChest(level, podChestPos(site), site.remade() ? Direction.SOUTH : Direction.EAST);
         }
     }
 
@@ -432,13 +704,17 @@ public final class WorldSites {
     }
 
     static void podChest(ServerLevel level, BlockPos pos) {
-        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), Block.UPDATE_CLIENTS);
+        podChest(level, pos, Direction.EAST);
+    }
+
+    private static void podChest(ServerLevel level, BlockPos pos, Direction facing) {
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), Block.UPDATE_CLIENTS);
         RandomizableContainer.setBlockEntityLootTable(level, level.random, pos, POD_LOOT);
     }
 
     // Korin on top of his tower.
-    private static void korin(ServerLevel level, Build b) {
-        BlockPos top = new BlockPos(b.x - 8, b.y + KORIN_FLOOR + 1, b.z);
+    private static void korin(ServerLevel level, Build b, Site site) {
+        BlockPos top = site.remade() ? new BlockPos(b.x - 5, b.y + NEW_KORIN_FLOOR, b.z) : new BlockPos(b.x - 8, b.y + KORIN_FLOOR + 1, b.z);
         // once the tower's entities are in (NpcGuard), so the Korin already there is found
         com.starkinhon.battlegroundsmod.npc.NpcGuard.later(level, top, 32, l -> {
             if (!l.getEntities(ModEntities.NPC_KORIN.get(), new AABB(top).inflate(48, 64, 48), e -> e.isAlive()).isEmpty()) {
@@ -503,18 +779,16 @@ public final class WorldSites {
         return best;
     }
 
-    // The pad in front of the Time Chamber's door of a lookout near this spot (world/TimeChamber), or null.
-    // The pad of the Sala do Tempo's door on the lookout over a Korin tower (the tower's position from locate).
-    public static BlockPos timeChamberDoor(BlockPos karin) {
-        return new BlockPos(karin.getX(), LOOKOUT_Y, karin.getZ() - LOOKOUT_OFFSET - 49);
+    // The pad of the Sala do Tempo's door on the lookout over a Korin tower (the tower's position from locate, built or not).
+    public static BlockPos timeChamberDoor(ServerLevel level, BlockPos karin) {
+        Site site = near(level, KARIN, karin, 8);
+        return (site != null ? site : new Site(KARIN, karin.getX(), 0, karin.getZ(), 2)).chamberPad();
     }
 
+    // The pad in front of the Time Chamber's door of a lookout near this spot (world/TimeChamber), or null.
     public static BlockPos doorPadNear(ServerLevel level, BlockPos from) {
-        Site karin = near(level, KARIN, from.offset(0, 0, LOOKOUT_OFFSET), 120);
-        if (karin == null) {
-            return null;
-        }
-        return new BlockPos(karin.x(), LOOKOUT_Y, karin.z() - LOOKOUT_OFFSET - 49);
+        Site karin = near(level, KARIN, from.offset(0, 0, LOOKOUT_OFFSET), 140);
+        return karin == null ? null : karin.chamberPad();
     }
 
     private static Data data(ServerLevel level) {
@@ -558,9 +832,10 @@ public final class WorldSites {
             List<Site> list = new ArrayList<>();
             for (String entry : cells.values()) {
                 String[] parts = entry.split(" ");
-                if (parts.length == 4) {
+                if (parts.length == 4 || parts.length == 5) {
                     try {
-                        list.add(new Site(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3])));
+                        list.add(new Site(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]),
+                                parts.length == 5 ? Integer.parseInt(parts[4]) : 0));
                     } catch (NumberFormatException ignored) {
                     }
                 }

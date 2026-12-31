@@ -343,7 +343,12 @@ public final class FxShaders {
             register(event, "souls_io_sky", DefaultVertexFormat.POSITION, s -> ioSky = s);
             register(event, "souls_bills_sky", DefaultVertexFormat.POSITION, s -> billsSky = s);
             for (String arena : new String[] {"madara", "pain", "aizen", "barbanegra", "joy_boy", "gojo", "sukuna", "shigaraki", "makima", "gilgamesh",
-                    "freeza", "vegeta", "piccolo", "kame", "kuririn", "goku"}) {
+                    "freeza", "vegeta", "piccolo", "kame", "kuririn", "goku",
+                    "naruto", "sasuke", "kakashi", "shikamaru", "ino", "gaara",
+                    "itadori", "todo", "nobara", "miwa", "inumaki",
+                    "byakuya", "rukia",
+                    // not arenas: Namek, and by day the lands of the Earth (the Mar do Sul takes the Kame arena's)
+                    "namek", "paozu", "terras", "karin", "deserto"}) {
                 register(event, "souls_ceu_" + arena, DefaultVertexFormat.POSITION, s -> arenaSkies.put(arena, s));
             }
         } catch (Exception e) {

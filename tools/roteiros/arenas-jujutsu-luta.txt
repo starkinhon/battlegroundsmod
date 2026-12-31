@@ -1,0 +1,107 @@
+# As sete arenas de Jujutsu: a luta de verdade em cada uma, ate vencer.
+# Rodar: gradlew runClient -Pmundo=SoulsDev -Proteiro=arenas-jujutsu-luta
+/devc fechar
+/dev preparar
+/devc janela 1280 720
+/devc fov 70
+/gamerule sendCommandFeedback false
+espera 100
+/soul desafios ir itadori
+espera arena itadori 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/itadori_luta1
+espera 240
+/devc print jjk/itadori_luta2
+/damage @e[type=soulsbattlegrounds:itadori,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/itadori_venceu
+espera 240
+/soul desafios ir nanami
+espera arena nanami 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/nanami_luta1
+espera 240
+/devc print jjk/nanami_luta2
+/damage @e[type=soulsbattlegrounds:nanami,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/nanami_venceu
+espera 240
+/soul desafios ir choso
+espera arena choso 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 14
+espera 200
+/devc print jjk/choso_luta1
+espera 240
+/devc print jjk/choso_luta2
+/damage @e[type=soulsbattlegrounds:choso,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/choso_venceu
+espera 240
+/soul desafios ir todo
+espera arena todo 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/todo_luta1
+espera 240
+/devc print jjk/todo_luta2
+/damage @e[type=soulsbattlegrounds:todo,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/todo_venceu
+espera 240
+/soul desafios ir nobara
+espera arena nobara 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/nobara_luta1
+espera 240
+/devc print jjk/nobara_luta2
+/damage @e[type=soulsbattlegrounds:nobara,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/nobara_venceu
+espera 240
+/soul desafios ir miwa
+espera arena miwa 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/miwa_luta1
+espera 240
+/devc print jjk/miwa_luta2
+/damage @e[type=soulsbattlegrounds:miwa,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/miwa_venceu
+espera 240
+/soul desafios ir inumaki
+espera arena inumaki 3600
+espera 160
+/gamemode survival
+/effect give @s minecraft:resistance 6000 4 true
+/devc camera duelo 34 26
+espera 200
+/devc print jjk/inumaki_luta1
+espera 240
+/devc print jjk/inumaki_luta2
+/damage @e[type=soulsbattlegrounds:inumaki,limit=1] 5000 minecraft:player_attack by @s
+espera 60
+/devc print jjk/inumaki_venceu
+espera 240
+sair

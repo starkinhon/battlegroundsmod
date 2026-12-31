@@ -33,11 +33,12 @@ public final class ArenaTemplate {
 
     public record Meta(String id, int raio, int altura, int[] jogador, int[] desafiante, float[] neblina, boolean noite,
                        int minY, int maxY, String nome, boolean parede, boolean clara, float[] luz,
-                       boolean fechada, int queda) {
+                       boolean fechada, int queda, int luzMinima) {
         // clara: a night arena with the sky, the fog and the light of its web preview (client/ArenaClient), not the game's
         // black midnight
         // luz: colour of the light on whatever does not glow in a clara arena (null = white)
         // fechada: a place under a roof (a cave): no moon nor stars where the view ends or a wall was blown open
+        // luzMinima: in a clara arena, the least light anything is drawn with: under a roof the craters of the fight had none at all
         // queda: under this height someone fell off the arena (off a roof to the street, out of the castle's hall), even with
         // ground down there; by default under every block
         // parede: the invisible wall round the fight and its ceiling (false for the Torneio do Poder, where falling off
@@ -103,7 +104,8 @@ public final class ArenaTemplate {
                             !o.has("parede") || o.get("parede").getAsBoolean(), o.has("clara") && o.get("clara").getAsBoolean(),
                             o.has("luz") ? floats(o.getAsJsonArray("luz")) : null,
                             o.has("fechada") && o.get("fechada").getAsBoolean(),
-                            o.has("queda") ? o.get("queda").getAsInt() : o.get("minY").getAsInt() - 1));
+                            o.has("queda") ? o.get("queda").getAsInt() : o.get("minY").getAsInt() - 1,
+                            o.has("luzMinima") ? o.get("luzMinima").getAsInt() : 0));
                 }
             }
         } catch (IOException | RuntimeException e) {

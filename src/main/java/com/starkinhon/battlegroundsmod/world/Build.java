@@ -32,7 +32,12 @@ public final class Build {
     // fill: only where the world has air, water or plants (a skirt of ground under a place, never cutting the hills).
     // down: a foot poured from pos straight down through air, water and plants until the first solid block (at most
     // DOWN_DEPTH), so a piece meant to stand on the ground never hangs over a dip or a hole the build didn't know of.
-    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down) {
+    // turf: only over solid ground open to the sky (the grass of a slope cut in a hill).
+    public record Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down, boolean turf) {
+        public Put(BlockPos pos, BlockState state, boolean column, boolean fill, boolean down) {
+            this(pos, state, column, fill, down, false);
+        }
+
         public Put(BlockPos pos, BlockState state) {
             this(pos, state, false, false, false);
         }
@@ -160,6 +165,46 @@ public final class Build {
                         set(i, -j, k, fill);
                     }
                 }
+            }
+        }
+        return this;
+    }
+
+    // Level ground for a yard: flat inside the rectangle, then the hills come down to it (or it goes down to the valley) in a grass
+    // slope that starts almost level and steepens up to reach blocks out, instead of a round pit with walls.
+    public Build yard(int x0, int z0, int x1, int z1, int reach, BlockState top, BlockState fill) {
+        return plot((i, k) -> Math.hypot(Math.max(0, Math.max(x0 - i, i - x1)), Math.max(0, Math.max(z0 - k, k - z1))),
+                x0 - reach, z0 - reach, x1 + reach, z1 + reach, reach, top, fill);
+    }
+
+    // The same around a round piece of ground.
+    public Build round(double radius, int reach, BlockState top, BlockState fill) {
+        int r = (int) Math.ceil(radius) + reach;
+        return plot((i, k) -> Math.max(0, Math.hypot(i, k) - radius), -r, -r, r, r, reach, top, fill);
+    }
+
+    // The same around any shape: how far past its edge a column stands (0 on it), over the corners given.
+    public Build plot(java.util.function.DoubleBinaryOperator past, int x0, int z0, int x1, int z1, int reach, BlockState top, BlockState fill) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int i = x0; i <= x1; i++) {
+            for (int k = z0; k <= z1; k++) {
+                double d = past.applyAsDouble(i, k);
+                if (d > reach) {
+                    continue;
+                }
+                // uneven, so the cut does not read as drawn with a ruler
+                double away = d + LandNoise.wave(x + i, z + k, 14, 2, 17) * Math.min(6, d * .6);
+                int off = d <= 2 ? 0 : (int) Math.max(0, Math.round(away * .2 + away * away * .02 - .6));
+                puts.add(new Put(new BlockPos(x + i, y + off, z + k), air, true));
+                if (d == 0) {
+                    set(i, -1, k, top);
+                    set(i, -2, k, fill);
+                    puts.add(new Put(new BlockPos(x + i, y - 3, z + k), fill, false, false, true));
+                    continue;
+                }
+                puts.add(new Put(new BlockPos(x + i, y + off - 1, z + k), top, false, false, false, true));
+                puts.add(new Put(new BlockPos(x + i, y - 1 - off, z + k), top, false, true));
+                puts.add(new Put(new BlockPos(x + i, y - 2 - off, z + k), fill, false, false, true));
             }
         }
         return this;

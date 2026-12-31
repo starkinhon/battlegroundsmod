@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Mundo Souls novo</title>
+<meta name="claude:search" content="Prévia 3D em blocos de lugares do Mundo Souls refeitos: Corporação Cápsula, arena do Cell, casa do Boo, torre do Karin, templo do Kami, nave do Babidi, Namek, Kame House e casa do Goku. A pessoa escolhe o lugar e a câmera, gira e anda pela cena, por fora e por dentro.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#10201c;--panel:#0f1c19e8;--line:#33564b;--fg:#eefaf2;--dim:#a9cbbd;--accent:#c4dc52;--f-d:"Chakra Petch",system-ui,sans-serif;--f-b:"IBM Plex Sans",system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0}body{background:var(--bg);color:var(--fg);font-family:var(--f-b);overflow:hidden}
+#view{position:fixed;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%}
+#info{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(400px,calc(100vw - 32px));box-sizing:border-box;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+h1{font:700 24px/1.1 var(--f-d);margin:0;text-wrap:balance}#info p{margin:5px 0 0;font-size:13px;line-height:1.4}#dica{color:var(--dim)}
+#bar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
+.g{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+button{all:unset;cursor:pointer;font:500 14px/1 var(--f-d);padding:9px 11px;border-radius:7px;white-space:nowrap}button:hover{background:#ffffff14}button[aria-pressed=true]{background:var(--accent);color:#17200a}button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#cams{border-top:1px solid var(--line);padding-top:6px}[hidden]{display:none!important}
+#load{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}#load b{font:500 15px var(--f-d);background:var(--panel);padding:10px 16px;border-radius:8px}
+@media (max-width:720px){h1{font-size:19px}#info p{font-size:12px}button{padding:9px 8px;font-size:13px}}
+</style></head><body>
+<div id="view"><canvas id="c" aria-label="Lugar em 3D"></canvas>
+<div id="info"><h1 id="t"></h1><p id="sub"></p><p id="dica"></p></div>
+<div id="bar"><div class="g" id="lista" role="group" aria-label="Lugar"></div><div class="g" id="cams" role="group" aria-label="Câmera"></div></div>
+<div id="load"><b>Carregando…</b></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=s=>document.querySelector(s),canvas=$('#c'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(70,1,.1,2500),controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.maxDistance=520;
+const BASE=`/*BASE*/`,CEUS=/*CEUS*/,relogio={value:0};
+const ceu=k=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1600,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{Time:relogio},vertexShader:`varying vec3 p;void main(){p=position;vec4 q=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=q.xyww;}`,fragmentShader:`uniform float Time;varying vec3 p;`+BASE+CEUS[k]+`void main(){gl_FragColor=vec4(sky(normalize(p),Time),1.);}`}));s.renderOrder=-1;s.frustumCulled=false;return s;};
+const vtx=`attribute vec4 col;centroid varying vec2 vUv;varying vec4 vC;varying float vD;void main(){vUv=uv;vC=col;vec4 mv=modelViewMatrix*vec4(position,1.);vD=length(mv.xyz);gl_Position=projectionMatrix*mv;}`;
+const frg=`uniform sampler2D map;uniform vec3 fogC,tom;uniform vec2 fogR;uniform float cut;centroid varying vec2 vUv;varying vec4 vC;varying float vD;
+vec3 tinta(vec3 c){float s=max(max(c.r,c.g),max(c.b,.004));return pow(c/s,vec3(2.2))*pow(s,1.2);}
+void main(){vec4 t=texture2D(map,vUv);if(t.a<cut)discard;gl_FragColor=vec4(mix(t.rgb*tinta(vC.rgb)*mix(tom,vec3(1.),vC.a),fogC,smoothstep(fogR.x,fogR.y,vD)),t.a);
+#include <colorspace_fragment>
+}`;
+let M,m,at,cv,grupo=null,vez=0;const cache=new Map();
+const mat=(tr,atlas,m)=>new THREE.ShaderMaterial({vertexShader:vtx,fragmentShader:frg,transparent:tr,depthWrite:!tr,side:THREE.DoubleSide,uniforms:{map:{value:atlas},fogC:{value:new THREE.Color(m.neblina[0])},tom:{value:new THREE.Vector3(...(m.tom||[1,1,1]))},fogR:{value:new THREE.Vector2(m.neblina[1],m.neblina[2])},cut:{value:tr?.02:.5}}});
+function pessoa(p){const g=new THREE.Group(),c=[0xf2b98c,0xf07a1e,0x2b4fb0];for(const [w,h,d,x,y,k] of [[.5,.5,.5,0,1.65,0],[.5,.75,.25,0,1.02,1],[.25,.75,.25,-.375,1.02,0],[.25,.75,.25,.375,1.02,0],[.25,.65,.25,-.125,.33,1],[.25,.65,.25,.125,.33,1],[.52,.1,.27,0,.68,2],[.54,.2,.54,0,1.85,3]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:k===3?0x15131a:c[k]}));b.position.set(x,y,0);g.add(b);}g.position.set(p[0]+.5,p[1],p[2]+.5);return g;}
+// a name floating over its place, facing whoever looks
+function placa([t,x,y,z]){const c=document.createElement('canvas'),q=c.getContext('2d'),F='600 34px "Chakra Petch",system-ui,sans-serif';q.font=F;c.width=Math.ceil(q.measureText(t).width)+28;c.height=52;q.font=F;q.fillStyle='#0f1c19d9';q.beginPath();q.roundRect(0,0,c.width,52,12);q.fill();q.fillStyle='#eefaf2';q.textBaseline='middle';q.fillText(t,14,28);const e=new THREE.CanvasTexture(c);e.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:e,depthTest:false,toneMapped:false}));s.scale.set(c.width/52*5.2,5.2,1);s.position.set(x,y,z);s.renderOrder=9;return s;}
+async function monta(k){const m=M[k],atlas=Object.assign(await new THREE.TextureLoader().loadAsync('mapas/'+k+'.png'),{magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter,generateMipmaps:false,colorSpace:THREE.SRGBColorSpace,flipY:false});
+  const res=await fetch('mapas/'+k+'.wasm');if(!res.ok)throw new Error(res.status);let mb=0;const conta=new TransformStream({transform(c,t){mb+=c.length;if(at===k)$('#load b').textContent='Carregando… '+(mb/1048576).toFixed(1)+' MB';t.enqueue(c);}}),buf=await new Response(res.body.pipeThrough(conta).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),h=new Uint32Array(buf,0,4),g=new THREE.Group();let off=16;g.add(ceu(m.ceu));
+  for(let q=0;q<2;q++){const nv=h[q*2],nvp=nv+nv%2,pos=new Int16Array(buf,off,nv*3);off+=nvp*6;const uv=new Uint16Array(buf,off,nv*2);off+=nv*4;const col=new Uint8Array(buf,off,nv*4);off+=nv*4;if(!nv)continue;const idx=new Uint32Array(nv/4*6);for(let a=0,i=0;a<nv;a+=4){idx[i++]=a;idx[i++]=a+1;idx[i++]=a+2;idx[i++]=a;idx[i++]=a+2;idx[i++]=a+3;}
+    const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(pos,3));ge.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));ge.setAttribute('col',new THREE.BufferAttribute(col,4,true));ge.setIndex(new THREE.BufferAttribute(idx,1));const me=new THREE.Mesh(ge,mat(q===1,atlas,m));me.scale.setScalar(1/16);me.frustumCulled=false;if(q)me.renderOrder=2;g.add(me);}
+  for(const p of m.gente||[])g.add(pessoa(p));for(const n of m.nomes||[])g.add(placa(n));return g;}
+const solta=o=>o.traverse(q=>{q.geometry?.dispose();if(q.material){q.material.uniforms?.map?.value.dispose();q.material.dispose();}});
+async function vai(k){const n=++vez;at=k;m=M[k];$('#t').textContent=m.nome;$('#sub').textContent=m.texto;$('#cams').innerHTML=m.cams.map(([n],i)=>`<button data-c="${i}">${n}</button>`).join('');document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>cam(+b.dataset.c));marca();$('#load').hidden=false;$('#load b').textContent='Carregando…';let g;
+  try{g=await monta(k);}catch(e){console.error(e);if(n===vez)$('#load b').textContent='Não carregou. Clique no lugar de novo.';return;}
+  if(n!==vez){solta(g);return;}if(grupo){scene.remove(grupo);solta(grupo);}grupo=g;scene.add(g);cam(0);$('#load').hidden=true;}
+function cam(i){cv=i;const [,p,t]=m.cams[i],d=new THREE.Vector3(...t).sub(new THREE.Vector3(...p)),perto=m.cams[i][3];camera.position.set(...p);controls.target.copy(perto?camera.position.clone().addScaledVector(d.normalize(),.5):new THREE.Vector3(...t));controls.update();marca();}
+function marca(){document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===at));document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===cv));}
+const keys={};addEventListener('keydown',e=>{keys[e.code]=1});addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const resize=()=>{const r=$('#view').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();};addEventListener('resize',resize);
+let last=performance.now();const f=new THREE.Vector3(),s=new THREE.Vector3(),frame=()=>{controls.update();renderer.render(scene,camera);};
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;relogio.value=t/1000;const fw=(keys.KeyW||0)-(keys.KeyS||0),sd=(keys.KeyD||0)-(keys.KeyA||0);if(fw||sd){camera.getWorldDirection(f);s.crossVectors(f,camera.up).normalize();const q=f.multiplyScalar(fw).addScaledVector(s,sd).multiplyScalar(dt*(keys.ShiftLeft?70:22));camera.position.add(q);controls.target.add(q);}frame();}
+window.__v={relogio,camera,controls,frame,vai,cam,info:()=>({at,tri:renderer.info.render.triangles})};
+$('#dica').textContent=matchMedia('(pointer:coarse)').matches?'Arraste pra girar, dois dedos pra andar.':'Arraste pra girar, W A S D pra andar (Shift corre), rodinha aproxima.';
+resize();M=await (await fetch('pagina.json')).json();$('#lista').innerHTML=Object.entries(M).map(([k,q])=>`<button data-l="${k}">${q.botao}</button>`).join('');document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>vai(b.dataset.l));
+await vai(Object.keys(M)[0]);window.__pronto=1;if(!location.hash.includes('parado'))requestAnimationFrame(loop);
+</script></body></html>

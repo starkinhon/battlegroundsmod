@@ -54,6 +54,15 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> KAIOH_HOUSE = rock("kaioh_casa", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<Block> KAIOH_HOUSE_LIGHT = rock("kaioh_casa_clara", MapColor.COLOR_YELLOW);
 
+    // The city Rukia's Bankai froze, her arena (tools/arenas/gelo.py draws them): pale ice, its deeper tone, the ice and
+    // the snow that shine in the great column (on their own: block light is yellow and would dirty the snow around), the square's flagstones and the same under rime. None of them slips nor melts.
+    public static final DeferredBlock<Block> HAKKA_ICE = ice("gelo_de_hakka", MapColor.SNOW, false);
+    public static final DeferredBlock<Block> HAKKA_ICE_DEEP = ice("gelo_de_hakka_fundo", MapColor.ICE, false);
+    public static final DeferredBlock<Block> HAKKA_ICE_LIT = ice("gelo_aceso", MapColor.DIAMOND, true);
+    public static final DeferredBlock<Block> HAKKA_SNOW_LIT = ice("neve_acesa", MapColor.SNOW, true);
+    public static final DeferredBlock<Block> FROZEN_SLAB = rock("laje_congelada", MapColor.COLOR_GRAY);
+    public static final DeferredBlock<Block> RIMED_SLAB = rock("laje_com_geada", MapColor.COLOR_LIGHT_BLUE);
+
     // The Deserto do Diabo (Stark 2026-11-11, after his Sand Land reference): warm orange-yellow sand that falls like sand,
     // and the sandstone rock of its flats and towers, darker and lighter (tools/blocks/desert_blocks.py).
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> DESERT_SAND = BLOCKS.register("deserto_areia",
@@ -214,6 +223,30 @@ public final class ModBlocks {
                     return SHAPE;
                 }
             });
+    // The chairs of the houses (Stark 2026-12-31), the sign of the Kame House and the full leaves of the new Dragon Ball places:
+    // a leaf block with no holes, so a round crown costs a tenth of the see-through ones to draw.
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> OAK_CHAIR = BLOCKS.register("cadeira_de_carvalho",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.OAK_PLANKS).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> CHERRY_CHAIR = BLOCKS.register("cadeira_de_cerejeira",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.CHERRY_PLANKS).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.ChairBlock> METAL_CHAIR = BLOCKS.register("cadeira_de_metal",
+            () -> new com.starkinhon.battlegroundsmod.world.ChairBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.IRON_BLOCK).strength(1.0f, 3.0f).noOcclusion()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.KameSignBlock> KAME_SIGN = BLOCKS.register("letreiro_kame",
+            () -> new com.starkinhon.battlegroundsmod.world.KameSignBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).noLootTable()));
+    public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.CapsuleSignBlock> CAPSULE_SIGN = BLOCKS.register("letreiro_capsula",
+            () -> new com.starkinhon.battlegroundsmod.world.CapsuleSignBlock(BlockBehaviour.Properties.ofFullCopy(
+                    net.minecraft.world.level.block.Blocks.WHITE_CONCRETE).noLootTable()));
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES = fullLeaves("folhas_da_folha_cheia");
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> FULL_LEAVES_LIGHT = fullLeaves("folhas_da_folha_clara_cheia");
+    public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> NAMEK_LEAVES = fullLeaves("namek_leaves");
+    // Namek's blue ground: its own block, so it never turns into the green of the biome next door.
+    public static final DeferredBlock<Block> NAMEK_GRASS = BLOCKS.registerSimpleBlock("namek_grass",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.6f).sound(SoundType.GRASS));
+
     // Old tube TV for the houses (Stark 2026-11-22: the black block TVs floated on a trapdoor top).
     public static final DeferredBlock<com.starkinhon.battlegroundsmod.world.TvBlock> TV = BLOCKS.register("televisao",
             () -> new com.starkinhon.battlegroundsmod.world.TvBlock(BlockBehaviour.Properties.ofFullCopy(
@@ -227,6 +260,13 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(OAK_TABLE);
         BLOCK_ITEMS.registerSimpleBlockItem(CHERRY_TABLE);
         BLOCK_ITEMS.registerSimpleBlockItem(TV);
+        BLOCK_ITEMS.registerSimpleBlockItem(OAK_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(CHERRY_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(METAL_CHAIR);
+        BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES);
+        BLOCK_ITEMS.registerSimpleBlockItem(FULL_LEAVES_LIGHT);
+        BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_LEAVES);
+        BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(FOUR_STAR_BALL);
         BLOCK_ITEMS.registerSimpleBlockItem(VERMILION_WOOD);
         BLOCK_ITEMS.registerSimpleBlockItem(BLACK_LACQUER);
@@ -296,11 +336,29 @@ public final class ModBlocks {
         BLOCK_ITEMS.registerSimpleBlockItem(NAMEK_SAND);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_GRASS);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_ROAD);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE_DEEP);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_ICE_LIT);
+        BLOCK_ITEMS.registerSimpleBlockItem(HAKKA_SNOW_LIT);
+        BLOCK_ITEMS.registerSimpleBlockItem(FROZEN_SLAB);
+        BLOCK_ITEMS.registerSimpleBlockItem(RIMED_SLAB);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_HOUSE);
         BLOCK_ITEMS.registerSimpleBlockItem(KAIOH_HOUSE_LIGHT);
     }
 
     private ModBlocks() {
+    }
+
+    private static DeferredBlock<net.minecraft.world.level.block.LeavesBlock> fullLeaves(String name) {
+        return BLOCKS.register(name, () -> new net.minecraft.world.level.block.LeavesBlock(
+                BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_LEAVES)) {
+            // always the solid model: hides the faces between two of them whatever the graphics are set to
+            @Override
+            protected boolean skipRendering(net.minecraft.world.level.block.state.BlockState state,
+                    net.minecraft.world.level.block.state.BlockState beside, net.minecraft.core.Direction side) {
+                return beside.is(this) || super.skipRendering(state, beside, side);
+            }
+        });
     }
 
     private static DeferredBlock<net.minecraft.world.level.block.LeavesBlock> leaves(String name) {
@@ -333,6 +391,13 @@ public final class ModBlocks {
     private static DeferredBlock<Block> plant(String name, MapColor color, int light, float strength) {
         return BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().mapColor(color).strength(strength)
                 .sound(SoundType.GRASS).lightLevel(state -> light));
+    }
+
+    private static DeferredBlock<Block> ice(String name, MapColor color, boolean shines) {
+        return BLOCKS.registerSimpleBlock(name, BlockBehaviour.Properties.of().mapColor(color)
+                .requiresCorrectToolForDrops().strength(1.5f, 6.0f).sound(SoundType.GLASS)
+                .lightLevel(state -> shines ? 1 : 0)      // the least there is: a block of light 0 is drawn by its neighbours' light
+                .emissiveRendering((state, level, pos) -> shines));
     }
 
     private static DeferredBlock<Block> rock(String name, MapColor color) {

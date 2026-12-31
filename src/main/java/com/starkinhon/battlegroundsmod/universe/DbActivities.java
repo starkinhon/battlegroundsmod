@@ -103,8 +103,8 @@ public final class DbActivities {
             // in front of the round red door, beside the path (Stark 2026-11-21: at the center she stood on top of the
             // dome, the heightmap's top block, and could hardly be seen)
             new Home(ModEntities.NPC_BULMA, WorldSites.CAPSULE, BULMA_DOOR_DX, BULMA_DOOR_DZ),
-            new Home(ModEntities.NPC_MESTRE_KAME, WorldSites.KAME, 9, 7),
-            new Home(ModEntities.NPC_GOHAN, WorldSites.GOKU, 12, 12),
+            new Home(ModEntities.NPC_MESTRE_KAME, WorldSites.KAME, 6, 15),
+            new Home(ModEntities.NPC_GOHAN, WorldSites.GOKU, 4, 20),
             new Home(ModEntities.NPC_BOO, WorldSites.BUU, 12, 8));
 
     // Where a place of this kind is for this player: in the normal world the nearest one built (WorldSites), in the old
@@ -385,10 +385,15 @@ public final class DbActivities {
         ServerLevel level = player.serverLevel();
         for (Home home : HOMES) {
             int[] place = place(player, home.kind());
-            if (place == null || !near(player, place[0] + home.dx(), place[1] + home.dz(), 80)) {
+            if (place == null) {
                 continue;
             }
-            int hx = place[0] + home.dx(), hz = place[1] + home.dz();
+            WorldSites.Site site = WorldSites.near(level, home.kind(), new BlockPos(place[0], 0, place[1]), 1);
+            int[] stands = site == null ? new int[] {home.dx(), home.dz()} : site.home(home.dx(), home.dz());
+            int hx = place[0] + stands[0], hz = place[1] + stands[1];
+            if (!near(player, hx, hz, 80)) {
+                continue;
+            }
             EntityType<UniverseNpc> type = home.type().get();
             if (type == ModEntities.NPC_MESTRE_KAME.get() && sparringNear(hx, hz)) {
                 // the old man is fighting in his other body (the sparring)
@@ -869,7 +874,7 @@ public final class DbActivities {
             return false;
         }
         double dx = Math.abs(player.getX() - ring.x() - 0.5), dz = Math.abs(player.getZ() - ring.z() - 0.5);
-        return Math.max(dx, dz) > 27 || player.getY() < ring.y() + 2.5;
+        return ring.remade() ? Math.max(dx, dz) > 22 || player.getY() < ring.y() + 2.5 : Math.max(dx, dz) > 27 || player.getY() < ring.y() + 2.5;
     }
 
     // A wave fight going on for the player (StructureMissions keeps the mark's crouch out of it).

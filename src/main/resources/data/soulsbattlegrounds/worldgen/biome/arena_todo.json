@@ -3,12 +3,12 @@
   "temperature": 0.8,
   "downfall": 0.4,
   "effects": {
-    "sky_color": 7311016,
-    "fog_color": 13161420,
-    "water_color": 4159204,
-    "water_fog_color": 1386316,
-    "grass_color": 6592075,
-    "foliage_color": 3960370,
+    "sky_color": 5065298,
+    "fog_color": 11111516,
+    "water_color": 6324864,
+    "water_fog_color": 2108202,
+    "grass_color": 8299598,
+    "foliage_color": 6327870,
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,

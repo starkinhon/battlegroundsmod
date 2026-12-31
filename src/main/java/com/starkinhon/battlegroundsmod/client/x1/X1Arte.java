@@ -55,6 +55,11 @@ final class X1Arte {
     private static List<Ficha> fichas = List.of();
     private static String lingua = "";
 
+    // Which kanji of the picture is this soul's, or -1.
+    static int letra(String id) {
+        return DIVINAS.indexOf(id);
+    }
+
     // Every soul, the divine ones first, in the game's language.
     static List<Ficha> fichas() {
         String l = Minecraft.getInstance().getLanguageManager().getSelected();
@@ -362,7 +367,7 @@ final class X1Arte {
     // the kanji of the divine souls, 260 x 260 each, 5 in a row
     private static NativeImage kanji;
 
-    private static NativeImage kanji() {
+    static NativeImage kanji() {
         if (kanji == null) {
             try (var in = Minecraft.getInstance().getResourceManager().open(ResourceLocation.fromNamespaceAndPath(BattlegroundsMod.MODID, "textures/gui/ilhas/kanji.png"))) {
                 kanji = NativeImage.read(in);
@@ -682,7 +687,9 @@ final class X1Arte {
     // golpe = going into a blow, fx = with what stands around it, bt = ms since it arrived.
     static final class Modo {
         float a = 1, tinta, coisa, rosto, golpe, bt = 9999;
-        int cor = TINTA, contorno = 2;
+        int cor = TINTA, contorno = 2, corContorno = TINTA;
+        // how thick the outline is, in units
+        float fio = 4f / 3;
         boolean fx = true, atras = true;
 
         Modo a(float v) {
@@ -740,14 +747,14 @@ final class X1Arte {
             p.alvo(corpo, 0, 0, QW, QH, 0, 0, QW, QH, BRANCO, 1);
             p.chapa(BRANCO, QW, QH);
         });
-        float X = Math.round((x - QW / 2) * p.S) / (float) p.S, Y = Math.round((y - QB) * p.S) / (float) p.S, b = 4f / 3;
+        float X = Math.round((x - QW / 2) * p.S) / (float) p.S, Y = Math.round((y - QB) * p.S) / (float) p.S, b = m.fio;
         if (m.contorno > 0) {
             if (m.contorno > 1) {
                 p.alvo(vulto, 0, 0, QW, QH, X + (n == 1 ? 5 : -5), Y + 2, QW, QH, r[1], m.a);
             }
             for (int i = 0; i < 8; i++) {
                 float an = i * Mth.HALF_PI / 2;
-                p.alvo(vulto, 0, 0, QW, QH, X + Mth.cos(an) * b, Y + Mth.sin(an) * b, QW, QH, TINTA, m.a);
+                p.alvo(vulto, 0, 0, QW, QH, X + Mth.cos(an) * b, Y + Mth.sin(an) * b, QW, QH, m.corContorno, m.a);
             }
         }
         p.alvo(corpo, 0, 0, QW, QH, X, Y, QW, QH, BRANCO, m.a);

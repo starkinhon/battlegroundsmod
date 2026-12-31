@@ -65,6 +65,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
         ChunkPos chunk = new ChunkPos(context.origin());
         int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ(), x1 = chunk.getMaxBlockX(), z1 = chunk.getMaxBlockZ();
         IntBinaryOperator ground = (x, z) -> LeafForestFeature.height(generator, level, random, worldKey, x, z) - 1;
+        IntBinaryOperator spot = (x, z) -> TerrainHeight.spot(generator, level, random, x, z) - 1; // for the searches
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int minY = level.getMinBuildHeight() + 1, maxY = level.getMaxBuildHeight() - 1;
 
@@ -99,7 +100,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
         int r = FlorestaNegraGen.LAIR_REACH;
         for (int ci = Math.floorDiv(x0 - r, LAIR_CELL); ci <= Math.floorDiv(x1 + r, LAIR_CELL); ci++) {
             for (int cj = Math.floorDiv(z0 - r, LAIR_CELL); cj <= Math.floorDiv(z1 + r, LAIR_CELL); cj++) {
-                Built b = lair(ci, cj, worldKey, seed, sea, generator, random, ground, maxY);
+                Built b = lair(ci, cj, worldKey, seed, sea, generator, random, ground, spot, maxY);
                 if (b != null) {
                     lairs.add(b);
                 }
@@ -235,7 +236,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
     // A cell's lair: its spot well inside the cell, good only on dry land with the biome all around the clearing; built
     // once.
     private static Built lair(int ci, int cj, int worldKey, int seed, int sea, ChunkGenerator generator, RandomState random,
-            IntBinaryOperator ground, int maxY) {
+            IntBinaryOperator ground, IntBinaryOperator spot, int maxY) {
         long key = ((long) ci << 36) ^ ((long) (cj & 0xFFFFFFFL) << 8) ^ ((long) worldKey * 0x9E3779B97F4A7C15L);
         try {
             int[] site = SITES.get(key, () -> {
@@ -244,7 +245,7 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
                 }
                 int cx = ci * LAIR_CELL + 70 + JjkGen.floor(JjkGen.hash3(ci, 62, cj, seed) * (LAIR_CELL - 140));
                 int cz = cj * LAIR_CELL + 70 + JjkGen.floor(JjkGen.hash3(ci, 63, cj, seed) * (LAIR_CELL - 140));
-                int gy = ground.applyAsInt(cx, cz);
+                int gy = spot.applyAsInt(cx, cz);
                 if (gy < sea + 2 || gy + 80 > maxY || !biomeAt(generator, random, cx, gy, cz)) {
                     return NONE;
                 }
@@ -268,6 +269,18 @@ public final class FlorestaNegraFeature extends Feature<NoneFeatureConfiguration
             });
         } catch (ExecutionException e) {
             return null;
+        }
+    }
+
+    // The same search place() makes for a chunk, before its turn (Ahead): fills the caches.
+    static void ahead(Ahead.Place p) {
+        IntBinaryOperator ground = (x, z) -> p.height(x, z) - 1, spot = (x, z) -> p.spot(x, z) - 1;
+        int r = FlorestaNegraGen.LAIR_REACH;
+        for (int ci = Math.floorDiv(p.x0() - r, LAIR_CELL); ci <= Math.floorDiv(p.x1() + r, LAIR_CELL); ci++) {
+            for (int cj = Math.floorDiv(p.z0() - r, LAIR_CELL); cj <= Math.floorDiv(p.z1() + r, LAIR_CELL); cj++) {
+                lair(ci, cj, p.worldKey(), p.worldKey() ^ SALT, p.generator().getSeaLevel() - 1, p.generator(), p.random(), ground, spot,
+                        p.maxY());
+            }
         }
     }
 

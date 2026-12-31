@@ -148,6 +148,10 @@ public final class NrFx {
 
     static void receive(int kind, int id, Vec3 pos, Vec3 dir, float a, float b, float c) {
         double now = ScreenFx.now();
+        if (kind == SubNet.EYES && ((int) b == 2 || a <= 0)) {
+            // the lilac ones have a look of their own
+            com.starkinhon.battlegroundsmod.client.fx.ult.AtoMentes.olhos(id, a);
+        }
         if (kind == SubNet.GA_PLAT) {
             // sent every tick while it flies (b = 0); crumbling (b > 0) or gone (c = 1) it no longer carries him
             Minecraft mc = Minecraft.getInstance();
@@ -235,6 +239,24 @@ public final class NrFx {
         SHOTS.add(new Fx(kind, id, pos, dir, a, b, c, now));
     }
 
+    // Where one of the server's streams is now, between two of its ticks (fim: it is over).
+    public record Fluxo(Vec3 pos, Vec3 dir, float a, float b, boolean fim) {
+    }
+
+    public static Fluxo fluxo(int kind, int id, float partial) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null) {
+            return null;
+        }
+        Vec3 antes = null, agora = f.pos;
+        for (Iterator<Vec3> it = f.trail.descendingIterator(); it.hasNext() && antes == null;) {
+            Vec3 p = it.next();
+            antes = p == agora ? null : p;
+        }
+        float k = Math.max(0, Math.min(1, (float) (ScreenFx.now() - f.updated) + partial));
+        return new Fluxo(antes == null ? agora : antes.lerp(agora, k), f.dir, f.a, f.b, f.endAt >= 0);
+    }
+
     static boolean active() {
         return !SHOTS.isEmpty() || !TRACKED.isEmpty() || KakashiSusanoo.active() || GaaraSand.active();
     }
@@ -318,6 +340,41 @@ public final class NrFx {
         }
     }
 
+    // ---------- for the new look of Naruto's moves (client/fx/ult) ----------
+
+    // Where one of the server's balls, discs or shurikens is now, between its last two ticks; null when it is over.
+    public static Vec3 ponto(int kind, int id, float partial) {
+        Fx f = TRACKED.get(key(kind, id));
+        if (f == null || f.endAt >= 0) {
+            return null;
+        }
+        Iterator<Vec3> it = f.trail.descendingIterator();
+        Vec3 agora = it.next(), antes = it.hasNext() ? it.next() : agora;
+        return antes.lerp(agora, Mth.clamp(ScreenFx.now() - f.updated + partial, 0, 1));
+    }
+
+    // How open the Sage's eyes of this one are, 0 to 1.
+    public static float sabio(int id) {
+        Fx f = TRACKED.isEmpty() ? null : TRACKED.get(key(SubNet.EYES, id));
+        if (f == null || (int) f.b != 0) {
+            return 0;
+        }
+        double now = ScreenFx.now();
+        return smooth((float) (now - f.born) / 2) * (f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f)));
+    }
+
+    // The false rocks standing now (the ground under each).
+    public static List<Vec3> pedras() {
+        List<Vec3> l = List.of();
+        for (Fx f : TRACKED.values()) {
+            if (f.kind == SubNet.HENGE && f.a < 0.5f && f.endAt < 0) {
+                l = l.isEmpty() ? new ArrayList<>() : l;
+                l.add(f.pos);
+            }
+        }
+        return l;
+    }
+
     static void draw(double now, float partial) {
         boolean glow = DbFx.pass;
         if (glow) {
@@ -355,10 +412,16 @@ public final class NrFx {
                 }
             }
         }
+        boolean novo = com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.freeza();
         for (Fx f : TRACKED.values()) {
+            if (novo && (com.starkinhon.battlegroundsmod.power.powers.sub.nr.NarutoNet.daCena(f.kind) || com.starkinhon.battlegroundsmod.power.powers.sub.nr.ShikaNet.daCena(f.kind)
+                    || f.kind == SubNet.TAG && com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.papel(f.id, f.pos) || f.kind == SubNet.EYES && ((int) f.b == 0 || (int) f.b == 2))) {
+                continue;
+            }
             float age = (float) (now - f.born);
             float out = f.endAt < 0 ? 1 : 1 - smooth((float) (now - f.endAt) / fadeOut(f));
-            if (out <= 0) {
+            if (out <= 0 || com.starkinhon.battlegroundsmod.client.fx.ult.UltCena.guarda(f.kind, f.id)) {
+                // (what Kakashi's new look draws itself)
                 continue;
             }
             switch (f.kind) {
