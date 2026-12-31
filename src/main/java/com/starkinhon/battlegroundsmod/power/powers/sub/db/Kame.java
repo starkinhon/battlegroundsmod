@@ -156,7 +156,8 @@ public final class Kame {
                 return true;
             }
             // Staggering in: closes the gap swaying side to side.
-            Vec3 to = SubCommon.flat(foe.position().subtract(caster.position()));
+            // Not SubCommon.flat: that one is always 1 long, and the gap is needed.
+            Vec3 to = foe.position().subtract(caster.position()).multiply(1, 0, 1);
             double gap = to.length();
             if (gap > 1.3 && gap < 9) {
                 Vec3 side = to.normalize().cross(new Vec3(0, 1, 0));
