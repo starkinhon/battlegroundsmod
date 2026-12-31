@@ -1211,5 +1211,242 @@
    ]
   ],
   "clima": "poeira"
+ },
+ "norte": {
+  "botao": "Norte Gelado",
+  "nome": "Norte Gelado",
+  "texto": "Os pinheiros carregados de neve e os cristais de gelo do mod, maiores e com mais formas, agora entre montanhas com degraus de neve, geleira rachada e um lago congelado.",
+  "ceu": "norte",
+  "neblina": [
+   "#d6e6f2",
+   120,
+   460
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     115,
+     150
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "A montanha",
+    [
+     130,
+     90,
+     -130
+    ],
+    [
+     0,
+     30,
+     0
+    ]
+   ],
+   [
+    "O lago congelado",
+    [
+     10,
+     45,
+     60
+    ],
+    [
+     -60,
+     0,
+     10
+    ]
+   ],
+   [
+    "A geleira",
+    [
+     -60,
+     45,
+     95
+    ],
+    [
+     -60,
+     12,
+     150
+    ]
+   ],
+   [
+    "Entre os pinheiros",
+    [
+     109.5,
+     31,
+     -95.5
+    ],
+    [
+     109,
+     36,
+     -76
+    ]
+   ]
+  ],
+  "clima": "neve"
+ },
+ "picos": {
+  "botao": "Picos do Dragão",
+  "nome": "Picos do Dragão",
+  "texto": "Os pilares listrados do mod com árvore redonda em cima, agora também em mesa, cogumelo e quebrados, com crateras de luta e um rio no fundo.",
+  "ceu": "picos",
+  "neblina": [
+   "#e2ecd9",
+   150,
+   520
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     95,
+     150
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "Os pilares",
+    [
+     120,
+     70,
+     -120
+    ],
+    [
+     0,
+     25,
+     0
+    ]
+   ],
+   [
+    "A cratera",
+    [
+     -95,
+     34,
+     60
+    ],
+    [
+     -126,
+     8,
+     82
+    ]
+   ],
+   [
+    "O rio",
+    [
+     -70,
+     42,
+     -84
+    ],
+    [
+     12,
+     8,
+     -18
+    ]
+   ],
+   [
+    "No chão",
+    [
+     77.5,
+     11.7,
+     23.5
+    ],
+    [
+     62.9,
+     16.2,
+     37.1
+    ]
+   ]
+  ],
+  "clima": "poeira"
+ },
+ "sul": {
+  "botao": "Mar do Sul",
+  "nome": "Mar do Sul",
+  "texto": "As ilhas de coqueiro e o navio pirata do mod, agora maior. De novo, atóis com lagoa, corais e rochedos verdes no raso.",
+  "ceu": "kame",
+  "neblina": [
+   "#a4e0ea",
+   130,
+   480
+  ],
+  "cams": [
+   [
+    "Do alto",
+    [
+     -70,
+     75,
+     150
+    ],
+    [
+     0,
+     5,
+     0
+    ]
+   ],
+   [
+    "O navio",
+    [
+     40,
+     18,
+     -52
+    ],
+    [
+     9,
+     9,
+     -81
+    ]
+   ],
+   [
+    "As ilhas",
+    [
+     120,
+     45,
+     -120
+    ],
+    [
+     0,
+     5,
+     0
+    ]
+   ],
+   [
+    "Na areia",
+    [
+     7.5,
+     3.7,
+     104.5
+    ],
+    [
+     -1,
+     8,
+     85
+    ]
+   ],
+   [
+    "O raso",
+    [
+     40,
+     26,
+     -20
+    ],
+    [
+     20,
+     -6,
+     -40
+    ]
+   ]
+  ],
+  "clima": "polen"
  }
 }
